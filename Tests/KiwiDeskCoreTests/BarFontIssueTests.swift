@@ -104,7 +104,7 @@ struct BarFontIssueTests {
         core.tiler.settings.kiwishelf.fontFamily = "Menlo"
         core.wireFontSet()
         core.wireFontSet()
-        #expect(core.appBars.fontSetObserver != nil)
+        #expect(core.shelves.fontSetObserver != nil)
         BarFont.cache.faces["Menlo"] = nil
         BarFont.cache.missing.insert("Menlo")
         core.updateBars()
@@ -115,7 +115,7 @@ struct BarFontIssueTests {
         )
         #expect(!hasFontIssue(core))
         core.retireFontSet()
-        #expect(core.appBars.fontSetObserver == nil)
+        #expect(core.shelves.fontSetObserver == nil)
         BarFont.cache.missing.insert("Menlo")
         BarFont.cache.faces["Menlo"] = nil
         NotificationCenter.default.post(

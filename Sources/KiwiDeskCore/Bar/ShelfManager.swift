@@ -48,6 +48,11 @@ final class ShelfManager {
     }
 
     private var overlays: [Key: ShelfOverlay] = [:]
+    /// The Reduce transparency observer `KiwiCore` wires in
+    /// `start()` for the whole shelf (#1374, #4018).
+    var transparencyObserver: NSObjectProtocol?
+    /// The font-set observer (#1681), wired the same way.
+    var fontSetObserver: NSObjectProtocol?
     /// Each hiding shelf's reveal and its handle (#761).
     let reveal = ShelfRevealer()
     let handles = ShelfHandles()
