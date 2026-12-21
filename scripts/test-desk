@@ -129,6 +129,7 @@ reap_subjects() {  # stop root $1's subjects; never dies, so `down`
     [ -z "$(subjects "$1")" ] && return 0
     echo "test-desk: subjects still running:" \
         "$(subjects "$1" | tr '\n' ' ')" >&2
+    return 1
 }
 
 untracked() {  # of window ids $@, those the desk's get_state lacks
@@ -216,7 +217,7 @@ down)
     stop on_root "$ROOT"
     # Every subject started from the root, even one a `windows` that
     # died halfway never recorded (#4203); nothing else.
-    reap_subjects "$ROOT"
+    reap_subjects "$ROOT"; left=$?
     PREV="$(get prev)"
     defaults delete "$SUITE" >/dev/null 2>&1
     rm -f "$HOME/Library/Preferences/$SUITE.plist"
@@ -237,6 +238,7 @@ down)
         [ -n "$back" ] || die "$PREV did not start; open it by hand"
         echo "running: $PREV"
     fi
+    exit "$left"
     ;;
 regen)
     cd "$HERE" && KIWIDESK_REGEN_TEST_DESK=1 scripts/gate-lock \

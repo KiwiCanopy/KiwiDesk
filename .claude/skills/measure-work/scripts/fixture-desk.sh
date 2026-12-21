@@ -267,7 +267,9 @@ down)
     done
     ln -sfn "$(get link)" "$LINK"
     echo "config link: $(readlink "$LINK")"
-    [ -n "$PREV" ] && launch "$PREV" && echo "running: $PREV"
+    if [ -n "$PREV" ]; then
+        launch "$PREV" && echo "running: $PREV" || left=1
+    fi
     exit "$left"
     ;;
 *)

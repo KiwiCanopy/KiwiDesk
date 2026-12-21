@@ -1093,8 +1093,10 @@ started** (#4203): `scripts/test-desk` and `fixture-desk.sh` open
 the subject `scripts/desk-subject` builds under their own root (the
 fixture also its own VS Code on a throwaway profile), never one of
 the owner's apps or AppleScript, and stop processes by their path
-under that root (`TestDeskScriptTests` ▸ `drivesNoOwnerApp`,
-`ExecTestsTestDeskWindows`).
+under that root (`TestDeskScriptTests` ▸ `drivesNoOwnerApp`;
+test-desk's stop, `ExecTestsTestDeskWindows` ▸
+`silentSubjectStopped` and `otherRootIsLeft`; fixture-desk's stop is
+checked on the device run only).
 
 Window geometry can be sampled without any screen-recording
 grant: `CGWindowListCopyWindowInfo` returns frames for every
