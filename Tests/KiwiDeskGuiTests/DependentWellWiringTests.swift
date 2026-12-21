@@ -92,6 +92,29 @@ struct DependentWellWiringTests {
         )
     }
 
+    @Test("the plate stays while the rows grey")
+    func plateOutsideTheGrey() throws {
+        let well = try Self.squashed("Components/Common/DependentWell.swift")
+        #expect(
+            well.contains(
+                "rows.modifier(GreyOut(active:greyed,help:help))"
+                    + ".wellInterior()"
+                    + ".frame(maxWidth:.infinity,alignment:.leading)"
+                    + ".background(plate)"
+            )
+        )
+        #expect(!well.contains(".background(plate).modifier(GreyOut"))
+    }
+
+    @Test("override chrome narrows the column it inherits")
+    func overrideNarrowsRelatively() throws {
+        let chrome = try Self.squashed(
+            "Components/SpaceOverrides/OverrideControls.swift"
+        )
+        let relative = "overrideLabelColumn(in:labelColumn)"
+        #expect(chrome.components(separatedBy: relative).count == 3)
+    }
+
     @Test("an auto toggle's rows sit in a well")
     func autoGatedGroupDrawsAWell() throws {
         let group = try Self.squashed("Components/Common/AutoGatedGroup.swift")

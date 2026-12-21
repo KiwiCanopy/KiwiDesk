@@ -18,6 +18,7 @@ struct DependentWellAxisTests {
     /// Where each test control drew, in the host's coordinates.
     private final class Probe {
         var x: [String: CGFloat] = [:]
+        var label: [String: CGFloat] = [:]
     }
 
     /// The one hang guard: a spin exits the moment its state holds,
@@ -34,6 +35,11 @@ struct DependentWellAxisTests {
     private func row(_ id: String, _ probe: Probe) -> some View {
         SettingsRowShape {
             Text(verbatim: id)
+                .onGeometryChange(for: CGFloat.self) {
+                    $0.frame(in: .named("host")).minX
+                } action: {
+                    probe.label[id] = $0
+                }
         } control: {
             Color.clear
                 .frame(width: 40, height: 12)
@@ -61,7 +67,7 @@ struct DependentWellAxisTests {
         let host = NSHostingView(rootView: rooted)
         window.contentView = host
         host.layoutSubtreeIfNeeded()
-        spin { probe.x.count == 3 }
+        spin { probe.x.count == 3 && probe.label.count == 3 }
     }
 
     @Test("a control in a well starts where one outside does")
@@ -86,6 +92,14 @@ struct DependentWellAxisTests {
         #expect(flat >= SettingsMetrics.labelColumn)
         #expect(abs(well - flat) < 0.5, "well \(well) vs \(flat)")
         #expect(abs(nested - flat) < 0.5, "nested \(nested) vs \(flat)")
+        // The control alone cannot tell a nested well that pads and
+        // narrows again from one that does neither; the label can.
+        let flatLabel = try #require(probe.label["flat"])
+        let wellLabel = try #require(probe.label["well"])
+        let nestedLabel = try #require(probe.label["nested"])
+        let inset = SettingsMetrics.dependentWellInset
+        #expect(abs(wellLabel - flatLabel - inset) < 0.5)
+        #expect(abs(nestedLabel - wellLabel) < 0.5, "nested pads again")
     }
 
     @Test("a well narrows the column by its padding")
