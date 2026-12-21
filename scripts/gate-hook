@@ -9,8 +9,10 @@ wrapper (`gate-lock bash -c '<original>'`), so a pipeline keeps
 its exit code and `cd x && swift test` locks the test rather
 than the `cd`; a leading `KIWIDESK_GATE_WAIT=<seconds>` moves in
 front of the wrapper, and a command that is more than one step
-is told it queues whole. Anything else, or a command already naming
-gate-lock, prints nothing and passes through unchanged.
+is told it queues whole. A heredoc body is text the command
+writes, never a step, unless a shell reads it (#4175). Anything
+else, or a command already naming gate-lock, prints nothing and
+passes through unchanged.
 
 A git command that discards uncommitted work is snapshotted
 first by `discard_guard`, beside this file; a command that RUNS a
@@ -73,6 +75,93 @@ NO_EFFECT = (
 )
 
 
+# A shell reading a heredoc runs its body, so that body stays a step.
+# Matched anywhere, never by command position, so no prefix (`nice`,
+# `env`, `xargs`, `if`) hides one: a shell's name (`| bash`, `$SHELL`),
+# `source` or `eval`, a relative path (`./r.sh`) that is no redirect
+# target, or a `.` given an operand (`. r.sh`, never `git add .`).
+SHELLS = {
+    "bash", "sh", "zsh", "dash", "ksh", "fish", "csh", "tcsh", "ssh",
+    "SHELL", "source", "eval",
+}
+REDIRECT_TARGET = re.compile(r"[<>]+&?[ \t]*[^\s;&|()<>]+")
+DOT_SOURCE = re.compile(r"(?<![^\s;&|(){}])\.[ \t]+(?!-)[^\s;&|()]")
+
+
+def runs_a_body(text: str) -> bool:
+    """Whether the command outside its heredoc bodies may run one."""
+    text = REDIRECT_TARGET.sub(" ", text)
+    words = re.split(r"[\s;&|(){}<>\"'`$]+", text)
+    return (
+        any(os.path.basename(w) in SHELLS for w in words)
+        or any(w.startswith(("./", "../")) for w in words)
+        or DOT_SOURCE.search(text) is not None
+    )
+
+
+def heredoc_openers(line: str) -> list:
+    """The line's heredocs as (delimiter, strips tabs), read with the
+    shell's own quoting and comments. None on a line that does not
+    lex; a quote left open by `"$(cat <<'E'` is read from its `$(`."""
+    texts = [line]
+    if "$(" in line:
+        texts.append(line[line.rfind("$(") + 2:])
+    tokens = None
+    for text in texts:
+        try:
+            lexer = shlex.shlex(text, posix=True, punctuation_chars=True)
+            lexer.whitespace_split = True
+            tokens = list(lexer)
+            break
+        except ValueError:
+            continue
+    if tokens is None:
+        return []
+    found = []
+    for i, token in enumerate(tokens[:-1]):
+        if token != "<<":
+            continue
+        rest = tokens[i + 1:]
+        tabs = rest[0].startswith("-")
+        delimiter = rest[0][1:] if tabs else rest[0]
+        if not delimiter and len(rest) > 1:
+            delimiter = rest[1]
+        if delimiter:
+            found.append((delimiter, tabs))
+    return found
+
+
+def without_heredoc_bodies(command: str) -> str:
+    """The command with every closed heredoc body blanked, so a step
+    named in text a command WRITES is not one it runs (#4175).
+    Trade: a missed opener queues, a body that never closes is kept,
+    so a false opener (`$((1<<2))`) hides nothing, and a command that
+    may run a body (`runs_a_body`) keeps them all. That costs a queue
+    on any relative path or shell word outside the bodies (`cd ../x`,
+    a commit title naming bash). A script run by an absolute or bare
+    path, or by another interpreter, is not seen."""
+    lines = command.split("\n")
+    kept = list(lines)
+    i = 0
+    while i < len(lines):
+        opened = heredoc_openers(lines[i])
+        pending = list(opened)
+        j = i + 1
+        while pending and j < len(lines):
+            delimiter, tabs = pending[0]
+            if (lines[j].lstrip("\t") if tabs else lines[j]) == delimiter:
+                pending.pop(0)
+            j += 1
+        if opened and not pending:
+            kept[i + 1:j] = [""] * (j - i - 1)
+            i = j
+        else:
+            i += 1
+    if runs_a_body("\n".join(kept)):
+        return command
+    return "\n".join(kept)
+
+
 def single_step(command: str) -> bool:
     """One simple command: no chain, pipe, subshell, heredoc or
     second line outside quotes. A redirect stays one step."""
@@ -126,7 +215,8 @@ def main() -> int:
         note = snapshot(command, cwd)
     except Exception:  # never let the net break the gate queue
         note = None
-    if "gate-lock" in command or not HEAVY.search(command):
+    runs = without_heredoc_bodies(command)
+    if "gate-lock" in runs or not HEAVY.search(runs):
         if note:
             json.dump({"systemMessage": note}, sys.stdout)
         return 0
@@ -155,7 +245,7 @@ def main() -> int:
     notes = [note] if note else []
     if not single_step(command):
         notes.append(WHOLE)
-    if SETS_WAIT.search(command):
+    if SETS_WAIT.search(without_heredoc_bodies(command)):
         notes.append(NO_EFFECT)
     if notes:
         result["systemMessage"] = "\n".join(notes)
