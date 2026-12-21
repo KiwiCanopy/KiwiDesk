@@ -15,6 +15,8 @@ enum SequenceKeyEdit {
     /// as the recorder stores it; nil where a key does not parse.
     static func path(_ value: JSONValue?) -> [String]? {
         let parts: [String]
+        // A JSON list's text reads as that list, never as `w,h`.
+        let value = value?.arrayValue.map(JSONValue.array) ?? value
         switch value {
         case .string(let text):
             let trimmed = text.trimmingCharacters(in: .whitespaces)

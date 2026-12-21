@@ -136,7 +136,7 @@ extension KiwiCore {
         of args: [JSONValue]
     ) -> (width: Int, height: Int) {
         let whole = ScreenShares.whole
-        if case .array(let list)? = args.first, args.count == 1 {
+        if let list = args.first?.arrayValue, args.count == 1 {
             var width = 0
             var height = 0
             for case .object(let fields) in list {
@@ -230,7 +230,7 @@ extension KiwiCore {
             after: previous
         )
         guard let first = args.first else { return .split(whole) }
-        if case .array(let list) = first, args.count == 1 {
+        if let list = first.arrayValue, args.count == 1 {
             return Self.rectSplit(list, after: previous)
         }
         guard let raw = first.stringValue,

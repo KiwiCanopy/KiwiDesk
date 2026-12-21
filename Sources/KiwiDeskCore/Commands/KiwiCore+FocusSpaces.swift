@@ -3,15 +3,15 @@ import Foundation
 /// `focus_spaces`: shows several Spaces, one per area, in one
 /// switch (#3821 ruling 7).
 extension KiwiCore {
-    /// From Lua, `args[0]` lists the Spaces as one table and
-    /// `args[1]` optionally names the one that takes the focus; from
-    /// the CLI, every argument is a Space. Without a named focus the
+    /// `args[0]` lists the Spaces as one table, or its JSON, and
+    /// `args[1]` optionally names the one that takes the focus;
+    /// otherwise every argument is a Space. Without a named focus the
     /// focus stays in its area (#3821 ruling 6): the listed Space
     /// there takes it, and with none listed there it stays put.
     func focusSpaces(_ args: [JSONValue]) -> CommandResponse {
         let list: [JSONValue]
         var named: JSONValue?
-        if case .array(let table)? = args.first {
+        if let table = args.first?.arrayValue {
             guard args.count <= 2 else {
                 return .fail(
                     "expected a list of space ids and an optional focus"

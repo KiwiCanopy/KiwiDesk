@@ -70,7 +70,7 @@ extension KiwiCore {
             return .fail("expected a command")
         }
         let given: [JSONValue]
-        if args.count == 3, case .array(let list) = args[2] {
+        if args.count == 3, let list = args[2].arrayValue {
             given = list
         } else {
             given = Array(args.dropFirst(2))
