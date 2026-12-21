@@ -80,8 +80,9 @@ func runPythonScript(
 }
 
 /// `environment`, or this process's, as a script's child gets it:
-/// temp files in the run's root or its `scratch` folder (#2518),
-/// and never a developer's exported test desk (#3121).
+/// temp files in `scratch` (a folder inside the run's root) or the
+/// run's root, whatever `environment` says (#2518), and never a
+/// developer's exported test desk (#3121).
 func scriptChildEnvironment(
     _ environment: [String: String]? = nil,
     scratch: URL? = nil
