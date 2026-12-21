@@ -24,7 +24,7 @@ struct AreaDesktopMemoryTests {
             frame: CGRect(x: 100, y: 0, width: 3440, height: 1440)
         )
         connectAuthority(core, [authorityDisplay(1, "A"), wide])
-        pinTwoDisplays()
+        pinTwoDisplays(core)
         if let split = ScreenSplit.whole(width: 3440, height: 1440)
             .splitting(0, .sideBySide)
         {

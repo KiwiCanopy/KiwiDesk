@@ -96,12 +96,12 @@ func authorityTopology(
 }
 
 /// Pins every machine read a two-display fixture can reach: which
-/// display is main and how a `DisplayID` maps to a SkyLight UUID.
-/// The user-space verdict is the core's own (#4056).
+/// display is main, and how `core` maps a `DisplayID` to a SkyLight
+/// UUID (#4171). The user-space verdict is the core's own (#4056).
 @MainActor
-func pinTwoDisplays() {
+func pinTwoDisplays(_ core: KiwiCore) {
     NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
-    NativeSpaces.displayUUIDOverride = { id in
+    core.desktopMemory.readDisplayUUID = { id in
         id == DisplayID(1) ? "UUID-A" : "UUID-B"
     }
 }
@@ -114,7 +114,6 @@ func resetAuthorityOverrides() {
     NativeSpaces.currentSpaceOverride = nil
     NativeSpaces.spacesOverride = nil
     NativeSpaces.mainDisplayUUIDOverride = nil
-    NativeSpaces.displayUUIDOverride = nil
 }
 
 /// A snapshot over the pinned topology, for the readers that take

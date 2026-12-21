@@ -3,25 +3,24 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// The display-UUID read both `makeTestCore` twins pin (#3442) still
-/// answers a suite's stated override over its per-process memo. The
-/// active-Space pin answers true, which cannot red on a host
+/// The display-UUID read both `makeTestCore` twins pin (#3442) is
+/// each core's own: a suite pins it on its core, never process-wide
+/// (#4171). The active-Space pin answers true, which cannot red on a host
 /// sitting on a user Desktop; `SpaceReadSeamGuardTests`
 /// holds its text, and a test pins the verdict on its own core
 /// (#4156).
 @Suite("Test-core display-UUID and topology pins")
 @MainActor
 struct TestCoreSpaceReadPinTests {
-    @Test("a stated display-UUID override answers through the pin")
-    func displayUUIDTakesTheOverride() {
-        let core = makeTestCore()
-        // A display no host holds, read once first so the memo holds
-        // it: the override must still beat the memoized answer.
+    @Test("a core's display-UUID pin answers its own reads alone")
+    func displayUUIDPinStaysOnItsCore() {
+        let pinned = makeTestCore()
+        let other = makeTestCore()
+        // A display no host holds: only the pin can name it.
         let display = DisplayID(903_442)
-        #expect(core.desktopMemory.readDisplayUUID(display) == nil)
-        NativeSpaces.displayUUIDOverride = { _ in "UUID-PIN" }
-        defer { NativeSpaces.displayUUIDOverride = nil }
-        #expect(core.desktopMemory.readDisplayUUID(display) == "UUID-PIN")
+        pinned.desktopMemory.readDisplayUUID = { _ in "UUID-PIN" }
+        #expect(pinned.desktopMemory.readDisplayUUID(display) == "UUID-PIN")
+        #expect(other.desktopMemory.readDisplayUUID(display) == nil)
     }
 
     /// A topology pinned on one core answers that core's reading,

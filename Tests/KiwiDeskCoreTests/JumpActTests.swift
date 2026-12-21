@@ -19,8 +19,8 @@ struct JumpActTests {
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        pinTwoDisplays()
         let core = makeTestCore()
+        pinTwoDisplays(core)
         core.state.workspaces.ensureSpace(SpaceID("1"))
         core.state.workspaces.activate("1")
         let window = ManagedWindow(

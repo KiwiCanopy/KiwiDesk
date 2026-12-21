@@ -215,7 +215,7 @@ extension FullscreenStandDownTests {
             resetAuthorityOverrides()
         }
         let core = try #require(makeShelfCore(frame: screen))
-        NativeSpaces.displayUUIDOverride = { _ in "UUID-A" }
+        core.desktopMemory.readDisplayUUID = { _ in "UUID-A" }
         NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
         NativeSpaces.spacesOverride = [10, 11].map {
             NativeSpace(id: $0, displayUUID: "UUID-A", isCurrent: $0 == 11)

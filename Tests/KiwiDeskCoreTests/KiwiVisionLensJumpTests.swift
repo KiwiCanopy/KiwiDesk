@@ -15,8 +15,8 @@ struct KiwiVisionLensJumpTests {
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        pinTwoDisplays()
         let core = makeTestCore()
+        pinTwoDisplays(core)
         core.eventLoop.runningApplications = { [] }
         core.eventLoop.ownKeyWindow = { nil }
         core.state.workspaces.ensureSpace("1")

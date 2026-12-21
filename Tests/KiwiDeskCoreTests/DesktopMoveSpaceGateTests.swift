@@ -74,9 +74,9 @@ struct DesktopMoveSpaceGateTests {
             secondaryCurrent: 20
         )
         NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         WMBridge.classResolverOverride = { bridgeClasses[$0] }
         let core = makeTestCore()
+        pinTwoDisplays(core)
         core.state.apply(
             .windowCreated(
                 ManagedWindow(id: window, pid: 1, appName: "App")

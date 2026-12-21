@@ -25,11 +25,12 @@ struct OpenInBackgroundDesktopTests {
             secondaryCurrent: 20
         )
         NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         WMBridge.classResolverOverride = {
             bridge ? desktopVerbBridgeClasses[$0] : nil
         }
-        return F.makeCore()
+        let made = F.makeCore()
+        pinTwoDisplays(made.0)
+        return made
     }
 
     private func teardown() {
