@@ -3,7 +3,7 @@ import AppKit
 /// Where an overlay panel that follows a window sits, and how it
 /// gets there (#1956, #2531): a move that keeps the panel's size
 /// goes through SkyLight, without the fence an AppKit `setFrame`
-/// ties to the next commit (borders.md).
+/// ties to the next commit (borders-ring-panel.md).
 @MainActor
 final class PanelPlacement {
     /// Moves a panel's window to a top-left origin; false means

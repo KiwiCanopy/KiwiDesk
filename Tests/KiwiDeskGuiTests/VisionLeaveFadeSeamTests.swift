@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// The leave fade's order against the plate's (#2417, borders.md ▸
+/// The leave fade's order against the plate's (#2417, borders-vision.md ▸
 /// KiwiVision): `sync` starts the fade through the one
 /// `fadeLeaving` before it orders the plate, and `fadeLeaving`
 /// commits the fade's masks first — or the order lands ahead of the

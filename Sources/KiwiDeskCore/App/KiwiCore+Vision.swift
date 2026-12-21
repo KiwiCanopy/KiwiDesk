@@ -5,7 +5,7 @@ import AppKit
 /// triggers — `updateBorders` ends in `updateVision` — so a focus
 /// change, a retile and an own key window re-stack it with the
 /// ring, and the target's WindowServer reorder event re-stacks it
-/// once the ring has re-ordered (borders.md ▸ KiwiVision).
+/// once the ring has re-ordered (borders-vision.md ▸ KiwiVision).
 extension KiwiCore {
     /// Whether KiwiVision is on.
     public var kiwiVisionIsOn: Bool { vision.isOn }

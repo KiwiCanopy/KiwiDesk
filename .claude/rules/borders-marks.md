@@ -61,7 +61,8 @@ its margin at neither end. `SizeLimitPillPopTests` and
 `StickyMarkPopTests` (which reads the transforms the expand
 actually added) hold the two cues; a third owes the same clause,
 and review is what notices one — no scan finds a new pop. The
-principle is the moving ring's room (#1937, above) one level
+principle is the moving ring's room (#1937,
+[borders-ring-panel.md](borders-ring-panel.md)) one level
 down: a surface that changes size while it moves takes its room
 once and moves inside it.
 

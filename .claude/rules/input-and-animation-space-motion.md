@@ -93,8 +93,8 @@ family's shared rules and its index.
   instead of the window below it (`SpaceSlideBurstTests` and
   `BriefPocketPanelGlassTests` ▸ `panelLeavesWithThePlay`; a new
   overlay's is review's). One that must stand takes the plate's
-  child-window shape ([borders.md](borders.md)). A ring is window-sized and goes dormant
-  instead, which is [borders.md](borders.md)'s.
+  child-window shape ([borders-vision.md](borders-vision.md)). A ring is window-sized and goes dormant
+  instead, which is [borders-ring-panel.md](borders-ring-panel.md)'s.
 - **Pocketing's motion is DRAWN too, and its window moves once
   (#2680).** `BriefPocketOverlay` draws the brief pocket and the
   app-icon plate that flies to it over the windows; the window

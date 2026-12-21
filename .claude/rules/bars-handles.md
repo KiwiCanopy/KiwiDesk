@@ -77,7 +77,7 @@ and its index.
   monitors miss
   KiwiDesk's own panels while another app is active; a moved point
   delivered twice is harmless, the entry setting its fill once. How
-  the pocket reads its fill is [borders.md](borders.md)'s ▸ the
+  the pocket reads its fill is [borders-pocket.md](borders-pocket.md)'s ▸ the
   pocket's handle. **Ink a
   handle and the pocket's tab through `ShelfHandleSpec`'s one
   `restColor`, `fillColor` and `hairlineColor`** — over the one

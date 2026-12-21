@@ -14,8 +14,9 @@ family's shared rules and its index.
 
 One plate per screen dims everything below the focused window. It
 is an AppKit `.transient` panel joining every Desktop, ordered
-only through AppKit, so the `.transient` and #1962 sections above
-bind it too (`StickyOverlaySpanTests` ▸ `plateJoinsAllSpaces`).
+only through AppKit, so the `.transient` section
+([borders.md](borders.md)) and the #1962 one
+([borders-ring-panel.md](borders-ring-panel.md)) bind it too (`StickyOverlaySpanTests` ▸ `plateJoinsAllSpaces`).
 Obligations:
 
 - **Stack the plate under the target's ring where the ring draws

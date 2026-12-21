@@ -265,7 +265,7 @@ public struct EffectiveSizeBound: Sendable, Equatable {
 /// self-corrects at settle; geometry stays confirmed-only),
 /// consumed by
 /// `FollowSource.renderFrame`, whose signature is what drags
-/// both overlay managers through any change (borders.md).
+/// both overlay managers through any change (borders-ring.md).
 public struct SizePin: Sendable, Equatable {
     public var width: CGFloat?
     public var height: CGFloat?

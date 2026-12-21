@@ -41,7 +41,7 @@ row** there.
 
 A new navigation model, or a new caller of one, also threads a
 KiwiVision lens's skip; the obligation is
-[borders.md](borders.md)'s ▸ "A step KiwiDesk's own navigation
+[borders-vision.md](borders-vision.md)'s ▸ "A step KiwiDesk's own navigation
 takes".
 
 **A geometric step settles a tie through `navigationTie`

@@ -31,7 +31,7 @@ second cancel the other:
   matching unhide; this pass's re-stack of every ring is what
   un-hides it, since a steady `sync` orders only a ring
   `needsOrder` flags (#1925). Landing mid-flight is safe *because* geometry
-  stands down above — precisely, and only, for a window **our own
+  stands down ([borders-ring.md](borders-ring.md)'s frame writers) — precisely, and only, for a window **our own
   animation** is driving. It still re-reads state for every other
   ring, exactly as the `updateBorders()` at the end of each
   `retile()` does, and that includes the residual named below: a
@@ -117,7 +117,7 @@ these:
   it MOVES the ring is `BorderStackingTests` ▸
   `reorderMovesTheRing`, which reads the stack back. This orders
   the AppKit panel and draws nothing: the `.transient` section
-  below still binds. A sticky mark stacks under the same rule —
+  ([borders.md](borders.md)) still binds. A sticky mark stacks under the same rule —
   `sync`'s `ordersOverlay` gate and the reorder events'
   `reassert`, a carry owing its mark a stack — and a new caller of
   its `order()` owes its ruling in the census's mark clause (#2026,
@@ -234,7 +234,7 @@ these:
 - **The reveal fades through `BarMotion.opacityFade`, handed the
   manager's `reduceMotion` read**, so Reduce Motion cuts it in —
   stated, not guarded, as the section on a cue's Reduce Motion
-  read below says of every cue. Both `makeTestCore` twins pin the
+  read ([borders.md](borders.md)) says of every cue. Both `makeTestCore` twins pin the
   hold's clock, timer and that read.
 
 ## A state change holds its window's ring until it lands (#2676)

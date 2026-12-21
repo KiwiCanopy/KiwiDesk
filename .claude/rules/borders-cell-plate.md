@@ -43,7 +43,7 @@ opening and the plate-motion hold; it does not load under
   `holdRingThroughLanding` until the window shows, never on the
   cell the plate grows out of.
 - **Its motion names its Reduce Motion read at its own site**,
-  as every cue's does (below); the file is a ruled entry in
+  as every cue's does ([borders.md](borders.md)); the file is a ruled entry in
   `BarMotionSeamTests`' `allowed` map.
 - **A plate moving cells in a relayout rides the windows' spring,
   never a curve or duration of its own** (#4069): take the spring
@@ -57,7 +57,7 @@ opening and the plate-motion hold; it does not load under
   (`SizeStep`), so under a size rate a plate edge may still part
   from a neighbour's. Its panel resizes through AppKit each tick,
   as its eased slide did; it is no follower, so the SkyLight move
-  above does not bind it (`CellPlateSlidesTests`,
+  ([borders-ring-panel.md](borders-ring-panel.md)) does not bind it (`CellPlateSlidesTests`,
   `CellPlateWiringNeedleTests` ▸ `movedPlateSlides`,
   `placeDropsTheSlide`, `windowsRideTheSharedSpring`).
 - **Its panels order in nowhere in a `makeTestCore` twin**

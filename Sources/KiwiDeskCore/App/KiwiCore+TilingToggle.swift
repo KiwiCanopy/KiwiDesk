@@ -172,7 +172,7 @@ extension KiwiCore {
 
     /// Whether the active Space has tiling off and the profile hides
     /// its rings — `desiredBorderSpecs`' one tiling-off read
-    /// (borders.md).
+    /// (borders-ring.md).
     func tilingOffHidesRings(on space: SpaceID) -> Bool {
         tiler.settings.tiling.offHidesBorders(
             base: appWide.tilingOffHidesBorders

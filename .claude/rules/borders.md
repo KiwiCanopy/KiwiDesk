@@ -1,7 +1,7 @@
 ---
 paths:
   - "Sources/KiwiDeskCore/Borders/**"
-  # The settle passes below are driven from App/, not Borders/ —
+  # The settle passes (borders-ring-panel.md) are driven from App/, not Borders/ —
   # scoping this file to Borders/ alone would mean it never loads
   # for the exact file where someone would re-merge the two keys.
   - "Sources/KiwiDeskCore/App/KiwiCore+Borders.swift"
@@ -25,7 +25,7 @@ paths:
   # The marks' panel move is wired once here (#2531).
   - "Sources/KiwiDeskCore/App/KiwiCore+Bootstrap.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+OverlayLeads.swift"
-  # The window stroke below is derived and stored beside the drag
+  # The window stroke (borders-ring.md) is derived and stored beside the drag
   # markers, where a per-stroke store would be re-added.
   - "Sources/KiwiDeskCore/Tiling/WindowStroke.swift"
   - "Sources/KiwiDeskCore/Tiling/DragVisual.swift"
@@ -37,10 +37,13 @@ paths:
 
 # Focus ring & sticky mark overlays
 
-Canonical for this subsystem (AGENTS.md §5 indexes it). Two
+Canonical for this subsystem (AGENTS.md §5 indexes it), as a
+family: this file holds the rules that bind every overlay edit, and
+each sibling in the index below holds one topic and loads only for
+the files its `paths:` name. Two
 overlay families — the focus ring (#278) and the sticky mark
 (#414) — track the same windows through the channels the
-table below lists,
+table in [borders-ring.md](borders-ring.md) lists,
 so they share their decisions rather than mirroring them.
 
 A new `BorderStyle` field owes a look ruling (#1739) — styling
@@ -177,3 +180,21 @@ the very drift the fallback path exists to expose. The startup log
 line names the lever, so a QA run cannot mistake it for a real
 WindowServer failure. Device QA procedure is in
 [tests.md](tests.md).
+
+## Which file owns this door
+
+Read the sibling before you add or change a door of its kind. A
+sibling loads only for a file its `paths:` match. A new file may
+match none, or only some of those that bind it, and so may an
+existing file that starts doing what a sibling governs. Find every
+row its doors fall under, and add the file to each sibling's
+`paths:` that misses it in the same change.
+
+| File | Read it before you touch |
+|---|---|
+| [ring](borders-ring.md) | the frame an overlay renders and its writers, a ring slot, tiling off, the own-key-window seam, the ring's drawing, the sheen, a window stroke |
+| [ring-panel](borders-ring-panel.md) | how a ring's panel is ordered, moved, sized, held and settled: the settle passes, an instant lead, the switch path, the arrival after a switch, a state change's hold, a suppressed echo; a sticky mark's stacking |
+| [marks](borders-marks.md) | the sticky and overflow marks, a cue's pop room, the refusal pill, a symbol name reaching AppKit, a state's colour |
+| [cell-plate](borders-cell-plate.md) | the cell plate, its opening, slide and stand-in |
+| [pocket](borders-pocket.md) | the pocket plate, its handle, drop and place, riding the bar pass |
+| [vision](borders-vision.md) | KiwiVision's plate, its ordering, fades, mask, lenses and blur |
