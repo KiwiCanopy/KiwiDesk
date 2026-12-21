@@ -64,7 +64,7 @@ struct CLIPathArgumentsTests {
                 "Sources/KiwiDesk/AppDelegate.swift"
             )
         )
-        #expect(app.contains("core.onSetupRestored = {"))
-        #expect(app.contains("reloadAfterRestore()"))
+        #expect(app.contains("core.onSetupReplaced = {"))
+        #expect(app.contains("reloadReplacedSetup()"))
     }
 }

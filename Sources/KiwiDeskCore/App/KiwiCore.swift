@@ -319,8 +319,8 @@ public final class KiwiCore {
     public var onLookLibraryChanged: @MainActor () -> Void = {}
     /// An outside rule or shortcut write (#1685): a draft adopts it.
     public var onRulesKept: @MainActor () -> Void = {}
-    /// `restore_setup` replaced the files (#2517): Settings re-reads.
-    public var onSetupRestored: @MainActor () -> Void = {}
+    /// A restore or reset replaced the files: Settings re-reads.
+    public var onSetupReplaced: @MainActor () -> Void = {}
 
     /// The UI-bridge verbs' GUI hooks (#330, #678 item 18), argued
     /// as a bundle in `KiwiCore+LuaAPI`, the `openOrFocus` shape.

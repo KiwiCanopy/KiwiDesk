@@ -68,6 +68,7 @@ struct DesktopShortcutSeamTests {
                 "core.sync.makeWatch = { _, _ in nil }",
                 "core.sync.watchRequired = false",
                 "core.sync.storedFolder = { nil }",
+                "core.sync.storeFollows = { _ in }",
                 "core.sync.trash = { try FileManager.default"
                     + ".removeItem(at: $0) }",
             ].map { ($0, tree, "TestCore.swift") }

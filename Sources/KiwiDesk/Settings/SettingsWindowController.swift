@@ -203,8 +203,9 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         model.screensSettled()
     }
 
-    /// Re-reads a setup `restore_setup` replaced (#2517).
-    func reloadAfterRestore() {
+    /// Re-reads a setup `restore_setup` or `reset_all_settings`
+    /// replaced (#2517, #4186).
+    func reloadReplacedSetup() {
         model.reload()
     }
 
