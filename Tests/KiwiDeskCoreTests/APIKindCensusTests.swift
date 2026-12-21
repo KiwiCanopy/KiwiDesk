@@ -49,6 +49,8 @@ struct APIKindCensusTests {
         "look.show_picker": "opens a panel",
         "restore_setup": "replaces the setup from a backup, as "
             + "load_profile replaces the arrangement (architect, #2610)",
+        "reset_all_settings": "replaces the setup with the defaults, "
+            + "as restore_setup replaces it from a backup (#4186)",
     ]
 
     @Test("the name reads the kind")

@@ -64,7 +64,15 @@ struct CLIPathArgumentsTests {
                 "Sources/KiwiDesk/AppDelegate.swift"
             )
         )
-        #expect(app.contains("core.onSetupRestored = {"))
-        #expect(app.contains("reloadAfterRestore()"))
+        #expect(app.contains("core.onSetupReplaced = {"))
+        #expect(app.contains("reloadReplacedSetup()"))
+        // The hook's target re-reads, or the wiring reloads nothing.
+        let reload = try SourceScan.functionBody(
+            of: "reloadReplacedSetup",
+            in: "SettingsWindowController.swift",
+            under: "Settings",
+            root: "Sources/KiwiDesk"
+        )
+        #expect(reload.contains("model.reload()"))
     }
 }

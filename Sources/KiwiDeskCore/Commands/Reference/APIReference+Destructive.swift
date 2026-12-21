@@ -55,6 +55,11 @@ extension APIReference {
         KiwiCore.restoreSetupCommand,
         // Overwrites whatever file is at the path it is given.
         KiwiCore.exportSetupCommand,
+        // Replaces every setting and profile; the Trash keeps the
+        // old files (#4186).
+        KiwiCore.resetAllSettingsCommand,
+        // The saved arrangement is gone; nothing rebuilds it (#4186).
+        KiwiCore.discardSavedArrangementCommand,
         // A shortcut can do anything, a file's deletion included
         // (#3526).
         "run_shortcut",

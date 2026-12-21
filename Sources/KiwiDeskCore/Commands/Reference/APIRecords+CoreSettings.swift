@@ -105,6 +105,14 @@ extension APIReference {
             .text("path"),
             .text("flag", optional: true)
         ),
+        KiwiCore.resetAllSettingsCommand: APIRecord(
+            "Resets every setting, as Settings' Reset All Settings does, "
+                + "and stops sync following."
+        ),
+        KiwiCore.discardSavedArrangementCommand: APIRecord(
+            "Forgets the saved window arrangement, as Settings' "
+                + "Discard Saved Window Arrangement does."
+        ),
         "set_space_transition": APIRecord(
             "Sets how a Space switch other than the scroll step shows "
                 + "itself.",

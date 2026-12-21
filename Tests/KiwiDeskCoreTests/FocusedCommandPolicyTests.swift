@@ -151,6 +151,9 @@ struct FocusedCommandPolicyTests {
         // Write or read a backup file, touching no window (#2517).
         "export_setup",
         "restore_setup",
+        // Settings' resets, naming no window (#4186).
+        "reset_all_settings",
+        "discard_saved_arrangement",
         // Show or hide a hiding shelf, touching no window (#761).
         "space_bar.toggle_reveal",
         "app_bar.toggle_reveal",

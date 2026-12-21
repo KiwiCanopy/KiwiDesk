@@ -54,13 +54,21 @@ public final class SyncFollower {
     var storedFolder: @MainActor () -> URL? = {
         SyncFolderLocation.followed(in: AppDefaults.store)
     }
+    /// Writes the follow switch to the app's defaults, the one door a
+    /// reset turns it off through (#4186); a no-op in both
+    /// `makeTestCore` twins. Writes the domain
+    /// `SettingsModel.preferences` reads, so the two move together.
+    var storeFollows: @MainActor (Bool) -> Void = {
+        SyncFolderLocation.storeFollows($0, in: AppDefaults.store)
+    }
     /// Starts the live folder watch; pinned inert by both
     /// `makeTestCore` twins, whose suites run the pass directly.
     var makeWatch:
         @MainActor ([URL], @escaping @MainActor () -> Void) -> SyncWatching? =
             SyncWatch.live
-    /// Where a removed file goes — a sync's, and `restore_setup`'s
-    /// (#2517), Core's one Trash with no GUI to hand one; pinned to
+    /// Where a removed file goes — a sync's, `restore_setup`'s
+    /// (#2517) and `reset_all_settings`' (#4186), Core's one Trash
+    /// with no GUI to hand one; pinned to
     /// a delete by both twins, so no suite fills the Trash.
     var trash: (URL) throws -> Void = KiwiCore.moveToTrash
     /// Whether a watch that does not start is reported; off in both
