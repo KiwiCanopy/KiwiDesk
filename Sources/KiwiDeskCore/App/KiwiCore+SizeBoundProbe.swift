@@ -77,8 +77,8 @@ extension KiwiCore {
         }
     }
 
-    /// How often a probe re-arms behind in-flight writes before it
-    /// gives up: ~30 s of grace (#4139).
+    /// How often a probe re-arms behind unsettled writes before it
+    /// gives up, each re-arm at most one grace (#4139).
     static let sizeBoundProbeMaxRearms = 50
 
     /// Re-arms a probe whose read would overtake our own writes
@@ -98,10 +98,10 @@ extension KiwiCore {
             return
         }
         guard rearms < Self.sizeBoundProbeMaxRearms else {
-            // A hung app teaches nothing: a bound is learned.
+            // A hung app teaches nothing: no bound is assumed.
             onLog(
                 "size bound probe for window \(id.raw) gave up: "
-                    + "writes still in flight"
+                    + "its writes never settled for the grace"
             )
             return
         }

@@ -20,6 +20,7 @@ struct SizeBoundProbeFlightTests {
     @MainActor
     private final class Probe {
         var owed: [@MainActor () -> Void] = []
+        var delays: [TimeInterval] = []
         let count = OSAllocatedUnfairLock(initialState: 0)
         var reads: Int { count.withLock { $0 } }
         /// Runs what is owed now, leaving what those runs schedule.
@@ -49,7 +50,8 @@ struct SizeBoundProbeFlightTests {
         let target = try #require(
             core.tiler.calculatedFrames(state: core.state)[w]
         )
-        core.sizeBoundProbes.schedule = { _, work in
+        core.sizeBoundProbes.schedule = { delay, work in
+            probe.delays.append(delay)
             probe.owed.append(work)
         }
         let frame = answer(target)
@@ -130,6 +132,29 @@ struct SizeBoundProbeFlightTests {
         #expect(probe.reads == 0)
         #expect(probe.owed.count == 1)
         inFlight.end(w)
+        probe.drain()
+        #expect(probe.reads == 1)
+    }
+
+    /// The grace runs from the last write's return: a probe due
+    /// sooner re-arms for the rest of it, unread.
+    @Test("A probe waits out the grace past the last write")
+    func probeWaitsOutTheGrace() throws {
+        guard NSScreen.main != nil else { return }
+        let probe = Probe()
+        let (core, _) = try makeCore(probe: probe, answer: stale)
+        let now = OSAllocatedUnfairLock<TimeInterval>(initialState: 100)
+        let applier = core.tiler.applier
+        applier.clock = { now.withLock { $0 } }
+        core.retile()
+        core.scheduleSizeBoundProbe(w)
+        applier.recent.record(w, now: 100)
+        now.withLock { $0 = 100.2 }
+        probe.drain()
+        #expect(probe.reads == 0)
+        let rest = KiwiCore.sizeBoundProbeGraceSeconds - 0.2
+        #expect(abs((probe.delays.last ?? 0) - rest) < 0.001)
+        now.withLock { $0 = 100.7 }
         probe.drain()
         #expect(probe.reads == 1)
     }

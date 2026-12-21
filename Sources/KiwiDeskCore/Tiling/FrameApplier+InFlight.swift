@@ -18,8 +18,11 @@ final class FramesInFlight: Sendable {
     /// Inside the block, on every exit path.
     func end(_ id: WindowID) {
         counts.withLock {
-            let left = ($0[id] ?? 1) - 1
-            $0[id] = left > 0 ? left : nil
+            guard let count = $0[id] else {
+                assertionFailure("frame block \(id.raw) ended unbegun")
+                return
+            }
+            $0[id] = count > 1 ? count - 1 : nil
         }
     }
 

@@ -192,6 +192,28 @@ struct FrameApplierHeldTests {
         #expect(landings.owed.isEmpty)
     }
 
+    /// The write stays held across the reschedule's hop to main, so
+    /// it stays in flight for the settle probe throughout (#4139).
+    @Test("a rescheduled held write stays in flight")
+    func reheldWriteStaysInFlight() async {
+        let counts = OSAllocatedUnfairLock(initialState: Counts())
+        let landings = Landings()
+        let applier = makeApplier(counts, landings)
+        let first = landings.after(0.05)
+        applier.holdWrites([w], for: 0.05)
+        applier.applyInstant(w, frame, setSize: false)
+        let later = landings.after(0.2)
+        applier.holdWrites([w], for: 0.2)
+        landings.land(at: first)
+        #expect(applier.inFlight.isBusy(w), "across the hop")
+        for _ in 0..<500 where landings.owed.isEmpty {
+            await Task.yield()
+        }
+        #expect(applier.inFlight.isBusy(w), "behind the next landing")
+        landings.land(at: later)
+        #expect(!applier.inFlight.isBusy(w))
+    }
+
     /// The loop let go of the app before the landing: the write
     /// still leaves, and toggles nothing on an app no longer owned.
     @Test("a release after the app's retire toggles no EUI")
