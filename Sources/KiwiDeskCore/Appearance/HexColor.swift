@@ -8,6 +8,28 @@ public enum HexColor {
         public let green: Double
         public let blue: Double
         public let alpha: Double
+
+        public init(
+            red: Double,
+            green: Double,
+            blue: Double,
+            alpha: Double
+        ) {
+            self.red = red
+            self.green = green
+            self.blue = blue
+            self.alpha = alpha
+        }
+
+        /// `#RRGGBB`, or `#RRGGBBAA` when translucent or
+        /// `alwaysAlpha` — each component clamped to one byte
+        /// (#4018). `parse` reads it back.
+        public func hexString(alwaysAlpha: Bool = false) -> String {
+            let rgb = "#" + [red, green, blue].map(HexColor.byte).joined()
+            let a = HexColor.byte(alpha)
+            guard alwaysAlpha || a != "FF" else { return rgb }
+            return rgb + a
+        }
     }
 
     /// Parses "#RRGGBB" / "#RRGGBBAA" (case-insensitive, the

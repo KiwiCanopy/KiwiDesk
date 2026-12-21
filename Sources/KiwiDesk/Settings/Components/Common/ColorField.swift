@@ -36,21 +36,8 @@ struct HexColorField: View {
 
     /// Formats `NSColor` to `#RRGGBB` or `#RRGGBBAA` hex string.
     static func hexString(from color: NSColor) -> String {
-        let ns = color.usingColorSpace(.sRGB) ?? .black
-        let r = Int(round(ns.redComponent * 255))
-        let g = Int(round(ns.greenComponent * 255))
-        let b = Int(round(ns.blueComponent * 255))
-        let a = Int(round(ns.alphaComponent * 255))
-        if a >= 255 {
-            return String(format: "#%02X%02X%02X", r, g, b)
-        }
-        return String(
-            format: "#%02X%02X%02X%02X",
-            r,
-            g,
-            b,
-            a
-        )
+        (color.kiwiRGBA ?? HexColor.RGBA(red: 0, green: 0, blue: 0, alpha: 1))
+            .hexString()
     }
 }
 
