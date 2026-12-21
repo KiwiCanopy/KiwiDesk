@@ -138,7 +138,7 @@ struct MacOSDesktopsSearchTests {
         move: Bool,
         switch switches: Bool
     ) -> Set<String> {
-        let reach = SettingsSearchIndex.Reach(
+        let reach = DesktopReach(
             drive: false,
             move: move,
             switch: switches
@@ -186,7 +186,7 @@ struct MacOSDesktopsSearchTests {
     func cueFollowsTheBridge() {
         LocalizationManager.shared.select("en")
         func indexed(drive: Bool) -> Bool {
-            let reach = SettingsSearchIndex.Reach(
+            let reach = DesktopReach(
                 drive: drive,
                 move: false,
                 switch: false

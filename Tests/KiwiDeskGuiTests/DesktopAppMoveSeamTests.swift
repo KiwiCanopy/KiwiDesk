@@ -76,16 +76,16 @@ struct DesktopAppMoveSeamTests {
                 "KiwiDeskCore/Commands/KiwiCore+DesktopSwitch.swift"
             ).contains("after:followReapDelay")
         )
-        // `makeTestModel` pins both values, so only the source shows
-        // where they come from.
-        let model = try squeezed("KiwiDesk/Settings/SettingsModel.swift")
-        for owner in ["self", "SettingsSearchIndex"] {
-            #expect(
-                model.contains(
-                    owner + ".canMoveToDesktops=core.canMoveToDesktops"
-                )
-            )
-        }
+        // `makeTestModel` pins the reach, so only the source shows
+        // where it comes from (#4155).
+        #expect(
+            try squeezed("KiwiDesk/Settings/SettingsModel.swift")
+                .contains("self.desktopReach=DesktopReach(core:core)")
+        )
+        #expect(
+            try squeezed("KiwiDesk/Settings/DesktopReach.swift")
+                .contains("move:core.canMoveToDesktops")
+        )
         #expect(SkyLight.assignsProcesses)
     }
 

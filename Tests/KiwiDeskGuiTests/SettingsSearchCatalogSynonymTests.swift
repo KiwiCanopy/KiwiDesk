@@ -160,7 +160,7 @@ struct SettingsSearchCatalogSynonymTests {
         let anchor = SettingsCatalog.macChecklist.guideLink.id
         let hits = SettingsSearch.results(
             query: "help",
-            context: SettingsSearchContext()
+            context: SettingsSearchContext(reach: .noDesktops)
         ).settings
         #expect(
             hits.contains { $0.anchor.anchor == anchor },
@@ -179,7 +179,7 @@ struct SettingsSearchCatalogSynonymTests {
         let anchor = SettingsCatalog.general.generalAdvanced.control.id
         let hits = SettingsSearch.results(
             query: "advanced",
-            context: SettingsSearchContext()
+            context: SettingsSearchContext(reach: .noDesktops)
         ).settings
         #expect(hits.contains { $0.anchor.anchor == anchor })
     }
@@ -198,7 +198,7 @@ struct SettingsSearchCatalogSynonymTests {
         for word in ["report", "bug", "problem", "issue", "feedback"] {
             let hits = SettingsSearch.results(
                 query: word,
-                context: SettingsSearchContext()
+                context: SettingsSearchContext(reach: .noDesktops)
             ).settings
             #expect(
                 hits.contains { $0.anchor == row.anchor },

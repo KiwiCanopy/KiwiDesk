@@ -6,7 +6,8 @@ import Testing
 
 /// "Show me" asks the Mac's own Desktop reach, not whichever
 /// Settings model was built last (#4155): What's new can draw
-/// before Settings exists.
+/// before Settings exists. Spend: one index build over the catalog
+/// per reach asked, cached per locale and reach.
 @MainActor
 @Suite("Spotlight landing takes the reach")
 struct SpotlightLandingReachTests {
@@ -16,7 +17,7 @@ struct SpotlightLandingReachTests {
     @Test("a bridge-gated row lands only where the bridge is up")
     func bridgeGatedRowFollowsTheReach() {
         LocalizationManager.shared.select("en")
-        let up = SettingsSearchIndex.Reach(
+        let up = DesktopReach(
             drive: true,
             move: true,
             switch: true
@@ -43,8 +44,13 @@ struct SpotlightLandingReachTests {
             version: "9999.2.0"
         )
         var shown = 0
+        var asked: [String?] = []
         let lands = SpotlightShowMe(
-            landing: { _ in SettingsAnchor(destination: .looks) },
+            landing: {
+                asked.append($0)
+                return $0 == Self.bridged
+                    ? SettingsAnchor(destination: .looks) : nil
+            },
             show: { _ in shown += 1 }
         )
         let drops = SpotlightShowMe(
@@ -54,6 +60,7 @@ struct SpotlightLandingReachTests {
         #expect(drops.link(for: entry) == nil)
         lands.link(for: entry)?()
         #expect(shown == 1)
+        #expect(asked == [Self.bridged])
     }
 
     @Test("an unwired coordinator lands nowhere")

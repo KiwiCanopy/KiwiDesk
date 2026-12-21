@@ -7,7 +7,7 @@ extension SettingsHeaderBar {
     /// session or the filesystem (spec 11a, #805).
     var searchContext: SettingsSearchContext {
         SettingsSearchContext(
-            reach: model.searchReach,
+            reach: model.desktopReach,
             editingStoredProfile: model.editingStoredProfile,
             spaces: model.config.spaces.map(\.raw),
             profiles: model.profiles.summaries.map(\.name),

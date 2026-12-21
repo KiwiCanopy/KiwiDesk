@@ -123,7 +123,7 @@ struct SettingsSearchDrawerAnchorTests {
     private func indexedRows(
         in destination: SettingsDestination,
         _ container: SettingsContainer,
-        reach: SettingsSearchIndex.Reach = .noDesktops
+        reach: DesktopReach = .noDesktops
     ) -> [SettingKey] {
         SettingKey.allCases.filter {
             $0.placement.area == destination.area
@@ -240,7 +240,7 @@ struct SettingsSearchDrawerAnchorTests {
     func gapsAndBordersRowsCarryAnchors() {
         pinEnglish()
         defer { reset() }
-        let bridged = SettingsSearchIndex.Reach(
+        let bridged = DesktopReach(
             drive: true,
             move: true,
             switch: true

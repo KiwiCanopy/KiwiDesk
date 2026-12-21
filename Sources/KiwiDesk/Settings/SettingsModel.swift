@@ -164,14 +164,21 @@ final class SettingsModel: ObservableObject {
     @Published var bindingResolutions: BindingResolutions = [:]  // #2324
     @Published var activeProfileID: ProfileID?
 
-    /// The Desktop bridge (#1145), read once from the core; gates the
-    /// sticky-reach and Desktop cue rows (hide, never grey —
-    /// `KiwiCore.canDriveDesktops`' ruling). A test flips it.
-    var canDriveDesktops: Bool
-    var canMoveToDesktops: Bool  // its move rows (#3943)
-    /// What search offers on this Mac, read once from the core
-    /// (#4155). A test pins it.
-    var searchReach: SettingsSearchIndex.Reach
+    /// What this Mac can do with Desktops, read once from the core:
+    /// the one value both the drawn rows and search read (#4155).
+    var desktopReach: DesktopReach
+    /// The Desktop bridge (#1145); gates the sticky-reach and Desktop
+    /// cue rows (hide, never grey — `KiwiCore.canDriveDesktops`'
+    /// ruling). A test flips it.
+    var canDriveDesktops: Bool {
+        get { desktopReach.drive }
+        set { desktopReach.drive = newValue }
+    }
+    /// Its move rows (#3943).
+    var canMoveToDesktops: Bool {
+        get { desktopReach.move }
+        set { desktopReach.move = newValue }
+    }
 
     /// Transient warning for newly introduced keybinding conflicts.
     @Published var keybindingWarning: String?
@@ -294,9 +301,7 @@ final class SettingsModel: ObservableObject {
         self.core = core
         self.config = GuiConfig()
         self.preferences = preferences
-        self.canDriveDesktops = core.canDriveDesktops
-        self.canMoveToDesktops = core.canMoveToDesktops
-        self.searchReach = SettingsSearchIndex.Reach(core: core)
+        self.desktopReach = DesktopReach(core: core)
         self.macChecklistTicks = Self.storedTicks(in: preferences)
         self.appearance = AppearancePreference.read(from: preferences)
         self.settingsRoot = SettingsRootPreference.read(from: preferences)

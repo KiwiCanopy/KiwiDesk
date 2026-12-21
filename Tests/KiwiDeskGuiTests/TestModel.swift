@@ -64,13 +64,10 @@ func makeTestModel(
             requiresApproval: false
         )
     }
-    // #1145: pin the bridge capability FALSE, on the model and its
-    // search reach — an earlier bridge suite's
-    // `classResolverOverride` can leave `WMBridge.isAvailable`'s
-    // process cache true, so the init's own read is
-    // order-dependent in a full run.
-    model.canDriveDesktops = false
-    model.canMoveToDesktops = false
-    model.searchReach = .noDesktops
+    // #1145: pin the Desktop reach to none — an earlier bridge
+    // suite's `classResolverOverride` can leave
+    // `WMBridge.isAvailable`'s process cache true, so the init's own
+    // read is order-dependent in a full run.
+    model.desktopReach = .noDesktops
     return model
 }

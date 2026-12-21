@@ -17,7 +17,7 @@ extension AppDelegate {
         whatsNew.landing = { [core] in
             SpotlightLanding.anchor(
                 for: $0,
-                reach: SettingsSearchIndex.Reach(core: core)
+                reach: DesktopReach(core: core)
             )
         }
     }

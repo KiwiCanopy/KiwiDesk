@@ -76,7 +76,7 @@ struct WhatsNewTrail {
 enum SpotlightLanding {
     static func anchor(
         for id: String?,
-        reach: SettingsSearchIndex.Reach
+        reach: DesktopReach
     ) -> SettingsAnchor? {
         guard let id else { return nil }
         return SettingsSearchIndex.rows(reach)

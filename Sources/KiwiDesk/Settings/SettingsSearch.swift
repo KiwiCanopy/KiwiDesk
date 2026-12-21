@@ -47,8 +47,9 @@ struct SettingsSearchPlace: Identifiable, Equatable {
 
 /// In-memory search evaluation context.
 struct SettingsSearchContext {
-    /// What this Mac can do with Desktops (#4155).
-    var reach = SettingsSearchIndex.Reach.noDesktops
+    /// What this Mac can do with Desktops (#4155). No default: a
+    /// builder that forgot it would hide every gated row.
+    var reach: DesktopReach
     var editingStoredProfile = false
     var spaces: [String] = []
     var profiles: [String] = []

@@ -28,43 +28,9 @@ enum SettingsSearchIndex {
     static let indexedTiers: Set<SettingTier> = [
         .atRest, .showMore, .immediate,
     ]
-
-    /// What this Mac can do with Desktops, which decides what the
-    /// index offers (#4155). The caller reads it from the core and
-    /// passes it in: the index holds no capability of its own.
-    struct Reach: Hashable {
-        /// The Desktop bridge (#1145): its gated census rows.
-        var drive: Bool
-        /// A window can move to another Desktop (#3943).
-        var move: Bool
-        /// KiwiDesk can switch Desktops (#3931).
-        var `switch`: Bool
-
-        /// A Mac that can do nothing with Desktops.
-        static let noDesktops = Reach(
-            drive: false,
-            move: false,
-            switch: false
-        )
-
-        init(drive: Bool, move: Bool, switch: Bool) {
-            self.drive = drive
-            self.move = move
-            self.switch = `switch`
-        }
-
-        @MainActor init(core: KiwiCore) {
-            self.init(
-                drive: core.canDriveDesktops,
-                move: core.canMoveToDesktops,
-                switch: core.canSwitchDesktops
-            )
-        }
-    }
-
     private struct CacheKey: Hashable {
         let locale: String
-        let reach: Reach
+        let reach: DesktopReach
     }
 
     /// The index, per locale and reach.
@@ -84,7 +50,7 @@ enum SettingsSearchIndex {
         }
     #endif
 
-    static func rows(_ reach: Reach) -> [SettingsSearchIndexRow] {
+    static func rows(_ reach: DesktopReach) -> [SettingsSearchIndexRow] {
         let key = CacheKey(
             locale: LocalizationManager.shared.effectiveLocale
                 ?? "system",
@@ -101,7 +67,7 @@ enum SettingsSearchIndex {
     /// static text, glass-gated rows ask the renderer's own
     /// predicate (#390), and a `[space]` key is an INSTANCE —
     /// reachable as a link, never a result (spec item 11).
-    static func indexes(_ key: SettingKey, reach: Reach) -> Bool {
+    static func indexes(_ key: SettingKey, reach: DesktopReach) -> Bool {
         #if DEBUG
             if refusedOverride.contains(key) { return false }
         #endif
@@ -140,7 +106,7 @@ enum SettingsSearchIndex {
     /// row of the area, never the indexed subset, or the refusal
     /// resurfaces the control as an extra for a row nothing draws.
     private static func build(
-        _ reach: Reach
+        _ reach: DesktopReach
     ) -> [SettingsSearchIndexRow] {
         let all = SettingKey.allCases.filter {
             indexes($0, reach: reach)
@@ -205,7 +171,7 @@ enum SettingsSearchIndex {
     }
 
     /// Whether this Mac draws the catalog control `id`.
-    private static func offers(_ id: String, reach: Reach) -> Bool {
+    private static func offers(_ id: String, reach: DesktopReach) -> Bool {
         if moveGatedControls.contains(id) { return reach.move }
         if switchGatedControls.contains(id) { return reach.switch }
         return true
@@ -217,7 +183,7 @@ enum SettingsSearchIndex {
     private static func extras(
         in destination: SettingsDestination,
         _ entries: [SettingsIndexEntry],
-        reach: Reach,
+        reach: DesktopReach,
         claimed: Set<String>
     ) -> [SettingsSearchIndexRow] {
         entries.filter { !claimed.contains($0.control.id) }
