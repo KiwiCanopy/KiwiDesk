@@ -69,10 +69,10 @@ extension KiwiCore {
             }
             setAppWide(persisting: false) { $0.visionClearWallpaper = on }
         case "kiwivision.set_never_dimmed":
-            // A Lua table arrives as one array; the CLI's words as
-            // separate strings.
+            // One list, as a Lua table or JSON; else one argument
+            // per app.
             var values = args
-            if args.count == 1, case .array(let list) = args[0] {
+            if args.count == 1, let list = args[0].arrayValue {
                 values = list
             }
             let apps = values.compactMap(\.stringValue)

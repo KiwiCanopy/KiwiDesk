@@ -44,6 +44,8 @@ struct OnboardingLooksWiringTests {
         for wire in [
             "onboardingModel.wallpaper.draw = { [weak self] look in "
                 + "await self?.core.lookWithOwnWallpaper(look) }",
+            "onboardingModel.wallpaper.isShown = { [weak self] in "
+                + "self?.core.showsLiveWallpaper() ?? false }",
             "onboardingModel.revertReturnsWallpaper = { [weak self] "
                 + "baseline in "
                 + "self?.core.revertReturnsWallpaper(baseline) ?? false }",
@@ -54,11 +56,22 @@ struct OnboardingLooksWiringTests {
         ] {
             #expect(wiring.contains(wire), Comment(rawValue: wire))
         }
+        // The reread that sees a wallpaper changed by hand (#4125).
+        let step = try source("Onboarding/OnboardingLooksStep.swift")
+            .split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        // Another step may have been up when the window became key.
+        #expect(step.contains(".onAppear { model.refreshLooks() }"))
+        #expect(
+            step.contains(
+                "for: NSWindow.didBecomeKeyNotification ) ) { _ in "
+                    + "model.refreshLooks() }"
+            )
+        )
     }
 
     @Test("every paint re-reads a clean Settings draft")
     func paintFollowsIntoSettings() throws {
-        let delegate = try source("AppDelegate.swift")
+        let delegate = try source("AppDelegate+DashboardAdopters.swift")
         #expect(
             delegate.contains(
                 "core.onLiveProfileWritten = { [weak self] "

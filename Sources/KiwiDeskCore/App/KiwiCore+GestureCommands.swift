@@ -76,7 +76,8 @@ extension KiwiCore {
     /// `left_right` and `up_down`, take a family (#1873).
     /// Folded through the one `split(normalizing:)`.
     static func gestureAction(_ arg: JSONValue?) -> GestureAction? {
-        if let text = arg?.stringValue {
+        let table = arg?.objectValue
+        if table == nil, let text = arg?.stringValue {
             if let family = GestureFamily(rawValue: text) {
                 return .family(family)
             }
@@ -85,7 +86,7 @@ extension KiwiCore {
             }
             return text.isEmpty ? nil : .run(LuaAction(lua: text))
         }
-        guard case .object(let table)? = arg else { return nil }
+        guard let table else { return nil }
         var split = GestureSplit(axes: [:], arms: [:])
         for (name, value) in table {
             guard let text = value.stringValue, !text.isEmpty else {

@@ -86,15 +86,18 @@ private func startDummyPan(_ core: KiwiCore) -> Bool {
 @Suite("Scrolling wall raise policy", .serialized)
 @MainActor
 struct ScrollingWallRaiseTests {
-    @Test("A forward focus past an OPEN trailing edge is instant")
-    func forwardFocusRaisesImmediately() {
+    @Test(
+        "A forward focus past an OPEN trailing edge is instant",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func forwardFocusRaisesImmediately() throws {
         let core = makeCore()
         makeScrollingSpace(core, windows: 5, focus: WindowID(1))
         core.tiler.visibleBounds = { _ in
             CGRect(x: 0, y: 0, width: 1920, height: 1080)
         }
         settleFrames(core)
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         // The trailing pile hides in the void (the factory pins
         // the single-screen verdict), so the target MOVES from
         // its overhang to the visible row — raise-first keeps
@@ -109,8 +112,11 @@ struct ScrollingWallRaiseTests {
         core.tiler.animation.cancelAll(snapToTargets: false)
     }
 
-    @Test("Backward toward an OPEN leading edge raises at once")
-    func backwardOpenLeadingRaisesImmediately() {
+    @Test(
+        "Backward toward an OPEN leading edge raises at once",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func backwardOpenLeadingRaisesImmediately() throws {
         let core = makeCore()
         makeScrollingSpace(core, windows: 5, focus: WindowID(5))
         // No wall: the factory pins the single-screen verdict,
@@ -123,7 +129,7 @@ struct ScrollingWallRaiseTests {
             CGRect(x: 0, y: 0, width: 1920, height: 1080)
         }
         settleFrames(core)
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         #expect(
             core.execute("focus", args: [.string("left")])
                 .isSuccess
@@ -133,8 +139,11 @@ struct ScrollingWallRaiseTests {
         core.tiler.animation.cancelAll(snapToTargets: false)
     }
 
-    @Test("A forward focus into a walled trailing edge defers")
-    func forwardFocusIntoWallDefers() {
+    @Test(
+        "A forward focus into a walled trailing edge defers",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func forwardFocusIntoWallDefers() throws {
         let core = makeCore()
         makeScrollingSpace(core, windows: 5, focus: WindowID(1))
         // A screen beyond the right (trailing) edge (#878): the
@@ -153,7 +162,7 @@ struct ScrollingWallRaiseTests {
         // Settled at the wall, the target's revealed frame IS
         // its current frame — the stationary reveal.
         settleFrames(core)
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         #expect(
             core.execute("focus", args: [.string("right")])
                 .isSuccess
@@ -164,8 +173,11 @@ struct ScrollingWallRaiseTests {
         #expect(core.pendingFocusRaise == nil)
     }
 
-    @Test("A re-seating anchor's traveling target is instant")
-    func reseatingAnchorTravelIsInstant() {
+    @Test(
+        "A re-seating anchor's traveling target is instant",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func reseatingAnchorTravelIsInstant() throws {
         let core = makeCore()
         makeScrollingSpace(core, windows: 5, focus: WindowID(1))
         core.execute(
@@ -187,7 +199,7 @@ struct ScrollingWallRaiseTests {
             ]
         }
         settleFrames(core)
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         #expect(
             core.execute("focus", args: [.string("right")])
                 .isSuccess
@@ -197,8 +209,11 @@ struct ScrollingWallRaiseTests {
         core.tiler.animation.cancelAll(snapToTargets: false)
     }
 
-    @Test("A LEADING-side neighbor keeps forward raises instant")
-    func leadingNeighborKeepsForwardImmediate() {
+    @Test(
+        "A LEADING-side neighbor keeps forward raises instant",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func leadingNeighborKeepsForwardImmediate() throws {
         let core = makeCore()
         makeScrollingSpace(core, windows: 5, focus: WindowID(1))
         // The wall verdict is per EDGE: a screen beyond the
@@ -219,7 +234,7 @@ struct ScrollingWallRaiseTests {
             ]
         }
         settleFrames(core)
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         #expect(
             core.execute("focus", args: [.string("right")])
                 .isSuccess
@@ -229,8 +244,11 @@ struct ScrollingWallRaiseTests {
         core.tiler.animation.cancelAll(snapToTargets: false)
     }
 
-    @Test("Vertical: upward defers even with no screen above")
-    func verticalUpwardAlwaysDefers() {
+    @Test(
+        "Vertical: upward defers even with no screen above",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func verticalUpwardAlwaysDefers() throws {
         let core = makeCore()
         makeScrollingSpace(core, windows: 5, focus: WindowID(5))
         core.execute(
@@ -246,7 +264,7 @@ struct ScrollingWallRaiseTests {
             CGRect(x: 0, y: 0, width: 1920, height: 1080)
         }
         settleFrames(core)
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         #expect(
             core.execute("focus", args: [.string("up")])
                 .isSuccess
@@ -256,8 +274,11 @@ struct ScrollingWallRaiseTests {
         core.tiler.animation.cancelAll(snapToTargets: false)
     }
 
-    @Test("Vertical: a screen below defers the downward raise")
-    func verticalForwardIntoBottomWallDefers() {
+    @Test(
+        "Vertical: a screen below defers the downward raise",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func verticalForwardIntoBottomWallDefers() throws {
         let core = makeCore()
         makeScrollingSpace(core, windows: 5, focus: WindowID(1))
         core.execute(
@@ -276,7 +297,7 @@ struct ScrollingWallRaiseTests {
             ]
         }
         settleFrames(core)
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         #expect(
             core.execute("focus", args: [.string("down")])
                 .isSuccess
@@ -297,8 +318,11 @@ struct ScrollingWallRaiseTests {
         #expect(holds)
     }
 
-    @Test("Monocle keeps the immediate raise path")
-    func monocleStaysImmediate() {
+    @Test(
+        "Monocle keeps the immediate raise path",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func monocleStaysImmediate() throws {
         let core = makeCore()
         makeScrollingSpace(core, windows: 3, focus: WindowID(1))
         let space = core.state.workspaces.space(
@@ -308,7 +332,7 @@ struct ScrollingWallRaiseTests {
             "set_mode",
             args: [.string(space.raw), .string("monocle")]
         )
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         // Even mid-animation, a monocle focus move never
         // defers — the raise IS the visible focus change.
         core.execute("focus", args: [.string("right")])

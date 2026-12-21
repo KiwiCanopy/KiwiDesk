@@ -26,7 +26,7 @@ struct MinWindowSizeReadCensusTests {
             "the census ids spell its stored paths",
         "SettingsModel+MinWindowSize.swift":
             "the Settings master and its rows edit it",
-        "SettingsRevertRegister+Settings1.swift":
+        "SettingsRevertRegister+Behaviour.swift":
             "a row's revert writes it back",
         "SettingsValueReadout+Behaviour.swift":
             "the unsaved-changes rows compare it",
@@ -50,7 +50,7 @@ struct MinWindowSizeReadCensusTests {
         "SettingKey+Behaviour.swift":
             "the census id spells its stored path",
         "SpaceOverrideRows+MinSize.swift": "the Space's row edits it",
-        "SettingsRevertRegister+Settings1.swift":
+        "SettingsRevertRegister+Behaviour.swift":
             "a row's revert writes it back",
         "SettingsValueReadout+Behaviour.swift":
             "the unsaved-changes rows compare it",

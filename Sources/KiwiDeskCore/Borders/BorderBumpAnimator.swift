@@ -142,18 +142,12 @@ final class BorderBumpAnimator {
     /// to sRGB — never touches component accessors on a color space
     /// that would trap.
     static func dim(_ hex: String, alpha factor: Double) -> String {
-        guard
-            let base = NSColor(kiwiHex: hex).usingColorSpace(.sRGB)
-        else { return hex }
-        let byte = { (v: CGFloat) in
-            Int((min(1, max(0, v)) * 255).rounded())
-        }
-        return String(
-            format: "#%02X%02X%02X%02X",
-            byte(base.redComponent),
-            byte(base.greenComponent),
-            byte(base.blueComponent),
-            byte(base.alphaComponent * CGFloat(factor))
-        )
+        guard let c = NSColor(kiwiHex: hex).kiwiRGBA else { return hex }
+        return HexColor.RGBA(
+            red: c.red,
+            green: c.green,
+            blue: c.blue,
+            alpha: c.alpha * factor
+        ).hexString(alwaysAlpha: true)
     }
 }

@@ -141,13 +141,14 @@ struct AreaBarVisibilityTests {
         .enabled(if: NSScreen.main != nil)
     )
     func hiddenAreaDrawsNoShelf() throws {
-        guard let screen = NSScreen.screens.first,
-            let display = screen.kiwiDisplay,
-            let split = ScreenSplit.whole(
+        let screen = try #require(NSScreen.screens.first)
+        let display = try #require(screen.kiwiDisplay)
+        let split = try #require(
+            ScreenSplit.whole(
                 width: Int(display.frame.width),
                 height: Int(display.frame.height)
             ).splitting(0, .sideBySide)
-        else { return }
+        )
         let core = makeTestCore()
         core.tiler.visibleBounds = { _ in
             GeometryUtils.axVisibleFrame(of: screen)

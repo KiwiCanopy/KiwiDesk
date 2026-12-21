@@ -47,6 +47,18 @@ extension NSColor {
         self.init(kiwiHex: hex)
     }
 
+    /// Its sRGB components, or nil where it has none (a pattern, a
+    /// catalog colour no sRGB conversion reaches).
+    public var kiwiRGBA: HexColor.RGBA? {
+        guard let c = usingColorSpace(.sRGB) else { return nil }
+        return HexColor.RGBA(
+            red: c.redComponent,
+            green: c.greenComponent,
+            blue: c.blueComponent,
+            alpha: c.alphaComponent
+        )
+    }
+
     /// Parses hex color string with fallback to controlAccentColor
     /// (`HexColor.parse`).
     convenience init(kiwiHex hex: String) {

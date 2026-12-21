@@ -58,7 +58,7 @@ struct RetilePassRoutingTests {
         // wearing it (#1752): an explicit look write, re-issued.
         "KiwiDeskCore/App/KiwiCore+SharedLookWrite.swift":
             Site(applies: 1, reissues: 0),
-        "KiwiDeskCore/Commands/KiwiCore+Commands.swift":
+        "KiwiDeskCore/Commands/KiwiCore+SetMode.swift":
             Site(applies: 1, reissues: 0),
         // A tiling resume (#3008) and the app-wide start value it
         // follows: an explicit apply laying the Space out again.

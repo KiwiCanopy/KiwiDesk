@@ -243,7 +243,7 @@ final class DesktopMemory {
 
     /// Whether the active Space is a user Desktop — a full
     /// WindowServer Space list per read, so `makeTestCore` answers
-    /// true unless a suite states a topology override (#3442).
+    /// true; a test wanting another answer pins it per core (#4156).
     var readActiveSpaceIsUser: @MainActor () -> Bool =
         NativeSpaces.activeSpaceIsUser
 

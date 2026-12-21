@@ -111,7 +111,6 @@ func pinTwoDisplays() {
 func resetAuthorityOverrides() {
     NativeSpaces.activeDesktopNumberOverride = nil
     NativeSpaces.activeSpaceIDOverride = nil
-    NativeSpaces.activeSpaceIsUserOverride = nil
     NativeSpaces.currentSpaceOverride = nil
     NativeSpaces.spacesOverride = nil
     NativeSpaces.mainDisplayUUIDOverride = nil

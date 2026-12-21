@@ -41,22 +41,6 @@ extension KiwiCore {
 
     struct LineupProblem: Error { let message: String }
 
-    /// A table as Lua hands it, or the CLI's JSON object string.
-    private static func tableArg(_ value: JSONValue?) -> [String: JSONValue]? {
-        switch value {
-        case .object(let table)?: return table
-        case .string(let json)?:
-            guard
-                case .object(let table)? = try? JSONDecoder().decode(
-                    JSONValue.self,
-                    from: Data(json.utf8)
-                )
-            else { return nil }
-            return table
-        default: return nil
-        }
-    }
-
     /// A lineup from Lua's `{["2/1"] = "1", ["2/2#1"] = "4"}` and an
     /// optional `{icon = …, focus = "2/2#1"}`: full slot keys, one
     /// screen count.
@@ -67,7 +51,7 @@ extension KiwiCore {
         func fail(_ message: String) -> Result<Lineup, LineupProblem> {
             .failure(LineupProblem(message: message))
         }
-        guard let table = tableArg(args.first), !table.isEmpty else {
+        guard let table = args.first?.objectValue, !table.isEmpty else {
             return fail("expected a table of cells")
         }
         var cells: [ScreenSlotKey: SpaceID] = [:]
@@ -83,7 +67,7 @@ extension KiwiCore {
         var icon: String?
         var focus: ScreenSlotKey?
         if args.count > 1 {
-            guard let opts = tableArg(args[1]) else {
+            guard let opts = args[1].objectValue else {
                 return fail("expected an options table")
             }
             for (key, value) in opts {

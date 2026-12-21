@@ -12,7 +12,11 @@ import Testing
 /// BSP on a pinned 1200×800 display, `min_window_size` 300, and
 /// window 2's app refusing below 700 pt wide, plated beside window
 /// 3 in the right column. Skips without a screen.
-@Suite("BSP plate fit: acts (#3822)", .serialized)
+@Suite(
+    "BSP plate fit: acts (#3822)",
+    .serialized,
+    .enabled(if: NSScreen.main != nil)
+)
 @MainActor
 struct BspPlateFitActTests {
     private let one = SpaceID("1")
@@ -91,7 +95,6 @@ struct BspPlateFitActTests {
 
     @Test("a Float fits the Space it leaves")
     func floatFits() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         #expect(core.execute("toggle_floating").isSuccess)
         #expect(plated(core).isEmpty)
@@ -99,7 +102,6 @@ struct BspPlateFitActTests {
 
     @Test("a Tile back fits too")
     func tileFits() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         core.state.setFloating(w3, true)
         core.state.setFloating(w1, true)
@@ -113,7 +115,6 @@ struct BspPlateFitActTests {
 
     @Test("pocketing a tiled window fits")
     func pocketPutInFits() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         #expect(core.execute("pocket").isSuccess)
         #expect(core.state.isPocketed(w3))
@@ -122,7 +123,6 @@ struct BspPlateFitActTests {
 
     @Test("a take-out tiles nothing and fits nothing")
     func pocketTakeOutDoesNotFit() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         core.state.markPocketWindow(w3)
         core.state.pocketWindow(w3)
@@ -134,7 +134,6 @@ struct BspPlateFitActTests {
 
     @Test("a move to another Space fits the Space left")
     func moveFits() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         #expect(
             core.execute("move_to_space", args: [.string("2")]).isSuccess
@@ -145,7 +144,6 @@ struct BspPlateFitActTests {
 
     @Test("a swap fits nothing")
     func swapDoesNotFit() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         #expect(core.execute("swap", args: [.string("up")]).isSuccess)
         #expect(core.state.workspaces[one]?.windows == [w1, w3, w2])
@@ -155,7 +153,6 @@ struct BspPlateFitActTests {
 
     @Test("a cross-Space trade fits nothing")
     func tradeDoesNotFit() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         core.state.workspaces.ensureSpace(two)
         core.state.apply(.windowCreated(window(4)))
@@ -176,7 +173,6 @@ struct BspPlateFitActTests {
 
     @Test("a profile apply fits nothing")
     func profileApplyDoesNotFit() throws {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         let profile = Profile(
             name: "Fit",
@@ -193,7 +189,6 @@ struct BspPlateFitActTests {
 
     @Test("marking a pocket window fits")
     func pocketMarkFits() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         core.markAsPocketWindow(w3)
         #expect(plated(core).isEmpty)
@@ -201,7 +196,6 @@ struct BspPlateFitActTests {
 
     @Test("a restore's filing fits nothing")
     func restoreFilingDoesNotFit() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         core.state.workspaces.ensureSpace(two)
         core.fileMembership(w3, into: two, from: one, restoring: true)
