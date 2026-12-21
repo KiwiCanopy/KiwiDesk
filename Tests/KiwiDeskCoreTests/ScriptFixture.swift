@@ -80,13 +80,15 @@ func runPythonScript(
 }
 
 /// `environment`, or this process's, as a script's child gets it:
-/// its temp files in the run's root (#2518), whatever `environment`
-/// says, and never a developer's exported test desk (#3121).
+/// temp files in `scratch` (a folder inside the run's root) or the
+/// run's root, whatever `environment` says (#2518), and never a
+/// developer's exported test desk (#3121).
 func scriptChildEnvironment(
-    _ environment: [String: String]? = nil
+    _ environment: [String: String]? = nil,
+    scratch: URL? = nil
 ) -> [String: String] {
     var child = environment ?? ProcessInfo.processInfo.environment
-    child["TMPDIR"] = testTemporaryDirectory.path + "/"
+    child["TMPDIR"] = (scratch ?? testTemporaryDirectory).path + "/"
     child["KIWIDESK_HOME"] = nil
     return child
 }
@@ -106,12 +108,13 @@ func spawn(
     _ launchPath: String,
     _ arguments: [String],
     environment: [String: String]? = nil,
+    scratch: URL? = nil,
     currentDirectory: URL? = nil
 ) throws -> ScriptRun {
     let process = Process()
     process.executableURL = URL(fileURLWithPath: launchPath)
     process.arguments = arguments
-    process.environment = scriptChildEnvironment(environment)
+    process.environment = scriptChildEnvironment(environment, scratch: scratch)
     if let currentDirectory {
         process.currentDirectoryURL = currentDirectory
     }
