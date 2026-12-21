@@ -4,7 +4,8 @@ import SwiftUI
 /// A lens's Other apps card (#2103 rulings 12, 30, 42a, 52): "Keep
 /// focus on these apps" above the two rows it gates, Clear after in
 /// half seconds ("Off" at 0) and the Reminder, its default shown as
-/// the placeholder. A grey says why inline, outside the dimmed rows.
+/// the placeholder, both in a well under the switch (#4152 ▸ Ruling
+/// 11). The Reminder's second wait, on Clear after, is its caption.
 struct KiwiVisionLensOtherAppsCard: View {
     @ObservedObject var model: SettingsModel
     let lens: VisionLens
@@ -25,12 +26,13 @@ struct KiwiVisionLensOtherAppsCard: View {
                     .foregroundStyle(SettingsTheme.ink3)
                     .padding(.leading, ToggleRow.captionIndent)
                     .fixedSize(horizontal: false, vertical: true)
-                delayRow
-                    .modifier(GreyOut(active: !lens.keepFocus))
-                reminderRow
-                    .modifier(GreyOut(active: !remindsAtAll))
-                if let reason {
-                    KiwiVisionCopy.reason(reason)
+                DependentWell(greyed: !lens.keepFocus) {
+                    delayRow
+                    reminderRow
+                        .modifier(GreyOut(active: !remindsAtAll))
+                    if lens.keepFocus, lens.clearDelay <= 0 {
+                        NeedsCaption(text: KiwiVisionLensWords.needsDelay)
+                    }
                 }
             }
         }
@@ -38,13 +40,6 @@ struct KiwiVisionLensOtherAppsCard: View {
 
     private var remindsAtAll: Bool {
         lens.keepFocus && lens.clearDelay > 0
-    }
-
-    /// Why the rows below the switch are greyed, nil while live.
-    private var reason: String? {
-        if !lens.keepFocus { return KiwiVisionLensWords.needsKeepFocus }
-        if lens.clearDelay <= 0 { return KiwiVisionLensWords.needsDelay }
-        return nil
     }
 
     private var delayRow: some View {

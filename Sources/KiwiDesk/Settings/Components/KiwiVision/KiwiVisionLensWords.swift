@@ -249,14 +249,6 @@ enum KiwiVisionLensWords {
         L("kiwivision.reminder.default", "🥝 Keep the vision juicy 🥝")
     }
 
-    static var needsKeepFocus: String {
-        L(
-            "kiwivision.lens.other.needs_keep_focus",
-            "Turn on %1$@ to use these.",
-            keepFocus
-        )
-    }
-
     static var needsDelay: String {
         L(
             "kiwivision.lens.other.needs_delay",

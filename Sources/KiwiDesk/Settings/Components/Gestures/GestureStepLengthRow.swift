@@ -5,8 +5,10 @@ import SwiftUI
 /// owner and ui-designer 2026-11-19): the finger travel per window,
 /// a log-scaled slider between Short and Long with no readout and a
 /// tick at the default. Global only, so it carries no reach column.
-/// It greys, never hides, while Long swipes is off or greyed; the
-/// checkbox above is its cause, so it draws no caption of its own.
+/// It sits in a well under the checkbox and greys with it, never
+/// hiding, while Long swipes is off or greyed (#4152 ▸ Ruling 11);
+/// the checkbox above is its cause, so it draws no caption of its
+/// own. Only `GestureListCard` places it, under that checkbox.
 struct GestureStepLengthRow: View {
     @ObservedObject var model: SettingsModel
 
@@ -15,12 +17,19 @@ struct GestureStepLengthRow: View {
             .inertReason(for: .shortcuts(.scrollStepLength))
     }
 
-    /// Where a dependent of the Long swipes checkbox starts: past the
-    /// gesture columns and the checkbox, on its label's edge.
-    static let indent: CGFloat =
-        GestureListRow.textIndent + ToggleRow.captionIndent
-
     var body: some View {
+        // The well starts under Long swipes' own start, leaving the
+        // gesture columns a clean gutter (ui-designer, 2026-12-21).
+        DependentWell(greyed: reason != nil, help: help) {
+            control
+        }
+        .padding(.leading, GestureListRow.textIndent)
+        .searchAnchored(
+            SettingsCatalog.shortcuts.gestures.children.stepLength
+        )
+    }
+
+    private var control: some View {
         HStack(spacing: GestureListRow.rowGap) {
             Text(ScrollGestureWords.stepLength)
                 .accessibilityHidden(true)
@@ -41,11 +50,6 @@ struct GestureStepLengthRow: View {
             }
             AppRuleDeleteButton.slot
         }
-        .padding(.leading, Self.indent)
-        .modifier(GreyOut(active: reason != nil, help: help))
-        .searchAnchored(
-            SettingsCatalog.shortcuts.gestures.children.stepLength
-        )
     }
 
     /// The tooltip while greyed: Long swipes' own reason where it is

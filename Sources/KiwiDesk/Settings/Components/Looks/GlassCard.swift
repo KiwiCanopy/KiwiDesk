@@ -1,12 +1,13 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// The Finish group (#3514): the Fill and "Tint KiwiHub and
-/// plates", which need no glass, then the one Liquid Glass switch
-/// over both bars and KiwiHub (#1307) with the "Fill fade" it
-/// greys (#2569, #2593), and the sheen's own row last (#1644); the
-/// Fill, the tint row and the sheen alone show below macOS 26. The
-/// open group of Colors & glass (#2389).
+/// The Finish group (#3514): the Fill with "Tint KiwiHub and
+/// plates" in its well, which need no glass, then the one Liquid
+/// Glass switch over both bars and KiwiHub (#1307) with the "Fill
+/// fade" in its well (#2569, #2593, #4152 ▸ Ruling 11), and the
+/// sheen's own row last, outside any well (#1644); the Fill, the
+/// tint row and the sheen alone show below macOS 26. The open
+/// group of Colors & glass (#2389).
 struct GlassCard: View {
     @ObservedObject var model: SettingsModel
     /// The same OS value the glass surfaces read live (#1374);
@@ -27,21 +28,24 @@ struct GlassCard: View {
         ) {
             // The grey is per row, honoring the census's
             // exemption: the sheen is not glass and never greys
-            // (#1644) — parallel `GreyOut`s, never nested
-            // (gui.md).
+            // (#1644); inside a well `GreyOut` dims once.
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(Self.rows, id: \.id) { key in
-                    if key.isColourRow {
-                        // The Fill: a colour row, outside the
-                        // Reduce-transparency grey (it tints the
-                        // bars without glass too).
-                        ColorsAndGlassRows(model: model, keys: [key])
-                    } else {
-                        row(key).modifier(GreyOut(active: greyed(key)))
-                    }
-                    reasonCaption(for: key)
-                    if Self.showsSystemPointer(key) {
-                        GlassSystemPointer()
+                    if !Self.sitsInWell(key) {
+                        if key.isColourRow {
+                            // The Fill: a colour row, outside the
+                            // Reduce-transparency grey (it tints
+                            // the bars without glass too).
+                            ColorsAndGlassRows(model: model, keys: [key])
+                        } else {
+                            row(key).modifier(GreyOut(active: greyed(key)))
+                        }
+                        reasonCaption(for: key)
+                        well(under: key)
+                        // After the well, so it stays under its parent.
+                        if Self.showsSystemPointer(key) {
+                            GlassSystemPointer()
+                        }
                     }
                 }
             }
@@ -65,6 +69,37 @@ struct GlassCard: View {
         (reduceTransparency && !key.placement.exemptFromContainerGate)
             || (Self.followsTheFill(key) && !shelf.hasFill)
             || (Self.followsTheSwitch(key) && switchOff)
+    }
+
+    /// Whether `parent` leaves its whole well idle: a Fill with no
+    /// colour, or the switch off or greyed.
+    private func leavesWellIdle(_ parent: SettingKey) -> Bool {
+        switch parent {
+        case .kiwishelf(.fillColor): !shelf.hasFill
+        case .colours(.liquidGlassMaster): switchOff || greyed(parent)
+        default: false
+        }
+    }
+
+    /// The well under `parent`, each row greyed alone by any second
+    /// setting it waits on, which its caption names.
+    @ViewBuilder private func well(under parent: SettingKey) -> some View {
+        let keys = Self.wellRows(under: parent)
+        let idle = leavesWellIdle(parent)
+        if !keys.isEmpty {
+            DependentWell(greyed: idle) {
+                ForEach(keys, id: \.id) { key in
+                    row(key).modifier(GreyOut(active: greyed(key)))
+                    NeedsCaption(
+                        text: Self.needsCaption(
+                            for: key,
+                            hasFill: shelf.hasFill,
+                            wellIdle: idle
+                        )
+                    )
+                }
+            }
+        }
     }
 
     /// The rows a Fill with no colour leaves idle (#2569 ▸ "No
