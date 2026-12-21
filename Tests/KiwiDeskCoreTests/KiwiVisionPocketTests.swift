@@ -229,13 +229,10 @@ struct KiwiVisionPocketTests {
             target: CGRect(x: 0, y: 0, width: 300, height: 200),
             lands: 0
         )
-        let start = ContinuousClock.now
-        while desk.core.deferred.task(for: .visionMask) == nil,
-            ContinuousClock.now - start < .seconds(30)
-        {
-            try? await Task.sleep(for: .milliseconds(10))
+        let masked = await pollUntil {
+            desk.core.deferred.task(for: .visionMask) != nil
         }
-        #expect(desk.core.deferred.task(for: .visionMask) != nil)
+        #expect(masked)
         desk.core.deferred.cancel(.visionMask)
     }
 }

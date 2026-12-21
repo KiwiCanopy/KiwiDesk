@@ -56,7 +56,7 @@ extension KiwiCore {
     ///
     /// `trash` has no default on purpose — the compiler forces
     /// every caller to choose (tests inject a hard delete; the
-    /// GUI facade passes `KiwiCore.moveToTrash`). A defaulted
+    /// Reset button passes `KiwiCore.moveToTrash`). A defaulted
     /// parameter let a bare test call fill the real Trash with
     /// zero red; do not re-add one. A failed trash falls back
     /// to a hard

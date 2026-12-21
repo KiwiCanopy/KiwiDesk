@@ -30,13 +30,17 @@ extension KiwiCore {
     /// a switch that must re-issue frames the lagging echoes
     /// still report in place, `.event` for everything else —
     /// `RetilePass` owns why the two halves are spelled apart.
+    ///
+    /// `latestWins` (#3997) merges the pass's instant layout writes
+    /// into one waiting set per window, as a grab's (#3266).
     public func retile(
         animated: Bool? = nil,
         pass: RetilePass = .event,
         newlyCreatedWindow: WindowID? = nil,
         sizing: BatchSizing = .mayInstantSize,
         stateChange: Set<WindowID> = [],
-        userResized: Set<WindowID> = []
+        userResized: Set<WindowID> = [],
+        latestWins: Bool = false
     ) {
         // After the pass, held or run, the layouts it shows (#3989).
         defer { settleLayouts() }
@@ -76,7 +80,8 @@ extension KiwiCore {
             newlyCreatedWindow: newlyCreatedWindow,
             sizing: sizing,
             stateChange: stateChange.union(retired),
-            userResized: userResized
+            userResized: userResized,
+            latestWins: latestWins
         )
         let paying = tiler.motionGate.owed != nil
         guard let run = tiler.motionGate.admit(asked) else {
@@ -94,6 +99,7 @@ extension KiwiCore {
         let sizing = run.sizing
         let stateChange = run.stateChange
         let userResized = run.userResized
+        let latestWins = run.latestWins
         // The whole main-actor cost of a pass that runs, bars and
         // rings included, filed under the caller's own pass (#1508).
         let finish = tiler.meter.beginRetile(asked.pass)
@@ -139,7 +145,8 @@ extension KiwiCore {
             newlyCreatedWindow: newlyCreatedWindow,
             sizing: sizing,
             stateChange: stateChange,
-            userResized: userResized
+            userResized: userResized,
+            latestWins: latestWins
         )
         // A retile-channel observation confirmed a bound
         // mid-pass (#677): the pass computed its frames BEFORE
@@ -162,7 +169,8 @@ extension KiwiCore {
                 pass: .event,
                 sizing: sizing,
                 stateChange: stateChange,
-                userResized: userResized
+                userResized: userResized,
+                latestWins: latestWins
             )
         }
         _ = tiler.takePendingBoundPlacement()

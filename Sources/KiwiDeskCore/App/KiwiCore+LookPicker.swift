@@ -11,8 +11,25 @@ extension ShelfLook {
     /// Whether this look's picture is the one `settings` carry, or a
     /// drawing of it for other screens; true where neither has one.
     func holdsPicture(of settings: TilingSettings) -> Bool {
-        wallpaper == settings.lookWallpaper
-            || wallpaper?.sharesDrawing(with: settings.lookWallpaper) == true
+        settings.carries(wallpaper)
+    }
+
+    /// The look of `looks` `settings` wear and how far: one worn whole
+    /// before one in other colours. Several may match alike, so the
+    /// one holding the worn picture wins, else the first listed.
+    public static func worn(
+        in settings: TilingSettings,
+        among looks: [ShelfLook]
+    ) -> (look: ShelfLook, match: LookMatch)? {
+        let matches = looks.map { (look: $0, match: $0.match(settings)) }
+        for match in [LookMatch.applied, .otherColors] {
+            let worn = matches.filter { $0.match == match }
+            let pictured = worn.first {
+                $0.look.holdsPicture(of: settings)
+            }
+            if let found = pictured ?? worn.first { return found }
+        }
+        return nil
     }
 
     /// `match`, told apart from a look of `looks` in the same paint:
@@ -46,26 +63,16 @@ extension KiwiCore {
         return worn.look
     }
 
-    /// The library look worn and how far (#3924): one worn whole
-    /// before one in other colours. Several may match alike, so the
-    /// one holding the worn picture wins, else the first as
-    /// `look.list` orders. Nil for no match or an unreadable library.
+    /// The library look worn and how far (#3924), as `look.list`
+    /// orders them. Nil for no match or an unreadable library.
     var wornLibraryMatch: (look: ShelfLook, match: LookMatch)? {
         guard let saved = try? lookLibrary.libraryLooks() else {
             return nil
         }
-        let settings = tiler.settings
-        let looks = (bundledLooks + saved.map(\.admitted)).map {
-            (look: $0, match: $0.match(settings))
-        }
-        for match in [LookMatch.applied, .otherColors] {
-            let worn = looks.filter { $0.match == match }
-            let pictured = worn.first {
-                $0.look.holdsPicture(of: settings)
-            }
-            if let found = pictured ?? worn.first { return found }
-        }
-        return nil
+        return ShelfLook.worn(
+            in: tiler.settings,
+            among: bundledLooks + saved.map(\.admitted)
+        )
     }
 
     /// Whether `settings` wear `look` whole, told apart from a copy in

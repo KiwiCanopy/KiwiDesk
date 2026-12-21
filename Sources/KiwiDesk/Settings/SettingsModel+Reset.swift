@@ -1,4 +1,4 @@
-import CoreFoundation
+import Foundation
 import KiwiDeskCore
 
 /// Reset escape hatches for SettingsModel (#634, #1096).
@@ -9,9 +9,10 @@ extension SettingsModel {
     }
 
     /// Tier 2: resets core state and reloads freshly seeded configuration.
-    func resetAllSettings() {
+    /// `trash` has no default, as Core's (`KiwiCore.moveToTrash`).
+    func resetAllSettings(trash: (URL) throws -> Void) {
         core.withUserMotion {
-            core.resetAllSettings(trash: KiwiCore.moveToTrash)
+            core.resetAllSettings(trash: trash)
         }
         // The reset stopped following; the switch says so (#2324).
         SyncFolderLocation.storeFollows(false, in: preferences)

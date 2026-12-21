@@ -44,19 +44,6 @@ struct MoveToSpaceTests {
         )
     }
 
-    /// Polls `condition` up to a deadline so a settle that fires
-    /// a little late under load does not flake the test.
-    private func pollUntil(
-        deadlineMS: Int,
-        _ condition: () -> Bool
-    ) async {
-        var waited = 0
-        while !condition(), waited < deadlineMS {
-            try? await Task.sleep(for: .milliseconds(20))
-            waited += 20
-        }
-    }
-
     @Test("Moved window becomes the target space's focus")
     func movedWindowFocusesTarget() {
         let core = makeCore()
@@ -149,10 +136,10 @@ struct MoveToSpaceTests {
         // The settle (~300ms later) re-issues the whole layout, so
         // the apply count grows past the on-focus count without a
         // manual second focus — how a dropped frame is recovered.
-        await pollUntil(deadlineMS: 2000) {
+        let settled = await pollUntil {
             (applies[WindowID(1)] ?? 0) > onFocus
         }
-        #expect((applies[WindowID(1)] ?? 0) > onFocus)
+        #expect(settled)
     }
 
     @Test("Switching away cancels and replaces the settle")

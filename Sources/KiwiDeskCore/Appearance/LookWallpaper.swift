@@ -170,6 +170,12 @@ extension LookWallpaper {
         return look == theirs && !names.isDisjoint(with: other?.names ?? [])
     }
 
+    /// Whether this is KiwiDesk's drawing of shipped look `name`.
+    func isDrawing(of name: String) -> Bool {
+        if case .drawn(let look, _) = self { return look == name }
+        return false
+    }
+
     /// This drawing with `name` for screen `number`, under the first
     /// free number where that one holds another screen's picture.
     func adding(_ name: String, forScreen number: Int) -> LookWallpaper {

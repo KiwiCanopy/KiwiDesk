@@ -79,6 +79,7 @@ extension KiwiCore {
             onLog("wallpaper: \(outcomes.sorted { $0.key < $1.key })")
         }
         outcomes.merge(setWallpapers(wanted)) { _, new in new }
+        lookWallpaperSeams.outcomes = outcomes
         drawMissingScreens()
         return outcomes
     }
@@ -136,8 +137,11 @@ extension KiwiCore {
         {
             return .alreadyShown
         }
-        return desk.set(wallpaperCopies.url(of: name), display)
-            ? .set : .refused
+        guard desk.set(wallpaperCopies.url(of: name), display) else {
+            return .refused
+        }
+        lookWallpaperSeams.sent[display] = (name, wallClock())
+        return .set
     }
 
     /// An explicit wear of a look whose picture the settings already
@@ -160,21 +164,39 @@ extension KiwiCore {
             let worn = tiler.settings.lookWallpaper.map(asWorn),
             wallpaperShown(worn) == false
         else { return ready() }
-        pollWallpaper(worn, left: 12, ready: ready)
+        pollWallpaper(until: { $0.wallpaperShown(worn) }, ready: ready)
+    }
+
+    /// Calls `ready` once every screen shows the picture just sent to
+    /// it, whatever the settings carry since; as `awaitWallpaperShown`
+    /// otherwise.
+    func awaitSentWallpaper(ready: @escaping @MainActor () -> Void) {
+        let oldest = wallClock() - LookWallpaperSeams.landing
+        let sent = lookWallpaperSeams.sent.filter { $0.value.at > oldest }
+        let landed: @MainActor (KiwiCore) -> Bool = { core in
+            core.state.workspaces.allDisplays.allSatisfy { display in
+                guard let name = sent[display.id]?.name,
+                    core.screenShowsUserSpace(on: display.id)
+                else { return true }
+                return core.lookWallpaperSeams.desk.current(display.id)
+                    .flatMap(core.wallpaperCopies.libraryName) == name
+            }
+        }
+        guard lookWallpaperSeams.armed, !landed(self) else {
+            return ready()
+        }
+        pollWallpaper(until: landed, ready: ready)
     }
 
     private func pollWallpaper(
-        _ wallpaper: LookWallpaper,
-        left: Int,
+        until shown: @escaping @MainActor (KiwiCore) -> Bool,
+        left: Int = 12,
         ready: @escaping @MainActor () -> Void
     ) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.04) {
-            MainActor.assumeIsolated { [weak self] in
-                guard let self else { return }
-                guard left > 0, self.wallpaperShown(wallpaper) == false
-                else { return ready() }
-                self.pollWallpaper(wallpaper, left: left - 1, ready: ready)
-            }
+        lookWallpaperSeams.later { [weak self] in
+            guard let self else { return }
+            guard left > 0, !shown(self) else { return ready() }
+            pollWallpaper(until: shown, left: left - 1, ready: ready)
         }
     }
 
