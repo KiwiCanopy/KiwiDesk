@@ -48,7 +48,7 @@ struct ShelfRevealPairTests {
         settings.kiwishelf.alignment = .center
         settings.kiwishelf.order = .spacesFirst
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         return (
             core,
@@ -83,7 +83,6 @@ struct ShelfRevealPairTests {
     )
     func pairRunsAlongTheirBars() throws {
         let (core, shelf) = try #require(makeCore())
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let space = try #require(spec(core, shelf, .space))
         let app = try #require(spec(core, shelf, .app))
         #expect(space.frame.height == ShelfHandleSpec.depth(of: KiwiShelf()))
@@ -106,7 +105,6 @@ struct ShelfRevealPairTests {
     )
     func oneBarPerMouseKeyboardMerges() throws {
         let (core, shelf) = try #require(makeCore())
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         // A hover reveal; a key pin keeps the sibling live (#3512).
         core.shelves.reveal.onChange = { [weak core] in core?.updateBars() }
         core.shelves.reveal.set(.hover, for: .init(shelf: shelf, bar: .space))
@@ -135,7 +133,6 @@ struct ShelfRevealPairTests {
     )
     func pressShowsItsBar() throws {
         let (core, shelf) = try #require(makeCore())
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         core.shelves.handles.onPress(.init(shelf: shelf, bar: .app))
         #expect(
             core.shelves.reveal.reveal(of: .init(shelf: shelf, bar: .app))

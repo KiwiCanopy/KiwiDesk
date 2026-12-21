@@ -46,7 +46,7 @@ struct ShelfLandingFrontAppTests {
         settings.spaceBarStyle.showFrontApp = true
         settings.monocle.appBar.visibility = visibility
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         #expect(core.execute("space_bar.toggle_reveal", args: []).isSuccess)
         core.updateBars()
@@ -58,7 +58,6 @@ struct ShelfLandingFrontAppTests {
         .enabled(if: NSScreen.main != nil)
     )
     func handleHoldsTheRoom() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let resting = try core(app: .auto)
         #expect(!resting.spaceBars.showsTitle(of: Self.window))
         let hidden = try core(app: .hidden)

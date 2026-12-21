@@ -64,7 +64,7 @@ struct ShelfRevealStyleTests {
         settings.spaceBarStyle.visibility = space
         settings.monocle.appBar.visibility = app
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         return (core, display.id)
     }
@@ -74,7 +74,6 @@ struct ShelfRevealStyleTests {
         .enabled(if: NSScreen.main != nil)
     )
     func hiddenSlidesThroughTheDrivers() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (alone, display) = try #require(
             makeCore(space: .hidden, app: .hidden)
         )
@@ -98,7 +97,6 @@ struct ShelfRevealStyleTests {
         .enabled(if: NSScreen.main != nil)
     )
     func verbPicksTheStyle() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, display) = try #require(
             makeCore(space: .auto, app: .hidden)
         )
@@ -148,7 +146,6 @@ struct ShelfRevealStyleTests {
         .enabled(if: NSScreen.main != nil)
     )
     func hiddenGrowStartsAtTheScreenSide() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, display) = try #require(
             makeCore(space: .hidden, app: .hidden)
         )

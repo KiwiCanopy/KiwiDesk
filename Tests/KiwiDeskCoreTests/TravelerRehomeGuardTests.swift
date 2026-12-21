@@ -68,7 +68,7 @@ struct TravelerRehomeGuardTests {
         core.state.workspaces.assign(second, to: display.id)
         core.state.workspaces.setMode(second, mode)
         core.state.workspaces.activate(second)
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         return Fixture(core: core, home: home, other: other, frame: frame)
     }
 
@@ -90,7 +90,6 @@ struct TravelerRehomeGuardTests {
     )
     func memberOnAnotherScreenIsLeftAlone() throws {
         let f = try #require(makeFixture(mode: .floating))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let member = WindowID(2)
         f.core.state.apply(
             .windowCreated(
@@ -117,7 +116,6 @@ struct TravelerRehomeGuardTests {
     )
     func netFollowsTheRetilesAnimated() throws {
         let f = try #require(makeFixture(mode: .floating))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         f.core.tiler.settings.animations.onRelayout = true
         f.core.retile(animated: false, pass: .apply)
         #expect(f.core.tiler.recentInstantTarget(Self.traveler) != nil)
@@ -131,7 +129,6 @@ struct TravelerRehomeGuardTests {
     )
     func retileBeforeTheEchoIsIdempotent() throws {
         let f = try #require(makeFixture(mode: .floating))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         var lines: [String] = []
         f.core.onLog = { lines.append($0) }
         f.core.retile(animated: false, pass: .apply)
@@ -152,7 +149,6 @@ struct TravelerRehomeGuardTests {
     )
     func rehomeEchoSeedsNoSizeBound() throws {
         let f = try #require(makeFixture(mode: .floating))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         // A fake window gets no "recent set" stamp (no AX element
         // to set), so every echo below would read as a genuine
         // resize; the seam makes them the engine's own echoes.

@@ -6,10 +6,7 @@ import Testing
 
 /// KiwiVision's plate stands down where the screen is covered — a
 /// native fullscreen Space or a presentation — and never for a
-/// Maximize, which reads the bars Hidden (#3061, #3346). An
-/// extension of this suite, not a second one: every case holds the
-/// process-global `currentSpaceIsUserOverride` (see the suite's
-/// header).
+/// Maximize, which reads the bars Hidden (#3061, #3346).
 extension FullscreenStandDownTests {
     /// A core with two tiled windows on the primary screen's Space,
     /// the first focused, its Space Bar always shown. Nil where the
@@ -18,8 +15,8 @@ extension FullscreenStandDownTests {
         guard let screen = NSScreen.screens.first,
             let display = screen.kiwiDisplay
         else { return nil }
-        NativeSpaces.currentSpaceIsUserOverride = { _ in isUser }
         let core = makeCore()
+        core.desktopMemory.userSpaceVerdict = { _ in isUser }
         core.tiler.visibleBounds = { _ in screen.frame }
         core.frontStack = { [] }
         core.state.apply(.displaysChanged([display]))
@@ -45,7 +42,6 @@ extension FullscreenStandDownTests {
 
     @Test("a Maximize hides the bars and keeps the plate")
     func maximizeKeepsThePlate() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, display) = try #require(
             makeMaximizeCore(isUser: true)
         )
@@ -64,7 +60,6 @@ extension FullscreenStandDownTests {
     /// so the case above cannot pass on a plate that never does.
     @Test("a fullscreen Space stands the plate down")
     func fullscreenStandsThePlateDown() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, display) = try #require(
             makeMaximizeCore(isUser: false)
         )
@@ -78,7 +73,6 @@ extension FullscreenStandDownTests {
     /// top or bottom bar, a Height fill reaches it.
     @Test("a Width fill keeps the bars; a Height fill hides them")
     func directionalReachIsWired() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, display) = try #require(
             makeMaximizeCore(isUser: true)
         )
@@ -104,7 +98,6 @@ extension FullscreenStandDownTests {
     /// stand-down retires its target (#3346, #3349).
     @Test("a Maximize files an approach under Auto, none under Hidden")
     func maximizeFilesTheBand() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, display) = try #require(
             makeMaximizeCore(isUser: true)
         )
@@ -142,7 +135,6 @@ extension FullscreenStandDownTests {
     /// alone, leaving the handle where it rests (#3432).
     @Test("a Maximize's revealed bar comes in without the Pocket")
     func maximizeRevealLeavesThePocket() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, display) = try #require(
             makeMaximizeCore(isUser: true)
         )
@@ -177,7 +169,6 @@ extension FullscreenStandDownTests {
     /// stand down on its screen though the shelf does not (#3346).
     @Test("a Maximize stands the overflow marks down alone")
     func maximizeStandsTheMarksDown() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, display) = try #require(
             makeMaximizeCore(isUser: true)
         )

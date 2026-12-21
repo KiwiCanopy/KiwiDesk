@@ -18,7 +18,6 @@ struct ShelfHiddenHoldTests {
         let screen = try #require(NSScreen.screens.first)
         let display = try #require(screen.kiwiDisplay)
         let core = makeTestCore()
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         core.tiler.visibleBounds = { _ in screen.frame }
         core.state.apply(.displaysChanged([display]))
         core.state.apply(
@@ -43,7 +42,7 @@ struct ShelfHiddenHoldTests {
         settings.monocle.appBar.visibility = .hidden
         settings.kiwishelf.order = .spacesFirst
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         #expect(core.execute("app_bar.toggle_reveal", args: []).isSuccess)
         core.updateBars()
@@ -76,7 +75,6 @@ struct ShelfHiddenHoldTests {
         let screen = try #require(NSScreen.screens.first)
         let display = try #require(screen.kiwiDisplay)
         let core = makeTestCore()
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         core.tiler.visibleBounds = { _ in screen.frame }
         core.state.apply(.displaysChanged([display]))
         core.state.apply(
@@ -100,7 +98,7 @@ struct ShelfHiddenHoldTests {
         settings.spaceBarStyle.visibility = .auto
         settings.monocle.appBar.visibility = .hidden
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         let shelf = ShelfManager.Key(
             placement: PlacementID(display: display.id, area: 0),

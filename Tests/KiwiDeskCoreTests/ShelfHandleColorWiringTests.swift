@@ -17,7 +17,6 @@ struct ShelfHandleColorWiringTests {
         let screen = try #require(NSScreen.screens.first)
         let display = try #require(screen.kiwiDisplay)
         let core = makeTestCore()
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         core.tiler.visibleBounds = { _ in screen.frame }
         core.state.apply(.displaysChanged([display]))
         core.resolveSpaceDisplays(mainID: display.id)
@@ -27,7 +26,7 @@ struct ShelfHandleColorWiringTests {
         settings.spaceBarStyle.visibility = .auto
         settings.kiwishelf.handleColor = color
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         pinRevealLength()
         core.updateBars()
         let key = ShelfRevealer.Key(

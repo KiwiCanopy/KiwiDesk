@@ -50,7 +50,7 @@ struct PressedActivationBarTests {
         core.tiler.settings.spaceBarStyle.visibility = .always
         core.tiler.settings.barEdge = .top
         core.tiler.settings.kiwishelf.thickness = 40
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         let space = core.state.workspaces.space(of: Self.target)!
         core.tiler.placements.forgetAll()
@@ -85,7 +85,6 @@ struct PressedActivationBarTests {
     func barPressBindsNothing() throws {
         let screen = try #require(NSScreen.screens.first)
         let core = try #require(makeBarredCore(on: screen))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let strip = try #require(
             core.spaceBars.shownStrips.first?.strip,
             "no bar painted — the clause would pass vacuously"
@@ -102,7 +101,6 @@ struct PressedActivationBarTests {
     func pressBesideTheBarBinds() throws {
         let screen = try #require(NSScreen.screens.first)
         let core = try #require(makeBarredCore(on: screen))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let strip = try #require(
             core.spaceBars.shownStrips.first?.strip,
             "no bar painted — the control would mean nothing"

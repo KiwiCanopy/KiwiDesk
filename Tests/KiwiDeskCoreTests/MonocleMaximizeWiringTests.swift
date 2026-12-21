@@ -52,14 +52,13 @@ struct MonocleMaximizeWiringTests {
         core.tiler.settings.kiwishelf.pocketEdge = .bottom
         core.tiler.settings.kiwishelf.pocketVisibility = .auto
         core.tiler.settings.monocle.maximizeWindows = maximize
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         return (core, id)
     }
 
     @Test("The pocket rests as its handle on the screen (#3523)")
     func pocketRestsAsHandle() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (on, display) = try makeCore(maximize: true)
         #expect(on.pocketRests(on: display))
         #expect(on.pocketPlace(on: display) == .handle)
@@ -72,7 +71,6 @@ struct MonocleMaximizeWiringTests {
 
     @Test("With the maximized reveal off a drag stands no handle")
     func dragStandsThePocket() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, display) = try makeCore(maximize: true)
         core.execute(
             "kiwishelf.set_maximized_visibility",
@@ -91,7 +89,6 @@ struct MonocleMaximizeWiringTests {
 
     @Test("The Always Space Bar's shortcut shows it there")
     func shortcutShowsTheBar() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (on, _) = try makeCore(maximize: true)
         #expect(on.execute("space_bar.toggle_reveal").isSuccess)
         let (off, _) = try makeCore(maximize: false)
