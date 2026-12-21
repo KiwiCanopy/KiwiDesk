@@ -150,8 +150,7 @@ family's shared rules and its index.
   anyone sees, so nothing reports it, and its arrival's retile places
   it through those leaves, #3048) — with
   the window a focus command moved focus OFF noted in the same
-  ledger by the one `focusWindow` path (`noteDisplaced`, kept
-  across the pan's later placement), and read by
+  ledger by the one `focusWindow` path (`noteDisplaced`), and read by
   `KiwiCore.placementBounce`, which `handleWindowFocused`
   consults ABOVE the focus-follow and BELOW the z-order revert.
   It fires for a clickless report, after focus moved on: in the

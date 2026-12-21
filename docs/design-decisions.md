@@ -3214,8 +3214,8 @@ not front, the split in which the foreground preflight refuses
 every focus shortcut until the app reports again. So the row
 prices one trade instead of four: a cmd-tab onto a scrolling
 window a pan just moved is bounced for the window. The focus
-command records the window it left in the same ledger — an entry
-a later pan's placement carries rather than erases — so the
+command records the window it left in the same ledger, as a
+placement of its own that a later pan's placement restamps, so the
 displacement shares the ledger's prune, renewal bound, forget and
 rekey instead of earning a ledger of its own. Anywhere else — the
 corner a hidden Space's windows are parked in, monocle's park, a

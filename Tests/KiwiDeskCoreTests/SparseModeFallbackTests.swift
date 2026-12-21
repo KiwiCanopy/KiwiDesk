@@ -92,9 +92,8 @@ struct SparseModeFallbackTests {
         }
     }
 
-    /// Where the caller cannot know the hardware — a preset card
-    /// drawing a three-screen plan on a one-screen Mac — the
-    /// historic answer stands rather than an invented shape.
+    /// Where the caller cannot know the hardware, the historic
+    /// answer stands rather than an invented shape.
     @Test("an unknown screen keeps the historic bsp answer")
     func unknownScreenKeepsBsp() {
         let layout = StandardLayout(

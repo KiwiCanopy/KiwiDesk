@@ -117,13 +117,14 @@ struct PlacementDisplacementTests {
     }
 
     /// The wiring: the focus command records the window it left,
-    /// and a clickless report from that window is bounced.
+    /// and a clickless report from that window is bounced. No
+    /// retile, whose placement would stamp `other` on its own.
     @Test("A focus command notes the window it moved off")
     func focusCommandNotesTheDisplacement() {
         let core = makeCore()
         let (target, other) = makeFixture(core)
         #expect(core.tiler.placements.recent(other) == nil)
-        core.focusWindow(target, warp: false)
+        core.focusWindow(target, refocusRetile: false, warp: false)
         #expect(core.tiler.placements.recent(other) != nil)
         core.handle(.windowFocused(other))
         #expect(focused(core) == target)
