@@ -61,7 +61,7 @@ struct RestoreDefaultShortcutsTests {
         )
         model.config.settings.resizeStep = 80
         // The Desktop tier is restored for the Mac's Desktops.
-        model.bindableDesktops = [1, 2]
+        model.desktops.bindable = [1, 2]
         model.resetShortcutsToDefaults(reach: .here)
         let expected =
             DefaultKeybindings.bindings(

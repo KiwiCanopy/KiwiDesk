@@ -111,7 +111,7 @@ struct ProfileEditTargetMenu: View {
     /// several counts listed under each (#3644).
     private var groups: [(count: Int, names: [String])] {
         let counts = Dictionary(
-            model.profileSummaries.map { ($0.name, $0.counts) },
+            model.profiles.summaries.map { ($0.name, $0.counts) },
             uniquingKeysWith: { first, _ in first }
         )
         var result: [(count: Int, names: [String])] = []

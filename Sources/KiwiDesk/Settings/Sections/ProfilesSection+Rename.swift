@@ -56,7 +56,7 @@ extension ProfilesSection {
     func canRename(_ typed: String, of old: String) -> Bool {
         let new = typed.trimmed
         guard !new.isEmpty, new != old else { return false }
-        return !model.profiles.contains {
+        return !model.profiles.names.contains {
             $0.caseInsensitiveCompare(new) == .orderedSame
                 && $0.caseInsensitiveCompare(old)
                     != .orderedSame

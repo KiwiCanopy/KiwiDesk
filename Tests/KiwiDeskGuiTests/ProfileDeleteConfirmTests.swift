@@ -86,7 +86,7 @@ struct ProfileDeleteConfirmTests {
     func brokenNamesTheFile() throws {
         pinEnglish()
         let model = try makeModel()
-        model.brokenProfiles = [
+        model.profiles.broken = [
             BrokenProfile(name: "Work", cause: .malformedJSON)
         ]
         model.confirmingProfileDelete("Work") {}

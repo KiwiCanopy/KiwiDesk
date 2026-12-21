@@ -70,9 +70,8 @@ extension KiwiCore {
             )
             return nil
         }
-        // The hotkey path discards the response, so a denial
-        // is otherwise invisible — the "#483 `_and_follow`
-        // does nothing" trap. Log which clause denied: the
+        // `execute` logs the refusal (#4003); this line adds
+        // which clause denied, the anchor and the reason — the
         // anchor/frontmost divergence is usually a dropped
         // cooperative activate (#463).
         let denial = denialSentences(

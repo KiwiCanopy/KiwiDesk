@@ -135,24 +135,6 @@ final class ShelfRevealer {
         return phases[key] ?? .hidden
     }
 
-    /// Whether any hiding bar sits on `shelf`, which a retracted
-    /// shelf's panel is kept for.
-    func hasTarget(on shelf: ShelfManager.Key) -> Bool {
-        targets.keys.contains { $0.shelf == shelf && !$0.isPocket }
-    }
-
-    /// The bars `edge` draws on `placement` this pass: those shown
-    /// at rest, and each a reveal shows (#761) — the one answer the
-    /// live plan takes.
-    func drawn(_ edge: ShelfEdge, placement: PlacementID) -> Set<ShelfBar> {
-        let shelf = ShelfManager.Key(placement: placement, edge: edge.edge)
-        return edge.drawnAtRest.union(
-            edge.bars.keys.filter {
-                reveal(of: Key(shelf: shelf, bar: $0)).isShown
-            }
-        )
-    }
-
     /// The hiding bars of this pass; a bar that stopped hiding
     /// forgets its state, save a shortcut's pin: kept until the next
     /// toggle or its timeout across a pass filing no such bar, and
@@ -183,11 +165,7 @@ final class ShelfRevealer {
         guard !heldOpen, let target = targets[key] else {
             return false
         }
-        cancelTimer(key)
-        handleTimers.removeValue(forKey: key)?.cancel()
-        fills[key] = nil
-        ceded.remove(key)
-        owned[key] = nil
+        clearApproach(key)
         let next = reveal(of: key).toggled(now: now(), duration: duration)
         // A toggle always moves whether the key shows, which reports.
         set(next, for: key)
@@ -313,16 +291,22 @@ final class ShelfRevealer {
         timers.removeValue(forKey: key)?.cancel()
     }
 
-    /// Drops a key the pass no longer files. Reports nothing: it runs
-    /// inside `sync`, in the pass, and a pocket key the pass no
-    /// longer files is no handle this pass, whose fill the pocket
-    /// never reads (#3383).
-    private func forget(_ key: Key) {
+    /// Ends `key`'s timers and how the pointer reached it, leaving
+    /// its phase to the caller.
+    private func clearApproach(_ key: Key) {
         cancelTimer(key)
         handleTimers.removeValue(forKey: key)?.cancel()
         fills[key] = nil
         ceded.remove(key)
         owned[key] = nil
+    }
+
+    /// Drops a key the pass no longer files. Reports nothing: it runs
+    /// inside `sync`, in the pass, and a pocket key the pass no
+    /// longer files is no handle this pass, whose fill the pocket
+    /// never reads (#3383).
+    private func forget(_ key: Key) {
+        clearApproach(key)
         phases[key] = nil
         suppressed.remove(key)
     }

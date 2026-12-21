@@ -8,7 +8,7 @@ import SwiftUI
 /// at once, so the card carries the live-setting note.
 extension ScreensSection {
     @ViewBuilder func newScreensCard() -> some View {
-        let count = model.connectedScreenCount
+        let count = model.profiles.connectedScreenCount
         if count > 0 {
             SettingsSection(
                 SettingsCatalog.screens.newScreens,
@@ -80,7 +80,7 @@ extension SettingsModel {
     /// Every profile, by name: any may be a count's default (#3644 ▸
     /// per-count default rulings 2 and 3).
     var countDefaultChoices: [String] {
-        profileSummaries.map(\.name)
+        profiles.summaries.map(\.name)
             .sorted {
                 $0.localizedStandardCompare($1) == .orderedAscending
             }
@@ -88,14 +88,14 @@ extension SettingsModel {
 
     /// This Mac's default for the connected count; nil asks.
     var countDefault: String? {
-        let count = connectedScreenCount
-        return profileSummaries.first {
+        let count = profiles.connectedScreenCount
+        return profiles.summaries.first {
             $0.defaultCounts.contains(count)
         }?.name
     }
 
     /// Sets or clears this Mac's default for the connected count.
     func setCountDefault(_ name: String?) {
-        setDefaultProfile(name, count: connectedScreenCount)
+        setDefaultProfile(name, count: profiles.connectedScreenCount)
     }
 }

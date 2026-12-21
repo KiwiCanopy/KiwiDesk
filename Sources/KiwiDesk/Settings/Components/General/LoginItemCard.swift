@@ -59,7 +59,7 @@ struct LoginItemCard: View {
     /// census-declared gate cannot drift; the transient
     /// load/write block is added on top.
     private var loginInert: Bool {
-        model.autoStartLoading
+        model.autoStart.loading
             || model.generalGates
                 .inertReason(for: .general(.startAtLogin)) != nil
     }
@@ -67,10 +67,10 @@ struct LoginItemCard: View {
     /// Drives `.off` ↔ `.atLogin` without modifying service agent (#1071).
     private var loginBinding: Binding<Bool> {
         Binding(
-            get: { model.autoStart.level.opensAtLogin },
+            get: { model.autoStart.status.level.opensAtLogin },
             set: { on in
                 guard
-                    model.autoStart.level != .atLoginWithAutoRestart
+                    model.autoStart.status.level != .atLoginWithAutoRestart
                 else { return }
                 model.setLoginItem(on, reduceMotion: reduceMotion)
             }
@@ -84,11 +84,11 @@ struct LoginItemCard: View {
     /// user-driven change, because the changes apply live and there
     /// is no Save to press.
     @ViewBuilder private var confirmation: some View {
-        if model.autoStartBusy {
+        if model.autoStart.busy {
             Text(L("general.login_item.updating", "Updating…"))
                 .font(.caption)
                 .foregroundStyle(SettingsTheme.ink2)
-        } else if let applied = model.autoStartApplied {
+        } else if let applied = model.autoStart.applied {
             HStack(spacing: 4) {
                 Image(systemName: "checkmark.circle.fill")
                 Text(confirmationText(applied))
@@ -143,7 +143,7 @@ struct LoginItemCard: View {
 
     /// The approval notice and its way to System Settings.
     @ViewBuilder private var approval: some View {
-        if model.autoStart.requiresApproval {
+        if model.autoStart.status.requiresApproval {
             HStack(spacing: 8) {
                 Text(
                     L(

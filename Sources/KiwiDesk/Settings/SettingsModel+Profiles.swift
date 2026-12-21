@@ -34,7 +34,7 @@ extension SettingsModel {
     /// count, which a Save adds (#3644).
     var updateEnabled: Bool {
         guard let name = activeProfile else { return false }
-        return profileSummaries.contains { $0.name == name }
+        return profiles.summaries.contains { $0.name == name }
     }
 
     /// Persists edited tiling into the active profile; refreshes its setup.

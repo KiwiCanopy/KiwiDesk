@@ -138,26 +138,26 @@ struct DesktopBindingDraftTests {
         defer { reset() }
         pin()
         let model = makeModel()
-        model.currentDesktop = 1
-        model.currentDesktopKey = .identity(stamp)
-        model.mainDesktops = [1]
-        model.desktopKeys = [1: .identity(stamp)]
-        model.presentDesktopKeys = [.identity(stamp), .number(1)]
+        model.desktops.current = 1
+        model.desktops.currentKey = .identity(stamp)
+        model.desktops.main = [1]
+        model.desktops.keys = [1: .identity(stamp)]
+        model.desktops.presentKeys = [.identity(stamp), .number(1)]
         let ghost = DesktopKey.identity(DesktopIdentity(raw: "GONE"))
         model.config.profileBindings = [
             ghost: DesktopBinding(profile: "Old", desktop: 1)
         ]
         let rows = ProfilesFamilyRows.desktops(
-            onMain: model.mainDesktops,
-            keys: model.desktopKeys,
-            present: model.presentDesktopKeys,
-            screens: model.desktopScreens,
+            onMain: model.desktops.main,
+            keys: model.desktops.keys,
+            present: model.desktops.presentKeys,
+            screens: model.desktops.screens,
             bindings: model.config.profileBindings
         )
         // Two rows, one number, and exactly one of them current.
         #expect(rows.map(\.number) == [1, 1])
         #expect(
-            rows.filter { $0.key == model.currentDesktopKey }.count
+            rows.filter { $0.key == model.desktops.currentKey }.count
                 == 1
         )
         #expect(rows.first { $0.isDormant }?.key == ghost)
@@ -176,9 +176,9 @@ struct DesktopBindingDraftTests {
                 )
         )
         #expect(
-            source.contains("row.key == model.currentDesktopKey")
+            source.contains("row.key == model.desktops.currentKey")
         )
-        #expect(!source.contains("number == model.currentDesktop"))
+        #expect(!source.contains("number == model.desktops.current"))
     }
 
     /// Ownership is PER ENTRY: a user who edited one binding

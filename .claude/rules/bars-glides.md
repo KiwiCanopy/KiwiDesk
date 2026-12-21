@@ -155,7 +155,7 @@ and its index.
   it by hand rather than on a clock (`ShelfFadeTests` ▸
   `reWantedSectionStays` reds on a landing scheduled past it).
   Retire a departed display's bar overlays AFTER `syncShelves`, and
-  never one `ShelfManager.leavingDisplays` names: the shelf sync is
+  never one `ShelfManager.leavingPlacements` names: the shelf sync is
   where a departing display's shelf is told to leave, and an
   overlay dropped mid-fade re-joins as a new section when the
   display re-enumerates inside the glide (`ShelfFadeManagerTests` ▸

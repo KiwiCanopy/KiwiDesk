@@ -254,9 +254,7 @@ public final class SpaceBarOverlay {
         style: SpaceBarLook,
         stateMarkColors: StateMarkColors
     ) {
-        guard !items.isEmpty,
-            strip.width >= 1, strip.height >= 1
-        else {
+        guard BarStrip.draws(items: items, strip: strip) else {
             hide()
             return
         }

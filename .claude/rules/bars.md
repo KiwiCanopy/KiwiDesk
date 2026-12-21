@@ -142,6 +142,13 @@ twice, was a question the user answered twice. The argument is
   plan no longer gives it. `BarsRefreshSeamTests` holds both
   managers' `sync(` to `KiwiCore+Shelf.swift`, and
   `ShelfDriverTests` drives the pair through it.
+- **Decide whether a bar draws through the one
+  `BarStrip.draws(items:strip:)`, in both managers' `sync` and in
+  every bar overlay's `show`.** The managers' filter feeds
+  `shownStrips`, which floats keep clear of (#242), and the
+  overlay's guard decides what paints; a check spelled twice lets
+  floats clamp against a bar that is not drawn
+  (`BarDrawCheckSeamTests` ▸ `everySiteTakesTheCheck`).
 - **A show whose input repeats draws nothing, so everything a
   draw reads belongs IN the compared input — the shown value or
   the one `BarDrawEnvironment` — and a path that LEAVES views

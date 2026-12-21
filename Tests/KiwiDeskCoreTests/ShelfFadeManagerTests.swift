@@ -175,10 +175,12 @@ struct ShelfFadeManagerTests {
         #expect(shelves.overlayForTesting(barTitleDisplay) === overlay)
         // Its display is spared by the bar managers' retire
         // while the fade runs.
-        #expect(shelves.leavingDisplays == [barTitleDisplay])
+        #expect(
+            shelves.leavingPlacements.map(\.display) == [barTitleDisplay]
+        )
         try await settle { shelves.overlayForTesting(barTitleDisplay) == nil }
         #expect(shelves.overlayForTesting(barTitleDisplay) == nil)
-        #expect(shelves.leavingDisplays.isEmpty)
+        #expect(shelves.leavingPlacements.isEmpty)
         #expect(!overlay.isVisible)
     }
 }

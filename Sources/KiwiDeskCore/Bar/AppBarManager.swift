@@ -53,13 +53,6 @@ public final class AppBarManager {
     }
 
     private var overlays: [PlacementID: AppBarOverlay] = [:]
-    /// The Reduce transparency observer `KiwiCore` wires in
-    /// `start()` for BOTH bars (#1374); homed here rather than on
-    /// `KiwiCore`, whose file sits at the §2.1 ceiling.
-    var transparencyObserver: NSObjectProtocol?
-    /// The font-set observer (#1681), homed here for the same
-    /// reason.
-    var fontSetObserver: NSObjectProtocol?
     /// The bars actually painted after `sync`'s filter — the one
     /// source for anything that must sit clear of a bar (#242).
     private var shownBars: [Bar] = []
@@ -71,7 +64,7 @@ public final class AppBarManager {
 
     /// Displays currently showing an app bar.
     public var shownDisplays: Set<DisplayID> {
-        Set(overlays.filter { $0.value.isVisible }.keys.map(\.display))
+        Set(shownBars.map(\.display))
     }
 
     /// Drops the overlays of areas outside `live` — the connected
@@ -128,8 +121,7 @@ public final class AppBarManager {
     /// one joining (#1838).
     public func sync(_ bars: [Bar]) {
         let valid = bars.filter {
-            !$0.items.isEmpty
-                && $0.strip.width >= 1 && $0.strip.height >= 1
+            BarStrip.draws(items: $0.items, strip: $0.strip)
         }
         shownBars = valid
         let wanted = Set(valid.map(\.placement))

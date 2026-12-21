@@ -238,14 +238,14 @@ struct ReduceTransparencyTests {
     func wiringIsSymmetric() throws {
         try #require(Self.platformGlass)
         let core = makeTestCore()
-        #expect(core.appBars.transparencyObserver == nil)
+        #expect(core.shelves.transparencyObserver == nil)
         core.wireReduceTransparency()
-        let first = try #require(core.appBars.transparencyObserver)
+        let first = try #require(core.shelves.transparencyObserver)
         core.wireReduceTransparency()
-        let second = try #require(core.appBars.transparencyObserver)
+        let second = try #require(core.shelves.transparencyObserver)
         #expect(first !== second, "re-wiring kept the first token")
         core.reduceTransparencyDidChange()
         core.retireReduceTransparency()
-        #expect(core.appBars.transparencyObserver == nil)
+        #expect(core.shelves.transparencyObserver == nil)
     }
 }

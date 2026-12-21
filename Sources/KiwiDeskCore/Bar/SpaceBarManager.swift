@@ -128,8 +128,7 @@ public final class SpaceBarManager {
     /// away as redundant.
     public func sync(_ bars: [Bar]) {
         let valid = bars.filter {
-            !$0.items.isEmpty
-                && $0.strip.width >= 1 && $0.strip.height >= 1
+            BarStrip.draws(items: $0.items, strip: $0.strip)
         }
         shownBars = valid
         // A hold on a Space no bar draws any more has no chip
