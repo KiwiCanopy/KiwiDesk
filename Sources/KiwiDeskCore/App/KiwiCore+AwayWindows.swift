@@ -108,7 +108,7 @@ extension KiwiCore {
     @discardableResult
     func refreshAwayWindows() -> Bool {
         guard !state.awayWindows.isEmpty else { return false }
-        let spaces = NativeSpaces.allSpaces()
+        let spaces = desktopMemory.topology.allSpaces()
         guard let census = desktopMemory.readCensus(spaces) else {
             return false
         }
@@ -120,7 +120,9 @@ extension KiwiCore {
     /// reap, which must not read a window mid-move as closed (#3034).
     func refreshAwayHosts() {
         guard !state.awayWindows.isEmpty,
-            let census = desktopMemory.readCensus(NativeSpaces.allSpaces())
+            let census = desktopMemory.readCensus(
+                desktopMemory.topology.allSpaces()
+            )
         else { return }
         fold(census, pruning: false)
     }
@@ -237,7 +239,7 @@ extension KiwiCore {
     /// machine kept the 5 s census armed for the life of the
     /// process (the probe is on the issue).
     func seedAwayWindows() {
-        let spaces = NativeSpaces.allSpaces()
+        let spaces = desktopMemory.topology.allSpaces()
         guard let census = desktopMemory.readCensus(spaces) else { return }
         let refs = Dictionary(
             eventLoop.liveApps().map { ($0.pid, $0.ref) },

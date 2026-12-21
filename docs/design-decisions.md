@@ -1376,6 +1376,44 @@ index's headings the way `docs/commands.md`'s generator does
 their own; `MCPDocsBundledTests` holds every action to a section
 the build ships.
 
+### What the GUI can do, the CLI can do
+
+**[Principle]**
+
+Every action in Settings or the status item's menu must have a
+dispatched verb, a command the CLI, the IPC socket and `kiwidesk
+mcp` reach, or fall in a ruled exemption (#4187). A Lua-only record does not
+count: it bypasses the dispatcher, so a launcher or a script
+cannot send it. Without the rule an action ships GUI-only by
+default, since the window is where it is built and tried, and a
+user who drives KiwiDesk from a launcher, a script or an AI app
+meets a wall the person clicking never sees. A reviewer then has
+nothing to cite against the gap.
+
+Four classes are exempt, and an action outside them needs its own
+ruling:
+
+1. **Presentation inside a window**: tabs, disclosures, search,
+   previews and "Show me" links. They move the reader, not the
+   desk.
+2. **Acts that need the OS's own consent or gesture**: privacy
+   grants, the login-item approval, and Sparkle's download,
+   install and authorization. A verb could only open the prompt
+   the user must answer anyway.
+3. **Draft editing**: what a draft changes, the CLI changes live
+   with the `set_*` verbs, and keeps or drops with `keep_settings`
+   and `revert_settings`.
+4. **Switches ruled not to exist**, such as the background update
+   check (▸ *Background update checks are on, and there is no
+   switch*). A verb would be the switch the ruling refused.
+
+Being destructive is no exemption. A verb that loses something a
+user cannot get back joins `APIReference.destructive`, and the
+MCP server then sends it only through `run_destructive` (▸ *A
+command that cannot be undone has its own MCP tool*). The scope is
+Settings and the status item's menu both, since Check for Updates
+lives in that menu.
+
 ### A command that cannot be undone has its own MCP tool
 
 **[Principle]**

@@ -173,8 +173,11 @@ extension NativeSpaces {
     /// alone. Live per raise, never the switch handler's cache.
     /// Production reads it through `KiwiCore.windowIsOnShownDesktop`
     /// alone (`DesktopRaiseGateSeamTests`).
-    public static func isOnShownDesktop(_ window: WindowID) -> Bool? {
-        isOnShownDesktop(window, in: allSpaces)
+    public static func isOnShownDesktop(
+        _ window: WindowID,
+        reading topology: SpaceTopology
+    ) -> Bool? {
+        isOnShownDesktop(window, in: topology.allSpaces)
     }
 
     /// `isOnShownDesktop` against a topology the caller may share,
@@ -197,13 +200,16 @@ extension NativeSpaces {
     /// read once; a window no read can place counts as shown.
     /// Production reads it through `DesktopMemory.readOffShown`
     /// alone (`HealStandDownSeamTests`).
-    public static func anyOffShownDesktop(_ windows: [WindowID]) -> Bool {
-        var topology: [NativeSpace]?
+    public static func anyOffShownDesktop(
+        _ windows: [WindowID],
+        reading topology: SpaceTopology
+    ) -> Bool {
+        var read: [NativeSpace]?
         let spaces = {
-            if let topology { return topology }
-            let read = allSpaces()
-            topology = read
-            return read
+            if let read { return read }
+            let fresh = topology.allSpaces()
+            read = fresh
+            return fresh
         }
         return windows.contains {
             isOnShownDesktop($0, in: spaces) == false
