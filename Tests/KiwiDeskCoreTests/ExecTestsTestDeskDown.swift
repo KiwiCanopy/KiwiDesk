@@ -21,7 +21,7 @@ struct ExecTestsTestDeskDown {
             try desk.launch("swapped", home: String(home.dropFirst(8))),
         ]
         for pid in swapped {
-            let alive = try runs(pid)
+            let alive = try desk.runs(pid)
             try #require(alive)
         }
         let run = try desk.down()
@@ -76,24 +76,13 @@ struct ExecTestsTestDeskDown {
             try desk.launch("other", home: desk.deskRoot + " x"),
         ]
         for pid in others {
-            let alive = try runs(pid)
+            let alive = try desk.runs(pid)
             try #require(alive)
         }
         let run = try desk.down()
         #expect(run.status == 0, "\(run.stderr)")
         for pid in others {
             #expect(kill(pid, 0) == 0, "down stopped another KiwiDesk")
-        }
-    }
-
-    /// A stub is in the process table under its bundle's name.
-    private func runs(_ pid: pid_t) throws -> Bool {
-        try pollBlocking {
-            let run = try spawn(
-                "/bin/ps",
-                ["-o", "command=", "-p", "\(pid)"]
-            )
-            return run.stdout.contains("KiwiDesk.app/Contents/MacOS")
         }
     }
 

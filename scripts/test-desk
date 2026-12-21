@@ -12,7 +12,9 @@
 # sun_path's 104 bytes), seeds its defaults suite past the first-run
 # tour, stops the running KiwiDesk by its own bundle path, and opens
 # <bundle.app> with KIWIDESK_HOME=<root>; the desk replaces the
-# running instance (MachineLocation.lockPath says why). `down` quits
+# running instance (MachineLocation.lockPath says why). `cli` runs
+# the CLI of the KiwiDesk running on the root, a bundle swapped in
+# mid-run too (#4173), else the one `up` opened. `down` quits
 # every KiwiDesk on the test root, a bundle swapped in mid-run too
 # (#4029), closes the TextEdit windows `windows` created and no other
 # (#3883), deletes the root and the defaults suite, and reopens the
@@ -74,8 +76,18 @@ stop() {  # TERM what `$1 $2` lists and wait for it to go
     die "a KiwiDesk at $2 did not exit (a modal sheet?)"
 }
 
-desk_cli() {  # the test bundle's CLI, on the test desk's socket
-    KIWIDESK_HOME="$(root_dir)" "$(get mine)/$EXE" "$@"
+desk_bundle() {  # the bundle running on the desk, else the one `up` opened
+    local pid
+    pid=$(on_root "$(root_dir)" | head -1)
+    if [ -n "$pid" ]; then
+        ps -o command= -p "$pid" | sed "s|/$EXE.*\$||"
+    else
+        get mine
+    fi
+}
+
+desk_cli() {  # the running desk's CLI, on its socket (#4173)
+    KIWIDESK_HOME="$(root_dir)" "$(desk_bundle)/$EXE" "$@"
 }
 
 seed_defaults() {  # $1 = bundle: skip the tour and What's New
