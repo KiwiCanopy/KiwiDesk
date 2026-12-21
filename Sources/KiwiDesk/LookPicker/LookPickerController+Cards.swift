@@ -11,7 +11,7 @@ extension LookPickerController {
             current: current,
             bundled: core.bundledLooks,
             saved: core.userLooks,
-            ownIsOn: core.wearsOwnWallpaper,
+            ownIsOn: core.showsOwnWallpaper,
             awaitsSync: core.awaitsSync
         )
         guard current == nil else { return (entries, 0) }

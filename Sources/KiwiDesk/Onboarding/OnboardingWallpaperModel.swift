@@ -22,6 +22,8 @@ final class OnboardingWallpaperModel {
     /// that reads "on": a stored one may have been changed by hand
     /// since, which a press would replace unwarned.
     private(set) var landed: String?
+    /// Whether the screens still showed that picture when last read.
+    private(set) var stillShown = false
     /// The press has run past the look picker's patience: the button
     /// dims and says so. A quick one shows nothing.
     private(set) var drawingShown = false
@@ -38,6 +40,9 @@ final class OnboardingWallpaperModel {
     var patience: () async -> Void = {
         try? await Task.sleep(for: LookPickerModel.drawingPatience)
     }
+    /// Whether the screens show the live wallpaper
+    /// (`KiwiCore.showsLiveWallpaper`).
+    var isShown: () -> Bool = { false }
     var announce: (String) -> Void = {
         _ = DelayedAnnouncement.schedule($0)
     }
@@ -78,9 +83,16 @@ final class OnboardingWallpaperModel {
                 guard shown else { return fail(Self.setFailed) }
                 drop()
                 landed = look.name
+                reread()
             }
             if !applies { drop() }
         }
+    }
+
+    /// Reads the screens again: the picture may have been changed in
+    /// System Settings while the tour was open (#4125).
+    func reread() {
+        if landed != nil { stillShown = isShown() }
     }
 
     /// A tour opens with every press behind it forgotten.
