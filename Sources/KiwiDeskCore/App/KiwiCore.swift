@@ -319,7 +319,7 @@ public final class KiwiCore {
     public var onLookLibraryChanged: @MainActor () -> Void = {}
     /// An outside rule or shortcut write (#1685): a draft adopts it.
     public var onRulesKept: @MainActor () -> Void = {}
-    /// A restore or reset replaced the files: Settings re-reads.
+    /// A restore or reset replaced the files (#2517, #4186).
     public var onSetupReplaced: @MainActor () -> Void = {}
 
     /// The UI-bridge verbs' GUI hooks (#330, #678 item 18), argued

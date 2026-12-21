@@ -638,12 +638,14 @@ directory; any other caller passes an absolute one. CLI only — Lua
 cannot call them.
 
 :::unreleased
-`reset_all_settings` does what **Reset All Settings…** in Settings
-does, with no confirmation: the replaced files go to the Trash, the
-config reloads, unsaved edits in an open Settings window are
-dropped, and this Mac stops following a sync folder.
-`discard_saved_arrangement` does what **Discard Saved Window
-Arrangement** does. CLI only — Lua cannot call them.
+`reset_all_settings` does what **General ▸ Files & Reset ▸ All
+settings ▸ Reset…** does, with no confirmation: the removed files
+go to the Trash, the config reloads, unsaved edits in an open
+Settings window are dropped, and this Mac stops following a sync
+folder ([Sync](user-guide.md#the-guijson-file)).
+`discard_saved_arrangement` does what **General ▸ Files & Reset ▸
+Saved window arrangement ▸ Discard** does. CLI only — Lua cannot
+call them.
 :::
 
 `get_config_status` returns the Config Issues and the sync

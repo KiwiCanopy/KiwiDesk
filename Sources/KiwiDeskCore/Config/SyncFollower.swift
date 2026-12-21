@@ -56,7 +56,8 @@ public final class SyncFollower {
     }
     /// Writes the follow switch to the app's defaults, the one door a
     /// reset turns it off through (#4186); a no-op in both
-    /// `makeTestCore` twins.
+    /// `makeTestCore` twins. Writes the domain
+    /// `SettingsModel.preferences` reads, so the two move together.
     var storeFollows: @MainActor (Bool) -> Void = {
         SyncFolderLocation.storeFollows($0, in: AppDefaults.store)
     }

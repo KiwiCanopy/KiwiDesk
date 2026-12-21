@@ -56,7 +56,8 @@ extension KiwiCore {
     ///
     /// `trash` has no default on purpose — the compiler forces
     /// every caller to choose (tests inject a hard delete; the
-    /// Reset button passes `KiwiCore.moveToTrash`). A defaulted
+    /// Reset button passes `KiwiCore.moveToTrash`, the verb
+    /// `sync.trash`). A defaulted
     /// parameter let a bare test call fill the real Trash with
     /// zero red; do not re-add one. A failed trash falls back
     /// to a hard
@@ -152,9 +153,14 @@ extension KiwiCore {
         onLog(
             cleared
                 ? "all settings reset to defaults"
-                : "settings reset finished, but a config file "
-                    + "could not be removed"
+                : Self.resetLeftConfigMessage
         )
         return cleared
     }
+
+    /// What a reset whose config files survived did, for the log
+    /// and `reset_all_settings`' refusal alike (#4186).
+    nonisolated static let resetLeftConfigMessage =
+        "a config file could not be removed, so the old settings "
+        + "were reloaded; sync following was stopped"
 }

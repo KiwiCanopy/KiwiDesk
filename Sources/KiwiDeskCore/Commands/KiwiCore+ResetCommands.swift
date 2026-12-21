@@ -12,16 +12,11 @@ extension KiwiCore {
         "discard_saved_arrangement"
 
     func runResetAllSettings() -> CommandResponse {
-        // The Trash Core writes to with no GUI to hand one, pinned
-        // to a delete in every test core.
         let cleared = resetAllSettings(trash: sync.trash)
         onSetupReplaced()
         return cleared
             ? .ok()
-            : .fail(
-                "settings were reset, but a config file could not be "
-                    + "removed"
-            )
+            : .fail(Self.resetLeftConfigMessage)
     }
 
     func runDiscardSavedArrangement() -> CommandResponse {

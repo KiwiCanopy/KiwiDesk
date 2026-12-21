@@ -55,8 +55,9 @@ struct DesktopShortcutSeamTests {
                 "Sources/KiwiDeskCore/App", "KiwiCore+Boot.swift"
             ),
             // Following a sync folder (#2324): boot asks the stored
-            // pick, and both twins pin the watch, the pick and the
-            // Trash, which would otherwise reach the host.
+            // pick, and both twins pin the watch, the pick, the
+            // follow switch and the Trash, which would otherwise
+            // reach the host.
             (
                 "followSyncFolder(sync.storedFolder())",
                 "Sources/KiwiDeskCore/App", "KiwiCore+Boot.swift"
