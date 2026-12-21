@@ -37,4 +37,4 @@ if ! swiftc -Onone -o "$EXE" "$HERE/desk-subject.swift" 2> "$APP.log"; then
 fi
 rm -f "$APP.log"
 codesign -f -s - "$APP" >/dev/null 2>&1 \
-    || { echo "desk-subject: could not sign $APP" >&2; exit 1; }
+    || { echo "desk-subject: could not sign $APP" >&2; rm -rf "$APP"; exit 1; }

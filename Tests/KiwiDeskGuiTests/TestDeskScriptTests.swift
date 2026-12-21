@@ -58,8 +58,12 @@ struct TestDeskScriptTests {
                 .appendingPathComponent(path),
             encoding: .utf8
         )
-        // A gutted read would pass every needle below.
-        #expect(text.contains("desk-subject"), "\(path)")
+        // Out of a comment, and a gutted read would pass every
+        // needle below.
+        let code = text.split(separator: "\n")
+            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("#") }
+            .joined(separator: "\n")
+        #expect(code.contains("\"$HERE/scripts/desk-subject\""), "\(path)")
         for needle in [
             "osa" + "script", "Text" + "Edit", "Script " + "Editor",
             "com.apple." + "textedit", "com.apple." + "scripteditor",

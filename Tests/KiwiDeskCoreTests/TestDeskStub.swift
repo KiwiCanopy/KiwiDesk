@@ -4,10 +4,11 @@ import Foundation
 /// (#4029), `cli` (#4173) and `windows` (#4203): each
 /// `KiwiDesk.app` runs an ad-hoc signed copy of `cat`, so the script
 /// finds and stops it as it would the app. `open` and `defaults` are
-/// fakes on `PATH`; no real KiwiDesk, defaults suite or app is
-/// touched. `prev` is the owner's bundle, `mine` the one `up`
-/// opened. `windows` finds `subject(at:reporting:)`'s stub already
-/// built, so it never compiles the real subject.
+/// fakes on `PATH`, and `swiftc` and `codesign` fail there, so no
+/// real KiwiDesk, defaults suite or app is touched and the real
+/// subject is never built: `windows` finds `subject(at:reporting:)`'s
+/// stub in its place. `prev` is the owner's bundle, `mine` the one
+/// `up` opened.
 struct TestDeskStub {
     let root: URL
     private var bin: URL { root.appendingPathComponent("bin") }
@@ -35,6 +36,8 @@ struct TestDeskStub {
         deskRoot = root.appendingPathComponent("desk").path
         for (name, text) in [
             ("open", Self.fakeOpen), ("defaults", "#!/bin/sh\nexit 0\n"),
+            ("swiftc", "#!/bin/sh\nexit 1\n"),
+            ("codesign", "#!/bin/sh\nexit 1\n"),
         ] {
             let tool = bin.appendingPathComponent(name)
             try Data(text.utf8).write(to: tool)

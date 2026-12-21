@@ -16,12 +16,11 @@ within a table.
 ## How it is measured
 
 - **The desk.** A fixed set of windows on one screen, one layout
-  per Space: 3 windows of a small test app in bsp, 2 of them and 2
-  VS Code in scrolling (two columns scrolled out), and a second test
-  app: 2 floating, 3 in stack and 3 in monocle. Comparisons made
-  before the test apps used TextEdit and Script Editor in their
-  place. The config is a Lua file every release reads, with every
-  animation setting both releases share pinned to its default.
+  per Space: 3 TextEdit in bsp, 2 TextEdit and 2 VS Code in
+  scrolling (two columns scrolled out), and Script Editor: 2
+  floating, 3 in stack and 3 in monocle. The config is a Lua file
+  every release reads, with every animation setting both releases
+  share pinned to its default.
 - **The run.** Ten round trips between two Spaces (20 switches),
   each pair measured idle, with every core busy, and with the GPU
   held at 90 %+ by a WebGL shader. Each cell is the mean of at

@@ -117,6 +117,20 @@ subjects() {  # pids of a subject started from root $1's bundle
     done
 }
 
+reap_subjects() {  # stop root $1's subjects; never dies, so `down`
+    local pid      # always reaches the owner's reopen
+    for pid in $(subjects "$1"); do kill -TERM "$pid"; done
+    for _ in $(seq 50); do
+        [ -z "$(subjects "$1")" ] && return 0
+        sleep 0.2
+    done
+    for pid in $(subjects "$1"); do kill -KILL "$pid"; done
+    sleep 1
+    [ -z "$(subjects "$1")" ] && return 0
+    echo "test-desk: subjects still running:" \
+        "$(subjects "$1" | tr '\n' ' ')" >&2
+}
+
 untracked() {  # of window ids $@, those the desk's get_state lacks
     local state
     state=$(desk_cli get_state 2>/dev/null) || { echo "$@"; return; }
@@ -173,6 +187,7 @@ windows)
     for _ in $(seq 50); do [ -f "$report" ] && break; sleep 0.2; done
     [ -f "$report" ] || die "the subject reported no window"
     ids=$(grep -x '[0-9][0-9]*' "$report" | tr '\n' ' ')
+    # A record for the reader; `down` stops subjects by path.
     for id in $ids; do echo "subject.window=$id" >> "$ROOT/state"; done
     got=$(echo $ids | wc -w | tr -d ' ')
     [ "$got" = "$n" ] || die "the subject reported $got windows, want $n"
@@ -201,7 +216,7 @@ down)
     stop on_root "$ROOT"
     # Every subject started from the root, even one a `windows` that
     # died halfway never recorded (#4203); nothing else.
-    stop subjects "$ROOT"
+    reap_subjects "$ROOT"
     PREV="$(get prev)"
     defaults delete "$SUITE" >/dev/null 2>&1
     rm -f "$HOME/Library/Preferences/$SUITE.plist"
