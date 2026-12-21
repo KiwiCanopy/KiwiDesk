@@ -101,8 +101,7 @@ extension InterpolatedLabelTests {
         // Monocle's hide-style popover (#881): both option names
         // interpolated from their own keys from the start.
         "monocle.hide_style.help": 2,
-        // #1683: the Windows in other Spaces `?` names segments.
-        "space_bar.inactive_content.help": 2,
+        "space_bar.inactive_content.help": 2,  // #1683: its segments
         // #1535: the Space label `?` names both segments.
         "space_bar.item_label.help": 2,
         "space_override.slot_size.help": 4,
@@ -119,6 +118,7 @@ extension InterpolatedLabelTests {
         "kiwishelf.scope.help": 3,  // #3612
         "kiwishelf.scope.every_screen": 1,  // #3612
         "kiwishelf.show.screen.app_bar.inherit.help": 1,  // #3618
+        "kiwishelf.needs_fill_color": 1,  // the Fill (#4152)
         // #3471: the Off pointer names its page; the scan does not
         // read the catalog row it also names.
         "kiwishelf.durations.animations_off.link": 1,

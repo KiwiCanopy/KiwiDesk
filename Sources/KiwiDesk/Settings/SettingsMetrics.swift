@@ -6,6 +6,14 @@ enum SettingsMetrics {
     /// (#94, #95, #864). Shorten labels rather than widening this number.
     static let labelColumn: CGFloat = 210
 
+    /// Padding of a dependent-row well around its rows (#4152 ▸
+    /// Ruling 11). A row in a well reads a label column this much
+    /// narrower, so its control stays on the shared axis.
+    static let dependentWellInset: CGFloat = 10
+
+    /// Corner radius of a dependent-row well.
+    static let dependentWellRadius: CGFloat = 10
+
     /// Gutter around destination pane scrolling content.
     static let paneInset: CGFloat = 16
 
@@ -46,9 +54,12 @@ enum SettingsMetrics {
     /// Gap between a native checkbox and its label.
     static let checkboxLabelGap: CGFloat = 2
 
-    /// Label column inside `OverrideChrome` aligned to the shared axis (#95).
-    static let overrideLabelColumn: CGFloat =
-        labelColumn - (2 * overrideRowInset + checkboxWidth)
+    /// Label column inside `OverrideChrome` aligned to the shared axis
+    /// (#95): the inherited column less the chrome's own lead, so a
+    /// narrowing above it (a well's) still holds.
+    static func overrideLabelColumn(in outer: CGFloat) -> CGFloat {
+        outer - (2 * overrideRowInset + checkboxWidth)
+    }
 
     /// Destination icon square tile (#678).
     static let sidebarTile: CGFloat = 22

@@ -79,37 +79,36 @@ struct FocusBorderEditor: View {
                 "Soft glow around the focus border"
             )
         )
-        AutoGatedGroup(
-            title: L("border.glow_size.auto", "Auto glow size"),
-            isOn: AutoSentinel.binding(
-                style.glowSize,
-                // Auto is the width-scaled formula's 0 sentinel
-                // (#551); take over from where auto left off — a
-                // fixed restore snapped the ring visibly at
-                // non-default widths.
-                restore: BorderStyle.glowBlur(
-                    for: style.wrappedValue.clampedWidth
-                ).rounded()
-            ),
-            gatedIsInert: glowSizeReason != nil ? true : nil,
-            gatedHelp:
-                glowSizeReason
-                .map(GapsBordersGateHelp.sentence) ?? ""
+        // Glow effect is the pair's parent; Auto's own well then
+        // greys only (#4152 ▸ Ruling 11).
+        DependentWell(
+            greyed: glowAutoReason != nil,
+            help: glowAutoReason.map(GapsBordersGateHelp.sentence) ?? ""
         ) {
-            PtSlider(
-                label: L("border.glow_size", "Glow size"),
-                value: style.glowSize,
-                range: 1...20,
-                autoAtZero: true
-            )
-        }
-        .modifier(
-            GreyOut(
-                active: glowAutoReason != nil,
-                help:
-                    glowAutoReason
+            AutoGatedGroup(
+                title: L("border.glow_size.auto", "Auto glow size"),
+                isOn: AutoSentinel.binding(
+                    style.glowSize,
+                    // Auto is the width-scaled formula's 0 sentinel
+                    // (#551); take over from where auto left off — a
+                    // fixed restore snapped the ring visibly at
+                    // non-default widths.
+                    restore: BorderStyle.glowBlur(
+                        for: style.wrappedValue.clampedWidth
+                    ).rounded()
+                ),
+                gatedIsInert: glowSizeReason != nil ? true : nil,
+                gatedHelp:
+                    glowSizeReason
                     .map(GapsBordersGateHelp.sentence) ?? ""
-            )
-        )
+            ) {
+                PtSlider(
+                    label: L("border.glow_size", "Glow size"),
+                    value: style.glowSize,
+                    range: 1...20,
+                    autoAtZero: true
+                )
+            }
+        }
     }
 }

@@ -19,7 +19,6 @@ struct SettingsGroupHeader: View {
 struct SettingsSection<Content: View>: View {
     let title: String
     private let control: SettingsControl?
-    let symbol: String?
     let caption: String?
     /// `LiveSettingNote`'s sentence under the title, in secondary
     /// ink (#3218). Nothing else takes this slot or that ink here.
@@ -38,7 +37,6 @@ struct SettingsSection<Content: View>: View {
     /// (`SettingsCatalogArgumentTests`).
     init(
         _ title: String,
-        symbol: String? = nil,
         caption: String? = nil,
         liveNote: String? = nil,
         subsection: Bool = false,
@@ -50,7 +48,6 @@ struct SettingsSection<Content: View>: View {
         self.title = title
         self.control = nil
         self.plated = plated
-        self.symbol = symbol
         self.caption = caption
         self.liveNote = liveNote
         self.subsection = subsection
@@ -62,7 +59,6 @@ struct SettingsSection<Content: View>: View {
     /// Catalog initializer supplying title and search anchor (#277).
     @MainActor init(
         _ control: SettingsControl,
-        symbol: String? = nil,
         caption: String? = nil,
         liveNote: String? = nil,
         subsection: Bool = false,
@@ -74,7 +70,6 @@ struct SettingsSection<Content: View>: View {
         self.title = control.text
         self.control = control
         self.plated = plated
-        self.symbol = symbol
         self.caption = caption
         self.liveNote = liveNote
         self.subsection = subsection
@@ -159,22 +154,18 @@ struct SettingsSection<Content: View>: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
-                HStack(spacing: 6) {
-                    if let symbol {
-                        Image(systemName: symbol)
-                            .foregroundStyle(SettingsTheme.ink2)
-                    }
-                    Text(title)
-                        .foregroundStyle(SettingsTheme.ink)
-                        // Section heading accessibility trait for rotor
-                        // (#812).
-                        .accessibilityAddTraits(.isHeader)
-                }
-                .font(
-                    subsection
-                        ? .subheadline.weight(.semibold)
-                        : .headline
-                )
+                // The title is the word alone, no symbol (#4152 ▸
+                // Ruling 8).
+                Text(title)
+                    .foregroundStyle(SettingsTheme.ink)
+                    // Section heading accessibility trait for rotor
+                    // (#812).
+                    .accessibilityAddTraits(.isHeader)
+                    .font(
+                        subsection
+                            ? .subheadline.weight(.semibold)
+                            : .headline
+                    )
                 if let help {
                     HelpButton(
                         explanation: help,

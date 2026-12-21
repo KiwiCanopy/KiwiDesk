@@ -32,6 +32,7 @@ struct OverrideChrome<Content: View>: View {
     var inheritedLine: String? = nil
     @ViewBuilder let content: Content
     @Environment(\.isInsideGreyOut) private var alreadyDimmed
+    @Environment(\.settingsLabelColumn) private var labelColumn
     @Environment(\.overrideLayoutName) private var layoutName
 
     var body: some View {
@@ -109,7 +110,7 @@ struct OverrideChrome<Content: View>: View {
         content
             .environment(
                 \.settingsLabelColumn,
-                SettingsMetrics.overrideLabelColumn
+                SettingsMetrics.overrideLabelColumn(in: labelColumn)
             )
     }
 
@@ -143,7 +144,7 @@ struct OverrideChrome<Content: View>: View {
         }
         .environment(
             \.settingsLabelColumn,
-            SettingsMetrics.overrideLabelColumn
+            SettingsMetrics.overrideLabelColumn(in: labelColumn)
         )
         .foregroundStyle(.secondary)
     }

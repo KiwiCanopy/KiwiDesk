@@ -1,7 +1,8 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// Toggle gating controls directly below it via `GreyOut` (#171, #233).
+/// Toggle gating the controls in a dependent well under it (#171,
+/// #233, #4152 ▸ Ruling 11).
 struct AutoGatedGroup<Gated: View>: View {
     let title: String
     @Binding var isOn: Bool
@@ -21,13 +22,12 @@ struct AutoGatedGroup<Gated: View>: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            gated
-                .modifier(
-                    GreyOut(
-                        active: gatedIsInert ?? isOn,
-                        help: gatedHelp
-                    )
-                )
+            DependentWell(
+                greyed: gatedIsInert ?? isOn,
+                help: gatedHelp
+            ) {
+                gated
+            }
         }
     }
 }

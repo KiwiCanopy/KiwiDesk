@@ -98,7 +98,7 @@ struct StepLengthRowTests {
             row.contains(".inertReason(for:.shortcuts(.scrollStepLength))")
         )
         #expect(
-            row.contains(".modifier(GreyOut(active:reason!=nil,help:help))")
+            row.contains("DependentWell(greyed:reason!=nil,help:help)")
         )
         #expect(
             row.contains(
