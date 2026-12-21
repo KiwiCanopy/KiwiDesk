@@ -259,4 +259,16 @@ struct DesktopAuthorityTests {
         #expect(snapshot.currentSpaceIsUser(on: "UUID-X"))
         #expect(snapshot.currentSpaceIsUser(on: nil))
     }
+
+    /// `authoritySnapshot` reads through the core it is handed: a
+    /// main display other than the fixture's default must show.
+    @Test("The fixture snapshot reads the core's main display")
+    func fixtureSnapshotReadsTheCore() {
+        defer { resetAuthorityOverrides() }
+        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-B"
+        let snapshot = authoritySnapshot(core)
+        #expect(snapshot.mainUUID == "UUID-B")
+        #expect(snapshot.authority == 3)
+    }
 }
