@@ -54,7 +54,7 @@ struct AreaShelfDriverTests {
         for (i, area) in areas.enumerated() {
             core.state.workspaces.assign(SpaceID(i + 1), to: area.id)
         }
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         return (core, screen, areas)
     }
@@ -76,7 +76,6 @@ struct AreaShelfDriverTests {
         let (core, screen, areas) = try #require(
             makeCore { $0.splitting(0, .sideBySide) }
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         #expect(areas.count == 2)
         let overlays = core.spaceBars.overlaysForTesting
         #expect(Set(overlays.keys) == Set(areas.map(\.id)))
@@ -109,7 +108,6 @@ struct AreaShelfDriverTests {
         let (core, screen, areas) = try #require(
             makeCore { $0.splitting(0, .stacked) }
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let lower = frame(of: try #require(areas.last), in: core, on: screen)
         let strips = core.spaceBars.shownStrips.map(\.strip)
         #expect(strips.count == 2)
@@ -129,7 +127,6 @@ struct AreaShelfDriverTests {
                 $0.kiwishelf.pocketEdges.setEdge(.bottom)
             }
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         for (i, area) in areas.enumerated() {
             let space = try #require(core.state.workspaces[SpaceID(i + 1)])
             let bounds = core.tiler.layoutBounds(on: screen, for: space)
@@ -146,7 +143,6 @@ struct AreaShelfDriverTests {
                 $0.kiwishelf.pocketEdges.setEdge(.top)
             }
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let first = try #require(areas.first)
         let lead = frame(of: first, in: core, on: screen)
         let slot = try #require(core.pocketPlate.slots[first.display])
@@ -158,7 +154,6 @@ struct AreaShelfDriverTests {
         let (core, _, areas) = try #require(
             makeCore { $0.splitting(0, .sideBySide) }
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         #expect(core.spaceBars.overlaysForTesting.count == 2)
         var settings = core.tiler.settings
         settings.displayAreas = [:]
@@ -185,7 +180,6 @@ struct AreaShelfDriverTests {
                 $0.spaceBarStyle.edgeOverride["1/1#1"] = .left
             }
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         for (i, area) in areas.enumerated() {
             let rect = frame(of: area, in: core, on: screen)
             let strips = core.reservedStrips(forSpace: SpaceID(i + 1))

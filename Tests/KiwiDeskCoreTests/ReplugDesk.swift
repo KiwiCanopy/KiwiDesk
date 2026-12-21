@@ -59,8 +59,8 @@ struct ReplugDesk {
 
     /// On the built-in alone, in `space` with its window focused.
     func undocked(on space: String) throws -> KiwiCore {
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
         let core = makeAuthorityCore()
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         // After the factory, which pins the main screen itself. By
         // hand, since an await would let another suite reset the
         // process-wide overrides.

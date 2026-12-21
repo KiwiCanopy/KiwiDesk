@@ -12,9 +12,11 @@ extension KiwiCore {
     /// w=, h=, id=, name=}, …})` takes the rects whole. The sizes or
     /// rects must tile the screen exactly.
     func setDisplayAreas(_ args: [JSONValue]) -> CommandResponse {
-        let response = storeDisplayAreas(args)
-        if response.isSuccess { retile() }
-        return response
+        sendingSpaceChangeIfRearranged {
+            let response = storeDisplayAreas(args)
+            if response.isSuccess { retile() }
+            return response
+        }
     }
 
     /// `set_display_areas`' write, without the retile. The split is

@@ -45,7 +45,7 @@ struct FloatFlickDropTests {
         core.tiler.settings.spaceBarStyle.visibility = .always
         core.tiler.settings.barEdge = .top
         core.tiler.settings.kiwishelf.thickness = 40
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         core.drag.settleDelay = 0.05
         return core
@@ -90,7 +90,6 @@ struct FloatFlickDropTests {
         let core = try #require(
             makeBarredCore(mode: .floating, frame: start)
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let painted = try #require(core.spaceBars.shownStrips.first?.1)
         #expect(flicked.minY < painted.maxY)
 
@@ -117,7 +116,6 @@ struct FloatFlickDropTests {
         let core = try #require(
             makeBarredCore(mode: .floating, frame: start)
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         // The pointer has come to rest on another Space's item
         // since the release; asked, the bar would relocate.
         core.spaceBarDrop.hitTest = { _ in SpaceID(99) }
@@ -142,7 +140,6 @@ struct FloatFlickDropTests {
         let core = try #require(
             makeBarredCore(mode: .floating, frame: start)
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         core.mouse.seedPress(
             at: CGPoint(x: start.midX, y: start.minY + 10)
         )
@@ -163,7 +160,6 @@ struct FloatFlickDropTests {
         let core = try #require(
             makeBarredCore(mode: .floating, frame: start)
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         core.mouse.seedPress(
             at: CGPoint(x: start.midX, y: start.minY + 10)
         )
@@ -194,7 +190,6 @@ struct FloatFlickDropTests {
         let core = try #require(
             makeBarredCore(mode: .floating, frame: start)
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let press =
             inside
             ? CGPoint(x: start.midX, y: start.minY + 10)
@@ -215,7 +210,6 @@ struct FloatFlickDropTests {
         let core = try #require(
             makeBarredCore(mode: .bsp, frame: start)
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
 
         core.mouse.seedPress(
             at: CGPoint(x: start.midX, y: start.minY + 10)
@@ -243,7 +237,6 @@ struct FloatFlickDropTests {
         let core = try #require(
             makeBarredCore(mode: .floating, frame: start)
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         // Our last write of the window, then half a second on.
         core.tiler.applyFrame(
             Self.window,

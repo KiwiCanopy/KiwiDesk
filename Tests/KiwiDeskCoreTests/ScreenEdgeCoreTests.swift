@@ -60,7 +60,7 @@ struct ScreenEdgeCoreTests {
         settings.barEdge = .top
         settings.kiwishelf.thickness = 40
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         return (core, display, screen)
     }
@@ -95,7 +95,6 @@ struct ScreenEdgeCoreTests {
     )
     func livePlanPerDisplay() throws {
         let (core, display, _) = try #require(makeCore(mode: .scrolling))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         // Another screen's edge leaves this one on the bar's.
         core.tiler.settings.spaceBarStyle.edgeOverride = [
             "2/2": .left
@@ -128,7 +127,6 @@ struct ScreenEdgeCoreTests {
     )
     func floatRegionPerScreen() throws {
         let (core, _, _) = try #require(makeCore(mode: .floating))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         core.tiler.settings.spaceBarStyle.edgeOverride = ["1/1": .left]
         core.updateBars()
         let space = try #require(
@@ -148,7 +146,6 @@ struct ScreenEdgeCoreTests {
     )
     func engineIdentityIsTheDisplays() throws {
         let (core, display, screen) = try #require(makeCore(mode: .bsp))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         #expect(
             core.tiler.screenSlot(screen) == core.screenSlot(of: display.id)
         )
@@ -165,7 +162,6 @@ struct ScreenEdgeCoreTests {
     )
     func slideAxisPerScreen() throws {
         let (core, display, _) = try #require(makeCore(mode: .bsp))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         #expect(core.spaceSlideAxis(on: display.id) == .horizontal)
         core.tiler.settings.spaceBarStyle.edgeOverride = ["1/1": .left]
         #expect(core.spaceSlideAxis(on: display.id) == .vertical)
@@ -187,7 +183,6 @@ struct ScreenEdgeCoreTests {
         let (core, display, _) = try #require(
             makeCore(mode: .bsp, ghost: true)
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let meter = WorkMeter(now: { 0 })
         core.tiler.meter = meter
         // A number no connected screen holds moves no strip.

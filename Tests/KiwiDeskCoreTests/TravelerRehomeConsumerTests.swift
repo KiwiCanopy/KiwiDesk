@@ -72,7 +72,7 @@ struct TravelerRehomeConsumerTests {
         core.state.workspaces.assign(second, to: display.id)
         core.state.workspaces.setMode(second, mode)
         core.state.workspaces.activate(second)
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         return Fixture(core: core, home: home, other: other, frame: frame)
     }
 
@@ -91,7 +91,6 @@ struct TravelerRehomeConsumerTests {
     )
     func movedOntoTheFloatingSpacesScreen() throws {
         let f = try #require(makeFixture(mode: .floating))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         f.core.retile(animated: false, pass: .apply)
         let commanded = try #require(
             f.core.tiler.recentInstantTarget(Self.traveler),
@@ -111,7 +110,6 @@ struct TravelerRehomeConsumerTests {
     )
     func movedFrameClearsTheBar() throws {
         let f = try #require(makeFixture(mode: .floating))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         f.core.tiler.settings.spaceBarStyle.visibility = .always
         f.core.tiler.settings.barEdge = .top
         f.core.tiler.settings.kiwishelf.thickness = 40
@@ -145,7 +143,6 @@ struct TravelerRehomeConsumerTests {
     )
     func oversizedTravelerIsPushedUnresized() throws {
         let f = try #require(makeFixture(mode: .floating))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         f.core.tiler.settings.spaceBarStyle.visibility = .always
         f.core.tiler.settings.barEdge = .top
         f.core.tiler.settings.kiwishelf.thickness = 40
@@ -178,7 +175,6 @@ struct TravelerRehomeConsumerTests {
     )
     func midAnimationRetileIsIdempotent() throws {
         let f = try #require(makeFixture(mode: .floating))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         f.core.tiler.settings.animations.onRelayout = true
         f.core.retile(animated: true, pass: .apply)
         let first = try #require(
@@ -214,7 +210,6 @@ struct TravelerRehomeConsumerTests {
     )
     func sameScreenStays() throws {
         let f = try #require(makeFixture(mode: .floating))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let here = CGRect(
             x: f.home.minX + 50,
             y: f.home.minY + 50,
@@ -232,7 +227,6 @@ struct TravelerRehomeConsumerTests {
     )
     func tiledTargetKeepsTheLayout() throws {
         let f = try #require(makeFixture(mode: .bsp))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         f.core.retile(animated: false, pass: .apply)
         let commanded = try #require(
             f.core.tiler.recentInstantTarget(Self.traveler)
@@ -247,7 +241,6 @@ struct TravelerRehomeConsumerTests {
     )
     func dragExemptIsLeftAlone() throws {
         let f = try #require(makeFixture(mode: .floating))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         f.core.tiler.dragExemptWindow = Self.traveler
         f.core.retile(animated: false, pass: .apply)
         #expect(f.core.tiler.recentInstantTarget(Self.traveler) == nil)

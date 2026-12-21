@@ -12,12 +12,16 @@
 # sun_path's 104 bytes), seeds its defaults suite past the first-run
 # tour, stops the running KiwiDesk by its own bundle path, and opens
 # <bundle.app> with KIWIDESK_HOME=<root>; the desk replaces the
-# running instance (MachineLocation.lockPath says why). `down` quits the test
-# instance, closes the TextEdit windows `windows` created and no
-# other (#3883), deletes the root and the defaults suite, and reopens
-# the KiwiDesk that was running. Run `down` before the next `up`;
-# one desk at a time.
+# running instance (MachineLocation.lockPath says why). `down` quits
+# every KiwiDesk on the test root, a bundle swapped in mid-run too
+# (#4029), closes the TextEdit windows `windows` created and no other
+# (#3883), deletes the root and the defaults suite, and reopens the
+# KiwiDesk that was running, failing when it does not start. Run
+# `down` before the next `up`; one desk at a time.
 set -uo pipefail
+# An exported KIWIDESK_HOME would reach the owner's reopened KiwiDesk
+# through `open` (#4029); the desk's own calls set it per command.
+unset KIWIDESK_HOME
 EXE="Contents/MacOS/KiwiDesk"
 HERE="$(cd "$(dirname "$0")/.." && pwd -P)"
 FIXTURE="$HERE/Tests/KiwiDeskCoreTests/TestDesk"
@@ -44,14 +48,30 @@ running() {  # the bundle of the KiwiDesk running now, if any
     [ -n "$pid" ] && ps -o command= -p "$pid" | sed "s|/$EXE\$||"
 }
 
-stop() {  # TERM the app at bundle $1 and wait for it to go
+on_root() {  # pids of a KiwiDesk whose KIWIDESK_HOME is root $1
+    local pid env home
+    # `ps -E` joins the variables with spaces: the value ends where the
+    # line does or where the next NAME= begins.
+    local tail='( [A-Za-z_][A-Za-z0-9_]*=|$)'
+    for pid in $(pgrep -U "$(id -u)" -f "KiwiDesk\.app/$EXE\$"); do
+        env=$(ps -E -ww -o command= -p "$pid")
+        # As resolved, or as typed before /private was resolved.
+        for home in "$1" "${1#/private}"; do
+            if [[ "$env" =~ " KIWIDESK_HOME=$home"$tail ]]; then
+                echo "$pid"; break
+            fi
+        done
+    done
+}
+
+stop() {  # TERM what `$1 $2` lists and wait for it to go
     local pid
-    for pid in $(pids_of "$1"); do kill -TERM "$pid"; done
+    for pid in $("$1" "$2"); do kill -TERM "$pid"; done
     for _ in $(seq 50); do
-        [ -z "$(pids_of "$1")" ] && return 0
+        [ -z "$("$1" "$2")" ] && return 0
         sleep 0.2
     done
-    die "$1 did not exit (a modal sheet?)"
+    die "a KiwiDesk at $2 did not exit (a modal sheet?)"
 }
 
 desk_cli() {  # the test bundle's CLI, on the test desk's socket
@@ -162,7 +182,7 @@ up)
     PREV="$(running)"
     printf 'prev=%s\nmine=%s\n' "$PREV" "$MINE" > "$ROOT/state"
     echo "$ROOT" > "$POINTER"
-    [ -n "$PREV" ] && stop "$PREV"
+    [ -n "$PREV" ] && stop pids_of "$PREV"
     seed_defaults "$MINE"
     open --env "KIWIDESK_HOME=$ROOT" "$MINE"
     for _ in $(seq 100); do
@@ -197,7 +217,10 @@ cli)
 down)
     ROOT="$(root_dir)"
     [ -n "$ROOT" ] || die "no test desk is up"
-    stop "$(get mine)"
+    stop pids_of "$(get mine)"
+    # A bundle swapped in mid-run is not `mine`, and would keep the
+    # owner's from opening (#4029).
+    stop on_root "$ROOT"
     live=" $(textedit_ids | tr '\n' ' ') "
     for id in $(get textedit.created); do
         case "$live" in *" $id "*) ;; *) continue ;; esac
@@ -215,8 +238,21 @@ down)
     defaults delete "$SUITE" >/dev/null 2>&1
     rm -f "$HOME/Library/Preferences/$SUITE.plist"
     rm -rf "$ROOT" "$POINTER"
+    # `open` returns 0 beside a running instance and starts nothing:
+    # only the process says the owner's KiwiDesk is back.
+    # A second instance quits on the machine-wide lock at once, so a
+    # pid counts only once it has outlived a settle.
     if [ -n "$PREV" ]; then
-        open "$PREV" && echo "running: $PREV"
+        open "$PREV"
+        back=""
+        for _ in $(seq 50); do
+            back=$(pids_of "$PREV")
+            [ -n "$back" ] && sleep 1 && back=$(pids_of "$PREV") \
+                && [ -n "$back" ] && break
+            sleep 0.2
+        done
+        [ -n "$back" ] || die "$PREV did not start; open it by hand"
+        echo "running: $PREV"
     fi
     ;;
 regen)

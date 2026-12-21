@@ -20,6 +20,12 @@ struct SpaceHistoryState {
     /// which settles the lineup instead, so `lineup_change` follows
     /// `space_change` (#3821).
     var lineupSettleHeld = false
+    /// Every `space_change` sent, so a door that rearranges the
+    /// Spaces sends one only where its own work sent none (#4116).
+    var spaceChangesSent = 0
+    /// True inside such a door, so a nested one leaves the sending to
+    /// the outermost (#4116).
+    var rearrangementHeld = false
 
     var kind: SpaceHistoryKind { profileOverride ?? base }
 }

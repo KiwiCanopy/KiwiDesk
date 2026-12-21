@@ -6,9 +6,7 @@ import Testing
 
 /// A screen move (#3117) onto a screen showing a native full-screen
 /// Space refuses: the window would be filed under a Space that
-/// screen cannot show. An extension of this suite, not a second
-/// one: the case holds the process-global
-/// `currentSpaceIsUserOverride` (see the suite's header).
+/// screen cannot show.
 extension FullscreenStandDownTests {
     @Test("a screen move refuses a screen on a full-screen Space")
     func screenMoveRefusesFullScreen() {
@@ -47,9 +45,8 @@ extension FullscreenStandDownTests {
             )
         )
         core.state.apply(.windowFocused(window))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
 
-        NativeSpaces.currentSpaceIsUserOverride = { $0 != b }
+        core.desktopMemory.userSpaceVerdict = { $0 != b }
         var lines: [String] = []
         core.onLog = { lines.append($0) }
         let refused = core.execute("move_to_display_last")
@@ -72,7 +69,7 @@ extension FullscreenStandDownTests {
         core.state.apply(.windowFullscreenChanged(window, isFullscreen: true))
         let first = core.execute("move_to_display_last")
         #expect(first.error == "a full-screen window cannot change Space")
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         lines.removeAll()
         let held = core.execute("move_to_display_last")
         #expect(held.error == "a full-screen window cannot change Space")

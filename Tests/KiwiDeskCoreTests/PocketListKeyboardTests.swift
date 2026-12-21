@@ -56,7 +56,6 @@ private struct PocketListFixture {
         core.shelves.peek.dismiss()
         core.shelves.peek.panel.panel?.orderOut(nil)
         core.pocketPlate.sync([])
-        NativeSpaces.currentSpaceIsUserOverride = nil
     }
 
     /// Pockets `ids`, Several windows holding them.

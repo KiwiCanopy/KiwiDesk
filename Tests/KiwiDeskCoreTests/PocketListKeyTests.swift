@@ -58,7 +58,6 @@ private struct PocketListFixture {
         core.shelves.peek.dismiss()
         core.shelves.peek.panel.panel?.orderOut(nil)
         core.pocketPlate.sync([])
-        NativeSpaces.currentSpaceIsUserOverride = nil
     }
 
     /// Pockets `ids`, Several windows holding them.
@@ -301,7 +300,7 @@ struct PocketListKeyTests {
         defer { fixture.tearDown() }
         var spoken: [String] = []
         core.borders.announceRefusal = { spoken.append($0) }
-        NativeSpaces.currentSpaceIsUserOverride = { _ in false }
+        fixture.core.desktopMemory.userSpaceVerdict = { _ in false }
         #expect(
             core.execute("pocket.toggle_list").error
                 == "the pocket stays hidden while a window fills the screen"
