@@ -50,11 +50,19 @@ off, which only one instance owns at a time.
 4. `scripts/test-desk cli <command>` runs any CLI verb on the desk's
    socket. A bare `KiwiDesk <command>` without the variable talks to
    the owner's socket.
-5. `scripts/test-desk down` quits the instance and closes, unsaved,
-   only the TextEdit windows `windows` recorded (#3883). It quits
-   TextEdit only when the desk launched it and no other window is
-   left. It deletes the root and the defaults suite, then reopens the
-   KiwiDesk that was running.
+5. `scripts/test-desk down` quits every KiwiDesk on the root and
+   closes, unsaved, only the TextEdit windows `windows` recorded
+   (#3883). It quits TextEdit only when the desk launched it and no
+   other window is left. It deletes the root and the defaults suite,
+   then reopens the KiwiDesk that was running. When that one does not
+   stay up it exits non-zero with "open it by hand": open the owner's
+   bundle yourself before going on (#4029).
+
+To swap a rebuilt bundle in mid-run, quit the desk's instance and
+run `open --env KIWIDESK_HOME=<root> <bundle>`, with `<root>`
+spelled as `up` printed it (or without its `/private`): `down` finds
+the instance by that value. `cli` still runs the CLI of the bundle
+`up` opened, so keep that bundle until `down`.
 
 `up` swaps the owner's running app for the test desk
 (`MachineLocation.lockPath` says why the two never run together): run it only where the owner's
