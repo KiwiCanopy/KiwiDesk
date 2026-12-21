@@ -58,6 +58,31 @@ struct GateLockHookTests {
         #expect(try rewrite("scripts/warning-gate true") == nil)
     }
 
+    /// A prefix runs the step all the same, so it queues all the
+    /// same; the normal check judges it (#4142).
+    @Test("a step behind a command prefix is queued too")
+    func prefixedStepsAreQueued() throws {
+        for command in [
+            "env K=1 swift test", "env -i K=1 swift build",
+            "nice swift test", "nice -n 5 swift test",
+            "time swift test", "/usr/bin/time -l swift test",
+            "command swift test", "exec swift test",
+            "env -u FOO swift test", "env -C dir swift build",
+            "/usr/bin/time -o t swift test", "nohup swift test",
+            "xcrun swift build", "caffeinate -i swift test",
+            "cd x && env K=1 nice swift test --filter A",
+        ] {
+            let wrapped = try #require(
+                try rewrite(command),
+                "gate-hook let `\(command)` run unqueued"
+            )
+            #expect(wrapped.hasSuffix("gate-lock bash -c '\(command)'"))
+            #expect(try decision(command) == nil, "\(command)")
+        }
+        #expect(try rewrite("env | grep swift") == nil)
+        #expect(try rewrite("time make") == nil)
+    }
+
     @Test("a queued command is never queued twice")
     func alreadyLockedPassesThrough() throws {
         #expect(try rewrite("scripts/gate-lock swift test") == nil)

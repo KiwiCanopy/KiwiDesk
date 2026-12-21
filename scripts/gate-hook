@@ -28,12 +28,19 @@ import shlex
 import sys
 
 # A heavy step at the start of the command or after a shell
-# separator, optionally behind `VAR=value` assignments or the warning
-# gate — never right after a quote, as in `grep "swift test"`. Trade:
-# a separator inside quotes counts, so `echo "a; swift test"` queues.
+# separator, optionally behind `VAR=value` assignments, a command
+# prefix with its options (`env -u K`, `nice -n 5`, `time`, #4142;
+# one left off the list runs unqueued) or the warning gate — never
+# right after a quote, as in `grep "swift test"`. Trade: a separator
+# inside quotes counts, so `echo "a; swift test"` queues.
 HEAVY = re.compile(
     r"(?:^|[;&|(\n]|\bthen\b|\bdo\b)\s*"
     r"(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*"
+    r"(?:(?:\S*/)?(?:env|nice|time|nohup|xcrun|caffeinate|command|exec)"
+    # An option's argument shares no first character with the other
+    # items, so a long non-match cannot backtrack exponentially.
+    r"\s+(?:(?:-\S+(?:\s+(?!swift\s)[^-\s;&|\d=][^\s=]*)?|\d+"
+    r"|[A-Za-z_][A-Za-z0-9_]*=\S*)\s+)*)*"
     r"(?:\./)?(?:(?:\S*/)?(?:scripts/warning-gate\s+)?swift\s+(?:build|test)\b"
     r"|scripts/(?:release|build-app)\.sh\b)"
 )
