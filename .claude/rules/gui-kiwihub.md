@@ -210,3 +210,18 @@ keep the line fitting in every shipped language** (#3951,
 `JumpFooterActTests` ▸ `lighting`, `fits`). The argument is
 `docs/design-decisions.md` ▸ *The footer lights one hint*, as
 amended by #3667, and the opener latch's #3677 amendment.
+
+## KiwiHub's input stays off the panel body (#4016)
+
+**KiwiHub's per-event input — the held modifiers and the pointer's
+lift — lives on `JumpInput` and is read only in the bodies that
+draw it; `JumpPanelView`'s body reads none, directly or through a
+`JumpModel` member that reads it.** The panel observes `JumpModel`
+whole, so input published there or read in its body re-runs the
+field, the side and the footer on every event
+(`JumpPanelInputTrackingTests` ▸ `windowsBodyTracksNone`,
+`JumpRowRenderSeamTests` ▸ `panelReadsNoInput`). Its rows follow
+[gui-swiftui.md](gui-swiftui.md)'s equatable-row rule (#2783): each
+is mounted `.equatable()` on the value `JumpModel.drawnRows()`
+builds, and observes nothing (`JumpRowRenderSeamTests`,
+`JumpRowRenderCountTests`).
