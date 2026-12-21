@@ -3,7 +3,7 @@ import Foundation
 /// A bar verb's screen argument (#1948, #3517 rulings 16, 22): it
 /// names a physical screen, which writes every area of it, or one
 /// area, written alone; reads are exact, so the fan-out is the
-/// write's (bars.md).
+/// write's (bars-edges.md).
 extension KiwiCore {
     /// `args` once per key the verb's screen names: `set_edge`'s
     /// through `screenResolvedEdgeArgs`, `set_visibility`'s here.

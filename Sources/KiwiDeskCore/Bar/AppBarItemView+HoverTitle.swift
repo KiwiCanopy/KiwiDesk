@@ -7,7 +7,7 @@ import AppKit
 final class AppBarItemActions {
     /// The bars' one hover peek (#1946), which reads the item's
     /// windows when it shows, so a renamed window needs no
-    /// refresh (bars.md).
+    /// refresh (bars-peek.md).
     weak var peek: BarPeek?
 }
 

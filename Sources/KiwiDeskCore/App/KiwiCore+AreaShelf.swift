@@ -3,8 +3,7 @@ import AppKit
 /// The shelves of one area (#3517 ruling 30): each area of a split
 /// screen draws its own App Bar and Space Bar for the Space it
 /// shows, measured on its own frame; an unsplit screen is its one
-/// area. Every screen read stays physical (bars.md ▸ One shelf
-/// panel per area and edge).
+/// area. Every screen read stays physical (bars-areas.md).
 extension KiwiCore {
     /// The frame `placement`'s shelves are measured on, AX: the
     /// screen's `visible` frame, cut to the area's rect where the

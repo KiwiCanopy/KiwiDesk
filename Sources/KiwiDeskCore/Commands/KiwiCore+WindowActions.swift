@@ -110,7 +110,7 @@ struct WindowActionSeams {
 
 /// `new_window` and `close_window` (#1518): the window rows' two
 /// AX verbs, public so the menu, Lua and the CLI take one path
-/// (bars.md). What state can refuse, they refuse at once; what
+/// (bars-menus.md). What state can refuse, they refuse at once; what
 /// only the AX walk can tell is cued when it answers, since
 /// `execute` replies before the walk returns.
 extension KiwiCore {

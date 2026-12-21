@@ -1320,7 +1320,7 @@ editing here:
   key-window rim (#2569, `SpaceSlidePlateAppearanceTests`,
   `BriefPocketPanelGlassTests`, `FrostPlateTests`; a plate's
   material where no glass draws is `FrostPlate.make`'s, which is
-  [bars.md](bars.md)'s; the mechanism is
+  [bars-glass-tint.md](bars-glass-tint.md)'s; the mechanism is
   [os-private-apis.md](os-private-apis.md)'s). The switch follows
   the plate: glass added to anything else in that panel argues its
   own look.

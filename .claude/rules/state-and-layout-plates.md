@@ -37,6 +37,7 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+FocusRaise.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+SizeBounds.swift"
   - "Sources/KiwiDeskCore/Tiling/MotionGate.swift"
+  - "Sources/KiwiDeskCore/Events/EventLoop+SheetFocus*.swift"
 ---
 
 # Cell plates and issued frames

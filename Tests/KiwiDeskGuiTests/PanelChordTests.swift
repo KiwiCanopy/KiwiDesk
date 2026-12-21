@@ -134,7 +134,7 @@ struct PanelChordTests {
 
     /// A key-capable window in Core cannot reach
     /// `MainMenu.performPanelChord`, so it takes no chord and hands
-    /// none on: it swallows them all (#2563, bars.md). Matches a
+    /// none on: it swallows them all (#2563, bars-peek-list.md). Matches a
     /// `canBecomeKey` override answering anything but `false`.
     /// Trade: a key window spelled another way is outside it.
     @Test("a key-capable Core panel swallows every chord")

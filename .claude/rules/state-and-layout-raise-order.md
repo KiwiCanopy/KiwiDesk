@@ -26,6 +26,8 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/KiwiCore+DragRelocate.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+WindowCreated.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Events.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+DesktopSettle*.swift"
+  - "Sources/KiwiDeskCore/Events/EventLoop+RemovalDistrust*.swift"
 ---
 
 # Raise order and restacks

@@ -8,7 +8,7 @@ import Testing
 /// resolver answers is covered by Core's verdict or registered in
 /// `noSetterNote` with its reason, and every Core leaf has a row. It
 /// sees gate keys only: a note drawn under a row with no gate is
-/// review's (bars.md). The resolver list is floored by a count of
+/// review's (bars-visibility.md). The resolver list is floored by a count of
 /// declarations, which a resolver added while another is removed
 /// keeps equal; that swap is review's.
 @Suite("Setter note census", .tags(.census))

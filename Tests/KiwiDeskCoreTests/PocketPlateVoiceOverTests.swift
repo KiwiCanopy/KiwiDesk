@@ -8,7 +8,8 @@ import Testing
 /// VoiceOver reaches the pocket's rows (#2936): the click-held peek
 /// is hidden from accessibility, so the plate's press opens the
 /// native menu of the windows inside instead, Pocket Keys included,
-/// as a Space Bar list glyph's press does (bars.md ▸ a bar list).
+/// as a Space Bar list glyph's press does (bars-space-items.md
+/// ▸ a window menu).
 @Suite("The pocket's VoiceOver press opens its menu (#2936)", .serialized)
 @MainActor
 struct PocketPlateVoiceOverTests {
@@ -80,7 +81,8 @@ struct PocketPlateVoiceOverTests {
     }
 
     /// The press takes the peek's one menu door, so the menu's kind
-    /// and keys stay the source's (bars.md ▸ a window menu).
+    /// and keys stay the source's (bars-space-items.md ▸ a
+    /// window menu).
     @Test(
         "the press asks the peek's menu door for the pocket",
         .enabled(if: NSScreen.main != nil)
