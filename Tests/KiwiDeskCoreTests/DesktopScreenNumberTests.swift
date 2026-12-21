@@ -52,8 +52,8 @@ struct DesktopScreenNumberTests {
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        pinTwoDisplays()
         let core = makeAuthorityCore()
+        pinTwoDisplays(core)
         connectAuthority(
             core,
             [

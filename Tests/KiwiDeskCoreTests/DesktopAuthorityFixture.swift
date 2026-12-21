@@ -13,11 +13,12 @@ import Foundation
 // **Every suite built on this pins the whole machine surface.**
 // A `handleDesktopChange` fixture reaches `CGMainDisplayID`,
 // `CGDisplayCreateUUIDFromDisplayID` and SkyLight's per-display
-// reads on top of the space topology, so `pinTwoDisplays()` sets
-// all of them: a fixture that pinned only the spaces was
-// deterministic by luck — unknown ids count as user (#670) — and
-// would have started reading the developer's real desks the day
-// that default changed (review, 2026-08-18).
+// reads on top of the space topology, so `pinTwoDisplays(core)`
+// sets all of them, the display-UUID read on that core: a fixture
+// that pinned only the spaces was deterministic by luck — unknown
+// ids count as user (#670) — and would have started reading the
+// developer's real desks the day that default changed (review,
+// 2026-08-18).
 
 @MainActor
 func makeAuthorityCore() -> KiwiCore {
@@ -96,12 +97,12 @@ func authorityTopology(
 }
 
 /// Pins every machine read a two-display fixture can reach: which
-/// display is main and how a `DisplayID` maps to a SkyLight UUID.
-/// The user-space verdict is the core's own (#4056).
+/// display is main, and how `core` maps a `DisplayID` to a SkyLight
+/// UUID (#4171). The user-space verdict is the core's own (#4056).
 @MainActor
-func pinTwoDisplays() {
+func pinTwoDisplays(_ core: KiwiCore) {
     NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
-    NativeSpaces.displayUUIDOverride = { id in
+    core.desktopMemory.readDisplayUUID = { id in
         id == DisplayID(1) ? "UUID-A" : "UUID-B"
     }
 }
@@ -114,7 +115,6 @@ func resetAuthorityOverrides() {
     NativeSpaces.currentSpaceOverride = nil
     NativeSpaces.spacesOverride = nil
     NativeSpaces.mainDisplayUUIDOverride = nil
-    NativeSpaces.displayUUIDOverride = nil
 }
 
 /// A snapshot over the pinned topology, for the readers that take

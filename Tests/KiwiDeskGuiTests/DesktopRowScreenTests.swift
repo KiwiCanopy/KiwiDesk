@@ -98,7 +98,6 @@ struct DesktopRowScreenTests {
             NativeSpaces.spacesOverride = nil
             NativeSpaces.mainDisplayUUIDOverride = nil
             NativeSpaces.activeSpaceIDOverride = nil
-            NativeSpaces.displayUUIDOverride = nil
         }
         let stamp = DesktopIdentity(raw: "STAMP-A")
         NativeSpaces.spacesOverride = [
@@ -111,7 +110,6 @@ struct DesktopRowScreenTests {
         ]
         NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
         NativeSpaces.activeSpaceIDOverride = 10
-        NativeSpaces.displayUUIDOverride = { _ in "UUID-A" }
         let model = makeTestModel(
             core: makeTestCore(
                 configDirectory:
@@ -121,6 +119,7 @@ struct DesktopRowScreenTests {
                     )
             )
         )
+        model.core.desktopMemory.readDisplayUUID = { _ in "UUID-A" }
         model.core.state.workspaces.upsertDisplay(
             Display(
                 id: DisplayID(1),

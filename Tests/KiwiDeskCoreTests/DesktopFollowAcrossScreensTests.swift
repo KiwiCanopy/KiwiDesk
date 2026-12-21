@@ -45,13 +45,13 @@ struct DesktopFollowAcrossScreensTests {
             secondaryCurrent: 20
         )
         NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         WMBridge.classResolverOverride = {
             $0 == "ManagedDisplaySetCurrentSpaceOperation"
                 ? ShowingSetCurrentSpace.self
                 : desktopVerbBridgeClasses[$0]
         }
         let core = makeTestCore()
+        pinTwoDisplays(core)
         let screen = try #require(ScreenList.all.first)
         let shown = try #require(screen.kiwiDisplayID)
         core.state.workspaces.upsertDisplay(

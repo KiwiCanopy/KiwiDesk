@@ -25,11 +25,11 @@ struct DesktopMoveNamedWindowTests {
             secondaryCurrent: 20
         )
         NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         WMBridge.classResolverOverride = {
             bridge ? desktopVerbBridgeClasses[$0] : nil
         }
         let core = makeTestCore()
+        pinTwoDisplays(core)
         for (window, pid) in [(named, pid_t(2)), (focused, pid_t(1))] {
             core.state.apply(
                 .windowCreated(

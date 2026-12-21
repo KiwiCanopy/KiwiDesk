@@ -28,9 +28,6 @@ func pinDesktopReads(_ core: KiwiCore) {
     // active Space a user Desktop: a test wanting another answer pins
     // it on its own core (#4156).
     core.desktopMemory.readDisplayUUID = { display in
-        guard NativeSpaces.displayUUIDOverride == nil else {
-            return NativeSpaces.displayUUID(for: display)
-        }
         if let known = testDisplayUUIDs[display] { return known }
         let live = NativeSpaces.displayUUID(for: display)
         testDisplayUUIDs[display] = live

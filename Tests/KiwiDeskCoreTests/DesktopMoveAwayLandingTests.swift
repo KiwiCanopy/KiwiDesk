@@ -28,11 +28,11 @@ struct DesktopMoveAwayLandingTests {
             spaces
             ?? authorityTopology(mainCurrent: 10, secondaryCurrent: 20)
         NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         WMBridge.classResolverOverride = {
             bridge ? desktopVerbBridgeClasses[$0] : nil
         }
         let core = makeTestCore()
+        pinTwoDisplays(core)
         core.state.apply(
             .windowCreated(
                 ManagedWindow(id: focused, pid: 900_002, appName: "Here")

@@ -30,11 +30,11 @@ struct TrackedMoveRefusalTests {
             secondaryCurrent: 20
         )
         NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         WMBridge.classResolverOverride = {
             bridge ? desktopVerbBridgeClasses[$0] : nil
         }
         let core = makeTestCore()
+        pinTwoDisplays(core)
         core.desktopMemory.appMove.isAvailable = { false }
         for space: SpaceID in ["1", "2"] {
             core.state.workspaces.ensureSpace(space)

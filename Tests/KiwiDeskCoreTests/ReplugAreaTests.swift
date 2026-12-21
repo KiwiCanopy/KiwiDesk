@@ -157,7 +157,7 @@ struct ReplugAreaTests {
         defer { desk.reset() }
         let core = try docked(desk)
         desk.unplug(core)
-        desk.connect(docked: true)
+        desk.connect(core, docked: true)
         core.handleDesktopChange()
         #expect(core.desktopMemory.returnedScreens != nil)
         core.handle(.displaysChanged([desk.builtIn, desk.lg]))
@@ -173,7 +173,7 @@ struct ReplugAreaTests {
         defer { desk.reset() }
         let core = try docked(desk)
         for docked in [false, true, false, true] {
-            desk.connect(docked: docked)
+            desk.connect(core, docked: docked)
             core.handle(
                 .displaysChanged(
                     docked ? [desk.builtIn, desk.lg] : [desk.builtIn]

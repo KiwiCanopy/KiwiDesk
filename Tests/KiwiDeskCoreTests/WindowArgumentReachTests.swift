@@ -35,13 +35,13 @@ struct WindowArgumentReachTests {
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        pinTwoDisplays()
         defer {
             WMBridge.classResolverOverride = nil
             resetAuthorityOverrides()
         }
         for verb in verbs {
             let core = makeTestCore()
+            pinTwoDisplays(core)
             core.state.apply(
                 .windowCreated(
                     ManagedWindow(id: WindowID(1), pid: 1, appName: "A")

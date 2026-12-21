@@ -49,7 +49,7 @@ struct ScreenChangeBaselineTests {
         defer { desk.reset() }
         let core = try docked(desk)
         let lgDesktop = try current()
-        desk.connect(docked: false)
+        desk.connect(core, docked: false)
         let builtIn = try current()
         core.handle(.displaysChanged([desk.builtIn]))
         #expect(core.monitorSettlePending)
@@ -72,7 +72,7 @@ struct ScreenChangeBaselineTests {
         let desk = ReplugDesk(topology: .mainOwnDesktop)
         defer { desk.reset() }
         let core = try docked(desk)
-        desk.connect(docked: false)
+        desk.connect(core, docked: false)
         core.handle(.displaysChanged([desk.builtIn]))
         swipe()
         let arrived = try current()
@@ -81,7 +81,7 @@ struct ScreenChangeBaselineTests {
             guard event == .spaceChange, !loaded else { return }
             loaded = true
             // macOS has moved on before the hook's apply runs.
-            desk.connect(docked: false)
+            desk.connect(core, docked: false)
             core.execute("load_profile", args: [.string("Desk")])
         }
         defer { core.bus.removeSink(sink) }
@@ -106,12 +106,12 @@ struct ScreenChangeBaselineTests {
             ? try desk.undocked(on: "Code") : try docked(desk)
         if sameCount {
             // The LG alone, for the built-in alone: a swap.
-            desk.connect(docked: true)
+            desk.connect(core, docked: true)
             NativeSpaces.spacesOverride = NativeSpaces.spacesOverride?
                 .filter { $0.displayUUID == "UUID-LG" }
             core.handle(.displaysChanged([desk.lg]))
         }
-        desk.connect(docked: false)
+        desk.connect(core, docked: false)
         let before = NativeSpaces.desktopSnapshot()
         let left = try current()
         core.onNewScreenSetup = { _, _ in swipe() }
@@ -132,7 +132,7 @@ struct ScreenChangeBaselineTests {
         let desk = ReplugDesk()
         defer { desk.reset() }
         let core = try desk.undocked(on: "Code")
-        desk.connect(docked: true)
+        desk.connect(core, docked: true)
         let arrived = NativeSpaces.spacesOverride
         // The LG is reported; its Desktops are not listed yet.
         NativeSpaces.spacesOverride = arrived?
@@ -153,7 +153,7 @@ struct ScreenChangeBaselineTests {
         let desk = ReplugDesk(topology: .mainOwnDesktop)
         defer { desk.reset() }
         let core = try docked(desk)
-        desk.connect(docked: false)
+        desk.connect(core, docked: false)
         let reading = NativeSpaces.desktopSnapshot()
         core.handle(.displaysChanged([desk.builtIn]))
         #expect(core.lastDesktop == reading.mainCurrentKey)

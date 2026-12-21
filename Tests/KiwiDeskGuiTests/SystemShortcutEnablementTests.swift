@@ -126,7 +126,7 @@ struct ConflictAccessorRoutingTests {
     /// Every `KeybindingConflicts.` call in the GUI tree sits on
     /// the allow-list: `conflict` is the per-row entry,
     /// `actionable` lives only inside the accessor. Any other
-    /// symbol (`conflicts`, `hasAny`, `hasAnyAcrossLayers`) is
+    /// symbol (`conflicts`, `hasAny`) is
     /// an unfiltered aggregate — #1094 re-opened with the guard
     /// green, which is what the first cut of this scan allowed.
     @Test("every KeybindingConflicts call is on the allow-list")

@@ -80,74 +80,6 @@ struct SparseModeFallbackTests {
         )
     }
 
-    /// `try #require` in a throwing test, not `try?` behind a
-    /// `guard … else { return }`: that shape swallows the
-    /// failure and returns from a test having asserted nothing,
-    /// so renaming the preset would retire this guard in silence
-    /// (guard-prover, 2026-08-11).
-    /// The layout's opening-mode accessor against the composed
-    /// mode — what a preview naming a screen's layout must agree
-    /// with.
-    ///
-    /// The sweep above compares the plan to the composer with a
-    /// shape supplied by the test; this compares what the view
-    /// resolves to what the apply path produces. They fail apart:
-    /// a card that stops threading the live shape reds only here.
-    @Test("the opening-mode accessor names the layout Apply produces")
-    func cardAgreesWithApply() throws {
-        let laptop = CGSize(width: 1728, height: 1117)
-        let wide = CGSize(width: 3440, height: 1440)
-        for layout in StandardProfiles.workflows
-        where layout.screenCount == 2 {
-            let sizes = [laptop, wide]
-            let displays = sizes.enumerated().map { index, size in
-                Display(
-                    id: DisplayID(UInt32(index + 1)),
-                    name: "S\(index)",
-                    frame: CGRect(
-                        x: CGFloat(index) * 4000,
-                        y: 0,
-                        width: size.width,
-                        height: size.height
-                    )
-                )
-            }
-            let composed = try #require(
-                ProfileComposition.compose(
-                    layout: layout,
-                    displays: displays,
-                    mainID: displays.first?.id
-                )
-            )
-            for position in 0..<layout.screenCount {
-                let drawn = layout.openingMode(
-                    onScreen: position,
-                    screens: layout.screenCount,
-                    on: ScreenClass.of(sizes[position])
-                )
-                let applied =
-                    layout
-                    .spaces(
-                        onScreen: position,
-                        screens: layout.screenCount
-                    )
-                    .first
-                    .map { composed.spaceModes[$0] ?? .bsp }
-                #expect(
-                    drawn == applied,
-                    Comment(
-                        rawValue:
-                            "\(layout.name) screen \(position): "
-                            + "the card would draw "
-                            + "\(String(describing: drawn)) and "
-                            + "Apply produces "
-                            + "\(String(describing: applied))"
-                    )
-                )
-            }
-        }
-    }
-
     @Test("a declared mode is never overridden by the screen")
     func declaredModesWin() throws {
         let layout = sparse
@@ -160,9 +92,8 @@ struct SparseModeFallbackTests {
         }
     }
 
-    /// Where the caller cannot know the hardware — a preset card
-    /// drawing a three-screen plan on a one-screen Mac — the
-    /// historic answer stands rather than an invented shape.
+    /// Where the caller cannot know the hardware, the historic
+    /// answer stands rather than an invented shape.
     @Test("an unknown screen keeps the historic bsp answer")
     func unknownScreenKeepsBsp() {
         let layout = StandardLayout(

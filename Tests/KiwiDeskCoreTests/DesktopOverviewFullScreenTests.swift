@@ -61,9 +61,9 @@ struct DesktopOverviewFullScreenTests {
         -> KiwiCore
     {
         NativeSpaces.spacesOverride = topology()
-        pinTwoDisplays()
         PositionalDisplays.mainIDOverride = { DisplayID(1) }
         let core = makeAuthorityCore()
+        pinTwoDisplays(core)
         connectAuthority(
             core,
             [
