@@ -13,7 +13,8 @@ import Testing
 /// same fixtures, a distinct animation-gating concern.
 @Suite(
     "Move to virtual space animation gates (issue #11)",
-    .serialized
+    .serialized,
+    .enabled(if: NSScreen.main != nil)
 )
 @MainActor
 struct MoveToSpaceAnimationGateTests {
@@ -53,7 +54,6 @@ struct MoveToSpaceAnimationGateTests {
     /// of the fix makes the focus hand-off retile and fire once.
     @Test("Scrolling space switch does not re-tile on focus")
     func scrollingSwitchNoRefocusRetile() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         core.setAppWide(persisting: false) { $0.spaceTransition = .none }
         core.tiler.animation.isEnabled = false
@@ -86,7 +86,6 @@ struct MoveToSpaceAnimationGateTests {
     /// snaps through the un-counted instant `setFrame` path.
     @Test("on_scrolling gates the within-space focus slide")
     func onScrollingGatesFocusSlide() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         core.execute(
             "set_mode",
@@ -119,7 +118,6 @@ struct MoveToSpaceAnimationGateTests {
     /// off → it snaps through the instant path (un-counted).
     @Test("on_window_swap gates the swap animation")
     func onWindowSwapGatesSwap() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         // Stack: master left, stack right — a reliable
         // left/right neighbor regardless of screen aspect.
@@ -153,7 +151,6 @@ struct MoveToSpaceAnimationGateTests {
     /// On → the reflow animates (counted apply); off → it snaps.
     @Test("on_relayout gates the structural reflow")
     func onRelayoutGatesReflow() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         core.execute(
             "set_mode",

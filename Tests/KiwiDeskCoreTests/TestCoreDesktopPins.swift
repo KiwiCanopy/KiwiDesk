@@ -25,7 +25,8 @@ func pinDesktopReads(_ core: KiwiCore) {
     core.zOrderMachine.isForeign = { _ in false }
     // The two reads behind every stand-down and the cold-start bar
     // (#3442): a display's UUID read once per process, and the
-    // active Space a user Desktop unless a suite states otherwise.
+    // active Space a user Desktop: a test wanting another answer pins
+    // it on its own core (#4156).
     core.desktopMemory.readDisplayUUID = { display in
         guard NativeSpaces.displayUUIDOverride == nil else {
             return NativeSpaces.displayUUID(for: display)
@@ -35,12 +36,7 @@ func pinDesktopReads(_ core: KiwiCore) {
         testDisplayUUIDs[display] = live
         return live
     }
-    core.desktopMemory.readActiveSpaceIsUser = {
-        statesNoTopology
-            && NativeSpaces.activeSpaceIsUserOverride == nil
-            ? true
-            : NativeSpaces.activeSpaceIsUser()
-    }
+    core.desktopMemory.readActiveSpaceIsUser = { true }
     core.desktopMemory.readDesktops = {
         statesNoTopology
             ? DesktopSnapshot(

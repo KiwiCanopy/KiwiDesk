@@ -183,7 +183,7 @@ struct LineupTrailGapTests {
     func pureBoundAndPick() {
         var trail = LineupHistory()
         for index in 0..<(LineupHistory.capacity + 10) {
-            trail.settle(current: "L\(index)")
+            trail.settle(current: "L\(index)", cells: [:])
         }
         #expect(trail.left.count == LineupHistory.capacity)
         #expect(!trail.left.contains("L0"))

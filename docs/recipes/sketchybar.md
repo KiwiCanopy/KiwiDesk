@@ -678,9 +678,13 @@ updates each Space:
 ```
 
 Moving a Space to another area sends `space_change`, which redraws
-the bar. Splitting a screen or making it whole again can send no event,
-and then the bar regroups on the next one; run
-`sketchybar --trigger kiwidesk_update` to regroup it at once.
+the bar.
+
+:::unreleased
+Splitting a screen or making it whole again sends `space_change` too,
+from `set_display_areas` or a reload of `init.lua`, so the bar
+regroups at once.
+:::
 
 ### Cold-start race condition
 

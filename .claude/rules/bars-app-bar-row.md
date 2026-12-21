@@ -75,4 +75,4 @@ and its index.
   bars at once — state-and-layout-passes.md ▸ Window motion says whose
   it is. A bar pick that can switch Spaces also opens
   `fromSpaceBar`, so it pays no Space cue (#2591,
-  input-and-animation.md ▸ the Space switch bullet).
+  input-and-animation-space-motion.md ▸ the Space switch bullet).

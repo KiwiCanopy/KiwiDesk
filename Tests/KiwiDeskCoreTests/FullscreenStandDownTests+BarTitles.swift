@@ -30,12 +30,14 @@ extension FullscreenStandDownTests {
     /// is how a three-rule copy of a five-gate policy passed here
     /// while disagreeing with the Space Bar driver (review
     /// 2026-08-20). A copy that cannot exist cannot drift.
-    @Test("A fullscreen space schedules no title refresh")
-    func titleRefreshStandsDown() {
+    @Test(
+        "A fullscreen space schedules no title refresh",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func titleRefreshStandsDown() throws {
         let core = makeCore()
-        guard let screen = NSScreen.screens.first,
-            let display = screen.kiwiDisplay
-        else { return }
+        let screen = try #require(NSScreen.screens.first)
+        let display = try #require(screen.kiwiDisplay)
         core.state.apply(.displaysChanged([display]))
         core.state.apply(.windowCreated(barTitleWindow()))
         core.resolveSpaceDisplays(mainID: display.id)
@@ -73,12 +75,14 @@ extension FullscreenStandDownTests {
     /// Driving the real `updateBars` reaches the user-Desktop
     /// verdict, so the test pins it on its core: unpinned, it reds
     /// on a dev machine whenever a fullscreen window is front.
-    @Test("The Space Bar driver arms the gate through its bar")
-    func spaceBarTitleRefreshStandsDown() {
+    @Test(
+        "The Space Bar driver arms the gate through its bar",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func spaceBarTitleRefreshStandsDown() throws {
         let core = makeCore()
-        guard let screen = NSScreen.screens.first,
-            let display = screen.kiwiDisplay
-        else { return }
+        let screen = try #require(NSScreen.screens.first)
+        let display = try #require(screen.kiwiDisplay)
         core.state.apply(.displaysChanged([display]))
         core.state.apply(.windowCreated(barTitleWindow()))
         core.resolveSpaceDisplays(mainID: display.id)

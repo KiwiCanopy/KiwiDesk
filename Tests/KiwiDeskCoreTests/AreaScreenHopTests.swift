@@ -42,15 +42,15 @@ struct AreaScreenHopTests {
         return (core, areas)
     }
 
-    @Test func placementFramesAreTheAreas() {
-        guard let (core, areas) = core() else { return }
+    @Test func placementFramesAreTheAreas() throws {
+        let (core, areas) = try #require(self.core())
         let frames = core.placementFrames()
         #expect(frames.map(\.id) == areas)
         #expect(frames.map(\.frame.minX) == [0, 1720])
     }
 
-    @Test func focusDisplayStepsToTheNextArea() {
-        guard let (core, _) = core() else { return }
+    @Test func focusDisplayStepsToTheNextArea() throws {
+        let (core, _) = try #require(self.core())
         #expect(core.screenAhead(.right) != nil)
         let reply = core.execute(
             "focus_display",

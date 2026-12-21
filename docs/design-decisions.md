@@ -3259,7 +3259,7 @@ honored" a rule rather than a hope — but a global monitor never
 sees a press routed to our own windows, so a stamp written only
 from its fan-out misses exactly this window. The press fan-out
 hears both arms and carries the press's origin, so a consumer
-decides its own stand-down (`input-and-animation.md` owns how).
+decides its own stand-down (`input-and-animation-pointer.md` owns how).
 A RAISE the GUI
 starts — the menu bar, the App menu (⌘,), the `open_settings`
 chord — is our own deliberate act, so it takes the construction
@@ -3898,7 +3898,7 @@ the window under it; entering another window is, which is sway's
 Coupling hover focus to `mouse.follows_focus` would hide the same
 gap by moving the pointer for people who chose not to have it
 moved, so the two stay independent. KiwiDesk's
-own warp posts no mouse event (input-and-animation.md), so
+own warp posts no mouse event (input-and-animation-pointer.md), so
 `mouse.follows_focus` lands the pointer on the window that
 already has the focus and the two never loop. A dwell timed from
 ENTERING a window would steal focus whenever the hand crossed a
@@ -5869,7 +5869,7 @@ a body which *rebinds mid-fire* arms nothing: a rebind mints
 fresh ids, so no release for the pressed id could ever arrive to
 stop the hold. Where that question is asked, and why the
 glide is the layer that has to ask it, belongs to
-`.claude/rules/input-and-animation.md`.
+`.claude/rules/input-and-animation-resize-glide.md`.
 
 *A glide's writes are instant, on every resize path.* The glide
 already *is* the motion, so springing each frame would smooth an
@@ -15442,7 +15442,7 @@ different ground:
   Accessibility alone. It stays one tap: a system-wide reader of key
   events joins it as a consumer with its own mask, built from the
   union, and is no tap of its own
-  (`.claude/rules/input-and-animation.md`). While any of KiwiDesk's
+  (`.claude/rules/input-and-animation-keyboard.md`). While any of KiwiDesk's
   own non-activating panels holds the keyboard — KiwiHub, or a
   bar's grown peek — no modifier tap fires and no tap leader opens
   a sequence, with one exception: under KiwiHub, a tap bound to
@@ -17471,7 +17471,7 @@ front app; it reads mouse-down to close one and swallows none; it
 records and stores nothing. The open-or-closed state is decided on
 the tap's own thread, or the first keys after a leader would reach
 the front app before the main actor heard of it
-(`.claude/rules/input-and-animation.md`). Accepted: Secure Input
+(`.claude/rules/input-and-animation-keyboard.md`). Accepted: Secure Input
 hides key presses from it ([accepted limitations](accepted-limitations.md)).
 
 *Amended (#3173, owner, 2026-11-10): an open sequence lets macOS's

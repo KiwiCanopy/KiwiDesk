@@ -154,8 +154,11 @@ struct ScrollingWrapFocusTests {
         #expect(core.activeSpace?.focused == WindowID(1))
     }
 
-    @Test("Wrapping forward defers the raise (backward pan)")
-    func wrapForwardDefersRaise() {
+    @Test(
+        "Wrapping forward defers the raise (backward pan)",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func wrapForwardDefersRaise() throws {
         let core = makeCore()
         _ = makeScrollingSpace(core, windows: 3, focus: WindowID(3))
         core.execute("set_focus_wrap", args: [.string("this_screen")])
@@ -189,7 +192,7 @@ struct ScrollingWrapFocusTests {
         ) {
             core.state.apply(.windowMoved(id, frame))
         }
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         // Wrap-forward to index 0 is a lower-index move — the
         // wrapped-to window sits pinned stationary at the
         // walled leading edge (#143/#878), so the raise stays
@@ -204,12 +207,15 @@ struct ScrollingWrapFocusTests {
         core.tiler.animation.cancelAll(snapToTargets: false)
     }
 
-    @Test("Wrapping backward raises immediately (forward pan)")
-    func wrapBackwardRaisesImmediately() {
+    @Test(
+        "Wrapping backward raises immediately (forward pan)",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func wrapBackwardRaisesImmediately() throws {
         let core = makeCore()
         _ = makeScrollingSpace(core, windows: 3, focus: WindowID(1))
         core.execute("set_focus_wrap", args: [.string("this_screen")])
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         // Wrap-backward to the last index is a higher-index move —
         // a forward pan (#158), so the raise fires at once and
         // nothing stays pending, despite the "left" key.

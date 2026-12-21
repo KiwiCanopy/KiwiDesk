@@ -49,10 +49,11 @@ extension KiwiShelf {
         guard let rgba = HexColor.parse(fillColor) else {
             return fillColor
         }
-        let alpha = min(rgba.alpha, Double(cap))
-        let bytes = [rgba.red, rgba.green, rgba.blue, alpha].map {
-            String(format: "%02X", Int(($0 * 255).rounded()))
-        }
-        return "#" + bytes.joined()
+        return HexColor.RGBA(
+            red: rgba.red,
+            green: rgba.green,
+            blue: rgba.blue,
+            alpha: min(rgba.alpha, Double(cap))
+        ).hexString(alwaysAlpha: true)
     }
 }

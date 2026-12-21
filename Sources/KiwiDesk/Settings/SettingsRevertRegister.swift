@@ -14,7 +14,7 @@ enum SettingsRevertRegister {
     /// The register's parts, whose keys never overlap
     /// (`SettingsRevertRegisterTests`).
     static let parts: [[SettingKey: RevertWriter]] = [
-        settings1, settings2, settings3, masters, config, rules,
+        bars, layout, appearance, behaviour, masters, config, rules,
     ]
 
     /// A master writes its followers (`SettingKey.masterWrites`).

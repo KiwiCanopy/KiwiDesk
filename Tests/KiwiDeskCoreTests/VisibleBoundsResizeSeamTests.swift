@@ -11,7 +11,11 @@ import Testing
 /// per-file helpers are the convention (§5), and the small
 /// duplication of `makeCore` between the two is the cheaper side
 /// of that trade.
-@Suite("Injected visible bounds — resize (#531)", .serialized)
+@Suite(
+    "Injected visible bounds — resize (#531)",
+    .serialized,
+    .enabled(if: NSScreen.main != nil)
+)
 @MainActor
 struct VisibleBoundsResizeSeamTests {
     private func makeCore(bounds: CGRect) -> KiwiCore {
@@ -77,7 +81,6 @@ struct VisibleBoundsResizeSeamTests {
         // A 1000pt-wide display makes the delta-over-span
         // arithmetic exact: 100pt of a 1000pt span is 0.1 of the
         // ratio, whatever the host measures.
-        guard NSScreen.main != nil else { return }
         let core = makeCore(
             bounds: CGRect(x: 0, y: 0, width: 1000, height: 900)
         )
@@ -93,7 +96,6 @@ struct VisibleBoundsResizeSeamTests {
         // grow lowers that split's ratio (#3672), by delta over the
         // split's span: the injected width at a NEGATIVE origin,
         // which no real display shares.
-        guard NSScreen.main != nil else { return }
         let core = makeCore(
             bounds: CGRect(
                 x: -5000,
@@ -119,7 +121,6 @@ struct VisibleBoundsResizeSeamTests {
         // Called directly because that IS the drop entry point
         // (`KiwiCore+Drag` calls this signature); the pipeline
         // ahead of it is not what this pins.
-        guard NSScreen.main != nil else { return }
         let core = makeCore(
             bounds: CGRect(x: 0, y: 0, width: 1000, height: 900)
         )

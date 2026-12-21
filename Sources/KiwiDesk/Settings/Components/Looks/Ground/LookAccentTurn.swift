@@ -32,11 +32,12 @@ struct LookAccentTurn {
 
     func hex(_ red: Double, _ green: Double, _ blue: Double) -> String {
         let c = turned(red, green, blue)
-        return "#"
-            + [c.red, c.green, c.blue].map {
-                String(format: "%02X", Int(($0 * 255).rounded()))
-            }
-            .joined()
+        return HexColor.RGBA(
+            red: c.red,
+            green: c.green,
+            blue: c.blue,
+            alpha: 1
+        ).hexString()
     }
 
     private func turned(

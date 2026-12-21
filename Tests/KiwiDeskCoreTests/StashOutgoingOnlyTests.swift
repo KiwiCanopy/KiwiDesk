@@ -50,9 +50,11 @@ struct StashOutgoingOnlyTests {
         }
     }
 
-    @Test("A Space parked before the switch is not re-parked")
+    @Test(
+        "A Space parked before the switch is not re-parked",
+        .enabled(if: NSScreen.main != nil)
+    )
     func longParkedSpaceTakesTheCheck() throws {
-        guard NSScreen.main != nil else { return }
         let (core, meter) = makeCore()
         try echo(core, [w1, w2, w3])
         _ = meter.snapshot(reset: true)
@@ -74,9 +76,11 @@ struct StashOutgoingOnlyTests {
         core.tiler.clearInstantTarget(w2)
     }
 
-    @Test("The Space left is forced by the switch and its settle")
+    @Test(
+        "The Space left is forced by the switch and its settle",
+        .enabled(if: NSScreen.main != nil)
+    )
     func departureForcedTwice() throws {
-        guard NSScreen.main != nil else { return }
         let (core, meter) = makeCore()
         try leaveSpaceTwoUnechoed(core)
         var parks: [(Int, Int)] = []
@@ -99,9 +103,11 @@ struct StashOutgoingOnlyTests {
         #expect(parks.map(\.1) == [1, 1, 2])
     }
 
-    @Test("An event pass seeing the departure first leaves it owed")
+    @Test(
+        "An event pass seeing the departure first leaves it owed",
+        .enabled(if: NSScreen.main != nil)
+    )
     func eventPassKeepsTheDeparture() throws {
-        guard NSScreen.main != nil else { return }
         let (core, meter) = makeCore()
         try leaveSpaceTwoUnechoed(core)
         core.state.workspaces.activate(SpaceID(1))
@@ -114,12 +120,14 @@ struct StashOutgoingOnlyTests {
         #expect(c.parksIssued == 1)
     }
 
-    @Test("An unanswered ask outranks a corner the state still reads")
+    @Test(
+        "An unanswered ask outranks a corner the state still reads",
+        .enabled(if: NSScreen.main != nil)
+    )
     func pendingAskIsNotParked() throws {
         // A move into a hidden Space, a renumbered held Space:
         // no departure is owed, but the window was last sent
         // somewhere other than the corner.
-        guard NSScreen.main != nil else { return }
         let (core, meter) = makeCore()
         try echo(core, [w1, w2, w3])
         core.execute("focus_space", args: [.string("2")])
@@ -131,13 +139,16 @@ struct StashOutgoingOnlyTests {
         #expect(c.parksSkipped == 1)
     }
 
-    @Test("A slide away outranks an older instant park")
-    func animationOutranksInstantPark() {
+    @Test(
+        "A slide away outranks an older instant park",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func animationOutranksInstantPark() throws {
         // An instant park, then an animated slide-in inside the
         // echo grace: the animation is the newer ask, and the
         // instant ledger still holds the corner.
-        guard let screen = NSScreen.main, screen.kiwiDisplay != nil
-        else { return }
+        let screen = try #require(NSScreen.main)
+        try #require(screen.kiwiDisplay != nil)
         let engine = TilingEngine()
         let meter = WorkMeter(now: { 0 })
         engine.meter = meter

@@ -9,7 +9,11 @@ import Testing
 /// follow adds nothing and the landing settle repairs the frame
 /// (#2878 ruling amendment, 2026-11-14). Main-actor spend: two
 /// small windows and a handful of glass layouts per test.
-@Suite("Glass box follow", .serialized)
+@Suite(
+    "Glass box follow",
+    .serialized,
+    .enabled(if: AppBarStyle.glassAvailable)
+)
 @MainActor
 struct GlassBoxFollowTests {
     private struct Rig {
@@ -101,7 +105,7 @@ struct GlassBoxFollowTests {
         "A growing box writes its glass at once and follows the host"
     )
     func glideFollowsTheHost() throws {
-        guard let rig = try rig() else { return }
+        let rig = try #require(try self.rig())
         defer { rig.window.close() }
         let content = try #require(GlassPlate.contentChain(rig.glass).last)
         // A plain box-sized view ahead of the glass: the follow
@@ -172,7 +176,7 @@ struct GlassBoxFollowTests {
     /// content fitted to the laid-out glass.
     @Test("A glide fits the content after the glass's layout")
     func glideFitsAfterLayout() throws {
-        guard let rig = try rig() else { return }
+        let rig = try #require(try self.rig())
         defer { rig.window.close() }
         let content = try #require(GlassPlate.contentChain(rig.glass).last)
         place(rig.glass, rig.tint, width: 107.7, animated: true)
@@ -196,7 +200,7 @@ struct GlassBoxFollowTests {
     /// `GlassBoxFollowShapeTests`'.
     @Test("A glass off the measured shape takes no follow and settles")
     func offShapeFallsBackToTheSettle() throws {
-        guard let rig = try rig() else { return }
+        let rig = try #require(try self.rig())
         defer { rig.window.close() }
         let odd = CentredView(frame: rig.host.bounds)
         odd.wantsLayer = true
@@ -217,7 +221,7 @@ struct GlassBoxFollowTests {
     /// animation, so nothing follows.
     @Test("A box that lands takes no follow")
     func landingTakesNoFollow() throws {
-        guard let rig = try rig() else { return }
+        let rig = try #require(try self.rig())
         defer { rig.window.close() }
         place(rig.glass, rig.tint, width: 140, animated: false)
         #expect(GlassPlate.fills(rig.glass.frame, rig.host.bounds))

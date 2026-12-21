@@ -315,7 +315,7 @@ These apply everywhere, whatever you touch:
 | [accessibility](.claude/rules/accessibility.md) | `AX`, the boot scan and reconcile `Events` files | Slow AX, adoption, removal distrust |
 | [os-private-apis](.claude/rules/os-private-apis.md) | `OS`, `SkyLight*.swift`, `AXHelper.swift`, `GlassActiveAppearance.swift` | `dlsym`, fallbacks, WindowServer reads, a private AppKit method |
 | [lua](.claude/rules/lua.md) | `Lua` | Watchdog, registry refs, refusals |
-| [input-and-animation](.claude/rules/input-and-animation.md) | `Keys`, `Events`, `Animation`, frame applier, Space slide | Hotkeys, gestures, focus reports, springs |
+| [input-and-animation](.claude/rules/input-and-animation.md) | `Keys`, `Events`, `Animation`, frame applier, Space slide, and the files its family's `paths:` list | Index of the `input-and-animation-*.md` files: keyboard, pointer, gestures, focus reports, resize glide, animation, drawn motion |
 | [bars](.claude/rules/bars.md) | `Bar`, bar drivers, shelf layouts, glass hosts | Index of the `bars-*.md` files: KiwiShelf, App Bar, Space Bar, reveal, peek, glass |
 | [borders](.claude/rules/borders.md) | `Borders`, `Vision` | Rings, marks, KiwiVision |
 | [gui](.claude/rules/gui.md) | `Sources/KiwiDesk` | Settings conventions, theming, VoiceOver, windows |

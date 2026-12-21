@@ -10,6 +10,7 @@ extension KiwiCore {
         guard let id = state.workspaces.activeSpace,
             let space = state.workspaces[id]
         else { return }
+        spaceHistory.spaceChangesSent += 1
         bus.emit(
             .spaceChange,
             data: .object([

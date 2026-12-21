@@ -13,8 +13,11 @@ extension KiwiCore {
     /// `loadConfig`, putting `kept` modes back after the reload's
     /// reset (#3987). Internal: `saveGuiConfig` is its one keeper.
     func loadConfig(keeping kept: [SpaceID: LayoutMode]) {
-        recordingLayoutStep("config", undoable: false) {
-            loadConfigBody(kept)
+        // A reload with no profile live rearranges silently (#4116).
+        sendingSpaceChangeIfRearranged {
+            recordingLayoutStep("config", undoable: false) {
+                loadConfigBody(kept)
+            }
         }
         settleLineup()  // #3821: once, on all the run declared
         settleLayouts()  // #3989: likewise each layout it changed

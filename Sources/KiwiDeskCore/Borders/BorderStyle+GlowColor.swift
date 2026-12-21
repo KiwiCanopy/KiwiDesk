@@ -16,12 +16,8 @@ extension BorderStyle {
         if s > 0 { s = max(s, 0.80) }
         l = min(0.72, max(0.55, l + 0.25))
         let (r, g, b) = hslToRGB(h: h, s: s, l: l)
-        return String(
-            format: "#%02X%02X%02X",
-            Int((r * 255).rounded()),
-            Int((g * 255).rounded()),
-            Int((b * 255).rounded())
-        )
+        return HexColor.RGBA(red: r, green: g, blue: b, alpha: 1)
+            .hexString()
     }
 
     static func rgbToHSL(

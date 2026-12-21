@@ -92,18 +92,23 @@ private func startDummyPan(_ core: KiwiCore) -> Bool {
 
 /// The deferred-raise MACHINERY (#143/#878): state focus is
 /// immediate, rapid commands supersede, real echoes cancel,
-/// and pan-free paths raise at once. Which topology arms the
+/// and pan-free paths raise at once (headless:
+/// `ScrollingImmediateRaiseTests`). Which topology arms the
 /// deferral at all is `ScrollingWallRaiseTests`.
-@Suite("Scrolling deferred raise", .serialized)
+@Suite(
+    "Scrolling deferred raise",
+    .serialized,
+    .enabled(if: NSScreen.main != nil)
+)
 @MainActor
 struct ScrollingDeferredRaiseTests {
     @Test("Key-repeat keeps one pending raise: the last target")
-    func keyRepeatSupersedes() {
+    func keyRepeatSupersedes() throws {
         let core = makeCore()
         makeScrollingSpace(core, windows: 5, focus: WindowID(5))
         wallLeftEdge(core)
         settleFrames(core)
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         // Backward (left) reveals targets pinned stationary at
         // the walled leading edge: each step toward an earlier
         // slot arms a raise.
@@ -123,12 +128,12 @@ struct ScrollingDeferredRaiseTests {
     }
 
     @Test("A real focus echo mid-pan cancels the pending raise")
-    func echoCancelsPendingRaise() {
+    func echoCancelsPendingRaise() throws {
         let core = makeCore()
         makeScrollingSpace(core, windows: 5, focus: WindowID(5))
         wallLeftEdge(core)
         settleFrames(core)
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         core.execute("focus", args: [.string("left")])
         #expect(core.pendingFocusRaise == WindowID(4))
         // The user clicks window 1 mid-pan: the OS raised it
@@ -142,14 +147,14 @@ struct ScrollingDeferredRaiseTests {
     }
 
     @Test("A stale self-echo keeps a newer pending raise (#152)")
-    func selfEchoKeepsPendingRaise() {
+    func selfEchoKeepsPendingRaise() throws {
         let core = makeCore()
         let space = makeScrollingSpace(
             core,
             windows: 5,
             focus: WindowID(1)
         )
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         // A newer focus step is live: state focus on 3, its raise
         // pending behind the pan.
         core.state.workspaces.focus(WindowID(3), in: space)
@@ -172,14 +177,14 @@ struct ScrollingDeferredRaiseTests {
     }
 
     @Test("A stale echo can't revert a later forward step (#158)")
-    func staleEchoAfterForwardStep() {
+    func staleEchoAfterForwardStep() throws {
         let core = makeCore()
         let space = makeScrollingSpace(
             core,
             windows: 5,
             focus: WindowID(3)
         )
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         // A backward raise to 2 already fired (echo still in
         // flight), then a forward-immediate raise to 4 overwrote
         // focus: two self-raises outstanding at once. The single
@@ -196,14 +201,14 @@ struct ScrollingDeferredRaiseTests {
     }
 
     @Test("A real echo (not self-raised) still supersedes (#152)")
-    func realEchoStillSupersedes() {
+    func realEchoStillSupersedes() throws {
         let core = makeCore()
         let space = makeScrollingSpace(
             core,
             windows: 5,
             focus: WindowID(1)
         )
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         core.state.workspaces.focus(WindowID(3), in: space)
         core.pendingFocusRaise = WindowID(3)
         // No self-raise stamped: a genuine user click on 2
@@ -221,30 +226,13 @@ struct ScrollingDeferredRaiseTests {
         #expect(core.activeSpace?.focused == WindowID(2))
     }
 
-    @Test("A non-animated focus move raises immediately")
-    func nonAnimatedRaisesImmediately() {
-        let core = makeCore()
-        core.tiler.settings.animations.onScrolling = false
-        makeScrollingSpace(core, windows: 5, focus: WindowID(5))
-        wallLeftEdge(core)
-        settleFrames(core)
-        #expect(
-            core.execute("focus", args: [.string("left")])
-                .isSuccess
-        )
-        // No pan to wait on: nothing stays pending after the
-        // command returns.
-        #expect(core.pendingFocusRaise == nil)
-        #expect(core.activeSpace?.focused == WindowID(4))
-    }
-
     @Test("The deferred raise's own echo re-triggers nothing")
-    func ownEchoIsInert() {
+    func ownEchoIsInert() throws {
         let core = makeCore()
         makeScrollingSpace(core, windows: 5, focus: WindowID(5))
         wallLeftEdge(core)
         settleFrames(core)
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         core.execute("focus", args: [.string("left")])
         core.tiler.animation.cancelAll(snapToTargets: false)
         #expect(core.pendingFocusRaise == nil)
@@ -274,7 +262,6 @@ struct ScrollingDeferredRaiseTests {
         let core = makeCore()
         makeScrollingSpace(core, windows: 5, focus: WindowID(5))
         wallLeftEdge(core)
-        guard NSScreen.main != nil else { return }
         // Narrow slots so the neighbor is fully visible (the
         // 95%-width auto column would force a pan on any screen).
         core.execute("scroll.set_slot_size", args: [.number(200)])
@@ -301,7 +288,7 @@ struct ScrollingDeferredRaiseTests {
     }
 
     @Test("Closing the focused window focuses the neighbor")
-    func closeFocusedFocusesNeighbor() {
+    func closeFocusedFocusesNeighbor() throws {
         let core = makeCore()
         let space = makeScrollingSpace(
             core,
@@ -314,7 +301,7 @@ struct ScrollingDeferredRaiseTests {
         // handoff.
         core.state.workspaces.focus(WindowID(4), in: space)
         core.state.workspaces.focus(WindowID(3), in: space)
-        guard startDummyPan(core) else { return }
+        try #require(startDummyPan(core))
         // Close the focused middle window: focus lands on the
         // close-return pick — never `windows.last` (no yank to
         // the far end of the row) — and the handoff raises
@@ -325,18 +312,5 @@ struct ScrollingDeferredRaiseTests {
         #expect(core.activeSpace?.focused == WindowID(4))
         #expect(core.pendingFocusRaise == nil)
         core.tiler.animation.cancelAll(snapToTargets: false)
-    }
-
-    @Test("Fire-time re-validation drops a stale target")
-    func staleTargetDropsSilently() {
-        let core = makeCore()
-        makeScrollingSpace(core, windows: 5, focus: WindowID(3))
-        // A pending raise whose target no longer matches the
-        // focused window (state moved on) is dropped, not
-        // raised.
-        core.pendingFocusRaise = WindowID(2)
-        core.tiler.animation.onAllAnimationsEnded()
-        #expect(core.pendingFocusRaise == nil)
-        #expect(core.activeSpace?.focused == WindowID(3))
     }
 }

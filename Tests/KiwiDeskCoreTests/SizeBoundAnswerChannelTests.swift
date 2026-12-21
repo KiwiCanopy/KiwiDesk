@@ -11,7 +11,11 @@ import Testing
 /// observations, the immediate residue placement a confirmation
 /// triggers, and the forget gate's late-echo exemption. The
 /// skip semantics stay next door.
-@Suite("Size-bound answer channels (#677)", .serialized)
+@Suite(
+    "Size-bound answer channels (#677)",
+    .serialized,
+    .enabled(if: NSScreen.main != nil)
+)
 @MainActor
 struct SizeBoundAnswerChannelTests {
     private let w = WindowID(1)
@@ -77,7 +81,6 @@ struct SizeBoundAnswerChannelTests {
         // so one observation may only seed — trusting it would
         // confirm false bounds from exactly the stale frames
         // the echo grace exists to exclude.
-        guard NSScreen.main != nil else { return }
         let applied = Applied()
         let core = makeCore(applied: applied)
         let target = try #require(
@@ -105,7 +108,6 @@ struct SizeBoundAnswerChannelTests {
         // ladder. The settle probe reads the answer back
         // directly; its first observation re-asks once on its
         // own, so ONE visit completes the whole ladder.
-        guard NSScreen.main != nil else { return }
         let applied = Applied()
         let core = makeCore(applied: applied)
         let target = try #require(
@@ -159,7 +161,6 @@ struct SizeBoundAnswerChannelTests {
         // sets echo as windowMoved, whose frame carries the
         // full size — the one event channel a silent refusal
         // does produce (in scrolling, where slots pan).
-        guard NSScreen.main != nil else { return }
         let applied = Applied()
         let core = makeCore(applied: applied)
         core.drag.isMousePressed = { false }
@@ -209,7 +210,6 @@ struct SizeBoundAnswerChannelTests {
         // size is one the ledger predicted, so wiping on it
         // would erase the learning it is evidence for (the
         // monocle-never-centers half of the device-QA finding).
-        guard NSScreen.main != nil else { return }
         let applied = Applied()
         let core = makeCore(applied: applied)
         let (_, refused) = try learnBound(
@@ -230,7 +230,6 @@ struct SizeBoundAnswerChannelTests {
         // frame is the stale pre-ask value — a DETERMINISTIC
         // repeated "answer" that two rapid retiles would
         // otherwise confirm as a false bound.
-        guard NSScreen.main != nil else { return }
         let applied = Applied()
         let core = makeCore(applied: applied)
         core.tiler.echoGraceOverride = { _ in true }
@@ -252,7 +251,6 @@ struct SizeBoundAnswerChannelTests {
     }
     @Test("A genuine resize stales the ledger via the event flow")
     func genuineResizeForgets() throws {
-        guard NSScreen.main != nil else { return }
         let applied = Applied()
         let core = makeCore(applied: applied)
         let (_, refused) = try learnBound(

@@ -2072,6 +2072,7 @@
   "new_screen_setup.failed.arrangement_invalid": "此視窗開啟期間，該描述檔有所變更，因此其空間已回復到 KiwiDesk 建議的位置。請檢查，然後再試一次。",
   "new_screen_setup.failed.arrangement_stored": "該描述檔已為此螢幕數量放置好空間，因此這裡只能變更螢幕編號。",
   "new_screen_setup.failed.no_standard": "KiwiDesk 沒有適用於此螢幕數量的標準空間。",
+  "new_screen_setup.failed.title": "無法設定這些螢幕",
   "new_screen_setup.headline.arrange": "選擇描述檔及其空間的位置",
   "new_screen_setup.headline.one": "為這部螢幕選擇描述檔",
   "new_screen_setup.help.first_time": "描述檔是一組空間及其佈局和快速鍵。它依螢幕編號放置空間，因此在使用該描述檔的每個螢幕組態中，編號為 2 的螢幕都會取得螢幕 2 的空間。描述檔已認得的螢幕會保留其編號；新的螢幕會取得一個空著的編號。\n\n%1$@：這些螢幕會加入該描述檔。首次在此數量的螢幕上使用時，你會在這裡放置它的空間；之後，這裡只會變更編號。\n拷貝：新描述檔以那個描述檔為起點；之後兩者各自變化。\n從標準新增描述檔：新描述檔以 KiwiDesk 的標準空間為起點。\n\n「%2$@」會保留螢幕上目前的狀態，下次再詢問。「永遠使用」會將該描述檔設為該螢幕數量的預設描述檔；若要變更它或某部螢幕的編號，請前往%3$@ ▸ %4$@。",

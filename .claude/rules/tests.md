@@ -36,6 +36,13 @@ bite large test PRs:
   equal `minX` with midYs exactly `OverlapStack.offset` (40 pt,
   vertical-only) apart; a scroll's is one window across the
   region and the rest parked at the hide corner.
+- **A test that needs a screen skips without one** — gate it with
+  `.enabled(if: NSScreen.main != nil)` on the `@Test`, or on the
+  `@Suite` when every test needs one, and `try #require` what it
+  reads: an `NSScreen` or `ScreenList` binding, and a helper's
+  answer that is nil or false without a screen. A `guard` on any
+  of them that returns bare passes having checked nothing (#4035,
+  `ScreenGuardCensusTests` ▸ `noEmptyPass`).
 - **A WindowServer read on a per-retile path answers from a
   `makeTestCore` seam, never live in every fixture** (#1868). A
   live read is a round trip whose replies slow by orders of
@@ -384,7 +391,8 @@ bite large test PRs:
   ones included, so a test that depends on the answer — nil
   included — pins it on its own core, never through the global.
   For the user-Desktop verdict that is `desktopMemory.userSpaceVerdict`,
-  never a process-wide override of it (#4055, #4056,
+  and for the active Space's `desktopMemory.readActiveSpaceIsUser`,
+  never a process-wide override of either (#4055, #4056, #4156,
   `UseCurrentDrawingTests`). Neither a `--filter`
   run nor a `guard-prover` mutation can reach this class: both
   observe the test on its own, which is the state it passes in. CI's full run on the PR
@@ -532,6 +540,11 @@ bite large test PRs:
   [profiles-migrations.md](profiles-migrations.md).
 - Mirrored field lists need a forget-proof parity test — see
   [parity-tests.md](parity-tests.md).
+- **A fixture whose test spawns a process that can outlive it ends
+  that process in its teardown, whatever the test's outcome**: a
+  failing run, or a parent that died first, otherwise leaves it
+  running for hours (#4162, `ExecTestsGateLockStop` ▸
+  `removalEndsOrphans`).
 
 ## What a change owes, and what a test must earn to be removed
 

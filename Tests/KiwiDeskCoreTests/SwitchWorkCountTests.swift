@@ -13,7 +13,11 @@ import Testing
 /// the AX writes an injected meter does not count.
 /// Display pinned (#531), animation off, the ask ledger's clock
 /// frozen by `makeTestCore` (#1456).
-@Suite("Switch and retile work counts (#1884)", .serialized)
+@Suite(
+    "Switch and retile work counts (#1884)",
+    .serialized,
+    .enabled(if: NSScreen.main != nil)
+)
 @MainActor
 struct SwitchWorkCountTests {
     private let shown = (1...3).map { WindowID($0) }
@@ -58,7 +62,6 @@ struct SwitchWorkCountTests {
 
     @Test("A retile with nothing to move issues nothing")
     func noOpRetile() throws {
-        guard NSScreen.main != nil else { return }
         let (core, meter) = makeCore()
         try settle(core, meter)
         core.retile()
@@ -75,7 +78,6 @@ struct SwitchWorkCountTests {
 
     @Test("A switch parks what it leaves and frames what it shows")
     func switchWork() throws {
-        guard NSScreen.main != nil else { return }
         let (core, meter) = makeCore()
         try settle(core, meter)
         core.execute("focus_space", args: [.string("2")])
@@ -94,7 +96,6 @@ struct SwitchWorkCountTests {
 
     @Test("The switch's settle re-sends what got no echo")
     func settleUnechoed() throws {
-        guard NSScreen.main != nil else { return }
         let (core, meter) = makeCore()
         try settle(core, meter)
         core.execute("focus_space", args: [.string("2")])
@@ -111,7 +112,6 @@ struct SwitchWorkCountTests {
 
     @Test("The switch's settle re-sends what an echo confirmed")
     func settleEchoed() throws {
-        guard NSScreen.main != nil else { return }
         let (core, meter) = makeCore()
         core.execute("focus_space", args: [.string("2")])
         // Through the event arm, so each echo retires its instant
@@ -136,7 +136,6 @@ struct SwitchWorkCountTests {
 
     @Test("A burst of arrivals takes one retile per event")
     func arrivalBurst() throws {
-        guard NSScreen.main != nil else { return }
         let (core, meter) = makeCore()
         core.execute("focus_space", args: [.string("2")])
         try settle(core, meter)

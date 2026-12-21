@@ -2,7 +2,7 @@ import Foundation
 import Testing
 
 /// **The scroll tap's settings resolve in ONE home** (#1656,
-/// input-and-animation.md): `KiwiCore.applyScrollGestures` lays
+/// input-and-animation-gestures.md): `KiwiCore.applyScrollGestures` lays
 /// the live profile's override over the global base and hands the
 /// result to the front's one door, `ScrollGestures.adoptResolution`, which
 /// writes the resolve's inputs and output and configures the tap.

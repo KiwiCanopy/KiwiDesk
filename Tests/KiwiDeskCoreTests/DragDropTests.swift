@@ -5,7 +5,7 @@ import Testing
 
 @testable import KiwiDeskCore
 
-@Suite("Drag drop resolution", .serialized)
+@Suite("Drag drop resolution", .serialized, .enabled(if: NSScreen.main != nil))
 @MainActor
 struct DragDropTests {
     /// The ghost is off for a fresh setup (#2797); these suites
@@ -39,8 +39,6 @@ struct DragDropTests {
 
     @Test("Dropping onto another slot swaps the windows")
     func swapOnDrop() throws {
-        // Needs a real screen for slot geometry.
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         addWindow(core, 1)
         addWindow(core, 2)
@@ -82,7 +80,6 @@ struct DragDropTests {
 
     @Test("Dropping into nowhere keeps the order (snap back)")
     func snapBack() throws {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         addWindow(core, 1)
         addWindow(core, 2)
@@ -111,7 +108,6 @@ struct DragDropTests {
 
     @Test("Live preview shows ghost and drop zone over a slot")
     func livePreview() throws {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         addWindow(core, 1)
         addWindow(core, 2)
@@ -173,7 +169,6 @@ struct DragDropTests {
         """
     )
     func firstFrameShowsNoPreview() throws {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         addWindow(core, 1)
         addWindow(core, 2)
@@ -201,7 +196,6 @@ struct DragDropTests {
         """
     )
     func edgePressDiscriminatesSmallResize() throws {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         addWindow(core, 1)
         addWindow(core, 2)
@@ -244,7 +238,6 @@ struct DragDropTests {
 
     @Test("Disabled toggles suppress the drag visuals")
     func previewDisabled() throws {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         core.tiler.settings.dragGhost.enabled = false
         core.tiler.settings.dragDropZone.enabled = false
@@ -266,7 +259,6 @@ struct DragDropTests {
 
     @Test("A resize-shaped drag shows no swap preview")
     func previewSkipsResize() throws {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         addWindow(core, 1)
         addWindow(core, 2)
@@ -293,7 +285,6 @@ struct DragDropTests {
         """
     )
     func constrainedWindowMoveIsNotAResize() throws {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         addWindow(core, 1)
         addWindow(core, 2)

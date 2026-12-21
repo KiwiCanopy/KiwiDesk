@@ -48,7 +48,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
         dashboardIfCreated = created
         return created
     }
-    private let configIssues = ConfigIssuesWindowController()
+    let configIssues = ConfigIssuesWindowController()
     /// The key panel: the window switcher, the shortcuts sheet
     /// (#326, #2246) and the view picker, retained so it
     /// survives close and reopen.
@@ -108,37 +108,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
         NSApplication.ownFrontNote = { [weak core] number in
             core?.noteOwnFront(number: number)
         }
-        // Hotkey toggles the window switcher (#1875).
-        let jumpPanel = JumpPanelController(core: core)
-        self.jumpPanel = jumpPanel
-        // Its Applications section reads a finished scan (#3704).
-        InstalledApps.warm()
-        // The Shortcuts side's bridge lands Settings on Shortcuts.
-        jumpPanel.onEditShortcuts = { [weak self] in
-            self?.openSettingsFromTour(at: .shortcuts)
-        }
-        statusItem.onOpenDesktopOverview = { [weak jumpPanel] in
-            jumpPanel?.toggle(.desktops)
-        }
-        jumpPanel.hold = { [weak self] in self?.coreHold ?? .running }
-        // ⌃⌥J/K/L open KiwiHub on a side (#2246, #2265).
-        core.uiBridge.onKiwihubShow = { [weak jumpPanel] side in
-            jumpPanel?.toggle(side)
-        }
-        core.uiBridge.onKiwihubShowLastApp = { [weak jumpPanel] in
-            jumpPanel?.toggleLastApp()
-        }
-        core.keys.onHyper = { [weak jumpPanel] in
-            jumpPanel?.noteHyper($0)
-        }
-        // The overview's ⌃↩, taken ahead of macOS (#3761).
-        core.keys.onKiwiHubFollow = { [weak jumpPanel] in
-            jumpPanel?.deliverFollowChord()
-        }
-        // The app strip's ⇧⌘⇥, taken ahead of macOS (#3136).
-        core.keys.onKiwiHubBack = { [weak jumpPanel] in
-            jumpPanel?.deliverBackChord(repeated: $0)
-        }
+        wireKiwiHub(statusItem)
         // ⌃⌥⇧L opens or closes the look picker (#3038).
         let lookPicker = LookPickerController(core: core)
         self.lookPicker = lookPicker
@@ -219,48 +189,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
         wireKiwiVision()
         wireSettingsReaders()
 
-        // The error surface (#68 §3.7): the badge and the
-        // standalone panel track the last config load.
-        configIssues.model.onReload = { [weak self] in
-            self?.core.withUserMotion { self?.core.loadConfig() }
-        }
-        // Core's delete clears the issue row and badge (#246).
-        configIssues.model.onDeleteProfile = { [weak self] name in
-            guard let self else { return }
-            configIssues.model.deleteProfile(name, in: core)
-            // Keep an already-open dashboard's greyed row in sync (#246).
-            dashboardIfCreated?.refreshProfiles()
-        }
-        configIssues.model.onRevealProfile = revealProfile
-        core.profiles.onCapturedLive = { [weak self] name, write in
-            self?.dashboardIfCreated?.adoptCapturedWrite(write, of: name)
-        }
-        core.onLiveProfileWritten = { [weak self] edit, persisted in
-            self?.dashboardIfCreated?.adoptLiveWrite(
-                edit,
-                persisted: persisted
-            )
-        }
-        core.onShortcutsDropped = { [weak self] spaces in
-            self?.dashboardIfCreated?.adoptShortcutDrop(spaces)
-        }
-        core.onShortcutsAdded = { [weak self] rows in
-            self?.dashboardIfCreated?.adoptShortcutAdd(rows)
-        }
-        core.onLookLibraryChanged = { [weak self] in
-            self?.dashboardIfCreated?.refreshLooks()
-        }
+        wireDashboardAdopters()
         core.drawLookWallpaper = LookWallpaperDrawing.draw
-        core.onRulesKept = { [weak self] in
-            self?.dashboardIfCreated?.adoptRuleKeep()
-        }
-        core.sync.onSyncedIn = { [weak self] change in
-            self?.dashboardIfCreated?.adoptSyncedChange(change)
-        }
-        core.sync.onStatusChange = { [weak self] status in
-            self?.dashboardIfCreated?.syncStatusChanged(status)
-            self?.statusItem?.syncStatusChanged()
-        }
         wireBarMenus()
         wireWhatsNewTrail()
         wireNewScreenSetup()

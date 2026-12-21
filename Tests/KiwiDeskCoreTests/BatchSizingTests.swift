@@ -118,9 +118,12 @@ struct BatchSizingEngineTests {
     )
     private static let tick = 1.0 / 120.0
 
-    @Test("A .allSpringSized shrink slides instead of snapping")
+    @Test(
+        "A .allSpringSized shrink slides instead of snapping",
+        .enabled(if: NSScreen.main != nil)
+    )
     func resizeShrinkSlides() throws {
-        guard let applies = drive(sizing: .allSpringSized) else { return }
+        let applies = try #require(drive(sizing: .allSpringSized))
         // Frame 1 is nowhere near the target — the whole point.
         #expect(try #require(applies.first).frame.width > 800)
         // Many size-sets across the shrink, not one, and the
@@ -132,9 +135,12 @@ struct BatchSizingEngineTests {
 
     /// The contrast, and #45's invariant end to end: the same
     /// shrink under `.mayInstantSize` takes its target on frame 1.
-    @Test("A .mayInstantSize shrink still snaps on the first frame")
+    @Test(
+        "A .mayInstantSize shrink still snaps on the first frame",
+        .enabled(if: NSScreen.main != nil)
+    )
     func reflowShrinkSnaps() throws {
-        guard let applies = drive(sizing: .mayInstantSize) else { return }
+        let applies = try #require(drive(sizing: .mayInstantSize))
         #expect(applies.first?.setSize == true)
         #expect(applies.first?.frame.size == Self.to.size)
         #expect(applies.filter(\.setSize).count <= 2)
@@ -144,19 +150,26 @@ struct BatchSizingEngineTests {
     /// restores the snap — the case an engine-wide "we are
     /// resizing" flag would get wrong, since `animate` retargets
     /// an in-flight animation rather than replacing it.
-    @Test("A .mayInstantSize interrupt restores the first-frame snap")
+    @Test(
+        "A .mayInstantSize interrupt restores the first-frame snap",
+        .enabled(if: NSScreen.main != nil)
+    )
     func reflowInterruptRestoresSnap() throws {
-        guard let first = interrupt(from: .allSpringSized, to: .mayInstantSize)
-        else { return }
+        let first = try #require(
+            interrupt(from: .allSpringSized, to: .mayInstantSize)
+        )
         #expect(first.setSize)
         #expect(first.frame.size == Self.smaller.size)
     }
 
-    @Test("A .allSpringSized interrupt keeps the shrink sliding")
+    @Test(
+        "A .allSpringSized interrupt keeps the shrink sliding",
+        .enabled(if: NSScreen.main != nil)
+    )
     func resizeInterruptKeepsSliding() throws {
-        guard
-            let first = interrupt(from: .allSpringSized, to: .allSpringSized)
-        else { return }
+        let first = try #require(
+            interrupt(from: .allSpringSized, to: .allSpringSized)
+        )
         #expect(first.frame.size != Self.smaller.size)
         #expect(first.frame.width > Self.smaller.width)
     }
@@ -176,11 +189,14 @@ struct BatchSizingEngineTests {
     /// already painted at full size — #45 across batches. So the
     /// load-bearing assertion is the one-way one: a shrink never
     /// grows.
-    @Test("A .allSpringSized interrupt never rebounds a structural shrink")
+    @Test(
+        "A .allSpringSized interrupt never rebounds a structural shrink",
+        .enabled(if: NSScreen.main != nil)
+    )
     func resizeInterruptNeverRebounds() throws {
-        guard
-            let first = interrupt(from: .mayInstantSize, to: .allSpringSized)
-        else { return }
+        let first = try #require(
+            interrupt(from: .mayInstantSize, to: .allSpringSized)
+        )
         // On screen at `to` (snapped frame 1); heading for
         // `smaller`. Anything above `to` is the rebound.
         #expect(first.frame.width <= Self.to.width)
@@ -196,16 +212,19 @@ struct BatchSizingEngineTests {
     /// that reason: handing `spring: big` to the pure function
     /// only restates the branch and would survive the spring
     /// itself breaking (found in review).
-    @Test(".allSpringSized emits no resize on a pure move")
+    @Test(
+        ".allSpringSized emits no resize on a pure move",
+        .enabled(if: NSScreen.main != nil)
+    )
     func resizePureMoveEmitsNoResize() throws {
         let moved = Self.from.offsetBy(dx: 400, dy: 0)
-        guard
-            let applies = drive(
+        let applies = try #require(
+            drive(
                 from: Self.from,
                 to: moved,
                 sizing: .allSpringSized
             )
-        else { return }
+        )
         #expect(applies.count > 5)
         #expect(applies.dropLast().allSatisfy { !$0.setSize })
     }
@@ -218,9 +237,12 @@ struct BatchSizingEngineTests {
     /// marked the whole convergence tail as a resize — 13 of 36
     /// frames byte-identical to their predecessor, each one a
     /// forced content reflow on a slow-AX app (found in review).
-    @Test("A .allSpringSized shrink never re-sets an unchanged frame")
+    @Test(
+        "A .allSpringSized shrink never re-sets an unchanged frame",
+        .enabled(if: NSScreen.main != nil)
+    )
     func resizeSkipsDuplicateFrames() throws {
-        guard let applies = drive(sizing: .allSpringSized) else { return }
+        let applies = try #require(drive(sizing: .allSpringSized))
         // The settle frame is excluded: it carries the exact
         // unrounded target and is legitimately a size-set.
         let body = Array(applies.dropLast())
@@ -233,8 +255,8 @@ struct BatchSizingEngineTests {
     // MARK: - Harness
 
     /// Drives one animation to settle and returns every applied
-    /// frame. Nil on a headless host (no `NSScreen.main`), which
-    /// every caller treats as "skip", matching `AnimationTests`.
+    /// frame. Nil on a headless host (no `NSScreen.main`); every
+    /// caller is gated on a screen and requires the answer.
     private func drive(
         from: CGRect? = nil,
         to: CGRect? = nil,
@@ -298,9 +320,8 @@ struct BatchSizingEngineTests {
         // A real `from` frame, not `.zero`: the retarget branch
         // ignores it, but if that path ever regressed to the
         // construction branch, `.zero` fails `isRenderable`, the
-        // animation is cancelled, `applies.first` is nil and every
-        // caller's headless guard swallows the regression in
-        // silence (found in review).
+        // animation is cancelled and `applies.first` is nil
+        // (found in review).
         engine.animate(
             window: WindowID(1),
             on: screen,

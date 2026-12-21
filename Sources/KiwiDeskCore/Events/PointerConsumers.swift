@@ -37,7 +37,7 @@ public final class PointerConsumers {
 
     /// The grab's mask: the tccd log showed it asks `PostEvent`
     /// alone at `.cgSessionEventTap`, as the scroll tap's does
-    /// (input-and-animation.md, 2026-11-08).
+    /// (input-and-animation-pointer.md, 2026-11-08).
     nonisolated static let grabMask: CGEventMask = [
         CGEventType.leftMouseDown, .leftMouseDragged, .leftMouseUp,
         .mouseMoved, .flagsChanged,

@@ -71,7 +71,7 @@ struct OnboardingLooksWiringTests {
 
     @Test("every paint re-reads a clean Settings draft")
     func paintFollowsIntoSettings() throws {
-        let delegate = try source("AppDelegate.swift")
+        let delegate = try source("AppDelegate+DashboardAdopters.swift")
         #expect(
             delegate.contains(
                 "core.onLiveProfileWritten = { [weak self] "
