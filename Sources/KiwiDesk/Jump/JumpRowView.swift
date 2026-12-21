@@ -30,9 +30,11 @@ struct JumpRowView: View, Equatable {
 
     /// A row's digit as the held modifiers press it: ⌥⌘ swaps,
     /// ⇧⌘ moves here, ⌘ jumps.
-    static func digitChord(_ number: Int, _ shift: Bool, _ option: Bool)
-        -> String
-    {
+    nonisolated static func digitChord(
+        _ number: Int,
+        _ shift: Bool,
+        _ option: Bool
+    ) -> String {
         if option { return "⌥⌘\(number)" }
         return shift ? "⇧⌘\(number)" : "⌘\(number)"
     }
