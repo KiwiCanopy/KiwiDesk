@@ -40,7 +40,7 @@ struct SettingsSearchPlacesTests {
     func kindsLandOnTheirAreas() {
         pinEnglish()
         defer { reset() }
-        var context = SettingsSearchContext()
+        var context = SettingsSearchContext(reach: .noDesktops)
         for kind in SettingsSearchPlace.Kind.allCases {
             switch kind {
             case .space: context.spaces = ["mail"]
@@ -103,6 +103,7 @@ struct SettingsSearchPlacesTests {
         pinEnglish()
         defer { reset() }
         let context = SettingsSearchContext(
+            reach: .noDesktops,
             spaces: (1...7).map { "web \($0)" }
         )
         let hits = places("web", context: context)
@@ -121,6 +122,7 @@ struct SettingsSearchPlacesTests {
         pinEnglish()
         defer { reset() }
         let context = SettingsSearchContext(
+            reach: .noDesktops,
             spaces: ["Größe"]
         )
         #expect(

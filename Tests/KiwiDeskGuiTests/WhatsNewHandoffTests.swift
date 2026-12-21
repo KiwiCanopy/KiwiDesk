@@ -15,7 +15,7 @@ struct WhatsNewHandoffTests {
     /// A census id this build lands on.
     private static func linkedID() throws -> String {
         try #require(
-            SettingsSearchIndex.rows().compactMap(\.key?.id).first
+            SettingsSearchIndex.rows(.noDesktops).compactMap(\.key?.id).first
         )
     }
 

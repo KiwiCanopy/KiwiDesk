@@ -64,15 +64,10 @@ func makeTestModel(
             requiresApproval: false
         )
     }
-    // #1145: pin the bridge capability FALSE, both mirrors — an
-    // earlier bridge suite's `classResolverOverride` can leave
-    // `WMBridge.isAvailable`'s process cache true, so the init's
-    // own read is order-dependent in a full run. A suite testing
-    // the gated surfaces sets both true and resets.
-    model.canDriveDesktops = false
-    model.canMoveToDesktops = false
-    SettingsSearchIndex.canMoveToDesktops = false
-    SettingsSearchIndex.canDriveDesktops = false
-    SettingsSearchIndex.canSwitchDesktops = false
+    // #1145: pin the Desktop reach to none — an earlier bridge
+    // suite's `classResolverOverride` can leave
+    // `WMBridge.isAvailable`'s process cache true, so the init's own
+    // read is order-dependent in a full run.
+    model.desktopCapability = .noDesktops
     return model
 }

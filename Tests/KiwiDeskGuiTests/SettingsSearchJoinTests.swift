@@ -24,7 +24,7 @@ struct SettingsSearchJoinTests {
             let entries = SettingsCatalog.entries(of: destination)
             let keys = SettingKey.allCases.filter {
                 $0.placement.area == destination.area
-                    && SettingsSearchIndex.indexes($0)
+                    && SettingsSearchIndex.indexes($0, reach: .noDesktops)
             }
             for key in keys {
                 guard case .key(let label) = key.text.label else {

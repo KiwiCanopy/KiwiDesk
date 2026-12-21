@@ -164,11 +164,21 @@ final class SettingsModel: ObservableObject {
     @Published var bindingResolutions: BindingResolutions = [:]  // #2324
     @Published var activeProfileID: ProfileID?
 
-    /// The Desktop bridge (#1145), read once from the core; gates the
-    /// sticky-reach and Desktop cue rows (hide, never grey —
-    /// `KiwiCore.canDriveDesktops`' ruling). A test flips it.
-    var canDriveDesktops: Bool
-    var canMoveToDesktops: Bool  // its move rows (#3943)
+    /// What this Mac can do with Desktops, read once from the core:
+    /// the one value both the drawn rows and search read (#4155).
+    var desktopCapability: DesktopCapability
+    /// The Desktop bridge (#1145); gates the sticky-reach and Desktop
+    /// cue rows (hide, never grey — `KiwiCore.canDriveDesktops`'
+    /// ruling). A test flips it.
+    var canDriveDesktops: Bool {
+        get { desktopCapability.drive }
+        set { desktopCapability.drive = newValue }
+    }
+    /// Its move rows (#3943).
+    var canMoveToDesktops: Bool {
+        get { desktopCapability.move }
+        set { desktopCapability.move = newValue }
+    }
 
     /// Transient warning for newly introduced keybinding conflicts.
     @Published var keybindingWarning: String?
@@ -291,12 +301,7 @@ final class SettingsModel: ObservableObject {
         self.core = core
         self.config = GuiConfig()
         self.preferences = preferences
-        self.canDriveDesktops = core.canDriveDesktops
-        self.canMoveToDesktops = core.canMoveToDesktops
-        // Process-constant, mirrored for the search filter (#1145).
-        SettingsSearchIndex.canDriveDesktops = core.canDriveDesktops
-        SettingsSearchIndex.canMoveToDesktops = core.canMoveToDesktops
-        SettingsSearchIndex.canSwitchDesktops = core.canSwitchDesktops
+        self.desktopCapability = DesktopCapability(core: core)
         self.macChecklistTicks = Self.storedTicks(in: preferences)
         self.appearance = AppearancePreference.read(from: preferences)
         self.settingsRoot = SettingsRootPreference.read(from: preferences)

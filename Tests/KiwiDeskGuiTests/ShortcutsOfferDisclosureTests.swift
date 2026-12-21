@@ -234,7 +234,7 @@ struct ShortcutsOfferDisclosureTests {
     func layerRowHitsOpenTheCard() {
         LocalizationManager.shared.select("en")
         defer { LocalizationManager.shared.select(nil) }
-        let rows = SettingsSearchIndex.rows()
+        let rows = SettingsSearchIndex.rows(.noDesktops)
         let card = SettingsCatalog.shortcuts.layersCard
         for key in [
             SettingKey.shortcuts(.layersIcon), .shortcuts(.layersReach),
