@@ -16,6 +16,7 @@ extension AppRulesSection {
                 drawer: SettingsCatalog.appRules.tileExceptions,
                 summary: AutoFloatWords.exceptionCount(tileApps.count),
                 isExpanded: tileExceptionsExpansion,
+                holdsNothing: tileApps.isEmpty,
                 help: AutoFloatWords.tileHelp,
                 offReason: AutoFloatWords.offNote
             )
@@ -47,7 +48,12 @@ extension AppRulesSection {
 
     private var tileExceptionsExpansion: Binding<Bool> {
         Binding(
-            get: { tileExceptionsOpen ?? gates.hasTileRules },
+            get: {
+                Self.exceptionsOpen(
+                    chosen: tileExceptionsOpen,
+                    hasTileRules: gates.hasTileRules
+                )
+            },
             set: { tileExceptionsOpen = $0 }
         )
     }
@@ -62,12 +68,6 @@ extension AppRulesSection {
     /// and the add, never the trash or the reach, which still act
     /// for other profiles.
     @ViewBuilder private var tileExceptions: some View {
-        if !automaticOn, !tileApps.isEmpty {
-            Text(AutoFloatWords.offNote)
-                .font(.caption)
-                .foregroundStyle(SettingsTheme.ink3)
-                .fixedSize(horizontal: false, vertical: true)
-        }
         VStack(alignment: .leading, spacing: 8) {
             ForEach(tileApps, id: \.self) { app in
                 AppRuleTileRow(
@@ -246,10 +246,6 @@ enum AutoFloatWords {
             "Off, so only Float rules float a window here. Tile rules "
                 + "have nothing to change."
         )
-    }
-
-    static var tileTitle: String {
-        SettingsCatalog.appRules.tileExceptions.control.text
     }
 
     static var tileHelp: String {

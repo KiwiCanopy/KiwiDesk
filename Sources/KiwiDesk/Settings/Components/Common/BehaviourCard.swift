@@ -14,11 +14,12 @@ import SwiftUI
 struct BehaviourCard<Accessory: View, Children, Options: View>: View {
     /// The options row: its drawer, what its shut row says and its
     /// own `?`, to which `offReason` is added while the feature is
-    /// off.
+    /// off. `holdsNothing` says the summary already reads as unset.
     struct OptionsRow {
         let drawer: SettingsDrawer<Children>
         let summary: String
         var isExpanded: Binding<Bool>? = nil
+        var holdsNothing = false
         var help: String? = nil
         var offReason: String? = nil
     }
@@ -59,7 +60,10 @@ struct BehaviourCard<Accessory: View, Children, Options: View>: View {
                 row.drawer,
                 chrome: .behaviour,
                 isExpanded: row.isExpanded,
-                summary: Self.rowSummary(row.summary, isOn: isOn)
+                summary: Self.rowSummary(
+                    row.summary,
+                    isOn: isOn || row.holdsNothing
+                )
             ) {
                 options()
             } accessory: {
@@ -80,7 +84,8 @@ struct BehaviourCard<Accessory: View, Children, Options: View>: View {
     }
 
     /// While off, the shut row's values are not in effect, and it
-    /// says so (gui.md ▸ Config presence expands the surface).
+    /// says so (gui.md ▸ Config presence expands the surface); a
+    /// row holding nothing says nothing more.
     static func rowSummary(_ summary: String, isOn: Bool) -> String {
         isOn
             ? summary

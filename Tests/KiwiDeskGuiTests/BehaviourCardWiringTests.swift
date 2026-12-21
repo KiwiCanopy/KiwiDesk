@@ -56,7 +56,8 @@ struct BehaviourCardWiringTests {
         let row: String = [
             "SettingsDisclosure(row.drawer,chrome:.behaviour,",
             "isExpanded:row.isExpanded,",
-            "summary:Self.rowSummary(row.summary,isOn:isOn))",
+            "summary:Self.rowSummary(row.summary,",
+            "isOn:isOn||row.holdsNothing))",
         ].joined()
         #expect(Self.count(row, in: card) == 1)
         #expect(card.contains("explanation:rowHelp"))
@@ -80,6 +81,8 @@ struct BehaviourCardWiringTests {
         let borderRow: String = [
             "row:.init(drawer:SettingsCatalog.gapsAndBorders",
             ".focusBorderOptions,summary:optionsSummary,",
+            "holdsNothing:!style.wrappedValue.glow",
+            "&&!style.wrappedValue.unfocusedEnabled,",
             "offReason:blockReason.map(GapsBordersGateHelp.sentence))",
         ].joined()
         #expect(Self.count("BehaviourCard(", in: border) == 1)
@@ -91,6 +94,7 @@ struct BehaviourCardWiringTests {
             "row:.init(drawer:SettingsCatalog.appRules.tileExceptions,",
             "summary:AutoFloatWords.exceptionCount(tileApps.count),",
             "isExpanded:tileExceptionsExpansion,",
+            "holdsNothing:tileApps.isEmpty,",
             "help:AutoFloatWords.tileHelp,",
             "offReason:AutoFloatWords.offNote)",
         ].joined()

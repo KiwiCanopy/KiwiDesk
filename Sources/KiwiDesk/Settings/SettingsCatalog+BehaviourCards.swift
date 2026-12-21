@@ -2,8 +2,6 @@
 // Ruling 9), keyed on their census label keys so a search hit
 // opens the drawer (#1250). A further card's children go here.
 
-/// The rows behind the focus border card's disclosure, keyed on
-/// their census label keys so a search hit opens it (#1250).
 struct FocusBorderOptionControls: Sendable {
     let unfocused = SettingsControl(
         "border.unfocused_enabled",

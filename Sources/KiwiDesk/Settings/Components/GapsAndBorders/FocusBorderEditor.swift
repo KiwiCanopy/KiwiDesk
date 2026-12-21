@@ -45,6 +45,8 @@ struct FocusBorderEditor: View {
             row: .init(
                 drawer: SettingsCatalog.gapsAndBorders.focusBorderOptions,
                 summary: optionsSummary,
+                holdsNothing: !style.wrappedValue.glow
+                    && !style.wrappedValue.unfocusedEnabled,
                 offReason: blockReason.map(GapsBordersGateHelp.sentence)
             )
         ) {
