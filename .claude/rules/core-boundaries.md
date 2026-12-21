@@ -87,8 +87,8 @@ itself when an eighth is added.
   again in the probe, which reads the sink before any lifecycle
   runs.
 - **The API surface describes itself, and an enum's values are
-  READ rather than typed (#1033).** Eight obligations, all on
-  `Commands/`:
+  READ rather than typed (#1033).** Eight obligations, on
+  `Commands/` and every reader of a command's arguments:
   - **A new command owes a record** in the matching
     `Commands/Reference/APIRecords+*` table — group, arguments,
     one-line summary. `APIRecordCensusTests` holds the record

@@ -7,14 +7,18 @@ import Testing
 /// `case .array` match in Core outside the trees that read stored
 /// files or Lua globals, which stay strict, is listed in `allowed`
 /// with its reason. Trades: a match spelled without `case` (`==`,
-/// `if let` on a helper) is not seen.
+/// `if let` on a helper) or qualified (`case JSONValue.object`) is
+/// not seen, nor is any reader inside a skipped tree.
 @Suite("JSON table decoder scan (#3998)", .tags(.census))
 struct JSONTableDecoderScanTests {
     /// Trees whose readers decode stored or Lua-side values.
-    private static let strict = ["IPC/", "Lua/", "Config/", "Appearance/"]
+    private static let strict = ["Lua/", "Config/", "Appearance/"]
 
     /// Path under `Sources/KiwiDeskCore` → matches, each a reason.
     private static let allowed: [String: Int] = [
+        // The type itself and its accessors.
+        "IPC/JSONValue.swift": 3,
+        "IPC/JSONValue+Tables.swift": 2,
         // Entries of a rect list the accessor already read.
         "Commands/KiwiCore+DisplayAreaCommands.swift": 2,
         // `float_rules`, `tile_rules`, `ignore_rules` Lua globals.
