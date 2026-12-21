@@ -7,7 +7,7 @@ import Testing
 /// "Wear with Wallpaper"'s face (#4180 ▸ Ruling): rest, hover and
 /// press read as three steps of the caption's ink. Spend: three
 /// small renders at 2x.
-@Suite("Look picker's wallpaper button face (#4180)")
+@Suite("Look picker's wallpaper button face (#4180)", .tags(.census))
 @MainActor
 struct LookWallpaperButtonStyleTests {
     @Test("the fill climbs rest, hover, press, and a press needs the pointer")
