@@ -70,8 +70,7 @@ extension FullscreenStandDownTests {
         // The settle body past the sweep reads the space verdict;
         // pin it so the branch taken is the user-space one on
         // every host.
-        NativeSpaces.activeSpaceIsUserOverride = true
-        defer { NativeSpaces.activeSpaceIsUserOverride = nil }
+        core.desktopMemory.readActiveSpaceIsUser = { true }
         // A superseded settle (rapid switches) does nothing,
         // the sweep included.
         core.desktopSettle(ifStill: 9_999)

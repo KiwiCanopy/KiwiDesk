@@ -10,11 +10,9 @@ import Testing
 // FullscreenStandDownTests+BarTitles.swift -- an EXTENSION, not
 // a second suite, so this file's tests stay serialized together.
 //
-// `activeSpaceIsUserOverride` is process-global and other suites
-// set it too: serializing here does not stop one of them
-// overwriting it mid-test, until #4156 moves it per core. The
-// per-screen verdict is the core's own
-// (`desktopMemory.userSpaceVerdict`, #4056).
+// Both verdicts are the core's own: the active Space's
+// (`desktopMemory.readActiveSpaceIsUser`, #4156) and the per-screen
+// one (`desktopMemory.userSpaceVerdict`, #4056).
 // (`activeDesktopNumberOverride` has its own pre-existing users;
 // no stand-down test reads the space number.)
 
@@ -98,8 +96,7 @@ struct FullscreenStandDownTests {
         )
         #expect(core.state.workspaces.lastFocused == nil)
 
-        NativeSpaces.activeSpaceIsUserOverride = false
-        defer { NativeSpaces.activeSpaceIsUserOverride = nil }
+        core.desktopMemory.readActiveSpaceIsUser = { false }
         core.desktopSettle(ifStill: core.desktopMemory.lastDesktopSpace)
         // Stood down: no retile, no refocus behind the
         // fullscreen app.
@@ -107,7 +104,7 @@ struct FullscreenStandDownTests {
 
         // Back on a user desktop the same settle refocuses —
         // proving the gate, not a broken settle body.
-        NativeSpaces.activeSpaceIsUserOverride = true
+        core.desktopMemory.readActiveSpaceIsUser = { true }
         core.desktopSettle(ifStill: core.desktopMemory.lastDesktopSpace)
         #expect(core.state.workspaces.lastFocused == w1)
     }
@@ -129,8 +126,7 @@ struct FullscreenStandDownTests {
         core.state.apply(
             .windowFullscreenChanged(w1, isFullscreen: true)
         )
-        NativeSpaces.activeSpaceIsUserOverride = true
-        defer { NativeSpaces.activeSpaceIsUserOverride = nil }
+        core.desktopMemory.readActiveSpaceIsUser = { true }
         core.desktopSettle(ifStill: core.desktopMemory.lastDesktopSpace)
         #expect(core.state.workspaces.lastFocused == nil)
     }
@@ -145,16 +141,15 @@ struct FullscreenStandDownTests {
             "set_mode",
             args: [.string(spaceID.raw), .string("monocle")]
         )
-        defer { NativeSpaces.activeSpaceIsUserOverride = nil }
         // Bars painted on the desktop we are leaving.
-        NativeSpaces.activeSpaceIsUserOverride = true
+        core.desktopMemory.readActiveSpaceIsUser = { true }
         core.updateBars()
         #expect(!core.appBars.shownStrips.isEmpty)
         // Arriving on a fullscreen space, nothing retiles (the
         // nil number skips the switch handler's retile), so the
         // stand-down settle's own bar sync is what retires the
         // panels painted over the fullscreen app.
-        NativeSpaces.activeSpaceIsUserOverride = false
+        core.desktopMemory.readActiveSpaceIsUser = { false }
         core.desktopSettle(ifStill: core.desktopMemory.lastDesktopSpace)
         #expect(core.appBars.shownStrips.isEmpty)
     }
@@ -224,16 +219,15 @@ struct FullscreenStandDownTests {
             "set_mode",
             args: [.string(spaceID.raw), .string("monocle")]
         )
-        defer { NativeSpaces.activeSpaceIsUserOverride = nil }
 
         // On a user desktop the fixture paints a bar — the
         // stand-down below must be the gate, not a bar that
         // never rendered.
-        NativeSpaces.activeSpaceIsUserOverride = true
+        core.desktopMemory.readActiveSpaceIsUser = { true }
         core.updateBars()
         #expect(!core.appBars.shownStrips.isEmpty)
 
-        NativeSpaces.activeSpaceIsUserOverride = false
+        core.desktopMemory.readActiveSpaceIsUser = { false }
         core.updateBars()
         #expect(core.appBars.shownStrips.isEmpty)
     }

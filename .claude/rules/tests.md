@@ -384,7 +384,8 @@ bite large test PRs:
   ones included, so a test that depends on the answer — nil
   included — pins it on its own core, never through the global.
   For the user-Desktop verdict that is `desktopMemory.userSpaceVerdict`,
-  never a process-wide override of it (#4055, #4056,
+  and for the active Space's `desktopMemory.readActiveSpaceIsUser`,
+  never a process-wide override of either (#4055, #4056, #4156,
   `UseCurrentDrawingTests`). Neither a `--filter`
   run nor a `guard-prover` mutation can reach this class: both
   observe the test on its own, which is the state it passes in. CI's full run on the PR
