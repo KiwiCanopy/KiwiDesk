@@ -232,13 +232,6 @@ final class ShelfManager {
         peek.syncToAnchor()
     }
 
-    /// The displays with a shelf still fading out: the pocket's
-    /// plate spares their overlays, whose roots that fade still
-    /// draws (#1838).
-    var leavingDisplays: Set<DisplayID> {
-        Set(leavingPlacements.map(\.display))
-    }
-
     /// The areas with a shelf still fading out, which a bar manager
     /// spares the same way (#3517).
     var leavingPlacements: Set<PlacementID> {
