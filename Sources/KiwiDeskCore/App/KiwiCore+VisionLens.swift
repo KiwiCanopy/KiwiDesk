@@ -90,14 +90,9 @@ extension KiwiCore {
             }
             return .ok()
         }
-        // A Lua table arrives as an object, the CLI's as its JSON.
-        let data: Data?
-        switch args.first {
-        case .object?: data = try? JSONEncoder().encode(args[0])
-        case .string(let json)?: data = Data(json.utf8)
-        default: data = nil
-        }
-        guard let data else {
+        guard let table = args.first?.objectValue,
+            let data = try? JSONEncoder().encode(JSONValue.object(table))
+        else {
             return .fail("expected a lens table with a name")
         }
         var lens: VisionLens

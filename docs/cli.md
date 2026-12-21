@@ -521,6 +521,19 @@ keeps what it captures, and so does a Settings Save for a setting
 the live profile stores; any other value lasts until a profile
 load or a config reload sets it again, or until KiwiDesk quits.
 
+:::unreleased
+A command that takes a table or a list from Lua also takes it as
+one argument of JSON text: a per-edge gap, a list of Spaces, layouts
+or apps, a gesture split, a shortcut's arguments, an area's rects.
+An argument that does not start with `{` or `[` keeps its own
+reading.
+
+```bash
+kiwidesk set_gap_global '{"top":4,"bottom":4,"left":8,"right":8}'
+kiwidesk set_mode_cycle '["bsp","stack","monocle"]'
+```
+:::
+
 `focus_space_previous`, `focus_space_next`, `focus_space_back`,
 `focus_space_forward` and `set_space_history` step through the
 Spaces by their order and by the ones you visited
@@ -849,6 +862,11 @@ every lens with why it cannot turn on.
 the Lua form, with the focus it may name, is
 [focus_spaces](lua-reference.md#focus_spaces).
 
+:::unreleased
+The Spaces as one JSON list may be followed by the Space that takes
+the focus: `kiwidesk focus_spaces '["4","3"]' 3`.
+:::
+
 `define_lineup` takes a name, its cells as a JSON object and,
 optionally, its options as one:
 
@@ -942,11 +960,15 @@ input held with keys — `drag`, `hover_move`, `wheel`, `swipe2`,
 (`focus|walk|swap|display|track|space|layout`), `move|resize` or Lua, and
 `gesture.unbind <input> <keys>` turns one off, a default included;
 `""` holds no keys
-([`gesture.bind`](lua-reference.md#gesturebind)). The CLI passes
-every argument as a string, so a table of directions is Lua's
-alone. `modifier_drag.set_move`, `modifier_drag.set_resize` and
+([`gesture.bind`](lua-reference.md#gesturebind)).
+`modifier_drag.set_move`, `modifier_drag.set_resize` and
 `trackpad_gesture.bind` are retired and fail naming
 `gesture.bind`.
+
+:::unreleased
+A table of directions goes as JSON text, as every table argument
+does ([Commands](#commands)).
+:::
 
 `scroll_gesture.set_pan` and `scroll_gesture.set_space_step` are
 retired and fail naming `gesture.bind`.
