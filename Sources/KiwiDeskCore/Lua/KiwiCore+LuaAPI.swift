@@ -47,32 +47,8 @@ extension KiwiCore {
         }
         registerEventAPI(on: lua)
         registerKeybindingAPI(on: lua)
-        registerUIAPI(on: lua)
         registerExecAPI(on: lua)
         installTypoGuards(on: lua)
-    }
-
-    /// UI-bridge verbs that cross Core → GUI (#330). A Lua-only
-    /// one carries no dispatcher `CommandResponse` — it raises a
-    /// `@MainActor` hook the app wires to a window — so, like
-    /// `bind`/`on`, it lives outside `APIReference.commands` and is
-    /// listed in `luaOnly` for `help()`. `kiwihub.show` is the
-    /// dispatched one: it parses a side, so it answers, and the CLI
-    /// reaches it (#2265). The VM never holds the UI ref.
-    ///
-    /// **The family is four hand-mirrored lists** — a
-    /// `UIBridgeHooks` field, a `register` call here (or a
-    /// namespace entry), an `APIReference.luaOnly` entry and the
-    /// `AppDelegate` wiring — and a verb missing any one of them is
-    /// a silent no-op rather than a build error. `UIBridgeParityTests`
-    /// derives the roster from the struct's own fields and holds
-    /// the other three against it (`parity-tests.md`: past two
-    /// mirrors, ship the forget-proof test).
-    private func registerUIAPI(on lua: LuaInterpreter) {
-        lua.register("open_settings") { [weak self] _ in
-            self?.uiBridge.onOpenSettings()
-            return .value(.none)
-        }
     }
 
     /// `KiwiDesk.bind`, `define_layer`, `define_sequence` and
@@ -225,10 +201,17 @@ extension KiwiCore {
 
 /// The UI-bridge verbs' `@MainActor` GUI hooks, bundled (the
 /// `OpenOrFocusSeams` shape) so `KiwiCore.swift` carries one
-/// line for the family rather than one block per verb. Each
-/// verb raises its hook and returns nothing to Lua; the GUI
-/// (`AppDelegate`) wires both, weakly, and each is a no-op
-/// until wired.
+/// line for the family rather than one block per verb. Each verb
+/// is dispatched, so the CLI and the socket reach it (#2265,
+/// #4184): its arm raises the hook. The GUI (`AppDelegate`) wires
+/// every hook, weakly, and each is a no-op until wired; the VM
+/// never holds the UI ref.
+///
+/// **The family is three hand-mirrored lists** — a field here, a
+/// dispatched record and the `AppDelegate` wiring — and a verb
+/// missing one is a silent no-op rather than a build error.
+/// `UIBridgeParityTests` derives the roster from these fields and
+/// holds the other lists, and a raise in Core, against it.
 ///
 /// **A field's name IS its verb name**, lower-snake with the
 /// `on` dropped (`onOpenSettings` ↔ `open_settings`) and a leading

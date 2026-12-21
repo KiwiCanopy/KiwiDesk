@@ -138,6 +138,7 @@ public enum APIReference {
             ("list_windows", "list_windows"),
             ("debug_log", "debug_log"),
             ("reload_config", "reload_config"),
+            ("open_settings", "open_settings"),
             ("set_mouse_resize", "set_mouse_resize"),
             ("enable_wake_restore", "enable_wake_restore"),
             (
@@ -337,6 +338,6 @@ public enum APIReference {
     /// Lua-only commands on KiwiDesk table bypassing dispatcher (#37).
     public static let luaOnly: [String] = [
         "exec", "bind", "on", "define_layer", "define_sequence",
-        "switch_layer", "open_settings",
+        "switch_layer",
     ]
 }

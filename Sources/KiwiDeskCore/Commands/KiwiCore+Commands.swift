@@ -265,6 +265,10 @@ extension KiwiCore {
                 self?.loadConfig()
             }
             return .ok(.string("reloading"))
+        case "open_settings":
+            // The window is the GUI's; no window moves (#4184).
+            uiBridge.onOpenSettings()
+            return .ok()
         case ServiceManager.prepareRestartCommand:
             return .ok(
                 .object(["in_place": .bool(prepareServiceRestart())])
