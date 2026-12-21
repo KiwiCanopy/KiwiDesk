@@ -53,12 +53,12 @@ struct SyncModelTests {
         let defaults = makeScratchDefaults().defaults
         let model = makeTestModel(defaults: defaults)
         let folder = try emptyFolder()
-        model.syncFolder = folder
+        model.chooseSyncFolder(folder)
         #expect(
             SyncFolderLocation.stored(in: defaults)?.standardizedFileURL
                 .path == folder.standardizedFileURL.path
         )
-        model.syncFolder = nil
+        model.chooseSyncFolder(nil)
         #expect(SyncFolderLocation.stored(in: defaults) == nil)
     }
 }

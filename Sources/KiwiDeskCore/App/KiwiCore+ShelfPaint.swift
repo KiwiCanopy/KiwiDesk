@@ -67,13 +67,15 @@ extension KiwiCore {
     @discardableResult
     public func restoreShelf(_ baseline: TourBaseline) -> Bool {
         guard describesLiveProfile(baseline) else { return false }
-        writeTourEditThrough(
-            live: { $0 = Self.unpainted($0, to: baseline.live) },
-            stored: { settings in
-                guard let stored = baseline.stored else { return }
-                settings = Self.unpainted(settings, to: stored)
-            }
-        )
+        restoringWallpaper(to: baseline.live) {
+            writeTourEditThrough(
+                live: { $0 = Self.unpainted($0, to: baseline.live) },
+                stored: { settings in
+                    guard let stored = baseline.stored else { return }
+                    settings = Self.unpainted(settings, to: stored)
+                }
+            )
+        }
         return true
     }
 
