@@ -188,7 +188,7 @@ struct RuleKeepDraftTests {
     static let wirings: [(String, String, String)] = [
         (
             "self?.dashboardIfCreated?.adoptRuleKeep()",
-            "Sources/KiwiDesk", "AppDelegate.swift"
+            "Sources/KiwiDesk", "AppDelegate+DashboardAdopters.swift"
         ),
         (
             "model.adoptRuleKeep()",

@@ -2072,6 +2072,7 @@
   "new_screen_setup.failed.arrangement_invalid": "此窗口打开期间，该描述文件发生了更改，因此其空间已恢复到 KiwiDesk 推荐的位置。请检查，然后重试。",
   "new_screen_setup.failed.arrangement_stored": "该描述文件已为此显示器数量放置好空间，因此这里只能更改显示器编号。",
   "new_screen_setup.failed.no_standard": "KiwiDesk 没有适用于此显示器数量的标准空间。",
+  "new_screen_setup.failed.title": "无法设置这些显示器",
   "new_screen_setup.headline.arrange": "选择描述文件及其空间的位置",
   "new_screen_setup.headline.one": "为这台显示器选择描述文件",
   "new_screen_setup.help.first_time": "描述文件是一组空间及其布局和快捷键。它按显示器编号放置空间，因此在使用该描述文件的每个屏幕组合中，编号为 2 的显示器都会获得显示器 2 的空间。描述文件已认识的显示器保留其编号；新的显示器获得一个空闲编号。\n\n%1$@：这些显示器加入该描述文件。首次在此数量的显示器上使用时，你在这里放置它的空间；之后，这里只会更改编号。\n拷贝：新描述文件以那个描述文件为起点；之后两者各自变化。\n从标准新建描述文件：新描述文件以 KiwiDesk 的标准空间为起点。\n\n“%2$@”保留屏幕上当前的状态，下次再询问。“始终使用”会将该描述文件设为该显示器数量的默认描述文件；要更改它或某台显示器的编号，请前往%3$@ ▸ %4$@。",

@@ -50,7 +50,7 @@ struct StatusMenuProviderWiringTests {
         let squashed = try SourceScan.strippedSource(
             at: SourceScan.repoRoot(from: #filePath)
                 .appendingPathComponent(
-                    "Sources/KiwiDesk/AppDelegate.swift"
+                    "Sources/KiwiDesk/AppDelegate+KiwiHub.swift"
                 )
         ).split(whereSeparator: \.isWhitespace).joined()
         #expect(

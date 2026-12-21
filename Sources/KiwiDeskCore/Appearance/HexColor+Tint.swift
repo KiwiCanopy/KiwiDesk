@@ -72,6 +72,6 @@ extension HexColor {
         _ green: Double,
         _ blue: Double
     ) -> String {
-        "#" + [red, green, blue].map(byte).joined()
+        RGBA(red: red, green: green, blue: blue, alpha: 1).hexString()
     }
 }

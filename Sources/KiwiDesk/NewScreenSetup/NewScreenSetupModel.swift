@@ -46,7 +46,7 @@ final class NewScreenSetupModel: ObservableObject {
     /// or a Space's screen changes — never per render, since each
     /// read reads the profile's file.
     @Published private(set) var screens: [NewScreenSetupScreen] = []
-    @Published var failure: String?
+    @Published var failure: ProfileFailure?
     /// The answer landed, so its alert's OK closes the window: a
     /// second press of Copy… would make a second profile (#4089).
     var closesAfterFailure = false

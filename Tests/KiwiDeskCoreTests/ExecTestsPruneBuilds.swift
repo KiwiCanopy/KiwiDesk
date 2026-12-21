@@ -165,7 +165,38 @@ struct PruneDesk {
         )
     }
 
-    func remove() { try? FileManager.default.removeItem(at: root) }
+    /// Ends every process whose command line names `root`, then
+    /// deletes it (#4162). A group goes whole when its leader is gone
+    /// or a zombie (a killed gate-lock's `lockf` and command);
+    /// otherwise only the match, so a shell merely reading the desk
+    /// keeps its job. A spawn naming no `root` path must end itself.
+    func remove() {
+        let run = try? spawn(
+            "/bin/ps",
+            ["-axo", "pid=,pgid=,stat=,command="]
+        )
+        var live: Set<pid_t> = []
+        var matches: [(pid: pid_t, group: pid_t)] = []
+        for line in (run?.stdout ?? "").split(separator: "\n") {
+            let fields = line.split(separator: " ", maxSplits: 3)
+            guard fields.count == 4, let pid = pid_t(fields[0]),
+                let group = pid_t(fields[1])
+            else { continue }
+            if !fields[2].hasPrefix("Z") { live.insert(pid) }
+            if fields[3].contains(root.path) {
+                matches.append((pid, group))
+            }
+        }
+        let own = getpgrp()
+        for (pid, group) in matches {
+            if group > 1, group != own, !live.contains(group) {
+                killpg(group, SIGKILL)
+            } else {
+                kill(pid, SIGKILL)
+            }
+        }
+        try? FileManager.default.removeItem(at: root)
+    }
 
     var environment: [String: String] {
         var env = ProcessInfo.processInfo.environment

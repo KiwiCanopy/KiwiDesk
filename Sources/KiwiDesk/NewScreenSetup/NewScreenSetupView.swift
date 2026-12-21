@@ -36,13 +36,15 @@ struct NewScreenSetupView: View {
         .frame(width: Self.width)
         .updateWindowGround()
         .alert(
-            model.failure ?? "",
+            model.failure?.title ?? "",
             isPresented: Binding(
                 get: { model.failure != nil },
                 set: { if !$0 { model.dismissFailure() } }
             )
         ) {
             Button(L("general.sync.ok", "OK")) { model.dismissFailure() }
+        } message: {
+            Text(model.failure?.message ?? "")
         }
         .alert(
             L("footer.save_as_new.title", "Save as new profile"),

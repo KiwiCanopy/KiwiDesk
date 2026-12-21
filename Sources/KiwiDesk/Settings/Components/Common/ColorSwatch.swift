@@ -1,0 +1,269 @@
+import AppKit
+import KiwiDeskCore
+import SwiftUI
+
+/// Swatch button and hex input field for color editing (#68, #429).
+struct ColorSwatch: View {
+    let label: String
+    /// Empty hex represents "Automatic" adaptive color (#429).
+    var automatic: Bool = false
+    /// Set where Automatic is another colour rather than adaptive.
+    var follows: ColorFollow?
+    /// Offers "No Colour" (#2569).
+    var clearable = false
+    @Binding var hex: String
+    @State private var draft: String
+    @FocusState private var focused: Bool
+    @State private var token = 0
+
+    init(
+        label: String,
+        automatic: Bool = false,
+        follows: ColorFollow? = nil,
+        clearable: Bool = false,
+        hex: Binding<String>
+    ) {
+        self.label = label
+        self.automatic = automatic
+        self.follows = follows
+        self.clearable = clearable
+        self._hex = hex
+        self._draft = State(
+            initialValue: Self.shown(
+                hex.wrappedValue,
+                automatic: automatic,
+                clearable: clearable
+            )
+        )
+    }
+
+    /// True while this well is showing its adaptive "Automatic"
+    /// state — an empty hex on a well that allows it.
+    private var isAutomatic: Bool {
+        automatic && hex.isEmpty
+    }
+
+    /// True while a clearable well holds no colour (#2569).
+    private var isClear: Bool {
+        Self.isClear(hex, clearable: clearable)
+    }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            swatchButton
+            TextField(placeholder, text: $draft)
+                .labelsHidden()
+                .frame(width: SettingsMetrics.colorHexColumn)
+                .font(.system(.caption, design: .monospaced))
+                .textFieldStyle(.roundedBorder)
+                .commitsOnSave($focused, commit)
+                .help(
+                    L(
+                        "color_field.hex.help",
+                        "Type a #RRGGBB or #RRGGBBAA value"
+                    )
+                )
+                .accessibilityLabel(
+                    L(
+                        "color_field.hex.a11y",
+                        "%1$@ hex value",
+                        label
+                    )
+                )
+        }
+        // Track panel picks / external edits into the field.
+        .onChange(of: hex) { was, now in
+            let shown = Self.shown(
+                was,
+                automatic: automatic,
+                clearable: clearable
+            )
+            if FieldBuffer.follows(draft, was: shown, focused: focused) {
+                draft = Self.shown(
+                    now,
+                    automatic: automatic,
+                    clearable: clearable
+                )
+            }
+        }
+        // Resign the shared panel when this swatch leaves the
+        // hierarchy, so a lingering panel can't write into a
+        // torn-down binding.
+        .onDisappear { ColorPanelController.shared.resign(token) }
+    }
+
+    /// The color dot as a discrete pressable chip: the button
+    /// chip's fill and edge carry the "button" signifier, so the
+    /// affordance never merges into a dark fill the way a bare
+    /// filled shape did. On an `automatic`
+    /// well with no color set it shows the adaptive split state
+    /// instead of a color, and a right-click clears back to it.
+    private var swatchButton: some View {
+        Button(action: present) {
+            dot
+                .frame(width: 14, height: 14)
+                .overlay(
+                    Circle().strokeBorder(
+                        Color.primary.opacity(0.25),
+                        lineWidth: 0.5
+                    )
+                )
+                .frame(width: 22, height: 22)
+        }
+        .buttonStyle(.plain)
+        .hoverHighlight(cornerRadius: 6, padding: 0)
+        .automaticMenu(
+            automatic: automatic,
+            clearable: clearable,
+            hex: $hex,
+            draft: $draft
+        )
+        .help(swatchHelp)
+        .accessibilityLabel(
+            isAutomatic
+                ? L(
+                    "color_field.swatch.a11y_auto",
+                    "%1$@ color, Automatic",
+                    label
+                )
+                : isClear
+                    ? L(
+                        "color_field.swatch.a11y_clear",
+                        "%1$@ color, No Color",
+                        label
+                    )
+                    : L(
+                        "color_field.swatch.a11y",
+                        "%1$@ color",
+                        label
+                    )
+        )
+        .accessibilityHint(
+            L(
+                "color_field.swatch.a11y_hint",
+                "Opens the color picker"
+            )
+        )
+    }
+
+    /// The dot itself: a diagonal light/dark split when Automatic
+    /// (the macOS "Auto appearance" idiom — the adaptivity reads
+    /// as a shape, not an absent color), else the flat color.
+    @ViewBuilder private var dot: some View {
+        if isAutomatic, let follows {
+            Circle().fill(Color(kiwiHex: follows.hex))
+        } else if isAutomatic {
+            Circle().fill(
+                LinearGradient(
+                    stops: [
+                        .init(color: .white, location: 0.5),
+                        .init(color: .black, location: 0.5),
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+        } else if isClear {
+            // The clear colour's checkerboard, as macOS draws one.
+            Circle().fill(.clear).overlay(
+                Canvas { context, size in
+                    let half = CGSize(
+                        width: size.width / 2,
+                        height: size.height / 2
+                    )
+                    for (x, y) in [(0.0, 0.0), (1.0, 1.0)] {
+                        context.fill(
+                            Path(
+                                CGRect(
+                                    origin: CGPoint(
+                                        x: x * half.width,
+                                        y: y * half.height
+                                    ),
+                                    size: half
+                                )
+                            ),
+                            with: .style(Color.primary.opacity(0.18))
+                        )
+                    }
+                }
+                .clipShape(Circle())
+            )
+        } else {
+            Circle().fill(color)
+        }
+    }
+
+    private var swatchHelp: String {
+        if isAutomatic, let follows {
+            return L(
+                "color_field.swatch.help_follows",
+                "Automatic — follows \u{201C}%1$@\u{201D}",
+                follows.label
+            )
+        }
+        return isAutomatic
+            ? L(
+                "color_field.swatch.help_auto",
+                "Automatic — follows light and dark"
+            )
+            : L(
+                "color_field.swatch.help",
+                "Edit the %1$@ color",
+                hex
+            )
+    }
+
+    /// The hex field's placeholder: the word "Automatic" on an
+    /// adaptive well with no color (so a blank box never reads as
+    /// "unset by accident"), "No Color" on a clear one, else empty.
+    private var placeholder: String {
+        if isAutomatic {
+            return L("color_field.hex.automatic", "Automatic")
+        }
+        return isClear ? L("color_field.no_color", "No Color") : ""
+    }
+
+    /// Falls back to `.clear` (an empty dot) when the stored
+    /// string is not parseable.
+    private var color: Color {
+        guard let rgba = HexColor.parse(hex) else {
+            return .clear
+        }
+        return Color(
+            red: rgba.red,
+            green: rgba.green,
+            blue: rgba.blue,
+            opacity: rgba.alpha
+        )
+    }
+
+    /// Parse draft and normalize hex; an empty field commits
+    /// Automatic (#429), else No Color on a clearable well.
+    private func commit() {
+        if let value = Self.committed(
+            draft: draft,
+            over: hex,
+            automatic: automatic,
+            clearable: clearable
+        ) {
+            hex = value
+        }
+        draft = Self.shown(
+            hex,
+            automatic: automatic,
+            clearable: clearable
+        )
+    }
+
+    private func present() {
+        // Seed opaque color when automatic to prevent 0-alpha picker (#429).
+        let seed =
+            isAutomatic
+            ? follows.map { NSColor(Color(kiwiHex: $0.hex)) }
+                ?? NSColor.labelColor
+            : NSColor(color)
+        token = ColorPanelController.shared.present(
+            current: seed
+        ) { hex = HexColorField.hexString(from: $0) }
+    }
+}

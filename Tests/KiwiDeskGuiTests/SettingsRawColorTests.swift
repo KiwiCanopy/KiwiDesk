@@ -66,7 +66,7 @@ struct SettingsRawColorTests {
             + "the hex parser — the token scan cannot tell a "
             + "tuple member from a Color hue, and no Color is "
             + "drawn here",
-        "ColorField.swift":
+        "ColorSwatch.swift":
             "same RGBA tuple accessors, to convert the swatch",
         "ColorField+Commit.swift":
             "same RGBA tuple accessors, to normalise its hex",
@@ -212,9 +212,8 @@ struct SettingsRawColorTests {
     /// the map names each and why. Everything else on the list
     /// answers to no appearance and shipped invisible in one.
     private let whiteBlackExempt: [String: String] = [
-        "ColorField.swift":
-            "the Automatic split-dot IS a white/black glyph, "
-            + "and the sRGB conversion fallback never renders",
+        "ColorSwatch.swift":
+            "the Automatic split-dot IS a white/black glyph",
         "IconPicker+Preview.swift":
             "a side-by-side preview of the menu bar in EACH "
             + "appearance — the scheme is a parameter, not a "

@@ -39,12 +39,18 @@ extension KiwiCore {
     /// saved look (#3977); a Remove or a delete is the user's own act
     /// and trashes past them.
     func shownWallpapers() -> Set<String> {
-        let desk = lookWallpaperSeams.desk
-        return Set(
+        Set(
             state.workspaces.allDisplays.compactMap {
-                desk.current($0.id).flatMap(wallpaperCopies.libraryName)
+                shownPicture(on: $0.id)
             }
         )
+    }
+
+    /// The library picture `display` shows now; nil for any other
+    /// wallpaper. One still landing reads as the old one (#3478).
+    func shownPicture(on display: DisplayID) -> String? {
+        lookWallpaperSeams.desk.current(display)
+            .flatMap(wallpaperCopies.libraryName)
     }
 
     /// Trashes each of `candidates` no home names any more: after a
