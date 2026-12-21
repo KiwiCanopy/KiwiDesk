@@ -13,11 +13,10 @@ import Testing
 /// reds as surely as a stray elsewhere. A needle matches the
 /// QUALIFIED name with no identifier character after it, so a
 /// point-free `.flatMap(NativeSpaces.displayUUID)` counts as a read
-/// while `displayUUIDOverride` does not. Residue: `NativeSpaces`' own
-/// unqualified uses (`mainDisplayUUID`, reached behind
-/// `readDesktops`) and a read through another API for the same fact
-/// are outside the scan; the stand-down's verdict body is held by
-/// `ShownUserSpaceSeamTests`.
+/// while `displayUUIDOverride` does not. Residue: `OS/`'s own reads
+/// (`SpaceTopology` reaching the statics) and a read through another
+/// API for the same fact are outside the scan; the stand-down's
+/// verdict body is held by `ShownUserSpaceSeamTests`.
 @Suite(
     "Display-UUID and active-Space reads stay behind their seams",
     .tags(.census)
@@ -76,17 +75,23 @@ struct SpaceReadSeamGuardTests {
 
     /// The topology reads go through the core's own
     /// `DesktopMemory.topology` (#4171): a static read outside `OS/`,
-    /// in Core or the GUI, reads the host past a test's pin.
+    /// in Core or the GUI, reads the host past a test's pin, as does
+    /// a fresh `SpaceTopology()` handed to a reader that takes one,
+    /// or an extension of `NativeSpaces` reading it unqualified.
     @Test(
         "the topology reads stay behind the core's topology",
         arguments: [
-            "allSpaces", "activeSpaceID", "currentSpace",
-            "mainDisplayUUID", "desktopSnapshot", "activeDesktopNumber",
+            "NativeSpaces\\.allSpaces", "NativeSpaces\\.activeSpaceID",
+            "NativeSpaces\\.currentSpace",
+            "NativeSpaces\\.mainDisplayUUID",
+            "NativeSpaces\\.desktopSnapshot",
+            "NativeSpaces\\.activeDesktopNumber",
+            "SpaceTopology\\(", "extension NativeSpaces",
         ]
     )
     func topologyHasOneDoor(read: String) throws {
         let regex = try NSRegularExpression(
-            pattern: "NativeSpaces\\.\(read)(?![A-Za-z0-9_])"
+            pattern: read + "(?![A-Za-z0-9_])"
         )
         var strays: [String] = []
         for tree in ["Sources/KiwiDeskCore", "Sources/KiwiDesk"] {
@@ -102,7 +107,13 @@ struct SpaceReadSeamGuardTests {
                     in: text,
                     range: NSRange(text.startIndex..., in: text)
                 )
-                if hits > 0 { strays.append(file.lastPathComponent) }
+                // The core's own topology is the one construction.
+                let home =
+                    read.hasPrefix("SpaceTopology")
+                    && file.lastPathComponent == "DesktopMemory.swift"
+                if hits > (home ? 1 : 0) {
+                    strays.append(file.lastPathComponent)
+                }
             }
         }
         #expect(strays.isEmpty, "static \(read) read in \(strays)")

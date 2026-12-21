@@ -110,11 +110,11 @@ The obligations that fall on a change here:
 ## The active Desktop is the MAIN display's (#888)
 
 A binding, profile-selection or Desktop-memory path reads the
-active Desktop from **`NativeSpaces.activeDesktopNumber()`** —
-or, when it is handling a switch and will ask more than one
-question, from `NativeSpaces.desktopSnapshot()`, whose
-`authority` is the same answer — never from the global
-`activeSpaceNumber()`. `DesktopAuthorityRoutingTests`'
+active Desktop from its core's
+**`desktopMemory.topology.activeDesktopNumber()`** — or, when it
+is handling a switch and will ask more than one question, from
+`desktopMemory.readDesktops()`, whose `authority` is the same
+answer — never from the global `activeSpaceNumber()`. `DesktopAuthorityRoutingTests`'
 `allowed` map is the one copy of who may name the global read,
 and it holds exactly the snapshot's public fallback: a main
 display the topology cannot name (shared mode's synthetic

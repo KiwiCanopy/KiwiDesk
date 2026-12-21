@@ -42,7 +42,27 @@ struct TestCoreSpaceReadPinTests {
         pinned.desktopMemory.topology.pinnedMainUUID = "UUID-PIN"
         #expect(pinned.desktopMemory.readDesktops().authority == 1)
         #expect(pinned.desktopReading().mainCurrentSpace == 904_171)
-        #expect(!other.desktopMemory.topology.isPinned)
         #expect(other.desktopMemory.readDesktops().spaces.isEmpty)
+    }
+
+    /// `isPinned` is a hand list of the pins a snapshot reads; a pin
+    /// it missed would hand its core no reading (#4171).
+    @Test("each snapshot pin alone counts as a stated topology")
+    func everySnapshotPinCounts() {
+        var pins: [SpaceTopology] = []
+        var one = SpaceTopology()
+        one.pinnedSpaces = []
+        pins.append(one)
+        one = SpaceTopology()
+        one.pinnedActiveSpace = 1
+        pins.append(one)
+        one = SpaceTopology()
+        one.pinnedMainUUID = "UUID-PIN"
+        pins.append(one)
+        one = SpaceTopology()
+        one.pinnedDesktopNumber = 1
+        pins.append(one)
+        #expect(pins.allSatisfy(\.isPinned))
+        #expect(!SpaceTopology().isPinned)
     }
 }

@@ -130,7 +130,7 @@ extension KiwiCore {
     /// plus the bridge probe, callable from a SwiftUI `body`
     /// with nothing scanning for it — the shape
     /// `os-private-apis.md` bans for a bridge consumer, and the
-    /// reason `NativeSpaces.activeDesktopNumber()` is a func
+    /// reason `SpaceTopology.activeDesktopNumber()` is a func
     /// too. A caller holding no snapshot takes one by name, so
     /// the cost is written where it is paid.
     public func bindableDesktops(

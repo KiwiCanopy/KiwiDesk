@@ -221,13 +221,17 @@ final class DesktopMemory {
     /// Whether any of a Space's members sits off every shown
     /// Desktop — the heal stand-down's read (#2907), live by
     /// default and pinned to false by `makeTestCore`.
-    var readOffShown: @MainActor ([WindowID]) -> Bool =
-        NativeSpaces.anyOffShownDesktop
+    lazy var readOffShown: @MainActor ([WindowID]) -> Bool = {
+        [unowned self] in
+        NativeSpaces.anyOffShownDesktop($0, reading: topology)
+    }
 
     /// Whether a screen no Desktop reading filed shows a user
     /// Desktop — the shelf stand-down's live read (#2937), pinned
     /// to true by `makeTestCore`.
-    var liveSpaceIsUser: (String) -> Bool = NativeSpaces.liveSpaceIsUser
+    lazy var liveSpaceIsUser: (String) -> Bool = { [unowned self] in
+        NativeSpaces.liveSpaceIsUser($0, reading: topology)
+    }
 
     #if DEBUG
         /// A test's pin of the whole user-Desktop verdict per
@@ -244,8 +248,10 @@ final class DesktopMemory {
     /// Whether the active Space is a user Desktop — a full
     /// WindowServer Space list per read, so `makeTestCore` answers
     /// true; a test wanting another answer pins it per core (#4156).
-    var readActiveSpaceIsUser: @MainActor () -> Bool =
-        NativeSpaces.activeSpaceIsUser
+    lazy var readActiveSpaceIsUser: @MainActor () -> Bool = {
+        [unowned self] in
+        NativeSpaces.activeSpaceIsUser(reading: topology)
+    }
 
     /// Core's one door to the WindowServer's Space topology, this
     /// core's alone; a test pins it here, never process-wide (#4171).

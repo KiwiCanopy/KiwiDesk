@@ -29,7 +29,7 @@ extension KiwiCore {
     /// The topology, with every user Desktop stamped that can be.
     ///
     /// A handler takes this INSTEAD of
-    /// `NativeSpaces.desktopSnapshot()` and then answers every
+    /// `desktopMemory.readDesktops()` and then answers every
     /// question from it, the #888 one-reading rule unchanged.
     func stampedDesktopSnapshot() -> DesktopSnapshot {
         let snapshot = desktopMemory.readDesktops()

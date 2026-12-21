@@ -106,6 +106,13 @@ public struct SpaceTopology {
         if let uuid, let id = current[uuid] {
             return NativeSpaces.number(of: id, in: spaces)
         }
+        return activeSpaceNumber()
+    }
+
+    /// The global Mission Control number of the active Space: the
+    /// main display's only where the topology cannot name the main
+    /// display (#888, `DesktopAuthorityRoutingTests`).
+    private func activeSpaceNumber() -> Int? {
         guard let id = activeSpaceID() else { return nil }
         return NativeSpaces.number(of: id, in: allSpaces())
     }

@@ -197,9 +197,15 @@ public struct DesktopSnapshot: Sendable {
 extension NativeSpaces {
     /// Whether the screen `uuid` shows a user Desktop now, read
     /// from the WindowServer; true where it names no Space there.
-    public static func liveSpaceIsUser(_ uuid: String) -> Bool {
-        guard let id = currentSpace(displayUUID: uuid) else { return true }
-        return isUserSpace(id, in: allSpaces())
+    /// In a core's `topology` (#4171).
+    public static func liveSpaceIsUser(
+        _ uuid: String,
+        reading topology: SpaceTopology
+    ) -> Bool {
+        guard let id = topology.currentSpace(displayUUID: uuid) else {
+            return true
+        }
+        return isUserSpace(id, in: topology.allSpaces())
     }
 
     /// UUID of the main display (with menu bar) (review 2026-08-18).
@@ -215,12 +221,14 @@ extension NativeSpaces {
     /// Captures topology snapshot determining authority (#888):
     /// an unpinned `SpaceTopology`'s, the live WindowServer's. Core
     /// reads it per core, through `DesktopMemory.topology` (#4171).
-    public static func desktopSnapshot() -> DesktopSnapshot {
-        SpaceTopology().desktopSnapshot()
-    }
+    #if DEBUG
+        public static func desktopSnapshot() -> DesktopSnapshot {
+            SpaceTopology().desktopSnapshot()
+        }
 
-    /// Mission Control number of the active main Desktop (#888).
-    public static func activeDesktopNumber() -> Int? {
-        SpaceTopology().activeDesktopNumber()
-    }
+        /// Mission Control number of the active main Desktop (#888).
+        public static func activeDesktopNumber() -> Int? {
+            SpaceTopology().activeDesktopNumber()
+        }
+    #endif
 }
