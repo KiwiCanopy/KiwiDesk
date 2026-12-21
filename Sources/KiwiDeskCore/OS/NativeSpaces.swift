@@ -247,8 +247,6 @@ public enum NativeSpaces {
         public static nonisolated(unsafe) var activeSpaceIDOverride:
             SkyLight.SpaceID?
         public static nonisolated(unsafe) var mainDisplayUUIDOverride: String?
-        public static nonisolated(unsafe) var displayUUIDOverride:
-            ((DisplayID) -> String?)?
     #endif
 
     /// The native Space the WindowServer hosts `window` on — the
@@ -305,11 +303,6 @@ public enum NativeSpaces {
     public static func displayUUID(
         for display: DisplayID
     ) -> String? {
-        #if DEBUG
-            if let override = displayUUIDOverride {
-                return override(display)
-            }
-        #endif
         guard let createDisplayUUID,
             let uuid = createDisplayUUID(display.raw)?
                 .takeRetainedValue()

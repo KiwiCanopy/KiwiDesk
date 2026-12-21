@@ -21,7 +21,7 @@ struct LastSwitchDesktopTests {
             core,
             [authorityDisplay(1, "A"), authorityDisplay(2, "B", x: 100)]
         )
-        pinTwoDisplays()
+        pinTwoDisplays(core)
         NativeSpaces.spacesOverride = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20

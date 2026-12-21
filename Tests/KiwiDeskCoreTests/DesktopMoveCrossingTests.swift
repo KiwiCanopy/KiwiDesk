@@ -44,9 +44,9 @@ struct DesktopMoveCrossingTests {
             authoritySpace(12, display: "Main"),
         ]
         NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
         let core = makeTestCore()
+        pinTwoDisplays(core)
         let shown = try #require(ScreenList.all.first?.kiwiDisplayID)
         for (id, name) in [(shown, "A"), (elsewhere, "B")] {
             core.state.workspaces.upsertDisplay(

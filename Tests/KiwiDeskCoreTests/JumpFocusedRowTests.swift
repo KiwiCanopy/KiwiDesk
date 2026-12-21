@@ -14,8 +14,8 @@ struct JumpFocusedRowTests {
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        pinTwoDisplays()
         let core = makeTestCore()
+        pinTwoDisplays(core)
         core.eventLoop.runningApplications = { apps }
         for space in ["1", "2"] {
             core.state.workspaces.ensureSpace(SpaceID(space))

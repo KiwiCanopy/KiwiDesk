@@ -25,9 +25,9 @@ struct DesktopOverviewMoveTests {
                 authoritySpace(11, display: "SHARED"),
             ]
             : authorityTopology(mainCurrent: 10, secondaryCurrent: 20)
-        pinTwoDisplays()
         PositionalDisplays.mainIDOverride = { DisplayID(1) }
         let core = makeAuthorityCore()
+        pinTwoDisplays(core)
         connectAuthority(
             core,
             [

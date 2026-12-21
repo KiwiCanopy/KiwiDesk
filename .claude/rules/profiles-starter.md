@@ -201,9 +201,7 @@ change here:
   (#1663) — never a fixed `bsp`, the layout `ScreenClass` rules
   out on a laptop, which owns that threshold. Pass `nil` only
   where the hardware genuinely is not knowable, and the historic
-  `bsp` stands there;
-  a caller that CAN know and passes nil makes the preview and the
-  apply disagree. `SparseModeFallbackTests` holds both arms.
+  `bsp` stands there. `SparseModeFallbackTests` holds both arms.
 - **Beside an ultrawide, Scrolling lives on the ultrawides
   alone** (#1662): with an ultrawide among several screens,
   `StarterAllocation.ultrawideModes` replaces the ladder's walk

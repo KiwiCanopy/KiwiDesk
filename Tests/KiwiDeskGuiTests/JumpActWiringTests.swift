@@ -62,7 +62,7 @@ struct JumpActWiringTests {
 
     @Test("rows and footer draw what is still there")
     func drawn() throws {
-        let list = try squashed("JumpPanelView+List.swift")
+        let list = try squashed("JumpModel+DrawnRows.swift")
         #expect(list.contains("acts.stuck(on:JumpActTarget(entry))"))
         #expect(list.contains("acts.stuck(on:.app(app.app.bundleID))"))
         let footer = try squashed("JumpPanelView+Footer.swift")

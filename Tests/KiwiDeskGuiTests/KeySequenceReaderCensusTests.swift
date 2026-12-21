@@ -79,7 +79,7 @@ struct KeySequenceReaderCensusTests {
                     + " end keys (KeySequenceReaderTests)"
             ),
         "KiwiDeskCore/Keys/KeybindingConflicts.swift":
-            (2, "a leader is judged by its chord, both ways"),
+            (1, "a leader is judged by its chord, both ways"),
         "KiwiDeskCore/Keys/KeybindingMerge.swift":
             (2, "re-import upserts a sequence whole by its leader"),
         "KiwiDeskCore/Profiles/KiwiCore+ShortcutTopUp.swift":

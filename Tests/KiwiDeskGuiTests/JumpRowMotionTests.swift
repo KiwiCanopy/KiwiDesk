@@ -27,8 +27,9 @@ struct JumpRowMotionTests {
         #expect(row.components(separatedBy: ".animation(").count == 2)
         #expect(
             row.contains(
-                "value:[showsNumber,showsRoute,shownRefusal!=nil,"
-                    + "namesNewWindow,stays!=nil,])"
+                "value:[drawn.digit!=nil,drawn.route?.expanded==true,"
+                    + "drawn.refusal!=nil,drawn.namesNewWindow,"
+                    + "drawn.stays!=nil,])"
             )
         )
     }
@@ -39,7 +40,7 @@ struct JumpRowMotionTests {
     @Test("the way here grows beside the source, never swaps it")
     func wayHereGrows() throws {
         let row = try squashedRow()
-        #expect(row.contains("expanded:showsRoute"))
+        #expect(row.contains("expanded:route.expanded"))
         // Exactly one way-here view, built for every row it can
         // reach: a second construction is the swap coming back.
         #expect(row.components(separatedBy: "JumpWayHereView(").count == 2)

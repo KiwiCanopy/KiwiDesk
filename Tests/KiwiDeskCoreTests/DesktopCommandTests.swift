@@ -39,11 +39,11 @@ struct DesktopCommandTests {
             secondaryCurrent: 20
         )
         NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         WMBridge.classResolverOverride = { name in
             bridge ? bridgeClasses[name] : nil
         }
         let core = makeTestCore()
+        pinTwoDisplays(core)
         if focused {
             core.state.apply(
                 .windowCreated(

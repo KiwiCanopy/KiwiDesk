@@ -133,18 +133,18 @@ struct JumpActModelTests {
             JumpSnapshot(entries: [], here: nil, hereIcon: nil),
             log
         )
-        model.loadDesktops = { DesktopsStateTests.overview() }
+        model.desktopsDoors.load = { DesktopsStateTests.overview() }
         model.setScope(.desktops)
         model.handle(.act(.close), repeated: false)
         #expect(log.acts.isEmpty && log.dead == 1)
         model.handle(.openSpace, repeated: false)
-        let id = try #require(model.desktops?.window)
+        let id = try #require(model.desktops?.state.window)
         model.handle(.act(.close), repeated: false)
         #expect(log.acts.count == 1)
         #expect(log.acts.first?.contains("\(id.raw)") == true)
         // Off while a window rides along.
         model.handle(.pickUp, repeated: false)
-        #expect(model.desktops?.isCarrying == true)
+        #expect(model.desktops?.state.isCarrying == true)
         model.handle(.act(.quit), repeated: false)
         #expect(log.acts.count == 1)
     }

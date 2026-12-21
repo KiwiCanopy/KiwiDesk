@@ -20,8 +20,8 @@ struct DesktopsClickTests {
             icons: [:],
             rowCap: 6
         )
-        model.loadDesktops = { DesktopsStateTests.overview() }
-        model.onDesktopsAction = { box.actions.append($0) }
+        model.desktopsDoors.load = { DesktopsStateTests.overview() }
+        model.desktopsDoors.act = { box.actions.append($0) }
         model.setScope(.desktops)
         return model
     }
@@ -34,7 +34,7 @@ struct DesktopsClickTests {
         let box = Box()
         let model = model(box)
         model.clickPlace(line, count: 1, modifiers: [], opens: true)
-        let target = try #require(model.desktops?.target(line))
+        let target = try #require(model.desktops?.state.target(line))
         #expect(box.actions == [.jump(target)])
         model.clickPlace(line, count: 2, modifiers: [], opens: true)
         #expect(box.actions.count == 1)
@@ -45,7 +45,7 @@ struct DesktopsClickTests {
         let box = Box()
         let model = model(box)
         model.clickPlace(line, count: 1, modifiers: [], opens: false)
-        let desktop = try #require(model.desktops?.desktop(line))
+        let desktop = try #require(model.desktops?.state.desktop(line))
         #expect(box.actions == [.jumpDesktop(desktop)])
     }
 
@@ -64,7 +64,7 @@ struct DesktopsClickTests {
         let box = Box()
         let model = model(box)
         model.clickPlace(line, count: 1, modifiers: .shift, opens: true)
-        let target = try #require(model.desktops?.target(line))
+        let target = try #require(model.desktops?.state.target(line))
         #expect(box.actions == [.moveYours(target, follow: false)])
         model.clickWindow(
             WindowID(4),
@@ -80,7 +80,7 @@ struct DesktopsClickTests {
             count: 1,
             modifiers: .command
         )
-        #expect(model.desktops?.carried == [WindowID(5)])
+        #expect(model.desktops?.state.carried == [WindowID(5)])
         #expect(box.actions.isEmpty)
         // A plain click while carrying drops, on an icon's line too.
         model.clickWindow(WindowID(20), in: line, count: 1, modifiers: [])
@@ -94,7 +94,7 @@ struct DesktopsClickTests {
         model.clickPlace(line, count: 1, modifiers: .option, opens: true)
         model.clickPlace(line, count: 1, modifiers: .command, opens: true)
         #expect(box.actions.isEmpty)
-        #expect(model.desktops?.place == line)
+        #expect(model.desktops?.state.place == line)
     }
 
     @Test("⌥ and ⌘ on a place, and ⌥ on an icon, drop no carry")
@@ -116,7 +116,7 @@ struct DesktopsClickTests {
             modifiers: .option
         )
         #expect(box.actions.isEmpty)
-        #expect(model.desktops?.carried == [WindowID(5)])
+        #expect(model.desktops?.state.carried == [WindowID(5)])
     }
 
     @Test("an icon on another line takes no lift on a still pointer")

@@ -25,9 +25,9 @@ struct DesktopMoveSharedSpaceTests {
             authoritySpace(11, display: "Main"),
         ]
         NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
         let core = makeTestCore()
+        pinTwoDisplays(core)
         for (index, name) in ["A", "B"].enumerated() {
             core.state.workspaces.upsertDisplay(
                 Display(

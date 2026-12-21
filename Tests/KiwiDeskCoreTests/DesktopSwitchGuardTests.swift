@@ -108,7 +108,6 @@ struct DesktopSwitchGuardTests {
             secondaryCurrent: 20
         )
         NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         WMBridge.classResolverOverride = { name in
             if !switching,
                 name == "ManagedDisplaySetCurrentSpaceOperation"
@@ -123,7 +122,9 @@ struct DesktopSwitchGuardTests {
             }
             return bridgeClasses[name]
         }
-        return makeTestCore()
+        let core = makeTestCore()
+        pinTwoDisplays(core)
+        return core
     }
 
     private func teardown() {

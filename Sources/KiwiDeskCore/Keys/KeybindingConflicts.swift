@@ -16,16 +16,6 @@ public enum KeybindingConflicts {
         }
     }
 
-    /// Whether any layer contains conflicting keybindings.
-    public static func hasAnyAcrossLayers(
-        _ layers: [KeyLayer],
-        distinguishingSides: Bool
-    ) -> Bool {
-        layers.contains {
-            hasAny($0.bindings, distinguishingSides: distinguishingSides)
-        }
-    }
-
     /// Structured conflicts across all layers.
     public static func conflicts(
         in layers: [KeyLayer],

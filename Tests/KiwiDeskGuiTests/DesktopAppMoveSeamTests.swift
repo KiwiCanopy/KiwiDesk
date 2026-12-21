@@ -179,11 +179,11 @@ struct DesktopAppMoveSeamTests {
                 icons: [:],
                 rowCap: 6
             )
-            model.loadDesktops = { DesktopsStateTests.overview() }
+            model.desktopsDoors.load = { DesktopsStateTests.overview() }
             model.setScope(.desktops)
             controller.perform(action, in: overview, model: model)
             #expect(
-                model.desktopsRefusal
+                model.desktops?.refusal
                     == "Only apps with one window can move to another Desktop"
             )
         }

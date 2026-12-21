@@ -74,7 +74,7 @@ struct JumpPanelCeilingTests {
             rowCap: JumpPanelController.rowCap,
             room: room
         )
-        model.loadShortcuts = { sheet }
+        model.shortcutsDoors.load = { sheet }
         if scope != .windows { model.setScope(scope) }
         let view = JumpPanelView(
             model: model,
@@ -128,7 +128,7 @@ struct JumpPanelCeilingTests {
         #expect(compact.width == windows.sideWidth)
         #expect(compact.width == JumpPanelRoom.fieldWidth)
         let (shortcuts, wide) = rendered(.shortcuts, sheet: Self.tallSheet)
-        #expect(shortcuts.shortcutColumns.columns.count > 1)
+        #expect((shortcuts.shortcuts?.columns.columns.count ?? 0) > 1)
         #expect(wide.width == shortcuts.sideWidth)
         #expect(wide.width > JumpPanelRoom.fieldWidth)
     }

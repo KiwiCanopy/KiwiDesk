@@ -189,12 +189,12 @@ struct ReplugFocusTests {
                 settings: TilingSettings()
             )
         )
-        desk.connect(docked: true)
+        desk.connect(core, docked: true)
         let key = try #require(NativeSpaces.desktopSnapshot().mainCurrentKey)
         let number = try #require(
             NativeSpaces.desktopSnapshot().authority
         )
-        desk.connect(docked: false)
+        desk.connect(core, docked: false)
         core.desktopBindings[key] = DesktopBinding(
             profiles: ["Dock"],
             desktop: number
@@ -217,7 +217,7 @@ struct ReplugFocusTests {
         let desk = ReplugDesk(topology: .secondary)
         defer { desk.reset() }
         let core = try desk.undocked(on: "Code")
-        desk.connect(docked: true)
+        desk.connect(core, docked: true)
         core.handle(.displaysChanged([desk.builtIn, desk.lg]))
         core.settleMonitorChange()
         let other = try #require(
@@ -247,7 +247,7 @@ struct ReplugFocusTests {
         let desk = ReplugDesk()
         defer { desk.reset() }
         let core = try desk.undocked(on: "Browse")
-        desk.connect(docked: true)
+        desk.connect(core, docked: true)
         NativeSpaces.spacesOverride = NativeSpaces.spacesOverride?
             .filter { $0.displayUUID == "UUID-LG" }
         if desktopFirst { core.handleDesktopChange() }
@@ -277,7 +277,7 @@ struct ReplugFocusTests {
         let desk = ReplugDesk()
         defer { desk.reset() }
         let core = try desk.undocked(on: "Code")
-        desk.connect(docked: true)
+        desk.connect(core, docked: true)
         let reading = NativeSpaces.desktopSnapshot()
         core.noteReturning(in: reading)
         #expect(core.desktopsRearranged(in: reading))

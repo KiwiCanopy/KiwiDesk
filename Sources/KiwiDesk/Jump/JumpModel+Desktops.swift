@@ -7,29 +7,31 @@ extension JumpModel {
     /// Reads the desk now and opens on the KiwiHub screen's line.
     func enterDesktops() {
         endDesktopsRefusal()
-        let overview = loadDesktops()
-        desktops = state(of: overview)
+        let overview = desktopsDoors.load()
         let pids = overview.screens.flatMap(\.desktops)
             .flatMap(\.spaces).flatMap(\.windows).map(\.pid)
-        desktopIcons = loadIcons(Set(pids))
+        desktops = DesktopsSide(
+            state: state(of: overview),
+            icons: loadIcons(Set(pids))
+        )
     }
 
     func setDesktopsQuery(_ query: String) {
         guard desktops != nil else { return }
         endDesktopsRefusal()
-        desktops?.setQuery(query)
+        desktops?.state.setQuery(query)
         onAnnounce(desktopsSpoken)
     }
 
     func handleDesktops(_ key: JumpKey, repeated: Bool) {
         endDesktopsRefusal()
         if key == .settings {
-            onDesktopsSettings()
+            desktopsDoors.openSettings()
             return
         }
-        guard var state = desktops else { return }
+        guard var state = desktops?.state else { return }
         let outcome = state.press(key, repeated: repeated)
-        desktops = state
+        desktops?.state = state
         answer(outcome)
     }
 
@@ -43,13 +45,13 @@ extension JumpModel {
         modifiers: NSEvent.ModifierFlags,
         opens: Bool
     ) {
-        guard scope == .desktops, var state = desktops else { return }
+        guard scope == .desktops, var state = desktops?.state else { return }
         endDesktopsRefusal()
         restPointerForClick()
         guard count < 2 else { return }
         let modifiers = pickModifiers(modifiers)
         state.select(place)
-        desktops = state
+        desktops?.state = state
         // ⌘↩ and ⌥↩ name a window, which a place is not.
         guard modifiers.isDisjoint(with: [.option, .command]) else { return }
         if state.isCarrying || modifiers.contains(.shift) {
@@ -59,7 +61,7 @@ extension JumpModel {
         if opens {
             clickDesktops(.pick(moveHere: false))
         } else if let desktop = state.desktop(place) {
-            onDesktopsAction(.jumpDesktop(desktop))
+            desktopsDoors.act(.jumpDesktop(desktop))
         }
     }
 
@@ -73,7 +75,7 @@ extension JumpModel {
         count: Int,
         modifiers: NSEvent.ModifierFlags
     ) {
-        guard scope == .desktops, var state = desktops else { return }
+        guard scope == .desktops, var state = desktops?.state else { return }
         endDesktopsRefusal()
         restPointerForClick()
         guard count < 2 else { return }
@@ -83,11 +85,11 @@ extension JumpModel {
         if state.isCarrying, held.contains(.option) { return }
         if state.isCarrying, !held.contains(.command) {
             state.select(place)
-            desktops = state
+            desktops?.state = state
             return clickDesktops(.pick(moveHere: false))
         }
         state.select(window: id, in: place)
-        desktops = state
+        desktops?.state = state
         if held.contains(.command) {
             clickDesktops(.pickUp)
         } else if held.contains(.option) {
@@ -101,15 +103,15 @@ extension JumpModel {
     /// A "+n" count: opens the Space on the next window hidden on
     /// that side, one more per click (#1229 ▸ Mouse).
     func clickMore(_ place: DesktopsPlace, forward: Bool) {
-        guard scope == .desktops, var state = desktops else { return }
+        guard scope == .desktops, var state = desktops?.state else { return }
         endDesktopsRefusal()
         state.revealMore(place, forward: forward)
-        desktops = state
+        desktops?.state = state
     }
 
     /// A drop of dragged windows on a place: a move, and you stay.
     func dropWindows(_ ids: [WindowID], on place: DesktopsPlace) {
-        guard scope == .desktops, let state = desktops else { return }
+        guard scope == .desktops, let state = desktops?.state else { return }
         endDesktopsRefusal()
         guard let target = state.target(place) else {
             return answer(.refuse(.noSpace))
@@ -133,9 +135,9 @@ extension JumpModel {
     /// A click's press on what it selected: a click reaches a line
     /// the query dims, so it skips the keys' no-match beep (#3624).
     private func clickDesktops(_ key: JumpKey) {
-        guard var state = desktops else { return }
+        guard var state = desktops?.state else { return }
         let outcome = state.click(key)
-        desktops = state
+        desktops?.state = state
         answer(outcome)
     }
 
@@ -144,7 +146,7 @@ extension JumpModel {
         case .moved:
             onAnnounce(desktopsSpoken)
         case .act(let action):
-            onDesktopsAction(action)
+            desktopsDoors.act(action)
         case .refuse(.carryBlocked(let window, let block)):
             refuseDesktops(
                 DesktopsText.refusal(.carryBlocked(window, block)),
@@ -163,9 +165,9 @@ extension JumpModel {
     /// again and selects `target`'s line.
     func reloadDesktops(selecting target: DesktopsTarget) {
         guard scope == .desktops else { return }
-        let query = desktops?.query ?? ""
+        let query = desktops?.state.query ?? ""
         enterDesktops()
-        guard var state = desktops else { return }
+        guard var state = desktops?.state else { return }
         let overview = state.overview
         for (screen, row) in overview.screens.enumerated()
         where row.display == target.display {
@@ -183,7 +185,7 @@ extension JumpModel {
         }
         // Last, so a target the query dims gives way to a match.
         if !query.isEmpty { state.setQuery(query) }
-        desktops = state
+        desktops?.state = state
         // The panel sizes only through its refit (#3570).
         onResultsChange()
     }
@@ -194,9 +196,9 @@ extension JumpModel {
     /// and a shown refusal stay as they are. A carry waits for the
     /// next read.
     func refreshDesktops() {
-        guard scope == .desktops, let old = desktops, !old.isCarrying
+        guard scope == .desktops, let old = desktops?.state, !old.isCarrying
         else { return }
-        let overview = loadDesktops()
+        let overview = desktopsDoors.load()
         var fresh = state(of: overview)
         if let was = old.place, let held = old.line(was),
             let place = fresh.place(of: held.space, near: was),
@@ -224,9 +226,9 @@ extension JumpModel {
         let pids = Set(
             overview.screens.flatMap(\.desktops).flatMap(\.spaces)
                 .flatMap(\.windows).map(\.pid)
-        ).subtracting(desktopIcons.keys)
-        if !pids.isEmpty { desktopIcons.merge(loadIcons(pids)) { $1 } }
-        desktops = fresh
+        ).subtracting(desktops.map { Set($0.icons.keys) } ?? [])
+        if !pids.isEmpty { desktops?.icons.merge(loadIcons(pids)) { $1 } }
+        desktops?.state = fresh
         onResultsChange()
     }
 
@@ -254,7 +256,7 @@ extension JumpModel {
 
     /// What VoiceOver hears for the selection now.
     var desktopsSpoken: String {
-        guard let state = desktops else { return "" }
+        guard let state = desktops?.state else { return "" }
         return DesktopsText.spoken(state)
     }
 

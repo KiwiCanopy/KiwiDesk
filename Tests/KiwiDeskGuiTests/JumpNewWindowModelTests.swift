@@ -124,32 +124,32 @@ struct JumpNewWindowModelTests {
         }
         #expect(
             try squash("JumpRowView.swift").contains(
-                "}elseifnamesNewWindow{Text(JumpAppText.rowNewWindow)"
+                "}elseifdrawn.namesNewWindow{Text(JumpAppText.rowNewWindow)"
             )
         )
-        let list = try squash("JumpPanelView+List.swift")
+        let list = try squash("JumpModel+DrawnRows.swift")
         #expect(
             list.contains(
-                "namesNewWindow:index==acted&&model.namesNewWindow(nil)"
+                "namesNewWindow:index==acted&&namesNewWindow(nil)"
             )
         )
         #expect(
             list.contains(
                 "namesNewWindow:index==acted"
-                    + "&&model.namesNewWindow(entry.pid)"
+                    + "&&namesNewWindow(entry.pid)"
             )
         )
         #expect(
             try squash("JumpAppRowView.swift").contains(
-                "namesNewWindow?JumpAppText.rowNewWindow"
+                "drawn.namesNewWindow?JumpAppText.rowNewWindow"
             )
         )
     }
 
     @Test("a refused ⌘↩ draws its reason on the window row")
     func rowDrawsTheReason() {
-        func row(revealed: Bool, shift: Bool = false) -> JumpRowView {
-            JumpRowView(
+        func row(revealed: Bool, shift: Bool = false) -> JumpRowFacts {
+            JumpRowFacts(
                 match: JumpSearch.matches(
                     JumpStripTests.snapshot.entries,
                     query: ""
@@ -162,9 +162,7 @@ struct JumpNewWindowModelTests {
                 shiftHeld: shift,
                 wayHere: nil,
                 refusal: JumpRowRefusal(newWindow: "Not found"),
-                revealed: revealed,
-                onActivate: { _ in },
-                pickModifiers: { [] }
+                revealed: revealed
             )
         }
         #expect(row(revealed: true).shownRefusal == "Not found")
@@ -251,13 +249,13 @@ struct JumpNewWindowModelTests {
                 ".modifier(TileNewWindowAction(run:onNewWindow))"
             )
         )
-        let list = try squash("JumpPanelView+List.swift")
+        let list = try squash("JumpModel+DrawnRows.swift")
         #expect(
             list.contains(
-                "refusal.newWindow=model.appRefusal.map(JumpAppText.refused)"
+                "refusal.newWindow=appRefusal.map(JumpAppText.refused)"
             )
         )
-        #expect(list.contains("refusal:refusal(index,entry),"))
+        #expect(list.contains("refusal:rowRefusal(index,entry),"))
         let footer = try squash("JumpPanelView+Footer.swift")
         #expect(footer.contains("opensNewWindow:model.opensNewWindow"))
         // ⌘↩ is a pick the opener's stale modifiers leave alone.

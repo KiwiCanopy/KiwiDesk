@@ -84,7 +84,7 @@ struct JumpRowMarkTests {
         }
         #expect(
             try squash("JumpRowView.swift").contains(
-                "HStack(spacing:8){JumpRowMarkGlyph(entry:match.entry)"
+                "HStack(spacing:8){JumpRowMarkGlyph(entry:drawn.match.entry)"
                     + "trailing}"
             )
         )

@@ -31,11 +31,11 @@ struct DesktopAppMoveTests {
             secondaryCurrent: 20
         )
         NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         WMBridge.classResolverOverride = {
             bridge ? desktopVerbBridgeClasses[$0] : nil
         }
         let core = makeTestCore()
+        pinTwoDisplays(core)
         let calls = Calls()
         let memory = core.desktopMemory
         memory.appMove.isAvailable = { true }

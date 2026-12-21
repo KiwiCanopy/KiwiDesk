@@ -18,8 +18,8 @@ struct JumpActAwayTests {
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        pinTwoDisplays()
         let core = makeTestCore()
+        pinTwoDisplays(core)
         core.state.awayWindows[Self.id] = AwayWindow(
             id: Self.id,
             pid: Self.pid,

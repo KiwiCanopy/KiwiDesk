@@ -91,7 +91,7 @@ struct JumpScopeModelTests {
         model.query = "flo"
         model.handle(.stepScope(forward: true), repeated: false)
         #expect(model.scope == .view)
-        #expect(model.shortcuts?.query == "")
+        #expect(model.shortcuts?.sheet.query == "")
         model.query = "mon"
         model.handle(.stepScope(forward: true), repeated: false)
         #expect(model.scope == .desktops)

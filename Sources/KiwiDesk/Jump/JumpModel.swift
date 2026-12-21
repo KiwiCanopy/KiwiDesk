@@ -11,33 +11,19 @@ final class JumpModel: ObservableObject {
     @Published private(set) var scope: JumpScope = .windows
     /// The View side's lines, read fresh on each entry (#2309).
     @Published var view: ViewPickList?
-    /// The Shortcuts side's sheet, read fresh on each entry to it
-    /// (#2246).
-    @Published var shortcuts: ShortcutsSheet? {
-        didSet { planShortcuts() }
-    }
-    /// How the sheet lays out in the room the panel opened in
-    /// (#3570 ▸ Ruling 5).
-    @Published var shortcutColumns = ShortcutsColumnPlan.empty
-    /// The Shortcuts side's column count, set by the first plan
-    /// after the side opens and held while typing; nil until then.
-    var shortcutCount: Int?
-    /// The scroll the Shortcuts side's keys last asked for.
-    @Published var sheetScroll = SheetScroll()
-    /// The Desktops side's reading and selection, fresh (#1229).
-    @Published var desktops: DesktopsState?
-    /// Its windows' app icons, read with it.
-    @Published var desktopIcons: [pid_t: NSImage] = [:]
-    /// The Desktops refusal the footer shows until the next input,
-    /// and what swells for a beat (#3170).
-    @Published var desktopsRefusal: String?
-    @Published var desktopsSwell: DesktopsSwell?
-    @Published private(set) var commandHeld = false
-    @Published private(set) var shiftHeld = false
-    /// ⌥ previews Swap here (#2885).
-    @Published private(set) var optionHeld = false
-    /// ⇧⌥⌘⌃ held now, stale or not, for Tab's and the opener's hints.
-    @Published private(set) var pressedModifiers: NSEvent.ModifierFlags = []
+    /// The Shortcuts side, read fresh on each entry to it (#2246).
+    @Published var shortcuts: ShortcutsSide?
+    var shortcutsDoors = ShortcutsDoors()
+    /// The Desktops side while it is open, read fresh (#1229).
+    @Published var desktops: DesktopsSide?
+    var desktopsDoors = DesktopsDoors()
+    /// The held modifiers and the pointer's lift, which only the
+    /// bodies that draw them read (#4016).
+    let input = JumpInput()
+    var commandHeld: Bool { input.commandHeld }
+    var shiftHeld: Bool { input.shiftHeld }
+    var optionHeld: Bool { input.optionHeld }
+    var pressedModifiers: NSEvent.ModifierFlags { input.pressedModifiers }
     /// Bumped each time the panel becomes key; the field focuses.
     @Published private(set) var fieldFocusRequests = 0
 
@@ -58,12 +44,10 @@ final class JumpModel: ObservableObject {
     /// Where the pointer last moved, so a row sliding under a
     /// still pointer lifts nothing (#2229).
     private var lastPointer: CGPoint
-    /// The item the pointer lifts, grey; never the selection
-    /// (#2365).
-    @Published private(set) var hover: JumpHover?
+    var hover: JumpHover? { input.hover }
 
     func clearHover() {
-        if hover != nil { hover = nil }
+        if input.hover != nil { input.hover = nil }
     }
 
     /// A key, a re-rank or a side switch slides items under a still
@@ -78,7 +62,7 @@ final class JumpModel: ObservableObject {
     func noteHover(_ target: JumpHover, pointer: CGPoint) {
         if pointer != lastPointer {
             lastPointer = pointer
-            if hover != target { hover = target }
+            if hover != target { input.hover = target }
         } else if hover != target {
             clearHover()
         }
@@ -92,7 +76,7 @@ final class JumpModel: ObservableObject {
         inside container: JumpHover?
     ) {
         if pointer == lastPointer, hover == container {
-            hover = target
+            input.hover = target
         } else {
             noteHover(target, pointer: pointer)
         }
@@ -181,22 +165,11 @@ final class JumpModel: ObservableObject {
     /// landed.
     var onSaveProfile: (String) -> Bool = { _ in true }
     var onKeep: () -> Void = {}
-    /// Reads the whole desk now (#1229).
-    var loadDesktops: () -> DesktopOverview = {
-        DesktopOverview(screens: [], yours: nil)
-    }
+    /// Reads these apps' icons, for the Windows and Desktops sides.
     var loadIcons: (Set<pid_t>) -> [pid_t: NSImage] = { _ in [:] }
-    /// Runs a Desktops pick; the panel closes first.
-    var onDesktopsAction: (DesktopsAction) -> Void = { _ in }
-    /// ⌘, there: Settings ▸ Profiles, whose card binds Desktops.
-    var onDesktopsSettings: () -> Void = {}
     /// ⌘, on the View side: the Settings page of the line.
     var onViewSettings: (ViewPickList.Line, ViewPickList.Item?) -> Void =
         { _, _ in }
-    /// Reads the active layer's shortcuts now; nil where
-    /// `init.lua` owns them.
-    var loadShortcuts: () -> ShortcutsReference? = { nil }
-    var onEditShortcuts: () -> Void = {}
 
     init(
         snapshot: JumpSnapshot,
@@ -227,9 +200,9 @@ final class JumpModel: ObservableObject {
         get {
             switch scope {
             case .windows: return list.query
-            case .shortcuts: return shortcuts?.query ?? ""
+            case .shortcuts: return shortcuts?.sheet.query ?? ""
             case .view: return naming?.text ?? view?.query ?? ""
-            case .desktops: return desktops?.query ?? ""
+            case .desktops: return desktops?.state.query ?? ""
             }
         }
         set {
@@ -270,8 +243,9 @@ final class JumpModel: ObservableObject {
         if scope == .view { view = loadView() }
         if scope == .shortcuts {
             // Each entry sets the width and the columns afresh.
-            shortcutCount = nil
-            shortcuts = ShortcutsSheet(reference: loadShortcuts())
+            shortcuts = ShortcutsSide(
+                sheet: ShortcutsSheet(reference: shortcutsDoors.load())
+            )
         }
         // ⇥ or a side switch discards a carry (#1229).
         desktops = nil
@@ -279,7 +253,7 @@ final class JumpModel: ObservableObject {
         // Every side switch lands Windows as a fresh open (#3769).
         list.rest()
         view?.setQuery("")
-        shortcuts?.setQuery("")
+        editSheet { $0.setQuery("") }
         self.scope = scope
         restPointer()
         onScopeChange()
@@ -295,13 +269,11 @@ final class JumpModel: ObservableObject {
         list.select(index)
         self.pick(index, pick)
     }
-    /// Modifiers still held from the chord that opened or stepped
-    /// the panel: none counts for a pick until it is let go (#3168).
-    @Published private(set) var staleModifiers: NSEvent.ModifierFlags = []
+    var staleModifiers: NSEvent.ModifierFlags { input.staleModifiers }
 
     /// The opener or a step fired with `flags` held.
     func latchOpener(_ flags: NSEvent.ModifierFlags) {
-        staleModifiers = flags.intersection(
+        input.staleModifiers = flags.intersection(
             [.shift, .option, .command, .control]
         )
         noteModifiers(flags)
@@ -309,18 +281,19 @@ final class JumpModel: ObservableObject {
 
     func noteModifiers(_ held: NSEvent.ModifierFlags) {
         // A modifier let go is fresh from then on.
-        staleModifiers.formIntersection(held)
+        let stale = staleModifiers.intersection(held)
+        if stale != staleModifiers { input.staleModifiers = stale }
         let pressed = held.intersection(
             [.shift, .option, .command, .control]
         )
-        if pressed != pressedModifiers { pressedModifiers = pressed }
+        if pressed != pressedModifiers { input.pressedModifiers = pressed }
         let flags = pickModifiers(held)
         let command = flags.contains(.command)
         let shift = flags.contains(.shift)
         let option = flags.contains(.option)
-        if command != commandHeld { commandHeld = command }
-        if shift != shiftHeld { shiftHeld = shift }
-        if option != optionHeld { optionHeld = option }
+        if command != commandHeld { input.commandHeld = command }
+        if shift != shiftHeld { input.shiftHeld = shift }
+        if option != optionHeld { input.optionHeld = option }
         if !shift, !option, !command, revealedRow != nil {
             revealedRow = nil
         }

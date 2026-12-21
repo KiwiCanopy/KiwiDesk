@@ -5,10 +5,10 @@ import KiwiDeskCore
 /// its bridge into Settings.
 extension JumpPanelController {
     func wireShortcuts(_ model: JumpModel) {
-        model.loadShortcuts = { [weak self] in self?.buildReference() }
+        model.shortcutsDoors.load = { [weak self] in self?.buildReference() }
         // No distrust: a close arms none, and the next own report
         // is Settings coming forward (#952).
-        model.onEditShortcuts = { [weak self] in
+        model.shortcutsDoors.edit = { [weak self] in
             guard let self, self.dismiss(distrusting: false) else { return }
             self.onEditShortcuts()
         }

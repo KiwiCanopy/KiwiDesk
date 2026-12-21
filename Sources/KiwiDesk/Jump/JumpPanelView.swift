@@ -76,7 +76,7 @@ struct JumpPanelView: View {
             // never the side's width ahead of the glide (#3570).
             scopeContent.frame(minWidth: 0, maxWidth: .infinity)
             PanelDivider()
-            footer
+            JumpPanelFooter(model: model)
         }
         // The side's own name, which its shortcut row shows (#2245).
         .accessibilityElement(children: .contain)
@@ -154,20 +154,20 @@ struct JumpPanelView: View {
                 }
                 .frame(width: model.sideWidth(for: .windows))
                 .transition(.opacity)
-            } else if model.scope == .shortcuts, let sheet = model.shortcuts {
+            } else if model.scope == .shortcuts, let side = model.shortcuts {
                 JumpShortcutsView(
-                    sheet: sheet,
-                    scroll: model.sheetScroll,
-                    plan: model.shortcutColumns,
+                    sheet: side.sheet,
+                    scroll: side.scroll,
+                    plan: side.columns,
                     maxHeight: model.sheetCap,
                     fades: true
                 )
                 .frame(width: model.sideWidth(for: .shortcuts))
                 .transition(.opacity)
-            } else if model.scope == .desktops, let state = model.desktops {
+            } else if model.scope == .desktops, let side = model.desktops {
                 DesktopsSideView(
-                    state: state,
-                    icons: model.desktopIcons,
+                    state: side.state,
+                    icons: side.icons,
                     onPlace: {
                         model.clickPlace(
                             $0,
@@ -183,7 +183,7 @@ struct JumpPanelView: View {
                     onDrop: { model.dropWindows($0, on: $1) },
                     onSettings: { model.handle(.settings, repeated: false) },
                     pointer: DesktopsPointer(
-                        hover: model.hover,
+                        input: model.input,
                         onHover: {
                             model.hoverDesktops(
                                 $0,
@@ -193,15 +193,14 @@ struct JumpPanelView: View {
                         onHoverEnd: { model.endHover($0) }
                     )
                 )
-                .environment(\.desktopsSwell, model.desktopsSwell)
+                .environment(\.desktopsSwell, model.desktops?.swell)
                 .frame(width: model.sideWidth(for: .desktops))
                 .transition(.opacity)
             } else if let view = model.view {
                 JumpViewSide(
                     list: view,
                     settings: model.settings,
-                    commandHeld: model.commandHeld,
-                    hover: model.hover,
+                    input: model.input,
                     onApply: { model.clickItem($0) },
                     onHover: {
                         model.hoverItem($0, pointer: model.currentPointer())
