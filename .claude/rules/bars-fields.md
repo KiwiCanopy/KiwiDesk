@@ -39,7 +39,7 @@ and its index.
   with its reason, a colour joins `ColorPaletteKeys`, which a
   look carries whole (#1752); a styling path, a colour or a key
   of the exported look file is a gallery change too
-  (profiles.md ▸ the look library); the owner's test
+  (profiles-looks.md ▸ the look library); the owner's test
   and the argument are `docs/design-decisions.md` ▸ A look is
   KiwiShelf's styling. `LookKeysCensusTests` reds an unruled
   field of `KiwiShelf`, `SpaceBarStyle`, `AppBarStyle`,

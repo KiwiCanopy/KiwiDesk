@@ -35,7 +35,7 @@ extension KiwiCore {
     ///
     /// Reads the live profile's file: a caller asks where the
     /// live settings or Settings' baseline can have moved, never
-    /// per render (profiles.md ▸ A change report reads one
+    /// per render (profiles-change-report.md ▸ A change report reads one
     /// judgement).
     public func unsavedLiveSettings() -> UnsavedLiveSettings? {
         let judge = keepJudge(live: keepDocument, judgingRules: false)

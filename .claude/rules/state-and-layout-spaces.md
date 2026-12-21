@@ -201,8 +201,9 @@ family's shared rules and its index.
   which arrangement that store is filing FOR** — a saved profile
   or a composed Standard (#1829) — rather than reading or adding
   a second answer beside it. The obligations that fall on moving that name
-  are [profiles.md](profiles.md) ▸ "Whose arrangement is live",
-  which is where they load: this file's `paths:` do not reach
+  are [profiles-adoption.md](profiles-adoption.md) ▸ "Whose
+  arrangement is live", which is where they load: this file's
+  `paths:` do not reach
   `Sources/KiwiDeskCore/Profiles/**`, where every toucher lives.
 - **A profile's record beats where a window departed from
   (#1248).** The remembered Space answers ONCE across every

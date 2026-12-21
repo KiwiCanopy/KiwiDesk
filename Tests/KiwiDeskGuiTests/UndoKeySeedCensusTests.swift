@@ -2,7 +2,7 @@ import Foundation
 import Testing
 
 /// Every production call of a default-row producer names the undo
-/// key (#3599, profiles.md ▸ the undo pair seeds by letter). The
+/// key (#3599, profiles-keymap.md ▸ the undo pair seeds by letter). The
 /// producers default it to the US `z` for the tests, whose cores pin
 /// a US board, so a writer that leaves it out compiles, seeds the US
 /// position on a QWERTZ Mac and reds no behavioural suite.

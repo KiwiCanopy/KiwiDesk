@@ -93,7 +93,7 @@ extension KiwiCore {
     /// Stamps every window the carry WILL move on `displayUUID`
     /// as in flight at our own switch dispatch, before any
     /// notification (#1213, the argument on `inFlightWindow`).
-    /// `spaces` is the dispatching verb's own reading (profiles.md).
+    /// `spaces` is the dispatching verb's own reading (profiles-desktops.md).
     func stampStickyReachInFlight(
         forSwitchOn displayUUID: String,
         in spaces: [NativeSpace]
@@ -115,7 +115,7 @@ extension KiwiCore {
     }
 
     /// Convenience for a caller holding no topology — a verb, a
-    /// settle (the profiles.md snapshot-threading shape).
+    /// settle (the profiles-desktops.md snapshot-threading shape).
     func refreshStickyReach() {
         guard canDriveDesktops else { return }
         refreshStickyReach(spaces: NativeSpaces.allSpaces())

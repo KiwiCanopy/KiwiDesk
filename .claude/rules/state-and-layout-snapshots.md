@@ -89,7 +89,7 @@ family's shared rules and its index.
   4.0.0 capture can reach it and drops an unreadable slot alone
   (#2678, `PocketSnapshotCrossingTests`), and the snapshot's own
   `arrangement`, which every snapshot carries (#1646,
-  profiles.md), each window record's `app` and `title` — the
+  profiles-space-holds.md), each window record's `app` and `title` — the
   stable key a cross-session match reads (#1385) — and its
   `floating`, the stop-carried hand float (#1864) — and the
   snapshot's `frozenForLogout` mark, and its

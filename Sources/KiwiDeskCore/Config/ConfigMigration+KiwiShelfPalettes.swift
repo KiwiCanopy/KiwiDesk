@@ -7,7 +7,7 @@ import Foundation
 /// copy drops. Reaches `palettes.json` below format 2 and a
 /// bundle's inline palettes below the bundle's shelf format. The
 /// exported sidecar has no stamp, so its import runs
-/// `shelvedPaletteColors` in memory instead (profiles.md).
+/// `shelvedPaletteColors` in memory instead (profiles-files.md).
 extension ConfigMigration {
     /// The palette format this step introduced, spelled as
     /// history.

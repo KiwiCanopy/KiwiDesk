@@ -4,8 +4,8 @@ import Foundation
 /// a Settings Save (`commitDraft`) sets it before the pins are
 /// projected, and it stands only for the profile it was made for, on
 /// the setup it was made on. One store and one setter, on
-/// ProfileManager; profiles.md names who carries it and who clears
-/// it.
+/// ProfileManager; profiles-monitor-sets.md names who carries it
+/// and who clears it.
 extension KiwiCore {
     /// The override `profile` reads on the connected screens; nil for
     /// another profile or another setup.

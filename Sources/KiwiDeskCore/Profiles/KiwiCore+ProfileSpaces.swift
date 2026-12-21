@@ -15,7 +15,7 @@ extension KiwiCore {
     /// Files the live Spaces under the live arrangement — the
     /// saved profile `profiles.currentName` names, or the composed
     /// Standard (#1829) — so every verb that moves it files first
-    /// and moves second — profiles.md ▸ "Whose arrangement is
+    /// and moves second — profiles-adoption.md ▸ "Whose arrangement is
     /// live" (#1249). A session that has applied nothing files
     /// nothing.
     func recordLivePartitioning() {
@@ -215,7 +215,7 @@ extension KiwiCore {
     ///
     /// A window ALREADY in its remembered Space is left where it
     /// sits: the record is a membership, the live row the order
-    /// authority (#1387, profiles.md).
+    /// authority (#1387, profiles-adoption.md).
     ///
     /// A window in a held Space is placed like any other: the
     /// record outranks the hold, which keeps only what this

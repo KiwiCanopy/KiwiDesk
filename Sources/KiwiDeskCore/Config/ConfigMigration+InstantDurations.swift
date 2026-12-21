@@ -12,7 +12,7 @@ import Foundation
 /// `looks.json` and a bundle's inline copies of all of them.
 ///
 /// Gated by the format it introduced (`instantDurationFormats`), a
-/// meaning change's obligation (profiles.md).
+/// meaning change's obligation (profiles-migrations.md).
 extension ConfigMigration {
     /// One duration and the toggle that now says "instant".
     struct InstantDuration {
@@ -94,7 +94,7 @@ extension ConfigMigration {
 
     /// A look path that is new with the step: an older look's style
     /// map carries a reveal length but no switch, and its absence
-    /// meant "the reveal plays" (profiles.md, an absence is a
+    /// meant "the reveal plays" (profiles-migrations.md, an absence is a
     /// value), so a look that animates keeps animating over a
     /// profile the step turned off.
     static let lookRevealDuration = "animations.reveal_duration"

@@ -218,7 +218,7 @@ struct DesktopBindingIdentityTests {
     /// It also pins what the follow must NOT do: write back the
     /// live profile state `loadGuiConfig()` overlays. A Desktop
     /// switch is neither of the two ruled profile writes
-    /// (profiles.md), so the sidecar's own spaces survive it.
+    /// (profiles-writes.md), so the sidecar's own spaces survive it.
     @Test("the sidecar follows the re-key, and nothing else")
     func sidecarFollowsTheRekey() throws {
         defer { reset() }

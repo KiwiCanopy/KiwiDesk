@@ -233,7 +233,7 @@ extension KiwiCore {
         // user is, and AFTER the arms above activated the
         // arriving Space, since a ∞ window renders on the active
         // space and the carry follows the render. Threaded from
-        // the ONE snapshot (profiles.md); the settle is the net.
+        // the ONE snapshot (profiles-desktops.md); the settle is the net.
         refreshStickyReach(spaces: snapshot.spaces)
         // Filed AFTER the carry (#1215): a sweep run inside this
         // handler must still find the reach-departure arm open,

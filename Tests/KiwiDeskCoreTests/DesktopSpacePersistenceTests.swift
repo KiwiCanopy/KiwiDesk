@@ -14,7 +14,7 @@ import Testing
 /// numbering it is, so two arrangements collide on one entry.
 /// `virtualSpaces` accepts that in memory because a wrong answer
 /// heals at the next departure; persisted it never does
-/// (profiles.md).
+/// (profiles-desktops.md).
 @Suite("Per-Desktop Space persistence (#1230)", .serialized)
 struct DesktopSpacePersistenceTests {
     private let stamp = DesktopIdentity(raw: "STAMP-P")

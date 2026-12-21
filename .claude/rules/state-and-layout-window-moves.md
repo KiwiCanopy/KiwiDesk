@@ -62,7 +62,7 @@ family's shared rules and its index.
   Desktop's is REFUSED at the parse — the layout would carry
   the window back (#1010) — and a Space no screen owns yet (one
   not yet created: a live one is placed before anything reads
-  its screen, see profiles.md for #1994)
+  its screen, see profiles-screens.md for #1994)
   is accepted on ONE screen only: with more it has no settled
   screen (the layout falls back to the key window's, the
   placement resolve to the menu bar's — two readings, and

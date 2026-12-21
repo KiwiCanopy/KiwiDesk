@@ -5,7 +5,7 @@ import Testing
 /// pins, which reverts a `move_space_to_display`, so only a screen
 /// change, a profile apply, a config or Settings apply, a screen
 /// setup's claim, boot and the #634 reset may call it (#3578,
-/// profiles.md ▸ "A hand move holds through a door that changes no
+/// profiles-screens.md ▸ "A hand move holds through a door that changes no
 /// screen"). Every other door takes `resolveSpaceDisplays(of:)`.
 ///
 /// Pinned by count per file, so a site added or removed reds on
@@ -66,7 +66,8 @@ struct SpaceResolveCallerSeamTests {
             let unlisted =
                 "\(file) spells the total resolve \(count)× — a door "
                 + "that changes no screen takes resolveSpaceDisplays"
-                + "(of:); a ruled one owes profiles.md and an entry here"
+                + "(of:); a ruled one owes profiles-screens.md and an "
+                + "entry here"
             #expect(callers[file] == count, Comment(rawValue: unlisted))
         }
         for (file, expected) in callers {

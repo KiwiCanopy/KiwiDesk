@@ -38,7 +38,7 @@ public struct DesktopIdentity: Hashable, Sendable, Codable {
 /// **#1230 keys a Desktop's whole Space set by this**, so the
 /// stored spelling below is a stored value in that lane too —
 /// its crossing is #1147's to own. The obligations a second
-/// consumer takes on are `.claude/rules/profiles.md` ▸ "A
+/// consumer takes on are `.claude/rules/profiles-desktops.md` ▸ "A
 /// Desktop is keyed by its stamp, never by its number".
 public enum DesktopKey: Hashable, Sendable {
     case identity(DesktopIdentity)

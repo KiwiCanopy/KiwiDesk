@@ -6,7 +6,7 @@ import Foundation
 /// already carries (`GlassOverlayMigrationTests`). Absent, they
 /// would decode ON beside a shelf or panel the user set off, so
 /// the switch would open reading "differ" on a plain upgrade
-/// (profiles.md ▸ a stored value's ABSENCE is a value too).
+/// (profiles-migrations.md ▸ a stored value's ABSENCE is a value too).
 extension ConfigMigration {
     /// Spelled here rather than derived: a historical step keeps
     /// naming what it was written to name.
