@@ -33,25 +33,4 @@ extension StandardLayout {
         guard screens > 0 else { return 0 }
         return min(max(spaceScreens[space] ?? 0, 0), screens - 1)
     }
-
-    /// Spaces planned for positional screen in plan order.
-    public func spaces(
-        onScreen position: Int,
-        screens: Int
-    ) -> [SpaceID] {
-        plannedSpaces.filter {
-            screen(of: $0, screens: screens) == position
-        }
-    }
-
-    /// Mode of first space opening on positional screen index (`ScreenClass`).
-    public func openingMode(
-        onScreen position: Int,
-        screens: Int,
-        on shape: ScreenClass? = nil
-    ) -> LayoutMode? {
-        spaces(onScreen: position, screens: screens)
-            .first
-            .map { mode(of: $0, on: shape) }
-    }
 }
