@@ -49,7 +49,7 @@ struct ProfilePartitioning: Sendable {
     /// revert the user's own moves.
     ///
     /// `live` is `KiwiCore.liveArrangement`, read from the
-    /// adoption state — profiles.md ▸ "Whose arrangement is live"
+    /// adoption state — profiles-adoption.md ▸ "Whose arrangement is live"
     /// (#1249). A Standard is live as itself (#1829), so a
     /// Standard → profile apply is a switch like any other.
     func isSwitch(

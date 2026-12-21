@@ -12,7 +12,7 @@ import Testing
 /// stored: a further declarer sends the edit past the walk, and
 /// the envelope's re-parse compare then falls back to
 /// re-serializing the whole file — the Double drift the surgical
-/// path exists to avoid (profiles.md ▸ a textual edit by KEY
+/// path exists to avoid (profiles-migrations.md ▸ a textual edit by KEY
 /// owes the key a declarer census).
 @Suite("Config migration routing — the shelf crossing", .tags(.census))
 struct ConfigMigrationShelfRoutingTests {

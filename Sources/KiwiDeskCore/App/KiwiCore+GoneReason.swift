@@ -275,7 +275,7 @@ extension KiwiCore {
 
     /// The compositor's answer for a window that just left the
     /// AX list. `spaces` is the caller's one topology reading
-    /// (profiles.md). A Space the topology does not list reads
+    /// (profiles-desktops.md). A Space the topology does not list reads
     /// as unshown: the ledger's next census corrects a wrong
     /// `vanished`, while a wrong `closed` is never corrected.
     func gonePresence(

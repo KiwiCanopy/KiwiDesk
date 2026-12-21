@@ -56,12 +56,24 @@ family's shared rules and its index.
 
 - **A per-Space session store follows a Space's renumber and its
   end (#1655).** One keyed by `SpaceID` rekeys where a held Space
-  is renumbered (`moveMembers`) and forgets in the one Space drop,
+  is renumbered (`carryStores(of:to:for:)`, from `moveMembers`)
+  and forgets in the one Space drop,
   `forwardWindows(of:to:)`; the Space history's trails and the
   `LastSwitch` record beside them are the instances
   (`SpaceDropHookNeedleTests`); it carries to the origin's number
   where a held Space goes home (`refileHeldSpaces`), ahead of the
-  drop. A new Space-keyed stored
+  drop. A held Space's renumber and its go-home carry one list,
+  `carryStores(of:to:for:)` (#4137): a new per-Space session store
+  joins it, never one caller alone, and a setting the user made
+  there — sizes, the tiling toggle with the Desktop that owns it,
+  the stack flip — replaces what the target number held on every
+  Desktop, absence included, as does its Monocle hold where it has
+  one, while visits and remembered focus merge
+  (`SpaceStoreDoorParityTests`, `HeldSpaceHomecomingTests`).
+  A dropped Space's screen pin ends in `forwardWindows(of:to:)`
+  alone (#4138): no caller clears it by hand, or an apply keeps a
+  pruned temporary Space's pin (`DroppedSpacePinTests`).
+  A new Space-keyed stored
   property on `StateCoordinator`, `TilingEngine`, `KiwiCore` or
   `DesktopMemory` joins `SpaceStoreDoorParityTests`' register and
   answers each door or gives its reason there; one wrapped in a
@@ -85,7 +97,7 @@ family's shared rules and its index.
   `DesktopMemory.tilingToggles` every other Desktop's, swapped at
   each switch by the one `refileTilingToggles` and never at a
   screen move, so a Space moved to another screen keeps its
-  toggle; both rekey at `moveMembers` and forget at
+  toggle; both rekey at `carryStores(of:to:for:)` and forget at
   `forwardWindows(of:to:)`. It sits over the start-tiled value
   `tilingStart` mirrors in (the Space's `tiling.start_override`,
   else the profile's `tiling.start`, else the app-wide
@@ -96,7 +108,11 @@ family's shared rules and its index.
   ones gone. A hidden Space about to lose its tiling seeds its
   layout's slots as stash captures first, through the one
   `seedSlotsBeforeTilingOff`, or its parked windows have nothing
-  to return to. A reader that decides HOW a window is placed — the
+  to return to; a held Space going home whose number's tiling
+  goes off seeds the same way, and a parked window re-anchored to
+  another screen is seeded with its translated frame, never
+  written (`HeldSpaceHomecomingTests` ▸ `parkedWindowsComeAlong`).
+  A reader that decides HOW a window is placed — the
   layout input, the stash capture, every `EffectiveFloat.applies`
   mode arm, the maximize gates, the App Bar's visibility verdict
   and the drag's reorder gates — takes `placementMode`; a reader
@@ -161,7 +177,7 @@ family's shared rules and its index.
   Desktop's native id (#2771)** — it copies nothing from the
   compositor — but only as session state, read through one door
   every reader takes as a required argument, rekeyed at
-  `moveMembers` and forgotten at `forwardWindows(of:to:)` like any
+  `carryStores(of:to:for:)` and forgotten at `forwardWindows(of:to:)` like any
   per-Space session store; `stackFlips` and the session sizes
   (#2921) are the instances — a store also keyed by arrangement
   files under the one `sizingOwner(of:)` (a held Space's origin,
@@ -185,8 +201,9 @@ family's shared rules and its index.
   which arrangement that store is filing FOR** — a saved profile
   or a composed Standard (#1829) — rather than reading or adding
   a second answer beside it. The obligations that fall on moving that name
-  are [profiles.md](profiles.md) ▸ "Whose arrangement is live",
-  which is where they load: this file's `paths:` do not reach
+  are [profiles-adoption.md](profiles-adoption.md) ▸ "Whose
+  arrangement is live", which is where they load: this file's
+  `paths:` do not reach
   `Sources/KiwiDeskCore/Profiles/**`, where every toucher lives.
 - **A profile's record beats where a window departed from
   (#1248).** The remembered Space answers ONCE across every

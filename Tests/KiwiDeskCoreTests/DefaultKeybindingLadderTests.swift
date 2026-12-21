@@ -19,7 +19,7 @@ struct DefaultKeybindingLadderTests {
 
     /// The ruled related variants: an unshifted row → its `⇧` twin,
     /// which reverses it or acts on the same subject. A new pair is
-    /// a ruling (profiles.md ▸ seeded keymap), its reason beside it.
+    /// a ruling (profiles-keymap.md ▸ seeded keymap), its reason beside it.
     private static let relatedVariants:
         [String: (shifted: String, why: String)] = [
             "KiwiDesk.focus_space_back()": (

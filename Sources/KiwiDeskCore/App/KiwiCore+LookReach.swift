@@ -3,7 +3,7 @@ import Foundation
 /// The Shared look switch's writes (#1752, #2820): which profiles
 /// follow the shared look. A Settings Save commits them through the
 /// one `saveLookReach`, the look's sibling of `saveRuleReach`, with
-/// that door's obligations (profiles.md ▸ A Settings Save may write
+/// that door's obligations (profiles-writes.md ▸ A Settings Save may write
 /// OTHER profiles' files).
 extension KiwiCore {
     /// Whether each stored profile follows the shared look —

@@ -4,7 +4,7 @@ import Testing
 @testable import KiwiDeskCore
 
 /// The order half of a profile restore (#1387): the record is a
-/// membership, the live row the order authority — profiles.md ▸
+/// membership, the live row the order authority — profiles-adoption.md ▸
 /// "Whose arrangement is live". Split from
 /// `ProfilePartitioningTests`, which holds the membership.
 @Suite("A profile restore keeps the live order (#1387)", .serialized)

@@ -7,7 +7,7 @@ import Testing
 /// map is config, as `gap.override` is: it comes back with the
 /// arrangement that declared the Space. The renumber clause holds
 /// because an apply replaces the settings wholesale, so a rekey in
-/// `moveMembers` would not red it (guard-prover, 2026-10-19); what
+/// `carryStores` would not red it (guard-prover, 2026-10-19); what
 /// this pins is that neither number shows the value while held and
 /// that going home brings both maps back.
 @MainActor

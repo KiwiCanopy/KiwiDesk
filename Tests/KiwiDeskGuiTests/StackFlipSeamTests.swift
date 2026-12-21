@@ -189,7 +189,7 @@ struct StackFlipSeamTests {
         )
         let move = try #require(
             SourceScan.declarationBody(
-                after: "private func moveMembers(",
+                after: "private func carryStores(",
                 in: held
             )
         )

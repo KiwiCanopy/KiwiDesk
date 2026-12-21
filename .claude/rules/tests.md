@@ -20,6 +20,9 @@ bite large test PRs:
   A fixture needing a topology the host lacks feeds fake screens
   through `ScreenList.override`; a fake answers its display
   number and name, never a frame (#4005, `MinSizeFitTests`).
+  A fixture driving a reader `VisibleBoundsRoutingTests.allowed` exempts
+  also gives its fakes `frame` and `visibleFrame`: AppKit traps on an
+  undrawn screen's (#4137, `HeldSpaceHomecomingTests`).
   `makeTestModel()` seeds its draft's Spaces from those host
   screens, and a display upserted after it re-seeds nothing, so a
   fixture that reasons about the Space list pins `config.spaces`
@@ -526,7 +529,7 @@ bite large test PRs:
   see [config-vocabulary.md](config-vocabulary.md)).
 - A renamed stored value owes a one-shot migration and a test
   that reds without it, at every reader of that file shape — see
-  [profiles.md](profiles.md).
+  [profiles-migrations.md](profiles-migrations.md).
 - Mirrored field lists need a forget-proof parity test — see
   [parity-tests.md](parity-tests.md).
 

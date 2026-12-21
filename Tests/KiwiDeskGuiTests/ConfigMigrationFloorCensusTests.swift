@@ -9,7 +9,7 @@ import Testing
 /// never reaches the files it exists to rescue (#1020). A backstop
 /// for one spelling of that defect only — a floor EQUAL to an
 /// un-bumped format is just as dead and passes here, which is why
-/// profiles.md owes every step a test through `migrated`.
+/// profiles-files.md owes every step a test through `migrated`.
 ///
 /// Reads the `static let` floors of `ConfigMigration+*.swift` and
 /// the `MachineConfig.moves` table. A floor's shape is its name's

@@ -73,14 +73,14 @@ extension KiwiCore {
             .filter { !$0.value.isEmpty }
     }
 
-    /// A renumbered Space keeps its flips (`moveMembers`, #1655).
+    /// A renumbered Space keeps its flips (`carryStores`, #1655),
+    /// replacing the target's (#4137).
     func rekeyStackFlips(_ old: SpaceID, to new: SpaceID) {
         desktopMemory.stackFlips = desktopMemory.stackFlips.mapValues {
             var flips = $0
-            if let side = flips.removeValue(forKey: old) {
-                flips[new] = side
-            }
+            flips[new] = flips.removeValue(forKey: old)
             return flips
         }
+        .filter { !$0.value.isEmpty }
     }
 }

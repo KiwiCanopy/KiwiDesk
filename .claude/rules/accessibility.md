@@ -762,7 +762,7 @@ editing AX code:
   bridge-driven switch (TextEdit, device 2026-09-02), so
   `switchDesktop` stamps every window the carry will move — the
   switched screen's, by #445's render screen, read off the verb's
-  own topology and never re-read (profiles.md) — behind the
+  own topology and never re-read (profiles-desktops.md) — behind the
   accepted set, and only there (`StickyReachDispatchStampTests`,
   `StickyReachDispatchSeamTests`).
   The refusal keeps the STATE AND THE REGISTRATION — the dead

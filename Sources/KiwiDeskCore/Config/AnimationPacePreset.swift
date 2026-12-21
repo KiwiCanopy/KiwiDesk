@@ -28,7 +28,7 @@ public enum AnimationPacePreset: String, CaseIterable, Sendable {
 
     /// Medium's table: the shipped lengths, which the app-wide
     /// defaults and the window engine's stored ones read. Retuning it
-    /// moves six stored defaults and owes profiles.md's crossing
+    /// moves six stored defaults and owes profiles-migrations.md's crossing
     /// question (#1369, #1359).
     public static let shipped = table(window: 200)
 

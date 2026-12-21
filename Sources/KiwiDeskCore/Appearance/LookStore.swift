@@ -134,7 +134,7 @@ public final class LookStore {
     /// Imports a look file, admitted (`ShelfLook.admitted`), with
     /// its credit. A file below the current format crosses in memory
     /// through `ConfigMigration.lookExportSteps`, since the file is
-    /// never rewritten (profiles.md); a newer one is refused.
+    /// never rewritten (profiles-looks.md); a newer one is refused.
     public func importLook(from url: URL) throws -> ShelfLook {
         guard let data = try? Data(contentsOf: url) else {
             throw StoreError.invalidFile

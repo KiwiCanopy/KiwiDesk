@@ -328,7 +328,7 @@ extension KiwiCore {
                 (try? NewerFormatOnDisk.refuseProfile(url)) != nil
             else { continue }
             // Migrated first: a step that rewrites a stripped key
-            // (#3236's 0) reads it before the strip (profiles.md).
+            // (#3236's 0) reads it before the strip (profiles-migrations.md).
             let data = MigrationBackup.migrateInPlace(
                 raw,
                 at: url,
