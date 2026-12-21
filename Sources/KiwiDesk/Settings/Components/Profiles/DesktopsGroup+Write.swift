@@ -11,7 +11,7 @@ extension DesktopsGroup {
     func options(_ slot: BindingSlot) -> [String] {
         switch slot {
         case .count(let count, _):
-            return model.profileSummaries.filter {
+            return model.profiles.summaries.filter {
                 DesktopBindingRefusal.of(
                     profileCounts: $0.counts,
                     connected: count

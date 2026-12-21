@@ -5,28 +5,28 @@ import SwiftUI
 extension SettingsModel {
     /// Re-reads the live auto-start status from LaunchServices / launchctl.
     func refreshAutoStart() {
-        guard !autoStartBusy else { return }
+        guard !autoStart.busy else { return }
         Task {
             let status = await readAutoStart()
-            autoStart = status
-            autoStartLoaded = true
+            autoStart.status = status
+            autoStart.loaded = true
         }
     }
 
     /// Sets login item enabled state (#1071, #342).
     func setLoginItem(_ enabled: Bool, reduceMotion: Bool) {
-        guard autoStart.level != .atLoginWithAutoRestart else {
+        guard autoStart.status.level != .atLoginWithAutoRestart else {
             return
         }
-        guard enabled != autoStart.level.opensAtLogin else {
+        guard enabled != autoStart.status.level.opensAtLogin else {
             return
         }
-        autoStartBusy = true
+        autoStart.busy = true
         Task {
             let result = await writeLoginItem(enabled)
-            autoStart = result
-            autoStartLoaded = true
-            autoStartBusy = false
+            autoStart.status = result
+            autoStart.loaded = true
+            autoStart.busy = false
             // Core refused an unstable copy: nothing was applied.
             guard result.registerable else { return }  // #2094
             flashAutoStart(
@@ -44,23 +44,18 @@ extension SettingsModel {
         autoStartFlashToken += 1
         let token = autoStartFlashToken
         let fade: Animation? = reduceMotion ? nil : .default
-        withAnimation(fade) { autoStartApplied = level }
+        withAnimation(fade) { autoStart.applied = level }
         Task {
             try? await Task.sleep(for: .seconds(2.5))
             guard autoStartFlashToken == token else { return }
-            withAnimation(fade) { autoStartApplied = nil }
+            withAnimation(fade) { autoStart.applied = nil }
         }
-    }
-
-    /// True while initial status read or a write is in flight.
-    var autoStartLoading: Bool {
-        !autoStartLoaded || autoStartBusy
     }
 
     /// Gate resolver for General section auto-start rows.
     var generalGates: GeneralGates {
         GeneralGates(
-            autoStart: autoStart,
+            autoStart: autoStart.status,
             autoInstall: updater.autoInstall.unavailable,
             guiManaged: guiManaged
         )

@@ -61,6 +61,8 @@ struct ExecTestsGateLockLog {
         #expect(acquire[4] == "tree=repo")
         #expect(release[4] == "tree=repo")
         #expect(seconds("wait", in: acquire.last) != nil, "\(acquire)")
+        // The default wait, pinned: #4140 judged it on this log.
+        #expect(seconds("limit", in: acquire[5]) == 7200, "\(acquire)")
         let hold = try #require(seconds("hold", in: release.last))
         #expect(hold >= 1)
         #expect(!turns.joined().contains { $0.contains("secret") })
@@ -86,6 +88,7 @@ struct ExecTestsGateLockLog {
         let turns = turns(desk)
         try #require(turns.count == 1, "\(turns)")
         #expect(turns[0][1] == "giveup")
+        #expect(seconds("limit", in: turns[0][5]) == 1, "\(turns)")
         let wait = try #require(seconds("wait", in: turns[0].last))
         #expect(wait >= 1)
     }

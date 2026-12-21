@@ -60,13 +60,13 @@ struct LoginItemSeamTests {
                 requiresApproval: false
             )
         }
-        model.autoStart = Self.status
-        model.autoStartLoaded = true
+        model.autoStart.status = Self.status
+        model.autoStart.loaded = true
         model.setLoginItem(true, reduceMotion: true)
-        #expect(model.autoStartBusy)
-        #expect(await pollUntil { !model.autoStartBusy })
+        #expect(model.autoStart.busy)
+        #expect(await pollUntil { !model.autoStart.busy })
         #expect(written == [true])
-        #expect(model.autoStart.level == .atLogin)
+        #expect(model.autoStart.status.level == .atLogin)
     }
 
     @MainActor
@@ -83,9 +83,9 @@ struct LoginItemSeamTests {
             )
         }
         model.refreshAutoStart()
-        #expect(await pollUntil { model.autoStartLoaded })
+        #expect(await pollUntil { model.autoStart.loaded })
         #expect(reads == 1)
-        #expect(model.autoStart.level == .atLoginWithAutoRestart)
+        #expect(model.autoStart.status.level == .atLoginWithAutoRestart)
     }
 
     @Test("every live touch is spelled only where allowed")

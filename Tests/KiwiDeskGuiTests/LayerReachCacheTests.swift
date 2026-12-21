@@ -122,7 +122,7 @@ struct LayerReachCacheTests {
     func orderMovesTheMemo() throws {
         let model = try makeModel()
         let before = try #require(model.layerReach(layer))
-        model.profileSummaries.reverse()
+        model.profiles.summaries.reverse()
         let after = try #require(model.layerReach(layer))
         #expect(after.profiles != before.profiles)
         #expect(after == uncached(model))
@@ -161,10 +161,10 @@ struct LayerReachCacheTests {
         let loaded = try #require(model.activeProfile)
         model.target = .storedProfile("Home")
         let (first, rest) = (
-            model.profileSummaries.filter { $0.name == loaded },
-            model.profileSummaries.filter { $0.name != loaded }
+            model.profiles.summaries.filter { $0.name == loaded },
+            model.profiles.summaries.filter { $0.name != loaded }
         )
-        model.profileSummaries = first + rest
+        model.profiles.summaries = first + rest
         let order = model.profileMenuOrder
         let before = try #require(model.layerReach(layer))
         model.activeProfile = nil

@@ -38,7 +38,7 @@ struct ScreenEdgeRowsTests {
         // rather than the main one is told apart.
         core.state.workspaces.upsertDisplay(dell)
         core.state.workspaces.upsertDisplay(main)
-        model.profileSummaries = [
+        model.profiles.summaries = [
             ProfileSummary(
                 name: "Desk",
                 profileID: .legacy(name: "Desk"),
@@ -79,7 +79,7 @@ struct ScreenEdgeRowsTests {
     private func oneScreenModel() -> SettingsModel {
         let model = model()
         model.core.state.workspaces.removeDisplay(dell.id)
-        model.profileSummaries = [
+        model.profiles.summaries = [
             ProfileSummary(
                 name: "Desk",
                 profileID: .legacy(name: "Desk"),
@@ -129,7 +129,7 @@ struct ScreenEdgeRowsTests {
                 frame: CGRect(x: 4288, y: 0, width: 2560, height: 1440)
             )
         )
-        model.profileSummaries = [
+        model.profiles.summaries = [
             ProfileSummary(
                 name: "Desk",
                 profileID: .legacy(name: "Desk"),

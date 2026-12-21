@@ -10,7 +10,7 @@ import Testing
 /// change, and both were #789's own arguments surviving on a second
 /// surface:
 ///
-/// - it sliced **raw** `profileSummaries`, which is
+/// - it sliced **raw** `profiles.summaries`, which is
 ///   `allProfiles()`'s unordered read, while every other consumer
 ///   takes `ProfilesFamilyRows.orderedProfiles` — so the card could
 ///   hide the live-matching profile behind a "+N" and show three

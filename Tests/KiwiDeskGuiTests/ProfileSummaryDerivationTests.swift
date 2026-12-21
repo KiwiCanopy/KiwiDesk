@@ -77,7 +77,7 @@ struct ProfileSummaryDerivationTests {
         _ model: SettingsModel,
         _ name: String
     ) -> ProfileSummary? {
-        model.profileSummaries.first { $0.name == name }
+        model.profiles.summaries.first { $0.name == name }
     }
 
     /// The whole point of the key: a profile saved for as many
@@ -180,7 +180,7 @@ struct ProfileSummaryDerivationTests {
         model.reload()
 
         let ordered = ProfilesFamilyRows.orderedProfiles(
-            model.profileSummaries
+            model.profiles.summaries
         )
         // "Away" is count-matching, "Solo" is not — so Away
         // leads despite sorting later by both name and count.

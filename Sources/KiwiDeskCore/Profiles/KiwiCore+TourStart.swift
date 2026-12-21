@@ -96,11 +96,9 @@ extension KiwiCore {
         }
         if let left, left != profiles.currentName {
             let deleted = execute("delete_profile", args: [.string(left)])
+            // `execute` logged why (#4003).
             if !deleted.isSuccess {
-                onLog(
-                    "tour: the replaced copy \(left) stays: "
-                        + (deleted.error ?? deleted.status)
-                )
+                onLog("tour: the replaced copy \(left) stays")
             }
         }
         return made

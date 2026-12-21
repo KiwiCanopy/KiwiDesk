@@ -50,7 +50,7 @@ struct ProfilesSection: View {
                     + "unless a Desktop is bound to another."
             )
         ) {
-            if orderedSummaries.isEmpty && model.brokenProfiles.isEmpty {
+            if orderedSummaries.isEmpty && model.profiles.broken.isEmpty {
                 Text(noProfilesCaption)
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -65,7 +65,7 @@ struct ProfilesSection: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 2)
             }
-            if !model.brokenProfiles.isEmpty {
+            if !model.profiles.broken.isEmpty {
                 brokenGroup
             }
         }
@@ -97,7 +97,7 @@ struct ProfilesSection: View {
     /// The user's own profiles in display order; the Starter has
     /// its own card (#3644 ▸ Profiles page split ruling 1).
     var orderedSummaries: [ProfileSummary] {
-        ProfilesFamilyRows.ownProfiles(model.profileSummaries)
+        ProfilesFamilyRows.ownProfiles(model.profiles.summaries)
     }
 
     /// Next focus target when deleting `name` (`DeletionFocus`).

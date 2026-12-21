@@ -48,6 +48,14 @@ reply returns nothing on success, so test the message to tell a
 refusal from it. A misspelled or retired name returns nothing; its
 hint goes to the log and Config Issues, as above.
 
+:::unreleased
+A refused query — a `get_*`, `list_*`, `current_*` or `explain_*`
+call, `help` or `version` — is not logged: only the script that
+asked gets its message. A refused
+command run from the menu bar, Settings or the CLI is logged the
+same way as one from Lua.
+:::
+
 ## Settings app vs init.lua
 
 The Settings app stores its settings in
