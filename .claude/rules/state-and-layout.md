@@ -116,6 +116,11 @@ row its doors fall under, and add the file to each sibling's
   connected screen — the whole input
   `layoutBounds(from:mode:on:pocketAtRest:)` reads — unchanged (#1524, #1948,
   `BarReserveCoreTests` ▸ `unchangedReservationSkipsTheRetile`).
+  A setter that moves no window dispatches outside
+  `layoutCommand`'s trailer, which is for setters that change
+  placement, since its pass probes past learned size bounds
+  (#4003). Nothing scans for one left on the trailer: a new one
+  joins `CommandTrailerTests`' arguments by hand.
   Event-driven retiles stay on the `.event` default so
   echo lag can't wobble windows. Profile applies classify
   themselves: see [profiles.md](profiles.md). **A Space or
