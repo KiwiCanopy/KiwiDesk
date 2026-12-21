@@ -244,7 +244,7 @@ struct ShelfRevealPerBarTests {
         settings.spaceBarStyle.visibility = space
         settings.monocle.appBar.visibility = app
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         return (core, display.id)
     }
@@ -257,7 +257,6 @@ struct ShelfRevealPerBarTests {
         let (core, display) = try #require(
             makeCore(space: .hidden, app: .hidden)
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let shelf = ShelfManager.Key(
             placement: PlacementID(display: display, area: 0),
             edge: .top
@@ -288,7 +287,6 @@ struct ShelfRevealPerBarTests {
     )
     func shortcutNamesOneBar() throws {
         let (core, _) = try #require(makeCore(space: .hidden, app: .hidden))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         #expect(core.execute("app_bar.toggle_reveal", args: []).isSuccess)
         #expect(!core.appBars.shownStrips.isEmpty)
         #expect(core.spaceBars.shownStrips.isEmpty)
@@ -303,7 +301,6 @@ struct ShelfRevealPerBarTests {
     )
     func alwaysRefuses() throws {
         let (core, _) = try #require(makeCore(space: .always, app: .hidden))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let before = core.tiler.settings
         // The refusal names its reason: an `always` bar has no target
         // either, so a bare failure would not tell the gate apart.
@@ -323,7 +320,6 @@ struct ShelfRevealPerBarTests {
     )
     func autoBesideAlwaysRefuses() throws {
         let (core, _) = try #require(makeCore(space: .auto, app: .always))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         // It reads `always` on the edge: shown, and no target.
         #expect(!core.spaceBars.shownStrips.isEmpty)
         let refused = core.execute("space_bar.toggle_reveal", args: [])

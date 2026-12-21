@@ -30,7 +30,7 @@ struct PocketHandleFlushTests {
         settings.kiwishelf.handleThickness = 4
         settings.kiwishelf.outerMargin = 4
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         pinRevealLength()
         core.updateBars()
         return (core, display)
@@ -51,7 +51,6 @@ struct PocketHandleFlushTests {
         arguments: [AppBarEdge.top, .bottom, .left, .right]
     )
     func tabMatchesTheBarHandle(edge: AppBarEdge) throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, display) = try core(edge: edge)
         let key = ShelfRevealer.Key(
             shelf: ShelfManager.Key(

@@ -201,8 +201,7 @@ struct UnsolicitedResizeTests {
         core.tiler.settings.spaceBarStyle.visibility = .always
         core.tiler.settings.barEdge = .top
         core.tiler.settings.kiwishelf.thickness = 40
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         let strip = try #require(core.spaceBars.shownStrips.first?.1)
         var log: [String] = []

@@ -36,7 +36,7 @@ struct SpaceBarLayerRefreshTests {
         core.tiler.settings.spaceBarStyle.visibility = .always
         core.tiler.settings.barEdge = .top
         core.tiler.settings.kiwishelf.thickness = 40
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         LiquidGlassGate.override = { false }
         core.updateBars()
         return core
@@ -55,7 +55,6 @@ struct SpaceBarLayerRefreshTests {
         .enabled(if: NSScreen.main != nil)
     )
     func switchLeadsTheRun() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let core = try #require(makeBarredCore())
         let before = identities(core)
         try #require(!before.isEmpty, "no bar painted")
@@ -76,7 +75,6 @@ struct SpaceBarLayerRefreshTests {
         .enabled(if: NSScreen.main != nil)
     )
     func noSpacesNoBar() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let core = try #require(makeBarredCore(resolvingSpaces: false))
         try #require(core.spaceBars.shownDisplays.isEmpty)
         core.keys.defineLayer("resize", bindings: [:])

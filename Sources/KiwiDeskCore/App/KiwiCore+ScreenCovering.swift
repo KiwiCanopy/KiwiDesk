@@ -109,7 +109,6 @@ extension KiwiCore {
             }
         #endif
         return NativeSpaces.currentSpaceIsUser(
-            display: display,
             uuid: desktopMemory.readDisplayUUID(display),
             filed: desktopMemory.shownUserSpaces,
             live: desktopMemory.liveSpaceIsUser

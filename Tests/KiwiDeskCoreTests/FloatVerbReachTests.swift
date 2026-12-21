@@ -47,7 +47,7 @@ struct FloatVerbReachTests {
         core.tiler.settings.barEdge = edge
         core.tiler.settings.kiwishelf.thickness = 40
         core.tiler.settings.animations.onWindowResize = false
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         return core
     }
@@ -83,7 +83,6 @@ struct FloatVerbReachTests {
         let core = try #require(
             makeBarredCore(edge: .bottom, frame: middle(screen))
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let bar = try strip(core, edge: .bottom)
 
         core.execute("move_floating", args: [.string("y"), .number(5000)])
@@ -107,7 +106,6 @@ struct FloatVerbReachTests {
         let core = try #require(
             makeBarredCore(edge: .top, frame: middle(screen))
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let bar = try strip(core, edge: .top)
 
         core.execute("move_floating", args: [.string("y"), .number(-5000)])
@@ -127,7 +125,6 @@ struct FloatVerbReachTests {
         let core = try #require(
             makeBarredCore(edge: .right, frame: middle(screen))
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let bar = try strip(core, edge: .right)
 
         core.execute("resize", args: [.string("x"), .number(5000)])

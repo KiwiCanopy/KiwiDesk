@@ -31,7 +31,6 @@ extension FullscreenStandDownTests {
         .enabled(if: NSScreen.main != nil)
     )
     func chipClickNamesNothing() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, box, _) = try #require(
             makeSpaceCueCore(spaceBar: true)
         )
@@ -48,7 +47,6 @@ extension FullscreenStandDownTests {
         .enabled(if: NSScreen.main != nil)
     )
     func glyphPickNamesNothing() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, box, window) = try #require(coreWithWindowOn2())
         core.spaceBars.glyphActions.pick(
             SpaceBarGlyphPick(
@@ -69,7 +67,6 @@ extension FullscreenStandDownTests {
         .enabled(if: NSScreen.main != nil)
     )
     func rowPickNamesNothing() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, box, window) = try #require(coreWithWindowOn2())
         core.shelves.peek.pick(window, "2")
         #expect(core.state.workspaces.activeSpace == "2")
@@ -87,7 +84,6 @@ extension FullscreenStandDownTests {
         .enabled(if: NSScreen.main != nil)
     )
     func chipClickSlides() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, _, _) = try #require(
             makeSpaceCueCore(transition: .slide, spaceBar: true)
         )
@@ -105,7 +101,6 @@ extension FullscreenStandDownTests {
         .enabled(if: NSScreen.main != nil)
     )
     func chipClickUnderReduceMotion() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, box, _) = try #require(
             makeSpaceCueCore(transition: .slide, spaceBar: true)
         )

@@ -55,7 +55,7 @@ struct ShelfDriverTests {
         settings.barEdge = .top
         settings.kiwishelf.thickness = 40
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         return core
     }
@@ -66,7 +66,6 @@ struct ShelfDriverTests {
     )
     func bothBarsShareTheStrip() throws {
         let core = try #require(makeShelfCore())
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let space = try #require(core.spaceBars.shownStrips.first)
         let app = try #require(core.appBars.shownStrips.first)
         let screen = try #require(NSScreen.screens.first)
@@ -97,7 +96,6 @@ struct ShelfDriverTests {
         let shared = try #require(makeShelfCore())
         #expect(!shared.spaceBars.showsTitle(of: Self.window))
         let alone = try #require(makeShelfCore(appBar: false))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         #expect(alone.spaceBars.showsTitle(of: Self.window))
         // Alone, the Space Bar spans the whole strip.
         let strip = try #require(alone.spaceBars.shownStrips.first)
@@ -111,7 +109,6 @@ struct ShelfDriverTests {
     )
     func layoutSwitchReflowsNothing() throws {
         let core = try #require(makeShelfCore())
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let space = try #require(
             core.state.workspaces.space(of: Self.window)
         )

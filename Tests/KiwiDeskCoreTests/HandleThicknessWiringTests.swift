@@ -28,7 +28,7 @@ struct HandleThicknessWiringTests {
         settings.kiwishelf.pocketVisibility = .auto
         settings.kiwishelf.handleThickness = thickness
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         pinRevealLength()
         core.updateBars()
         return (core, display)
@@ -36,7 +36,6 @@ struct HandleThicknessWiringTests {
 
     @Test("an Auto bar's handle is the shelf's depth", arguments: [2, 4])
     func barHandle(thickness: Int) throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, display) = try core(thickness: CGFloat(thickness))
         let key = ShelfRevealer.Key(
             shelf: ShelfManager.Key(
@@ -53,7 +52,6 @@ struct HandleThicknessWiringTests {
 
     @Test("the Pocket handle rests on the shelf's depth")
     func pocketHandle() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (thin, a) = try core(thickness: 2)
         let (thick, b) = try core(thickness: 6)
         let rest = { (core: KiwiCore, display: Display) in
@@ -69,7 +67,6 @@ struct HandleThicknessWiringTests {
     /// 6 pt than at 2.
     @Test("a landing on the risen pocket clears the shelf's tab")
     func landingClearsTheTab() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (thin, a) = try core(thickness: 2)
         let (thick, b) = try core(thickness: 6)
         let low = try #require(thin.pocketLanding(on: a.id))

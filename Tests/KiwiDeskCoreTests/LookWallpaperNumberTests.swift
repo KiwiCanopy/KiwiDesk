@@ -209,6 +209,35 @@ struct LookWallpaperNumberTests {
         #expect(read.wallpaper == .all(desk.pictures[1]))
     }
 
+    /// The verdict's own chain, no per-core answer pinned: the filed
+    /// reading wins, and the live read answers where none was filed
+    /// (#2937).
+    @Test(
+        "the filed verdict, else the live read, decides a full screen",
+        arguments: [
+            (["UUID-1": false], true, true),
+            ([:], false, true),
+            (["UUID-1": true], false, false),
+        ]
+    )
+    func verdictChainDecides(
+        filed: [String: Bool],
+        live: Bool,
+        fullScreen: Bool
+    ) async throws {
+        let desk = try Desk()
+        try desk.save("Work", "A", "B", "C")
+        desk.connect(["B"])
+        desk.core.desktopMemory.readDisplayUUID = { _ in "UUID-1" }
+        desk.core.desktopMemory.shownUserSpaces = filed
+        desk.core.desktopMemory.liveSpaceIsUser = { _ in live }
+        let read = await desk.core.readCurrentWallpaper(
+            keeping: desk.wallpaper,
+            for: "Dusk"
+        )
+        #expect((read.outcomes[1] == .fullScreenSpace) == fullScreen)
+    }
+
     @Test("a dropped last picture keeps its number")
     func lastNumberIsKept() {
         #expect(

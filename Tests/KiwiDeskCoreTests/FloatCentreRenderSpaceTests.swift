@@ -60,7 +60,7 @@ struct FloatCentreRenderSpaceTests {
         settings.borderStyle.enabled = true
         settings.borderStyle.width = 4
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         return core
     }
 
@@ -87,7 +87,6 @@ struct FloatCentreRenderSpaceTests {
         .enabled(if: NSScreen.main != nil)
     )
     func traveler() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         var frames: [WindowID: CGRect] = [:]
         let frame = CGRect(x: 10, y: 200, width: 300, height: 200)
         let core = try #require(makeCore(frame: frame) { frames[$0] = $1 })
@@ -105,7 +104,6 @@ struct FloatCentreRenderSpaceTests {
         .enabled(if: NSScreen.main != nil)
     )
     func travelerClamp() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         var frames: [WindowID: CGRect] = [:]
         let frame = CGRect(x: 10, y: 60, width: 300, height: 9000)
         let core = try #require(makeCore(frame: frame) { frames[$0] = $1 })
@@ -122,7 +120,6 @@ struct FloatCentreRenderSpaceTests {
         .enabled(if: NSScreen.main != nil)
     )
     func bottomBarKeepsTheTop() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         var frames: [WindowID: CGRect] = [:]
         let frame = CGRect(x: 10, y: 60, width: 300, height: 9000)
         let core = try #require(
@@ -139,7 +136,6 @@ struct FloatCentreRenderSpaceTests {
         .enabled(if: NSScreen.main != nil)
     )
     func pocketWindow() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         var frames: [WindowID: CGRect] = [:]
         let frame = CGRect(x: 10, y: 200, width: 300, height: 200)
         let core = try #require(makeCore(frame: frame) { frames[$0] = $1 })

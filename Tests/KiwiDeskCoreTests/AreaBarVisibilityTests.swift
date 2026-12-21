@@ -173,8 +173,7 @@ struct AreaBarVisibilityTests {
             rightKey.description: .hidden
         ]
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         let shown = core.spaceBars.overlaysForTesting.filter {
             $0.value.isVisible

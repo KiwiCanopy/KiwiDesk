@@ -4,16 +4,13 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// The plate reads the pick for the switch's input (#2971). An
-/// extension of this suite, not a second one: every case holds the
-/// process-global `currentSpaceIsUserOverride`.
+/// The plate reads the pick for the switch's input (#2971).
 extension FullscreenStandDownTests {
     @Test(
         "the plate follows the scroll step's own pick",
         .enabled(if: NSScreen.main != nil)
     )
     func scrollCueFollowsItsPick() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, box, display) = try #require(
             makeSpaceCueCore(transition: .none)
         )
@@ -44,7 +41,6 @@ extension FullscreenStandDownTests {
         .enabled(if: NSScreen.main != nil)
     )
     func reduceMotionWinsOnTheScrollStep() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, box, display) = try #require(
             makeSpaceCueCore(transition: .none)
         )

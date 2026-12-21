@@ -45,7 +45,7 @@ struct MaximizeFloatBarReturnTests {
         core.tiler.settings.kiwishelf.thickness = 40
         core.tiler.settings.animations.onStateChange = false
         core.tiler.settings.animations.onWindowResize = false
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         return core
     }
@@ -84,7 +84,6 @@ struct MaximizeFloatBarReturnTests {
         let screen = try #require(NSScreen.screens.first)
         let start = start(on: screen)
         let core = try #require(makeBarredCore(frame: start))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         try #require(
             core.spaceBars.shownStrips.first != nil,
             "no bar painted — the clause would pass vacuously"
@@ -100,7 +99,6 @@ struct MaximizeFloatBarReturnTests {
         let screen = try #require(NSScreen.screens.first)
         let start = start(on: screen)
         let core = try #require(makeBarredCore(frame: start))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         try #require(
             core.spaceBars.shownStrips.first != nil,
             "no bar painted — the clause would pass vacuously"
@@ -116,7 +114,6 @@ struct MaximizeFloatBarReturnTests {
         let screen = try #require(NSScreen.screens.first)
         let start = start(on: screen)
         let core = try #require(makeBarredCore(frame: start))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         try #require(
             core.spaceBars.shownStrips.first != nil,
             "no bar painted — the clause would pass vacuously"

@@ -49,7 +49,7 @@ struct FloatNeverResizedTests {
         core.tiler.settings.spaceBarStyle.visibility = .always
         core.tiler.settings.barEdge = edge
         core.tiler.settings.kiwishelf.thickness = 40
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         return core
     }
@@ -92,7 +92,6 @@ struct FloatNeverResizedTests {
         let core = try #require(
             makeBarredCore(edge: .bottom, frame: frame)
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let strip = try reservedStrip(core, edge: .bottom)
         #expect(frame.maxY > strip.minY)
 
@@ -119,7 +118,6 @@ struct FloatNeverResizedTests {
         let core = try #require(
             makeBarredCore(edge: .top, frame: frame)
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let strip = try reservedStrip(core, edge: .top)
 
         core.clampFloatsClearOfBars()
@@ -149,7 +147,6 @@ struct FloatNeverResizedTests {
         let core = try #require(
             makeBarredCore(edge: .top, frame: under)
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let strip = try reservedStrip(core, edge: .top)
         let sent = under.offsetBy(dx: 200, dy: strip.maxY + 200)
         core.tiler.applyFrame(
@@ -183,7 +180,6 @@ struct FloatNeverResizedTests {
             let core = try #require(
                 makeBarredCore(edge: edge, frame: frame)
             )
-            defer { NativeSpaces.currentSpaceIsUserOverride = nil }
             let strip = try reservedStrip(core, edge: edge)
             #expect(frame.intersects(strip))
 
@@ -206,7 +202,6 @@ struct FloatNeverResizedTests {
         let core = try #require(
             makeBarredCore(edge: .bottom, frame: frame)
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         _ = try reservedStrip(core, edge: .bottom)
         #expect(core.dropLandsUnmanaged(Self.window))
 
@@ -232,7 +227,6 @@ struct FloatNeverResizedTests {
         let core = try #require(
             makeBarredCore(edge: .top, frame: frame)
         )
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let strip = try reservedStrip(core, edge: .top)
 
         core.handleDragEnd(Self.window, start: frame, frame: frame)

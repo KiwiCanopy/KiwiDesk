@@ -44,7 +44,7 @@ struct ShelfAutoHideCoreTests {
         settings.barEdge = .top
         settings.spaceBarStyle.visibility = visibility
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         return (core, display.id)
     }
@@ -55,7 +55,6 @@ struct ShelfAutoHideCoreTests {
     )
     func hiddenDrawsTheHandle() throws {
         let (core, display) = try #require(makeCore(.auto))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let key = ShelfManager.Key(
             placement: PlacementID(display: display, area: 0),
             edge: .top
@@ -80,7 +79,6 @@ struct ShelfAutoHideCoreTests {
     )
     func actionRevealsWithoutARetile() throws {
         let (core, display) = try #require(makeCore(.auto))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let key = ShelfManager.Key(
             placement: PlacementID(display: display, area: 0),
             edge: .top
@@ -116,7 +114,6 @@ struct ShelfAutoHideCoreTests {
     )
     func actionRefusesAlways() throws {
         let (core, _) = try #require(makeCore(.always))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let response = core.execute("space_bar.toggle_reveal", args: [])
         #expect(!response.isSuccess)
         #expect(!core.spaceBars.shownStrips.isEmpty)
@@ -129,7 +126,6 @@ struct ShelfAutoHideCoreTests {
     )
     func modeMovesTheBounds() throws {
         let (core, _) = try #require(makeCore(.always))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let shown = core.shelfReservations
         #expect(
             core.execute(
@@ -160,7 +156,6 @@ struct ShelfAutoHideCoreTests {
     )
     func revealTimeoutVerb() throws {
         let (core, _) = try #require(makeCore(.auto))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         #expect(
             core.execute(
                 "kiwishelf.set_reveal_timeout",
@@ -182,7 +177,6 @@ struct ShelfAutoHideCoreTests {
     )
     func shelfWriteSkipsAnIdlePass() throws {
         let (core, _) = try #require(makeCore(.always))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let meter = WorkMeter(now: { 0 })
         core.tiler.meter = meter
         let passes = { () -> Int in
@@ -210,7 +204,6 @@ struct ShelfAutoHideCoreTests {
     )
     func actionNamesItsBar() throws {
         let (core, _) = try #require(makeCore(.auto))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         // The active Space lays out in BSP, which carries no App
         // Bar, so its action refuses while the Space Bar's acts.
         #expect(!core.execute("app_bar.toggle_reveal", args: []).isSuccess)
@@ -223,7 +216,6 @@ struct ShelfAutoHideCoreTests {
     )
     func handleIgnoresTheMouse() throws {
         let (core, display) = try #require(makeCore(.auto))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let key = ShelfManager.Key(
             placement: PlacementID(display: display, area: 0),
             edge: .top
@@ -244,7 +236,6 @@ struct ShelfAutoHideCoreTests {
     )
     func revealedPanelTakesThePlate() throws {
         let (core, display) = try #require(makeCore(.auto))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         core.tiler.settings.kiwishelf.backgroundStyle = .plain
         core.tiler.settings.kiwishelf.backgroundFit = .hug
         #expect(core.execute("space_bar.toggle_reveal", args: []).isSuccess)

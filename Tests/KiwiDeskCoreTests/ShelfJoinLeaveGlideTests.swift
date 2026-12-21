@@ -58,7 +58,7 @@ struct ShelfJoinLeaveGlideTests {
         settings.kiwishelf.liquidGlass = true
         settings.animations.onExpand = true
         core.tiler.settings = settings
-        NativeSpaces.currentSpaceIsUserOverride = { _ in true }
+        core.desktopMemory.userSpaceVerdict = { _ in true }
         core.updateBars()
         pinShelfGlide()
         _ = core.execute("app_bar.toggle_reveal", args: [])
@@ -74,7 +74,6 @@ struct ShelfJoinLeaveGlideTests {
         BarMotion.reducedOverride = false
         defer { BarMotion.reducedOverride = nil }
         let (core, display) = try #require(makeCore(order))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let app = try #require(core.appBars.shownOverlay(on: display))
         let overlay = try #require(
             core.shelves.overlayForTesting(display, edge: .top)
@@ -120,7 +119,6 @@ struct ShelfJoinLeaveGlideTests {
         BarMotion.reducedOverride = false
         defer { BarMotion.reducedOverride = nil }
         let (core, display) = try #require(makeCore(order, space: .auto))
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let app = try #require(core.appBars.shownOverlay(on: display))
         let overlay = try #require(
             core.shelves.overlayForTesting(display, edge: .top)

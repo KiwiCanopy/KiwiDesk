@@ -8,8 +8,6 @@ import Testing
 /// naming the Space and its layout on the screen that switched,
 /// while the drawn transition is Show the Space — a Space Bar or
 /// not — and stands down where the shelf stands down (#1787).
-/// An extension of this suite, not a second one: every case holds
-/// the process-global `currentSpaceIsUserOverride`.
 extension FullscreenStandDownTests {
     final class SpaceCueBox { var cues: [SpaceSwitchCue] = [] }
 
@@ -23,8 +21,8 @@ extension FullscreenStandDownTests {
         guard let screen = NSScreen.screens.first,
             let display = screen.kiwiDisplay
         else { return nil }
-        NativeSpaces.currentSpaceIsUserOverride = { _ in isUser }
         let core = makeTestCore()
+        core.desktopMemory.userSpaceVerdict = { _ in isUser }
         core.tiler.visibleBounds = { _ in screen.frame }
         core.state.apply(.displaysChanged([display]))
         for id in ["1", "2"] {
@@ -51,7 +49,6 @@ extension FullscreenStandDownTests {
         .enabled(if: NSScreen.main != nil)
     )
     func switchPaysTheSpaceCue() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, box, display) = try #require(
             makeSpaceCueCore()
         )
@@ -67,7 +64,6 @@ extension FullscreenStandDownTests {
         .enabled(if: NSScreen.main != nil)
     )
     func toggleDecidesTheCue() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, box, _) = try #require(makeSpaceCueCore(transition: .none))
         _ = core.execute("focus_space", args: [.string("2")])
         #expect(box.cues.isEmpty)
@@ -80,7 +76,6 @@ extension FullscreenStandDownTests {
         .enabled(if: NSScreen.main != nil)
     )
     func slideFallsBackUnderReduceMotion() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         for reduced in [true, false] {
             let (core, box, display) = try #require(
                 makeSpaceCueCore(transition: .slide)
@@ -110,7 +105,6 @@ extension FullscreenStandDownTests {
         .enabled(if: NSScreen.main != nil)
     )
     func followPaysTheSpaceCue() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, box, display) = try #require(
             makeSpaceCueCore()
         )
@@ -131,7 +125,6 @@ extension FullscreenStandDownTests {
         .enabled(if: NSScreen.main != nil)
     )
     func spaceBarKeepsTheCue() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, box, display) = try #require(
             makeSpaceCueCore(spaceBar: true)
         )
@@ -148,7 +141,6 @@ extension FullscreenStandDownTests {
         .enabled(if: NSScreen.main != nil)
     )
     func fullScreenKeepsTheSpaceCueAway() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, box, _) = try #require(
             makeSpaceCueCore(isUser: false)
         )
@@ -163,7 +155,6 @@ extension FullscreenStandDownTests {
         .enabled(if: NSScreen.main != nil)
     )
     func fullScreenKeepsTheSlideAway() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, box, _) = try #require(
             makeSpaceCueCore(transition: .slide, isUser: false)
         )
@@ -180,7 +171,6 @@ extension FullscreenStandDownTests {
         .enabled(if: NSScreen.main != nil)
     )
     func displayFollowNamesNothing() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, box, _) = try #require(makeSpaceCueCore())
         core.applyFocusedSpaceSwitch(to: "2")
         #expect(core.state.workspaces.activeSpace == "2")
@@ -195,7 +185,6 @@ extension FullscreenStandDownTests {
         .enabled(if: NSScreen.main != nil)
     )
     func firstVisitIsNamed() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, box, display) = try #require(makeSpaceCueCore())
         _ = core.execute("focus_space", args: [.string("6")])
         #expect(core.state.workspaces.display(of: "6") == display)
@@ -210,7 +199,6 @@ extension FullscreenStandDownTests {
         .enabled(if: NSScreen.main != nil)
     )
     func followIsNamed() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, box, display) = try #require(makeSpaceCueCore())
         let window = WindowID(9)
         core.state.apply(
@@ -232,7 +220,6 @@ extension FullscreenStandDownTests {
         .enabled(if: NSScreen.main != nil)
     )
     func launchFollowIsNamed() throws {
-        defer { NativeSpaces.currentSpaceIsUserOverride = nil }
         let (core, box, display) = try #require(makeSpaceCueCore())
         let window = WindowID(9)
         core.state.apply(
