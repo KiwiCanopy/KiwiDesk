@@ -11,19 +11,9 @@ final class JumpModel: ObservableObject {
     @Published private(set) var scope: JumpScope = .windows
     /// The View side's lines, read fresh on each entry (#2309).
     @Published var view: ViewPickList?
-    /// The Shortcuts side's sheet, read fresh on each entry to it
-    /// (#2246).
-    @Published var shortcuts: ShortcutsSheet? {
-        didSet { planShortcuts() }
-    }
-    /// How the sheet lays out in the room the panel opened in
-    /// (#3570 ▸ Ruling 5).
-    @Published var shortcutColumns = ShortcutsColumnPlan.empty
-    /// The Shortcuts side's column count, set by the first plan
-    /// after the side opens and held while typing; nil until then.
-    var shortcutCount: Int?
-    /// The scroll the Shortcuts side's keys last asked for.
-    @Published var sheetScroll = SheetScroll()
+    /// The Shortcuts side, read fresh on each entry to it (#2246).
+    @Published var shortcuts: ShortcutsSide?
+    var shortcutsDoors = ShortcutsDoors()
     /// The Desktops side while it is open, read fresh (#1229).
     @Published var desktops: DesktopsSide?
     var desktopsDoors = DesktopsDoors()
@@ -180,10 +170,6 @@ final class JumpModel: ObservableObject {
     /// ⌘, on the View side: the Settings page of the line.
     var onViewSettings: (ViewPickList.Line, ViewPickList.Item?) -> Void =
         { _, _ in }
-    /// Reads the active layer's shortcuts now; nil where
-    /// `init.lua` owns them.
-    var loadShortcuts: () -> ShortcutsReference? = { nil }
-    var onEditShortcuts: () -> Void = {}
 
     init(
         snapshot: JumpSnapshot,
@@ -214,7 +200,7 @@ final class JumpModel: ObservableObject {
         get {
             switch scope {
             case .windows: return list.query
-            case .shortcuts: return shortcuts?.query ?? ""
+            case .shortcuts: return shortcuts?.sheet.query ?? ""
             case .view: return naming?.text ?? view?.query ?? ""
             case .desktops: return desktops?.state.query ?? ""
             }
@@ -257,8 +243,10 @@ final class JumpModel: ObservableObject {
         if scope == .view { view = loadView() }
         if scope == .shortcuts {
             // Each entry sets the width and the columns afresh.
-            shortcutCount = nil
-            shortcuts = ShortcutsSheet(reference: loadShortcuts())
+            shortcuts = ShortcutsSide(
+                sheet: ShortcutsSheet(reference: shortcutsDoors.load())
+            )
+            planShortcuts()
         }
         // ⇥ or a side switch discards a carry (#1229).
         desktops = nil
@@ -266,7 +254,10 @@ final class JumpModel: ObservableObject {
         // Every side switch lands Windows as a fresh open (#3769).
         list.rest()
         view?.setQuery("")
-        shortcuts?.setQuery("")
+        if shortcuts != nil {
+            shortcuts?.sheet.setQuery("")
+            planShortcuts()
+        }
         self.scope = scope
         restPointer()
         onScopeChange()

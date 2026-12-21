@@ -51,7 +51,7 @@ struct JumpPanelFooter: View {
                 DesktopsTray(state: side.state, icons: side.icons)
             }
         case .shortcuts:
-            if let name = model.shortcuts?.reference?.layerName,
+            if let name = model.shortcuts?.sheet.reference?.layerName,
                 name != KeyLayer.defaultName
             {
                 JumpLayerLabel(name: name)

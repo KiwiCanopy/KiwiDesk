@@ -154,11 +154,11 @@ struct JumpPanelView: View {
                 }
                 .frame(width: model.sideWidth(for: .windows))
                 .transition(.opacity)
-            } else if model.scope == .shortcuts, let sheet = model.shortcuts {
+            } else if model.scope == .shortcuts, let side = model.shortcuts {
                 JumpShortcutsView(
-                    sheet: sheet,
-                    scroll: model.sheetScroll,
-                    plan: model.shortcutColumns,
+                    sheet: side.sheet,
+                    scroll: side.scroll,
+                    plan: side.columns,
                     maxHeight: model.sheetCap,
                     fades: true
                 )

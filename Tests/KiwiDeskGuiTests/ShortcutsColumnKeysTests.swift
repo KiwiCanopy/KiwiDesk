@@ -49,7 +49,7 @@ struct ShortcutsColumnKeysTests {
             rowCap: 9,
             sheetCap: cap
         )
-        model.loadShortcuts = { Self.reference }
+        model.shortcutsDoors.load = { Self.reference }
         model.setScope(.shortcuts)
         return model
     }
@@ -72,7 +72,7 @@ struct ShortcutsColumnKeysTests {
     @Test("a sheet that fits keeps one column at the field's width")
     func fitsInOneColumn() {
         let model = model(cap: 2000)
-        #expect(model.shortcutColumns.columns.count == 1)
+        #expect(model.plannedColumns.columns.count == 1)
         #expect(model.sideWidth == JumpPanelRoom.fieldWidth)
     }
 
@@ -81,7 +81,7 @@ struct ShortcutsColumnKeysTests {
     @Test("a sheet past the room cuts into columns and widens")
     func tallSheetTakesColumns() {
         let model = model(cap: 300)
-        #expect(model.shortcutColumns.columns.count == 3)
+        #expect(model.plannedColumns.columns.count == 3)
         #expect(model.sideWidth == threeWide)
         #expect(threeWide <= model.room.widest)
         // A side switch keeps the room: Windows stays compact.
@@ -93,8 +93,8 @@ struct ShortcutsColumnKeysTests {
     /// sheet's room but not a 770 pt one's.
     @Test("the count fits inside the sheet's inset")
     func capLeavesTheInset() {
-        #expect(model(cap: 782).shortcutColumns.columns.count == 1)
-        #expect(model(cap: 770).shortcutColumns.columns.count == 3)
+        #expect(model(cap: 782).plannedColumns.columns.count == 1)
+        #expect(model(cap: 770).plannedColumns.columns.count == 3)
     }
 
     /// The model takes its caps from the room the controller hands
@@ -146,22 +146,22 @@ struct ShortcutsColumnKeysTests {
             rowCap: 9,
             sheetCap: tall + 2 * JumpShortcutsView.kiwiHubVerticalInset
         )
-        model.loadShortcuts = { captioned }
+        model.shortcutsDoors.load = { captioned }
         model.setScope(.shortcuts)
-        #expect(model.shortcutColumns.columns.count == 1)
+        #expect(model.plannedColumns.columns.count == 1)
     }
 
     @Test("↑ ↓ and the Page keys scroll the one shared scroll view")
     func keysScroll() {
         let model = model(cap: 300)
         model.handle(.step(1), repeated: false)
-        #expect(model.sheetScroll.lines == 1)
+        #expect(model.shortcuts?.scroll.lines == 1)
         model.handle(.page(-1), repeated: false)
-        #expect(model.sheetScroll.pages == -1)
-        #expect(model.sheetScroll.serial == 2)
+        #expect(model.shortcuts?.scroll.pages == -1)
+        #expect(model.shortcuts?.scroll.serial == 2)
         // ← → reach nothing on this side: no selection to move.
         model.handle(.side(1), repeated: false)
-        #expect(model.sheetScroll.serial == 2)
+        #expect(model.shortcuts?.scroll.serial == 2)
     }
 
     /// ← → stay with the field's text, so the caret moves through
@@ -187,17 +187,17 @@ struct ShortcutsColumnKeysTests {
     func typingKeepsTheShape() {
         let model = model(cap: 300)
         model.query = "app"
-        let plan = model.shortcutColumns
+        let plan = model.plannedColumns
         #expect(plan.columns.count == 3)
         #expect(plan.columns.allSatisfy { !$0.isEmpty })
         #expect(order(plan) == (0..<8).map { $0 })
         #expect(plan.columns[1].first?.continued == true)
         #expect(model.sideWidth == threeWide)
         model.query = "nothing matches this"
-        #expect(model.shortcutColumns.columns.isEmpty)
+        #expect(model.plannedColumns.columns.isEmpty)
         #expect(model.sideWidth == threeWide)
         model.query = ""
-        #expect(model.shortcutColumns.columns.count == 3)
+        #expect(model.plannedColumns.columns.count == 3)
     }
 
     /// ⇥ away and back sets the shape afresh for what the side
@@ -206,7 +206,7 @@ struct ShortcutsColumnKeysTests {
     func entrySetsTheShape() {
         let model = model(cap: 300)
         #expect(model.sideWidth == threeWide)
-        model.loadShortcuts = {
+        model.shortcutsDoors.load = {
             ShortcutsReference(
                 layerName: KeyLayer.defaultName,
                 controls: [],
@@ -218,7 +218,7 @@ struct ShortcutsColumnKeysTests {
         }
         model.setScope(.windows)
         model.setScope(.shortcuts)
-        #expect(model.shortcutColumns.columns.count == 1)
+        #expect(model.plannedColumns.columns.count == 1)
         #expect(model.sideWidth == JumpPanelRoom.fieldWidth)
     }
 
@@ -231,10 +231,10 @@ struct ShortcutsColumnKeysTests {
         var reference = Self.reference
         reference.desktopAway = Self.rows("Away", 3)
         let model = model(cap: 300)
-        model.loadShortcuts = { reference }
+        model.shortcutsDoors.load = { reference }
         model.setScope(.windows)
         model.setScope(.shortcuts)
-        #expect(order(model.shortcutColumns).count == 24)
+        #expect(order(model.plannedColumns).count == 24)
         #expect(
             ShortcutsSheetView.sections(reference).allSatisfy { !$0.closes }
         )
@@ -244,6 +244,13 @@ struct ShortcutsColumnKeysTests {
             needle: "away"
         )
         #expect(searched.last?.closes == true)
-        #expect(model.shortcutColumns.columns.joined().isEmpty)
+        #expect(model.plannedColumns.columns.joined().isEmpty)
+    }
+}
+
+extension JumpModel {
+    /// The Shortcuts side's plan, empty while the side is closed.
+    fileprivate var plannedColumns: ShortcutsColumnPlan {
+        shortcuts?.columns ?? .empty
     }
 }

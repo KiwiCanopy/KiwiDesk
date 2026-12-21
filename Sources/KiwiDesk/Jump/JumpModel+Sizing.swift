@@ -22,7 +22,7 @@ extension JumpModel {
         case .windows, .view: return room.fieldWidth
         case .shortcuts:
             return ShortcutsColumnPlan.width(
-                columns: shortcutCount ?? 1,
+                columns: shortcuts?.count ?? 1,
                 inset: JumpShortcutsView.kiwiHubInset,
                 gap: ShortcutsSheetView.columnGap
             )

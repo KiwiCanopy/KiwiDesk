@@ -16,16 +16,18 @@ struct SheetScroll: Equatable {
 extension JumpModel {
     /// Re-reads the sheet, keeping the query.
     func reloadShortcuts() {
-        guard let old = shortcuts else { return }
-        var fresh = ShortcutsSheet(reference: loadShortcuts())
+        guard let old = shortcuts?.sheet else { return }
+        var fresh = ShortcutsSheet(reference: shortcutsDoors.load())
         fresh.setQuery(old.query)
-        shortcuts = fresh
+        shortcuts?.sheet = fresh
+        planShortcuts()
         onResultsChange()
     }
 
     func setShortcutQuery(_ query: String) {
         guard shortcuts != nil else { return }
-        shortcuts?.setQuery(query)
+        shortcuts?.sheet.setQuery(query)
+        planShortcuts()
         onResultsChange()
         onAnnounce(shortcutsSpoken)
     }
@@ -37,9 +39,9 @@ extension JumpModel {
         case .page(let direction):
             scrollSheet(pages: direction)
         case .settings:
-            onEditShortcuts()
+            shortcutsDoors.edit()
         case .escape:
-            if shortcuts?.query.isEmpty ?? true {
+            if shortcuts?.sheet.query.isEmpty ?? true {
                 onClose()
             } else {
                 setShortcutQuery("")
@@ -52,8 +54,9 @@ extension JumpModel {
     }
 
     private func scrollSheet(lines: Int = 0, pages: Int = 0) {
-        sheetScroll = SheetScroll(
-            serial: sheetScroll.serial + 1,
+        guard let serial = shortcuts?.scroll.serial else { return }
+        shortcuts?.scroll = SheetScroll(
+            serial: serial + 1,
             lines: lines,
             pages: pages
         )
@@ -63,10 +66,9 @@ extension JumpModel {
     /// column count the side opened with, which the first plan after
     /// entering sets and typing never changes (#3570 ▸ Ruling 5).
     func planShortcuts() {
-        guard let sheet = shortcuts, let shown = sheet.shown,
-            !shown.isEmpty
-        else {
-            shortcutColumns = .empty
+        guard let sheet = shortcuts?.sheet else { return }
+        guard let shown = sheet.shown, !shown.isEmpty else {
+            shortcuts?.columns = .empty
             return
         }
         let all = ShortcutsSheetView.sections(shown, needle: sheet.needle)
@@ -90,7 +92,7 @@ extension JumpModel {
         // width, the closing section with it.
         let single = room.fieldWidth - 2 * inset
         let count =
-            shortcutCount
+            shortcuts?.count
             ?? ShortcutsColumnPlan.count(
                 single: planned(flowing, at: single),
                 closing: planned(all.filter(\.closes), at: single)
@@ -102,8 +104,8 @@ extension JumpModel {
                     gap: ShortcutsSheetView.columnGap
                 )
             )
-        shortcutCount = count
-        shortcutColumns = ShortcutsColumnPlan(
+        shortcuts?.count = count
+        shortcuts?.columns = ShortcutsColumnPlan(
             sections: planned(
                 flowing,
                 at: count > 1 ? column : single
@@ -114,10 +116,10 @@ extension JumpModel {
 
     /// What VoiceOver hears when the query changes.
     var shortcutsSpoken: String {
-        guard let shortcuts else { return "" }
-        guard shortcuts.matchCount > 0 else {
+        guard let sheet = shortcuts?.sheet else { return "" }
+        guard sheet.matchCount > 0 else {
             return L("shortcuts.panel.no_match", "No shortcuts match")
         }
-        return L("jump.ax.results", "Results: %1$d", shortcuts.matchCount)
+        return L("jump.ax.results", "Results: %1$d", sheet.matchCount)
     }
 }
