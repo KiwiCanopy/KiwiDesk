@@ -30,7 +30,7 @@ enum SettingsSearchIndex {
     ]
     private struct CacheKey: Hashable {
         let locale: String
-        let reach: DesktopReach
+        let reach: DesktopCapability
     }
 
     /// The index, per locale and reach.
@@ -50,7 +50,7 @@ enum SettingsSearchIndex {
         }
     #endif
 
-    static func rows(_ reach: DesktopReach) -> [SettingsSearchIndexRow] {
+    static func rows(_ reach: DesktopCapability) -> [SettingsSearchIndexRow] {
         let key = CacheKey(
             locale: LocalizationManager.shared.effectiveLocale
                 ?? "system",
@@ -67,7 +67,7 @@ enum SettingsSearchIndex {
     /// static text, glass-gated rows ask the renderer's own
     /// predicate (#390), and a `[space]` key is an INSTANCE —
     /// reachable as a link, never a result (spec item 11).
-    static func indexes(_ key: SettingKey, reach: DesktopReach) -> Bool {
+    static func indexes(_ key: SettingKey, reach: DesktopCapability) -> Bool {
         #if DEBUG
             if refusedOverride.contains(key) { return false }
         #endif
@@ -106,7 +106,7 @@ enum SettingsSearchIndex {
     /// row of the area, never the indexed subset, or the refusal
     /// resurfaces the control as an extra for a row nothing draws.
     private static func build(
-        _ reach: DesktopReach
+        _ reach: DesktopCapability
     ) -> [SettingsSearchIndexRow] {
         let all = SettingKey.allCases.filter {
             indexes($0, reach: reach)
@@ -171,7 +171,8 @@ enum SettingsSearchIndex {
     }
 
     /// Whether this Mac draws the catalog control `id`.
-    private static func offers(_ id: String, reach: DesktopReach) -> Bool {
+    private static func offers(_ id: String, reach: DesktopCapability) -> Bool
+    {
         if moveGatedControls.contains(id) { return reach.move }
         if switchGatedControls.contains(id) { return reach.switch }
         return true
@@ -183,7 +184,7 @@ enum SettingsSearchIndex {
     private static func extras(
         in destination: SettingsDestination,
         _ entries: [SettingsIndexEntry],
-        reach: DesktopReach,
+        reach: DesktopCapability,
         claimed: Set<String>
     ) -> [SettingsSearchIndexRow] {
         entries.filter { !claimed.contains($0.control.id) }

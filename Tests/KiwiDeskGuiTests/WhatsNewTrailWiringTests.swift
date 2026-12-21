@@ -58,7 +58,7 @@ struct WhatsNewTrailWiringTests {
         #expect(
             Self.squashed(wire).contains(
                 "whatsNew.landing={[core]inSpotlightLanding.anchor("
-                    + "for:$0,reach:DesktopReach(core:core))}"
+                    + "for:$0,reach:DesktopCapability(core:core))}"
             )
         )
         let offer = try Self.body(

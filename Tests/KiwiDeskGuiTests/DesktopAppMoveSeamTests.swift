@@ -80,10 +80,12 @@ struct DesktopAppMoveSeamTests {
         // where it comes from (#4155).
         #expect(
             try squeezed("KiwiDesk/Settings/SettingsModel.swift")
-                .contains("self.desktopReach=DesktopReach(core:core)")
+                .contains(
+                    "self.desktopCapability=DesktopCapability(core:core)"
+                )
         )
         #expect(
-            try squeezed("KiwiDesk/Settings/DesktopReach.swift")
+            try squeezed("KiwiDesk/Settings/DesktopCapability.swift")
                 .contains("move:core.canMoveToDesktops")
         )
         #expect(SkyLight.assignsProcesses)

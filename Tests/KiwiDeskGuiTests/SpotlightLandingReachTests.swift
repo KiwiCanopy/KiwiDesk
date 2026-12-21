@@ -17,7 +17,7 @@ struct SpotlightLandingReachTests {
     @Test("a bridge-gated row lands only where the bridge is up")
     func bridgeGatedRowFollowsTheReach() {
         LocalizationManager.shared.select("en")
-        let up = DesktopReach(
+        let up = DesktopCapability(
             drive: true,
             move: true,
             switch: true

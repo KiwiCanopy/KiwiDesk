@@ -49,7 +49,7 @@ struct SettingsSearchPlace: Identifiable, Equatable {
 struct SettingsSearchContext {
     /// What this Mac can do with Desktops (#4155). No default: a
     /// builder that forgot it would hide every gated row.
-    var reach: DesktopReach
+    var reach: DesktopCapability
     var editingStoredProfile = false
     var spaces: [String] = []
     var profiles: [String] = []

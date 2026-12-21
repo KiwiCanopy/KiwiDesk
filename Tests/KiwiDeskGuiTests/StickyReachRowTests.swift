@@ -38,7 +38,7 @@ struct StickyReachRowTests {
     @Test("the search index carries the row when the bridge is up")
     @MainActor
     func searchIndexesTheRowWithTheBridge() {
-        let bridged = DesktopReach(
+        let bridged = DesktopCapability(
             drive: true,
             move: false,
             switch: false

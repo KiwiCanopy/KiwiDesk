@@ -68,6 +68,6 @@ func makeTestModel(
     // suite's `classResolverOverride` can leave
     // `WMBridge.isAvailable`'s process cache true, so the init's own
     // read is order-dependent in a full run.
-    model.desktopReach = .noDesktops
+    model.desktopCapability = .noDesktops
     return model
 }

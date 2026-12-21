@@ -166,18 +166,18 @@ final class SettingsModel: ObservableObject {
 
     /// What this Mac can do with Desktops, read once from the core:
     /// the one value both the drawn rows and search read (#4155).
-    var desktopReach: DesktopReach
+    var desktopCapability: DesktopCapability
     /// The Desktop bridge (#1145); gates the sticky-reach and Desktop
     /// cue rows (hide, never grey — `KiwiCore.canDriveDesktops`'
     /// ruling). A test flips it.
     var canDriveDesktops: Bool {
-        get { desktopReach.drive }
-        set { desktopReach.drive = newValue }
+        get { desktopCapability.drive }
+        set { desktopCapability.drive = newValue }
     }
     /// Its move rows (#3943).
     var canMoveToDesktops: Bool {
-        get { desktopReach.move }
-        set { desktopReach.move = newValue }
+        get { desktopCapability.move }
+        set { desktopCapability.move = newValue }
     }
 
     /// Transient warning for newly introduced keybinding conflicts.
@@ -301,7 +301,7 @@ final class SettingsModel: ObservableObject {
         self.core = core
         self.config = GuiConfig()
         self.preferences = preferences
-        self.desktopReach = DesktopReach(core: core)
+        self.desktopCapability = DesktopCapability(core: core)
         self.macChecklistTicks = Self.storedTicks(in: preferences)
         self.appearance = AppearancePreference.read(from: preferences)
         self.settingsRoot = SettingsRootPreference.read(from: preferences)

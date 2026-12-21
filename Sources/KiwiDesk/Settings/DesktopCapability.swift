@@ -1,9 +1,9 @@
 import KiwiDeskCore
 
-/// What this Mac can do with Desktops (#4155): which rows Settings
-/// draws and what its search offers, read from the core. Settings
-/// holds one, so a row is drawn exactly where search can find it.
-struct DesktopReach: Hashable {
+/// What this Mac can do with Desktops (#4155), read from the core.
+/// Settings holds one: its bridge and move rows are drawn exactly
+/// where search offers them. `switch` gates search only.
+struct DesktopCapability: Hashable {
     /// The Desktop bridge (#1145): its gated census rows.
     var drive: Bool
     /// A window can move to another Desktop (#3943).
@@ -12,7 +12,7 @@ struct DesktopReach: Hashable {
     var `switch`: Bool
 
     /// A Mac that can do nothing with Desktops.
-    static let noDesktops = DesktopReach(
+    static let noDesktops = DesktopCapability(
         drive: false,
         move: false,
         switch: false
