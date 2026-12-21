@@ -11,7 +11,11 @@ import Testing
 /// refused a legal grow — and called a folded column's along
 /// axis "nothing to divide". Display and `min_window_size`
 /// pinned (#531, #660).
-@Suite("Track resize folds like the render (#1488)", .serialized)
+@Suite(
+    "Track resize folds like the render (#1488)",
+    .serialized,
+    .enabled(if: NSScreen.main != nil)
+)
 @MainActor
 struct TrackResizeFoldTests {
     private let w1 = WindowID(1)
@@ -64,7 +68,6 @@ struct TrackResizeFoldTests {
 
     @Test("A grow the drawn partition admits is not refused")
     func growAcrossTheFoldIsAdmitted() throws {
-        guard NSScreen.main != nil else { return }
         let (core, space) = makeCore()
         var refusals: [ResizeRefusal] = []
         core.borders.onResizeRefusal = { refusals.append($0) }
@@ -86,7 +89,6 @@ struct TrackResizeFoldTests {
 
     @Test("A folded column divides along its axis")
     func folded_column_divides_along() throws {
-        guard NSScreen.main != nil else { return }
         let (core, space) = makeCore()
         var refusals: [ResizeRefusal] = []
         core.borders.onResizeRefusal = { refusals.append($0) }

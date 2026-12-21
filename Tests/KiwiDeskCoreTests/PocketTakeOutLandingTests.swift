@@ -8,7 +8,11 @@ import Testing
 /// A take-out that maximizes again plays its brief pocket to the
 /// fill, where the window lands, never to the plain frame it
 /// returns to (#3408); a plain take-out plays to that frame.
-@Suite("Pocket take-out landing (#3408)", .serialized)
+@Suite(
+    "Pocket take-out landing (#3408)",
+    .serialized,
+    .enabled(if: NSScreen.main != nil)
+)
 @MainActor
 struct PocketTakeOutLandingTests {
     private let one = WindowID(1)
@@ -66,7 +70,6 @@ struct PocketTakeOutLandingTests {
 
     @Test("a re-maximizing take-out plays to the fill")
     func playsToTheFill() throws {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         #expect(core.execute("toggle_maximized").isSuccess)
         let played = try #require(takeOut(core))
@@ -75,7 +78,6 @@ struct PocketTakeOutLandingTests {
 
     @Test("an in-place Height take-out plays to the frame it is sent")
     func inPlaceHeightPlaysToTheIssue() throws {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         let args: [JSONValue] = [
             .string("height"), .number(0.5), .string("in_place"),
@@ -90,7 +92,6 @@ struct PocketTakeOutLandingTests {
 
     @Test("a plain take-out plays to its frame")
     func plainPlaysToItsFrame() throws {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         let played = try #require(takeOut(core))
         #expect(played != area)

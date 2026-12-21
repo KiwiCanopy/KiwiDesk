@@ -11,7 +11,11 @@ import Testing
 /// plate stands (#3808), and a switch riding it would unplate
 /// every return.
 /// Display and `min_window_size` pinned (#531, #660).
-@Suite("Space switch re-issues without probing (#1488)", .serialized)
+@Suite(
+    "Space switch re-issues without probing (#1488)",
+    .serialized,
+    .enabled(if: NSScreen.main != nil)
+)
 @MainActor
 struct SpaceSwitchReissueTests {
     private let w1 = WindowID(1)
@@ -84,7 +88,6 @@ struct SpaceSwitchReissueTests {
 
     @Test("Coming back to a Space keeps the plate")
     func returnKeepsThePlate() throws {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         core.execute("focus_space", args: [.string("2")])
         core.execute("focus_space", args: [.string("1")])
@@ -106,7 +109,6 @@ struct SpaceSwitchReissueTests {
         // return's frames reach the ledger only because the
         // switch re-issues past the "already there" check —
         // the park's corner stamp would otherwise stand.
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         for (id, frame) in core.tiler.calculatedFrames(
             state: core.state
@@ -129,7 +131,6 @@ struct SpaceSwitchReissueTests {
     func explicitApplyProbes() throws {
         // The half the switch gave up, kept for the apply that
         // asked for it (#1055): every cell asks its window.
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         #expect(isPlated(core))
         core.retile(pass: .apply)

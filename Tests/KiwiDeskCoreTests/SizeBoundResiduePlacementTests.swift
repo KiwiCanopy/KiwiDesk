@@ -10,7 +10,11 @@ import Testing
 /// `SizeBoundAnswerChannelTests` at the file ceiling when the
 /// #1439 probe joined that placement pass. Same fixture, one
 /// test.
-@Suite("Size-bound residue placement (#677)", .serialized)
+@Suite(
+    "Size-bound residue placement (#677)",
+    .serialized,
+    .enabled(if: NSScreen.main != nil)
+)
 @MainActor
 struct SizeBoundResiduePlacementTests {
     private let w = WindowID(1)
@@ -59,7 +63,6 @@ struct SizeBoundResiduePlacementTests {
         // echo must not read as a new edge and re-issue. The
         // confirm-and-place half it shares with
         // `settleProbeAnswersSilentRefusal`.
-        guard NSScreen.main != nil else { return }
         let applied = Applied()
         let core = makeCore(applied: applied)
         // The severed applier never stamps, so inject the

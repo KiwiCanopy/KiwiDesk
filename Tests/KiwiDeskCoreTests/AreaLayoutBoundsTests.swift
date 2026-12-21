@@ -54,12 +54,12 @@ struct AreaLayoutBoundsTests {
         return (core, screen, areas)
     }
 
-    @Test func sideBySideAreasLayOutInTheirRects() {
-        guard
-            let (core, screen, _) = core({
+    @Test func sideBySideAreasLayOutInTheirRects() throws {
+        let (core, screen, _) = try #require(
+            self.core({
                 $0.splitting(0, .sideBySide)?.splitting(1, .sideBySide)
             })
-        else { return }
+        )
         let middle = core.tiler.visibleBounds(screen, for: SpaceID(2))
         #expect(middle == CGRect(x: 1720, y: 25, width: 860, height: 1415))
         let right = core.tiler.visibleBounds(screen, for: SpaceID(3))
@@ -67,28 +67,29 @@ struct AreaLayoutBoundsTests {
         #expect(right.maxX == 3440)
     }
 
-    @Test func onlyTheTopAreaTakesTheMenuBar() {
-        guard let (core, screen, _) = core({ $0.splitting(0, .stacked) })
-        else { return }
+    @Test func onlyTheTopAreaTakesTheMenuBar() throws {
+        let (core, screen, _) = try #require(
+            self.core({ $0.splitting(0, .stacked) })
+        )
         let top = core.tiler.visibleBounds(screen, for: SpaceID(1))
         let bottom = core.tiler.visibleBounds(screen, for: SpaceID(2))
         #expect(top == CGRect(x: 0, y: 25, width: 3440, height: 695))
         #expect(bottom == CGRect(x: 0, y: 720, width: 3440, height: 720))
     }
 
-    @Test func unsplitScreenKeepsItsBounds() {
-        guard let (core, screen, _) = core({ $0 }) else { return }
+    @Test func unsplitScreenKeepsItsBounds() throws {
+        let (core, screen, _) = try #require(self.core({ $0 }))
         #expect(
             core.tiler.visibleBounds(screen, for: SpaceID(1)) == Self.visible
         )
         #expect(core.splitAreaBounds().isEmpty)
     }
 
-    @Test func parkingStaysTheWholeScreen() {
-        guard
-            let (core, screen, _) = core({ $0.splitting(0, .sideBySide) }),
-            let space = core.state.workspaces[SpaceID(2)]
-        else { return }
+    @Test func parkingStaysTheWholeScreen() throws {
+        let (core, screen, _) = try #require(
+            self.core({ $0.splitting(0, .sideBySide) })
+        )
+        let space = try #require(core.state.workspaces[SpaceID(2)])
         let input = core.tiler.layoutInput(
             state: core.state,
             space: space,
@@ -98,9 +99,10 @@ struct AreaLayoutBoundsTests {
         #expect(input.context.bounds.minX >= 1720)
     }
 
-    @Test func innerEdgeIsANeighbourButNotAPark() {
-        guard let (core, _, _) = core({ $0.splitting(0, .sideBySide) })
-        else { return }
+    @Test func innerEdgeIsANeighbourButNotAPark() throws {
+        let (core, _, _) = try #require(
+            self.core({ $0.splitting(0, .sideBySide) })
+        )
         core.tiler.allScreenBounds = { [Self.visible] }
         let left = CGRect(x: 0, y: 25, width: 1720, height: 1415)
         let found = core.tiler.neighbors(around: left, on: Self.visible)

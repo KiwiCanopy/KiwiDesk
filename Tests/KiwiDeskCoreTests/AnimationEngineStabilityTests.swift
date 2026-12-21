@@ -28,11 +28,13 @@ struct AnimationEngineStabilityTests {
     /// rate at which this could not reproduce, which is a large
     /// part of why it was silent.
     @MainActor
-    @Test("The engine drains at the shortest duration on 60 Hz")
-    func engineDrainsAtShortDurationOn60Hz() {
-        guard let screen = NSScreen.main,
-            let display = screen.kiwiDisplayID
-        else { return }
+    @Test(
+        "The engine drains at the shortest duration on 60 Hz",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func engineDrainsAtShortDurationOn60Hz() throws {
+        let screen = try #require(NSScreen.main)
+        let display = try #require(screen.kiwiDisplayID)
         // The whole unstable band, not just its floor — the
         // duration chosen matters, and 50 ms is the wrong one.
         // Measured with the substepping removed: 50 ms drains at
