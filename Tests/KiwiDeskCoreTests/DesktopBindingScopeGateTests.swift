@@ -66,9 +66,11 @@ struct DesktopBindingScopeGateTests {
         NativeSpaces.activeSpaceIDOverride = nil
     }
 
-    /// "Starter" holds another setup, "Vision" the connected one.
-    private func seeded() throws -> KiwiCore {
+    /// "Starter" holds another setup, "Vision" the connected one;
+    /// `pinned` seeds them over the pinned topology.
+    private func seeded(pinned: Bool = true) throws -> KiwiCore {
         let core = makeCore()
+        if pinned { pinTopology(core) }
         try core.profiles.save(profile("Starter", holds: elsewhere))
         try core.profiles.save(profile("Vision", holds: here))
         return core
@@ -86,7 +88,7 @@ struct DesktopBindingScopeGateTests {
         )
     }
 
-    private var snapshot: DesktopSnapshot {
+    private func snapshot(_ core: KiwiCore) -> DesktopSnapshot {
         core.desktopMemory.topology.desktopSnapshot()
     }
 
@@ -94,13 +96,12 @@ struct DesktopBindingScopeGateTests {
     func specificOutranksAll() throws {
         defer { reset() }
         let core = try seeded()
-        pinTopology(core)
         _ = bind(core, "Starter")
         #expect(core.profiles.currentName == "Starter")
         _ = bind(core, "Vision", screens: here)
         #expect(core.profiles.currentName == "Vision")
         let reading = try #require(
-            core.mainDesktopBinding(in: snapshot)
+            core.mainDesktopBinding(in: snapshot(core))
                 .flatMap(core.boundReading(of:))
         )
         #expect(
@@ -115,14 +116,13 @@ struct DesktopBindingScopeGateTests {
     func standDownAsksTheScope() throws {
         defer { reset() }
         let core = try seeded()
-        pinTopology(core)
         _ = bind(core, "Starter")
         #expect(core.profiles.currentName == "Starter")
-        let key = try #require(snapshot.mainCurrentKey)
+        let key = try #require(snapshot(core).mainCurrentKey)
         core.desktopBindings[key]?.bind(
             .init(name: "Vision", setup: here)
         )
-        core.applyDesktopBinding(in: snapshot, cause: .event)
+        core.applyDesktopBinding(in: snapshot(core), cause: .event)
         #expect(core.profiles.currentName == "Vision")
         // Live AND the pick: stands down with no file read.
         try FileManager.default.removeItem(
@@ -136,9 +136,8 @@ struct DesktopBindingScopeGateTests {
     func readingNamesTheHolder() throws {
         defer { reset() }
         let core = try seeded()
-        pinTopology(core)
         _ = bind(core, "Starter")
-        let binding = try #require(core.mainDesktopBinding(in: snapshot))
+        let binding = try #require(core.mainDesktopBinding(in: snapshot(core)))
         #expect(
             core.boundReading(of: binding)
                 == BoundReading(name: "Starter", setup: nil, over: "Vision")
@@ -164,16 +163,15 @@ struct DesktopBindingScopeGateTests {
     func readingFollowsThePick() throws {
         defer { reset() }
         let core = try seeded()
-        pinTopology(core)
         _ = bind(core, "Vision")
-        let own = try #require(core.mainDesktopBinding(in: snapshot))
+        let own = try #require(core.mainDesktopBinding(in: snapshot(core)))
         #expect(
             core.boundReading(of: own)
                 == BoundReading(name: "Vision", setup: nil, over: nil)
         )
         _ = bind(core, "Ghost", screens: here)
         _ = bind(core, "Starter")
-        let record = try #require(core.mainDesktopBinding(in: snapshot))
+        let record = try #require(core.mainDesktopBinding(in: snapshot(core)))
         #expect(
             core.boundReading(of: record)
                 == BoundReading(name: "Starter", setup: nil, over: "Vision")
@@ -184,7 +182,7 @@ struct DesktopBindingScopeGateTests {
     /// elsewhere waits like any other rather than standing aside.
     @Test("with no display reading a scoped binding waits")
     func scopedWaitsForDisplays() throws {
-        let core = try seeded()
+        let core = try seeded(pinned: false)
         core.state.workspaces.removeDisplay(DisplayID(1))
         let binding = DesktopBinding(
             entries: [.init(name: "Starter", setup: elsewhere)],
@@ -203,9 +201,8 @@ struct DesktopBindingScopeGateTests {
     func otherSetupsStandAside() throws {
         defer { reset() }
         let core = try seeded()
-        pinTopology(core)
         _ = bind(core, "Starter", screens: elsewhere)
-        let binding = try #require(core.mainDesktopBinding(in: snapshot))
+        let binding = try #require(core.mainDesktopBinding(in: snapshot(core)))
         guard case .failure(.otherSetups) = core.boundProfile(of: binding)
         else {
             Issue.record("expected the binding to stand aside")
@@ -222,7 +219,6 @@ struct DesktopBindingScopeGateTests {
     func verbTakesScreens() throws {
         defer { reset() }
         let core = try seeded()
-        pinTopology(core)
         #expect(bind(core, "Vision", screens: here) == .ok())
         #expect(
             core.desktopBindings[.identity(stamp)]?.entries

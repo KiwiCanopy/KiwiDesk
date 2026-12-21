@@ -110,9 +110,11 @@ struct DesktopBindingFitTests {
     }
 
     /// Two screens, a one-screen profile to bind, and "Desk"
-    /// saved for exactly these displays and loaded clean.
+    /// saved for exactly these displays and loaded clean, over the
+    /// pinned topology.
     private func misfitCore() throws -> KiwiCore {
         let core = makeCore()
+        pinTopology(core)
         connect(core, 2)
         try seed(
             core,
@@ -129,7 +131,6 @@ struct DesktopBindingFitTests {
     func monitorChangeStandsAside() throws {
         defer { resetTopology() }
         let core = try misfitCore()
-        pinTopology(core)
         var log: [String] = []
         core.onLog = { log.append($0) }
         bind(core, "Golden")
@@ -149,7 +150,6 @@ struct DesktopBindingFitTests {
     func bindingDoorStandsAside() throws {
         defer { resetTopology() }
         let core = try misfitCore()
-        pinTopology(core)
         var log: [String] = []
         core.onLog = { log.append($0) }
         // The verb itself takes the binding door.
@@ -174,7 +174,6 @@ struct DesktopBindingFitTests {
     func verdictMirrorsTheGate() throws {
         defer { resetTopology() }
         let core = try misfitCore()
-        pinTopology(core)
         bind(core, "Golden")
         let snapshot = core.desktopMemory.topology.desktopSnapshot()
         #expect(
@@ -301,7 +300,6 @@ struct DesktopBindingFitTests {
     func standingAsideIsNotInEffect() throws {
         defer { resetTopology() }
         let core = try misfitCore()
-        pinTopology(core)
         bind(core, "Golden")
         #expect(!core.isProfileInEffect("Golden"))
         #expect(core.isProfileInEffect("Desk"))
