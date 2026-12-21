@@ -12,8 +12,8 @@ extension StandardLayout {
     /// Layout mode for space. Where the sparse map says nothing,
     /// the answer is the SCREEN's own best layout, the starter's
     /// order (owner rulings 2026-08-11, #1663), never a fixed
-    /// `bsp`. `shape` nil (a preset card drawn for a screen COUNT)
-    /// keeps the historic `bsp`.
+    /// `bsp`. `shape` nil, where the hardware is not known, keeps
+    /// the historic `bsp`.
     public func mode(
         of space: SpaceID,
         on shape: ScreenClass?
@@ -32,26 +32,5 @@ extension StandardLayout {
     ) -> Int {
         guard screens > 0 else { return 0 }
         return min(max(spaceScreens[space] ?? 0, 0), screens - 1)
-    }
-
-    /// Spaces planned for positional screen in plan order.
-    public func spaces(
-        onScreen position: Int,
-        screens: Int
-    ) -> [SpaceID] {
-        plannedSpaces.filter {
-            screen(of: $0, screens: screens) == position
-        }
-    }
-
-    /// Mode of first space opening on positional screen index (`ScreenClass`).
-    public func openingMode(
-        onScreen position: Int,
-        screens: Int,
-        on shape: ScreenClass? = nil
-    ) -> LayoutMode? {
-        spaces(onScreen: position, screens: screens)
-            .first
-            .map { mode(of: $0, on: shape) }
     }
 }

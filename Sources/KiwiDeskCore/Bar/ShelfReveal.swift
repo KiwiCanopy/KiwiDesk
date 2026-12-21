@@ -133,35 +133,4 @@ enum ShelfReveal: Equatable {
             )
         }
     }
-
-    /// Whether `point` pushes against the physical edge of
-    /// `screen` inside `band` — the mark's own, never the whole
-    /// edge or a corner — and never where a menu bar or a margin
-    /// stands between `strip` and that edge. Cocoa coordinates.
-    static func pushes(
-        _ point: CGPoint,
-        band: CGRect,
-        strip: CGRect,
-        edge: AppBarEdge,
-        screen: CGRect
-    ) -> Bool {
-        guard
-            band.insetBy(dx: -pushReach, dy: -pushReach)
-                .contains(point)
-        else { return false }
-        switch edge {
-        case .top:
-            return screen.maxY - strip.maxY <= pushReach
-                && point.y >= screen.maxY - pushReach
-        case .bottom:
-            return strip.minY - screen.minY <= pushReach
-                && point.y <= screen.minY + pushReach
-        case .left:
-            return strip.minX - screen.minX <= pushReach
-                && point.x <= screen.minX + pushReach
-        case .right:
-            return screen.maxX - strip.maxX <= pushReach
-                && point.x >= screen.maxX - pushReach
-        }
-    }
 }

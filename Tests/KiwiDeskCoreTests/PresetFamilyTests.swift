@@ -44,10 +44,10 @@ struct PresetFamilyTests {
         where layout.screenCount > 1 {
             for screen in 0..<layout.screenCount {
                 #expect(
-                    layout.spaces(
-                        onScreen: screen,
-                        screens: layout.screenCount
-                    ).count <= 3,
+                    layout.plannedSpaces.filter {
+                        layout.screen(of: $0, screens: layout.screenCount)
+                            == screen
+                    }.count <= 3,
                     "\(layout.name) puts too many on \(screen)"
                 )
             }
