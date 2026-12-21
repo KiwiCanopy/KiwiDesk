@@ -63,7 +63,7 @@ extension KiwiCore {
                 replacingInitLua: replacing,
                 trash: sync.trash
             )
-            onSetupRestored()
+            onSetupReplaced()
             return .ok(
                 .object([
                     "init_lua": .string(outcome.initLua.rawValue),
@@ -81,7 +81,7 @@ extension KiwiCore {
         } catch {
             // Only a write failure has touched the files; a refusal
             // leaves an open Settings draft as it is.
-            if case .couldNotWrite = error { onSetupRestored() }
+            if case .couldNotWrite = error { onSetupReplaced() }
             return .fail(error.cliMessage)
         }
     }

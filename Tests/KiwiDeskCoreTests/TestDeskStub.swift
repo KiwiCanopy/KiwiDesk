@@ -1,11 +1,11 @@
 import Foundation
 
 /// A test desk made of stub bundles, for `scripts/test-desk down`
-/// (#4029): each `KiwiDesk.app` runs an ad-hoc signed copy of `cat`,
-/// so the script finds and stops it as it would the app. `open`,
-/// `defaults` and `osascript` are fakes on `PATH`; no real KiwiDesk,
-/// defaults suite or TextEdit is touched. `prev` is the owner's
-/// bundle, `mine` the one `up` opened.
+/// (#4029) and `cli` (#4173): each `KiwiDesk.app` runs an ad-hoc
+/// signed copy of `cat`, so the script finds and stops it as it
+/// would the app. `open`, `defaults` and `osascript` are fakes on
+/// `PATH`; no real KiwiDesk, defaults suite or TextEdit is touched.
+/// `prev` is the owner's bundle, `mine` the one `up` opened.
 struct TestDeskStub {
     let root: URL
     private var bin: URL { root.appendingPathComponent("bin") }
@@ -110,23 +110,60 @@ struct TestDeskStub {
     func down(open: String = "run", exported: String? = nil) throws
         -> ScriptRun
     {
-        let pointer = testTemporaryDirectory.appendingPathComponent(
-            "kiwidesk-test-desk.root"
-        )
+        try script(["down"], open: open, exported: exported)
+    }
+
+    /// `scripts/test-desk cli <args>` on this desk.
+    func cli(_ args: [String]) throws -> ScriptRun {
+        try script(["cli"] + args, open: "run", exported: nil)
+    }
+
+    private func script(
+        _ args: [String],
+        open: String,
+        exported: String?
+    ) throws -> ScriptRun {
+        // The pointer lives in this stub's own scratch folder, so
+        // suites on other stubs run beside it (#4173).
+        let pointer = root.appendingPathComponent("kiwidesk-test-desk.root")
         try Data(deskRoot.utf8).write(to: pointer)
-        defer { try? FileManager.default.removeItem(at: pointer) }
         let script = scriptFixtureRepoRoot()
             .appendingPathComponent("scripts/test-desk").path
         // spawn() clears KIWIDESK_HOME, so the shell exports it.
-        let line =
-            exported == nil
-            ? "exec /bin/bash \"$2\" down"
-            : "export KIWIDESK_HOME=\"$1\"; exec /bin/bash \"$2\" down"
+        let line = """
+            [ -n "$1" ] && export KIWIDESK_HOME="$1"
+            shift; exec /bin/bash "$@"
+            """
         return try spawn(
             "/bin/bash",
-            ["-c", line, "down", exported ?? "", script],
-            environment: environment(open)
+            ["-c", line, "desk", exported ?? "", script] + args,
+            environment: environment(open),
+            scratch: root
         )
+    }
+
+    /// Makes bundle `name`'s executable fail with status 3.
+    func breakBundle(_ name: String) throws {
+        let exe = bundle(name).appendingPathComponent(
+            "Contents/MacOS/KiwiDesk"
+        )
+        try FileManager.default.removeItem(at: exe)
+        try Data("#!/bin/sh\nexit 3\n".utf8).write(to: exe)
+        try FileManager.default.setAttributes(
+            [.posixPermissions: 0o755],
+            ofItemAtPath: exe.path
+        )
+    }
+
+    /// Whether `pid` shows in the process table as a stub bundle.
+    func runs(_ pid: pid_t) throws -> Bool {
+        try pollBlocking {
+            let run = try spawn(
+                "/bin/ps",
+                ["-o", "command=", "-p", "\(pid)"]
+            )
+            return run.stdout.contains("KiwiDesk.app/Contents/MacOS")
+        }
     }
 
     /// The pids the fake `open` started, in order.

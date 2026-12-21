@@ -241,7 +241,10 @@ door and joins `SyncDoorTests` — in the same change. A path that
 rewrites a whole side runs inside `pausingSync`, so no pass copies
 it half-done, and one that is no Compare and Copy (a reset, a
 restore) forgets the agreement, so the next pass copies nothing
-until the user picks a side.
+until the user picks a side. A Core path that stops following
+also stores the switch off through `sync.storeFollows`, its one
+door, since boot resumes following from the stored pick (#4186,
+`ResetCommandTests` ▸ `resetStoresFollowOff`).
 
 **State about THIS MAC that is no file stays out of the register,
 in the app's defaults.** What a Mac has run and read — the "What's

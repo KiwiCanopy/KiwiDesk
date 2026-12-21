@@ -3,9 +3,8 @@ import Testing
 
 /// `scripts/test-desk down` stops whatever runs on the test desk and
 /// checks the owner's KiwiDesk is back (#4029), on `TestDeskStub`'s
-/// stub bundles. Serialized: the script's pointer file is one per
-/// `$TMPDIR`.
-@Suite("test-desk down brings the owner's KiwiDesk back", .serialized)
+/// stub bundles.
+@Suite("test-desk down brings the owner's KiwiDesk back")
 struct ExecTestsTestDeskDown {
     /// A rebuilt bundle swapped in mid-run is not the one `up` named,
     /// and would keep the owner's from opening. `up` records the
@@ -21,7 +20,7 @@ struct ExecTestsTestDeskDown {
             try desk.launch("swapped", home: String(home.dropFirst(8))),
         ]
         for pid in swapped {
-            let alive = try runs(pid)
+            let alive = try desk.runs(pid)
             try #require(alive)
         }
         let run = try desk.down()
@@ -76,24 +75,13 @@ struct ExecTestsTestDeskDown {
             try desk.launch("other", home: desk.deskRoot + " x"),
         ]
         for pid in others {
-            let alive = try runs(pid)
+            let alive = try desk.runs(pid)
             try #require(alive)
         }
         let run = try desk.down()
         #expect(run.status == 0, "\(run.stderr)")
         for pid in others {
             #expect(kill(pid, 0) == 0, "down stopped another KiwiDesk")
-        }
-    }
-
-    /// A stub is in the process table under its bundle's name.
-    private func runs(_ pid: pid_t) throws -> Bool {
-        try pollBlocking {
-            let run = try spawn(
-                "/bin/ps",
-                ["-o", "command=", "-p", "\(pid)"]
-            )
-            return run.stdout.contains("KiwiDesk.app/Contents/MacOS")
         }
     }
 

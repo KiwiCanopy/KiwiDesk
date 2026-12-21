@@ -129,7 +129,8 @@ extension APIReference {
     /// and `revert_settings` (#2411) is its twin.
     /// `export_setup` and `restore_setup` (#2517) are Settings'
     /// backup from the command line; a config restoring a backup
-    /// on every load is a loop.
+    /// on every load is a loop, and so is a config resetting
+    /// (#4186): `reset_all_settings` and `discard_saved_arrangement`.
     public static let cliOnly: [String] = [
         socketOnlyCommand,
         ServiceManager.prepareRestartCommand,
@@ -140,5 +141,7 @@ extension APIReference {
         KiwiCore.takeOverHyperRemapCommand,
         KiwiCore.exportSetupCommand,
         KiwiCore.restoreSetupCommand,
+        KiwiCore.resetAllSettingsCommand,
+        KiwiCore.discardSavedArrangementCommand,
     ]
 }
