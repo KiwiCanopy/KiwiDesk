@@ -96,10 +96,11 @@ struct CommandBehaviorTests {
         )
     }
 
-    @Test("Navigation uses layout slots, not live AX frames")
+    @Test(
+        "Navigation uses layout slots, not live AX frames",
+        .enabled(if: NSScreen.main != nil)
+    )
     func navigateBySlots() throws {
-        // Needs a real screen for slot geometry.
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         core.state.apply(
             .windowCreated(

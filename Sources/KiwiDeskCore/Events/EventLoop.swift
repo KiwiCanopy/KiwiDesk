@@ -188,7 +188,7 @@ public final class EventLoop {
     /// pins the write). A focus report received before it and
     /// delivered after it is stale — the command's own echo
     /// follows (#1088). The report-reacting re-asserts write no
-    /// stamp by ruling (input-and-animation.md).
+    /// stamp by ruling (input-and-animation-focus-reports.md).
     var lastCommandedFocus: ContinuousClock.Instant?
     var desktopTookKey: ContinuousClock.Instant?
     public internal(set) var isRunning = false

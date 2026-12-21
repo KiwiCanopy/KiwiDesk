@@ -100,9 +100,12 @@ struct ScreenHandoffTests {
         #expect(frame(a, nil, a, win) == nil)
     }
 
-    @Test("a switch onto another screen warps with the setting off")
+    @Test(
+        "a switch onto another screen warps with the setting off",
+        .enabled(if: NSScreen.main != nil)
+    )
     func crossingWarps() throws {
-        guard let (core, _) = twoScreenCore() else { return }
+        let (core, _) = try #require(twoScreenCore())
         #expect(!core.tiler.settings.mouse.followsFocus)
         core.mouse.pointerDisplay = { self.away }
         var warped: [CGRect] = []
@@ -116,9 +119,12 @@ struct ScreenHandoffTests {
         #expect(warped == [slot])
     }
 
-    @Test("an empty Space on another screen takes its centre")
+    @Test(
+        "an empty Space on another screen takes its centre",
+        .enabled(if: NSScreen.main != nil)
+    )
     func emptySpaceTakesTheScreen() throws {
-        guard let (core, main) = twoScreenCore() else { return }
+        let (core, main) = try #require(twoScreenCore())
         core.mouse.pointerDisplay = { self.away }
         var warped: [CGRect] = []
         core.pointerWarp = { warped.append($0) }
@@ -127,9 +133,12 @@ struct ScreenHandoffTests {
         #expect(warped == [Self.mainFrame])
     }
 
-    @Test("a pointer already on the target screen stays")
-    func pointerOnTargetStays() {
-        guard let (core, main) = twoScreenCore() else { return }
+    @Test(
+        "a pointer already on the target screen stays",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func pointerOnTargetStays() throws {
+        let (core, main) = try #require(twoScreenCore())
         core.mouse.pointerDisplay = { main }
         var warps = 0
         core.pointerWarp = { _ in warps += 1 }
@@ -137,9 +146,12 @@ struct ScreenHandoffTests {
         #expect(warps == 0)
     }
 
-    @Test("a same-screen switch is the setting's, a held button none")
-    func sameScreenAndHeldButton() {
-        guard let (core, _) = twoScreenCore() else { return }
+    @Test(
+        "a same-screen switch is the setting's, a held button none",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func sameScreenAndHeldButton() throws {
+        let (core, _) = try #require(twoScreenCore())
         core.mouse.pointerDisplay = { self.away }
         var warps = 0
         core.pointerWarp = { _ in warps += 1 }
@@ -157,9 +169,12 @@ struct ScreenHandoffTests {
 
     /// The pointer and frame reads run only where the focus crossed
     /// (guard-prover, #2548): a same-screen switch reads nothing.
-    @Test("a same-screen switch reads no pointer")
-    func sameScreenReadsNothing() {
-        guard let (core, _) = twoScreenCore() else { return }
+    @Test(
+        "a same-screen switch reads no pointer",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func sameScreenReadsNothing() throws {
+        let (core, _) = try #require(twoScreenCore())
         var reads = 0
         core.mouse.pointerDisplay = {
             reads += 1
@@ -174,9 +189,12 @@ struct ScreenHandoffTests {
     }
 
     /// A follow whose focus the #1345 gate refuses moves no pointer.
-    @Test("a refused follow moves no pointer")
-    func refusedFollowStays() {
-        guard let (core, _) = twoScreenCore() else { return }
+    @Test(
+        "a refused follow moves no pointer",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func refusedFollowStays() throws {
+        let (core, _) = try #require(twoScreenCore())
         core.mouse.pointerDisplay = { self.away }
         core.windowIsOnScreen = { $0 == WindowID(1) ? false : nil }
         var warps = 0
@@ -188,9 +206,12 @@ struct ScreenHandoffTests {
         #expect(warps == 0)
     }
 
-    @Test("the scroll step never hands off")
-    func scrollStepStays() {
-        guard let (core, _) = twoScreenCore() else { return }
+    @Test(
+        "the scroll step never hands off",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func scrollStepStays() throws {
+        let (core, _) = try #require(twoScreenCore())
         core.mouse.pointerDisplay = { self.away }
         var warps = 0
         core.pointerWarp = { _ in warps += 1 }
@@ -198,9 +219,12 @@ struct ScreenHandoffTests {
         #expect(warps == 0)
     }
 
-    @Test("a move-and-follow onto another screen hands off")
-    func followHandsOff() {
-        guard let (core, _) = twoScreenCore() else { return }
+    @Test(
+        "a move-and-follow onto another screen hands off",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func followHandsOff() throws {
+        let (core, _) = try #require(twoScreenCore())
         core.mouse.pointerDisplay = { self.away }
         var warps = 0
         core.pointerWarp = { _ in warps += 1 }
@@ -215,8 +239,11 @@ struct ScreenHandoffTests {
     /// The display follow (#446) and the AX focus follow's landing
     /// hand off like a switch: once with the pointer left behind,
     /// never with it already on the target screen.
-    @Test("the display follow and the focus follow hand off")
-    func followDoorsHandOff() {
+    @Test(
+        "the display follow and the focus follow hand off",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func followDoorsHandOff() throws {
         typealias Door = (KiwiCore) -> Void
         let doors: [Door] = [
             { $0.handFollowFocus(to: WindowID(2), in: SpaceID("2")) },
@@ -224,7 +251,7 @@ struct ScreenHandoffTests {
         ]
         for door in doors {
             for onTarget in [false, true] {
-                guard let (core, main) = twoScreenCore() else { return }
+                let (core, main) = try #require(twoScreenCore())
                 core.mouse.pointerDisplay = {
                     onTarget ? main : self.away
                 }

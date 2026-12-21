@@ -2,7 +2,7 @@ import AppKit
 import CoreGraphics
 
 /// Per-frame stepping and watchdog progression for `AnimationEngine`
-/// (#611, `.claude/rules/input-and-animation.md`).
+/// (#611, `.claude/rules/input-and-animation-animation.md`).
 extension AnimationEngine {
     func tick(display: DisplayID, dt: TimeInterval) {
         guard var perWindow = animations[display],

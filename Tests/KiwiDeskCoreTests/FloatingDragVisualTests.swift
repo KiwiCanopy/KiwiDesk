@@ -9,7 +9,11 @@ import Testing
 /// and snap zone stay hidden even in a tiled space. The
 /// "visuals show for floating windows" reports came from #160
 /// (float state silently reverting to tiled on reopen).
-@Suite("Floating drag visuals", .serialized)
+@Suite(
+    "Floating drag visuals",
+    .serialized,
+    .enabled(if: NSScreen.main != nil)
+)
 @MainActor
 struct FloatingDragVisualTests {
     /// The ghost is on, so its absence below is the gate's and not
@@ -43,7 +47,6 @@ struct FloatingDragVisualTests {
 
     @Test("A floating drag shows no ghost or snap zone")
     func floatingDragShowsNoVisuals() throws {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         addWindow(core, 1)
         addWindow(core, 2)
@@ -73,7 +76,6 @@ struct FloatingDragVisualTests {
 
     @Test("Dropping a floating window never swaps the order")
     func floatingDropIsInert() throws {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         addWindow(core, 1)
         addWindow(core, 2)
@@ -106,7 +108,6 @@ struct FloatingDragVisualTests {
 
     @Test("Floating windows never occupy a layout slot")
     func floatingWindowHasNoSlot() {
-        guard NSScreen.main != nil else { return }
         let core = makeCore()
         addWindow(core, 1)
         addWindow(core, 2)

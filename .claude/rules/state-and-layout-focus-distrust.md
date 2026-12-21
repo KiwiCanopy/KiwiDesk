@@ -198,7 +198,7 @@ family's shared rules and its index.
   is honored only where it came after the window's placement
   (`placedAge`), so the key that panned the row never excuses a
   self-focus (#3914, `KeyPressActivationBounceTests`); a fired
-  binding is its second writer, input-and-animation.md's (#3919,
+  binding is its second writer, input-and-animation-keyboard.md's (#3919,
   `BindingPressBounceTests`). Feed
   it from `stampLeftClick`, `noteAppActivation` and that seam
   alone: a new

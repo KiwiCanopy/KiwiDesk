@@ -50,7 +50,10 @@ struct SizeBoundBaselineTests {
         return core
     }
 
-    @Test("A quiet issue confirms from a single probe")
+    @Test(
+        "A quiet issue confirms from a single probe",
+        .enabled(if: NSScreen.main != nil)
+    )
     func quietIssueConfirmsFromOneProbe() throws {
         // The latency ask (device QA, 2026-08-18): a window
         // that already HELD a settled size before the ask, and
@@ -58,7 +61,6 @@ struct SizeBoundBaselineTests {
         // answered twice — pre-ask baseline plus one probe — so
         // the residue places ~one probe grace after the dance,
         // not a full second cycle later.
-        guard NSScreen.main != nil else { return }
         let applied = Applied()
         let core = makeCore(applied: applied)
         let target = try #require(
@@ -159,7 +161,10 @@ struct SizeBoundBaselineTests {
         #expect(learner.bound(for: w) == nil)
     }
 
-    @Test("Two raw echoes never confirm between them")
+    @Test(
+        "Two raw echoes never confirm between them",
+        .enabled(if: NSScreen.main != nil)
+    )
     func repeatedEchoNeverConfirms() throws {
         // The ladder's own half of the settled-read rule
         // (#1083), and the arm the device capture caught: two
@@ -174,7 +179,6 @@ struct SizeBoundBaselineTests {
         // answered off the baseline, so the ladder runs
         // properly and the question is only whether a RAW
         // repeat may cast the confirming vote.
-        guard NSScreen.main != nil else { return }
         let applied = Applied()
         let core = makeCore(applied: applied)
         let target = try #require(
@@ -213,7 +217,10 @@ struct SizeBoundBaselineTests {
         #expect(core.tiler.sizeBound(for: w) != nil)
     }
 
-    @Test("An echo at the baseline never confirms alone")
+    @Test(
+        "An echo at the baseline never confirms alone",
+        .enabled(if: NSScreen.main != nil)
+    )
     func echoAtBaselineNeverConfirms() throws {
         // #1083, device capture 2026-08-28: on the echo channel
         // a reading equal to the pre-ask baseline is ambiguous —
@@ -230,7 +237,6 @@ struct SizeBoundBaselineTests {
         // above, differing ONLY in the channel that answers —
         // so the pair is the settled/raw verdict itself, and
         // reverting the `settledRead` term reds this one.
-        guard NSScreen.main != nil else { return }
         let applied = Applied()
         let core = makeCore(applied: applied)
         let target = try #require(

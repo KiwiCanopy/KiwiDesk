@@ -5,7 +5,7 @@ import ApplicationServices
 /// recheck at delivery.
 extension EventLoop {
     /// Routes a title notification through the map and the
-    /// off-main title read (#1088, input-and-animation.md). A
+    /// off-main title read (#1088, input-and-animation-focus-reports.md). A
     /// miss drops: the notification is registered per window at
     /// `track`, so an unmatched element is a released window.
     func handleTitleChanged(

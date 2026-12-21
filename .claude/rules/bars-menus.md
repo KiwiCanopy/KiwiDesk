@@ -112,5 +112,5 @@ rather than the row it names makes the user search again. So:
   A firing by the drawn chord's own keyDown is dropped, so
   Carbon's hotkey is the one action, and every other keyboard
   firing — Return on a picked row — stands, through the one
-  `KeyCombo.isCarbonTwin` ([input-and-animation.md](input-and-animation.md);
+  `KeyCombo.isCarbonTwin` ([input-and-animation-keyboard.md](input-and-animation-keyboard.md);
   `BarMenuChordTests`, `BarMenuWiringTests` ▸ `verbsReadTheirRows`).

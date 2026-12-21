@@ -3,7 +3,7 @@ import Testing
 
 /// A menu row drawing a Carbon-bound chord asks the one
 /// `KeyCombo.isCarbonTwin` whether to drop its keyDown (#2869,
-/// input-and-animation.md): the bar menus and the status item each
+/// input-and-animation-keyboard.md): the bar menus and the status item each
 /// once carried a check of their own, and the two drifted. Scans
 /// both Sources trees, comments stripped, so a spelling in prose
 /// counts nothing; a call split as `.isPressed (by:` would pass.

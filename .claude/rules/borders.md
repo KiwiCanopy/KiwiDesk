@@ -713,7 +713,7 @@ Obligations:
   child window, so a window under it can be shared*). A new
   screen-sized panel that stands takes the same shape; one that only
   plays is on screen only while it plays
-  ([input-and-animation.md](input-and-animation.md)). That the
+  ([input-and-animation-space-motion.md](input-and-animation-space-motion.md)). That the
   picker still skips a child is a device check.
 - **The plates stand down while macOS's window-sharing picker is
   open, and the window list alone says whether it is** (#3968). A
@@ -1011,7 +1011,7 @@ window moving?", and the per-window predicate (`syncFrame`,
 - The count has an **absorbing state**: an animation that never
   settles keeps the count above zero forever, and the settle
   signal dies with it — see
-  [input-and-animation.md](input-and-animation.md), which owns
+  [input-and-animation-animation.md](input-and-animation-animation.md), which owns
   that mechanism. Note what this does *not* mean: ungating a
   consumer does not rescue it, because the arming path is behind
   the same signal. The fix belongs in the engine and is there:
@@ -1068,7 +1068,7 @@ behind it, which is exactly why it is written down:
 
 **A cue that starts an animation names its Reduce Motion read at
 the site that starts it**, and the read is `ReduceMotion.isOn`
-(input-and-animation.md, #3238) — read in the overlay
+(input-and-animation-animation.md, #3238) — read in the overlay
 (`StickyMarkOverlay`, `SizeLimitOverlay`) or handed in as an
 argument (the dead-end bump takes one from
 `KiwiCore+DeadEndCue`). A new cue that names it in neither place
