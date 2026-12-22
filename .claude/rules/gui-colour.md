@@ -145,6 +145,13 @@ Every surface, border and ink in the Settings tree comes from
   pairing the accent with `accentInk` as the latter does. A further
   surface wanting it asks for its own ruling
   (`UpdateAlertLayoutTests` ▸ `styleStaysInTheAlerts`).
+- **`LookWallpaperButtonStyle` is the look picker's "Wear with
+  Wallpaper" button's alone** (#4180): a capsule over a wallpaper,
+  filled only with the caption's ink at rest 0, hover and press,
+  never the `chip*` tokens tuned for the Settings page. Never fold
+  it into `ButtonChipStyle`; a further surface wanting it asks for
+  its own ruling (`LookWallpaperButtonStyleTests` ▸
+  `styleStaysInThePicker`).
 - **A state on the accent seal is a FILL swap, never an opacity
   over the ground.** A translucent state composites against
   whatever the button sits on, so one modifier pressed darker on

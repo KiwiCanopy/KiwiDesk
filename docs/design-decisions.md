@@ -11599,6 +11599,36 @@ with the hairlines between groups. The pattern itself is
 parent*.
 :::
 
+### A feature you switch on is a behaviour card (#4152)
+
+**[Rationale]**
+
+:::unreleased
+The focus border and automatic floating each led with a checkbox
+row inside a titled card, so the card said the same thing twice:
+"Focus border" over "Show focus border". Their options sat open
+under the switch whether or not it was on. A behaviour card makes
+the switch the card's face: the title labels the checkbox, a
+symbol in the accent says at a glance which features are on, and
+a one-line summary says what the feature does, which is the
+caption's job moved onto the control. The options go behind a
+labelled row with their state after its title, so a shut card
+still answers what it holds, and the row stays live while they
+grey, since its `?` is where the reason for the grey is read.
+The card draws that row itself, so every card's off state says
+the same two things: its `?` adds why the options grey, and its
+shut summary says their values are not in effect. The switch
+takes the card's title as its census label, so VoiceOver, search
+and the card name one thing, and a search hit lands on the card.
+
+KiwiVision is no behaviour card: it is a mode you enter, not a
+feature that stays on. The two pointer features wait for the
+Mouse & Trackpad page's rework, since they are rows inside a
+card there and a card for each would be a plate inside a plate
+(ui-designer). The pattern itself is `docs/ui-patterns.md` ▸
+*A feature you switch on is a behaviour card*.
+:::
+
 ### A row's revert writes its one key back through a register (#792)
 
 **[Rationale]**
@@ -27254,6 +27284,14 @@ than a list and a checkbox apart because the checkbox is what
 gives the list meaning — with it off nothing floats on a guess, so its rows
 grey (the trash and "Applies to" stay live, since other profiles
 may have it on).
+
+:::unreleased
+*Amended* (#4152 ▸ Ruling 9): the card is a behaviour card. The
+checkbox is its face, the guess's wording its summary, and the
+Tile list sits behind its **Tile instead** row, open on arrival
+while a Tile rule exists and then left as the user sets it (▸ *A feature you switch on is a
+behaviour card*).
+:::
 
 Its **Tile an app…** picker lists only the apps the guess has
 floated a window of since KiwiDesk started (#2071), never every

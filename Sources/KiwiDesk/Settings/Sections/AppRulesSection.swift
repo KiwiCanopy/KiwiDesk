@@ -30,6 +30,9 @@ struct AppRulesSection: View {
     /// drawn, since the live sort moves it away from the picker
     /// (#3450).
     @State var revealedRow: RowReveal?
+    /// The Tile exceptions drawer, nil until the user moves it:
+    /// it opens on arrival while a Tile rule exists (#4152).
+    @State var tileExceptionsOpen: Bool?
     @Environment(\.kiwiDeskReduceMotion) private var reduceMotion
 
     init(model: SettingsModel) {

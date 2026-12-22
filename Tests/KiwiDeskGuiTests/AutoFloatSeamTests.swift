@@ -49,8 +49,8 @@ struct AutoFloatCardBranchTests {
                 )
         )
         for needle in [
-            "if !automaticOn, !tileApps.isEmpty {",
-            "Text(AutoFloatWords.offNote)",
+            // The off note rides the options row's `?` (#4152).
+            "offReason: automaticOn ? nil : AutoFloatWords.offNote",
             "GreyOut(active: !automaticOn, help: AutoFloatWords.offNote)",
             "GreyOut(active: dimmed, help: AutoFloatWords.offNote)",
             "dimmed: !automaticOn,",
