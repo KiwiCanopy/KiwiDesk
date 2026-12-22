@@ -14,12 +14,17 @@ struct JumpActAwayTests {
     private static let target = JumpActTarget.window(id, pid: pid)
 
     private func makeCore(kept: Bool = true, isUp: Bool = true) -> KiwiCore {
-        NativeSpaces.spacesOverride = authorityTopology(
+        let core = makeTestCore()
+        // On the core, never process-wide: a test here awaits, and a
+        // global would reach every suite run meanwhile (#4171).
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        let core = makeTestCore()
-        pinTwoDisplays(core)
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
+        core.desktopMemory.readDisplayUUID = { id in
+            id == DisplayID(1) ? "UUID-A" : "UUID-B"
+        }
         core.state.awayWindows[Self.id] = AwayWindow(
             id: Self.id,
             pid: Self.pid,
@@ -42,7 +47,6 @@ struct JumpActAwayTests {
     @Test("the kept element closes it, by the window's own id")
     func closesThroughTheElement() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
         var closed: [(AXUIElement, WindowID)] = []
         core.windowActions.closeAway = {
             closed.append(($0, $1))
@@ -68,7 +72,6 @@ struct JumpActAwayTests {
     )
     func refusesElsewhere(kept: Bool, isUp: Bool) {
         let core = makeCore(kept: kept, isUp: isUp)
-        defer { resetAuthorityOverrides() }
         var presses = 0
         core.windowActions.closeAway = { _, _, _ in presses += 1 }
         core.windowActions.closeUntracked = { _, _, _ in presses += 1 }
@@ -83,7 +86,6 @@ struct JumpActAwayTests {
     func landsThroughTheCheck() async {
         let core = makeCore()
         defer {
-            resetAuthorityOverrides()
             core.deferred.cancelAll()
             core.eventLoop.stop()
         }

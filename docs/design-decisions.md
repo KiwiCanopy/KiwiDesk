@@ -1425,10 +1425,11 @@ file, a window's content, unsaved live changes. `run` and
 carrying MCP's `destructiveHint`: annotations are per tool, so the
 split is the only way a client can tell the two apart. A `confirm`
 argument on `run` would confirm nothing, since the model fills it
-in itself. `save_profile`, `load_profile` and
-`bind_profile_to_desktop` belong in the set though they read as
-everyday verbs: one overwrites a saved profile, the others replace
-unsaved live changes. A name the binary does not know is refused
+in itself. `save_profile`, `load_profile`,
+`bind_profile_to_desktop` and `discard_saved_arrangement` belong in
+the set though they read as everyday verbs: one overwrites a saved
+profile, two replace unsaved live changes, and the discard drops
+this Mac's learned arrangement, which no command rebuilds (#4186). A name the binary does not know is refused
 rather than forwarded, so nothing reaches the app past the check.
 A batch is judged whole before anything runs, so it never stops
 halfway for a reason it knew up front. The trade: a hint is
@@ -27896,8 +27897,10 @@ of it, rather than separate rulings:
   fails to clean up.
 - The tier-1 **Discard Saved Window Arrangement** (the
   *Saved window arrangement* row's **Discard**) confirms
-  nothing: the snapshots regenerate from live state within one
-  autosave cycle, so it loses nothing that cannot come back. The
+  nothing: the person pressing it chose to, and what goes is
+  memory KiwiDesk recorded, never anything the user made. The
+  snapshot files come back within one autosave cycle, holding
+  the current arrangement rather than the discarded one. The
   tier-2 wipe confirms every time, through its own dialog —
   never the staged-edit discard gate, which only fires while
   dirty.

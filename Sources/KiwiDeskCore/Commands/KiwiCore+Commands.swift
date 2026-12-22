@@ -192,6 +192,10 @@ extension KiwiCore {
             return runExportSetup(args)
         case Self.restoreSetupCommand:
             return runRestoreSetup(args)
+        case Self.resetAllSettingsCommand:
+            return runResetAllSettings()
+        case Self.discardSavedArrangementCommand:
+            return runDiscardSavedArrangement()
         case "set_tiling_start_global":
             return setTilingStartGlobal(args)
         case "set_mode_cue":

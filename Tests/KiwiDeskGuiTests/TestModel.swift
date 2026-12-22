@@ -38,6 +38,10 @@ func makeTestModel(
         core: core,
         preferences: domain
     )
+    // Core's reset stores the follow switch where the model reads it.
+    core.sync.storeFollows = {
+        SyncFolderLocation.storeFollows($0, in: domain)
+    }
     // #1105: never read the host's com.apple.symbolichotkeys —
     // nil answers mean shipped defaults, so verdicts here are
     // machine-independent. A suite testing the live-state seam

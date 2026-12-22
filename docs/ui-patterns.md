@@ -1389,6 +1389,10 @@ The update check's two alerts alone take `UpdateAlertButtonStyle`,
 standing in for both the chip and `kiwiProminentButton()`: a
 full-width capsule with no edge, the plain one on a fill of its
 own (`alertButton`), the prominent one on the accent (#3937).
+The look picker's "Wear with Wallpaper" alone takes
+`LookWallpaperButtonStyle`: a capsule over the wallpaper that fills
+with the caption's own ink on hover and press, resting at none
+(#4180).
 
 On KiwiHub's tinted Fill a button chip's fills fade with the
 panel's other fills (#2725).
