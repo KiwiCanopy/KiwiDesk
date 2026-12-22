@@ -17,12 +17,12 @@ struct JumpFullScreenTests {
 
     /// Desktop 1 shown, Desktop 4 away, Space 9 a full-screen one.
     private func makeCore() -> KiwiCore {
-        NativeSpaces.spacesOverride = [
+        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(1, display: "UUID-A", current: true),
             authoritySpace(4, display: "UUID-A"),
             authoritySpace(9, display: "UUID-A", isUser: false),
         ]
-        let core = makeAuthorityCore()
         core.state.workspaces.ensureSpace("1")
         core.state.workspaces.activate("1")
         return core

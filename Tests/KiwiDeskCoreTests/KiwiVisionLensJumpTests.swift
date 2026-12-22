@@ -11,11 +11,11 @@ import Testing
 @MainActor
 struct KiwiVisionLensJumpTests {
     private func makeCore() -> KiwiCore {
-        NativeSpaces.spacesOverride = authorityTopology(
+        let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        let core = makeTestCore()
         pinTwoDisplays(core)
         core.eventLoop.runningApplications = { [] }
         core.eventLoop.ownKeyWindow = { nil }

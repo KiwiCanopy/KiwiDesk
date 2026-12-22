@@ -76,12 +76,12 @@ struct DesktopFollowTests {
     }
 
     private func makeCore() -> KiwiCore {
-        NativeSpaces.spacesOverride = authorityTopology(
+        WMBridge.classResolverOverride = { bridgeClasses[$0] }
+        let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        WMBridge.classResolverOverride = { bridgeClasses[$0] }
-        let core = makeTestCore()
         core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         return core

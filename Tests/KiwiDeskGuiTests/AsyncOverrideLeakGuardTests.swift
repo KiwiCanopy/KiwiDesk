@@ -25,7 +25,9 @@ struct AsyncOverrideLeakGuardTests {
     func noOverrideHeldAcrossAnAwait() throws {
         let names = try Self.names()
         // A floor: the census reads Core's overrides, or passes empty.
-        #expect(names.isSuperset(of: ["spacesOverride", "reducedOverride"]))
+        #expect(
+            names.isSuperset(of: ["classResolverOverride", "reducedOverride"])
+        )
         let leaks = try OverrideLeakScan.leaks(
             in: SourceScan.censusSources(
                 under: Self.root.appendingPathComponent("Tests")
@@ -44,7 +46,7 @@ struct AsyncOverrideLeakGuardTests {
         )
         defer { try? FileManager.default.removeItem(at: file) }
         let f = "fu" + "nc"
-        let s = "NativeSpaces.spaces" + "Over" + "ride"
+        let s = "BarMotion.reduced" + "Over" + "ride"
         let w = "WMBridge.classResolver" + "Over" + "ride"
         let text = """
             \(f) pinIt() { \(s) = [] }
@@ -69,7 +71,7 @@ struct AsyncOverrideLeakGuardTests {
         let name = file.lastPathComponent
         let leaks = try OverrideLeakScan.leaks(
             in: [file],
-            names: ["spacesOverride", "classResolverOverride"]
+            names: ["reducedOverride", "classResolverOverride"]
         )
         let expected = [
             "again", "deferred", "direct", "otherClear", "twoHops",
@@ -86,7 +88,7 @@ struct AsyncOverrideLeakGuardTests {
         )
         defer { try? FileManager.default.removeItem(at: file) }
         let f = "fu" + "nc"
-        let s = "NativeSpaces.spaces" + "Over" + "ride"
+        let s = "BarMotion.reduced" + "Over" + "ride"
         let text = """
             struct Suite {
                 in\("it")() { \(s) = [] }
@@ -96,7 +98,7 @@ struct AsyncOverrideLeakGuardTests {
         try Data(text.utf8).write(to: file)
         let leaks = try OverrideLeakScan.leaks(
             in: [file],
-            names: ["spacesOverride"]
+            names: ["reducedOverride"]
         )
         #expect(leaks == ["\(file.lastPathComponent):waits"])
     }

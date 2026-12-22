@@ -221,7 +221,7 @@ struct AreaDesktopMemoryTests {
             display: "UUID-B",
             identity: DesktopIdentity(raw: "LEFT-B")
         )
-        NativeSpaces.spacesOverride = topology
+        core.desktopMemory.topology.pinnedSpaces = topology
         let snapshot = core.desktopMemory.topology.desktopSnapshot()
         let left = try #require(snapshot.key(of: 20))
         try #require(left.isIdentity)
@@ -292,7 +292,7 @@ struct AreaDesktopMemoryTests {
             current: true,
             identity: stamp
         )
-        NativeSpaces.spacesOverride = topology
+        core.desktopMemory.topology.pinnedSpaces = topology
         core.reconcileDesktopSpaceMemory(
             in: core.desktopMemory.topology.desktopSnapshot()
         )

@@ -5,18 +5,23 @@ import Foundation
 /// which also travels inside `SetupBundle` under the bundle's own
 /// format — the palette library's shape (#939, #945).
 struct LookDocument: Codable {
-    /// Format version of the looks.json schema: 2 since a look's
-    /// `animations.on_shelf` / `shelf_duration` paths became
-    /// `on_expand` / `expand_duration` (owner ruling, 2026-10-21), 3
-    /// since the drag markers' palette paths retired (#2797), 4
-    /// since a 0 reveal or expand duration is its toggle off (#3236),
-    /// 5 since a look carries no animation length (#3237), 6 since
-    /// a look wearing a bundled palette with an Automatic handle
-    /// takes that palette's handle colour (#3409), 7 since two
-    /// bundled looks have new names and Taskbar's bar is solid
-    /// (#3927), 8 since Kiwi 11's, KiwiOS 09's and Sakura's bars
-    /// and Clean Light have new colours (#4090).
+    /// Format version of the looks.json schema. A literal, since
+    /// `scripts/check-site-tokens.py` reads it; the census pins it
+    /// to `history`'s last row.
     static let currentFormat = 8
+
+    /// Every bump, oldest first (#4008).
+    static let history: [FormatBump] = [
+        .bump(1, 1684),
+        // owner ruling 2026-10-21
+        .bump(2, nil),
+        .bump(3, 2797, "dragLookLookFormat"),
+        .bump(4, 3236),
+        .bump(5, 3237),
+        .bump(6, 3409, "handleStampLookFormat"),
+        .bump(7, 3927, "lookNamesLookFormat"),
+        .bump(8, 4090, "lookColorsLookFormat"),
+    ]
 
     static var encoder: JSONEncoder {
         let encoder = JSONEncoder()

@@ -27,10 +27,10 @@ struct ScreenChangeBaselineTests {
     }
 
     /// The user swipes the built-in, alone, to another Desktop.
-    private func swipe() {
-        let shown = NativeSpaces.spacesOverride?
+    private func swipe(_ core: KiwiCore) {
+        let shown = core.desktopMemory.topology.pinnedSpaces?
             .first { $0.displayUUID == "UUID-B" }
-        NativeSpaces.spacesOverride = [
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(
                 shown?.id ?? 50,
                 display: "UUID-B",
@@ -61,7 +61,7 @@ struct ScreenChangeBaselineTests {
             #expect(!core.monitorSettlePending)
         }
         try desk.go(core, to: "Docs")
-        swipe()
+        swipe(core)
         core.handleDesktopChange()
         #expect(core.desktopMemory.virtualSpaces[lgDesktop] == "Code")
         #expect(core.desktopMemory.virtualSpaces[builtIn] == "Docs")
@@ -76,7 +76,7 @@ struct ScreenChangeBaselineTests {
         let core = try docked(desk)
         desk.connect(core, docked: false)
         core.handle(.displaysChanged([desk.builtIn]))
-        swipe()
+        swipe(core)
         let arrived = try current(core)
         var loaded = false
         let sink = core.bus.addSink { event, _ in
@@ -109,14 +109,14 @@ struct ScreenChangeBaselineTests {
         if sameCount {
             // The LG alone, for the built-in alone: a swap.
             desk.connect(core, docked: true)
-            NativeSpaces.spacesOverride = NativeSpaces.spacesOverride?
-                .filter { $0.displayUUID == "UUID-LG" }
+            core.desktopMemory.topology.pinnedSpaces?
+                .removeAll { $0.displayUUID != "UUID-LG" }
             core.handle(.displaysChanged([desk.lg]))
         }
         desk.connect(core, docked: false)
         let before = core.desktopMemory.topology.desktopSnapshot()
         let left = try current(core)
-        core.onNewScreenSetup = { _, _ in swipe() }
+        core.onNewScreenSetup = { [unowned core] _, _ in swipe(core) }
         core.handle(.displaysChanged([desk.builtIn]))
         if !sameCount { core.settleMonitorChange() }
         #expect(core.desktopMemory.settledSpaces == before.currentSpaces)
@@ -135,12 +135,12 @@ struct ScreenChangeBaselineTests {
         defer { desk.reset() }
         let core = try desk.undocked(on: "Code")
         desk.connect(core, docked: true)
-        let arrived = NativeSpaces.spacesOverride
+        let arrived = core.desktopMemory.topology.pinnedSpaces
         // The LG is reported; its Desktops are not listed yet.
-        NativeSpaces.spacesOverride = arrived?
+        core.desktopMemory.topology.pinnedSpaces = arrived?
             .filter { $0.displayUUID == "UUID-B" }
         core.handle(.displaysChanged([desk.builtIn, desk.lg]))
-        NativeSpaces.spacesOverride = arrived
+        core.desktopMemory.topology.pinnedSpaces = arrived
         core.settleMonitorChange()
         core.handleDesktopChange()
         #expect(core.state.workspaces.activeSpace == "Code")

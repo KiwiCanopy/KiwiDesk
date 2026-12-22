@@ -46,7 +46,7 @@ private let bridgeClasses: [String: AnyClass] = [
 /// (ids 10, 11), 3–4 on `UUID-B`; KiwiDesk space "1" on display
 /// 1. Window 1 is ∞ sticky, window 2 plain — the issue's TextEdit
 /// note beside Claude. Serialized, synchronous bodies: the
-/// topology overrides and the bridge resolver are process-global.
+/// bridge resolver is process-global.
 @Suite("Sticky return focus (#1564)", .serialized)
 @MainActor
 struct StickyReturnFocusTests {
@@ -61,12 +61,12 @@ struct StickyReturnFocusTests {
     private let third = WindowID(3)
 
     private func makeCore() -> (KiwiCore, Box) {
-        NativeSpaces.spacesOverride = authorityTopology(
+        WMBridge.classResolverOverride = { bridgeClasses[$0] }
+        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        WMBridge.classResolverOverride = { bridgeClasses[$0] }
-        let core = makeAuthorityCore()
         core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         core.desktopMemory.readActiveSpaceIsUser = { true }
@@ -109,7 +109,7 @@ struct StickyReturnFocusTests {
     }
 
     private func switchMain(_ core: KiwiCore, to space: UInt64) {
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: space,
             secondaryCurrent: 20
         )
@@ -130,7 +130,7 @@ struct StickyReturnFocusTests {
         switchMain(core, to: 11)
         box.hosts[sticky] = 11
         box.hosts[other] = 10
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )

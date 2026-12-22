@@ -31,11 +31,6 @@ public enum NativeSpaces {
 
     /// All spaces across all displays.
     public static func allSpaces() -> [NativeSpace] {
-        #if DEBUG
-            if let override = spacesOverride {
-                return override
-            }
-        #endif
         guard let cid = SkyLight.connection,
             let copySpaces = SkyLight.copyManagedDisplaySpaces,
             let unmanaged = copySpaces(cid)
@@ -226,11 +221,10 @@ public enum NativeSpaces {
         /// topology fixture they are the same number, and pinning
         /// one but not the other reads the host's WindowServer
         /// through the unpinned one (#523). A test needing them
-        /// to DIVERGE pins the topology instead: `spacesOverride`,
-        /// and the core's `SpaceTopology.pinnedMainUUID` AND
+        /// to DIVERGE pins the core's topology instead:
+        /// `SpaceTopology.pinnedSpaces`, `pinnedMainUUID` AND
         /// `pinnedActiveSpace` (review 2026-08-18, #4171).
         public static nonisolated(unsafe) var activeDesktopNumberOverride: Int?
-        public static nonisolated(unsafe) var spacesOverride: [NativeSpace]?
     #endif
 
     /// The native Space the WindowServer hosts `window` on — the

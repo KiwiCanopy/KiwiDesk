@@ -60,7 +60,7 @@ struct DesktopEventTests {
     func secondaryDimension() {
         defer { resetAuthorityOverrides() }
         let (core, events) = makeEventCore()
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 21
         )
@@ -75,7 +75,7 @@ struct DesktopEventTests {
     func mainDimension() {
         defer { resetAuthorityOverrides() }
         let (core, events) = makeEventCore()
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 11,
             secondaryCurrent: 20
         )
@@ -90,7 +90,7 @@ struct DesktopEventTests {
     func repeatedNotification() {
         defer { resetAuthorityOverrides() }
         let (core, events) = makeEventCore()
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
@@ -122,14 +122,14 @@ struct DesktopEventTests {
         defer { resetAuthorityOverrides() }
         let (core, events) = makeEventCore()
         try numberRightToLeft(core)
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 21
         )
         emit(core)
         #expect(data(in: events())?["screen"] == .number(1))
         #expect(data(in: events())?["main"] == .bool(false))
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 11,
             secondaryCurrent: 21
         )
@@ -143,7 +143,7 @@ struct DesktopEventTests {
         defer { resetAuthorityOverrides() }
         let (core, events) = makeEventCore()
         try numberRightToLeft(core)
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
@@ -163,7 +163,7 @@ struct DesktopEventTests {
     func fullscreenArrivalIsSilent() {
         defer { resetAuthorityOverrides() }
         let (core, events) = makeEventCore()
-        NativeSpaces.spacesOverride = [
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(10, display: "UUID-A", current: true),
             authoritySpace(11, display: "UUID-A"),
             authoritySpace(20, display: "UUID-B"),

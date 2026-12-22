@@ -174,11 +174,10 @@ struct StashCornerTests {
     }
 }
 
-/// `.serialized` because the topology pin below is
-/// process-global. The verb resolves the Desktop it is given in
-/// a live snapshot (#1147), so a fixture that pinned nothing
-/// would file the binding against the developer's own Desktops
-/// and record their display UUID in the row.
+/// The verb resolves the Desktop it is given in a live snapshot
+/// (#1147), so a fixture that pinned nothing would file the
+/// binding against the developer's own Desktops and record their
+/// display UUID in the row.
 @Suite("Native space profile binding", .serialized)
 @MainActor
 struct DesktopBindingTests {
@@ -198,7 +197,7 @@ struct DesktopBindingTests {
     /// current — so every number this suite binds names a real
     /// Desktop and every key it files under is `.number`.
     private func pinDesktops(_ core: KiwiCore) {
-        NativeSpaces.spacesOverride = (10...12).map {
+        core.desktopMemory.topology.pinnedSpaces = (10...12).map {
             NativeSpace(
                 id: $0,
                 displayUUID: "UUID-A",
@@ -209,13 +208,8 @@ struct DesktopBindingTests {
         core.desktopMemory.topology.pinnedActiveSpace = 11
     }
 
-    private func resetDesktops() {
-        NativeSpaces.spacesOverride = nil
-    }
-
     @Test("bind_profile_to_desktop records the binding")
     func bind() {
-        defer { resetDesktops() }
         let core = makeCore()
         core.execute(
             "save_profile",
@@ -234,7 +228,6 @@ struct DesktopBindingTests {
 
     @Test("CLI-style string arguments are accepted")
     func stringArgs() {
-        defer { resetDesktops() }
         let core = makeCore()
         let response = core.execute(
             "bind_profile_to_desktop",
@@ -248,7 +241,6 @@ struct DesktopBindingTests {
 
     @Test("Rebinding a space replaces the previous profile")
     func rebind() {
-        defer { resetDesktops() }
         let core = makeCore()
         core.execute(
             "bind_profile_to_desktop",
@@ -270,7 +262,6 @@ struct DesktopBindingTests {
 
     @Test("Invalid arguments fail")
     func invalidArgs() {
-        defer { resetDesktops() }
         let core = makeCore()
         #expect(
             !core.execute(

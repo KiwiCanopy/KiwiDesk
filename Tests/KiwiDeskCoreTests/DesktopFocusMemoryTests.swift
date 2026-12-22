@@ -32,12 +32,12 @@ struct DesktopFocusMemoryTests {
     private let home = SpaceID("1")
 
     private func makeCore() -> (KiwiCore, Box) {
-        NativeSpaces.spacesOverride = authorityTopology(
+        WMBridge.classResolverOverride = { _ in nil }
+        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        WMBridge.classResolverOverride = { _ in nil }
-        let core = makeAuthorityCore()
         core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         core.desktopMemory.readActiveSpaceIsUser = { true }
@@ -79,7 +79,7 @@ struct DesktopFocusMemoryTests {
     }
 
     private func switchMain(_ core: KiwiCore, to space: UInt64) {
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: space,
             secondaryCurrent: 20
         )
@@ -105,7 +105,7 @@ struct DesktopFocusMemoryTests {
             // app's destroys land (#1207's trace) — only the
             // notification trails — so the departures classify
             // as `vanished`, never as closes (#1414's mark).
-            NativeSpaces.spacesOverride = authorityTopology(
+            core.desktopMemory.topology.pinnedSpaces = authorityTopology(
                 mainCurrent: 11,
                 secondaryCurrent: 20
             )

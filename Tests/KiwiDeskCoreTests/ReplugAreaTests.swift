@@ -196,7 +196,8 @@ struct ReplugAreaTests {
         let key = try #require(
             core.desktopMemory.topology.desktopSnapshot().mainCurrentKey
         )
-        NativeSpaces.spacesOverride = NativeSpaces.spacesOverride?.map {
+        let pinned = core.desktopMemory.topology.pinnedSpaces
+        core.desktopMemory.topology.pinnedSpaces = pinned?.map {
             authoritySpace($0.id, display: $0.displayUUID, current: true)
         }
         core.handleDesktopChange()

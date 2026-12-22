@@ -144,12 +144,8 @@ extension KiwiCore {
         // starter shortcuts, and the Starter profile (no
         // sidecar, no profiles left).
         loadConfig()
-        resolveSpaceDisplays()
-        retile(pass: .apply)
-        emitSpaceChange()
-        // #1145: default settings restore `desktop_reach` ON —
-        // carry after the topology above settles.
-        refreshStickyReach()
+        // Default settings restore `desktop_reach` ON (#1145).
+        finishArrangementApply(pass: .apply, follow: nil)
         onLog(
             cleared
                 ? "all settings reset to defaults"

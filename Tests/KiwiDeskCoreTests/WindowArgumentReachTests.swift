@@ -31,16 +31,16 @@ struct WindowArgumentReachTests {
         #expect(!verbs.isEmpty)
         // The Desktop verbs parse the bridge and the number first.
         WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
-        NativeSpaces.spacesOverride = authorityTopology(
-            mainCurrent: 10,
-            secondaryCurrent: 20
-        )
         defer {
             WMBridge.classResolverOverride = nil
             resetAuthorityOverrides()
         }
         for verb in verbs {
             let core = makeTestCore()
+            core.desktopMemory.topology.pinnedSpaces = authorityTopology(
+                mainCurrent: 10,
+                secondaryCurrent: 20
+            )
             pinTwoDisplays(core)
             core.state.apply(
                 .windowCreated(

@@ -18,7 +18,6 @@ struct DelayedCloseClauseTests {
     @Test("The successor's duplicate report keeps the debt")
     func duplicateReportKeepsTheDebt() {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         fx.refuse(core)
         fx.keySuccessor(core)
         core.handle(.windowFocused(fx.successor))
@@ -32,7 +31,6 @@ struct DelayedCloseClauseTests {
     @Test("A blind arm opening records its cause and notes no debt")
     func blindOpeningRecordsItsCause() {
         let (core, _) = fx.makeCore()
-        defer { fx.tearDown() }
         core.eventLoop.refuseRemoval(
             fx.closing,
             pid: fx.app,
@@ -48,7 +46,6 @@ struct DelayedCloseClauseTests {
     @Test("Another app's window keyed elsewhere notes no debt")
     func otherAppNotesNothing() {
         let (core, _) = fx.makeCore()
-        defer { fx.tearDown() }
         let bystander = fx.addBystander(core)
         fx.refuse(core)
         core.handle(.windowFocused(bystander))
@@ -61,7 +58,6 @@ struct DelayedCloseClauseTests {
     @Test("The active Space being the owed one stands down")
     func activeOwedSpaceStandsDown() {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         fx.refuse(core)
         fx.keySuccessor(core)
         core.state.workspaces.add(fx.successor, to: "1")
@@ -75,7 +71,6 @@ struct DelayedCloseClauseTests {
     @Test("Another window focused on the successor's Space stands down")
     func otherFocusStandsDown() {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         let bystander = fx.addBystander(core)
         fx.refuse(core)
         fx.keySuccessor(core)
@@ -89,7 +84,6 @@ struct DelayedCloseClauseTests {
     @Test("A minimize confirmed late is no close and heals nothing")
     func minimizeHealsNothing() {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         fx.refuse(core)
         fx.keySuccessor(core)
         fx.confirmClose(core, minimized: true)
@@ -101,7 +95,6 @@ struct DelayedCloseClauseTests {
     @Test("A window re-filed before the confirmation heals nothing")
     func refiledWindowHealsNothing() {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         fx.refuse(core)
         fx.keySuccessor(core)
         core.state.workspaces.add(fx.closing, to: "3")

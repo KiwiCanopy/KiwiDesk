@@ -113,29 +113,31 @@ func pinTwoDisplays(_ core: KiwiCore) {
 @MainActor
 func resetAuthorityOverrides() {
     NativeSpaces.activeDesktopNumberOverride = nil
-    NativeSpaces.spacesOverride = nil
 }
 
 /// The main display's UUID in the #888 fixture.
 let authorityMainUUID = "UUID-A"
 
-/// A snapshot over the pinned topology, read through `core`'s pins
-/// or, without one, a topology naming the fixture's main display,
-/// so a forgotten core cannot change the answer. For the readers
-/// that take one (#1230's `virtualSpaceTarget`). Sets
-/// `spacesOverride`, so the caller's `resetAuthorityOverrides()`
-/// clears it.
+/// A snapshot over the #888 topology, pinned on `core` or, without
+/// one, on a topology naming the fixture's main display, so a
+/// forgotten core cannot change the answer. For the readers that
+/// take one (#1230's `virtualSpaceTarget`).
 @MainActor
 func authoritySnapshot(
     _ core: KiwiCore? = nil,
     mainCurrent: UInt64 = 10,
     secondaryCurrent: UInt64 = 20
 ) -> DesktopSnapshot {
-    NativeSpaces.spacesOverride = authorityTopology(
+    let spaces = authorityTopology(
         mainCurrent: mainCurrent,
         secondaryCurrent: secondaryCurrent
     )
-    var fixture = SpaceTopology()
-    fixture.pinnedMainUUID = authorityMainUUID
-    return (core?.desktopMemory.topology ?? fixture).desktopSnapshot()
+    guard let core else {
+        var fixture = SpaceTopology()
+        fixture.pinnedMainUUID = authorityMainUUID
+        fixture.pinnedSpaces = spaces
+        return fixture.desktopSnapshot()
+    }
+    core.desktopMemory.topology.pinnedSpaces = spaces
+    return core.desktopMemory.topology.desktopSnapshot()
 }

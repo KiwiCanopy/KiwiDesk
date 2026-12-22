@@ -15,11 +15,11 @@ struct JumpActTests {
     private final class Calls { var made: [String] = [] }
 
     private func makeCore(_ calls: Calls = Calls()) -> KiwiCore {
-        NativeSpaces.spacesOverride = authorityTopology(
+        let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        let core = makeTestCore()
         pinTwoDisplays(core)
         core.state.workspaces.ensureSpace(SpaceID("1"))
         core.state.workspaces.activate("1")

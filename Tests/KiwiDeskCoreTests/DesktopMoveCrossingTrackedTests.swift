@@ -39,13 +39,13 @@ struct DesktopMoveCrossingTrackedTests {
 
     private func makeCore(_ writes: Writes) throws -> KiwiCore {
         DesktopVerbBridge.reset()
-        NativeSpaces.spacesOverride = [
+        WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
+        let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(10, display: "Main", current: true),
             authoritySpace(11, display: "Main"),
             authoritySpace(12, display: "Main"),
         ]
-        WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
-        let core = makeTestCore()
         core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         let shown = try #require(ScreenList.all.first?.kiwiDisplayID)

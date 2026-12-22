@@ -19,7 +19,7 @@ struct NewScreenSetupBoundTests {
     }
 
     private func pinTopology(_ core: KiwiCore) {
-        NativeSpaces.spacesOverride = [
+        core.desktopMemory.topology.pinnedSpaces = [
             NativeSpace(
                 id: 11,
                 displayUUID: "UUID-A",
@@ -31,13 +31,8 @@ struct NewScreenSetupBoundTests {
         core.desktopMemory.topology.pinnedActiveSpace = 11
     }
 
-    private func resetTopology() {
-        NativeSpaces.spacesOverride = nil
-    }
-
     @Test("a binding's load onto screens nobody holds asks with its Desktop")
     func boundLoadAsks() throws {
-        defer { resetTopology() }
         let core = makeTestCore(
             configDirectory:
                 testTemporaryDirectory

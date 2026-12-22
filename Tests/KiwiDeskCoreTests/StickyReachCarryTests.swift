@@ -86,14 +86,14 @@ struct StickyReachCarryTests {
 
     private func makeCore(bridge: Bool = true) -> KiwiCore {
         Bridge.reset()
-        NativeSpaces.spacesOverride = authorityTopology(
-            mainCurrent: 10,
-            secondaryCurrent: 20
-        )
         WMBridge.classResolverOverride = { name in
             bridge ? bridgeClasses[name] : nil
         }
         let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
+            mainCurrent: 10,
+            secondaryCurrent: 20
+        )
         core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         core.desktopMemory.readActiveSpaceIsUser = { true }
@@ -137,7 +137,7 @@ struct StickyReachCarryTests {
         let core = makeCore()
         defer { teardown() }
         // Main swipes Desktop 1 → 2.
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 11,
             secondaryCurrent: 20
         )
@@ -162,7 +162,7 @@ struct StickyReachCarryTests {
         // to B's arriving Desktop, while the 📌 window homed on A
         // stays with A's current.
         core.state.workspaces.activate(SpaceID("5"))
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 21
         )
@@ -176,7 +176,7 @@ struct StickyReachCarryTests {
     func settleCarriesAgain() {
         let core = makeCore()
         defer { teardown() }
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 11,
             secondaryCurrent: 20
         )
@@ -193,7 +193,7 @@ struct StickyReachCarryTests {
         let core = makeCore()
         defer { teardown() }
         // B swipes Desktop 3 → 4; A stays on Desktop 1.
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 21
         )
@@ -214,7 +214,7 @@ struct StickyReachCarryTests {
         // Desktop while the retile draws the window on A.
         core.state.workspaces.activate(SpaceID("5"))
         core.desktopMemory.virtualSpaces[.number(2)] = SpaceID("1")
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 11,
             secondaryCurrent: 20
         )

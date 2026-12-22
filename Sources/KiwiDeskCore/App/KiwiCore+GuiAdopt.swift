@@ -74,14 +74,12 @@ extension KiwiCore {
             atomically: true,
             encoding: .utf8
         )
-        holdLayoutSettle()  // the reload's reset is no change (#3989)
-        defer { releaseLayoutSettle() }
-        loadConfig()
         // The reload reset the sparse tiling state and the
-        // managed block no longer re-declares it (#36); put the
-        // executed original's tiling back so adopt preserves
-        // the live arrangement until it is saved as a profile.
-        applyProfileScopedState(from: config)
+        // managed block no longer re-declares it (#36); the
+        // executed original's tiling goes back on top so adopt
+        // preserves the live arrangement until it is saved as a
+        // profile.
+        loadConfig(.overlaying(config))
         return (config, dropped)
     }
 }

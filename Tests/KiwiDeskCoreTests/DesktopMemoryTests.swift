@@ -128,11 +128,11 @@ struct DesktopMemoryTests {
     @Test("A seeded snapshot reports no switch of its own")
     func seedingLeavesNoDiff() {
         defer { resetAuthorityOverrides() }
-        NativeSpaces.spacesOverride = authorityTopology(
+        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        let core = makeAuthorityCore()
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         let snapshot = core.desktopMemory.topology.desktopSnapshot()
         core.desktopMemory.seed(snapshot)

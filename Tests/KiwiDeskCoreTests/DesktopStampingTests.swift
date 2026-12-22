@@ -5,9 +5,9 @@ import Testing
 
 /// What the stamping pass writes, and what it refuses (#1147).
 /// Reaches the bridge only through `classResolverOverride`
-/// (os-private-apis.md) and the topology only through
-/// `spacesOverride`, so nothing here touches the host's
-/// WindowServer. `.serialized`: both are process-global.
+/// (os-private-apis.md) and the topology only through its core's
+/// pins, so nothing here touches the host's WindowServer.
+/// `.serialized`: the bridge resolver is process-global.
 ///
 /// **The two clauses that assert nothing was written cannot tell
 /// a refusal from an unwired writer**, and they lean on
@@ -52,13 +52,9 @@ struct DesktopStampingTests {
     }
 
     private func pin(_ core: KiwiCore, _ spaces: [NativeSpace]) {
-        NativeSpaces.spacesOverride = spaces
+        core.desktopMemory.topology.pinnedSpaces = spaces
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         core.desktopMemory.topology.pinnedActiveSpace = spaces.first?.id
-    }
-
-    private func reset() {
-        NativeSpaces.spacesOverride = nil
     }
 
     private func space(
@@ -83,7 +79,6 @@ struct DesktopStampingTests {
     /// (architect review, 2026-09-04).
     @Test("a stamp is dispatched, and not claimed until it lands")
     func stampsWithoutClaiming() throws {
-        defer { reset() }
         let core = makeCore()
         pin(core, [space(1), space(4)])
         withBridge {
@@ -110,7 +105,6 @@ struct DesktopStampingTests {
 
     @Test("a Desktop that already carries one is left alone")
     func stampedDesktopIsNotRewritten() {
-        defer { reset() }
         let core = makeCore()
         pin(core, [space(1, identity: DesktopIdentity(raw: "KEEP"))])
         withBridge {
@@ -127,7 +121,6 @@ struct DesktopStampingTests {
     /// gets written — the same `isUser` verdict #670 rules on.
     @Test("a non-user space is never stamped")
     func nonUserSpaceIsNeverStamped() {
-        defer { reset() }
         let core = makeCore()
         pin(core, [space(1), space(9, isUser: false)])
         withBridge {
@@ -140,7 +133,6 @@ struct DesktopStampingTests {
     /// writes nothing and every Desktop keeps its number.
     @Test("without the bridge nothing is written")
     func noBridgeNoWrite() {
-        defer { reset() }
         let core = makeCore()
         pin(core, [space(1), space(4)])
         Written.reset()
@@ -156,7 +148,6 @@ struct DesktopStampingTests {
     /// — the only place it can be — and is not retried in a loop.
     @Test("a stamp that did not land is attempted once, then dropped")
     func unlandedStampIsNotRetried() {
-        defer { reset() }
         let core = makeCore()
         pin(core, [space(1)])
         var logged: [String] = []
@@ -181,7 +172,6 @@ struct DesktopStampingTests {
     /// write still landing.
     @Test("a settle's reading writes no stamp")
     func settleReadingStampsNothing() {
-        defer { reset() }
         let core = makeCore()
         pin(core, [space(1)])
         withBridge {
@@ -196,14 +186,13 @@ struct DesktopStampingTests {
     /// the Desktop is never marked unstampable.
     @Test("a stamp that lands is confirmed, not condemned")
     func landedStampIsConfirmed() {
-        defer { reset() }
         let core = makeCore()
         pin(core, [space(1)])
         withBridge {
             _ = core.stampedDesktopSnapshot()
             #expect(core.desktopMemory.stampAttempts == [1])
             // The WindowServer took it; the next read sees it.
-            NativeSpaces.spacesOverride = [
+            core.desktopMemory.topology.pinnedSpaces = [
                 space(1, identity: DesktopIdentity(raw: "LANDED"))
             ]
             _ = core.stampedDesktopSnapshot()

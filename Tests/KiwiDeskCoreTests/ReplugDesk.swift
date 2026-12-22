@@ -162,7 +162,7 @@ struct ReplugDesk {
                 identity: desktops[index]
             )
         }
-        NativeSpaces.spacesOverride =
+        core.desktopMemory.topology.pinnedSpaces =
             switch (docked, topology) {
             case (false, _): [desktop(0, "UUID-B")]
             case (true, .mainTakesDesktop):
