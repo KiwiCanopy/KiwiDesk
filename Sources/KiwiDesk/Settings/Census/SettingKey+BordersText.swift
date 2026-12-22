@@ -4,7 +4,7 @@ extension BordersKey {
     var text: SettingRowText {
         switch self {
         case .borderEnabled:
-            return .text("border.enabled")
+            return .text("border.title")
         case .borderFocusedColor:
             return .text("border.title")
         case .borderUnfocusedEnabled:
