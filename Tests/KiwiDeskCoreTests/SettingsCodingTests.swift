@@ -95,7 +95,7 @@ struct SettingsCodingTests {
         // `sticky.set_desktop_reach` → `sticky.desktop_reach`
         // (#1145); default ON — the sticky promise spans
         // Desktops wherever the bridge exists.
-        #expect(sticky["desktop_reach"] as? Bool == true)
+        #expect(sticky["desktop_reach"] as? Bool == false)
         // `floating.set_color` → `floating.color` (#429): the
         // sticky mark's sibling namespace, also Automatic by
         // default; `floating.set_mark` → `floating.mark` (#1799),

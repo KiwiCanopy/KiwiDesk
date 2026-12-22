@@ -1,15 +1,18 @@
 import Foundation
 
-/// A carried sticky window's focus on a Desktop return (#1564).
+/// A sticky window's focus on a Desktop return (#1564, #4233).
 /// Reach is a carry that lands after macOS restored the arriving
 /// Desktop's own focus, so the focus a Desktop was LEFT with,
 /// when it was a carried sticky window, is filed at the
 /// departure, owed at the return and paid at the settle — unless
-/// a click since the switch chose another window.
+/// a click since the switch chose another window. A sticky window
+/// that stays on its Desktop takes the same debt where it was left
+/// focused away from its home Space: #1207's memory is keyed by
+/// that Space, so the return would owe nothing.
 extension KiwiCore {
     /// The departure half of the switch handler: the Space the
-    /// Desktop being left was showing (#888), and the carried
-    /// sticky window its last honored focus was, if any. Read
+    /// Desktop being left was showing (#888), and the sticky
+    /// window its last honored focus was, carried or visiting. Read
     /// while `lastDesktopSpace` still names the Desktop left.
     func rememberDeparture(of active: SpaceID, leaving: DesktopKey) {
         rememberVirtualSpace(active, leaving: leaving)
@@ -18,23 +21,43 @@ extension KiwiCore {
         desktopMemory.stickyLeft[native] =
             desktopMemory
             .lastHonoredOn[native]
-            .flatMap { carried.contains($0) ? $0 : nil }
+            .flatMap {
+                carried.contains($0)
+                    || visitorLeft($0, on: active, native: native)
+                    ? $0 : nil
+            }
     }
 
-    /// Owes the carried sticky window the arriving `native`
+    /// Whether `id` is a sticky window focused on `active` with its
+    /// home elsewhere. A fast app's window has left state before the
+    /// handler runs, so the away ledger answers for it.
+    private func visitorLeft(
+        _ id: WindowID,
+        on active: SpaceID,
+        native: SkyLight.SpaceID
+    ) -> Bool {
+        guard desktopMemory.honoredFocus[active]?[native] != id
+        else { return false }
+        if let window = state.windows[id] { return window.isSticky }
+        return state.awayWindows[id].map(awayIsSticky) ?? false
+    }
+
+    /// Owes the sticky window the arriving `native`
     /// Desktop was left with — `oweReturningFocus` cleared the
     /// last debt and ruled the follow's precedence first. macOS's
     /// own restore report, which beats the handler, has already
     /// overwritten the memory; the departure's filing survives it.
-    func oweStickyReturn(native: SkyLight.SpaceID) {
+    /// One that stayed may not be back yet; true where it is not.
+    func oweStickyReturn(native: SkyLight.SpaceID) -> Bool {
         guard let id = desktopMemory.stickyLeft.removeValue(forKey: native),
-            state.windows[id] != nil
-        else { return }
+            state.windows[id] != nil || state.awayWindows[id] != nil
+        else { return false }
         desktopMemory.stickyReturn = (id, .now)
         onLog(
             "desktop return: w\(id.raw) left with the focus — owed "
                 + "at the settle (#1564)"
         )
+        return state.windows[id] == nil
     }
 
     /// Takes the debt at the head of the settle, so a settle that
@@ -45,7 +68,7 @@ extension KiwiCore {
         return desktopMemory.stickyReturn
     }
 
-    /// Pays `owed` once the carry has landed: still carried, on
+    /// Pays `owed` once the window is here: still sticky, on
     /// the active Space and raisable without a Desktop switch.
     /// Only what the user did stands it down — a press, or a focus
     /// KiwiDesk commanded, since the debt was owed: a focus REPORT
@@ -68,13 +91,13 @@ extension KiwiCore {
             return false
         }
         guard let window = state.windows[id],
-            stickyReachCarried().contains(id),
+            window.isSticky,
             state.stickyRenderSpace(of: window)
                 == state.workspaces.activeSpace,
             !raiseCrossesDesktops(id)
         else { return false }
         guard state.workspaces.lastFocused != id else { return true }
-        onLog("desktop return: focus back to carried w\(id.raw) (#1564)")
+        onLog("desktop return: focus back to sticky w\(id.raw) (#1564)")
         focusWindow(id, refocusRetile: false, warp: true)
         return true
     }

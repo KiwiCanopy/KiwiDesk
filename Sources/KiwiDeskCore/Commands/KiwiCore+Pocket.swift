@@ -12,20 +12,24 @@ extension KiwiCore {
         // passed the #292 preflight, so it never acts on the focus.
         if emptyPocketIfGone() {
             updatePocketPlate()
-            if state.generalPocket.isEmpty { return .ok() }
+            if shownGeneralPocket.isEmpty { return .ok() }
         }
-        // Away first: the out window used last (#2678).
-        if let id = state.pocketPutBackNext(focused: focusedWindowID) {
+        let away = awayPocketWindows()
+        // Putting back first: the out window used last (#2678).
+        if let id = state.pocketPutBackNext(
+            focused: focusedWindowID,
+            skipping: away
+        ) {
             putInPocket(id)
             return .ok()
         }
-        if let id = state.pocketTakeOutNext {
+        if let id = state.pocketTakeOutNext(skipping: away) {
             return takePocketOut(id)
                 ? .ok() : .fail(takeOutFailure(id))
         }
         // Out with its app hidden: the unhide brings it back. Only
-        // an empty pocket marks the focus here.
-        guard state.generalPocket.isEmpty else {
+        // a pocket with no window on a shown Desktop marks the focus.
+        guard shownGeneralPocket.isEmpty else {
             return .fail(Self.pocketAppHidden)
         }
         guard let id = focusedWindowID else {
@@ -133,7 +137,8 @@ extension KiwiCore {
     /// Whether `takePocketOut` takes `id` out, its own gates read
     /// ahead of it by a caller that switches first (#2791).
     func canTakePocketOut(_ id: WindowID) -> Bool {
-        state.pocketPhase(of: id) == .pocketed && state.windows[id] != nil
+        state.pocketPhase(of: id) == .pocketed
+            && state.windows[id] != nil && !pocketIsAway(id)
     }
 
     /// A slot whose window is not tracked: a hidden app, or an
@@ -141,9 +146,13 @@ extension KiwiCore {
     static let pocketAppHidden =
         "the pocket window's app is hidden or relaunching"
 
+    static let pocketOnAnotherDesktop =
+        "the pocket window is on another Desktop"
+
     /// Why `takePocketOut(id)` answered false.
     func takeOutFailure(_ id: WindowID) -> String {
-        state.windows[id] == nil
+        if pocketIsAway(id) { return Self.pocketOnAnotherDesktop }
+        return state.windows[id] == nil
             ? Self.pocketAppHidden
             : "no active Space to take the pocket window out onto"
     }
@@ -151,7 +160,8 @@ extension KiwiCore {
     /// Takes the pocketed window `id` out onto the active Space's
     /// screen, at the frame it last had there or centred, floating
     /// and focused. False where it cannot be reached: not pocketed,
-    /// not tracked (its app hidden) or no Space to show it on.
+    /// not tracked (its app hidden), on a hidden Desktop or no Space
+    /// to show it on.
     @discardableResult
     func takePocketOut(_ id: WindowID) -> Bool {
         guard canTakePocketOut(id), let window = state.windows[id],
@@ -196,7 +206,6 @@ extension KiwiCore {
             tiler.applier.holdWrites([id], for: at)
             holdRingThroughLanding(id, target: lands, lands: at)
         }
-        refreshStickyReach()
         retile(stateChange: [id])
         // Raised as it lands, under the plate's fade, sharing the
         // held write's deadline unordered (#2845).

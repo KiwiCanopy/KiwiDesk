@@ -85,8 +85,9 @@ extension APIReference {
             .color("hex")
         ),
         "set_desktop_reach": APIRecord(
-            "Carries sticky windows with each macOS Desktop switch "
-                + "(needs the window-management bridge).",
+            "Carries sticky windows with each macOS Desktop switch, "
+                + "off by default (needs the window-management "
+                + "bridge).",
             .boolean("enabled")
         ),
         "set_liquid_glass": APIRecord(

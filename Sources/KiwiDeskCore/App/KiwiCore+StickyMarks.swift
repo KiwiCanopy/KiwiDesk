@@ -38,6 +38,7 @@ extension KiwiCore {
         // A window a run parks wears no mark at the corner
         // (#2235, owner 2026-10-22: no exemption).
         let hidden = runHidden
+        let carried = stickyReachCarried()
         return state.windows.all.compactMap { window in
             var glyphs: [StickyMarkManager.Glyph] = []
             // Out of the pocket, its own mark stands in for the
@@ -69,7 +70,8 @@ extension KiwiCore {
                 window: window.id,
                 frame: window.frame,
                 glyphs: glyphs,
-                glass: glass
+                glass: glass,
+                spans: carried.contains(window.id)
             )
         }
     }

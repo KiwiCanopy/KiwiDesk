@@ -64,6 +64,7 @@ extension Profile {
         .bump(50, 3927, "lookNamesProfileFormat"),
         .bump(51, 4080, "kiwiOS09BorderProfileFormat"),
         .bump(52, 4090, "lookColorsProfileFormat"),
+        .bump(53, 4233, "desktopReachProfileFormat"),
     ]
 
     /// Throws where `container`'s `format` is newer than this build

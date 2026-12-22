@@ -54,6 +54,7 @@ struct ReachAwaitsCarrySeamTests {
             bridge ? bridgeClasses[name] : nil
         }
         let core = makeAuthorityCore()
+        core.tiler.settings.stickyStyle.desktopReach = true
         core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(1, display: "UUID-A"),
             authoritySpace(2, display: "UUID-A", current: true),

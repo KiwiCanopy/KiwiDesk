@@ -38,7 +38,7 @@ private let bridgeClasses: [String: AnyClass] = [
 
 /// A carried sticky window takes the focus back on a Desktop
 /// return (#1564): the focus a Desktop was LEFT with, when it was
-/// a carried sticky window, is paid at the settle — over the
+/// a sticky window, is paid at the settle — over the
 /// focus macOS restored ahead of the switch handler, and never
 /// over a click made since the switch.
 ///
@@ -93,6 +93,7 @@ struct StickyReturnFocusTests {
             )
         }
         core.state.setSticky(sticky, .global)
+        core.tiler.settings.stickyStyle.desktopReach = true
         core.lastDesktop = .number(1)
         // Boot's seed (`KiwiCore+BootSeams`): the Desktop shown.
         core.desktopMemory.lastDesktopSpace = 10
@@ -148,7 +149,7 @@ struct StickyReturnFocusTests {
         #expect(core.state.workspaces.lastFocused == other)
         core.desktopSettle(ifStill: core.desktopMemory.lastDesktopSpace)
         #expect(core.state.workspaces.lastFocused == sticky)
-        #expect(box.lines.contains { $0.contains("focus back to carried") })
+        #expect(box.lines.contains { $0.contains("focus back to sticky") })
     }
 
     @Test("a Desktop left with another window owes nothing")
@@ -244,5 +245,44 @@ struct StickyReturnFocusTests {
         #expect(core.desktopMemory.stickyReturn == nil)
         core.desktopSettle(ifStill: core.desktopMemory.lastDesktopSpace)
         #expect(core.state.workspaces.lastFocused == other)
+    }
+
+    /// Reach off, the sticky window focused on Space "2", its home
+    /// "1": #1207's memory files it under "1", so the departure owes
+    /// it (#4233). It leaves with its Desktop and is not back when
+    /// the handler runs.
+    @Test("a sticky window left focused away from home is owed")
+    func visitorTakesTheFocusBack() {
+        let (core, box) = makeCore()
+        defer { teardown() }
+        core.tiler.settings.stickyStyle.desktopReach = false
+        core.state.workspaces.ensureSpace(SpaceID("2"))
+        core.state.workspaces.assign(SpaceID("2"), to: DisplayID(1))
+        core.state.workspaces.add(other, to: SpaceID("2"))
+        core.state.workspaces.activate(SpaceID("2"))
+        core.handle(.windowFocused(other))
+        core.handle(.windowFocused(sticky))
+        #expect(core.state.workspaces.space(of: sticky) == SpaceID("1"))
+        switchMain(core, to: 11)
+        #expect(core.desktopMemory.stickyLeft[10] == sticky)
+        let window = core.state.windows[sticky]
+        core.state.apply(.windowDestroyed(sticky, wasMinimized: false))
+        core.state.awayWindows[sticky] = AwayWindow(
+            id: sticky,
+            pid: 1,
+            appName: "App",
+            appBundleID: nil,
+            title: "",
+            nativeSpace: 10
+        )
+        switchMain(core, to: 10)
+        #expect(core.desktopMemory.stickyReturn?.window == sticky)
+        // Alone: the older memory of "2" does not compete.
+        #expect(core.desktopMemory.returnFocus.owed() == nil)
+        if let window { core.state.apply(.windowCreated(window)) }
+        core.state.setSticky(sticky, .global)
+        core.desktopSettle(ifStill: core.desktopMemory.lastDesktopSpace)
+        #expect(core.state.workspaces.lastFocused == sticky)
+        _ = box
     }
 }

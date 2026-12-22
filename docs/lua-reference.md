@@ -858,13 +858,17 @@ at the moment you reveal it
 **Given only a Desktop number**, a Desktop on the same screen
 leaves the window's Space unchanged, and a **floating** or
 **sticky** window keeps its Space on any screen
-(`move_to_space` guards a sticky window the same way). With
-**Keep sticky windows visible across Desktops** on (the default), a sticky
-window's move holds only until your screen next switches
-Desktop, when it is carried back onto its own screen's current
-Desktop; `override_sticky_reach("off")` first if you mean it to
-stay. Needs macOS's window-management bridge, and is refused
+(`move_to_space` guards a sticky window the same way). Needs macOS's
+window-management bridge, and is refused
 without it, as on [macOS 27.3](accepted-limitations.md).
+
+:::unreleased
+A sticky window with its
+[Desktop reach](#stickyset_desktop_reach) on is moved only until your
+screen next switches Desktop, when it is carried back onto that
+screen's current Desktop; `override_sticky_reach("off")` first if you
+mean it to stay.
+:::
 
 One case needs no bridge: on macOS 27.3, the only window of an app
 still moves. With more, nothing moves and the command answers `Only apps with
@@ -904,9 +908,15 @@ KiwiDesk.move_to_desktop(3, "mail")
 ```
 
 Neither `move_to_desktop` nor `move_to_desktop_and_follow` moves a
-**full-screen** window or a **pocket** window, named or focused:
+**full-screen** window, named or focused:
 each refuses and the window stays on its Desktop. Either verb can
 also [name the window](#move_to_desktop_and_follow).
+
+:::unreleased
+A window in the [pocket](#pocket) is refused the same way. One out of
+the pocket moves as a window sticky everywhere does, so it takes no
+named Space.
+:::
 
 With *Displays have separate Spaces* off, naming a Space on another
 screen sends the window to that screen and that Desktop in one command.
@@ -7485,11 +7495,16 @@ visible everywhere": an ignored window loses tracking, focus
 navigation, borders, and its bar tile; a sticky window stays
 fully managed.
 
-Where macOS lets KiwiDesk use the window-management bridge (not on
-[27.3](accepted-limitations.md)), sticky also reaches across **macOS Desktops** (`sticky.set_desktop_reach`,
-default on; `override_sticky_reach` pins one window against it).
+:::unreleased
+A sticky window stays on its **macOS Desktop**. Where macOS lets
+KiwiDesk use the window-management bridge (not on
+[27.3](accepted-limitations.md)),
+[`sticky.set_desktop_reach`](#stickyset_desktop_reach) brings every
+sticky window along when you switch Desktop, and
+[`override_sticky_reach`](#override_sticky_reach) one window.
 Mission Control shows a carried window on one Desktop at a
 time: the one you are on.
+:::
 
 ### make_sticky
 
@@ -7642,10 +7657,11 @@ that frame instead, with no pill.
 A sticky window fills the screen of the Space it is drawn on. Its
 maximize ends when you leave that Space, and it does not come back
 when you return. KiwiDesk's own restart ends it too while the
-window is away from its home Space. With
-[`sticky.set_desktop_reach`](#stickyset_desktop_reach) off, one
+window is away from its home Space. One
 maximized on its home Space leaves with its Desktop and comes back
-maximized, as any window does.
+maximized, as any window does, unless
+[`sticky.set_desktop_reach`](#stickyset_desktop_reach) carries it
+along.
 
 With [`maximize.set_follow_focus`](#maximizeset_follow_focus) on
 when it is made, moving focus to another tiled window moves the
@@ -7988,17 +8004,21 @@ with every marked window in does it take one out, the one put in last.
 
 Out of the pocket the window floats on every Space, as a
 [global sticky](#make_sticky) window does, and a move to another
-Space is refused with the same pill.
-
-[`move_to_desktop`](#move_to_desktop) refuses it too.
-
-It comes along when you switch
-macOS Desktops whatever
-[`sticky.set_desktop_reach`](#stickyset_desktop_reach) says, in
-either state, where KiwiDesk can drive Desktops. Move and resize it
+Space is refused with the same pill. Move and resize it
 like any float: the frame it has when you put it back is kept for
 the screen that frame sits on, and it comes out at that frame on
 that screen.
+
+:::unreleased
+A pocket window stays on its macOS Desktop, in the pocket or out.
+`pocket` steps past the ones on a Desktop you are not on, and with
+none on this Desktop it marks and pockets the focused window.
+`pocket` or [`focus_window`](#focus_window) naming one in the pocket
+of another Desktop does not bring it over. Out of the pocket,
+[`sticky.set_desktop_reach`](#stickyset_desktop_reach) and
+[`move_to_desktop`](#move_to_desktop) work on it as on any window
+sticky everywhere; in the pocket both leave it where it is.
+:::
 
 Out of the pocket it wears the pocket mark inside its top-right
 corner, whatever [`sticky.set_mark`](#stickyset_mark) and
@@ -8101,6 +8121,12 @@ a pill. Each later call puts it away or takes it out,
 as `pocket` does for the other pocket windows. Its app rule's
 "Open in a Space" does not apply to it.
 
+:::unreleased
+Each macOS Desktop keeps its own: called on a Desktop without one,
+`pocket_app` opens a new window there and leaves the app's other
+pocket windows on theirs.
+:::
+
 The window is tied to the app while a shortcut's whole body is
 the one call `KiwiDesk.pocket_app("<bundle id>")`, its argument in
 double quotes, and no Pocket verb but that shortcut moves it:
@@ -8189,20 +8215,23 @@ with Liquid Glass off, and the badge keeps the count-badge disc.
 
 ### sticky.set_desktop_reach
 
-**Expects:** boolean (default `true`).
+:::unreleased
+**Expects:** boolean (default `false`).
 
-**Does:** extends the sticky promise across **macOS Desktops**:
-on, every sticky window of either scope is carried along when
-its screen switches Desktop, and is already there when you
-arrive. A single window can be pinned the other way with
-`override_sticky_reach`. Off, a sticky window stays on the
+**Does:** on, carries every sticky window of either scope along when
+its screen switches **macOS Desktop**, so it is already there when you
+arrive. Off, a sticky window stays on the
 Desktop it lives on and follows only KiwiDesk's own Spaces
-there. Inert on a macOS without the window-management bridge.
+there. A single window can be pinned the other way with
+[`override_sticky_reach`](#override_sticky_reach). Inert on a macOS
+without the window-management bridge. The Settings app has no row for
+it. Updating turned it off once in every saved profile.
+:::
 
 **Example:**
 
 ```lua
-sticky.set_desktop_reach(false)
+sticky.set_desktop_reach(true)
 ```
 
 ### sticky.set_liquid_glass

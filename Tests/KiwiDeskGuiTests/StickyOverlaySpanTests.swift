@@ -3,14 +3,13 @@ import Testing
 
 @testable import KiwiDesk
 
-/// Which overlay panels span macOS Desktops. The sticky mark
-/// always does: it draws only on sticky windows, which the
-/// Desktop reach carries (#1145), and a single-Desktop panel
-/// strands it on the origin (device-observed 2026-09-01). The
-/// focus ring does NOT by default: spanning, it stood on screen
-/// through every Desktop switch's slide (#2149), so it joins every
-/// Desktop only while its window is carried. A source scan,
-/// because a headless suite cannot order a panel onto a Space.
+/// Which overlay panels span macOS Desktops. A window's overlay
+/// joins every Desktop only while the Desktop reach carries its
+/// window (#1145): a single-Desktop panel would strand on the
+/// origin (device-observed 2026-09-01), and a spanning one stands
+/// on screen through every Desktop switch's slide (#2149). A
+/// source scan, because a headless suite cannot order a panel onto
+/// a Space.
 @Suite("Overlay panels span Desktops only where they follow")
 struct StickyOverlaySpanTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
@@ -29,12 +28,38 @@ struct StickyOverlaySpanTests {
         .components(separatedBy: "]").first
     }
 
-    @Test("the sticky mark joins all Spaces")
-    func markJoinsAllSpaces() throws {
-        let literal = try behaviorLiteral(
-            "Sources/KiwiDeskCore/Borders/StickyMarkOverlay.swift"
+    /// A sticky window stays on its Desktop unless the reach is on
+    /// (#4233), and its mark with it.
+    @Test("the sticky mark is built on one Desktop, spans when carried")
+    func markSpansOnlyWhenCarried() throws {
+        let borders = "Sources/KiwiDeskCore/Borders/"
+        let literal = try behaviorLiteral(borders + "StickyMarkOverlay.swift")
+        #expect(literal != nil)
+        #expect(literal?.contains(".canJoinAllSpaces") == false)
+        func code(_ file: String) throws -> String {
+            SourceScan.stripComments(
+                try String(
+                    contentsOf: Self.root.appendingPathComponent(file),
+                    encoding: .utf8
+                )
+            )
+        }
+        let core = try code(
+            "Sources/KiwiDeskCore/App/KiwiCore+StickyMarks.swift"
         )
-        #expect(literal?.contains(".canJoinAllSpaces") == true)
+        #expect(core.contains("spans: carried.contains(window.id)"))
+        let manager = try code(borders + "StickyMarkManager.swift")
+        #expect(manager.contains("overlay.setSpans(spec.spans)"))
+        let setSpans = try #require(
+            SourceScan.declarationBody(
+                after: "func setSpans(",
+                in: try code(borders + "StickyMarkOverlay+Spans.swift")
+            )
+        )
+        #expect(setSpans.contains("insert(.canJoinAllSpaces)"))
+        #expect(setSpans.contains("remove(.canJoinAllSpaces)"))
+        #expect(setSpans.contains("panel.orderOut(nil)"))
+        #expect(setSpans.contains("oweOrder()"))
     }
 
     /// A KiwiVision plate dims a whole screen whichever Desktop it

@@ -80,13 +80,13 @@ family's shared rules and its index.
   the arm itself is accessibility-removals.md's).
   `StickyReachCarryTests` drives the handler, the settle and the
   verdicts through the fake bridge; `StickyReachOverrideTests` the pin.
-  **The carried set, `stickyReachCarried`, also holds the pocket
-  window in both phases whatever `sticky.desktop_reach` says
-  (#2446)**, the pocketed one carried to `pocketHomeDisplay`'s
-  Desktop; every reader of the set — the carry, the in-flight
-  stamp, and the readers that inherit it — takes the pocket window
-  with it, so a new reader states whether it means that window
-  too.
+  **A sticky window is carried only where Lua or its pin turns the
+  reach on, and a pocketed window never** (#4233): an out pocket
+  window is asked the same `stickyReachEnabled` as any sticky one.
+  Give no window kind a carry of its own beside that answer, and add
+  no Settings row for the toggle
+  (`StickyReachCarryVerdictTests` ▸ `startsOff`,
+  `StickyReachCarryVerdictTests` ▸ `pocketWindowStays`).
 - A **native-fullscreen window keeps its `space.windows` slot
   but leaves both tiled-member derivations** (#670) — a layout,
   navigation or z-order consumer of the tiled members routes

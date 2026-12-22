@@ -140,12 +140,12 @@ extension TilingEngine {
         }
         // A pocketed window is in no Space, so none shows it
         // (#2446). Its frame out of the pocket is the slot's, never
-        // a capture.
+        // a capture. It parks on the screen it is on: another
+        // screen's corner is on that screen's Desktop (#4233).
         for id in state.pocketedWindows where id != dragExemptWindow {
             guard let window = state.windows[id] else { continue }
             let (bounds, corner) = parkTarget(
                 of: window,
-                on: state.pocketHomeDisplay.flatMap(Self.screen(for:)),
                 fallback: fallback,
                 among: allVisible
             )
@@ -159,17 +159,16 @@ extension TilingEngine {
         }
     }
 
-    /// The screen bounds and corner `window` parks at: `screen`,
-    /// else the screen it sits on, else `fallback`. `allVisible`
+    /// The screen bounds and corner `window` parks at: the screen
+    /// it sits on, else `fallback`. `allVisible`
     /// may hold the screen itself, which the corner score skips.
     private func parkTarget(
         of window: ManagedWindow,
-        on screen: NSScreen? = nil,
         fallback: NSScreen,
         among allVisible: [CGRect]
     ) -> (CGRect, HideCorner) {
         let screen =
-            screen ?? ScreenList.all.first {
+            ScreenList.all.first {
                 GeometryUtils.axVisibleFrame(of: $0)
                     .intersects(window.frame)
             } ?? fallback

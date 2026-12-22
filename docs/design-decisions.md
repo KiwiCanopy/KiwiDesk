@@ -7812,8 +7812,8 @@ flag would owe an exclusion in every reader of a Space's windows
 Outside every Space, a reader of a Space's members that forgets the
 pocket leaves the window hidden, which is the failure a user can
 recover from with the key. That covers only the Space readers: a
-walk over every tracked window — the stash park, the marks, the
-Desktop carry, the window switcher, `get_state` — reaches the window
+walk over every tracked window — the stash park, the marks,
+the window switcher, `get_state` — reaches the window
 in both states, so each such walk rules on it, and forgetting it
 there draws a mark on a parked window or parks it on the wrong
 screen.
@@ -7868,23 +7868,34 @@ tiles the window on the Space shown (owner, #2680): leaving the
 pocket is a return to the layout, so it ends where a Tile ends it,
 and a window a float rule or detection floats stays a float.
 
-**A pocketed window waits on one screen, the active Space's**
-(`StateCoordinator.pocketHomeDisplay`), and the park and the Desktop
-carry both read that one answer; two answers would park the window
-on one screen and carry it to the Desktop of another. Pocketing is
+**A pocketed window is parked on the screen it was put away from**
+(#4233, retiring the one waiting screen that followed the active
+Space). Parking it on another screen's corner is a Desktop move by
+macOS's hand, and the window now belongs to its Desktop. A take-out
+still brings it to the active Space's screen. Pocketing is
 a focused-window command and takes the #292 foreground check; taking
-the window out and putting it back act on no focus, so a filled
-pocket passes that check.
+the window out and putting it back act on no focus, so a pocket with
+a window on a shown Desktop passes that check.
+
+**The pocket is per Desktop (owner, #4233).** A pocket window stays on
+its macOS Desktop in both states, and `pocket` works the windows on
+the Desktops shown. The windows on hidden ones keep their slots and are
+stepped over: with none here the press marks the focused window, as on
+an empty pocket, since refusing would leave the key dead on every
+Desktop but one. `pocket_app` opens a window here for the same reason;
+the runner-up, switching to the Desktop that holds the app's window,
+turns a key that fetches into one that travels. The cost is an app
+with one window per Desktop, and that a pocketed window left on
+another Desktop is reached only from there.
 
 **Out of the pocket it is a global sticky float, borrowed whole.**
 "Comes with me wherever I go" is what the global sticky scope
-already does — every Space of every screen, carried across macOS
-Desktops (#1145) — so the out window takes that scope and the
-float flag rather than a third rendering rule. The pocket window is
-carried across Desktops in both states whatever
-`sticky.set_desktop_reach` says, since a pocketed window left on
-another Desktop is one the key can no longer reach. It follows that
-the sticky verbs, and the float verbs that would tile it
+already does — every Space of every screen — so the out window takes
+that scope and the
+float flag rather than a third rendering rule. Across Desktops it does
+what that scope does too: it stays unless `sticky.set_desktop_reach`
+is on (#4233, retiring the carry that ignored the setting). It follows
+that the sticky verbs, and the float verbs that would tile it
 (`make_tiled`, `toggle_floating`), are refused on it with their own
 pills: their scope is the pocket's, and letting `make_tiled` or
 `make_unsticky` through would leave a window the pocket still
@@ -7892,10 +7903,10 @@ claims tiled, or held to one Space, which is neither state.
 `make_floating` asks for what the window already is and succeeds
 without a pill.
 
-A Desktop move is refused on it for the same reason, though a
-sticky window's is allowed (#2888): a sticky window's carry can be
-turned off with `override_sticky_reach`, so its move can be made to
-last, and the pocket's carry cannot.
+A Desktop move is allowed on it, as on any sticky window (#4233):
+#2888 refused it only because the pocket's own carry would have undone
+the move. A pocketed window still refuses, being parked rather than
+placed.
 
 **Not minimize, not ⌘H, not a Space.** Minimize animates into the
 Dock, changes the Dock's state, and drops the window from
@@ -9443,11 +9454,12 @@ run, showing a new user a difference they never made.
 
 **[Principle]**
 
-Sticky promises "always with me", and a Desktop switch that
-leaves the global-sticky window behind stops that promise at the
-edge of KiwiDesk's own Spaces. Where the window-management bridge
-exists, both scopes follow the user across macOS Desktops. The
-rulings:
+A window stays on its macOS Desktop, sticky ones included, unless
+Lua turns the reach on (owner, #4233, retiring the default that
+carried them). A Desktop is close to a computer of its own, often with
+its own profile, and sticky is a promise about KiwiDesk's Spaces.
+Where the reach is on and the window-management bridge exists, both
+scopes follow the user across macOS Desktops. The rulings:
 
 - **Reach is a carry, never a membership.** macOS applies no
   second Desktop membership for a foreign window — the bridge's
@@ -9461,8 +9473,9 @@ rulings:
   the one visible difference is Mission Control, which shows a
   sticky window on one Desktop at a time.
 - **Only a carried window's overlays ride the switch.** A ring
-  belongs to its window's Desktop and slides away with it; a
-  carried window's ring, and every sticky mark, join every Desktop
+  belongs to its window's Desktop and slides away with it, and so
+  does a sticky mark (#4233); a
+  carried window's ring and mark join every Desktop
   so the carry finds them, and so stand on screen through the
   slide until the switch handler places them (#2149). Accepted:
   the carry moves the window under them, and a panel that left
@@ -9478,23 +9491,25 @@ rulings:
   screen showing a fullscreen app or a system space is no carry
   target, and a native-fullscreen window is never carried; its
   next user Desktop is.
-- **One toggle covers both scopes** (`sticky.desktop_reach`,
-  default ON). A per-scope pair was deferred on the evidence
+- **One setting covers both scopes** (`sticky.desktop_reach`,
+  default off, Lua and CLI only since #4233). A per-scope pair was
+  deferred on the evidence
   rule: nobody has asked for "global-sticky across Desktops but
   screen-sticky not", and
-  the config reshape stays cheap if someone does. Default ON
-  because reach is what the sticky glyphs already promise — a
-  window marked "always with me" that a Desktop switch strands
-  is the surprise, not the reach.
+  the config reshape stays cheap if someone does.
+- **A stored `true` was turned off once.** The sticky group encodes
+  whole, so every saved profile carried the old default as if it were
+  a choice, and nothing stored tells the two apart. Leaving them on
+  would have given the new default to nobody who already had a
+  profile. The cost is that whoever chose the reach sets it again.
 - **A single window can be pinned against the toggle**
   (`override_sticky_reach` on/off/auto — `auto` clears the pin
   back to the toggle).
   Session-scoped: a pin is a judgement about this window now,
   and old window ids get recycled.
-- **The row hides without the bridge** — *an absent capability
-  is not a greyed one* (its own entry) applies verbatim: no
-  setting or mode reaches the capability, so a grey would
-  invite an action with no path.
+- **Settings has no row for it** (#4233). KiwiDesk does not
+  encourage moving windows between Desktops, and macOS 27.3 already
+  refuses the move the carry needs.
 - **Nothing to undo at quit, and nothing to keep.** A carry
   leaves no membership behind: a sticky window simply stays on
   whichever Desktop it was last carried to — the one the user

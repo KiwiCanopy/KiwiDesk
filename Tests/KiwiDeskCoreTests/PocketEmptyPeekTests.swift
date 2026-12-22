@@ -84,7 +84,10 @@ struct PocketEmptyPeekTests {
         core.execute("toggle_pocket_window")
         core.execute("pocket")
         core.execute("pocket")
-        #expect(core.state.pocketPutBackNext(focused: window) == window)
+        #expect(
+            core.state.pocketPutBackNext(focused: window, skipping: [])
+                == window
+        )
         let state = try empty(core)
         #expect(
             state.lines.first?.drawn

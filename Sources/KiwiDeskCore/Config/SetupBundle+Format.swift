@@ -81,5 +81,6 @@ extension SetupBundle {
         .bump(63, 3927, "lookNamesBundleFormat"),
         .bump(64, 4080, "kiwiOS09BorderBundleFormat"),
         .bump(65, 4090, "lookColorsBundleFormat"),
+        .bump(66, 4233, "desktopReachBundleFormat"),
     ]
 }
