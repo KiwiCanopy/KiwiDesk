@@ -36,7 +36,7 @@ extension EventLoop {
     /// The gate skips whole apps; it never cuts a reconcile
     /// short. An app the gate reaches is read in full — the
     /// sweep in `reconcile` derives destroys from the live
-    /// list, and accessibility.md's abort-before-sweep
+    /// list, and accessibility-boot-scan.md's abort-before-sweep
     /// obligation stands.
     ///
     /// What the census cannot see at the moment the switch

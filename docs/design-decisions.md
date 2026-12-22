@@ -9502,7 +9502,7 @@ rulings:
   that was just closed. The sweep refuses a carried window's
   vanish for a bounded budget while the carry holds it in flight
   rather than dropping its slot, scope and pin (the mechanism is
-  `.claude/rules/accessibility.md`'s). A switch KiwiDesk itself
+  `.claude/rules/accessibility-removals.md`'s). A switch KiwiDesk itself
   dispatches promises that flight at dispatch, before the OS says
   a word ([#1213](https://github.com/KiwiCanopy/KiwiDesk/issues/1213));
   a gesture switch has no dispatch of ours to promise from, so its
@@ -12200,7 +12200,7 @@ Save landed or Discard calls `terminate(_:)` once more, passed
 through once. It never holds the quit with `.terminateLater`:
 that runs the run loop in the modal-panel mode, where other apps'
 accessibility notifications are not delivered (they are observed
-in the default mode alone, accessibility.md), so tiling would go
+in the default mode alone, accessibility-observers.md), so tiling would go
 deaf for as long as the question waits. A logout, restart or
 shut down is never asked about: macOS asks a menu-bar app to
 quit only past its point of no return and logs out whatever it

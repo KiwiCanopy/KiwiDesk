@@ -8,7 +8,7 @@ import Testing
 /// no neighbours. Nothing in the resize pipeline named our own
 /// process — the hole was one layer below, in DELIVERY, and it
 /// had two halves. The argument for both lives in
-/// `.claude/rules/accessibility.md` (the AX half) and
+/// `.claude/rules/accessibility-observers.md` (the AX half) and
 /// `.claude/rules/input-and-animation-pointer.md` (the press half).
 ///
 /// These are the pure pins. Neither half is observable from a

@@ -17,7 +17,7 @@ struct RemovalEpisode {
 /// the on-screen census still shows is refused, because the
 /// census may REFUSE a removal, never cause one. The argument —
 /// the #913 mirror, the asymmetry, the accepted residue — is
-/// accessibility.md's.
+/// accessibility-removals.md's.
 extension EventLoop {
     /// Fresh one-shot arms one episode may spend. Every counted
     /// arm is a full-delay pass — a refusal that rides an
@@ -116,7 +116,7 @@ extension EventLoop {
     /// end it. State AND registration are kept, so the reconcile
     /// that lists the window again re-elements the same id rather
     /// than re-creating it. False outside every arm and past the
-    /// cap: a genuine close (accessibility.md).
+    /// cap: a genuine close (accessibility-removals.md).
     func refusesExpectedRemoval(
         _ id: WindowID,
         pid: pid_t,
@@ -158,12 +158,12 @@ extension EventLoop {
     /// window a move it has not made yet — its element died on a
     /// gesture switch ahead of the handler — read through the one
     /// `reachAwaitsCarry` seam, which may only ever REFUSE
-    /// (accessibility.md).
+    /// (accessibility-removals.md).
     func reachDepartureArmIsOpen(for id: WindowID) -> Bool {
         reachAwaitsCarry(id)
     }
 
-    /// The fullscreen arm (#1272, accessibility.md): EXIT is read
+    /// The fullscreen arm (#1272, accessibility-removals.md): EXIT is read
     /// off the loop's own last reading (`detectedFullscreen`),
     /// ENTER off the compositor's word through
     /// `fullscreenSpaceHosts`. "Still hosted" alone is never the
