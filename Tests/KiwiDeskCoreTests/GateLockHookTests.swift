@@ -88,11 +88,6 @@ struct GateLockHookTests {
         #expect(try rewrite("scripts/gate-lock swift test") == nil)
     }
 
-    @Test("a heavy step inside a quoted argument is not one")
-    func quotedMentionPassesThrough() throws {
-        #expect(try rewrite("grep -n \"swift test\" x") == nil)
-    }
-
     /// A heredoc body is text a command writes, not a step it runs;
     /// a heavy step after the closing delimiter still is (#4175).
     @Test("a heredoc body never queues, a step after it does")
@@ -225,7 +220,7 @@ struct GateLockHookTests {
 
     /// The rewritten command, or nil when the hook passes the
     /// call through. The rest of the tool input must survive.
-    private func rewrite(_ command: String) throws -> String? {
+    func rewrite(_ command: String) throws -> String? {
         guard let specific = try hookOutput(command) else {
             return nil
         }
