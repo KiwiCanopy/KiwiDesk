@@ -45,6 +45,16 @@ extension JumpPanelController {
             model.refuseDesktops(refusal)
             return
         }
+        if case .addLineup(let name) = action {
+            // KiwiHub stays open on the lineup under its new name.
+            guard let kept = core.addLineupToProfile(name) else {
+                model.refuseDesktops(DesktopsText.addRefusal(.notWritten))
+                return
+            }
+            model.reloadDesktops(selecting: kept)
+            model.onAnnounce(model.desktopsSpoken)
+            return
+        }
         if case .drop(let ids, let target, let follow) = action,
             case let stays = follow ? followFailure(ids, to: target) : nil,
             !follow || stays != nil
@@ -136,6 +146,9 @@ extension JumpPanelController {
         case .showLineup(let name):
             return core.overviewLineupBlock(name)
                 .map(DesktopsText.lineupReason)
+        case .addLineup(let name):
+            return core.lineupScopeRefusal(of: name)
+                .map(DesktopsText.addRefusal)
         case .jump, .jumpWindow:
             return nil
         }
@@ -215,6 +228,9 @@ extension JumpPanelController {
             return move([yours], to: target, follow: follow)
         case .showLineup(let name):
             core.overviewShow(lineup: name)
+        // `perform` ran it, with the panel open.
+        case .addLineup:
+            break
         case .jumpWindow(let id):
             core.jump(to: .window(id))
         case .moveWindowHere(let id):

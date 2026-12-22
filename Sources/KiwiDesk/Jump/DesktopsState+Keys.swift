@@ -16,6 +16,8 @@ enum DesktopsAction: Equatable {
     case swapWindowHere(WindowID)
     case drop([WindowID], DesktopsTarget, follow: Bool)
     case showLineup(String)
+    /// Writes a temporary lineup into the profile (#4234).
+    case addLineup(String)
 }
 
 /// Why a Desktops press does nothing, which the panel says.

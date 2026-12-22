@@ -108,7 +108,9 @@ in the Space Bar in number order.
 **New Lineup** on the same menu, or
 [`new_lineup`](lua-reference.md#new_lineup), makes a temporary Space
 on every screen and area at once and shows them together. They are a
-temporary lineup, which goes when the last of its Spaces does.
+temporary lineup, which goes when the last of its Spaces does. To keep
+it, select it in the Desktop overview (`⌃⌥O`) and press `⌘S`: the
+profile gains the lineup and its Spaces.
 :::
 
 The Space KiwiDesk makes for a screen left with none of the

@@ -17,6 +17,8 @@ struct DesktopsFooterState: Equatable {
     /// Whether a lineup is selected, and how many can show (#4229).
     var onStrip = false
     var lineups = 0
+    /// Whether ⌘S would add the selected lineup to the profile.
+    var lineupTemporary = false
 
     init(_ state: DesktopsState, refusal: String? = nil) {
         isInside = state.isInside
@@ -26,6 +28,7 @@ struct DesktopsFooterState: Equatable {
             state.window.map { state.pickBlock($0) == nil } ?? false
         onStrip = state.strip != nil
         lineups = state.showableLineups.count
+        lineupTemporary = state.selectedLineup?.isTemporary ?? false
         self.refusal = refusal
     }
 }
