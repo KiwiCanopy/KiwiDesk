@@ -13,6 +13,7 @@ struct IDContainer {
 /// structs, classes, optionals, and dictionary *values* (so the
 /// per-space maps inside `WorkspaceManager` are found). Empty
 /// containers are skipped — their element type cannot be read.
+/// A lock is seen through, adding nothing to the path.
 /// The ONE walker: `WindowRekeyParityTests` (#308) and
 /// `SnapshotCarryCensusTests` (#930) both read it, so a container
 /// shape one learns to see, the other sees too.
@@ -23,6 +24,9 @@ func idContainers(
     isID: (Any) -> Bool = { $0 is WindowID }
 ) -> [IDContainer] {
     guard depth > 0 else { return [] }
+    if let guarded = lockedState(value) {
+        return idContainers(guarded, path: path, depth: depth, isID: isID)
+    }
     let mirror = Mirror(reflecting: value)
     switch mirror.displayStyle {
     case .dictionary:
@@ -67,4 +71,15 @@ func idContainers(
     default:
         return []
     }
+}
+
+/// The state inside an `OSAllocatedUnfairLock`, nil for any other
+/// value or where its storage no longer reflects this way.
+func lockedState(_ value: Any) -> Any? {
+    guard
+        String(describing: type(of: value))
+            .hasPrefix("OSAllocatedUnfairLock<"),
+        let buffer = Mirror(reflecting: value).descendant("__lock")
+    else { return nil }
+    return Mirror(reflecting: buffer).descendant("header")
 }

@@ -12,7 +12,7 @@ import os
 /// the raw AX call sites are static, so AX calls always count
 /// into `.shared`; everything else counts into the meter
 /// `TilingEngine.meter` holds, which a test may replace.
-public final class WorkMeter: @unchecked Sendable {
+public final class WorkMeter: Sendable {
     /// The production meter every unwired site records into.
     public static let shared = WorkMeter()
 
@@ -87,10 +87,16 @@ public final class WorkMeter: @unchecked Sendable {
         public var bulkReconciles = 0
     }
 
-    private let lock = NSLock()
-    private var counts = Counts()
-    private var settling = false
-    private var since: UInt64
+    /// One field of `Counts`, which the lock's closure carries.
+    typealias Counter = WritableKeyPath<Counts, Int> & Sendable
+
+    private struct State {
+        var counts = Counts()
+        var settling = false
+        var since: UInt64
+    }
+
+    private let state: OSAllocatedUnfairLock<State>
 
     /// Monotonic nanoseconds; replaceable so a test pins time.
     let now: @Sendable () -> UInt64
@@ -101,29 +107,29 @@ public final class WorkMeter: @unchecked Sendable {
         }
     ) {
         self.now = now
-        since = now()
+        state = OSAllocatedUnfairLock(initialState: State(since: now()))
     }
 
     /// Adds `amount` to one counter.
-    func add(_ key: WritableKeyPath<Counts, Int>, _ amount: Int = 1) {
-        lock.lock()
-        defer { lock.unlock() }
-        counts[keyPath: key] += amount
-        if settling, let share = Self.settleShare(of: key) {
-            counts[keyPath: share] += amount
+    func add(_ key: Counter, _ amount: Int = 1) {
+        state.withLock {
+            $0.counts[keyPath: key] += amount
+            if $0.settling, let share = Self.settleShare(of: key) {
+                $0.counts[keyPath: share] += amount
+            }
         }
     }
 
     private static func settleShare(
-        of key: WritableKeyPath<Counts, Int>
-    ) -> WritableKeyPath<Counts, Int>? {
+        of key: Counter
+    ) -> Counter? {
         switch key {
-        case \.framesIssued: \.settleFramesIssued
-        case \.framesSkipped: \.settleFramesSkipped
-        case \.parksIssued: \.settleParksIssued
-        case \.parksSkipped: \.settleParksSkipped
-        case \.passesHeld: \.settlePassesHeld
-        case \.passesMerged: \.settlePassesMerged
+        case \.framesIssued: \Counts.settleFramesIssued
+        case \.framesSkipped: \Counts.settleFramesSkipped
+        case \.parksIssued: \Counts.settleParksIssued
+        case \.parksSkipped: \Counts.settleParksSkipped
+        case \.passesHeld: \Counts.settlePassesHeld
+        case \.passesMerged: \Counts.settlePassesMerged
         default: nil
         }
     }
@@ -131,27 +137,27 @@ public final class WorkMeter: @unchecked Sendable {
     /// Counts what `body` issues as the settle's share too;
     /// nests.
     func settle<T>(_ body: () -> T) -> T {
-        let outer = lock.withLock {
-            let outer = settling
-            settling = true
-            counts.settlePasses += 1
+        let outer = state.withLock {
+            let outer = $0.settling
+            $0.settling = true
+            $0.counts.settlePasses += 1
             return outer
         }
-        defer { lock.withLock { settling = outer } }
+        defer { state.withLock { $0.settling = outer } }
         return body()
     }
 
     /// Adds a duration to a total, raising its maximum.
     func addDuration(
         _ nanos: Int,
-        total: WritableKeyPath<Counts, Int>,
-        max: WritableKeyPath<Counts, Int>
+        total: Counter,
+        max: Counter
     ) {
-        lock.lock()
-        defer { lock.unlock() }
-        counts[keyPath: total] += nanos
-        if nanos > counts[keyPath: max] {
-            counts[keyPath: max] = nanos
+        state.withLock {
+            $0.counts[keyPath: total] += nanos
+            if nanos > $0.counts[keyPath: max] {
+                $0.counts[keyPath: max] = nanos
+            }
         }
     }
 
@@ -166,17 +172,17 @@ public final class WorkMeter: @unchecked Sendable {
         let start = now()
         let result = call()
         let nanos = Int(clamping: now() &- start)
-        lock.lock()
-        defer { lock.unlock() }
-        if isMain {
-            counts.axMainCalls += 1
-            counts.axMainNanos += nanos
-            if nanos > counts.axMainMaxNanos {
-                counts.axMainMaxNanos = nanos
+        state.withLock {
+            if isMain {
+                $0.counts.axMainCalls += 1
+                $0.counts.axMainNanos += nanos
+                if nanos > $0.counts.axMainMaxNanos {
+                    $0.counts.axMainMaxNanos = nanos
+                }
+            } else {
+                $0.counts.axOffMainCalls += 1
+                $0.counts.axOffMainNanos += nanos
             }
-        } else {
-            counts.axOffMainCalls += 1
-            counts.axOffMainNanos += nanos
         }
         return result
     }
@@ -184,22 +190,22 @@ public final class WorkMeter: @unchecked Sendable {
     /// Runs one frame-queue AX write or read, counting it under
     /// `key` (`frameWrites` or `frameReads`) with its duration.
     func frameAX<T>(
-        _ key: WritableKeyPath<Counts, Int>,
+        _ key: Counter,
         _ call: () -> T
     ) -> T {
         let start = now()
         let result = call()
         let nanos = Int(clamping: now() &- start)
-        lock.lock()
-        defer { lock.unlock() }
-        counts[keyPath: key] += 1
-        if key == \.frameWrites {
-            counts.frameWriteNanos += nanos
-            if nanos > counts.frameWriteMaxNanos {
-                counts.frameWriteMaxNanos = nanos
+        state.withLock {
+            $0.counts[keyPath: key] += 1
+            if key == \.frameWrites {
+                $0.counts.frameWriteNanos += nanos
+                if nanos > $0.counts.frameWriteMaxNanos {
+                    $0.counts.frameWriteMaxNanos = nanos
+                }
+            } else {
+                $0.counts.frameReadNanos += nanos
             }
-        } else {
-            counts.frameReadNanos += nanos
         }
         return result
     }
@@ -232,9 +238,9 @@ public final class WorkMeter: @unchecked Sendable {
 
         var fields:
             (
-                count: WritableKeyPath<Counts, Int>,
-                total: WritableKeyPath<Counts, Int>,
-                max: WritableKeyPath<Counts, Int>
+                count: Counter,
+                total: Counter,
+                max: Counter
             )
         {
             switch self {
@@ -285,15 +291,15 @@ public final class WorkMeter: @unchecked Sendable {
     /// The counts and the seconds they cover; `reset` starts a
     /// new window.
     func snapshot(reset: Bool) -> (counts: Counts, seconds: Double) {
-        lock.lock()
-        defer { lock.unlock() }
-        let taken = counts
-        let at = now()
-        let seconds = Double(at &- since) / 1e9
-        if reset {
-            counts = Counts()
-            since = at
+        state.withLock {
+            let taken = $0.counts
+            let at = now()
+            let seconds = Double(at &- $0.since) / 1e9
+            if reset {
+                $0.counts = Counts()
+                $0.since = at
+            }
+            return (taken, seconds)
         }
-        return (taken, seconds)
     }
 }

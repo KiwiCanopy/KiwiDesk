@@ -1,20 +1,23 @@
 import ApplicationServices
 import CoreGraphics
 import Foundation
+import os
 
 /// Instant-set target frames awaiting AX echo (#881).
-final class InstantTargets: @unchecked Sendable {
-    private typealias Entry = (frame: CGRect, at: TimeInterval)
-    private let lock = NSLock()
-    private var entries: [WindowID: Entry] = [:]
-    /// Each standing lead's stamp, until its echo or its lapse.
-    private var owedLapses: [WindowID: TimeInterval] = [:]
+final class InstantTargets: Sendable {
+    private struct State {
+        var targets: [WindowID: (frame: CGRect, at: TimeInterval)] = [:]
+        /// Each standing lead's stamp, until its echo or its lapse.
+        var owedLapses: [WindowID: TimeInterval] = [:]
+    }
+
+    private let state = OSAllocatedUnfairLock(initialState: State())
 
     func record(_ id: WindowID, frame: CGRect, now: TimeInterval) {
-        lock.lock()
-        defer { lock.unlock() }
-        entries[id] = (frame, now)
-        owedLapses[id] = now
+        state.withLock {
+            $0.targets[id] = (frame, now)
+            $0.owedLapses[id] = now
+        }
     }
 
     func frame(
@@ -22,52 +25,51 @@ final class InstantTargets: @unchecked Sendable {
         within interval: TimeInterval,
         now: TimeInterval
     ) -> CGRect? {
-        lock.lock()
-        defer { lock.unlock() }
-        guard let entry = entries[id] else { return nil }
-        if now - entry.at > interval {
-            entries[id] = nil
-            return nil
+        state.withLock {
+            guard let entry = $0.targets[id] else { return nil }
+            if now - entry.at > interval {
+                $0.targets[id] = nil
+                return nil
+            }
+            return entry.frame
         }
-        return entry.frame
     }
 
     func clear(_ id: WindowID) {
-        lock.lock()
-        defer { lock.unlock() }
-        entries[id] = nil
-        owedLapses[id] = nil
+        state.withLock {
+            $0.targets[id] = nil
+            $0.owedLapses[id] = nil
+        }
     }
 
     /// Drops the owed lapses whose grace has passed (#2882):
     /// whether any did, and the seconds until the next one is due.
-    /// Kept apart from `entries`, which a reader's expiry drops, so
+    /// Kept apart from `targets`, which a reader's expiry drops, so
     /// no read can swallow a lapse; an echo's `clear` or a newer
     /// `record` retires one.
     func sweepLapses(
         within interval: TimeInterval,
         now: TimeInterval
     ) -> (lapsed: Bool, nextIn: TimeInterval?) {
-        lock.lock()
-        defer { lock.unlock() }
-        let due = owedLapses.filter { now - $0.value > interval }
-        for id in due.keys { owedLapses[id] = nil }
-        let next = owedLapses.values.min().map {
-            max(interval - (now - $0), 0)
+        state.withLock {
+            let due = $0.owedLapses.filter { now - $0.value > interval }
+            for id in due.keys { $0.owedLapses[id] = nil }
+            let next = $0.owedLapses.values.min().map {
+                max(interval - (now - $0), 0)
+            }
+            return (!due.isEmpty, next)
         }
-        return (!due.isEmpty, next)
     }
 }
 
 /// Recent frame application timestamps for echo suppression.
-final class RecentApplies: @unchecked Sendable {
-    private let lock = NSLock()
-    private var stamps: [WindowID: TimeInterval] = [:]
+final class RecentApplies: Sendable {
+    private let stamps = OSAllocatedUnfairLock<[WindowID: TimeInterval]>(
+        initialState: [:]
+    )
 
     func record(_ id: WindowID, now: TimeInterval) {
-        lock.lock()
-        defer { lock.unlock() }
-        stamps[id] = now
+        stamps.withLock { $0[id] = now }
     }
 
     func isRecent(
@@ -75,21 +77,19 @@ final class RecentApplies: @unchecked Sendable {
         within interval: TimeInterval,
         now: TimeInterval
     ) -> Bool {
-        lock.lock()
-        defer { lock.unlock() }
-        guard let stamp = stamps[id] else { return false }
-        if now - stamp > interval {
-            stamps[id] = nil
-            return false
+        stamps.withLock {
+            guard let stamp = $0[id] else { return false }
+            if now - stamp > interval {
+                $0[id] = nil
+                return false
+            }
+            return true
         }
-        return true
     }
 
     /// Seconds since the window's last stamp, nil without one.
     func age(_ id: WindowID, now: TimeInterval) -> TimeInterval? {
-        lock.lock()
-        defer { lock.unlock() }
-        return stamps[id].map { now - $0 }
+        stamps.withLock { $0[id] }.map { now - $0 }
     }
 }
 
