@@ -104,6 +104,13 @@ struct DependentWellWiringTests {
             )
         )
         #expect(!well.contains(".background(plate).modifier(GreyOut"))
+        // A nested well draws no plate but still greys (#4214).
+        #expect(
+            well.contains(
+                "ifnested{rows.modifier(GreyOut(active:greyed,help:help))}"
+                    + "else{"
+            )
+        )
     }
 
     @Test("override chrome narrows the column it inherits")
@@ -146,24 +153,26 @@ struct DependentWellWiringTests {
         let step = try Self.squashed(
             "Components/Gestures/GestureStepLengthRow.swift"
         )
-        #expect(step.contains("DependentWell(greyed:reason!=nil,help:help){"))
-        // The well is placed at the gesture text edge, its row
-        // inside carrying no indent of its own.
+        // The well holds the control alone and is placed at the
+        // gesture text edge, its row inside carrying no indent of its
+        // own (#4214).
         #expect(
-            step.contains("}.padding(.leading,GestureListRow.textIndent)")
+            step.contains(
+                "DependentWell(greyed:reason!=nil,help:help){control}"
+                    + ".padding(.leading,GestureListRow.textIndent)"
+            )
         )
         let lens = try Self.squashed(
             "Components/KiwiVision/KiwiVisionLensOtherAppsCard.swift"
         )
+        // The whole well: both rows and the caption, in that order
+        // (#4214).
         #expect(
             lens.contains(
                 "DependentWell(greyed:!lens.keepFocus){delayRow"
-            )
-        )
-        #expect(
-            lens.contains(
-                "iflens.keepFocus,lens.clearDelay<=0{NeedsCaption("
-                    + "text:KiwiVisionLensWords.needsDelay)}"
+                    + "reminderRow.modifier(GreyOut(active:!remindsAtAll))"
+                    + "iflens.keepFocus,lens.clearDelay<=0{NeedsCaption("
+                    + "text:KiwiVisionLensWords.needsDelay)}}"
             )
         )
     }
