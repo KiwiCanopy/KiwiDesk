@@ -889,8 +889,8 @@ kinds keep their order, labelled short so the strip still fits,
 its pane carrying the full heading. In What's new and in the up-to-date answer the pane
 adds one quiet line, "Like my work? Support KiwiDesk on Ko-fi";
 never in the offer, whose one decision is Install or Later, and
-the link goes with the pane when there is no list — Home keeps
-the permanent place to support KiwiDesk. The items stay English
+the link goes with the pane when there is no list — the support
+strip keeps the permanent place to support KiwiDesk. The items stay English
 like the notes, and so does everything else inside a card — its
 heading, the date, the links (#1849): a card is the notes' own
 page, and a translated heading over English lines read as two
@@ -913,8 +913,8 @@ cannot load, and a menu entry that opens nothing would promise
 what the window cannot keep — the window's "All releases" link
 reaches them on the site. An update's skipped range is one more
 entry, "Since 2.2.0", and the opening choice only when the
-window opened for owed notes: every other opening, Home's door
-included, is about the version running now. One release shows
+window opened for owed notes: every other opening, the support
+strip's door included, is about the version running now. One release shows
 its own rows alone, untagged; a pick reopens the tabs on
 Highlights, since another release's tabs differ, and the window
 is as tall as the tallest release so a pick never resizes it,
@@ -923,13 +923,13 @@ one decision is Install or Later. Offline the window opens from
 the feed last read, kept in the app's defaults beside the "What's
 new" record and replaced by each read rather than added to, so it
 grows only with the feed's structured notes; with nothing kept,
-the notes say they are online. Home's window ends on "Next on my
-list" too, from the list last read, kept the same way: a read
+the notes say they are online. The browsing window ends on "Next
+on my list" too, from the list last read, kept the same way: a read
 that fails keeps it, a section the owner emptied clears it, and
 the list's own sixty days retire one nobody refreshed — so a
-correction reaches Home's window on the open after its next
+correction reaches the browsing window on the open after its next
 online read, while an offline open never shows a list older than
-that limit. Home's What's new answers nothing — owed notes keep their own window and their Done, and an offer
+that limit. The support strip's What's new answers nothing — owed notes keep their own window and their Done, and an offer
 on screen comes forward instead, since it carries the notes worth
 reading.
 
@@ -1914,8 +1914,8 @@ word back.
 
 Where the shortage is genuine, **the ordinary site qualifies and
 the destination never moves**, which is rule 3 read in the other
-direction: the destination label is the one string that is a card
-title, a back chip and a search row at once, so it is the last
+direction: the destination label is the one string that is a
+sidebar row, a page title and a search row at once, so it is the last
 thing that should absorb a collision it did not cause. And the
 qualifier is a noun rather than a verb, for the reason the
 ladder's own step 3 gives and this entry does not re-argue. That
@@ -8666,6 +8666,13 @@ than kept for an empty card: This Profile on Home now holds
 exactly the profile-scoped cards, which is what its heading
 says.
 
+:::unreleased
+*Amended (#4152 ▸ Ruling 1):* Home is gone; General is a row in
+every user's sidebar, and This Profile is the sidebar's first
+group, holding exactly the profile-scoped pages. The argument
+stands.
+:::
+
 **Animation pace is app-wide; animation on and off stays per
 profile (#3237, owner ruling 2026-11-12).** [Principle] Nobody
 tunes how fast windows move per profile, and a Desktop binding that
@@ -10886,6 +10893,13 @@ Dim value steps, which is the best preview there is. Each card says
 "Changes apply at once, in every profile." (#3218), save Never
 dimmed (below).
 
+:::unreleased
+*Amended (#4152 ▸ Rulings 1, 2 and 4):* the page is a sidebar
+row in Whole App, after App Rules, and what its Home card said —
+whether the mode is on now and how to turn it on — is the page
+header's summary line.
+:::
+
 *Stored as one group, with no crossing.* The settings live in
 `gui.json` as `kiwivision.{dim, blur, appearance}`, every field
 optional, so a file written before them reads the defaults.
@@ -10974,6 +10988,13 @@ Settings window's *information architecture and look* are
 KiwiDesk's own — the redesign's Home card grid and non-sidebar
 navigation (#678) deliberately break with System Settings, and
 System Settings is explicitly not the bar to clear.
+
+:::unreleased
+*Amended (#4152 ▸ Ruling 1):* the navigator is now a sidebar,
+picked from KiwiDesk's own prototypes (▸ *The sidebar is the
+navigator, and a page is always shown*). The principle stands;
+the card grid is no longer its example.
+:::
 
 The reason is what the old reading cost: System Settings' sidebar
 idiom fits an OS exposing hundreds of unrelated panes, and
@@ -11906,7 +11927,7 @@ and `SettingsCatalogDrawerTests` the ones ruled childless.
 **A focused search field with nothing typed shows no panel.** The
 field is the window's first text field, so macOS hands it the
 arrival focus on every open — and a panel with rows before a query
-therefore drops over Home every time Settings appears (#1468). One
+therefore drops over the page every time Settings appears (#1468). One
 row there, the Guide (#1030), on the argument that an `.accessory`
 app has no Help menu and the search field is the closest thing to
 one, is refused: that argument belongs to the Mac Checklist's
@@ -11936,6 +11957,14 @@ page instead would move it somewhere the user was not looking
 (owner eyeball 2026-09-14, keyboard navigation on, wide and
 narrow). `HomeSurfacingTests` needles the query-only panel and the
 collapse.
+
+:::unreleased
+*Amended (#4152 ▸ Ruling 1):* the field sits at the top of the
+sidebar, and in the rail it opens in a popover from a
+magnifying-glass button. The sidebar is the navigator now, so a
+list under the field would be a second one beside it; the ruling
+stands.
+:::
 
 ### A bordered action button lifts grey under the pointer (#2377)
 
@@ -12919,7 +12948,7 @@ undo:
   essential is set, and a second count puts two numbers on one
   card face. Nor does a habit take a "got it" checkbox that
   counts — a pledge is not a fact, and a count built partly on
-  pledges is a card that is not an answer (gui-home.md ▸ Home).
+  pledges is a card that is not an answer (gui-home.md ▸ The shell).
   `MacChecklistProgress` is the one home of the count; the card
   face and the section header both read it. The card face draws the
   essentials as the rows' own ticks — the filled check and the
@@ -12974,6 +13003,15 @@ Whole App row wraps. A habit that names a macOS switch — the Dock
 habit names the shortcuts panel's LIVE chord, read from the
 resolved layer like the tour's keys, with a second frame for a Mac
 where nothing is bound.
+
+:::unreleased
+*Amended (#4152 ▸ Rulings 1 and 4):* Home's card is gone. The
+count is the page header's summary line, and the ticks are drawn
+by Simple's checklist block alone; the snapshot taken at the
+shell serves the line and the section alike. The row sits last in
+the sidebar, after General, for the reason above; the wrap it
+mentions was the grid's.
+:::
 
 *Where Simple shows, the tour lands on Simple's checklist block
 (#3290).* A new install opens Settings on Simple, so the last
@@ -13038,7 +13076,7 @@ pointer at its foot is one click from the landing rather than on
 screen.
 
 **The banner is one-shot, so only a permanent pointer closes the
-gap.** Home's first-run banner reaches someone who closed the tour
+gap.** The first-run banner reaches someone who closed the tour
 early, or finished it months ago and is in Settings for the first
 time — and it retires permanently on dismiss or on the first save,
 so a user who dismissed the welcome, or simply saved one change,
@@ -13054,8 +13092,8 @@ typed into the field lands on the pointer (`GuideLinkSurfaceTests`
 is the register of the two sites, the one URL reader, and the
 mount count). The pointer is permanent only where the checklist is
 OFFERED — on every display count, withheld only while a
-stored profile is edited (`HomeCardOrderTests` ▸ `cardCounts`,
-`DestinationParityTests` ▸
+stored profile is edited (`SettingsSidebarOrderTests` ▸
+`storedEditOffers`, `DestinationParityTests` ▸
 `profileContextExcludesOnlyProfileless`) — so a change that
 withholds the checklist further owes the pointer a new home in the
 same change.
@@ -13105,8 +13143,8 @@ beside a working link is worse than the browser's own error page.
 
 KiwiDesk cannot see what an AI app has configured without reading
 another app's files, so the AI page offers setup and claims no
-state: no "configured" line, and a fixed Home subtitle — the one
-card that is not an answer (gui-home.md ▸ Home), since a status built
+state: no "configured" line, and a fixed subtitle — the one
+card that is not an answer (gui-home.md ▸ The shell), since a status built
 on a guess is wrong exactly when it is read. Nor is there a
 KiwiDesk switch: configuring the AI app is the activation, that
 app's per-server switch is the off, and a KiwiDesk gate would stop
@@ -13798,8 +13836,8 @@ FRAME: a pair shows two states and leaves the tween to the
 reader, so it bought no motion and cost the strip its
 comparability. A tween does show motion, and it costs no width —
 every tile keeps its size. What separates the surfaces is how
-they are read. The Layouts chooser, its detail panel and the Home
-cards are compared at a glance while a draft changes, and they
+they are read. The Layouts chooser and its detail panel are
+compared at a glance while a draft changes, and they
 already use motion as feedback — a schematic restages when a
 setting moves — so a tile that plays on its own there would pull
 the eye to whichever one moved and drown that feedback. They stay
@@ -13877,6 +13915,81 @@ areas. (The sidebar shell was an `HStack`, never a
 divider — a finding nothing rests on once no columns are
 composed.)
 
+:::unreleased
+*Superseded (#4152 ▸ Ruling 1, owner 2026-12-21): a sidebar is
+the navigator.* Home, its card grid and its back chip are gone ▸
+*The sidebar is the navigator, and a page is always shown*, below.
+:::
+
+:::unreleased
+**The sidebar is the navigator, and a page is always shown.**
+(#4152 ▸ Rulings 1, 2 and 4, owner 2026-12-21, picked from
+clickable prototypes.) Home's status board cost a second click
+between sibling pages, on every move, and opened the window on a
+launcher rather than on a setting. A sidebar keeps every page one
+click from every other. What the cards answered moves rather than
+leaves: a page's header carries its title and a live one-line
+summary from the derivations the cards used (`PageSummaryLine`
+over `HomeCardContent`), and the Shortcuts conflict keeps its
+shout there, glyph and text. Home's scope groups stay as the
+sidebar's two headers, This Profile and Whole App, and Whole App
+splits into clusters by a gap rather than by more headers. The
+clusters are data (`SettingsSidebarOrder.groups`), so a page not
+built yet has no row rather than a greyed one, and the change
+that builds it inserts its row. The rulings that served only the
+cards — the two card heights above, and the dark plate below —
+leave with them. The rest follows from there being no Home:
+
+- **A page is always shown.** An empty pane is a blank the user
+  has to explain. Settings opens on the page last visited in this
+  app session, else Spaces, and a deep link wins — a search hit, a
+  cross-reference, a bar menu's Edit in Settings…, the tour's
+  landing. The page is navigation state, not a preference, so it
+  is not stored (`SettingsReopenTests`).
+- **A hidden page falls back by the sidebar's own order.** When
+  the edit target hides the page shown (#18), the window lands on
+  the first row the sidebar can draw, asked of
+  `SettingsSidebarOrder.landing` so a reorder carries over; the one
+  predicate, `SettingsDestination.isReachable`, still decides
+  (`SettingsSidebarOrderTests` ▸ `landing`).
+- **Escape no longer navigates.** There is no level to go back
+  to, and an Escape that changed the page would move the user
+  somewhere they did not choose; Escape keeps its meaning in
+  sheets, popovers and editors.
+- **One door opens a page.** `SettingsModel.navigate(to:)` sets
+  the page and shows Advanced, since every page is Advanced's
+  (#2737) and the root is shown, not stored. Switching to Simple
+  keeps the page for Advanced's return. Only a switch to Simple
+  owes a converge, since Home's cards were the other root's half
+  of it (`ShellMotionTests` ▸ `switchConverges`,
+  `pagesSwapAtOnce`); where #2737's and #2777's paragraphs below
+  name a Back to Home or Home's cards gathering, this amends
+  them.
+- **Home's leftovers go where their question is asked.** The
+  first-run banner sits at the head of whatever page shows, since
+  a first open can land anywhere. The support strip — About,
+  Report a problem, the tour, What's new and the update check —
+  sits at the foot of General, the app's own page, and of Simple
+  as before.
+- **A narrow window keeps the navigator.** Below a 760 pt window
+  the sidebar becomes a 76 pt icon rail, each icon carrying its
+  page's name as label and tooltip, and its search becomes a
+  magnifying-glass button that opens the field and its results
+  in a popover. A hidden sidebar would need a control to bring it
+  back, which is the second click again. The width bands are
+  measured on the page column, the window less the sidebar or
+  rail, because they rule what a page can hold: each is its old
+  window width less the sidebar's span (`SettingsWidthClass`), so
+  a page sheds at the width it did with nothing beside it.
+- **The shell is a hand-built row, not the SwiftUI split view.**
+  The sidebar is a fixed-width panel floating inside the window's
+  edges, which a split view's columns do not draw, and a split
+  view's divider cannot be locked (the #678 finding above). The
+  window's buttons stay where AppKit puts them, 20 pt from the
+  window's top and leading edges, which places them inside the
+  panel; a hand placement would drift from the platform's.
+:::
+
 **Home's two groups are scope-named: "This Profile" / "Whole
 App".** (#678 turn 9, replacing #68's "Design"/"System".) Topical
 names exist because a *sidebar* label has to predict placement for
@@ -13887,8 +14000,8 @@ prediction the user must make — it is a caption over evidence.
 Scope is the primary navigation axis; naming it honestly beats a
 topical alias once the cards carry the proof.
 `SettingsDestination.thisProfile` / `.wholeApp` remain the
-membership's one copy, and `HomeCardOrderTests` pins the grid's
-groups to them.
+membership's one copy, and `SettingsSidebarOrderTests` ▸
+`membership` pins the sidebar's groups to them.
 
 **A card's picture asks the real data — reusing its editor's own
 maths where one exists, staying a data readout where none does —
@@ -13931,7 +14044,14 @@ rulings, both 2026-08-09:
   legible on its own bar yet invisible on this ground — so a
   user colour that sinks into the plate swaps for a theme
   fallback rather than drawing dark-on-dark, guarded by
-  `HomeCardChromeTests`.
+  `HomeCardPaletteWiringTests` ▸ `paletteFoldFloors`.
+
+:::unreleased
+*Amended (#4152 ▸ Ruling 1):* Home's cards are gone, and the two
+card heights with them. A picture asking the real data, and the
+desktop plate with its fold, bind every desk picture that
+remains.
+:::
 
 **The light plate is earned per look (#2859, owner 2026-10-31,
 replacing #786's "identical in both appearances", and amending
@@ -13982,6 +14102,13 @@ stands there. So Home passes `alwaysDark`, and switching between
 Home and Simple changes the ground. The page moves to `F1F3ED`, the darkest that keeps
 `ink3` at its floor, and `hairline` to `D6DCD1` so a white card has
 an edge on it.
+
+:::unreleased
+*Superseded (#4152 ▸ Ruling 1):* Home's cards are gone, and with
+them the one host of `alwaysDark`, so every desk picture takes the
+plate its appearance picks, ▸ the next paragraph. The page and
+hairline tokens stand.
+:::
 
 **Every look draws on the light plate outside Home (#3041, owner
 2026-11-06, reversing #2859's "a failing look swaps the ground, never
@@ -14048,6 +14175,12 @@ connected, search and links already landed there, and no Home
 card greys. On one screen with nothing pinned, its subtitle
 invites a second screen instead of counting zeros.
 
+:::unreleased
+*Amended (#4152 ▸ Rulings 1 and 4):* the card is now Screens'
+sidebar row, never hidden and never greyed, and the subtitle is
+the page header's summary line.
+:::
+
 The retired preference leaves its `settingsMode` key in the
 app's `UserDefaults` unread. That key is a display choice, not a
 config or profile value, so the stored-value guardrail owes it
@@ -14092,7 +14225,7 @@ construction rather than by promise:
 *The Mac Checklist's open essentials join Simple (#3290, owner,
 2026-11-13, amending #2737's scope).* After Open applications and
 before the support strip, a header line — "Mac Checklist", the
-count and the Home card's ticks — is one door into Advanced ▸ Mac
+count and the checklist's ticks — is one door into Advanced ▸ Mac
 Checklist, and under it only the essentials not yet done are
 drawn, each as Advanced's own row, leaving once it is done. At 4 of 4 the block folds to one quiet line on the page,
 the same door. A new install opens on Simple, so without the block
@@ -14438,6 +14571,11 @@ the redesign spec's four columns — on a big screen the CARDS grow
 instead of a fifth column appearing. Whether the panel takes some
 surplus at extreme widths is open.
 
+:::unreleased
+*Amended (#4152 ▸ Ruling 1):* Home's grid and its column cap are
+gone.
+:::
+
 **Narrow windows drop the preview before they drop a
 control.** (#678 turn 17a.) The window is the user's to make
 narrow — the Settings window tiles like any other (#678
@@ -14752,7 +14890,7 @@ Vertical/Horizontal (`layout_params.orientation.*` and
 diff keeps its own pair spelled identically.
 
 **The first-run banner orients once, then gets out of the
-way.** (#678 turn 14c.) Home opens already full — the tour
+way.** (#678 turn 14c.) Settings opens already full — the tour
 seeded a real setup — so the first visit gets a banner saying
 so ("You are already set up"), never a wizard or an outlined
 empty state. It seeds when the tour reaches its closing beats,
@@ -16332,7 +16470,7 @@ live chord as still switching while macOS answers it and no row holds
 it. Posted presses never fire Carbon, so a Carbon row was measured
 by hand; that reading is the #3504 amendment below. An open sequence
 now passes ⌃Space and closes, as it does ⌃⌥Space. No seed binds
-⌃Space, so an existing install gains no conflict on Home; a user's own
+⌃Space, so an existing install gains no conflict shout; a user's own
 row on the chord gains its caption, and the keyboard board marks
 Space as macOS's under a ⌃ layer (`InputSourcePreviousTextTests`,
 `InputSourcePreviousInstallTests`, `PressPathConflictTests`,
@@ -19624,6 +19762,12 @@ Trackpad's top segment). Three Home tiles, tabs per group and a
 nested sidebar were refused: the first splits one subject across
 Home, the other two add a navigator.
 
+:::unreleased
+*Amended (#4152 ▸ Rulings 1 and 4):* the Home tile is the
+sidebar's Shortcuts row, and the subtitle naming the parts is the
+page header's summary line.
+:::
+
 - **Built-in** opens first and alone keeps chips, Show & hide
   through Pocket, being the one part long enough to need a map.
   The segment is centred and the chips lead, so the two read
@@ -21634,12 +21778,12 @@ that content — Appearance, the most colour-sounding word in the
 app, would have gone on answering "where do I change the ring
 colour" after the split left it owning no colour. It is **Gaps
 & Borders**, the name the census already gives that area — the
-name the Home card teaches. **And the colour page
+name its page teaches. **And the colour page
 sits after the things it paints**: search returns one hit per
 destination in the search catalog's own order
 (`SettingsDestination.thisProfile` + `.wholeApp` — a separate
-list from the Home grid's card order, pinned set-equal to it by
-`HomeCardOrderTests`), so a colour
+list from the sidebar's row order, pinned set-equal to it by
+`SettingsSidebarOrderTests` ▸ `membership`), so a colour
 page above Bars would answer "App Bar" with a grid of swatches
 instead of with the App Bar's own card.
 
@@ -23265,7 +23409,7 @@ its `?`, as Position does when the bars differ, and a drawer held
 open by what it shows greys its chevron. Readers that ask
 whether a setting has any effect — order and minimum, the
 front-app colour — ask every screen and grey only where none is
-affected; the Home card pictures the main screen.
+affected.
 
 On a profile that holds one screen the drawer's rows grey, its
 label staying live and its `?` saying it needs a profile with two
@@ -27951,6 +28095,19 @@ nothing below them may compete: no container, no rule, no
 glass, no motion, and the services' marks are template images
 in secondary ink. On this page colour means "this control is
 on", and a brand blue or orange would say that about a link.
+
+:::unreleased
+*Amended (#4152, `ui-designer`):* with Home gone, the strip and
+its footer line sit at the foot of General, the app's own page,
+and of Simple as before. What follows holds for that foot, save
+the reason "Home is where Settings opens": Settings now opens on
+the last page visited, and General's foot sits below every row
+on it. So What's new, the tour and About each take a search
+entry landing on the link itself — a route to the one door, not
+a second door — while Report a problem keeps its words on the
+Log row (#3214). Without the entries the strip is found only by
+someone who already knows where it is (`ui-designer`).
+:::
 
 **The footer line above also carries the tour's permanent door**
 (#1754) — mark, name, version, update state, "Show me around",

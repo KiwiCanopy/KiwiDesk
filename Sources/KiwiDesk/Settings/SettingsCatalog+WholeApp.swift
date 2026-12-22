@@ -76,6 +76,12 @@ struct GeneralControls: Sendable {
         "general.sync",
         "Sync across Macs"
     )
+    /// The support strip's links at General's foot, which search
+    /// reaches now that Settings opens on the last page; the
+    /// report link's words go to the Log row (#4152, #3214).
+    let whatsNew = SettingsControl("home.footer.whats_new", "What's new")
+    let tour = SettingsControl("home.footer.tour", "Show me around")
+    let about = SettingsControl("home.footer.about", "About KiwiDesk")
     /// Declared with its children so a search hit on any of
     /// them opens the drawer it lands in (#1250).
     let generalAdvanced = SettingsDrawer(

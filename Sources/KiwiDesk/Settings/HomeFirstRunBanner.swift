@@ -26,7 +26,7 @@ enum HomeFirstRunState {
     }
 }
 
-/// First-run banner displayed on Settings Home view (`GuideLink`, #1019).
+/// First-run banner at the head of the shown page (`GuideLink`, #1019).
 struct HomeFirstRunBanner: View {
     @ObservedObject var model: SettingsModel
     @Binding var visible: Bool

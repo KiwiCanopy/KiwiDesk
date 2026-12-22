@@ -12,32 +12,36 @@ import Testing
 @Suite("The header fits a long profile name (#4094)", .serialized)
 struct HeaderProfileNameFitTests {
     private static let long = "Test mit einem ziemlich langen Profilnamen"
+    /// The page column the window's least width leaves (#4152).
+    private static let leastColumn = SettingsWidthClass.column(
+        window: SettingsWidthClass.minimum
+    )
 
     private func header(
         _ name: String,
-        page: SettingsDestination?,
+        page: SettingsDestination,
         width: CGFloat
     ) -> some View {
         let model = makeTestModel(core: makeTestCore())
         model.settingsRoot = .advanced
-        model.destination = page
+        model.navigate(to: page)
         model.activeProfile = name
         return SettingsHeaderBar(model: model)
             .environment(
                 \.settingsWidth,
-                SettingsWidthClass.of(width: width)
+                SettingsWidthClass.of(column: width)
             )
     }
 
     @Test(
         "the window's least width holds the header",
         arguments: ["en", "de", "ru", "fr"],
-        [SettingsDestination?.none, .profiles, .gapsAndBorders]
+        [SettingsDestination.spaces, .profiles, .gapsAndBorders]
     )
-    func fits(locale: String, page: SettingsDestination?) {
+    func fits(locale: String, page: SettingsDestination) {
         LocalizationManager.shared.select(locale)
         defer { LocalizationManager.shared.select("en") }
-        let width = SettingsWidthClass.minimum
+        let width = Self.leastColumn
         // The header fills the width it is offered, and answers more
         // only where its controls need more.
         let drawn = NSHostingController(
@@ -50,7 +54,7 @@ struct HeaderProfileNameFitTests {
     /// The header's first `shown` points, all of it by default.
     private func picture(
         _ name: String,
-        on page: SettingsDestination? = .profiles,
+        on page: SettingsDestination = .profiles,
         width: CGFloat,
         shown: CGFloat? = nil
     ) throws -> Data {
@@ -81,28 +85,28 @@ struct HeaderProfileNameFitTests {
             try picture(Self.long + "m", width: wide)
                 != picture(Self.long + "i", width: wide)
         )
-        let narrow = SettingsWidthClass.minimum
+        let narrow = Self.leastColumn
         #expect(
             try picture(Self.long + "m", width: narrow)
                 == picture(Self.long + "i", width: narrow)
         )
     }
 
-    /// The title ends before `end`; the search button after it moves
-    /// with the name.
+    /// The title ends before `end`; the chip after it gives way to
+    /// it, never the other way round.
     @Test(
         "the title keeps its room beside a long name",
         arguments: zip(
-            [SettingsDestination?.none, .profiles],
-            [CGFloat(200), 230]
+            [SettingsDestination.spaces, .gapsAndBorders],
+            [CGFloat(120), 200]
         )
     )
     func titleStaysWhole(
-        page: SettingsDestination?,
+        page: SettingsDestination,
         end: CGFloat
     ) throws {
         LocalizationManager.shared.select("en")
-        let width = SettingsWidthClass.minimum
+        let width = Self.leastColumn
         let long = try picture(Self.long, on: page, width: width, shown: end)
         let short = try picture("Desk", on: page, width: width, shown: end)
         #expect(long == short)

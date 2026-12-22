@@ -30,11 +30,14 @@ Out of the box, macOS lets **Tab reach text fields and lists
 only**. Turn on **System Settings ▸ Keyboard ▸ Keyboard
 navigation** and Tab reaches every control.
 
-Opening a section from the keyboard puts focus on the page, so the
+:::unreleased
+Opening a page from the keyboard puts focus on the page, so the
 next Tab reaches its first control; opening it with the mouse
-takes no focus, as anywhere on macOS. Shift-Tab reaches the
-**← Home** chip; **⌘[** or Escape goes back. **⌘K** puts the
-cursor in the search field from anywhere in the window.
+takes no focus, as anywhere on macOS. **⌘K** puts the cursor in
+the search field from anywhere in the window. In a window too
+narrow for the sidebar, which then shows its pages as icons,
+**⌘K** opens the search field in a popover.
+:::
 
 The search field and **⌘K** belong to **Advanced**; the Simple
 page has neither.
@@ -75,9 +78,11 @@ KiwiDesk checks for updates on its own in the background, and a
 found update shows as a dot on the menu-bar icon and an
 **Update Available…** row, never a pop-up.
 
+:::unreleased
 The quick menu has no check row of its own: ask for a check
-from the foot of Settings Home, which also says when KiwiDesk
-last checked.
+from the foot of Settings ▸ General, which also says when
+KiwiDesk last checked.
+:::
 
 **If you installed with Homebrew**, KiwiDesk keeps itself up to
 date and `brew upgrade` steps aside; to move an older copy onto a
@@ -897,10 +902,14 @@ A profile that knows several screen counts is listed under each.
 
 - **The top row**: saving adopts your changes into the loaded
   profile.
-- **Another profile, without switching**: Home becomes
-  profile-scoped, the General card leaves the grid, and Save
-  writes to that profile's JSON. Each App Rule and shortcut says
-  which profiles it applies to.
+- **Another profile, without switching**: Save writes to that
+  profile's JSON. Each App Rule and shortcut says which profiles
+  it applies to.
+
+:::unreleased
+While you edit another profile, the sidebar leaves out the pages
+no profile owns: KiwiVision, AI, General and Mac Checklist.
+:::
 
 Saving a profile that isn't loaded leaves the running layout
 alone until it next loads, except for an App Rule or shortcut it
@@ -1532,10 +1541,12 @@ and windows KiwiDesk managed, so glance through it before
 attaching it. The terminal form is in the [CLI
 reference](cli.md#exporting-the-log).
 
-**Report a problem**, at the foot of Home and of the Simple page,
-opens a GitHub bug report with your KiwiDesk and macOS versions,
-screen count and Desktop mode filled in. The exported log also
-lists the settings you changed.
+:::unreleased
+**Report a problem**, at the foot of General and of the Simple
+page, opens a GitHub bug report with your KiwiDesk and macOS
+versions, screen count and Desktop mode filled in. The exported
+log also lists the settings you changed.
+:::
 
 It first asks whether to include a log. **Export Log** asks where
 to save the range you pick, starting in Downloads, then opens the

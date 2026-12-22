@@ -350,14 +350,11 @@ Obligations a translator meets while editing a catalog, which is
 why they are here rather than beside the views:
 
 - **A destination label wants to be a short noun in every
-  language** — it is a card title, a back-chip heading and a
-  search row all at once, drawn single-line (`HomeCard`'s
-  title row owns the `lineLimit`; the metrics file keeps only
-  the icon tile). Since #678
-  turn 9 dropped the sidebar there is no fixed column to
-  measure against (the label-width suite retired with it, as
-  this bullet promised): a card flexes, so an over-long label
-  truncates visibly rather than breaking a budget. Shorten with
+  language** — it is a sidebar row, a page title and a search
+  row all at once, drawn single-line in the sidebar's fixed
+  width (`SettingsSidebarRow` owns the `lineLimit`, #4152), so
+  an over-long label truncates there. Check a new or lengthened
+  label against that width in every catalog, and shorten with
   the whole meaning intact — the trimmed label is the only name
   the user ever reads. Ordinary *row* labels take the OPPOSITE
   line: the control is fixed and the label flexes and wraps.

@@ -279,10 +279,10 @@ restated `20...80` satisfies on the day it is written.
   is COMPARED stays at rest** (#1750). Only a host in
   `LayoutStoryWiringTests`' `hosts` map mounts
   `LayoutStoryThumbnail`, and a new host joins that map with its
-  reason — the Layouts chooser, its detail panel and the Home
-  cards stay off it, since they restage as feedback on a
-  changing draft. A story's phase and pace reach a schematic
-  from the player alone: no other `LayoutSchematicView(` call
+  reason — the Layouts chooser and its detail panel stay off
+  it, since they restage as feedback on a changing draft. A
+  story's phase and pace reach a schematic from the player
+  alone: no other `LayoutSchematicView(` call
   is handed `motion:` (`LayoutStoryWiringTests` ▸
   `motionComesFromThePlayer`), nothing else writes
   `\.schematicRestage` or the story flag `\.schematicTellsStory`

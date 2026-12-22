@@ -21,7 +21,7 @@ extension SettingsView {
                 editingStoredProfile: model.editingStoredProfile
             )
         else { return }
-        model.destination = resolved.destination
+        model.navigate(to: resolved.destination)
         // Every KiwiVision anchor but the strip's lives on the
         // Default page, and a landing names no lens (#2103).
         if resolved.destination == .kiwiVision {

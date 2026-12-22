@@ -4,8 +4,8 @@ import KiwiDeskCore
 /// header draws.
 extension SettingsModel {
     /// Whether the window draws Simple's page: its root, outside
-    /// the Lua editor. No page is open on it — a destination flips
-    /// the root to Advanced, and Simple clears the destination.
+    /// the Lua editor. A navigation flips the root to Advanced, and
+    /// Simple keeps the page Advanced shows next (#4152).
     var showsSimple: Bool {
         settingsRoot == .simple && !editingLua
     }
@@ -54,8 +54,8 @@ extension SettingsModel {
 
     /// Leaves Simple through a named door — a "… in Advanced ›"
     /// link — for this window only; the stored choice stays the
-    /// user's pick. With an anchor the landing's own destination
-    /// flips the root, so no Advanced Home shows in between.
+    /// user's pick. With an anchor the landing's own navigation
+    /// flips the root; without one Advanced shows its last page.
     func openAdvanced(_ anchor: SettingsAnchor? = nil) {
         guard let anchor else { return settingsRoot = .advanced }
         land(on: anchor)

@@ -84,6 +84,18 @@ struct SettingsSearchCatalogSynonymTests {
                 "waiting-pins",
                 "the card's retired title, \"disconnected\" (#3688)"
             ),
+            SettingsCatalog.general.tour.id: (
+                "tour",
+                "a door at General's foot, below every row (#4152)"
+            ),
+            SettingsCatalog.general.whatsNew.id: (
+                "whats-new",
+                "likewise, the release notes' door"
+            ),
+            SettingsCatalog.general.about.id: (
+                "about",
+                "likewise, About and the version beside it"
+            ),
         ]
     }
 
@@ -182,6 +194,30 @@ struct SettingsSearchCatalogSynonymTests {
             context: SettingsSearchContext(reach: .noDesktops)
         ).settings
         #expect(hits.contains { $0.anchor.anchor == anchor })
+    }
+
+    /// The support strip sits at General's foot now that Home is
+    /// gone, so its doors answer the words a user arrives with
+    /// (#4152, `ui-designer`).
+    @Test(
+        "tour, release notes and version find the strip's links",
+        arguments: [
+            ("tutorial", SettingsCatalog.general.tour.id),
+            ("release notes", SettingsCatalog.general.whatsNew.id),
+            ("version", SettingsCatalog.general.about.id),
+        ]
+    )
+    func stripWordsFindTheirLinks(word: String, anchor: String) {
+        pinEnglish()
+        defer { reset() }
+        let hits = SettingsSearch.results(
+            query: word,
+            context: SettingsSearchContext(reach: .noDesktops)
+        ).settings
+        #expect(
+            hits.contains { $0.anchor.anchor == anchor },
+            Comment(rawValue: word)
+        )
     }
 
     /// The footer's "Report a problem" has no search entry, so the

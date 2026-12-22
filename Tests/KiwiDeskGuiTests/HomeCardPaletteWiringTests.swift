@@ -5,15 +5,15 @@ import Testing
 
 @testable import KiwiDesk
 
-/// The palette hand-off behind the Home card plates (#786),
-/// split from `HomeCardChromeTests` at the file ceiling: the
-/// plate injects the user's colours, every schematic type
+/// The palette hand-off behind the desk plates (#786), split
+/// from the retired Home card chrome suite at the file ceiling:
+/// the plate injects the user's colours, every schematic type
 /// consults them, the fold floors against the plate, and the
 /// two border-width readouts share one remap. What only these
 /// can see is wiring a render loses silently — a deleted
 /// consult leaves everything drawing, in brand, on a plate
 /// that promised the user's desktop.
-@Suite("Home card palette wiring")
+@Suite("Desk plate palette wiring")
 struct HomeCardPaletteWiringTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath
@@ -26,17 +26,11 @@ struct HomeCardPaletteWiringTests {
     /// that (2026-08-09, the twice-occurring-expression trap).
     @Test("the plate injects and the schematics consult")
     func paletteIsWired() throws {
-        #expect(
-            try squashed("HomeCardPlate.swift").contains(
-                ".deskPlate(settings,in:Rectangle(),alwaysDark:true)"
-            )
-        )
         // The one writer behind every plate.
         #expect(
             try squashed("HomeCardPlate+Ground.swift").contains(
-                "content.environment(\\.schematicPalette,alwaysDark"
-                    + "?HomeCardPlate.darkPalette(settings)"
-                    + ":HomeCardPlate.palette(settings,in:scheme))"
+                "content.environment(\\.schematicPalette,"
+                    + "HomeCardPlate.palette(settings,in:scheme))"
             )
         )
         let kit = try squashed(
@@ -203,7 +197,7 @@ struct HomeCardPaletteWiringTests {
     @Test("the border readouts share the one width remap")
     func borderReadoutsShareTheRemap() throws {
         #expect(
-            try squashed("HomeCardPlate+Scene.swift").contains(
+            try squashed("Components/Looks/LookPlate.swift").contains(
                 "BorderPreviewScale.width("
             )
         )

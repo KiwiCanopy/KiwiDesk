@@ -29,10 +29,7 @@ struct SettingsThemeMetricTests {
     /// the sibling suite's idiom: the claim is "something draws
     /// this", not an exhaustive map.
     private let wired: [String: String] = [
-        "cardRadius": "HomeCard.swift",
-        "cardHeight": "HomeCard.swift",
-        "cardHeightCompact": "HomeCard.swift",
-        "plateHeight": "HomeCardPlate.swift",
+        "cardRadius": "WhatsNewTrailBanner.swift",
         "sectionRadius": "SettingsSection.swift",
         "panelPlateRadius": "BarsPanelPreview.swift",
         "disclosureRadius": "SettingsDisclosure.swift",
@@ -47,8 +44,8 @@ struct SettingsThemeMetricTests {
         "screenNeckMax": "ScreensPicture.swift",
         "paletteCardStroke": "PaletteTile.swift",
         "paletteCardStrokeApplied": "PaletteTile.swift",
-        "containerStroke": "HomeCard.swift",
-        "hoverEdgeStroke": "HomeCard.swift",
+        "containerStroke": "SettingsDisclosure.swift",
+        "hoverEdgeStroke": "ScreenCardFrame.swift",
         "hoverRise": "HoverRise.swift",
         "hoverShadowRadius": "HoverRise.swift",
         "hoverShadowDrop": "HoverRise.swift",

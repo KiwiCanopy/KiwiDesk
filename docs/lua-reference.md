@@ -9001,9 +9001,14 @@ kiwihub.show`. A shortcut made in Settings is updated for you.
 
 **Does:** opens the **Settings** window and brings it to the
 front. It never closes the window: pressing the key with
-Settings already open returns it to **Home**, the same as
-opening Settings from the menu bar. Unsaved edits survive that;
-only the place you were reading resets.
+Settings already open brings it forward on the page you are
+reading, unsaved edits kept, the same as opening Settings from
+the menu bar.
+
+:::unreleased
+Settings opens on the page you last visited since KiwiDesk
+started, else Spaces.
+:::
 
 Seeded on **`⌃⌥,`** in the base layer and in every layer you
 create in Settings.

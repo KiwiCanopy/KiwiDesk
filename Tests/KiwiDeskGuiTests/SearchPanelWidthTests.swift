@@ -72,13 +72,17 @@ struct SearchPanelWidthTests {
                     + "of:SearchPanelRoom.measured){panelRoom=$0}"
             ) == 1
         )
-        let header = try flat(
-            "Sources/KiwiDesk/Settings/SettingsHeaderBar.swift"
-        )
-        #expect(
-            header.occurrences(
-                of: ".coordinateSpace(.named(SearchPanelRoom.headerSpace))"
-            ) == 1
-        )
+        // Named by the shell, and by the rail's popover, which
+        // draws outside it (#4152).
+        for file in ["SettingsView.swift", "SettingsSidebar.swift"] {
+            let named = try flat("Sources/KiwiDesk/Settings/" + file)
+            #expect(
+                named.occurrences(
+                    of: ".coordinateSpace(.named("
+                        + "SearchPanelRoom.headerSpace))"
+                ) == 1,
+                Comment(rawValue: file)
+            )
+        }
     }
 }

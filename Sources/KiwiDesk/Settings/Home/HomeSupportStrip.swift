@@ -138,6 +138,7 @@ struct HomeSupportStrip: View {
             .buttonStyle(.plain)
             .font(.system(size: 12))
             .linkHover()
+            .searchAnchored(SettingsCatalog.general.whatsNew)
             .disabled(model.updater.whatsNew == nil)
             separator
             Button(action: { model.onShowTour() }) {
@@ -146,6 +147,7 @@ struct HomeSupportStrip: View {
             .buttonStyle(.plain)
             .font(.system(size: 12))
             .linkHover()
+            .searchAnchored(SettingsCatalog.general.tour)
             separator
             Button(action: { Task { await model.reportProblem() } }) {
                 Text(L("home.footer.report", "Report a problem"))
@@ -162,6 +164,7 @@ struct HomeSupportStrip: View {
             .buttonStyle(.plain)
             .font(.system(size: 12))
             .linkHover()
+            .searchAnchored(SettingsCatalog.general.about)
         }
     }
 
@@ -183,5 +186,29 @@ extension EnvironmentValues {
     var openAbout: @MainActor () -> Void {
         get { self[OpenAboutKey.self] }
         set { self[OpenAboutKey.self] = newValue }
+    }
+}
+
+/// The strip's group heading: small monospaced capitals.
+struct HomeGroupHeading: View {
+    let title: String
+
+    init(_ title: String) {
+        self.title = title
+    }
+
+    var body: some View {
+        Text(title)
+            .font(
+                .system(
+                    size: 10,
+                    weight: .semibold,
+                    design: .monospaced
+                )
+            )
+            .tracking(1.3)
+            .foregroundStyle(SettingsTheme.groupHeading)
+            .textCase(.uppercase)
+            .accessibilityAddTraits(.isHeader)
     }
 }

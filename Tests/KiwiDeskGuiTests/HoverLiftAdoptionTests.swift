@@ -63,15 +63,17 @@ struct HoverLiftAdoptionTests {
         #expect(!unsaved.contains(".pointingHandCursor()"))
     }
 
-    /// The back chip is a button chip, resting, lifting and keeping
-    /// its edge through the shared chip; the profile chip is a
-    /// pop-up trigger (`PopUpTriggerTests` holds its seal).
-    @Test("the header's chips are button chips")
+    /// A sidebar row lifts on the row tier, the selected row's
+    /// accent its marking and held flat (#4152); the profile
+    /// chip is a pop-up trigger (`PopUpTriggerTests` holds its seal).
+    @Test("the sidebar rows lift and the profile chip is a trigger")
     func headerChipsLift() throws {
         let header = try source("Settings/SettingsHeaderBar.swift")
-        let back = try body("private var backChip:", in: header)
-        #expect(back.occurrences(of: ".hoverHighlight(") == 1)
         #expect(!header.contains(".chipSurface()"))
+        let row = try squashed("Settings/SettingsSidebarRow.swift")
+        #expect(row.occurrences(of: ".rowHoverHighlight(") == 1)
+        // A selected row's click changes nothing, so it stays flat.
+        #expect(row.contains(".rowHoverHighlight(lifts:!selected,"))
         let menu = try source("Settings/ProfileHeader.swift")
         let chain = try body("private var menu:", in: menu)
         #expect(chain.occurrences(of: ".hoverHighlight(") == 0)

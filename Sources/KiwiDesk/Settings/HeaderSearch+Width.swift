@@ -3,7 +3,8 @@ import SwiftUI
 /// The search field's width and the room from its leading edge to
 /// the header's trailing edge, read in the header's own space.
 struct SearchPanelRoom: Equatable {
-    /// The header's coordinate space, named on its title row.
+    /// The space the room is read in: the shell's, or the rail
+    /// popover's own (#4152).
     static let headerSpace = "settings.header"
 
     var field: CGFloat = 0

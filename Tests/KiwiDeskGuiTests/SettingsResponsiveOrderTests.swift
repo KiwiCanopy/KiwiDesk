@@ -5,7 +5,8 @@ import Testing
 
 /// The responsive pass's ORDER (#678 turn 17a): the preview
 /// goes first, then the row layout, then the chrome — and
-/// controls never.
+/// controls never. Since #4152 the bands are cut on the PAGE
+/// column, the window less its sidebar or rail.
 ///
 /// The suite exists because that order is the whole design and
 /// nothing else can see it. Each band's own properties read
@@ -23,16 +24,24 @@ struct SettingsResponsiveOrderTests {
         from: #filePath
     )
 
-    /// Every width the window can actually be, plus a wide
-    /// tail. The lower bound IS the hard minimum: below it the
-    /// window does not resize, so a band for 719 pt would be a
-    /// band nothing can reach.
+    /// Every page-column width a window can actually leave,
+    /// narrowest first. Read off the windows from the hard
+    /// minimum up rather than assumed: below the rail breakpoint
+    /// the rail leaves a WIDER column than the sidebar does just
+    /// above it, so window width and column width are not one
+    /// ladder.
     private var supportedWidths: [CGFloat] {
-        stride(
-            from: SettingsWidthClass.minimum,
-            through: 1600,
-            by: 1
-        ).map { CGFloat($0) }
+        Set(
+            stride(
+                from: SettingsWidthClass.minimum,
+                through: 1600,
+                by: 1
+            ).map { SettingsWidthClass.column(window: $0) }
+        ).sorted()
+    }
+
+    private func bandAt(_ column: CGFloat) -> SettingsWidthClass {
+        SettingsWidthClass.of(column: column)
     }
 
     /// The three numbers, restated on purpose — the one place
@@ -45,20 +54,31 @@ struct SettingsResponsiveOrderTests {
     /// assertion here derives from the enum instead.
     @Test("the bands are the digest's three breakpoints")
     func bandsAreTheBreakpoints() {
-        #expect(SettingsWidthClass.panelBreakpoint == 1200)
-        #expect(SettingsWidthClass.rowBreakpoint == 900)
-        #expect(SettingsWidthClass.chromeBreakpoint == 820)
+        // Beside the 200 pt sidebar set 8 pt in, a window sheds at
+        // the width it did beside none (#4152 ▸ Ruling 6).
+        let side = SettingsWidthClass.sidebarSpan
+        #expect(side == 216)
+        #expect(SettingsWidthClass.railSpan == 92)
+        #expect(SettingsWidthClass.panelBreakpoint == 1200 - side)
+        #expect(SettingsWidthClass.rowBreakpoint == 900 - side)
+        #expect(SettingsWidthClass.chromeBreakpoint == 820 - side)
         #expect(SettingsWidthClass.minimum == 720)
+        #expect(SettingsWidthClass.railBreakpoint == 760)
         // Inclusive at the top of each band, so a window sized
         // exactly to a breakpoint keeps the fuller form.
-        #expect(SettingsWidthClass.of(width: 1440) == .wide)
-        #expect(SettingsWidthClass.of(width: 1200) == .wide)
-        #expect(SettingsWidthClass.of(width: 1199) == .medium)
-        #expect(SettingsWidthClass.of(width: 900) == .medium)
-        #expect(SettingsWidthClass.of(width: 899) == .compact)
-        #expect(SettingsWidthClass.of(width: 820) == .compact)
-        #expect(SettingsWidthClass.of(width: 819) == .tight)
-        #expect(SettingsWidthClass.of(width: 720) == .tight)
+        let at = { (window: CGFloat) in
+            bandAt(SettingsWidthClass.column(window: window))
+        }
+        #expect(at(1200) == .wide)
+        #expect(at(1199) == .medium)
+        #expect(at(900) == .medium)
+        #expect(at(899) == .compact)
+        #expect(at(820) == .compact)
+        #expect(at(819) == .tight)
+        #expect(at(760) == .tight)
+        // The rail hands a narrow window its column back.
+        #expect(at(759) == .compact)
+        #expect(at(720) == .compact)
     }
 
     /// The order, as implications. Read the failure message as
@@ -66,7 +86,7 @@ struct SettingsResponsiveOrderTests {
     @Test("nothing is shed out of order, at any width")
     func theOrderHolds() {
         for width in supportedWidths {
-            let band = SettingsWidthClass.of(width: width)
+            let band = bandAt(width)
             // A docked preview means nothing after it has gone
             // yet: the preview is FIRST.
             if band.docksPanel {
@@ -96,7 +116,7 @@ struct SettingsResponsiveOrderTests {
     /// digest drew a frame for.
     @Test("each step has a band of its own")
     func stepsDoNotMerge() {
-        let bands = supportedWidths.map(SettingsWidthClass.of)
+        let bands = supportedWidths.map(bandAt)
         // Shed the preview, and nothing else yet.
         #expect(
             bands.contains {
@@ -116,18 +136,17 @@ struct SettingsResponsiveOrderTests {
         #expect(bands.contains { $0.docksPanel })
     }
 
-    /// A window with no saved frame opens in the FULLEST band.
-    /// The old default (860) predates the bands and now names
-    /// the compact one, so it would have met every new user
-    /// with two-line rows and a docked save bar — the most
-    /// degraded arrangement the app has, for someone who asked
-    /// for nothing (code review + architecture review,
-    /// 2026-08-11).
-    @Test("a first launch opens in the fullest band")
+    /// A window with no saved frame opens with the sidebar and
+    /// rows that keep their label column: never two-line rows and
+    /// a docked save bar for someone who asked for nothing (code
+    /// review + architecture review, 2026-08-11; #4152).
+    @Test("a first launch keeps the sidebar and the row layout")
     @MainActor
-    func firstLaunchOpensWide() {
+    func firstLaunchKeepsRows() {
         let width = SettingsWindowController.firstRunWidth
-        #expect(SettingsWidthClass.of(width: width) == .wide)
+        #expect(!SettingsWidthClass.drawsRail(window: width))
+        let column = SettingsWidthClass.column(window: width)
+        #expect(!bandAt(column).stacksRows)
         #expect(width >= SettingsWidthClass.minimum)
     }
 
@@ -138,15 +157,17 @@ struct SettingsResponsiveOrderTests {
     /// implication above and still be incoherent.
     @Test("each band is a superset of the narrower one")
     func bandsNest() {
-        for width in supportedWidths {
-            let here = SettingsWidthClass.of(width: width)
-            let wider = SettingsWidthClass.of(width: width + 1)
+        for (narrow, wide) in zip(
+            supportedWidths,
+            supportedWidths.dropFirst()
+        ) {
+            let here = bandAt(narrow)
+            let wider = bandAt(wide)
             #expect(!(here.docksPanel && !wider.docksPanel))
             #expect(!(wider.stacksRows && !here.stacksRows))
             #expect(
                 !(wider.collapsesChrome && !here.collapsesChrome)
             )
-            #expect(wider.homeColumnCap >= here.homeColumnCap)
         }
     }
 
@@ -159,7 +180,7 @@ struct SettingsResponsiveOrderTests {
     @Test("an offered preview always has exactly one form")
     func previewIsAlwaysReachable() {
         for width in supportedWidths {
-            let band = SettingsWidthClass.of(width: width)
+            let band = bandAt(width)
             for answer in [true, false] {
                 let form = SettingsPreviewForm.at(
                     band,
@@ -205,33 +226,6 @@ struct SettingsResponsiveOrderTests {
             SettingsPreviewForm.at(.tight, shown: true)
                 == .floating
         )
-    }
-
-    /// Home's column ladder: 4 · 3 · 2, capped per band, and
-    /// never 1 — at the hard minimum the measured fit is 2, so
-    /// a band naming 1 would name a step the window cannot
-    /// reach. The floor is arithmetic over the shipped card
-    /// band, not a restatement of it.
-    @Test("home's column cap steps with the bands")
-    func homeColumnCaps() {
-        #expect(SettingsWidthClass.wide.homeColumnCap == 4)
-        #expect(SettingsWidthClass.medium.homeColumnCap == 3)
-        #expect(SettingsWidthClass.compact.homeColumnCap == 2)
-        #expect(SettingsWidthClass.tight.homeColumnCap == 2)
-        // Two 240 pt cards and their gap fit inside the
-        // minimum window's grid; three do not. The pane inset
-        // is read rather than restated — it was a literal 16
-        // here for a day, standing for a DIFFERENT 16 than the
-        // grid spacing `HomeCardChromeTests` pins
-        // (guard-prover, 2026-08-11). Stated residue: 240 and
-        // the grid's own 16 are still `HomeScreen`'s private
-        // literals, covered by that suite rather than owned
-        // here.
-        let usable =
-            SettingsWidthClass.minimum
-            - 2 * SettingsMetrics.paneInset
-        #expect(2 * 240 + 16 <= usable)
-        #expect(3 * 240 + 2 * 16 > usable)
     }
 
     /// The shell spends BOTH floors through the constants the

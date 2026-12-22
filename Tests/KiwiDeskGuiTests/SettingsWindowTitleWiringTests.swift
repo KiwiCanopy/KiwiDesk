@@ -38,12 +38,13 @@ struct SettingsWindowTitleWiringTests {
     /// Sees only the `onWindowTitle?(` spelling: a `.map`, an
     /// `if let` or an alias passes it. `SettingsWindowTitleTests`
     /// covers those by behaviour; this clause holds the shape.
-    @Test("Only the destination, the language and the wiring retitle")
+    /// The root retitles too: Simple is titled Settings (#4152).
+    @Test("Only the page, the root, the language and the wiring retitle")
     func titleFiresOnlyFromAreaAndLanguage() throws {
         let sites = Self.count("onWindowTitle?(", in: try Self.sources())
         #expect(
             sites == [
-                "SettingsModel.swift": 2,
+                "SettingsModel.swift": 3,
                 "SettingsModel+Language.swift": 1,
             ]
         )

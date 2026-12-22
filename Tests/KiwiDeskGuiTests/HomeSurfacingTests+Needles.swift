@@ -11,8 +11,10 @@ extension HomeSurfacingTests {
     /// source.
     static let needles: [String: [String]] = [
         "Settings/SettingsView.swift": [
-            // Home mounts exactly when no area is pushed.
-            "ifselection==nil{HomeScreen(model:model)",
+            // Advanced draws its sidebar beside every page; Simple
+            // draws none (#4152 ▸ Ruling 1).
+            "if!model.showsSimple{SettingsSidebar(model:model,"
+                + "rail:rail)",
             // Simple is one column with no preview panel: each
             // Space card is its own preview (#2777).
             "ifmodel.showsSimple{SimpleScreen(model:model)",
@@ -21,20 +23,27 @@ extension HomeSurfacingTests {
             // action the shell hands Home (#1536).
             ".sheet(item:$aboutRequest)",
             ".environment(\\.openAbout){aboutRequest=AboutRequest()}",
-            // Escape pops an area back to Home.
-            ".onExitCommand{ifselection!=nil{selection=nil}}",
+            // A page the target just hid is repaired to the
+            // sidebar's first row: a page is always shown (#18,
+            // #4152 ▸ Ruling 5).
+            "letlanding=SettingsSidebarOrder.landing("
+                + "model.destination,editingStoredProfile:editing)"
+                + "iflanding!=model.destination{"
+                + "model.destination=landing}",
             // A link refuses only what the stored-profile axis
             // hides; no screen count gates a destination (#2690).
             ".environment(\\.settingsNavigate){destinationin"
                 + "guarddestination.isReachable(editingStoredProfile:"
                 + "model.editingStoredProfile)else{return}"
-                + "selection=destination}",
+                + "model.navigate(to:destination)}",
             // The measured band is published ONCE, from the
-            // shell's own geometry: every responsive decision
-            // below reads it from the environment rather than
-            // measuring again.
-            "letwidth=SettingsWidthClass.of(width:geo.size.width)"
-                + "shell(width).environment(\\.settingsWidth,width)",
+            // shell's own geometry and on the page column: every
+            // responsive decision below reads it from the
+            // environment rather than measuring again (#4152).
+            "letwindow=geo.size.widthletwidth=SettingsWidthClass.of("
+                + "column:SettingsWidthClass.column(window:window))"
+                + "shell(width,rail:SettingsWidthClass.drawsRail("
+                + "window:window)).environment(\\.settingsWidth,width)",
             // Widening back into the docked band retires the
             // card's per-mount answer — a one-line `onChange`
             // whose deletion nothing else notices, and whose
@@ -51,7 +60,8 @@ extension HomeSurfacingTests {
             // again on every screen change; its alert is the
             // shell's, so Screens and both checklists ask one.
             ".onAppear{model.refreshMacChecklist()"
-                + "model.refreshScreenOffer()}",
+                + "model.refreshScreenOffer()"
+                + "firstRunVisible=HomeFirstRunState.shouldShow(",
             ".onReceive(NotificationCenter.default.publisher("
                 + "for:NSApplication.didBecomeActiveNotification"
                 + ")){_inmodel.refreshMacChecklist()"
@@ -99,9 +109,11 @@ extension HomeSurfacingTests {
             // and DRAWS the panel through it (#678 redesign
             // spec) — needle through the branch body, the
             // Monitors lesson.
-            "ifpanelDocked(width),letdestination=model.destination"
-                + "{SettingsTheme.hairline.frame(width:1)"
-                + "SettingsDetailPanel("
+            "ifpanelDocked(width){"
+                + "SettingsTheme.hairline.frame(width:1)"
+                + "SettingsDetailPanel(",
+            // The 14c banner heads whatever page shows (#4152).
+            "iffirstRunVisible{HomeFirstRunBanner(",
         ],
         "Settings/SettingsFloatingPanel.swift": [
             // The gesture is declared in the view that takes
@@ -129,7 +141,7 @@ extension HomeSurfacingTests {
             // The card mounts through the band predicate, and
             // its close is per-mount state — never a stored
             // preference (`DetailPanelTests` owns that half).
-            "ifdetachedPreviewShown(width),"
+            "ifdetachedPreviewShown(width){"
                 + "letdestination=model.destination",
             "close:{previewShown=false}",
             // A new area gets a new card: without the key the
@@ -183,44 +195,43 @@ extension HomeSurfacingTests {
                 + "model.nav.pendingReveal=nil"
                 + "guardletresolved=request.resolved("
                 + "editingStoredProfile:model.editingStoredProfile)"
-                + "else{return}model.destination=resolved.destination"
+                + "else{return}model.navigate(to:resolved.destination)"
         ],
         "Settings/SettingsHeaderBar.swift": [
-            // The pushed form draws the back chip, the Home
-            // form the identity — and below the chrome
-            // breakpoint both yield the row to the opened
-            // search field (17a), which is the one thing that
-            // step costs.
-            "ifletdestination{backChipif!titleYields{"
-                + "Text(destination.title)",
-            "elseif!titleYields{identity.layoutPriority(2)}",
-            "privatevartitleYields:Bool{"
-                + "width.collapsesChrome&&searchExpanded}",
-            // And the flag retires when the window leaves the
-            // collapsed band, so a narrowing window does not
-            // re-enter it with the field already open and the
-            // title yielded to nobody. One line, no other net
-            // (architecture review, 2026-08-11).
-            ".onChange(of:width){_,nowin"
-                + "if!now.collapsesChrome{searchExpanded=false}}",
+            // A page's header names it and answers it: Home's
+            // card summary, moved (#4152 ▸ Ruling 4).
+            "Text(destination.title)",
+            "PageSummaryLine(model:model,destination:destination)",
+            "ifdestination.showsProfileContext{profileChip}",
+            // Every page is Advanced's, so the root switch draws
+            // on every page, the Lua editor alone without it
+            // (#2737 ruling 1, owner 2026-10-29).
+            "if!model.editingLua{SettingsRootSwitch(model:model)}",
+        ],
+        "Settings/PageSummaryLine.swift": [
+            // The conflict shout is drawn under the title.
+            "ifletshout{Label(text:shout)}"
+        ],
+        "Settings/SettingsSidebar.swift": [
+            // The sidebar offers what the ONE predicate reaches
+            // and opens a row through the one navigation verb.
+            "SettingsSidebarOrder.offered("
+                + "editingStoredProfile:model.editingStoredProfile)",
+            "ForEach(groups,id:\\.title){group($0)}",
+            "SettingsSidebarRow(destination:destination,"
+                + "selected:model.destination==destination,"
+                + "rail:rail){model.navigate(to:destination)}",
+            // The rail keeps search behind its glyph (Ruling 2).
+            "ifrail{railSearchButton}else{search{_in}}",
             // The search wiring is one-line-wiring territory
             // (architect review 2026-08-10): swap any closure
             // for a stub and Places or the value column dies
-            // with every suite green. Needles on
-            // the USE sites.
+            // with every suite green. Needles on the USE sites.
             "context:searchContext",
             "value:{[weakmodel]keyin"
                 + "model?.searchValue(for:key)}",
-            // A navigation is a new search context: the field
-            // remounts on the destination, clearing the query
-            // and closing the panel — without this, restored
-            // focus re-opens stale suggestions after every
-            // push/pop (owner 2026-08-10).
-            ".id(destination)",
-            // Every page is Advanced's, so the root switch draws
-            // on a page as on Home, the Lua editor alone without
-            // it (#2737 ruling 1, owner 2026-10-29).
-            "if!model.editingLua{SettingsRootSwitch(model:model)}",
+            // A navigation remounts the field (owner, 2026-08-10).
+            ".environment(\\.settingsWidth,.wide).id(model.destination)",
         ],
         "Settings/HeaderSearch.swift": [
             // The predicate the query-only panel rests on: a
@@ -280,42 +291,15 @@ extension HomeSurfacingTests {
             // …and so does About, so the two cannot drift.
             "UpdateStateRow(store:store,check:check)"
         ],
-        "Settings/HomeScreen.swift": [
-            // The 14c banner is drawn, not merely computed.
-            "iffirstRunVisible{HomeFirstRunBanner(",
-            // The support strip and footer sit below the grid (#1536).
-            "HomeSupportStrip(model:model)",
+        "Settings/Sections/GeneralSection.swift": [
+            // The support strip and footer sit at General's foot
+            // (#1536, #4152 ▸ Ruling 1).
+            "HomeSupportStrip(model:model)"
         ],
-        "Settings/HomeCard.swift": [
-            // The conflict shout is drawn on the card.
-            "ifletshout{shoutBadge(shout)}",
-            // A preview card DRAWS its preview — the needle
-            // runs through the branch body, so a consult whose
-            // binding goes unrendered fails it (re-review
-            // 2026-08-04: the consult-only form passed with
-            // the body emptied).
-            "ifletpreview=HomeCardPreview.preview("
-                + "for:destination,model:model){preview}",
-            // Only a PLATED card pins its subtitle low; a bare
-            // one keeps a zero-height preview row (#1610).
-            "{preview}elseifplated{Spacer(minLength:0)}"
-                + "else{Color.clear.frame(height:0)}",
-            // A plated card DRAWS its desktop plate (#786) —
-            // same branch-body form, same reason — and the
-            // plate mounts ABOVE the washed title band, which
-            // keeps it outside the reveal wash by structure.
-            "letplate=HomeCardPlate.plate("
-                + "for:destination,model:model)",
-            "ifletplate{plate}textBand(plated:plate!=nil)",
-        ],
-        // The checklist card's face DRAWS the one `verdicts` value
-        // the count reads (#1365) — a face assembling its own ticks
+        // The checklist's ticks DRAW the one `verdicts` value the
+        // count reads (#1365) — a face assembling its own ticks
         // from `MacSetting.allCases` drew six under "of 4" with
-        // every suite green — through the ticks Simple's checklist
-        // header draws too (#3290).
-        "Settings/HomeCardPreview.swift": [
-            "MacChecklistTicks(model,"
-        ],
+        // every suite green.
         "Settings/Components/MacChecklist/MacChecklistTicks.swift": [
             "verdicts=model.macChecklistVerdicts",
             "ForEach(Array(verdicts.enumerated()),id:\\.offset){"
@@ -334,9 +318,13 @@ extension HomeSurfacingTests {
                 + "HomeFirstRunState.retire(preferences)}"
         ],
         "Settings/SettingsWindowController.swift": ["model.prepareToShow("],
-        // Home on every FRESH open; a shown window keeps its page.
+        // A FRESH open lands on the last page, repaired to one
+        // it can draw; a shown window keeps its page (#4152).
         "Settings/SettingsModel+Show.swift": [
-            "guard!windowShownelse{return}destination=nil"
+            "guard!windowShownelse{return}"
+                + "destination=SettingsSidebarOrder.landing("
+                + "destination,editingStoredProfile:"
+                + "editingStoredProfile)"
         ],
         "Settings/HomeFirstRunBanner.swift": [
             // Dismiss retires permanently and unmounts.

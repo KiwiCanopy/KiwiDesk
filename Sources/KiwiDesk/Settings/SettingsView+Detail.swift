@@ -4,11 +4,9 @@ import SwiftUI
 extension SettingsView {
     /// Renders the section pane for `selection`.
     @ViewBuilder func detail(
-        _ selection: SettingsDestination?
+        _ selection: SettingsDestination
     ) -> some View {
         switch selection {
-        case nil:
-            EmptyView()
         case .spaces:
             SpacesSection(model: model)
         case .layoutDefaults:
@@ -48,13 +46,11 @@ extension SettingsView {
             // centring offset reads: a conjunct added there must
             // move the pill and the mount together (review
             // 2026-08-10; the two had already drifted once).
-            if panelDocked(width),
-                let destination = model.destination
-            {
+            if panelDocked(width) {
                 SettingsTheme.hairline.frame(width: 1)
                 SettingsDetailPanel(
                     model: model,
-                    destination: destination
+                    destination: model.destination
                 )
             }
         }
@@ -69,18 +65,27 @@ extension SettingsView {
                 Divider()
                     .padding(.top, 10)
             }
+            // Once, at the head of whatever page shows (#4152).
+            if firstRunVisible {
+                HomeFirstRunBanner(
+                    model: model,
+                    visible: $firstRunVisible
+                )
+                .padding(.horizontal, SettingsMetrics.paneInset)
+                .padding(.top, 12)
+            }
             // Single reader across all sections (#277).
             ScrollViewReader { proxy in
                 // Hoisted so the label cannot resolve empty: this
                 // is now the arrival focus stop (#996), and a
                 // nameless one is worse than the presses it saves.
-                if let destination = model.destination {
-                    detail(destination)
+                Group {
+                    detail(model.destination)
                         // Every section's root is a scroll view,
                         // which VoiceOver lands on as a bare
                         // "scroll area" (owner, #812 session 2) —
                         // the area's title names it.
-                        .accessibilityLabel(destination.title)
+                        .accessibilityLabel(model.destination.title)
                         .frame(
                             maxWidth: SettingsTheme.contentMaxWidth
                         )

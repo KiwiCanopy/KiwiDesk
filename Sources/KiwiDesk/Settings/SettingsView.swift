@@ -2,7 +2,8 @@ import AppKit
 import KiwiDeskCore
 import SwiftUI
 
-/// Settings dashboard shell hosting Home grid or pushed section screen (#678).
+/// Settings shell: Advanced's sidebar beside its page, or Simple
+/// (#678, #4152 ▸ Rulings 1 and 6).
 struct SettingsView: View {
     @ObservedObject var model: SettingsModel
     /// One open of About per request (#1536, #843).
@@ -13,6 +14,8 @@ struct SettingsView: View {
     /// Whether the user opened the preview card this mount; false
     /// offers "Show preview" (#1854, `DetailPanelTests`).
     @State var previewShown = false
+    /// The first-run banner, read once per mount (#1019).
+    @State var firstRunVisible = false
     /// Arrival destination: the pane the raise below focuses, and
     /// the one element that is also the area's named target
     /// (#996). Non-private — `contentColumn` is in an extension.
@@ -33,20 +36,16 @@ struct SettingsView: View {
         model.showsSimple ? .simple : .advanced
     }
 
-    private var selection: SettingsDestination? {
-        get { model.destination }
-        nonmutating set { model.destination = newValue }
-    }
-
     var body: some View {
         // The ONE measurement: every responsive verdict below
         // derives from the class this hands down, so no site
         // compares a width of its own (17a).
         GeometryReader { geo in
+            let window = geo.size.width
             let width = SettingsWidthClass.of(
-                width: geo.size.width
+                column: SettingsWidthClass.column(window: window)
             )
-            shell(width)
+            shell(width, rail: SettingsWidthClass.drawsRail(window: window))
                 .environment(\.settingsWidth, width)
                 // Re-docking retires the per-mount answer — a
                 // "not now" must not outlive the band it was given
@@ -94,16 +93,15 @@ struct SettingsView: View {
         // Two repairs on two signals, deliberately unmerged:
         // reachability keys on the live↔stored transition, the
         // mode tab on the target — stored A → stored B leaves the
-        // boolean true. The selection must never point at a
-        // destination the grid just hid (#18); Home is the repair
-        // target.
+        // boolean true. The page must never be one the sidebar
+        // just hid (#18); its first row is the repair target.
         .onChange(of: model.editingStoredProfile) { _, editing in
-            if let selection,
-                !selection.isReachable(
-                    editingStoredProfile: editing
-                )
-            {
-                self.selection = nil
+            let landing = SettingsSidebarOrder.landing(
+                model.destination,
+                editingStoredProfile: editing
+            )
+            if landing != model.destination {
+                model.destination = landing
             }
         }
         .onChange(of: model.target) { _, _ in
@@ -136,6 +134,11 @@ struct SettingsView: View {
         .onAppear {
             model.refreshMacChecklist()
             model.refreshScreenOffer()
+            firstRunVisible = HomeFirstRunState.shouldShow(
+                model.preferences
+            )
+            // Warm icon cache for ruled apps (#786).
+            AppIconCache.shared.warm()
         }
         .onReceive(
             NotificationCenter.default.publisher(
@@ -158,51 +161,64 @@ struct SettingsView: View {
     }
 
     @ViewBuilder private func shell(
-        _ width: SettingsWidthClass
+        _ width: SettingsWidthClass,
+        rail: Bool
     ) -> some View {
         if model.editingLua {
             chrome(width) { LuaEditorTab(model: model) }
         } else {
-            structuredShell(width)
+            structuredShell(width, rail: rail)
         }
     }
 
-    /// Structured settings shell with header, body content, and save footer
-    /// (#297, #68).
+    /// Advanced's sidebar beside the page column (header, page,
+    /// save surface), or Simple across the window (#297, #4152).
     private func structuredShell(
-        _ width: SettingsWidthClass
+        _ width: SettingsWidthClass,
+        rail: Bool
     ) -> some View {
-        chrome(width) {
-            Group {
-                if model.showsSimple {
-                    SimpleScreen(model: model)
-                        .transition(simpleTransition)
-                } else if selection == nil {
-                    HomeScreen(model: model)
-                        .transition(homeTransition)
-                } else {
-                    detailPane(width)
-                        .transition(pageTransition)
+        HStack(spacing: 0) {
+            if !model.showsSimple {
+                SettingsSidebar(model: model, rail: rail)
+                    .frame(
+                        width: (rail
+                            ? SettingsWidthClass.railSpan
+                            : SettingsWidthClass.sidebarSpan)
+                            - 2 * SettingsWidthClass.sidebarInset
+                    )
+                    .padding(SettingsWidthClass.sidebarInset)
+                    .zIndex(1)
+                    .transition(sidebarTransition)
+            }
+            chrome(width) {
+                Group {
+                    if model.showsSimple {
+                        SimpleScreen(model: model)
+                            .transition(simpleTransition)
+                    } else {
+                        detailPane(width)
+                            .transition(pageTransition)
+                    }
                 }
             }
-            // One gated spring on the root swap alone: Home to a page
-            // and a landing swap unanimated (#2737).
-            .animation(
-                reduceMotion ? nil : ShellMotion.spring,
-                value: shellBranch
-            )
         }
+        // One gated spring on the root swap alone: a page to a page
+        // swaps unanimated (#2737).
+        .animation(
+            reduceMotion ? nil : ShellMotion.spring,
+            value: shellBranch
+        )
+        .background(SettingsTheme.page)
         .frame(maxWidth: .infinity)
+        // The sidebar's search panel clamps to the window's width.
+        .coordinateSpace(.named(SearchPanelRoom.headerSpace))
         .ignoresSafeArea(.container, edges: .top)
-        .onExitCommand {
-            if selection != nil { selection = nil }
-        }
         // Stated by the SHELL, which outlives both branches, and
         // only where the platform would have moved focus itself
         // (#996, #991). Keyed on the VALUE, or an area→area
         // navigation states nothing (#998).
-        .onChange(of: model.destination) { _, now in
-            if now != nil, model.nav.navigationMovesFocus {
+        .onChange(of: model.destination) { _, _ in
+            if model.nav.navigationMovesFocus {
                 contentFocused = true
             }
         }
@@ -210,14 +226,12 @@ struct SettingsView: View {
         // landed control's pane while one is drawn, else the
         // window's default — the banner they remove cannot hold it.
         .onChange(of: model.nav.trailFocusRequest) { _, _ in
-            if model.destination != nil,
-                model.nav.navigationMovesFocus
-            {
+            if model.nav.navigationMovesFocus {
                 contentFocused = true
             }
         }
         .environment(\.settingsNavigate) { destination in
-            // Third #18 enforcement point beside the grid's offer
+            // Third #18 enforcement point beside the sidebar's offer
             // filter and the onChange repair, which only fires on
             // editing-flag transitions: links refuse only what the
             // stored-profile axis hides (#2690).
@@ -227,11 +241,10 @@ struct SettingsView: View {
                         model.editingStoredProfile
                 )
             else { return }
-            selection = destination
+            model.navigate(to: destination)
         }
         .environment(\.settingsLand) { anchor in
             model.land(on: anchor)
         }
     }
-
 }
