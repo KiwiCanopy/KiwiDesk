@@ -21,7 +21,7 @@ extension BordersKey {
             return .text("border.glow_size.auto")
         case .borderGlowSize:
             return .text("border.glow_size")
-        case .borderDrawOrder:
+        case .borderDrawOrder, .stickyDesktopReach:
             return .none
         case .borderFitGapsExtraSpacing:
             return .text("border.fit_gaps.extra_spacing")
@@ -31,11 +31,6 @@ extension BordersKey {
             return .text("sticky.mark", help: "sticky.mark.help")
         case .floatingMark:
             return .text("floating.mark", help: "floating.mark.help")
-        case .stickyDesktopReach:
-            return .text(
-                "sticky.desktop_reach",
-                help: "sticky.desktop_reach.help"
-            )
         case .stickyColor:
             return .text("sticky.color")
         case .dragGhostEnabled:
