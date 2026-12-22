@@ -54,12 +54,11 @@ struct DesktopStampingTests {
     private func pin(_ core: KiwiCore, _ spaces: [NativeSpace]) {
         NativeSpaces.spacesOverride = spaces
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
-        NativeSpaces.activeSpaceIDOverride = spaces.first?.id
+        core.desktopMemory.topology.pinnedActiveSpace = spaces.first?.id
     }
 
     private func reset() {
         NativeSpaces.spacesOverride = nil
-        NativeSpaces.activeSpaceIDOverride = nil
     }
 
     private func space(

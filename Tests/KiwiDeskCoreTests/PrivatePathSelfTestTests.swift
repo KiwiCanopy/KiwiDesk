@@ -181,11 +181,7 @@ struct PrivatePathSelfTestTests {
             Self.reads.contains(name)
                 ? ReadStub.self : WriteTripwire.self
         }
-        NativeSpaces.activeSpaceIDOverride = 5
-        defer {
-            WMBridge.classResolverOverride = nil
-            NativeSpaces.activeSpaceIDOverride = nil
-        }
+        defer { WMBridge.classResolverOverride = nil }
         let context = PrivatePathContext(
             ownWindow: {
                 PrivatePathContext.OwnWindow(
@@ -194,7 +190,8 @@ struct PrivatePathSelfTestTests {
                 )
             },
             census: { nil },
-            spaceOfWindow: { _ in .hosted(5) }
+            spaceOfWindow: { _ in .hosted(5) },
+            activeSpace: { 5 }
         )
         let bridge = PrivatePathSelfTest.catalog(context)
             .filter { $0.kind == .bridgeClass }

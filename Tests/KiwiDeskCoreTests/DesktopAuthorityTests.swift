@@ -43,12 +43,12 @@ struct DesktopAuthorityTests {
         defer { resetAuthorityOverrides() }
         // Main UUID absent from the snapshot (shared mode's
         // synthetic managed display, an unplugged screen): the
-        // global active space answers. `activeSpaceIDOverride` is
-        // pinned because that fallback reads it — unpinned, this
-        // fixture would reach the live WindowServer.
+        // global active space answers. It is pinned because that
+        // fallback reads it — unpinned, this fixture would reach
+        // the live WindowServer.
         var topology = SpaceTopology()
         topology.pinnedMainUUID = "UUID-X"
-        NativeSpaces.activeSpaceIDOverride = 20
+        topology.pinnedActiveSpace = 20
         NativeSpaces.spacesOverride = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
@@ -133,7 +133,7 @@ struct DesktopAuthorityTests {
         defer { resetAuthorityOverrides() }
         var topology = SpaceTopology()
         topology.pinnedMainUUID = "UUID-X"
-        NativeSpaces.activeSpaceIDOverride = 10
+        topology.pinnedActiveSpace = 10
         NativeSpaces.spacesOverride = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20

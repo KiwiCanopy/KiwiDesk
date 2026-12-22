@@ -35,7 +35,7 @@ struct DesktopBindingApplyOnWriteTests {
             )
         ]
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
-        NativeSpaces.activeSpaceIDOverride = 11
+        core.desktopMemory.topology.pinnedActiveSpace = 11
     }
 
     /// The one screen the profiles are saved for, or the gate stands
@@ -52,7 +52,6 @@ struct DesktopBindingApplyOnWriteTests {
 
     private func reset() {
         NativeSpaces.spacesOverride = nil
-        NativeSpaces.activeSpaceIDOverride = nil
     }
 
     @Test("rebinding the current Desktop loads the profile at the write")

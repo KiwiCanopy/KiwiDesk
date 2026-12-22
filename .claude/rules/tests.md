@@ -393,10 +393,10 @@ bite large test PRs:
   value it reads, never through the global. For the user-Desktop
   verdict that is `desktopMemory.userSpaceVerdict`, for the active
   Space's `desktopMemory.readActiveSpaceIsUser`, for a display's
-  UUID `desktopMemory.readDisplayUUID`, for a display's current
-  Space `desktopMemory.topology.pinnedCurrentSpace`, and for the
-  main display's UUID `desktopMemory.topology.pinnedMainUUID`,
-  never a process-wide override of any of them (#4055, #4056,
+  UUID `desktopMemory.readDisplayUUID`, for a topology fact its
+  `desktopMemory.topology.pinned*` field, and for a `self_test`
+  probe its `PrivatePathContext`, never a process-wide override of
+  any of them (#4055, #4056,
   #4156, #4171, `UseCurrentDrawingTests`). The setting side holds
   too: an async test clears every process-wide override Core
   declares that it set, before any `await` that follows the set —
@@ -1096,6 +1096,16 @@ so the owner's instance finds it after a test desk. The instance
 lock stays in the default machine folder for every instance,
 never the test desk's, or a test desk runs beside the owner's
 (`TestDeskSeamTests`).
+
+**A desk tool opens only what its run owns and stops only what it
+started** (#4203): `scripts/test-desk` and `fixture-desk.sh` open
+the subject `scripts/desk-subject` builds under their own root (the
+fixture also its own VS Code on a throwaway profile), never one of
+the owner's apps or AppleScript, and stop processes by their path
+under that root (`TestDeskScriptTests` ▸ `drivesNoOwnerApp`;
+test-desk's stop, `ExecTestsTestDeskWindows` ▸
+`silentSubjectStopped` and `otherRootIsLeft`; fixture-desk's stop is
+checked on the device run only).
 
 Window geometry can be sampled without any screen-recording
 grant: `CGWindowListCopyWindowInfo` returns frames for every

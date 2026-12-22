@@ -69,10 +69,10 @@ private struct SwapAwayDesk {
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 10
         WMBridge.classResolverOverride =
             bridge ? { swapAwayBridgeClasses[$0] } : { _ in nil }
         let core = makeTestCore()
+        core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         core.tiler.visibleBounds = { _ in
             CGRect(x: 0, y: 25, width: 1440, height: 875)

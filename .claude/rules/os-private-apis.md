@@ -419,6 +419,12 @@ Every one of the following binds whoever touches them:
     `PrivatePathSelfTestTests` ▸ `readRosterIsPinned`, and a
     bridge write dispatched from inside a read's verification in
     `PrivatePathSelfTestTests` ▸ `writesAreNeverDispatched`.
+  - A row reads a topology fact (the active Space, the Spaces)
+    straight from `NativeSpaces` only when it checks that symbol;
+    any other row takes it through `PrivatePathContext`, which
+    `KiwiCore+SelfTest` fills from the core's topology, so a test
+    pins it on the context (#4171, `SpaceReadSeamGuardTests` ▸
+    `osReadsHaveRuledHomes`).
 - **macOS's Displays arrangement is written only on the user's
   yes, and only through `TilingEngine.writeArrangement` (#2756).**
   The write is public CoreGraphics and lands `.permanently`, so it

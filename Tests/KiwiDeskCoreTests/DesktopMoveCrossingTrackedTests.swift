@@ -44,9 +44,9 @@ struct DesktopMoveCrossingTrackedTests {
             authoritySpace(11, display: "Main"),
             authoritySpace(12, display: "Main"),
         ]
-        NativeSpaces.activeSpaceIDOverride = 10
         WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
         let core = makeTestCore()
+        core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         let shown = try #require(ScreenList.all.first?.kiwiDisplayID)
         for (id, name) in [(shown, "A"), (elsewhere, "B")] {

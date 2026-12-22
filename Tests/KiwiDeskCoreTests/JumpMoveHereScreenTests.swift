@@ -63,9 +63,9 @@ struct JumpMoveHereScreenTests {
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 10
         WMBridge.classResolverOverride = { bridgeClasses[$0] }
         let core = makeTestCore()
+        core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         for (id, name) in [(1, "A"), (2, "B")] {
             core.state.workspaces.upsertDisplay(

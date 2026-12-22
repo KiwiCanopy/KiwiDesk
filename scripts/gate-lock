@@ -39,6 +39,19 @@ if [ "$#" -eq 0 ]; then
     echo "usage: scripts/gate-lock <command ...>" >&2
     exit 64
 fi
+# Every `swift` the command runs goes through scripts/gate-bin, which
+# refuses a --skip-build test run over unbuilt tests (#4205).
+BIN="$(cd "$(dirname "$0")" && pwd)/gate-bin"
+# Any tree's shim leaves PATH first, so the real swift is found.
+IFS=: read -r -a dirs <<< "$PATH"
+PATH=""
+for dir in ${dirs[@]+"${dirs[@]}"}; do
+    case "$dir" in */scripts/gate-bin) ;; *) PATH="$PATH:$dir" ;; esac
+done
+PATH="${PATH#:}"
+KIWIDESK_REAL_SWIFT="$(command -v swift || true)"
+export KIWIDESK_REAL_SWIFT PATH="$BIN:$PATH"
+
 if [ "${KIWIDESK_GATE_LOCK_HELD:-}" = 1 ]; then
     exec "$@"
 fi
