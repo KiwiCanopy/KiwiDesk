@@ -56,7 +56,7 @@ family's shared rules and its index.
   #2759); a window already at its park is skipped on a re-issuing
   pass too (`RunParkSnapTests` ▸ `liftedParkIsKept`). A
   z-order restore or gate that judges frames computed now leaves
-  out what `parkedByRun` names — `TilingEngine.parked`'s set,
+  out what `parkedByRun` names — `TilingEngine.parked(_:cover:)`'s set,
   the one derivation of what a layout parks, which a reader calls
   and never copies (#4017) — and a classifier of the last
   pass's slots takes `shownSlots()` (`RunRestWiringTests`); a

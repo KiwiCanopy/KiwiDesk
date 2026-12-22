@@ -40,13 +40,14 @@ The authoritative map is the "Layout navigation & overflow models"
 table in `docs/design-decisions.md` — a **new layout must add its
 row** there.
 
-**A question about what a layout does is a member of
-`LayoutMode+Capabilities`, an exhaustive switch with no
-`default:`** (#4017), so a new layout must answer it to compile;
-a call site never lists two or more modes, by `==` or by a set's
-`contains`. A cell plate's predicate
-keeps its own ruled home, `CellPlates.applies(to:)`
-([state-and-layout-plates.md](state-and-layout-plates.md)). No
+**A question about what a layout does is an exhaustive switch
+with no `default:`** (#4017), so a new layout must answer it to
+compile; a call site never lists two or more modes, by `==` or by
+a set's `contains`. Its home is `LayoutMode+Capabilities`, save
+where the answer steers the code beside it:
+`CellPlates.applies(to:)`
+([state-and-layout-plates.md](state-and-layout-plates.md)),
+`MouseResize.tradesWithNeighbors` and `MouseResize.stepsZone`. No
 guard scans for a mode list, so that is review's.
 
 A new navigation model, or a new caller of one, also threads a

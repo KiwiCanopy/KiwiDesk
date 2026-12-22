@@ -31,17 +31,20 @@ extension TilingEngine {
     /// per-display retile loop. Pure over the passed screen, so a
     /// secondary display's space lays out against its own bounds.
     /// `settings` is a what-if read's (the look picker's card,
-    /// #3719); nil reads the live ones.
+    /// #3719); nil reads the live ones. `mode` is a what-if read's
+    /// too (the Track capacity, #4017); nil lays the Space out as
+    /// it is placed.
     func layoutInput(
         state: StateCoordinator,
         space: Space,
         screen: NSScreen,
-        settings: TilingSettings? = nil
+        settings: TilingSettings? = nil,
+        mode: LayoutMode? = nil
     ) -> LayoutInput {
         let settings = settings ?? self.settings
         // A Space with tiling off lays out as Floating (#3008).
         var space = space
-        space.mode = state.placementMode(of: space)
+        space.mode = mode ?? state.placementMode(of: space)
         // The shelf's reservation (#293, #1517) comes off the
         // visible frame before any layout sees its bounds.
         // Parking stays physical (#3517 ruling 6): `visible` is the

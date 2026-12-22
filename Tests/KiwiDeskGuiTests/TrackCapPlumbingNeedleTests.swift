@@ -25,18 +25,21 @@ struct TrackCapPlumbingNeedleTests {
     }
 
     /// The cap a spawn spills on and a Track entry seeds with is
-    /// Track's, never the drawn render's (#4017): `layoutInput`
-    /// lays a tiling-off Space out as Floating and runs before the
-    /// mode flips. `TrackCapacityModeTests` holds the behaviour.
-    @Test("The track capacity lays the Space out as Track")
+    /// the render's input laid out as Track (#4017): placed as it
+    /// is now, a tiling-off Space reads as Floating and a Space
+    /// entering Track as the layout it leaves.
+    /// `TrackCapacityModeTests` holds the behaviour.
+    @Test("The track capacity reads the render's input as Track")
     func capacityLaysOutTrack() throws {
         let source = try SourceScan.functionBody(
             of: "trackCapacity",
             in: "TilingEngine+TrackCapacity.swift",
             under: "Tiling"
         )
-        #expect(source.contains(".mode = .track"))
-        #expect(!source.contains("layoutInput("))
+        let flat = source.filter { !$0.isWhitespace }
+        #expect(flat.contains("layoutInput("))
+        #expect(flat.contains("mode:.track"))
+        #expect(!flat.contains("settings.context("))
     }
 
     @Test("The track heal floors at the setting, never a learned one")

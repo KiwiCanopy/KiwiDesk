@@ -26,8 +26,8 @@ extension TilingEngine {
     /// track-entry seed (#437). Laid out as Track whatever the
     /// Space draws now (#4017): the seed reads it before the mode
     /// flips, and a Track Space with tiling off keeps the tracks
-    /// it will draw, so neither the departing layout's floor nor
-    /// `layoutInput`'s Floating stand-in may decide it.
+    /// it will draw, so it asks the render's input as Track,
+    /// never as the Space is placed now.
     func trackCapacity(
         for space: Space,
         state: StateCoordinator
@@ -35,15 +35,12 @@ extension TilingEngine {
         // No display → unbounded: never spill, join and pile.
         guard let screen = Self.screen(for: space.id, in: state)
         else { return .max }
-        var track = space
-        track.mode = .track
-        let context = settings.context(
-            bounds: layoutBounds(on: screen, for: track),
-            space: track,
-            sticky: [],
-            session: sessionRatios(space.id),
-            stackFlip: stackFlip(space.id)
+        let input = layoutInput(
+            state: state,
+            space: space,
+            screen: screen,
+            mode: .track
         )
-        return TrackLayout.trackCapacity(for: context)
+        return TrackLayout.trackCapacity(for: input.context)
     }
 }

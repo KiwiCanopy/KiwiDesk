@@ -123,10 +123,7 @@ family's shared rules and its index.
   the first-in-row jump — and an unpaid debt expires at the
   follow's bound, macOS's own restored focus standing (the
   accepted-limitations row); the #634 arrangement reset forgets
-  the memory with `rememberedSpaces`. A reader asking which
-  Spaces a remembered window will come back to takes
-  `returningSpaces`, which leaves a closed window out (#4017,
-  `ReturningSpacesSeamTests`). A window returning from a
+  the memory with `rememberedSpaces`. A window returning from a
   CLOSE is a NEW window (#1414/#1561): the gone handler marks the
   departure through the one `rememberClosedDeparture`, inside its
   `closed` arm and nowhere else — a Desktop `vanished` keeps

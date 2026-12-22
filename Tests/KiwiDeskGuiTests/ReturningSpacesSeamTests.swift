@@ -9,7 +9,7 @@ import Testing
 /// reach for no false positives, so a raw read spelled another
 /// way (`for (_, m) in rememberedSpaces`, a `.filter` on the
 /// map, as a per-window re-file legitimately does) passes, and
-/// is review's (`state-and-layout-away.md`).
+/// is review's (`profiles-space-holds.md`).
 @Suite("Returning Spaces seam (#4017)", .tags(.census))
 struct ReturningSpacesSeamTests {
     @Test("no Core file reads the remembered Spaces raw")

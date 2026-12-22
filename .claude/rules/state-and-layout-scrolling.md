@@ -38,7 +38,10 @@ family's shared rules and its index.
   `ScrollSlotReleaseSeamTests` scans `KiwiDeskCore` outside
   `Models/`, and the mode-bound `Space` extensions inside it, for
   an order write, and its `allowed` map is the one copy of the
-  mode-bound exemptions; `ScrollSlotReleaseTests`
+  mode-bound exemptions; a new mode-bound `Space` extension in
+  `Models/` adds its entry there, since the scan reads only the
+  ones it names, and nothing finds one left out, so that is
+  review's; `ScrollSlotReleaseTests`
   holds each primitive and the arrival that keeps the slot;
   `ScrollingResizeAnchorEndToEndTests` holds the keyboard swap
   and the bar drop on screen, and skips on a headless host.
