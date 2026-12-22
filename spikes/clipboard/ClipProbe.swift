@@ -27,6 +27,29 @@ func log(_ line: String) {
     }
 }
 
+let env = ProcessInfo.processInfo.environment
+let oursPath = env["CLIPPROBE_OURS"] ?? "/tmp/clipprobe.ours"
+let abortPath = env["CLIPPROBE_ABORT"] ?? "/tmp/clipprobe.abort"
+
+/// Records a change count as this spike's own write, for keeper.
+func ours(_ count: Int) {
+    let text = "\(count)\n"
+    if let handle = FileHandle(forWritingAtPath: oursPath) {
+        handle.seekToEndOfFile()
+        handle.write(text.data(using: .utf8)!)
+        handle.closeFile()
+    } else {
+        FileManager.default.createFile(
+            atPath: oursPath,
+            contents: text.data(using: .utf8)
+        )
+    }
+}
+
+func aborted() -> Bool {
+    FileManager.default.fileExists(atPath: abortPath)
+}
+
 func front() -> String {
     NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "nil"
 }
@@ -60,6 +83,7 @@ case "paste":
     // A KiwiHub-style pick: a non-activating panel takes key, the
     // pick writes the pasteboard, the panel closes, ⌘V is posted.
     let sentinel = args.count > 1 ? args[1] : "clipprobe-sentinel"
+    let target = pid_t(args.count > 2 ? Int32(args[2]) ?? -1 : -1)
     log("front before \(front()) axTrusted \(AXIsProcessTrusted())")
     let panel = Panel(
         contentRect: NSRect(x: 200, y: 200, width: 320, height: 80),
@@ -77,9 +101,20 @@ case "paste":
         )
         board.clearContents()
         board.setString(sentinel, forType: .string)
+        ours(board.changeCount)
         log("wrote sentinel, change \(board.changeCount)")
         panel.orderOut(nil)
         later(0.15) {
+            let now =
+                NSWorkspace.shared.frontmostApplication?
+                .processIdentifier ?? -1
+            guard now == target, !aborted() else {
+                log(
+                    "front pid \(now) is not target \(target) or the run "
+                        + "aborted: posted nothing"
+                )
+                exit(4)
+            }
             let source = CGEventSource(stateID: .hidSystemState)
             let key = CGKeyCode(kVK_ANSI_V)
             let down = CGEvent(
@@ -129,6 +164,7 @@ case "ownforeign":
     board.clearContents()
     board.setString("clipprobe-own", forType: .string)
     let own = board.changeCount
+    ours(own)
     log("own write change \(own)")
     var last = own
     let timer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) {
@@ -149,6 +185,7 @@ case "markwrite":
     }
     board.clearContents()
     board.writeObjects([item])
+    ours(board.changeCount)
     log("wrote \(kind), change \(board.changeCount)")
     exit(0)
 case "types":
@@ -206,6 +243,21 @@ case "secureread":
     }
     keep.append(timer)
     later(Double(args.count > 1 ? args[1] : "12") ?? 12) { exit(0) }
+case "count":
+    // Marks the current change count as ours (after a pbcopy).
+    ours(board.changeCount)
+    exit(0)
+case "layer0":
+    // Prints the owners of on-screen normal windows, one per line.
+    let list =
+        CGWindowListCopyWindowInfo(
+            [.optionOnScreenOnly, .excludeDesktopElements],
+            kCGNullWindowID
+        ) as? [[String: Any]] ?? []
+    for info in list where (info[kCGWindowLayer as String] as? Int) == 0 {
+        print(info[kCGWindowOwnerName as String] as? String ?? "?")
+    }
+    exit(0)
 case "windows":
     // Above-normal windows on screen: owner and layer, plus title.
     let list =
@@ -215,7 +267,7 @@ case "windows":
         ) as? [[String: Any]] ?? []
     for info in list {
         let layer = info[kCGWindowLayer as String] as? Int ?? 0
-        guard layer > 0, layer < 1000 else { continue }
+        guard layer > 0 else { continue }
         let owner = info[kCGWindowOwnerName as String] as? String ?? "?"
         let name = info[kCGWindowName as String] as? String ?? ""
         log("window layer \(layer) owner \(owner) name \(name)")
@@ -242,7 +294,13 @@ case "title":
     log("title of \(pid): \(title as? String ?? "nil")")
     exit(0)
 case "save":
-    // Posts cmd-S to the front app.
+    // Posts cmd-S to the front app, only if it is the target pid.
+    let target = pid_t(args.count > 1 ? Int32(args[1]) ?? -1 : -1)
+    let now = NSWorkspace.shared.frontmostApplication?.processIdentifier
+    guard now == target, !aborted() else {
+        log("front pid \(now ?? -1) is not target: posted nothing")
+        exit(4)
+    }
     let source = CGEventSource(stateID: .hidSystemState)
     let key = CGKeyCode(kVK_ANSI_S)
     for down in [true, false] {
