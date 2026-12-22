@@ -124,7 +124,8 @@ struct GestureRowFitTests {
                 )
             }
         }
-        return NSHostingController(rootView: list)
+        let hosted = list.environmentObject(RecorderCoordinator())
+        return NSHostingController(rootView: hosted)
             .sizeThatFits(in: CGSize(width: Self.interior, height: 4000))
             .width
     }
