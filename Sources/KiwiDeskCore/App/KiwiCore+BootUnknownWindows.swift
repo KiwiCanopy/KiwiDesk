@@ -6,7 +6,7 @@ extension KiwiCore {
     /// the replay restored: the scan filed it in the Space active
     /// then (#3840, #3852). Run ahead of the boot tail's follow,
     /// which reads this filing; the stand-downs are
-    /// accessibility.md's.
+    /// accessibility-boot-replay.md's.
     func fileUnknownWindowsInFront(unnamedBy snapshot: StateSnapshot) {
         guard let front = state.workspaces.activeSpace else { return }
         let known = snapshot.filedWindows

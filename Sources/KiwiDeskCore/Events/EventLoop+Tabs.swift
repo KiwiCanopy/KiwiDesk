@@ -125,7 +125,7 @@ extension EventLoop {
         // Genuine closes: emit the destroy the eager path deferred.
         // A candidate is checked against ONE census per sweep; a
         // window the compositor still shows was not closed
-        // (#1157 — the exempt arms are accessibility.md's).
+        // (#1157 — the exempt arms are accessibility-removals.md's).
         let switchGrace = isWithinSpaceSwitchGrace()
         var onScreen: Set<WindowID>?
         for id in vanishedIDs.sorted(by: { $0.raw < $1.raw })

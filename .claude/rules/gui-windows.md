@@ -99,7 +99,7 @@ about only through `SettingsModel.leavingDraft`**, from the
 window's `windowShouldClose` and from `applicationShouldTerminate`
 while Settings is open — which CANCELS the quit and lets the
 answer quit again, never `.terminateLater`, whose modal-panel run
-loop mode deafens the AX observers (accessibility.md) — and never
+loop mode deafens the AX observers (accessibility-observers.md) — and never
 by a dialog of its own; **a logout, restart or shut down is
 never asked about** — macOS asks a menu-bar app only past its
 point of no return — so the power-off notice and
