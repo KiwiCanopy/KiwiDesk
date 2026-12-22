@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import Testing
 
 @testable import KiwiDeskCore
@@ -28,42 +28,40 @@ struct TestCoreSpaceReadPinTests {
         pinned.desktopMemory.topology.pinnedMainUUID = "UUID-PIN"
         #expect(pinned.desktopMemory.readDesktops().authority == 1)
         #expect(pinned.desktopReading().mainCurrentSpace == 904_171)
-        // An override a parallel suite holds may answer for `other`;
-        // the pin never may (#4171).
-        let otherSpaces = other.desktopMemory.readDesktops().spaces
-        #expect(!otherSpaces.contains { $0.id == 904_171 })
+        #expect(other.desktopMemory.readDesktops().spaces.isEmpty)
     }
 
-    /// `isPinned` is a hand list of the pins a snapshot reads; a pin
-    /// it missed would hand its core no reading (#4171). The label
-    /// census reds a new pin until it joins `isPinned` and this list;
-    /// `pinnedCurrentSpace` stays out, since no snapshot reads it.
-    @Test("each snapshot pin alone counts as a stated topology")
-    func everySnapshotPinCounts() {
-        var pins: [SpaceTopology] = []
-        var one = SpaceTopology()
-        one.pinnedSpaces = []
-        pins.append(one)
-        one = SpaceTopology()
-        one.pinnedActiveSpace = 1
-        pins.append(one)
-        one = SpaceTopology()
-        one.pinnedMainUUID = "UUID-PIN"
-        pins.append(one)
-        one = SpaceTopology()
-        one.pinnedDesktopNumber = 1
-        pins.append(one)
-        let everyPinCounts = pins.allSatisfy { $0.isPinned }
-        #expect(everyPinCounts)
-        #expect(!SpaceTopology().isPinned)
-        let labels = Set(
-            Mirror(reflecting: SpaceTopology()).children.compactMap(\.label)
-        )
-        #expect(
-            labels == [
-                "pinnedSpaces", "pinnedActiveSpace", "pinnedMainUUID",
-                "pinnedDesktopNumber", "pinnedCurrentSpace",
-            ]
-        )
+    /// A test core reads no host Desktop, whatever it leaves
+    /// unpinned (#4216). Vacuous on a host without a screen or
+    /// SkyLight, where `TestTopologyHostGuardTests` holds the text.
+    @Test("an unpinned read on a test core is empty, never the host's")
+    func unpinnedReadsAreEmpty() {
+        let memory = makeTestCore().desktopMemory
+        let bare = memory.topology
+        #expect(bare.allSpaces().isEmpty)
+        #expect(bare.activeSpaceID() == nil)
+        #expect(bare.mainDisplayUUID() == nil)
+        #expect(bare.activeDesktopNumber() == nil)
+        // The host's own display, so a live read would answer.
+        if let screen = NSScreen.screens.first?.kiwiDisplayID,
+            let uuid = memory.readDisplayUUID(screen)
+        {
+            #expect(bare.currentSpace(displayUUID: uuid) == nil)
+        }
+        let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = [
+            NativeSpace(
+                id: 904_216,
+                displayUUID: "UUID-PIN",
+                isCurrent: true,
+                isUser: true,
+                identity: nil
+            )
+        ]
+        let snapshot = core.desktopMemory.readDesktops()
+        #expect(snapshot.spaces.map(\.id) == [904_216])
+        #expect(snapshot.mainUUID == nil)
+        #expect(snapshot.mainCurrentSpace == nil)
+        #expect(snapshot.authority == nil)
     }
 }
