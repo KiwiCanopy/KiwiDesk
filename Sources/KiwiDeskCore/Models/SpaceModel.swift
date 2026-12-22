@@ -101,16 +101,6 @@ public enum LayoutMode: String, Sendable, Codable, CaseIterable {
     case grid
     case track
     case floating
-
-    /// True if layout output depends on focused window.
-    public var isFocusDriven: Bool {
-        self == .scrolling || self == .monocle
-    }
-
-    /// True if focus move defers AX raise until animations settle (#143).
-    public var defersFocusRaise: Bool {
-        self == .scrolling
-    }
 }
 
 /// Space holding windows as a flat 1D array.

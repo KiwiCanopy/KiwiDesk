@@ -71,13 +71,13 @@ struct DesktopKeySwitchTests {
     }
 
     private func makeCore(available: Bool = true) -> (KiwiCore, Keys) {
-        NativeSpaces.spacesOverride = authorityTopology(
-            mainCurrent: 10,
-            secondaryCurrent: 20
-        )
         Deaf.performed = []
         WMBridge.classResolverOverride = { Deaf.resolve($0) }
         let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
+            mainCurrent: 10,
+            secondaryCurrent: 20
+        )
         core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         core.state.workspaces.ensureSpace("1")

@@ -27,15 +27,15 @@ struct DesktopBindingRuleSweepTests {
     /// "Other" loaded, and Desktop 2 bound to "Work".
     private func makeCore() throws -> KiwiCore {
         DesktopVerbBridge.reset()
-        NativeSpaces.spacesOverride = authorityTopology(
-            mainCurrent: 10,
-            secondaryCurrent: 20
-        )
         WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
         let core = makeTestCore(
             configDirectory:
                 testTemporaryDirectory
                 .appendingPathComponent("kiwi-sweep-\(UUID().uuidString)")
+        )
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
+            mainCurrent: 10,
+            secondaryCurrent: 20
         )
         core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
@@ -70,7 +70,7 @@ struct DesktopBindingRuleSweepTests {
     func boundSwitchSweepsNothing() throws {
         defer { teardown() }
         let core = try makeCore()
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 11,
             secondaryCurrent: 20
         )

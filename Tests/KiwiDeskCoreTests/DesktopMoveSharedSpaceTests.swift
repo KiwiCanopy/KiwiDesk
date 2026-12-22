@@ -20,12 +20,12 @@ struct DesktopMoveSharedSpaceTests {
 
     private func makeCore() -> KiwiCore {
         DesktopVerbBridge.reset()
-        NativeSpaces.spacesOverride = [
+        WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
+        let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(10, display: "Main", current: true),
             authoritySpace(11, display: "Main"),
         ]
-        WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
-        let core = makeTestCore()
         core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         for (index, name) in ["A", "B"].enumerated() {

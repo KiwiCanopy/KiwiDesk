@@ -18,21 +18,17 @@ struct FullscreenSpaceSeamTests {
     private let window = WindowID(748_804)
 
     private func makeCore() -> KiwiCore {
-        NativeSpaces.spacesOverride = [
+        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(1, display: "UUID-A", current: true),
             authoritySpace(1716, display: "UUID-A", isUser: false),
         ]
-        return makeAuthorityCore()
-    }
-
-    private func teardown() {
-        NativeSpaces.spacesOverride = nil
+        return core
     }
 
     @Test("a window on a fullscreen Space opens the arm")
     func fullscreenSpaceHostOpensTheArm() {
         let core = makeCore()
-        defer { teardown() }
         core.desktopMemory.readWindowSpace = { _ in .hosted(1716) }
         #expect(core.eventLoop.fullscreenSpaceHosts(window))
     }
@@ -40,7 +36,6 @@ struct FullscreenSpaceSeamTests {
     @Test("a window on a user Desktop does not — a closed one lingers there")
     func desktopHostDoesNotOpenTheArm() {
         let core = makeCore()
-        defer { teardown() }
         core.desktopMemory.readWindowSpace = { _ in .hosted(1) }
         #expect(!core.eventLoop.fullscreenSpaceHosts(window))
     }
@@ -48,7 +43,6 @@ struct FullscreenSpaceSeamTests {
     @Test("gone, unavailable and an unlisted Space all read closed")
     func unreadableHostsNeverRefuse() {
         let core = makeCore()
-        defer { teardown() }
         core.desktopMemory.readWindowSpace = { _ in .gone }
         #expect(!core.eventLoop.fullscreenSpaceHosts(window))
         core.desktopMemory.readWindowSpace = { _ in .unavailable }
@@ -64,7 +58,6 @@ struct FullscreenSpaceSeamTests {
     @Test("hosted nowhere opens the first beat, and only that")
     func hostedNowhereIsWired() {
         let core = makeCore()
-        defer { teardown() }
         core.desktopMemory.readWindowSpace = { _ in .gone }
         #expect(core.eventLoop.compositorHostsNowhere(window))
         core.desktopMemory.readWindowSpace = { _ in .unavailable }
@@ -76,7 +69,6 @@ struct FullscreenSpaceSeamTests {
     @Test("a window with no title-bar button is no transition")
     func buttonlessWindowIsNoTransition() {
         let core = makeCore()
-        defer { teardown() }
         core.desktopMemory.readWindowSpace = { _ in .gone }
         core.state.windows.upsert(
             ManagedWindow(

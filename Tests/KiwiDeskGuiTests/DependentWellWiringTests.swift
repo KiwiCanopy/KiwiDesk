@@ -146,25 +146,41 @@ struct DependentWellWiringTests {
         let step = try Self.squashed(
             "Components/Gestures/GestureStepLengthRow.swift"
         )
-        #expect(step.contains("DependentWell(greyed:reason!=nil,help:help){"))
-        // The well is placed at the gesture text edge, its row
-        // inside carrying no indent of its own.
+        // The well holds the control alone and is placed at the
+        // gesture text edge, its row inside carrying no indent of its
+        // own (#4214).
         #expect(
-            step.contains("}.padding(.leading,GestureListRow.textIndent)")
+            step.contains(
+                "DependentWell(greyed:reason!=nil,help:help){control}"
+                    + ".padding(.leading,GestureListRow.textIndent)"
+            )
+        )
+        // Once: an indent inside `control` would pay it twice.
+        #expect(
+            step.components(separatedBy: "GestureListRow.textIndent").count
+                == 2
         )
         let lens = try Self.squashed(
             "Components/KiwiVision/KiwiVisionLensOtherAppsCard.swift"
         )
+        let well = "DependentWell(greyed:!lens.keepFocus)"
+        // Both rows open the well and the caption sits inside it
+        // (#4214). Trade: a row added between the two reds.
+        let interior = try #require(Self.closure(of: well, in: lens))
+        #expect(interior.hasPrefix("delayRowreminderRow"))
         #expect(
-            lens.contains(
-                "DependentWell(greyed:!lens.keepFocus){delayRow"
-            )
-        )
-        #expect(
-            lens.contains(
+            interior.contains(
                 "iflens.keepFocus,lens.clearDelay<=0{NeedsCaption("
                     + "text:KiwiVisionLensWords.needsDelay)}"
             )
         )
+    }
+
+    /// The brace-balanced body of the closure right after `head`.
+    private static func closure(of head: String, in text: String) -> String? {
+        guard let at = text.range(of: head) else { return nil }
+        let chars = Array(text)
+        var cursor = text.distance(from: text.startIndex, to: at.upperBound)
+        return SourceScan.balanced(chars, from: &cursor, open: "{", close: "}")
     }
 }

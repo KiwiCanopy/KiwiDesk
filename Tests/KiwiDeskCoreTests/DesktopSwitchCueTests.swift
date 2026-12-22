@@ -90,12 +90,12 @@ struct DesktopSwitchCueTests {
 
     private func makeCore() -> KiwiCore {
         DesktopVerbBridge.reset()
-        NativeSpaces.spacesOverride = authorityTopology(
+        WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
+        let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
-        let core = makeTestCore()
         core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         core.wallClock = { self.at }
@@ -117,7 +117,7 @@ struct DesktopSwitchCueTests {
     /// Lands the switch the bridge accepted, as the OS
     /// notification does.
     private func land(_ core: KiwiCore, mainOn space: UInt64) {
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: space,
             secondaryCurrent: 20
         )
@@ -211,7 +211,7 @@ struct DesktopSwitchCueTests {
                 isCurrent: id == 11
             )
         }
-        NativeSpaces.spacesOverride = shared
+        core.desktopMemory.topology.pinnedSpaces = shared
         let snapshot = core.desktopMemory.topology.desktopSnapshot()
         #expect(core.cueDisplay("Main", in: snapshot) == DisplayID(1))
         // The control: with each screen's own Desktops, an
@@ -235,11 +235,11 @@ struct DesktopSwitchCueTests {
                 )
             }
         }
-        NativeSpaces.spacesOverride = shared(current: 10)
+        core.desktopMemory.topology.pinnedSpaces = shared(current: 10)
         var shown: [DesktopSwitchCue] = []
         core.desktopCue.onCue = { shown.append($0) }
         #expect(core.execute("focus_desktop", args: [.number(2)]).isSuccess)
-        NativeSpaces.spacesOverride = shared(current: 11)
+        core.desktopMemory.topology.pinnedSpaces = shared(current: 11)
         core.desktopMemory.topology.pinnedActiveSpace = 11
         core.handleDesktopChange()
         #expect(shown.map(\.display) == [DisplayID(1)])

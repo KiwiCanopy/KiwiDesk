@@ -6,12 +6,8 @@ import Testing
 /// #888's definition: "Desktop N activates" means the MAIN
 /// display's current Desktop became N.
 ///
-/// Serialized, and every body synchronous `@MainActor` — the
-/// fixture drives process-global DEBUG overrides, and
-/// `.serialized` binds per suite, so set-assert-reset in one hop
-/// is what keeps the #888 suites from racing each other. An
-/// `async` body opens the window the serialization does not
-/// close. The fixture is `DesktopAuthorityFixture.swift`.
+/// Every body pins a local `SpaceTopology` (#4171). The fixture
+/// is `DesktopAuthorityFixture.swift`.
 @Suite("Main-display Desktop authority (#888)", .serialized)
 @MainActor
 struct DesktopAuthorityTests {
@@ -20,18 +16,18 @@ struct DesktopAuthorityTests {
         defer { resetAuthorityOverrides() }
         var topology = SpaceTopology()
         topology.pinnedMainUUID = "UUID-A"
-        NativeSpaces.spacesOverride = authorityTopology(
+        topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
         #expect(topology.activeDesktopNumber() == 1)
         // A secondary display's swipe moves the answer nowhere.
-        NativeSpaces.spacesOverride = authorityTopology(
+        topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 21
         )
         #expect(topology.activeDesktopNumber() == 1)
-        NativeSpaces.spacesOverride = authorityTopology(
+        topology.pinnedSpaces = authorityTopology(
             mainCurrent: 11,
             secondaryCurrent: 21
         )
@@ -49,7 +45,7 @@ struct DesktopAuthorityTests {
         var topology = SpaceTopology()
         topology.pinnedMainUUID = "UUID-X"
         topology.pinnedActiveSpace = 20
-        NativeSpaces.spacesOverride = authorityTopology(
+        topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
@@ -61,7 +57,7 @@ struct DesktopAuthorityTests {
         defer { resetAuthorityOverrides() }
         var topology = SpaceTopology()
         topology.pinnedMainUUID = "UUID-A"
-        NativeSpaces.spacesOverride = [
+        topology.pinnedSpaces = [
             authoritySpace(10, display: "UUID-A"),
             authoritySpace(
                 99,
@@ -84,7 +80,7 @@ struct DesktopAuthorityTests {
         defer { resetAuthorityOverrides() }
         var topology = SpaceTopology()
         topology.pinnedMainUUID = "UUID-A"
-        NativeSpaces.spacesOverride = authorityTopology(
+        topology.pinnedSpaces = authorityTopology(
             mainCurrent: 11,
             secondaryCurrent: 20
         )
@@ -113,7 +109,7 @@ struct DesktopAuthorityTests {
         // answer would get wrong.
         var topology = SpaceTopology()
         topology.pinnedMainUUID = "UUID-A"
-        NativeSpaces.spacesOverride = [
+        topology.pinnedSpaces = [
             authoritySpace(20, display: "UUID-B", current: true),
             authoritySpace(21, display: "UUID-B"),
             authoritySpace(10, display: "UUID-A", current: true),
@@ -134,7 +130,7 @@ struct DesktopAuthorityTests {
         var topology = SpaceTopology()
         topology.pinnedMainUUID = "UUID-X"
         topology.pinnedActiveSpace = 10
-        NativeSpaces.spacesOverride = authorityTopology(
+        topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
@@ -163,7 +159,7 @@ struct DesktopAuthorityTests {
         defer { resetAuthorityOverrides() }
         var topology = SpaceTopology()
         topology.pinnedMainUUID = "UUID-A"
-        NativeSpaces.spacesOverride = [
+        topology.pinnedSpaces = [
             authoritySpace(10, display: "UUID-A", current: true),
             authoritySpace(
                 99,
@@ -195,7 +191,7 @@ struct DesktopAuthorityTests {
         defer { resetAuthorityOverrides() }
         var topology = SpaceTopology()
         topology.pinnedMainUUID = "UUID-A"
-        NativeSpaces.spacesOverride = [
+        topology.pinnedSpaces = [
             authoritySpace(20, display: "UUID-B", current: true),
             authoritySpace(21, display: "UUID-B"),
             authoritySpace(10, display: "UUID-A", current: true),
@@ -224,7 +220,7 @@ struct DesktopAuthorityTests {
         defer { resetAuthorityOverrides() }
         var topology = SpaceTopology()
         topology.pinnedMainUUID = "UUID-A"
-        NativeSpaces.spacesOverride = [
+        topology.pinnedSpaces = [
             authoritySpace(10, display: "UUID-A", current: true),
             authoritySpace(99, display: "UUID-B", isUser: false),
             authoritySpace(20, display: "UUID-B", current: true),
@@ -242,7 +238,7 @@ struct DesktopAuthorityTests {
         defer { resetAuthorityOverrides() }
         var topology = SpaceTopology()
         topology.pinnedMainUUID = "UUID-A"
-        NativeSpaces.spacesOverride = [
+        topology.pinnedSpaces = [
             authoritySpace(
                 99,
                 display: "UUID-A",

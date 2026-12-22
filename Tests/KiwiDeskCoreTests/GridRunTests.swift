@@ -204,7 +204,7 @@ struct GridRunTests {
         // A run's park keep rides the same predicate (#2541), so
         // a scrolling layout that gains the pass gains the keep.
         #expect(
-            Set(LayoutMode.allCases.filter(SplitOverflow.movesInward))
+            Set(LayoutMode.allCases.filter(\.movesFloorsInward))
                 == [.bsp, .stack]
         )
     }

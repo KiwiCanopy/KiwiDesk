@@ -17,38 +17,8 @@ extension KiwiCore {
         // focus, the pre-echo focus, a float flip, and the appear
         // facts (#166). handle() only composes the clock/AX-aware
         // side effects on top; the pure classifiers stay below.
-        state.spawnPlacements = Dictionary(
-            uniqueKeysWithValues: TilingSettings.spawnPlacementPaths.map {
-                ($0.0, tiler.settings[keyPath: $0.1])
-            }
-        )
-        state.spawnOverride = tiler.settings.placementOverride
-        state.trackParams = tiler.settings.track
-        // Fill-then-spill needs each track space's capacity (#437),
-        // which is display geometry — resolve it here and mirror it
-        // in like `trackParams`, so a `focused_track` spawn reads a
-        // plain Int and the state core stays geometry-free. Only a
-        // window creation consumes it, so skip the per-space context
-        // builds on every other (higher-frequency) event.
         if case .windowCreated(let window) = event {
-            state.trackCapacities = tiler.trackCapacities(state: state)
-            // The screen the arriving window physically sits on
-            // (#1010, #3052), mirrored in like the capacities
-            // above: the fold prefers the space THAT display
-            // shows over the one the window remembered on
-            // another screen, and resolving a frame to a screen
-            // needs `NSScreen` plus the AX/AppKit y-flip —
-            // neither of which the pure state core may read
-            // (§2.6). `screen(containing:)` owns the flip.
-            let arrival = arrivalFrame(of: window)
-            state.arrivalDisplay =
-                TilingEngine.screen(containing: arrival)?.kiwiDisplayID
-            state.arrivalPlacement = areaPlacement(holding: arrival)
-            // The Desktop return's owed focus, mirrored (#1207).
-            state.returningFocus = desktopMemory.returnFocus.owed()
-            // How it may take the focus (#3122, #3152), likewise.
-            state.arrivalFocus = arrivalFocus(of: window)
-            claimCrossSessionArrival(window)  // #1385
+            stageArrival(for: window)
         }
         // Read BEFORE the fold below overwrites or removes them.
         let undoFold = layoutUndoFold(for: event)  // #3601

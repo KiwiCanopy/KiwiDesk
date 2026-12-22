@@ -20,18 +20,21 @@ struct OpenInBackgroundTests {
     }
 
     /// A focused w1 of another app; `running` answers a pid and
-    /// `visible` its census.
+    /// `visible` its census. `pin` states the core's topology before
+    /// w1 arrives.
     static func makeCore(
         running: Bool = false,
         visible: Int = 0,
         minimized: [UInt32] = [],
-        found: Bool = true
+        found: Bool = true,
+        pin: (KiwiCore) -> Void = { _ in }
     ) -> (KiwiCore, Recorder) {
         let core = makeTestCore(
             configDirectory: testTemporaryDirectory.appendingPathComponent(
                 "kiwi-open-background-\(UUID().uuidString)"
             )
         )
+        pin(core)
         core.tiler.visibleBounds = { _ in
             CGRect(x: 0, y: 25, width: 1440, height: 875)
         }

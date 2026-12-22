@@ -217,7 +217,7 @@ extension FullscreenStandDownTests {
         let core = try #require(makeShelfCore(frame: screen))
         core.desktopMemory.readDisplayUUID = { _ in "UUID-A" }
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
-        NativeSpaces.spacesOverride = [10, 11].map {
+        core.desktopMemory.topology.pinnedSpaces = [10, 11].map {
             NativeSpace(id: $0, displayUUID: "UUID-A", isCurrent: $0 == 11)
         }
         var shown = 0

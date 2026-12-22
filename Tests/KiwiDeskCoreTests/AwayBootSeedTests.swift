@@ -29,12 +29,12 @@ struct AwayBootSeedTests {
     private let stranger: pid_t = 200
 
     private func makeCore() -> KiwiCore {
-        NativeSpaces.spacesOverride = [
+        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(1, display: "UUID-A", current: true),
             authoritySpace(4, display: "UUID-A"),
             authoritySpace(9, display: "UUID-A", isUser: false),
         ]
-        let core = makeAuthorityCore()
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         core.state.workspaces.ensureSpace("1")
         core.state.workspaces.ensureSpace("2")

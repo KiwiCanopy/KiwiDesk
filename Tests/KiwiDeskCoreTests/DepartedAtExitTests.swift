@@ -100,7 +100,7 @@ struct DepartedAtExitTests {
         defer { resetAuthorityOverrides() }
         let core = makeCore()
         open(20, pid: quitter, in: seven, of: core)
-        NativeSpaces.spacesOverride = [
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(1, display: "UUID-A", current: true),
             authoritySpace(4, display: "UUID-A"),
         ]
@@ -160,7 +160,7 @@ struct DepartedAtExitTests {
         let core = makeCore()
         open(20, pid: quitter, in: one, of: core)
         core.state.windows.setTransientOverlay(WindowID(20), true)
-        NativeSpaces.spacesOverride = [
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(1, display: "UUID-A", current: true),
             authoritySpace(4, display: "UUID-A"),
         ]

@@ -145,9 +145,11 @@ re-anchor still running — or `placeUnplacedSpaces` for a Space it
 created. The total `resolveSpaceDisplays()` re-places every Space
 from the pins, which reverts `move_space_to_display`, so it is
 for a screen change, a profile apply, a config or Settings apply,
-a screen setup's claim, boot and the #634 reset; a new caller is
-one of those or takes the scoped door, and joins
-`SpaceResolveCallerSeamTests`' census with its reason
+a screen setup's claim, boot and the #634 reset, directly or
+through `finishArrangementApply`, the arrangement doors' shared
+tail (#4009); a new caller of either is one of those or takes
+the scoped door, and joins `SpaceResolveCallerSeamTests`'
+census with its reason
 (`PinKeepsMovedSpaceTests` ▸ `pinOfAnotherSpaceKeepsTheMove`,
 `deleteKeepsTheMove`, `retireKeepsTheMove`;
 `PinKeepsMovedSpaceTests` ▸ `screenChangeReresolves` is the

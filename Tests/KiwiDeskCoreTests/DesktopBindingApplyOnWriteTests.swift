@@ -9,8 +9,6 @@ import Testing
 /// config, whose load applies the main Desktop's binding; the door
 /// keeps that, so rebinding the current Desktop in Settings loads
 /// the new profile at Save.
-///
-/// `.serialized`: the topology overrides are process-global.
 @MainActor
 @Suite("Desktop binding applies on its write (#2324)", .serialized)
 struct DesktopBindingApplyOnWriteTests {
@@ -26,7 +24,7 @@ struct DesktopBindingApplyOnWriteTests {
     }
 
     private func pinTopology(_ core: KiwiCore) {
-        NativeSpaces.spacesOverride = [
+        core.desktopMemory.topology.pinnedSpaces = [
             NativeSpace(
                 id: 11,
                 displayUUID: "UUID-A",
@@ -50,13 +48,8 @@ struct DesktopBindingApplyOnWriteTests {
         )
     }
 
-    private func reset() {
-        NativeSpaces.spacesOverride = nil
-    }
-
     @Test("rebinding the current Desktop loads the profile at the write")
     func rebindAppliesAtTheWrite() throws {
-        defer { reset() }
         let core = makeTestCore()
         pinTopology(core)
         connectScreen(core)
@@ -81,7 +74,6 @@ struct DesktopBindingApplyOnWriteTests {
     /// binding and leaves the load to the start that follows.
     @Test("a write before the engine starts loads nothing")
     func pausedBootDefers() throws {
-        defer { reset() }
         let core = makeTestCore()
         pinTopology(core)
         connectScreen(core)

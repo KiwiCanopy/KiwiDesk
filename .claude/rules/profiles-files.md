@@ -1,6 +1,9 @@
 ---
 paths:
-  - "Sources/KiwiDeskCore/Config/SetupBundle.swift"
+  - "Sources/KiwiDeskCore/Config/SetupBundle*.swift"
+  - "Sources/KiwiDeskCore/Config/FormatBump.swift"
+  - "Sources/KiwiDeskCore/Profiles/Profile+Format.swift"
+  - "Sources/KiwiDeskCore/Appearance/PaletteDocument.swift"
   - "Sources/KiwiDeskCore/Config/Machine*.swift"
   - "Sources/KiwiDeskCore/Config/NewerFormatOnDisk.swift"
   - "Sources/KiwiDeskCore/Config/CorruptFile.swift"
@@ -139,12 +142,20 @@ through `ConfigMigration.migrated` from the format the last
 release shipped, floor or no floor, never a direct call alone**:
 a direct call runs the step whatever the stamp says, and proves
 nothing about the bump (`ScrollDurationMigrationTests` ▸
-`bundleProfilesMigrate`). `ConfigMigrationFloorCensusTests` is
-the backstop for one spelling of a dropped bump — a floor past
-its shape's `currentFormat` — and is blind to a floor equal to
-an un-bumped one. It reads a floor's shape from its name, so a
-`static let` floor in a `ConfigMigration+` file ends in
-`BundleFormat`, `GuiFormat`,
+`bundleProfilesMigrate`). **A bump is a row, never prose
+(#4008)**: each shape's `history` table (`Profile`, `GuiConfig`,
+`SetupBundle`, `LookDocument`, `PaletteDocument`) takes one
+`FormatBump` per format, naming its issue and the floors it
+introduced, and `currentFormat` is its last row. A refused or
+withdrawn bump keeps its row with no floors.
+A new step's floor takes a new row, never a row a release
+shipped, and a floor is named for the shape it guards.
+`ConfigMigrationFloorCensusTests` holds the formats contiguous,
+joins every floor to the one row at its value, and holds every
+carried shape's issue to a `SetupBundle` row; it cannot tell a
+shipped row from a new one, nor a floor named for the wrong
+shape. It reads a floor's shape from its name, so a `static let` floor in
+a `ConfigMigration+` file ends in `BundleFormat`, `GuiFormat`,
 `LookFormat`, `PaletteFormat` or `ProfileFormat`
 and is an integer literal; a floor kept in a table owes that
 census a reader of the table, as `MachineConfig.moves` has.

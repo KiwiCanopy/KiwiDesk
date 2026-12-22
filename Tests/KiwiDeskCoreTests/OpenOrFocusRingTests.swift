@@ -104,11 +104,11 @@ struct OpenOrFocusRingTests {
         // the OS then reports 20, and 30's arrival must not pay
         // over that report.
         defer { resetAuthorityOverrides() }
-        NativeSpaces.spacesOverride = authorityTopology(
+        let core = makeCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        let core = makeCore()
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         core.desktopMemory.readWindowSpace = {
             .hosted($0 == WindowID(10) ? 11 : 10)
@@ -123,7 +123,7 @@ struct OpenOrFocusRingTests {
         core.handle(.windowFocused(WindowID(30)))
 
         // Leave for desktop 1: both vanish, its window appears.
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 11,
             secondaryCurrent: 20
         )
@@ -140,7 +140,7 @@ struct OpenOrFocusRingTests {
         // Shortcut: macOS switches back. Activation notification
         // first — the aimed window is re-tracked and reported
         // focused — then the bulk reconcile re-tracks the rest.
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )

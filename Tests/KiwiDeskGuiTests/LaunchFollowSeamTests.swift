@@ -152,7 +152,7 @@ struct LaunchFollowSeamTests {
         ),
         (
             "state.arrivalFocus = arrivalFocus(of: window)",
-            "KiwiCore+Events.swift", 1
+            "KiwiCore+ArrivalStage.swift", 1
         ),
         // A quiet open's mark decides the verdict, Space and all.
         (

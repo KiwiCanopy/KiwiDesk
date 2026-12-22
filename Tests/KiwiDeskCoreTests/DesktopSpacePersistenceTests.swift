@@ -91,7 +91,7 @@ struct DesktopSpacePersistenceWiringTests {
         var config = GuiConfig()
         config.desktopSpaces = [.identity(stamp): SpaceID(2)]
         try core.guiConfigStore.save(config)
-        core.applyStructuredConfig()
+        core.applyStructuredConfig(core.guiConfigStore.load())
         #expect(
             core.desktopMemory.virtualSpaces[.identity(stamp)]
                 == SpaceID(2)
@@ -108,7 +108,7 @@ struct DesktopSpacePersistenceWiringTests {
         var config = GuiConfig()
         config.desktopSpaces = [.identity(stamp): SpaceID(2)]
         try core.guiConfigStore.save(config)
-        core.applyStructuredConfig()
+        core.applyStructuredConfig(core.guiConfigStore.load())
         #expect(
             core.desktopMemory.virtualSpaces[.number(4)]
                 == SpaceID(3)

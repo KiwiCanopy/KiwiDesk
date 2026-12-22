@@ -9,7 +9,7 @@ import Foundation
 extension KiwiCore {
     func mintedSpaceNumber() -> SpaceID {
         var taken = Set(state.workspaces.allSpaces.map(\.id))
-        taken.formUnion(state.rememberedSpaces.values.map(\.space))
+        taken.formUnion(returningSpaces)
         taken.formUnion(profiles.active?.declaredSpaces ?? [])
         taken.formUnion(profiles.standard?.spaces ?? [])
         taken.formUnion(initDeclaredSpaces)

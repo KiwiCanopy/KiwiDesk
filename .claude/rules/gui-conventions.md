@@ -57,8 +57,9 @@ restated `20...80` satisfies on the day it is written.
   a plate inside a well or a disclosure's content, where a
   `DependentWell` draws none (`isInsideDependentWell`); name a
   second wait in a `NeedsCaption`. A new well site joins
-  `DependentWellWiringTests`; which rows take one is
-  `docs/ui-patterns.md`'s. A literal leading padding left in
+  `DependentWellWiringTests`, its needle covering the well's whole
+  content and its placement, never the head alone (#4214); which
+  rows take one is `docs/ui-patterns.md`'s. A literal leading padding left in
   Settings joins `DependentIndentScanTests`' register with what it
   indents instead.
 - **A feature you switch on draws as a `BehaviourCard`** (#4152 ▸

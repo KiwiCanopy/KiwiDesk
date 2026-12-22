@@ -17,14 +17,12 @@ import Foundation
 extension KiwiCore {
     // MARK: - Entry point
 
-    /// Applies rules and keybindings directly from `GuiConfig`
-    /// (+ active profile `KeyLayerOverride`) when GUI-managed.
-    /// A no-op otherwise.
-    func applyStructuredConfig() {
+    /// Applies rules and keybindings from `sidecar`, the load's
+    /// one read of `gui.json` (+ active profile `KeyLayerOverride`)
+    /// when GUI-managed. A no-op otherwise.
+    func applyStructuredConfig(_ sidecar: GuiConfig?) {
         guard isGuiManaged else { return }
-        guard let config = loadStructuredConfig() else {
-            return
-        }
+        guard let config = structured(sidecar) else { return }
         // ONE profile read for both override tiers (#55/#109).
         let profile = activeProfileOverrides()
         // Rules need no VM — apply them before the Lua guard.
@@ -76,9 +74,12 @@ extension KiwiCore {
     /// nil here means unreadable/corrupt JSON — post phase 5
     /// nothing stands behind it; never a silent no-op).
     func loadStructuredConfig() -> GuiConfig? {
-        if let config = guiConfigStore.load() {
-            return config
-        }
+        structured(guiConfigStore.load())
+    }
+
+    /// `sidecar`, logged when it did not decode.
+    func structured(_ sidecar: GuiConfig?) -> GuiConfig? {
+        if let sidecar { return sidecar }
         onLog(
             "structured: gui.json unreadable — rules and "
                 + "keybindings unavailable until it is "
