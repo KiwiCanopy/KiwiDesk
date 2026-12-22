@@ -98,11 +98,7 @@ struct JumpActRereadTests {
         let first = try #require(model.desktops?.state.place)
         model.desktops?.state.select(
             window: WindowID(20),
-            in: DesktopsPlace(
-                screen: first.screen,
-                desktop: first.desktop,
-                line: 1
-            )
+            in: DesktopsPlace(screen: first.screen, line: 1)
         )
         box.overview = Self.overview(["2", "3"])
         model.refreshDesktops()
@@ -113,28 +109,18 @@ struct JumpActRereadTests {
     private static func overview(_ spaces: [String]) -> DesktopOverview {
         DesktopOverview(
             screens: [
-                DesktopOverview.Screen(
-                    display: DisplayID(1),
-                    name: "Built-in",
-                    isMain: true,
-                    isHere: true,
-                    desktops: [
-                        DesktopsStateTests.desktop(
-                            1,
-                            shown: true,
-                            spaces.map {
-                                DesktopsStateTests.line(
-                                    $0,
-                                    [
-                                        DesktopsStateTests.window(
-                                            UInt32($0)! * 10,
-                                            "App"
-                                        )
-                                    ]
+                DesktopsStateTests.screen(
+                    spaces.map {
+                        DesktopsStateTests.line(
+                            $0,
+                            [
+                                DesktopsStateTests.window(
+                                    UInt32($0)! * 10,
+                                    "App"
                                 )
-                            }
+                            ]
                         )
-                    ]
+                    }
                 )
             ],
             yours: nil

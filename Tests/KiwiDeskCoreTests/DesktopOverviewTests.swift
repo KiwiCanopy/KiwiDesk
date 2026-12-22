@@ -4,10 +4,10 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// KiwiHub's Desktops side reads the whole desk at once (#1229): a
-/// row per screen in physical order, each screen's Desktops, the
-/// screen's Spaces on each, members where the Desktop shows and the
-/// away ledger where it does not. Two screens: Built-in (A, main,
+/// KiwiHub's Desktops side reads every screen at once (#1229): a
+/// column per screen in physical order, the Spaces on the Desktop it
+/// shows and their members, and nothing of a Desktop no screen shows
+/// (#4229). Two screens: Built-in (A, main,
 /// Desktops 10 and 11) right of DELL (B, Desktops 20 and 21).
 @Suite("Desktop overview reading", .serialized)
 @MainActor
@@ -72,8 +72,7 @@ struct DesktopOverviewTests {
         _ core: KiwiCore,
         _ id: UInt32,
         on native: UInt64,
-        in space: SpaceID?,
-        up: Bool = true
+        in space: SpaceID?
     ) {
         var entry = AwayWindow(
             id: WindowID(id),
@@ -82,14 +81,14 @@ struct DesktopOverviewTests {
             appBundleID: nil,
             nativeSpace: native
         )
-        entry.isUp = up
+        entry.isUp = true
         core.state.awayWindows[WindowID(id)] = entry
         if let space {
             core.state.rememberedSpaces[WindowID(id)] = .departed(space)
         }
     }
 
-    @Test("rows run left to right, marked main and here, never moved")
+    @Test("columns run left to right, marked main and here, never moved")
     func screensInPhysicalOrder() {
         let core = makeCore()
         defer { reset() }
@@ -121,63 +120,39 @@ struct DesktopOverviewTests {
         #expect(screens.map(\.position) == [.left, .right])
     }
 
-    @Test("each screen lists its own Desktops, numbered across screens")
-    func desktopsPerScreen() {
-        let core = makeCore()
-        defer { reset() }
-        let screens = core.desktopOverview(on: core.hub(1)).screens
-        let dell = screens[0].desktops
-        #expect(dell.map(\.native) == [20, 21])
-        #expect(dell.map(\.label) == [3, 4])
-        #expect(dell.map(\.number) == [3, 4])
-        #expect(dell.map(\.isShown) == [true, false])
-        #expect(screens[1].desktops.map(\.native) == [10, 11])
-    }
-
-    @Test("a shown Desktop lists every Space of its screen and members")
-    func shownDesktopLines() {
+    @Test("each screen lists its own Spaces and their members")
+    func spacesPerScreen() {
         let core = makeCore()
         defer { reset() }
         track(core, 1, in: "1")
         track(core, 2, in: "1", fullScreen: true)
-        let desktop = core.desktopOverview(on: core.hub(1))
-            .screens[1].desktops[0]
-        #expect(desktop.spaces.map(\.space) == ["1", "2"])
-        #expect(desktop.spaces.map(\.isShown) == [true, false])
-        let line = desktop.spaces[0]
+        let screens = core.desktopOverview(on: core.hub(1)).screens
+        #expect(screens[0].spaces.map(\.space) == ["5"])
+        #expect(screens.map(\.isBehindFullScreen) == [false, false])
+        let builtIn = screens[1]
+        #expect(builtIn.spaces.map(\.space) == ["1", "2"])
+        #expect(builtIn.spaces.map(\.isShown) == [true, false])
+        let line = builtIn.spaces[0]
         #expect(line.windows.map(\.id) == [WindowID(1), WindowID(2)])
         #expect(line.windows.map(\.block) == [nil, .fullScreen])
-        #expect(desktop.spaces[1].windows.isEmpty)
+        #expect(builtIn.spaces[1].windows.isEmpty)
     }
 
-    @Test("a hidden Desktop lists its up away windows in their Spaces")
-    func hiddenDesktopLines() {
+    @Test("a window on a Desktop no screen shows is listed nowhere")
+    func hiddenDesktopIsAbsent() {
         let core = makeCore()
         defer { reset() }
+        track(core, 1, in: "1")
         away(core, 7, on: 11, in: "2")
         away(core, 8, on: 11, in: nil)
-        away(core, 9, on: 11, in: "1", up: false)
-        away(core, 6, on: 10, in: "1")
-        let desktop = core.desktopOverview(on: core.hub(1))
-            .screens[1].desktops[1]
-        #expect(desktop.spaces.map(\.space) == ["1", "2", nil])
-        #expect(desktop.spaces[0].windows.isEmpty)
-        #expect(desktop.spaces[1].windows.map(\.id) == [WindowID(7)])
-        // A hidden Desktop's window is picked up like any (#3171).
-        #expect(desktop.spaces[1].windows.first?.block == nil)
-        // Unfiled windows close the card on a line of their own.
-        #expect(desktop.spaces[2].windows.map(\.id) == [WindowID(8)])
-    }
-
-    @Test("a hidden Desktop's Space names its last-focused window there")
-    func hiddenLastFocused() {
-        let core = makeCore()
-        defer { reset() }
-        away(core, 7, on: 11, in: "2")
-        core.desktopMemory.honoredFocus["2"] = [11: WindowID(7)]
-        let line = core.desktopOverview(on: core.hub(1))
-            .screens[1].desktops[1].spaces[1]
-        #expect(line.lastFocused == WindowID(7))
+        away(core, 9, on: 21, in: "5")
+        let overview = core.desktopOverview(on: core.hub(1))
+        #expect(overview.windows.map(\.id) == [WindowID(1)])
+        #expect(
+            overview.screens.flatMap(\.spaces).allSatisfy {
+                $0.space != nil
+            }
+        )
     }
 }
 

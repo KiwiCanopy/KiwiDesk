@@ -1,9 +1,9 @@
 import AppKit
 import SwiftUI
 
-/// What the pointer lifts on the Desktops side (#3209): a Desktop's
-/// title, a Space's line or a window's icon, on the Windows rows'
-/// grey ground (`KiwiHubPaint.rowHover`). The panel hands it down
+/// What the pointer lifts on the Desktops side (#3209): a Space's
+/// line or a window's icon, on the Windows rows' grey ground
+/// (`KiwiHubPaint.rowHover`). The panel hands it down
 /// the side's views; a lift never sits on the selection (#1173).
 /// It reads the lift from `input`, so only a body that asks redraws
 /// as the pointer moves (#4016).

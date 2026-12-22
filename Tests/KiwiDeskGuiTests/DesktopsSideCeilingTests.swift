@@ -40,14 +40,12 @@ struct DesktopsSideCeilingTests {
         let side = DesktopsGeometry(
             overview: overview,
             width: JumpPanelView.width,
-            cap: model.sheetCap,
-            gutter: nil
+            cap: model.sheetCap
         )
         let whole = DesktopsGeometry(
             overview: overview,
             width: JumpPanelView.width,
-            cap: .infinity,
-            gutter: nil
+            cap: .infinity
         )
         #expect(side.height == whole.height)
         #expect(

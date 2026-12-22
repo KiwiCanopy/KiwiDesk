@@ -13,7 +13,6 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceDeclaredIn.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceLifecycleCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceSwitch.swift"
-  - "Sources/KiwiDeskCore/Commands/KiwiCore+TrackedMoveVerdict.swift"
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDeskCore/App/KiwiCore+SpaceMint.swift"
 ---

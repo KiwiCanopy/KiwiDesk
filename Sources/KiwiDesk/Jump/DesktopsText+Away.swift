@@ -1,20 +1,15 @@
 import KiwiDeskCore
 
-/// Core's reasons a window did not move (#3171),
-/// in the panel's words: each states the rule that forbids the act
+/// Core's reasons a window did not move (#3171), in the panel's
+/// words: each states the rule that forbids the act
 /// (core-boundaries.md ▸ #3033).
 extension DesktopsText {
     static func moveRefusal(_ reason: OverviewMoveRefusal) -> String {
         switch reason {
         case .pocketed:
             L(
-                "desktop_overview.refusal.pocketed",
-                "Pocketed windows can’t change Desktop"
-            )
-        case .fullScreen:
-            L(
-                "desktop_overview.refusal.full_screen_move",
-                "Full-screen windows can’t change Desktop"
+                "desktop_overview.refusal.pocketed_keeps_place",
+                "Pocketed windows can’t move into a Space"
             )
         case .fullScreenKeepsSpace(let window):
             L(
@@ -28,34 +23,20 @@ extension DesktopsText {
                 "“%1$@” is already in that Space",
                 window
             )
-        case .followHidden:
-            L(
-                "desktop_overview.refusal.follow_hidden",
-                "Can’t follow a minimized or hidden window"
-            )
-        case .severalWindows:
-            L(
-                "common.desktop_move.single_window_apps",
-                "Only apps with one window can move to another Desktop"
-            )
         case .sticky:
             L(
                 "desktop_overview.refusal.sticky",
                 "Sticky windows keep their Space"
             )
-        case .stillLanding:
+        case .onAnotherDesktop:
             L(
-                "desktop_overview.refusal.still_landing",
-                "A window moves again once its last move lands"
+                "desktop_overview.refusal.other_desktop",
+                "Windows on another Desktop can’t be moved here"
             )
-        case .unreachable:
-            refusal(DesktopsRefusal.unreachable)
-        case .noDesktopBridge:
-            noDesktopBridge
         }
     }
 
-    /// Settings and the Shortcuts sheet say it too
+    /// Settings and the Shortcuts sheet say it
     /// (`DesktopGap.noMoves`).
     static var noDesktopBridge: String {
         L(

@@ -1,0 +1,56 @@
+import Foundation
+
+/// Why a move on KiwiHub's Desktops side refuses a window, read at
+/// the press so the panel names the verb's own reason (#3171). Core
+/// names it; the GUI narrates it.
+public enum OverviewMoveRefusal: Sendable, Equatable {
+    case pocketed
+    case fullScreenKeepsSpace(window: String)
+    /// The window named is in that Space now.
+    case alreadyIn(window: String)
+    /// A membership write a sticky window refuses; KiwiHub gives a
+    /// screen-sticky one the same sentence.
+    case sticky
+    /// Its Desktop is not shown now, and nothing here crosses
+    /// Desktops (#4233): a window behind a full-screen Space, or one
+    /// left by a Desktop switch under the open panel.
+    case onAnotherDesktop
+}
+
+extension KiwiCore {
+    /// What `overviewMove` would refuse for `window` into `space`
+    /// now: `move_to_space`'s gates in its own order. It cues
+    /// nothing, since KiwiHub stands over the window and shows the
+    /// reason itself. The Space parse is left to the verb: its
+    /// refusals draw no pill, and KiwiHub then says only that the
+    /// window did not move.
+    public func overviewMoveRefusal(
+        _ window: WindowID,
+        into space: SpaceID,
+        follow: Bool
+    ) -> OverviewMoveRefusal? {
+        if isOnAnotherDesktop(window) { return .onAnotherDesktop }
+        guard state.windows[window] != nil else { return nil }
+        // A pocket window that is out is on every Space, so it
+        // answers as sticky.
+        switch spaceMoveBlock(window) {
+        case .pocketed: return .pocketed
+        case .fullScreen:
+            return .fullScreenKeepsSpace(window: windowTitle(window))
+        case nil: break
+        }
+        let landing = landingDisplay(of: space, origin: .act(in: actArea))
+        if stickyMoveBlock(window, to: space, landingOn: landing) != nil {
+            return .sticky
+        }
+        return state.workspaces.space(of: window) == space
+            && ownSpaceRefuses(space, follow: follow)
+            ? .alreadyIn(window: windowTitle(window)) : nil
+    }
+
+    /// Whether `window` is only in the away ledger, on a macOS
+    /// Desktop no screen shows.
+    public func isOnAnotherDesktop(_ window: WindowID) -> Bool {
+        state.windows[window] == nil && state.awayWindows[window] != nil
+    }
+}

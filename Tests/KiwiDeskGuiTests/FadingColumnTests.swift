@@ -58,7 +58,7 @@ struct FadingColumnTests {
             .filter { !$0.isWhitespace }
         }
         // The row of screen columns scrolls sideways; each column
-        // fades down through its Desktops' titles and lines.
+        // fades down through its lines.
         let side = try read("DesktopsSideView.swift")
         #expect(
             side.contains(
@@ -78,8 +78,7 @@ struct FadingColumnTests {
                     + "ids:ids(of:screen))"
             )
         )
-        #expect(side.contains(".id(DesktopsScrollID.desktop(screen,index))"))
-        let card = try read("DesktopCardView.swift")
+        let card = try read("DesktopColumnView.swift")
         #expect(card.occurrences(of: "FadingColumn(") == 0)
         #expect(card.contains("line($0).id(lineID($0))"))
         for source in [side, card] {

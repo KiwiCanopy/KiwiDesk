@@ -7,7 +7,7 @@ import Testing
 /// The Desktops side on a split screen (#3572 rulings 2–5): the
 /// selection opens on the shown line of the area KiwiHub opened
 /// over, ↑↓ walk lines across groups with no stop on a header,
-/// VoiceOver names the area on each line, and each card draws its
+/// VoiceOver names the area on each line, and each column draws its
 /// groups under their names with the unfiled line last.
 @Suite("Desktops area groups (#3572)")
 @MainActor
@@ -28,7 +28,7 @@ struct DesktopsAreaGroupTests {
         )
     }
 
-    /// One split screen, one shown Desktop: Spaces 6 and 3 on the
+    /// One split screen: Spaces 6 and 3 on the
     /// left (3 shown), 4 (shown) and 5 on the right, then the
     /// unfiled line.
     static func overview(hereRight: Bool) -> DesktopOverview {
@@ -46,24 +46,16 @@ struct DesktopsAreaGroupTests {
                 lastFocused: nil
             ),
         ]
-        let desktop = DesktopOverview.Desktop(
-            native: 1,
-            label: 1,
-            number: 1,
-            isShown: true,
-            profile: nil,
-            spaces: lines,
-            areas: [
-                area(0, 0..<2, here: !hereRight),
-                area(1, 2..<4, here: hereRight),
-            ]
-        )
         let screen = DesktopOverview.Screen(
             display: DisplayID(2),
             name: "Wide",
             isMain: true,
             isHere: true,
-            desktops: [desktop]
+            spaces: lines,
+            areas: [
+                area(0, 0..<2, here: !hereRight),
+                area(1, 2..<4, here: hereRight),
+            ]
         )
         return DesktopOverview(screens: [screen], yours: nil)
     }
@@ -71,9 +63,9 @@ struct DesktopsAreaGroupTests {
     @Test("the selection opens on the here area's shown line")
     func opensOnTheHereArea() {
         let right = T.state(Self.overview(hereRight: true))
-        #expect(right.place == DesktopsPlace(screen: 0, desktop: 0, line: 2))
+        #expect(right.place == DesktopsPlace(screen: 0, line: 2))
         let left = T.state(Self.overview(hereRight: false))
-        #expect(left.place == DesktopsPlace(screen: 0, desktop: 0, line: 1))
+        #expect(left.place == DesktopsPlace(screen: 0, line: 1))
     }
 
     @Test("↑↓ walk every line across groups, unfiled last")
@@ -91,23 +83,31 @@ struct DesktopsAreaGroupTests {
     func spokenNamesTheArea() {
         LocalizationManager.shared.select("en")
         let overview = Self.overview(hereRight: true)
-        let desktop = overview.screens[0].desktops[0]
+        func spoken(
+            _ line: Int,
+            _ overview: DesktopOverview
+        ) -> String {
+            let state = T.state(overview)
+            let place = DesktopsPlace(screen: 0, line: line)
+            return DesktopsText.spoken(
+                state.line(place)!,
+                at: place,
+                in: state
+            )
+        }
         #expect(
-            DesktopsText.spoken(desktop.spaces[2], at: 2, on: desktop)
-                == "Space 4, shown, Chat, Desktop 1, windows: 1"
+            spoken(2, overview) == "Space 4, shown, Chat, Wide, windows: 1"
         )
         #expect(
-            DesktopsText.spoken(desktop.spaces[1], at: 1, on: desktop)
-                == "Space 3, shown, Left, Desktop 1, windows: 0"
+            spoken(1, overview) == "Space 3, shown, Left, Wide, windows: 0"
         )
         // A nameless area speaks no empty name.
-        let nameless = DesktopOverview.Desktop(
-            native: 1,
-            label: 1,
-            number: 1,
-            isShown: true,
-            profile: nil,
-            spaces: desktop.spaces,
+        let nameless = DesktopOverview.Screen(
+            display: DisplayID(2),
+            name: "Wide",
+            isMain: true,
+            isHere: true,
+            spaces: overview.screens[0].spaces,
             areas: [
                 DesktopOverview.Area(
                     key: ScreenAreaKey(fingerprint: "Wide:3440x1440"),
@@ -119,34 +119,33 @@ struct DesktopsAreaGroupTests {
             ]
         )
         #expect(
-            DesktopsText.spoken(nameless.spaces[1], at: 1, on: nameless)
-                == "Space 3, shown, Desktop 1, windows: 0"
+            spoken(1, DesktopOverview(screens: [nameless], yours: nil))
+                == "Space 3, shown, Wide, windows: 0"
         )
         // The unfiled line is in no area.
         #expect(
-            DesktopsText.spoken(desktop.spaces[4], at: 4, on: desktop)
-                == "Not in a Space yet, Desktop 1, windows: 1"
+            spoken(4, overview) == "Not in a Space yet, Wide, windows: 1"
         )
     }
 
-    @Test("a card draws each group under its name, then the rest")
-    func cardDrawsTheGroups() throws {
+    @Test("a column draws each group under its name, then the rest")
+    func columnDrawsTheGroups() throws {
         let source = try SourceScan.blankedSource(
             at: SourceScan.repoRoot(from: #filePath)
                 .appendingPathComponent(
-                    "Sources/KiwiDesk/Jump/DesktopCardView.swift"
+                    "Sources/KiwiDesk/Jump/DesktopColumnView.swift"
                 )
         ).split(whereSeparator: \.isWhitespace).joined()
         #expect(
             source.contains(
-                "ForEach(desktop.areas.indices,id:\\.self){indexin"
-                    + "group(desktop.areas[index])}"
+                "ForEach(column.areas.indices,id:\\.self){indexin"
+                    + "group(column.areas[index])}"
                     + "ForEach(loose,id:\\.self){line($0).id(lineID($0))}"
             )
         )
         #expect(
             source.contains(
-                "desktop.spaces.indices.filter{desktop.area(of:$0)==nil}"
+                "column.spaces.indices.filter{column.area(of:$0)==nil}"
             )
         )
         // The header is spoken on the group, never on its own.
@@ -162,8 +161,6 @@ struct DesktopsAreaGroupTests {
                     + ".accessibilityLabel(DesktopsText.area(area)??\"\")"
             )
         )
-        // A title click lands where the start does.
-        #expect(source.contains("line:desktop.landingLine"))
     }
 
     @Test("no screen says here; main stays")

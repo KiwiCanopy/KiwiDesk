@@ -45,7 +45,7 @@ extension JumpModel {
                 act: act,
                 target: target,
                 app: app,
-                deadline: DesktopsLanding.uptime() + JumpActs.patience
+                deadline: JumpActs.uptime() + JumpActs.patience
             )
         )
         actDoors.run(act, target) { [weak self] in
@@ -86,7 +86,7 @@ extension JumpModel {
     /// there where the selection is still on it.
     func settleActs() {
         guard !leaving else { return }
-        let (late, landed) = acts.settle(at: DesktopsLanding.uptime()) {
+        let (late, landed) = acts.settle(at: JumpActs.uptime()) {
             actDoors.landed($0.act, $0.target)
         }
         let owed = acts.owesRead && desktops?.state.isCarrying != true

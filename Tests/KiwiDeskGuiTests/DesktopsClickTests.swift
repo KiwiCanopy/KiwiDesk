@@ -5,8 +5,8 @@ import Testing
 @testable import KiwiDesk
 
 /// A Desktops click is ↩ on what it lands on (#3209): a line goes to
-/// its Space, an icon to its window, a title to its Desktop, and a
-/// carry drops; ⇧, ⌥ and ⌘ keep their picks, and a double click's
+/// its Space, an icon to its window, and a carry drops; ⇧, ⌥ and
+/// ⌘ keep their picks, and a double click's
 /// second press acts on nothing. The overview is
 /// `DesktopsStateTests.overview()`: screen 1 is KiwiHub's.
 @MainActor
@@ -26,27 +26,18 @@ struct DesktopsClickTests {
         return model
     }
 
-    private let line = DesktopsPlace(screen: 1, desktop: 1, line: 0)
-    private let first = DesktopsPlace(screen: 1, desktop: 0, line: 0)
+    private let line = DesktopsPlace(screen: 1, line: 2)
+    private let first = DesktopsPlace(screen: 1, line: 0)
 
     @Test("a line click goes to its Space; a second press does nothing")
     func lineJumps() throws {
         let box = Box()
         let model = model(box)
-        model.clickPlace(line, count: 1, modifiers: [], opens: true)
+        model.clickPlace(line, count: 1, modifiers: [])
         let target = try #require(model.desktops?.state.target(line))
         #expect(box.actions == [.jump(target)])
-        model.clickPlace(line, count: 2, modifiers: [], opens: true)
+        model.clickPlace(line, count: 2, modifiers: [])
         #expect(box.actions.count == 1)
-    }
-
-    @Test("a title click goes to its Desktop")
-    func titleJumpsToTheDesktop() throws {
-        let box = Box()
-        let model = model(box)
-        model.clickPlace(line, count: 1, modifiers: [], opens: false)
-        let desktop = try #require(model.desktops?.state.desktop(line))
-        #expect(box.actions == [.jumpDesktop(desktop)])
     }
 
     @Test("an icon click jumps to its window; a second press does nothing")
@@ -63,7 +54,7 @@ struct DesktopsClickTests {
     func modifiersKeepTheirPicks() throws {
         let box = Box()
         let model = model(box)
-        model.clickPlace(line, count: 1, modifiers: .shift, opens: true)
+        model.clickPlace(line, count: 1, modifiers: .shift)
         let target = try #require(model.desktops?.state.target(line))
         #expect(box.actions == [.moveYours(target, follow: false)])
         model.clickWindow(
@@ -91,8 +82,8 @@ struct DesktopsClickTests {
     func placeIgnoresWindowModifiers() {
         let box = Box()
         let model = model(box)
-        model.clickPlace(line, count: 1, modifiers: .option, opens: true)
-        model.clickPlace(line, count: 1, modifiers: .command, opens: true)
+        model.clickPlace(line, count: 1, modifiers: .option)
+        model.clickPlace(line, count: 1, modifiers: .command)
         #expect(box.actions.isEmpty)
         #expect(model.desktops?.state.place == line)
     }
@@ -107,8 +98,8 @@ struct DesktopsClickTests {
             count: 1,
             modifiers: .command
         )
-        model.clickPlace(line, count: 1, modifiers: .option, opens: true)
-        model.clickPlace(line, count: 1, modifiers: .command, opens: true)
+        model.clickPlace(line, count: 1, modifiers: .option)
+        model.clickPlace(line, count: 1, modifiers: .command)
         model.clickWindow(
             WindowID(20),
             in: line,
@@ -199,9 +190,5 @@ struct DesktopsClickTests {
         point = CGPoint(x: 4, y: 4)
         model.hoverDesktops(.place(first), pointer: point)
         #expect(model.hover == .place(first))
-        let title = JumpHover.desktop(screen: 1, index: 0)
-        point = CGPoint(x: 5, y: 5)
-        model.hoverDesktops(title, pointer: point)
-        #expect(model.hover == title)
     }
 }

@@ -61,7 +61,7 @@ extension JumpPanelController {
         guard isOpen, let panel, let model = currentModel,
             NSEvent.pressedMouseButtons == 0, !Self.clickedJustNow,
             model.acts.takesKeys(
-                at: DesktopsLanding.uptime(),
+                at: JumpActs.uptime(),
                 ended: {
                     core.jumpActRefusal(.quit, on: $0.target) == .notOpen
                 }

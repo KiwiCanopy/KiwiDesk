@@ -15,23 +15,12 @@ enum DesktopsText {
         L("desktop_overview.ax.edit_in_settings", "Edit in Settings")
     }
 
-    static var shown: String { L("desktop_overview.card.shown", "shown") }
-
     static var main: String { L("desktop_overview.screen.main", "main") }
 
     /// An area group's header and its name to VoiceOver (#3572): the
     /// user's name, else its position; nil where it has neither.
     static func area(_ area: DesktopOverview.Area) -> String? {
         area.name ?? area.position.map(ScreenAreaWords.position)
-    }
-
-    static func desktop(_ number: Int) -> String {
-        L("desktop_overview.card.title", "Desktop %1$d", number)
-    }
-
-    /// A card title's VoiceOver hint and its `.help` (#3209).
-    static func switchTo(_ number: Int) -> String {
-        L("desktop_overview.card.switch_to", "Switch to Desktop %1$d", number)
     }
 
     static func space(_ id: SpaceID) -> String {
@@ -105,30 +94,6 @@ enum DesktopsText {
         L("desktop_overview.footer.cancel", "%1$@ Cancel", "Esc")
     }
 
-    static func jumpDesktop(_ digits: String) -> String {
-        L(
-            "desktop_overview.footer.jump_desktop",
-            "%1$@ Jump to Desktop",
-            digits
-        )
-    }
-
-    static func moveDesktop(_ digits: String) -> String {
-        L(
-            "desktop_overview.footer.move_desktop",
-            "%1$@ Move to Desktop",
-            digits
-        )
-    }
-
-    static func dropDesktop(_ digits: String) -> String {
-        L(
-            "desktop_overview.footer.drop_desktop",
-            "%1$@ Drop on Desktop",
-            digits
-        )
-    }
-
     // MARK: Refusals
 
     /// Each refusal states the rule that forbids the act
@@ -159,11 +124,6 @@ enum DesktopsText {
             return L(
                 "desktop_overview.refusal.already_in_space",
                 "The windows you picked up are already in that Space"
-            )
-        case .unreachable:
-            return L(
-                "desktop_overview.refusal.unreachable",
-                "macOS lists no number for this Desktop"
             )
         }
     }

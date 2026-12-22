@@ -11,8 +11,6 @@ struct DesktopsFooterState: Equatable {
     /// Whether ⌘↩ would pick up or put back the selected window;
     /// a refused one lights nothing (#3170, as #2246).
     var selectionPickable = false
-    /// How many Desktops the ⌘ digits reach on the selected row.
-    var digits = 0
     /// The refusal shown in place of the hints until the next key,
     /// click or selection change (#3170).
     var refusal: String?
@@ -23,7 +21,6 @@ struct DesktopsFooterState: Equatable {
         selectionPicked = state.window.map(state.carried.contains) ?? false
         selectionPickable =
             state.window.map { state.pickBlock($0) == nil } ?? false
-        digits = state.digitCount
         self.refusal = refusal
     }
 }
@@ -56,11 +53,7 @@ extension JumpFooter {
     var desktopsEntries: [DesktopsHint] {
         guard let desktops else { return [] }
         let enter = JumpKey.returnKey
-        let digit = UInt16(JumpKey.digitRows[0])
         let next = DesktopsHint(text: sideHint(now))
-        let digits =
-            desktops.digits > 1
-            ? "⌘1–\(desktops.digits)" : "⌘1"
         let pick = DesktopsHint(
             text: desktops.selectionPicked
                 ? DesktopsText.putBack : DesktopsText.pickUp,
@@ -87,12 +80,7 @@ extension JumpFooter {
                 ),
             ]
             if desktops.isInside { return carry + [pick, back, next] }
-            let drop = DesktopsHint(
-                text: DesktopsText.dropDesktop(digits),
-                key: digit,
-                chord: .command
-            )
-            return carry + (desktops.digits > 0 ? [drop] : []) + [next]
+            return carry + [next]
         }
         let jump = DesktopsHint(text: DesktopsText.jump, key: enter)
         if desktops.isInside {
@@ -104,14 +92,6 @@ extension JumpFooter {
             )
             return [jump, second, pick, back, next]
         }
-        let shifted = modifiers.contains(.shift)
-        let desktop = DesktopsHint(
-            text: shifted
-                ? DesktopsText.moveDesktop("⇧" + digits)
-                : DesktopsText.jumpDesktop(digits),
-            key: digit,
-            chord: shifted ? [.shift, .command] : .command
-        )
         let open = DesktopsHint(
             text: DesktopsText.openSpace,
             key: JumpKey.down,
@@ -130,8 +110,7 @@ extension JumpFooter {
             chord: .control,
             keycap: followFolded
         )
-        return [jump, there, follow, open]
-            + (desktops.digits > 0 ? [desktop] : []) + [next]
+        return [jump, there, follow, open, next]
     }
 
     /// ⌃↩ Move window & follow folded to its key (#3769).

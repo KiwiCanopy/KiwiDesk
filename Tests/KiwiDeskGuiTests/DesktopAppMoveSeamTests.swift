@@ -4,9 +4,8 @@ import Testing
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// A whole app's move has one sender, whose callers ask first, and
-/// KiwiHub keeps its panel open to say why none runs (#3943,
-/// os-private-apis-desktop-routes.md).
+/// A whole app's move has one sender, whose callers ask first
+/// (#3943, os-private-apis-desktop-routes.md).
 @MainActor
 @Suite("Desktop move of a whole app, its callers", .tags(.census))
 struct DesktopAppMoveSeamTests {
@@ -101,92 +100,5 @@ struct DesktopAppMoveSeamTests {
         #expect(offer() != nil)
         model.canMoveToDesktops = true
         #expect(offer() == nil)
-    }
-
-    /// Past the close the reason is spoken only.
-    @Test("moving your window shows the refusal in the panel")
-    func yoursRefusesInThePanel() {
-        LocalizationManager.shared.select("en")
-        // The host may have the bridge, which refuses nothing here and
-        // would move its real windows.
-        WMBridge.classResolverOverride = { _ in nil }
-        defer { WMBridge.classResolverOverride = nil }
-        let core = makeTestCore()
-        let hidden: UInt64 = 2
-        var assigned = 0
-        core.desktopMemory.appMove.isAvailable = { true }
-        core.desktopMemory.appMove.assign = { _, _ in
-            assigned += 1
-            return false
-        }
-        core.desktopMemory.readDesktops = {
-            DesktopSnapshot(
-                authority: 1,
-                mainUUID: "A",
-                mainCurrentSpace: 1,
-                currentSpaces: ["A": 1],
-                spaces: [1, hidden].map {
-                    NativeSpace(
-                        id: $0,
-                        displayUUID: "A",
-                        isCurrent: $0 == 1,
-                        isUser: true
-                    )
-                }
-            )
-        }
-        for id: UInt32 in [1, 2] {
-            core.state.apply(
-                .windowCreated(
-                    ManagedWindow(
-                        id: WindowID(id),
-                        pid: 900_400,
-                        appName: "App"
-                    )
-                )
-            )
-        }
-        let desktop = DesktopsStateTests.desktop(
-            2,
-            shown: false,
-            [DesktopsStateTests.line("9", [])]
-        )
-        let overview = DesktopOverview(
-            screens: [],
-            yours: WindowID(1)
-        )
-        let controller = JumpPanelController(core: core)
-        let line = DesktopsTarget(
-            space: SpaceID("9"),
-            desktop: desktop,
-            display: DisplayID(1),
-            lastFocused: nil
-        )
-        for action in [
-            DesktopsAction.moveYoursToDesktop(desktop),
-            // A shown Desktop with no Space named is the same verb.
-            .moveYoursToDesktop(
-                DesktopsStateTests.desktop(1, shown: true, [])
-            ),
-            .moveYours(line, follow: false), .moveYours(line, follow: true),
-        ] {
-            let model = JumpModel(
-                snapshot: JumpSnapshot(
-                    entries: [],
-                    here: nil,
-                    hereIcon: nil
-                ),
-                icons: [:],
-                rowCap: 6
-            )
-            model.desktopsDoors.load = { DesktopsStateTests.overview() }
-            model.setScope(.desktops)
-            controller.perform(action, in: overview, model: model)
-            #expect(
-                model.desktops?.refusal
-                    == "Only apps with one window can move to another Desktop"
-            )
-        }
-        #expect(assigned == 0)
     }
 }

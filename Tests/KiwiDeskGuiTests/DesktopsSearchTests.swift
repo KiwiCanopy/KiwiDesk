@@ -6,9 +6,8 @@ import Testing
 
 /// The Desktops side's search (#3624 ▸ Ruling): match-only keys, a
 /// carry reaching every line, a query change settling the
-/// selection. KiwiHub's screen has five Desktops; Desktop 3 shows
-/// its second line and holds Terminal on its first. The other
-/// screen holds Mail on its one Desktop.
+/// selection. KiwiHub's screen has Spaces 1 to 6, Terminal in 3 and
+/// Xcode in 5; the other screen holds Mail in its one Space.
 @Suite("Desktops side search")
 struct DesktopsSearchTests {
     typealias Fixture = DesktopsStateTests
@@ -28,68 +27,33 @@ struct DesktopsSearchTests {
     }
 
     static func overview() -> DesktopOverview {
-        let desktops = [
-            Fixture.desktop(
-                1,
-                shown: true,
-                [
-                    Fixture.line(
-                        "1",
-                        [
-                            window(1, "1Password"),
-                            window(2, "Notes", title: "v3"),
-                        ],
-                        shown: true
-                    )
-                ]
+        let here = Fixture.screen([
+            Fixture.line(
+                "1",
+                [window(1, "1Password"), window(2, "Notes", title: "v3")],
+                shown: true
             ),
-            Fixture.desktop(
-                2,
-                shown: false,
-                [Fixture.line("1", [window(3, "Safari")])]
-            ),
-            Fixture.desktop(
-                3,
-                shown: false,
-                [
-                    Fixture.line("1", [window(4, "Terminal")]),
-                    Fixture.line("2", [], shown: true),
-                ]
-            ),
-            Fixture.desktop(
-                4,
-                shown: false,
-                [Fixture.line("1", [window(5, "Xcode")])]
-            ),
-            Fixture.desktop(5, shown: false, [Fixture.line("1", [])]),
-        ]
-        let here = DesktopOverview.Screen(
-            display: DisplayID(1),
-            name: "Built-in",
-            isMain: true,
-            isHere: true,
-            desktops: desktops
-        )
+            Fixture.line("2", [window(3, "Safari")]),
+            Fixture.line("3", [window(4, "Terminal")]),
+            Fixture.line("4", []),
+            Fixture.line("5", [window(5, "Xcode")]),
+            Fixture.line("6", []),
+        ])
         let other = DesktopOverview.Screen(
             display: DisplayID(2),
             name: "DELL",
             isMain: false,
             isHere: false,
-            desktops: [
-                Fixture.desktop(
-                    1,
-                    shown: true,
-                    [Fixture.line("9", [window(9, "Mail")])]
-                )
-            ]
+            spaces: [Fixture.line("9", [window(9, "Mail")])]
         )
         return DesktopOverview(screens: [here, other], yours: WindowID(1))
     }
 
     static func state() -> DesktopsState { Fixture.state(overview()) }
 
-    static func place(_ desktop: Int, _ line: Int = 0) -> DesktopsPlace {
-        DesktopsPlace(screen: 0, desktop: desktop - 1, line: line)
+    /// The line of Space `space` on KiwiHub's screen.
+    static func place(_ space: Int) -> DesktopsPlace {
+        DesktopsPlace(screen: 0, line: space - 1)
     }
 
     /// Every place a run of presses selects.
@@ -142,7 +106,7 @@ struct DesktopsSearchTests {
         _ = state.press(.pickUp, repeated: false)
         _ = state.press(.leaveSpace, repeated: false)
         _ = state.press(.step(2), repeated: false)
-        #expect(state.place == Self.place(4))
+        #expect(state.place == Self.place(5))
         _ = state.press(.escape, repeated: false)
         #expect(!state.isCarrying)
         #expect(state.place == Self.place(3))
@@ -184,7 +148,7 @@ struct DesktopsSearchTests {
         #expect(state.place == Self.place(2))
         // No match in this column: the next column's.
         state.setQuery("Mail")
-        #expect(state.place == DesktopsPlace(screen: 1, desktop: 0, line: 0))
+        #expect(state.place == DesktopsPlace(screen: 1, line: 0))
     }
 
     @Test("clearing the query keeps the selection")
@@ -211,8 +175,8 @@ struct DesktopsSearchTests {
     func clickReachesDimmed() {
         var state = Self.state()
         state.setQuery("ter")
-        state.select(Self.place(4))
-        #expect(state.place == Self.place(4))
+        state.select(Self.place(5))
+        #expect(state.place == Self.place(5))
         // The next arrow returns to the matches.
         _ = state.press(.step(-1), repeated: false)
         #expect(state.place == Self.place(3))

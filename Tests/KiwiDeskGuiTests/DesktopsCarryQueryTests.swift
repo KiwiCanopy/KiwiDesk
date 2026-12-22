@@ -5,18 +5,18 @@ import Testing
 
 /// A query edited during a carry steers it like a search, while one
 /// standing at the pick-up reaches every line (#3624). The overview
-/// is `DesktopsSearchTests.overview()`: Terminal sits on Desktop 3's
-/// first line and Safari on Desktop 2's.
+/// is `DesktopsSearchTests.overview()`: Terminal sits in Space 3 and
+/// Safari in Space 2.
 @Suite("Desktops search typed during a carry")
 struct DesktopsCarryQueryTests {
     typealias Search = DesktopsSearchTests
 
-    static func place(_ desktop: Int, _ line: Int = 0) -> DesktopsPlace {
-        Search.place(desktop, line)
+    static func place(_ space: Int) -> DesktopsPlace {
+        Search.place(space)
     }
 
     /// Terminal picked up under "ter", the selection then taken down
-    /// to Desktop 4, which the standing query would dim.
+    /// to Space 5, which the standing query would dim.
     static func carrying() -> DesktopsState {
         var state = Search.state()
         state.setQuery("ter")
@@ -30,9 +30,9 @@ struct DesktopsCarryQueryTests {
     @Test("a query standing at the pick-up reaches every line")
     func standingQueryLifts() {
         let state = Self.carrying()
-        #expect(state.place == Self.place(4))
+        #expect(state.place == Self.place(5))
         #expect(!state.queryLeadsCarry)
-        #expect(state.reaches(Self.place(4)))
+        #expect(state.reaches(Self.place(5)))
     }
 
     @Test("a query edited during the carry steers and dims; ↩ drops")
@@ -41,7 +41,7 @@ struct DesktopsCarryQueryTests {
         state.setQuery("Saf")
         #expect(state.queryLeadsCarry)
         #expect(state.place == Self.place(2))
-        #expect(!state.reaches(Self.place(4)))
+        #expect(!state.reaches(Self.place(5)))
         _ = state.press(.step(1), repeated: false)
         #expect(state.place == Self.place(2))
         let target = try #require(state.target(Self.place(2)))
@@ -67,7 +67,7 @@ struct DesktopsCarryQueryTests {
         _ = state.click(.pickUp)
         #expect(state.carried == [WindowID(4), WindowID(3)])
         #expect(!state.queryLeadsCarry)
-        #expect(state.reaches(Self.place(4)))
+        #expect(state.reaches(Self.place(5)))
     }
 
     @Test("Esc clears a query typed during the carry, then the carry")
@@ -100,6 +100,6 @@ struct DesktopsCarryQueryTests {
         state.cancelCarry()
         #expect(!state.queryLeadsCarry)
         // The query still dims as an ordinary search.
-        #expect(!state.reaches(Self.place(4)))
+        #expect(!state.reaches(Self.place(5)))
     }
 }

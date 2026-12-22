@@ -10,28 +10,17 @@ import Testing
 struct DesktopsStepInsideTests {
     typealias Fixture = DesktopsStateTests
 
-    /// One screen, one Desktop: A holds 1…3 (last focused 2),
+    /// One screen: A holds 1…3 (last focused 2),
     /// B holds 4…6, C is empty.
     static func overview() -> DesktopOverview {
         let ids: (ClosedRange<UInt32>) -> [DesktopOverview.Window] = {
             $0.map { Fixture.window($0, "App \($0)") }
         }
-        let desktop = Fixture.desktop(
-            1,
-            shown: true,
-            [
-                Fixture.line("A", ids(1...3), shown: true, last: 2),
-                Fixture.line("B", ids(4...6)),
-                Fixture.line("C", []),
-            ]
-        )
-        let screen = DesktopOverview.Screen(
-            display: DisplayID(1),
-            name: "Built-in",
-            isMain: true,
-            isHere: true,
-            desktops: [desktop]
-        )
+        let screen = Fixture.screen([
+            Fixture.line("A", ids(1...3), shown: true, last: 2),
+            Fixture.line("B", ids(4...6)),
+            Fixture.line("C", []),
+        ])
         return DesktopOverview(screens: [screen], yours: nil)
     }
 

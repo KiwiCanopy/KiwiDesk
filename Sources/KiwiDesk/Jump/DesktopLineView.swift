@@ -3,7 +3,7 @@ import KiwiDeskCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// One Space's line in a Desktop's column (#1229): the shown-Space
+/// One Space's line in a screen's column (#1229): the shown-Space
 /// capsule, the layout symbol, the Space's name, then as many app
 /// icons as its width holds with "+n" counts off each edge (#3164).
 /// Colour carries nothing alone: the capsule, an underline under
@@ -14,7 +14,7 @@ struct DesktopLineView: View {
     let place: DesktopsPlace
     let geometry: DesktopsGeometry
     let icons: [pid_t: NSImage]
-    let onPlace: (DesktopsPlace, Int, NSEvent.ModifierFlags, Bool) -> Void
+    let onPlace: (DesktopsPlace, Int, NSEvent.ModifierFlags) -> Void
     let onWindow: (WindowID, DesktopsPlace, Int, NSEvent.ModifierFlags) -> Void
     let onMore: (DesktopsPlace, Bool) -> Void
     let onDrop: ([WindowID], DesktopsPlace) -> Void
@@ -193,6 +193,6 @@ struct DesktopLineView: View {
 
     private func click() {
         let click = DesktopsClick.of(NSApp.currentEvent)
-        onPlace(place, click.count, click.modifiers, true)
+        onPlace(place, click.count, click.modifiers)
     }
 }

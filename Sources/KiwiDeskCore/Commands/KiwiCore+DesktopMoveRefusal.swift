@@ -28,8 +28,8 @@ extension KiwiCore {
     }
 
     /// `desktopMoveRefusal`'s decision for a tracked window, cueing
-    /// nothing, so KiwiHub reads it ahead of the verb (#3943).
-    func desktopMoveVerdict(_ window: WindowID) -> OverviewMoveRefusal? {
+    /// nothing.
+    func desktopMoveVerdict(_ window: WindowID) -> DesktopMoveRefusal? {
         if state.isPocketed(window) { return .pocketed }
         guard let managed = state.windows[window] else { return nil }
         if managed.isFullscreen { return .fullScreen }

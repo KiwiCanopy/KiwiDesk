@@ -10,42 +10,12 @@ import Testing
 @MainActor
 struct DesktopsMoveRefusalTests {
     private let window = WindowID(1)
-    private let hidden = DesktopsStateTests.desktop(
-        2,
-        shown: false,
-        [DesktopsStateTests.line("9", [])]
-    )
-    private let shown = DesktopsStateTests.desktop(
-        1,
-        shown: true,
-        [DesktopsStateTests.line("9", [])]
-    )
+    private let away = WindowID(5)
+    private let target = DesktopsTarget(space: "9", lastFocused: nil)
 
-    /// Desktops 1 and 2 on one screen, 1 shown.
     private func makeCore() -> KiwiCore {
         LocalizationManager.shared.select("en")
-        // The host may have the bridge, which would move its windows.
-        WMBridge.classResolverOverride = { _ in nil }
         let core = makeTestCore()
-        core.desktopMemory.appMove.isAvailable = { true }
-        core.desktopMemory.appMove.listed = { _ in [] }
-        core.desktopMemory.appMove.assign = { _, _ in false }
-        core.desktopMemory.readDesktops = {
-            DesktopSnapshot(
-                authority: 1,
-                mainUUID: "A",
-                mainCurrentSpace: 1,
-                currentSpaces: ["A": 1],
-                spaces: [1, 2].map {
-                    NativeSpace(
-                        id: $0,
-                        displayUUID: "A",
-                        isCurrent: $0 == 1,
-                        isUser: true
-                    )
-                }
-            )
-        }
         core.state.workspaces.ensureSpace("1")
         core.state.workspaces.ensureSpace("9")
         core.state.workspaces.activate("1")
@@ -55,15 +25,6 @@ struct DesktopsMoveRefusalTests {
             )
         )
         return core
-    }
-
-    private func target(_ desktop: DesktopOverview.Desktop) -> DesktopsTarget {
-        DesktopsTarget(
-            space: "9",
-            desktop: desktop,
-            display: DisplayID(1),
-            lastFocused: nil
-        )
     }
 
     /// The footer's words after `action`, and what was cued.
@@ -91,17 +52,16 @@ struct DesktopsMoveRefusalTests {
 
     /// Out of the pocket it is a sticky window (#4233): it takes no
     /// named Space.
-    @Test("a pocket window that is out, on a Space of another Desktop")
+    @Test("a pocket window that is out")
     func pocketWindow() {
         let core = makeCore()
-        defer { WMBridge.classResolverOverride = nil }
         let marked = core.state.markPocketWindow(window)
         #expect(marked)
         for action in [
-            DesktopsAction.drop([window], target(hidden), follow: false),
-            .drop([window], target(hidden), follow: true),
-            .moveYours(target(hidden), follow: false),
-            .moveYours(target(hidden), follow: true),
+            DesktopsAction.drop([window], target, follow: false),
+            .drop([window], target, follow: true),
+            .moveYours(target, follow: false),
+            .moveYours(target, follow: true),
         ] {
             let result = perform(action, on: core)
             #expect(result.footer == "Sticky windows keep their Space")
@@ -109,57 +69,85 @@ struct DesktopsMoveRefusalTests {
         }
     }
 
-    @Test("a sticky window, on a Space of the shown Desktop too")
+    @Test("a sticky window")
     func sticky() {
         let core = makeCore()
-        defer { WMBridge.classResolverOverride = nil }
         var managed = core.state.windows[window]!
         managed.stickyScope = .global
         core.state.windows.upsert(managed)
-        for desktop in [hidden, shown] {
-            for follow in [false, true] {
-                for action in [
-                    DesktopsAction.drop(
-                        [window],
-                        target(desktop),
-                        follow: follow
-                    ),
-                    .moveYours(target(desktop), follow: follow),
-                ] {
-                    #expect(
-                        perform(action, on: core).footer
-                            == "Sticky windows keep their Space"
-                    )
-                }
+        for follow in [false, true] {
+            for action in [
+                DesktopsAction.drop([window], target, follow: follow),
+                .moveYours(target, follow: follow),
+            ] {
+                #expect(
+                    perform(action, on: core).footer
+                        == "Sticky windows keep their Space"
+                )
             }
         }
     }
 
-    @Test("a full-screen window of yours, by where it was sent")
+    /// Nothing on this side brings a window off its own Desktop
+    /// (#4233): a drop leaves it, and a swap does not run.
+    @Test("a window on another Desktop stays there")
+    func otherDesktop() {
+        let core = makeCore()
+        core.state.awayWindows[away] = AwayWindow(
+            id: away,
+            pid: 900_402,
+            appName: "Away",
+            appBundleID: nil,
+            nativeSpace: 2
+        )
+        core.state.rememberedSpaces[away] = .departed("9")
+        for action in [
+            DesktopsAction.drop([away], target, follow: false),
+            .drop([away], target, follow: true),
+            .swapWindowHere(away),
+        ] {
+            let result = perform(action, on: core)
+            #expect(
+                result.footer
+                    == "Windows on another Desktop can’t be moved here"
+            )
+            #expect(result.cues.isEmpty)
+        }
+        #expect(core.state.awayWindows[away] != nil)
+        #expect(core.state.windows[away] == nil)
+    }
+
+    @Test("a pocketed window")
+    func pocketed() {
+        let core = makeCore()
+        let marked = core.state.markPocketWindow(window)
+        #expect(marked)
+        core.state.pocketWindow(window)
+        let result = perform(.moveYours(target, follow: false), on: core)
+        #expect(
+            result.footer == "Pocketed windows can’t move into a Space"
+        )
+        #expect(result.cues.isEmpty)
+    }
+
+    @Test("a full-screen window of yours")
     func fullScreen() {
         let core = makeCore()
-        defer { WMBridge.classResolverOverride = nil }
         core.state.apply(.windowFullscreenChanged(window, isFullscreen: true))
-        let away = perform(
-            .moveYours(target(hidden), follow: false),
-            on: core
-        )
-        #expect(away.footer == "Full-screen windows can’t change Desktop")
-        let here = perform(.moveYours(target(shown), follow: false), on: core)
+        let result = perform(.moveYours(target, follow: false), on: core)
         #expect(
-            here.footer == "“App” is full screen and can't change Space"
+            result.footer == "“App” is full screen and can't change Space"
         )
-        #expect(away.cues.isEmpty && here.cues.isEmpty)
+        #expect(result.cues.isEmpty)
     }
 
     @Test("your window's own Space")
     func alreadyThere() {
         let core = makeCore()
-        defer { WMBridge.classResolverOverride = nil }
         core.state.workspaces.add(window, to: "9")
         core.state.workspaces.activate("9")
         let result = perform(
-            .moveYours(target(shown), follow: false),
+            .moveYours(target, follow: false),
             on: core
         )
         #expect(result.footer == "“App” is already in that Space")
@@ -171,7 +159,6 @@ struct DesktopsMoveRefusalTests {
     @Test("a follow whose window stays still moves the others")
     func followMovesTheRest() {
         let core = makeCore()
-        defer { WMBridge.classResolverOverride = nil }
         let other = WindowID(2)
         let twin = WindowID(3)
         for id in [other, twin] {
@@ -187,7 +174,7 @@ struct DesktopsMoveRefusalTests {
             core.state.windows.upsert(managed)
         }
         let result = perform(
-            .drop([window, other, twin], target(shown), follow: true),
+            .drop([window, other, twin], target, follow: true),
             on: core
         )
         #expect(core.state.workspaces.space(of: other) == "9")

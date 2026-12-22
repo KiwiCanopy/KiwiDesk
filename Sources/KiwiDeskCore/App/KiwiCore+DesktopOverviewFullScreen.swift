@@ -4,10 +4,8 @@ import Foundation
 /// the #1229 / #3171 ruling): each lists as an icon on its Space's
 /// line, its pick-up refused (`.fullScreen`). A tracked one is a
 /// live member already; one the switch away from it filed as away
-/// is hosted on a full-screen Space no Desktop column reads, so the
-/// Desktop its screen shows — or, with that Space in front, the one
-/// the live Spaces hold (`heldDesktop(on:)`) — lists it on its
-/// remembered Space.
+/// is hosted on a full-screen Space no line reads, so its screen
+/// lists it on its remembered Space.
 extension KiwiCore {
     /// The screen's away windows up on a full-screen Space, in id
     /// order; with shared Desktops every screen's.

@@ -1,48 +1,35 @@
-import Foundation
 import KiwiDeskCore
 import Testing
 
 @testable import KiwiDesk
 
-/// With a full-screen Space in front, no Desktop of KiwiHub's
-/// screen is shown, and the Desktops side opens on the one the live
-/// Spaces hold (#3486). The held Desktop is the second here, so an
-/// opening that fell back to the first reds.
-@Suite("Desktops side ▸ opening behind a full-screen Space")
+/// With a full-screen Space in front the side still opens on the
+/// Space its screen returns to, and VoiceOver calls that Space last
+/// shown, never shown (#3486).
+@Suite("Desktops side ▸ behind a full-screen Space", .serialized)
+@MainActor
 struct DesktopsHeldStartTests {
-    private func desktop(
-        _ label: Int,
-        holdsLive: Bool
-    ) -> DesktopOverview.Desktop {
-        DesktopOverview.Desktop(
-            native: UInt64(10 + label),
-            label: label,
-            number: label,
-            isShown: false,
-            holdsLive: holdsLive,
-            profile: nil,
-            spaces: [
-                DesktopsStateTests.line("1", []),
-                DesktopsStateTests.line("2", [], shown: true),
-            ]
+    typealias T = DesktopsStateTests
+
+    private func state(behind: Bool) -> DesktopsState {
+        let screen = T.screen(
+            [T.line("1", []), T.line("2", [], shown: true)],
+            behindFullScreen: behind
         )
+        return T.state(DesktopOverview(screens: [screen], yours: nil))
     }
 
-    @Test("it opens on the held Desktop's active line")
-    func opensOnTheHeldDesktop() {
-        let screen = DesktopOverview.Screen(
-            display: DisplayID(1),
-            name: "Built-in",
-            isMain: true,
-            isHere: true,
-            desktops: [
-                desktop(1, holdsLive: false),
-                desktop(2, holdsLive: true),
-            ]
-        )
-        let state = DesktopsStateTests.state(
-            DesktopOverview(screens: [screen], yours: nil)
-        )
-        #expect(state.place == DesktopsPlace(screen: 0, desktop: 1, line: 1))
+    @Test("it opens on the shown line and says last shown")
+    func opensOnTheLastShown() {
+        LocalizationManager.shared.select("en")
+        let place = DesktopsPlace(screen: 0, line: 1)
+        for (behind, words) in [(true, "last shown"), (false, "shown")] {
+            let state = state(behind: behind)
+            #expect(state.place == place)
+            #expect(
+                DesktopsText.spoken(state.line(place)!, at: place, in: state)
+                    == "Space 2, \(words), Built-in, windows: 0"
+            )
+        }
     }
 }

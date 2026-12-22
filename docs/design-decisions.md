@@ -18727,7 +18727,7 @@ palette's hover fill, never #3042's edge and rise: a ring beside an
 edge on one tile would be two near-identical strokes. A selected
 tile under the pointer shows the ring alone. A resting plate on a
 tile takes a neutral fill, so it never reads as hovered. The item in
-use — the active profile or lens chip, the shown Desktop — wears a
+use — the active profile or lens chip — wears a
 filled check circle in its own ink, never the accent, and a chip's
 name goes semibold over a width every chip reserves, so the line
 never shifts.
@@ -18780,6 +18780,10 @@ shared Desktops a title click switches every screen, so it
 reaches the whole row. The header click still lands in the
 column of the screen or area KiwiHub opened over, and the header
 is no keyboard stop.
+
+*Retired (#4229, 2026-12-23):* the overview shows one Desktop per
+screen and draws no Desktop title, so nothing is left to ring, and
+every KiwiHub hover keeps the grey lift.
 
 Under *Tint KiwiHub and plates* (#2569) the panel wears the bars'
 look (▸ the shortcuts panel entry), so its marks take the look's
@@ -18924,6 +18928,21 @@ column. One screen, or separate Spaces on, keeps the columns
 above: there each screen's Desktops are its own, and a row would
 pair Desktops that share nothing but a number.
 
+*Amended* (owner, 2026-12-23, #4229, #4233): **the overview shows
+only the Desktop each screen is on.** Windows stay on their Desktop,
+so a list of the other Desktops offered drops that no longer exist,
+and the panel's height went to places the user can only leave for.
+Each screen keeps its column, its Spaces straight under its name; the
+Desktop titles, their ✓ and profile, the ⌘ digits that named a
+Desktop, and the row grid shared Desktops drew all go with the lists
+they headed. What stays reachable is stated by other surfaces: the
+window switcher lists windows on every Desktop, and
+`focus_desktop`'s shortcuts switch. A screen showing a full-screen
+app lists the Desktop behind it, since that is where its Spaces wait,
+and a jump there switches to it. The trade-off is that nothing in
+KiwiHub shows at a glance which Desktop holds what; Mission Control
+does.
+
 KiwiDesk keeps no Space set per Desktop (state-and-layout-spaces.md), so
 every Desktop of a screen lists that screen's live Spaces: a
 hidden Desktop's windows come from the away ledger, each in the
@@ -18983,6 +19002,13 @@ sticky with a named Space, still landing, a follow of a minimized
 or hidden window, an app with more windows where macOS moves whole
 apps (#3943), no Desktop bridge — is asked of it before the move and
 shown in the panel.
+
+*Amended* (owner, 2026-12-23, #4233): a move here crosses no Desktop.
+Every drop is `move_to_space`'s, and a window whose Desktop no screen
+shows, which a switch under the open panel or a full-screen app in
+front can leave in the list, is refused with that reason, a swap
+included. `move_to_desktop` stays the one way to send a window away,
+because its name says so.
 
 A window a screen shows is asked before its move too, through the
 gates of the verb that move takes: `move_to_space` into a Space on a
@@ -19056,6 +19082,8 @@ alone still says where it is. The unfiled line stays last under no
 header, because its windows belong to no area yet. A title click
 and the opening selection land on one line, the "here" area's
 shown Space, so a click never lands where the panel did not open.
+Since #4229 the groups stand in the screen's own column, and the
+opening selection alone lands there.
 
 **A KiwiHub list wraps on a fresh press and stops on a held key
 (#2897, owner ruling 2026-11-01).** This reverses #1875's

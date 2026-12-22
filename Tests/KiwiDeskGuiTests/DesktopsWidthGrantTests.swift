@@ -17,7 +17,7 @@ struct DesktopsWidthGrantTests {
     static let cap = T.cap
 
     static func screen(_ id: UInt32) -> DesktopOverview.Screen {
-        DesktopsGeometryTests.screen(id, desktops: 1, spaces: 2)
+        DesktopsGeometryTests.screen(id, spaces: 2)
     }
 
     @Test("the width the room grants reaches the columns (#3570)")
@@ -50,7 +50,7 @@ struct DesktopsWidthGrantTests {
         let wide = model(areaWidth: 2560)
         #expect(
             wide.desktopsContentWidth
-                == G.preferredWidth(of: overview, gutter: nil)
+                == G.preferredWidth(of: overview)
         )
         #expect(wide.sideWidth(for: .desktops) == wide.desktopsContentWidth)
         #expect(
@@ -59,14 +59,13 @@ struct DesktopsWidthGrantTests {
         )
         let narrow = model(areaWidth: 1100)
         let granted = narrow.sideWidth(for: .desktops)
-        #expect(granted < G.preferredWidth(of: overview, gutter: nil))
+        #expect(granted < G.preferredWidth(of: overview))
         #expect(
             narrow.desktops?.state.geometry
                 == G(
                     overview: overview,
                     width: granted,
-                    cap: Self.cap,
-                    gutter: nil
+                    cap: Self.cap
                 )
         )
     }

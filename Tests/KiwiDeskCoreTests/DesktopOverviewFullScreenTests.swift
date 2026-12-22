@@ -6,9 +6,9 @@ import Testing
 
 /// A window in macOS full screen lists on KiwiHub's Desktops side
 /// as an icon on its Space's line, its pick-up refused (#3486):
-/// away on its full-screen Space it lists on the shown Desktop of
-/// its screen, and with that Space in front the Desktop the live
-/// Spaces hold lists its members and its away windows. Two screens:
+/// away on its full-screen Space it lists on its screen's column, and
+/// with that Space in front the column lists the live members and the
+/// windows away on the Desktop held behind it. Two screens:
 /// Built-in (A, Desktops 10 and 11, full-screen Space 12) and DELL
 /// (B, Desktops 20 and 21, full-screen Space 22).
 @Suite("Desktop overview ▸ full-screen windows", .serialized)
@@ -132,44 +132,40 @@ struct DesktopOverviewFullScreenTests {
         track(core, 1, in: "1")
         away(core, 3, on: 12, in: "1")
         away(core, 4, on: 12, in: nil)
-        let desktops = builtIn(core).desktops
-        try #require(desktops.count == 2)
-        let shown = desktops[0]
+        let shown = builtIn(core)
         try #require(shown.spaces.count == 3)
-        #expect(shown.isShown)
+        #expect(!shown.isBehindFullScreen)
         #expect(shown.spaces.map(\.space) == ["1", "2", nil])
         let line = shown.spaces[0]
         #expect(line.windows.map(\.id) == [WindowID(1), WindowID(3)])
         #expect(line.windows.map(\.block) == [nil, .fullScreen])
-        // One no Space holds closes the card, refused the same way.
+        // One no Space holds closes the column, refused the same way.
         #expect(shown.spaces[2].windows.map(\.id) == [WindowID(4)])
         #expect(shown.spaces[2].windows.map(\.block) == [.fullScreen])
     }
 
-    @Test("with a full-screen Space in front, the live Desktop lists all")
+    @Test("with a full-screen Space in front, the held Desktop lists")
     func fullScreenInFront() throws {
         let core = makeCore(frontA: 12)
         defer { reset() }
         track(core, 1, in: "1", fullScreen: true)
         away(core, 2, on: 10, in: "1")
         away(core, 5, on: 11, in: "2")
-        let desktops = builtIn(core).desktops
-        // The screen shows neither Desktop: no check.
-        #expect(desktops.map(\.isShown) == [false, false])
-        #expect(desktops.map(\.holdsLive) == [true, false])
-        try #require(desktops.count == 2)
-        try #require(desktops.allSatisfy { $0.spaces.count == 2 })
-        let live = desktops[0]
-        let ids = live.spaces[0].windows.map(\.id)
+        away(core, 6, on: 10, in: nil)
+        let screen = builtIn(core)
+        #expect(screen.isBehindFullScreen)
+        #expect(screen.spaces.map(\.space) == ["1", "2", nil])
+        try #require(screen.spaces.count == 3)
+        let ids = screen.spaces[0].windows.map(\.id)
         #expect(ids == [WindowID(1), WindowID(2)])
-        #expect(live.spaces[0].windows.first?.block == .fullScreen)
-        #expect(live.spaces.map(\.isShown) == [true, false])
-        // The other Desktop keeps its away reading.
-        #expect(desktops[1].spaces[1].windows.map(\.id) == [WindowID(5)])
-        #expect(desktops[1].spaces[0].windows.isEmpty)
+        #expect(screen.spaces[0].windows.map(\.block) == [.fullScreen, nil])
+        #expect(screen.spaces.map(\.isShown) == [true, false, false])
+        // Window 5 is on neither the screen nor the held Desktop.
+        #expect(screen.spaces[1].windows.isEmpty)
+        #expect(screen.spaces[2].windows.map(\.id) == [WindowID(6)])
     }
 
-    @Test("a full-screen Space on B leaves A's Desktops as they are")
+    @Test("a full-screen Space on B leaves A's column as it is")
     func otherScreenUntouched() throws {
         let core = makeCore(frontB: 22)
         defer { reset() }
@@ -177,17 +173,12 @@ struct DesktopOverviewFullScreenTests {
         away(core, 3, on: 22, in: "5")
         let screens = core.desktopOverview(on: core.hub(1)).screens
         try #require(screens.count == 2)
-        let builtIn = screens[1].desktops
-        try #require(builtIn.count == 2 && !builtIn[0].spaces.isEmpty)
-        #expect(builtIn.map(\.isShown) == [true, false])
-        #expect(builtIn[0].spaces[0].windows.map(\.id) == [WindowID(1)])
-        let onA = builtIn.flatMap(\.spaces).flatMap(\.windows)
-        #expect(!onA.contains { $0.id == WindowID(3) })
-        let dell = screens[0].desktops
-        try #require(dell.count == 2 && !dell[0].spaces.isEmpty)
-        #expect(dell.map(\.isShown) == [false, false])
-        #expect(dell[0].spaces[0].windows.map(\.id) == [WindowID(3)])
-        #expect(dell[0].spaces[0].windows.map(\.block) == [.fullScreen])
+        #expect(screens.map(\.isBehindFullScreen) == [true, false])
+        let onA = screens[1].spaces.flatMap(\.windows)
+        #expect(onA.map(\.id) == [WindowID(1)])
+        try #require(screens[0].spaces.map(\.space) == ["5"])
+        #expect(screens[0].spaces[0].windows.map(\.id) == [WindowID(3)])
+        #expect(screens[0].spaces[0].windows.map(\.block) == [.fullScreen])
     }
 
     @Test("the held Desktop follows the last Desktop a switch showed")
@@ -200,9 +191,6 @@ struct DesktopOverviewFullScreenTests {
                 in: core.desktopMemory.readDesktops()
             )
         }
-        func holds(_ native: UInt64) -> Bool {
-            core.holdsLive(native, in: core.desktopMemory.readDesktops())
-        }
         #expect(held(1) == nil)
         arrive(core, frontA: 12)
         #expect(held(1) == 10)
@@ -210,8 +198,6 @@ struct DesktopOverviewFullScreenTests {
         arrive(core, frontA: 11)
         arrive(core, frontA: 12)
         #expect(held(1) == 11)
-        #expect(holds(11))
-        #expect(!holds(10))
     }
 
     @Test("with no switch filed, the screen's first Desktop holds them")
@@ -220,10 +206,12 @@ struct DesktopOverviewFullScreenTests {
         defer { reset() }
         core.desktopMemory.tilingToggleDesktop = [:]
         track(core, 1, in: "1", fullScreen: true)
-        let desktops = builtIn(core).desktops
-        #expect(desktops.map(\.holdsLive) == [true, false])
-        try #require(desktops.first?.spaces.isEmpty == false)
-        #expect(desktops[0].spaces[0].windows.map(\.id) == [WindowID(1)])
+        away(core, 2, on: 10, in: "1")
+        let screen = builtIn(core)
+        try #require(!screen.spaces.isEmpty)
+        #expect(
+            screen.spaces[0].windows.map(\.id) == [WindowID(1), WindowID(2)]
+        )
         // A record naming no Desktop of the screen falls back too.
         core.desktopMemory.tilingToggleDesktop = ["1": 99, "2": 99]
         #expect(
@@ -245,11 +233,8 @@ struct DesktopOverviewFullScreenTests {
         ]
         away(core, 3, on: 12, in: "5")
         let screens = core.desktopOverview(on: core.hub(1)).screens
-        try #require(
-            screens.count == 2
-                && screens.allSatisfy { !$0.desktops.isEmpty }
-        )
-        let lines = screens.map { $0.desktops[0].spaces }
+        try #require(screens.count == 2)
+        let lines = screens.map(\.spaces)
         try #require(!lines[0].isEmpty)
         // DELL lists it on its Space 5; Built-in leaves it there.
         #expect(lines[0][0].windows.map(\.id) == [WindowID(3)])
@@ -262,12 +247,7 @@ struct DesktopOverviewFullScreenTests {
         defer { reset() }
         track(core, 1, in: "1")
         #expect(
-            core.overviewMove(
-                WindowID(1),
-                into: "2",
-                onDesktop: 10,
-                follow: false
-            )
+            core.overviewMove(WindowID(1), into: "2", follow: false)
         )
         #expect(core.state.workspaces.space(of: WindowID(1)) == "2")
     }

@@ -14,7 +14,7 @@ struct DesktopsSide {
 /// What the Desktops side reaches outside the panel; the controller
 /// wires them (`JumpPanelController+Desktops.swift`).
 struct DesktopsDoors {
-    /// Reads the whole desk now.
+    /// Reads the desk now.
     var load: () -> DesktopOverview = {
         DesktopOverview(screens: [], yours: nil)
     }
