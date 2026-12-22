@@ -142,7 +142,8 @@ public struct LogExport: Sendable {
     }()
 
     /// The live tool. Blocking — a caller runs it off the main
-    /// actor; a two-hour range can take seconds.
+    /// actor through `BlockingCall`. No timeout: a two-hour range
+    /// can take seconds, and a longer one takes as long as it takes.
     @Sendable
     public static func runLogTool(_ arguments: [String]) throws
         -> ToolResult

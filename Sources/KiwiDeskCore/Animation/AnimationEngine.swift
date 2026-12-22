@@ -100,7 +100,9 @@ public final class AnimationEngine {
     /// #599). `sizing` is deliberately NOT derivable from
     /// `isNewWindow`: that flag marks the newly-opened window,
     /// while a make-room shrink hits the SIBLINGS, which retile
-    /// with `isNewWindow: false`.
+    /// with `isNewWindow: false`. Called only by
+    /// `TilingEngine.applyFrame`, which holds the Reduce Motion
+    /// gate: a direct call plays motion under it.
     public func animate(
         window: WindowID,
         on screen: NSScreen,

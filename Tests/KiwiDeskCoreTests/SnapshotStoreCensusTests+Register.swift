@@ -193,6 +193,8 @@ extension SnapshotStoreCensusTests {
             (.behind, "a lapse owed until its echo or grace (#2882)"),
         "tiler.applier.recent.stamps":
             (.behind, "an age-bounded echo ledger (#1254)"),
+        "tiler.applier.inFlight.counts":
+            (.behind, "a frame write in flight (#4139)"),
         "tiler.animation.animations[]":
             (.behind, "an animation in flight"),
         "tiler.animation.ticks.heldSize":

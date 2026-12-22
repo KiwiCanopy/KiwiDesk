@@ -25,13 +25,11 @@ extension EventLoop {
         then done: @escaping @MainActor () -> Void
     ) -> Task<Void, Never> {
         let read = onScreenNormalWindowIDs
-        return Task.detached(priority: .utility) { [weak self] in
+        return Task(priority: .utility) { [weak self] in
             let census = await BlockingCall.run(qos: .utility, read)
-            await MainActor.run {
-                guard !Task.isCancelled else { return }
-                self?.wakeSweep(census: census)
-                done()
-            }
+            guard !Task.isCancelled else { return }
+            self?.wakeSweep(census: census)
+            done()
         }
     }
 

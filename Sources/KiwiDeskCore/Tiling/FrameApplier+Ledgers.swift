@@ -93,7 +93,8 @@ final class RecentApplies: Sendable {
     }
 }
 
-/// Pending frames per window shared across threads.
+/// Pending frames per window shared across threads. Keeps `NSLock`:
+/// an entry holds an `AXUIElement`, which is not `Sendable`.
 final class PendingFrames: @unchecked Sendable {
     struct Entry {
         let element: AXUIElement
