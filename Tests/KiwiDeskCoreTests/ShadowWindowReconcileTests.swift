@@ -81,13 +81,13 @@ struct ShadowWindowReconcileTests {
         loop.frontmostPID = { nil }
         loop.processIdentity.frontToBack = { box.front }
         let elements = windows.indices.map(element)
-        loop.shadows.traits = { element, _ in
+        loop.shadows.traits = onMain { element, _ in
             let index = elements.firstIndex { CFEqual($0, element) }
             let traits = index.map { box.windows[$0] }
             if let traits { box.traitReads.append(traits.id) }
             return traits
         }
-        loop.resolveWindowID = { _ in box.answer }
+        loop.resolveWindowID = onMain { _ in box.answer }
         loop.onEvent = { event in
             switch event {
             case .windowHidden(let id): box.hidden.append(id)
@@ -194,17 +194,19 @@ struct ShadowWindowReconcileTests {
         let other = traits(2, buttons: true, children: 6)
         let (loop, box) = makeLoop([host, other])
         loop.elements[pid] = [host.id: element(0), other.id: element(1)]
-        loop.axWindows = { _ in [self.element(0), self.element(1)] }
-        loop.resolveWindowID = { element in
+        loop.axWindows = onMain { _ in [self.element(0), self.element(1)] }
+        loop.resolveWindowID = onMain { element in
             CFEqual(element, self.element(0)) ? host.id : other.id
         }
-        loop.onScreenNormalWindowIDs = { [self.pid: [host.id, other.id]] }
+        loop.onScreenNormalWindowIDs = onMain {
+            [self.pid: [host.id, other.id]]
+        }
         var now = ContinuousClock.now
         loop.monotonicNow = { now }
         // The first read spends the step's budget; the second
         // read's checkpoint sees it.
         let reads = loop.shadows.traits
-        loop.shadows.traits = { element, id in
+        loop.shadows.traits = onMain { element, id in
             now = now.advanced(by: .seconds(1))
             return reads(element, id)
         }
@@ -249,8 +251,8 @@ struct ShadowWindowReconcileTests {
         let twin = traits(2, buttons: false, children: 0)
         let (loop, _) = makeLoop([host, twin])
         var listed = [element(0), element(1)]
-        loop.axWindows = { _ in listed }
-        loop.resolveWindowID = { element in
+        loop.axWindows = onMain { _ in listed }
+        loop.resolveWindowID = onMain { element in
             CFEqual(element, self.element(0)) ? host.id : twin.id
         }
         #expect(

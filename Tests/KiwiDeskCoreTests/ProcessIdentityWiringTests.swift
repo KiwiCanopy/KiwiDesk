@@ -67,7 +67,7 @@ struct ProcessIdentityWiringTests {
         }
         loop.axReads.dispatchOverride = { _, work in work() }
         loop.activationPolicy = { _ in .regular }
-        loop.onScreenNormalWindowIDs = { box.census }
+        loop.onScreenNormalWindowIDs = onMain { box.census }
         loop.onEvent = { event in
             switch event {
             case .windowFocused(let id): box.focused.append(id)

@@ -72,8 +72,8 @@ struct LockedRemovalTests {
         loop.appIsHidden = { _ in false }
         loop.lockedRemovals.isLocked = { box.locked }
         let element = AXUIElementCreateApplication(pid)
-        loop.axWindows = { _ in
-            MainActor.assumeIsolated { box.listed } ? [element] : []
+        loop.axWindows = onMain { _ in
+            box.listed ? [element] : []
         }
         let id = id
         loop.resolveWindowID = { _ in id }

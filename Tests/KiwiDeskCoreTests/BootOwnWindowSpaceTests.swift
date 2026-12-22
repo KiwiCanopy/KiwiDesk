@@ -68,7 +68,7 @@ struct BootOwnWindowSpaceTests {
                 ref: AppRef(bundleID: nil, name: "KiwiDesk")
             )
         }
-        core.eventLoop.shadows.focusedWindow = {
+        core.eventLoop.shadows.focusedWindow = onMain {
             $0 == pid ? Self.update : nil
         }
         core.trustedFrontmostProvider = { Self.update }

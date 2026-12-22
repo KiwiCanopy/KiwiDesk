@@ -8,10 +8,10 @@ import ApplicationServices
 struct ShadowWindows {
     /// One window's reading, in one round trip; the id is handed
     /// in where the caller already holds it.
-    var traits: (AXUIElement, WindowID?) -> WindowTraits? =
+    var traits: @Sendable (AXUIElement, WindowID?) -> WindowTraits? =
         AXHelper.windowTraits
     /// An app's AX-focused window id, before any shadow mapping.
-    var focusedWindow: (pid_t) -> WindowID? = { pid in
+    var focusedWindow: @Sendable (pid_t) -> WindowID? = { pid in
         AXHelper.focusedWindow(pid: pid).flatMap {
             AXHelper.windowID(of: $0)
         }
@@ -246,7 +246,7 @@ extension EventLoop {
         arriving: Bool = false,
         then: @escaping @MainActor (WindowID?) -> Void
     ) {
-        nonisolated(unsafe) let read = shadows.focusedWindow
+        let read = shadows.focusedWindow
         axReads.requestFocusedWindow(pid: pid, arriving: arriving) {
             read(pid)
         } onID: { [weak self] raw in

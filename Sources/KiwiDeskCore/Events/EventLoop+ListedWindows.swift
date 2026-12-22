@@ -99,18 +99,18 @@ struct WindowListReading: @unchecked Sendable {
 }
 
 /// Reads a list's windows OFF the main actor (#1933). The seams
-/// are the loop's own, captured at request time, and each must
-/// read no `EventLoop` state: one that needs it is resolved on the
-/// main actor at request time, as `tracked` is.
-struct ListedWindowReader: @unchecked Sendable {
-    let resolve: (AXUIElement) -> WindowID?
-    let fullscreen: (AXUIElement) -> Bool
-    let traits: (AXUIElement, WindowID?) -> WindowTraits?
+/// are the loop's own, captured at request time; `@Sendable` keeps
+/// `EventLoop` state out of them, so a value that needs it is
+/// resolved on the main actor at request time, as `tracked` is.
+struct ListedWindowReader: Sendable {
+    let resolve: @Sendable (AXUIElement) -> WindowID?
+    let fullscreen: @Sendable (AXUIElement) -> Bool
+    let traits: @Sendable (AXUIElement, WindowID?) -> WindowTraits?
     /// The app the windows belong to: its bundle id for the built-in
     /// lists, its `AppRef.listKey` for the user's rules (#3211).
     let app: AppRef
     let rules: FloatRules
-    let facts: (AXUIElement, Int?) -> WindowFacts
+    let facts: @Sendable (AXUIElement, Int?) -> WindowFacts
     let tracked: Set<WindowID>
     /// The app's overlay class, resolved at request time.
     let isAccessory: Bool
@@ -286,10 +286,10 @@ extension EventLoop {
             app: app,
             tracked: tracked
         )
-        nonisolated(unsafe) let read = axWindows
-        nonisolated(unsafe) let readPolicy = activationPolicy
-        nonisolated(unsafe) let readHidden = appIsHidden
-        nonisolated(unsafe) let readLayers = offMain.readLayers
+        let read = axWindows
+        let readPolicy = activationPolicy
+        let readHidden = appIsHidden
+        let readLayers = offMain.readLayers
         return {
             let started = ContinuousClock.now
             let hidden = readHidden(pid)

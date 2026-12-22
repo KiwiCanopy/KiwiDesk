@@ -80,7 +80,7 @@ struct AdoptionHealScheduleTests {
         loop.writeEnhancedUI = { _, _ in }
         loop.writeManualAX = { _, _ in }
         loop.runningApplications = { [] }
-        loop.axWindows = { _ in
+        loop.axWindows = onMain { _ in
             box.windowQueries += 1
             return []
         }

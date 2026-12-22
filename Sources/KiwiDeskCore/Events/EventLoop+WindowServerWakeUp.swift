@@ -24,7 +24,7 @@ extension EventLoop {
     func requestWakeSweep(
         then done: @escaping @MainActor () -> Void
     ) -> Task<Void, Never> {
-        nonisolated(unsafe) let read = onScreenNormalWindowIDs
+        let read = onScreenNormalWindowIDs
         return Task.detached(priority: .utility) { [weak self] in
             let census = read()
             await MainActor.run {

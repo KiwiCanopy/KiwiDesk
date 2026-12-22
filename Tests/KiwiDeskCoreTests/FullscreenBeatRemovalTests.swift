@@ -57,22 +57,22 @@ struct FullscreenBeatRemovalTests {
         loop.writeEnhancedUI = { _, _ in }
         loop.writeManualAX = { _, _ in }
         loop.activationPolicy = { _ in .regular }
-        loop.onScreenNormalWindowIDs = {
+        loop.onScreenNormalWindowIDs = onMain {
             box.censusReads += 1
             return box.census
         }
         loop.onRemovalDistrust = { box.recheckFires += 1 }
-        loop.axWindows = { _ in
+        loop.axWindows = onMain { _ in
             box.cursor = 0
             return box.listed.map { _ in self.dummyElement }
         }
-        loop.resolveWindowID = { _ in
+        loop.resolveWindowID = onMain { _ in
             defer { box.cursor += 1 }
             guard box.cursor < box.listed.count else { return nil }
             return box.listed[box.cursor]
         }
-        loop.appIsHidden = { _ in box.hidden }
-        loop.readFullscreen = { _ in box.fullscreenRead }
+        loop.appIsHidden = onMain { _ in box.hidden }
+        loop.readFullscreen = onMain { _ in box.fullscreenRead }
         loop.onEvent = { event in
             switch event {
             case .windowDestroyed(let id, let wasMinimized):

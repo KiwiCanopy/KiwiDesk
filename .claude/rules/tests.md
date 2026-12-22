@@ -257,6 +257,11 @@ bite large test PRs:
     test target under `testCoreTwins`' register (#4134), admitted on
     the **divergence** ground: a drifted copy would put the clock
     guard back in one target only.
+  - *the main-actor seam* in `OnMain.swift` — `onMain`, which hands
+    a closure over main-actor state to an event-loop seam that is
+    `@Sendable` (#4015). Admitted on the divergence ground: it traps
+    where the seam runs off the main actor, and a copy that only
+    silenced the compiler would let a fixture race unseen.
   - *test scratch* in `TestScratch.swift` —
     `testTemporaryDirectory`, the run's private temp root, and
     `makeScratchDefaults`, both named by the run's pid, removed

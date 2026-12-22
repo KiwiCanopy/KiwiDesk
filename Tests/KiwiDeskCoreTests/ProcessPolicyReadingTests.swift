@@ -75,15 +75,15 @@ struct ProcessPolicyReadingTests {
         loop.readEnhancedUI = { _ in false }
         loop.writeEnhancedUI = { _, _ in }
         loop.writeManualAX = { _, _ in }
-        loop.axWindows = { pid in
+        loop.axWindows = onMain { pid in
             box.windowQueries.append(pid)
             return []
         }
-        loop.activationPolicy = { _ in
+        loop.activationPolicy = onMain { _ in
             box.policyReads += 1
             return .regular
         }
-        loop.onScreenNormalWindowIDs = { box.census }
+        loop.onScreenNormalWindowIDs = onMain { box.census }
         loop.onEvent = { event in
             box.events.append(event)
             if case .windowFocused(let id) = event {
