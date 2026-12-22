@@ -670,6 +670,11 @@ without writing it.
 closes it. See
 [look.show_picker](lua-reference.md#lookshow_picker).
 
+:::unreleased
+`open_settings` opens the Settings window and brings it to the
+front. See [open_settings](lua-reference.md#open_settings).
+:::
+
 `shortcut.list`, `shortcut.set <chord> <command> [argument…]` and
 `shortcut.remove <chord>` read and write the saved shortcuts; a
 write saves at once ([Shortcut verbs](lua-reference.md#shortcut-verbs)).

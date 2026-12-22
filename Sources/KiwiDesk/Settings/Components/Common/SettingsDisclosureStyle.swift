@@ -15,6 +15,9 @@ struct SettingsDisclosureStyle<Accessory: View>:
 {
     /// What the drawer hides, shown trailing while shut.
     private let summary: String?
+    /// The summary follows the title as " · summary" rather than
+    /// trailing the row (a behaviour card's, #4152 ▸ Ruling 9).
+    private let summaryInline: Bool
     /// Held open by what it shows: the chevron greys (#1948).
     private let locked: Bool
     @ViewBuilder private let accessory: () -> Accessory
@@ -22,9 +25,11 @@ struct SettingsDisclosureStyle<Accessory: View>:
     init(
         summary: String? = nil,
         locked: Bool = false,
+        summaryInline: Bool = false,
         @ViewBuilder accessory: @escaping () -> Accessory
     ) {
         self.summary = summary
+        self.summaryInline = summaryInline
         self.locked = locked
         self.accessory = accessory
     }
@@ -49,10 +54,11 @@ struct SettingsDisclosureStyle<Accessory: View>:
                 configuration.label
                     .font(SettingsDrawerHeader.tier)
                     .foregroundStyle(SettingsTheme.ink)
-                Spacer(minLength: 0)
+                if !summaryInline { Spacer(minLength: 0) }
                 if !configuration.isExpanded, !locked {
                     summaryText
                 }
+                if summaryInline { Spacer(minLength: 0) }
             }
             accessory()
         }
@@ -61,7 +67,7 @@ struct SettingsDisclosureStyle<Accessory: View>:
     /// Summary text shown when shut (`SettingsThemeContrastTests`, #1021).
     @ViewBuilder private var summaryText: some View {
         if let summary {
-            Text(summary)
+            Text(verbatim: (summaryInline ? "· " : "") + summary)
                 .font(SettingsDrawerHeader.tier)
                 .foregroundStyle(SettingsTheme.ink3)
                 .lineLimit(1)

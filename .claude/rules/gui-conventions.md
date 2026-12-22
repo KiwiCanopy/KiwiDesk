@@ -58,7 +58,20 @@ restated `20...80` satisfies on the day it is written.
   `DependentWell` draws none (`isInsideDependentWell`); name a
   second wait in a `NeedsCaption`. A new well site joins
   `DependentWellWiringTests`; which rows take one is
-  `docs/ui-patterns.md`'s.
+  `docs/ui-patterns.md`'s. A literal leading padding left in
+  Settings joins `DependentIndentScanTests`' register with what it
+  indents instead.
+- **A feature you switch on draws as a `BehaviourCard`** (#4152 ▸
+  Ruling 9): its checkbox is the card's face, and its options sit
+  behind the card's one options row, drawn from the drawer,
+  summary and reason its adopter hands it, never a disclosure or a
+  `?` of the adopter's own (`BehaviourCardWiringTests`). Hand
+  `offReason` exactly while you grey the options and `holdsNothing`
+  when the summary reads unset, each from the one value that
+  decides it. A new card's switch joins
+  `SettingsSearchJoinTests` ▸ `cardSwitches`
+  (`BehaviourCardWiringTests` ▸ `everyCardIsRegistered`); which
+  features take one is `docs/ui-patterns.md`'s.
 - **An edge chooser lists Left · Top · Bottom · Right** (owner,
   2026-10-29, #2766) — the Dock's spatial Left · Bottom · Right
   with Top added, never clockwise from Top: it takes `AppBarOptions.edgeOrder` or
