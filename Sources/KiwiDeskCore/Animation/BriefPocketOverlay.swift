@@ -10,7 +10,7 @@ import QuartzCore
 /// that screen's `DisplayLink` redraws the pocket and the plate at
 /// the size `BriefPocketPlan` gives for the moment — save the
 /// plate's flight, which Core Animation carries where the plate
-/// can fly (#4016), the tick only rounding it.
+/// can fly, at the pocket end's corner radius (#4016).
 @MainActor
 final class BriefPocketOverlay {
     private var panels: [DisplayID: NSPanel] = [:]
@@ -225,9 +225,8 @@ final class BriefPocketOverlay {
             ),
             current
         )
-        guard !current.flies else {
-            return current.plate.round(BriefPocketPlan.plateRadius(for: rect))
-        }
+        // A glass radius write lays the glass out (#4016).
+        guard !current.flies else { return }
         current.plate.place(
             rect,
             cornerRadius: BriefPocketPlan.plateRadius(for: rect),
@@ -263,8 +262,9 @@ final class BriefPocketOverlay {
             clock: clock,
             delay: timeline.flightBegin,
             duration: timeline.flightEnd - timeline.flightBegin,
-            cornerRadius: frames.first.map(BriefPocketPlan.plateRadius(for:))
-                ?? BriefPocketPlan.plateRadius,
+            cornerRadius: BriefPocketPlan.plateRadius(
+                for: BriefPocketPlan.markFrame(in: request.pocket)
+            ),
             host: host,
             reduceMotion: reduceMotion()
         )

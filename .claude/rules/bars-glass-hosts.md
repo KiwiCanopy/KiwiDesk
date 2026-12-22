@@ -133,12 +133,13 @@ and its index.
   in raw.
 - **A glass flown by keyframes outside `GlassBox` — the brief
   pocket's plate, `SwitchPlateView.fly` — keys its host's bounds
-  and position once, and each frame of the flight writes only the
-  corner radius, never a frame** (#4016,
-  `BriefPocketPlateFlightTests` ▸ `glassKeysTheFlight`,
-  `roundTouchesOnlyTheRadius`; `BriefPocketPlayFlightTests` ▸
-  `playKeysAndTicksRound`). A frame write mid-flight is #2095's
-  crescent again. Its glass follows through the same
+  and position once and takes no per-frame write: its corner
+  radius is set once, at the pocket end's value, before the keys**
+  (#4016, `BriefPocketPlateFlightTests` ▸ `glassKeysTheFlight`;
+  `BriefPocketPlayFlightTests` ▸ `playKeysAndTicksWriteNothing`).
+  A frame write mid-flight is #2095's crescent again, and a public
+  `NSGlassEffectView.cornerRadius` write lays the glass out (device
+  2026-12-23: 14 layouts a play after the flight). Its glass follows through the same
   `followHostResize`, which must take a keyframed host animation
   as it does a basic one (`glassKeysTheFlight` reads the follow on
   the glass). A glass minted in the same turn has no private
@@ -147,9 +148,10 @@ and its index.
   and the plate is placed every frame instead. Judge its cost per
   play, A-B-A on the device against the same bundle placing every
   frame: the busy median falls, the turns of 100 ms or more do not
-  rise, and the tail shows no glass layout and a 0 pt trail; re-run
-  it when the flight, the follow or the tail's writes change
-  (#4016's amended ruling keeps the numbers).
+  rise, the tail shows no glass layout beside a control that
+  forces one, and every play keys its flight and is seen moving
+  mid-flight; re-run it when the flight, the follow or the tick's
+  writes change (#4016's rulings keep the numbers).
 - **Write a glass's content to the glass after every resize of
   the glass, through the one `GlassPlate.fitContent`** — called
   by `GlassPlate.update` and by `GlassBoxHost.setFrameSize`,

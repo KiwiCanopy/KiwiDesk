@@ -4,9 +4,9 @@ import Testing
 @testable import KiwiDeskCore
 
 /// The brief pocket's plate flies on Core Animation, keyed through
-/// the frames `BriefPocketPlan` gives, and each tick only rounds it
-/// (#4016): the per-frame resize and move cost the main thread most
-/// of a play.
+/// the frames `BriefPocketPlan` gives, at the pocket end's corner
+/// radius, and a tick writes nothing to it (#4016): the per-frame
+/// resize, move and rounding cost the main thread most of a play.
 @Suite("Brief pocket flight frames (#4016)")
 struct BriefPocketFlightFramesTests {
     private let window = CGRect(x: 100, y: 120, width: 600, height: 400)
@@ -49,7 +49,7 @@ struct BriefPocketFlightFramesTests {
     }
 }
 
-/// A plate handed its flight: keyed, not placed, and rounded alone.
+/// A plate handed its flight: keyed, not placed.
 /// Main-actor spend: one small window per test.
 @Suite(
     "Brief pocket plate flies on Core Animation (#4016)",
@@ -165,31 +165,14 @@ struct BriefPocketPlateFlightTests {
         )
     }
 
-    @Test("rounding writes the radius and the tint's, never the frame")
-    func roundTouchesOnlyTheRadius() throws {
-        let (window, plate) = rig(
-            .init(glass: true, tint: GlassFill(hex: "#14201CB3"), frost: nil)
-        )
-        defer { window.close() }
-        #expect(fly(plate))
-        let glass = try #require(plate.glass)
-        let frame = glass.frame
-        plate.round(7)
-        #expect(plate.tint.gradient?.cornerRadius == 7)
-        if #available(macOS 26, *) {
-            #expect((glass as? NSGlassEffectView)?.cornerRadius == 7)
-        }
-        #expect(glass.frame == frame)
-        #expect(plate.frame == frames.last)
-    }
-
     private static func tree(_ view: NSView) -> [NSView] {
         [view] + view.subviews.flatMap(tree)
     }
 }
 
-/// A real play hands its plate to Core Animation and each tick only
-/// rounds it: the call sites, not just the plate's own `fly`.
+/// A real play hands its plate to Core Animation at the pocket end's
+/// radius and a tick writes nothing to it: the call sites, not just
+/// the plate's own `fly`.
 @Suite(
     "Brief pocket play flies its plate (#4016)",
     .serialized,
@@ -271,12 +254,12 @@ struct BriefPocketPlayFlightTests {
     }
 
     @Test(
-        "the play keys the flight from its start and a tick only rounds",
+        "the play keys the flight at the pocket's radius; ticks write nothing",
         arguments: [
             BriefPocketPlan.Direction.into, BriefPocketPlan.Direction.outOf,
         ]
     )
-    func playKeysAndTicksRound(
+    func playKeysAndTicksWriteNothing(
         direction: BriefPocketPlan.Direction
     ) throws {
         let rig = try Rig(direction, reduced: false)
@@ -294,18 +277,23 @@ struct BriefPocketPlayFlightTests {
         let begin = key.beginTime - timeline.flightBegin
         #expect(rig.reads[begin] == true)
         let landed = plate.frame
+        let glassFrame = plate.glass?.frame
+        // The end that touches the pocket, whichever way it flies.
+        let radius = BriefPocketPlan.plateRadius(
+            for: BriefPocketPlan.markFrame(in: rig.request.pocket)
+        )
         for step in stride(from: 0.05, through: timeline.end, by: 0.05) {
             rig.now = begin + step
             rig.tick?(1.0 / 60)
             #expect(plate.frame == landed)
-            let radius = BriefPocketPlan.plateRadius(
-                for: rig.planned(at: step)
-            )
-            // The fake clock's sums round: within a micro-point.
-            #expect(
-                abs((plate.tint.gradient?.cornerRadius ?? -1) - radius)
-                    < 1e-6
-            )
+            #expect(plate.glass?.frame == glassFrame)
+            #expect(plate.tint.gradient?.cornerRadius == radius)
+            if #available(macOS 26, *) {
+                #expect(
+                    (plate.glass as? NSGlassEffectView)?.cornerRadius
+                        == radius
+                )
+            }
         }
     }
 

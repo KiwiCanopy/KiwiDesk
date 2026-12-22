@@ -97,7 +97,7 @@ final class SwitchPlateView: NSView {
     /// and position, and its icon's at `iconSides`, `delay` after
     /// `clock` (media time) over `duration`, linear between frames.
     /// The glass follows through `BarMotion.followHostResize`; the
-    /// plate keeps `cornerRadius` until `round` changes it. Returns
+    /// plate keeps `cornerRadius` the whole flight. Returns
     /// the clock reading the keys count from, or nil, with nothing
     /// keyed, where the surface cannot follow — the material, or a
     /// shape the follow refuses: place it each frame then.
@@ -162,15 +162,6 @@ final class SwitchPlateView: NSView {
             }
         }
         return start
-    }
-
-    /// Rounds a glass plate at `radius` with no other write, the
-    /// tint's fade with it: what a flight `fly` keyed asks of each
-    /// frame.
-    func round(_ radius: CGFloat) {
-        guard let glass else { return }
-        GlassPlate.round(glass, cornerRadius: radius)
-        GlassTint.round(tint, cornerRadius: radius)
     }
 
     /// The icon's frame, `side` points square, centred in `size`.
