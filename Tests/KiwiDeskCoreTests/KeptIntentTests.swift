@@ -7,7 +7,6 @@ import Testing
 /// scope and reach pin by its id, whatever its title does (#3846);
 /// the app-and-title memory is for windows that ended (#160, #414).
 /// Driven through `KiwiCore.handle`, where the gone verdict sits.
-/// Process-global overrides, so serialized.
 @Suite("Intents kept by window id (#3846)", .serialized)
 @MainActor
 struct KeptIntentTests {

@@ -8,8 +8,7 @@ import Testing
 /// own recorded departure — is not a close, so the raise of the
 /// fold's successor pick stands down and macOS picks the focus
 /// on the Desktop it shows. Driven through `handle`; the decision
-/// line is the observable. Serialized: the topology override is
-/// process-global.
+/// line is the observable.
 @Suite("Close-return stand-down: left with the Desktop (#1345)", .serialized)
 @MainActor
 struct DesktopDepartureStandDownTests {

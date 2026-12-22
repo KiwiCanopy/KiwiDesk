@@ -9,8 +9,6 @@ import Testing
 /// is named by the topology, a dormant one by what its record
 /// remembers, and the model hands the view the topology's half
 /// from the same snapshot as the keys.
-///
-/// `.serialized`: the topology overrides are process-global.
 @MainActor
 @Suite("Desktop row screen line (#1438)", .serialized)
 struct DesktopRowScreenTests {

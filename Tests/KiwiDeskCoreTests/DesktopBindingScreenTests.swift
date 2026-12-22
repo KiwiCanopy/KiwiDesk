@@ -9,8 +9,6 @@ import Testing
 /// refreshed by the same reconcile and kept while the Desktop
 /// is away, so the Desktops card can tell two "Desktop 1" rows
 /// apart.
-///
-/// `.serialized`: the topology overrides are process-global.
 @MainActor
 @Suite("Desktop binding screen projection (#1438)", .serialized)
 struct DesktopBindingScreenTests {

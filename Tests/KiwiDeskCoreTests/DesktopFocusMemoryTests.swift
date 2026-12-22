@@ -14,8 +14,8 @@ import Testing
 /// (ids 10, 11), 3–4 on `UUID-B` (ids 20, 21); KiwiDesk space
 /// "1" on display 1. Window 2 is first in the row, window 1 the
 /// focused one — the issue's TextEdit-beside-Claude shape.
-/// Serialized, synchronous bodies: the topology overrides and
-/// the bridge resolver are process-global (`DesktopCommandTests`'
+/// Serialized, synchronous bodies: the bridge resolver is
+/// process-global (`DesktopCommandTests`'
 /// note). No bridge: the carry (#1145) has nothing to move, and
 /// the `carried` case below is a window the departure simply
 /// keeps.

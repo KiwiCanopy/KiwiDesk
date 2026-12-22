@@ -8,8 +8,6 @@ import Testing
 /// sidecar's bindings when a renumber moves one onto its
 /// Desktop's stamp, and a Settings window open across that
 /// rewrite must not put the old number keys back on Save.
-///
-/// `.serialized`: the topology overrides are process-global.
 @MainActor
 @Suite("Desktop binding draft re-seed (#1147)", .serialized)
 struct DesktopBindingDraftTests {

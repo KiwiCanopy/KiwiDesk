@@ -7,8 +7,7 @@ import Testing
 /// Jump to a window on its own native full-screen Space (#2939):
 /// the window is raised there through the element KiwiDesk kept at
 /// its departure, or held while tracked, and its app is brought
-/// forward only where no element answers. Process-global overrides,
-/// so serialized.
+/// forward only where no element answers.
 @MainActor
 @Suite("Jump to a full-screen window", .serialized)
 struct JumpFullScreenTests {
