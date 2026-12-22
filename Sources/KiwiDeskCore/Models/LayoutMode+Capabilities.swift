@@ -40,6 +40,25 @@ extension LayoutMode {
         }
     }
 
+    /// Whether the windows lie as one row in array order, so a
+    /// window entering from the side meets an end of it (#4017).
+    public var ordersAsRow: Bool {
+        switch self {
+        case .scrolling, .monocle: return true
+        case .bsp, .stack, .grid, .track, .floating: return false
+        }
+    }
+
+    /// Whether a focus key past the edge wraps by a geometric
+    /// search, the array-order layouts wrapping in their own steps
+    /// (#2493).
+    public var wrapsGeometrically: Bool {
+        switch self {
+        case .bsp, .stack, .grid: return true
+        case .scrolling, .monocle, .track, .floating: return false
+        }
+    }
+
     /// Whether more than one tile shares the screen, so KiwiVision's
     /// maximize has something to fill over (#3064).
     public var showsSeveralTiles: Bool {

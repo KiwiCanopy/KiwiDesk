@@ -43,10 +43,11 @@ row** there.
 **A question about what a layout does is a member of
 `LayoutMode+Capabilities`, an exhaustive switch with no
 `default:`** (#4017), so a new layout must answer it to compile;
-a call site never lists modes with `==`. A cell plate's predicate
+a call site never lists two or more modes, by `==` or by a set's
+`contains`. A cell plate's predicate
 keeps its own ruled home, `CellPlates.applies(to:)`
 ([state-and-layout-plates.md](state-and-layout-plates.md)). No
-guard scans for an `==` list, so that is review's.
+guard scans for a mode list, so that is review's.
 
 A new navigation model, or a new caller of one, also threads a
 KiwiVision lens's skip; the obligation is
