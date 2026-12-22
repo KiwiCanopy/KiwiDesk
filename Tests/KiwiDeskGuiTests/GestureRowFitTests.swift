@@ -7,7 +7,9 @@ import Testing
 
 /// A gesture row reads whole at the narrowest page column (#4152 ▸
 /// 2b, ui-designer): its gesture line holds the gesture pop-up, the
-/// key well and the trash, and its action line holds every action
+/// key well and the trash, a long gesture name giving way at its
+/// tail with the whole name on hover (#3425's line), and its action
+/// line holds every action
 /// face a row can wear at its natural width, under a legacy scroller
 /// and in every shipped catalog. It cannot see a padding added
 /// outside the two insets read here, nor a user's own Lua or app
@@ -65,19 +67,16 @@ struct GestureRowFitTests {
                     width <= Self.interior,
                     "\(code) \(device): \(width) in \(Self.interior)"
                 )
-                // Any offered gesture in the widest seeded one's place:
-                // the pop-up is as wide as its own name.
-                let seeded = Self.seededNames(model, device)
-                let line = width - (seeded.map(Self.textWidth).max() ?? 0)
-                #expect(seeded.count > 2, "\(code) \(device) seeded none")
-                for input in GestureListEdits.inputs(on: device) {
-                    let name = GestureListWords.input(input)
-                    let fits = line + Self.textWidth(name)
-                    #expect(
-                        fits <= Self.interior,
-                        "\(code) “\(name)”: \(fits) in \(Self.interior)"
-                    )
+                // Every offered gesture on a row of its own: a long
+                // name gives way at its tail rather than widen the row.
+                let every = GestureListEdits.inputs(on: device).map {
+                    GestureListEntry(GestureKey($0, [.control]))
                 }
+                let all = listWidth(model, device, catalog, entries: every)
+                #expect(
+                    all <= Self.interior,
+                    "\(code) \(device) every gesture: \(all)"
+                )
             }
         }
     }
@@ -111,29 +110,20 @@ struct GestureRowFitTests {
         }
     }
 
-    /// The gestures a card's seeded rows wear.
-    private static func seededNames(
-        _ model: SettingsModel,
-        _ device: GestureInput.Device
-    ) -> [String] {
-        GestureListEdits.rows(
-            in: model.gestureLayerMap,
-            on: device,
-            scope: model.gestureScope
-        ).map { GestureListWords.input(GestureListEntry($0).key.input) }
-    }
-
     /// The width a card's rows ask for, every row open.
     private func listWidth(
         _ model: SettingsModel,
         _ device: GestureInput.Device,
-        _ catalog: SequenceActionCatalog
+        _ catalog: SequenceActionCatalog,
+        entries given: [GestureListEntry]? = nil
     ) -> CGFloat {
-        let entries = GestureListEdits.rows(
-            in: model.gestureLayerMap,
-            on: device,
-            scope: model.gestureScope
-        ).map { GestureListEntry($0) }
+        let entries =
+            given
+            ?? GestureListEdits.rows(
+                in: model.gestureLayerMap,
+                on: device,
+                scope: model.gestureScope
+            ).map { GestureListEntry($0) }
         let offered = GestureListEdits.inputs(on: device)
         let list = VStack(alignment: .leading, spacing: 10) {
             ForEach(entries) { entry in

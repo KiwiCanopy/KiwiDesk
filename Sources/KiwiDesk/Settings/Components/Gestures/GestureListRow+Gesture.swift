@@ -13,9 +13,11 @@ extension GestureListRow {
             gestureItems
         } label: {
             HStack(spacing: 6) {
-                // As wide as its own name: the action stands on its
-                // own line, so no column follows it (#4152 ▸ 2b).
+                // As wide as its own name, giving way at its tail
+                // where the keys need the line (#4152 ▸ 2b, #3425).
                 Text(GestureListWords.input(key.input))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.caption.weight(.semibold))
                     .accessibilityHidden(true)
@@ -24,7 +26,8 @@ extension GestureListRow {
         .menuStyle(.button)
         .neutralMenuLabel()
         .menuIndicator(.hidden)
-        .fixedSize()
+        .fixedSize(horizontal: false, vertical: true)
+        .help(GestureListWords.input(key.input))
         .accessibilityLabel(GestureListWords.gesture)
         .accessibilityValue(GestureListWords.input(key.input))
     }
