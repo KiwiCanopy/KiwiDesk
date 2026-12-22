@@ -103,10 +103,6 @@ struct DesktopSwitchGuardTests {
         hiding: Bool = true
     ) -> KiwiCore {
         Bridge.reset()
-        NativeSpaces.spacesOverride = authorityTopology(
-            mainCurrent: 10,
-            secondaryCurrent: 20
-        )
         WMBridge.classResolverOverride = { name in
             if !switching,
                 name == "ManagedDisplaySetCurrentSpaceOperation"
@@ -122,6 +118,10 @@ struct DesktopSwitchGuardTests {
             return bridgeClasses[name]
         }
         let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
+            mainCurrent: 10,
+            secondaryCurrent: 20
+        )
         core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         return core

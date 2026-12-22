@@ -25,15 +25,15 @@ private final class FakeCopyManagedDisplaySpaces: NSObject {
 @MainActor
 struct JumpMovesHereTests {
     private func makeCore(bridge: Bool = false) -> KiwiCore {
-        NativeSpaces.spacesOverride = authorityTopology(
-            mainCurrent: 10,
-            secondaryCurrent: 20
-        )
         WMBridge.classResolverOverride = { name in
             bridge && name == "CopyManagedDisplaySpacesOperation"
                 ? FakeCopyManagedDisplaySpaces.self : nil
         }
         let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
+            mainCurrent: 10,
+            secondaryCurrent: 20
+        )
         pinTwoDisplays(core)
         for space in ["1", "2"] {
             core.state.workspaces.ensureSpace(SpaceID(space))

@@ -24,7 +24,7 @@ struct DesktopSpaceRekeyTests {
     /// its identity and its Mission Control number.
     private func stampedSnapshot(_ core: KiwiCore) -> DesktopSnapshot {
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
-        NativeSpaces.spacesOverride = [
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(
                 10,
                 display: "UUID-A",
@@ -78,7 +78,7 @@ struct DesktopSpaceRekeyTests {
         let core = makeAuthorityCore()
         core.desktopMemory.virtualSpaces[.number(1)] = SpaceID(2)
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
-        NativeSpaces.spacesOverride = [
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(
                 10,
                 display: "UUID-A",

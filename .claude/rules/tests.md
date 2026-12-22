@@ -976,7 +976,7 @@ reads (`CGSessionCopyCurrentDictionary`) per
 suite rather than reds it; and, since #1146 (2026-09-03), one
 read-only `SLSCopyManagedDisplaySpaces` plist read per
 `.windowDestroyed` a core suite folds without pinning
-`NativeSpaces.spacesOverride` — the gone classifier's topology,
+`desktopMemory.topology.pinnedSpaces` — the gone classifier's topology,
 which decides nothing on its own while `makeTestCore` pins the
 per-window read to "no compositor" (`DesktopCensusSeamTests` ▸
 `testCorePinsEveryDoor`); and, since #930 (2026-09-27), the

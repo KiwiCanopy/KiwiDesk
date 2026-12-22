@@ -19,14 +19,14 @@ struct DesktopOverviewAwayMoveTests {
 
     private func makeCore(bridge: Bool = true) -> KiwiCore {
         DesktopVerbBridge.reset()
-        NativeSpaces.spacesOverride = authorityTopology(
-            mainCurrent: 10,
-            secondaryCurrent: 20
-        )
         WMBridge.classResolverOverride = {
             bridge ? desktopVerbBridgeClasses[$0] : nil
         }
         let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
+            mainCurrent: 10,
+            secondaryCurrent: 20
+        )
         core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         core.state.apply(

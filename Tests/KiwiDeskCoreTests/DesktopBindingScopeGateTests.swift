@@ -10,8 +10,6 @@ import Testing
 /// profile holding the setup. The owner's case is the fixture —
 /// Desktop 1 bound to "Starter" for all setups while "Vision"
 /// holds the connected screens.
-///
-/// `.serialized`: the topology overrides are process-global.
 @MainActor
 @Suite("Desktop binding scope: the gate (#1609)", .serialized)
 struct DesktopBindingScopeGateTests {
@@ -49,7 +47,7 @@ struct DesktopBindingScopeGateTests {
     }
 
     private func pinTopology(_ core: KiwiCore) {
-        NativeSpaces.spacesOverride = [
+        core.desktopMemory.topology.pinnedSpaces = [
             NativeSpace(
                 id: 11,
                 displayUUID: "UUID-A",
@@ -59,10 +57,6 @@ struct DesktopBindingScopeGateTests {
         ]
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         core.desktopMemory.topology.pinnedActiveSpace = 11
-    }
-
-    private func reset() {
-        NativeSpaces.spacesOverride = nil
     }
 
     /// "Starter" holds another setup, "Vision" the connected one;
@@ -93,7 +87,6 @@ struct DesktopBindingScopeGateTests {
 
     @Test("a binding for these screens outranks one for all")
     func specificOutranksAll() throws {
-        defer { reset() }
         let core = try seeded()
         _ = bind(core, "Starter")
         #expect(core.profiles.currentName == "Starter")
@@ -113,7 +106,6 @@ struct DesktopBindingScopeGateTests {
     /// the pick where an entry is scoped to these screens.
     @Test("the door does not stand down for a live all-setups entry")
     func standDownAsksTheScope() throws {
-        defer { reset() }
         let core = try seeded()
         _ = bind(core, "Starter")
         #expect(core.profiles.currentName == "Starter")
@@ -133,7 +125,6 @@ struct DesktopBindingScopeGateTests {
 
     @Test("an all-setups pick names the holder it loads over")
     func readingNamesTheHolder() throws {
-        defer { reset() }
         let core = try seeded()
         _ = bind(core, "Starter")
         let binding = try #require(core.mainDesktopBinding(in: snapshot(core)))
@@ -160,7 +151,6 @@ struct DesktopBindingScopeGateTests {
     /// rung is the entry that fired, never one merely listed.
     @Test("the reading names the rung that fired")
     func readingFollowsThePick() throws {
-        defer { reset() }
         let core = try seeded()
         _ = bind(core, "Vision")
         let own = try #require(core.mainDesktopBinding(in: snapshot(core)))
@@ -198,7 +188,6 @@ struct DesktopBindingScopeGateTests {
     /// the holder loads — rung 3.
     @Test("a binding for other screens stands aside")
     func otherSetupsStandAside() throws {
-        defer { reset() }
         let core = try seeded()
         _ = bind(core, "Starter", screens: elsewhere)
         let binding = try #require(core.mainDesktopBinding(in: snapshot(core)))
@@ -216,7 +205,6 @@ struct DesktopBindingScopeGateTests {
 
     @Test("the verb files further arguments as the scope")
     func verbTakesScreens() throws {
-        defer { reset() }
         let core = try seeded()
         #expect(bind(core, "Vision", screens: here) == .ok())
         #expect(

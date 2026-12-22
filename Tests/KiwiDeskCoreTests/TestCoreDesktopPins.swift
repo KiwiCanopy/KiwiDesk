@@ -12,7 +12,7 @@ func pinDesktopReads(_ core: KiwiCore) {
     // gone classifier, the away ledger, the heal stand-down and the
     // shelf stand-down's host Space (#2937) default LIVE. Pin "no
     // compositor", and the Desktop reading to no reading unless a
-    // suite states a topology override, whose unstated reads stay
+    // suite pins a topology on its core, whose unpinned reads stay
     // live (`SpaceTopology.desktopSnapshot`).
     core.desktopMemory.readWindowSpace = { _ in .unavailable }
     core.desktopMemory.readWindowOwners = { [:] }
@@ -98,7 +98,6 @@ func pinDesktopReads(_ core: KiwiCore) {
 @MainActor
 private func statesNoTopology(_ core: KiwiCore) -> Bool {
     !core.desktopMemory.topology.isPinned
-        && NativeSpaces.spacesOverride == nil
         && NativeSpaces.activeDesktopNumberOverride == nil
 }
 

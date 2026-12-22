@@ -49,7 +49,7 @@ struct DesktopOverviewFullScreenTests {
         frontA: UInt64 = 10,
         frontB: UInt64 = 20
     ) {
-        NativeSpaces.spacesOverride = topology(
+        core.desktopMemory.topology.pinnedSpaces = topology(
             frontA: frontA,
             frontB: frontB
         )
@@ -60,9 +60,9 @@ struct DesktopOverviewFullScreenTests {
     private func makeCore(frontA: UInt64 = 10, frontB: UInt64 = 20)
         -> KiwiCore
     {
-        NativeSpaces.spacesOverride = topology()
         PositionalDisplays.mainIDOverride = { DisplayID(1) }
         let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = topology()
         pinTwoDisplays(core)
         connectAuthority(
             core,
@@ -239,7 +239,7 @@ struct DesktopOverviewFullScreenTests {
     func sharedListsOnce() throws {
         let core = makeCore()
         defer { reset() }
-        NativeSpaces.spacesOverride = [
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(10, display: "SHARED", current: true),
             authoritySpace(11, display: "SHARED"),
             authoritySpace(12, display: "SHARED", isUser: false),

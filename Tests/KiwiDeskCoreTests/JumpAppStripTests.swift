@@ -11,11 +11,11 @@ import Testing
 @MainActor
 struct JumpAppStripTests {
     private func makeCore(apps: [RunningApp] = []) -> KiwiCore {
-        NativeSpaces.spacesOverride = authorityTopology(
+        let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        let core = makeTestCore()
         pinTwoDisplays(core)
         core.eventLoop.runningApplications = { apps }
         core.state.workspaces.ensureSpace(SpaceID("1"))

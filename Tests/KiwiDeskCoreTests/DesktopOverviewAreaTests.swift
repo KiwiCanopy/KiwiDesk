@@ -15,11 +15,11 @@ import Testing
 @MainActor
 struct DesktopOverviewAreaTests {
     private func makeCore() -> (KiwiCore, [PlacementID]) {
-        NativeSpaces.spacesOverride = authorityTopology(
+        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        let core = makeAuthorityCore()
         pinTwoDisplays(core)
         let wide = Display(
             id: DisplayID(2),

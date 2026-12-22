@@ -50,7 +50,7 @@ struct SecondaryDisplaySpaceTests {
         _ core: KiwiCore,
         secondaryCurrent: UInt64
     ) -> DesktopSnapshot {
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: secondaryCurrent
         )

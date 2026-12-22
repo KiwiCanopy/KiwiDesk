@@ -27,7 +27,6 @@ struct DelayedCloseOpeningTests {
     @Test("The close click before the episode keeps the return")
     func closeClickKeepsTheReturn() {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         at(core, -0.1)
         core.lastLeftClick = (core.wallClock(), .zero, fx.closing)
         at(core, 0)
@@ -45,7 +44,6 @@ struct DelayedCloseOpeningTests {
     @Test("A press between the opening and the report stands down")
     func pressBeforeTheReportStandsDown() {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         at(core, 0)
         fx.refuse(core)
         at(core, 0.03)
@@ -65,7 +63,6 @@ struct DelayedCloseOpeningTests {
     @Test("The owed switch lifts the Space's float layer")
     func owedSwitchLiftsFloats() {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         let pid = ProcessInfo.processInfo.processIdentifier
         let float = WindowID(6)
         core.state.windows.upsert(

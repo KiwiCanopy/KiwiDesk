@@ -21,7 +21,6 @@ struct DelayedCloseReturnTests {
     @Test("A delayed close returns to its Space's fallback")
     func delayedCloseReturns() {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         fx.refuse(core)
         fx.keySuccessor(core)
         fx.confirmClose(core)
@@ -35,7 +34,6 @@ struct DelayedCloseReturnTests {
     @Test("The follow landed through the deferred queue is honored")
     func deferredFollowReturns() async throws {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         core.frontmostPIDProvider = { [app = fx.app] in app }
         core.eventLoop.shadows.focusedWindow = {
             [successor = fx.successor] _ in successor
@@ -57,7 +55,6 @@ struct DelayedCloseReturnTests {
     @Test("A delayed close returns though its Space's fallback quits too")
     func quittingFallbackStillReturns() {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         core.state.windows.upsert(
             ManagedWindow(id: fx.fallback, pid: fx.app, appName: "App")
         )
@@ -71,7 +68,6 @@ struct DelayedCloseReturnTests {
     @Test("Scrolling: the owed switch retiles once, the raise none")
     func scrollingRetilesOnce() {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         core.setSpaceMode("1", .scrolling, keepingSizes: false)
         fx.refuse(core)
         fx.keySuccessor(core)
@@ -86,7 +82,6 @@ struct DelayedCloseReturnTests {
     @Test("An owed Space with no fallback stands the return down")
     func emptySpaceStandsDown() {
         let (core, log) = fx.makeCore(fallback: false)
-        defer { fx.tearDown() }
         fx.refuse(core)
         fx.keySuccessor(core)
         fx.confirmClose(core)
@@ -97,7 +92,6 @@ struct DelayedCloseReturnTests {
     @Test("A fullscreen fallback stands the return down")
     func fullscreenFallbackStandsDown() {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         core.state.windows.setFullscreen(fx.fallback, true)
         fx.refuse(core)
         fx.keySuccessor(core)
@@ -111,7 +105,6 @@ struct DelayedCloseReturnTests {
     @Test("The close-return stand-down keeps the user where they are")
     func tailStandDownKeepsTheSpace() {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         core.eventLoop.ownKeyWindow = {
             OwnKeyWindowReading(number: 7, isDialog: true)
         }
@@ -126,7 +119,6 @@ struct DelayedCloseReturnTests {
     @Test("A press during the episode stands the return down")
     func pressStandsDown() {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         fx.refuse(core)
         fx.keySuccessor(core)
         core.lastLeftClick = (core.wallClock(), .zero, nil)
@@ -138,7 +130,6 @@ struct DelayedCloseReturnTests {
     @Test("A commanded focus during the episode stands it down")
     func commandStandsDown() {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         fx.refuse(core)
         fx.keySuccessor(core)
         core.eventLoop.lastCommandedFocus =
@@ -153,7 +144,6 @@ struct DelayedCloseReturnTests {
     @Test("A user Space switch before the follow stands it down")
     func userSwitchStandsDown() {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         fx.refuse(core)
         fx.keySuccessor(core, follow: false)
         core.switchSpace(to: "2", warp: false)
@@ -165,7 +155,6 @@ struct DelayedCloseReturnTests {
     @Test("A Space switch after the follow landed stands it down")
     func switchAfterFollowStandsDown() {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         fx.refuse(core)
         fx.keySuccessor(core)
         core.switchSpace(to: "3", warp: false)
@@ -178,7 +167,6 @@ struct DelayedCloseReturnTests {
     @Test("A confirmation past the bound stands it down")
     func expiredStandsDown() {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         fx.refuse(core)
         fx.keySuccessor(core)
         let late = core.wallClock().addingTimeInterval(
