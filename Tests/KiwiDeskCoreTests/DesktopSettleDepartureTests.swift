@@ -28,9 +28,9 @@ struct DesktopSettleDepartureTests {
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 10
         WMBridge.classResolverOverride = { _ in nil }
         let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         core.desktopMemory.readActiveSpaceIsUser = { true }
         connectAuthority(
@@ -74,7 +74,7 @@ struct DesktopSettleDepartureTests {
             mainCurrent: 11,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 11
+        core.desktopMemory.topology.pinnedActiveSpace = 11
         core.handle(.desktopChanged)
     }
 

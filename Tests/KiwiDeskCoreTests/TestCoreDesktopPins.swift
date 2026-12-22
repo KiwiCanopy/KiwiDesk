@@ -99,7 +99,6 @@ func pinDesktopReads(_ core: KiwiCore) {
 private func statesNoTopology(_ core: KiwiCore) -> Bool {
     !core.desktopMemory.topology.isPinned
         && NativeSpaces.spacesOverride == nil
-        && NativeSpaces.activeSpaceIDOverride == nil
         && NativeSpaces.activeDesktopNumberOverride == nil
 }
 

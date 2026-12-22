@@ -77,12 +77,11 @@ struct DesktopBindingFitTests {
             )
         ]
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
-        NativeSpaces.activeSpaceIDOverride = 11
+        core.desktopMemory.topology.pinnedActiveSpace = 11
     }
 
     private func resetTopology() {
         NativeSpaces.spacesOverride = nil
-        NativeSpaces.activeSpaceIDOverride = nil
     }
 
     private func bind(_ core: KiwiCore, _ name: String) {

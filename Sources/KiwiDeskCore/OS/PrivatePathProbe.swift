@@ -132,8 +132,9 @@ public struct PrivatePathProbe {
 }
 
 /// What a probe may read beyond its own home: one of KiwiDesk's
-/// own on-screen windows, and the two compositor doors Core
-/// reads the per-Desktop census through (`DesktopCensusSeamTests`).
+/// own on-screen windows, the two compositor doors Core reads the
+/// per-Desktop census through (`DesktopCensusSeamTests`), and the
+/// active Space through the core's topology.
 @MainActor
 struct PrivatePathContext {
     /// One of this process's windows as the PUBLIC window list
@@ -147,12 +148,15 @@ struct PrivatePathContext {
     var ownWindow: () -> OwnWindow?
     var census: () -> DesktopCensus?
     var spaceOfWindow: (WindowID) -> WindowSpaceReading
+    /// The active Space, through the core's topology (#4171).
+    var activeSpace: () -> SkyLight.SpaceID?
 
     /// Nothing on the desk: every context read answers empty.
     static let empty = PrivatePathContext(
         ownWindow: { nil },
         census: { nil },
-        spaceOfWindow: { _ in .unavailable }
+        spaceOfWindow: { _ in .unavailable },
+        activeSpace: { nil }
     )
 
     /// This process's lowest-layer on-screen window, from

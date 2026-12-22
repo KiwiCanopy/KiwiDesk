@@ -28,12 +28,11 @@ struct NewScreenSetupBoundTests {
             )
         ]
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
-        NativeSpaces.activeSpaceIDOverride = 11
+        core.desktopMemory.topology.pinnedActiveSpace = 11
     }
 
     private func resetTopology() {
         NativeSpaces.spacesOverride = nil
-        NativeSpaces.activeSpaceIDOverride = nil
     }
 
     @Test("a binding's load onto screens nobody holds asks with its Desktop")

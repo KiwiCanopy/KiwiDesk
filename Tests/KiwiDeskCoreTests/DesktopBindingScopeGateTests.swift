@@ -58,12 +58,11 @@ struct DesktopBindingScopeGateTests {
             )
         ]
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
-        NativeSpaces.activeSpaceIDOverride = 11
+        core.desktopMemory.topology.pinnedActiveSpace = 11
     }
 
     private func reset() {
         NativeSpaces.spacesOverride = nil
-        NativeSpaces.activeSpaceIDOverride = nil
     }
 
     /// "Starter" holds another setup, "Vision" the connected one;

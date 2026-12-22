@@ -94,9 +94,9 @@ struct DesktopSwitchCueTests {
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 10
         WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
         let core = makeTestCore()
+        core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         core.wallClock = { self.at }
         core.state.workspaces.upsertDisplay(
@@ -121,7 +121,7 @@ struct DesktopSwitchCueTests {
             mainCurrent: space,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = space
+        core.desktopMemory.topology.pinnedActiveSpace = space
         core.handleDesktopChange()
     }
 
@@ -240,7 +240,7 @@ struct DesktopSwitchCueTests {
         core.desktopCue.onCue = { shown.append($0) }
         #expect(core.execute("focus_desktop", args: [.number(2)]).isSuccess)
         NativeSpaces.spacesOverride = shared(current: 11)
-        NativeSpaces.activeSpaceIDOverride = 11
+        core.desktopMemory.topology.pinnedActiveSpace = 11
         core.handleDesktopChange()
         #expect(shown.map(\.display) == [DisplayID(1)])
     }

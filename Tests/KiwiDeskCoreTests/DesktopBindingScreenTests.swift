@@ -55,12 +55,11 @@ struct DesktopBindingScreenTests {
     ) {
         NativeSpaces.spacesOverride = spaces
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
-        NativeSpaces.activeSpaceIDOverride = current
+        core.desktopMemory.topology.pinnedActiveSpace = current
     }
 
     private func reset() {
         NativeSpaces.spacesOverride = nil
-        NativeSpaces.activeSpaceIDOverride = nil
     }
 
     private func desk(

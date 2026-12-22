@@ -12,6 +12,9 @@ extension KiwiCore {
             },
             spaceOfWindow: { [self] id in
                 desktopMemory.readWindowSpace(id)
+            },
+            activeSpace: { [self] in
+                desktopMemory.topology.activeSpaceID()
             }
         )
         return .ok(

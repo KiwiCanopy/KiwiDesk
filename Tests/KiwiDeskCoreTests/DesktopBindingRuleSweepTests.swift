@@ -31,13 +31,13 @@ struct DesktopBindingRuleSweepTests {
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 10
         WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
         let core = makeTestCore(
             configDirectory:
                 testTemporaryDirectory
                 .appendingPathComponent("kiwi-sweep-\(UUID().uuidString)")
         )
+        core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         core.state.workspaces.upsertDisplay(
             Display(
@@ -74,7 +74,7 @@ struct DesktopBindingRuleSweepTests {
             mainCurrent: 11,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 11
+        core.desktopMemory.topology.pinnedActiveSpace = 11
         let before = bulkReconciles
         core.handleDesktopChange()
         #expect(core.profiles.currentName == "Work")
