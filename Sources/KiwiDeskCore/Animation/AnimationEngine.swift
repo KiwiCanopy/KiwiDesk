@@ -33,7 +33,8 @@ public final class AnimationEngine {
     /// in production.
     var isEnabled = true
 
-    /// Whether macOS Reduce Motion is enabled.
+    /// Whether motion is reduced. `TilingEngine.applyFrame` reads it
+    /// and never calls `animate` while it is on (#2187).
     var reduceMotion: @MainActor () -> Bool = { false }
 
     /// General animation duration in ms (50–1000).
@@ -112,7 +113,7 @@ public final class AnimationEngine {
             cancel(window: window)
             return
         }
-        guard isEnabled, !reduceMotion() else {
+        guard isEnabled else {
             cancel(window: window)
             apply(window, target, .whole)
             return

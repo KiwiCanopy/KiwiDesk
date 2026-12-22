@@ -5932,9 +5932,9 @@ from it, so an instant write leaves the next frame's base exact.
 `resizeFloating` measures from a **frame**, and the only
 commanded base it can trust without a record of its own is the
 in-flight animation's target (#129/#1056) — which an instant
-write does not create, and which `AnimationEngine.animate` never
-creates at all under Reduce Motion, with animations off, or with
-the engine disabled: it opens `guard isEnabled, !reduceMotion()`.
+write does not create, so there is none at all under Reduce Motion
+or with animations off, where `TilingEngine.applyFrame` writes
+every frame instantly.
 So that path falls back to the echo-fed frame, and at glide rate
 most frames re-base on the *same* stale echo. Measured on
 device, 100 asks at ~102 Hz travelled 29% of what they asked
