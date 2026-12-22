@@ -70,8 +70,8 @@ private let bridgeClasses: [String: AnyClass] = [
 /// (∞), 2 (📌) and 3 (plain) are homed on A; window 4 (📌) on B.
 /// A ∞ window renders on the ACTIVE space (#445), so its carry
 /// follows the active space's screen; a 📌 window its home's.
-/// Serialized, synchronous bodies — the resolver and the space
-/// overrides are process-global (`DesktopCommandTests`' note).
+/// Serialized, synchronous bodies — the bridge resolver is
+/// process-global (`DesktopCommandTests`' note).
 /// WHO sticky reach carries (#1145): the toggle and the per-window
 /// pin decide the set, a pin on a window with no sticky scope
 /// carries nothing, a native-fullscreen window never travels, the

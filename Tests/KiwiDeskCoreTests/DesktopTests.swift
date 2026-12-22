@@ -174,11 +174,10 @@ struct StashCornerTests {
     }
 }
 
-/// `.serialized` because the topology pin below is
-/// process-global. The verb resolves the Desktop it is given in
-/// a live snapshot (#1147), so a fixture that pinned nothing
-/// would file the binding against the developer's own Desktops
-/// and record their display UUID in the row.
+/// The verb resolves the Desktop it is given in a live snapshot
+/// (#1147), so a fixture that pinned nothing would file the
+/// binding against the developer's own Desktops and record their
+/// display UUID in the row.
 @Suite("Native space profile binding", .serialized)
 @MainActor
 struct DesktopBindingTests {

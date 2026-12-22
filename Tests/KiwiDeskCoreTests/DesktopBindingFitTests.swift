@@ -11,8 +11,6 @@ import Testing
 /// what settles #1332: a bound load always fits by count, so
 /// neither door marks clean beside its apply and both read one
 /// verdict from it.
-///
-/// Serialized: the topology overrides are process-global.
 @Suite("Desktop binding screen-count gate (#1394)", .serialized)
 @MainActor
 struct DesktopBindingFitTests {

@@ -46,7 +46,7 @@ private let bridgeClasses: [String: AnyClass] = [
 /// (ids 10, 11), 3–4 on `UUID-B`; KiwiDesk space "1" on display
 /// 1. Window 1 is ∞ sticky, window 2 plain — the issue's TextEdit
 /// note beside Claude. Serialized, synchronous bodies: the
-/// topology overrides and the bridge resolver are process-global.
+/// bridge resolver is process-global.
 @Suite("Sticky return focus (#1564)", .serialized)
 @MainActor
 struct StickyReturnFocusTests {

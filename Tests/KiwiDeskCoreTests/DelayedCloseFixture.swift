@@ -85,10 +85,6 @@ struct DelayedCloseFixture {
     }
 
     /// The confirmation, classified `closed` on a pinned topology.
-    /// The process-global override lives only inside this one
-    /// synchronous main-actor span — the house pattern that keeps
-    /// it safe beside other suites, `.serialized` ordering this
-    /// suite alone.
     func confirmClose(_ core: KiwiCore, minimized: Bool = false) {
         core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,

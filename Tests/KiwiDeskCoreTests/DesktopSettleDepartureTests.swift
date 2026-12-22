@@ -11,8 +11,8 @@ import Testing
 /// activates that app on the Desktop the user left: the pull-back.
 /// Observed through `focusWindow`'s own refusal line under an
 /// on-screen seam pinned false, which proves whether the settle
-/// reached the raise at all. Serialized: the topology overrides
-/// are process-global.
+/// reached the raise at all. Serialized: the bridge resolver is
+/// process-global.
 @Suite("Settle: a departed focus stays down (#1364)", .serialized)
 @MainActor
 struct DesktopSettleDepartureTests {

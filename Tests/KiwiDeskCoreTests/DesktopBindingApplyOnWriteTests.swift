@@ -9,8 +9,6 @@ import Testing
 /// config, whose load applies the main Desktop's binding; the door
 /// keeps that, so rebinding the current Desktop in Settings loads
 /// the new profile at Save.
-///
-/// `.serialized`: the topology overrides are process-global.
 @MainActor
 @Suite("Desktop binding applies on its write (#2324)", .serialized)
 struct DesktopBindingApplyOnWriteTests {

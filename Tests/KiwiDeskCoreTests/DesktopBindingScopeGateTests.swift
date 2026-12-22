@@ -10,8 +10,6 @@ import Testing
 /// profile holding the setup. The owner's case is the fixture —
 /// Desktop 1 bound to "Starter" for all setups while "Vision"
 /// holds the connected screens.
-///
-/// `.serialized`: the topology overrides are process-global.
 @MainActor
 @Suite("Desktop binding scope: the gate (#1609)", .serialized)
 struct DesktopBindingScopeGateTests {

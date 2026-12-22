@@ -8,8 +8,6 @@ import Testing
 /// lists them, the gate picks the one saved for the connected
 /// screens, the verb replaces a same-count entry and adds
 /// another, and every reader follows the list.
-///
-/// `.serialized`: the topology overrides are process-global.
 @MainActor
 @Suite("Desktop binding per screen count (#1436)", .serialized)
 struct DesktopBindingPerCountTests {

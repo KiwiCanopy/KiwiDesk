@@ -7,7 +7,8 @@ import Testing
 /// The set lands as the WindowServer's reads measured it: the target
 /// is shown before the eager departure's fold reads the topology.
 private final class ShowingSetCurrentSpace: NSObject {
-    /// The core whose topology the switch shows (#4171).
+    /// The core whose topology the switch shows (#4171): as safe as
+    /// the process-global resolver it rides on, and cleared with it.
     nonisolated(unsafe) static weak var core: KiwiCore?
 
     @objc(initWithDisplayIdentifier:spaceID:)
@@ -75,6 +76,7 @@ struct DesktopFollowAcrossScreensTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
+        ShowingSetCurrentSpace.core = nil
         resetAuthorityOverrides()
     }
 

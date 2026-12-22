@@ -6,12 +6,8 @@ import Testing
 /// #888's definition: "Desktop N activates" means the MAIN
 /// display's current Desktop became N.
 ///
-/// Serialized, and every body synchronous `@MainActor` — the
-/// fixture drives process-global DEBUG overrides, and
-/// `.serialized` binds per suite, so set-assert-reset in one hop
-/// is what keeps the #888 suites from racing each other. An
-/// `async` body opens the window the serialization does not
-/// close. The fixture is `DesktopAuthorityFixture.swift`.
+/// Every body pins a local `SpaceTopology` (#4171). The fixture
+/// is `DesktopAuthorityFixture.swift`.
 @Suite("Main-display Desktop authority (#888)", .serialized)
 @MainActor
 struct DesktopAuthorityTests {

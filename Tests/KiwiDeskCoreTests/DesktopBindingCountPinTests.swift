@@ -10,8 +10,6 @@ import Testing
 /// and never follows a count learned later, the verb files one
 /// entry per count its profile knows, and the gate fires a pinned
 /// entry only at its own count.
-///
-/// `.serialized`: the topology overrides are process-global.
 @MainActor
 @Suite("Desktop binding count pin (#3644)", .serialized)
 struct DesktopBindingCountPinTests {

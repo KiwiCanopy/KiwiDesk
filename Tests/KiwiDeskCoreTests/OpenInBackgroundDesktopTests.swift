@@ -23,14 +23,14 @@ struct OpenInBackgroundDesktopTests {
         WMBridge.classResolverOverride = {
             bridge ? desktopVerbBridgeClasses[$0] : nil
         }
-        let made = F.makeCore()
-        made.0.desktopMemory.topology.pinnedSpaces = authorityTopology(
-            mainCurrent: 10,
-            secondaryCurrent: 20
-        )
-        made.0.desktopMemory.topology.pinnedActiveSpace = 10
-        pinTwoDisplays(made.0)
-        return made
+        return F.makeCore { core in
+            core.desktopMemory.topology.pinnedSpaces = authorityTopology(
+                mainCurrent: 10,
+                secondaryCurrent: 20
+            )
+            core.desktopMemory.topology.pinnedActiveSpace = 10
+            pinTwoDisplays(core)
+        }
     }
 
     private func teardown() {

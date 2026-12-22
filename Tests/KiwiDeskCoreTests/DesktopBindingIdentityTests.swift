@@ -12,8 +12,6 @@ import Testing
 /// every Desktop after it, and unplugging a screen appends the
 /// survivors at new numbers. The stamp rides in the Desktop's own
 /// record, so the record moves and the number does not.
-///
-/// `.serialized`: the topology overrides are process-global.
 @MainActor
 @Suite("Desktop binding identity (#1147)", .serialized)
 struct DesktopBindingIdentityTests {
