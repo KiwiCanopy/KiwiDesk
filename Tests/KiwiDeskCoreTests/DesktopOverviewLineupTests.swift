@@ -44,7 +44,7 @@ struct DesktopOverviewLineupTests {
         #expect(try lineup(desk, "Half").block == nil)
     }
 
-    @Test("a lineup that cannot show says why, at the press too")
+    @Test("one for another screen count is left out; a dead one says why")
     func blocks() throws {
         let desk = try LineupDesk.make()
         desk.define("Dead", ["6", "4"])
@@ -58,10 +58,12 @@ struct DesktopOverviewLineupTests {
             ).isSuccess
         )
         #expect(try lineup(desk, "Dead").block == .noSpace)
-        #expect(try lineup(desk, "Three").block == .screenCount(3))
-        #expect(try lineup(desk, "Three").spaces.isEmpty)
+        #expect(
+            desk.core.desktopOverview(on: nil).lineups.map(\.name)
+                == ["Project", "Mail", "Dead"]
+        )
         #expect(desk.core.overviewLineupBlock("Dead") == .noSpace)
-        #expect(desk.core.overviewLineupBlock("Three") == .screenCount(3))
+        #expect(desk.core.overviewLineupBlock("Three") == .noSpace)
         #expect(desk.core.overviewLineupBlock("Mail") == nil)
         #expect(desk.core.overviewLineupBlock("No such") == .noSpace)
     }

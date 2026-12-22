@@ -30,7 +30,6 @@ extension DesktopsText {
         _ block: DesktopOverview.LineupBlock
     ) -> String {
         switch block {
-        case .screenCount(let count): ProfileHeader.countHeader(count)
         case .noSpace:
             L("desktop_overview.lineup.no_space", "No Space to show")
         }

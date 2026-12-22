@@ -46,8 +46,6 @@ public struct DesktopOverview: Sendable, Equatable {
 
     /// Why a lineup cannot show.
     public enum LineupBlock: Sendable, Equatable {
-        /// It is for this many screens, and another count is connected.
-        case screenCount(Int)
         /// No Space of it is in its own area any more.
         case noSpace
     }

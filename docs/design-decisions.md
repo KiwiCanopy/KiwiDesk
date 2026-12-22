@@ -18957,7 +18957,10 @@ cursor on ⌘← ⌘→, taken only while a lineup can show. A step latches ⌘
 as an opener does, since ⌘↩ is Pick up and ↩ right after a step must
 show the lineup. The strip has no "+": it is where lineups are chosen,
 and a second place to make one would need naming and saving there too
-(#4234 owns making one).
+(#4234 owns making one). Lineups for another
+number of screens are left out rather than dimmed: nothing the user
+does on this desk could make one fit, while a dead one is fixed by
+moving a Space back.
 
 KiwiDesk keeps no Space set per Desktop (state-and-layout-spaces.md), so
 every Desktop of a screen lists that screen's live Spaces: a

@@ -139,7 +139,7 @@ struct DesktopsLineupKeysTests {
     func clicks() {
         let box = Box()
         let model = model(box)
-        model.clickLineup("Three")
+        model.clickLineup("Lost")
         #expect(box.actions.isEmpty)
         #expect(model.desktops?.state.strip == nil)
         model.clickLineup("Mail")
@@ -234,7 +234,7 @@ struct DesktopsLineupKeysTests {
         #expect(
             state.lineups.suffix(2).map { DesktopsText.spoken($0) }
                 == [
-                    "Lineups: Three, For 3 screens",
+                    "Lineups: Lost, No Space to show",
                     "Lineups: Gone, No Space to show",
                 ]
         )

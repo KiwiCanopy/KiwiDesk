@@ -21,7 +21,7 @@ struct DesktopsLineupStripTests {
                 isCurrent: current == "Work",
                 spaces: ["1", "5"]
             ),
-            Lineup(name: "Three", spaces: [], block: .screenCount(3)),
+            Lineup(name: "Lost", spaces: [], block: .noSpace),
             Lineup(
                 name: "Mail",
                 isCurrent: current == "Mail",
@@ -176,7 +176,7 @@ struct DesktopsLineupStripTests {
         let state = Self.state()
         #expect(
             state.lineups.map(\.name)
-                == ["Work", "Mail", "Play", "Three", "Gone"]
+                == ["Work", "Mail", "Play", "Lost", "Gone"]
         )
         #expect(
             state.lineups.map(state.number(of:)) == [1, 2, 3, nil, nil]

@@ -8852,10 +8852,10 @@ window no Space holds is listed under **Not in a Space yet**, which
 nothing can be moved into.
 
 Above the screens stand your [lineups](#define_lineup--delete_lineup),
-with a check on the one your screens show now. A lineup that cannot
-show comes last, dimmed, with the reason: `For 3 screens` where it is
-for another screen count, `No Space to show` where none of its Spaces
-is in its area any more. With no lineup there is no strip.
+with a check on the one your screens show now. Lineups for another
+number of screens are left out. One whose Spaces have all left their
+areas comes last, dimmed, with `No Space to show`. With no lineup for
+your screens there is no strip.
 
 - **⌘→** and **⌘←** select the next and the previous lineup, from the
   one shown now, and outline its Spaces below. **Return** shows it, as
