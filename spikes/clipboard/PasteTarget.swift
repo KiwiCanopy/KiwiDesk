@@ -16,6 +16,19 @@ final class Watcher: NSObject, NSTextViewDelegate {
 
 let app = NSApplication.shared
 app.setActivationPolicy(.regular)
+// ⌘V reaches a text view through the Edit menu's key equivalent.
+let menu = NSMenu()
+let editItem = NSMenuItem()
+menu.addItem(NSMenuItem())
+menu.addItem(editItem)
+let edit = NSMenu(title: "Edit")
+edit.addItem(
+    withTitle: "Paste",
+    action: #selector(NSText.paste(_:)),
+    keyEquivalent: "v"
+)
+editItem.submenu = edit
+app.mainMenu = menu
 let window = NSWindow(
     contentRect: NSRect(x: 400, y: 400, width: 420, height: 160),
     styleMask: [.titled, .closable],

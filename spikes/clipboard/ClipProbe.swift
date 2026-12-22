@@ -273,6 +273,20 @@ case "windows":
         log("window layer \(layer) owner \(owner) name \(name)")
     }
     exit(0)
+case "winid":
+    // Prints the window number of the pid's frontmost normal window.
+    let pid = Int(args.count > 1 ? args[1] : "") ?? -1
+    let list =
+        CGWindowListCopyWindowInfo(
+            [.optionOnScreenOnly],
+            kCGNullWindowID
+        ) as? [[String: Any]] ?? []
+    let match = list.first {
+        ($0[kCGWindowOwnerPID as String] as? Int) == pid
+            && ($0[kCGWindowLayer as String] as? Int) == 0
+    }
+    if let id = match?[kCGWindowNumber as String] as? Int { print(id) }
+    exit(0)
 case "title":
     // The focused window title of the pid in args[1], through AX.
     let pid = pid_t(args.count > 1 ? Int32(args[1]) ?? 0 : 0)
