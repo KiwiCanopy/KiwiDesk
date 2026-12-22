@@ -13,7 +13,7 @@ import Testing
 struct DesktopAuthorityTests {
     @Test("The active Desktop is the main display's current one")
     func mainAnswers() {
-        var topology = SpaceTopology()
+        var topology = SpaceTopology.pinnedOnly
         topology.pinnedMainUUID = "UUID-A"
         topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
@@ -37,10 +37,8 @@ struct DesktopAuthorityTests {
     func fallsBack() {
         // Main UUID absent from the snapshot (shared mode's
         // synthetic managed display, an unplugged screen): the
-        // global active space answers. It is pinned because that
-        // fallback reads it — unpinned, this fixture would reach
-        // the live WindowServer.
-        var topology = SpaceTopology()
+        // global active space answers.
+        var topology = SpaceTopology.pinnedOnly
         topology.pinnedMainUUID = "UUID-X"
         topology.pinnedActiveSpace = 20
         topology.pinnedSpaces = authorityTopology(
@@ -52,7 +50,7 @@ struct DesktopAuthorityTests {
 
     @Test("A fullscreen Desktop on the main display is nil")
     func fullscreenIsNil() {
-        var topology = SpaceTopology()
+        var topology = SpaceTopology.pinnedOnly
         topology.pinnedMainUUID = "UUID-A"
         topology.pinnedSpaces = [
             authoritySpace(10, display: "UUID-A"),
@@ -74,7 +72,7 @@ struct DesktopAuthorityTests {
     /// display switched.
     @Test("One snapshot carries the authority and every display")
     func snapshotIsOneReading() {
-        var topology = SpaceTopology()
+        var topology = SpaceTopology.pinnedOnly
         topology.pinnedMainUUID = "UUID-A"
         topology.pinnedSpaces = authorityTopology(
             mainCurrent: 11,
@@ -102,7 +100,7 @@ struct DesktopAuthorityTests {
         // SkyLight lists the SECONDARY display first, so the main
         // display's Desktops are 3 and 4 — the case a positional
         // answer would get wrong.
-        var topology = SpaceTopology()
+        var topology = SpaceTopology.pinnedOnly
         topology.pinnedMainUUID = "UUID-A"
         topology.pinnedSpaces = [
             authoritySpace(20, display: "UUID-B", current: true),
@@ -121,7 +119,7 @@ struct DesktopAuthorityTests {
     /// exactly the pre-#888 offer.
     @Test("An unnameable main display offers every Desktop")
     func unnameableMainOffersEverything() {
-        var topology = SpaceTopology()
+        var topology = SpaceTopology.pinnedOnly
         topology.pinnedMainUUID = "UUID-X"
         topology.pinnedActiveSpace = 10
         topology.pinnedSpaces = authorityTopology(
@@ -150,7 +148,7 @@ struct DesktopAuthorityTests {
     /// actually shifts the offered Desktops.
     @Test("A fullscreen space is not an offered Desktop")
     func fullscreenIsNotOffered() {
-        var topology = SpaceTopology()
+        var topology = SpaceTopology.pinnedOnly
         topology.pinnedMainUUID = "UUID-A"
         topology.pinnedSpaces = [
             authoritySpace(10, display: "UUID-A", current: true),
@@ -181,7 +179,7 @@ struct DesktopAuthorityTests {
     /// otherwise look right on every single-screen machine.
     @Test("Every user Desktop is bindable, not the main one's")
     func userDesktopsSpanEveryScreen() {
-        var topology = SpaceTopology()
+        var topology = SpaceTopology.pinnedOnly
         topology.pinnedMainUUID = "UUID-A"
         topology.pinnedSpaces = [
             authoritySpace(20, display: "UUID-B", current: true),
@@ -209,7 +207,7 @@ struct DesktopAuthorityTests {
     /// a shortcut offers.
     @Test("A fullscreen space is not a bindable Desktop")
     func fullscreenIsNotBindable() {
-        var topology = SpaceTopology()
+        var topology = SpaceTopology.pinnedOnly
         topology.pinnedMainUUID = "UUID-A"
         topology.pinnedSpaces = [
             authoritySpace(10, display: "UUID-A", current: true),
@@ -226,7 +224,7 @@ struct DesktopAuthorityTests {
     /// whatever holds focus.
     @Test("The user-space verdict answers per display")
     func verdictIsPerDisplay() {
-        var topology = SpaceTopology()
+        var topology = SpaceTopology.pinnedOnly
         topology.pinnedMainUUID = "UUID-A"
         topology.pinnedSpaces = [
             authoritySpace(

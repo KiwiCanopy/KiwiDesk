@@ -11,9 +11,9 @@ func pinDesktopReads(_ core: KiwiCore) {
     // Same class, sixth time (#1146): the compositor reads behind the
     // gone classifier, the away ledger, the heal stand-down and the
     // shelf stand-down's host Space (#2937) default LIVE. Pin "no
-    // compositor", and the Desktop reading to no reading unless a
-    // suite pins a topology on its core, whose unpinned reads stay
-    // live (`SpaceTopology.desktopSnapshot`).
+    // compositor", and a topology that answers its pins alone, so
+    // one a suite pins in part reads no host Desktop (#4216).
+    core.desktopMemory.topology = .pinnedOnly
     core.desktopMemory.readWindowSpace = { _ in .unavailable }
     core.desktopMemory.readWindowOwners = { [:] }
     core.desktopMemory.readOffShown = { _ in false }
@@ -34,17 +34,6 @@ func pinDesktopReads(_ core: KiwiCore) {
         return live
     }
     core.desktopMemory.readActiveSpaceIsUser = { true }
-    core.desktopMemory.readDesktops = { [unowned core] in
-        statesNoTopology(core)
-            ? DesktopSnapshot(
-                authority: nil,
-                mainUUID: nil,
-                mainCurrentSpace: nil,
-                currentSpaces: [:],
-                spaces: []
-            )
-            : core.desktopMemory.topology.desktopSnapshot()
-    }
     // The Displays arrangement (#2756): no screens to read, and a
     // write that never reaches the host's screens.
     core.tiler.readArrangement = { _ in [] }
@@ -90,13 +79,6 @@ func pinDesktopReads(_ core: KiwiCore) {
     // The host's keyboard layout picks the undo seed's key (#3599):
     // pinned to a US board, so a QWERTZ developer seeds `z` too.
     core.keyCodeTyping = { KeyCombo.keyCodes[$0] }
-}
-
-/// Whether a suite pins no topology on its core, so
-/// `pinDesktopReads` hands it no reading (#4171).
-@MainActor
-private func statesNoTopology(_ core: KiwiCore) -> Bool {
-    !core.desktopMemory.topology.isPinned
 }
 
 /// `pinDesktopReads`' per-process memo of each display's UUID.

@@ -398,7 +398,9 @@ bite large test PRs:
   probe its `PrivatePathContext`, never a process-wide override of
   any of them (#4055, #4056,
   #4156, #4171, `UseCurrentDrawingTests`; `SpaceReadSeamGuardTests`
-  ▸ `topologyKeepsNoGlobalPin`). The setting side holds
+  ▸ `topologyKeepsNoGlobalPin`). Build a `SpaceTopology` of your own
+  as `.pinnedOnly`, whose unpinned reads are empty: `SpaceTopology()`
+  reads the host (#4216, `TestTopologyHostGuardTests`). The setting side holds
   too: an async test clears every process-wide override Core
   declares that it set, before any `await` that follows the set —
   a `defer` runs too late — and a topology goes on its own core
@@ -952,7 +954,7 @@ state, so it cannot move a red between runs, and the two
 hold-glide fixtures pin it where it is armed.
 
 Deliberate residue a run does still touch, as audited
-2026-09-28 — a change adding a residue class extends and
+2026-12-22 — a change adding a residue class extends and
 re-dates this list in the same change set: throwaway AF_UNIX
 sockets under temp paths (`SocketTests`), real `CADisplayLink`s
 from animation-keyed suites, repo-script children drained by
@@ -974,13 +976,10 @@ reads (`CGSessionCopyCurrentDictionary`) per
 `WakeSessionPresenceWiringTests` run — one in the suite's
 `.enabled(if:)` trait and one through the seam it asserts on
 (#835), whose docstring owns why a session-less host SKIPs that
-suite rather than reds it; and, since #1146 (2026-09-03), one
-read-only `SLSCopyManagedDisplaySpaces` plist read per
-`.windowDestroyed` a core suite folds without pinning
-`desktopMemory.topology.pinnedSpaces` — the gone classifier's topology,
-which decides nothing on its own while `makeTestCore` pins the
-per-window read to "no compositor" (`DesktopCensusSeamTests` ▸
-`testCorePinsEveryDoor`); and, since #930 (2026-09-27), the
+suite rather than reds it; and, since #1889 (audited 2026-12-22),
+the read-only WindowServer reads `self_test` makes when
+`PrivatePathSelfTestTests` ▸ `dispatchesTheReport` runs the real
+report, Space topology included; and, since #930 (2026-09-27), the
 test process's own code signature, read once per process when
 the first core is built (`InPlaceRestartState.launchIdentity`:
 `SecCodeCopySelf` and its designated requirement), with

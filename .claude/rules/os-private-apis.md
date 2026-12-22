@@ -471,7 +471,9 @@ Every one of the following binds whoever touches them:
   test pins a topology on its own core, since a process-wide pin
   leaks into every suite that runs while it is held
   (`SpaceReadSeamGuardTests` ▸ `topologyHasOneDoor`,
-  `TestCoreSpaceReadPinTests` ▸ `topologyPinStaysOnItsCore`). A
+  `TestCoreSpaceReadPinTests` ▸ `topologyPinStaysOnItsCore`). Give
+  a new topology read the empty answer `pinnedOnly` gives the rest
+  (#4216, `TestTopologyHostGuardTests` ▸ `liveReadsAreGated`). A
   `NativeSpaces` helper deriving from the topology takes a `reading:
   SpaceTopology` and never reads the statics itself
   (`SpaceReadSeamGuardTests` ▸ `osReadsHaveRuledHomes`).

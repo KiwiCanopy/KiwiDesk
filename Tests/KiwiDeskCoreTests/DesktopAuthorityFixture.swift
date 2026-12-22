@@ -124,7 +124,7 @@ func authoritySnapshot(
         secondaryCurrent: secondaryCurrent
     )
     guard let core else {
-        var fixture = SpaceTopology()
+        var fixture = SpaceTopology.pinnedOnly
         fixture.pinnedMainUUID = authorityMainUUID
         fixture.pinnedSpaces = spaces
         return fixture.desktopSnapshot()
