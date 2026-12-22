@@ -1,4 +1,5 @@
 import AppKit
+import KiwiDeskCore
 import Sparkle
 
 /// "What's new in X" after an update (#1542 ruling ▸ After the
@@ -195,23 +196,51 @@ final class WhatsNewCoordinator {
         front(window)
     }
 
-    /// Home's "What's new" (#2308): an update offer on screen comes
-    /// forward, owed notes open as owed, an open window comes
-    /// forward; otherwise the cached feed opens at once on the
-    /// running version and the read refreshes the cache, or the
-    /// window waits on that read.
-    func browse() {
-        if frontsUpdateOffer() { return }
-        if waiting != nil { return show() }
-        if let window { return front(window) }
+    /// Home's "What's new" (#2308) and `open_whats_new` (#4185): an
+    /// update offer on screen comes forward, owed notes open as
+    /// owed; a named release, judged against the cached feed
+    /// alone, replaces Home's window, and nothing cached refuses
+    /// while the read a retry needs starts. Otherwise an open
+    /// window comes forward, or the cache opens on the running
+    /// version and the read refreshes it, or the window waits on it.
+    @discardableResult
+    func browse(at version: String? = nil) -> WhatsNewAnswer {
+        if frontsUpdateOffer() { return .opened(.updateOffer) }
+        if waiting != nil {
+            show()
+            return .opened(.owedNotes)
+        }
         let cached = WhatsNewReleases(
             items: record.cachedFeed,
             current: current
         )
-        if let cached { openBrowser(cached, next: record.cachedNext) }
+        var pick: WhatsNewReleases.Option?
+        if let version {
+            guard let cached else {
+                refreshCache(opens: false)
+                return .notesNotLoaded
+            }
+            guard let named = cached.release(named: version) else {
+                return .unknownVersion
+            }
+            pick = named
+            window?.finish()
+        }
+        if let window {
+            front(window)
+            return .opened(.release)
+        }
+        if let cached {
+            openBrowser(cached, next: record.cachedNext, at: pick)
+        }
+        refreshCache(opens: cached == nil)
+        return .opened(.release)
+    }
+
+    private func refreshCache(opens: Bool) {
         browseFetch?.cancel()
         browseFetch = Task { [weak self] in
-            await self?.refreshForBrowse(opens: cached == nil)
+            await self?.refreshForBrowse(opens: opens)
         }
     }
 
@@ -239,13 +268,14 @@ final class WhatsNewCoordinator {
 
     private func openBrowser(
         _ releases: WhatsNewReleases?,
-        next: NextOnMyList?
+        next: NextOnMyList?,
+        at pick: WhatsNewReleases.Option? = nil
     ) {
         let controller = WhatsNewWindowController(
             offer: UpdateOffer.unread(build: current, host: host),
             narration: nil,
             next: next?.current(at: now()),
-            menu: WhatsNewMenu(releases, owed: false),
+            menu: WhatsNewMenu(releases, owed: false, at: pick),
             showMe: spotlightShowMe
         ) { [weak self] in
             self?.browseClosed()

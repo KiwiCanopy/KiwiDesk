@@ -25,6 +25,10 @@ protocol AppUpdating: AnyObject {
     /// Later and the check reads the feed afresh (#3139).
     func checkForUpdates()
 
+    /// Brings an open update window forward, false when none is
+    /// open (#4185); an inert channel has none.
+    func frontOpenUpdateWindow() -> Bool
+
     /// Whether a scheduled update waits behind the gentle reminder
     /// (#1013) — the ONE home of that fact; consumers read it at
     /// render and never keep a copy.
@@ -170,6 +174,10 @@ final class SparkleUpdater: AppUpdating {
         // An open update window comes back instead (#1849).
         if driver.focusOpenWindow() { return }
         startOwnCheck()
+    }
+
+    func frontOpenUpdateWindow() -> Bool {
+        driver.focusOpenWindow()
     }
 
     private func startOwnCheck() {

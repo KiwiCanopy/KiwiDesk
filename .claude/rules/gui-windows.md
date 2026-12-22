@@ -207,6 +207,11 @@ because the row's action is `checkForUpdates`, and asking for a
 check is the Settings footer's (`UpdateReminderTests`,
 `UpdatesRowTests`).
 
+**The user's own check — the quick menu's row and
+`check_for_updates` alike — runs through `AppUpdating.userCheck`**,
+which reads the channel from the updater's state store (#4185,
+`UserUpdateCheckTests`).
+
 **Every update answer a user can meet is KiwiDesk's own window's
 — a user's check, the offer, "up to date" (#1542, #1849), a
 user's check that failed (#3903) — and the reminder DECISION
@@ -296,8 +301,10 @@ hold (`UpdateReminderReadNotStoredTests`, `SyncStoppedMarkTests`).
 
 **The support strip's "What's new" opens the same window on a
 click and answers nothing (#2308).** It goes through
-`WhatsNewCoordinator.browse()` alone, from the strip alone
-(`HomeSupportStripTests` ▸ `notesHaveOneDoor`): an update offer on screen comes forward
+`WhatsNewCoordinator.browse()` alone, from the strip alone, and
+`open_whats_new` through `browse(at:)` from the app delegate's hook
+alone, under the same rank (#4185, `HomeSupportStripTests` ▸
+`notesHaveOneDoor`, `WhatsNewVersionTests`): an update offer on screen comes forward
 instead and owed notes open as owed, through `show()`, which then
 replaces the browsing window — the coordinator holds ONE What's
 new window, so one trail and one owner. The browsing window never

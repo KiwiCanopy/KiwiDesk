@@ -673,6 +673,11 @@ closes it. See
 :::unreleased
 `open_settings` opens the Settings window and brings it to the
 front. See [open_settings](lua-reference.md#open_settings).
+
+`open_whats_new [version]` opens What's new on a release, and
+`check_for_updates` checks for updates as Settings does. See
+[open_whats_new](lua-reference.md#open_whats_new) and
+[check_for_updates](lua-reference.md#check_for_updates).
 :::
 
 `shortcut.list`, `shortcut.set <chord> <command> [argument…]` and

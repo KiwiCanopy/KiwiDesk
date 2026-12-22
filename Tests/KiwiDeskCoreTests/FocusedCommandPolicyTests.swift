@@ -78,6 +78,10 @@ struct FocusedCommandPolicyTests {
         "kiwihub.show_last_app",
         // Opens the Settings window, moving no window (#4184).
         "open_settings",
+        // Open What's New or check for updates, moving no window
+        // (#4185).
+        "open_whats_new",
+        "check_for_updates",
         // Reads KiwiVision's state, naming no window (#2103).
         "kiwivision.current",
         // The look library and the live look: no window is

@@ -34,9 +34,7 @@ extension StatusItemController {
 
     /// Triggers software update check via Sparkle updater.
     @objc func checkForUpdates(_ sender: NSMenuItem) {
-        guard updater.canCheckForUpdates else { return }
-        NSApp.activate()
-        updater.checkForUpdates()
+        _ = updater.userCheck()
     }
 
     /// "What's New in X…" while a login launch left it waiting

@@ -241,5 +241,17 @@ public struct UIBridgeHooks {
     /// focused screen, or closes it while it is up.
     public var onLookShowPicker: @MainActor () -> Void = {}
 
+    /// `open_whats_new [version]` (#4185): opens What's New on the
+    /// release named, or the running one. Unwired, it refuses.
+    public var onOpenWhatsNew: @MainActor (String?) -> WhatsNewAnswer = {
+        _ in .unavailable
+    }
+
+    /// `check_for_updates` (#4185): the menu's own check. Unwired,
+    /// it refuses.
+    public var onCheckForUpdates: @MainActor () -> UpdateCheckAnswer = {
+        .unavailable
+    }
+
     public init() {}
 }
