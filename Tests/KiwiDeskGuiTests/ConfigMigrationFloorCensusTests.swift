@@ -9,8 +9,10 @@ import Testing
 /// shape, the row whose format is the floor's value. A step whose
 /// bump was dropped then has no row to join, whether its floor
 /// sits past `currentFormat` or equal to an un-bumped one (#1020).
-/// A floor appended to a shipped row instead of a new one passes;
-/// that stays review's.
+/// A shape the bundle carries owes a `SetupBundle` row for each of
+/// its bumps past 1, joined by issue. Review's, since both pass: a
+/// floor appended to a shipped row, and a floor named for another
+/// shape whose row exists.
 ///
 /// Reads the `static let` floors of `ConfigMigration+*.swift` and
 /// the `MachineConfig.moves` table. A floor's shape is its name's
@@ -137,6 +139,23 @@ struct ConfigMigrationFloorCensusTests {
                 bump and name the floor there
                 """
             )
+        }
+    }
+
+    @Test("every carried shape's bump has a bundle row")
+    func carriedBumpsReachTheBundle() {
+        let bundled = Set(SetupBundle.history.compactMap(\.issue))
+        for shape in shapes where shape.suffix != "BundleFormat" {
+            for row in shape.history where row.format > 1 {
+                guard let issue = row.issue else { continue }
+                #expect(
+                    bundled.contains(issue),
+                    """
+                    \(shape.suffix) \(row.format): #\(issue) has \
+                    no bundle row
+                    """
+                )
+            }
         }
     }
 

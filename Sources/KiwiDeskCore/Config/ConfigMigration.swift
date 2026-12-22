@@ -20,11 +20,11 @@ public enum ConfigMigration {
     /// Ordered migrations, oldest first; each step takes the bytes
     /// as they stand after the previous one. **A step added here is
     /// not yet a step that RUNS**: `needsMigration` short-circuits
-    /// on the format stamp, so a step owes a `currentFormat` bump
-    /// on EVERY shape it must reach — without one it is dead on
+    /// on the format stamp, so a step owes a `history` row on
+    /// EVERY shape it must reach — without one it is dead on
     /// arrival, silently, on exactly the files it exists to rescue
-    /// (#1020, `ScrollDurationMigrationTests`). A named floor past
-    /// its shape's format reds `ConfigMigrationFloorCensusTests`.
+    /// (#1020, `ScrollDurationMigrationTests`). A named floor with
+    /// no row at its value reds `ConfigMigrationFloorCensusTests`.
     private static let steps: [@Sendable (Data) -> Data?] = [
         migratingLegacyPalettesArray,
         migratingRetiredScrollSpeed,

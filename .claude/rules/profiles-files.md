@@ -1,6 +1,9 @@
 ---
 paths:
-  - "Sources/KiwiDeskCore/Config/SetupBundle.swift"
+  - "Sources/KiwiDeskCore/Config/SetupBundle*.swift"
+  - "Sources/KiwiDeskCore/Config/FormatBump.swift"
+  - "Sources/KiwiDeskCore/Profiles/Profile+Format.swift"
+  - "Sources/KiwiDeskCore/Appearance/PaletteDocument.swift"
   - "Sources/KiwiDeskCore/Config/Machine*.swift"
   - "Sources/KiwiDeskCore/Config/NewerFormatOnDisk.swift"
   - "Sources/KiwiDeskCore/Config/CorruptFile.swift"
@@ -145,11 +148,13 @@ nothing about the bump (`ScrollDurationMigrationTests` ▸
 `FormatBump` per format, naming its issue and the floors it
 introduced, and `currentFormat` is its last row. A refused or
 withdrawn bump keeps its row with no floors.
-`ConfigMigrationFloorCensusTests` holds the formats contiguous
-and joins every floor to the one row at its value, so a step
-whose bump was dropped has no row to join; a floor appended to
-a shipped row instead of a new one passes, and is review's. It
-reads a floor's shape from its name, so a `static let` floor in
+A new step's floor takes a new row, never a row a release
+shipped, and a floor is named for the shape it guards.
+`ConfigMigrationFloorCensusTests` holds the formats contiguous,
+joins every floor to the one row at its value, and holds every
+carried shape's issue to a `SetupBundle` row; it cannot tell a
+shipped row from a new one, nor a floor named for the wrong
+shape. It reads a floor's shape from its name, so a `static let` floor in
 a `ConfigMigration+` file ends in `BundleFormat`, `GuiFormat`,
 `LookFormat`, `PaletteFormat` or `ProfileFormat`
 and is an integer literal; a floor kept in a table owes that
