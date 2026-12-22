@@ -157,20 +157,21 @@ struct UpdateUpToDateTests {
         )
         // Sparkle brings nothing forward for a no-update session,
         // so the click asks the driver before Sparkle.
-        // The live updater's `checkForUpdates` body alone: from its
-        // declaration to the helper after it.
+        // The bring-forward is the shared order's `front`, which
+        // runs before its `start` (`UserUpdateCheckTests` ▸
+        // `stepsInOrder`); the live check's steps body alone.
         let after = try #require(
-            source.components(separatedBy: "func checkForUpdates() {")
+            source.components(separatedBy: "private func checkSteps(")
                 .dropFirst().first
         )
         let body = try #require(
             after.components(separatedBy: "func startOwnCheck()").first
+        ).split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        #expect(
+            body.contains(
+                "front: driver.focusOpenWindow, start: startOwnCheck )"
+            )
         )
-        let focus = try #require(
-            body.range(of: "if driver.focusOpenWindow() { return }")
-        )
-        let check = try #require(body.range(of: "startOwnCheck()"))
-        #expect(focus.lowerBound < check.lowerBound)
         #expect(
             source.contains(
                 "if updater.canCheckForUpdates, !updater.sessionInProgress {"

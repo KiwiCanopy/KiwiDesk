@@ -27,7 +27,8 @@ enum UpdateCheckSteps {
         front: () -> Bool,
         start: () -> Void
     ) -> UpdateCheckAnswer {
-        // A busy channel shows nothing new, so it takes no focus.
+        // A busy channel opens no new window, so it skips the
+        // activation; a fronted window activates itself.
         guard canStart else { return front() ? .fronted : .busy }
         activate()
         if dropParked() { return .started }
