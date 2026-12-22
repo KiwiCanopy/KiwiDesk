@@ -98,7 +98,7 @@ struct UserUpdateCheckTests {
     func busyFrontsOrRefuses() {
         let none = Steps()
         #expect(none.run(canStart: false) == .busy)
-        #expect(none.log == ["activate", "front"])
+        #expect(none.log == ["front"])
         let open = Steps()
         open.window = true
         #expect(open.run(canStart: false) == .fronted)
@@ -117,7 +117,13 @@ struct UserUpdateCheckTests {
         let menu = try source(
             "Sources/KiwiDesk/StatusItemController+Updates.swift"
         )
-        #expect(menu.contains("_ = updater.userCheck()"))
+        // Whole bodies: a contained call could sit behind a branch.
+        #expect(
+            menu.contains(
+                "func checkForUpdates(_ sender: NSMenuItem) { "
+                    + "_ = updater.userCheck() }"
+            )
+        )
         #expect(!menu.contains("updater.checkForUpdates()"))
         let app = try source("Sources/KiwiDesk/AppDelegate.swift")
         #expect(
@@ -131,6 +137,17 @@ struct UserUpdateCheckTests {
         )
         // Sparkle's own check and the user's share one order.
         let sparkle = try source("Sources/KiwiDesk/Updates/AppUpdater.swift")
-        #expect(sparkle.components(separatedBy: "checkSteps(").count == 4)
+        #expect(
+            sparkle.contains(
+                "func checkForUpdates() { "
+                    + "_ = checkSteps(canStart: true, activate: {}) }"
+            )
+        )
+        #expect(
+            sparkle.contains(
+                "-> UpdateCheckAnswer { checkSteps("
+                    + "canStart: canCheckForUpdates, activate: activate) }"
+            )
+        )
     }
 }

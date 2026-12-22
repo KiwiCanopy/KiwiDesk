@@ -9060,9 +9060,8 @@ end)
 
 **Expects:** nothing.
 
-**Does:** checks for updates as **Check for updates** in Settings
-does: the update window opens with what it found, or says
-KiwiDesk is up to date. Installing stays in that window. With a
+**Does:** checks for updates: the update window opens with what
+it found, or says KiwiDesk is up to date. Installing stays in that window. With a
 check already running, an open update window comes forward, and
 with none open the call fails. A copy Nix or another package
 manager updates fails, naming that manager, and so does a copy

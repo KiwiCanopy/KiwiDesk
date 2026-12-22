@@ -228,8 +228,8 @@ extension APIReference {
             .text("version", optional: true)
         ),
         "check_for_updates": APIRecord(
-            "Checks for updates as Settings does; installing stays in "
-                + "the update window."
+            "Checks for updates; installing stays in the update "
+                + "window."
         ),
         "prepare_restart": APIRecord(
             "Makes the next stop an in-place restart if the service "

@@ -48,7 +48,7 @@ extension KiwiCore {
             )
         case .notesNotLoaded:
             return .fail(
-                "no release notes for the running version are loaded; "
+                "no release notes are loaded yet; "
                     + "they are being read now, so try again once they arrive"
             )
         case .unavailable:
