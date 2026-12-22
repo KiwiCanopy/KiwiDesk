@@ -215,13 +215,7 @@ extension TilingEngine {
         latestWins: Bool = false
     ) -> Bool {
         applier.sizeLedRuns[id] = run
-        // Every engine frame retires the open size ask (#1694);
-        // the layout loop re-opens one with `recordAsk` right
-        // after its own `applyFrame`, so only a LAYOUT frame is
-        // ever asked.
-        boundLearner.supersedeAsk(id)
-        placements.stamp(id, target: target)
-        motionGate.frameWritten(id)
+        noteWrite(id, target)
         // Reduce Motion takes the instant set, whose EUI hold the
         // engine's no-animation write lacks (#2187).
         if animated, !animation.reduceMotion(),
@@ -246,7 +240,7 @@ extension TilingEngine {
             applier.sizeLedRuns[id] = run  // cancel ended it
             // A parked corner may lie on a neighbour: no resend on
             // a park or an unpark, so a switch moves each window once.
-            setFrame(
+            writeInstant(
                 id,
                 target,
                 resend: !looksStashed(current) && !looksStashed(target)
@@ -273,9 +267,36 @@ extension TilingEngine {
         resend: Bool = false,
         latestWins: Bool = false
     ) {
-        boundLearner.supersedeAsk(id)  // as `applyFrame`, #1694
-        placements.stamp(id, target: frame)
+        noteWrite(id, frame)
+        writeInstant(
+            id,
+            frame,
+            setSize: setSize,
+            resend: resend,
+            latestWins: latestWins
+        )
+    }
+
+    /// What every engine frame write records, once per write: it
+    /// retires the open size ask — the layout loop re-opens one
+    /// with `recordAsk` after its own `applyFrame`, so only a LAYOUT
+    /// frame is ever asked (#1694) — stamps the placement and tells
+    /// the motion gate.
+    private func noteWrite(_ id: WindowID, _ target: CGRect) {
+        boundLearner.supersedeAsk(id)
+        placements.stamp(id, target: target)
         motionGate.frameWritten(id)
+    }
+
+    /// The instant set alone, for a caller that already noted the
+    /// write.
+    private func writeInstant(
+        _ id: WindowID,
+        _ frame: CGRect,
+        setSize: Bool = true,
+        resend: Bool = false,
+        latestWins: Bool = false
+    ) {
         applier.applyInstant(
             id,
             frame,
