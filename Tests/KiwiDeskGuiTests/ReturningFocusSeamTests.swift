@@ -74,7 +74,7 @@ struct ReturningFocusSeamTests {
         // The precedence: a standing follow (#1007) is read once,
         // where the return decides whether to owe.
         ("followFocus.owed(", memoryFile),
-        ("state.returningFocus =", "KiwiCore+Events.swift"),
+        ("state.returningFocus =", "KiwiCore+ArrivalStage.swift"),
         ("payReturningFocus(arrived:", "KiwiCore+Events.swift"),
         // The carried sticky debt (#1564): filed at the handler's
         // DEPARTURE from report-time memory, owed after the
@@ -145,7 +145,7 @@ struct ReturningFocusSeamTests {
         #expect(
             sites.count == 3
                 && files == [
-                    "KiwiCore+Events.swift",
+                    "KiwiCore+ArrivalStage.swift",
                     // The settle moved here when
                     // `KiwiCore+Desktops.swift` hit the §2.1
                     // ceiling (#1230); same reader, same

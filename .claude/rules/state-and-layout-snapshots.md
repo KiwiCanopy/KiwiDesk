@@ -22,6 +22,7 @@ paths:
   - "Sources/KiwiDeskCore/State/StateCoordinator+SpaceMemory.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+WindowCreated.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Events.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+ArrivalStage.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+GoneReason.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+AwayBootSeed.swift"
 ---

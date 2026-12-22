@@ -42,6 +42,7 @@ paths:
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+HeldSpaceBoot*.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+ShownDesktop*.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+StickyReturnFocus*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+ArrivalStage.swift"
 ---
 
 # Departed and away windows

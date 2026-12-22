@@ -20,7 +20,8 @@ import Testing
 /// than an injected seam — the #531 lesson, one level up.
 ///
 /// Three things are pinned, and the ORDER is one of them: the
-/// write must precede `state.apply(event)`, because the fold
+/// write, staged in `stageArrival` (#4017), must precede
+/// `state.apply(event)`, because the fold
 /// consumes the value while folding that same event. A write
 /// moved below the apply compiles, keeps every unit test green,
 /// and re-homes the NEXT arrival by the previous one's screen.
@@ -36,11 +37,9 @@ import Testing
 /// is the real failure mode.
 @Suite("Arrival display wiring (#1010)")
 struct ArrivalDisplayWiringTests {
-    private func eventsSource() throws -> String {
+    private func source(_ file: String) throws -> String {
         let url = SourceScan.repoRoot(from: #filePath)
-            .appendingPathComponent(
-                "Sources/KiwiDeskCore/App/KiwiCore+Events.swift"
-            )
+            .appendingPathComponent("Sources/KiwiDeskCore/App/\(file)")
         let text = SourceScan.stripComments(
             try String(contentsOf: url, encoding: .utf8)
         )
@@ -51,25 +50,18 @@ struct ArrivalDisplayWiringTests {
         return text
     }
 
-    /// The prologue arm that mirrors per-arrival inputs in,
-    /// bounded by the statement that follows it in `handle`.
-    private func createdArm(in text: String) throws -> Substring {
-        let open = try #require(
-            text.range(of: "if case .windowCreated(let window)")
+    /// The staging that mirrors per-arrival inputs in.
+    private func stage() throws -> String {
+        try SourceScan.functionBody(
+            of: "stageArrival",
+            in: "KiwiCore+ArrivalStage.swift",
+            under: "App"
         )
-        let close = try #require(
-            text.range(
-                of: "let preEventFrame",
-                range: open.upperBound..<text.endIndex
-            )
-        )
-        return text[open.upperBound..<close.lowerBound]
     }
 
-    @Test("the arrival's screen is resolved in the created arm")
+    @Test("the arrival's screen is resolved in the staging")
     func theArmWritesTheDisplay() throws {
-        let text = try eventsSource()
-        let arm = try createdArm(in: text)
+        let arm = try stage()
         #expect(arm.contains("state.arrivalDisplay ="))
         // Through the seam that owns the AX/AppKit y-flip, and
         // off the ARRIVING window's frame through the one door that
@@ -81,24 +73,33 @@ struct ArrivalDisplayWiringTests {
         #expect(arm.contains("let arrival = arrivalFrame(of: window)"))
         #expect(arm.contains("TilingEngine.screen(containing: arrival)"))
         #expect(arm.contains("areaPlacement(holding: arrival)"))
-        #expect(String(arm).occurrences(of: "arrivalFrame(of:") == 1)
+        #expect(arm.occurrences(of: "arrivalFrame(of:") == 1)
     }
 
-    @Test("nothing else in the file writes the seam")
+    @Test("nothing else in the files writes the seam")
     func theWriteIsSingle() throws {
-        let text = try eventsSource()
-        #expect(text.occurrences(of: "state.arrivalDisplay =") == 1)
+        let stage = try source("KiwiCore+ArrivalStage.swift")
+        let events = try source("KiwiCore+Events.swift")
+        #expect(stage.occurrences(of: "state.arrivalDisplay =") == 1)
+        #expect(events.occurrences(of: "state.arrivalDisplay =") == 0)
     }
 
-    @Test("the write precedes the fold that consumes it")
+    /// The staging runs in `handle`'s created arm, ahead of the
+    /// fold that consumes it, and nowhere else.
+    @Test("the staging precedes the fold that consumes it")
     func theWritePrecedesTheApply() throws {
-        let text = try eventsSource()
-        let write = try #require(
-            text.range(of: "state.arrivalDisplay =")
+        let text = try source("KiwiCore+Events.swift")
+        #expect(text.occurrences(of: "stageArrival(for:") == 1)
+        let flat = text.filter { !$0.isWhitespace }
+        let call = try #require(
+            flat.range(
+                of: "ifcase.windowCreated(letwindow)=event{"
+                    + "stageArrival(for:window)}"
+            )
         )
         let apply = try #require(
-            text.range(of: "let effects = state.apply(event)")
+            flat.range(of: "leteffects=state.apply(event)")
         )
-        #expect(write.upperBound < apply.lowerBound)
+        #expect(call.upperBound < apply.lowerBound)
     }
 }
