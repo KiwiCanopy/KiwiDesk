@@ -14,6 +14,9 @@ import Testing
 struct StickyVisitorReturnTests {
     private let sticky = WindowID(1)
     private let other = WindowID(2)
+    /// Keeps "1" from being empty: a return into a Space with no
+    /// focus takes it at the fold, and no debt would be measured.
+    private let resident = WindowID(9)
 
     private func makeCore() -> KiwiCore {
         let core = makeAuthorityCore()
@@ -33,7 +36,7 @@ struct StickyVisitorReturnTests {
             core.state.workspaces.assign(space, to: DisplayID(1))
         }
         core.state.workspaces.activate(SpaceID("1"))
-        for id in [other, sticky] {
+        for id in [resident, other, sticky] {
             core.state.apply(.windowCreated(window(id)))
         }
         core.state.setSticky(sticky, .global)
@@ -43,6 +46,7 @@ struct StickyVisitorReturnTests {
             "UUID-A": 10, "UUID-B": 20,
         ]
         core.state.workspaces.add(other, to: SpaceID("2"))
+        core.state.workspaces.focus(resident, in: SpaceID("1"))
         core.state.workspaces.activate(SpaceID("2"))
         core.handle(.windowFocused(other))
         core.handle(.windowFocused(sticky))

@@ -33,8 +33,12 @@ struct DesktopMemoryStoreParityTests {
 
     @Test("every window-keyed store is in the register")
     func registerIsTheReflectedRoster() {
+        // `StickyReturn` names its window inside, where the type
+        // of the store does not show it.
         let roster = Set(
-            storeRoster(of: DesktopMemory(), naming: "WindowID").keys
+            ["WindowID", "StickyReturn"].flatMap {
+                storeRoster(of: DesktopMemory(), naming: $0).keys
+            }
         )
         #expect(
             roster.subtracting(Self.exempt.keys) == Self.register

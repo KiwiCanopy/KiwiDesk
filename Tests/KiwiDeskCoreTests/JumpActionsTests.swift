@@ -142,6 +142,7 @@ struct JumpActionsTests {
     @Test("a pocketed window on an away Desktop is reached")
     func jumpReachesAwayPocketed() {
         let core = makeCore()
+        WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
         defer { teardown() }
         track(core, 7, in: "2")
         core.state.markPocketWindow(WindowID(7))
