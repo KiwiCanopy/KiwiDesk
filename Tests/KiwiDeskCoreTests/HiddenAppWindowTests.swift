@@ -15,8 +15,8 @@ import Testing
 /// until the app quit. Minimize never had the bug because it is
 /// the one case that flips `AXMinimized`.
 ///
-/// One obligation in `.claude/rules/accessibility.md`'s hidden
-/// bullet is deliberately NOT discriminated here: the refusal
+/// One obligation in `.claude/rules/accessibility-hidden-apps.md`
+/// is deliberately NOT discriminated here: the refusal
 /// inside `track`. Its door is an app opening a window while
 /// hidden, and with a fabricated AX element `track` returns at
 /// its role check whatever the refusal does — so an assertion

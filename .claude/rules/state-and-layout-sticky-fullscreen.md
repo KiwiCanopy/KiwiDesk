@@ -64,7 +64,7 @@ family's shared rules and its index.
   a site that merely marks the visible focused window sticky owes no
   refresh, since a carry onto the Desktop it is on moves nothing. And a
   carried window's vanish at the switch is the event loop's to distrust,
-  not this machine's ([accessibility.md](accessibility.md), the carried
+  not this machine's ([accessibility-removals.md](accessibility-removals.md), the carried
   arm) — what this machine owes that arm is the in-flight stamp,
   written by this file alone (`StickyReachDispatchSeamTests` ▸
   `ledgerHasOneWriterFile`): per dispatched move, and from
@@ -77,7 +77,7 @@ family's shared rules and its index.
   the handler last filed for a display that now shows another, so
   the destroy that precedes the handler defers and the handler
   finds the window to carry (#1215, `ReachAwaitsCarrySeamTests`;
-  the arm itself is accessibility.md's).
+  the arm itself is accessibility-removals.md's).
   `StickyReachCarryTests` drives the handler, the settle and the
   verdicts through the fake bridge; `StickyReachOverrideTests` the pin.
   **The carried set, `stickyReachCarried`, also holds the pocket

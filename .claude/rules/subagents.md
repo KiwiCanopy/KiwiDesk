@@ -179,8 +179,10 @@ one links this section rather than restating it.
 - **Keep the heavy command words out of its shell lines.**
   `scripts/gate-hook` queues any `swift build` or `swift test` that
   follows a shell separator, a separator inside quotes included, so
-  a search that chains one stalls behind the gate slot. The hook's
-  header states that trade.
+  a search that chains one stalls behind the gate slot, unless the
+  line is only commands on the hook's text-only list, joined by
+  `&&`, `||`, `;` or a pipe, with no substitution. `ONLY_TEXT` in
+  the hook states that trade.
 - **Use the system path for listings** (`/bin/ls`, `test -e`): a
   developer's shell may alias `ls` to a tool with other flags.
 - **Name what is out of scope** — paths still in flight, findings

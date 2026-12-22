@@ -49,7 +49,7 @@ flowchart TD
 1. **`Events` / `AX`** — an `AXObserver` callback (window created,
    destroyed, moved, focused) or an event listener fires. AX
    callbacks arrive on the run loop of the thread that registered
-   them, and observer registration stays on the main thread (`accessibility.md`).
+   them, and observer registration stays on the main thread (`accessibility-observers.md`).
    A notification names its window from the tracked element map
    before asking the app (#1084), and every read of that element
    — the frame behind a move/resize, the liveness frame behind a
@@ -325,7 +325,7 @@ flowchart TD
    apps never enter it. Among the admitted, one
    `CGWindowListCopyWindowInfo` snapshot decides which apps get the
    AX window query and warmup at attach; the rest keep their
-   observer and are warmed by a later reconcile (`accessibility.md`, the #662
+   observer and are warmed by a later reconcile (`accessibility-boot-scan.md`, the #662
    promise).
 3. **chunks** — each chunk attaches apps until its budget is
    spent, then hands the run loop back, so the menu answers at any
