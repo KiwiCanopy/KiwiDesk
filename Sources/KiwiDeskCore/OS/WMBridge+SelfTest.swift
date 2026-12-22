@@ -42,7 +42,7 @@ extension WMBridge {
             )
         case .spaceCopyName, .spaceCopyValues:
             // Liveness only: the bridge is these values' one reader.
-            guard let active = NativeSpaces.activeSpaceID() else {
+            guard let active = context.activeSpace() else {
                 return .inconclusive("no active Space to read")
             }
             return operation == .spaceCopyName

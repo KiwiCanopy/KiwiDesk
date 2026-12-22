@@ -42,7 +42,6 @@ struct DesktopBindingDraftTests {
 
     private func reset() {
         NativeSpaces.spacesOverride = nil
-        NativeSpaces.activeSpaceIDOverride = nil
     }
 
     private func pin(_ core: KiwiCore) {
@@ -55,7 +54,7 @@ struct DesktopBindingDraftTests {
             )
         ]
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
-        NativeSpaces.activeSpaceIDOverride = 10
+        core.desktopMemory.topology.pinnedActiveSpace = 10
     }
 
     /// A label Core refreshed (a rename on another Mac, #2324) is a

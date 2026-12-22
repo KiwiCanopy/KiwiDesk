@@ -38,9 +38,9 @@ struct DesktopFocusPaymentTests {
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 10
         WMBridge.classResolverOverride = { _ in nil }
         let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         core.desktopMemory.readActiveSpaceIsUser = { true }
         core.desktopMemory.readWindowSpace = { _ in .hosted(10) }
@@ -83,7 +83,7 @@ struct DesktopFocusPaymentTests {
             mainCurrent: space,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = space
+        core.desktopMemory.topology.pinnedActiveSpace = space
         core.handle(.desktopChanged)
     }
 
@@ -109,7 +109,7 @@ struct DesktopFocusPaymentTests {
                 mainCurrent: 11,
                 secondaryCurrent: 20
             )
-            NativeSpaces.activeSpaceIDOverride = 11
+            core.desktopMemory.topology.pinnedActiveSpace = 11
             destroyAll(core)
             core.handle(.desktopChanged)
         } else {
@@ -146,7 +146,7 @@ struct DesktopFocusPaymentTests {
             secondaryCurrent: 20
         )
         // The user's focus sits on the secondary screen.
-        NativeSpaces.activeSpaceIDOverride = 20
+        core.desktopMemory.topology.pinnedActiveSpace = 20
         core.handle(.desktopChanged)
         #expect(core.desktopMemory.returnFocus.owed() == focused)
     }

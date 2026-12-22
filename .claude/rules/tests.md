@@ -394,8 +394,9 @@ bite large test PRs:
   verdict that is `desktopMemory.userSpaceVerdict`, for the active
   Space's `desktopMemory.readActiveSpaceIsUser`, for a display's
   UUID `desktopMemory.readDisplayUUID`, for a display's current
-  Space `desktopMemory.topology.pinnedCurrentSpace`, and for the
-  main display's UUID `desktopMemory.topology.pinnedMainUUID`,
+  Space `desktopMemory.topology.pinnedCurrentSpace`, for the main
+  display's UUID `desktopMemory.topology.pinnedMainUUID`, and for
+  the active Space itself `desktopMemory.topology.pinnedActiveSpace`,
   never a process-wide override of any of them (#4055, #4056,
   #4156, #4171, `UseCurrentDrawingTests`). The setting side holds
   too: an async test clears every process-wide override Core

@@ -147,7 +147,6 @@ struct CommandDispatchReachTests {
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 10
     }
 
     private func unpin() {
@@ -160,6 +159,7 @@ struct CommandDispatchReachTests {
         pinMachine()
         defer { unpin() }
         let core = makeTestCore()
+        core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         let names = APIReference.dispatchable.filter {
             !Self.exempt.contains($0)
@@ -242,6 +242,7 @@ struct CommandDispatchReachTests {
         pinMachine()
         defer { unpin() }
         let core = makeTestCore()
+        core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         let probes = [
             "no_such_verb",

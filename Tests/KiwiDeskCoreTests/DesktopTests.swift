@@ -206,12 +206,11 @@ struct DesktopBindingTests {
             )
         }
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
-        NativeSpaces.activeSpaceIDOverride = 11
+        core.desktopMemory.topology.pinnedActiveSpace = 11
     }
 
     private func resetDesktops() {
         NativeSpaces.spacesOverride = nil
-        NativeSpaces.activeSpaceIDOverride = nil
     }
 
     @Test("bind_profile_to_desktop records the binding")
