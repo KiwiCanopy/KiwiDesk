@@ -6,7 +6,7 @@ import Testing
 @testable import KiwiDesk
 
 /// `open_whats_new [version]` (#4185): the coordinator's
-/// `browse(at:)` keeps Home's rank — an update offer, then owed
+/// `browse(at:)` keeps the support strip's rank — an update offer, then owed
 /// notes — and judges a named release against the cached feed
 /// alone, through the release menu's own list.
 @MainActor
@@ -69,8 +69,8 @@ struct WhatsNewVersionTests {
         #expect(coordinator.browse(at: "9999.1.0") == .opened(.release))
     }
 
-    @Test("A named call leaves a Home click's read to open its window")
-    func homeReadSurvives() async throws {
+    @Test("A named call leaves a strip click's read to open its window")
+    func stripReadSurvives() async throws {
         let (coordinator, _, log) = try Self.coordinator(
             feed: WhatsNewFixture.items(["9999.2.0", "9999.1.0"])
         )
@@ -82,8 +82,8 @@ struct WhatsNewVersionTests {
         #expect(log.shown.count == 1)
     }
 
-    @Test("A named release replaces Home's window on another")
-    func replacesHome() async throws {
+    @Test("A named release replaces the browsing window on another")
+    func replacesBrowsing() async throws {
         let (coordinator, record, log) = try Self.coordinator(feed: nil)
         record.cacheFeed(WhatsNewFixture.items(["9999.2.0", "9999.1.0"]))
         coordinator.browse()

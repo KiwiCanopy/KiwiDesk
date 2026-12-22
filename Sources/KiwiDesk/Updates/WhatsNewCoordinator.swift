@@ -198,11 +198,11 @@ final class WhatsNewCoordinator {
         front(window)
     }
 
-    /// Home's "What's new" (#2308) and `open_whats_new` (#4185): an
-    /// update offer on screen comes forward, owed notes open as
-    /// owed; a named release, judged against the cached feed
-    /// alone, replaces Home's window, and nothing cached refuses
-    /// while the read a retry needs starts. Otherwise an open
+    /// The support strip's "What's new" (#2308) and `open_whats_new`
+    /// (#4185): an update offer on screen comes forward, owed notes
+    /// open as owed; a named release, judged against the cached
+    /// feed alone, replaces the browsing window, and nothing cached
+    /// refuses while the read a retry needs starts. Otherwise an open
     /// window comes forward, or the cache opens on the running
     /// version and the read refreshes it, or the window waits on it.
     @discardableResult
@@ -240,7 +240,7 @@ final class WhatsNewCoordinator {
     }
 
     /// A read that only warms the cache leaves one in flight alone,
-    /// so a Home click's read still opens its window (#4185).
+    /// so a strip click's read still opens its window (#4185).
     private func refreshCache(opens: Bool) {
         if !opens, browseReads > 0 { return }
         browseFetch?.cancel()
