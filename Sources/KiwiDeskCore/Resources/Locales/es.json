@@ -1119,7 +1119,7 @@
   "keybinding.next_layout": "Cambiar al diseño siguiente",
   "keybinding.open_settings": "Abrir Ajustes",
   "keybinding.pocket": "Meter en el Pocket o sacar",
-  "keybinding.pocket.help": "Mete tu ventana Pocket en el Pocket estés donde estés, o la saca como ventana flotante en la pantalla en la que trabajas. Si aún no hay ninguna ventana Pocket, convierte la ventana enfocada en tu ventana Pocket y la mete en el Pocket.",
+  "keybinding.pocket.help": "Mete tu ventana Pocket en el Pocket o la saca como ventana flotante en la pantalla en la que trabajas. Si no hay ninguna ventana Pocket en este Escritorio, convierte la ventana enfocada en tu ventana Pocket y la mete en el Pocket.",
   "keybinding.pocket_list": "Abrir o cerrar la lista del Pocket",
   "keybinding.pocket_list.help": "Abre la lista del Pocket sin mover ninguna barra, para elegir una ventana con el teclado: las teclas de flecha mueven la selección, Retorno saca la ventana y Escape cierra.",
   "keybinding.pocket_window": "Alternar Pocket",

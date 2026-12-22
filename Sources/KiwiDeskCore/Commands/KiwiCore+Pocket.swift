@@ -10,11 +10,13 @@ extension KiwiCore {
     func pocketCommand() -> CommandResponse {
         // A press that emptied the pocket ends there: a filled one
         // passed the #292 preflight, so it never acts on the focus.
-        if emptyPocketIfGone() {
-            updatePocketPlate()
-            if shownGeneralPocket.isEmpty { return .ok() }
-        }
+        let emptied = emptyPocketIfGone()
+        if emptied { updatePocketPlate() }
         let away = awayPocketWindows()
+        let noneHere = state.generalPocket.allSatisfy {
+            away.contains($0.window)
+        }
+        if emptied, noneHere { return .ok() }
         // Putting back first: the out window used last (#2678).
         if let id = state.pocketPutBackNext(
             focused: focusedWindowID,
@@ -29,7 +31,7 @@ extension KiwiCore {
         }
         // Out with its app hidden: the unhide brings it back. Only
         // a pocket with no window on a shown Desktop marks the focus.
-        guard shownGeneralPocket.isEmpty else {
+        guard noneHere else {
             return .fail(Self.pocketAppHidden)
         }
         guard let id = focusedWindowID else {

@@ -8014,10 +8014,11 @@ A pocket window stays on its macOS Desktop, in the pocket or out.
 `pocket` steps past the ones on a Desktop you are not on, and with
 none on this Desktop it marks and pockets the focused window.
 `pocket` or [`focus_window`](#focus_window) naming one in the pocket
-of another Desktop does not bring it over. Out of the pocket,
-[`sticky.set_desktop_reach`](#stickyset_desktop_reach) and
-[`move_to_desktop`](#move_to_desktop) work on it as on any window
-sticky everywhere; in the pocket both leave it where it is.
+of another Desktop does not bring it over, and
+[`sticky.set_desktop_reach`](#stickyset_desktop_reach) never brings a
+pocket window along. Out of the pocket,
+[`move_to_desktop`](#move_to_desktop) moves it as it moves any window
+sticky everywhere; in the pocket it is refused.
 :::
 
 Out of the pocket it wears the pocket mark inside its top-right
@@ -8059,6 +8060,11 @@ where it is, as a float. An update's relaunch and
 `kiwidesk service restart` keep it in the pocket. Bound to `⌃⌥P`
 by default
 ([#2446](https://github.com/KiwiCanopy/KiwiDesk/issues/2446)).
+
+:::unreleased
+A window in the pocket of a Desktop no screen shows
+[stays parked](accepted-limitations.md) when KiwiDesk quits.
+:::
 
 **Example:**
 
@@ -8225,7 +8231,7 @@ Desktop it lives on and follows only KiwiDesk's own Spaces
 there. A single window can be pinned the other way with
 [`override_sticky_reach`](#override_sticky_reach). Inert on a macOS
 without the window-management bridge. The Settings app has no row for
-it. Updating turned it off once in every saved profile.
+it.
 :::
 
 **Example:**
@@ -8668,6 +8674,11 @@ An unsplit screen is one area.
 
 A window in the [pocket](#pocket) is listed after the hidden apps,
 under **Pocket**.
+
+:::unreleased
+One in the pocket of another macOS Desktop is listed with that
+Desktop's windows instead.
+:::
 
 - **Return** goes to the selected window, switching Space or
   Desktop as needed; on a minimized window it brings it back, on a

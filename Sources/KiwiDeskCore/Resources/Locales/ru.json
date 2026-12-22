@@ -1119,7 +1119,7 @@
   "keybinding.next_layout": "Переключить на следующую раскладку",
   "keybinding.open_settings": "Открыть настройки",
   "keybinding.pocket": "Убрать в Pocket или достать",
-  "keybinding.pocket.help": "Убирает твоё окно Pocket в Pocket откуда угодно или достаёт его плавающим окном на экран, где ты работаешь. Если окна Pocket ещё нет, делает окном Pocket окно в фокусе и убирает его в Pocket.",
+  "keybinding.pocket.help": "Убирает твоё окно Pocket в Pocket или достаёт его плавающим окном на экран, где ты работаешь. Если на этом Рабочем столе окна Pocket нет, делает окном Pocket окно в фокусе и убирает его в Pocket.",
   "keybinding.pocket_list": "Открыть или закрыть список Pocket",
   "keybinding.pocket_list.help": "Открывает список Pocket, не двигая панели, чтобы выбрать окно с клавиатуры: стрелки перемещают выбор, Ввод достаёт окно, Esc закрывает.",
   "keybinding.pocket_window": "Переключить Pocket",

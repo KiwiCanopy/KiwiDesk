@@ -137,6 +137,25 @@ struct JumpActionsTests {
         #expect(core.state.workspaces["2"]?.focused == WindowID(2))
     }
 
+    /// Its slot's take-out refuses on another Desktop, so the pick
+    /// goes there and owes the focus that takes it out (#4233).
+    @Test("a pocketed window on an away Desktop is reached")
+    func jumpReachesAwayPocketed() {
+        let core = makeCore()
+        defer { teardown() }
+        track(core, 7, in: "2")
+        core.state.markPocketWindow(WindowID(7))
+        core.state.pocketWindow(WindowID(7))
+        core.state.apply(
+            .windowDestroyed(WindowID(7), wasMinimized: false)
+        )
+        park(core)
+        core.state.rememberedSpaces[WindowID(7)] = nil
+        core.jump(to: .window(WindowID(7)))
+        #expect(core.followFocus.owed() == WindowID(7))
+        #expect(core.state.isPocketed(WindowID(7)))
+    }
+
     @Test("a minimized window is restored, then its app brought forward")
     func jumpRestores() {
         let core = makeCore()

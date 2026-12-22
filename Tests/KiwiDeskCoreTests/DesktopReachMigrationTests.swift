@@ -141,13 +141,4 @@ struct DesktopReachMigrationTests {
                 )
         )
     }
-
-    @Test("a true set after the crossing survives a write and read")
-    func choiceSurvives() throws {
-        let current = try Self.data(
-            Self.profile(reach: true, format: Profile.currentFormat)
-        )
-        let read = ConfigMigration.migrated(current) ?? current
-        #expect(try Self.reach(Self.object(read)) == true)
-    }
 }

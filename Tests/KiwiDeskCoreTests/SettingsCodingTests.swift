@@ -93,8 +93,7 @@ struct SettingsCodingTests {
         #expect(sticky["liquid_glass"] as? Bool == true)
         #expect(sticky["color"] as? String == "")
         // `sticky.set_desktop_reach` → `sticky.desktop_reach`
-        // (#1145); default ON — the sticky promise spans
-        // Desktops wherever the bridge exists.
+        // (#1145); off by default (#4233).
         #expect(sticky["desktop_reach"] as? Bool == false)
         // `floating.set_color` → `floating.color` (#429): the
         // sticky mark's sibling namespace, also Automatic by

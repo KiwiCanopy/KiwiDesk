@@ -1119,7 +1119,7 @@
   "keybinding.next_layout": "Alternar para o layout seguinte",
   "keybinding.open_settings": "Abrir Ajustes",
   "keybinding.pocket": "Guardar no Pocket ou tirar",
-  "keybinding.pocket.help": "Guarda sua janela Pocket no Pocket de onde quer que você esteja, ou a tira como janela flutuante na tela em que você está trabalhando. Se ainda não houver uma janela Pocket, torna a janela em foco sua janela Pocket e a guarda no Pocket.",
+  "keybinding.pocket.help": "Guarda sua janela Pocket no Pocket ou a tira como janela flutuante na tela em que você está trabalhando. Se não houver uma janela Pocket nesta Mesa, torna a janela em foco sua janela Pocket e a guarda no Pocket.",
   "keybinding.pocket_list": "Abrir ou fechar a lista do Pocket",
   "keybinding.pocket_list.help": "Abre a lista do Pocket sem mover nenhuma barra, para escolher uma janela pelo teclado: as teclas de seta movem a seleção, Return tira a janela e Esc fecha.",
   "keybinding.pocket_window": "Alternar Pocket",

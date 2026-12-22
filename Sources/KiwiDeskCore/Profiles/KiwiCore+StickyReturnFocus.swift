@@ -48,11 +48,13 @@ extension KiwiCore {
     /// own restore report, which beats the handler, has already
     /// overwritten the memory; the departure's filing survives it.
     /// One that stayed may not be back yet; true where it is not.
+    /// One since moved to another Desktop is owed nothing here.
     func oweStickyReturn(native: SkyLight.SpaceID) -> Bool {
         guard let id = desktopMemory.stickyLeft.removeValue(forKey: native),
-            state.windows[id] != nil || state.awayWindows[id] != nil
+            state.windows[id] != nil
+                || state.awayWindows[id]?.nativeSpace == native
         else { return false }
-        desktopMemory.stickyReturn = (id, .now)
+        desktopMemory.stickyReturn = .init(window: id, at: .now)
         onLog(
             "desktop return: w\(id.raw) left with the focus — owed "
                 + "at the settle (#1564)"
@@ -62,8 +64,7 @@ extension KiwiCore {
 
     /// Takes the debt at the head of the settle, so a settle that
     /// stands down, or pays the #1207 debt instead, still ends it.
-    func takeStickyReturn() -> (window: WindowID, at: ContinuousClock.Instant)?
-    {
+    func takeStickyReturn() -> DesktopMemory.StickyReturn? {
         defer { desktopMemory.stickyReturn = nil }
         return desktopMemory.stickyReturn
     }
@@ -76,9 +77,7 @@ extension KiwiCore {
     /// this debt exists to override. A ⌘-Tab in those 600 ms is
     /// the residue. True when it took the focus, which stands the
     /// settle's own refocus down.
-    func payStickyReturn(
-        _ owed: (window: WindowID, at: ContinuousClock.Instant)?
-    ) -> Bool {
+    func payStickyReturn(_ owed: DesktopMemory.StickyReturn?) -> Bool {
         guard let owed else { return false }
         let id = owed.window
         if leftPress(since: lastDesktopSwitch)
@@ -100,5 +99,48 @@ extension KiwiCore {
         onLog("desktop return: focus back to sticky w\(id.raw) (#1564)")
         focusWindow(id, refocusRetile: false, warp: true)
         return true
+    }
+
+    /// Keeps `owed` past the settle where its window is on this
+    /// Desktop but not listed yet: raising the Space's own focus
+    /// meanwhile is the #1207 jump. True stands the refocus down.
+    func deferStickyReturn(
+        _ owed: DesktopMemory.StickyReturn?
+    ) -> Bool {
+        guard var owed, state.windows[owed.window] == nil,
+            let native = desktopMemory.lastDesktopSpace,
+            state.awayWindows[owed.window]?.nativeSpace == native
+        else { return false }
+        owed.awaitsArrival = true
+        desktopMemory.stickyReturn = owed
+        onLog(
+            "desktop return: sticky w\(owed.window.raw) not back "
+                + "yet, settle refocus stands down"
+        )
+        return true
+    }
+
+    /// Pays a debt the settle deferred, at the window's arrival.
+    func payLateStickyReturn(arrived id: WindowID) {
+        guard let owed = desktopMemory.stickyReturn,
+            owed.awaitsArrival, owed.window == id
+        else { return }
+        desktopMemory.stickyReturn = nil
+        if payStickyReturn(owed) { raiseFloatsAtSettle() }
+    }
+
+    /// Past the settle macOS's own restore has landed, so a focus
+    /// honored on the active Space is a choice and ends the debt,
+    /// as it ends #1207's.
+    func retireLateStickyReturn(honored id: WindowID, in space: SpaceID) {
+        guard let owed = desktopMemory.stickyReturn,
+            owed.awaitsArrival, owed.window != id,
+            space == state.workspaces.activeSpace
+        else { return }
+        desktopMemory.stickyReturn = nil
+        onLog(
+            "desktop return: debt to sticky w\(owed.window.raw) "
+                + "retired — focus honored on w\(id.raw)"
+        )
     }
 }

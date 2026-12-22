@@ -208,6 +208,39 @@ struct AwayBootSeedTests {
         #expect(core.state.rememberedSpaces[WindowID(9)] == .restored("2"))
     }
 
+    /// It joins the ledger and no Space: a filing would list it as
+    /// a member of the Desktop's Space (#4233).
+    @Test("a pocketed window on an away Desktop is filed in no Space")
+    func pocketedSeedsUnfiled() throws {
+        let core = makeCore()
+        let id = WindowID(7)
+        core.state.windows.upsert(
+            ManagedWindow(id: id, pid: observed, appName: "Observed")
+        )
+        #expect(core.state.markPocketWindow(id))
+        core.state.pocketWindow(id)
+        core.state.windows.remove(id)
+        let key = try #require(
+            NativeSpaces.key(
+                of: 4,
+                in: core.desktopMemory.topology.allSpaces()
+            )
+        )
+        core.desktopMemory.virtualSpaces[key] = "2"
+        core.desktopMemory.readCensus = { _ in
+            DesktopCensus(
+                hosts: [
+                    id: self.host(4, pid: self.observed),
+                    WindowID(8): self.host(4, pid: self.observed),
+                ],
+                shown: [1]
+            )
+        }
+        core.seedAwayWindows()
+        #expect(core.state.awayWindows[id] != nil)
+        #expect(core.awayMembers(of: "2") == [WindowID(8)])
+    }
+
     @Test("no census seeds nothing")
     func noCensusSeedsNothing() {
         let core = makeCore()

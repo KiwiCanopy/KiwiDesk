@@ -627,7 +627,7 @@ space. The same pill appears when you drag another window onto
 its slot.
 
 :::unreleased
-A sticky window stays on its **macOS Desktop** when you switch to
+Sticky windows stay on their **macOS Desktop** when you switch to
 another. Lua can bring them along, where macOS lets KiwiDesk move
 windows between Desktops
 ([`sticky.set_desktop_reach`](lua-reference.md#stickyset_desktop_reach)).

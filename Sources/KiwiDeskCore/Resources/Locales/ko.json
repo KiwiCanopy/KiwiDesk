@@ -1119,7 +1119,7 @@
   "keybinding.next_layout": "다음 레이아웃으로 전환",
   "keybinding.open_settings": "설정 열기",
   "keybinding.pocket": "Pocket에 넣기/꺼내기",
-  "keybinding.pocket.help": "어디에 있든 Pocket 윈도우를 Pocket에 넣거나, 작업 중인 화면에 플로팅 윈도우로 꺼냅니다. 아직 Pocket 윈도우가 없으면 포커스된 윈도우를 Pocket 윈도우로 만들고 Pocket에 넣습니다.",
+  "keybinding.pocket.help": "Pocket 윈도우를 Pocket에 넣거나, 작업 중인 화면에 플로팅 윈도우로 꺼냅니다. 이 데스크탑에 Pocket 윈도우가 없으면 포커스된 윈도우를 Pocket 윈도우로 만들고 Pocket에 넣습니다.",
   "keybinding.pocket_list": "Pocket 목록 열기/닫기",
   "keybinding.pocket_list.help": "바를 움직이지 않고 Pocket 목록을 열어 키보드로 윈도우를 선택합니다. 화살표 키로 선택을 옮기고, 리턴 키로 윈도우를 꺼내고, Esc 키로 닫습니다.",
   "keybinding.pocket_window": "Pocket 전환",

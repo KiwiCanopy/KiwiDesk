@@ -80,10 +80,11 @@ family's shared rules and its index.
   the arm itself is accessibility-removals.md's).
   `StickyReachCarryTests` drives the handler, the settle and the
   verdicts through the fake bridge; `StickyReachOverrideTests` the pin.
-  **A sticky window is carried only where Lua or its pin turns the
-  reach on, and a pocketed window never** (#4233): an out pocket
-  window is asked the same `stickyReachEnabled` as any sticky one.
-  Give no window kind a carry of its own beside that answer, and add
+  **Carry a sticky window only where Lua, the CLI or its pin turns
+  the reach on, and a pocket window in neither phase** (#4233): out,
+  it holds the global scope and may keep a pin, so the carried set
+  excludes it by `pocketPhase(of:)`, never by scope. Give no window
+  kind a carry of its own beside that answer, and add
   no Settings row for the toggle
   (`StickyReachCarryVerdictTests` ▸ `startsOff`,
   `StickyReachCarryVerdictTests` ▸ `pocketWindowStays`).

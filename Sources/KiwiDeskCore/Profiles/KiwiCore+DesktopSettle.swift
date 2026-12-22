@@ -85,7 +85,7 @@ extension KiwiCore {
     /// stays where macOS put it, which a float raise's hand-back
     /// would undo.
     private func settleRefocus(
-        _ stickyOwed: (window: WindowID, at: ContinuousClock.Instant)?
+        _ stickyOwed: DesktopMemory.StickyReturn?
     ) -> Bool {
         // #1207: a return still owing its focus to a window not
         // yet re-listed stands this refocus down — raising
@@ -97,7 +97,8 @@ extension KiwiCore {
             )
             return false
         }
-        // #1564: the carried sticky window the user left with
+        if deferStickyReturn(stickyOwed) { return false }
+        // #1564: the sticky window the user left with
         // took the focus back; the refocus below is moot.
         if payStickyReturn(stickyOwed) { return true }
         // A sticky visitor is an anchor this settle did not re-assert.

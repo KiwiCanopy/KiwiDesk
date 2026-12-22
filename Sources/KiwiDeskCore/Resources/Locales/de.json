@@ -1119,7 +1119,7 @@
   "keybinding.next_layout": "Zum nächsten Layout wechseln",
   "keybinding.open_settings": "Einstellungen öffnen",
   "keybinding.pocket": "In die Pocket stecken oder herausholen",
-  "keybinding.pocket.help": "Steckt dein Pocket-Fenster in die Pocket, wo immer du gerade bist, oder holt es als schwebendes Fenster auf den Bildschirm heraus, an dem du arbeitest. Gibt es noch kein Pocket-Fenster, macht es das fokussierte Fenster dazu und steckt es in die Pocket.",
+  "keybinding.pocket.help": "Steckt dein Pocket-Fenster in die Pocket oder holt es als schwebendes Fenster auf den Bildschirm heraus, an dem du arbeitest. Gibt es auf diesem Schreibtisch kein Pocket-Fenster, macht es das fokussierte Fenster dazu und steckt es in die Pocket.",
   "keybinding.pocket_list": "Liste der Pocket öffnen oder schließen",
   "keybinding.pocket_list.help": "Öffnet die Liste der Pocket, ohne eine Leiste zu bewegen, um per Tastatur ein Fenster auszuwählen: Die Pfeiltasten bewegen die Auswahl, Return holt das Fenster heraus, Esc schließt.",
   "keybinding.pocket_window": "Pocket umschalten",

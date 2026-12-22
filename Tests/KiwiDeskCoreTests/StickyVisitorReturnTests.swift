@@ -1,0 +1,133 @@
+import CoreGraphics
+import Foundation
+import Testing
+
+@testable import KiwiDeskCore
+
+/// A sticky window that stays on its Desktop, left focused on
+/// Space "2" with its home "1" (#4233): #1207's memory files it
+/// under "1", so the departure owes it the focus. Its app may list
+/// it again before the settle or after. The #1564 suite's topology,
+/// with no bridge, so nothing is carried.
+@Suite("Sticky visitor's return focus (#4233)", .serialized)
+@MainActor
+struct StickyVisitorReturnTests {
+    private let sticky = WindowID(1)
+    private let other = WindowID(2)
+
+    private func makeCore() -> KiwiCore {
+        let core = makeAuthorityCore()
+        pinMain(core, to: 10)
+        pinTwoDisplays(core)
+        core.desktopMemory.readActiveSpaceIsUser = { true }
+        core.desktopMemory.readWindowSpace = { _ in .hosted(10) }
+        connectAuthority(
+            core,
+            [
+                authorityDisplay(1, "A"),
+                authorityDisplay(2, "B", x: 100),
+            ]
+        )
+        for space in [SpaceID("1"), SpaceID("2")] {
+            core.state.workspaces.ensureSpace(space)
+            core.state.workspaces.assign(space, to: DisplayID(1))
+        }
+        core.state.workspaces.activate(SpaceID("1"))
+        for id in [other, sticky] {
+            core.state.apply(.windowCreated(window(id)))
+        }
+        core.state.setSticky(sticky, .global)
+        core.lastDesktop = .number(1)
+        core.desktopMemory.lastDesktopSpace = 10
+        core.desktopMemory.lastDisplaySpaces = [
+            "UUID-A": 10, "UUID-B": 20,
+        ]
+        core.state.workspaces.add(other, to: SpaceID("2"))
+        core.state.workspaces.activate(SpaceID("2"))
+        core.handle(.windowFocused(other))
+        core.handle(.windowFocused(sticky))
+        return core
+    }
+
+    private func window(_ id: WindowID) -> ManagedWindow {
+        ManagedWindow(id: id, pid: 1, appName: "App")
+    }
+
+    private func pinMain(_ core: KiwiCore, to space: UInt64) {
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
+            mainCurrent: space,
+            secondaryCurrent: 20
+        )
+        core.desktopMemory.topology.pinnedActiveSpace = space
+    }
+
+    /// Leaves Desktop 10 with the visitor focused and comes back,
+    /// the window filed away on `host` and not listed yet.
+    private func roundTrip(_ core: KiwiCore, awayOn host: UInt64) {
+        pinMain(core, to: 11)
+        core.handle(.desktopChanged)
+        core.state.apply(.windowDestroyed(sticky, wasMinimized: false))
+        core.state.awayWindows[sticky] = AwayWindow(
+            id: sticky,
+            pid: 1,
+            appName: "App",
+            appBundleID: nil,
+            nativeSpace: host
+        )
+        pinMain(core, to: 10)
+        core.handle(.desktopChanged)
+    }
+
+    private func settle(_ core: KiwiCore) {
+        core.desktopSettle(ifStill: core.desktopMemory.lastDesktopSpace)
+    }
+
+    @Test("back before the settle, it takes the focus there")
+    func paidAtTheSettle() {
+        let core = makeCore()
+        #expect(core.state.workspaces.space(of: sticky) == SpaceID("1"))
+        roundTrip(core, awayOn: 10)
+        #expect(core.desktopMemory.stickyReturn?.window == sticky)
+        // Alone: the older memory of "2" does not compete.
+        #expect(core.desktopMemory.returnFocus.owed() == nil)
+        core.handle(.windowCreated(window(sticky)))
+        #expect(core.state.workspaces.lastFocused != sticky)
+        settle(core)
+        #expect(core.state.workspaces.lastFocused == sticky)
+    }
+
+    @Test("back after the settle, it takes the focus at its arrival")
+    func paidAtTheArrival() {
+        let core = makeCore()
+        var lines: [String] = []
+        core.onLog = { lines.append($0) }
+        roundTrip(core, awayOn: 10)
+        settle(core)
+        #expect(lines.contains { $0.contains("settle refocus stands") })
+        #expect(core.desktopMemory.stickyReturn?.window == sticky)
+        core.handle(.windowCreated(window(sticky)))
+        #expect(core.state.workspaces.lastFocused == sticky)
+        #expect(core.desktopMemory.stickyReturn == nil)
+    }
+
+    @Test("a focus honored after the settle ends the late debt")
+    func laterFocusEndsIt() {
+        let core = makeCore()
+        roundTrip(core, awayOn: 10)
+        settle(core)
+        core.handle(.windowFocused(other))
+        #expect(core.desktopMemory.stickyReturn == nil)
+        core.handle(.windowCreated(window(sticky)))
+        #expect(core.state.workspaces.lastFocused == other)
+    }
+
+    /// Moved to another Desktop since: it is not coming back here.
+    @Test("a window now on another Desktop is owed nothing")
+    func movedAwayOwesNothing() {
+        let core = makeCore()
+        roundTrip(core, awayOn: 11)
+        #expect(core.desktopMemory.stickyReturn == nil)
+        settle(core)
+        #expect(core.state.workspaces.lastFocused == other)
+    }
+}

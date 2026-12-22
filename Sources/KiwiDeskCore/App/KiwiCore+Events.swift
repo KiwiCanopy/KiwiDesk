@@ -122,6 +122,7 @@ extension KiwiCore {
             // #1207: the Desktop return's owed focus, paid where
             // the fold said it returned.
             payReturningFocus(arrived: window.id, effects: effects)
+            payLateStickyReturn(arrived: window.id)
             // #1875: Move here's focus, a plain one, into the Space
             // the window was moved into.
             payMoveHereFocus(arrived: window.id, effects: effects)

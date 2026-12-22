@@ -1139,8 +1139,12 @@ window carries (`kiwidesk make_floating 4711`).
 window `id`, after the space id. Ahead of an id, an empty string
 leaves the space out: `kiwidesk move_to_desktop 3 "" 4711`. The id
 may be one `get_state` lists under `away_windows`. Neither moves a
-full-screen window or a window in the pocket, named or focused. A named Space
+full-screen window or a pocket window, named or focused. A named Space
 has [limits with *Displays have separate Spaces* off](lua-reference.md#move_to_desktop).
+
+:::unreleased
+A pocket window that is out of the pocket does move.
+:::
 
 `new_window` and `close_window` take the same optional window
 `id`. `new_window` presses that window's app's **File ▸ New

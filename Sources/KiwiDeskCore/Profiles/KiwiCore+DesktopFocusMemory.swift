@@ -27,6 +27,7 @@ extension KiwiCore {
                     + "focus honored on w\(id.raw)"
             )
         }
+        retireLateStickyReturn(honored: id, in: space)
         guard let native = hostedNativeSpace(of: id) else { return }
         desktopMemory.honoredFocus[space, default: [:]][native] = id
         desktopMemory.lastHonoredOn[native] = id
@@ -193,8 +194,8 @@ extension KiwiCore {
             .mapValues { $0 == old ? new : $0 }
         desktopMemory.stickyLeft = desktopMemory.stickyLeft
             .mapValues { $0 == old ? new : $0 }
-        if let owed = desktopMemory.stickyReturn, owed.window == old {
-            desktopMemory.stickyReturn = (new, owed.at)
+        if desktopMemory.stickyReturn?.window == old {
+            desktopMemory.stickyReturn?.window = new
         }
         for (space, entries) in desktopMemory.honoredFocus {
             for (native, id) in entries where id == old {

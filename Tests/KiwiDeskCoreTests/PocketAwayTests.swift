@@ -162,4 +162,29 @@ struct PocketAwayTests {
         core.payFollowedFocus(arrived: one)
         #expect(core.state.pocketPhase(of: one) == .out)
     }
+
+    /// Back on its Desktop, not listed yet: the ledger still files
+    /// it, and the press must not pocket the focus in its place.
+    @Test("the compositor outranks the ledger on the way back")
+    func shownDesktopIsHere() {
+        let core = makeCore()
+        mark(core, [one])
+        core.putInPocket(one)
+        leave(core, one)
+        core.windowIsOnShownDesktop = { _ in true }
+        core.state.apply(.windowFocused(three))
+        #expect(!core.pocketIsAway(one))
+        #expect(!core.execute("pocket").isSuccess)
+        #expect(core.state.pocket.map(\.window) == [one])
+    }
+
+    @Test("a window still tracked after the switch away reads away")
+    func trackedElsewhereIsAway() {
+        let core = makeCore()
+        mark(core, [one])
+        core.putInPocket(one)
+        core.windowIsOnShownDesktop = { [one] in $0 != one }
+        #expect(core.pocketIsAway(one))
+        #expect(!core.canTakePocketOut(one))
+    }
 }
