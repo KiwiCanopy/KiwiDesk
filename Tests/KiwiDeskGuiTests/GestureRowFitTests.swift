@@ -65,6 +65,19 @@ struct GestureRowFitTests {
                     width <= Self.interior,
                     "\(code) \(device): \(width) in \(Self.interior)"
                 )
+                // Any offered gesture in the widest seeded one's place:
+                // the pop-up is as wide as its own name.
+                let seeded = Self.seededNames(model, device)
+                let line = width - (seeded.map(Self.textWidth).max() ?? 0)
+                #expect(seeded.count > 2, "\(code) \(device) seeded none")
+                for input in GestureListEdits.inputs(on: device) {
+                    let name = GestureListWords.input(input)
+                    let fits = line + Self.textWidth(name)
+                    #expect(
+                        fits <= Self.interior,
+                        "\(code) “\(name)”: \(fits) in \(Self.interior)"
+                    )
+                }
             }
         }
     }
@@ -96,6 +109,18 @@ struct GestureRowFitTests {
                 )
             }
         }
+    }
+
+    /// The gestures a card's seeded rows wear.
+    private static func seededNames(
+        _ model: SettingsModel,
+        _ device: GestureInput.Device
+    ) -> [String] {
+        GestureListEdits.rows(
+            in: model.gestureLayerMap,
+            on: device,
+            scope: model.gestureScope
+        ).map { GestureListWords.input(GestureListEntry($0).key.input) }
     }
 
     /// The width a card's rows ask for, every row open.

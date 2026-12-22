@@ -13,15 +13,9 @@ extension GestureListRow {
             gestureItems
         } label: {
             HStack(spacing: 6) {
-                // As wide as the card's widest item, as a pop-up is,
-                // so every row's action column starts at one x.
-                ZStack(alignment: .leading) {
-                    ForEach(offered, id: \.self) {
-                        Text(GestureListWords.input($0)).hidden()
-                    }
-                    Text(GestureListWords.input(key.input))
-                }
-                Spacer(minLength: 0)
+                // As wide as its own name: the action stands on its
+                // own line, so no column follows it (#4152 ▸ 2b).
+                Text(GestureListWords.input(key.input))
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.caption.weight(.semibold))
                     .accessibilityHidden(true)
