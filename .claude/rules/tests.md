@@ -393,11 +393,10 @@ bite large test PRs:
   value it reads, never through the global. For the user-Desktop
   verdict that is `desktopMemory.userSpaceVerdict`, for the active
   Space's `desktopMemory.readActiveSpaceIsUser`, for a display's
-  UUID `desktopMemory.readDisplayUUID`, for a display's current
-  Space `desktopMemory.topology.pinnedCurrentSpace`, for the main
-  display's UUID `desktopMemory.topology.pinnedMainUUID`, and for
-  the active Space itself `desktopMemory.topology.pinnedActiveSpace`,
-  never a process-wide override of any of them (#4055, #4056,
+  UUID `desktopMemory.readDisplayUUID`, for a topology fact its
+  `desktopMemory.topology.pinned*` field, and for a `self_test`
+  probe its `PrivatePathContext`, never a process-wide override of
+  any of them (#4055, #4056,
   #4156, #4171, `UseCurrentDrawingTests`). The setting side holds
   too: an async test clears every process-wide override Core
   declares that it set, before any `await` that follows the set —

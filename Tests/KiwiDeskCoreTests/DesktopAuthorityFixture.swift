@@ -96,10 +96,11 @@ func authorityTopology(
     ]
 }
 
-/// Pins every machine read a two-display fixture can reach on
-/// `core`: which display is main, and how a `DisplayID` maps to a
-/// SkyLight UUID (#4171). The user-space verdict is the core's own
-/// (#4056).
+/// Pins a two-display fixture's display reads on `core`: which
+/// display is main, and how a `DisplayID` maps to a SkyLight UUID
+/// (#4171). The active Space is the suite's to pin
+/// (`topology.pinnedActiveSpace`), since not every caller wants
+/// one; the user-space verdict is the core's own (#4056).
 @MainActor
 func pinTwoDisplays(_ core: KiwiCore) {
     core.desktopMemory.topology.pinnedMainUUID = authorityMainUUID

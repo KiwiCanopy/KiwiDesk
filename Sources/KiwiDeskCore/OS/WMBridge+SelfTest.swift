@@ -36,6 +36,8 @@ extension WMBridge {
     ) -> PrivatePathVerdict {
         switch operation {
         case .copyManagedDisplaySpaces:
+            // Against the C reader on purpose: this row compares
+            // the two symbols, so no pin may stand in (#4171).
             return PrivatePathVerify.bridgeSpaces(
                 managedDisplaySpaces(),
                 against: NativeSpaces.allSpaces()

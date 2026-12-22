@@ -44,7 +44,7 @@ import Testing
 /// well, whose bodies are synchronous main-actor ones, so no
 /// window exists in which one observes the other — and the pin
 /// here is held only in the two SYNCHRONOUS bodies: an `await`
-/// between `pinMachine()` and `unpin()` would open exactly that
+/// between `pinMachine(_:)` and `unpin()` would open exactly that
 /// window, so the two `async` bodies pin nothing. That this suite is
 /// the first to execute EVERY verb, with the pin as two lines
 /// and no guard, is the accepted trade — `makeTestCore` cannot
@@ -141,12 +141,14 @@ struct CommandDispatchReachTests {
 
     /// The bridge absent and the #888 topology pinned, for a
     /// body that executes Desktop verbs. Pair with `unpin()`.
-    private func pinMachine() {
+    private func pinMachine(_ core: KiwiCore) {
         WMBridge.classResolverOverride = { _ in nil }
         NativeSpaces.spacesOverride = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
+        core.desktopMemory.topology.pinnedActiveSpace = 10
+        pinTwoDisplays(core)
     }
 
     private func unpin() {
@@ -156,11 +158,9 @@ struct CommandDispatchReachTests {
 
     @Test("every dispatchable command is recognised")
     func recognised() {
-        pinMachine()
-        defer { unpin() }
         let core = makeTestCore()
-        core.desktopMemory.topology.pinnedActiveSpace = 10
-        pinTwoDisplays(core)
+        pinMachine(core)
+        defer { unpin() }
         let names = APIReference.dispatchable.filter {
             !Self.exempt.contains($0)
         }
@@ -239,11 +239,9 @@ struct CommandDispatchReachTests {
     /// probe per namespace that answers with it.
     @Test("each no-arm spelling is one the dispatcher still uses")
     func spellingsAreLive() {
-        pinMachine()
-        defer { unpin() }
         let core = makeTestCore()
-        core.desktopMemory.topology.pinnedActiveSpace = 10
-        pinTwoDisplays(core)
+        pinMachine(core)
+        defer { unpin() }
         let probes = [
             "no_such_verb",
             "app_bar.set_no_such_field",
