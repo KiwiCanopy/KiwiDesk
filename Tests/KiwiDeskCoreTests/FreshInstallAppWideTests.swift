@@ -39,7 +39,13 @@ struct FreshInstallAppWideTests {
         next.loadConfig()
         #expect(next.appWideLedger.owes)
         next.adoptAppWide(
-            from: makeProfile(name: "first", monitors: ["A:1x1"])
+            from: Profile(
+                name: "first",
+                monitorSets: [MonitorSet(monitors: ["A:1x1"])],
+                spaceModes: ["1": .bsp],
+                settings: TilingSettings(),
+                savedAt: Date(timeIntervalSince1970: 1_780_000_000)
+            )
         )
         #expect(!next.appWideLedger.owes)
         #expect(next.appWideLedger.settled == first.appWideLedger.settled)
