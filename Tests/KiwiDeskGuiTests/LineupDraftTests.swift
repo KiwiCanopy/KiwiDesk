@@ -27,14 +27,38 @@ struct LineupDraftTests {
 
     @Test("Add Lineup starts from each area's Space, with no focus")
     func addSeeds() throws {
-        let model = Fix.model([Fix.lineup("Lineup 1")])
+        let model = Fix.model([Fix.lineup("1")])
         model.addLineup()
         let added = try #require(model.config.lineups.last)
-        #expect(added.name == "Lineup 2")
+        #expect(added.name == "2")
         #expect(added.count == 1)
         #expect(Set(added.cells.keys) == [Fix.left, Fix.right])
         #expect(added.cells[Fix.right] == "3")
         #expect(added.focus == nil)
+    }
+
+    @Test("a new lineup's number is free in the draft and in Lua")
+    func addTakesAFreeNumber() {
+        let model = Fix.model([Fix.lineup("1")])
+        model.core.lineups.define(Fix.lineup("2"))
+        model.addLineup()
+        #expect(model.config.lineups.map(\.name) == ["1", "3"])
+        #expect(model.liveDraftLineups.map(\.name) == ["1", "3"])
+    }
+
+    @Test("Core reads the open draft's names through the hook")
+    func draftHookIsWired() throws {
+        let url = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDesk")
+            .appendingPathComponent("AppDelegate+BarMenus.swift")
+        let text = try SourceScan.strippedSource(at: url)
+            .split(whereSeparator: \.isWhitespace).joined()
+        #expect(
+            text.contains(
+                "core.barMenuHooks.draftLineups={[weakself]in"
+                    + "self?.dashboardIfCreated?.liveDraftLineups??[]}"
+            )
+        )
     }
 
     /// The shown Space seeds its area; one the draft moved to
@@ -122,7 +146,7 @@ struct LineupDraftTests {
             ("Work", { $0.editLineup("Work") { $0.setFocus(nil) } }),
             ("Play", { $0.renameLineup(from: "Work", to: "Play") }),
             ("Work", { $0.deleteLineup("Work") }),
-            ("Lineup 1", { $0.addLineup() }),
+            ("1", { $0.addLineup() }),
         ]
         for (name, edit) in edits {
             let model = Fix.model([work, mail])

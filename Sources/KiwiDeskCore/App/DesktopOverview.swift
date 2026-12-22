@@ -31,17 +31,21 @@ public struct DesktopOverview: Sendable, Equatable {
         public let spaces: [SpaceID]
         /// Why it cannot show now, nil where it can.
         public let block: LineupBlock?
+        /// Whether `new_lineup` made it (#4234).
+        public let isTemporary: Bool
 
         public init(
             name: String,
             isCurrent: Bool = false,
             spaces: [SpaceID],
-            block: LineupBlock? = nil
+            block: LineupBlock? = nil,
+            isTemporary: Bool = false
         ) {
             self.name = name
             self.isCurrent = isCurrent
             self.spaces = spaces
             self.block = block
+            self.isTemporary = isTemporary
         }
     }
 

@@ -72,10 +72,11 @@ struct SpaceChipLifecycleRowsTests {
             $0.isSeparator ? "—" : $0.title
         }
         #expect(
-            Array(titles.suffix(8))
+            Array(titles.suffix(9))
                 == [
-                    "Space Settings…", "—", "New Space", "Delete Space",
-                    "—", "Bars & Pocket Settings…", "Looks…",
+                    "Space Settings…", "—", "New Space", "New Lineup",
+                    "Delete Space", "—", "Bars & Pocket Settings…",
+                    "Looks…",
                     "Colors & Glass…",
                 ]
         )
@@ -111,6 +112,31 @@ struct SpaceChipLifecycleRowsTests {
         perform(new)
         #expect(core.state.workspaces[SpaceID("5")] != nil)
         #expect(core.spacePins[SpaceID("5")] == side.fingerprint)
+    }
+
+    /// This desk has two screens and no arrangement live; the docked
+    /// one has `desk`.
+    @Test("New Lineup shows a new Space on each screen (#4234)")
+    func newLineup() throws {
+        let bare = try #require(row(seededCore(), three, "New Lineup"))
+        #expect(!bare.enabled)
+        #expect(bare.subtitle == "Needs a profile")
+        #expect(bare.symbol == nil)
+        let desk = HeldSpaceDesk()
+        let core = try desk.docked()
+        let rows = ["New Space", "New Lineup"].map { row(core, one, $0) }
+        for made in rows {
+            #expect(made?.enabled == true)
+            #expect(made?.subtitle == "temporary")
+            #expect(made?.symbol == "hourglass")
+        }
+        perform(rows[1])
+        #expect(core.lineups.temporary.map(\.name) == ["Temp"])
+        #expect(core.isTemporary("5") && core.isTemporary("6"))
+        core.handle(.displaysChanged([desk.builtIn]))
+        let alone = row(core, one, "New Lineup")
+        #expect(alone?.enabled == false)
+        #expect(alone?.subtitle == "Needs at least two areas")
     }
 
     @Test("Delete Space deletes an empty Space")

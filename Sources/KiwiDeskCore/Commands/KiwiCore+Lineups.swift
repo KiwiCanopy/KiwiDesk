@@ -130,7 +130,8 @@ extension KiwiCore {
                 connectedCount: liveScreenOrder.count,
                 knows: liveProfileKnows(count:),
                 slot: liveSlot(of:),
-                shown: shown.contains
+                shown: shown.contains,
+                temporary: lineups.isTemporary(lineup.name)
             )
         }
     }

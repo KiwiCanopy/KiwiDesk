@@ -147,7 +147,7 @@ extension KiwiCore {
         fallbackSpace = profile.fallbackSpace.flatMap {
             declared.contains($0) ? $0 : nil
         }
-        lineups.stored = profile.lineups ?? []
+        installLineups(profile.lineups ?? [])
         // After the pins, which a held Space's home pin joins; one
         // back under its own name takes this profile's mode.
         for id in refileHeldSpaces(
@@ -250,7 +250,7 @@ extension KiwiCore {
             into: .standard(composed.sourceName)
         )
         fallbackSpace = nil
-        lineups.stored = []
+        installLineups([])
         // A transient Standard has no keybinding or app-rule
         // override — revert to the base gui.json config
         // (#55 phase 6, #109).

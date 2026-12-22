@@ -21,6 +21,8 @@ public struct LineupReading: Equatable, Sendable {
     /// the lineup's count (#3867): a mark, never a refusal, and no
     /// gate on showing; the count gate is `offered`.
     public let knownCount: Bool
+    /// Whether `new_lineup` made it (#4234).
+    public let temporary: Bool
     /// Every cell, in slot order.
     public let cells: [Cell]
 
@@ -29,9 +31,11 @@ public struct LineupReading: Equatable, Sendable {
         connectedCount: Int,
         knows: (Int) -> Bool,
         slot: (SpaceID) -> ScreenSlotKey?,
-        shown: (SpaceID) -> Bool
+        shown: (SpaceID) -> Bool,
+        temporary: Bool = false
     ) {
         self.lineup = lineup
+        self.temporary = temporary
         offered = lineup.count == connectedCount
         knownCount = knows(lineup.count)
         cells = lineup.cells.sorted { $0.key < $1.key }.map {
@@ -84,6 +88,7 @@ public struct LineupReading: Equatable, Sendable {
             "screen_count": .number(Double(lineup.count)),
             "offered": .bool(offered),
             "known_count": .bool(knownCount),
+            "temporary": .bool(temporary),
             "fully_shown": .bool(fullyShown),
             "partly_shown": .bool(partlyShown),
             // Each cell's reading beside the map.

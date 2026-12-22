@@ -174,6 +174,18 @@ struct LineupsCardTests {
         #expect(model.lineupProfileCounts == [1, 2])
     }
 
+    @Test("under Lua the card leaves a temporary lineup out (#4234)")
+    func luaCardSkipsTemporary() {
+        let model = Fix.model()
+        model.guiManaged = false
+        model.core.lineups.define(Fix.lineup("Lua", [Fix.left: "1"]))
+        model.core.lineups.addTemporary(
+            Fix.lineup("Temp", [Fix.left: "2"])
+        )
+        #expect(model.listedLineups.map(\.name) == ["Lua"])
+        #expect(model.shortcutLineups.map(\.name) == ["Lua"])
+    }
+
     @Test("the card's two pointers place their link")
     func pointersPlaceTheirLink() {
         for prose in [

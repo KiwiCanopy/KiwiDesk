@@ -21,6 +21,10 @@ extension KiwiCore {
             icons: icons,
             temporaries: temporaries
         )
+        // An empty temporary Space whose number the arrangement
+        // declares is its Space now, held or dropped by nothing
+        // here (#4234).
+        lineups.dropTemporaryCells(of: declared)
         pruneSpaces(
             keeping: declared.union(state.heldSpaces.keys),
             orderedBy: order,

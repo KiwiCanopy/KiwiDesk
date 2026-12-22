@@ -26,4 +26,21 @@ extension KiwiCore {
             onLog("restart: temporary space \(id.raw)")
         }
     }
+
+    /// The temporary lineups the snapshot recorded (#4234), under the
+    /// same arrangement alone, each with the cells whose Space came
+    /// back temporary or held under its own number.
+    func restoreTemporaryLineups(from snapshot: StateSnapshot) {
+        guard snapshot.arrangement == liveArrangement else { return }
+        for var lineup in snapshot.temporaryLineups ?? [] {
+            for space in lineup.cells.values
+            where !isTemporary(space) && state.heldSpaces[space] == nil {
+                lineup.removeSpace(space)
+            }
+            lineup.name = lineups.freeTemporaryName {
+                Self.temporaryLineupName($0)
+            }
+            lineups.addTemporary(lineup)
+        }
+    }
 }

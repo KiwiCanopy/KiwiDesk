@@ -27417,6 +27417,29 @@ session-only. A Space `init.lua` or a Standard declares is not the
 profile's to remove: the bar deletes it for the session and says
 it comes back on reload, and `profile` refuses, naming the source.
 
+:::unreleased
+**A temporary lineup adds no lifecycle of its own
+([#4234](https://github.com/KiwiCanopy/KiwiDesk/issues/4234)).**
+`new_lineup` makes temporary Spaces, and the lineup only points at
+them: it loses a cell when that Space goes and goes itself with its
+last one. A rule of its own, such as keeping an unused lineup for a
+while, would leave a name that shows nothing. That needs a mark, which
+a temporary Space does not: a lineup `define_lineup` declares may
+stand over no live Space and must stay listed, so "none of its Spaces
+is left" cannot tell the two apart. Only a marked lineup loses a cell
+this way or follows a held Space's new number, since a stored or
+declared cell names the profile's own Space.
+
+It takes no scope as `create_space` does. Naming a Space again can
+move it into the profile; every `new_lineup` makes a new one, so it
+could never name the one to keep.
+
+A lineup kept in the profile drops "Temp", which would mislead, and
+takes the next free number, as one added in Settings does (#4230). A
+number is what a Space has by default too, and the Space Bar shortens
+"Lineup 1" and "Lineup 2" to the same two letters.
+:::
+
 **App Rules target profile Spaces only.** A rule is config, and a
 rule pointing at a Space that drops on the next switch loses its
 target without telling anyone. A temporary Space is listed

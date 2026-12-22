@@ -5,6 +5,8 @@ paths:
   - "Sources/KiwiDeskCore/Config/GuiConfig+ScreenArea*.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Lineup*.swift"
   - "Sources/KiwiDeskCore/Commands/LineupReading.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+NewLineup.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+LineupProfileScope.swift"
   - "Sources/KiwiDeskCore/Config/GuiConfig+Spaces.swift"
   - "Sources/KiwiDeskCore/Profiles/Profile.swift"
   - "Sources/KiwiDeskCore/Profiles/Profile+Spaces.swift"
@@ -29,8 +31,8 @@ rules and its index.
   one of its own cells or none — a merge moves it to the surviving
   area, a dropped cell clears it and never passes it on, and
   restoring that cell restores it (ruling 23): the live store through
-  `LineupStore.rewrite`, which reaches the stored and the declared
-  lineups alike, and the files through `GuiConfig`'s rename, remove,
+  `LineupStore.rewrite`, which reaches the stored, the declared and
+  the temporary lineups alike, and the files through `GuiConfig`'s rename, remove,
   restore and `apply(_ remap:)`, `Profile.unpinUnlisted`,
   `LiveProfileEdit` and `Profile.forgetArrangement`. A new writer of
   a Space or area key joins one of those doors and earns a case in
@@ -59,3 +61,33 @@ rules and its index.
   lineups the surface lists — Settings' edit target, Core's live
   profile — and read no profile as nothing to mark
   (`LineupsCardTests`, `LineupCommandTests`).
+
+## A temporary lineup goes with its Spaces (#4234)
+
+- **Only `LineupStore.temporary` loses a cell when a Space drops or
+  follows a held Space's number.** Route the drop through
+  `forwardWindows` and the number through `carryStores`
+  (`SpaceDropHookNeedleTests`), and leave a stored or declared cell
+  there alone, since it names the profile's own Space
+  (`LineupStoreTemporaryTests` ▸ `dropsMarkedCells`,
+  `rekeysMarkedCells`). A switch drops the marked cells naming a
+  Space the incoming arrangement declares, after its hold, which
+  moved a held one off that number (`NewLineupSwitchTests` ▸
+  `emptyTrap`, `heldRenumber`). Write the list through
+  `rewriteTemporary` alone, so none stays empty.
+- **Install a stored list through `installLineups`**, which renames a
+  temporary lineup of a name it brings (`NewLineupSwitchTests` ▸
+  `storedTemp`), and read `LineupStore.configured`, never
+  `effective`, for what a file or the Lineups card may hold
+  (`LineupsCardTests` ▸ `luaCardSkipsTemporary`).
+- **`new_lineup` retiles only once every Space it made is shown**: a
+  retile between two would retire the empty one
+  (`NewLineupTests` ▸ `oneEventEach`).
+- **Add one to the profile through the one `LiveProfileEdit.addLineup`
+  write**, live settled in `writeThroughLiveProfile`'s `applying`,
+  ahead of the announcement at which a clean draft re-reads live
+  (`NewLineupSwitchTests` ▸ `addToProfile`).
+- **Restore a recorded one in `arrangeBootDesk` alone**, under the
+  arrangement it was captured in, after the held and temporary Spaces
+  are back, keeping only the cells whose Space is one of them
+  (`NewLineupSwitchTests` ▸ `restart`).

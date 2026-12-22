@@ -12,6 +12,10 @@ extension KiwiCore {
         case declaredElsewhere(String)
         case held
         case notWritten
+        /// No lineup `new_lineup` made has the name (#4234).
+        case notATemporaryLineup
+        /// The profile holds no setup of these screens to pin in.
+        case otherScreens
 
         var description: String {
             switch self {
@@ -23,6 +27,10 @@ extension KiwiCore {
                 return "a held space goes home with its own profile"
             case .notWritten:
                 return "the profile file was not written"
+            case .notATemporaryLineup:
+                return "no temporary lineup has this name"
+            case .otherScreens:
+                return "the live profile has no setup for these screens"
             }
         }
     }
@@ -46,24 +54,36 @@ extension KiwiCore {
         guard state.workspaces[id] != nil,
             profiles.active?.declaredSpaces.contains(id) != true
         else { return .success(()) }
-        let order = state.workspaces.allSpaces.map(\.id)
-        let declared = profiles.active?.declaredSpaces ?? []
-        let after = order.prefix { $0 != id }.last { declared.contains($0) }
-        let added = addedSpace(
-            id,
-            after: after,
-            pin: spacePins[id].flatMap {
-                liveScreenOrder.slot(of: ScreenAreaKey(parsing: $0))
-            }
+        let added = addition(
+            of: id,
+            to: profiles.active?.declaredSpaces ?? []
         )
         guard writeThroughLiveProfile(.addSpace(id, added)) else {
             return .failure(.notWritten)
         }
+        settleAddedSpaces([id])
+        return .success(())
+    }
+
+    /// What Spaces the live profile's file just took owe live.
+    func settleAddedSpaces(_ ids: Set<SpaceID>) {
         // A heal seed added is the user's now (#3802).
-        retireHealedSpaces(declared: [id])
+        retireHealedSpaces(declared: ids)
         syncGuiSpacesToLive()
         updateBars()
-        return .success(())
+    }
+
+    /// Live Space `id` as the live profile takes it: after the last
+    /// of `declared` before it in live order, on its live pin.
+    func addition(of id: SpaceID, to declared: Set<SpaceID>) -> AddedSpace {
+        addedSpace(
+            id,
+            after: state.workspaces.allSpaces.map(\.id)
+                .prefix { $0 != id }.last { declared.contains($0) },
+            pin: spacePins[id].flatMap {
+                liveScreenOrder.slot(of: ScreenAreaKey(parsing: $0))
+            }
+        )
     }
 
     /// Live Space `id` as a profile lists it: its live mode and
