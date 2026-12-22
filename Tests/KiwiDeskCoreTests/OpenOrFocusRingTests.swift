@@ -103,7 +103,6 @@ struct OpenOrFocusRingTests {
         // the owe: the memory owes the window focused last (30),
         // the OS then reports 20, and 30's arrival must not pay
         // over that report.
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,

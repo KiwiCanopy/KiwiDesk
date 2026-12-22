@@ -75,7 +75,6 @@ struct DesktopFocusPaymentTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     private func switchMain(_ core: KiwiCore, to space: UInt64) {

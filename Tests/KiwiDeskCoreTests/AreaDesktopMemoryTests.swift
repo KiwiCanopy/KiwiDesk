@@ -75,7 +75,6 @@ struct AreaDesktopMemoryTests {
 
     @Test("each area files what it showed under the Desktop left")
     func departureFilesEveryArea() throws {
-        defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
         core.state.workspaces.show(SpaceID(4), on: areas[1])
@@ -88,7 +87,6 @@ struct AreaDesktopMemoryTests {
 
     @Test("a return shows each area's own Space again")
     func returnRestoresEveryArea() throws {
-        defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
         core.state.workspaces.show(SpaceID(7), on: areas[1])
@@ -108,7 +106,6 @@ struct AreaDesktopMemoryTests {
     /// An area's own entry outranks one filed under another key.
     @Test("an area's own key outranks a moved entry")
     func ownKeyOutranks() throws {
-        defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
         let arriving = try #require(authoritySnapshot(core).key(of: 21))
@@ -124,7 +121,6 @@ struct AreaDesktopMemoryTests {
     /// no free Space while the cursor lands in the right one.
     @Test("an area with no free Space keeps what it shows")
     func noFreeSpaceKeeps() throws {
-        defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
         let other = try #require(authoritySnapshot(core).key(of: 11))
@@ -138,7 +134,6 @@ struct AreaDesktopMemoryTests {
 
     @Test("another Desktop's area Space is taken for the cursor")
     func cursorSkipsAreaMemory() throws {
-        defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         let snapshot = authoritySnapshot(core)
         let other = try #require(snapshot.key(of: 11))
@@ -161,7 +156,6 @@ struct AreaDesktopMemoryTests {
     /// use and gets them back on its return.
     @Test("an absent split screen keeps its areas' memory")
     func absentScreenKeepsItsMemory() throws {
-        defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
         core.state.workspaces.show(SpaceID(7), on: areas[1])
@@ -197,7 +191,6 @@ struct AreaDesktopMemoryTests {
 
     @Test("an unsplit screen files no area memory")
     func unsplitFilesNothing() throws {
-        defer { resetAuthorityOverrides() }
         let (core, _) = makeCore()
         let snapshot = authoritySnapshot(core, mainCurrent: 11)
         let left = try #require(snapshot.key(of: 10))
@@ -209,7 +202,6 @@ struct AreaDesktopMemoryTests {
     /// left lives on, read from the switch's own snapshot.
     @Test("the main departure files the left Desktop's screen")
     func mainDepartureFilesItsScreen() throws {
-        defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
         var topology = authorityTopology(
@@ -235,7 +227,6 @@ struct AreaDesktopMemoryTests {
 
     @Test("the main arrival switches the screen's other areas")
     func mainArrivalSwitchesTheAreas() throws {
-        defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
         core.desktopMemory.topology.pinnedMainUUID = "UUID-B"
@@ -251,7 +242,6 @@ struct AreaDesktopMemoryTests {
 
     @Test("a merge moves the live areas' memory to the survivor")
     func mergeRemapsTheLiveMemory() throws {
-        defer { resetAuthorityOverrides() }
         let (core, _) = makeCore()
         let whole = ScreenSplit.whole(width: 3440, height: 1440)
         let three = try #require(
@@ -278,7 +268,6 @@ struct AreaDesktopMemoryTests {
 
     @Test("a stamp re-keys the areas' memory with the cursor")
     func reconcileRekeys() {
-        defer { resetAuthorityOverrides() }
         let (core, _) = makeCore()
         let stamp = DesktopIdentity(raw: "AREA-STAMP")
         core.desktopMemory.areaSpaces[.number(3)] = ["k": SpaceID(3)]

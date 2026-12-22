@@ -62,7 +62,6 @@ struct DesktopAppMoveTests {
 
     func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     func track(

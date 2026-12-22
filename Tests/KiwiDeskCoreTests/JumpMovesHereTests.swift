@@ -44,7 +44,6 @@ struct JumpMovesHereTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     private func track(

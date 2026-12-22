@@ -87,7 +87,6 @@ struct DesktopMoveSpaceGateTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     /// The fixture's two screens, matching `pinTwoDisplays`'

@@ -56,7 +56,6 @@ struct JumpFocusedRowTests {
     @Test("the focused window is left out")
     func focusedLeftOut() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
         track(core, 1, title: "a")
         track(core, 2, title: "b")
         core.frontmostPIDProvider = { 100 }
@@ -71,7 +70,6 @@ struct JumpFocusedRowTests {
     @Test("a stale focus under another app stays a row")
     func staleFocusStays() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
         track(core, 1, title: "a")
         track(core, 2, title: "b")
         core.state.workspaces.focus(WindowID(2), in: "1")
@@ -84,7 +82,6 @@ struct JumpFocusedRowTests {
     @Test("the focused window is left out under a sibling process")
     func focusedLeftOutUnderSibling() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
         track(core, 1, title: "a")
         track(core, 2, title: "b")
         let family = AppRef(bundleID: "app.test.notes", name: "Notes")

@@ -129,7 +129,6 @@ struct StickyReachCarryTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     @Test("a switch carries every enabled sticky window, per screen")

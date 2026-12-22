@@ -57,7 +57,6 @@ struct DesktopSwitchCueProfileTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     private func switchToDesktop2(_ core: KiwiCore) -> [DesktopSwitchCue] {

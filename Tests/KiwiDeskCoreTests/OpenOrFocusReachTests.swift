@@ -138,7 +138,6 @@ struct OpenOrFocusReachTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     /// Files `id` as away in space "1", hosted on `space` (11 =

@@ -65,7 +65,6 @@ struct TrackedMoveRefusalTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     private func reason(

@@ -55,7 +55,6 @@ struct DesktopMoveAwayFollowTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     private func arrive(_ core: KiwiCore) {

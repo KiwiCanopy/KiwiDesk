@@ -56,7 +56,6 @@ struct DesktopCommandTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     @Test("A number resolves to the Desktop's id and its display")

@@ -53,7 +53,6 @@ struct AwayFullScreenTests {
 
     @Test("a census absence is no close on a full-screen Space")
     func fullScreenHostIsKept() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         #expect(core.state.awayWindows[WindowID(7)] != nil)
         let count = destroyed(core)
@@ -69,7 +68,6 @@ struct AwayFullScreenTests {
 
     @Test("a user Desktop, an unlisted Space or no Space still prunes")
     func otherReadingsPrune() {
-        defer { resetAuthorityOverrides() }
         let readings: [WindowSpaceReading] = [
             .hosted(4), .hosted(99), .gone, .unavailable,
         ]
@@ -90,7 +88,6 @@ struct AwayFullScreenTests {
         WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
         defer {
             WMBridge.classResolverOverride = nil
-            resetAuthorityOverrides()
         }
         let core = makeCore()
         core.state.awayWindows[WindowID(7)]?.nativeSpace = 9
@@ -125,7 +122,6 @@ struct AwayFullScreenTests {
         WMBridge.classResolverOverride = { _ in nil }
         defer {
             WMBridge.classResolverOverride = nil
-            resetAuthorityOverrides()
         }
         let core = makeCore()
         var mine = ManagedWindow(

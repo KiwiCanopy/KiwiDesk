@@ -35,7 +35,6 @@ struct OpenInBackgroundDesktopTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     private func open(

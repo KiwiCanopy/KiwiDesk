@@ -54,7 +54,6 @@ struct DesktopMoveSharedSpaceTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     @Test("a hidden Desktop refuses a Space on another screen")

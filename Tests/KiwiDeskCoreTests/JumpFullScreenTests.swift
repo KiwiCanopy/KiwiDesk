@@ -74,7 +74,6 @@ struct JumpFullScreenTests {
 
     @Test("an away full-screen window is raised by its kept element")
     func awayRaisesKeptElement() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         let element = AXUIElementCreateApplication(pid)
         depart(core, to: 9, element: element)
@@ -90,7 +89,6 @@ struct JumpFullScreenTests {
     /// the destroy ahead of the release would keep nothing.
     @Test("the sweep's removal keeps the element for the Jump")
     func sweepKeepsTheElement() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.eventLoop.onEvent(.windowCreated(window()))
         let element = AXUIElementCreateApplication(pid)
@@ -118,7 +116,6 @@ struct JumpFullScreenTests {
     /// of its own never takes the element another window released.
     @Test("a departure keeps only the element its own release left")
     func slotNamesItsWindow() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         // `id`'s release fills the slot, and no destroy claims it.
         core.eventLoop.elements[pid] = [id: AXUIElementCreateApplication(pid)]
@@ -144,7 +141,6 @@ struct JumpFullScreenTests {
 
     @Test("a raise the element refuses brings the app forward")
     func refusedRaiseActivates() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         depart(core, to: 9, element: AXUIElementCreateApplication(pid))
         let calls = record(core, raises: false)
@@ -156,7 +152,6 @@ struct JumpFullScreenTests {
     /// A move's frame write goes through it (#3048).
     @Test("a departure to a user Desktop keeps its element too")
     func userDesktopKeepsElement() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         depart(core, to: 4, element: AXUIElementCreateApplication(pid))
         #expect(core.state.awayWindows[id] != nil)
@@ -169,7 +164,6 @@ struct JumpFullScreenTests {
 
     @Test("a window the ledger no longer lists drops its element")
     func ledgerEndDropsElement() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         depart(core, to: 9, element: AXUIElementCreateApplication(pid))
         let kept = Set(core.state.awayWindows.keys)
@@ -190,7 +184,6 @@ struct JumpFullScreenTests {
     /// Full screen since before KiwiDesk adopted it: the residue.
     @Test("a full-screen window with no element brings its app forward")
     func noElementActivates() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.state.awayWindows[id] = AwayWindow(
             id: id,
@@ -209,7 +202,6 @@ struct JumpFullScreenTests {
     /// the app's next report for the window as our own raise.
     @Test("a tracked window's refused raise stamps no self-raise")
     func trackedRefusalStampsNothing() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.state.apply(.windowCreated(window(fullscreen: true)))
         core.state.workspaces.add(id, to: "1")
@@ -223,7 +215,6 @@ struct JumpFullScreenTests {
 
     @Test("a tracked full-screen window is raised by its own element")
     func trackedRaises() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.state.apply(.windowCreated(window(fullscreen: true)))
         core.state.workspaces.add(id, to: "1")

@@ -58,7 +58,6 @@ struct DesktopEventTests {
 
     @Test("A secondary switch names its screen and Desktop")
     func secondaryDimension() {
-        defer { resetAuthorityOverrides() }
         let (core, events) = makeEventCore()
         core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
@@ -73,7 +72,6 @@ struct DesktopEventTests {
 
     @Test("A main switch is Screen 1 here")
     func mainDimension() {
-        defer { resetAuthorityOverrides() }
         let (core, events) = makeEventCore()
         core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 11,
@@ -88,7 +86,6 @@ struct DesktopEventTests {
 
     @Test("A repeated notification reports the main display")
     func repeatedNotification() {
-        defer { resetAuthorityOverrides() }
         let (core, events) = makeEventCore()
         core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
@@ -119,7 +116,6 @@ struct DesktopEventTests {
 
     @Test("screen is Screen N, apart from main")
     func screenIsTheNumber() throws {
-        defer { resetAuthorityOverrides() }
         let (core, events) = makeEventCore()
         try numberRightToLeft(core)
         core.desktopMemory.topology.pinnedSpaces = authorityTopology(
@@ -140,7 +136,6 @@ struct DesktopEventTests {
 
     @Test("a repeat names the main screen's number, not 1")
     func repeatNamesMain() throws {
-        defer { resetAuthorityOverrides() }
         let (core, events) = makeEventCore()
         try numberRightToLeft(core)
         core.desktopMemory.topology.pinnedSpaces = authorityTopology(
@@ -161,7 +156,6 @@ struct DesktopEventTests {
     /// `desktop: 1, monitor: 2`.
     @Test("A fullscreen arrival emits nothing, never a mixed pair")
     func fullscreenArrivalIsSilent() {
-        defer { resetAuthorityOverrides() }
         let (core, events) = makeEventCore()
         core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(10, display: "UUID-A", current: true),

@@ -59,7 +59,6 @@ struct DesktopBindingRuleSweepTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     private var bulkReconciles: Int {

@@ -100,7 +100,6 @@ struct DesktopKeySwitchTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     private func park(_ core: KiwiCore, _ id: UInt32, rank: Int) {

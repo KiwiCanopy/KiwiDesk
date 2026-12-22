@@ -109,12 +109,6 @@ func pinTwoDisplays(_ core: KiwiCore) {
     }
 }
 
-/// Clears every override the #888 suites may have set.
-@MainActor
-func resetAuthorityOverrides() {
-    NativeSpaces.activeDesktopNumberOverride = nil
-}
-
 /// The main display's UUID in the #888 fixture.
 let authorityMainUUID = "UUID-A"
 

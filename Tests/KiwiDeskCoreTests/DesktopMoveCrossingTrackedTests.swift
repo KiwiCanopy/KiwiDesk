@@ -73,7 +73,6 @@ struct DesktopMoveCrossingTrackedTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     /// An away window on hidden Desktop 2, its element kept.

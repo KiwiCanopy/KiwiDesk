@@ -42,7 +42,6 @@ struct GoneReasonEventTests {
     /// host's WindowServer is never asked about a fake id.
     @Test("a destroy of a window hosted on an unshown Desktop is vanished")
     func vanished() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(1, display: "UUID-A", current: true),
@@ -73,7 +72,6 @@ struct GoneReasonEventTests {
 
     @Test("a destroy of a window hosted nowhere is closed, switch or not")
     func closedDespiteTheStamp() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(1, display: "UUID-A", current: true)
@@ -96,7 +94,6 @@ struct GoneReasonEventTests {
 
     @Test("without a topology the settle stamp still decides")
     func stampWithoutACompositor() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.desktopMemory.topology.pinnedSpaces = []
         core.eventLoop.onEvent(.windowCreated(window(4)))

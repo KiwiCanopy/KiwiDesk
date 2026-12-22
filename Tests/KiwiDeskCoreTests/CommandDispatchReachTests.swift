@@ -153,7 +153,6 @@ struct CommandDispatchReachTests {
 
     private func unpin() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     @Test("every dispatchable command is recognised")

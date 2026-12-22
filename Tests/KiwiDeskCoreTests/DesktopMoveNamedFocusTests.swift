@@ -40,7 +40,6 @@ struct DesktopMoveNamedFocusTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     /// Files `named` into Space `2`, leaving the focus alone.

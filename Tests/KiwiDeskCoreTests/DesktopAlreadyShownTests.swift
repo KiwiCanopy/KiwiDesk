@@ -35,7 +35,6 @@ struct DesktopAlreadyShownTests {
 
     @Test("The stand-down reports switched: false, and says why")
     func standDownReportsNoSwitch() {
-        defer { resetAuthorityOverrides() }
         let core = makeTestCore()
         pinTopology(core)
         pinTwoDisplays(core)
@@ -85,7 +84,6 @@ struct DesktopAlreadyShownTests {
         final class Box: @unchecked Sendable {
             var lines: [String] = []
         }
-        defer { resetAuthorityOverrides() }
         let core = makeTestCore()
         pinTopology(core)
         pinTwoDisplays(core)

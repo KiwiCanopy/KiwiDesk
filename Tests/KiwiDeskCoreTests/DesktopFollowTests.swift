@@ -89,7 +89,6 @@ struct DesktopFollowTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     @Test("A hidden-target follow owes a focus, paid at the arrival")

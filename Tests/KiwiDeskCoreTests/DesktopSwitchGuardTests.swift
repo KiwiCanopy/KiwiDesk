@@ -129,7 +129,6 @@ struct DesktopSwitchGuardTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     @Test("A refused switch fails, stamps nothing, hides nothing")

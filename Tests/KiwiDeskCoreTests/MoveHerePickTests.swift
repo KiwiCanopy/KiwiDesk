@@ -200,7 +200,6 @@ struct MoveHerePickTests {
             }
             defer {
                 WMBridge.classResolverOverride = nil
-                resetAuthorityOverrides()
             }
             let (core, _) = makeCore()
             core.desktopMemory.topology.pinnedSpaces = authorityTopology(

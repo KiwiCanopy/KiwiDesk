@@ -63,7 +63,6 @@ struct DesktopOverviewAwayMoveTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     /// `move_to_space` cannot name an away window; the bridge move

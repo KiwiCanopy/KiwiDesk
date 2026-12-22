@@ -37,7 +37,7 @@ private let bridgeClasses: [String: AnyClass] = [
 /// handler has not run for. A default left in place keeps every
 /// gesture departure a close with every other suite green, which
 /// is why the wiring is pinned here and not the predicate alone.
-/// Process-global topology and resolver overrides, so serialized.
+/// The bridge resolver is process-global, so serialized.
 /// The bridge fake is `StickyReachCarryVerdictTests`' per-file
 /// copy (tests.md).
 @MainActor

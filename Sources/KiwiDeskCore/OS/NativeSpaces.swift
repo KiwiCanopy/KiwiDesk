@@ -216,17 +216,6 @@ public enum NativeSpaces {
         return lone.value
     }
 
-    #if DEBUG
-        /// Pins the Desktop number for BOTH readers — outside a
-        /// topology fixture they are the same number, and pinning
-        /// one but not the other reads the host's WindowServer
-        /// through the unpinned one (#523). A test needing them
-        /// to DIVERGE pins the core's topology instead:
-        /// `SpaceTopology.pinnedSpaces`, `pinnedMainUUID` AND
-        /// `pinnedActiveSpace` (review 2026-08-18, #4171).
-        public static nonisolated(unsafe) var activeDesktopNumberOverride: Int?
-    #endif
-
     /// The native Space the WindowServer hosts `window` on — the
     /// compositor's answer, independent of any notification's
     /// timing (#1207). Nil without SkyLight. Production reads it

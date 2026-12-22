@@ -8,7 +8,6 @@ import Testing
 extension KeptIntentTests {
     @Test("a close files the intents for a reopen")
     func closeFiles() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         arrive(core)
         core.state.setFloating(id, true)
@@ -24,7 +23,6 @@ extension KeptIntentTests {
     /// the title the window left with.
     @Test("a close found while away files them too")
     func awayCloseFiles() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         arrive(core)
         core.state.setFloating(id, true)
@@ -45,7 +43,6 @@ extension KeptIntentTests {
     /// Windows up, hidden and minimized at the exit all end with it.
     @Test("an app's exit files every window's intents")
     func exitFiles() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         let ids = [WindowID(1), WindowID(2), WindowID(3)]
         for (window, title) in zip(ids, ["A", "B", "C"]) {
@@ -70,7 +67,6 @@ extension KeptIntentTests {
         arguments: [StickyScope.none, .global]
     )
     func exitKeepsTheLiveScope(live: StickyScope) {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         let gone = WindowID(9)
         let up = WindowID(5)
@@ -88,7 +84,6 @@ extension KeptIntentTests {
     /// Both left; the one found closed last left first.
     @Test("the order windows left in decides, not the order they end")
     func leavingOrderDecides() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         let first = WindowID(2)
         let second = WindowID(1)

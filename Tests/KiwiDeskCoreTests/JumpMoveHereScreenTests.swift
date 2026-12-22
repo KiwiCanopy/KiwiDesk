@@ -84,7 +84,6 @@ struct JumpMoveHereScreenTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     private func window(_ id: UInt32) -> ManagedWindow {
