@@ -8,7 +8,7 @@ import Testing
 /// The fullscreen arm of the removal-distrust gate (#1272): a
 /// native fullscreen transition orders the window out for a beat
 /// on ENTER and EXIT while the compositor keeps it, and the sweep
-/// read that as a close (the argument is accessibility.md's). This
+/// read that as a close (the argument is accessibility-removals.md's). This
 /// suite holds the arm's shape: open on the loop's own last
 /// fullscreen reading (EXIT) or the `fullscreenSpaceHosts` seam
 /// (ENTER), refused census-blind on the #1157 episode's own

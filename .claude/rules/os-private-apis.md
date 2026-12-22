@@ -248,7 +248,7 @@ Every one of the following binds whoever touches them:
   `CGWindowListCopyWindowInfo(.optionAll)`, for the reason on
   `allNormalWindowOwners`' docstring. And the census is
   downstream of the removal: the sweep never reads it
-  ([accessibility.md](accessibility.md)).
+  ([accessibility-removals.md](accessibility-removals.md)).
 - **A public window-list read can stall the main actor from any
   thread (#2531).** `CGWindowListCopyWindowInfo` first waits for
   WindowServer to take this process's pending window updates, and
@@ -279,7 +279,7 @@ Every one of the following binds whoever touches them:
   WAKE-UP, never a source of truth (#1877).** Codes 1325/1326
   through `SLSRegisterNotifyProc`, window id at payload offset 8
   (probed 2026-10-06, macOS 27, recorded on #1877); what a hit
-  may do is [accessibility.md](accessibility.md)'s. **The main
+  may do is [accessibility-heal.md](accessibility-heal.md)'s. **The main
   connection's event port has ONE owner, `SkyLightEventPort`**,
   and every notify-proc consumer registers its codes through it
   and drains through it, never through a second `CFMachPort` on

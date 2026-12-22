@@ -35,7 +35,8 @@ family's shared rules and its index.
   2026-09-30) — and tiles at once beside a tracked window of its
   app, so a decoration-less app's next window pays nothing, save
   beside a sibling in a fullscreen transition (#2935, the
-  fullscreen arm below), where it is asked again next pass; the
+  fullscreen arm in
+  [accessibility-removals.md](accessibility-removals.md)), where it is asked again next pass; the
   launch-time wait is `docs/accepted-limitations.md`'s row.
   **A tracked window that reads as a shell beside a buttoned
   sibling is handed back at the reconcile that lists it**

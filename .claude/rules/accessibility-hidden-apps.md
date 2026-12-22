@@ -27,7 +27,8 @@ family's shared rules and its index.
   **The drop reaches the sweep with an empty `live`** — the one
   path in `reconcile` that does so without reading the window
   list, which does not weaken the abort-before-sweep rule
-  above, because an abort holds a PARTIAL list while "hidden"
+  in [accessibility-boot-scan.md](accessibility-boot-scan.md),
+  because an abort holds a PARTIAL list while "hidden"
   is a total answer about the app. **Adoption refuses a hidden
   app at `track`**, the one door every caller comes through —
   attach's scan, reconcile's sweep, and the created and

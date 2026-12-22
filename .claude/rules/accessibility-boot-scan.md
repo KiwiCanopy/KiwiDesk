@@ -51,8 +51,9 @@ family's shared rules and its index.
   loop is live between chunks and an activation reconcile or a
   Desktop switch's batch apply landing inside a pass must never
   be cut short. The budget's value is argued on
-  `EventLoop.bootAppBudget` against the band in this file's
-  second bullet and `EventLoop.axMessagingTimeoutSeconds`; read
+  `EventLoop.bootAppBudget` against the Electron band in
+  [accessibility.md](accessibility.md) ▸ Every AX call and
+  `EventLoop.axMessagingTimeoutSeconds`; read
   it there rather than quoting a number here. What the user
   is told while this runs is `BootPhase`'s (#802), and the
   publications no test can drive are needled by

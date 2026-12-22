@@ -41,7 +41,9 @@ family's shared rules and its index.
   `KiwiCore+Boot`) still calls `scheduleAdoptionHeal()`, so do
   not drop or re-time that call without adding the pin and
   re-deriving the `docs/accepted-limitations.md` heal-latency
-  row. The sibling link below is no longer in that state —
+  row. The sibling link, the startup sweep's
+  ([accessibility-boot-scan.md](accessibility-boot-scan.md)), is no
+  longer in that state —
   `StartupSweepWiringTests` needles it — and pinning this one
   takes the same shape: a needle anchored to `finishBoot`'s own
   closing brace, since the tail is not test-drivable but a call

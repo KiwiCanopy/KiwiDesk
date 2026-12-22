@@ -28,7 +28,8 @@ family's shared rules and its index.
   slot, close-return raise and all, until the ~20 s adoption
   heal re-tracked it (log-proven, 2026-08-31); under a locked
   session a pause ahead of this gate refuses every non-hidden
-  removal (the #1285 bullet's #2538 clause). So a non-hidden,
+  removal (the #2538 clause in
+  [accessibility-heal.md](accessibility-heal.md)). So a non-hidden,
   non-minimized close candidate is checked against ONE
   on-screen census before its destroy is emitted, and a listed
   window is refused. The asymmetry is the rule: **the census
@@ -176,14 +177,15 @@ family's shared rules and its index.
   top, a bound Desktop's in-handler sweep found every arm closed
   and removed the window the carry was about to move (device,
   2026-09-21, Desktop 2 bound). The switch's own sweep is the
-  off-main batch (the second bullet's #2347 paragraph),
+  off-main batch (#2347, [accessibility-bulk-passes.md](accessibility-bulk-passes.md)),
   requested after the filing and applied up to
   `SwitchReconcile.bound` later, so this arm is closed when it
   lands and the CARRIED arm must keep the window: keep
   `SwitchReconcile.stragglerLimit` under `KiwiCore.inFlightWindow`
   (`SwitchReconcileTests` ▸ `boundsAreOrdered`), and re-read a
   straggler past it rather than apply it — that branch has no
-  test. No behavior test drives that sweep, so
+  test. No behavior test drives
+  the switch's own sweep, so
   `ReachFilingOrderSeamTests` pins the order and the store's one
   writer beside the boot seed. Residue, recorded in
   `docs/accepted-limitations.md`: a reach-enabled sticky window

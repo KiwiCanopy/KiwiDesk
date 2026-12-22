@@ -312,7 +312,7 @@ These apply everywhere, whatever you touch:
 | [state-and-layout](.claude/rules/state-and-layout.md) | `State`, `Tiling`, `Layouts`, `Commands`, `App`, `Tabs`, `Models`, crash recovery | Index of the `state-and-layout-*.md` files: flat state, retiles, floats, focus, z-order, snapshots |
 | [profiles](.claude/rules/profiles.md) | `Config`, `Profiles`, and the files its family's `paths:` list | Index of the `profiles-*.md` files: keymap seeds, Desktop bindings, migrations, files and sync, screens, holds, writes |
 | [config-vocabulary](.claude/rules/config-vocabulary.md) | setting names, `CodingKeys` | Lua name first, one noun per concept |
-| [accessibility](.claude/rules/accessibility.md) | `AX`, the boot scan and reconcile `Events` files | Slow AX, adoption, removal distrust |
+| [accessibility](.claude/rules/accessibility.md) | `AX`, the `EventLoop` files, and the files its family's `paths:` list | Index of the `accessibility-*.md` files: slow AX, off-main reads, bulk passes, float detection, app rules, observers, the heal, boot, processes, shadows, hidden apps, removal distrust |
 | [os-private-apis](.claude/rules/os-private-apis.md) | `OS`, `SkyLight*.swift`, `AXHelper.swift`, `GlassActiveAppearance.swift` | `dlsym`, fallbacks, WindowServer reads, a private AppKit method |
 | [lua](.claude/rules/lua.md) | `Lua` | Watchdog, registry refs, refusals |
 | [input-and-animation](.claude/rules/input-and-animation.md) | `Keys`, `Events`, `Animation`, frame applier, Space slide, and the files its family's `paths:` list | Index of the `input-and-animation-*.md` files: keyboard, pointer, gestures, focus reports, resize glide, animation, drawn motion |

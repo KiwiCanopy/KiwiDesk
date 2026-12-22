@@ -77,7 +77,8 @@ family's shared rules and its index.
   series, on EVERY switch — an empty target Desktop included —
   with the arrived window's ring, retile and raise queued behind
   them. The gate skips whole apps and never cuts a reconcile
-  short, so the abort-before-sweep obligation above is
+  short, so the abort-before-sweep obligation in
+  [accessibility-boot-scan.md](accessibility-boot-scan.md) is
   untouched. What the census cannot see at the notification is a
   window still compositing (the #1023 measurement), so the
   Desktop settle sweeps arrivals — `reconcileOnScreenArrivals`,
