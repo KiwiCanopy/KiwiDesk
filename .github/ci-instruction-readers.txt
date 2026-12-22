@@ -18,6 +18,7 @@ InstructionPinTests
 RuleCitationTests
 RuleFileShapeTests
 SubsystemMapParityTests
+TestDeskScriptTests
 VerifyGateParityTests
 WarningGateTests
 WarningRatchetWorkflowTests
