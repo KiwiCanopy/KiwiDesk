@@ -108,7 +108,10 @@ extension HomeSurfacingTests {
             // Every rung draws the chip, inline or under the
             // summary, and keeps its name (#4152 ▸ 2b).
             "ViewThatFits(in:.horizontal){inline(nameCap:nil)"
-                + "inline(nameCap:Self.nameFloor)",
+                + "inline(nameCap:Self.nameFloor)"
+                + "stacked(font:Self.titleFont)"
+                + "stacked(font:Self.smallTitleFont)"
+                + "stacked(font:Self.smallTitleFont,truncates:true)}",
             "ifdestination.showsProfileContext{"
                 + "profileChip(nameCap:nameCap).fixedSize()}rootSwitch",
             "ifdestination.showsProfileContext{"
@@ -135,6 +138,11 @@ extension HomeSurfacingTests {
             // The list is one Tab stop whose arrows open the page
             // beside, never wrapping, focus staying in the list.
             ".onMoveCommand(perform:step)",
+            // A click takes no focus: the refusal clears it (#991).
+            "ifnow,click{listFocused=false}",
+            // The panel's content starts below the window's
+            // buttons (`SettingsWindowButtonsTests`).
+            "Color.clear.frame(height:Self.buttonClearance)searchEntry",
             "guardorder.indices.contains(next)else{return}"
                 + "model.browse(to:order[next])",
             // The rail keeps search behind its glyph (Ruling 2).
