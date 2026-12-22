@@ -4,7 +4,7 @@ import Foundation
 ///
 /// Opaque on purpose: never parsed, never derived from anything,
 /// compared only for equality. It is a STORED value the
-/// WindowServer persists (os-private-apis.md), so a change to
+/// WindowServer persists (os-private-apis-desktop-store.md), so a change to
 /// what it holds owes a one-shot re-stamp of every Desktop
 /// carrying the old shape — never a reader lenient to both.
 public struct DesktopIdentity: Hashable, Sendable, Codable {

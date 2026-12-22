@@ -51,6 +51,14 @@ struct SettingsSearchDrawerAnchorTests {
                 ]
             ),
             (
+                .gapsAndBorders, "Gaps & Borders", .focusBorder,
+                [SettingsCatalog.gapsAndBorders.focusBorderOptions]
+            ),
+            (
+                .appRules, "App Rules", .automaticFloating,
+                [SettingsCatalog.appRules.tileExceptions]
+            ),
+            (
                 .bars, "Bars & Pocket", .kiwishelf,
                 [
                     SettingsCatalog.bars.kiwishelfEach,
@@ -122,12 +130,13 @@ struct SettingsSearchDrawerAnchorTests {
     /// join breaks.
     private func indexedRows(
         in destination: SettingsDestination,
-        _ container: SettingsContainer
+        _ container: SettingsContainer,
+        reach: DesktopCapability = .noDesktops
     ) -> [SettingKey] {
         SettingKey.allCases.filter {
             $0.placement.area == destination.area
                 && $0.placement.container == container
-                && SettingsSearchIndex.indexes($0)
+                && SettingsSearchIndex.indexes($0, reach: reach)
         }
     }
 
@@ -190,7 +199,7 @@ struct SettingsSearchDrawerAnchorTests {
     func drawerHitsOpenTheirDrawer() {
         pinEnglish()
         defer { reset() }
-        let rows = SettingsSearchIndex.rows()
+        let rows = SettingsSearchIndex.rows(.noDesktops)
         for (destination, title, container, drawers)
             in filledDrawers
         {
@@ -230,33 +239,46 @@ struct SettingsSearchDrawerAnchorTests {
     /// search hit lands on the control only where the section
     /// hides it) — a `.showMore` row lands on its own control,
     /// breadcrumb the destination alone, and an `.atRest` row
-    /// carries none; since #1473 every row of both cards is at
-    /// rest, so the clause holds the second arm alone until a
-    /// disclosure returns. Read with the bridge present so the
+    /// carries none. Since #4152 the focus border's options sit
+    /// behind its behaviour card's drawer, so they land with the
+    /// drawer in the breadcrumb, and its switch, labelled by the
+    /// card's title, lands on the card. Read with the bridge present so the
     /// sticky reach row is indexed. The drag rows are two switches
     /// at rest, each its own label key, since #2797.
     @Test("a Gaps & Borders row lands on its own control")
     func gapsAndBordersRowsCarryAnchors() {
         pinEnglish()
         defer { reset() }
-        let before = SettingsSearchIndex.canDriveDesktops
-        defer { SettingsSearchIndex.canDriveDesktops = before }
-        SettingsSearchIndex.canDriveDesktops = true
-        let rows = SettingsSearchIndex.rows()
+        let bridged = DesktopCapability(
+            drive: true,
+            move: true,
+            switch: true
+        )
+        let rows = SettingsSearchIndex.rows(bridged)
         for container in [
             SettingsContainer.focusBorder, .stickyWindows, .dragAndDrop,
         ] {
-            let held = indexedRows(in: .gapsAndBorders, container)
+            let held = indexedRows(
+                in: .gapsAndBorders,
+                container,
+                reach: bridged
+            )
             #expect(!held.isEmpty, Comment(rawValue: "\(container)"))
             for key in held {
                 let row = rows.first { $0.key == key }
                 let hidden = key.placement.tier == .showMore
+                let onCard = SettingsSearchJoinTests.cardSwitches[key] != nil
                 #expect(
-                    (row?.anchor.anchor != nil) == hidden,
+                    (row?.anchor.anchor != nil) == (hidden || onCard),
                     Comment(rawValue: key.id)
                 )
+                let drawer = SettingsCatalog.gapsAndBorders
+                    .focusBorderOptions.control.text
                 #expect(
-                    row?.path == ["Gaps & Borders"],
+                    row?.path
+                        == (hidden
+                            ? ["Gaps & Borders", drawer]
+                            : ["Gaps & Borders"]),
                     Comment(rawValue: key.id)
                 )
             }
@@ -279,17 +301,17 @@ struct SettingsSearchDrawerAnchorTests {
         defer { SettingsSearchIndex.refusedOverride = [] }
         let top = SettingsCatalog.gapsAndBorders.gapsPerEdge
             .children.edgeTop.id
-        let before = SettingsSearchIndex.rows().first {
+        let before = SettingsSearchIndex.rows(.noDesktops).first {
             $0.anchor.anchor == top
         }
         #expect(before?.key == .gaps(.outerTop))
         SettingsSearchIndex.refusedOverride = [.gaps(.outerTop)]
-        let after = SettingsSearchIndex.rows().filter {
+        let after = SettingsSearchIndex.rows(.noDesktops).filter {
             $0.anchor.anchor == top
         }
         #expect(after.isEmpty, Comment(rawValue: "\(after.map(\.id))"))
         let glass = SettingsCatalog.colors.liquidGlassGroup.id
-        let glassRow = SettingsSearchIndex.rows().first {
+        let glassRow = SettingsSearchIndex.rows(.noDesktops).first {
             $0.anchor.anchor == glass
         }
         #expect((glassRow != nil) == AppBarStyle.glassAvailable)
@@ -302,7 +324,7 @@ struct SettingsSearchDrawerAnchorTests {
     func barRowsLandOnTheirOwnBar() {
         pinEnglish()
         defer { reset() }
-        let rows = SettingsSearchIndex.rows()
+        let rows = SettingsSearchIndex.rows(.noDesktops)
         let space = rows.first {
             $0.key == .spaceBar(.spaceBarActiveIndicator)
         }

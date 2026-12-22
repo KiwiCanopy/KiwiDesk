@@ -25,18 +25,18 @@ struct DesktopSwitchCueProfileTests {
     /// "Other" loaded, and Desktop 2 bound to `bound`.
     private func makeCore(binding bound: String) throws -> KiwiCore {
         DesktopVerbBridge.reset()
-        NativeSpaces.spacesOverride = authorityTopology(
-            mainCurrent: 10,
-            secondaryCurrent: 20
-        )
-        NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
         let core = makeTestCore(
             configDirectory:
                 testTemporaryDirectory
                 .appendingPathComponent("kiwi-cue-\(UUID().uuidString)")
         )
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
+            mainCurrent: 10,
+            secondaryCurrent: 20
+        )
+        core.desktopMemory.topology.pinnedActiveSpace = 10
+        pinTwoDisplays(core)
         core.state.workspaces.upsertDisplay(
             Display(
                 id: DisplayID(1),
@@ -57,18 +57,17 @@ struct DesktopSwitchCueProfileTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     private func switchToDesktop2(_ core: KiwiCore) -> [DesktopSwitchCue] {
         var shown: [DesktopSwitchCue] = []
         core.desktopCue.onCue = { shown.append($0) }
         core.execute("focus_desktop", args: [.number(2)])
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 11,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 11
+        core.desktopMemory.topology.pinnedActiveSpace = 11
         core.handleDesktopChange()
         return shown
     }

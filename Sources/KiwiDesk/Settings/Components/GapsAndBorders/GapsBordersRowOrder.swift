@@ -26,10 +26,10 @@ enum GapsBordersRowOrder {
     /// Focus border setting keys (#754).
     static let focusBorder: [SettingKey] = [
         .borders(.borderEnabled),
-        .borders(.borderUnfocusedEnabled),
         .borders(.borderGlow),
         .borders(.borderGlowSizeAuto),
         .borders(.borderGlowSize),
+        .borders(.borderUnfocusedEnabled),
     ]
 
     static let stickyWindows: [SettingKey] = [

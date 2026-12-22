@@ -102,7 +102,7 @@ extension KiwiCore {
         by step: Int,
         swipe: Bool?
     ) -> Bool {
-        let row = space.mode == .scrolling || space.mode == .monocle
+        let row = space.mode.slidesAsRow
         guard row || swipe != nil else {
             let direction = Self.direction(step, horizontal: true)
             return stepInOrder(space, toward: direction, by: step)

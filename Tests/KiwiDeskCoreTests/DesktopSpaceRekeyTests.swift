@@ -22,9 +22,9 @@ struct DesktopSpaceRekeyTests {
 
     /// Space 10 carries the stamp; the topology answers to both
     /// its identity and its Mission Control number.
-    private func stampedSnapshot() -> DesktopSnapshot {
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
-        NativeSpaces.spacesOverride = [
+    private func stampedSnapshot(_ core: KiwiCore) -> DesktopSnapshot {
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(
                 10,
                 display: "UUID-A",
@@ -33,7 +33,7 @@ struct DesktopSpaceRekeyTests {
             ),
             authoritySpace(11, display: "UUID-A"),
         ]
-        return NativeSpaces.desktopSnapshot()
+        return core.desktopMemory.topology.desktopSnapshot()
     }
 
     /// Pins the topology, then takes the ONE snapshot production
@@ -42,7 +42,7 @@ struct DesktopSpaceRekeyTests {
     private func stampedSnapshotForTest(
         _ core: KiwiCore
     ) -> DesktopSnapshot {
-        _ = stampedSnapshot()
+        _ = stampedSnapshot(core)
         return core.stampedDesktopSnapshot()
     }
 
@@ -50,12 +50,11 @@ struct DesktopSpaceRekeyTests {
     /// the Space it was left on rather than stepping over it.
     @Test("A re-keyed Desktop returns to its own Space")
     func rekeyedDesktopReturnsToItsSpace() {
-        defer { resetAuthorityOverrides() }
         let core = makeAuthorityCore()
         core.state.workspaces.ensureSpace(SpaceID(2))
         core.state.workspaces.ensureSpace(SpaceID(3))
         core.desktopMemory.virtualSpaces[.number(1)] = SpaceID(2)
-        let snapshot = stampedSnapshot()
+        let snapshot = stampedSnapshot(core)
         core.reconcileDesktopSpaceMemory(in: snapshot)
         #expect(
             core.virtualSpaceTarget(
@@ -74,11 +73,10 @@ struct DesktopSpaceRekeyTests {
     /// say so.
     @Test("The one snapshot re-keys the Space memory")
     func theSnapshotRekeys() {
-        defer { resetAuthorityOverrides() }
         let core = makeAuthorityCore()
         core.desktopMemory.virtualSpaces[.number(1)] = SpaceID(2)
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
-        NativeSpaces.spacesOverride = [
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(
                 10,
                 display: "UUID-A",
@@ -99,12 +97,11 @@ struct DesktopSpaceRekeyTests {
     /// DORMANT — absence is never proof (#1147).
     @Test("A dormant entry is left alone")
     func dormantEntrySurvives() {
-        defer { resetAuthorityOverrides() }
         let core = makeAuthorityCore()
         let absent = DesktopIdentity(raw: "STAMP-GONE")
         core.desktopMemory.virtualSpaces[.identity(absent)] =
             SpaceID(9)
-        let snapshot = stampedSnapshot()
+        let snapshot = stampedSnapshot(core)
         core.reconcileDesktopSpaceMemory(in: snapshot)
         #expect(
             core.desktopMemory.virtualSpaces[.identity(absent)]
@@ -117,12 +114,11 @@ struct DesktopSpaceRekeyTests {
     /// shared `keyMoves` drop clause.
     @Test("A number entry beside its own stamp is dropped")
     func numberBesideItsStampIsDropped() {
-        defer { resetAuthorityOverrides() }
         let core = makeAuthorityCore()
         core.desktopMemory.virtualSpaces[.identity(stamp)] =
             SpaceID(3)
         core.desktopMemory.virtualSpaces[.number(1)] = SpaceID(2)
-        let snapshot = stampedSnapshot()
+        let snapshot = stampedSnapshot(core)
         core.reconcileDesktopSpaceMemory(in: snapshot)
         #expect(
             core.desktopMemory.virtualSpaces[.identity(stamp)]
@@ -139,7 +135,6 @@ struct DesktopSpaceRekeyTests {
     /// wrong Space — the same defect, one holder over.
     @Test("The last Desktop re-keys with the memory")
     func lastDesktopRekeys() {
-        defer { resetAuthorityOverrides() }
         let core = makeAuthorityCore()
         core.lastDesktop = .number(1)
         _ = stampedSnapshotForTest(core)
@@ -150,7 +145,6 @@ struct DesktopSpaceRekeyTests {
     /// alone rather than nilled — dormancy, as for the map.
     @Test("A dormant last Desktop is left alone")
     func dormantLastDesktopSurvives() {
-        defer { resetAuthorityOverrides() }
         let core = makeAuthorityCore()
         let absent = DesktopIdentity(raw: "STAMP-GONE-2")
         core.lastDesktop = .identity(absent)
@@ -171,7 +165,6 @@ struct DesktopSpaceRekeyTests {
     /// declarations does not see.
     @Test("The settle survives its Desktop being stamped")
     func settleSurvivesAStamp() {
-        defer { resetAuthorityOverrides() }
         let core = makeAuthorityCore()
         core.lastDesktop = .number(1)
         core.desktopMemory.lastDesktopSpace = 10

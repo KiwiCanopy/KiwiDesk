@@ -12,12 +12,9 @@ import Testing
 @Suite("Animation engine stability")
 @MainActor
 struct AnimationEngineStabilityTests {
-    /// The engine's own mapping (`AnimationEngine.spring`).
+    /// The engine's own mapping, read from its one home (#4017).
     private func spring(durationMS: Int) -> Spring {
-        Spring(
-            response: Double(durationMS) / 1000 * 1.4,
-            dampingFraction: 0.85
-        )
+        Spring.window(durationMS: durationMS)
     }
 
     /// The reported symptom lived one layer above `FrameAnimation`:

@@ -11,6 +11,7 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+AreaAtPoint.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+LaunchFollow.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Events.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+ArrivalStage.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+PreFold.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+GuiAdopt.swift"
   - "Sources/KiwiDeskCore/Models/WindowModel.swift"
@@ -76,7 +77,7 @@ family's shared rules and its index.
   reader past the create fold refreshes both on the recheck path
   first or does not ask it. The fullscreen arm's button read is
   ruled adoption-scoped: a stale `false` keeps a close's verdict
-  (#2935, accessibility.md).
+  (#2935, accessibility-removals.md).
 - **A window that lands on another screen takes THAT screen's
   space, through the one shared predicate** (#1010):
   `StateCoordinator.screenHome(of:leaving:landingOn:)`. Two

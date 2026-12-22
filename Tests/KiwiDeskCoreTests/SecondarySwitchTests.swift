@@ -24,8 +24,8 @@ struct SecondarySwitchTests {
                 authorityDisplay(2, "B", x: 100),
             ]
         )
-        pinTwoDisplays()
-        NativeSpaces.spacesOverride = authorityTopology(
+        pinTwoDisplays(core)
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
@@ -45,11 +45,10 @@ struct SecondarySwitchTests {
 
     @Test("A secondary swipe never selects a profile")
     func secondaryNeverSelects() {
-        defer { resetAuthorityOverrides() }
         let core = makeSeparateCore()
         #expect(core.profiles.currentName == "Loaded")
         // B swipes 20 → 21; the main display stays on Desktop 1.
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 21
         )
@@ -66,14 +65,13 @@ struct SecondarySwitchTests {
 
     @Test("A main-display switch still applies the binding")
     func mainStillApplies() {
-        defer { resetAuthorityOverrides() }
         let core = makeSeparateCore()
         core.execute(
             "bind_profile_to_desktop",
             args: [.number(2), .string("Bound")]
         )
         // Main swipes Desktop 1 → 2.
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 11,
             secondaryCurrent: 20
         )
@@ -173,13 +171,12 @@ struct SecondarySwitchTests {
     /// the diff is the same answer until then and empty after.
     @Test("The switched-display diff files only at the handler's tail")
     func diffFilesAtTheTail() {
-        defer { resetAuthorityOverrides() }
         let core = makeSeparateCore()
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 21
         )
-        let snapshot = NativeSpaces.desktopSnapshot()
+        let snapshot = core.desktopMemory.topology.desktopSnapshot()
         #expect(
             core.switchedDisplays(in: snapshot).changed == ["UUID-B"]
         )

@@ -28,12 +28,9 @@ import Testing
 /// without disarming it. Do not demote either to "coverage".
 @Suite("Spring integrator stability")
 struct SpringStabilityTests {
-    /// The engine's own mapping (`AnimationEngine.spring`).
+    /// The engine's own mapping, read from its one home (#4017).
     private func spring(durationMS: Int) -> Spring {
-        Spring(
-            response: Double(durationMS) / 1000 * 1.4,
-            dampingFraction: 0.85
-        )
+        Spring.window(durationMS: durationMS)
     }
 
     /// Every duration the clamp admits, at both common refresh

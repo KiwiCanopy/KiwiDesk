@@ -53,6 +53,12 @@ struct AppRulesControls: Sendable {
         "app_rules.auto_list.title",
         "Automatic floating"
     )
+    /// The Automatic floating card's exceptions (#4152 ▸ Ruling 9).
+    let tileExceptions = SettingsDrawer(
+        "app_rules.tile_exceptions",
+        "Tile instead",
+        children: TileExceptionControls()
+    )
 }
 
 struct GeneralControls: Sendable {
@@ -70,6 +76,12 @@ struct GeneralControls: Sendable {
         "general.sync",
         "Sync across Macs"
     )
+    /// The support strip's links at General's foot, which search
+    /// reaches now that Settings opens on the last page; the
+    /// report link's words go to the Log row (#4152, #3214).
+    let whatsNew = SettingsControl("home.footer.whats_new", "What's new")
+    let tour = SettingsControl("home.footer.tour", "Show me around")
+    let about = SettingsControl("home.footer.about", "About KiwiDesk")
     /// Declared with its children so a search hit on any of
     /// them opens the drawer it lands in (#1250).
     let generalAdvanced = SettingsDrawer(

@@ -74,10 +74,10 @@ every card, and lights its own Space (#2777, `SimplePreviewTests`
 the one `SettingsView.dockedPanelWidth`, which the save pill
 centres against (`HomeSurfacingTests`). **Key no shell animation
 on the page shown**: the shell's spring keys on the root alone,
-and only a switch owes the converge of the root it lands on —
-Home's cards or Simple's sections (`ShellMotionTests` ▸
-`shellMountsTheMotion`, `pagesSwapAtOnce`) — a page case in that
-key brings back a morph on every card click. **A row's
+and only a switch to Simple owes a converge, its sections'
+(`ShellMotionTests` ▸ `switchConverges`, `shellMountsTheMotion`,
+`pagesSwapAtOnce`) — a page case in that key brings back a morph
+on every sidebar click. **A row's
 menu is never the only door to an editor a row opens**: it is
 invisible at rest, so the row also draws a button, as every Space
 row's Customize does (#2674, `SpaceCustomizeButtonTests`); a
@@ -242,3 +242,9 @@ until the census row carries an instance the join can read,
 never resolved onto the first declared; which rows the fill takes at
 all is `docs/design-decisions.md` ▸ *A search hit lands on the
 control only where the section hides it* (#277).
+
+**A behaviour card's switch takes the card's own catalog key as
+its census label**, since the checkbox is named by the card's
+title; its options row's drawer then carries the census rows
+behind it like any drawer above (`SettingsSearchJoinTests` ▸
+`cardSwitchesTakeTheCardsKey`, #4152).

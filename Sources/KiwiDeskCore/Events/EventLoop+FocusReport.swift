@@ -245,7 +245,7 @@ extension EventLoop {
         guard let active = activeAppReading() else { return true }
         guard names(active, appOf: pid) else { return false }
         guard !siblingProcesses(of: pid).isEmpty else { return true }
-        // A record lost for the moment (accessibility.md) is no
+        // A record lost for the moment (accessibility-processes.md) is no
         // reading: the report stands, as it did before #1785.
         return processIdentity.isActive(pid) ?? true
     }

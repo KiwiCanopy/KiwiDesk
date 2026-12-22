@@ -11,12 +11,12 @@ import Testing
 @MainActor
 struct JumpListTests {
     private func makeCore(apps: [RunningApp] = []) -> KiwiCore {
-        NativeSpaces.spacesOverride = authorityTopology(
+        let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        pinTwoDisplays()
-        let core = makeTestCore()
+        pinTwoDisplays(core)
         core.eventLoop.runningApplications = { apps }
         for space in ["1", "2"] {
             core.state.workspaces.ensureSpace(SpaceID(space))
@@ -54,7 +54,6 @@ struct JumpListTests {
     @Test("the most recently focused window comes first")
     func recencyOrders() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
         track(core, 1, title: "a")
         track(core, 2, title: "b", in: "2")
         track(core, 3, title: "c")
@@ -70,7 +69,6 @@ struct JumpListTests {
     @Test("open rows interleave by recency, minimized rows follow")
     func recencyAcrossKinds() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
         track(core, 1, title: "here")
         track(core, 7, title: "away", in: "2")
         track(core, 4, title: "parked")
@@ -97,7 +95,6 @@ struct JumpListTests {
     @Test("the snapshot names the Space the user is in")
     func snapshotNamesHere() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
         core.tiler.settings.spaceIcons[SpaceID("1")] = "house"
         let snapshot = core.jumpSnapshot()
         #expect(snapshot.here == "1")
@@ -108,7 +105,6 @@ struct JumpListTests {
     @Test("a held Space's row carries the icon its chip shows")
     func heldSpaceIcon() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
         core.state.heldSpaces[SpaceID("2")] = HeldOrigin(
             name: SpaceID("3"),
             screen: "DELL:2560x1440",
@@ -122,7 +118,6 @@ struct JumpListTests {
     @Test("a row names its Space, its icon and its state")
     func rowFacts() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
         core.tiler.settings.spaceIcons[SpaceID("2")] = "terminal"
         track(core, 1, title: "plain")
         track(core, 2, title: "full", in: "2") { $0.isFullscreen = true }
@@ -140,7 +135,6 @@ struct JumpListTests {
     @Test("a transient overlay is never listed")
     func overlaysLeftOut() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
         track(core, 1, title: "menu") { $0.isTransientOverlay = true }
         #expect(core.jumpEntries().isEmpty)
     }
@@ -149,7 +143,6 @@ struct JumpListTests {
     @Test("an away window keeps its title, Space and Desktop")
     func awayRow() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
         track(core, 7, title: "draft", in: "2")
         let removed = core.state.removalFacts(WindowID(7))
         core.state.rememberedSpaces[WindowID(7)] = .departed("2")
@@ -169,7 +162,6 @@ struct JumpListTests {
     @Test("an away window parked on its Desktop is not listed")
     func parkedAwayLeftOut() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
         core.state.awayWindows[WindowID(7)] = AwayWindow(
             id: WindowID(7),
             pid: 100,
@@ -185,7 +177,6 @@ struct JumpListTests {
     @Test("a minimized window is listed by its title")
     func minimizedRow() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
         track(core, 4, title: "parked")
         var effects = AppliedEffects()
         core.state.applyWindowDestroyed(
@@ -205,7 +196,6 @@ struct JumpListTests {
     @Test("a stale minimize record is not listed")
     func staleMinimizedLeftOut() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
         track(core, 4, title: "live")
         track(core, 5, title: "closed")
         var effects = AppliedEffects()
@@ -242,7 +232,6 @@ struct JumpListTests {
             app(getpid(), "KiwiDesk", .regular, true),
         ]
         let core = makeCore(apps: apps)
-        defer { resetAuthorityOverrides() }
         core.eventLoop.activationPolicy = { pid in
             apps.first { $0.pid == pid }?.activationPolicy
         }

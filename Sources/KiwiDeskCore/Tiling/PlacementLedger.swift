@@ -56,10 +56,6 @@ struct PlacementLedger {
         var placed: TimeInterval
         /// `placed`, or the last renewal.
         var stamped: TimeInterval
-        /// When a focus command last moved focus OFF the window;
-        /// kept across a later placement, since the pan that
-        /// follows a step is what moves the window.
-        var displaced: TimeInterval?
     }
 
     private var entries: [WindowID: Entry] = [:]
@@ -75,8 +71,7 @@ struct PlacementLedger {
         entries[id] = Entry(
             target: target,
             placed: now,
-            stamped: now,
-            displaced: entries[id]?.displaced
+            stamped: now
         )
         onStamp()
     }
@@ -93,8 +88,7 @@ struct PlacementLedger {
         entries[id] = Entry(
             target: entries[id]?.target ?? frame,
             placed: now,
-            stamped: now,
-            displaced: now
+            stamped: now
         )
         onStamp()
     }
@@ -117,20 +111,6 @@ struct PlacementLedger {
             now - entry.placed < Self.echoWindow
         else { return }
         entries[id].map { _ in entries[id]?.stamped = now }
-    }
-
-    /// Whether a focus command moved focus off `id` inside its
-    /// live window — the displacement itself no older than the
-    /// renewal ceiling.
-    func recentDisplacement(
-        _ id: WindowID
-    ) -> Bool {
-        let now = clock()
-        guard let entry = entries[id],
-            let displaced = entry.displaced,
-            now - entry.stamped < Self.echoWindow
-        else { return false }
-        return now - displaced < 2 * Self.echoWindow
     }
 
     /// The frame KiwiDesk gave `id` within the echo window of its

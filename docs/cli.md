@@ -637,6 +637,17 @@ backup carries one; the reply's `init_lua` says what happened. The
 directory; any other caller passes an absolute one. CLI only — Lua
 cannot call them.
 
+:::unreleased
+`reset_all_settings` does what **General ▸ Files & Reset ▸ All
+settings ▸ Reset…** does, with no confirmation: the removed files
+go to the Trash, the config reloads, unsaved edits in an open
+Settings window are dropped, and this Mac stops following a sync
+folder ([Sync](user-guide.md#the-guijson-file)).
+`discard_saved_arrangement` does what **General ▸ Files & Reset ▸
+Saved window arrangement ▸ Discard** does. CLI only — Lua cannot
+call them.
+:::
+
 `get_config_status` returns the Config Issues and the sync
 folder's status
 ([`get_config_status`](lua-reference.md#get_config_status)).
@@ -658,6 +669,16 @@ without writing it.
 `look.show_picker` opens the look picker on the focused screen, or
 closes it. See
 [look.show_picker](lua-reference.md#lookshow_picker).
+
+:::unreleased
+`open_settings` opens the Settings window and brings it to the
+front. See [open_settings](lua-reference.md#open_settings).
+
+`open_whats_new [version]` opens What's new on a release, and
+`check_for_updates` checks for updates as Settings does. See
+[open_whats_new](lua-reference.md#open_whats_new) and
+[check_for_updates](lua-reference.md#check_for_updates).
+:::
 
 `shortcut.list`, `shortcut.set <chord> <command> [argument…]` and
 `shortcut.remove <chord>` read and write the saved shortcuts; a

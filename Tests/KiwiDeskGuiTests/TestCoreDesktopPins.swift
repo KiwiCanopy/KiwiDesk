@@ -11,9 +11,9 @@ func pinDesktopReads(_ core: KiwiCore) {
     // Same class, sixth time (#1146): the compositor reads behind the
     // gone classifier, the away ledger, the heal stand-down and the
     // shelf stand-down's host Space (#2937) default LIVE. Pin "no
-    // compositor", and the Desktop reading to no reading unless a
-    // suite states a topology override, whose unstated reads stay
-    // live (`NativeSpaces.desktopSnapshot`).
+    // compositor", and a topology that answers its pins alone, so
+    // one a suite pins in part reads no host Desktop (#4216).
+    core.desktopMemory.topology = .pinnedOnly
     core.desktopMemory.readWindowSpace = { _ in .unavailable }
     core.desktopMemory.readWindowOwners = { [:] }
     core.desktopMemory.readOffShown = { _ in false }
@@ -28,26 +28,12 @@ func pinDesktopReads(_ core: KiwiCore) {
     // active Space a user Desktop: a test wanting another answer pins
     // it on its own core (#4156).
     core.desktopMemory.readDisplayUUID = { display in
-        guard NativeSpaces.displayUUIDOverride == nil else {
-            return NativeSpaces.displayUUID(for: display)
-        }
         if let known = testDisplayUUIDs[display] { return known }
         let live = NativeSpaces.displayUUID(for: display)
         testDisplayUUIDs[display] = live
         return live
     }
     core.desktopMemory.readActiveSpaceIsUser = { true }
-    core.desktopMemory.readDesktops = {
-        statesNoTopology
-            ? DesktopSnapshot(
-                authority: nil,
-                mainUUID: nil,
-                mainCurrentSpace: nil,
-                currentSpaces: [:],
-                spaces: []
-            )
-            : NativeSpaces.desktopSnapshot()
-    }
     // The Displays arrangement (#2756): no screens to read, and a
     // write that never reaches the host's screens.
     core.tiler.readArrangement = { _ in [] }
@@ -93,15 +79,6 @@ func pinDesktopReads(_ core: KiwiCore) {
     // The host's keyboard layout picks the undo seed's key (#3599):
     // pinned to a US board, so a QWERTZ developer seeds `z` too.
     core.keyCodeTyping = { KeyCombo.keyCodes[$0] }
-}
-
-/// Whether a suite states none of the topology overrides the live
-/// Desktop reading takes, so `pinDesktopReads` hands it no reading.
-private var statesNoTopology: Bool {
-    NativeSpaces.spacesOverride == nil
-        && NativeSpaces.activeSpaceIDOverride == nil
-        && NativeSpaces.activeDesktopNumberOverride == nil
-        && NativeSpaces.mainDisplayUUIDOverride == nil
 }
 
 /// `pinDesktopReads`' per-process memo of each display's UUID.

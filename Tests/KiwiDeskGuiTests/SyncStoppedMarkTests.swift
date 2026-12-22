@@ -138,7 +138,7 @@ struct SyncStoppedMarkTests {
     @Test("the landing is the search's own landing for the row")
     func landingMatchesTheSearch() throws {
         let row = try #require(
-            SettingsSearchIndex.rows().first {
+            SettingsSearchIndex.rows(.noDesktops).first {
                 $0.key == .general(.syncFolder)
             }
         )
@@ -177,6 +177,9 @@ private final class FakeSyncUpdater: AppUpdating {
     var onUpdatePendingChanged: () -> Void = {}
     var onWillRelaunch: () -> Void = {}
     func checkForUpdates() {}
+    func startUserCheck(activate: () -> Void) -> UpdateCheckAnswer {
+        plainUserCheck(activate: activate)
+    }
 }
 
 /// The app's two doors into the fact, pinned by spelling: the

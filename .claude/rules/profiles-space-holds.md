@@ -128,7 +128,10 @@ incoming arrangement does not name*. The obligations:
   `HealSeedSaveTests` ▸ `mintSkipsTheLedger`). And "this Space
   holds nothing" is the one `spaceHoldsNothing`, which the held
   retire and the chip's Delete both ask (`SpaceChipLifecycleRowsTests`
-  ▸ `hiddenWindowHolds`).
+  ▸ `hiddenWindowHolds`). "Every Space a remembered window will
+  come back to" is the one `KiwiCore.returningSpaces` property,
+  which leaves a closed window out (#4017, `ReturningSpacesTests`,
+  `ReturningSpacesSeamTests`).
 - **A held Space goes home only into the arrangement it left.**
   `returnsHome` asks for its screen back, the incoming
   arrangement equal to `HeldOrigin.arrangement` (#1230:

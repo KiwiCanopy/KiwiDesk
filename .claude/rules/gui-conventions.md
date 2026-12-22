@@ -57,8 +57,22 @@ restated `20...80` satisfies on the day it is written.
   a plate inside a well or a disclosure's content, where a
   `DependentWell` draws none (`isInsideDependentWell`); name a
   second wait in a `NeedsCaption`. A new well site joins
-  `DependentWellWiringTests`; which rows take one is
-  `docs/ui-patterns.md`'s.
+  `DependentWellWiringTests`, its needle covering the well's whole
+  content and its placement, never the head alone (#4214); which
+  rows take one is `docs/ui-patterns.md`'s. A literal leading padding left in
+  Settings joins `DependentIndentScanTests`' register with what it
+  indents instead.
+- **A feature you switch on draws as a `BehaviourCard`** (#4152 ▸
+  Ruling 9): its checkbox is the card's face, and its options sit
+  behind the card's one options row, drawn from the drawer,
+  summary and reason its adopter hands it, never a disclosure or a
+  `?` of the adopter's own (`BehaviourCardWiringTests`). Hand
+  `offReason` exactly while you grey the options and `holdsNothing`
+  when the summary reads unset, each from the one value that
+  decides it. A new card's switch joins
+  `SettingsSearchJoinTests` ▸ `cardSwitches`
+  (`BehaviourCardWiringTests` ▸ `everyCardIsRegistered`); which
+  features take one is `docs/ui-patterns.md`'s.
 - **An edge chooser lists Left · Top · Bottom · Right** (owner,
   2026-10-29, #2766) — the Dock's spatial Left · Bottom · Right
   with Top added, never clockwise from Top: it takes `AppBarOptions.edgeOrder` or
@@ -266,10 +280,10 @@ restated `20...80` satisfies on the day it is written.
   is COMPARED stays at rest** (#1750). Only a host in
   `LayoutStoryWiringTests`' `hosts` map mounts
   `LayoutStoryThumbnail`, and a new host joins that map with its
-  reason — the Layouts chooser, its detail panel and the Home
-  cards stay off it, since they restage as feedback on a
-  changing draft. A story's phase and pace reach a schematic
-  from the player alone: no other `LayoutSchematicView(` call
+  reason — the Layouts chooser and its detail panel stay off
+  it, since they restage as feedback on a changing draft. A
+  story's phase and pace reach a schematic from the player
+  alone: no other `LayoutSchematicView(` call
   is handed `motion:` (`LayoutStoryWiringTests` ▸
   `motionComesFromThePlayer`), nothing else writes
   `\.schematicRestage` or the story flag `\.schematicTellsStory`

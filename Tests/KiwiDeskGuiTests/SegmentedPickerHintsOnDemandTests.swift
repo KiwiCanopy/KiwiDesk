@@ -4,10 +4,9 @@ import Testing
 
 @testable import KiwiDesk
 
-/// KiwiHub's side switch draws titles only, a side's chord standing
-/// in for its title while ⌘ is held or the pointer is on it, in a
-/// width that never moves (#1229 ▸ Tab bar). `@MainActor` for the
-/// renderer and the source scan; a few small renders.
+/// Every segment's chord stands in for its label while ⌘ is held,
+/// in a width that never moves (#1229 ▸ Tab bar, #4168).
+/// `@MainActor` for the renderer and the source scan; a few small renders.
 @Suite("Segmented picker hints on demand")
 @MainActor
 struct SegmentedPickerHintsOnDemandTests {
@@ -47,30 +46,14 @@ struct SegmentedPickerHintsOnDemandTests {
         #expect(try width(hints: [1: "⌃⌥⌘⇧F12"], shown: false) > bare)
     }
 
-    @Test("every chord shows under ⌘; one under the pointer")
-    func showsOnDemand() {
-        typealias Picker = SegmentedPicker<Int>
-        let shows = Picker.showsHint(showsAll:pointer:index:)
-        #expect(!shows(false, nil, 0))
-        #expect(shows(true, nil, 1))
-        #expect(shows(false, 1, 1))
-        #expect(!shows(false, 1, 0))
-    }
-
-    /// The pointer half reaches the label only through the segment's
-    /// own hover, gated as the lift is; no fixture can hover.
-    @Test("a segment's hover writes the pointer, enabled only")
-    func hoverWritesThePointer() throws {
+    /// ⌘ alone rolls the chords in; the pointer rolls none, since it
+    /// would hide the glyph it is hovering to learn (#4168).
+    @Test("every chord shows under ⌘, none under the pointer")
+    func showsUnderCommand() throws {
         let source = try SourceScan.segmentedPickerSource(from: #filePath)
             .split(whereSeparator: \.isWhitespace).joined()
-        #expect(
-            source.contains(
-                ".onHover{insideinifinside,isEnabled{pointerIndex=index}"
-            )
-        )
-        #expect(source.contains("pointer:pointerIndex,"))
-        // ⌘ held reaches the label, not only the picker's input.
-        #expect(source.contains("showsAll:showsHints,"))
+        #expect(source.contains("letshown=hint!=nil&&showsHints"))
+        #expect(!source.contains("pointerIndex"))
     }
 
     /// The swap is a reel, not a fade (#3172): a centred label moved

@@ -29,13 +29,13 @@ struct AwayBootSeedTests {
     private let stranger: pid_t = 200
 
     private func makeCore() -> KiwiCore {
-        NativeSpaces.spacesOverride = [
+        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(1, display: "UUID-A", current: true),
             authoritySpace(4, display: "UUID-A"),
             authoritySpace(9, display: "UUID-A", isUser: false),
         ]
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
-        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         core.state.workspaces.ensureSpace("1")
         core.state.workspaces.ensureSpace("2")
         core.state.workspaces.activate("1")
@@ -86,7 +86,6 @@ struct AwayBootSeedTests {
         "only an observed app's untracked window on an unshown Desktop"
     )
     func seedsTheRightWindows() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.state.windows.upsert(
             ManagedWindow(id: WindowID(3), pid: observed, appName: "Observed")
@@ -115,7 +114,6 @@ struct AwayBootSeedTests {
 
     @Test("a parked window is not seeded")
     func skipsParked() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.desktopMemory.readCensus = { _ in
             DesktopCensus(
@@ -138,7 +136,6 @@ struct AwayBootSeedTests {
 
     @Test("an all-parked census leaves the task unarmed")
     func allParkedArmsNothing() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.desktopMemory.readCensus = { _ in
             DesktopCensus(
@@ -162,7 +159,6 @@ struct AwayBootSeedTests {
 
     @Test("the snapshot's space files it, else the Desktop's remembered Space")
     func filingOrder() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.state.remember(WindowID(7), in: "2")
         core.rememberVirtualSpace("1", leaving: .number(2))
@@ -186,7 +182,6 @@ struct AwayBootSeedTests {
     /// filing and a parked window stay filings.
     @Test("a carried filing on an away Desktop resumes its departure")
     func carriedFilingResumes() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         let carried = [WindowID(7), WindowID(8), WindowID(6)]
         core.state.refilePending(carried, in: "2")
@@ -215,7 +210,6 @@ struct AwayBootSeedTests {
 
     @Test("no census seeds nothing")
     func noCensusSeedsNothing() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.desktopMemory.readCensus = { _ in nil }
         core.seedAwayWindows()
@@ -245,7 +239,6 @@ struct AwayBootSeedTests {
 
     @Test("a window on a hidden full-screen Space is seeded unfiled")
     func seedsFullScreenUnfiled() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.state.windows.upsert(
             ManagedWindow(id: WindowID(3), pid: observed, appName: "Observed")
@@ -276,7 +269,6 @@ struct AwayBootSeedTests {
     /// stays a filing.
     @Test("a carried filing on a hidden full-screen Space resumes")
     func fullScreenResumesCarried() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         let carried = [WindowID(7), WindowID(8), WindowID(6)]
         core.state.refilePending(carried, in: "2")
@@ -290,7 +282,6 @@ struct AwayBootSeedTests {
 
     @Test("the census prune keeps a seeded full-screen entry")
     func pruneKeepsFullScreenSeed() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.desktopMemory.readCensus = { _ in self.fullScreenCensus() }
         core.seedAwayWindows()

@@ -18,7 +18,7 @@ extension JumpModel {
             }
             return list.stripApp.map { (.process($0.pid), $0.name) }
         case .desktops:
-            guard let state = desktops, !state.isCarrying,
+            guard let state = desktops?.state, !state.isCarrying,
                 let window = state.window.flatMap(state.overview.window)
             else { return nil }
             return (.window(window.id, pid: window.pid), window.app)
@@ -89,7 +89,7 @@ extension JumpModel {
         let (late, landed) = acts.settle(at: DesktopsLanding.uptime()) {
             actDoors.landed($0.act, $0.target)
         }
-        let owed = acts.owesRead && desktops?.isCarrying != true
+        let owed = acts.owesRead && desktops?.state.isCarrying != true
         if landed || !late.isEmpty || owed { reread() }
         guard let press = late.last else { return }
         onAnnounce(JumpActText.staysSpoken(press))
@@ -104,7 +104,7 @@ extension JumpModel {
     /// its own row is gone.
     func reread() {
         rereadList()
-        acts.owesRead = desktops?.isCarrying == true
+        acts.owesRead = desktops?.state.isCarrying == true
         if !acts.owesRead { refreshDesktops() }
     }
 

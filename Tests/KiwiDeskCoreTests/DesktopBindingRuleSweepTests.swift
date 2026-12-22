@@ -27,18 +27,18 @@ struct DesktopBindingRuleSweepTests {
     /// "Other" loaded, and Desktop 2 bound to "Work".
     private func makeCore() throws -> KiwiCore {
         DesktopVerbBridge.reset()
-        NativeSpaces.spacesOverride = authorityTopology(
-            mainCurrent: 10,
-            secondaryCurrent: 20
-        )
-        NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
         let core = makeTestCore(
             configDirectory:
                 testTemporaryDirectory
                 .appendingPathComponent("kiwi-sweep-\(UUID().uuidString)")
         )
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
+            mainCurrent: 10,
+            secondaryCurrent: 20
+        )
+        core.desktopMemory.topology.pinnedActiveSpace = 10
+        pinTwoDisplays(core)
         core.state.workspaces.upsertDisplay(
             Display(
                 id: DisplayID(1),
@@ -59,7 +59,6 @@ struct DesktopBindingRuleSweepTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     private var bulkReconciles: Int {
@@ -70,11 +69,11 @@ struct DesktopBindingRuleSweepTests {
     func boundSwitchSweepsNothing() throws {
         defer { teardown() }
         let core = try makeCore()
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 11,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 11
+        core.desktopMemory.topology.pinnedActiveSpace = 11
         let before = bulkReconciles
         core.handleDesktopChange()
         #expect(core.profiles.currentName == "Work")

@@ -13,6 +13,7 @@ paths:
   - "scripts/check-homebrew-cask.py"
   - "scripts/pre-commit"
   - "scripts/gate-lock"
+  - "scripts/gate-bin/**"
   - "scripts/prune-builds"
   - "scripts/prune-tmpdir"
   - "scripts/resolve-packages"

@@ -99,6 +99,7 @@ import Testing
     /// headings (architect review, 2026-08-24).
     private static let headings: [String: Int] = [
         "SettingsSection.swift": 2,
+        "BehaviourCard.swift": 1,
         // The key sequence hint panel's title (#1871).
         "KeySequenceHintView.swift": 1,
         // The panel's eyebrows, through its one helper.
@@ -120,7 +121,10 @@ import Testing
         "KiwiVisionLensPage.swift": 1,
         // A lineup card group's screen count (#3821).
         "LineupsCard.swift": 1,
-        "HomeScreen.swift": 1,
+        // The support strip's heading at General's foot, and the
+        // sidebar's group titles (#4152).
+        "HomeSupportStrip.swift": 1,
+        "SettingsSidebar.swift": 1,
         // The key panel's Shortcuts section titles (#1292, #2246),
         // one heading level since the bands went.
         "ShortcutsSheetView.swift": 1,
@@ -143,8 +147,6 @@ import Testing
         "LooksShelf+Share.swift": 1,
         // KiwiHub's View lines (#2309).
         "JumpViewSide.swift": 1,
-        // App Rules ▸ Automatic floating's "Tile instead" (#2173).
-        "AppRulesSection+Automatic.swift": 1,
         // Jump to window's Hidden section header (#1875).
         "JumpPanelView+List.swift": 1,
         // Compare and Copy's title and side cards, and the Sync

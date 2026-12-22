@@ -6,7 +6,7 @@ import Testing
 
 /// A whole app's move has one sender, whose callers ask first, and
 /// KiwiHub keeps its panel open to say why none runs (#3943,
-/// os-private-apis.md).
+/// os-private-apis-desktop-routes.md).
 @MainActor
 @Suite("Desktop move of a whole app, its callers", .tags(.census))
 struct DesktopAppMoveSeamTests {
@@ -76,16 +76,18 @@ struct DesktopAppMoveSeamTests {
                 "KiwiDeskCore/Commands/KiwiCore+DesktopSwitch.swift"
             ).contains("after:followReapDelay")
         )
-        // `makeTestModel` pins both values, so only the source shows
-        // where they come from.
-        let model = try squeezed("KiwiDesk/Settings/SettingsModel.swift")
-        for owner in ["self", "SettingsSearchIndex"] {
-            #expect(
-                model.contains(
-                    owner + ".canMoveToDesktops=core.canMoveToDesktops"
+        // `makeTestModel` pins the reach, so only the source shows
+        // where it comes from (#4155).
+        #expect(
+            try squeezed("KiwiDesk/Settings/SettingsModel.swift")
+                .contains(
+                    "self.desktopCapability=DesktopCapability(core:core)"
                 )
-            )
-        }
+        )
+        #expect(
+            try squeezed("KiwiDesk/Settings/DesktopCapability.swift")
+                .contains("move:core.canMoveToDesktops")
+        )
         #expect(SkyLight.assignsProcesses)
     }
 
@@ -177,11 +179,11 @@ struct DesktopAppMoveSeamTests {
                 icons: [:],
                 rowCap: 6
             )
-            model.loadDesktops = { DesktopsStateTests.overview() }
+            model.desktopsDoors.load = { DesktopsStateTests.overview() }
             model.setScope(.desktops)
             controller.perform(action, in: overview, model: model)
             #expect(
-                model.desktopsRefusal
+                model.desktops?.refusal
                     == "Only apps with one window can move to another Desktop"
             )
         }

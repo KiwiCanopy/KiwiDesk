@@ -65,15 +65,15 @@ private struct SwapAwayDesk {
     func makeCore(bridge: Bool = true) -> KiwiCore {
         SwapAwayBridge.moves = []
         SwapAwayBridge.onMove = nil
-        NativeSpaces.spacesOverride = authorityTopology(
-            mainCurrent: 10,
-            secondaryCurrent: 20
-        )
-        NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         WMBridge.classResolverOverride =
             bridge ? { swapAwayBridgeClasses[$0] } : { _ in nil }
         let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
+            mainCurrent: 10,
+            secondaryCurrent: 20
+        )
+        core.desktopMemory.topology.pinnedActiveSpace = 10
+        pinTwoDisplays(core)
         core.tiler.visibleBounds = { _ in
             CGRect(x: 0, y: 25, width: 1440, height: 875)
         }
@@ -110,7 +110,6 @@ private struct SwapAwayDesk {
     func teardown() {
         SwapAwayBridge.onMove = nil
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     /// Window 7 up on Desktop 2, remembered in `space` at rank 0 —

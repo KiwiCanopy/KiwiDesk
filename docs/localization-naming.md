@@ -65,7 +65,7 @@ construction: the word exists only as this feature's name. The
 palette picker's `PaletteShelf` is a source type no catalog value
 spells, so it raises no collision; the common noun *shelf* is not
 the name and is not UI copy
-(`.claude/rules/config-vocabulary.md` ▸ KiwiShelf).
+(`.claude/rules/config-vocabulary-bars.md` ▸ KiwiShelf).
 
 **Liquid Glass** is Apple's name for the material, and
 `colors.liquid_glass` has been Latin in every catalog since it
@@ -356,8 +356,8 @@ you were editing.
    runs *between* the files (`de` grepped site-only returns
    Desktop for macOS's Desktop, the answer #1337 had to undo).
 3. **Within about ten percent, the destination label or picker
-   entry decides.** That string is a card title, a back-chip
-   heading and a search kind-line at once, so it is the name the
+   entry decides.** That string is a sidebar row, a page title
+   and a search kind-line at once, so it is the name the
    user actually learns.
 4. **Your ear does not override 1–3.** Awkwardness is an argument
    for a different winner under rule 2, never for keeping a second

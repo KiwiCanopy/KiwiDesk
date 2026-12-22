@@ -20,14 +20,14 @@ struct DesktopMoveSharedSpaceTests {
 
     private func makeCore() -> KiwiCore {
         DesktopVerbBridge.reset()
-        NativeSpaces.spacesOverride = [
+        WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
+        let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(10, display: "Main", current: true),
             authoritySpace(11, display: "Main"),
         ]
-        NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
-        WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
-        let core = makeTestCore()
+        core.desktopMemory.topology.pinnedActiveSpace = 10
+        pinTwoDisplays(core)
         for (index, name) in ["A", "B"].enumerated() {
             core.state.workspaces.upsertDisplay(
                 Display(
@@ -54,7 +54,6 @@ struct DesktopMoveSharedSpaceTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     @Test("a hidden Desktop refuses a Space on another screen")

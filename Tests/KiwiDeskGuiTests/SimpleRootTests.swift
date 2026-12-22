@@ -65,11 +65,11 @@ struct SimpleRootTests {
     func pageFlipsRoot() {
         let (defaults, model) = onSimple()
         #expect(model.showsSimple)
-        model.destination = .spaces
+        model.navigate(to: .spaces)
         #expect(model.settingsRoot == .advanced)
         #expect(!model.showsSimple)
-        // Back from the page lands on Advanced's Home.
-        model.destination = nil
+        // Another page keeps Advanced and stores nothing (#4152).
+        model.navigate(to: .bars)
         #expect(!model.showsSimple)
         #expect(SettingsRootPreference.read(from: defaults) == .simple)
         // A fresh open shows the stored root again.
@@ -80,17 +80,17 @@ struct SimpleRootTests {
     @Test("a landing and a named door are not the user's pick")
     func landingIsNotAPick() {
         let (defaults, model) = onSimple()
-        // A link waits for its page: no Advanced Home in between.
+        // A link waits for its page: no other page in between.
         model.openAdvanced(SettingsAnchor(destination: .looks))
         #expect(model.settingsRoot == .simple)
         #expect(model.nav.pendingReveal?.destination == .looks)
-        model.destination = .looks
+        model.navigate(to: .looks)
         #expect(model.settingsRoot == .advanced)
-        // The bare door shows Advanced's Home.
-        model.destination = nil
+        // The bare door shows Advanced's last page.
         model.pickRoot(.simple)
         model.openAdvanced()
         #expect(!model.showsSimple)
+        #expect(model.destination == .looks)
         model.prepareToShow(windowShown: false)
         #expect(SettingsRootPreference.read(from: defaults) == .simple)
     }
@@ -118,14 +118,14 @@ struct SimpleRootTests {
     @Test("Simple edits the loaded profile, whichever way it opens")
     func simpleLeavesAStoredTarget() throws {
         let model = try withStoredProfile()
-        model.destination = .spaces
+        model.navigate(to: .spaces)
         model.selectEditTarget("p")
         #expect(model.editingStoredProfile)
         model.pickRoot(.simple)
         #expect(!model.editingStoredProfile)
         #expect(model.showsSimple)
         // A page's target does not survive a fresh open on Simple.
-        model.destination = .spaces
+        model.navigate(to: .spaces)
         model.selectEditTarget("p")
         model.prepareToShow(windowShown: false)
         #expect(model.showsSimple)
@@ -137,7 +137,7 @@ struct SimpleRootTests {
     @Test("a dirty stored target asks before Simple")
     func dirtyStoredTargetAsks() throws {
         let model = try withStoredProfile()
-        model.destination = .spaces
+        model.navigate(to: .spaces)
         model.selectEditTarget("p")
         model.config.settings.mouse.hoverFocusDelayMS = 1234
         #expect(model.isDirty)
@@ -168,18 +168,22 @@ struct SimpleRootTests {
     @Test("picking Advanced on screen still stores it")
     func pickOnScreenStores() {
         let (defaults, model) = onSimple()
-        model.destination = .spaces
+        model.navigate(to: .spaces)
         model.pickRoot(.advanced)
         #expect(SettingsRootPreference.read(from: defaults) == .advanced)
     }
 
-    @Test("picking Simple closes an open page")
-    func simpleClosesPage() {
+    /// Simple keeps the page, so the switch back lands where the
+    /// user left Advanced (#4152, architect-reviewer).
+    @Test("picking Simple keeps the page for Advanced")
+    func simpleKeepsPage() {
         let model = makeTestModel()
-        model.destination = .spaces
+        model.navigate(to: .bars)
         model.pickRoot(.simple)
-        #expect(model.destination == nil)
         #expect(model.showsSimple)
+        #expect(model.destination == .bars)
+        model.pickRoot(.advanced)
+        #expect(model.destination == .bars)
     }
 
     @Test("the Lua editor is never Simple")
@@ -205,7 +209,7 @@ struct SimpleRootTests {
         #expect(!model.nav.simpleChecklistLanding)
         // A page shows Advanced for this window while Simple stays
         // stored: the tour lands on the page, not on Simple.
-        model.destination = .spaces
+        model.navigate(to: .spaces)
         #expect(!model.showsSimple)
         model.landFromTour(.macChecklist)
         #expect(!model.nav.simpleChecklistLanding)

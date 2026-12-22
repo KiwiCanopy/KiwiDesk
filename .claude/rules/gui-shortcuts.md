@@ -12,7 +12,6 @@ paths:
   - "Sources/KiwiDesk/Settings/Sections/*Shortcut*.swift"
   - "Sources/KiwiDesk/Settings/Components/Simple/SimpleKiwiHub*.swift"
   - "Sources/KiwiDesk/Settings/SettingsValueReadout+Shortcuts*.swift"
-  - "Sources/KiwiDesk/Settings/HomeCardPreview*.swift"
   - "Sources/KiwiDesk/Shortcuts/**"
   - "Sources/KiwiDesk/Jump/**"
   - "Sources/KiwiDesk/Onboarding/OnboardingKey*.swift"

@@ -77,13 +77,15 @@ Each action below can be bound to a key with `bind`. The link opens its argument
 | [`redo_layout`](lua-reference.md#redo_layout) | Makes the change `undo_layout` took back again. |
 | [`debug_log`](lua-reference.md#debug_log) | Writes a message to the unified log. |
 | [`reload_config`](lua-reference.md#reload_config) | Reloads the configuration file from disk. |
+| [`open_settings`](lua-reference.md#open_settings) | Opens the Settings window and brings it to the front. |
+| [`open_whats_new`](lua-reference.md#open_whats_new) | Opens What's new on the release given, or the running one. |
+| [`check_for_updates`](lua-reference.md#check_for_updates) | Checks for updates; installing stays in the update window. |
 | [`save_profile`](lua-reference.md#save_profile-load_profile-delete_profile-set_default_profile) | Saves the current configuration to a profile, which claims the connected screen setup. |
 | [`load_profile`](lua-reference.md#save_profile-load_profile-delete_profile-set_default_profile) | Loads a profile; claims the connected setup at a known count, else places Spaces as suggested. |
 | [`delete_profile`](lua-reference.md#save_profile-load_profile-delete_profile-set_default_profile) | Deletes a saved profile. |
 | [`forget_monitor_set`](lua-reference.md#list_monitor_sets-forget_monitor_set) | Forgets a stored screen setup, named by all its screen fingerprints; refuses the connected one. |
 | [`exec`](lua-reference.md#kiwideskexec) | Runs a shell command in the background, calling back when it exits. |
 | [`switch_layer`](lua-reference.md#switch_layer) | Makes a defined keybinding layer the active one. |
-| [`open_settings`](lua-reference.md#open_settings) | Opens the Settings window and brings it to the front. |
 
 ## app_bar
 

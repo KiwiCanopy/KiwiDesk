@@ -20,8 +20,7 @@ import Testing
 struct LuaRefusalPathTests {
     /// Registered verbs that refuse nothing, with the reason.
     private static let refusesNothing: [String: String] = [
-        "open_settings": "takes no arguments",
-        "__report_unknown": "internal to the typo guard (#3830)",
+        "__report_unknown": "internal to the typo guard (#3830)"
     ]
 
     /// The hand-registered verbs #3830 names, so a renamed or

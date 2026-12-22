@@ -24,7 +24,7 @@ struct DesktopEventTests {
                 authorityDisplay(2, "B", x: 100),
             ]
         )
-        pinTwoDisplays()
+        pinTwoDisplays(core)
         core.desktopMemory.lastDisplaySpaces = [
             "UUID-A": 10, "UUID-B": 20,
         ]
@@ -49,7 +49,7 @@ struct DesktopEventTests {
     /// snapshot, and the diff taken once against the core's
     /// stamped reading.
     private func emit(_ core: KiwiCore) {
-        let snapshot = NativeSpaces.desktopSnapshot()
+        let snapshot = core.desktopMemory.topology.desktopSnapshot()
         core.emitDesktopChange(
             snapshot,
             changed: core.switchedDisplays(in: snapshot).changed
@@ -58,9 +58,8 @@ struct DesktopEventTests {
 
     @Test("A secondary switch names its screen and Desktop")
     func secondaryDimension() {
-        defer { resetAuthorityOverrides() }
         let (core, events) = makeEventCore()
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 21
         )
@@ -73,9 +72,8 @@ struct DesktopEventTests {
 
     @Test("A main switch is Screen 1 here")
     func mainDimension() {
-        defer { resetAuthorityOverrides() }
         let (core, events) = makeEventCore()
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 11,
             secondaryCurrent: 20
         )
@@ -88,9 +86,8 @@ struct DesktopEventTests {
 
     @Test("A repeated notification reports the main display")
     func repeatedNotification() {
-        defer { resetAuthorityOverrides() }
         let (core, events) = makeEventCore()
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
@@ -119,17 +116,16 @@ struct DesktopEventTests {
 
     @Test("screen is Screen N, apart from main")
     func screenIsTheNumber() throws {
-        defer { resetAuthorityOverrides() }
         let (core, events) = makeEventCore()
         try numberRightToLeft(core)
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 21
         )
         emit(core)
         #expect(data(in: events())?["screen"] == .number(1))
         #expect(data(in: events())?["main"] == .bool(false))
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 11,
             secondaryCurrent: 21
         )
@@ -140,10 +136,9 @@ struct DesktopEventTests {
 
     @Test("a repeat names the main screen's number, not 1")
     func repeatNamesMain() throws {
-        defer { resetAuthorityOverrides() }
         let (core, events) = makeEventCore()
         try numberRightToLeft(core)
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
@@ -161,9 +156,8 @@ struct DesktopEventTests {
     /// `desktop: 1, monitor: 2`.
     @Test("A fullscreen arrival emits nothing, never a mixed pair")
     func fullscreenArrivalIsSilent() {
-        defer { resetAuthorityOverrides() }
         let (core, events) = makeEventCore()
-        NativeSpaces.spacesOverride = [
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(10, display: "UUID-A", current: true),
             authoritySpace(11, display: "UUID-A"),
             authoritySpace(20, display: "UUID-B"),

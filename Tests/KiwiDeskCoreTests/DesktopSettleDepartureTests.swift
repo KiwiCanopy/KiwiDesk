@@ -11,8 +11,8 @@ import Testing
 /// activates that app on the Desktop the user left: the pull-back.
 /// Observed through `focusWindow`'s own refusal line under an
 /// on-screen seam pinned false, which proves whether the settle
-/// reached the raise at all. Serialized: the topology overrides
-/// are process-global.
+/// reached the raise at all. Serialized: the bridge resolver is
+/// process-global.
 @Suite("Settle: a departed focus stays down (#1364)", .serialized)
 @MainActor
 struct DesktopSettleDepartureTests {
@@ -24,14 +24,14 @@ struct DesktopSettleDepartureTests {
     private let home = SpaceID("1")
 
     private func makeCore() -> (KiwiCore, Box) {
-        NativeSpaces.spacesOverride = authorityTopology(
+        WMBridge.classResolverOverride = { _ in nil }
+        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
-        WMBridge.classResolverOverride = { _ in nil }
-        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedActiveSpace = 10
+        pinTwoDisplays(core)
         core.desktopMemory.readActiveSpaceIsUser = { true }
         connectAuthority(
             core,
@@ -64,17 +64,16 @@ struct DesktopSettleDepartureTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     /// The main display leaves Desktop 1 for an EMPTY Desktop 2:
     /// no Space is bound to it, so the active Space stays.
     private func swipeToEmptyDesktop(_ core: KiwiCore) {
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 11,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 11
+        core.desktopMemory.topology.pinnedActiveSpace = 11
         core.handle(.desktopChanged)
     }
 

@@ -26,16 +26,16 @@ struct DesktopAppMoveTests {
 
     func makeCore(bridge: Bool = false) -> (KiwiCore, Calls) {
         DesktopVerbBridge.reset()
-        NativeSpaces.spacesOverride = authorityTopology(
-            mainCurrent: 10,
-            secondaryCurrent: 20
-        )
-        NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         WMBridge.classResolverOverride = {
             bridge ? desktopVerbBridgeClasses[$0] : nil
         }
         let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
+            mainCurrent: 10,
+            secondaryCurrent: 20
+        )
+        core.desktopMemory.topology.pinnedActiveSpace = 10
+        pinTwoDisplays(core)
         let calls = Calls()
         let memory = core.desktopMemory
         memory.appMove.isAvailable = { true }
@@ -62,7 +62,6 @@ struct DesktopAppMoveTests {
 
     func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     func track(

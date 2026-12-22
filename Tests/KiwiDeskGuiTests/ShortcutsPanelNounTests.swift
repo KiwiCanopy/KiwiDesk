@@ -4,7 +4,7 @@ import Testing
 /// Each key panel has ONE name per catalog: whatever a locale
 /// calls the panel when it points AT it, the panel's own
 /// accessibility name uses (#1316,
-/// `.claude/rules/config-vocabulary.md` ▸ shortcuts panel). The
+/// `.claude/rules/config-vocabulary-kiwihub.md` ▸ shortcuts panel). The
 /// pairing covers every panel a shortcut row shows: each side of
 /// KiwiHub, whose row reads "Show" and that side's VoiceOver name
 /// (#2245, `.claude/rules/gui-strings.md` ▸ a row's title). The switcher's

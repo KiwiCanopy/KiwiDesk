@@ -389,14 +389,28 @@ bite large test PRs:
   set is the sixth: a suite that sets one and then suspends leaves
   its answer live for every test that runs in the gap, synchronous
   ones included, so a test that depends on the answer — nil
-  included — pins it on its own core, never through the global.
-  For the user-Desktop verdict that is `desktopMemory.userSpaceVerdict`,
-  and for the active Space's `desktopMemory.readActiveSpaceIsUser`,
-  never a process-wide override of either (#4055, #4056, #4156,
-  `UseCurrentDrawingTests`). Neither a `--filter`
-  run nor a `guard-prover` mutation can reach this class: both
-  observe the test on its own, which is the state it passes in. CI's full run on the PR
-  is the full run this needs — a PR-gated change leaves it there
+  included — pins it on its own core, or on the `SpaceTopology`
+  value it reads, never through the global. For the user-Desktop
+  verdict that is `desktopMemory.userSpaceVerdict`, for the active
+  Space's `desktopMemory.readActiveSpaceIsUser`, for a display's
+  UUID `desktopMemory.readDisplayUUID`, for a topology fact its
+  `desktopMemory.topology.pinned*` field, and for a `self_test`
+  probe its `PrivatePathContext`, never a process-wide override of
+  any of them (#4055, #4056,
+  #4156, #4171, `UseCurrentDrawingTests`; `SpaceReadSeamGuardTests`
+  ▸ `topologyKeepsNoGlobalPin`). Build a `SpaceTopology` of your own
+  as `.pinnedOnly`, whose unpinned reads are empty: `SpaceTopology()`
+  reads the host (#4216, `TestTopologyHostGuardTests`). The setting side holds
+  too: an async test clears every process-wide override Core
+  declares that it set, before any `await` that follows the set —
+  a `defer` runs too late — and a topology goes on its own core
+  instead (#4171, `AsyncOverrideLeakGuardTests` ▸
+  `noOverrideHeldAcrossAnAwait`; the fourth and fifth classes'
+  overrides keep their own rules). On the reading side, neither a
+  `--filter` run nor a `guard-prover` mutation can reach this
+  class: both observe the test on its own, which is the state it
+  passes in. CI's full run on the PR is the full run this needs —
+  a PR-gated change leaves it there
   (the `verify-gate` skill owns when a local one is owed).
 - **A test asserting localized output pins the locale first.**
   `L()` routes through `LocalizationManager.shared`, whose
@@ -940,7 +954,7 @@ state, so it cannot move a red between runs, and the two
 hold-glide fixtures pin it where it is armed.
 
 Deliberate residue a run does still touch, as audited
-2026-09-28 — a change adding a residue class extends and
+2026-12-22 — a change adding a residue class extends and
 re-dates this list in the same change set: throwaway AF_UNIX
 sockets under temp paths (`SocketTests`), real `CADisplayLink`s
 from animation-keyed suites, repo-script children drained by
@@ -962,13 +976,10 @@ reads (`CGSessionCopyCurrentDictionary`) per
 `WakeSessionPresenceWiringTests` run — one in the suite's
 `.enabled(if:)` trait and one through the seam it asserts on
 (#835), whose docstring owns why a session-less host SKIPs that
-suite rather than reds it; and, since #1146 (2026-09-03), one
-read-only `SLSCopyManagedDisplaySpaces` plist read per
-`.windowDestroyed` a core suite folds without pinning
-`NativeSpaces.spacesOverride` — the gone classifier's topology,
-which decides nothing on its own while `makeTestCore` pins the
-per-window read to "no compositor" (`DesktopCensusSeamTests` ▸
-`testCorePinsEveryDoor`); and, since #930 (2026-09-27), the
+suite rather than reds it; and, since #1889 (audited 2026-12-22),
+the read-only WindowServer reads `self_test` makes when
+`PrivatePathSelfTestTests` ▸ `dispatchesTheReport` runs the real
+report, Space topology included; and, since #930 (2026-09-27), the
 test process's own code signature, read once per process when
 the first core is built (`InPlaceRestartState.launchIdentity`:
 `SecCodeCopySelf` and its designated requirement), with
@@ -1085,6 +1096,16 @@ so the owner's instance finds it after a test desk. The instance
 lock stays in the default machine folder for every instance,
 never the test desk's, or a test desk runs beside the owner's
 (`TestDeskSeamTests`).
+
+**A desk tool opens only what its run owns and stops only what it
+started** (#4203): `scripts/test-desk` and `fixture-desk.sh` open
+the subject `scripts/desk-subject` builds under their own root (the
+fixture also its own VS Code on a throwaway profile), never one of
+the owner's apps or AppleScript, and stop processes by their path
+under that root (`TestDeskScriptTests` ▸ `drivesNoOwnerApp`;
+test-desk's stop, `ExecTestsTestDeskWindows` ▸
+`silentSubjectStopped` and `otherRootIsLeft`; fixture-desk's stop is
+checked on the device run only).
 
 Window geometry can be sampled without any screen-recording
 grant: `CGWindowListCopyWindowInfo` returns frames for every

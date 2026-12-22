@@ -1,6 +1,7 @@
 ---
 paths:
   - "Sources/KiwiDesk/Settings/**"
+  - "Sources/KiwiDesk/StatusItem*.swift"
 ---
 
 # GUI: the settings census, its gates and masters
@@ -282,3 +283,15 @@ rather than a Bool where the area greys with an explanation
 the grey and its sentence must not be two decisions that can
 disagree, and a reason CASE keeps the whole resolver assertable
 off the main actor.
+
+## Every action has a verb or a ruled exemption (#4187)
+
+**A Settings action or a status-item menu action ships with a
+dispatched verb, or falls in one of the exemption classes of
+`docs/design-decisions.md` ▸ *What the GUI can do, the CLI can
+do*.** A Lua-only record is no verb here, since the CLI and the
+socket cannot send it. An action that fits no class waits for a
+ruling in its issue before it ships GUI-only. Being destructive
+exempts nothing: the verb ships, and
+[core-boundaries.md](core-boundaries.md) routes it. The change
+that adds #4188's census guard names its suite in this clause.

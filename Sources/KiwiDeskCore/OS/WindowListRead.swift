@@ -4,7 +4,7 @@ import os
 
 /// The one door to the public window list (#2634). The read waits
 /// on this process's pending window updates while holding the
-/// WindowServer connection lock (os-private-apis.md, #2531), so
+/// WindowServer connection lock (os-private-apis-windowserver.md, #2531), so
 /// every read names its call site and one past `slowThreshold`
 /// logs the site and thread, attributing a stalled turn to the read
 /// that held it. The line goes to the unified log through

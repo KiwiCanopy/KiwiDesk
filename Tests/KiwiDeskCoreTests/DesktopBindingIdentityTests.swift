@@ -12,8 +12,6 @@ import Testing
 /// every Desktop after it, and unplugging a screen appends the
 /// survivors at new numbers. The stamp rides in the Desktop's own
 /// record, so the record moves and the number does not.
-///
-/// `.serialized`: the topology overrides are process-global.
 @MainActor
 @Suite("Desktop binding identity (#1147)", .serialized)
 struct DesktopBindingIdentityTests {
@@ -41,16 +39,14 @@ struct DesktopBindingIdentityTests {
         return core
     }
 
-    private func pin(_ spaces: [NativeSpace], current: UInt64) {
-        NativeSpaces.spacesOverride = spaces
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
-        NativeSpaces.activeSpaceIDOverride = current
-    }
-
-    private func reset() {
-        NativeSpaces.spacesOverride = nil
-        NativeSpaces.mainDisplayUUIDOverride = nil
-        NativeSpaces.activeSpaceIDOverride = nil
+    private func pin(
+        _ core: KiwiCore,
+        _ spaces: [NativeSpace],
+        current: UInt64
+    ) {
+        core.desktopMemory.topology.pinnedSpaces = spaces
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
+        core.desktopMemory.topology.pinnedActiveSpace = current
     }
 
     private func desk(
@@ -89,9 +85,8 @@ struct DesktopBindingIdentityTests {
     /// that was bound — not on whatever now holds number 2.
     @Test("a binding follows its Desktop through a renumber")
     func bindingFollowsTheDesktop() {
-        defer { reset() }
-        pin(topologyA(current: 20), current: 20)
         let core = makeCore()
+        pin(core, topologyA(current: 20), current: 20)
         core.execute("save_profile", args: [.string("Work")])
         core.execute("save_profile", args: [.string("Other")])
         core.execute(
@@ -105,7 +100,7 @@ struct DesktopBindingIdentityTests {
 
         core.execute("load_profile", args: [.string("Other")])
         // A Desktop appears before it: the bound desk is now 3.
-        pin(topologyB(current: 20), current: 20)
+        pin(core, topologyB(current: 20), current: 20)
         core.handleDesktopChange()
         #expect(core.profiles.currentName == "Work")
         // ...and the row's label followed the desk.
@@ -118,9 +113,8 @@ struct DesktopBindingIdentityTests {
     /// that TOOK number 2 must not inherit the binding.
     @Test("the Desktop that took the number is not bound")
     func theNumberDoesNotCarryTheBinding() {
-        defer { reset() }
-        pin(topologyA(current: 20), current: 20)
         let core = makeCore()
+        pin(core, topologyA(current: 20), current: 20)
         core.execute("save_profile", args: [.string("Work")])
         core.execute("save_profile", args: [.string("Other")])
         core.execute(
@@ -129,7 +123,7 @@ struct DesktopBindingIdentityTests {
         )
         core.execute("load_profile", args: [.string("Other")])
         // Switch to the NEW Desktop now numbered 2 (id 30).
-        pin(topologyB(current: 30), current: 30)
+        pin(core, topologyB(current: 30), current: 30)
         core.handleDesktopChange()
         #expect(core.profiles.currentName == "Other")
     }
@@ -139,12 +133,12 @@ struct DesktopBindingIdentityTests {
     /// story, and what a declined stamp falls back to.
     @Test("an unstamped Desktop still keys by its number")
     func unstampedKeysByNumber() {
-        defer { reset() }
+        let core = makeCore()
         pin(
+            core,
             [desk(10, nil, current: 10), desk(20, nil, current: 10)],
             current: 10
         )
-        let core = makeCore()
         core.execute("save_profile", args: [.string("Work")])
         core.execute(
             "bind_profile_to_desktop",
@@ -159,9 +153,8 @@ struct DesktopBindingIdentityTests {
     /// number key is gone afterwards.
     @Test("a number entry re-keys to the stamp once")
     func numberEntryRekeys() {
-        defer { reset() }
-        pin(topologyA(current: 10), current: 10)
         let core = makeCore()
+        pin(core, topologyA(current: 10), current: 10)
         core.desktopBindings = [
             .number(2): DesktopBinding(profile: "Work", desktop: 2)
         ]
@@ -182,16 +175,16 @@ struct DesktopBindingIdentityTests {
     /// review, 2026-09-04).
     @Test("a fresh stamp does not move a binding until it lands")
     func rekeyWaitsForConfirmation() {
-        defer { reset() }
         // Desktop 2 carries NO stamp yet, so this call mints one.
+        let core = makeCore()
         pin(
+            core,
             [
                 desk(10, stampA, current: 10),
                 desk(20, nil, current: 10),
             ],
             current: 10
         )
-        let core = makeCore()
         core.desktopMemory.writeStamp = { _, _ in true }
         core.desktopBindings = [
             .number(2): DesktopBinding(profile: "Work", desktop: 2)
@@ -201,7 +194,7 @@ struct DesktopBindingIdentityTests {
         #expect(core.desktopBindings[.number(2)] != nil)
 
         // The WindowServer kept it; the NEXT reading moves it.
-        pin(topologyA(current: 10), current: 10)
+        pin(core, topologyA(current: 10), current: 10)
         _ = core.stampedDesktopSnapshot()
         #expect(core.desktopBindings[.number(2)] == nil)
         #expect(
@@ -221,9 +214,8 @@ struct DesktopBindingIdentityTests {
     /// (profiles-writes.md), so the sidecar's own spaces survive it.
     @Test("the sidecar follows the re-key, and nothing else")
     func sidecarFollowsTheRekey() throws {
-        defer { reset() }
-        pin(topologyA(current: 10), current: 10)
         let core = makeCore()
+        pin(core, topologyA(current: 10), current: 10)
         var stored = GuiConfig()
         stored.profileBindings = [
             .number(2): DesktopBinding(profile: "Work", desktop: 2)
@@ -250,9 +242,8 @@ struct DesktopBindingIdentityTests {
     /// measured a fused Desktop coming back with its stamp.
     @Test("a record whose Desktop is absent is kept, not pruned")
     func absentRecordStaysDormant() {
-        defer { reset() }
-        pin([desk(10, stampA, current: 10)], current: 10)
         let core = makeCore()
+        pin(core, [desk(10, stampA, current: 10)], current: 10)
         core.desktopBindings = [
             .identity(stampB): DesktopBinding(
                 profile: "Work",

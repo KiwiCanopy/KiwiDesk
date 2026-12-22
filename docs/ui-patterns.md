@@ -100,7 +100,7 @@ activation, focus ring and accessibility child, which a
 A pointer whose sentence names a **location** takes a
 breadcrumb headed by the destination's own title
 ("Bars & Pocket ▸ App Bar"), not the section name alone: a
-link reading "App Bar" names no card Home shows, and only a
+link reading "App Bar" names no page the sidebar shows, and only a
 `▸`-shaped value enters `SidebarCrossReferenceTests`. A pointer whose sentence
 names the **feature itself** — a sentence turning on whether
 the Space Bar is on, say — links that mention and stays one
@@ -283,6 +283,24 @@ strip because its master and drawer set every layout's at once
 settings census and one `LayoutCard` renders whichever layout
 is selected.
 
+:::unreleased
+**A feature you switch on is a behaviour card** (#4152 ▸
+Ruling 9). Its face is one native checkbox whose label is a
+16 pt symbol (accent while on) and the card's title, with a
+one-line summary of what the feature does under it, on the
+title's edge; the title names the checkbox for VoiceOver and the
+summary is its hint. A `?` sits right after the title and a
+trailing control, such as Automatic floating's "Applies to", at
+the face's trailing edge, both outside the checkbox. The feature's options open through a
+labelled row under a hairline, its shut summary after the title
+("Glow and unfocused windows · Glow"). The card draws that row
+from the drawer, summary, help and off reason its adopter hands
+it. While the feature is off the options grey, the shut summary
+adds "(not in effect)", and the row stays live, its `?` adding
+why. `BehaviourCard` draws it and `BehaviourCardWiringTests`
+holds it; the cards are Focus border and Automatic floating.
+:::
+
 ## Shared visual language
 
 :::unreleased
@@ -298,8 +316,8 @@ Three boundaries, because System Settings itself draws them:
 
 - **The rule is scoped to headers** — `SettingsSection` titles
   and the labels of an "Advanced" disclosure. The
-  **`SettingsDestination` titles (Home cards, back-chip
-  headings) stay Title Case** ("Layout Defaults", "App Rules"):
+  **`SettingsDestination` titles (sidebar rows, page headers)
+  stay Title Case** ("Layout Defaults", "App Rules"):
   they name a destination, as System Settings names its panes.
   So do **action labels** ("Open New", "Set Gap Values") — a
   verb-phrase command follows the menu-item convention, not
@@ -843,16 +861,20 @@ lens's chip the panel draws the draft's lens. *Why* is
 [Design decisions](design-decisions.md) ▸ the panel's object is
 the DRAFT.
 
-**The panel keeps its column only above 1200 pt.** Below that
-it waits behind a "Show preview" button, which opens it as a
+:::unreleased
+**The panel keeps its column only on a page column of 984 pt or
+more** — 1200 pt of window beside the sidebar; every width band
+is measured on the page column, the window less the sidebar or
+its rail (#4152). Below that it waits behind a "Show preview" button, which opens it as a
 card floating over the content — draggable by its grab bar,
 closable, and always landing whole inside the window. An area
 that offers a preview always has exactly one way to it at
 every width, and the pill's centring offset answers to the
 docked form alone. Opening and closing the card are
 per-mount, never a stored preference: navigating clears the
-answer, and above 1200 the panel takes its column back
+answer, and from 984 the panel takes its column back
 whatever the answer was.
+:::
 
 **A picture of something that is not the draft goes in a
 SHEET, not the panel** (#859): the preset preview is a sheet
@@ -931,8 +953,8 @@ tiling story draws the engine's arrangement of windows arriving
 one at a time, no story draws a `+` slot, and it rests on its
 story's own window count — lowered to what the Space fits
 without a pile — rather than
-`LayoutSchematic.defaultWindowCount`. The Layouts chooser, its
-Live preview and the Home cards stay at rest. Why is
+`LayoutSchematic.defaultWindowCount`. The Layouts chooser and
+its Live preview stay at rest. Why is
 [design decisions](design-decisions.md) ▸ *A thumbnail that is
 read rather than compared*.
 
@@ -961,8 +983,8 @@ are capped for legibility with a "+N" chip.
 **"+N" means the same thing wherever it appears: there are N
 more, and here is how to see them.** The schematics' legibility
 cap above and a screen card too small to draw all its chips
-set the grammar; the Home cards' overflow chips and space fan
-reuse it, and a new surface must not invent a different one. It
+set the grammar, and a new surface must not invent a different
+one. It
 counts the items NOT shown (never the total), it takes a slot
 of its own so it never claims to hide exactly one, and it is an
 affordance rather than a label wherever the hidden items have
@@ -1371,6 +1393,10 @@ The update check's two alerts alone take `UpdateAlertButtonStyle`,
 standing in for both the chip and `kiwiProminentButton()`: a
 full-width capsule with no edge, the plain one on a fill of its
 own (`alertButton`), the prominent one on the accent (#3937).
+The look picker's "Wear with Wallpaper" alone takes
+`LookWallpaperButtonStyle`: a capsule over the wallpaper that fills
+with the caption's own ink on hover and press, resting at none
+(#4180).
 
 On KiwiHub's tinted Fill a button chip's fills fade with the
 panel's other fills (#2725).
@@ -1383,7 +1409,7 @@ over neutral ink, each at its own strength; each mark clears
 (`ChipMarkSeparationTests`).
 
 **A tile or card answers the pointer with its edge and a rise
-(#3042).** Home cards, Layout, palette, look and dashed tiles and
+(#3042).** Layout, palette, look and dashed tiles and
 Screen cards take `hoverEdge`, a neutral
 apart from the accent, at `hoverEdgeStroke` and rise on a shadow
 through `hoverRise(_:in:)`, with no fill change and a hit area that stays at rest. They are the
@@ -1488,9 +1514,9 @@ is clean the pill disappears rather than greys: it is the
 narration of a draft, not an inapplicable control with a
 stored value to preserve. `GreyOutHidingTests` carries the
 exemption; the ruling is in `docs/design-decisions.md` ▸ the
-floating pill. Below 900 pt the same three verbs and the same
-count dock into a full-width bar at the foot of the window —
-one view, two containers, because at that width the floating
+floating pill. Below a 684 pt page column the same three verbs
+and the same count dock into a full-width bar at the foot of the
+window — one view, two containers, because at that width the floating
 form covers the rows it is about. No draft, no bar.
 
 The pill's list also carries a **Live, not saved** section: each
@@ -1500,16 +1526,20 @@ bar stay, a clean draft included, and Save keeps it; the detail
 panel's "Changed in this draft" list leaves these rows to the
 pill.
 
-**Rows go two-line below 900 pt.** A labelled row's control
+:::unreleased
+**Rows go two-line below a 684 pt page column.** A labelled
+row's control
 normally hangs off the shared 210 pt label axis or trails at the
 row's edge; below the row breakpoint the label moves above it and the control starts at
 the row's leading edge with the whole width in front of it,
 every row in the window at once, so the alignment that makes a
 section scannable is traded whole rather than per-row. Nothing
-is removed and nothing shrinks. Home's card grid steps 4 · 3 ·
-2 on the same thresholds, and below 820 the header's search
-field collapses to its glyph, opening in place when clicked or
-with ⌘K.
+is removed and nothing shrinks. Below a 760 pt window the
+sidebar becomes a 76 pt icon rail, each icon carrying its page's
+name as its label and tooltip, and its search becomes a
+magnifying-glass button that opens the field and its results in
+a popover, also on ⌘K.
+:::
 
 **A revealed target gets a transient wash, never a ring.** When
 search (or any cross-reference) sends the user to a specific

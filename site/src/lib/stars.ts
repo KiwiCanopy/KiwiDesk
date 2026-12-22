@@ -5,7 +5,7 @@
  * `connect-src 'self'`) and its privacy policy both promise no
  * third-party request from a visitor's page (#1659). The call is
  * unauthenticated — Cloudflare Pages passes no secret to a build
- * (`.claude/rules/site.md`) — so a shared build IP can hit the
+ * (`.claude/rules/site-build-reads.md`) — so a shared build IP can hit the
  * 60-an-hour limit.
  *
  * Any failure falls back to `FALLBACK`, a count the repo has

@@ -80,7 +80,8 @@ public final class AXApplicationObserver {
     ]
 
     /// Resolves target run loop modes for process observer
-    /// (`EventLoop.isOwnProcess`, `.claude/rules/accessibility.md`, #953).
+    /// (`EventLoop.isOwnProcess`,
+    /// `.claude/rules/accessibility-observers.md`, #953).
     static func runLoopModes(pid: pid_t) -> [CFRunLoopMode] {
         guard EventLoop.isOwnProcess(pid) else {
             return [.defaultMode]

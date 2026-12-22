@@ -8,23 +8,23 @@ import Testing
 /// sidecar's bindings when a renumber moves one onto its
 /// Desktop's stamp, and a Settings window open across that
 /// rewrite must not put the old number keys back on Save.
-///
-/// `.serialized`: the topology overrides are process-global.
 @MainActor
 @Suite("Desktop binding draft re-seed (#1147)", .serialized)
 struct DesktopBindingDraftTests {
     private let stamp = DesktopIdentity(raw: "STAMP-A")
 
-    private func makeModel() -> SettingsModel {
-        makeTestModel(
-            core: makeTestCore(
-                configDirectory:
-                    testTemporaryDirectory
-                    .appendingPathComponent(
-                        "kiwi-draft-\(UUID().uuidString)"
-                    )
-            )
+    /// A model over a core pinned to the one-Desktop topology
+    /// before the model's first reading.
+    private func pinnedModel() -> SettingsModel {
+        let core = makeTestCore(
+            configDirectory:
+                testTemporaryDirectory
+                .appendingPathComponent(
+                    "kiwi-draft-\(UUID().uuidString)"
+                )
         )
+        pin(core)
+        return makeTestModel(core: core)
     }
 
     /// A clean draft over `config` — the state a freshly-opened
@@ -38,14 +38,8 @@ struct DesktopBindingDraftTests {
         model.savedSidecar = config
     }
 
-    private func reset() {
-        NativeSpaces.spacesOverride = nil
-        NativeSpaces.mainDisplayUUIDOverride = nil
-        NativeSpaces.activeSpaceIDOverride = nil
-    }
-
-    private func pin() {
-        NativeSpaces.spacesOverride = [
+    private func pin(_ core: KiwiCore) {
+        core.desktopMemory.topology.pinnedSpaces = [
             NativeSpace(
                 id: 10,
                 displayUUID: "UUID-A",
@@ -53,8 +47,8 @@ struct DesktopBindingDraftTests {
                 identity: stamp
             )
         ]
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
-        NativeSpaces.activeSpaceIDOverride = 10
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
+        core.desktopMemory.topology.pinnedActiveSpace = 10
     }
 
     /// A label Core refreshed (a rename on another Mac, #2324) is a
@@ -62,9 +56,7 @@ struct DesktopBindingDraftTests {
     /// takes it, or its next Save writes the stale label back.
     @Test("an untouched draft adopts Core's relabel")
     func untouchedDraftAdoptsRelabel() throws {
-        defer { reset() }
-        pin()
-        let model = makeModel()
+        let model = pinnedModel()
         let id = ProfileID.legacy(name: "Work")
         var stale = GuiConfig()
         stale.profileBindings = [
@@ -89,9 +81,7 @@ struct DesktopBindingDraftTests {
     /// baseline moves with it, so nothing reads as unsaved.
     @Test("an untouched draft adopts Core's re-key")
     func untouchedDraftAdopts() throws {
-        defer { reset() }
-        pin()
-        let model = makeModel()
+        let model = pinnedModel()
         var stale = GuiConfig()
         stale.profileBindings = [
             .number(1): DesktopBinding(profile: "Work", desktop: 1)
@@ -135,9 +125,7 @@ struct DesktopBindingDraftTests {
     /// is what the owner's device round caught (2026-09-04).
     @Test("only the live Desktop is current, never its dormant twin")
     func currentIsKeyedByDesktop() {
-        defer { reset() }
-        pin()
-        let model = makeModel()
+        let model = pinnedModel()
         model.desktops.current = 1
         model.desktops.currentKey = .identity(stamp)
         model.desktops.main = [1]
@@ -187,9 +175,7 @@ struct DesktopBindingDraftTests {
     /// under its old number key (architect review, 2026-09-04).
     @Test("one edited binding does not block the rest adopting")
     func adoptionIsPerEntry() throws {
-        defer { reset() }
-        pin()
-        let model = makeModel()
+        let model = pinnedModel()
         var stale = GuiConfig()
         stale.profileBindings = [
             .number(1): DesktopBinding(profile: "Work", desktop: 1),
@@ -229,9 +215,7 @@ struct DesktopBindingDraftTests {
     /// refresh must not throw it away.
     @Test("an edited draft keeps the user's binding")
     func editedDraftIsKept() throws {
-        defer { reset() }
-        pin()
-        let model = makeModel()
+        let model = pinnedModel()
         var stale = GuiConfig()
         stale.profileBindings = [
             .number(1): DesktopBinding(profile: "Work", desktop: 1)

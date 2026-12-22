@@ -35,9 +35,8 @@ extension SettingsView {
     @ViewBuilder func detachedPreview(
         _ width: SettingsWidthClass
     ) -> some View {
-        if detachedPreviewShown(width),
+        if detachedPreviewShown(width) {
             let destination = model.destination
-        {
             GeometryReader { geo in
                 SettingsFloatingPanel(
                     model: model,

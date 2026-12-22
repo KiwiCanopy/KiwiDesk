@@ -42,27 +42,31 @@ off, which only one instance owns at a time.
    bundle path, seeds the defaults suite past the first-run tour, and
    opens the bundle with the variable set. It returns once the
    instance answers `get_state`.
-3. `scripts/test-desk windows 3` opens three new TextEdit windows in
-   the Space on screen and records each one's id in the desk's state
-   file. A TextEdit that is not running is launched normally, and
-   any document it restores stays the owner's. Run it on an empty
-   macOS Desktop, so the owner's own windows stay where they are.
+3. `scripts/test-desk windows 3` opens three windows of the desk's
+   own subject app in the Space on screen. The first call builds the
+   subject from `scripts/desk-subject.swift` into the root, so it is
+   deleted with the desk. Each call starts one new subject process,
+   so `windows 1` three times gives three processes of one app. It
+   records each window's number in the desk's state file and fails,
+   naming them, when the desk does not track every one. `windows`
+   never opens one of the owner's apps (#4203). Run it on an empty
+   macOS Desktop.
 4. `scripts/test-desk cli <command>` runs any CLI verb on the desk's
-   socket. A bare `KiwiDesk <command>` without the variable talks to
-   the owner's socket.
+   socket, through the CLI of the KiwiDesk running on the root. A
+   bare `KiwiDesk <command>` without the variable talks to the
+   owner's socket.
 5. `scripts/test-desk down` quits every KiwiDesk on the root and
-   closes, unsaved, only the TextEdit windows `windows` recorded
-   (#3883). It quits TextEdit only when the desk launched it and no
-   other window is left. It deletes the root and the defaults suite,
-   then reopens the KiwiDesk that was running. When that one does not
+   every subject started from it, a `windows` that failed halfway
+   included, and nothing else (#4203). It deletes the root and the
+   defaults suite, then reopens the KiwiDesk that was running. When that one does not
    stay up it exits non-zero with "open it by hand": open the owner's
    bundle yourself before going on (#4029).
 
 To swap a rebuilt bundle in mid-run, quit the desk's instance and
 run `open --env KIWIDESK_HOME=<root> <bundle>`, with `<root>`
 spelled as `up` printed it (or without its `/private`): `down` finds
-the instance by that value. `cli` still runs the CLI of the bundle
-`up` opened, so keep that bundle until `down`.
+the instance by that value, and `cli` runs that instance's own CLI
+(#4173).
 
 `up` swaps the owner's running app for the test desk
 (`MachineLocation.lockPath` says why the two never run together): run it only where the owner's

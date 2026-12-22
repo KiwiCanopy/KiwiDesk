@@ -7,7 +7,6 @@ import Testing
 /// scope and reach pin by its id, whatever its title does (#3846);
 /// the app-and-title memory is for windows that ended (#160, #414).
 /// Driven through `KiwiCore.handle`, where the gone verdict sits.
-/// Process-global overrides, so serialized.
 @Suite("Intents kept by window id (#3846)", .serialized)
 @MainActor
 struct KeptIntentTests {
@@ -20,11 +19,11 @@ struct KeptIntentTests {
     }
 
     func makeCore() -> KiwiCore {
-        NativeSpaces.spacesOverride = [
+        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(1, display: "UUID-A", current: true),
             authoritySpace(4, display: "UUID-A"),
         ]
-        let core = makeAuthorityCore()
         core.desktopMemory.readWindowSpace = { _ in .hosted(4) }
         core.state.workspaces.ensureSpace("1")
         core.state.workspaces.activate("1")
@@ -88,7 +87,6 @@ struct KeptIntentTests {
         arguments: Leave.allCases
     )
     func changedTitleKeeps(how: Leave) {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         arrive(core)
         core.state.setFloating(id, true)
@@ -110,7 +108,6 @@ struct KeptIntentTests {
     /// first one did.
     @Test("each trip parks the state of its own departure")
     func everyTripParksAnew() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         arrive(core)
         core.state.setFloating(id, true)
@@ -133,7 +130,6 @@ struct KeptIntentTests {
         arguments: Leave.allCases
     )
     func namesakeKeepsItsMemory(how: Leave) {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         let twin = WindowID(2)
         arrive(core)
@@ -159,7 +155,6 @@ struct KeptIntentTests {
     /// so it has no record; the ledger names it as a return.
     @Test("a boot-seeded away window takes nothing from a namesake")
     func seededAwayTakesNothing() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         let twin = WindowID(2)
         core.state.awayWindows[id] = AwayWindow(
@@ -180,7 +175,6 @@ struct KeptIntentTests {
 
     @Test("an id reused by another process takes nothing")
     func otherPidTakesNothing() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         arrive(core)
         core.state.setFloating(id, true)
@@ -198,7 +192,6 @@ struct KeptIntentTests {
     /// removed later tiles the window.
     @Test("a rule's float takes no hand float back")
     func ruleFloatTakesNone() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         arrive(core)
         core.state.setFloating(id, true)
@@ -214,7 +207,6 @@ struct KeptIntentTests {
     /// is the window's own.
     @Test("a pocket window keeps its slot's flags and its pin")
     func pocketKeepsTheSlot() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         arrive(core)
         core.state.setFloating(id, true)
@@ -236,7 +228,6 @@ struct KeptIntentTests {
 
     @Test("tiling a returned window leaves a namesake's memory")
     func tileLeavesTheNamesake() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         let twin = WindowID(2)
         arrive(core)
@@ -254,7 +245,6 @@ struct KeptIntentTests {
     /// window a named Space off this record, whatever its title now.
     @Test("an away window reads sticky from its own record")
     func awayReadsTheRecord() throws {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         let twin = WindowID(2)
         arrive(core)

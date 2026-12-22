@@ -20,21 +20,21 @@ struct OpenInBackgroundDesktopTests {
 
     private func makeCore(bridge: Bool = true) -> (KiwiCore, F.Recorder) {
         DesktopVerbBridge.reset()
-        NativeSpaces.spacesOverride = authorityTopology(
-            mainCurrent: 10,
-            secondaryCurrent: 20
-        )
-        NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         WMBridge.classResolverOverride = {
             bridge ? desktopVerbBridgeClasses[$0] : nil
         }
-        return F.makeCore()
+        return F.makeCore { core in
+            core.desktopMemory.topology.pinnedSpaces = authorityTopology(
+                mainCurrent: 10,
+                secondaryCurrent: 20
+            )
+            core.desktopMemory.topology.pinnedActiveSpace = 10
+            pinTwoDisplays(core)
+        }
     }
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     private func open(
@@ -265,7 +265,7 @@ struct OpenInBackgroundDesktopTests {
         var log: [String] = []
         core.onLog = { log.append($0) }
         #expect(open(core).isSuccess)
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 11,
             secondaryCurrent: 20
         )
@@ -281,7 +281,7 @@ struct OpenInBackgroundDesktopTests {
         var log: [String] = []
         core.onLog = { log.append($0) }
         #expect(open(core).isSuccess)
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         ).filter { $0.id != 11 }

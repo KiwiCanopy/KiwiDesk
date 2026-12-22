@@ -155,6 +155,18 @@ struct HomeSupportStripTests {
             }
         }
         #expect(callers == ["HomeSupportStrip.swift"])
+        // `open_whats_new`'s door is the app delegate's hook alone
+        // (#4185).
+        var verbCallers: Set<String> = []
+        for url in try SourceScan.censusSources(under: root) {
+            let text = SourceScan.stripComments(
+                try String(contentsOf: url, encoding: .utf8)
+            )
+            if text.contains(".browse(at:") {
+                verbCallers.insert(url.lastPathComponent)
+            }
+        }
+        #expect(verbCallers == ["AppDelegate.swift"])
         #expect(readers == ["SettingsModel+ReportProblem.swift"])
     }
 

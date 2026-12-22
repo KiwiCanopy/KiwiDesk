@@ -25,7 +25,6 @@ struct DesktopSwitchCueTests {
 
     @Test("a second screen's Desktop takes the count across screens")
     func numberAcrossScreensLocalDots() {
-        defer { resetAuthorityOverrides() }
         let snapshot = authoritySnapshot(mainCurrent: 10, secondaryCurrent: 21)
         let verdict = DesktopCueLedger.verdict(
             for: owed(21, on: "UUID-B"),
@@ -53,7 +52,6 @@ struct DesktopSwitchCueTests {
     /// settled with nothing past the bound or on an unnamed screen.
     @Test("a debt waits for its landing and settles empty otherwise")
     func verdictArms() {
-        defer { resetAuthorityOverrides() }
         let notYet = authoritySnapshot(mainCurrent: 10)
         #expect(
             DesktopCueLedger.verdict(
@@ -90,14 +88,14 @@ struct DesktopSwitchCueTests {
 
     private func makeCore() -> KiwiCore {
         DesktopVerbBridge.reset()
-        NativeSpaces.spacesOverride = authorityTopology(
+        WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
+        let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
-        WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
-        let core = makeTestCore()
+        core.desktopMemory.topology.pinnedActiveSpace = 10
+        pinTwoDisplays(core)
         core.wallClock = { self.at }
         core.state.workspaces.upsertDisplay(
             Display(
@@ -111,17 +109,16 @@ struct DesktopSwitchCueTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     /// Lands the switch the bridge accepted, as the OS
     /// notification does.
     private func land(_ core: KiwiCore, mainOn space: UInt64) {
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: space,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = space
+        core.desktopMemory.topology.pinnedActiveSpace = space
         core.handleDesktopChange()
     }
 
@@ -211,12 +208,12 @@ struct DesktopSwitchCueTests {
                 isCurrent: id == 11
             )
         }
-        NativeSpaces.spacesOverride = shared
-        let snapshot = NativeSpaces.desktopSnapshot()
+        core.desktopMemory.topology.pinnedSpaces = shared
+        let snapshot = core.desktopMemory.topology.desktopSnapshot()
         #expect(core.cueDisplay("Main", in: snapshot) == DisplayID(1))
         // The control: with each screen's own Desktops, an
         // identifier no screen answers to names none.
-        let split = authoritySnapshot(mainCurrent: 11)
+        let split = authoritySnapshot(core, mainCurrent: 11)
         #expect(core.cueDisplay("Main", in: split) == nil)
     }
 
@@ -235,12 +232,12 @@ struct DesktopSwitchCueTests {
                 )
             }
         }
-        NativeSpaces.spacesOverride = shared(current: 10)
+        core.desktopMemory.topology.pinnedSpaces = shared(current: 10)
         var shown: [DesktopSwitchCue] = []
         core.desktopCue.onCue = { shown.append($0) }
         #expect(core.execute("focus_desktop", args: [.number(2)]).isSuccess)
-        NativeSpaces.spacesOverride = shared(current: 11)
-        NativeSpaces.activeSpaceIDOverride = 11
+        core.desktopMemory.topology.pinnedSpaces = shared(current: 11)
+        core.desktopMemory.topology.pinnedActiveSpace = 11
         core.handleDesktopChange()
         #expect(shown.map(\.display) == [DisplayID(1)])
     }

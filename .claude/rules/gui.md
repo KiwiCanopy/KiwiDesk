@@ -20,13 +20,13 @@ row its doors fall under, and add the file to each sibling's
 |---|---|
 | [conventions](gui-conventions.md) | a Settings control and its grouping, greying and chips, an edge chooser, the detail panel and sheets, a profile failure, a schematic, a layout story or a gesture picture, a bound or length Core owns, a slider edge Core clamps, a caption; where a Settings file goes; the palette and look libraries |
 | [windows](gui-windows.md) | the activation policy, ⌘W on a key panel and its chords, unsaved edits at a quit, the Settings raise, the update and What's new windows and the status item's marks, starting management, a tour page's button, a window's level over the bars |
-| [census](gui-census.md) | the census's areas, order lists and bespoke containers, a family of rows, a gate resolver, a master's acknowledgement, a surfacing branch |
+| [census](gui-census.md) | the census's areas, order lists and bespoke containers, a family of rows, a gate resolver, a master's acknowledgement, a surfacing branch, a Settings or status-item action and its verb |
 | [census-rows](gui-census-rows.md) | config presence, a live setting's note, Simple and its coverage, a gated string and a command argument, a window-count preview, a hidden label, an override capability, a search hit in a drawer |
-| [home](gui-home.md) | Home's cards and plates, a conflict count or tier, an offer drawer, the save pill's rows, hover on a card or tile, a surfacing branch in the shell, a diff row's ↺ and folds |
+| [home](gui-home.md) | the sidebar, its order and landing, a page's summary line, a desk picture's plate, a conflict count or tier, an offer drawer, the save pill's rows, hover on a card or tile, a surfacing branch in the shell, a diff row's ↺ and folds |
 | [layout](gui-layout.md) | the window's width bands and what it sheds, a movable card, a row's shape, a context menu or a focus destination, VoiceOver names, values and headers, a dim's reason, a sideways strip |
 | [colour](gui-colour.md) | a colour, ink or button style in this tree, a fixed ground, a warning, glass, a panel's Fill and inks, Reduce transparency |
 | [shortcuts](gui-shortcuts.md) | a Shortcuts row's glyph, symbol, layout and recorder, the panel's columns, an Apple Shortcut or pocket row, a scroll into the Shortcuts page, a sided chord |
-| [kiwihub](gui-kiwihub.md) | a KiwiHub row's fill and a tile's ring, a list's step, its size and place, a key panel's entrance, the strip's back key, a pick, a release, a footer hint |
+| [kiwihub](gui-kiwihub.md) | a KiwiHub row's fill and a tile's ring, a list's step, its size and place, a key panel's entrance, the strip's back key, a pick, a release, a footer hint, input off the panel body |
 | [swiftui](gui-swiftui.md) | a `ViewThatFits`, a field that keeps its typing, hosted AppKit text, an equatable row, ⌘F, the cursor, `body`'s depth, an `NSAlert`, an `NSMenu`, a `Menu` title, a `ForEach`'s modifiers |
 | [cli](gui-cli.md) | a verb the CLI answers without the app, SIGPIPE, `preview`, `look-schema` |
 | [strings](gui-strings.md) | a shortcut row's title, the boot count, a modifier's carve-out, a sentence frame and stitched sentences, catalogs, a connected screen's name |

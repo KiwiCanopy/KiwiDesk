@@ -133,8 +133,8 @@ struct ReplugFocusTests {
         defer { desk.reset() }
         let core = try desk.undocked(on: "Code")
         try desk.replug(core)
-        let spaces = try #require(NativeSpaces.spacesOverride)
-        NativeSpaces.spacesOverride =
+        let spaces = try #require(core.desktopMemory.topology.pinnedSpaces)
+        core.desktopMemory.topology.pinnedSpaces =
             spaces.map {
                 authoritySpace(
                     $0.id,
@@ -156,8 +156,10 @@ struct ReplugFocusTests {
         let core = try desk.undocked(on: "Code")
         try desk.replug(core)
         desk.unplug(core)
-        let left = try #require(NativeSpaces.spacesOverride?.first)
-        NativeSpaces.spacesOverride = [
+        let left = try #require(
+            core.desktopMemory.topology.pinnedSpaces?.first
+        )
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(
                 left.id,
                 display: "UUID-B",
@@ -189,12 +191,14 @@ struct ReplugFocusTests {
                 settings: TilingSettings()
             )
         )
-        desk.connect(docked: true)
-        let key = try #require(NativeSpaces.desktopSnapshot().mainCurrentKey)
-        let number = try #require(
-            NativeSpaces.desktopSnapshot().authority
+        desk.connect(core, docked: true)
+        let key = try #require(
+            core.desktopMemory.topology.desktopSnapshot().mainCurrentKey
         )
-        desk.connect(docked: false)
+        let number = try #require(
+            core.desktopMemory.topology.desktopSnapshot().authority
+        )
+        desk.connect(core, docked: false)
         core.desktopBindings[key] = DesktopBinding(
             profiles: ["Dock"],
             desktop: number
@@ -217,18 +221,22 @@ struct ReplugFocusTests {
         let desk = ReplugDesk(topology: .secondary)
         defer { desk.reset() }
         let core = try desk.undocked(on: "Code")
-        desk.connect(docked: true)
+        desk.connect(core, docked: true)
         core.handle(.displaysChanged([desk.builtIn, desk.lg]))
         core.settleMonitorChange()
         let other = try #require(
-            NativeSpaces.spacesOverride?.first { $0.displayUUID == "UUID-LG" }
+            core.desktopMemory.topology.pinnedSpaces?
+                .first { $0.displayUUID == "UUID-LG" }
         )
-        let main = try #require(NativeSpaces.desktopSnapshot().mainCurrentKey)
-        NativeSpaces.spacesOverride = [
+        let main = try #require(
+            core.desktopMemory.topology.desktopSnapshot().mainCurrentKey
+        )
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(
                 50,
                 display: "UUID-B",
-                identity: NativeSpaces.spacesOverride?.first?.identity
+                identity: core.desktopMemory.topology.pinnedSpaces?.first?
+                    .identity
             ),
             authoritySpace(161, display: "UUID-B", current: true),
             other,
@@ -247,9 +255,9 @@ struct ReplugFocusTests {
         let desk = ReplugDesk()
         defer { desk.reset() }
         let core = try desk.undocked(on: "Browse")
-        desk.connect(docked: true)
-        NativeSpaces.spacesOverride = NativeSpaces.spacesOverride?
-            .filter { $0.displayUUID == "UUID-LG" }
+        desk.connect(core, docked: true)
+        core.desktopMemory.topology.pinnedSpaces?
+            .removeAll { $0.displayUUID != "UUID-LG" }
         if desktopFirst { core.handleDesktopChange() }
         core.handle(.displaysChanged([desk.lg]))
         #expect(core.desktopMemory.returnedScreens == nil)
@@ -277,8 +285,8 @@ struct ReplugFocusTests {
         let desk = ReplugDesk()
         defer { desk.reset() }
         let core = try desk.undocked(on: "Code")
-        desk.connect(docked: true)
-        let reading = NativeSpaces.desktopSnapshot()
+        desk.connect(core, docked: true)
+        let reading = core.desktopMemory.topology.desktopSnapshot()
         core.noteReturning(in: reading)
         #expect(core.desktopsRearranged(in: reading))
         core.desktopMemory.returnedScreens?.at =

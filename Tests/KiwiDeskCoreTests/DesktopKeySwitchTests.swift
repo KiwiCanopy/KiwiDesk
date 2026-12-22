@@ -71,15 +71,15 @@ struct DesktopKeySwitchTests {
     }
 
     private func makeCore(available: Bool = true) -> (KiwiCore, Keys) {
-        NativeSpaces.spacesOverride = authorityTopology(
-            mainCurrent: 10,
-            secondaryCurrent: 20
-        )
-        NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         Deaf.performed = []
         WMBridge.classResolverOverride = { Deaf.resolve($0) }
         let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
+            mainCurrent: 10,
+            secondaryCurrent: 20
+        )
+        core.desktopMemory.topology.pinnedActiveSpace = 10
+        pinTwoDisplays(core)
         core.state.workspaces.ensureSpace("1")
         core.state.workspaces.activate("1")
         let keys = Keys()
@@ -100,7 +100,6 @@ struct DesktopKeySwitchTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     private func park(_ core: KiwiCore, _ id: UInt32, rank: Int) {
@@ -241,7 +240,7 @@ struct DesktopKeySwitchTests {
     func bindable() {
         let (core, _) = makeCore()
         defer { teardown() }
-        let snapshot = NativeSpaces.desktopSnapshot()
+        let snapshot = core.desktopMemory.topology.desktopSnapshot()
         #expect(core.bindableDesktops(in: snapshot) == [1, 2, 3, 4])
         let many = DesktopSnapshot(
             authority: 1,

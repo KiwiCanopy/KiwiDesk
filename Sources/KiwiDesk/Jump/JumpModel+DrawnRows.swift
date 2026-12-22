@@ -1,0 +1,113 @@
+import AppKit
+import KiwiDeskCore
+
+/// One list row's drawn value: a window row or an Applications row.
+enum JumpRowDrawing: Equatable {
+    case window(JumpRowDrawn)
+    case app(JumpAppRowDrawn)
+}
+
+extension JumpModel {
+    /// Each list row's drawn value, in list order: what the list
+    /// mounts, and what `JumpRowRenderCountTests` compares across
+    /// one input change (#4016).
+    func drawnRows() -> [JumpRowDrawing] {
+        let acted = JumpHover.actedRow(
+            hover: hover,
+            selection: list.selection
+        )
+        let here = JumpRowText.here(of: list.snapshot)
+        return (0..<list.rowCount).map { index in
+            if let app = list.appRow(index) {
+                return .app(appRowDrawn(index, app, acted: acted))
+            }
+            return .window(
+                rowFacts(
+                    index,
+                    list.results[index],
+                    here: here,
+                    acted: acted
+                ).drawn
+            )
+        }
+    }
+
+    func rowFacts(
+        _ index: Int,
+        _ match: JumpSearch.Match,
+        here: JumpRowText.Place?,
+        acted: Int?
+    ) -> JumpRowFacts {
+        let entry = match.entry
+        // A trade inside one Space, or with a window not here, has
+        // no route to here to draw.
+        let snapshot = list.snapshot
+        let trades =
+            entry.swapsHere && snapshot.swapsInHere
+            && entry.space != snapshot.here
+        return JumpRowFacts(
+            match: match,
+            icon: icons[entry.pid],
+            isSelected: index == list.selection,
+            isLifted: lifts(index),
+            ownsShift: index == acted,
+            ownsOption: index == acted,
+            number: JumpList.number(ofRow: index),
+            commandHeld: commandHeld,
+            namesNewWindow: index == acted && namesNewWindow(entry.pid),
+            shiftHeld: shiftHeld,
+            optionHeld: optionHeld,
+            wayHere: entry.movesHere && here != nil ? here : nil,
+            waySwap: trades ? here : nil,
+            refusal: rowRefusal(index, entry),
+            pulsing: refusedRow == index,
+            stays: acts.stuck(on: JumpActTarget(entry))
+                .map(JumpActText.stays),
+            revealed: revealedRow == index
+        )
+    }
+
+    private func appRowDrawn(
+        _ index: Int,
+        _ app: JumpAppMatch,
+        acted: Int?
+    ) -> JumpAppRowDrawn {
+        JumpAppRowDrawn(
+            match: app,
+            icon: AppIconCache.shared.icon(forBundleID: app.app.bundleID),
+            isSelected: index == list.selection,
+            isLifted: lifts(index),
+            digit: commandHeld
+                ? JumpList.number(ofRow: index).map {
+                    JumpRowView.digitChord($0, false, false)
+                } : nil,
+            namesNewWindow: index == acted && namesNewWindow(nil),
+            refusal: revealedRow == index
+                ? acts.refusal.map(JumpActText.refused)
+                    ?? appRefusal.map(JumpAppText.refused) : nil,
+            pulsing: refusedRow == index,
+            stays: acts.stuck(on: .app(app.app.bundleID))
+                .map(JumpActText.stays)
+        )
+    }
+
+    private func lifts(_ index: Int) -> Bool {
+        JumpHover.lifts(
+            .row(index),
+            hover: hover,
+            selected: index == list.selection,
+            clickable: true
+        )
+    }
+
+    private func rowRefusal(_ index: Int, _ entry: JumpEntry)
+        -> JumpRowRefusal
+    {
+        var refusal = JumpRowRefusal(entry: entry)
+        if revealedRow == index {
+            refusal.newWindow = appRefusal.map(JumpAppText.refused)
+            refusal.act = acts.refusal.map(JumpActText.refused)
+        }
+        return refusal
+    }
+}

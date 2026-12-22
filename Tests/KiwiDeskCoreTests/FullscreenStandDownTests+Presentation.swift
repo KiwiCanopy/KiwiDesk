@@ -8,9 +8,7 @@ import Testing
 /// A window covering its whole screen is presenting (#1787) —
 /// PowerPoint's slide show. The bar push leaves it where its
 /// app put it, and a screen showing one in FRONT stands the
-/// shelf down as a native-fullscreen Space does. An extension of
-/// this suite, not a second one: cases pin process-global
-/// display reads (see the suite's header).
+/// shelf down as a native-fullscreen Space does.
 extension FullscreenStandDownTests {
     private static let show = WindowID(1)
 
@@ -211,13 +209,10 @@ extension FullscreenStandDownTests {
     @Test("A presentation in front keeps the Desktop cue away")
     func presentationKeepsTheDesktopCueAway() throws {
         let screen = try #require(screenFrame)
-        defer {
-            resetAuthorityOverrides()
-        }
         let core = try #require(makeShelfCore(frame: screen))
-        NativeSpaces.displayUUIDOverride = { _ in "UUID-A" }
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
-        NativeSpaces.spacesOverride = [10, 11].map {
+        core.desktopMemory.readDisplayUUID = { _ in "UUID-A" }
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
+        core.desktopMemory.topology.pinnedSpaces = [10, 11].map {
             NativeSpace(id: $0, displayUUID: "UUID-A", isCurrent: $0 == 11)
         }
         var shown = 0
@@ -234,14 +229,14 @@ extension FullscreenStandDownTests {
         core.frontStack = { [editor, screen].map { listed(frame: $0) } }
         owe()
         core.payDesktopCue(
-            in: NativeSpaces.desktopSnapshot(),
+            in: core.desktopMemory.topology.desktopSnapshot(),
             loadedProfile: nil
         )
         #expect(shown == 1)
         core.frontStack = { [screen, editor].map { listed(frame: $0) } }
         owe()
         core.payDesktopCue(
-            in: NativeSpaces.desktopSnapshot(),
+            in: core.desktopMemory.topology.desktopSnapshot(),
             loadedProfile: nil
         )
         #expect(shown == 1)

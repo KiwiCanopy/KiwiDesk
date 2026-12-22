@@ -201,7 +201,7 @@ extension KiwiCore {
         // Every away window, the unfiled ones included (#1146);
         // `desktop` is its Mission Control number, resolved
         // against one topology reading.
-        let topology = NativeSpaces.allSpaces()
+        let topology = desktopMemory.topology.allSpaces()
         let away = state.awayWindows.values
             .sorted { $0.id.raw < $1.id.raw }
             .map { entry in
@@ -234,7 +234,7 @@ extension KiwiCore {
             // one (#888) — for setting up
             // bind_profile_to_desktop. Null without
             // SkyLight.
-            "desktop": NativeSpaces.activeDesktopNumber()
+            "desktop": desktopMemory.topology.activeDesktopNumber()
                 .map { .number(Double($0)) } ?? .null,
             // Exec children still running; useful for
             // debugging config hooks (issue #37).

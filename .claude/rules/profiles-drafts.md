@@ -168,10 +168,23 @@ modes it applied — none for a globals-only Save
 and `SettingsSaveKeepsLiveModesTests` ▸ `draftCommitKeepsTheTemp`
 for a Save that commits the profile too). Which Spaces a reload
 resets is one predicate, `configResetsMode`, read by the reset and
-the keep alike. The Lua adoption and a backup restore reload bare:
+the keep alike. The Lua adoption and a backup restore keep no mode:
 the file they wrote is the whole setup, its modes included. So does
 the Lua editor's Save, which writes `init.lua` and is the same
 reload as `reload_config`.
+
+**A reload's inputs go through its entry, never around it
+(#4009).** A caller with more than the reload passes a
+`ConfigLoadInput` to `loadConfig(_:)` — `.overlaying` for a config
+whose profile-scoped state goes on top (the Lua adoption, a backup
+restore), `.keepingModesExcept` for a Save — and never orders a
+hold, a bare `loadConfig()` and `applyProfileScopedState` itself
+(`LayoutChangeSettleTests` ▸ `adoptionSendsNone`,
+`LayoutChangeSettleTests` ▸ `restoreSendsNone`). A whole-arrangement
+apply — a profile, a composed Standard, a Settings apply, a reset —
+ends on `finishArrangementApply(pass:follow:)`; what differs, the
+overrides before it and the adoption and bars after it, stays at
+its door (`ConfigLoadShapeTests` ▸ `oneTail`).
 
 `docs/design-decisions.md` ▸ *A picked layout is session-only*
 owns the product half, including the two residues this

@@ -31,15 +31,12 @@ struct PlacementBounceSeamTests {
         // the app being on its way out.
         ("animation.animate(", ["TilingEngine+Layout.swift"]),
         ("applier.applyInstant(", ["TilingEngine+Layout.swift"]),
-        // The stamps at those leaves — generic, so a stamp spelled
-        // anywhere else is a third site rather than invisible; the
-        // distrust goes through the ledger's bounded `renew` door,
-        // never a stamp, or the chain of renewals has no end. Both
-        // leaves share one file, so it is named once per leaf.
-        (
-            "placements.stamp(",
-            ["TilingEngine+Layout.swift", "TilingEngine+Layout.swift"]
-        ),
+        // The one stamp, in the leaves' shared `noteWrite` (#4017)
+        // — generic, so a stamp spelled anywhere else is a second
+        // site rather than invisible; the distrust goes through the
+        // ledger's bounded `renew` door, never a stamp, or the chain
+        // of renewals has no end.
+        ("placements.stamp(", ["TilingEngine+Layout.swift"]),
         ("placements.renew(", ["KiwiCore+PlacementBounce.swift"]),
         // The one focus command path records the window it left;
         // a second recorder would double the trade's reach.
@@ -82,9 +79,11 @@ struct PlacementBounceSeamTests {
         }
     }
 
-    /// Each placement leaf stamps in its OWN body: the census
-    /// above counts both stamps in one file, which a stamp moved
-    /// from one leaf to the other would still satisfy.
+    /// Each placement leaf notes its write in its OWN body, once,
+    /// and the note stamps: the census above counts one stamp,
+    /// which a leaf that skipped `noteWrite` would still satisfy.
+    /// `applyFrame`'s instant branch takes the unnoted write, never
+    /// `setFrame`, which would note it twice (#4017).
     @Test("each placement leaf stamps once")
     func eachLeafStamps() throws {
         let file = Self.core.appendingPathComponent(
@@ -98,11 +97,19 @@ struct PlacementBounceSeamTests {
                 after: leaf,
                 in: source
             )
-            let stamps = body?.components(
-                separatedBy: "placements.stamp("
-            ).count
-            #expect(stamps == 2, "\(leaf) stamps \((stamps ?? 1) - 1)")
+            let notes = body?.components(separatedBy: "noteWrite(").count
+            #expect(notes == 2, "\(leaf) notes \((notes ?? 1) - 1)")
         }
+        let apply = SourceScan.declarationBody(
+            after: "func applyFrame(",
+            in: source
+        )
+        #expect(apply?.contains("setFrame(") == false)
+        let note = SourceScan.declarationBody(
+            after: "func noteWrite(",
+            in: source
+        )
+        #expect(note?.contains("placements.stamp(") == true)
     }
 
     /// The self ledger has one MINTER: `stampSelfRaise`. A raise

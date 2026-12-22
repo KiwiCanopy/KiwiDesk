@@ -162,15 +162,10 @@ struct ShownUserSpaceSeamTests {
                 ),
                 "\(twin)"
             )
-            // The filed half: the reading every verdict is filed
-            // from answers no reading unless a suite states a
-            // topology override.
+            // The filed half: the topology every verdict is filed
+            // from answers its pins alone (#4216).
             #expect(
-                source.contains(
-                    "core.desktopMemory.readDesktops = {\n"
-                        + "        statesNoTopology\n"
-                        + "            ? DesktopSnapshot("
-                ),
+                source.contains("core.desktopMemory.topology = .pinnedOnly"),
                 "\(twin)"
             )
             let factory = try SourceScan.strippedSource(
@@ -179,10 +174,10 @@ struct ShownUserSpaceSeamTests {
             #expect(factory.contains("pinDesktopReads(core)"), "\(twin)")
         }
         // Every `desktopSnapshot` read in Core goes through the
-        // seam, its default the one left; `activeDesktopNumber()`,
-        // which reads it unqualified, is outside this needle.
+        // seam, its default the one left (#4171).
+        #expect(try sites(of: "NativeSpaces.desktopSnapshot").isEmpty)
         #expect(
-            try sites(of: "NativeSpaces.desktopSnapshot")
+            try sites(of: "topology.desktopSnapshot()")
                 == ["DesktopMemory.swift": 1]
         )
         #expect(

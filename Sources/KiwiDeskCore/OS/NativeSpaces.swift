@@ -10,11 +10,6 @@ import Foundation
 public enum NativeSpaces {
     /// The currently active space, or nil without SkyLight.
     public static func activeSpaceID() -> SkyLight.SpaceID? {
-        #if DEBUG
-            if let override = activeSpaceIDOverride {
-                return override
-            }
-        #endif
         guard let cid = SkyLight.connection,
             let getActiveSpace = SkyLight.getActiveSpace
         else { return nil }
@@ -27,11 +22,6 @@ public enum NativeSpaces {
     public static func currentSpace(
         displayUUID: String
     ) -> SkyLight.SpaceID? {
-        #if DEBUG
-            if let override = currentSpaceOverride {
-                return override(displayUUID)
-            }
-        #endif
         guard let cid = SkyLight.connection,
             let currentSpace = SkyLight.displayCurrentSpace
         else { return nil }
@@ -41,11 +31,6 @@ public enum NativeSpaces {
 
     /// All spaces across all displays.
     public static func allSpaces() -> [NativeSpace] {
-        #if DEBUG
-            if let override = spacesOverride {
-                return override
-            }
-        #endif
         guard let cid = SkyLight.connection,
             let copySpaces = SkyLight.copyManagedDisplaySpaces,
             let unmanaged = copySpaces(cid)
@@ -182,10 +167,13 @@ public enum NativeSpaces {
         spaces.first { $0.id == id }?.isUser ?? true
     }
 
-    /// Whether active native space is a user desktop (`isUser`, #670).
-    public static func activeSpaceIsUser() -> Bool {
-        guard let id = activeSpaceID() else { return true }
-        return isUserSpace(id, in: allSpaces())
+    /// Whether active native space is a user desktop (`isUser`, #670),
+    /// in a core's `topology` (#4171).
+    public static func activeSpaceIsUser(
+        reading topology: SpaceTopology
+    ) -> Bool {
+        guard let id = topology.activeSpaceID() else { return true }
+        return isUserSpace(id, in: topology.allSpaces())
     }
 
     /// Whether space on display is a user desktop; a screen no
@@ -228,26 +216,6 @@ public enum NativeSpaces {
         return lone.value
     }
 
-    #if DEBUG
-        /// Pins the Desktop number for BOTH readers — outside a
-        /// topology fixture they are the same number, and pinning
-        /// one but not the other reads the host's WindowServer
-        /// through the unpinned one (#523). A test needing them
-        /// to DIVERGE pins the topology instead: `spacesOverride`,
-        /// `mainDisplayUUIDOverride` AND `activeSpaceIDOverride`
-        /// (review 2026-08-18).
-        public static nonisolated(unsafe) var activeDesktopNumberOverride: Int?
-        /// Override for per-display pointer verification (#1023).
-        public static nonisolated(unsafe) var currentSpaceOverride:
-            ((String) -> SkyLight.SpaceID?)?
-        public static nonisolated(unsafe) var spacesOverride: [NativeSpace]?
-        public static nonisolated(unsafe) var activeSpaceIDOverride:
-            SkyLight.SpaceID?
-        public static nonisolated(unsafe) var mainDisplayUUIDOverride: String?
-        public static nonisolated(unsafe) var displayUUIDOverride:
-            ((DisplayID) -> String?)?
-    #endif
-
     /// The native Space the WindowServer hosts `window` on — the
     /// compositor's answer, independent of any notification's
     /// timing (#1207). Nil without SkyLight. Production reads it
@@ -261,17 +229,6 @@ public enum NativeSpaces {
             window.raw,
             connection: connection
         )
-    }
-
-    /// Mission Control number of active space (#888).
-    public static func activeSpaceNumber() -> Int? {
-        #if DEBUG
-            if let override = activeDesktopNumberOverride {
-                return override
-            }
-        #endif
-        guard let id = activeSpaceID() else { return nil }
-        return number(of: id, in: allSpaces())
     }
 
     /// C signature of CGDisplayCreateUUIDFromDisplayID, which
@@ -313,11 +270,6 @@ public enum NativeSpaces {
     public static func displayUUID(
         for display: DisplayID
     ) -> String? {
-        #if DEBUG
-            if let override = displayUUIDOverride {
-                return override(display)
-            }
-        #endif
         guard let createDisplayUUID,
             let uuid = createDisplayUUID(display.raw)?
                 .takeRetainedValue()

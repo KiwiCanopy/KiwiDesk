@@ -14,8 +14,8 @@ import Testing
 /// (ids 10, 11), 3–4 on `UUID-B` (ids 20, 21); KiwiDesk space
 /// "1" on display 1. Window 2 is first in the row, window 1 the
 /// focused one — the issue's TextEdit-beside-Claude shape.
-/// Serialized, synchronous bodies: the topology overrides and
-/// the bridge resolver are process-global (`DesktopCommandTests`'
+/// Serialized, synchronous bodies: the bridge resolver is
+/// process-global (`DesktopCommandTests`'
 /// note). No bridge: the carry (#1145) has nothing to move, and
 /// the `carried` case below is a window the departure simply
 /// keeps.
@@ -32,14 +32,14 @@ struct DesktopFocusMemoryTests {
     private let home = SpaceID("1")
 
     private func makeCore() -> (KiwiCore, Box) {
-        NativeSpaces.spacesOverride = authorityTopology(
+        WMBridge.classResolverOverride = { _ in nil }
+        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
-        WMBridge.classResolverOverride = { _ in nil }
-        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedActiveSpace = 10
+        pinTwoDisplays(core)
         core.desktopMemory.readActiveSpaceIsUser = { true }
         // Every window lives on Desktop 1 (native 10) unless a
         // test says otherwise.
@@ -75,15 +75,14 @@ struct DesktopFocusMemoryTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     private func switchMain(_ core: KiwiCore, to space: UInt64) {
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: space,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = space
+        core.desktopMemory.topology.pinnedActiveSpace = space
         core.handle(.desktopChanged)
     }
 
@@ -105,11 +104,11 @@ struct DesktopFocusMemoryTests {
             // app's destroys land (#1207's trace) — only the
             // notification trails — so the departures classify
             // as `vanished`, never as closes (#1414's mark).
-            NativeSpaces.spacesOverride = authorityTopology(
+            core.desktopMemory.topology.pinnedSpaces = authorityTopology(
                 mainCurrent: 11,
                 secondaryCurrent: 20
             )
-            NativeSpaces.activeSpaceIDOverride = 11
+            core.desktopMemory.topology.pinnedActiveSpace = 11
             destroyAll(core)
             core.handle(.desktopChanged)
         } else {

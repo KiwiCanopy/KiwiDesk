@@ -61,15 +61,12 @@ extension SchematicPalette {
 /// picture's one writer, so every mark on it reads one paint.
 private struct PlatePaintWriter: ViewModifier {
     let settings: TilingSettings
-    var alwaysDark = false
     @Environment(\.colorScheme) private var scheme
 
     func body(content: Content) -> some View {
         content.environment(
             \.schematicPalette,
-            alwaysDark
-                ? HomeCardPlate.darkPalette(settings)
-                : HomeCardPlate.palette(settings, in: scheme)
+            HomeCardPlate.palette(settings, in: scheme)
         )
     }
 }
@@ -102,17 +99,13 @@ extension View {
 
     /// Draws the picture on its plate, `shape`, in the paint
     /// resolved for `settings` (#2859); `edged` strokes the
-    /// plate's inset edge over it. `alwaysDark` keeps the dark plate
-    /// in both modes: Home's cards (#3040).
+    /// plate's inset edge over it.
     func deskPlate(
         _ settings: TilingSettings,
         in shape: some InsettableShape,
-        edged: Bool = true,
-        alwaysDark: Bool = false
+        edged: Bool = true
     ) -> some View {
         modifier(DeskPlateGround(shape: shape, edged: edged))
-            .modifier(
-                PlatePaintWriter(settings: settings, alwaysDark: alwaysDark)
-            )
+            .modifier(PlatePaintWriter(settings: settings))
     }
 }

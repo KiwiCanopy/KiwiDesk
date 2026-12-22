@@ -1292,7 +1292,7 @@ def check_unreleased_markers(dist: pathlib.Path) -> None:
     """Every `:::unreleased` block in the corpus reached the
     reader as a badge (#1232).
 
-    `.claude/rules/site.md` ▸ *Unreleased docs mark themselves*
+    `.claude/rules/site-unreleased.md` ▸ *Unreleased docs mark themselves*
     owns the design. What this holds is the half no fixture can:
     the REAL pipeline — Starlight's processor, the docs symlink,
     `dist/` — still delivers.

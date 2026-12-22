@@ -61,7 +61,7 @@ extension KiwiCore {
         }
         // A trade no departure paid ends its record (#2884).
         if !paid { state.retireTakenRecord(trade?.slot) }
-        let spaces = NativeSpaces.allSpaces()
+        let spaces = desktopMemory.topology.allSpaces()
         // A quit closes the window for good, though the compositor can
         // still host it or a switch just ran (#4002).
         let presence =
@@ -224,7 +224,7 @@ extension KiwiCore {
     /// How long a move verb's departure record may wait for its
     /// vanish: past a slow app's destroy (Electron's trailed the
     /// swipe by up to ~3 s on device, 2026-09-08), and the verb's
-    /// bridge write is PERFORMED, not applied (os-private-apis.md),
+    /// bridge write is PERFORMED, not applied (os-private-apis-bridge.md),
     /// so a record whose vanish never comes must expire rather
     /// than name the window's next swipe departure as the verb's.
     static let desktopMoveDepartureWindow: TimeInterval = 10
@@ -255,7 +255,7 @@ extension KiwiCore {
     /// vanished window: the two reads `handleWindowGone` pays a
     /// moment later anyway.
     func windowIsOnFullscreenSpace(_ id: WindowID) -> Bool {
-        let spaces = NativeSpaces.allSpaces()
+        let spaces = desktopMemory.topology.allSpaces()
         let presence = gonePresence(of: id, spaces: spaces)
         guard case .hosted(let space, _) = presence else { return false }
         return !NativeSpaces.isUserSpace(space, in: spaces)

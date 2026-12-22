@@ -1,4 +1,5 @@
 import AppKit
+import KiwiDeskCore
 import Sparkle
 
 /// "What's new in X" after an update (#1542 ruling ▸ After the
@@ -35,6 +36,10 @@ final class WhatsNewCoordinator {
     /// back (#2038 ruling ▸ handoff); the app sets it once, with
     /// `endsTrail` beside it.
     var showsInSettings: (WhatsNewTrail) -> Void = { _ in }
+    /// Where a spotlight row's census id lands on this Mac, nil
+    /// where it does not (#4155); the app sets it once from the
+    /// core. Nil until then: no row offers "Show me".
+    var landing: (String?) -> SettingsAnchor? = { _ in nil }
     /// Takes the trail's banner down without answering it — the
     /// window it leads back to is in front again or answered.
     var endsTrail: () -> Void = {}
@@ -64,6 +69,8 @@ final class WhatsNewCoordinator {
     private var releases: WhatsNewReleases?
     /// The feed read behind Home's What's new; a test awaits it.
     private(set) var browseFetch: Task<Void, Never>?
+    /// Feed reads not yet ended, a cancelled one included.
+    private var browseReads = 0
     /// The boot line a relaunch narrates; nil on any other launch.
     private var narration: BootNarration?
     /// "Next on my list" for the notes waiting, judged at show.
@@ -182,7 +189,7 @@ final class WhatsNewCoordinator {
                 narration: narration,
                 next: next?.current(at: now()),
                 menu: WhatsNewMenu(releases, owed: true),
-                showMe: { [weak self] in self?.showMe($0) }
+                showMe: spotlightShowMe
             ) { [weak self] in
                 self?.answered()
             }
@@ -191,23 +198,56 @@ final class WhatsNewCoordinator {
         front(window)
     }
 
-    /// Home's "What's new" (#2308): an update offer on screen comes
-    /// forward, owed notes open as owed, an open window comes
-    /// forward; otherwise the cached feed opens at once on the
-    /// running version and the read refreshes the cache, or the
-    /// window waits on that read.
-    func browse() {
-        if frontsUpdateOffer() { return }
-        if waiting != nil { return show() }
-        if let window { return front(window) }
+    /// The support strip's "What's new" (#2308) and `open_whats_new`
+    /// (#4185): an update offer on screen comes forward, owed notes
+    /// open as owed; a named release, judged against the cached
+    /// feed alone, replaces the browsing window, and nothing cached
+    /// refuses while the read a retry needs starts. Otherwise an open
+    /// window comes forward, or the cache opens on the running
+    /// version and the read refreshes it, or the window waits on it.
+    @discardableResult
+    func browse(at version: String? = nil) -> WhatsNewAnswer {
+        if frontsUpdateOffer() { return .opened(.updateOffer) }
+        if waiting != nil {
+            show()
+            return .opened(.owedNotes)
+        }
         let cached = WhatsNewReleases(
             items: record.cachedFeed,
             current: current
         )
-        if let cached { openBrowser(cached, next: record.cachedNext) }
+        var pick: WhatsNewReleases.Option?
+        if let version {
+            guard let cached else {
+                refreshCache(opens: false)
+                return .notesNotLoaded
+            }
+            guard let named = cached.release(named: version) else {
+                return .unknownVersion
+            }
+            pick = named
+            window?.finish()
+        }
+        if let window {
+            front(window)
+            return .opened(.release)
+        }
+        if let cached {
+            openBrowser(cached, next: record.cachedNext, at: pick)
+        }
+        refreshCache(opens: cached == nil)
+        return .opened(.release)
+    }
+
+    /// A read that only warms the cache leaves one in flight alone,
+    /// so a strip click's read still opens its window (#4185).
+    private func refreshCache(opens: Bool) {
+        if !opens, browseReads > 0 { return }
         browseFetch?.cancel()
+        browseReads += 1
         browseFetch = Task { [weak self] in
-            await self?.refreshForBrowse(opens: cached == nil)
+            await self?.refreshForBrowse(opens: opens)
+            self?.browseReads -= 1
         }
     }
 
@@ -235,14 +275,15 @@ final class WhatsNewCoordinator {
 
     private func openBrowser(
         _ releases: WhatsNewReleases?,
-        next: NextOnMyList?
+        next: NextOnMyList?,
+        at pick: WhatsNewReleases.Option? = nil
     ) {
         let controller = WhatsNewWindowController(
             offer: UpdateOffer.unread(build: current, host: host),
             narration: nil,
             next: next?.current(at: now()),
-            menu: WhatsNewMenu(releases, owed: false),
-            showMe: { [weak self] in self?.showMe($0) }
+            menu: WhatsNewMenu(releases, owed: false, at: pick),
+            showMe: spotlightShowMe
         ) { [weak self] in
             self?.browseClosed()
         }
@@ -259,38 +300,9 @@ final class WhatsNewCoordinator {
         window = nil
     }
 
-    private func front(_ controller: WhatsNewWindowController) {
+    func front(_ controller: WhatsNewWindowController) {
         endsTrail()
         presents(controller)
-    }
-
-    /// "Show me" (#2038 ruling ▸ handoff): What's new hides
-    /// unanswered and Settings lands on the row, carrying the way
-    /// back. A row this build cannot land on draws no link, so
-    /// the guard is a net.
-    func showMe(_ entry: UpdateNotesDigest.SpotlightEntry) {
-        guard let window,
-            let trail = WhatsNewTrail(
-                spotlight: window.shown.digest?.spotlight ?? [],
-                picked: entry,
-                landing: SpotlightLanding.anchor(for:),
-                back: { [weak self, weak window] in
-                    if let window { self?.front(window) }
-                },
-                dismiss: { [weak window] in window?.finish() },
-                settingsClosed: { [weak self] in self?.settingsClosed() }
-            )
-        else { return }
-        window.hide()
-        showsInSettings(trail)
-    }
-
-    /// Settings closed on the trail: What's new comes back, unless
-    /// an update offer is in front — it then waits, hidden, for
-    /// the quick menu's row. A no-op unless a "Show me" hid it.
-    private func settingsClosed() {
-        guard let window, window.hidden, !updateOfferOpen() else { return }
-        front(window)
     }
 
     private func answered() {

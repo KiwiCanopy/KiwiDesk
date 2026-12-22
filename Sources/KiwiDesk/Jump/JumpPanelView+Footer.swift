@@ -2,9 +2,12 @@ import KiwiDeskCore
 import SwiftUI
 
 /// KiwiHub's footer row: the side's buttons at its edges and its
-/// key hints between them.
-extension JumpPanelView {
-    var footer: some View {
+/// key hints between them. Its own view, so the held modifiers it
+/// lights redraw it and never the panel (#4016).
+struct JumpPanelFooter: View {
+    @ObservedObject var model: JumpModel
+
+    var body: some View {
         let selected = model.list.selected?.entry
         // An app row has no window to move or swap (#3704).
         let opens = model.selectionOpens
@@ -12,7 +15,7 @@ extension JumpPanelView {
             footer: JumpFooter(
                 scope: model.scope,
                 modifiers: model.heldModifiers,
-                heldNow: model.pressedModifiers,
+                heldNow: model.input.pressedModifiers,
                 hasSelection: model.hasSelection,
                 selectionSwaps: !opens && selected?.swapBlock == nil,
                 selectionMoves: !opens && selected?.moveBlock == nil,
@@ -22,7 +25,7 @@ extension JumpPanelView {
                 turnsOff: model.view?.selectionTurnsOff ?? false,
                 naming: model.isNaming,
                 desktops: model.desktops.map {
-                    DesktopsFooterState($0, refusal: model.desktopsRefusal)
+                    DesktopsFooterState($0.state, refusal: $0.refusal)
                 },
                 stripSteps: model.list.snapshot.apps.count > 1,
                 lastAppCombo: model.lastAppCombo,
@@ -44,11 +47,11 @@ extension JumpPanelView {
         case .windows:
             EmptyView()
         case .desktops:
-            if let state = model.desktops, state.isCarrying {
-                DesktopsTray(state: state, icons: model.desktopIcons)
+            if let side = model.desktops, side.state.isCarrying {
+                DesktopsTray(state: side.state, icons: side.icons)
             }
         case .shortcuts:
-            if let name = model.shortcuts?.reference?.layerName,
+            if let name = model.shortcuts?.sheet.reference?.layerName,
                 name != KeyLayer.defaultName
             {
                 JumpLayerLabel(name: name)

@@ -119,10 +119,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
         core.uiBridge.onOpenSettings = { [weak self] in
             self?.dashboard.show()
         }
-        // `restore_setup` replaced the files under an open
-        // Settings: it re-reads, as its own Restore… does (#2517).
-        core.onSetupRestored = { [weak self] in
-            self?.dashboardIfCreated?.reloadAfterRestore()
+        // `open_whats_new` and `check_for_updates` (#4185).
+        core.uiBridge.onOpenWhatsNew = { [updater] version in
+            updater.whatsNew?.browse(at: version) ?? .unavailable
+        }
+        core.uiBridge.onCheckForUpdates = { [updater] in
+            updater.userCheck()
+        }
+        // `restore_setup` or `reset_all_settings` replaced the files
+        // under an open Settings: it re-reads, as its own Restore…
+        // and Reset do (#2517, #4186).
+        core.onSetupReplaced = { [weak self] in
+            self?.dashboardIfCreated?.reloadReplacedSetup()
         }
         // Hover focus fronts the own window its command focused
         // (#1869, #1281): AppKit's half, no Settings reload.

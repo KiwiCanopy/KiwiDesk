@@ -37,7 +37,7 @@ private let bridgeClasses: [String: AnyClass] = [
 /// handler has not run for. A default left in place keeps every
 /// gesture departure a close with every other suite green, which
 /// is why the wiring is pinned here and not the predicate alone.
-/// Process-global topology and resolver overrides, so serialized.
+/// The bridge resolver is process-global, so serialized.
 /// The bridge fake is `StickyReachCarryVerdictTests`' per-file
 /// copy (tests.md).
 @MainActor
@@ -50,15 +50,15 @@ struct ReachAwaitsCarrySeamTests {
     /// beat in which a gesture's destroys land; a fullscreen
     /// Space beside them; the window sticky and tiled.
     private func makeCore(bridge: Bool = true) -> KiwiCore {
-        NativeSpaces.spacesOverride = [
-            authoritySpace(1, display: "UUID-A"),
-            authoritySpace(2, display: "UUID-A", current: true),
-            authoritySpace(1716, display: "UUID-A", isUser: false),
-        ]
         WMBridge.classResolverOverride = { name in
             bridge ? bridgeClasses[name] : nil
         }
         let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = [
+            authoritySpace(1, display: "UUID-A"),
+            authoritySpace(2, display: "UUID-A", current: true),
+            authoritySpace(1716, display: "UUID-A", isUser: false),
+        ]
         core.state.apply(
             .windowCreated(
                 ManagedWindow(id: window, pid: 1, appName: "App")
@@ -71,7 +71,6 @@ struct ReachAwaitsCarrySeamTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        NativeSpaces.spacesOverride = nil
     }
 
     @Test("a sticky left on the Space of an unfiled switch opens the arm")
@@ -105,7 +104,7 @@ struct ReachAwaitsCarrySeamTests {
         // still shows what the handler last filed (review,
         // 2026-09-21) — "unshown" alone would refuse the verb's
         // own reap and re-tile the departed window.
-        NativeSpaces.spacesOverride = [
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(1, display: "UUID-A", current: true),
             authoritySpace(2, display: "UUID-A"),
         ]

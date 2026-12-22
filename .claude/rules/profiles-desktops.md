@@ -46,7 +46,7 @@ close (`DesktopBindingIdentityTests` ▸
 `theNumberDoesNotCarryTheBinding`). Why the number cannot be the
 key, and why `id64` cannot either, is `docs/design-decisions.md`
 ▸ Profiles; the persistence mechanism it rests on is
-[os-private-apis.md](os-private-apis.md).
+[os-private-apis-desktop-store.md](os-private-apis-desktop-store.md).
 
 The obligations that fall on a change here:
 
@@ -110,16 +110,17 @@ The obligations that fall on a change here:
 ## The active Desktop is the MAIN display's (#888)
 
 A binding, profile-selection or Desktop-memory path reads the
-active Desktop from **`NativeSpaces.activeDesktopNumber()`** —
-or, when it is handling a switch and will ask more than one
-question, from `NativeSpaces.desktopSnapshot()`, whose
-`authority` is the same answer — never from the global
-`activeSpaceNumber()`. `DesktopAuthorityRoutingTests`'
-`allowed` map is the one copy of who may name the global read,
-and it holds exactly the snapshot's public fallback: a main
-display the topology cannot name (shared mode's synthetic
-managed-display identifier, no SkyLight, no display-UUID
-symbol), where the global number IS the main screen's.
+active Desktop from its core's
+**`desktopMemory.topology.activeDesktopNumber()`** — or, when it
+is handling a switch and will ask more than one question, from
+`desktopMemory.readDesktops()`, whose `authority` is the same
+answer — never from the global `activeSpaceNumber()`.
+`DesktopAuthorityRoutingTests`' `allowed` map is the one copy
+of who may name the global read, and it holds exactly the
+snapshot's fallback: a main display the topology cannot name
+(shared mode's synthetic managed-display identifier, no
+SkyLight, no display-UUID symbol), where the global number IS
+the main screen's.
 
 The two functions are the same shape, the same type and the
 same answer on every single-display machine — they diverge only
@@ -168,7 +169,7 @@ read here. `DesktopMemory` also carries the compositor seams the
 away ledger, the heal and the shelf stand-down read through —
 `readCensus` and `readWindowSpace` (#1146), `readWindowOwners`
 (#4042), `readOffShown` (#2907)
-and `liveSpaceIsUser` (#2937), [os-private-apis.md](os-private-apis.md)'s
+and `liveSpaceIsUser` (#2937), [os-private-apis-desktop-reads.md](os-private-apis-desktop-reads.md)'s
 — which `makeTestCore` pins to "no compositor"
 (`DesktopCensusSeamTests` ▸ `testCorePinsEveryDoor`,
 `HealStandDownSeamTests` ▸ `batchReadIsPinned`,

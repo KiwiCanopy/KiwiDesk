@@ -18,7 +18,6 @@ struct DelayedCloseLetOutTests {
     @Test("An undistrusted close after the focus moved is untouched")
     func undistrustedCloseUntouched() {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         fx.keySuccessor(core)
         fx.confirmClose(core)
         fx.expectUntouched(core, log)
@@ -31,7 +30,6 @@ struct DelayedCloseLetOutTests {
     @Test("A fullscreen-transition episode notes no debt")
     func expectedAbsenceNotesNothing() {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         core.eventLoop.detectedFullscreen[fx.closing] = true
         let closing = fx.closing
         let refused = core.eventLoop.refusesExpectedRemoval(
@@ -51,7 +49,6 @@ struct DelayedCloseLetOutTests {
     @Test("A successor on the closed window's own Space is untouched")
     func sameSpaceSuccessorUntouched() {
         let (core, log) = fx.makeCore(sameSpace: true)
-        defer { fx.tearDown() }
         fx.refuse(core)
         fx.keySuccessor(core, follow: false)
         #expect(core.delayedCloseDebt == nil)
@@ -67,7 +64,6 @@ struct DelayedCloseLetOutTests {
     @Test("An undelayed close of the focus raises as today")
     func undelayedCloseRaises() {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         fx.confirmClose(core)
         fx.expectReturned(core, log)
         #expect(!log.has("close distrust: w"))
@@ -76,7 +72,6 @@ struct DelayedCloseLetOutTests {
     @Test("Our own raise's echo notes no debt")
     func selfEchoNotesNothing() {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         fx.refuse(core)
         core.stampSelfRaise(fx.successor, now: core.wallClock())
         fx.keySuccessor(core)
@@ -88,7 +83,6 @@ struct DelayedCloseLetOutTests {
     @Test("A report a click reached notes no debt")
     func clickedReportNotesNothing() {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         fx.refuse(core)
         core.lastLeftClick = (core.wallClock(), .zero, fx.successor)
         fx.keySuccessor(core)
@@ -100,7 +94,6 @@ struct DelayedCloseLetOutTests {
     @Test("A third honored report voids the debt")
     func thirdReportVoids() {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         fx.refuse(core)
         fx.keySuccessor(core)
         let other = WindowID(5)
@@ -121,7 +114,6 @@ struct DelayedCloseLetOutTests {
     @Test("Our own raise's echo of a third window keeps the debt")
     func selfEchoKeepsTheDebt() {
         let (core, _) = fx.makeCore()
-        defer { fx.tearDown() }
         fx.refuse(core)
         fx.keySuccessor(core)
         let other = WindowID(5)
@@ -140,7 +132,6 @@ struct DelayedCloseLetOutTests {
     @Test("A re-listed window retires the debt with its episode")
     func relistedRetires() {
         let (core, log) = fx.makeCore()
-        defer { fx.tearDown() }
         fx.refuse(core)
         fx.keySuccessor(core)
         core.eventLoop.endRemovalEpisodes(relisted: [fx.closing])
@@ -154,7 +145,6 @@ struct DelayedCloseLetOutTests {
     func rekeyRetires() {
         for rekeyed in [fx.successor, fx.closing] {
             let (core, log) = fx.makeCore()
-            defer { fx.tearDown() }
             fx.refuse(core)
             fx.keySuccessor(core)
             core.handle(.windowRekeyed(rekeyed, WindowID(9)))

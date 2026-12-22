@@ -10,7 +10,8 @@ import Testing
 /// shown; the window sits on Desktop 2.
 ///
 /// `WMBridge.classResolverOverride` is process-global; the same
-/// synchronous-body arrangement as `DesktopCommandTests` applies.
+/// synchronous-body arrangement as `DesktopCommandTests` applies, so
+/// a test that awaits drops it first (#4171).
 @Suite("Desktop move naming an away window (#3034)", .serialized)
 @MainActor
 struct DesktopMoveAwayTests {
@@ -25,15 +26,18 @@ struct DesktopMoveAwayTests {
         bridge: Bool = true
     ) -> KiwiCore {
         DesktopVerbBridge.reset()
-        NativeSpaces.spacesOverride =
-            spaces
-            ?? authorityTopology(mainCurrent: 10, secondaryCurrent: 20)
-        NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         WMBridge.classResolverOverride = {
             bridge ? desktopVerbBridgeClasses[$0] : nil
         }
         let core = makeTestCore()
+        // The topology goes on the core, never process-wide: two
+        // tests here await, and a global would reach every suite run
+        // meanwhile (#4171).
+        core.desktopMemory.topology.pinnedSpaces =
+            spaces
+            ?? authorityTopology(mainCurrent: 10, secondaryCurrent: 20)
+        core.desktopMemory.topology.pinnedActiveSpace = 10
+        pinTwoDisplays(core)
         core.state.apply(
             .windowCreated(
                 ManagedWindow(id: focused, pid: 900_002, appName: "Here")
@@ -57,7 +61,6 @@ struct DesktopMoveAwayTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     private func arrive(_ core: KiwiCore) {
@@ -161,6 +164,7 @@ struct DesktopMoveAwayTests {
                 shown: [10, 20]
             )
         }
+        teardown()
         await core.deferred.task(for: .desktopMoveReap)?.value
         #expect(core.state.awayWindows[away]?.nativeSpace == 21)
     }
@@ -180,6 +184,7 @@ struct DesktopMoveAwayTests {
                 args: [.number(4), .null, id]
             ).isSuccess
         )
+        teardown()
         await core.deferred.task(for: .desktopMoveReap)?.value
         #expect(core.state.awayWindows[away] != nil)
     }

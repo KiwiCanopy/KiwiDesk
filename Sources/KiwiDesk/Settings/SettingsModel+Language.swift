@@ -12,6 +12,6 @@ extension SettingsModel {
     func setLanguage(_ language: String?) {
         LocalizationPreference.write(language, to: preferences)
         LocalizationManager.shared.select(language)
-        onWindowTitle?(SettingsWindowTitle.of(destination))
+        onWindowTitle?(SettingsWindowTitle.of(titledPage))
     }
 }

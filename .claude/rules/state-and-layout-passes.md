@@ -39,6 +39,8 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/FloatMove.swift"
   - "Sources/KiwiDeskCore/Tiling/FloatPlacement.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+Maximized.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+Boot.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+Lifecycle.swift"
 ---
 
 # State changes, window motion and corrections
@@ -203,3 +205,9 @@ family's shared rules and its index.
   keybinding install (`ShortcutMetaCarryTests` ▸
   `issueSurvivesRepublish`, `ShortcutIssueSourceTests` ▸
   `installNamesItsOwnProfile`).
+
+- **A new raiser of `defersEventRetiles` shows that it cannot
+  overlap the boot scan or the startup sweep, or the flag takes
+  named holders (#4017).** The flag is a Bool, so the first lower
+  ends every raiser's batch (`EventRetileDeferralCensusTests` holds
+  the writers).

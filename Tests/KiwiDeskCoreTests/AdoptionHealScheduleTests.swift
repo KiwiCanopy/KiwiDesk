@@ -12,7 +12,7 @@ import Testing
 /// that the scheduled tasks actually run one and come back. The
 /// remaining unpinned link — `start()` calling
 /// `scheduleAdoptionHeal()` — is carried as an obligation in
-/// accessibility.md, because `start()` is not test-drivable
+/// accessibility-heal.md, because `start()` is not test-drivable
 /// (the `scheduleStartupSweep` precedent).
 ///
 /// The awaits ride millisecond timings assigned through the

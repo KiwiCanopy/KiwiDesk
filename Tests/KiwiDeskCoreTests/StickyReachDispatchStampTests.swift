@@ -71,7 +71,7 @@ private let bridgeClasses: [String: AnyClass] = [
 /// flight the moment the bridge accepts the set — before any
 /// notification or move — scoped to the switching screen the way
 /// the carry is (#445's render screen); a refused set promises
-/// nothing. The argument is accessibility.md's carried arm.
+/// nothing. The argument is accessibility-removals.md's carried arm.
 ///
 /// The fixture is `StickyReachCarryVerdictTests`': Desktops 1–2
 /// on `UUID-A` (ids 10, 11), 3–4 on `UUID-B` (ids 20, 21); space
@@ -95,14 +95,14 @@ struct StickyReachDispatchStampTests {
         resolver: @escaping (String) -> AnyClass? = { bridgeClasses[$0] }
     ) -> KiwiCore {
         Bridge.reset()
-        NativeSpaces.spacesOverride = authorityTopology(
+        WMBridge.classResolverOverride = resolver
+        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
-        WMBridge.classResolverOverride = resolver
-        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedActiveSpace = 10
+        pinTwoDisplays(core)
         core.desktopMemory.readActiveSpaceIsUser = { true }
         connectAuthority(
             core,
@@ -133,7 +133,6 @@ struct StickyReachDispatchStampTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     @Test("an accepted switch stamps the switched screen's carried windows")

@@ -59,14 +59,14 @@ struct JumpMoveHereScreenTests {
 
     private func makeCore() -> KiwiCore {
         Bridge.moves = []
-        NativeSpaces.spacesOverride = authorityTopology(
+        WMBridge.classResolverOverride = { bridgeClasses[$0] }
+        let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
-        WMBridge.classResolverOverride = { bridgeClasses[$0] }
-        let core = makeTestCore()
+        core.desktopMemory.topology.pinnedActiveSpace = 10
+        pinTwoDisplays(core)
         for (id, name) in [(1, "A"), (2, "B")] {
             core.state.workspaces.upsertDisplay(
                 Display(id: DisplayID(UInt32(id)), name: name, frame: .zero)
@@ -84,7 +84,6 @@ struct JumpMoveHereScreenTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     private func window(_ id: UInt32) -> ManagedWindow {

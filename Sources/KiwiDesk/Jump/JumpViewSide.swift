@@ -7,9 +7,9 @@ import SwiftUI
 struct JumpViewSide: View {
     let list: ViewPickList
     let settings: TilingSettings
-    let commandHeld: Bool
-    /// The item the pointer lifts (#2365).
-    let hover: JumpHover?
+    /// The held ⌘ and the item the pointer lifts (#2365), read in
+    /// this body alone (#4016).
+    let input: JumpInput
     /// An item was clicked: the model selects it and its one apply
     /// door decides what it does.
     let onApply: (ViewPickList.Item) -> Void
@@ -76,7 +76,7 @@ struct JumpViewSide: View {
 
     private var tiles: some View {
         let items = list.items(.layout)
-        let held = commandHeld && selectedLine == .layout
+        let held = input.commandHeld && selectedLine == .layout
         return HStack(spacing: JumpLayoutTile.spacing) {
             ForEach(Array(items.enumerated()), id: \.element.id) {
                 index,
@@ -115,7 +115,7 @@ struct JumpViewSide: View {
                     isSelected: isSelected(line, index),
                     isLifted: isLifted(item, line, index),
                     isDimmed: list.isDimmed(line, index),
-                    showsNumber: commandHeld && selectedLine == line,
+                    showsNumber: input.commandHeld && selectedLine == line,
                     visionOff: list.visionIsOff,
                     onActivate: { onApply(item) },
                     onHover: { onHover(item.pick) },
@@ -139,7 +139,7 @@ struct JumpViewSide: View {
     ) -> Bool {
         JumpHover.lifts(
             .item(item.pick),
-            hover: hover,
+            hover: input.hover,
             selected: isSelected(line, index),
             clickable: !list.isDimmed(line, index) && item.isApplicable
         )

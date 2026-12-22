@@ -1,23 +1,23 @@
 import SwiftUI
 
 /// The shell's motion (#2737 ruling 13): only the `Simple |
-/// Advanced` switch moves; a Home card swaps to its page at once.
+/// Advanced` switch moves; a sidebar row swaps its page at once.
 enum ShellMotion {
     /// The shell's spring; every reader gates it at its call.
     static let spring = Animation.spring(response: 0.7, dampingFraction: 0.86)
-    /// Simple fades out before Home's cards arrive.
+    /// Simple fades out before Advanced's page arrives.
     static let simpleFade: Double = 0.16
     /// Each card's lag behind the one before it, by grid index.
     static let stagger: Double = 0.025
 
     /// Which root the shell shows, the one value its animation keys
-    /// on — Home to a page and back swaps unanimated.
+    /// on — a page to a page swaps unanimated.
     enum Branch: Equatable {
         case simple, advanced
     }
 }
 
-/// Home leaving as Simple's sections gather: dimmed and blurred
+/// Advanced's page leaving as Simple's sections gather: dimmed and blurred
 /// (#2737 ruling 13, #2777).
 struct ShellRecede: ViewModifier {
     let active: Bool
@@ -29,10 +29,10 @@ struct ShellRecede: ViewModifier {
     }
 }
 
-/// A Home card or a Simple section arriving from the window's
+/// A Simple section arriving from the window's
 /// centre under the switch (#2737 ruling 13, #2777): staggered by
 /// index, after the leaving root's fade.
-struct HomeConverge: ViewModifier {
+struct SimpleConverge: ViewModifier {
     let arrived: Bool
     let index: Int
     let viewport: CGSize
@@ -44,7 +44,7 @@ struct HomeConverge: ViewModifier {
         return
             content
             .visualEffect { effect, proxy in
-                let frame = proxy.frame(in: .named(HomeConverge.space))
+                let frame = proxy.frame(in: .named(SimpleConverge.space))
                 return
                     effect
                     .offset(
@@ -66,5 +66,5 @@ struct HomeConverge: ViewModifier {
     }
 
     /// The viewport the cards fly from the centre of.
-    nonisolated static let space = "homeViewport"
+    nonisolated static let space = "simpleViewport"
 }

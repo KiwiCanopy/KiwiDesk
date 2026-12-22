@@ -119,7 +119,6 @@ struct LastSwitchDoorTests {
     func delayedClose() throws {
         let fixture = DelayedCloseFixture()
         let (core, switched) = try followed(fixture)
-        defer { fixture.tearDown() }
         fixture.confirmClose(core)
         try #require(core.state.workspaces.activeSpace == "1")
         #expect(core.spaceHistory.lastSwitch == switched)
@@ -130,7 +129,6 @@ struct LastSwitchDoorTests {
     func delayedCloseStandsDown() throws {
         let fixture = DelayedCloseFixture()
         let (core, _) = try followed(fixture)
-        defer { fixture.tearDown() }
         core.eventLoop.ownKeyWindow = {
             OwnKeyWindowReading(number: 7, isDialog: true)
         }
@@ -146,7 +144,6 @@ struct LastSwitchDoorTests {
     func changedAfterTheFollow() throws {
         let fixture = DelayedCloseFixture()
         let (core, _) = try followed(fixture)
-        defer { fixture.tearDown() }
         var later = core.spaceHistory.lastSwitch
         later.rekey("1", to: "2")
         core.spaceHistory.lastSwitch = later

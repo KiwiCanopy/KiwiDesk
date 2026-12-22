@@ -48,7 +48,7 @@ family's shared rules and its index.
   the current Desktop of the screen it RENDERS on — from the switch
   handler's one snapshot, and again from the settle as the net — because
   the bridge MOVE is the one membership write macOS applies cross-app
-  ([os-private-apis.md](os-private-apis.md) owns why the ADD is not
+  ([os-private-apis-bridge.md](os-private-apis-bridge.md) owns why the ADD is not
   one). Keep the carry ledgerless: where the WindowServer shows the
   window IS the state, so a pass must stay idempotent for the settle to
   repeat, quit owes no undo, and a change that adds a membership record
@@ -64,7 +64,7 @@ family's shared rules and its index.
   a site that merely marks the visible focused window sticky owes no
   refresh, since a carry onto the Desktop it is on moves nothing. And a
   carried window's vanish at the switch is the event loop's to distrust,
-  not this machine's ([accessibility.md](accessibility.md), the carried
+  not this machine's ([accessibility-removals.md](accessibility-removals.md), the carried
   arm) — what this machine owes that arm is the in-flight stamp,
   written by this file alone (`StickyReachDispatchSeamTests` ▸
   `ledgerHasOneWriterFile`): per dispatched move, and from
@@ -77,7 +77,7 @@ family's shared rules and its index.
   the handler last filed for a display that now shows another, so
   the destroy that precedes the handler defers and the handler
   finds the window to carry (#1215, `ReachAwaitsCarrySeamTests`;
-  the arm itself is accessibility.md's).
+  the arm itself is accessibility-removals.md's).
   `StickyReachCarryTests` drives the handler, the settle and the
   verdicts through the fake bridge; `StickyReachOverrideTests` the pin.
   **The carried set, `stickyReachCarried`, also holds the pocket

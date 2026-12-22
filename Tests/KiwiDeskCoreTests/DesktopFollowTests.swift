@@ -76,19 +76,19 @@ struct DesktopFollowTests {
     }
 
     private func makeCore() -> KiwiCore {
-        NativeSpaces.spacesOverride = authorityTopology(
+        WMBridge.classResolverOverride = { bridgeClasses[$0] }
+        let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
-        WMBridge.classResolverOverride = { bridgeClasses[$0] }
-        return makeTestCore()
+        core.desktopMemory.topology.pinnedActiveSpace = 10
+        pinTwoDisplays(core)
+        return core
     }
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     @Test("A hidden-target follow owes a focus, paid at the arrival")

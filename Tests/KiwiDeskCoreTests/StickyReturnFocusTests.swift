@@ -46,7 +46,7 @@ private let bridgeClasses: [String: AnyClass] = [
 /// (ids 10, 11), 3–4 on `UUID-B`; KiwiDesk space "1" on display
 /// 1. Window 1 is ∞ sticky, window 2 plain — the issue's TextEdit
 /// note beside Claude. Serialized, synchronous bodies: the
-/// topology overrides and the bridge resolver are process-global.
+/// bridge resolver is process-global.
 @Suite("Sticky return focus (#1564)", .serialized)
 @MainActor
 struct StickyReturnFocusTests {
@@ -61,14 +61,14 @@ struct StickyReturnFocusTests {
     private let third = WindowID(3)
 
     private func makeCore() -> (KiwiCore, Box) {
-        NativeSpaces.spacesOverride = authorityTopology(
+        WMBridge.classResolverOverride = { bridgeClasses[$0] }
+        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
-        WMBridge.classResolverOverride = { bridgeClasses[$0] }
-        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedActiveSpace = 10
+        pinTwoDisplays(core)
         core.desktopMemory.readActiveSpaceIsUser = { true }
         let box = Box()
         box.hosts = [sticky: 10, other: 10, third: 10]
@@ -105,15 +105,14 @@ struct StickyReturnFocusTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     private func switchMain(_ core: KiwiCore, to space: UInt64) {
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: space,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = space
+        core.desktopMemory.topology.pinnedActiveSpace = space
         core.handle(.desktopChanged)
     }
 
@@ -130,11 +129,11 @@ struct StickyReturnFocusTests {
         switchMain(core, to: 11)
         box.hosts[sticky] = 11
         box.hosts[other] = 10
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 10
+        core.desktopMemory.topology.pinnedActiveSpace = 10
         core.handle(.windowFocused(other))
         core.handle(.desktopChanged)
         box.hosts[sticky] = 10

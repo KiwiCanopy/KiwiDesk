@@ -89,7 +89,8 @@ without anyone noticing; inside a review round it is the
 An agent stays on `model: inherit`; pin one to a smaller model
 only on an owner ruling, recorded here. The owner pinned
 `test-profiler` and `work-profiler` to `sonnet` on 2026-12-18
-(#4020); their frontmatter is the authority for the pin.
+(#4020) and `docs-steward` on 2026-12-22; their frontmatter is the
+authority for the pin.
 
 - **A pinned agent says when it is out of its depth.** Its report
   ends `Mechanism: not found` when it measured the numbers but
@@ -99,6 +100,13 @@ only on an owner ruling, recorded here. The owner pinned
   overrides the frontmatter, and the first report in the brief.
   That run reads the numbers and the code; measuring stays with
   the pinned run, and a missing number goes back to it.
+- **`docs-steward` runs once on Opus before a release**, over the
+  prose changed since the last one. On one commit with four planted
+  errors an older Sonnet release missed one, a rule citing a
+  function that does not exist; the next Sonnet and Opus missed none
+  (2026-12-22). `sonnet` means whichever release the installed
+  Claude Code maps it to, so read the run's log before comparing
+  models.
 - **A second, Opus-only agent file only if that re-ask keeps
   repeating** — one agent per profiler stays the shape until then.
 - `model:` does not cross into the Codex mirror, as `tools:` does
@@ -171,8 +179,10 @@ one links this section rather than restating it.
 - **Keep the heavy command words out of its shell lines.**
   `scripts/gate-hook` queues any `swift build` or `swift test` that
   follows a shell separator, a separator inside quotes included, so
-  a search that chains one stalls behind the gate slot. The hook's
-  header states that trade.
+  a search that chains one stalls behind the gate slot, unless the
+  line is only commands on the hook's text-only list, joined by
+  `&&`, `||`, `;` or a pipe, with no substitution. `ONLY_TEXT` in
+  the hook states that trade.
 - **Use the system path for listings** (`/bin/ls`, `test -e`): a
   developer's shell may alias `ls` to a tool with other flags.
 - **Name what is out of scope** — paths still in flight, findings

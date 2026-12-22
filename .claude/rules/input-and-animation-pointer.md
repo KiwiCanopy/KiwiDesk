@@ -241,5 +241,5 @@ family's shared rules and its index.
 
   The delivery half of the same defect — why our own window's
   gesture was not observed at all — is
-  [accessibility.md](accessibility.md)'s, because it constrains
+  [accessibility-observers.md](accessibility-observers.md)'s, because it constrains
   a file under `AX/` that this rule's `paths:` do not reach.

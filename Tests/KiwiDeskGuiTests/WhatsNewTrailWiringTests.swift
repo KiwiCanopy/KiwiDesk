@@ -53,6 +53,14 @@ struct WhatsNewTrailWiringTests {
         #expect(wire.contains("dashboard.follow(trail)"))
         #expect(wire.contains("whatsNew.endsTrail = {"))
         #expect(wire.contains("endWhatsNewTrail()"))
+        // The landing's default is nil, so an unwired one drops
+        // every "Show me" (#4155).
+        #expect(
+            Self.squashed(wire).contains(
+                "whatsNew.landing={[core]inSpotlightLanding.anchor("
+                    + "for:$0,reach:DesktopCapability(core:core))}"
+            )
+        )
         let offer = try Self.body(
             of: "func offerWhatsNew(",
             in: "AppDelegate+WhatsNew.swift"
@@ -95,8 +103,7 @@ struct WhatsNewTrailWiringTests {
         #expect(
             source.contains(
                 ".onChange(of:model.nav.trailFocusRequest){_,_in"
-                    + "ifmodel.destination!=nil,"
-                    + "model.nav.navigationMovesFocus{"
+                    + "ifmodel.nav.navigationMovesFocus{"
                     + "contentFocused=true}}"
             )
         )

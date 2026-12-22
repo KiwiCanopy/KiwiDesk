@@ -24,7 +24,7 @@ struct AreaDesktopMemoryEdgeTests {
             frame: CGRect(x: 100, y: 0, width: 3440, height: 1440)
         )
         connectAuthority(core, [authorityDisplay(1, "A"), wide])
-        pinTwoDisplays()
+        pinTwoDisplays(core)
         if let split = ScreenSplit.whole(width: 3440, height: 1440)
             .splitting(0, .sideBySide)
         {
@@ -55,7 +55,7 @@ struct AreaDesktopMemoryEdgeTests {
         from left: UInt64,
         to arriving: UInt64
     ) -> DesktopSnapshot {
-        let snapshot = authoritySnapshot(secondaryCurrent: arriving)
+        let snapshot = authoritySnapshot(core, secondaryCurrent: arriving)
         core.moveSwitchedDisplaySpaces(
             DisplaySwitch(
                 changed: ["UUID-B"],
@@ -75,10 +75,9 @@ struct AreaDesktopMemoryEdgeTests {
 
     @Test("a Space filed under another key returns to its area")
     func movedEntryIsHonoured() throws {
-        defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
-        let arriving = try #require(authoritySnapshot().key(of: 21))
+        let arriving = try #require(authoritySnapshot(core).key(of: 21))
         let key = try #require(core.state.workspaces[placement: areas[1]]?.key)
         let number = try #require(core.liveScreenOrder.slot(of: key)?.number)
         core.desktopMemory.areaSpaces[arriving] = ["\(number)#9": SpaceID(7)]
@@ -92,10 +91,9 @@ struct AreaDesktopMemoryEdgeTests {
     /// main screen (unsplit) is the one filed.
     @Test("a numbered Desktop's departure files the main screen")
     func numberKeyFilesTheMainScreen() throws {
-        defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
-        let snapshot = authoritySnapshot()
+        let snapshot = authoritySnapshot(core)
         let left = DesktopKey.number(3)
         try #require(snapshot.space(for: left)?.displayUUID == "UUID-B")
         core.rememberDeparture(

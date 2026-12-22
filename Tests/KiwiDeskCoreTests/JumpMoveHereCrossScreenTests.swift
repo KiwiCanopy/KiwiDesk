@@ -65,11 +65,11 @@ struct JumpMoveHereCrossScreenTests {
         )
     ) -> KiwiCore {
         Bridge.moves = []
-        NativeSpaces.spacesOverride = spaces
-        NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         WMBridge.classResolverOverride = { bridgeClasses[$0] }
         let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = spaces
+        core.desktopMemory.topology.pinnedActiveSpace = 10
+        pinTwoDisplays(core)
         for (id, name) in [(1, "A"), (2, "B")] {
             core.state.workspaces.upsertDisplay(
                 Display(id: DisplayID(UInt32(id)), name: name, frame: .zero)
@@ -87,7 +87,6 @@ struct JumpMoveHereCrossScreenTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     /// Window 7, up on native Space `host`, remembered in Space 2.

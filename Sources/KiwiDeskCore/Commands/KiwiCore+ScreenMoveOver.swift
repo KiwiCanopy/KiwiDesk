@@ -44,7 +44,7 @@ extension KiwiCore {
         of space: Space,
         entering direction: Direction
     ) -> SpawnPlacement? {
-        guard [.scrolling, .monocle].contains(space.mode),
+        guard space.mode.ordersAsRow,
             let step = rowStep(direction, in: space)
         else { return nil }
         return step > 0 ? .first : .last

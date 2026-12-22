@@ -13,6 +13,13 @@ extension AppDelegate {
         whatsNew.endsTrail = { [weak self] in
             self?.dashboardIfCreated?.endWhatsNewTrail()
         }
+        // Read per ask, so What's new needs no Settings window.
+        whatsNew.landing = { [core] in
+            SpotlightLanding.anchor(
+                for: $0,
+                reach: DesktopCapability(core: core)
+            )
+        }
     }
 
     /// "What's new" at launch (#1542, #1667): the window only for

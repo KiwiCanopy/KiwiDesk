@@ -38,7 +38,8 @@ struct PaletteCacheTests {
         model.refreshPalettes()
         #expect(model.userPalettes.map(\.name) == ["Sunset Desk"])
 
-        let context = SettingsHeaderBar(model: model).searchContext
+        let context = SettingsSidebar(model: model, rail: false)
+            .searchContext
         #expect(context.palettes == ["Sunset Desk"])
         let places = SettingsSearch.results(
             query: "sunset",
@@ -71,7 +72,8 @@ struct PaletteCacheTests {
             ColorPalette(name: "Night Shift", colors: [:])
         )
         #expect(
-            SettingsHeaderBar(model: model).searchContext.palettes
+            SettingsSidebar(model: model, rail: false).searchContext
+                .palettes
                 .isEmpty
         )
         let root = SourceScan.repoRoot(from: #filePath)
@@ -79,7 +81,7 @@ struct PaletteCacheTests {
         let header = SourceScan.stripComments(
             try String(
                 contentsOf: root.appendingPathComponent(
-                    "SettingsHeaderBar+Search.swift"
+                    "SettingsSidebar.swift"
                 ),
                 encoding: .utf8
             )

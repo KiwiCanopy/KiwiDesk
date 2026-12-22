@@ -175,7 +175,7 @@ extension KiwiCore {
     /// stop's or a crash's autosave — REPLAYED BEFORE any pass
     /// draws, so every scanned window is filed in its remembered
     /// Space and slot before a frame is issued (#930,
-    /// accessibility.md). With no session, the scan's order is the
+    /// accessibility-boot-replay.md). With no session, the scan's order is the
     /// arrangement.
     ///
     /// Settles like any other space switch — its layout frames

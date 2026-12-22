@@ -19,7 +19,7 @@ paths:
   - "Sources/KiwiDeskCore/State/StateCoordinator+Rekey.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+EffectiveMembers.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator.swift"
-  - "Sources/KiwiDeskCore/Layouts/TrackLayout+SpaceState.swift"
+  - "Sources/KiwiDeskCore/Models/Space+TrackState.swift"
   - "Sources/KiwiDeskCore/Models/SpaceModel.swift"
   - "Sources/KiwiDeskCore/Models/Space+Rekey.swift"
   - "Sources/KiwiDeskCore/Models/StateSnapshot+Pending.swift"
@@ -42,6 +42,7 @@ paths:
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+HeldSpaceBoot*.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+ShownDesktop*.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+StickyReturnFocus*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+ArrivalStage.swift"
 ---
 
 # Departed and away windows
@@ -272,7 +273,7 @@ family's shared rules and its index.
   `awayCensus` task while the ledger is non-empty — at
   `awayBackstopInterval` while WindowServer's destroys are live and
   the per-window read resolves, since a destroy of an away id then
-  prunes it on `readWindowSpace`'s `.gone`, accessibility.md's ruled
+  prunes it on `readWindowSpace`'s `.gone`, accessibility-heal.md's ruled
   exception (`AwayDestroyPruneTests`) — on the app's
   exit, on the #634 reset with `rememberedSpaces`, and moves on
   a re-key (`WindowRekeyParityTests`' fixture populates it, so the
@@ -345,7 +346,7 @@ family's shared rules and its index.
   with a flag (every `space.windows` consumer would gain an
   exclusion, and the return-by-rank fold above would be
   reworked), or a reason for the sweep to remove anything
-  ([accessibility.md](accessibility.md)).
+  ([accessibility-removals.md](accessibility-removals.md)).
   `AwayLedgerTests` pins the writers, the enders and the merge;
   `SpaceBarAwayTests` the bar's ABSENCE of them (#1228);
   `OpenOrFocusReachTests` the reach and the ring;

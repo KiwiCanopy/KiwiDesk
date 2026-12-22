@@ -16,12 +16,11 @@ struct DesktopMemoryTests {
 
     @Test("A remembered Space foreign to the space set falls back")
     func staleFallsBack() {
-        defer { resetAuthorityOverrides() }
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
         let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         core.state.workspaces.ensureSpace(SpaceID(2))
         core.desktopMemory.virtualSpaces[.number(3)] = SpaceID(9)
-        let snapshot = authoritySnapshot()
+        let snapshot = authoritySnapshot(core)
         // Space "9" is no profile's — the binding apply that
         // precedes this read may have swapped the space set — so
         // stale takes the same exit as missing. Asserted as that
@@ -42,14 +41,13 @@ struct DesktopMemoryTests {
     /// never for its neighbour.
     @Test("Memory belonging to another Desktop is not read")
     func perDesktopKeying() {
-        defer { resetAuthorityOverrides() }
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
         let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         core.state.workspaces.ensureSpace(SpaceID(2))
         core.desktopMemory.virtualSpaces[.number(4)] = SpaceID(2)
         core.desktopMemory.virtualSpaces[.identity(stamp)] =
             SpaceID(2)
-        let snapshot = authoritySnapshot()
+        let snapshot = authoritySnapshot(core)
         // Never the neighbour's Space — and since #1230 a Space
         // another Desktop is showing is exactly what the fallback
         // now steps over, so this reads as "not 2" rather than as
@@ -66,9 +64,8 @@ struct DesktopMemoryTests {
     /// not be reachable by the number that happens to name it.
     @Test("An identity and a number are different keys")
     func identityIsNotItsNumber() {
-        defer { resetAuthorityOverrides() }
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
         let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         core.state.workspaces.ensureSpace(SpaceID(2))
         // Three Spaces, and the stamp remembers the LAST one: with
         // two, the #1230 fallback also answers "2" and the
@@ -76,7 +73,7 @@ struct DesktopMemoryTests {
         // from a fallback that happened to agree.
         core.state.workspaces.ensureSpace(SpaceID(3))
         core.rememberVirtualSpace(SpaceID(3), leaving: .identity(stamp))
-        let snapshot = authoritySnapshot()
+        let snapshot = authoritySnapshot(core)
         #expect(
             core.virtualSpaceTarget(
                 for: .identity(stamp),
@@ -106,13 +103,12 @@ struct DesktopMemoryTests {
     /// at all.
     @Test("A stamped Desktop keeps its Space when the main screen changes")
     func identityOutlivesTheMainDisplay() {
-        defer { resetAuthorityOverrides() }
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
         let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         core.state.workspaces.ensureSpace(SpaceID(2))
         core.rememberVirtualSpace(SpaceID(2), leaving: .identity(stamp))
-        let snapshot = authoritySnapshot()
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-B"
+        let snapshot = authoritySnapshot(core)
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-B"
         #expect(
             core.virtualSpaceTarget(
                 for: .identity(stamp),
@@ -127,14 +123,13 @@ struct DesktopMemoryTests {
     /// secondary swipe to `monitor: 1`.
     @Test("A seeded snapshot reports no switch of its own")
     func seedingLeavesNoDiff() {
-        defer { resetAuthorityOverrides() }
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
-        NativeSpaces.spacesOverride = authorityTopology(
+        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        let core = makeAuthorityCore()
-        let snapshot = NativeSpaces.desktopSnapshot()
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
+        let snapshot = core.desktopMemory.topology.desktopSnapshot()
         core.desktopMemory.seed(snapshot)
         #expect(core.switchedDisplays(in: snapshot).changed.isEmpty)
     }

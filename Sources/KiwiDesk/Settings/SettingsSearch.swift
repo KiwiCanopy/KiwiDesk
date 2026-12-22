@@ -47,6 +47,9 @@ struct SettingsSearchPlace: Identifiable, Equatable {
 
 /// In-memory search evaluation context.
 struct SettingsSearchContext {
+    /// What this Mac can do with Desktops (#4155). No default: a
+    /// builder that forgot it would hide every gated row.
+    var reach: DesktopCapability
     var editingStoredProfile = false
     var spaces: [String] = []
     var profiles: [String] = []
@@ -117,7 +120,7 @@ enum SettingsSearch {
                 editingStoredProfile: context.editingStoredProfile
             )
         }
-        let rows = SettingsSearchIndex.rows()
+        let rows = SettingsSearchIndex.rows(context.reach)
         return reachable.flatMap { destination in
             var out: [SettingsSearchResult] = []
             let retired = SettingsSearchSynonyms.destinationTerms(

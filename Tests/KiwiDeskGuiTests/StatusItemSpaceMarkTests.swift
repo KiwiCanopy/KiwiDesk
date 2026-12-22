@@ -24,6 +24,9 @@ private final class FakeUpdater: AppUpdating {
     var onUpdatePendingChanged: () -> Void = {}
     var onWillRelaunch: () -> Void = {}
     func checkForUpdates() {}
+    func startUserCheck(activate: () -> Void) -> UpdateCheckAnswer {
+        plainUserCheck(activate: activate)
+    }
 }
 
 /// The menu bar's layer and Space mark (#1413), the GUI half:

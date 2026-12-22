@@ -46,11 +46,11 @@ struct WindowStoreDoorParityTests {
     }
 
     private func makeCore() -> KiwiCore {
-        NativeSpaces.spacesOverride = [
+        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(1, display: "UUID-A", current: true),
             authoritySpace(4, display: "UUID-A"),
         ]
-        let core = makeAuthorityCore()
         core.tiler.visibleBounds = { _ in
             CGRect(x: 0, y: 0, width: 1200, height: 800)
         }
@@ -116,7 +116,6 @@ struct WindowStoreDoorParityTests {
 
     @Test("every window-keyed store is in the register")
     func registerIsTheReflectedRoster() {
-        defer { resetAuthorityOverrides() }
         let found = Set(roster(makeCore()).keys)
         #expect(found.subtracting(Self.register).sorted() == [])
         #expect(Self.register.subtracting(found).sorted() == [])
@@ -130,14 +129,12 @@ struct WindowStoreDoorParityTests {
 
     @Test("the fixture seeds every registered store")
     func fixtureSeedsEveryStore() {
-        defer { resetAuthorityOverrides() }
         let found = left(seeded(), by: old)
         #expect(Self.register.subtracting(found).sorted() == [])
     }
 
     @Test("a native-tab re-key moves every store to the new id")
     func rekey() {
-        defer { resetAuthorityOverrides() }
         let core = seeded()
         // The carry is read ahead of the pass, which spends a
         // shown window's stash and maximize records.
@@ -169,7 +166,6 @@ struct WindowStoreDoorParityTests {
 
     @Test("a close reaches every store")
     func close() {
-        defer { resetAuthorityOverrides() }
         let core = seeded()
         // What the create fold already ended for a live window.
         core.state.awayWindows = [:]
@@ -181,7 +177,6 @@ struct WindowStoreDoorParityTests {
 
     @Test("a hidden app's exit reaches every store")
     func exitAfterHide() {
-        defer { resetAuthorityOverrides() }
         let core = seeded()
         core.handle(.windowHidden(old))
         core.quitApp(pid)
@@ -190,7 +185,6 @@ struct WindowStoreDoorParityTests {
 
     @Test("an away window's prune reaches every store")
     func prune() {
-        defer { resetAuthorityOverrides() }
         let core = seeded()
         core.desktopMemory.readWindowSpace = { _ in .hosted(4) }
         core.handle(.windowDestroyed(old, wasMinimized: false))
@@ -202,7 +196,6 @@ struct WindowStoreDoorParityTests {
 
     @Test("the arrangement reset reaches every remembered store")
     func reset() {
-        defer { resetAuthorityOverrides() }
         let core = seeded()
         core.discardSavedArrangement()
         expect(core, .reset)

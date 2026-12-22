@@ -15,12 +15,12 @@ import Testing
 @MainActor
 struct DesktopOverviewAreaTests {
     private func makeCore() -> (KiwiCore, [PlacementID]) {
-        NativeSpaces.spacesOverride = authorityTopology(
+        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        pinTwoDisplays()
-        let core = makeAuthorityCore()
+        pinTwoDisplays(core)
         let wide = Display(
             id: DisplayID(2),
             name: "B",
@@ -62,7 +62,6 @@ struct DesktopOverviewAreaTests {
 
     @Test("lines group by area in reading order, here marked")
     func groupsInReadingOrder() throws {
-        defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
         let screen = try split(core.desktopOverview(on: areas[1]))
@@ -91,10 +90,9 @@ struct DesktopOverviewAreaTests {
 
     @Test("a hidden Desktop marks each area's filed Space")
     func hiddenMarksEachArea() throws {
-        defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
-        let hidden = try #require(authoritySnapshot().key(of: 21))
+        let hidden = try #require(authoritySnapshot(core).key(of: 21))
         let keys = areas.compactMap { area in
             core.state.workspaces[placement: area].flatMap {
                 core.liveScreenOrder.slot(of: $0.key)?.description
@@ -116,10 +114,9 @@ struct DesktopOverviewAreaTests {
     /// entry filed for the cursor's area is not what returns.
     @Test("a hidden card marks what the switch will show")
     func hiddenFollowsTheSwitch() throws {
-        defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
-        let hidden = try #require(authoritySnapshot().key(of: 21))
+        let hidden = try #require(authoritySnapshot(core).key(of: 21))
         let keys = areas.compactMap { area in
             core.state.workspaces[placement: area].flatMap {
                 core.liveScreenOrder.slot(of: $0.key)?.description
@@ -141,7 +138,6 @@ struct DesktopOverviewAreaTests {
     /// area and a free one for the other, and the card marks those.
     @Test("a first visit marks the switch's free Spaces")
     func firstVisitFollowsTheSwitch() throws {
-        defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
         let screen = try split(core.desktopOverview(on: areas[0]))
@@ -156,7 +152,6 @@ struct DesktopOverviewAreaTests {
     /// and the left area finds nothing free.
     @Test("a full screen marks the switch's fallback")
     func fallbackFollowsTheSwitch() throws {
-        defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
         let keys = areas.compactMap { area in
@@ -165,7 +160,7 @@ struct DesktopOverviewAreaTests {
             }
         }
         try #require(keys.count == 2)
-        let other = try #require(authoritySnapshot().key(of: 11))
+        let other = try #require(authoritySnapshot(core).key(of: 11))
         core.desktopMemory.areaSpaces[other] = [
             keys[0]: SpaceID(6), keys[1]: SpaceID(5),
         ]
@@ -178,7 +173,6 @@ struct DesktopOverviewAreaTests {
 
     @Test("area ranges run in order and cover all but unfiled")
     func rangesCoverTheLines() throws {
-        defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
         var entry = AwayWindow(
@@ -205,7 +199,6 @@ struct DesktopOverviewAreaTests {
 
     @Test("a Desktop pick lands on the here area's shown line")
     func landingLine() throws {
-        defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
         func landing(_ here: PlacementID?) throws -> Int {
@@ -222,7 +215,6 @@ struct DesktopOverviewAreaTests {
 
     @Test("the unfiled line stays last, in no area")
     func unfiledStaysLast() throws {
-        defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
         var entry = AwayWindow(

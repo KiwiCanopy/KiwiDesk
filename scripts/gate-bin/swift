@@ -1,0 +1,83 @@
+#!/bin/bash
+# The `swift` that scripts/gate-lock puts first on PATH (#4205): a
+# test run that skips its build refuses while the last build left
+# the test binaries unbuilt, however a gate script spells the call.
+#
+# The marker `kiwidesk-tests-unbuilt-<configuration>` sits in the
+# build directory (--scratch-path or --build-path, else .build under
+# --package-path):
+# - `build --build-tests` writes it before it starts, so a killed
+#   build leaves it, and removes it when it exits 0;
+# - a `build` without --build-tests writes it, whatever its status:
+#   it never relinks the tests;
+# - a `test` that builds removes it when it exits 0;
+# - `test --skip-build` refuses, exit 78, while it is there.
+# Every other call, and any that builds nothing (--show-bin-path,
+# --help), passes straight on to the real swift. The real swift runs
+# in the foreground, keeping its stdin and the signals a process
+# group receives.
+#
+# Not seen: a `test` that fails in its own build (its status reads
+# as red tests), an absolute /usr/bin/swift or `xcrun swift`, a run
+# outside gate-lock, a relative --scratch-path beside --package-path
+# (the marker resolves it against the cwd), and a signal sent to the
+# shim's pid alone, which leaves the real swift running.
+set -uo pipefail
+
+REAL="${KIWIDESK_REAL_SWIFT:-}"
+if [ -z "$REAL" ] || [ "$REAL" -ef "$0" ]; then
+    echo "gate-bin: KIWIDESK_REAL_SWIFT names no real swift" >&2
+    exit 127
+fi
+
+verb="${1:-}"
+case "$verb" in
+    build | test) ;;
+    *) exec "$REAL" "$@" ;;
+esac
+for arg in "$@"; do
+    case "$arg" in
+        --show-bin-path | -h | --help) exec "$REAL" "$@" ;;
+    esac
+done
+
+package=. build="" config=debug tests=0 skip=0 prev=""
+for arg in "$@"; do
+    case "$prev" in
+        --scratch-path | --build-path) build="$arg" ;;
+        --package-path) package="$arg" ;;
+        -c | --configuration) config="$arg" ;;
+    esac
+    case "$arg" in
+        --scratch-path=* | --build-path=*) build="${arg#*=}" ;;
+        --package-path=*) package="${arg#*=}" ;;
+        --configuration=*) config="${arg#*=}" ;;
+        --build-tests) tests=1 ;;
+        --skip-build) skip=1 ;;
+    esac
+    prev="$arg"
+done
+MARK="${build:-$package/.build}/kiwidesk-tests-unbuilt-$config"
+
+mark() { mkdir -p "$(dirname "$MARK")" && : > "$MARK"; }
+
+if [ "$verb" = test ] && [ "$skip" = 1 ]; then
+    if [ -e "$MARK" ]; then
+        echo "gate-bin: the last build left the test binaries" \
+            "unbuilt ($MARK), so --skip-build would test the" \
+            "previous ones (#4205). Run \`swift build" \
+            "--build-tests\` with the same --scratch-path and -c," \
+            "or \`swift test\` without --skip-build." >&2
+        exit 78
+    fi
+    exec "$REAL" "$@"
+fi
+
+[ "$verb" = build ] && mark
+"$REAL" "$@"
+status=$?
+if [ "$status" -eq 0 ] && { [ "$verb" = test ] || [ "$tests" = 1 ]; }
+then
+    rm -f "$MARK"
+fi
+exit "$status"

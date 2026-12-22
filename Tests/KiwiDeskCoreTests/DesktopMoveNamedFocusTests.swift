@@ -19,14 +19,14 @@ struct DesktopMoveNamedFocusTests {
 
     private func makeCore() -> KiwiCore {
         DesktopVerbBridge.reset()
-        NativeSpaces.spacesOverride = authorityTopology(
+        WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
+        let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
-        WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
-        let core = makeTestCore()
+        core.desktopMemory.topology.pinnedActiveSpace = 10
+        pinTwoDisplays(core)
         for (window, pid) in [(named, pid_t(2)), (focused, pid_t(1))] {
             core.state.apply(
                 .windowCreated(
@@ -40,7 +40,6 @@ struct DesktopMoveNamedFocusTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     /// Files `named` into Space `2`, leaving the focus alone.

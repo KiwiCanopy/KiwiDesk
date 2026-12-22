@@ -42,12 +42,11 @@ struct GoneReasonEventTests {
     /// host's WindowServer is never asked about a fake id.
     @Test("a destroy of a window hosted on an unshown Desktop is vanished")
     func vanished() {
-        defer { resetAuthorityOverrides() }
-        NativeSpaces.spacesOverride = [
+        let core = makeCore()
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(1, display: "UUID-A", current: true),
             authoritySpace(4, display: "UUID-A"),
         ]
-        let core = makeCore()
         core.desktopMemory.readWindowSpace = { _ in .hosted(4) }
         core.eventLoop.onEvent(.windowCreated(window(4)))
         var events: [(KiwiNotification, JSONValue)] = []
@@ -73,11 +72,10 @@ struct GoneReasonEventTests {
 
     @Test("a destroy of a window hosted nowhere is closed, switch or not")
     func closedDespiteTheStamp() {
-        defer { resetAuthorityOverrides() }
-        NativeSpaces.spacesOverride = [
+        let core = makeCore()
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(1, display: "UUID-A", current: true)
         ]
-        let core = makeCore()
         core.desktopMemory.readWindowSpace = { _ in .gone }
         core.eventLoop.onEvent(.windowCreated(window(4)))
         core.lastDesktopSwitch = Date()
@@ -96,9 +94,8 @@ struct GoneReasonEventTests {
 
     @Test("without a topology the settle stamp still decides")
     func stampWithoutACompositor() {
-        defer { resetAuthorityOverrides() }
-        NativeSpaces.spacesOverride = []
         let core = makeCore()
+        core.desktopMemory.topology.pinnedSpaces = []
         core.eventLoop.onEvent(.windowCreated(window(4)))
         core.lastDesktopSwitch = Date()
         var events: [(KiwiNotification, JSONValue)] = []

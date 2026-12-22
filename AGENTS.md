@@ -311,14 +311,14 @@ These apply everywhere, whatever you touch:
 | [core-boundaries](.claude/rules/core-boundaries.md) | `Sources/KiwiDeskCore` | Core/GUI seam, logging, command records |
 | [state-and-layout](.claude/rules/state-and-layout.md) | `State`, `Tiling`, `Layouts`, `Commands`, `App`, `Tabs`, `Models`, crash recovery | Index of the `state-and-layout-*.md` files: flat state, retiles, floats, focus, z-order, snapshots |
 | [profiles](.claude/rules/profiles.md) | `Config`, `Profiles`, and the files its family's `paths:` list | Index of the `profiles-*.md` files: keymap seeds, Desktop bindings, migrations, files and sync, screens, holds, writes |
-| [config-vocabulary](.claude/rules/config-vocabulary.md) | setting names, `CodingKeys` | Lua name first, one noun per concept |
-| [accessibility](.claude/rules/accessibility.md) | `AX`, the boot scan and reconcile `Events` files | Slow AX, adoption, removal distrust |
-| [os-private-apis](.claude/rules/os-private-apis.md) | `OS`, `SkyLight*.swift`, `AXHelper.swift`, `GlassActiveAppearance.swift` | `dlsym`, fallbacks, WindowServer reads, a private AppKit method |
+| [config-vocabulary](.claude/rules/config-vocabulary.md) | setting names, `CodingKeys`, copy, and the files its family's `paths:` list | Index of the `config-vocabulary-*.md` files: Lua name first, one noun per concept; the nouns of the bars, windows, Spaces and screens, looks, KiwiHub |
+| [accessibility](.claude/rules/accessibility.md) | `AX`, the `EventLoop` files, and the files its family's `paths:` list | Index of the `accessibility-*.md` files: slow AX, off-main reads, bulk passes, float detection, app rules, observers, the heal, boot, processes, shadows, hidden apps, removal distrust |
+| [os-private-apis](.claude/rules/os-private-apis.md) | `OS`, `SkyLight*.swift`, `AXHelper.swift`, `GlassActiveAppearance.swift`, and the files its family's `paths:` list | Index of the `os-private-apis-*.md` files: `dlsym` and fallbacks, the WMBridge, Desktop switches and moves, stored values, Desktop reads, WindowServer reads, the desktop's key, the Displays arrangement |
 | [lua](.claude/rules/lua.md) | `Lua` | Watchdog, registry refs, refusals |
 | [input-and-animation](.claude/rules/input-and-animation.md) | `Keys`, `Events`, `Animation`, frame applier, Space slide, and the files its family's `paths:` list | Index of the `input-and-animation-*.md` files: keyboard, pointer, gestures, focus reports, resize glide, animation, drawn motion |
 | [bars](.claude/rules/bars.md) | `Bar`, bar drivers, shelf layouts, glass hosts | Index of the `bars-*.md` files: KiwiShelf, App Bar, Space Bar, reveal, peek, glass |
 | [borders](.claude/rules/borders.md) | `Borders`, `Vision`, and the files its family's `paths:` list | Index of the `borders-*.md` files: ring, ring panel, marks, cell plate, pocket, KiwiVision |
-| [gui](.claude/rules/gui.md) | `Sources/KiwiDesk` | Index of the `gui-*.md` files: Settings conventions, census, Home, layout and keyboard, colour and glass, Shortcuts, KiwiHub, windows, SwiftUI traps, strings, the CLI |
+| [gui](.claude/rules/gui.md) | `Sources/KiwiDesk` | Index of the `gui-*.md` files: Settings conventions, census, the shell, layout and keyboard, colour and glass, Shortcuts, KiwiHub, windows, SwiftUI traps, strings, the CLI |
 | [localization](.claude/rules/localization.md) | `Localization`, `Resources/Locales`, `scripts/*key*` | Catalogs, `L()`, specifiers, wording |
 | [tests](.claude/rules/tests.md) | `Tests/**` | Fixtures, seams, guard proving |
 | [parity-tests](.claude/rules/parity-tests.md) | hand-mirrored field lists | Reflection parity past two mirrors |
@@ -326,7 +326,7 @@ These apply everywhere, whatever you touch:
 | [rule-authoring](.claude/rules/rule-authoring.md) | `.claude/rules/**`, `.claude/agents/**`, `AGENTS.md` | Obligations, not state claims (#614) |
 | [subagents](.claude/rules/subagents.md) | `.claude/agents/**`, `scripts/sync-agents.sh` | Agent roster and authoring |
 | [docs](.claude/rules/docs.md) | `docs/**` | Which doc owns what, design-decisions charter |
-| [site](.claude/rules/site.md) | `site/**` | Astro site, Cloudflare Pages, generated data |
+| [site](.claude/rules/site.md) | `site/**`, and the files its family's `paths:` list | Index of the `site-*.md` files: docs plugins, unreleased marker, brand colors, Cloudflare Pages, build-time reads, pages, routes, changelog, downloads, feeds, the site gate |
 
 When a recurring mistake is found, add it to the rule file that
 owns the subsystem as an obligation, not a state claim

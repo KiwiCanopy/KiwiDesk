@@ -60,7 +60,7 @@ extension KiwiCore {
     /// origin hidden under one is a blank screen.
     ///
     /// The hide's own Bool is deliberately unread: performed is
-    /// not applied either way (os-private-apis.md), and the one
+    /// not applied either way (os-private-apis-bridge.md), and the one
     /// honest check this surface allows is the deferred pointer
     /// re-query below — which verifies the SET landed, and only
     /// that; no pointer read can see the visual swap (#1023's
@@ -180,16 +180,14 @@ extension KiwiCore {
         }
     }
 
-    /// The deferred body, split out so the check is provable
-    /// synchronously: the resolver and space overrides are
-    /// process-global, and a test may not hold them across a
-    /// suspension (`DesktopSwitchGuardTests`' arrangement note).
+    /// The deferred body, split out so a test calls the check
+    /// directly; `DesktopSwitchVerifyWiringTests` holds the call.
     func verifyDesktopSwitch(
         to target: DesktopTarget,
         verb: String
     ) {
         guard
-            let current = NativeSpaces.currentSpace(
+            let current = desktopMemory.topology.currentSpace(
                 displayUUID: target.displayIdentifier
             ),
             current != target.space

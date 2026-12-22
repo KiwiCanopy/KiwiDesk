@@ -66,7 +66,7 @@ extension KiwiCore {
     /// array-order layouts wrapping in their own steps. A swap
     /// trades with it, refused onto a traveler (#435).
     private func wrapThisScreen(_ edge: FocusEdge) -> CommandResponse? {
-        guard [.bsp, .stack, .grid].contains(edge.space.mode) else {
+        guard edge.space.mode.wrapsGeometrically else {
             return nil
         }
         let others = edge.candidates.filter { $0.0 != edge.focused }

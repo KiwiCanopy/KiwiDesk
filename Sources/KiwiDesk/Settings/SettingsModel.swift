@@ -50,27 +50,31 @@ final class SettingsModel: ObservableObject {
     @Published var autoStart = AutoStartState()
     /// Token guarding confirmation fade against rapid changes.
     var autoStartFlashToken = 0
-    /// Active navigation destination screen, or nil for Home grid (#678).
+    /// The page Advanced shows; there is always one (#4152 ▸
+    /// Ruling 1). Remembered for the app session, never stored.
     ///
     /// The `didSet` is the one place the input source is
     /// recorded (#991): every navigation path already passes
     /// through this property, and the read is only valid while
     /// the event that caused it is still being dispatched.
-    @Published var destination: SettingsDestination? {
+    @Published var destination: SettingsDestination = .spaces {
         didSet {
             nav.navigationMovesFocus = SettingsInputSource.movesFocus
-            onWindowTitle?(SettingsWindowTitle.of(destination))
-            // Every page is Advanced's (#2737); shown, not stored.
-            if destination != nil { settingsRoot = .advanced }
+            onWindowTitle?(SettingsWindowTitle.of(titledPage))
         }
     }
     /// The root this window shows (#2737). Only the switch stores
     /// it (`pickRoot`); a fresh open re-reads the stored choice.
+    /// Simple keeps the page, so Advanced returns to it.
     @Published var settingsRoot = SettingsRootPreference.firstOpen {
         didSet {
-            if settingsRoot == .simple { destination = nil }
             recordConverge(from: oldValue)
+            onWindowTitle?(SettingsWindowTitle.of(titledPage))
         }
+    }
+    /// The page the window's title names: none on Simple.
+    var titledPage: SettingsDestination? {
+        settingsRoot == .simple ? nil : destination
     }
     /// Distinct setting changes in draft, recomputed beside `isDirty`.
     @Published var draftChangeCount = 0
@@ -164,11 +168,21 @@ final class SettingsModel: ObservableObject {
     @Published var bindingResolutions: BindingResolutions = [:]  // #2324
     @Published var activeProfileID: ProfileID?
 
-    /// The Desktop bridge (#1145), read once from the core; gates the
-    /// sticky-reach and Desktop cue rows (hide, never grey —
-    /// `KiwiCore.canDriveDesktops`' ruling). A test flips it.
-    var canDriveDesktops: Bool
-    var canMoveToDesktops: Bool  // its move rows (#3943)
+    /// What this Mac can do with Desktops, read once from the core:
+    /// the one value both the drawn rows and search read (#4155).
+    var desktopCapability: DesktopCapability
+    /// The Desktop bridge (#1145); gates the sticky-reach and Desktop
+    /// cue rows (hide, never grey — `KiwiCore.canDriveDesktops`'
+    /// ruling). A test flips it.
+    var canDriveDesktops: Bool {
+        get { desktopCapability.drive }
+        set { desktopCapability.drive = newValue }
+    }
+    /// Its move rows (#3943).
+    var canMoveToDesktops: Bool {
+        get { desktopCapability.move }
+        set { desktopCapability.move = newValue }
+    }
 
     /// Transient warning for newly introduced keybinding conflicts.
     @Published var keybindingWarning: String?
@@ -229,7 +243,7 @@ final class SettingsModel: ObservableObject {
     /// language change (#2059), and once when set; wired by
     /// `SettingsWindowTitle.follow`.
     var onWindowTitle: ((String) -> Void)? {
-        didSet { onWindowTitle?(SettingsWindowTitle.of(destination)) }
+        didSet { onWindowTitle?(SettingsWindowTitle.of(titledPage)) }
     }
     /// The update channel the Home footer and About read (#1536);
     /// inert until `AppDelegate` hands over the status item's.
@@ -291,12 +305,7 @@ final class SettingsModel: ObservableObject {
         self.core = core
         self.config = GuiConfig()
         self.preferences = preferences
-        self.canDriveDesktops = core.canDriveDesktops
-        self.canMoveToDesktops = core.canMoveToDesktops
-        // Process-constant, mirrored for the search filter (#1145).
-        SettingsSearchIndex.canDriveDesktops = core.canDriveDesktops
-        SettingsSearchIndex.canMoveToDesktops = core.canMoveToDesktops
-        SettingsSearchIndex.canSwitchDesktops = core.canSwitchDesktops
+        self.desktopCapability = DesktopCapability(core: core)
         self.macChecklistTicks = Self.storedTicks(in: preferences)
         self.appearance = AppearancePreference.read(from: preferences)
         self.settingsRoot = SettingsRootPreference.read(from: preferences)

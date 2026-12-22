@@ -34,7 +34,7 @@ import Foundation
 /// number on screen, and a verb, a binding and the Profiles card
 /// all name a Desktop the same way. Recorded on #890.
 ///
-/// **Performed is not applied** (os-private-apis.md): the bridge
+/// **Performed is not applied** (os-private-apis-bridge.md): the bridge
 /// returns nothing a caller can trust. A switch is confirmed by
 /// the OS's own notification, which runs `handleDesktopChange`
 /// exactly as a swipe does — device-observed 2026-08-25: after

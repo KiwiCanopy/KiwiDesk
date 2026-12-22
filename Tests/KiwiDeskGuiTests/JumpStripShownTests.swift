@@ -281,7 +281,7 @@ struct JumpStripShownTests {
                     + "{ifletyours=model.list.yours"
                     + "{JumpYoursLine(entry:yours,"
                     + "icon:model.icons[yours.pid])}"
-                    + "rows}"
+                    + "JumpRowsList(model:model)}"
             )
         )
         #expect(list.contains("rows:model.list.drawnRows"))

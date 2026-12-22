@@ -14,8 +14,8 @@ extension SettingsModel {
         core.withUserMotion {
             core.resetAllSettings(trash: trash)
         }
-        // The reset stopped following; the switch says so (#2324).
-        SyncFolderLocation.storeFollows(false, in: preferences)
+        // Core stored the follow switch off (#4186); the reload
+        // shows it.
         reload()
     }
 

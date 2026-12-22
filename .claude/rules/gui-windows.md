@@ -99,7 +99,7 @@ about only through `SettingsModel.leavingDraft`**, from the
 window's `windowShouldClose` and from `applicationShouldTerminate`
 while Settings is open — which CANCELS the quit and lets the
 answer quit again, never `.terminateLater`, whose modal-panel run
-loop mode deafens the AX observers (accessibility.md) — and never
+loop mode deafens the AX observers (accessibility-observers.md) — and never
 by a dialog of its own; **a logout, restart or shut down is
 never asked about** — macOS asks a menu-bar app only past its
 point of no return — so the power-off notice and
@@ -207,6 +207,13 @@ because the row's action is `checkForUpdates`, and asking for a
 check is the Settings footer's (`UpdateReminderTests`,
 `UpdatesRowTests`).
 
+**A check the quick menu's row or `check_for_updates` starts goes
+through `AppUpdating.userCheck`, never `checkForUpdates()`, and
+its answer comes from the step that acted, through the one
+`UpdateCheckSteps` order Sparkle's own check takes** (#4185,
+`UserUpdateCheckTests`); the Settings footer's row greys instead
+and calls `checkForUpdates`.
+
 **Every update answer a user can meet is KiwiDesk's own window's
 — a user's check, the offer, "up to date" (#1542, #1849), a
 user's check that failed (#3903) — and the reminder DECISION
@@ -294,15 +301,18 @@ on the healthy and idle icons only, and build its Sync Paused…
 row only while the fact holds, beside Update Available… when both
 hold (`UpdateReminderReadNotStoredTests`, `SyncStoppedMarkTests`).
 
-**Home's "What's new" opens the same window on a click and answers
-nothing (#2308).** It goes through `WhatsNewCoordinator.browse()`
-alone, from Home's footer alone (`HomeSupportStripTests` ▸
-`notesHaveOneDoor`): an update offer on screen comes forward
-instead and owed notes open as owed, through `show()`, which then
-replaces Home's window — the coordinator holds ONE What's new
-window, so one trail and one owner. Home's window never writes
-`waiting` and never calls `markAnswered`; its read re-checks the
-screen before it opens (`WhatsNewBrowseTests`).
+**The support strip's "What's new" opens the same window on a
+click and answers nothing (#2308).** It goes through
+`WhatsNewCoordinator.browse()` alone, from the strip alone;
+`open_whats_new` reaches `browse(at:)` from the app delegate's hook
+alone and takes the same rank (#4185, `HomeSupportStripTests` ▸
+`notesHaveOneDoor`, `WhatsNewVersionTests`): an update offer on
+screen comes forward instead and owed notes open as owed, through
+`show()`, which then
+replaces the browsing window — the coordinator holds ONE What's
+new window, so one trail and one owner. The browsing window never
+writes `waiting` and never calls `markAnswered`; its read
+re-checks the screen before it opens (`WhatsNewBrowseTests`).
 
 **A spotlight row's "Show me" hides What's new WITHOUT answering
 it, and every way out of the trail ends it (#2038).** Settings

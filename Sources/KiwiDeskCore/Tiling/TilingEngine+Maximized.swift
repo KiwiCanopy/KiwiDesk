@@ -17,7 +17,7 @@ extension TilingEngine {
     /// (#880) rather than at the corner.
     func fillingMaximized(
         _ frames: [WindowID: CGRect],
-        input: (space: Space, tiled: [WindowID], context: LayoutContext),
+        input: LayoutInput,
         on screen: NSScreen,
         state: StateCoordinator
     ) -> [WindowID: CGRect] {

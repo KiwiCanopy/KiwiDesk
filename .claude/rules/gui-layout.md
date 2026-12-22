@@ -27,15 +27,20 @@ discriminate per window, and a new one is chrome by default —
 is in [input-and-animation-pointer.md](input-and-animation-pointer.md), which
 owns the `Events/` lane that enforces it), floatable if they
 say so, and hand-draggable either way. What
-it sheds as it narrows, and in what order, is
-ruled: **preview (1200) → row layout (900) → chrome (820), and
-controls never.** 720 pt is the hard minimum, below which the
-window stops resizing. The argument is in
-`docs/design-decisions.md` ▸ narrow windows; the obligations
+a page sheds as it narrows, and in what order, is
+ruled: **preview → row layout → chrome, and controls never**,
+each band measured on the PAGE column — the window less the
+sidebar's span, or the rail's below the rail breakpoint
+(#4152) — never on the window. `SettingsWidthClass` holds the
+thresholds, the spans, the rail breakpoint and the window's
+hard minimum, below which it stops resizing. The argument is in
+`docs/design-decisions.md` ▸ narrow windows and ▸ *The sidebar is
+the navigator, and a page is always shown*; the obligations
 that fall on a change here:
 
 - **`SettingsWidthClass` is the one derivation.** The shell
-  measures once and publishes the band through
+  measures the window once, derives the page column and the
+  rail from it there, and publishes the band through
   `\.settingsWidth`; a site that compares a width of its own
   is the drift the type exists to end, and a second literal
   720 anywhere is how the window comes to resize below its
@@ -91,7 +96,7 @@ that fall on a change here:
   such spelling was already loose when the list was first
   written.
 - **A component that changes KIND stays one view.** The save
-  pill docks into a full-width bar below 900 through a
+  pill docks into a full-width bar below the row band through a
   parameter on `SettingsFooter`, not a second footer type —
   two views describing one draft is two places for them to
   disagree — and the shell, not the footer, decides which
@@ -100,7 +105,7 @@ that fall on a change here:
   width band with no save affordance at all. Stated residue,
   since it is the one place this pass accepts what it forbids
   for rows: the two containers are different structural
-  positions, so crossing 900 rebuilds the footer and drops its
+  positions, so crossing that band rebuilds the footer and drops its
   view state — an open unsaved popover closes, and a
   half-typed profile name in its naming alert is lost. Both
   need a resize mid-edit to reach, and the alternative is a
@@ -237,9 +242,11 @@ claim; the obligations a change here takes on:
   behaviour the rule exists to prevent, and invisible to a
   source-needle guard, which is why the wirings in
   `KeyboardActionParityTests` are keyed on their use sites.
-  The shell states two of these itself (push focuses the
-  CONTENT PANE, return restores `nav.homeReturnFocus`); a
-  sub-view the shell cannot see states its own, and a deletion
+  The shell states one itself: a navigation focuses the
+  CONTENT PANE, and a page is always shown, so there is no
+  return to restore (`KeyboardActionParityTests` ▸
+  `shellStatesItsFocusDestinations`); a sub-view the shell
+  cannot see states its own, and a deletion
   reads its
   neighbour through the one `DeletionFocus.neighbour` rule
   (#816, PR #842) — BEFORE the mutation, or it names whichever

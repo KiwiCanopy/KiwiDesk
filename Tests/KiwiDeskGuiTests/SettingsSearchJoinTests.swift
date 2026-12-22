@@ -24,7 +24,7 @@ struct SettingsSearchJoinTests {
             let entries = SettingsCatalog.entries(of: destination)
             let keys = SettingKey.allCases.filter {
                 $0.placement.area == destination.area
-                    && SettingsSearchIndex.indexes($0)
+                    && SettingsSearchIndex.indexes($0, reach: .noDesktops)
             }
             for key in keys {
                 guard case .key(let label) = key.text.label else {
@@ -46,5 +46,40 @@ struct SettingsSearchJoinTests {
             }
         }
         #expect(checked > 0)
+    }
+
+    /// Each behaviour card's switch row, by the card it sits on
+    /// (#4152 ▸ Ruling 9). A further card joins this map.
+    static let cardSwitches: [SettingKey: SettingsControl] = [
+        .borders(.borderEnabled): SettingsCatalog.gapsAndBorders
+            .focusBorder,
+        .appRules(.floatAutomatically): SettingsCatalog.appRules
+            .automaticList,
+    ]
+
+    /// A behaviour card's switch takes its card's title as its
+    /// census label key, so its VoiceOver name, its search row and
+    /// the card it lands on are one key.
+    @Test("a card's switch is labelled by its card")
+    func cardSwitchesTakeTheCardsKey() throws {
+        pinEnglish()
+        defer { LocalizationManager.shared.select(nil) }
+        for (key, card) in Self.cardSwitches {
+            let cardKey = try #require(card.key)
+            #expect(
+                key.text.label == .key(cardKey),
+                Comment(rawValue: key.id)
+            )
+            let row = SettingsSearchIndex.rows(.noDesktops)
+                .first { $0.key == key }
+            #expect(
+                row?.anchor.anchor != nil,
+                Comment(rawValue: key.id)
+            )
+        }
+    }
+
+    private func pinEnglish() {
+        LocalizationManager.shared.select("en")
     }
 }

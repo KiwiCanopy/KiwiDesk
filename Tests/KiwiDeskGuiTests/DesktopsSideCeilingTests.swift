@@ -22,7 +22,7 @@ struct DesktopsSideCeilingTests {
             rowCap: JumpPanelController.rowCap,
             room: JumpPanelController.room(visible: visible, area: visible)
         )
-        model.loadDesktops = { DesktopsStateTests.overview() }
+        model.desktopsDoors.load = { DesktopsStateTests.overview() }
         model.setScope(.desktops)
         let view = JumpPanelView(
             model: model,

@@ -14,12 +14,12 @@ import Testing
 struct AwayFullScreenTests {
     /// Desktop 1 shown, Desktop 4 away, Space 9 a full-screen one.
     private func makeCore() -> KiwiCore {
-        NativeSpaces.spacesOverride = [
+        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(1, display: "UUID-A", current: true),
             authoritySpace(4, display: "UUID-A"),
             authoritySpace(9, display: "UUID-A", isUser: false),
         ]
-        let core = makeAuthorityCore()
         core.desktopMemory.readWindowSpace = { _ in .hosted(4) }
         core.state.workspaces.ensureSpace("1")
         core.state.workspaces.activate("1")
@@ -53,7 +53,6 @@ struct AwayFullScreenTests {
 
     @Test("a census absence is no close on a full-screen Space")
     func fullScreenHostIsKept() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         #expect(core.state.awayWindows[WindowID(7)] != nil)
         let count = destroyed(core)
@@ -69,7 +68,6 @@ struct AwayFullScreenTests {
 
     @Test("a user Desktop, an unlisted Space or no Space still prunes")
     func otherReadingsPrune() {
-        defer { resetAuthorityOverrides() }
         let readings: [WindowSpaceReading] = [
             .hosted(4), .hosted(99), .gone, .unavailable,
         ]
@@ -90,7 +88,6 @@ struct AwayFullScreenTests {
         WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
         defer {
             WMBridge.classResolverOverride = nil
-            resetAuthorityOverrides()
         }
         let core = makeCore()
         core.state.awayWindows[WindowID(7)]?.nativeSpace = 9
@@ -125,7 +122,6 @@ struct AwayFullScreenTests {
         WMBridge.classResolverOverride = { _ in nil }
         defer {
             WMBridge.classResolverOverride = nil
-            resetAuthorityOverrides()
         }
         let core = makeCore()
         var mine = ManagedWindow(

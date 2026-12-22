@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Retires every `:::unreleased` marker in the docs corpus (#1232).
 
-`.claude/rules/site.md` ▸ *Unreleased docs mark themselves* owns
-the argument — why the marker names no version, why this is what
+`.claude/rules/site-unreleased.md` ▸ *Unreleased docs mark
+themselves* owns the argument — why the marker names no version, why this is what
 retires it, and why `--check` runs on the site gate.
 
 The contract:
@@ -103,7 +103,7 @@ NESTED = re.compile(r"^[ >]*(:{3,})([A-Za-z][A-Za-z0-9_-]*)")
 # @astrojs/starlight/integrations/remark-asides.ts, four variants,
 # 2026-09-07. Nothing can derive it, so a directive the corpus
 # adopts joins this set in the same change set;
-# .claude/rules/site.md carries that obligation. What a stale
+# .claude/rules/site-unreleased.md carries that obligation. What a stale
 # entry costs is a false "not a directive anything renders" on
 # the site gate — loud, and blocking, for legitimate prose.
 STARLIGHT_ASIDES = frozenset({"note", "tip", "caution", "danger"})

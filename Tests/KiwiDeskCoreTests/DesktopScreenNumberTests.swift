@@ -15,7 +15,6 @@ import Testing
 struct DesktopScreenNumberTests {
     @Test("the second screen continues the count")
     func numberRunsAcrossScreens() {
-        defer { resetAuthorityOverrides() }
         let snapshot = authoritySnapshot()
         let order = snapshot.spaces.filter(\.isUser).map(\.id)
         #expect(order == [10, 11, 20, 21])
@@ -28,7 +27,6 @@ struct DesktopScreenNumberTests {
 
     @Test("a screen's place is the dot, counted from 1")
     func screenPlace() {
-        defer { resetAuthorityOverrides() }
         let snapshot = authoritySnapshot()
         #expect(snapshot.screenPlace(of: 20) == 1)
         #expect(snapshot.screenPlace(of: 21) == 2)
@@ -48,12 +46,12 @@ struct DesktopScreenNumberTests {
     }
 
     private func makeCore() -> KiwiCore {
-        NativeSpaces.spacesOverride = authorityTopology(
+        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        pinTwoDisplays()
-        let core = makeAuthorityCore()
+        pinTwoDisplays(core)
         connectAuthority(
             core,
             [
@@ -90,7 +88,6 @@ struct DesktopScreenNumberTests {
     @Test("a row names the screen only off KiwiHub's own")
     func shownRowsNameTheOtherScreen() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
         track(core, 1, in: "1")
         track(core, 2, in: "5")
         let dell = ScreenLabel(name: "DELL U2723")
@@ -110,7 +107,6 @@ struct DesktopScreenNumberTests {
         WMBridge.classResolverOverride = { _ in nil }
         defer {
             WMBridge.classResolverOverride = nil
-            resetAuthorityOverrides()
         }
         core.state.awayWindows[WindowID(7)] = AwayWindow(
             id: WindowID(7),
@@ -141,8 +137,9 @@ struct DesktopScreenNumberTests {
     @Test("a global number says where it lands")
     func landings() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
-        let landings = core.desktopLandings(in: NativeSpaces.desktopSnapshot())
+        let landings = core.desktopLandings(
+            in: core.desktopMemory.topology.desktopSnapshot()
+        )
         let dell = ScreenLabel(name: "DELL U2723")
         let builtIn = ScreenLabel(name: "Built-in")
         #expect(landings[3] == dell)
@@ -154,7 +151,6 @@ struct DesktopScreenNumberTests {
     @Test("one screen names none; twins take their position")
     func labels() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
         #expect(core.screenLabel(of: DisplayID(2))?.twinPosition == nil)
         core.state.workspaces.upsertDisplay(
             authorityDisplay(2, "Built-in", x: 100)
@@ -172,7 +168,6 @@ struct DesktopScreenNumberTests {
     @Test("twins macOS numbered take their position, not the number")
     func numberedTwins() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
         // macOS numbers the LEFT twin 2 on the owner's desk (#3496).
         core.state.workspaces.upsertDisplay(
             authorityDisplay(1, "Twin (1)", x: 100)

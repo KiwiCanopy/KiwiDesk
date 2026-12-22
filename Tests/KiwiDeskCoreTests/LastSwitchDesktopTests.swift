@@ -21,8 +21,8 @@ struct LastSwitchDesktopTests {
             core,
             [authorityDisplay(1, "A"), authorityDisplay(2, "B", x: 100)]
         )
-        pinTwoDisplays()
-        NativeSpaces.spacesOverride = authorityTopology(
+        pinTwoDisplays(core)
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
@@ -45,7 +45,7 @@ struct LastSwitchDesktopTests {
     }
 
     private func swipe(_ core: KiwiCore, main: UInt64, other: UInt64) {
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: main,
             secondaryCurrent: other
         )
@@ -54,7 +54,6 @@ struct LastSwitchDesktopTests {
 
     @Test("a swipe on another screen leaves the last switch")
     func secondarySwipe() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.execute("focus_space", args: [.string("2")])
         swipe(core, main: 10, other: 21)
@@ -65,7 +64,6 @@ struct LastSwitchDesktopTests {
 
     @Test("a swipe on the main screen leaves the last switch")
     func mainSwipe() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.execute("focus_space", args: [.string("4")])
         core.execute("focus_space", args: [.string("1")])
@@ -77,7 +75,6 @@ struct LastSwitchDesktopTests {
 
     @Test("a switch after the swipe counts again")
     func countsAfterwards() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         swipe(core, main: 10, other: 21)
         core.execute("focus_space", args: [.string("2")])

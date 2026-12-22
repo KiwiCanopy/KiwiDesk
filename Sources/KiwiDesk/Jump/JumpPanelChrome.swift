@@ -267,24 +267,31 @@ extension JumpFooter {
 
 /// The scope switch at the field's trailing end (#2229): a click
 /// target and a mark of where ⇥ goes. The panel reads Tab ahead of
-/// every view, so the field keeps the keys. Titles only: a side's
-/// live chord stands in for its title while ⌘ is held or the
-/// pointer is on it (#1229 ▸ Tab bar, amending #2245).
+/// every view, so the field keeps the keys. Symbols only, in every
+/// language: the title is the tooltip and VoiceOver name, and every
+/// side's live chord stands in for its symbol while ⌘ is held
+/// (#4168, amending #1229).
 struct JumpScopeSwitch: View {
     @ObservedObject var model: JumpModel
 
     var body: some View {
-        SegmentedPicker(
+        let sides = JumpScope.allCases
+        return SegmentedPicker(
             spokenLabel: JumpScope.switchName,
             reservesWeight: true,
             hints: model.chords,
-            showsHints: model.commandHeld,
+            showsHints: model.input.commandHeld,
             spokenHint: LayoutPickText.chordHint,
+            symbols: Dictionary(
+                uniqueKeysWithValues: sides.map {
+                    ($0, ShortcutsReferenceBuilder.sideSymbol($0))
+                }
+            ),
             selection: Binding(
                 get: { model.scope },
                 set: { model.setScope($0) }
             ),
-            options: JumpScope.allCases.map { ($0.title, $0) }
+            options: sides.map { ($0.title, $0) }
         )
         .controlSize(.small)
         .fixedSize()

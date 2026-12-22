@@ -71,7 +71,9 @@ struct SheenCouplingTests {
     /// included: the index drops only rows the census hides.
     @Test("the row is searchable on every macOS")
     func rowIsSearchable() {
-        let indexed = Set(SettingsSearchIndex.rows().compactMap(\.key))
+        let indexed = Set(
+            SettingsSearchIndex.rows(.noDesktops).compactMap(\.key)
+        )
         #expect(indexed.contains(.colours(.borderSheen)))
     }
 

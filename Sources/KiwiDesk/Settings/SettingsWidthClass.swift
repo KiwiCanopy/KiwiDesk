@@ -8,20 +8,40 @@ enum SettingsWidthClass: String, CaseIterable, Sendable {
     case compact
     case tight
 
-    /// The ruled breakpoints and the hard minimum, public so the
-    /// shell and the tests read the same numbers — a second copy
-    /// of 720 anywhere is the drift this enum exists to prevent.
-    static let panelBreakpoint: CGFloat = 1200
-    static let rowBreakpoint: CGFloat = 900
-    static let chromeBreakpoint: CGFloat = 820
+    /// The ruled breakpoints, measured on the PAGE column (#4152 ▸
+    /// Ruling 6): each is its old window width less the sidebar's
+    /// span, so a page sheds at the width it did beside no sidebar.
+    static let panelBreakpoint: CGFloat = 1200 - sidebarSpan
+    static let rowBreakpoint: CGFloat = 900 - sidebarSpan
+    static let chromeBreakpoint: CGFloat = 820 - sidebarSpan
+    /// The window's hard minimum — a second copy of it anywhere is
+    /// the drift this enum exists to prevent.
     static let minimum: CGFloat = 720
     /// Minimum content height — one fact with two axes, homed
     /// beside `minimum` so surfaces derive from it rather than
-    /// restate it (#859); the window controller's opening HEIGHT
-    /// is still a bare literal, deliberately unclaimed.
+    /// restate it (#859).
     static let minimumHeight: CGFloat = 540
 
-    static func of(width: CGFloat) -> SettingsWidthClass {
+    /// Below this WINDOW width the sidebar becomes its icon rail.
+    static let railBreakpoint: CGFloat = 760
+    /// What the floating sidebar and the rail take from the window:
+    /// the panel and its 8 pt either side.
+    static let sidebarSpan: CGFloat = 200 + 2 * sidebarInset
+    static let railSpan: CGFloat = 76 + 2 * sidebarInset
+    static let sidebarInset: CGFloat = 8
+
+    /// Whether a window this wide draws the rail.
+    static func drawsRail(window: CGFloat) -> Bool {
+        window < railBreakpoint
+    }
+
+    /// The page column a window this wide leaves.
+    static func column(window: CGFloat) -> CGFloat {
+        window - (drawsRail(window: window) ? railSpan : sidebarSpan)
+    }
+
+    /// The band for a page column this wide.
+    static func of(column width: CGFloat) -> SettingsWidthClass {
         if width >= panelBreakpoint { return .wide }
         if width >= rowBreakpoint { return .medium }
         if width >= chromeBreakpoint { return .compact }
@@ -37,20 +57,8 @@ enum SettingsWidthClass: String, CaseIterable, Sendable {
     /// Whether save pill anchors into persistent footer bar.
     var docksSavePill: Bool { stacksRows }
 
-    /// Whether header search field collapses into an icon button.
+    /// Whether the narrowest chrome sheds its captions.
     var collapsesChrome: Bool { self == .tight }
-
-    /// Maximum columns for Home card grid.
-    var homeColumnCap: Int {
-        switch self {
-        case .wide: return 4
-        case .medium: return 3
-        case .compact, .tight: return 2
-        }
-    }
-
-    /// Maximum columns for preset card grid (#789).
-    var presetColumnCap: Int { max(1, homeColumnCap - 1) }
 }
 
 private struct SettingsWidthClassKey: EnvironmentKey {

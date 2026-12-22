@@ -94,14 +94,14 @@ struct FocusAppWindowReachTests {
         bridge: BridgeShape = .present
     ) -> KiwiCore {
         Bridge.reset()
-        NativeSpaces.spacesOverride = authorityTopology(
+        WMBridge.classResolverOverride = { bridge.resolve($0) }
+        let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
-        WMBridge.classResolverOverride = { bridge.resolve($0) }
-        let core = makeTestCore()
+        core.desktopMemory.topology.pinnedActiveSpace = 10
+        pinTwoDisplays(core)
         core.state.workspaces.ensureSpace("1")
         core.state.workspaces.activate("1")
         var hosts: [WindowID: DesktopCensus.Host] = [:]
@@ -145,7 +145,6 @@ struct FocusAppWindowReachTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     @Test("next onto the away window reaches its Desktop")

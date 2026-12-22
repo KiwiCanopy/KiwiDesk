@@ -103,19 +103,13 @@ struct DesktopSwitchGuardTests {
         hiding: Bool = true
     ) -> KiwiCore {
         Bridge.reset()
-        NativeSpaces.spacesOverride = authorityTopology(
-            mainCurrent: 10,
-            secondaryCurrent: 20
-        )
-        NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         WMBridge.classResolverOverride = { name in
             if !switching,
                 name == "ManagedDisplaySetCurrentSpaceOperation"
             {
                 // Capability absent: the class does not resolve,
                 // so the dispatch answers false and the verb
-                // refuses (os-private-apis.md's nil ⇒ absent).
+                // refuses (os-private-apis-bridge.md's nil ⇒ absent).
                 return nil
             }
             if !hiding, name == "HideSpacesOperation" {
@@ -123,12 +117,18 @@ struct DesktopSwitchGuardTests {
             }
             return bridgeClasses[name]
         }
-        return makeTestCore()
+        let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
+            mainCurrent: 10,
+            secondaryCurrent: 20
+        )
+        core.desktopMemory.topology.pinnedActiveSpace = 10
+        pinTwoDisplays(core)
+        return core
     }
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     @Test("A refused switch fails, stamps nothing, hides nothing")
@@ -256,18 +256,18 @@ struct DesktopSwitchGuardTests {
         )
         // The display never left space 10 — the set was dropped
         // somewhere past the bridge.
-        NativeSpaces.currentSpaceOverride = { _ in 10 }
+        core.desktopMemory.topology.pinnedCurrentSpace = { _ in 10 }
         core.verifyDesktopSwitch(to: target, verb: "focus_desktop")
         #expect(box.lines.contains { $0.contains("did not land") })
         // A pointer that DID move stays quiet — the check names
         // failure, never narrates success.
         box.lines = []
-        NativeSpaces.currentSpaceOverride = { _ in 11 }
+        core.desktopMemory.topology.pinnedCurrentSpace = { _ in 11 }
         core.verifyDesktopSwitch(to: target, verb: "focus_desktop")
         #expect(box.lines.isEmpty)
         // An unanswerable read stays quiet too: nil means "no
         // SkyLight", not "the switch failed".
-        NativeSpaces.currentSpaceOverride = { _ in nil }
+        core.desktopMemory.topology.pinnedCurrentSpace = { _ in nil }
         core.verifyDesktopSwitch(to: target, verb: "focus_desktop")
         #expect(box.lines.isEmpty)
     }

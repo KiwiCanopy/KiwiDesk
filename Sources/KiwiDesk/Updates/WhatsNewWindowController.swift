@@ -37,7 +37,7 @@ final class WhatsNewWindowController: NSObject, NSWindowDelegate {
         narration: BootNarration?,
         next: NextOnMyList?,
         menu: WhatsNewMenu? = nil,
-        showMe: @escaping SpotlightShowMe,
+        showMe: SpotlightShowMe,
         done: @escaping () -> Void
     ) {
         self.offer = menu?.offer ?? offer

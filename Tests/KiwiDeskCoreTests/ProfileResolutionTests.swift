@@ -203,7 +203,7 @@ struct MonitorChangeTests {
         // that went back to the number would be the same value
         // and this clause could not see it (`guard-prover`,
         // 2026-09-04).
-        NativeSpaces.spacesOverride = [
+        core.desktopMemory.topology.pinnedSpaces = [
             NativeSpace(
                 id: 10,
                 displayUUID: "UUID-A",
@@ -217,13 +217,8 @@ struct MonitorChangeTests {
                 identity: DesktopIdentity(raw: "STAMP-2")
             ),
         ]
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
-        NativeSpaces.activeSpaceIDOverride = 11
-        defer {
-            NativeSpaces.spacesOverride = nil
-            NativeSpaces.mainDisplayUUIDOverride = nil
-            NativeSpaces.activeSpaceIDOverride = nil
-        }
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
+        core.desktopMemory.topology.pinnedActiveSpace = 11
         core.execute(
             "bind_profile_to_desktop",
             args: [.number(2), .string("Desk Two")]

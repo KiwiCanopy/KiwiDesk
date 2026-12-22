@@ -105,6 +105,14 @@ extension APIReference {
             .text("path"),
             .text("flag", optional: true)
         ),
+        KiwiCore.resetAllSettingsCommand: APIRecord(
+            "Resets every setting, as Settings' Reset All Settings does, "
+                + "and stops sync following."
+        ),
+        KiwiCore.discardSavedArrangementCommand: APIRecord(
+            "Forgets the saved window arrangement, as Settings' "
+                + "Discard Saved Window Arrangement does."
+        ),
         "set_space_transition": APIRecord(
             "Sets how a Space switch other than the scroll step shows "
                 + "itself.",
@@ -209,6 +217,19 @@ extension APIReference {
         ),
         "reload_config": APIRecord(
             "Reloads the configuration file from disk."
+        ),
+        "open_settings": APIRecord(
+            "Opens the Settings window and brings it to the "
+                + "front."
+        ),
+        "open_whats_new": APIRecord(
+            "Opens What's new on the release given, or the running "
+                + "one.",
+            .text("version", optional: true)
+        ),
+        "check_for_updates": APIRecord(
+            "Checks for updates; installing stays in the update "
+                + "window."
         ),
         "prepare_restart": APIRecord(
             "Makes the next stop an in-place restart if the service "

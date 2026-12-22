@@ -15,12 +15,12 @@ struct JumpActTests {
     private final class Calls { var made: [String] = [] }
 
     private func makeCore(_ calls: Calls = Calls()) -> KiwiCore {
-        NativeSpaces.spacesOverride = authorityTopology(
+        let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        pinTwoDisplays()
-        let core = makeTestCore()
+        pinTwoDisplays(core)
         core.state.workspaces.ensureSpace(SpaceID("1"))
         core.state.workspaces.activate("1")
         let window = ManagedWindow(
@@ -52,7 +52,6 @@ struct JumpActTests {
     func actsThroughTheSeams() {
         let calls = Calls()
         let core = makeCore(calls)
-        defer { resetAuthorityOverrides() }
         var refused = 0
         core.jumpQuit(Self.window)
         core.jumpHide(Self.window)
@@ -72,7 +71,6 @@ struct JumpActTests {
     func ownAndFinder() {
         let calls = Calls()
         let core = makeCore(calls)
-        defer { resetAuthorityOverrides() }
         let own = JumpActTarget.window(WindowID(9), pid: getpid())
         #expect(core.jumpActRefusal(.quit, on: own) == .quitKiwiDesk)
         #expect(core.jumpActRefusal(.hide, on: own) == .hideKiwiDesk)
@@ -97,7 +95,6 @@ struct JumpActTests {
     @Test("a target with no window, or none to reach, names why")
     func refusals() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
         let hidden = JumpActTarget.hiddenApp(Self.pid)
         #expect(core.jumpActRefusal(.close, on: hidden) == .appHidden)
         #expect(core.jumpActRefusal(.hide, on: hidden) == nil)
@@ -121,7 +118,6 @@ struct JumpActTests {
     @Test("an act lands once the process and its windows agree")
     func landing() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
         let hidden = JumpActTarget.hiddenApp(Self.pid)
         core.eventLoop.processIdentity.runs = { _ in false }
         core.eventLoop.appIsHidden = { _ in true }

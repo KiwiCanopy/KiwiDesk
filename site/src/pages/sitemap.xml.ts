@@ -54,7 +54,7 @@ function urlFor(base: string, lang: Lang, path: string): string {
 
 export const GET: APIRoute = ({ site }) => {
   // No fallback URL here on purpose: `astro.config.mjs` owns the
-  // canonical default (site.md), and a second copy would be
+  // canonical default (site-hosting.md), and a second copy would be
   // unreachable while `site` is set and silently stale the day the
   // domain moves. Let a missing `site` throw, as robots.txt does.
   const base = new URL("/", site).href.replace(/\/$/, "");

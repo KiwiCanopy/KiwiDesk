@@ -10,8 +10,6 @@ import Testing
 /// and never follows a count learned later, the verb files one
 /// entry per count its profile knows, and the gate fires a pinned
 /// entry only at its own count.
-///
-/// `.serialized`: the topology overrides are process-global.
 @MainActor
 @Suite("Desktop binding count pin (#3644)", .serialized)
 struct DesktopBindingCountPinTests {
@@ -58,8 +56,8 @@ struct DesktopBindingCountPinTests {
         )
     }
 
-    private func pinTopology() {
-        NativeSpaces.spacesOverride = [
+    private func pinTopology(_ core: KiwiCore) {
+        core.desktopMemory.topology.pinnedSpaces = [
             NativeSpace(
                 id: 11,
                 displayUUID: "UUID-A",
@@ -67,14 +65,8 @@ struct DesktopBindingCountPinTests {
                 identity: stamp
             )
         ]
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
-        NativeSpaces.activeSpaceIDOverride = 11
-    }
-
-    private func reset() {
-        NativeSpaces.spacesOverride = nil
-        NativeSpaces.mainDisplayUUIDOverride = nil
-        NativeSpaces.activeSpaceIDOverride = nil
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
+        core.desktopMemory.topology.pinnedActiveSpace = 11
     }
 
     @Test("a stored unpinned entry pins to its profile's counts once")
@@ -161,9 +153,8 @@ struct DesktopBindingCountPinTests {
 
     @Test("the verb files one entry per count the profile knows")
     func verbFilesEveryKnownCount() throws {
-        defer { reset() }
-        pinTopology()
         let core = makeCore()
+        pinTopology(core)
         connect(core, 1)
         try core.profiles.save(profile("Desk", counts: [1, 2]))
         core.execute(
@@ -178,9 +169,8 @@ struct DesktopBindingCountPinTests {
 
     @Test("an entry fires only at its own count")
     func gateHoldsTheCount() throws {
-        defer { reset() }
-        pinTopology()
         let core = makeCore()
+        pinTopology(core)
         connect(core, 1)
         let desk = try core.profiles.write(profile("Desk", counts: [1, 2]))
         let binding = DesktopBinding(
@@ -206,9 +196,8 @@ struct DesktopBindingCountPinTests {
 
     @Test("an unpinned entry answers for its profile's counts")
     func unpinnedFollowsUntilPinned() throws {
-        defer { reset() }
-        pinTopology()
         let core = makeCore()
+        pinTopology(core)
         connect(core, 1)
         _ = try core.profiles.write(profile("Desk", counts: [1]))
         let binding = DesktopBinding(profiles: ["Desk"], desktop: 1)
@@ -245,9 +234,8 @@ struct DesktopBindingCountPinTests {
     /// every count it is bound for merged into one row.
     @Test("an other-count refusal names the profile once, by its file")
     func otherCountCensusMerges() throws {
-        defer { reset() }
-        pinTopology()
         let core = makeCore()
+        pinTopology(core)
         connect(core, 1)
         let desk = try core.profiles.write(
             profile("Desk", counts: [2, 3])

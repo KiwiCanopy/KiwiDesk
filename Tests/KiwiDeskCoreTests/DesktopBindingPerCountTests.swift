@@ -8,8 +8,6 @@ import Testing
 /// lists them, the gate picks the one saved for the connected
 /// screens, the verb replaces a same-count entry and adds
 /// another, and every reader follows the list.
-///
-/// `.serialized`: the topology overrides are process-global.
 @MainActor
 @Suite("Desktop binding per screen count (#1436)", .serialized)
 struct DesktopBindingPerCountTests {
@@ -59,8 +57,8 @@ struct DesktopBindingPerCountTests {
         )
     }
 
-    private func pinTopology() {
-        NativeSpaces.spacesOverride = [
+    private func pinTopology(_ core: KiwiCore) {
+        core.desktopMemory.topology.pinnedSpaces = [
             NativeSpace(
                 id: 11,
                 displayUUID: "UUID-A",
@@ -68,14 +66,8 @@ struct DesktopBindingPerCountTests {
                 identity: stamp
             )
         ]
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
-        NativeSpaces.activeSpaceIDOverride = 11
-    }
-
-    private func reset() {
-        NativeSpaces.spacesOverride = nil
-        NativeSpaces.mainDisplayUUIDOverride = nil
-        NativeSpaces.activeSpaceIDOverride = nil
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
+        core.desktopMemory.topology.pinnedActiveSpace = 11
     }
 
     private func bind(_ core: KiwiCore, _ name: String) {
@@ -90,6 +82,7 @@ struct DesktopBindingPerCountTests {
     /// visible.
     private func seeded(screens: Int) throws -> KiwiCore {
         let core = makeCore()
+        pinTopology(core)
         connect(core, screens)
         for profile in [
             profile("Laptop", screens: 1),
@@ -105,8 +98,6 @@ struct DesktopBindingPerCountTests {
 
     @Test("another count adds beside; the same count replaces")
     func verbAddsAndReplaces() throws {
-        defer { reset() }
-        pinTopology()
         let core = try seeded(screens: 1)
         bind(core, "Laptop")
         bind(core, "Dual")
@@ -132,8 +123,6 @@ struct DesktopBindingPerCountTests {
     /// load it.
     @Test("the gate picks the profile saved for the connected count")
     func gatePicksTheFit() throws {
-        defer { reset() }
-        pinTopology()
         let core = try seeded(screens: 1)
         bind(core, "Dual")
         bind(core, "Laptop")
@@ -156,8 +145,6 @@ struct DesktopBindingPerCountTests {
     /// and the narrative lists the names.
     @Test("a list with no fit stands aside naming every entry")
     func noFitStandsAside() throws {
-        defer { reset() }
-        pinTopology()
         let core = try seeded(screens: 3)
         bind(core, "Laptop")
         bind(core, "Dual")
@@ -188,8 +175,6 @@ struct DesktopBindingPerCountTests {
     /// door's stand-down, the verdict and in-effect agree.
     @Test("the gate prefers the live profile among fitting entries")
     func gatePrefersTheLiveProfile() throws {
-        defer { reset() }
-        pinTopology()
         let core = try seeded(screens: 1)
         core.desktopBindings[.identity(stamp)] = DesktopBinding(
             entries: [
@@ -217,8 +202,6 @@ struct DesktopBindingPerCountTests {
     /// screens are unknown waits.
     @Test("a missing list and an unknown display reading")
     func unreadableAndWaiting() throws {
-        defer { reset() }
-        pinTopology()
         let core = try seeded(screens: 1)
         let ghosts = DesktopBinding(
             profiles: ["Gone", "Also gone"],
@@ -246,8 +229,6 @@ struct DesktopBindingPerCountTests {
     /// never a listed one that stands aside.
     @Test("in-effect and the verdict name the picked entry")
     func readersFollowThePick() throws {
-        defer { reset() }
-        pinTopology()
         let core = try seeded(screens: 1)
         bind(core, "Dual")
         bind(core, "Laptop")
@@ -255,7 +236,7 @@ struct DesktopBindingPerCountTests {
         #expect(!core.isProfileInEffect("Dual"))
         let verdict = core.profileVerdict(
             activeBinding: core.mainDesktopBinding(
-                in: NativeSpaces.desktopSnapshot()
+                in: core.desktopMemory.topology.desktopSnapshot()
             )
         )
         // "Other", loaded, holds these screens (#1609).
@@ -270,8 +251,6 @@ struct DesktopBindingPerCountTests {
     /// sidecar, leaving the other entries as they are.
     @Test("a rename follows into the list")
     func renameFollowsTheList() throws {
-        defer { reset() }
-        pinTopology()
         let core = try seeded(screens: 1)
         bind(core, "Laptop")
         bind(core, "Dual")
@@ -326,8 +305,6 @@ struct DesktopBindingPerCountTests {
     /// reads nor logs.
     @Test("the live profile is not re-read at the binding door")
     func liveProfileIsNotReread() throws {
-        defer { reset() }
-        pinTopology()
         let core = try seeded(screens: 1)
         bind(core, "Laptop")
         #expect(core.profiles.currentName == "Laptop")
@@ -337,7 +314,7 @@ struct DesktopBindingPerCountTests {
         )
         var log: [String] = []
         core.onLog = { log.append($0) }
-        let live = NativeSpaces.desktopSnapshot
+        let live = core.desktopMemory.topology.desktopSnapshot
         core.applyDesktopBinding(in: live(), cause: .event)
         #expect(core.profiles.currentName == "Laptop")
         #expect(!log.contains { $0.contains("no longer exist") })

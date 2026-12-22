@@ -4,18 +4,26 @@ import KiwiDeskCore
 /// recorded in `settingsRoot`'s `didSet`. A page change records
 /// nothing: it swaps at once.
 extension SettingsModel {
-    /// A Home card opening its page, remembered so Back returns focus
-    /// to the card.
-    func openFromCard(_ destination: SettingsDestination) {
-        nav.homeReturnFocus = destination
+    /// Opens a page: the sidebar's row, a link, a landing. Every
+    /// page is Advanced's (#2737), so a navigation shows it, and
+    /// the root is shown, not stored. A page the edit target hides
+    /// is refused (#18).
+    func navigate(to destination: SettingsDestination) {
+        guard
+            destination.isReachable(
+                editingStoredProfile: editingStoredProfile
+            )
+        else { return }
         self.destination = destination
+        settingsRoot = .advanced
     }
 
-    /// Owes the root the switch lands on its cards' flight: Home's
-    /// grid, or Simple's sections (#2777). Called after the
-    /// destination, so a link from Simple landing on a page owes none.
+    /// Owes Simple its sections' flight when a switch lands on it
+    /// (#2777); Advanced's pages swap at once.
     func recordConverge(from old: SettingsRoot) {
-        guard settingsRoot != old, destination == nil else { return }
+        guard settingsRoot != old, settingsRoot == .simple else {
+            return
+        }
         nav.convergePending = true
     }
 }

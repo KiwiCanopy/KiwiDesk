@@ -22,7 +22,7 @@ extension JumpModel {
         case .windows, .view: return room.fieldWidth
         case .shortcuts:
             return ShortcutsColumnPlan.width(
-                columns: shortcutCount ?? 1,
+                columns: shortcuts?.count ?? 1,
                 inset: JumpShortcutsView.kiwiHubInset,
                 gap: ShortcutsSheetView.columnGap
             )
@@ -34,6 +34,6 @@ extension JumpModel {
     /// screen (#3570 ▸ Ruling 4) and the grid's header column
     /// (#3602), the field row's before it loads.
     var desktopsContentWidth: CGFloat {
-        desktops?.geometry.preferred ?? room.fieldWidth
+        desktops?.state.geometry.preferred ?? room.fieldWidth
     }
 }

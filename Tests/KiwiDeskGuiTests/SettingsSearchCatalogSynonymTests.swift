@@ -84,6 +84,18 @@ struct SettingsSearchCatalogSynonymTests {
                 "waiting-pins",
                 "the card's retired title, \"disconnected\" (#3688)"
             ),
+            SettingsCatalog.general.tour.id: (
+                "tour",
+                "a door at General's foot, below every row (#4152)"
+            ),
+            SettingsCatalog.general.whatsNew.id: (
+                "whats-new",
+                "likewise, the release notes' door"
+            ),
+            SettingsCatalog.general.about.id: (
+                "about",
+                "likewise, About and the version beside it"
+            ),
         ]
     }
 
@@ -160,7 +172,7 @@ struct SettingsSearchCatalogSynonymTests {
         let anchor = SettingsCatalog.macChecklist.guideLink.id
         let hits = SettingsSearch.results(
             query: "help",
-            context: SettingsSearchContext()
+            context: SettingsSearchContext(reach: .noDesktops)
         ).settings
         #expect(
             hits.contains { $0.anchor.anchor == anchor },
@@ -179,9 +191,33 @@ struct SettingsSearchCatalogSynonymTests {
         let anchor = SettingsCatalog.general.generalAdvanced.control.id
         let hits = SettingsSearch.results(
             query: "advanced",
-            context: SettingsSearchContext()
+            context: SettingsSearchContext(reach: .noDesktops)
         ).settings
         #expect(hits.contains { $0.anchor.anchor == anchor })
+    }
+
+    /// The support strip sits at General's foot now that Home is
+    /// gone, so its doors answer the words a user arrives with
+    /// (#4152, `ui-designer`).
+    @Test(
+        "tour, release notes and version find the strip's links",
+        arguments: [
+            ("tutorial", SettingsCatalog.general.tour.id),
+            ("release notes", SettingsCatalog.general.whatsNew.id),
+            ("version", SettingsCatalog.general.about.id),
+        ]
+    )
+    func stripWordsFindTheirLinks(word: String, anchor: String) {
+        pinEnglish()
+        defer { reset() }
+        let hits = SettingsSearch.results(
+            query: word,
+            context: SettingsSearchContext(reach: .noDesktops)
+        ).settings
+        #expect(
+            hits.contains { $0.anchor.anchor == anchor },
+            Comment(rawValue: word)
+        )
     }
 
     /// The footer's "Report a problem" has no search entry, so the
@@ -191,14 +227,14 @@ struct SettingsSearchCatalogSynonymTests {
         pinEnglish()
         defer { reset() }
         let row = try #require(
-            SettingsSearchIndex.rows().first {
+            SettingsSearchIndex.rows(.noDesktops).first {
                 $0.key == .general(.advancedExportLog)
             }
         )
         for word in ["report", "bug", "problem", "issue", "feedback"] {
             let hits = SettingsSearch.results(
                 query: word,
-                context: SettingsSearchContext()
+                context: SettingsSearchContext(reach: .noDesktops)
             ).settings
             #expect(
                 hits.contains { $0.anchor == row.anchor },

@@ -61,7 +61,7 @@ private let bridgeClasses: [String: AnyClass] = [
 /// Desktop — eagerly from the switch handler's one snapshot, and
 /// again from the settle. Multi-membership is not available
 /// (`AddWindowsToSpaces` performs and applies nothing on macOS
-/// 26.6.2, os-private-apis.md), so the move IS the state and
+/// 26.6.2, os-private-apis-bridge.md), so the move IS the state and
 /// there is no ledger to reconcile.
 ///
 /// The #888 fixture: Desktops 1–2 on the main display `UUID-A`
@@ -86,16 +86,16 @@ struct StickyReachCarryTests {
 
     private func makeCore(bridge: Bool = true) -> KiwiCore {
         Bridge.reset()
-        NativeSpaces.spacesOverride = authorityTopology(
-            mainCurrent: 10,
-            secondaryCurrent: 20
-        )
-        NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         WMBridge.classResolverOverride = { name in
             bridge ? bridgeClasses[name] : nil
         }
         let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
+            mainCurrent: 10,
+            secondaryCurrent: 20
+        )
+        core.desktopMemory.topology.pinnedActiveSpace = 10
+        pinTwoDisplays(core)
         core.desktopMemory.readActiveSpaceIsUser = { true }
         connectAuthority(
             core,
@@ -129,7 +129,6 @@ struct StickyReachCarryTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     @Test("a switch carries every enabled sticky window, per screen")
@@ -137,7 +136,7 @@ struct StickyReachCarryTests {
         let core = makeCore()
         defer { teardown() }
         // Main swipes Desktop 1 → 2.
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 11,
             secondaryCurrent: 20
         )
@@ -162,7 +161,7 @@ struct StickyReachCarryTests {
         // to B's arriving Desktop, while the 📌 window homed on A
         // stays with A's current.
         core.state.workspaces.activate(SpaceID("5"))
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 21
         )
@@ -176,7 +175,7 @@ struct StickyReachCarryTests {
     func settleCarriesAgain() {
         let core = makeCore()
         defer { teardown() }
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 11,
             secondaryCurrent: 20
         )
@@ -193,7 +192,7 @@ struct StickyReachCarryTests {
         let core = makeCore()
         defer { teardown() }
         // B swipes Desktop 3 → 4; A stays on Desktop 1.
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 21
         )
@@ -214,7 +213,7 @@ struct StickyReachCarryTests {
         // Desktop while the retile draws the window on A.
         core.state.workspaces.activate(SpaceID("5"))
         core.desktopMemory.virtualSpaces[.number(2)] = SpaceID("1")
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 11,
             secondaryCurrent: 20
         )

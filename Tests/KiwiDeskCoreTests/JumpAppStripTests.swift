@@ -11,12 +11,12 @@ import Testing
 @MainActor
 struct JumpAppStripTests {
     private func makeCore(apps: [RunningApp] = []) -> KiwiCore {
-        NativeSpaces.spacesOverride = authorityTopology(
+        let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        pinTwoDisplays()
-        let core = makeTestCore()
+        pinTwoDisplays(core)
         core.eventLoop.runningApplications = { apps }
         core.state.workspaces.ensureSpace(SpaceID("1"))
         core.state.workspaces.activate("1")
@@ -57,7 +57,6 @@ struct JumpAppStripTests {
     @Test("an app's activation outranks an older window focus")
     func activationOrders() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
         track(core, 1, pid: 900_001)
         track(core, 2, pid: 900_002)
         core.state.stampFocusRecency(WindowID(1))
@@ -70,7 +69,6 @@ struct JumpAppStripTests {
     @Test("a window's focus counts for its app")
     func windowFocusOrders() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
         track(core, 1, pid: 900_001)
         track(core, 2, pid: 900_002)
         core.state.stampAppRecency(900_001)
@@ -84,7 +82,6 @@ struct JumpAppStripTests {
     @Test("an activated app with no row has no tile")
     func emptyAppIsLeftOut() {
         let core = makeCore(apps: [app(900_003)])
-        defer { resetAuthorityOverrides() }
         track(core, 1, pid: 900_001)
         core.state.stampFocusRecency(WindowID(1))
         core.state.stampAppRecency(900_003)
@@ -94,7 +91,6 @@ struct JumpAppStripTests {
     @Test("an app's exit ends its stamp")
     func exitEndsTheStamp() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
         core.state.stampAppRecency(900_004)
         #expect(core.state.appRecency[900_004] != nil)
         core.state.apply(.appTerminated(pid: 900_004))
@@ -104,7 +100,6 @@ struct JumpAppStripTests {
     @Test("the snapshot names the listed window focused last")
     func lastUsedIsNewestStamp() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
         track(core, 1, pid: 900_001)
         track(core, 2, pid: 900_002)
         #expect(core.jumpSnapshot().lastUsed == nil)
@@ -117,7 +112,6 @@ struct JumpAppStripTests {
     @Test("an unnamed process is no identity")
     func unnamedPidIsNotStamped() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
         core.state.stampAppRecency(-1)
         #expect(core.state.appRecency.isEmpty)
     }
@@ -127,7 +121,6 @@ struct JumpAppStripTests {
     @Test("an activation report stamps its app")
     func activationIsWired() {
         let core = makeCore()
-        defer { resetAuthorityOverrides() }
         track(core, 1, pid: 900_001)
         track(core, 2, pid: 900_002)
         core.state.stampFocusRecency(WindowID(2))

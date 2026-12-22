@@ -82,14 +82,13 @@ struct SettingsInputSourceSeamTests {
     }
 
     /// The other half: a seam nothing consults is not a seam. If
-    /// a future edit drops the gate from both focus statements,
-    /// the needle above still passes — the seam would simply sit
-    /// there unread.
-    @Test("both focus statements consult the recorded source")
+    /// a future edit drops the gate from the focus statement, the
+    /// needle above still passes — the seam would simply sit there
+    /// unread. Home's return restore retired with Home (#4152).
+    @Test("the focus statement consults the recorded source")
     func bothStatementsConsultTheSeam() throws {
         let expected = [
-            "SettingsView.swift": "the arrival raise",
-            "HomeScreen.swift": "the return restore",
+            "SettingsView.swift": "the arrival raise"
         ]
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk/Settings")

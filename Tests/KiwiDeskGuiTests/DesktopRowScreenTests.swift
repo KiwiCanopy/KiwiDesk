@@ -9,8 +9,6 @@ import Testing
 /// is named by the topology, a dormant one by what its record
 /// remembers, and the model hands the view the topology's half
 /// from the same snapshot as the keys.
-///
-/// `.serialized`: the topology overrides are process-global.
 @MainActor
 @Suite("Desktop row screen line (#1438)", .serialized)
 struct DesktopRowScreenTests {
@@ -94,14 +92,15 @@ struct DesktopRowScreenTests {
     /// view is handed a name for every present Desktop.
     @Test("the refresh names each present Desktop's screen")
     func refreshNamesTheScreens() {
-        defer {
-            NativeSpaces.spacesOverride = nil
-            NativeSpaces.mainDisplayUUIDOverride = nil
-            NativeSpaces.activeSpaceIDOverride = nil
-            NativeSpaces.displayUUIDOverride = nil
-        }
         let stamp = DesktopIdentity(raw: "STAMP-A")
-        NativeSpaces.spacesOverride = [
+        let core = makeTestCore(
+            configDirectory:
+                testTemporaryDirectory
+                .appendingPathComponent(
+                    "kiwi-row-screen-\(UUID().uuidString)"
+                )
+        )
+        core.desktopMemory.topology.pinnedSpaces = [
             NativeSpace(
                 id: 10,
                 displayUUID: "UUID-A",
@@ -109,18 +108,10 @@ struct DesktopRowScreenTests {
                 identity: stamp
             )
         ]
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
-        NativeSpaces.activeSpaceIDOverride = 10
-        NativeSpaces.displayUUIDOverride = { _ in "UUID-A" }
-        let model = makeTestModel(
-            core: makeTestCore(
-                configDirectory:
-                    testTemporaryDirectory
-                    .appendingPathComponent(
-                        "kiwi-row-screen-\(UUID().uuidString)"
-                    )
-            )
-        )
+        core.desktopMemory.topology.pinnedActiveSpace = 10
+        core.desktopMemory.readDisplayUUID = { _ in "UUID-A" }
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
+        let model = makeTestModel(core: core)
         model.core.state.workspaces.upsertDisplay(
             Display(
                 id: DisplayID(1),

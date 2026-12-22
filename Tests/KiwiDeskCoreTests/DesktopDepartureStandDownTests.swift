@@ -8,22 +8,21 @@ import Testing
 /// own recorded departure — is not a close, so the raise of the
 /// fold's successor pick stands down and macOS picks the focus
 /// on the Desktop it shows. Driven through `handle`; the decision
-/// line is the observable. Serialized: the topology override is
-/// process-global.
+/// line is the observable.
 @Suite("Close-return stand-down: left with the Desktop (#1345)", .serialized)
 @MainActor
 struct DesktopDepartureStandDownTests {
     private func makeCore() -> KiwiCore {
-        NativeSpaces.spacesOverride = authorityTopology(
-            mainCurrent: 10,
-            secondaryCurrent: 20
-        )
         let core = makeTestCore(
             configDirectory:
                 testTemporaryDirectory
                 .appendingPathComponent(
                     "kiwi-departure-\(UUID().uuidString)"
                 )
+        )
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
+            mainCurrent: 10,
+            secondaryCurrent: 20
         )
         for raw: UInt32 in [1, 2] {
             core.state.apply(
@@ -43,7 +42,6 @@ struct DesktopDepartureStandDownTests {
     @Test("Vanished and unrecorded is a departure; a verb's or a close is not")
     func departurePredicate() {
         let core = makeCore()
-        defer { NativeSpaces.spacesOverride = nil }
         let id = WindowID(1)
         let gone = KiwiEvent.windowDestroyed(id, wasMinimized: false)
         #expect(core.departedWithDesktop(gone, reason: .vanished))
@@ -69,7 +67,6 @@ struct DesktopDepartureStandDownTests {
     @Test("A stale departure record no longer claims the vanish")
     func staleRecordExpires() {
         let core = makeCore()
-        defer { NativeSpaces.spacesOverride = nil }
         let id = WindowID(1)
         let gone = KiwiEvent.windowDestroyed(id, wasMinimized: false)
         let now = Date()
@@ -89,7 +86,6 @@ struct DesktopDepartureStandDownTests {
     @Test("A move onto the shown Desktop records no departure")
     func shownTargetRecordsNothing() {
         let core = makeCore()
-        defer { NativeSpaces.spacesOverride = nil }
         let id = WindowID(1)
         let gone = KiwiEvent.windowDestroyed(id, wasMinimized: false)
         core.recordDesktopMoveDeparture(id, targetIsCurrent: true)
@@ -99,7 +95,6 @@ struct DesktopDepartureStandDownTests {
     @Test("The predicate's departure arm stands the raise down")
     func predicateArm() {
         let core = makeCore()
-        defer { NativeSpaces.spacesOverride = nil }
         let destroy = KiwiEvent.windowDestroyed(
             WindowID(1),
             wasMinimized: false
@@ -126,7 +121,6 @@ struct DesktopDepartureStandDownTests {
     @Test("A swipe's removal of the focused window stands the raise down")
     func swipeRemovalStandsDown() {
         let core = makeCore()
-        defer { NativeSpaces.spacesOverride = nil }
         core.desktopMemory.readWindowSpace = { _ in .hosted(11) }
         var log: [String] = []
         core.onLog = { log.append($0) }
@@ -141,7 +135,6 @@ struct DesktopDepartureStandDownTests {
     @Test("A move verb's recorded departure keeps the raise")
     func recordedDepartureKeepsTheRaise() {
         let core = makeCore()
-        defer { NativeSpaces.spacesOverride = nil }
         core.desktopMemory.readWindowSpace = { _ in .hosted(11) }
         core.recordDesktopMoveDeparture(WindowID(1), targetIsCurrent: false)
         var log: [String] = []
@@ -157,7 +150,6 @@ struct DesktopDepartureStandDownTests {
     @Test("A verb's move of a window beside the anchor keeps the focus")
     func moveBesideTheAnchorStandsDown() {
         let core = makeCore()
-        defer { NativeSpaces.spacesOverride = nil }
         core.desktopMemory.readWindowSpace = { _ in .hosted(11) }
         let traveler = WindowID(3)
         core.state.workspaces.ensureSpace(SpaceID("2"))
@@ -188,7 +180,6 @@ struct DesktopDepartureStandDownTests {
     @Test("A burst's second window owes the raise it inherited")
     func burstInheritsTheRaise() {
         let core = makeCore()
-        defer { NativeSpaces.spacesOverride = nil }
         core.desktopMemory.readWindowSpace = { _ in .hosted(11) }
         core.state.apply(
             .windowCreated(
@@ -218,7 +209,6 @@ struct DesktopDepartureStandDownTests {
     @Test("A genuine close keeps the raise")
     func closeKeepsTheRaise() {
         let core = makeCore()
-        defer { NativeSpaces.spacesOverride = nil }
         core.desktopMemory.readWindowSpace = { _ in .gone }
         var log: [String] = []
         core.onLog = { log.append($0) }

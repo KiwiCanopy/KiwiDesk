@@ -37,7 +37,7 @@ struct StartupSweepWiringTests {
 
     /// The link `StartupSweepTests` and `StartupWarmupSkipTests`
     /// each name as the one they cannot reach, carried as prose
-    /// in accessibility.md until now. It stopped being merely
+    /// in accessibility-boot-scan.md until now. It stopped being merely
     /// unpinned when #836 made a second promise rest on it: the
     /// boot's window-rule write no longer reconciles every app,
     /// on the stated ground that the sweep does the same two

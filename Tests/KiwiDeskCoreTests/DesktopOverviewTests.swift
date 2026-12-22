@@ -18,13 +18,13 @@ struct DesktopOverviewTests {
     init() { savedMainID = PositionalDisplays.mainIDOverride }
 
     private func makeCore() -> KiwiCore {
-        NativeSpaces.spacesOverride = authorityTopology(
+        PositionalDisplays.mainIDOverride = { DisplayID(1) }
+        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        pinTwoDisplays()
-        PositionalDisplays.mainIDOverride = { DisplayID(1) }
-        let core = makeAuthorityCore()
+        pinTwoDisplays(core)
         connectAuthority(
             core,
             [
@@ -49,7 +49,6 @@ struct DesktopOverviewTests {
     }
 
     private func reset() {
-        resetAuthorityOverrides()
         PositionalDisplays.mainIDOverride = savedMainID
     }
 

@@ -7,15 +7,17 @@ import Testing
 /// The set lands as the WindowServer's reads measured it: the target
 /// is shown before the eager departure's fold reads the topology.
 private final class ShowingSetCurrentSpace: NSObject {
+    /// The core whose topology the switch shows (#4171): as safe as
+    /// the process-global resolver it rides on, and cleared with it.
+    nonisolated(unsafe) static weak var core: KiwiCore?
+
     @objc(initWithDisplayIdentifier:spaceID:)
     init(displayIdentifier: String, spaceID: UInt64) {}
 
     @objc func performWithWMBridgeDelegate() {
         MainActor.assumeIsolated {
-            NativeSpaces.spacesOverride = authorityTopology(
-                mainCurrent: 10,
-                secondaryCurrent: 21
-            )
+            Self.core?.desktopMemory.topology.pinnedSpaces =
+                authorityTopology(mainCurrent: 10, secondaryCurrent: 21)
         }
     }
 }
@@ -40,18 +42,19 @@ struct DesktopFollowAcrossScreensTests {
 
     private func makeCore() throws -> (KiwiCore, CGRect) {
         DesktopVerbBridge.reset()
-        NativeSpaces.spacesOverride = authorityTopology(
-            mainCurrent: 10,
-            secondaryCurrent: 20
-        )
-        NativeSpaces.activeSpaceIDOverride = 10
-        pinTwoDisplays()
         WMBridge.classResolverOverride = {
             $0 == "ManagedDisplaySetCurrentSpaceOperation"
                 ? ShowingSetCurrentSpace.self
                 : desktopVerbBridgeClasses[$0]
         }
         let core = makeTestCore()
+        ShowingSetCurrentSpace.core = core
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
+            mainCurrent: 10,
+            secondaryCurrent: 20
+        )
+        core.desktopMemory.topology.pinnedActiveSpace = 10
+        pinTwoDisplays(core)
         let screen = try #require(ScreenList.all.first)
         let shown = try #require(screen.kiwiDisplayID)
         core.state.workspaces.upsertDisplay(
@@ -73,7 +76,7 @@ struct DesktopFollowAcrossScreensTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
+        ShowingSetCurrentSpace.core = nil
     }
 
     private func arrive(_ core: KiwiCore) {

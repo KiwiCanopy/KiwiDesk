@@ -6,16 +6,16 @@ import Testing
 /// The away ledger (#1146): written on a compositor-confirmed
 /// `vanished`, ended by the return, a census that no longer
 /// hosts the id (the corrective `closed`), the app's exit and
-/// the #634 reset. Process-global overrides, so serialized.
+/// the #634 reset.
 @MainActor
 @Suite("The away ledger", .serialized)
 struct AwayLedgerTests {
     private func makeCore() -> KiwiCore {
-        NativeSpaces.spacesOverride = [
+        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(1, display: "UUID-A", current: true),
             authoritySpace(4, display: "UUID-A"),
         ]
-        let core = makeAuthorityCore()
         core.desktopMemory.readWindowSpace = { _ in .hosted(4) }
         core.state.workspaces.ensureSpace("1")
         core.state.workspaces.activate("1")
@@ -48,7 +48,6 @@ struct AwayLedgerTests {
 
     @Test("a vanish files the window with the facts the fold erased")
     func vanishRecords() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.eventLoop.onEvent(.windowCreated(window(7)))
         core.eventLoop.onEvent(
@@ -65,7 +64,6 @@ struct AwayLedgerTests {
 
     @Test("a close files nothing")
     func closeRecordsNothing() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.desktopMemory.readWindowSpace = { _ in .gone }
         core.eventLoop.onEvent(.windowCreated(window(7)))
@@ -77,7 +75,6 @@ struct AwayLedgerTests {
 
     @Test("a minimize and a transient overlay file nothing")
     func minimizeAndOverlayRecordNothing() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.eventLoop.onEvent(.windowCreated(window(7)))
         core.eventLoop.onEvent(
@@ -94,7 +91,6 @@ struct AwayLedgerTests {
 
     @Test("the return ends the entry")
     func returnClears() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.eventLoop.onEvent(.windowCreated(window(7)))
         core.eventLoop.onEvent(
@@ -109,7 +105,6 @@ struct AwayLedgerTests {
         "a census that no longer hosts the id prunes and reports closed once"
     )
     func pruneReportsClosed() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.eventLoop.onEvent(.windowCreated(window(7)))
         core.eventLoop.onEvent(.windowCreated(window(8)))
@@ -140,7 +135,6 @@ struct AwayLedgerTests {
 
     @Test("no census leaves the ledger as it is and disarms the task")
     func noCensusIsNoVerdict() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.eventLoop.onEvent(.windowCreated(window(7)))
         core.eventLoop.onEvent(
@@ -155,7 +149,6 @@ struct AwayLedgerTests {
         "a census updates parked, and a prune retires the focus memory"
     )
     func refreshUpdatesParkedAndRetiresFocus() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.eventLoop.onEvent(.windowCreated(window(7)))
         core.eventLoop.onEvent(.windowCreated(window(8)))
@@ -187,7 +180,6 @@ struct AwayLedgerTests {
 
     @Test("a prune retires both arrival debts naming the window")
     func pruneRetiresDebts() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.eventLoop.onEvent(.windowCreated(window(7)))
         core.eventLoop.onEvent(.windowCreated(window(8)))
@@ -207,7 +199,6 @@ struct AwayLedgerTests {
 
     @Test("an exiting app's away windows retire their debts")
     func exitRetiresDebts() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.eventLoop.onEvent(.windowCreated(window(7)))
         core.eventLoop.onEvent(
@@ -223,7 +214,6 @@ struct AwayLedgerTests {
 
     @Test("the app's exit and the arrangement reset drop the entries")
     func exitAndResetDrop() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.eventLoop.onEvent(.windowCreated(window(7, pid: 100)))
         core.eventLoop.onEvent(.windowCreated(window(9, pid: 200)))
@@ -241,7 +231,6 @@ struct AwayLedgerTests {
 
     @Test("a re-key moves the entry to the new id")
     func rekeyFollows() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.eventLoop.onEvent(.windowCreated(window(7)))
         core.eventLoop.onEvent(
@@ -254,7 +243,6 @@ struct AwayLedgerTests {
 
     @Test("away members merge into a row by the rank they left at")
     func membersMergeByRank() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         for id: UInt32 in [1, 2, 3] {
             core.eventLoop.onEvent(.windowCreated(window(id)))
