@@ -18,13 +18,10 @@ extension KiwiCore {
     ///   chased — the sidecar merely lags one save. A throw
     ///   from here always means the rename itself failed.
     /// - In a hybrid config (sidecar + foreign Lua) the
-    ///   reload re-registers init.lua's own binding lines,
+    ///   next reload re-registers init.lua's own binding lines,
     ///   which stay the user's to update — init.lua is never
     ///   touched.
-    /// - The save triggers `loadConfig()`, which tears down
-    ///   the Lua VM synchronously; a future Lua-exposed
-    ///   rename verb must defer it the way `reload_config`
-    ///   does.
+    /// - It never reloads the config, so the Lua VM outlives it.
     public func renameProfile(
         from old: String,
         to new: String

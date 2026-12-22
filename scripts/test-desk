@@ -3,7 +3,7 @@
 # in Tests/KiwiDeskCoreTests/TestDesk, never on ~/.config/KiwiDesk.
 #
 # Usage: scripts/test-desk up <bundle.app> [--root <dir>]
-#        scripts/test-desk windows <n>     open n TextEdit windows
+#        scripts/test-desk windows <n>     open n subject windows
 #        scripts/test-desk cli <args…>     the CLI, on the test desk
 #        scripts/test-desk down
 #        scripts/test-desk regen           rewrite the fixture
@@ -16,10 +16,12 @@
 # the CLI of the KiwiDesk running on the root, a bundle swapped in
 # mid-run too (#4173), else the one `up` opened. `down` quits
 # every KiwiDesk on the test root, a bundle swapped in mid-run too
-# (#4029), closes the TextEdit windows `windows` created and no other
-# (#3883), deletes the root and the defaults suite, and reopens the
-# KiwiDesk that was running, failing when it does not start. Run
-# `down` before the next `up`; one desk at a time.
+# (#4029), and every subject `windows` started from it (#4203),
+# deletes the root and the defaults suite, and reopens the KiwiDesk
+# that was running, failing when it does not start. `windows` opens
+# only the desk's own subject app, built under the root by
+# scripts/desk-subject, never one of the owner's apps. Run `down`
+# before the next `up`; one desk at a time.
 set -uo pipefail
 # An exported KIWIDESK_HOME would reach the owner's reopened KiwiDesk
 # through `open` (#4029); the desk's own calls set it per command.
@@ -30,6 +32,8 @@ FIXTURE="$HERE/Tests/KiwiDeskCoreTests/TestDesk"
 SUITE="com.kiwicanopy.kiwidesk.testdesk"
 LABEL="org.kiwidesk.KiwiDesk"
 POINTER="${TMPDIR:-/tmp}/kiwidesk-test-desk.root"
+SUBJECT="KDSubject.app"
+SUBJECT_ID="org.kiwidesk.test-desk-subject"
 
 die() { echo "test-desk: $*" >&2; exit 1; }
 
@@ -73,7 +77,7 @@ stop() {  # TERM what `$1 $2` lists and wait for it to go
         [ -z "$("$1" "$2")" ] && return 0
         sleep 0.2
     done
-    die "a KiwiDesk at $2 did not exit (a modal sheet?)"
+    die "what $1 lists at $2 did not exit (a modal sheet?)"
 }
 
 desk_bundle() {  # the bundle running on the desk, else the one `up` opened
@@ -100,78 +104,45 @@ seed_defaults() {  # $1 = bundle: skip the tour and What's New
     defaults write "$SUITE" updates.lastRunVersion -string "$version"
 }
 
-textedit_ids() {  # every TextEdit window id, one per line
-    pgrep -xq TextEdit || return 0
-    osascript -e 'tell application "TextEdit" to get id of every window' \
-        2>/dev/null | tr -d ' ' | tr ',' '\n' | grep .
-}
-
-te_count() {  # TextEdit's window count; fails when it cannot say
-    osascript -e 'tell application "TextEdit" to count windows' \
-        2>/dev/null | grep -x '[0-9][0-9]*'
-}
-
-# #3883: only ids the desk made are ever closed. A launch keeps its
-# state restoration: one that ignored it would save an empty state
-# over the owner's at quit, dropping their unsaved documents.
-launch_textedit() {
-    pgrep -xq TextEdit && return 0
-    echo textedit.started=1 >> "$(root_dir)/state"
-    open -a TextEdit
-    for _ in $(seq 50); do pgrep -xq TextEdit && break; sleep 0.2; done
-    # Restored documents arrive over a second or two: wait until the
-    # id list holds still, so none is mistaken for a new document.
-    local last="-" now same=0
-    for _ in $(seq 40); do
-        sleep 0.5
-        te_count >/dev/null || continue
-        now=$(textedit_ids | tr '\n' ' ')
-        if [ "$now" = "$last" ]; then
-            same=$((same + 1)); [ "$same" -ge 3 ] && break
-        else
-            same=0; last=$now
-        fi
-    done
-    # TextEdit's own blank launch document is the desk's: untitled and
-    # unmodified, so closing it loses nothing.
-    local id
-    for id in $(textedit_ids); do
-        [ "$(is_blank "$id")" = true ] \
-            && echo "textedit.created=$id" >> "$(root_dir)/state"
+subjects() {  # pids of a subject started from root $1's bundle
+    local pid cmd dir
+    for pid in $(pgrep -U "$(id -u)" -f "$SUBJECT/Contents/MacOS/"); do
+        cmd=$(ps -o command= -p "$pid")
+        # As resolved, or as typed before /private was resolved.
+        for dir in "$1" "${1#/private}"; do
+            case "$cmd" in
+            "$dir/$SUBJECT/Contents/MacOS/"*) echo "$pid"; break ;;
+            esac
+        done
     done
 }
 
-is_blank() {  # "true" when window $1's document is untitled, unedited
-    osascript - "$1" <<'EOF' 2>/dev/null
-on run argv
-    tell application "TextEdit"
-        set d to document of window id ((item 1 of argv) as integer)
-        return (modified of d is false) and (path of d is missing value)
-    end tell
-end run
-EOF
+reap_subjects() {  # stop root $1's subjects; never dies, so `down`
+    local pid      # always reaches the owner's reopen
+    for pid in $(subjects "$1"); do kill -TERM "$pid"; done
+    for _ in $(seq 50); do
+        [ -z "$(subjects "$1")" ] && return 0
+        sleep 0.2
+    done
+    for pid in $(subjects "$1"); do kill -KILL "$pid"; done
+    sleep 1
+    [ -z "$(subjects "$1")" ] && return 0
+    echo "test-desk: subjects still running:" \
+        "$(subjects "$1" | tr '\n' ' ')" >&2
+    return 1
 }
 
-# A new window counts only while blank, so a late restore or the
-# owner's own window is never taken for it.
-new_textedit_id() {  # make one document, print its window's id
-    osascript <<'EOF' 2>/dev/null
-tell application "TextEdit"
-    set oldIds to id of every window
-    make new document
-    repeat 20 times
-        repeat with w in windows
-            if oldIds does not contain (id of w) then
-                set d to document of w
-                if modified of d is false and path of d is missing value
-                    return id of w
-                end if
-            end if
-        end repeat
-        delay 0.1
-    end repeat
-end tell
-EOF
+untracked() {  # of window ids $@, those the desk's get_state lacks
+    local state
+    state=$(desk_cli get_state 2>/dev/null) || { echo "$@"; return; }
+    python3 -c '
+import json, sys
+try:
+    have = {int(w["id"]) for w in json.loads(sys.argv[1])["windows"]}
+except (ValueError, KeyError, TypeError):
+    have = set()
+print(" ".join(i for i in sys.argv[2:] if int(i) not in have))
+' "$state" "$@"
 }
 
 case "${1:-}" in
@@ -206,20 +177,31 @@ up)
     echo "CLI: scripts/test-desk cli <command>, or KIWIDESK_HOME=$ROOT"
     ;;
 windows)
-    [ -n "$(root_dir)" ] || die "no test desk is up"
+    ROOT="$(root_dir)"
+    [ -n "$ROOT" ] || die "no test desk is up"
     n=${2:?count}
-    launch_textedit
-    osascript -e 'tell application "TextEdit" to activate' >/dev/null
-    sleep 1
-    # Counted by the ids made here, never by the window total.
-    made=0
-    for _ in $(seq "$n"); do
-        id=$(new_textedit_id)
-        [ -n "$id" ] || die "TextEdit made no window"
-        echo "textedit.created=$id" >> "$(root_dir)/state"
-        made=$((made + 1))
+    [[ "$n" =~ ^[1-9][0-9]*$ ]] || die "count must be a positive number"
+    "$HERE/scripts/desk-subject" "$ROOT/$SUBJECT" "$SUBJECT_ID" || exit 1
+    mkdir -p "$ROOT/subject"
+    report="$ROOT/subject/$$-$RANDOM"
+    open -n -a "$ROOT/$SUBJECT" --args --windows "$n" --report "$report"
+    for _ in $(seq 50); do [ -f "$report" ] && break; sleep 0.2; done
+    [ -f "$report" ] || die "the subject reported no window"
+    ids=$(grep -x '[0-9][0-9]*' "$report" | tr '\n' ' ')
+    # A record for the reader; `down` stops subjects by path.
+    for id in $ids; do echo "subject.window=$id" >> "$ROOT/state"; done
+    got=$(echo $ids | wc -w | tr -d ' ')
+    [ "$got" = "$n" ] || die "the subject reported $got windows, want $n"
+    # Counted by the desk's own state, never by what an app says: a
+    # launch window arrives through the heal, seconds late.
+    missing=""
+    for _ in $(seq 40); do
+        missing=$(untracked $ids)
+        [ -z "$missing" ] && break
+        sleep 0.25
     done
-    echo "opened $made TextEdit windows"
+    [ -z "$missing" ] || die "the desk tracks no window $missing"
+    echo "opened $n subject windows: $ids"
     ;;
 cli)
     [ -n "$(root_dir)" ] || die "no test desk is up"
@@ -233,19 +215,9 @@ down)
     # A bundle swapped in mid-run is not `mine`, and would keep the
     # owner's from opening (#4029).
     stop on_root "$ROOT"
-    live=" $(textedit_ids | tr '\n' ' ') "
-    for id in $(get textedit.created); do
-        case "$live" in *" $id "*) ;; *) continue ;; esac
-        osascript -e "tell application \"TextEdit\" to close \
-(window id $id) saving no" >/dev/null 2>&1
-    done
-    # Quit only a TextEdit the desk launched, and only once no window
-    # the desk did not create remains.
-    if grep -qx textedit.started=1 "$ROOT/state" \
-        && pgrep -xq TextEdit && [ "$(te_count)" = 0 ]; then
-        osascript -e 'tell application "TextEdit" to quit' \
-            >/dev/null 2>&1
-    fi
+    # Every subject started from the root, even one a `windows` that
+    # died halfway never recorded (#4203); nothing else.
+    reap_subjects "$ROOT"; left=$?
     PREV="$(get prev)"
     defaults delete "$SUITE" >/dev/null 2>&1
     rm -f "$HOME/Library/Preferences/$SUITE.plist"
@@ -266,6 +238,7 @@ down)
         [ -n "$back" ] || die "$PREV did not start; open it by hand"
         echo "running: $PREV"
     fi
+    exit "$left"
     ;;
 regen)
     cd "$HERE" && KIWIDESK_REGEN_TEST_DESK=1 scripts/gate-lock \

@@ -66,9 +66,9 @@ struct JumpMoveHereCrossScreenTests {
     ) -> KiwiCore {
         Bridge.moves = []
         NativeSpaces.spacesOverride = spaces
-        NativeSpaces.activeSpaceIDOverride = 10
         WMBridge.classResolverOverride = { bridgeClasses[$0] }
         let core = makeTestCore()
+        core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         for (id, name) in [(1, "A"), (2, "B")] {
             core.state.workspaces.upsertDisplay(

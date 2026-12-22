@@ -29,13 +29,13 @@ struct DesktopSwitchCueProfileTests {
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 10
         WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
         let core = makeTestCore(
             configDirectory:
                 testTemporaryDirectory
                 .appendingPathComponent("kiwi-cue-\(UUID().uuidString)")
         )
+        core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         core.state.workspaces.upsertDisplay(
             Display(
@@ -68,7 +68,7 @@ struct DesktopSwitchCueProfileTests {
             mainCurrent: 11,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 11
+        core.desktopMemory.topology.pinnedActiveSpace = 11
         core.handleDesktopChange()
         return shown
     }

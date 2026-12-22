@@ -4,7 +4,7 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// Tests for `KiwiCore.applyStructuredConfig()` (#55 phase 4).
+/// Tests for `KiwiCore.applyStructuredConfig(_:)` (#55 phase 4).
 ///
 /// Double-registration proof: the structured loader calls
 /// `keys.reset()` before re-registering, so managed-block refs
@@ -161,7 +161,7 @@ struct StructuredConfigTests {
         core.state.appRules = [
             "shouldsurvive": SpaceID("1")
         ]
-        core.applyStructuredConfig()
+        core.applyStructuredConfig(core.guiConfigStore.load())
         // Structured loader must be a no-op — state unchanged.
         #expect(
             core.state.appRules["shouldsurvive"]

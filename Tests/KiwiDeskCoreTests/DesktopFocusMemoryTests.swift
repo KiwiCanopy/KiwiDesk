@@ -36,9 +36,9 @@ struct DesktopFocusMemoryTests {
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 10
         WMBridge.classResolverOverride = { _ in nil }
         let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         core.desktopMemory.readActiveSpaceIsUser = { true }
         // Every window lives on Desktop 1 (native 10) unless a
@@ -83,7 +83,7 @@ struct DesktopFocusMemoryTests {
             mainCurrent: space,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = space
+        core.desktopMemory.topology.pinnedActiveSpace = space
         core.handle(.desktopChanged)
     }
 
@@ -109,7 +109,7 @@ struct DesktopFocusMemoryTests {
                 mainCurrent: 11,
                 secondaryCurrent: 20
             )
-            NativeSpaces.activeSpaceIDOverride = 11
+            core.desktopMemory.topology.pinnedActiveSpace = 11
             destroyAll(core)
             core.handle(.desktopChanged)
         } else {

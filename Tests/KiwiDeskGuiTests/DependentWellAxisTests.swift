@@ -7,10 +7,10 @@ import Testing
 /// A control in a dependent well stays on the shared label column
 /// (#4152 ▸ Ruling 11): the well narrows the column by exactly its
 /// own leading padding, and a well inside a well (or inside a
-/// disclosure's content) draws no second padding. Measured from the
-/// laid-out rows, never from the constants.
+/// disclosure's content) draws no second padding but still greys.
+/// Measured from the laid-out rows, never from the constants.
 ///
-/// Main-actor spend: one hosted stack of three rows in an offscreen
+/// Main-actor spend: two hosted stacks of a few rows in an offscreen
 /// window, with run-loop spins until every control has reported.
 @Suite("Dependent well keeps the axis (#4152)", .serialized)
 @MainActor
@@ -102,11 +102,59 @@ struct DependentWellAxisTests {
         #expect(abs(nestedLabel - wellLabel) < 0.5, "nested pads again")
     }
 
+    @Test("a nested well still greys (#4214)")
+    func nestedWellGreys() {
+        let seen = EnabledProbe.Seen()
+        measureEnabled(
+            DependentWell(greyed: false) {
+                EnabledProbe(id: "live", seen: seen)
+                DependentWell(greyed: true) {
+                    EnabledProbe(id: "nested", seen: seen)
+                }
+            },
+            seen
+        )
+        #expect(seen.enabled["live"] == true)
+        #expect(seen.enabled["nested"] == false)
+    }
+
+    private func measureEnabled(
+        _ view: some View,
+        _ seen: EnabledProbe.Seen
+    ) {
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 320, height: 200),
+            styleMask: [.titled],
+            backing: .buffered,
+            defer: false
+        )
+        defer { window.orderOut(nil) }
+        window.contentView = NSHostingView(rootView: view)
+        spin { seen.enabled.count == 2 }
+    }
+
     @Test("a well narrows the column by its padding")
     func innerColumn() {
         #expect(
             DependentWell<EmptyView>.innerColumn(210)
                 == 210 - SettingsMetrics.dependentWellInset
         )
+    }
+}
+
+/// Reports the `isEnabled` it sees, keyed by its id.
+private struct EnabledProbe: View {
+    final class Seen {
+        var enabled: [String: Bool] = [:]
+    }
+
+    let id: String
+    let seen: Seen
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        Color.clear
+            .frame(width: 10, height: 10)
+            .onAppear { seen.enabled[id] = isEnabled }
     }
 }

@@ -238,19 +238,14 @@ extension KiwiCore {
             config.spaces.contains($0) ? $0 : nil
         }
         lineups.stored = config.lineups
-        resolveSpaceDisplays()
         // Forced: this is an explicit settings apply, not an
         // AX-echo-driven refresh. Un-forced, the engine's
         // "already there" tolerance (±2 pt/edge) swallows
         // small edits — a 1 pt gap change moved every window
-        // by ≤2 pt and visibly did nothing (#68).
-        retile(pass: .apply)
-        emitSpaceChange()
-        // #1145: the incoming settings carry `desktop_reach`,
-        // and this IS the Settings toggle's apply path — AFTER
-        // the pins and `resolveSpaceDisplays()`, the topology
-        // the carry's home-screen read rests on.
-        refreshStickyReach()
+        // by ≤2 pt and visibly did nothing (#68). The incoming
+        // settings carry `desktop_reach`, and this IS the Settings
+        // toggle's apply path (#1145).
+        finishArrangementApply(pass: .apply, follow: nil)
     }
 
     /// Persists the model and applies it: writes `gui.json`,
@@ -271,7 +266,7 @@ extension KiwiCore {
             log: onLog
         )
         try guiConfigStore.save(config)
-        loadConfig(keeping: modesToKeep(except: edited))
+        loadConfig(.keepingModesExcept(edited))
         recheckHyperKey()  // #3550
     }
 }
