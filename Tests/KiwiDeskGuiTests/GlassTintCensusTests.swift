@@ -40,6 +40,8 @@ struct GlassTintCensusTests {
         "colour": ["rendered(", "fade("],
         // A bar item's hover, fading with the Fill (#2645).
         "applyHover": ["colour("],
+        // A flown plate's tail: the radius only, no motion (#4016).
+        "round": ["setDisableActions(true)"],
     ]
 
     /// Ways a member puts a colour on screen. One whose body

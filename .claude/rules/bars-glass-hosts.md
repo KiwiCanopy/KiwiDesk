@@ -7,6 +7,8 @@ paths:
   - "Sources/KiwiDeskCore/Bar/GlassBackdrop.swift"
   - "Sources/KiwiDeskCore/Bar/BarMotion.swift"
   - "Sources/KiwiDeskCore/Bar/BarMotion+Follow.swift"
+  - "Sources/KiwiDeskCore/Bar/BarMotion+PocketFlight.swift"
+  - "Sources/KiwiDeskCore/Bar/SwitchPlateView.swift"
   - "Sources/KiwiDeskCore/Bar/*BoxGlass.swift"
   - "Sources/KiwiDeskCore/Bar/AppBarItemView.swift"
   - "Sources/KiwiDeskCore/Bar/AppBarItemView+Paint.swift"
@@ -129,6 +131,21 @@ and its index.
   `GlassBox`, `GlassPlate` or `GlassTint` needs on a layer no
   view owns widens `writeStill` to take the layer; it never goes
   in raw.
+- **A glass flown by keyframes — the brief pocket's plate,
+  `SwitchPlateView.fly`, the one travel path outside `GlassBox` —
+  keys its host's bounds and position once, and each frame of the
+  flight writes only the corner radius, never a frame** (#4016,
+  `BriefPocketPlateFlightTests` ▸ `glassKeysTheFlight`,
+  `roundTouchesOnlyTheRadius`). A frame write mid-flight is #2095's
+  crescent again. Its glass follows through the same
+  `followHostResize`, which takes a keyframed host animation as it
+  does a basic one. A glass minted in the same turn has no private
+  layers until its first display, so force the window's display
+  after `layoutStill` before the follow, or `followTargets` refuses
+  and the plate is placed every frame instead. Its cost is judged
+  per play, A-B-A on the device: the busy median and the turns of
+  100 ms or more, with the tail's glass layouts and trail read too
+  (#4016's amended ruling).
 - **Write a glass's content to the glass after every resize of
   the glass, through the one `GlassPlate.fitContent`** — called
   by `GlassPlate.update` and by `GlassBoxHost.setFrameSize`,

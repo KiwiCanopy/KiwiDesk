@@ -236,6 +236,19 @@ public enum GlassTint {
         )
     }
 
+    /// Rounds `backdrop`'s gradient at `cornerRadius` with no other
+    /// write and no motion: a flown plate's per-frame tail (#4016).
+    @MainActor
+    static func round(_ backdrop: GlassBackdrop, cornerRadius: CGFloat) {
+        guard let gradient = backdrop.gradient,
+            gradient.cornerRadius != cornerRadius
+        else { return }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        gradient.cornerRadius = cornerRadius
+        CATransaction.commit()
+    }
+
     /// The backdrop's gradient: the capped ends fading from `edge`,
     /// clear where the Fill reaches no colour. Returns whether it
     /// painted.

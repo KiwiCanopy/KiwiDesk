@@ -81,12 +81,7 @@ final class SwitchPlateView: NSView {
         frame = rect
         let bounds = CGRect(origin: .zero, size: rect.size)
         content.frame = bounds
-        icon?.frame = CGRect(
-            x: (bounds.width - side) / 2,
-            y: (bounds.height - side) / 2,
-            width: side,
-            height: side
-        )
+        icon?.frame = Self.iconFrame(side: side, in: bounds.size)
         Self.dress(
             plate,
             on: ground,
@@ -99,26 +94,26 @@ final class SwitchPlateView: NSView {
 
     /// Hands a flight through `frames` to Core Animation (#4016):
     /// lays the plate out at the last frame, then keys its bounds
-    /// and position, and its icon's at `iconSides`, from `begin`
-    /// (media time) over `duration`, linear between frames. The
-    /// glass follows through `BarMotion.followHostResize`; the
-    /// plate keeps `cornerRadius` until `round` changes it. False,
-    /// with nothing keyed, where the surface cannot follow — the
-    /// material, or a shape the follow refuses: place it each
-    /// frame then.
-    @discardableResult
+    /// and position, and its icon's at `iconSides`, `delay` after
+    /// `clock` (media time) over `duration`, linear between frames.
+    /// The glass follows through `BarMotion.followHostResize`; the
+    /// plate keeps `cornerRadius` until `round` changes it. Returns
+    /// the clock reading the keys count from, or nil, with nothing
+    /// keyed, where the surface cannot follow — the material, or a
+    /// shape the follow refuses: place it each frame then.
     func fly(
         through frames: [CGRect],
         iconSides: [CGFloat],
-        begin: CFTimeInterval,
+        clock: () -> CFTimeInterval,
+        delay: TimeInterval,
         duration: TimeInterval,
         cornerRadius radius: CGFloat,
         host: NSAppearance,
         reduceMotion: Bool
-    ) -> Bool {
+    ) -> CFTimeInterval? {
         guard let last = frames.last, let lastSide = iconSides.last,
             frames.count == iconSides.count, let glass, let layer
-        else { return false }
+        else { return nil }
         icon?.wantsLayer = true
         place(last, cornerRadius: radius, iconSide: lastSide, host: host)
         BarMotion.layoutStill(glass)
@@ -130,7 +125,10 @@ final class SwitchPlateView: NSView {
         guard layer.anchorPoint == .zero, layer.frame == last,
             icon.map({ $0.layer?.frame == $0.frame }) ?? true,
             iconLayer?.anchorPoint ?? .zero == .zero
-        else { return false }
+        else { return nil }
+        // Read after the layout and display above, which would
+        // otherwise eat the flight's opening.
+        let start = clock()
         let key = { (path: String, rects: [CGRect]) in
             BarMotion.pocketFlight(
                 path,
@@ -139,25 +137,20 @@ final class SwitchPlateView: NSView {
                         ? NSValue(point: rect.origin)
                         : NSValue(rect: CGRect(origin: .zero, size: rect.size))
                 },
-                begin: begin,
+                begin: start + delay,
                 duration: duration,
                 reduceMotion: reduceMotion
             )
         }
-        guard let bounds = key("bounds", frames) else { return false }
+        guard let bounds = key("bounds", frames) else { return nil }
         layer.add(bounds, forKey: "bounds")
         guard BarMotion.followHostResize(self, glass: glass, pair: [glass])
         else {
             layer.removeAnimation(forKey: "bounds")
-            return false
+            return nil
         }
-        let icons = zip(frames, iconSides).map { frame, side in
-            CGRect(
-                x: (frame.width - side) / 2,
-                y: (frame.height - side) / 2,
-                width: side,
-                height: side
-            )
+        let icons = zip(frames, iconSides).map {
+            Self.iconFrame(side: $1, in: $0.size)
         }
         let keyed: [(CALayer?, String, [CGRect])] = [
             (layer, "position", frames),
@@ -168,24 +161,26 @@ final class SwitchPlateView: NSView {
                 target.add(animation, forKey: path)
             }
         }
-        return true
+        return start
     }
 
-    /// Rounds the plate at `radius` with no other write, the tint's
-    /// fade with it: what a flight `fly` keyed asks of each frame.
+    /// Rounds a glass plate at `radius` with no other write, the
+    /// tint's fade with it: what a flight `fly` keyed asks of each
+    /// frame.
     func round(_ radius: CGFloat) {
-        guard let glass else {
-            plate.layer?.cornerRadius = radius
-            return
-        }
+        guard let glass else { return }
         GlassPlate.round(glass, cornerRadius: radius)
-        guard let gradient = tint.gradient,
-            gradient.cornerRadius != radius
-        else { return }
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        gradient.cornerRadius = radius
-        CATransaction.commit()
+        GlassTint.round(tint, cornerRadius: radius)
+    }
+
+    /// The icon's frame, `side` points square, centred in `size`.
+    static func iconFrame(side: CGFloat, in size: CGSize) -> CGRect {
+        CGRect(
+            x: (size.width - side) / 2,
+            y: (size.height - side) / 2,
+            width: side,
+            height: side
+        )
     }
 
     /// A plate's surface on `ground`, hosting `content`: `.clear`

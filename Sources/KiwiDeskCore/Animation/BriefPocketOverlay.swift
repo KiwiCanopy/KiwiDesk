@@ -36,7 +36,8 @@ final class BriefPocketOverlay {
     var icon: @MainActor (pid_t) -> NSImage? = {
         BarIconCache.icon(pid: $0)
     }
-    /// The clock every time here is measured on.
+    /// The clock every time here is measured on: media time, which
+    /// the flight's Core Animation keys begin on too (#4016).
     var clock: @MainActor () -> CFTimeInterval = { CACurrentMediaTime() }
     /// Builds a play's frame clock on its screen — one
     /// `DisplayLinkDriver` per play, which reports a starved clock
@@ -132,19 +133,19 @@ final class BriefPocketOverlay {
             request.screen.frame,
             primaryHeight: GeometryUtils.primaryHeight
         )
-        let begin = clock()
         let timeline = BriefPocketPlan.timeline(
             request.direction,
             flight: request.flight
         )
-        let flies = fly(
+        let keyed = fly(
             plate,
             request,
             timeline,
-            from: begin,
             at: ax.origin,
             host: root.effectiveAppearance
         )
+        let flies = keyed != nil
+        let begin = keyed ?? clock()
         let current = Play(
             request: request,
             panel: panel,
@@ -245,20 +246,21 @@ final class BriefPocketOverlay {
         _ plate: SwitchPlateView,
         _ request: Request,
         _ timeline: BriefPocketPlan.Timeline,
-        from begin: CFTimeInterval,
         at origin: CGPoint,
         host: NSAppearance
-    ) -> Bool {
+    ) -> CFTimeInterval? {
         let frames = BriefPocketPlan.flightFrames(
             direction: request.direction,
             window: request.window,
             pocket: request.pocket,
-            timeline: timeline
-        ).map { $0.offsetBy(dx: -origin.x, dy: -origin.y) }
+            timeline: timeline,
+            in: origin
+        )
         return plate.fly(
             through: frames,
             iconSides: frames.map(BriefPocketPlan.iconSide(on:)),
-            begin: begin + timeline.flightBegin,
+            clock: clock,
+            delay: timeline.flightBegin,
             duration: timeline.flightEnd - timeline.flightBegin,
             cornerRadius: frames.first.map(BriefPocketPlan.plateRadius(for:))
                 ?? BriefPocketPlan.plateRadius,

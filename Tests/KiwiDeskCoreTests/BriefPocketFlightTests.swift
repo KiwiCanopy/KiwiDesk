@@ -11,6 +11,8 @@ import Testing
 struct BriefPocketFlightFramesTests {
     private let window = CGRect(x: 100, y: 120, width: 600, height: 400)
     private let pocket = CGRect(x: 20, y: 20, width: 40, height: 40)
+    /// A screen off the primary's origin, as a second screen is.
+    private let origin = CGPoint(x: 1440, y: -300)
 
     @Test(
         "each frame is the plan's at its own moment",
@@ -24,7 +26,8 @@ struct BriefPocketFlightFramesTests {
             direction: direction,
             window: window,
             pocket: pocket,
-            timeline: timeline
+            timeline: timeline,
+            in: origin
         )
         let span = timeline.flightEnd - timeline.flightBegin
         #expect(frames.count == Int((span * 60).rounded(.up)) + 1)
@@ -40,7 +43,7 @@ struct BriefPocketFlightFramesTests {
                         window: window,
                         pocket: pocket,
                         timeline: timeline
-                    )
+                    ).offsetBy(dx: -origin.x, dy: -origin.y)
             )
         }
     }
@@ -59,7 +62,8 @@ struct BriefPocketPlateFlightTests {
         direction: .into,
         window: CGRect(x: 40, y: 30, width: 300, height: 200),
         pocket: CGRect(x: 10, y: 10, width: 40, height: 40),
-        timeline: BriefPocketPlan.timeline(.into, flight: 0.3)
+        timeline: BriefPocketPlan.timeline(.into, flight: 0.3),
+        in: .zero
     )
 
     private func rig(
@@ -93,12 +97,13 @@ struct BriefPocketPlateFlightTests {
         plate.fly(
             through: frames,
             iconSides: frames.map(BriefPocketPlan.iconSide(on:)),
-            begin: CACurrentMediaTime(),
+            clock: CACurrentMediaTime,
+            delay: 0,
             duration: 0.3,
             cornerRadius: 16,
             host: NSAppearance(named: .darkAqua)!,
             reduceMotion: reduceMotion
-        )
+        ) != nil
     }
 
     private func values(
@@ -192,65 +197,115 @@ struct BriefPocketPlateFlightTests {
 )
 @MainActor
 struct BriefPocketPlayFlightTests {
-    @Test("the play keys the flight and a tick only rounds")
-    func playKeysAndTicksRound() throws {
-        let screen = try #require(NSScreen.main)
-        let display = try #require(screen.kiwiDisplayID)
+    /// A play on the main screen with a fake clock at 100 and a
+    /// captured tick.
+    @MainActor
+    private final class Rig {
         let overlay = BriefPocketOverlay()
         var now: CFTimeInterval = 100
         var tick: DisplayLinkDriver.Tick?
-        overlay.clock = { now }
-        overlay.icon = { _ in nil }
-        overlay.makeFrames = { _, onTick in
-            tick = onTick
-            return nil
-        }
-        defer { overlay.end() }
-        let request = BriefPocketOverlay.Request(
-            display: display,
-            screen: screen,
-            direction: .into,
-            window: GeometryUtils.flip(
+        let request: BriefPocketOverlay.Request
+        let origin: CGPoint
+
+        init(_ direction: BriefPocketPlan.Direction, reduced: Bool) throws {
+            let screen = try #require(NSScreen.main)
+            let ax = GeometryUtils.flip(
                 screen.frame,
                 primaryHeight: GeometryUtils.primaryHeight
-            ).insetBy(dx: 200, dy: 150),
-            pocket: CGRect(x: 20, y: 20, width: 40, height: 40),
-            iconPid: nil,
-            markHex: "",
-            plateGlass: true,
-            plateTint: GlassFill(hex: "#14201CB3"),
-            plateFrost: nil,
-            flight: 0.3
-        )
-        overlay.play(request)
-        let plate = try #require(
-            overlay.panelContent.flatMap(Self.plate(in:))
-        )
-        let key = plate.layer?.animation(forKey: "bounds")
-        #expect(key is CAKeyframeAnimation)
-        #expect(key?.beginTime == 100)
-        let landed = plate.frame
-        let origin = GeometryUtils.flip(
-            screen.frame,
-            primaryHeight: GeometryUtils.primaryHeight
-        ).origin
-        let timeline = BriefPocketPlan.timeline(.into, flight: 0.3)
-        for step in stride(from: 0.05, through: 0.3, by: 0.05) {
-            now = 100 + step
-            tick?(1.0 / 60)
-            #expect(plate.frame == landed)
-            let rect = BriefPocketPlan.plateFrame(
-                at: step,
-                direction: .into,
-                window: request.window,
-                pocket: request.pocket,
-                timeline: timeline
-            ).offsetBy(dx: -origin.x, dy: -origin.y)
-            #expect(
-                plate.tint.gradient?.cornerRadius
-                    == BriefPocketPlan.plateRadius(for: rect)
+            )
+            origin = ax.origin
+            request = BriefPocketOverlay.Request(
+                display: try #require(screen.kiwiDisplayID),
+                screen: screen,
+                direction: direction,
+                window: ax.insetBy(dx: 200, dy: 150),
+                pocket: CGRect(x: 20, y: 20, width: 40, height: 40),
+                iconPid: nil,
+                markHex: "",
+                plateGlass: true,
+                plateTint: GlassFill(hex: "#14201CB3"),
+                plateFrost: nil,
+                flight: 0.3
+            )
+            overlay.clock = { [unowned self] in now }
+            overlay.reduceMotion = { reduced }
+            overlay.icon = { _ in nil }
+            overlay.makeFrames = { [unowned self] _, onTick in
+                tick = onTick
+                return nil
+            }
+        }
+
+        func plate() throws -> SwitchPlateView {
+            try #require(
+                overlay.panelContent.flatMap(BriefPocketPlayFlightTests.plate)
             )
         }
+
+        /// The plan's frame at `t`, local to the panel.
+        func planned(at t: TimeInterval) -> CGRect {
+            BriefPocketPlan.plateFrame(
+                at: t,
+                direction: request.direction,
+                window: request.window,
+                pocket: request.pocket,
+                timeline: BriefPocketPlan.timeline(
+                    request.direction,
+                    flight: request.flight
+                )
+            ).offsetBy(dx: -origin.x, dy: -origin.y)
+        }
+    }
+
+    @Test(
+        "the play keys the flight from its start and a tick only rounds",
+        arguments: [
+            BriefPocketPlan.Direction.into, BriefPocketPlan.Direction.outOf,
+        ]
+    )
+    func playKeysAndTicksRound(
+        direction: BriefPocketPlan.Direction
+    ) throws {
+        let rig = try Rig(direction, reduced: false)
+        defer { rig.overlay.end() }
+        rig.overlay.play(rig.request)
+        let plate = try rig.plate()
+        let timeline = BriefPocketPlan.timeline(direction, flight: 0.3)
+        let key = plate.layer?.animation(forKey: "bounds")
+        #expect(key is CAKeyframeAnimation)
+        #expect(key?.beginTime == 100 + timeline.flightBegin)
+        let landed = plate.frame
+        for step in stride(from: 0.05, through: timeline.end, by: 0.05) {
+            rig.now = 100 + step
+            rig.tick?(1.0 / 60)
+            #expect(plate.frame == landed)
+            let radius = BriefPocketPlan.plateRadius(
+                for: rig.planned(at: step)
+            )
+            // The fake clock's sums round: within a micro-point.
+            #expect(
+                abs((plate.tint.gradient?.cornerRadius ?? -1) - radius)
+                    < 1e-6
+            )
+        }
+    }
+
+    @Test("under Reduce Motion a play keys nothing and ticks place")
+    func reducedPlayPlaces() throws {
+        let rig = try Rig(.into, reduced: true)
+        defer { rig.overlay.end() }
+        rig.overlay.play(rig.request)
+        let plate = try rig.plate()
+        #expect(plate.layer?.animation(forKey: "bounds") == nil)
+        rig.now = 100 + 0.15
+        rig.tick?(1.0 / 60)
+        let planned = rig.planned(at: 0.15)
+        #expect(
+            abs(plate.frame.minX - planned.minX) < 1e-6
+                && abs(plate.frame.minY - planned.minY) < 1e-6
+                && abs(plate.frame.width - planned.width) < 1e-6
+                && abs(plate.frame.height - planned.height) < 1e-6
+        )
     }
 
     private static func plate(in view: NSView) -> SwitchPlateView? {
