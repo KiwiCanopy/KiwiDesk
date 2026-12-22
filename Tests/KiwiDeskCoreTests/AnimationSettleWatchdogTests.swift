@@ -230,11 +230,8 @@ struct AnimationSettleWatchdogTests {
         var floorOnly: [Int: Double] = [:]
         var multipleOnly: [Int: Double] = [:]
         for durationMS in [50, 1000] {
-            let response = Double(durationMS) / 1000 * 1.4
-            let spring = Spring(
-                response: response,
-                dampingFraction: 0.85
-            )
+            let spring = Spring.window(durationMS: durationMS)
+            let response = spring.response
             var worst = 0.0
             for hz in [30.0, 60.0, 120.0] {
                 var animation = FrameAnimation(

@@ -39,6 +39,8 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+Issue.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+MotionCause.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+TrackSwap.swift"
+  - "Sources/KiwiDeskCore/Tiling/TilingEngine+TrackCapacity.swift"
+  - "Sources/KiwiDeskCore/Models/Space+Track*.swift"
 ---
 
 # Interactive resizes
@@ -249,7 +251,11 @@ family's shared rules and its index.
   pill rather than landing a write the heal un-writes
   (`TrackCeilingHealTests` ▸ `growAtCeilingIsRefused`). A
   consumer of the cap takes the render's own input
-  through `layoutInput`, never a context built beside it, over
+  through `layoutInput`, never a context built beside it — the
+  spawn's and the track-entry seed's fill-then-spill capacity
+  passing `mode: .track`, since what is drawn now may be the
+  layout a Space is leaving or a tiling-off Space's Floating
+  (#4017, `TrackCapacityModeTests`) — over
   the LOCAL list where it WRITES stored weights, since a
   traveler must not rewrite them (#944) — and a
   retile-time writer runs inside `KiwiCore.retile`'s

@@ -21,7 +21,7 @@ extension KiwiCore {
     /// The chain `input` lays out — the one reading the ratio
     /// doors share, the heal included.
     func bspChain(
-        _ input: (space: Space, tiled: [WindowID], context: LayoutContext)
+        _ input: LayoutInput
     ) -> (zone: RunZone, context: LayoutContext)? {
         guard
             let zone = BspLayout.zones(

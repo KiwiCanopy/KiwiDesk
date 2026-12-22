@@ -61,6 +61,13 @@ extension KiwiCore {
                 ? nil : state.rememberedSpace(of: window))
     }
 
+    /// Every Space a remembered window will come back to: the one
+    /// answer for a mint, a held renumber and an empty Space
+    /// (#4017), so a closed window names none.
+    var returningSpaces: Set<SpaceID> {
+        Set(state.rememberedSpaces.keys.compactMap(returningSpace(of:)))
+    }
+
     /// Whether nothing is in `id` any more — no live member, no
     /// away member, no window remembered there that will come
     /// back (a hidden app's). The one answer for a held Space's
@@ -68,9 +75,7 @@ extension KiwiCore {
     func spaceHoldsNothing(_ id: SpaceID) -> Bool {
         withAwayMembers(state.workspaces[id]?.windows ?? [], of: id)
             .isEmpty
-            && !state.rememberedSpaces.keys.contains {
-                returningSpace(of: $0) == id
-            }
+            && !returningSpaces.contains(id)
     }
 
     /// The live Spaces an arrangement WRITE captures — a Settings

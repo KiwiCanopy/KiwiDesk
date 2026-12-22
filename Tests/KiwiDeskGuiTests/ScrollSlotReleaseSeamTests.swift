@@ -5,8 +5,11 @@ import Testing
 /// every reorder primitive releases the scrolling rest's slot
 /// (#1353) — `Space.swap`, `move` and `reorder` — or in a
 /// mode-bound `Space` extension the scrolling rest can never
-/// meet. A write beside a call site is how the App Bar drop
-/// reordered without releasing, and `ScrollSlotReleaseTests`
+/// meet, which lives in `Models/` too and stays counted under
+/// its own entry (#4017); the rest of `Models/` holds the
+/// primitives and is skipped. A write beside a call site is how
+/// the App Bar drop reordered without releasing, and
+/// `ScrollSlotReleaseTests`
 /// cannot see a route that never calls the model.
 ///
 /// The lens, not the list: the scan finds every order-writing
@@ -35,18 +38,19 @@ struct ScrollSlotReleaseSeamTests {
         "windows.sort(", "windows.reverse(", "windows.move(",
     ]
 
-    /// Files outside `Models/` allowed to write the order, with
-    /// today's count and the reason: a `Space` extension bound
-    /// to a mode whose spaces carry no scrolling rest — `setMode`
-    /// nils it on the way in (`WorkspaceManager`) — or an array
-    /// that is not a Space's at all.
+    /// Files allowed to write the order, with today's count and
+    /// the reason: a `Space` extension bound to a mode whose
+    /// spaces carry no scrolling rest — `setMode` nils it on the
+    /// way in (`WorkspaceManager`) — or an array that is not a
+    /// Space's at all. A `Models/` entry here is counted; the rest
+    /// of `Models/` is not.
     private let allowed: [String: Int] = [
         // Stack promote/demote (stack mode only).
-        "Layouts/Space+StackZones.swift": 2,
+        "Models/Space+StackZones.swift": 2,
         // Track insertion placement (track mode only).
-        "Layouts/TrackLayout+Insert.swift": 3,
+        "Models/Space+TrackInsert.swift": 3,
         // Track head hand-off and re-seat (track mode only).
-        "Layouts/TrackLayout+SpaceState.swift": 4,
+        "Models/Space+TrackState.swift": 4,
         // A local copy of a quit-grid group, not a Space.
         "App/KiwiCore+Teardown.swift": 2,
         // KiwiHub's Desktops reading, a snapshot, not a Space (#1229).
@@ -81,7 +85,8 @@ struct ScrollSlotReleaseSeamTests {
         var counts: [String: Int] = [:]
         for file in try SourceScan.censusSources(under: root) {
             let key = String(file.path.dropFirst(prefix.count))
-            guard !key.hasPrefix("Models/") else { continue }
+            guard !key.hasPrefix("Models/") || allowed[key] != nil
+            else { continue }
             let source = try SourceScan.strippedSource(at: file)
             let hits = Self.needles.reduce(0) {
                 $0 + Self.writes(of: $1, in: source)

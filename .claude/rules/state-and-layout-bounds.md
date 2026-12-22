@@ -54,6 +54,7 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Resize.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ResizeScrollSlot.swift"
   - "Sources/KiwiDeskCore/Tiling/KiwiCore+MouseResizeEnd.swift"
+  - "Sources/KiwiDeskCore/Tiling/TilingEngine+TrackCapacity.swift"
 ---
 
 # Usable bounds, spans, gaps and minimum size

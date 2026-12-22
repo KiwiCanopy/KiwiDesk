@@ -74,7 +74,7 @@ struct ReturningFocusSeamTests {
         // The precedence: a standing follow (#1007) is read once,
         // where the return decides whether to owe.
         ("followFocus.owed(", memoryFile),
-        ("state.returningFocus =", "KiwiCore+Events.swift"),
+        ("state.returningFocus =", "KiwiCore+ArrivalStage.swift"),
         ("payReturningFocus(arrived:", "KiwiCore+Events.swift"),
         // The carried sticky debt (#1564): filed at the handler's
         // DEPARTURE from report-time memory, owed after the
@@ -145,7 +145,7 @@ struct ReturningFocusSeamTests {
         #expect(
             sites.count == 3
                 && files == [
-                    "KiwiCore+Events.swift",
+                    "KiwiCore+ArrivalStage.swift",
                     // The settle moved here when
                     // `KiwiCore+Desktops.swift` hit the §2.1
                     // ceiling (#1230); same reader, same
@@ -252,20 +252,13 @@ struct ReturningFocusSeamTests {
     /// every create and on nothing else.
     @Test("the mirror rides the create block")
     func theMirrorRidesTheCreateBlock() throws {
-        let source = try SourceScan.strippedSource(
-            at: Self.core
-                .appendingPathComponent("App")
-                .appendingPathComponent("KiwiCore+Events.swift")
+        // The create block's staging (#4017); its call from the
+        // create arm is `ArrivalDisplayWiringTests`'.
+        let block = try SourceScan.functionBody(
+            of: "stageArrival",
+            in: "KiwiCore+ArrivalStage.swift",
+            under: "App"
         )
-        guard
-            let block = SourceScan.declarationBody(
-                after: "if case .windowCreated(let window) = event",
-                in: source
-            )
-        else {
-            Issue.record("handle no longer mirrors per create")
-            return
-        }
         #expect(block.contains("state.returningFocus ="))
         #expect(block.contains("state.arrivalDisplay ="))
     }

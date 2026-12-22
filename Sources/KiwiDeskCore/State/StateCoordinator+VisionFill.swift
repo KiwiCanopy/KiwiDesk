@@ -35,8 +35,7 @@ extension StateCoordinator {
     public func visionFillStands(on space: Space) -> Bool {
         guard visionFill.fill != nil, space.id == workspaces.activeSpace
         else { return false }
-        let mode = placementMode(of: space)
-        return mode != .floating && mode != .monocle
+        return placementMode(of: space).showsSeveralTiles
     }
 
     /// The window KiwiVision's maximize fills on `space`: its focus
