@@ -224,7 +224,7 @@ jobs:
         # A dispatch re-run after a refused body therefore leaves
         # the markers standing for one more release, which is the
         # bounded, already-accepted direction of this trade
-        # (.claude/rules/site.md).
+        # (.claude/rules/site-unreleased.md).
         #
         # `docs` stays in SYNCED unconditionally: when this step
         # does not run the tree is unchanged, so staging it costs

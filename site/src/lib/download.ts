@@ -33,8 +33,8 @@ const promoted = (changelog.releases as ReleaseEntry[]).find(
  * `scripts/changelog-sync` off the releases API — never composed
  * here from a version string. The argument for that, and for
  * omitting a download affordance outright rather than dimming
- * it, is `.claude/rules/site.md` ▸ *A promoted download link is
- * read off the release's own asset list*.
+ * it, is `.claude/rules/site-downloads.md` ▸ *A promoted download
+ * link is read off the release's own asset list*.
  *
  * It lives here rather than in each page because the SELECTION
  * rule is a decision, not a formatting detail: `Landing.astro`

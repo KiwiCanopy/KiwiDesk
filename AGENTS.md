@@ -326,7 +326,7 @@ These apply everywhere, whatever you touch:
 | [rule-authoring](.claude/rules/rule-authoring.md) | `.claude/rules/**`, `.claude/agents/**`, `AGENTS.md` | Obligations, not state claims (#614) |
 | [subagents](.claude/rules/subagents.md) | `.claude/agents/**`, `scripts/sync-agents.sh` | Agent roster and authoring |
 | [docs](.claude/rules/docs.md) | `docs/**` | Which doc owns what, design-decisions charter |
-| [site](.claude/rules/site.md) | `site/**` | Astro site, Cloudflare Pages, generated data |
+| [site](.claude/rules/site.md) | `site/**`, and the files its family's `paths:` list | Index of the `site-*.md` files: docs plugins, unreleased marker, brand colors, Cloudflare Pages, build-time reads, pages, routes, changelog, downloads, feeds, the site gate |
 
 When a recurring mistake is found, add it to the rule file that
 owns the subsystem as an obligation, not a state claim

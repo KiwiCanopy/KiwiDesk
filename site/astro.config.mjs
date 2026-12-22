@@ -61,7 +61,7 @@ export default defineConfig({
   // `markdown.remarkPlugins` array (#985): that shim drops the
   // plugins with a `console.warn` the day anything configures a
   // processor that is not unified, leaving a green build. The
-  // argument is in .claude/rules/site.md ▸ "The docs plugin rides
+  // argument is in .claude/rules/site-docs-pipeline.md ▸ "The docs plugin rides
   // `markdown.processor`", and the built pages are guarded by
   // scripts/check-site-tokens.py ▸ check_markdown_pipeline.
   markdown: {

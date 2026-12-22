@@ -9,7 +9,7 @@
  * (`image.remotePatterns`) and is served from the site itself.
  *
  * Unauthenticated against raw.githubusercontent.com, no secret
- * (`.claude/rules/site.md` ▸ *Build-time reads*). A failed index
+ * (`.claude/rules/site-build-reads.md` ▸ *Build-time reads*). A failed index
  * read renders NO look and says so in the build log, so a GitHub
  * hiccup never fails the deploy; the site gate reds instead when
  * the built /looks page draws no card (`check-site-tokens.py` ▸

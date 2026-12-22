@@ -41,7 +41,7 @@ succeed runs everything. The bare `if:` implies `success()`, and a
 failed filter would otherwise skip the build and pass the check
 with nothing run (#1984, `CiPathFilterTests`). `site.yml`'s
 `pull_request` trigger takes the same shape, since `Build site` is
-required too; `.claude/rules/site.md` owns it.
+required too; `.claude/rules/site-gate.md` owns it.
 
 **Add an entry to `.github/ci-ignore.txt` only when no test, no
 build step and no lint step reads the path** — and audit all three,

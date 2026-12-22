@@ -4,9 +4,10 @@ import { createImageUrlBuilder } from "@sanity/image-url";
  * Users' words on the landing page's voices section, read ONCE per
  * build from Sanity (#2369) so their names and photos stay out of
  * this public repo: a withdrawn consent is a Sanity delete, not a
- * commit, live at the next build (`.claude/rules/site.md` ▸ *Build-
- * time reads*). The documents are `kiwideskVoice` in the KiwiCanopy
- * Studio (KiwiCanopy/KiwiCanopy-Sanity-Studio).
+ * commit, live at the next build
+ * (`.claude/rules/site-build-reads.md` ▸ *Build-time reads*). The
+ * documents are `kiwideskVoice` in the KiwiCanopy Studio
+ * (KiwiCanopy/KiwiCanopy-Sanity-Studio).
  *
  * Build time, not in the browser, like `stars.ts`: the CSP
  * (`public/_headers`) and the privacy policy promise no
@@ -15,7 +16,7 @@ import { createImageUrlBuilder } from "@sanity/image-url";
  * (`image.remotePatterns`, `check-site-tokens.py` ▸
  * `check_no_sanity_in_dist`). The read is unauthenticated against
  * the public dataset, published documents only; Pages passes no
- * secret to a build (`.claude/rules/site.md`).
+ * secret to a build (`.claude/rules/site-build-reads.md`).
  *
  * A failed read renders NO section and says so in the build log —
  * never a committed snapshot, which would put the data back here —
