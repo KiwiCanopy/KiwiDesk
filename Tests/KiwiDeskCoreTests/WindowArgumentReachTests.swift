@@ -33,7 +33,6 @@ struct WindowArgumentReachTests {
         WMBridge.classResolverOverride = { desktopVerbBridgeClasses[$0] }
         defer {
             WMBridge.classResolverOverride = nil
-            resetAuthorityOverrides()
         }
         for verb in verbs {
             let core = makeTestCore()

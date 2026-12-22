@@ -67,9 +67,6 @@ public struct SpaceTopology {
     public func activeDesktopNumber() -> Int? {
         #if DEBUG
             if let pinnedDesktopNumber { return pinnedDesktopNumber }
-            if let global = NativeSpaces.activeDesktopNumberOverride {
-                return global
-            }
         #endif
         return desktopSnapshot().authority
     }
@@ -99,9 +96,6 @@ public struct SpaceTopology {
     ) -> Int? {
         #if DEBUG
             if let pinnedDesktopNumber { return pinnedDesktopNumber }
-            if let global = NativeSpaces.activeDesktopNumberOverride {
-                return global
-            }
         #endif
         if let uuid, let id = current[uuid] {
             return NativeSpaces.number(of: id, in: spaces)

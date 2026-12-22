@@ -77,7 +77,6 @@ struct DesktopFollowAcrossScreensTests {
     private func teardown() {
         WMBridge.classResolverOverride = nil
         ShowingSetCurrentSpace.core = nil
-        resetAuthorityOverrides()
     }
 
     private func arrive(_ core: KiwiCore) {

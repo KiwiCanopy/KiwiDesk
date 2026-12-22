@@ -397,7 +397,8 @@ bite large test PRs:
   `desktopMemory.topology.pinned*` field, and for a `self_test`
   probe its `PrivatePathContext`, never a process-wide override of
   any of them (#4055, #4056,
-  #4156, #4171, `UseCurrentDrawingTests`). The setting side holds
+  #4156, #4171, `UseCurrentDrawingTests`; `SpaceReadSeamGuardTests`
+  ▸ `topologyKeepsNoGlobalPin`). The setting side holds
   too: an async test clears every process-wide override Core
   declares that it set, before any `await` that follows the set —
   a `defer` runs too late — and a topology goes on its own core

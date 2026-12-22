@@ -79,7 +79,6 @@ struct AppExitDoorTests {
 
     @Test("every window of a quit app closes, wherever it was hosted")
     func exitIsAClose() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         open(1, pid: Self.quitter, in: core)
         open(2, pid: Self.quitter, in: core)
@@ -105,7 +104,6 @@ struct AppExitDoorTests {
         arguments: [nil, quitter]
     )
     func runningAppVanishes(exiting: pid_t?) {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         open(1, pid: Self.other, in: core)
         hostOnHiddenDesktop(core)
@@ -117,7 +115,6 @@ struct AppExitDoorTests {
 
     @Test("a quit forgets its windows' BSP splits")
     func exitForgetsSplits() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         open(1, pid: Self.quitter, in: core)
         open(2, pid: Self.other, in: core)
@@ -161,7 +158,6 @@ struct AppExitDoorTests {
     /// The queued-notification route reads the same exit.
     @Test("a notification that finds the app gone closes its windows")
     func notificationMeetsTheExit() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         open(1, pid: Self.quitter, in: core)
         hostOnHiddenDesktop(core)
@@ -183,7 +179,6 @@ struct AppExitDoorTests {
     /// An exiting app can still be listed, its policy `.prohibited`.
     @Test("a sync that finds the app gone closes its windows")
     func syncMeetsTheExit() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         open(1, pid: Self.quitter, in: core)
         hostOnHiddenDesktop(core)
@@ -224,7 +219,6 @@ struct AppExitDoorTests {
     /// float rule it writes reconciles every app.
     @Test("a detach inside the closes leaves the marker standing")
     func nestedDetachKeepsTheMarker() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         open(1, pid: Self.quitter, in: core)
         open(2, pid: Self.quitter, in: core)
@@ -255,7 +249,6 @@ struct AppExitDoorTests {
     /// would end these.
     @Test("a quit forgets its window's Desktop focus")
     func exitRetiresTheDesktopFocus() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         open(1, pid: Self.quitter, in: core)
         hostOnHiddenDesktop(core)

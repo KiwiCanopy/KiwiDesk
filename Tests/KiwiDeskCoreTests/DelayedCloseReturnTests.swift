@@ -11,8 +11,7 @@ import Testing
 /// episode opened. Driven through `handle` in the issue's log
 /// order — refusal, same-app focus honored, follow, confirmation.
 /// The let-outs no stand-down reason names are
-/// `DelayedCloseLetOutTests`'; the topology override's safety is
-/// argued on `DelayedCloseFixture.confirmClose`.
+/// `DelayedCloseLetOutTests`'.
 @Suite("Delayed close return (#2002)", .serialized)
 @MainActor
 struct DelayedCloseReturnTests {

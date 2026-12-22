@@ -10,8 +10,7 @@ import Testing
 /// #1146) against the topology's `isUser`. A default left in
 /// place keeps every ENTER beat a close with every other suite
 /// green, which is why the wiring is pinned here and not the
-/// predicate alone. Process-global topology override, so
-/// serialized.
+/// predicate alone.
 @MainActor
 @Suite("Fullscreen-Space host seam (#1272)", .serialized)
 struct FullscreenSpaceSeamTests {

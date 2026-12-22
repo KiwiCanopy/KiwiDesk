@@ -92,13 +92,11 @@ func pinDesktopReads(_ core: KiwiCore) {
     core.keyCodeTyping = { KeyCombo.keyCodes[$0] }
 }
 
-/// Whether a suite states no topology, on its core or through a
-/// process-wide override the live reading takes, so
+/// Whether a suite pins no topology on its core, so
 /// `pinDesktopReads` hands it no reading (#4171).
 @MainActor
 private func statesNoTopology(_ core: KiwiCore) -> Bool {
     !core.desktopMemory.topology.isPinned
-        && NativeSpaces.activeDesktopNumberOverride == nil
 }
 
 /// `pinDesktopReads`' per-process memo of each display's UUID.

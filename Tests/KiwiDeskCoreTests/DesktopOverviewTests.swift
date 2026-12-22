@@ -49,7 +49,6 @@ struct DesktopOverviewTests {
     }
 
     private func reset() {
-        resetAuthorityOverrides()
         PositionalDisplays.mainIDOverride = savedMainID
     }
 

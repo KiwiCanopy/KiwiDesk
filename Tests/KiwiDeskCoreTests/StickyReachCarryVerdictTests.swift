@@ -132,7 +132,6 @@ struct StickyReachCarryVerdictTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     @Test("the pin and the toggle decide who is carried")

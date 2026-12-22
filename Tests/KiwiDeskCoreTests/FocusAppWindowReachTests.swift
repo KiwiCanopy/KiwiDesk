@@ -145,7 +145,6 @@ struct FocusAppWindowReachTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     @Test("next onto the away window reaches its Desktop")

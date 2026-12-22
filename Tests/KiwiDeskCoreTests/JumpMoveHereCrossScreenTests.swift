@@ -87,7 +87,6 @@ struct JumpMoveHereCrossScreenTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     /// Window 7, up on native Space `host`, remembered in Space 2.

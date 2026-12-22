@@ -163,8 +163,8 @@ struct ShownUserSpaceSeamTests {
                 "\(twin)"
             )
             // The filed half: the reading every verdict is filed
-            // from answers no reading unless a suite states a
-            // topology override.
+            // from answers no reading unless a suite pins a
+            // topology on its core.
             #expect(
                 source.contains(
                     "core.desktopMemory.readDesktops = { [unowned core] in\n"

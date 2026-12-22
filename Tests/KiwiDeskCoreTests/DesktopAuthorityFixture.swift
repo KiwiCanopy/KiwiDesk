@@ -3,12 +3,9 @@ import Foundation
 
 @testable import KiwiDeskCore
 
-// The #888 authority suites' shared fixture — the topology they
-// pin and the override reset, in one file because the suites were
-// split off a single one at the §2.1 ceiling and a divergent copy
-// of `resetOverrides` would leave a process-global override set
-// for whatever runs next (`.claude/rules/tests.md`: the
-// divergence ground). No assertions live here.
+// The #888 authority suites' shared fixture: the topology they
+// pin, in one file because the suites were split off a single one
+// at the §2.1 ceiling. No assertions live here.
 //
 // **Every suite built on this pins the whole machine surface.**
 // A `handleDesktopChange` fixture reaches `CGMainDisplayID`,
@@ -107,12 +104,6 @@ func pinTwoDisplays(_ core: KiwiCore) {
     core.desktopMemory.readDisplayUUID = { id in
         id == DisplayID(1) ? "UUID-A" : "UUID-B"
     }
-}
-
-/// Clears every override the #888 suites may have set.
-@MainActor
-func resetAuthorityOverrides() {
-    NativeSpaces.activeDesktopNumberOverride = nil
 }
 
 /// The main display's UUID in the #888 fixture.

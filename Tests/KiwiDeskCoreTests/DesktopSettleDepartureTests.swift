@@ -64,7 +64,6 @@ struct DesktopSettleDepartureTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     /// The main display leaves Desktop 1 for an EMPTY Desktop 2:

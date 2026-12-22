@@ -54,7 +54,6 @@ struct LastSwitchDesktopTests {
 
     @Test("a swipe on another screen leaves the last switch")
     func secondarySwipe() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.execute("focus_space", args: [.string("2")])
         swipe(core, main: 10, other: 21)
@@ -65,7 +64,6 @@ struct LastSwitchDesktopTests {
 
     @Test("a swipe on the main screen leaves the last switch")
     func mainSwipe() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.execute("focus_space", args: [.string("4")])
         core.execute("focus_space", args: [.string("1")])
@@ -77,7 +75,6 @@ struct LastSwitchDesktopTests {
 
     @Test("a switch after the swipe counts again")
     func countsAfterwards() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         swipe(core, main: 10, other: 21)
         core.execute("focus_space", args: [.string("2")])

@@ -133,7 +133,6 @@ struct StickyReachDispatchStampTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     @Test("an accepted switch stamps the switched screen's carried windows")

@@ -45,7 +45,6 @@ struct SecondarySwitchTests {
 
     @Test("A secondary swipe never selects a profile")
     func secondaryNeverSelects() {
-        defer { resetAuthorityOverrides() }
         let core = makeSeparateCore()
         #expect(core.profiles.currentName == "Loaded")
         // B swipes 20 → 21; the main display stays on Desktop 1.
@@ -66,7 +65,6 @@ struct SecondarySwitchTests {
 
     @Test("A main-display switch still applies the binding")
     func mainStillApplies() {
-        defer { resetAuthorityOverrides() }
         let core = makeSeparateCore()
         core.execute(
             "bind_profile_to_desktop",
@@ -173,7 +171,6 @@ struct SecondarySwitchTests {
     /// the diff is the same answer until then and empty after.
     @Test("The switched-display diff files only at the handler's tail")
     func diffFilesAtTheTail() {
-        defer { resetAuthorityOverrides() }
         let core = makeSeparateCore()
         core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,

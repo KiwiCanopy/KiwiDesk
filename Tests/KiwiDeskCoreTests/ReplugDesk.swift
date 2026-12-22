@@ -184,7 +184,6 @@ struct ReplugDesk {
     }
 
     func reset() {
-        resetAuthorityOverrides()
         PositionalDisplays.mainIDOverride = mainID
     }
 }

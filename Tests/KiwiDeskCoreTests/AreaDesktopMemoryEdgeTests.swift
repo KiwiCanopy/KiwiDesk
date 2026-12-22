@@ -75,7 +75,6 @@ struct AreaDesktopMemoryEdgeTests {
 
     @Test("a Space filed under another key returns to its area")
     func movedEntryIsHonoured() throws {
-        defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
         let arriving = try #require(authoritySnapshot(core).key(of: 21))
@@ -92,7 +91,6 @@ struct AreaDesktopMemoryEdgeTests {
     /// main screen (unsplit) is the one filed.
     @Test("a numbered Desktop's departure files the main screen")
     func numberKeyFilesTheMainScreen() throws {
-        defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
         let snapshot = authoritySnapshot(core)

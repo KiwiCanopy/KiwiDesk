@@ -82,7 +82,6 @@ struct GatherTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     private func window(

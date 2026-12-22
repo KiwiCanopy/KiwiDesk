@@ -43,7 +43,6 @@ struct DesktopMoveNamedWindowTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     private func movedWindows() -> [[NSNumber]] {

@@ -76,7 +76,6 @@ struct JumpActionsTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     private func track(

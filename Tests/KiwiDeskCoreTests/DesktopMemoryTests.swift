@@ -16,7 +16,6 @@ struct DesktopMemoryTests {
 
     @Test("A remembered Space foreign to the space set falls back")
     func staleFallsBack() {
-        defer { resetAuthorityOverrides() }
         let core = makeAuthorityCore()
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         core.state.workspaces.ensureSpace(SpaceID(2))
@@ -42,7 +41,6 @@ struct DesktopMemoryTests {
     /// never for its neighbour.
     @Test("Memory belonging to another Desktop is not read")
     func perDesktopKeying() {
-        defer { resetAuthorityOverrides() }
         let core = makeAuthorityCore()
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         core.state.workspaces.ensureSpace(SpaceID(2))
@@ -66,7 +64,6 @@ struct DesktopMemoryTests {
     /// not be reachable by the number that happens to name it.
     @Test("An identity and a number are different keys")
     func identityIsNotItsNumber() {
-        defer { resetAuthorityOverrides() }
         let core = makeAuthorityCore()
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         core.state.workspaces.ensureSpace(SpaceID(2))
@@ -106,7 +103,6 @@ struct DesktopMemoryTests {
     /// at all.
     @Test("A stamped Desktop keeps its Space when the main screen changes")
     func identityOutlivesTheMainDisplay() {
-        defer { resetAuthorityOverrides() }
         let core = makeAuthorityCore()
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         core.state.workspaces.ensureSpace(SpaceID(2))
@@ -127,7 +123,6 @@ struct DesktopMemoryTests {
     /// secondary swipe to `monitor: 1`.
     @Test("A seeded snapshot reports no switch of its own")
     func seedingLeavesNoDiff() {
-        defer { resetAuthorityOverrides() }
         let core = makeAuthorityCore()
         core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,

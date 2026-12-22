@@ -13,10 +13,10 @@ import Testing
 /// reds as surely as a stray elsewhere. A needle matches the
 /// QUALIFIED name with no identifier character after it, so a
 /// point-free `.flatMap(NativeSpaces.displayUUID)` counts as a read
-/// while `displayUUIDResolution` does not. Residue: `OS/`'s own reads
-/// (`SpaceTopology` reaching the statics) and a read through another
-/// API for the same fact are outside the scan; the stand-down's
-/// verdict body is held by `ShownUserSpaceSeamTests`.
+/// while `displayUUIDResolution` does not. `OS/`'s own reads have
+/// their census (`osReadsHaveRuledHomes`); a read through another
+/// API for the same fact is outside every scan here, and the
+/// stand-down's verdict body is held by `ShownUserSpaceSeamTests`.
 @Suite(
     "Display-UUID and active-Space reads stay behind their seams",
     .tags(.census)
@@ -164,6 +164,65 @@ struct SpaceReadSeamGuardTests {
             }
             #expect(found == expected, "\(read) read at \(found)")
         }
+    }
+
+    /// A stored `var` at static or file scope: a `static var` or a
+    /// column-0 `var` whose name, after an optional type, ends the
+    /// line or takes `=` — a closure default or an observer
+    /// included. A getter's brace follows the type instead.
+    private static let storedVar = try! NSRegularExpression(
+        pattern: #"(?:\bstatic\b[^\n]*\bvar|^(?:[\w()]+ )*var)"#
+            + #"\s+\w+\s*(?::[^={\n]*)?(?:=|$)"#,
+        options: .anchorsMatchLines
+    )
+
+    private func storedVars(in text: String) -> Int {
+        Self.storedVar.numberOfMatches(
+            in: text,
+            range: NSRange(text.startIndex..., in: text)
+        )
+    }
+
+    /// The topology's homes and the SkyLight symbols under them
+    /// keep no stored `var`: a test pins its own core's
+    /// `SpaceTopology`, never a process-wide value a concurrent
+    /// suite reads (#4171). Residue: a `static let` of a reference
+    /// type, and an extension filed under another name.
+    @Test("the topology reads keep no process-wide pin")
+    func topologyKeepsNoGlobalPin() throws {
+        let os = Self.core.appendingPathComponent("OS")
+        var scanned = 0
+        for file in try SourceScan.censusSources(under: os) {
+            let name = file.lastPathComponent
+            let home =
+                name.hasPrefix("NativeSpaces")
+                || name.hasPrefix("SpaceTopology")
+                || name == "SkyLight.swift"
+            guard home else { continue }
+            let text = try SourceScan.strippedSource(at: file)
+            if !text.isEmpty { scanned += 1 }
+            let count = storedVars(in: text)
+            #expect(count == 0, "\(name) stores \(count) var")
+        }
+        #expect(scanned >= 6, "scanned only \(scanned) files")
+    }
+
+    /// The scan's own shapes, both ways.
+    @Test(
+        "the stored-var scan reads its shapes",
+        arguments: [
+            ("static nonisolated(unsafe) var pin: Int?", 1),
+            ("    static var read: () -> Int = { 1 }", 1),
+            ("    static var x: Int? = nil { didSet {} }", 1),
+            ("nonisolated(unsafe) var pin = 0", 1),
+            ("    static var isLoaded: Bool { true }", 0),
+            ("    public var pinnedSpaces: [NativeSpace]?", 0),
+            ("        var found: [String: Int] = [:]", 0),
+            ("    static let symbol = load()", 0),
+        ]
+    )
+    func storedVarShapes(line: String, expected: Int) {
+        #expect(storedVars(in: line) == expected, "\(line)")
     }
 
     /// A deletion from BOTH twins is otherwise silent: the

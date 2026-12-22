@@ -110,7 +110,6 @@ private struct SwapAwayDesk {
     func teardown() {
         SwapAwayBridge.onMove = nil
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     /// Window 7 up on Desktop 2, remembered in `space` at rank 0 —

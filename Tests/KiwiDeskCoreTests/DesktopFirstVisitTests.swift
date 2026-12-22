@@ -42,7 +42,6 @@ struct DesktopFirstVisitTests {
 
     @Test("A fresh Desktop steps over a Space in use")
     func picksAnUnusedSpace() {
-        defer { resetAuthorityOverrides() }
         let core = core()
         core.state.workspaces.ensureSpace(SpaceID(2))
         core.state.workspaces.ensureSpace(SpaceID(3))
@@ -64,7 +63,6 @@ struct DesktopFirstVisitTests {
     /// returning nothing.
     @Test("An exhausted pick still answers")
     func exhaustedPickIsTotal() {
-        defer { resetAuthorityOverrides() }
         let core = core()
         let snapshot = authoritySnapshot(core)
         // One Space, and it is the active one — nothing is free.
@@ -82,7 +80,6 @@ struct DesktopFirstVisitTests {
     /// had a second screen it would retire several.
     @Test("A dormant Desktop's memory does not reserve a Space")
     func dormantMemoryReservesNothing() {
-        defer { resetAuthorityOverrides() }
         let core = core()
         core.state.workspaces.ensureSpace(SpaceID(2))
         let snapshot = authoritySnapshot(core)
@@ -101,7 +98,6 @@ struct DesktopFirstVisitTests {
     /// would replace this issue's confusion with a new one.
     @Test("The pick chooses from the profile's declared Spaces")
     func picksOnlyDeclaredSpaces() throws {
-        defer { resetAuthorityOverrides() }
         let core = core()
         core.state.workspaces.ensureSpace(SpaceID(2))
         // A monitor set is required: the decoder refuses a
@@ -141,7 +137,6 @@ struct DesktopFirstVisitTests {
     /// the Spaces alone would pass either way.
     @Test("The declared Spaces outlive the profile's file")
     func declaredSpacesComeFromAdoptionNotDisk() throws {
-        defer { resetAuthorityOverrides() }
         let core = core()
         core.state.workspaces.ensureSpace(SpaceID(2))
         let stored = Profile(
@@ -235,7 +230,6 @@ struct DesktopFirstVisitTests {
     /// retile with it.
     @Test("The main arm picks only its own display's Spaces")
     func mainArmPicksItsOwnDisplaysSpaces() {
-        defer { resetAuthorityOverrides() }
         let core = core()
         // 1 lives on the main display, 2 and 3 on the secondary.
         core.state.workspaces.assign(SpaceID(1), to: DisplayID(1))

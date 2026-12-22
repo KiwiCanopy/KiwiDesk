@@ -25,7 +25,6 @@ struct DesktopSwitchCueTests {
 
     @Test("a second screen's Desktop takes the count across screens")
     func numberAcrossScreensLocalDots() {
-        defer { resetAuthorityOverrides() }
         let snapshot = authoritySnapshot(mainCurrent: 10, secondaryCurrent: 21)
         let verdict = DesktopCueLedger.verdict(
             for: owed(21, on: "UUID-B"),
@@ -53,7 +52,6 @@ struct DesktopSwitchCueTests {
     /// settled with nothing past the bound or on an unnamed screen.
     @Test("a debt waits for its landing and settles empty otherwise")
     func verdictArms() {
-        defer { resetAuthorityOverrides() }
         let notYet = authoritySnapshot(mainCurrent: 10)
         #expect(
             DesktopCueLedger.verdict(
@@ -111,7 +109,6 @@ struct DesktopSwitchCueTests {
 
     private func teardown() {
         WMBridge.classResolverOverride = nil
-        resetAuthorityOverrides()
     }
 
     /// Lands the switch the bridge accepted, as the OS

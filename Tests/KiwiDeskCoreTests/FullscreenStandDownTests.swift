@@ -13,8 +13,6 @@ import Testing
 // Both verdicts are the core's own: the active Space's
 // (`desktopMemory.readActiveSpaceIsUser`, #4156) and the per-screen
 // one (`desktopMemory.userSpaceVerdict`, #4056).
-// (`activeDesktopNumberOverride` has its own pre-existing users;
-// no stand-down test reads the space number.)
 
 private let w1 = WindowID(1)
 private let w2 = WindowID(2)
@@ -29,7 +27,6 @@ private func makeWindow(_ id: WindowID) -> ManagedWindow {
 
 /// The stand-down half: the user-space verdict and the surfaces
 /// it gates (both bars, the 600 ms native-switch settle).
-/// Serialized: its tests share process-global DEBUG overrides.
 @Suite(
     "Fullscreen space stand-down (#670)",
     .serialized,

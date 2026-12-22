@@ -61,7 +61,6 @@ struct SecondaryDisplaySpaceTests {
     /// its own from the ones that lay out on ITS screen.
     @Test("A secondary switch moves that display's Space")
     func secondarySwitchMovesItsOwnSpace() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         // Display B shows Space 3 while on its first Desktop.
         core.state.workspaces.show(SpaceID(3), on: DisplayID(2))
@@ -86,7 +85,6 @@ struct SecondaryDisplaySpaceTests {
     /// coming back returns to it.
     @Test("The departing Desktop remembers what it showed")
     func departingDesktopIsRemembered() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.state.workspaces.show(SpaceID(4), on: DisplayID(2))
         let arriving = snapshot(core, secondaryCurrent: 21)
@@ -110,7 +108,6 @@ struct SecondaryDisplaySpaceTests {
     /// candidate — showing it would put one Space on two screens.
     @Test("A display picks only from its own Spaces")
     func picksOnlyItsOwnDisplaysSpaces() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         let arriving = snapshot(core, secondaryCurrent: 21)
         core.moveSwitchedDisplaySpaces(
@@ -131,7 +128,6 @@ struct SecondaryDisplaySpaceTests {
     /// would activate twice per switch.
     @Test("The main display is skipped")
     func mainDisplayIsSkipped() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         let arriving = snapshot(core, secondaryCurrent: 20)
         core.moveSwitchedDisplaySpaces(
@@ -149,7 +145,6 @@ struct SecondaryDisplaySpaceTests {
     /// invariant is that the active display is never a key there.
     @Test("Swiping the focused screen moves the active Space")
     func focusedScreenMovesTheActiveSpace() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         // B shows 4 while the focus is elsewhere; focusing B's 3
         // takes B's entry out of the map, its own invariant.
@@ -192,7 +187,6 @@ struct SecondaryDisplaySpaceTests {
     /// write.
     @Test("A foreign Space strands no entry on a display")
     func foreignSpaceStrandsNothing() {
-        defer { resetAuthorityOverrides() }
         let core = makeCore()
         core.state.workspaces.show(SpaceID(3), on: DisplayID(2))
         // Space 1 lays out on display A.
