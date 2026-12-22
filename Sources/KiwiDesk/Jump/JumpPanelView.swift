@@ -180,6 +180,7 @@ struct JumpPanelView: View {
                     },
                     onMore: { model.clickMore($0, forward: $1) },
                     onDrop: { model.dropWindows($0, on: $1) },
+                    onLineup: { model.clickLineup($0) },
                     onSettings: { model.handle(.settings, repeated: false) },
                     pointer: DesktopsPointer(
                         input: model.input,

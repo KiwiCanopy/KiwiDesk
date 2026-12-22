@@ -21,7 +21,10 @@ family's shared rules and its index.
   a layout tile, a Desktops icon — takes a 2 pt `paint.selection`
   ring with no fill over its unselected inks, and the ring alone
   while it is also under the pointer
-  (`KiwiHubTileSelectionTests` ▸ `tilesRing`, `rowsFill`). A
+  (`KiwiHubTileSelectionTests` ▸ `tilesRing`, `rowsFill`). The one
+  ring a row takes is the outline of the lineup selected on the
+  overview's strip, unfilled, and no line is filled meanwhile (#4229,
+  `DesktopsLineupKeysTests` ▸ `wiring`). A
   tile's hover on a filled row — the selection's whole fill, never
   a drop target's tint — lifts in the row's selection ink, never
   `rowHover` (#3264, `KiwiHubTileSelectionTests` ▸
@@ -144,9 +147,12 @@ through `JumpModel.latchOpener`** (#3168): a modifier still held
 from the opener counts for nothing until it is let go, so ↩ under
 the ⌥ of ⌥⇥ jumps. The built-in ← → take the same read, so they
 step under the opener's ⌥ as ↑ ↓ do (`JumpStaleModifierTests` ▸ `arrowsUnderTheOpener`).
-⌘Q, ⌘H and ⌘W are the one exception: read a ⌘ still held from the
-opener as held, and any other stale modifier as let go (#3951,
-`JumpActKeyTests` ▸ `heldFromTheOpener`). A new
+⌘Q, ⌘H and ⌘W, and the overview's ⌘← ⌘→ (#4229), are the one
+exception: read a ⌘ still held from the opener as held, and any other
+stale modifier as let go (#3951, `JumpActKeyTests` ▸
+`heldFromTheOpener`, `DesktopsLineupKeysTests` ▸
+`stepUnderTheOpener`). A lineup step latches its ⌘, so ↩ under it shows
+the lineup rather than picking a window up. A new
 opener door or a new pick reader joins
 `JumpStaleModifierTests` ▸ `wiring`.
 
@@ -195,6 +201,19 @@ keep the line fitting in every shipped language** (#3951,
 `JumpFooterActTests` ▸ `lighting`, `fits`). The argument is
 `docs/design-decisions.md` ▸ *The footer lights one hint*, as
 amended by #3667, and the opener latch's #3677 amendment.
+
+## The overview's strip takes the selection off the lines (#4229)
+
+**While a lineup is selected, `DesktopsState.place` and `window` are
+nil; the line and window left wait in `strip`** (#4229), so ⌘W, the
+footer and VoiceOver cannot act on or name a line the keys no longer
+stand on. A new way onto the strip goes through `select(lineup:)` and
+one off it through `leaveStrip()` or a `select` of a line, never a
+write beside them (`DesktopsLineupStripTests` ▸ `noLineIsSelected`,
+`DesktopsLineupKeysTests` ▸ `actsReachNothing`). Take which lineup is
+current, which Spaces it would show and why it cannot from
+`DesktopOverview.lineups`, which Core builds from `lineupReadings`,
+and ask `overviewLineupBlock` again at the press.
 
 ## KiwiHub's input stays off the panel body (#4016)
 

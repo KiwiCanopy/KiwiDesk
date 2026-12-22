@@ -12,6 +12,8 @@ enum JumpHover: Equatable {
     /// The Desktops side (#3209): a Space's line, a window's icon.
     case place(DesktopsPlace)
     case window(WindowID)
+    /// A lineup on the overview's strip (#4229).
+    case lineup(String)
 
     /// Whether `target` draws the lift: the item under the pointer,
     /// never the selected one, whose accent wins (#1173), and never

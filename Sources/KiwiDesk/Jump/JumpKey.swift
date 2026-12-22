@@ -41,6 +41,9 @@ enum JumpKey: Equatable {
     /// Tab with ⌃, or with ⌥ off the Windows side, stays in the
     /// field.
     case swallow
+    /// ⌘← / ⌘→ on Desktops, where a lineup can show: one lineup
+    /// (#4229).
+    case stepLineup(Int)
     /// ⌘↓ on Desktops: open the selected Space (#1229).
     case openSpace
     /// ⌘↑ on Desktops: back to the places.
@@ -63,7 +66,7 @@ enum JumpKey: Equatable {
     static let escapeKey: UInt16 = 53
     static let tab: UInt16 = 48
     private static let left: UInt16 = 123
-    private static let right: UInt16 = 124
+    static let right: UInt16 = 124
     private static let sKey: UInt16 = 1
     private static let comma: UInt16 = 43
 
@@ -80,7 +83,8 @@ enum JumpKey: Equatable {
         scope: JumpScope = .windows,
         naming: Bool,
         keys: KiwiHubKeys = KiwiHubKeys(),
-        back: KeyCombo? = nil
+        back: KeyCombo? = nil,
+        lineups: Bool = false
     ) -> JumpKey? {
         let held = modifiers.intersection(
             [.shift, .command, .option, .control]
@@ -94,7 +98,9 @@ enum JumpKey: Equatable {
         if scope == .view, let key = layouts(keyCode, held) {
             return key
         }
-        if scope == .desktops, let key = desktops(keyCode, held) {
+        if scope == .desktops,
+            let key = desktops(keyCode, held, lineups: lineups)
+        {
             return key
         }
         // The last-app opener's own key with ⇧ steps the strip
@@ -190,13 +196,18 @@ enum JumpKey: Equatable {
     /// The Desktops side's own keys (#1229): ← → move as on View,
     /// ⌘↓ ⌘↑ open and leave a Space, and ↩ reads its modifier —
     /// ⇧ a window moves and you stay, ⌥ Swap here, ⌃ and follow,
-    /// ⌘ pick up.
+    /// ⌘ pick up. ⌘← ⌘→ step the lineups while `lineups` says one
+    /// can show, else they stay the field's (#4229).
     private static func desktops(
         _ keyCode: UInt16,
-        _ held: NSEvent.ModifierFlags
+        _ held: NSEvent.ModifierFlags,
+        lineups: Bool
     ) -> JumpKey? {
         switch keyCode {
         case left, right:
+            if held == .command, lineups {
+                return .stepLineup(keyCode == left ? -1 : 1)
+            }
             guard held.subtracting(.shift).isEmpty else { return nil }
             return .side(keyCode == left ? -1 : 1)
         case up, down:

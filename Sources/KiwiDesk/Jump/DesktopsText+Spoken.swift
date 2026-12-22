@@ -5,6 +5,9 @@ import KiwiDeskCore
 /// window in macOS full screen named so (#3486).
 extension DesktopsText {
     static func spoken(_ state: DesktopsState) -> String {
+        if let lineup = state.selectedLineup {
+            return spokenSelection(lineup)
+        }
         guard let place = state.place, let line = state.line(place)
         else { return "" }
         if let id = state.window, let window = state.overview.window(id) {

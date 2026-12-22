@@ -131,6 +131,9 @@ extension JumpPanelController {
             guard follow, ids.count == 1 else { return nil }
             return followFailure(ids, to: target)?.reason
                 .map(DesktopsText.moveRefusal)
+        case .showLineup(let name):
+            return core.overviewLineupBlock(name)
+                .map(DesktopsText.lineupReason)
         case .jump, .jumpWindow:
             return nil
         }
@@ -206,6 +209,8 @@ extension JumpPanelController {
         case .moveYours(let target, let follow):
             guard let yours = overview.yours else { return [] }
             return move([yours], to: target, follow: follow)
+        case .showLineup(let name):
+            core.overviewShow(lineup: name)
         case .jumpWindow(let id):
             core.jump(to: .window(id))
         case .moveWindowHere(let id):

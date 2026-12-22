@@ -15,12 +15,15 @@ struct ViewChipHeightTests {
 
     private func chip(showsNumber: Bool) -> ViewChip {
         ViewChip(
-            item: ViewPickList.Item(
-                pick: .profile("Laptop"),
-                name: "Laptop",
-                isCurrent: true
+            face: ViewChip.Face(
+                ViewPickList.Item(
+                    pick: .profile("Laptop"),
+                    name: "Laptop",
+                    isCurrent: true
+                ),
+                on: .profile,
+                number: 1
             ),
-            line: .profile,
             number: 1,
             isSelected: true,
             isLifted: false,

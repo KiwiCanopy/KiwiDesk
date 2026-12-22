@@ -29,6 +29,8 @@ final class JumpPanel: NSPanel {
     /// The Windows side's back key, the last-app opener's chord
     /// with ⇧ (`JumpKey.back(of:)`, #3135); nil where none.
     var back: () -> KeyCombo? = { nil }
+    /// Whether ⌘← and ⌘→ step the overview's lineups (#4229).
+    var lineups: () -> Bool = { false }
     /// The modifiers a pick reads: those held, less any still held
     /// from the opener (`JumpModel.pickModifiers`, #3168).
     var pickModifiers: (NSEvent.ModifierFlags) -> NSEvent.ModifierFlags = {
@@ -39,8 +41,9 @@ final class JumpPanel: NSPanel {
     var commandLetter: (NSEvent) -> String? = {
         $0.characters(byApplyingModifiers: .command)
     }
-    /// The back key was pressed with these modifiers held.
-    var onBackChord: (NSEvent.ModifierFlags) -> Void = { _ in }
+    /// The back key, or a lineup step, was pressed with these
+    /// modifiers held: ↩ under them then picks (#3168, #4229).
+    var onStepChord: (NSEvent.ModifierFlags) -> Void = { _ in }
     /// Whether the close has begun: a click then lands on nothing,
     /// a double click's second press included (#3209).
     var leaving: () -> Bool = { false }
@@ -160,6 +163,16 @@ extension JumpPanel {
         ) {
             return act
         }
+        // As for ⌘Q: ⌘ still held steps on, another stale one is let
+        // go (#4229).
+        let step = key(
+            event.keyCode,
+            pickModifiers(flags).union(flags.intersection(.command))
+        )
+        if case .stepLineup = step {
+            onStepChord(flags)
+            return step
+        }
         let full = key(event.keyCode, flags)
         // The back chord is matched first, as `JumpKey.of` does.
         if full == .side(-1),
@@ -170,7 +183,7 @@ extension JumpPanel {
                 back: back()
             )
         {
-            onBackChord(flags)
+            onStepChord(flags)
             return full
         }
         let fresh = pickModifiers(flags)
@@ -196,7 +209,8 @@ extension JumpPanel {
             scope: scope(),
             naming: naming(),
             keys: keys(),
-            back: back()
+            back: back(),
+            lineups: lineups()
         )
     }
 }
