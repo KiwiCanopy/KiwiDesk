@@ -12,7 +12,9 @@
 #   it never relinks the tests;
 # - a `test` that builds removes it when it exits 0;
 # - `test --skip-build` refuses, exit 78, while it is there.
-# Every other call passes straight on to the real swift.
+# Every other call, and any that builds nothing (--show-bin-path,
+# --help), passes straight on to the real swift. The real swift runs
+# in the foreground, keeping its stdin and the signals mutate sends.
 #
 # Not seen: a `test` that fails in its own build (its status reads
 # as red tests), an absolute /usr/bin/swift or `xcrun swift`, and a
@@ -30,6 +32,11 @@ case "$verb" in
     build | test) ;;
     *) exec "$REAL" "$@" ;;
 esac
+for arg in "$@"; do
+    case "$arg" in
+        --show-bin-path | -h | --help) exec "$REAL" "$@" ;;
+    esac
+done
 
 package=. build="" config=debug tests=0 skip=0 prev=""
 for arg in "$@"; do
@@ -64,13 +71,8 @@ if [ "$verb" = test ] && [ "$skip" = 1 ]; then
 fi
 
 [ "$verb" = build ] && mark
-"$REAL" "$@" &
-child=$!
-trap 'kill -TERM "$child" 2> /dev/null' HUP INT TERM
-wait "$child"
+"$REAL" "$@"
 status=$?
-# A signal ends the first wait early; the child's own status follows.
-kill -0 "$child" 2> /dev/null && { wait "$child"; status=$?; }
 if [ "$status" -eq 0 ] && { [ "$verb" = test ] || [ "$tests" = 1 ]; }
 then
     rm -f "$MARK"

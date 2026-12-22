@@ -54,6 +54,31 @@ struct ExecTestsGateSkipBuild {
         #expect(run.status == 78, "\(run.stderr)")
     }
 
+    /// Another tree's shim on PATH is taken out before the real
+    /// swift is looked up, so nested trees never chain shims.
+    @Test("another tree's shim on PATH never answers")
+    func foreignShimIsSkipped() throws {
+        let desk = try Desk()
+        defer { desk.remove() }
+        let run = try desk.gate("swift build --build-tests", foreign: true)
+        #expect(run.status == 0, "\(run.stderr)")
+        #expect(!desk.calls.contains("foreign"), "\(desk.calls)")
+        #expect(desk.calls.contains("build --build-tests"))
+    }
+
+    @Test("a call that builds nothing leaves the marker alone")
+    func binPathPassesThrough() throws {
+        let desk = try Desk()
+        defer { desk.remove() }
+        _ = try desk.gate("swift build --build-tests --show-bin-path")
+        let run = try desk.gate("swift test --skip-build")
+        #expect(run.status == 0, "\(run.stderr)")
+        _ = try desk.gate("swift build", buildFails: true)
+        _ = try desk.gate("swift build --build-tests --show-bin-path")
+        let still = try desk.gate("swift test --skip-build")
+        #expect(still.status == 78, "\(still.stderr)")
+    }
+
     /// The controls: a good build, a good build whose tests are red,
     /// and a test run that built and passed all still allow it.
     @Test("a tree the last build finished still runs --skip-build")
@@ -135,14 +160,18 @@ private struct Desk {
         _ command: String,
         buildFails: Bool = false,
         testsFail: Bool = false,
-        nested: Bool = false
+        nested: Bool = false,
+        foreign: Bool = false
     ) throws -> ScriptRun {
         var env = ProcessInfo.processInfo.environment
         let bin = root.appendingPathComponent("bin").path
         let path = (env["PATH"] ?? "/usr/bin:/bin")
             .split(separator: ":")
             .filter { !$0.hasSuffix("/scripts/gate-bin") }
-        env["PATH"] = ([bin] + path).joined(separator: ":")
+        let other = root.appendingPathComponent("other/scripts/gate-bin")
+        if foreign { try writeForeignShim(in: other) }
+        env["PATH"] = ((foreign ? [other.path] : []) + [bin] + path)
+            .joined(separator: ":")
         env["KIWIDESK_REAL_SWIFT"] = nil
         env["KIWIDESK_GATE_LOCK_HELD"] = nested ? "1" : nil
         env["KIWIDESK_GATE_WAIT"] = nil
@@ -161,6 +190,24 @@ private struct Desk {
             ],
             environment: env,
             currentDirectory: root
+        )
+    }
+
+    /// A shim of another tree that logs `foreign` and fails.
+    private func writeForeignShim(in dir: URL) throws {
+        try FileManager.default.createDirectory(
+            at: dir,
+            withIntermediateDirectories: true
+        )
+        let shim = dir.appendingPathComponent("swift")
+        try """
+        #!/bin/sh
+        echo foreign >> "$STUB_LOG"
+        exit 1
+        """.write(to: shim, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes(
+            [.posixPermissions: 0o755],
+            ofItemAtPath: shim.path
         )
     }
 
