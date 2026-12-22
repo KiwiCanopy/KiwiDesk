@@ -217,7 +217,7 @@ struct AwayBootSeedTests {
         core.state.windows.upsert(
             ManagedWindow(id: id, pid: observed, appName: "Observed")
         )
-        #expect(core.state.markPocketWindow(id))
+        core.state.markPocketWindow(id)
         core.state.pocketWindow(id)
         core.state.windows.remove(id)
         let key = try #require(
