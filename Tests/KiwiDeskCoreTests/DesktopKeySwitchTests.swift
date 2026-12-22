@@ -241,7 +241,7 @@ struct DesktopKeySwitchTests {
     func bindable() {
         let (core, _) = makeCore()
         defer { teardown() }
-        let snapshot = NativeSpaces.desktopSnapshot()
+        let snapshot = core.desktopMemory.topology.desktopSnapshot()
         #expect(core.bindableDesktops(in: snapshot) == [1, 2, 3, 4])
         let many = DesktopSnapshot(
             authority: 1,

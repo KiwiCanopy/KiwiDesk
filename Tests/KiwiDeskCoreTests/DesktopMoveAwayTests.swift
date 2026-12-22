@@ -37,10 +37,7 @@ struct DesktopMoveAwayTests {
             spaces
             ?? authorityTopology(mainCurrent: 10, secondaryCurrent: 20)
         core.desktopMemory.topology.pinnedActiveSpace = 10
-        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
-        core.desktopMemory.readDisplayUUID = { id in
-            id == DisplayID(1) ? "UUID-A" : "UUID-B"
-        }
+        pinTwoDisplays(core)
         core.state.apply(
             .windowCreated(
                 ManagedWindow(id: focused, pid: 900_002, appName: "Here")

@@ -72,7 +72,9 @@ struct ReplugAreaTests {
         let desk = try desk()
         defer { desk.reset() }
         let core = try docked(desk)
-        let key = try #require(NativeSpaces.desktopSnapshot().mainCurrentKey)
+        let key = try #require(
+            core.desktopMemory.topology.desktopSnapshot().mainCurrentKey
+        )
         core.desktopMemory.virtualSpaces[key] = SpaceID("Docs")
         try desk.go(core, to: "Comms")
         desk.unplug(core)
@@ -191,7 +193,9 @@ struct ReplugAreaTests {
         let desk = try desk()
         defer { desk.reset() }
         let core = try docked(desk)
-        let key = try #require(NativeSpaces.desktopSnapshot().mainCurrentKey)
+        let key = try #require(
+            core.desktopMemory.topology.desktopSnapshot().mainCurrentKey
+        )
         NativeSpaces.spacesOverride = NativeSpaces.spacesOverride?.map {
             authoritySpace($0.id, display: $0.displayUUID, current: true)
         }
@@ -216,7 +220,7 @@ struct ReplugAreaTests {
             uuids: ["UUID-LG"],
             wallAt: core.wallClock()
         )
-        core.desktopMemory.seed(NativeSpaces.desktopSnapshot())
+        core.desktopMemory.seed(core.desktopMemory.topology.desktopSnapshot())
         #expect(core.desktopMemory.settledSpaces == nil)
         #expect(core.desktopMemory.connectedScreens == nil)
         #expect(core.desktopMemory.returnedScreens == nil)

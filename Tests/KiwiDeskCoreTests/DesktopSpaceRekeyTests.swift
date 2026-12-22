@@ -22,8 +22,8 @@ struct DesktopSpaceRekeyTests {
 
     /// Space 10 carries the stamp; the topology answers to both
     /// its identity and its Mission Control number.
-    private func stampedSnapshot() -> DesktopSnapshot {
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
+    private func stampedSnapshot(_ core: KiwiCore) -> DesktopSnapshot {
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         NativeSpaces.spacesOverride = [
             authoritySpace(
                 10,
@@ -33,7 +33,7 @@ struct DesktopSpaceRekeyTests {
             ),
             authoritySpace(11, display: "UUID-A"),
         ]
-        return NativeSpaces.desktopSnapshot()
+        return core.desktopMemory.topology.desktopSnapshot()
     }
 
     /// Pins the topology, then takes the ONE snapshot production
@@ -42,7 +42,7 @@ struct DesktopSpaceRekeyTests {
     private func stampedSnapshotForTest(
         _ core: KiwiCore
     ) -> DesktopSnapshot {
-        _ = stampedSnapshot()
+        _ = stampedSnapshot(core)
         return core.stampedDesktopSnapshot()
     }
 
@@ -55,7 +55,7 @@ struct DesktopSpaceRekeyTests {
         core.state.workspaces.ensureSpace(SpaceID(2))
         core.state.workspaces.ensureSpace(SpaceID(3))
         core.desktopMemory.virtualSpaces[.number(1)] = SpaceID(2)
-        let snapshot = stampedSnapshot()
+        let snapshot = stampedSnapshot(core)
         core.reconcileDesktopSpaceMemory(in: snapshot)
         #expect(
             core.virtualSpaceTarget(
@@ -77,7 +77,7 @@ struct DesktopSpaceRekeyTests {
         defer { resetAuthorityOverrides() }
         let core = makeAuthorityCore()
         core.desktopMemory.virtualSpaces[.number(1)] = SpaceID(2)
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         NativeSpaces.spacesOverride = [
             authoritySpace(
                 10,
@@ -104,7 +104,7 @@ struct DesktopSpaceRekeyTests {
         let absent = DesktopIdentity(raw: "STAMP-GONE")
         core.desktopMemory.virtualSpaces[.identity(absent)] =
             SpaceID(9)
-        let snapshot = stampedSnapshot()
+        let snapshot = stampedSnapshot(core)
         core.reconcileDesktopSpaceMemory(in: snapshot)
         #expect(
             core.desktopMemory.virtualSpaces[.identity(absent)]
@@ -122,7 +122,7 @@ struct DesktopSpaceRekeyTests {
         core.desktopMemory.virtualSpaces[.identity(stamp)] =
             SpaceID(3)
         core.desktopMemory.virtualSpaces[.number(1)] = SpaceID(2)
-        let snapshot = stampedSnapshot()
+        let snapshot = stampedSnapshot(core)
         core.reconcileDesktopSpaceMemory(in: snapshot)
         #expect(
             core.desktopMemory.virtualSpaces[.identity(stamp)]

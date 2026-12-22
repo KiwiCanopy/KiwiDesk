@@ -217,11 +217,10 @@ struct MonitorChangeTests {
                 identity: DesktopIdentity(raw: "STAMP-2")
             ),
         ]
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         NativeSpaces.activeSpaceIDOverride = 11
         defer {
             NativeSpaces.spacesOverride = nil
-            NativeSpaces.mainDisplayUUIDOverride = nil
             NativeSpaces.activeSpaceIDOverride = nil
         }
         core.execute(

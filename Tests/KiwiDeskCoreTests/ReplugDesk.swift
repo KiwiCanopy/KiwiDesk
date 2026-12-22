@@ -98,7 +98,7 @@ struct ReplugDesk {
             core.state.workspaces.focus(window, in: SpaceID(name))
         }
         core.handleDesktopChange()
-        core.desktopMemory.seed(NativeSpaces.desktopSnapshot())
+        core.desktopMemory.seed(core.desktopMemory.topology.desktopSnapshot())
         core.handle(.displaysChanged([builtIn]))
         try go(core, to: space)
         return core
@@ -177,7 +177,8 @@ struct ReplugDesk {
             id == builtIn.id ? "UUID-B" : docked ? "UUID-LG" : nil
         }
         let lgMain = docked && topology != .secondary
-        NativeSpaces.mainDisplayUUIDOverride = lgMain ? "UUID-LG" : "UUID-B"
+        core.desktopMemory.topology.pinnedMainUUID =
+            lgMain ? "UUID-LG" : "UUID-B"
         let main = lgMain ? lg.id : builtIn.id
         PositionalDisplays.mainIDOverride = { main }
     }

@@ -232,13 +232,12 @@ public enum NativeSpaces {
         /// one but not the other reads the host's WindowServer
         /// through the unpinned one (#523). A test needing them
         /// to DIVERGE pins the topology instead: `spacesOverride`,
-        /// `mainDisplayUUIDOverride` AND `activeSpaceIDOverride`
-        /// (review 2026-08-18).
+        /// the core's `SpaceTopology.pinnedMainUUID` AND
+        /// `activeSpaceIDOverride` (review 2026-08-18, #4171).
         public static nonisolated(unsafe) var activeDesktopNumberOverride: Int?
         public static nonisolated(unsafe) var spacesOverride: [NativeSpace]?
         public static nonisolated(unsafe) var activeSpaceIDOverride:
             SkyLight.SpaceID?
-        public static nonisolated(unsafe) var mainDisplayUUIDOverride: String?
     #endif
 
     /// The native Space the WindowServer hosts `window` on — the

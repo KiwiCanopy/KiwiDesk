@@ -55,7 +55,7 @@ struct AreaDesktopMemoryTests {
         from left: UInt64,
         to arriving: UInt64
     ) -> DesktopSnapshot {
-        let snapshot = authoritySnapshot(secondaryCurrent: arriving)
+        let snapshot = authoritySnapshot(core, secondaryCurrent: arriving)
         core.moveSwitchedDisplaySpaces(
             DisplaySwitch(
                 changed: ["UUID-B"],
@@ -111,7 +111,7 @@ struct AreaDesktopMemoryTests {
         defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
-        let arriving = try #require(authoritySnapshot().key(of: 21))
+        let arriving = try #require(authoritySnapshot(core).key(of: 21))
         let own = try #require(slot(core, areas[1]))
         core.desktopMemory.areaSpaces[arriving] = [
             own: SpaceID(7), "": SpaceID(5),
@@ -127,7 +127,7 @@ struct AreaDesktopMemoryTests {
         defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
-        let other = try #require(authoritySnapshot().key(of: 11))
+        let other = try #require(authoritySnapshot(core).key(of: 11))
         core.desktopMemory.areaSpaces[other] = [
             try leftKey(core, areas): SpaceID(6)
         ]
@@ -140,7 +140,7 @@ struct AreaDesktopMemoryTests {
     func cursorSkipsAreaMemory() throws {
         defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
-        let snapshot = authoritySnapshot()
+        let snapshot = authoritySnapshot(core)
         let other = try #require(snapshot.key(of: 11))
         let arriving = try #require(snapshot.key(of: 21))
         core.desktopMemory.areaSpaces[other] = [
@@ -199,7 +199,7 @@ struct AreaDesktopMemoryTests {
     func unsplitFilesNothing() throws {
         defer { resetAuthorityOverrides() }
         let (core, _) = makeCore()
-        let snapshot = authoritySnapshot(mainCurrent: 11)
+        let snapshot = authoritySnapshot(core, mainCurrent: 11)
         let left = try #require(snapshot.key(of: 10))
         core.rememberAreaSpaces(on: DisplayID(1), leaving: left)
         #expect(core.desktopMemory.areaSpaces.isEmpty)
@@ -222,7 +222,7 @@ struct AreaDesktopMemoryTests {
             identity: DesktopIdentity(raw: "LEFT-B")
         )
         NativeSpaces.spacesOverride = topology
-        let snapshot = NativeSpaces.desktopSnapshot()
+        let snapshot = core.desktopMemory.topology.desktopSnapshot()
         let left = try #require(snapshot.key(of: 20))
         try #require(left.isIdentity)
         core.rememberDeparture(
@@ -238,8 +238,8 @@ struct AreaDesktopMemoryTests {
         defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-B"
-        let snapshot = authoritySnapshot(secondaryCurrent: 21)
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-B"
+        let snapshot = authoritySnapshot(core, secondaryCurrent: 21)
         let arriving = try #require(snapshot.key(of: 21))
         let key = try #require(slot(core, areas[1]))
         core.desktopMemory.areaSpaces[arriving] = [key: SpaceID(7)]
@@ -294,7 +294,7 @@ struct AreaDesktopMemoryTests {
         )
         NativeSpaces.spacesOverride = topology
         core.reconcileDesktopSpaceMemory(
-            in: NativeSpaces.desktopSnapshot()
+            in: core.desktopMemory.topology.desktopSnapshot()
         )
         #expect(core.desktopMemory.areaSpaces[.number(3)] == nil)
         #expect(
