@@ -3,24 +3,27 @@
 # test run that skips its build refuses while the last build left
 # the test binaries unbuilt, however a gate script spells the call.
 #
-# The marker `kiwidesk-tests-unbuilt` sits in the build directory
-# (--scratch-path or --build-path, else .build under the package):
-# a `build --build-tests` writes it before it starts and removes it
-# when it exits 0; a plain `build` that fails writes it; a `test`
-# that builds removes it when it exits 0; `test --skip-build`
-# refuses while it is there. Every other call passes straight on.
+# The marker `kiwidesk-tests-unbuilt-<configuration>` sits in the
+# build directory (--scratch-path or --build-path, else .build under
+# --package-path):
+# - `build --build-tests` writes it before it starts, so a killed
+#   build leaves it, and removes it when it exits 0;
+# - a `build` without --build-tests writes it, whatever its status:
+#   it never relinks the tests;
+# - a `test` that builds removes it when it exits 0;
+# - `test --skip-build` refuses, exit 78, while it is there.
+# Every other call passes straight on to the real swift.
+#
+# Not seen: a `test` that fails in its own build (its status reads
+# as red tests), an absolute /usr/bin/swift or `xcrun swift`, and a
+# run outside gate-lock.
 set -uo pipefail
 
-HERE="$(cd "$(dirname "$0")" && pwd)"
 REAL="${KIWIDESK_REAL_SWIFT:-}"
-if [ -z "$REAL" ]; then
-    IFS=: read -r -a dirs <<< "$PATH"
-    for dir in "${dirs[@]}"; do
-        [ "$dir" = "$HERE" ] && continue
-        [ -x "$dir/swift" ] && { REAL="$dir/swift"; break; }
-    done
+if [ -z "$REAL" ] || [ "$REAL" -ef "$0" ]; then
+    echo "gate-bin: KIWIDESK_REAL_SWIFT names no real swift" >&2
+    exit 127
 fi
-[ -n "$REAL" ] || { echo "gate-bin: no swift on PATH" >&2; exit 127; }
 
 verb="${1:-}"
 case "$verb" in
@@ -28,40 +31,48 @@ case "$verb" in
     *) exec "$REAL" "$@" ;;
 esac
 
-package=. build="" tests=0 skip=0 prev=""
+package=. build="" config=debug tests=0 skip=0 prev=""
 for arg in "$@"; do
     case "$prev" in
         --scratch-path | --build-path) build="$arg" ;;
         --package-path) package="$arg" ;;
+        -c | --configuration) config="$arg" ;;
     esac
     case "$arg" in
         --scratch-path=* | --build-path=*) build="${arg#*=}" ;;
         --package-path=*) package="${arg#*=}" ;;
+        --configuration=*) config="${arg#*=}" ;;
         --build-tests) tests=1 ;;
         --skip-build) skip=1 ;;
     esac
     prev="$arg"
 done
-MARK="${build:-$package/.build}/kiwidesk-tests-unbuilt"
+MARK="${build:-$package/.build}/kiwidesk-tests-unbuilt-$config"
 
 mark() { mkdir -p "$(dirname "$MARK")" && : > "$MARK"; }
 
 if [ "$verb" = test ] && [ "$skip" = 1 ]; then
     if [ -e "$MARK" ]; then
         echo "gate-bin: the last build left the test binaries" \
-            "unbuilt ($MARK); refusing --skip-build, which would" \
-            "test the previous binaries (#4205)" >&2
-        exit 1
+            "unbuilt ($MARK), so --skip-build would test the" \
+            "previous ones (#4205). Run \`swift build" \
+            "--build-tests\`, or \`swift test\` without" \
+            "--skip-build." >&2
+        exit 78
     fi
     exec "$REAL" "$@"
 fi
 
-[ "$verb" = build ] && [ "$tests" = 1 ] && mark
-"$REAL" "$@"
+[ "$verb" = build ] && mark
+"$REAL" "$@" &
+child=$!
+trap 'kill -TERM "$child" 2> /dev/null' HUP INT TERM
+wait "$child"
 status=$?
-if [ "$status" -eq 0 ]; then
-    { [ "$verb" = test ] || [ "$tests" = 1 ]; } && rm -f "$MARK"
-elif [ "$verb" = build ]; then
-    mark
+# A signal ends the first wait early; the child's own status follows.
+kill -0 "$child" 2> /dev/null && { wait "$child"; status=$?; }
+if [ "$status" -eq 0 ] && { [ "$verb" = test ] || [ "$tests" = 1 ]; }
+then
+    rm -f "$MARK"
 fi
 exit "$status"

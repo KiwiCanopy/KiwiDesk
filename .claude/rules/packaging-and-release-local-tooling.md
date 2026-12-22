@@ -40,8 +40,9 @@ fixture worktrees with a lock of their own.
 
 **Every `swift` a gated command runs goes through
 `scripts/gate-bin/swift`**, which `gate-lock` puts first on `PATH`
-on both its paths, nested included, so a gate script cannot spell
-the call around it (#4205). The shim's header is the one home of
+on both its paths, nested included, after taking every tree's shim
+out of it, so a gate script cannot spell the call around it
+(#4205). The shim's header is the one home of
 its marker clauses. A change keeps every non-gating call a
 straight `exec` of the real `swift`, and keeps the refusal on
 `--skip-build` alone: the shim may never fail a build or a test

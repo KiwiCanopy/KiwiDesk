@@ -2,41 +2,56 @@ import Foundation
 import Testing
 
 /// `scripts/gate-lock` runs every `swift` through `scripts/gate-bin`,
-/// so a `--skip-build` test run after a failed build refuses instead
-/// of testing the previous binaries (#4205). A stub stands in for the
-/// real `swift`, both as `KIWIDESK_REAL_SWIFT` and first on `PATH`,
-/// so a gate-lock that stops routing through the shim runs the stub
-/// straight. Named into the `ExecTests` partition: it holds real
-/// child processes.
-@Suite("Gate refuses a test run over an unbuilt tree")
+/// so a `--skip-build` test run over unbuilt test binaries refuses
+/// instead of testing the previous ones (#4205). A stub `swift` sits
+/// first on `PATH`, so a gate-lock that stops routing through the
+/// shim runs the stub straight. Named into the `ExecTests`
+/// partition: it holds real child processes.
+@Suite("Gate refuses a test run over unbuilt tests")
 struct ExecTestsGateSkipBuild {
-    /// The verbs spelled the way the gate scripts spell them, so this
-    /// file's own text never names a heavy step to the gate hook.
-    static let build = "swift $B"
-    static let test = "swift $T"
-
     @Test("a failed build piped into tail refuses --skip-build")
     func failedBuildRefuses() throws {
         let desk = try Desk()
         defer { desk.remove() }
         let run = try desk.gate(
-            "\(Self.build) --build-tests | tail -1; "
-                + "\(Self.test) --skip-build",
+            "swift build --build-tests | tail -1; "
+                + "swift test --skip-build",
             buildFails: true
         )
-        #expect(run.status != 0)
+        #expect(run.status == 78, "\(run.stderr)")
         #expect(run.stderr.contains("#4205"), "\(run.stderr)")
         #expect(!desk.calls.contains("test --skip-build"))
     }
 
-    @Test("a plain build that fails leaves the marker too")
-    func plainBuildFailureRefuses() throws {
+    /// The pin a killed build leaves: written before the build runs.
+    @Test("a build of the tests is marked while it runs")
+    func buildIsMarkedWhileItRuns() throws {
         let desk = try Desk()
         defer { desk.remove() }
-        _ = try desk.gate(Self.build, buildFails: true)
-        let run = try desk.gate("\(Self.test) --skip-build")
-        #expect(run.status != 0)
-        #expect(!desk.calls.contains("test --skip-build"))
+        let run = try desk.gate("swift build --build-tests")
+        #expect(run.status == 0, "\(run.stderr)")
+        #expect(desk.calls.contains("marked"), "\(desk.calls)")
+    }
+
+    @Test("a build without the tests leaves them unbuilt")
+    func plainBuildRefuses() throws {
+        for fails in [false, true] {
+            let desk = try Desk()
+            defer { desk.remove() }
+            _ = try desk.gate("swift build", buildFails: fails)
+            let run = try desk.gate("swift test --skip-build")
+            #expect(run.status == 78, "fails: \(fails)")
+            #expect(!desk.calls.contains("test --skip-build"))
+        }
+    }
+
+    @Test("a nested gate-lock routes through the shim too")
+    func nestedGateRefuses() throws {
+        let desk = try Desk()
+        defer { desk.remove() }
+        _ = try desk.gate("swift build", nested: true)
+        let run = try desk.gate("swift test --skip-build", nested: true)
+        #expect(run.status == 78, "\(run.stderr)")
     }
 
     /// The controls: a good build, a good build whose tests are red,
@@ -46,40 +61,41 @@ struct ExecTestsGateSkipBuild {
         let desk = try Desk()
         defer { desk.remove() }
         let built = try desk.gate(
-            "\(Self.build) --build-tests && \(Self.test) --skip-build"
+            "swift build --build-tests && swift test --skip-build"
         )
         #expect(built.status == 0, "\(built.stderr)")
-        let red = try desk.gate(
-            "\(Self.test) --skip-build",
-            testsFail: true
-        )
-        #expect(red.status == 1)
-        #expect(!red.stderr.contains("#4205"), "\(red.stderr)")
-        _ = try desk.gate(Self.build, buildFails: true)
-        _ = try desk.gate(Self.test)
-        let healed = try desk.gate("\(Self.test) --skip-build")
+        let red = try desk.gate("swift test --skip-build", testsFail: true)
+        #expect(red.status == 1, "\(red.stderr)")
+        _ = try desk.gate("swift build")
+        _ = try desk.gate("swift test")
+        let healed = try desk.gate("swift test --skip-build")
         #expect(healed.status == 0, "\(healed.stderr)")
-        #expect(desk.calls.components(separatedBy: "skip").count == 4)
+        let skips = desk.calls.components(separatedBy: "--skip-build")
+        #expect(skips.count == 4, "\(desk.calls)")
     }
 
-    @Test("the marker follows the build path a step names")
-    func scratchPathIsItsOwn() throws {
+    @Test("the marker follows the build path and configuration")
+    func markerIsPerBuild() throws {
         let desk = try Desk()
         defer { desk.remove() }
         _ = try desk.gate(
-            "\(Self.build) --scratch-path .build/r --build-tests",
+            "swift build --scratch-path .build/r --build-tests",
             buildFails: true
         )
-        let other = try desk.gate("\(Self.test) --skip-build")
+        _ = try desk.gate("swift build -c release", buildFails: true)
+        let other = try desk.gate("swift test --skip-build")
         #expect(other.status == 0, "\(other.stderr)")
         let same = try desk.gate(
-            "\(Self.test) --skip-build --scratch-path=.build/r"
+            "swift test --skip-build --scratch-path=.build/r"
         )
-        #expect(same.status != 0)
+        #expect(same.status == 78, "\(same.stderr)")
+        let release = try desk.gate("swift test --skip-build -c release")
+        #expect(release.status == 78, "\(release.stderr)")
     }
 }
 
-/// A package folder, a fixture gate dir and the stub `swift`.
+/// A package folder, a fixture gate dir and the stub `swift`, which
+/// logs each call and whether a build ran marked.
 private struct Desk {
     let root: URL
 
@@ -97,7 +113,11 @@ private struct Desk {
         try """
         #!/bin/sh
         echo "$*" >> "$STUB_LOG"
-        [ "$1" = build ] && exit "$STUB_BUILD"
+        if [ "$1" = build ]; then
+            ls .build/kiwidesk-tests-unbuilt-* > /dev/null 2>&1 &&
+                echo marked >> "$STUB_LOG"
+            exit "$STUB_BUILD"
+        fi
         exit "$STUB_TEST"
         """.write(to: stub, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes(
@@ -114,7 +134,8 @@ private struct Desk {
     func gate(
         _ command: String,
         buildFails: Bool = false,
-        testsFail: Bool = false
+        testsFail: Bool = false,
+        nested: Bool = false
     ) throws -> ScriptRun {
         var env = ProcessInfo.processInfo.environment
         let bin = root.appendingPathComponent("bin").path
@@ -122,8 +143,8 @@ private struct Desk {
             .split(separator: ":")
             .filter { !$0.hasSuffix("/scripts/gate-bin") }
         env["PATH"] = ([bin] + path).joined(separator: ":")
-        env["KIWIDESK_REAL_SWIFT"] = bin + "/swift"
-        env["KIWIDESK_GATE_LOCK_HELD"] = nil
+        env["KIWIDESK_REAL_SWIFT"] = nil
+        env["KIWIDESK_GATE_LOCK_HELD"] = nested ? "1" : nil
         env["KIWIDESK_GATE_WAIT"] = nil
         env["KIWIDESK_GATE_PRUNE_BELOW_GB"] = "0"
         env["KIWIDESK_GATE_DIR"] =
@@ -131,8 +152,6 @@ private struct Desk {
         env["STUB_LOG"] = root.appendingPathComponent("calls").path
         env["STUB_BUILD"] = buildFails ? "1" : "0"
         env["STUB_TEST"] = testsFail ? "1" : "0"
-        env["B"] = "build"
-        env["T"] = "test"
         return try spawn(
             "/bin/bash",
             [
