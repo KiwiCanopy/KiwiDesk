@@ -185,33 +185,23 @@ extension KiwiCore {
         // the restore just replaced, so it was discarded above,
         // before the write that would carry it (`CrashRecovery`).
 
-        // Reload first, THEN apply — the order the adopt path
-        // already uses, and for its stated reason: the reload
-        // resets the sparse tiling state, so the config's tiling
-        // belongs on top of it rather than under it.
-        //
-        // `loadConfig` alone is NOT enough. It registers rules and
-        // keybindings from the sidecar and runs `init.lua`, but
-        // nothing in it pushes the sidecar's `settings`, space
-        // modes or pins into the running core —
-        // `applyProfileScopedState` is the function whose job that
-        // is, and the GUI's own save path calls it separately for
-        // exactly this reason. An earlier cut hand-rolled a prune
-        // instead and shipped four defects at once: gaps and
-        // layout params never applied, space modes never set, pins
-        // and Main dropped, and a space living only in
-        // `spaceModes` pruned away. Every one was invisible to a
-        // test that read files.
+        // A bare reload is NOT enough: it never pushes the
+        // sidecar's `settings`, space modes or pins into the
+        // running core, so the restored config is the load's
+        // overlay, on top of the reload's reset.
         //
         // The restored profiles may predate #1530's one owner per
         // set, and were rewritten at the current format, so the
         // crossing inside `loadConfig` cannot see them.
         settleSharedSets()
-        holdLayoutSettle()  // the reload's reset is no change (#3989)
+        // Held to the end: the profile and retile below are the
+        // restore too (#3989). The load's own hold nests inside.
+        holdLayoutSettle()
         defer { releaseLayoutSettle() }
-        loadConfig()
         if let config = bundle.config, initLua.leavesSettingsToGui {
-            applyProfileScopedState(from: config)
+            loadConfig(.overlaying(config))
+        } else {
+            loadConfig()
         }
 
         // Then a profile on top, which is what the cascade means
