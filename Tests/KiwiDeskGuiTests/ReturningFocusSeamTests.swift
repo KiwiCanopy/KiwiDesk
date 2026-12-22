@@ -96,7 +96,7 @@ struct ReturningFocusSeamTests {
             "payLateStickyReturn(arrived: window.id)",
             "KiwiCore+Events.swift"
         ),
-        ("retireLateStickyReturn(honored: id, in: space)", memoryFile),
+        ("retireLateStickyReturn(honored: id)", memoryFile),
     ]
 
     @Test("each wiring exists exactly once, in its own file")

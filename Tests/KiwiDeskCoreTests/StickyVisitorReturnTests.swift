@@ -150,6 +150,21 @@ struct StickyVisitorReturnTests {
         #expect(core.state.workspaces.lastFocused == other)
     }
 
+    /// The chosen window's home is elsewhere too: where it is drawn
+    /// decides, not where it is filed.
+    @Test("another sticky window's focus ends the late debt")
+    func laterStickyFocusEndsIt() {
+        let core = makeCore()
+        let chosen = WindowID(3)
+        core.state.apply(.windowCreated(window(chosen)))
+        core.state.setSticky(chosen, .global)
+        core.state.workspaces.add(chosen, to: SpaceID("1"))
+        roundTrip(core, awayOn: 10)
+        settle(core)
+        core.handle(.windowFocused(chosen))
+        #expect(core.desktopMemory.stickyReturn == nil)
+    }
+
     /// Moved to another Desktop since: it is not coming back here.
     @Test("a window now on another Desktop is owed nothing")
     func movedAwayOwesNothing() {

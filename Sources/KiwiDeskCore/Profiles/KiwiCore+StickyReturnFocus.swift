@@ -78,7 +78,7 @@ extension KiwiCore {
     /// Only what the user did stands it down — a press, or a focus
     /// KiwiDesk commanded, since the debt was owed: a focus REPORT
     /// in between may be macOS's own restore landing late, the one
-    /// this debt exists to override. A ⌘-Tab in those 600 ms is
+    /// this debt exists to override. A ⌘-Tab before the settle is
     /// the residue. True when it took the focus, which stands the
     /// settle's own refocus down.
     func payStickyReturn(_ owed: DesktopMemory.StickyReturn?) -> Bool {
@@ -140,12 +140,13 @@ extension KiwiCore {
     }
 
     /// Past the settle macOS's own restore has landed, so a focus
-    /// honored on the active Space is a choice and ends the debt,
-    /// as it ends #1207's.
-    func retireLateStickyReturn(honored id: WindowID, in space: SpaceID) {
+    /// honored on a window the active Space draws is a choice and
+    /// ends the debt, as it ends #1207's.
+    func retireLateStickyReturn(honored id: WindowID) {
         guard let owed = desktopMemory.stickyReturn,
             owed.lateIn != nil, owed.window != id,
-            space == state.workspaces.activeSpace
+            let window = state.windows[id],
+            state.renderSpace(of: window) == state.workspaces.activeSpace
         else { return }
         desktopMemory.stickyReturn = nil
         onLog(

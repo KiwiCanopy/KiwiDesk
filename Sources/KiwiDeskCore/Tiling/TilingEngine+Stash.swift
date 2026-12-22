@@ -140,13 +140,13 @@ extension TilingEngine {
         }
         // A pocketed window is in no Space, so none shows it
         // (#2446). Its frame out of the pocket is the slot's, never
-        // a capture. It parks on the screen holding most of it: another
+        // a capture. It parks on the screen it is on: another
         // screen's corner is on that screen's Desktop (#4233).
         for id in state.pocketedWindows where id != dragExemptWindow {
             guard let window = state.windows[id] else { continue }
-            let screen =
-                Self.screen(containing: window.frame) ?? fallback
-            let bounds = GeometryUtils.axVisibleFrame(of: screen)
+            let bounds =
+                Self.pocketParkBounds(of: window.frame, among: allVisible)
+                ?? GeometryUtils.axVisibleFrame(of: fallback)
             stash(
                 window,
                 in: bounds,
