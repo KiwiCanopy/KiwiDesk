@@ -166,6 +166,35 @@ struct SpaceReadSeamGuardTests {
         }
     }
 
+    /// The topology reads hold no stored static: a test pins
+    /// its own core's `SpaceTopology`, never a process-wide
+    /// value a concurrent suite reads (#4171). Matches a `static
+    /// var` line with no getter brace, whatever its name.
+    @Test("the topology reads keep no process-wide pin")
+    func topologyKeepsNoGlobalPin() throws {
+        let stored = try NSRegularExpression(
+            pattern: #"\bstatic\b[^\n{]*\bvar\b[^\n{]*$"#,
+            options: .anchorsMatchLines
+        )
+        let os = Self.core.appendingPathComponent("OS")
+        var scanned = 0
+        for file in try SourceScan.censusSources(under: os) {
+            let name = file.lastPathComponent
+            let home =
+                name.hasPrefix("NativeSpaces")
+                || name == "SpaceTopology.swift"
+            guard home else { continue }
+            scanned += 1
+            let text = try SourceScan.strippedSource(at: file)
+            let count = stored.numberOfMatches(
+                in: text,
+                range: NSRange(text.startIndex..., in: text)
+            )
+            #expect(count == 0, "\(name) stores \(count) static")
+        }
+        #expect(scanned >= 5, "scanned only \(scanned) files")
+    }
+
     /// A deletion from BOTH twins is otherwise silent: the
     /// twins-identical scan sees only a one-sided one.
     @Test("makeTestCore pins both reads")
