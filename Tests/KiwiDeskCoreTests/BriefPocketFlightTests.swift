@@ -197,12 +197,15 @@ struct BriefPocketPlateFlightTests {
 )
 @MainActor
 struct BriefPocketPlayFlightTests {
-    /// A play on the main screen with a fake clock at 100 and a
-    /// captured tick.
+    /// A play on the main screen with a fake clock and a captured
+    /// tick. While `stepping`, each read moves the clock a second and
+    /// notes whether the plate's glass had its layers then.
     @MainActor
     private final class Rig {
         let overlay = BriefPocketOverlay()
         var now: CFTimeInterval = 100
+        var stepping = false
+        var reads: [CFTimeInterval: Bool] = [:]
         var tick: DisplayLinkDriver.Tick?
         let request: BriefPocketOverlay.Request
         let origin: CGPoint
@@ -227,7 +230,17 @@ struct BriefPocketPlayFlightTests {
                 plateFrost: nil,
                 flight: 0.3
             )
-            overlay.clock = { [unowned self] in now }
+            overlay.clock = { [unowned self] in
+                guard stepping else { return now }
+                now += 1
+                // The play is not stored yet: find its plate on screen.
+                let find = BriefPocketPlayFlightTests.plate
+                reads[now] =
+                    NSApp.windows.lazy
+                    .compactMap { $0.contentView.flatMap(find) }
+                    .first?.glass?.layer != nil
+                return now
+            }
             overlay.reduceMotion = { reduced }
             overlay.icon = { _ in nil }
             overlay.makeFrames = { [unowned self] _, onTick in
@@ -268,15 +281,21 @@ struct BriefPocketPlayFlightTests {
     ) throws {
         let rig = try Rig(direction, reduced: false)
         defer { rig.overlay.end() }
+        rig.stepping = true
         rig.overlay.play(rig.request)
+        rig.stepping = false
         let plate = try rig.plate()
         let timeline = BriefPocketPlan.timeline(direction, flight: 0.3)
-        let key = plate.layer?.animation(forKey: "bounds")
-        #expect(key is CAKeyframeAnimation)
-        #expect(key?.beginTime == 100 + timeline.flightBegin)
+        let key = try #require(
+            plate.layer?.animation(forKey: "bounds") as? CAKeyframeAnimation
+        )
+        // The keys count from a reading taken once the glass was laid
+        // out and displayed, and the play's ticks from the same one.
+        let begin = key.beginTime - timeline.flightBegin
+        #expect(rig.reads[begin] == true)
         let landed = plate.frame
         for step in stride(from: 0.05, through: timeline.end, by: 0.05) {
-            rig.now = 100 + step
+            rig.now = begin + step
             rig.tick?(1.0 / 60)
             #expect(plate.frame == landed)
             let radius = BriefPocketPlan.plateRadius(

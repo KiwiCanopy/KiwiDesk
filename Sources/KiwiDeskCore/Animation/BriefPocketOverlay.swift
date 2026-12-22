@@ -241,7 +241,8 @@ final class BriefPocketOverlay {
     }
 
     /// Hands `plate`'s flight to Core Animation, its frames local to
-    /// a screen whose AX origin is `origin`; false where it cannot.
+    /// a screen whose AX origin is `origin`: the clock reading the
+    /// keys count from, or nil where it cannot.
     private func fly(
         _ plate: SwitchPlateView,
         _ request: Request,
