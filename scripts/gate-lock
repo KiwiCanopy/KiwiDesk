@@ -45,7 +45,7 @@ BIN="$(cd "$(dirname "$0")" && pwd)/gate-bin"
 # Any tree's shim leaves PATH first, so the real swift is found.
 IFS=: read -r -a dirs <<< "$PATH"
 PATH=""
-for dir in "${dirs[@]}"; do
+for dir in ${dirs[@]+"${dirs[@]}"}; do
     case "$dir" in */scripts/gate-bin) ;; *) PATH="$PATH:$dir" ;; esac
 done
 PATH="${PATH#:}"

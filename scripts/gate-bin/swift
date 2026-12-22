@@ -14,11 +14,14 @@
 # - `test --skip-build` refuses, exit 78, while it is there.
 # Every other call, and any that builds nothing (--show-bin-path,
 # --help), passes straight on to the real swift. The real swift runs
-# in the foreground, keeping its stdin and the signals mutate sends.
+# in the foreground, keeping its stdin and the signals a process
+# group receives.
 #
 # Not seen: a `test` that fails in its own build (its status reads
-# as red tests), an absolute /usr/bin/swift or `xcrun swift`, and a
-# run outside gate-lock.
+# as red tests), an absolute /usr/bin/swift or `xcrun swift`, a run
+# outside gate-lock, a relative --scratch-path beside --package-path
+# (the marker resolves it against the cwd), and a signal sent to the
+# shim's pid alone, which leaves the real swift running.
 set -uo pipefail
 
 REAL="${KIWIDESK_REAL_SWIFT:-}"
@@ -63,8 +66,8 @@ if [ "$verb" = test ] && [ "$skip" = 1 ]; then
         echo "gate-bin: the last build left the test binaries" \
             "unbuilt ($MARK), so --skip-build would test the" \
             "previous ones (#4205). Run \`swift build" \
-            "--build-tests\`, or \`swift test\` without" \
-            "--skip-build." >&2
+            "--build-tests\` with the same --scratch-path and -c," \
+            "or \`swift test\` without --skip-build." >&2
         exit 78
     fi
     exec "$REAL" "$@"
