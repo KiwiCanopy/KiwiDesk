@@ -58,8 +58,10 @@ struct HeaderProfileNameFitTests {
         shown: CGFloat? = nil,
         rows: CGFloat? = nil
     ) throws -> Data {
+        // Held to the top: the host centres a shorter header lower.
         let view = NSHostingView(
             rootView: header(name, page: page, width: width)
+                .frame(maxHeight: .infinity, alignment: .top)
         )
         view.frame = NSRect(x: 0, y: 0, width: width, height: 120)
         view.layoutSubtreeIfNeeded()
