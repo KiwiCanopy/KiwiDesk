@@ -1,8 +1,10 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// One page's row: a 20 pt symbol and the page's name, 28 pt tall,
-/// the selected row filled with the accent (#4152 ▸ Ruling 1). In
+/// One page's row: a 20 pt symbol and the page's name, 28 pt tall
+/// at least, a long name wrapping to a second line; the selected
+/// row filled with the accent, a pale wash under ordinary ink while
+/// the window is not key (#4152 ▸ Ruling 1, owner 2026-12-22). In
 /// the rail the symbol alone, the name its label and tooltip.
 struct SettingsSidebarRow: View {
     let destination: SettingsDestination
@@ -11,6 +13,7 @@ struct SettingsSidebarRow: View {
     /// The page list holds keyboard focus.
     var listFocused = false
     let open: () -> Void
+    @Environment(\.controlActiveState) private var activeState
 
     static let height: CGFloat = 28
 
@@ -24,23 +27,24 @@ struct SettingsSidebarRow: View {
                 if !rail {
                     Text(destination.title)
                         .font(.system(size: 13))
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
             }
             .padding(.horizontal, 6)
+            .padding(.vertical, rail ? 0 : 3)
             .frame(
                 maxWidth: rail ? 44 : .infinity,
                 minHeight: Self.height,
-                maxHeight: Self.height,
                 alignment: rail ? .center : .leading
             )
             .foregroundStyle(
-                selected ? SettingsTheme.accentInk : SettingsTheme.ink
+                solid ? SettingsTheme.accentInk : SettingsTheme.ink
             )
             .background(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(selected ? SettingsTheme.accent : .clear)
+                    .fill(fill)
             )
             .overlay { focusRing }
             .contentShape(Rectangle())
@@ -54,6 +58,17 @@ struct SettingsSidebarRow: View {
         .help(destination.title)
         .accessibilityLabel(destination.title)
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    /// The selected row wears the solid accent only in the key
+    /// window; elsewhere a wash its ordinary ink reads on.
+    private var solid: Bool { selected && activeState == .key }
+
+    private var fill: Color {
+        guard selected else { return .clear }
+        return solid
+            ? SettingsTheme.accent
+            : SettingsTheme.accent.opacity(SettingsTheme.inactiveSelection)
     }
 
     /// The platform's focus colour on the selected row while the

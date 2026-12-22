@@ -280,16 +280,16 @@ struct SettingsThemeContrastTests {
             on: SettingsTheme.card,
             floor: 3.0
         ),
-        // The narrow-window "Show preview" chip (17a): ordinary
-        // ink on a card plane the render washes with the accent
-        // at the search notice's strength.
+        // The sidebar's selected row while the window is not key:
+        // ordinary ink on the sidebar's card washed with the accent
+        // (#4152, owner 2026-12-22).
         Pairing(
-            "ink on the washed offer chip",
+            "ink on the inactive sidebar selection",
             SettingsTheme.ink,
             on: SettingsTheme.card,
             washedWith: (
                 SettingsTheme.accent,
-                Double(SettingsTheme.noticeFillOpacity)
+                Double(SettingsTheme.inactiveSelection)
             )
         ),
     ]

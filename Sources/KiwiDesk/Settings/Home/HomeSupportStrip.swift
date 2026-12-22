@@ -13,7 +13,7 @@ struct HomeSupportStrip: View {
         VStack(alignment: .leading, spacing: 20) {
             // Titled like a card, with no plate (#4152 ▸ 2b).
             SettingsSection(
-                L("home.support.heading", "Community & Support"),
+                SettingsCatalog.general.support,
                 plated: false
             ) {
                 // Three even columns, stacked once they do not fit

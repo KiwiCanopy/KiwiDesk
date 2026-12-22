@@ -76,6 +76,11 @@ struct GeneralControls: Sendable {
         "general.sync",
         "Sync across Macs"
     )
+    /// The support strip's heading at General's foot (#4152).
+    let support = SettingsControl(
+        "home.support.heading",
+        "Community & Support"
+    )
     /// The support strip's links at General's foot, which search
     /// reaches now that Settings opens on the last page; the
     /// report link's words go to the Log row (#4152, #3214).

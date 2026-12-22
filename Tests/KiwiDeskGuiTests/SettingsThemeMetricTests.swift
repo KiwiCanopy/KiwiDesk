@@ -55,6 +55,7 @@ struct SettingsThemeMetricTests {
         "contentMaxWidth": "SettingsView+Detail.swift",
         "noticeFillOpacity": "WhatsNewTrailBanner.swift",
         "highlightWashOpacity": "UpdateNotesGroups.swift",
+        "inactiveSelection": "SettingsSidebarRow.swift",
     ]
 
     /// Metric → why nothing draws it yet. Empty today, and kept

@@ -59,6 +59,10 @@ extension SettingsTheme {
     /// (`SettingsThemeContrastTests`, #1542).
     static let highlightWashOpacity: CGFloat = 0.06
 
+    /// The sidebar's selected row while the window is not key: the
+    /// accent's wash over the sidebar (#4152, owner 2026-12-22).
+    static let inactiveSelection: CGFloat = 0.28
+
     /// Screen card stand scale and clamp metrics
     /// (`ScreensChromeWiringTests`, #758).
     static let screenStandScale: CGFloat = 0.52

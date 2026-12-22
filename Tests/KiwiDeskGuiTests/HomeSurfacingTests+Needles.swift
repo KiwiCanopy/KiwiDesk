@@ -232,9 +232,6 @@ extension HomeSurfacingTests {
         // A FRESH open lands on the last page, repaired to one
         // it can draw; a shown window keeps its page (#4152).
         // An arrow in the sidebar keeps focus there (#4152).
-        "Settings/SettingsModel+Converge.swift": [
-            "navigate(to:destination)nav.navigationMovesFocus=false"
-        ],
         "Settings/SettingsModel+Show.swift": [
             // The landing settles after the target does.
             "settleSimpleTarget()settleLanding()",
@@ -248,7 +245,9 @@ extension HomeSurfacingTests {
             // page the target hides (#18).
             "guarddestination.isReachable(editingStoredProfile:"
                 + "editingStoredProfile)else{return}"
-                + "self.destination=destination"
+                + "self.destination=destination",
+            // A sidebar arrow keeps focus in the list (#4152 2b).
+            "navigate(to:destination)nav.navigationMovesFocus=false",
         ],
         "Settings/HomeFirstRunBanner.swift": [
             // Dismiss retires permanently and unmounts.
