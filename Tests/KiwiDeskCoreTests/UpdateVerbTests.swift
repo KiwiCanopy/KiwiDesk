@@ -78,6 +78,21 @@ struct UpdateVerbTests {
         }
     }
 
+    @Test("A version that is no string is refused before the GUI is asked")
+    func badVersionRefused() {
+        let core = makeCore()
+        var asked = 0
+        core.uiBridge.onOpenWhatsNew = { _ in
+            asked += 1
+            return .opened(.release)
+        }
+        let bad: [JSONValue] = [.string(""), .bool(true), .object([:])]
+        for arg in bad {
+            #expect(!core.execute("open_whats_new", args: [arg]).isSuccess)
+        }
+        #expect(asked == 0)
+    }
+
     @Test("An unwired hook refuses rather than answering ok")
     func unwiredRefuses() {
         let core = makeCore()

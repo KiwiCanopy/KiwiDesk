@@ -7,7 +7,8 @@ import Testing
 
 /// The user's own update check (#4185): one function for the quick
 /// menu's row and `check_for_updates`, reading the channel from the
-/// updater's state store.
+/// updater's state store, and one order of steps whose answer names
+/// the step that acted.
 @MainActor
 @Suite("The user's update check (#4185)")
 struct UserUpdateCheckTests {
@@ -20,28 +21,54 @@ struct UserUpdateCheckTests {
         var onUpdatePendingChanged: () -> Void = {}
         var onWillRelaunch: () -> Void = {}
         var checks = 0
-        var openWindow = false
         func checkForUpdates() { checks += 1 }
-        func frontOpenUpdateWindow() -> Bool { openWindow }
+        func startUserCheck(
+            activate: () -> Void
+        ) -> UpdateCheckAnswer {
+            plainUserCheck(activate: activate)
+        }
 
         init(_ state: UpdateState) {
             updates = UpdateStateStore(state)
         }
     }
 
-    @Test("A Sparkle channel activates and checks")
+    private final class Steps {
+        var log: [String] = []
+        var parked = false
+        var window = false
+
+        func run(canStart: Bool) -> UpdateCheckAnswer {
+            UpdateCheckSteps.run(
+                canStart: canStart,
+                activate: { self.log.append("activate") },
+                dropParked: {
+                    self.log.append("drop")
+                    return self.parked
+                },
+                front: {
+                    self.log.append("front")
+                    return self.window
+                },
+                start: { self.log.append("start") }
+            )
+        }
+    }
+
+    @Test("A channel that can check activates first, then checks")
     func checks() {
         let fake = Fake(.notChecked(lastChecked: nil))
-        var activated = 0
-        #expect(fake.userCheck(activate: { activated += 1 }) == .started)
+        var log: [String] = []
+        let answer = fake.userCheck(activate: { log.append("activate") })
+        #expect(answer == .started)
         #expect(fake.checks == 1)
-        #expect(activated == 1)
+        #expect(log == ["activate"])
     }
 
     @Test("A package manager's copy names the manager and checks nothing")
     func managedRefuses() {
-        let fake = Fake(.managed(by: "Homebrew"))
-        #expect(fake.userCheck(activate: {}) == .managed(by: "Homebrew"))
+        let fake = Fake(.managed(by: "Nix"))
+        #expect(fake.userCheck(activate: {}) == .managed(by: "Nix"))
         #expect(fake.checks == 0)
     }
 
@@ -52,26 +79,58 @@ struct UserUpdateCheckTests {
         #expect(fake.checks == 0)
     }
 
-    @Test("A busy channel fronts its open window, or says it is busy")
-    func busyFrontsOrRefuses() {
-        let fake = Fake(.checking)
-        fake.canCheckForUpdates = false
-        #expect(fake.userCheck(activate: {}) == .busy)
-        fake.openWindow = true
-        #expect(fake.userCheck(activate: {}) == .fronted)
-        #expect(fake.checks == 0)
+    @Test("The steps run in order and the answer names the one that acted")
+    func stepsInOrder() {
+        let plain = Steps()
+        #expect(plain.run(canStart: true) == .started)
+        #expect(plain.log == ["activate", "drop", "front", "start"])
+        let open = Steps()
+        open.window = true
+        #expect(open.run(canStart: true) == .fronted)
+        #expect(open.log == ["activate", "drop", "front"])
+        let parked = Steps()
+        parked.parked = true
+        #expect(parked.run(canStart: true) == .started)
+        #expect(parked.log == ["activate", "drop"])
     }
 
-    @Test("The quick menu's row takes the same check")
-    func menuTakesTheCheck() throws {
-        let path = SourceScan.repoRoot(from: #filePath)
-            .appendingPathComponent(
-                "Sources/KiwiDesk/StatusItemController+Updates.swift"
-            )
-        let text = SourceScan.stripComments(
-            try String(contentsOf: path, encoding: .utf8)
+    @Test("A channel that cannot start fronts its open window, or is busy")
+    func busyFrontsOrRefuses() {
+        let none = Steps()
+        #expect(none.run(canStart: false) == .busy)
+        #expect(none.log == ["activate", "front"])
+        let open = Steps()
+        open.window = true
+        #expect(open.run(canStart: false) == .fronted)
+    }
+
+    private func source(_ path: String) throws -> String {
+        let url = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent(path)
+        return SourceScan.stripComments(
+            try String(contentsOf: url, encoding: .utf8)
+        ).split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+
+    @Test("The menu's row and the verb's hook take the same check")
+    func doorsTakeTheCheck() throws {
+        let menu = try source(
+            "Sources/KiwiDesk/StatusItemController+Updates.swift"
         )
-        #expect(text.contains("updater.userCheck()"))
-        #expect(!text.contains("updater.checkForUpdates()"))
+        #expect(menu.contains("_ = updater.userCheck()"))
+        #expect(!menu.contains("updater.checkForUpdates()"))
+        let app = try source("Sources/KiwiDesk/AppDelegate.swift")
+        #expect(
+            app.contains(
+                "uiBridge.onCheckForUpdates = { [updater] in "
+                    + "updater.userCheck() }"
+            )
+        )
+        #expect(
+            app.contains("updater.whatsNew?.browse(at: version)")
+        )
+        // Sparkle's own check and the user's share one order.
+        let sparkle = try source("Sources/KiwiDesk/Updates/AppUpdater.swift")
+        #expect(sparkle.components(separatedBy: "checkSteps(").count == 4)
     }
 }

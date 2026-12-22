@@ -25,9 +25,10 @@ protocol AppUpdating: AnyObject {
     /// Later and the check reads the feed afresh (#3139).
     func checkForUpdates()
 
-    /// Brings an open update window forward, false when none is
-    /// open (#4185); an inert channel has none.
-    func frontOpenUpdateWindow() -> Bool
+    /// The user's own check (#4185): `checkForUpdates`' steps,
+    /// reporting which one acted; one that cannot start a check
+    /// brings an open update window forward or answers busy.
+    func startUserCheck(activate: () -> Void) -> UpdateCheckAnswer
 
     /// Whether a scheduled update waits behind the gentle reminder
     /// (#1013) — the ONE home of that fact; consumers read it at
@@ -168,16 +169,27 @@ final class SparkleUpdater: AppUpdating {
     }
 
     func checkForUpdates() {
-        // A parked scheduled offer may be stale: its check starts
-        // once Sparkle's cycle ends (#3139).
-        if driver.dropParkedOffer() { return }
-        // An open update window comes back instead (#1849).
-        if driver.focusOpenWindow() { return }
-        startOwnCheck()
+        _ = checkSteps(canStart: true, activate: {})
     }
 
-    func frontOpenUpdateWindow() -> Bool {
-        driver.focusOpenWindow()
+    func startUserCheck(activate: () -> Void) -> UpdateCheckAnswer {
+        checkSteps(canStart: canCheckForUpdates, activate: activate)
+    }
+
+    private func checkSteps(
+        canStart: Bool,
+        activate: () -> Void
+    ) -> UpdateCheckAnswer {
+        UpdateCheckSteps.run(
+            canStart: canStart,
+            activate: activate,
+            // A parked scheduled offer may be stale: its check
+            // starts once Sparkle's cycle ends (#3139).
+            dropParked: driver.dropParkedOffer,
+            // An open update window comes back instead (#1849).
+            front: driver.focusOpenWindow,
+            start: startOwnCheck
+        )
     }
 
     private func startOwnCheck() {
@@ -201,6 +213,21 @@ final class SparkleUpdater: AppUpdating {
     }
 }
 
+extension AppUpdating {
+    /// `startUserCheck` for a channel with no update window and no
+    /// parked offer. Never a protocol default: a conformer that
+    /// owns a window must not fall back to it unseen (#4185).
+    func plainUserCheck(activate: () -> Void) -> UpdateCheckAnswer {
+        UpdateCheckSteps.run(
+            canStart: canCheckForUpdates,
+            activate: activate,
+            dropParked: { false },
+            front: { false },
+            start: checkForUpdates
+        )
+    }
+}
+
 /// Inert updater for tests and unbundled runs. The INERT default
 /// is deliberate, not test-detection — the live object starts a
 /// network channel and XPC services on construction, so an
@@ -214,6 +241,9 @@ final class SparkleUpdater: AppUpdating {
 final class NoUpdater: AppUpdating {
     var canCheckForUpdates: Bool { false }
     func checkForUpdates() {}
+    func startUserCheck(activate: () -> Void) -> UpdateCheckAnswer {
+        plainUserCheck(activate: activate)
+    }
     var updatePending: Bool { false }
     var onUpdatePendingChanged: () -> Void = {}
     let updates = UpdateStateStore()

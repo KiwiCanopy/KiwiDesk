@@ -15,7 +15,7 @@ public enum WhatsNewAnswer: Equatable, Sendable {
     case unknownVersion
     /// No feed is cached to judge a version against; a read began.
     case notesNotLoaded
-    /// No What's New in this copy, or no GUI wired.
+    /// No What's new in this copy, or no GUI wired.
     case unavailable
 }
 
@@ -36,21 +36,23 @@ extension KiwiCore {
     /// `open_whats_new [version]` (#4185).
     func openWhatsNew(_ args: [JSONValue]) -> CommandResponse {
         let version = args.first?.stringValue
+        if !args.isEmpty, version?.isEmpty ?? true {
+            return .fail("open_whats_new takes a version string")
+        }
         switch uiBridge.onOpenWhatsNew(version) {
         case .opened(let front):
             return .ok(.object(["front": .string(front.rawValue)]))
         case .unknownVersion:
             return .fail(
-                "What's New has no notes for \(version ?? ""): it lists "
-                    + "released versions up to the running one"
+                "\(version ?? "") is not a release What's new lists"
             )
         case .notesNotLoaded:
             return .fail(
-                "the release notes are not loaded yet; they are being "
-                    + "read now, so try again in a moment"
+                "no release notes for the running version are loaded; "
+                    + "they are being read now, so try again once they arrive"
             )
         case .unavailable:
-            return .fail(Self.noUpdateChannel("What's New"))
+            return .fail("What's new is not available in this copy")
         }
     }
 
@@ -70,11 +72,7 @@ extension KiwiCore {
                     + "KiwiDesk through \(manager)"
             )
         case .unavailable:
-            return .fail(Self.noUpdateChannel("checking for updates"))
+            return .fail("updates are not available in this copy")
         }
-    }
-
-    private static func noUpdateChannel(_ what: String) -> String {
-        "this copy offers no \(what): it has no update feed"
     }
 }

@@ -9036,11 +9036,12 @@ end)
 
 **Does:** opens the **What's new** window on that release, or on
 the running one when none is given, as Home's **What's new**
-does. An update waiting to install comes forward instead, and so
-do release notes you have not read yet. A version the window's
-release menu does not list fails, and so does any version while
-the notes have not been read since KiwiDesk started; that read
-begins with the call, so trying again a moment later works.
+does. An update window offering an update comes forward instead,
+and so do release notes you have not read yet. A version the
+window's release menu does not list fails, and so does any
+version while KiwiDesk holds no notes for the release it is
+running; the call starts reading them, so a retry once they
+arrive works. A copy with no update feed fails.
 
 The reply's `front` says what came forward: `release`,
 `owed_notes` or `update_offer`.
@@ -9059,17 +9060,26 @@ end)
 
 **Expects:** nothing.
 
-**Does:** checks for updates as **Check for updates** in Settings does:
-the update window opens with what it found, or says KiwiDesk is
-up to date. Installing stays in that window. With a check already
-running, an open update window comes forward. A copy Homebrew or
-Nix installed fails, naming who updates it, and so does a copy
+**Does:** checks for updates as **Check for updates** in Settings
+does: the update window opens with what it found, or says
+KiwiDesk is up to date. Installing stays in that window. With a
+check already running, an open update window comes forward, and
+with none open the call fails. A copy Nix or another package
+manager updates fails, naming that manager, and so does a copy
 with no update feed.
 
 The reply's `result` is `checking`, or `window_fronted` when an
 open update window came forward.
 
 Over the CLI it is `kiwidesk check_for_updates`.
+
+**Example:**
+
+```lua
+KiwiDesk.bind("ctrl+alt+shift+u", function()
+    KiwiDesk.check_for_updates()
+end)
+```
 :::
 
 ## Keybindings

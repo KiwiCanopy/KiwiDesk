@@ -69,6 +69,8 @@ final class WhatsNewCoordinator {
     private var releases: WhatsNewReleases?
     /// The feed read behind Home's What's new; a test awaits it.
     private(set) var browseFetch: Task<Void, Never>?
+    /// Feed reads not yet ended, a cancelled one included.
+    private var browseReads = 0
     /// The boot line a relaunch narrates; nil on any other launch.
     private var narration: BootNarration?
     /// "Next on my list" for the notes waiting, judged at show.
@@ -237,10 +239,15 @@ final class WhatsNewCoordinator {
         return .opened(.release)
     }
 
+    /// A read that only warms the cache leaves one in flight alone,
+    /// so a Home click's read still opens its window (#4185).
     private func refreshCache(opens: Bool) {
+        if !opens, browseReads > 0 { return }
         browseFetch?.cancel()
+        browseReads += 1
         browseFetch = Task { [weak self] in
             await self?.refreshForBrowse(opens: opens)
+            self?.browseReads -= 1
         }
     }
 
@@ -293,46 +300,9 @@ final class WhatsNewCoordinator {
         window = nil
     }
 
-    private func front(_ controller: WhatsNewWindowController) {
+    func front(_ controller: WhatsNewWindowController) {
         endsTrail()
         presents(controller)
-    }
-
-    /// The rows' "Show me": this coordinator's landing and hand-off.
-    private var spotlightShowMe: SpotlightShowMe {
-        SpotlightShowMe(
-            landing: { [weak self] in self?.landing($0) },
-            show: { [weak self] in self?.showMe($0) }
-        )
-    }
-
-    /// "Show me" (#2038 ruling ▸ handoff): What's new hides
-    /// unanswered and Settings lands on the row, carrying the way
-    /// back. A row this build cannot land on draws no link, so
-    /// the guard is a net.
-    func showMe(_ entry: UpdateNotesDigest.SpotlightEntry) {
-        guard let window,
-            let trail = WhatsNewTrail(
-                spotlight: window.shown.digest?.spotlight ?? [],
-                picked: entry,
-                landing: landing,
-                back: { [weak self, weak window] in
-                    if let window { self?.front(window) }
-                },
-                dismiss: { [weak window] in window?.finish() },
-                settingsClosed: { [weak self] in self?.settingsClosed() }
-            )
-        else { return }
-        window.hide()
-        showsInSettings(trail)
-    }
-
-    /// Settings closed on the trail: What's new comes back, unless
-    /// an update offer is in front — it then waits, hidden, for
-    /// the quick menu's row. A no-op unless a "Show me" hid it.
-    private func settingsClosed() {
-        guard let window, window.hidden, !updateOfferOpen() else { return }
-        front(window)
     }
 
     private func answered() {

@@ -177,6 +177,9 @@ private final class FakeSyncUpdater: AppUpdating {
     var onUpdatePendingChanged: () -> Void = {}
     var onWillRelaunch: () -> Void = {}
     func checkForUpdates() {}
+    func startUserCheck(activate: () -> Void) -> UpdateCheckAnswer {
+        plainUserCheck(activate: activate)
+    }
 }
 
 /// The app's two doors into the fact, pinned by spelling: the

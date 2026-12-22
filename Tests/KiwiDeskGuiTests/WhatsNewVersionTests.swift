@@ -45,8 +45,11 @@ struct WhatsNewVersionTests {
     @Test("A release the menu does not list is refused, opening nothing")
     func unknownIsRefused() throws {
         let (coordinator, record, log) = try Self.coordinator(feed: nil)
-        record.cacheFeed(WhatsNewFixture.items(["9999.2.0", "9999.1.0"]))
-        // Newer than the running version: the picker omits it too.
+        record.cacheFeed(
+            WhatsNewFixture.items(["9999.3.0", "9999.2.0", "9999.1.0"])
+        )
+        // Cached but newer than the running version: the picker
+        // omits it, so the name is refused.
         #expect(coordinator.browse(at: "9999.3.0") == .unknownVersion)
         #expect(coordinator.browse(at: "9998.0.0") == .unknownVersion)
         #expect(log.shown.isEmpty)
@@ -64,6 +67,19 @@ struct WhatsNewVersionTests {
         #expect(log.shown.isEmpty)
         #expect(record.cachedFeed.count == 2)
         #expect(coordinator.browse(at: "9999.1.0") == .opened(.release))
+    }
+
+    @Test("A named call leaves a Home click's read to open its window")
+    func homeReadSurvives() async throws {
+        let (coordinator, _, log) = try Self.coordinator(
+            feed: WhatsNewFixture.items(["9999.2.0", "9999.1.0"])
+        )
+        coordinator.browse()
+        let homeRead = try #require(coordinator.browseFetch)
+        #expect(coordinator.browse(at: "9999.1.0") == .notesNotLoaded)
+        #expect(coordinator.browseFetch == homeRead)
+        await homeRead.value
+        #expect(log.shown.count == 1)
     }
 
     @Test("A named release replaces Home's window on another")

@@ -223,13 +223,13 @@ extension APIReference {
                 + "front."
         ),
         "open_whats_new": APIRecord(
-            "Opens What's New on the release given, or the running "
+            "Opens What's new on the release given, or the running "
                 + "one.",
             .text("version", optional: true)
         ),
         "check_for_updates": APIRecord(
-            "Checks for updates as the menu does; the update window "
-                + "installs."
+            "Checks for updates as Settings does; installing stays in "
+                + "the update window."
         ),
         "prepare_restart": APIRecord(
             "Makes the next stop an in-place restart if the service "
