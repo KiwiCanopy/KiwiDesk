@@ -3,6 +3,12 @@ import CoreGraphics
 
 // MARK: - Layout inputs & per-display placement
 
+/// One Space's layout input: the Space as it is placed, its tiled
+/// members and the context its layout reads (#4017).
+typealias LayoutInput = (
+    space: Space, tiled: [WindowID], context: LayoutContext
+)
+
 extension TilingEngine {
     /// The FOCUSED display's active-space layout inputs, the one
     /// source the focused-space consumers (`persistScrollRest`,
@@ -11,7 +17,7 @@ extension TilingEngine {
     /// else the main screen. `nil` without an active space or a screen.
     func layoutInput(
         state: StateCoordinator
-    ) -> (space: Space, tiled: [WindowID], context: LayoutContext)? {
+    ) -> LayoutInput? {
         guard
             let spaceID = state.workspaces.activeSpace,
             let space = state.workspaces[spaceID],
@@ -31,7 +37,7 @@ extension TilingEngine {
         space: Space,
         screen: NSScreen,
         settings: TilingSettings? = nil
-    ) -> (space: Space, tiled: [WindowID], context: LayoutContext) {
+    ) -> LayoutInput {
         let settings = settings ?? self.settings
         // A Space with tiling off lays out as Floating (#3008).
         var space = space

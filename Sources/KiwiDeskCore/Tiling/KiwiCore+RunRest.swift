@@ -82,32 +82,31 @@ extension KiwiCore {
             || states.contains { $0.key != id && $0.value == .opened }
     }
 
-    /// The windows the active Space's runs and plates would park
-    /// as the layout draws NOW — what a z-order restore and its gate,
-    /// which judge frames computed now, leave out: parked at one
-    /// corner, they read as a pile (#2235). A classifier of the
-    /// last pass's slots takes `shownSlots()` instead.
+    /// The windows the active Space's layout parks as it draws NOW
+    /// — its runs, its plates and Monocle's hidden members, the one
+    /// `TilingEngine.parked` — which a z-order restore and its gate
+    /// leave out: parked at one corner, they read as a pile (#2235).
+    /// A classifier of the last pass's slots takes `shownSlots()`.
     func parkedByRun(
-        _ input: (space: Space, tiled: [WindowID], context: LayoutContext)
+        _ input: LayoutInput
     ) -> Set<WindowID> {
-        let behind =
-            RunCover.of(
+        // A plated window parks too (#3808), and a restore must not
+        // raise it.
+        TilingEngine.parked(
+            input,
+            cover: RunCover.of(
                 space: input.space.id,
                 mode: input.space.mode,
                 tiled: input.tiled,
                 in: input.context
-            ).map { Set($0.behind.keys) } ?? []
-        // A plated window parks too (#3808), and a restore must not
-        // raise it.
-        return behind.union(
-            TilingEngine.platedParked(input, behind: behind)
+            )
         )
     }
 
     /// The Track frames `input` draws, less what its runs park —
     /// what a track restore and its gate judge for a pile.
     func shownTrackFrames(
-        _ input: (space: Space, tiled: [WindowID], context: LayoutContext)
+        _ input: LayoutInput
     ) -> [WindowID: CGRect] {
         let parked = parkedByRun(input)
         return TrackLayout().calculateGeometry(

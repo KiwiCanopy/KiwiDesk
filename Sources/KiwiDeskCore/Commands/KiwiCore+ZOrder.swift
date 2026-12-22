@@ -189,7 +189,7 @@ extension KiwiCore {
     /// intersection), never `Navigation.pileMates`' 25%-area
     /// threshold, which answers a swap's question.
     func trackRestoreOrder(
-        _ input: (space: Space, tiled: [WindowID], context: LayoutContext)
+        _ input: LayoutInput
     ) -> [WindowID] {
         let frames = shownTrackFrames(input)
         let piled = input.tiled.filter { id in

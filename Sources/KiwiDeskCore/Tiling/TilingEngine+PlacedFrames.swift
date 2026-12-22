@@ -89,7 +89,7 @@ extension TilingEngine {
     }
 
     private static func cover(
-        of input: (space: Space, tiled: [WindowID], context: LayoutContext)
+        of input: LayoutInput
     ) -> RunCover? {
         RunCover.of(
             space: input.space.id,
@@ -105,7 +105,7 @@ extension TilingEngine {
     /// input's `RunCover.of`, read on a placed split-layout pass;
     /// `plates` receives the plated cells.
     private func laidOut(
-        _ input: (space: Space, tiled: [WindowID], context: LayoutContext),
+        _ input: LayoutInput,
         placed: Bool,
         cover: RunCover?,
         plates: (([WindowID: CGRect]) -> Void)? = nil
@@ -153,7 +153,7 @@ extension TilingEngine {
     /// screen (#2448).
     private func issued(
         _ laid: [WindowID: CGRect],
-        input: (space: Space, tiled: [WindowID], context: LayoutContext),
+        input: LayoutInput,
         on screen: NSScreen,
         state: StateCoordinator
     ) -> [WindowID: CGRect] {
@@ -210,8 +210,8 @@ extension TilingEngine {
     /// The windows `input`'s layout keeps off the desk: a run's
     /// hidden members, and every Monocle member but its shown one,
     /// parked or stacked beneath it.
-    private static func parked(
-        _ input: (space: Space, tiled: [WindowID], context: LayoutContext),
+    static func parked(
+        _ input: LayoutInput,
         cover: RunCover?
     ) -> Set<WindowID> {
         var parked: Set<WindowID> = cover.map { Set($0.behind.keys) } ?? []
@@ -230,7 +230,7 @@ extension TilingEngine {
     /// (#3808): every plated cell's window but `plateOpener`,
     /// which opens. `behind` names what a run already parks.
     static func platedParked(
-        _ input: (space: Space, tiled: [WindowID], context: LayoutContext),
+        _ input: LayoutInput,
         behind: Set<WindowID>
     ) -> Set<WindowID> {
         guard CellPlates.applies(to: input.space.mode) else { return [] }
