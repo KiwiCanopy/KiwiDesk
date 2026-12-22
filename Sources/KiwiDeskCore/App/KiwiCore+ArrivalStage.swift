@@ -2,7 +2,7 @@ import Foundation
 
 /// What the create fold reads about an arrival, mirrored into the
 /// pure state core ahead of `state.apply` (#4017, V1-7): the
-/// geometry and the clock it may not read itself. Staged for a
+/// settings and geometry it may not read itself. Staged for a
 /// `.windowCreated` alone, its one consumer.
 extension KiwiCore {
     func stageArrival(for window: ManagedWindow) {

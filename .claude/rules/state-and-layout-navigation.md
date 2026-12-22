@@ -17,6 +17,7 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+MouseWarp.swift"
   - "Sources/KiwiDeskCore/Layouts/OverlapStack.swift"
   - "Sources/KiwiDeskCore/Layouts/LayoutEngine.swift"
+  - "Sources/KiwiDeskCore/Models/LayoutMode+Capabilities.swift"
 ---
 
 # Cross-layout navigation
@@ -38,6 +39,14 @@ detector is `Navigation.pileMates`).
 The authoritative map is the "Layout navigation & overflow models"
 table in `docs/design-decisions.md` — a **new layout must add its
 row** there.
+
+**A question about what a layout does is a member of
+`LayoutMode+Capabilities`, an exhaustive switch with no
+`default:`** (#4017), so a new layout must answer it to compile;
+a call site never lists modes with `==`. A cell plate's predicate
+keeps its own ruled home, `CellPlates.applies(to:)`
+([state-and-layout-plates.md](state-and-layout-plates.md)). No
+guard scans for an `==` list, so that is review's.
 
 A new navigation model, or a new caller of one, also threads a
 KiwiVision lens's skip; the obligation is

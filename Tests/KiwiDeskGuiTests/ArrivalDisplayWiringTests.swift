@@ -35,7 +35,7 @@ import Testing
 /// a needle satisfied by some other site is the `workflowStep`
 /// lesson. Deletion and reordering are what these red on, which
 /// is the real failure mode.
-@Suite("Arrival display wiring (#1010)")
+@Suite("Arrival display wiring (#1010)", .tags(.census))
 struct ArrivalDisplayWiringTests {
     private func source(_ file: String) throws -> String {
         let url = SourceScan.repoRoot(from: #filePath)
@@ -85,11 +85,21 @@ struct ArrivalDisplayWiringTests {
     }
 
     /// The staging runs in `handle`'s created arm, ahead of the
-    /// fold that consumes it, and nowhere else.
+    /// fold that consumes it, and nowhere else in Core.
     @Test("the staging precedes the fold that consumes it")
     func theWritePrecedesTheApply() throws {
+        let root = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDeskCore")
+        var calls: [String: Int] = [:]
+        for url in try SourceScan.censusSources(under: root) {
+            let hits = SourceScan.stripComments(
+                try String(contentsOf: url, encoding: .utf8)
+            ).occurrences(of: "stageArrival(for:")
+            if hits > 0 { calls[url.lastPathComponent] = hits }
+        }
+        // The call alone: the declaration spells `for window`.
+        #expect(calls == ["KiwiCore+Events.swift": 1])
         let text = try source("KiwiCore+Events.swift")
-        #expect(text.occurrences(of: "stageArrival(for:") == 1)
         let flat = text.filter { !$0.isWhitespace }
         let call = try #require(
             flat.range(
