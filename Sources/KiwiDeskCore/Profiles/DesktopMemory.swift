@@ -110,10 +110,13 @@ final class DesktopMemory {
 
     struct StickyReturn {
         var window: WindowID
-        /// When it was owed.
+        /// When it was owed, for the commanded-focus stand-down.
         let at: ContinuousClock.Instant
-        /// The settle ran before the window was back.
-        var awaitsArrival = false
+        /// The same moment on the core's wall clock, for the bound
+        /// a late payment shares with #1207's.
+        let stamped: Date
+        /// The Space the settle deferred it in, the window not back.
+        var lateIn: SpaceID?
     }
 
     /// The focus a Desktop return owes its remembered window,

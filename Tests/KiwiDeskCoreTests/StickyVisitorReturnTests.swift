@@ -110,6 +110,35 @@ struct StickyVisitorReturnTests {
         #expect(core.desktopMemory.stickyReturn == nil)
     }
 
+    /// The bound #1207's debt has: the user is typing elsewhere.
+    @Test("back past the bound, it leaves the focus alone")
+    func lateDebtExpires() {
+        let core = makeCore()
+        let start = Date()
+        core.wallClock = { start }
+        roundTrip(core, awayOn: 10)
+        settle(core)
+        core.wallClock = {
+            start.addingTimeInterval(FollowFocusIntent.drainWindow)
+        }
+        core.handle(.windowCreated(window(sticky)))
+        #expect(core.state.workspaces.lastFocused != sticky)
+        #expect(core.desktopMemory.stickyReturn == nil)
+    }
+
+    @Test("back after a Space switch, it leaves the focus alone")
+    func lateDebtKeepsItsSpace() {
+        let core = makeCore()
+        roundTrip(core, awayOn: 10)
+        settle(core)
+        core.state.workspaces.ensureSpace(SpaceID("3"))
+        core.state.workspaces.assign(SpaceID("3"), to: DisplayID(1))
+        core.state.workspaces.activate(SpaceID("3"))
+        core.handle(.windowCreated(window(sticky)))
+        #expect(core.state.workspaces.lastFocused != sticky)
+        #expect(core.desktopMemory.stickyReturn == nil)
+    }
+
     @Test("a focus honored after the settle ends the late debt")
     func laterFocusEndsIt() {
         let core = makeCore()

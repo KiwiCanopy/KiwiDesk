@@ -54,7 +54,11 @@ extension KiwiCore {
             state.windows[id] != nil
                 || state.awayWindows[id]?.nativeSpace == native
         else { return false }
-        desktopMemory.stickyReturn = .init(window: id, at: .now)
+        desktopMemory.stickyReturn = .init(
+            window: id,
+            at: .now,
+            stamped: wallClock()
+        )
         onLog(
             "desktop return: w\(id.raw) left with the focus — owed "
                 + "at the settle (#1564)"
@@ -111,7 +115,7 @@ extension KiwiCore {
             let native = desktopMemory.lastDesktopSpace,
             state.awayWindows[owed.window]?.nativeSpace == native
         else { return false }
-        owed.awaitsArrival = true
+        owed.lateIn = state.workspaces.activeSpace
         desktopMemory.stickyReturn = owed
         onLog(
             "desktop return: sticky w\(owed.window.raw) not back "
@@ -120,12 +124,18 @@ extension KiwiCore {
         return true
     }
 
-    /// Pays a debt the settle deferred, at the window's arrival.
+    /// Pays a debt the settle deferred, at the window's arrival:
+    /// in the Space it was deferred in, and within #1207's bound,
+    /// or a slow app takes the focus from someone typing.
     func payLateStickyReturn(arrived id: WindowID) {
         guard let owed = desktopMemory.stickyReturn,
-            owed.awaitsArrival, owed.window == id
+            let space = owed.lateIn, owed.window == id
         else { return }
         desktopMemory.stickyReturn = nil
+        guard space == state.workspaces.activeSpace,
+            wallClock().timeIntervalSince(owed.stamped)
+                < FollowFocusIntent.drainWindow
+        else { return }
         if payStickyReturn(owed) { raiseFloatsAtSettle() }
     }
 
@@ -134,7 +144,7 @@ extension KiwiCore {
     /// as it ends #1207's.
     func retireLateStickyReturn(honored id: WindowID, in space: SpaceID) {
         guard let owed = desktopMemory.stickyReturn,
-            owed.awaitsArrival, owed.window != id,
+            owed.lateIn != nil, owed.window != id,
             space == state.workspaces.activeSpace
         else { return }
         desktopMemory.stickyReturn = nil

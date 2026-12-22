@@ -76,9 +76,10 @@ struct ReturningFocusSeamTests {
         ("followFocus.owed(", memoryFile),
         ("state.returningFocus =", "KiwiCore+ArrivalStage.swift"),
         ("payReturningFocus(arrived:", "KiwiCore+Events.swift"),
-        // The carried sticky debt (#1564): filed at the handler's
+        // The sticky debt (#1564): filed at the handler's
         // DEPARTURE from report-time memory, owed after the
-        // follow's precedence, paid by the settle alone.
+        // follow's precedence, paid by the settle, or deferred
+        // there to the window's arrival (#4233).
         (
             "rememberDeparture(of: active, leaving: leaving, in: snapshot)",
             "KiwiCore+Desktops.swift"
@@ -90,6 +91,12 @@ struct ReturningFocusSeamTests {
         ),
         ("oweStickyReturn(native: native)", memoryFile),
         ("payStickyReturn(stickyOwed)", "KiwiCore+DesktopSettle.swift"),
+        ("deferStickyReturn(stickyOwed)", "KiwiCore+DesktopSettle.swift"),
+        (
+            "payLateStickyReturn(arrived: window.id)",
+            "KiwiCore+Events.swift"
+        ),
+        ("retireLateStickyReturn(honored: id, in: space)", memoryFile),
     ]
 
     @Test("each wiring exists exactly once, in its own file")

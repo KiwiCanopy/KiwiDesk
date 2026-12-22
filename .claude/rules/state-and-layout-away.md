@@ -93,7 +93,8 @@ family's shared rules and its index.
   outside that memory: the sticky window its Desktop was LEFT with
   (#1564), carried, or focused away from its home Space (#4233).
   While that window is on the arriving Desktop and not listed yet, owe
-  it alone, and past the settle pay it at its arrival
+  it alone, and past the settle pay it at its arrival, within
+  `FollowFocusIntent.drainWindow` and in the Space it was deferred in
   (`StickyVisitorReturnTests`). It is filed at the DEPARTURE by
   `rememberDeparture` from `lastHonoredOn` — macOS's restore report beats the handler and
   overwrites the memory, so the departure's filing is what

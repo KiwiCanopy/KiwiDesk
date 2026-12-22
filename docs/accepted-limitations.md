@@ -775,6 +775,14 @@ KiwiDesk does not track cannot be moved. Show the app again —
 the pocket answers as before.
 
 :::unreleased
+A hidden app's pocket window counts as here on every macOS Desktop
+([#4233](https://github.com/KiwiCanopy/KiwiDesk/issues/4233)): with no
+other pocket window on the Desktop you are on, `pocket` refuses there
+too, and the app's own Pocket key brings the app forward. macOS does
+not tell KiwiDesk which Desktop a hidden app's window is on.
+:::
+
+:::unreleased
 A window left in the [pocket](lua-reference.md#pocket) on another
 macOS Desktop is still parked off-screen after KiwiDesk quits: the
 quit files a pocketed window back into view only on a Desktop that is

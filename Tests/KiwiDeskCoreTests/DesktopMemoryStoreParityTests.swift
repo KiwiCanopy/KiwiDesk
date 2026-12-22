@@ -49,7 +49,11 @@ struct DesktopMemoryStoreParityTests {
         memory.honoredFocus = [SpaceID("1"): [10: old]]
         memory.lastHonoredOn = [10: old]
         memory.stickyLeft = [10: old]
-        memory.stickyReturn = .init(window: old, at: .now)
+        memory.stickyReturn = .init(
+            window: old,
+            at: .now,
+            stamped: Date()
+        )
         memory.switchDepartures = [old: Date()]
         memory.awayDestroyed = [old]
         memory.returnFocus.record(old)
