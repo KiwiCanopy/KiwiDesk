@@ -450,8 +450,8 @@ is planned beyond arranging the screens or turning that setting on.
 
 :::unreleased
 At such an edge, a window with no room to jump, such as one filling the
-screen's height or width, first shrinks to about 32 pt short of the edge,
-then grows to its new size. A held or dragged resize can repeat this at
+screen's height or width, first shrinks to about 32 pt short of the edge
+for a frame or two (3 to 22 ms measured), then takes its new size. A held or dragged resize can repeat this at
 each step
 ([#4224](https://github.com/KiwiCanopy/KiwiDesk/issues/4224)).
 :::
