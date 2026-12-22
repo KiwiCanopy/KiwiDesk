@@ -129,6 +129,10 @@ struct SettingsAnchorPrimitiveTests {
         // #1741: the collapsible section card is a container
         // shape, the section's plate beside the drawer's reveal.
         "SettingsCollapsibleSection.swift",
+        // #4152: the behaviour card is the section's sibling, and
+        // the hoisted markers' mount is shared by both.
+        "BehaviourCard.swift",
+        "SettingsCardAnchoring.swift",
     ]
 
     @Test("the split halves stay inside the container shapes")
@@ -227,7 +231,7 @@ struct SettingsAnchorPrimitiveTests {
     private let hoistKeyFiles: Set<String> = [
         "SettingsReveal.swift",
         "SettingsDisclosure.swift",
-        "SettingsSection.swift",
+        "SettingsCardAnchoring.swift",
     ]
 
     @Test("the hoisted-reveal key stays inside its shapes")
@@ -246,6 +250,27 @@ struct SettingsAnchorPrimitiveTests {
                     + "spurious hoisted marker: " + describe(hits)
             )
         )
+    }
+
+    /// Each card shape mounts the hoisted markers once, or a hit on
+    /// a `scrollHoisted` drawer inside it has no scroll target.
+    @Test("card shapes mount the hoisted markers")
+    func cardShapesMountTheHoist() throws {
+        for path in [
+            "Components/Common/SettingsSection.swift",
+            "Components/Common/BehaviourCard.swift",
+        ] {
+            let source = try SourceScan.strippedSource(
+                at: SourceScan.repoRoot(from: #filePath)
+                    .appendingPathComponent("Sources/KiwiDesk/Settings/")
+                    .appendingPathComponent(path)
+            )
+            let hits =
+                source.components(
+                    separatedBy: ".hoistsNestedRevealAnchors()"
+                ).count - 1
+            #expect(hits == 1, Comment(rawValue: path))
+        }
     }
 
     /// #610 must stay reached-for, the same floor

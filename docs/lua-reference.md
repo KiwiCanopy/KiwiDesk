@@ -9011,6 +9011,10 @@ create in Settings.
 Offered under **Shortcuts ▸ Built-in ▸ Show & hide ▸
 KiwiDesk** ("Open Settings"), where you can rebind it per layer.
 
+:::unreleased
+Over the CLI it is `kiwidesk open_settings`.
+:::
+
 **Example:**
 
 ```lua

@@ -46,9 +46,5 @@ extension APIReference {
             "Makes a defined keybinding layer the active one.",
             .text("name")
         ),
-        "open_settings": APIRecord(
-            "Opens the Settings window and brings it to the "
-                + "front."
-        ),
     ]
 }

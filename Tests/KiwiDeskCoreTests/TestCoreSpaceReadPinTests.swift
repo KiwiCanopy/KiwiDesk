@@ -28,7 +28,10 @@ struct TestCoreSpaceReadPinTests {
         pinned.desktopMemory.topology.pinnedMainUUID = "UUID-PIN"
         #expect(pinned.desktopMemory.readDesktops().authority == 1)
         #expect(pinned.desktopReading().mainCurrentSpace == 904_171)
-        #expect(other.desktopMemory.readDesktops().spaces.isEmpty)
+        // An override a parallel suite holds may answer for `other`;
+        // the pin never may (#4171).
+        let otherSpaces = other.desktopMemory.readDesktops().spaces
+        #expect(!otherSpaces.contains { $0.id == 904_171 })
     }
 
     /// `isPinned` is a hand list of the pins a snapshot reads; a pin

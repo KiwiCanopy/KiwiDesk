@@ -38,14 +38,13 @@ struct SegmentedPickerScanCanaryTests {
         )
     }
 
-    /// The pointer and the lift are cleared when the strip is
-    /// disabled and when it leaves the screen, which no fixture
-    /// can drive.
-    @Test("a disable and a disappear clear the pointer")
-    func pointerIsCleared() throws {
+    /// The lift is cleared when the strip is disabled and when it
+    /// leaves the screen, which no fixture can drive.
+    @Test("a disable and a disappear clear the lift")
+    func liftIsCleared() throws {
         let source = try SourceScan.segmentedPickerSource(from: #filePath)
             .split(whereSeparator: \.isWhitespace).joined()
-        let clears = "hoveredIndex=nilpointerIndex=nil"
+        let clears = "hoveredIndex=nil"
         #expect(source.contains("if!now{" + clears + "}"))
         #expect(source.contains(".onDisappear{" + clears + "}"))
     }

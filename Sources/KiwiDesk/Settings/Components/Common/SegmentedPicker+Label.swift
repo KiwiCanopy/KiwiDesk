@@ -1,3 +1,4 @@
+import KiwiDeskCore
 import SwiftUI
 
 /// A segment's drawn label: its title, or its hint in its place.
@@ -21,34 +22,45 @@ extension SegmentedPicker {
         }
     }
 
-    /// Whether the segment at `index` shows its hint: every one
-    /// while `showsAll`, else the one under the pointer.
-    static func showsHint(
-        showsAll: Bool,
-        pointer: Int?,
-        index: Int
-    ) -> Bool {
-        showsAll || pointer == index
+    /// A segment's glyph, reserved at the selected weight as a
+    /// hugging title is, so picking never changes its width.
+    func symbolFace(_ name: String, selected: Bool) -> some View {
+        GlyphImage(name)
+            .font(.body.weight(.semibold))
+            .hidden()
+            .overlay {
+                GlyphImage(name)
+                    .font(selected ? .body.weight(.semibold) : .callout)
+            }
+    }
+
+    /// A glyph segment's tooltip: its title, and its chord where
+    /// one is bound (#4168).
+    static func symbolHelp(_ title: String, hint: String?) -> String {
+        guard let hint else { return title }
+        return L("segmented_picker.symbol_help", "%1$@ (%2$@)", title, hint)
     }
 
     func segmentLabel(
         _ title: String,
+        symbol: String?,
         hint: String?,
         selected: Bool,
         index: Int
     ) -> some View {
-        let shown =
-            hint != nil
-            && Self.showsHint(
-                showsAll: showsHints,
-                pointer: pointerIndex,
-                index: index
-            )
+        // ⌘ alone rolls the chords in: a pointer roll would hide the
+        // glyph it is hovering to learn (#4168).
+        let shown = hint != nil && showsHints
         // The wider of the two holds the width either way; the
         // clip makes the swap a reel inside the segment.
         return ZStack {
-            titleText(title, selected: selected, index: index)
-                .modifier(SegmentRoll(hint: false, shown: shown))
+            titleText(
+                title,
+                symbol: symbol,
+                selected: selected,
+                index: index
+            )
+            .modifier(SegmentRoll(hint: false, shown: shown))
             if let hint {
                 hintText(
                     hint,
@@ -83,14 +95,21 @@ extension SegmentedPicker {
 
     private func titleText(
         _ title: String,
+        symbol: String?,
         selected: Bool,
         index: Int
     ) -> some View {
-        labelText(title, selected: selected)
-            .foregroundStyle(
-                selected && !neutral
-                    ? AnyShapeStyle(paint.selectionInk) : restInk(index)
-            )
+        Group {
+            if let symbol {
+                symbolFace(symbol, selected: selected)
+            } else {
+                labelText(title, selected: selected)
+            }
+        }
+        .foregroundStyle(
+            selected && !neutral
+                ? AnyShapeStyle(paint.selectionInk) : restInk(index)
+        )
     }
 
     /// The selected segment's chord takes its title's ink; the
@@ -115,6 +134,16 @@ extension SegmentedPicker {
                         )
             )
             .accessibilityHidden(true)
+    }
+}
+
+/// A glyph segment's tooltip; a worded segment takes no `.help` at
+/// all, so its VoiceOver hint stays the chord's alone (#4168).
+struct SegmentTip: ViewModifier {
+    let text: String?
+
+    func body(content: Content) -> some View {
+        if let text { content.help(text) } else { content }
     }
 }
 
