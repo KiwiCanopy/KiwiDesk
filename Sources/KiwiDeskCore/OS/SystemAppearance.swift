@@ -99,24 +99,20 @@ enum SystemAppearance {
     /// The public fallback; nil when it ran, else what failed
     /// (-1743 is Automation refused).
     private static func runSystemEvents(dark: Bool) -> String? {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-        process.arguments = [
-            "-e",
+        let script =
             "tell application \"System Events\" to tell "
-                + "appearance preferences to set dark mode to \(dark)",
-        ]
-        process.standardOutput = FileHandle.nullDevice
-        let error = Pipe()
-        process.standardError = error
-        guard (try? process.run()) != nil else {
-            return "kiwivision: osascript did not start"
-        }
-        let detail = error.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
-        guard process.terminationStatus != 0 else { return nil }
+            + "appearance preferences to set dark mode to \(dark)"
+        // Never bounded: it may wait on the Automation prompt.
+        guard
+            let run = try? ToolRun.capture(
+                "/usr/bin/osascript",
+                ["-e", script],
+                timeout: nil
+            )
+        else { return "kiwivision: osascript did not start" }
+        guard run.status != 0 else { return nil }
         return "kiwivision: appearance switch failed: "
-            + String(decoding: detail, as: UTF8.self)
+            + String(decoding: run.stderr, as: UTF8.self)
     }
 
     /// The `self_test` rows (#1889): the read is checked against

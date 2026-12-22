@@ -147,31 +147,15 @@ public struct LogExport: Sendable {
     public static func runLogTool(_ arguments: [String]) throws
         -> ToolResult
     {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/log")
-        process.arguments = arguments
-        let out = Pipe()
-        let err = Pipe()
-        process.standardOutput = out
-        process.standardError = err
-        try process.run()
-        // Both pipes drained at once: a tool that fills stderr's
-        // buffer before closing stdout would otherwise block both
-        // sides forever.
-        let group = DispatchGroup()
-        nonisolated(unsafe) var stderr = Data()
-        group.enter()
-        DispatchQueue.global(qos: .userInitiated).async {
-            stderr = err.fileHandleForReading.readDataToEndOfFile()
-            group.leave()
-        }
-        let stdout = out.fileHandleForReading.readDataToEndOfFile()
-        group.wait()
-        process.waitUntilExit()
+        let run = try ToolRun.capture(
+            "/usr/bin/log",
+            arguments,
+            timeout: nil
+        )
         return ToolResult(
-            status: process.terminationStatus,
-            stdout: stdout,
-            stderr: stderr
+            status: run.status,
+            stdout: run.stdout,
+            stderr: run.stderr
         )
     }
 }
