@@ -22,8 +22,8 @@ extension KiwiCore {
     /// profile-pruned space because every authoritative prune
     /// mirrors live back into the sidecar (`syncGuiSpacesToLive`),
     /// so its `spaces` list is never stale.
-    func seedGuiSpaces() {
-        guard let config = guiConfigStore.load() else { return }
+    func seedGuiSpaces(_ sidecar: GuiConfig?) {
+        guard let config = sidecar else { return }
         for space in config.spaces {
             state.workspaces.ensureSpace(space)
         }

@@ -3,19 +3,20 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// No `ConfigMigration` floor sits past its shape's
-/// `currentFormat`: that is a dropped bump, since `needsMigration`
-/// then lets no file at the shipped format through and the step
-/// never reaches the files it exists to rescue (#1020). A backstop
-/// for one spelling of that defect only — a floor EQUAL to an
-/// un-bumped format is just as dead and passes here, which is why
-/// profiles-files.md owes every step a test through `migrated`.
+/// Every stored shape's format history is a table a test reads
+/// (#4008): its formats run 1 to `currentFormat` with no gap, and
+/// every `ConfigMigration` floor sits in exactly one row of its
+/// shape, the row whose format is the floor's value. A step whose
+/// bump was dropped then has no row to join, whether its floor
+/// sits past `currentFormat` or equal to an un-bumped one (#1020).
+/// A shape the bundle carries owes a `SetupBundle` row for each of
+/// its bumps past 1, joined by issue. Review's, since both pass: a
+/// floor appended to a shipped row, and a floor named for another
+/// shape whose row exists.
 ///
 /// Reads the `static let` floors of `ConfigMigration+*.swift` and
 /// the `MachineConfig.moves` table. A floor's shape is its name's
-/// suffix, so a floor misnamed for another shape is checked
-/// against that shape's format and can pass while its own bump is
-/// missing. Unscanned: a floor not spelled `static … Format` in a
+/// suffix. Unscanned: a floor not spelled `static … Format` in a
 /// `ConfigMigration+` file, or a literal passed to `stampBelow`.
 @Suite("Config migration floor census")
 struct ConfigMigrationFloorCensusTests {
@@ -25,17 +26,43 @@ struct ConfigMigrationFloorCensusTests {
         let value: Int?
     }
 
+    private struct Shape {
+        let suffix: String
+        let current: Int
+        let history: [FormatBump]
+    }
+
     /// Below this the scan is reading nothing and every floor
     /// clause passes vacuously; removing an old step (#902) lowers
     /// it on purpose.
     private let minimumFloors = 28
 
-    private let shapes: [(suffix: String, current: Int)] = [
-        ("BundleFormat", SetupBundle.currentFormat),
-        ("GuiFormat", GuiConfig.currentFormat),
-        ("LookFormat", LookDocument.currentFormat),
-        ("PaletteFormat", PaletteDocument.currentFormat),
-        ("ProfileFormat", Profile.currentFormat),
+    private let shapes: [Shape] = [
+        Shape(
+            suffix: "BundleFormat",
+            current: SetupBundle.currentFormat,
+            history: SetupBundle.history
+        ),
+        Shape(
+            suffix: "GuiFormat",
+            current: GuiConfig.currentFormat,
+            history: GuiConfig.history
+        ),
+        Shape(
+            suffix: "LookFormat",
+            current: LookDocument.currentFormat,
+            history: LookDocument.history
+        ),
+        Shape(
+            suffix: "PaletteFormat",
+            current: PaletteDocument.currentFormat,
+            history: PaletteDocument.history
+        ),
+        Shape(
+            suffix: "ProfileFormat",
+            current: Profile.currentFormat,
+            history: Profile.history
+        ),
     ]
 
     /// Every `static let|var …Format` declaration; `value` is nil
@@ -73,12 +100,23 @@ struct ConfigMigrationFloorCensusTests {
         }
     }
 
-    private func current(for name: String) -> Int? {
-        shapes.first { name.hasSuffix($0.suffix) }?.current
+    private func shape(for name: String) -> Shape? {
+        shapes.first { name.hasSuffix($0.suffix) }
     }
 
-    @Test("no step floor sits past its shape's current format")
-    func floorsWithinCurrentFormats() throws {
+    @Test("each history runs 1 to its current format, no gap")
+    func historiesAreContiguous() {
+        for shape in shapes {
+            #expect(
+                shape.history.map(\.format)
+                    == Array(1...shape.current),
+                "\(shape.suffix): history does not run 1 to \(shape.current)"
+            )
+        }
+    }
+
+    @Test("every floor sits in exactly one row, at its own format")
+    func floorsJoinTheirRows() throws {
         let found = try floors()
         #expect(found.count >= minimumFloors, "\(found.count) floors")
         for floor in found {
@@ -86,18 +124,53 @@ struct ConfigMigrationFloorCensusTests {
                 floor.value,
                 "\(floor.file): \(floor.name) is not an integer literal"
             )
-            let current = try #require(
-                current(for: floor.name),
+            let shape = try #require(
+                shape(for: floor.name),
                 "\(floor.file): \(floor.name) ends in no shape suffix"
             )
+            let rows = shape.history.filter {
+                $0.floors.contains(floor.name)
+            }
             #expect(
-                value <= current,
+                rows.map(\.format) == [value],
                 """
-                \(floor.file): \(floor.name) = \(value) is past \
-                current format \(current); bump the shape's \
-                currentFormat
+                \(floor.file): \(floor.name) = \(value) is in rows \
+                \(rows.map(\.format)); add a history row for its \
+                bump and name the floor there
                 """
             )
+        }
+    }
+
+    @Test("every carried shape's bump has a bundle row")
+    func carriedBumpsReachTheBundle() {
+        let bundled = Set(SetupBundle.history.compactMap(\.issue))
+        for shape in shapes where shape.suffix != "BundleFormat" {
+            for row in shape.history where row.format > 1 {
+                guard let issue = row.issue else { continue }
+                #expect(
+                    bundled.contains(issue),
+                    """
+                    \(shape.suffix) \(row.format): #\(issue) has \
+                    no bundle row
+                    """
+                )
+            }
+        }
+    }
+
+    @Test("every floor a row names exists")
+    func rowsNameRealFloors() throws {
+        let names = Set(try floors().map(\.name))
+        for shape in shapes {
+            for row in shape.history {
+                for name in row.floors {
+                    #expect(
+                        names.contains(name) && name.hasSuffix(shape.suffix),
+                        "\(shape.suffix) \(row.format): no floor \(name)"
+                    )
+                }
+            }
         }
     }
 

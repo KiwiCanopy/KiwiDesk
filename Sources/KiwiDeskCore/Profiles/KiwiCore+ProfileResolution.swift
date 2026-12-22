@@ -166,16 +166,14 @@ extension KiwiCore {
         reapplyStructuredOverrides(profile)
         // A renumbered held Space owes its ⌃⌥N (#485's top-up).
         if heldRenumbered(since: heldBefore) { topUpDigitShortcuts() }
-        resolveSpaceDisplays()
         // A bound Desktop switch's handler activates its own Space.
-        let follow = cause == .desktopSwitch ? nil : restored
-        retileFollowing(follow, pass: forceRetile ? .apply : .event)
-        // #1145: a profile may override `desktop_reach` — after
-        // the pins and the space→display resolve the carry's
-        // home-screen read rests on. Its own topology read on
-        // purpose: this door is also a no-snapshot verb path
-        // (`load_profile`), and the carry is idempotent.
-        refreshStickyReach()
+        // The carry reads its own topology on purpose: this door is
+        // also a no-snapshot verb path (`load_profile`), and the
+        // carry is idempotent (#1145).
+        finishArrangementApply(
+            pass: forceRetile ? .apply : .event,
+            follow: cause == .desktopSwitch ? nil : restored
+        )
         // LAST, and this door's alone (#1249): everything above
         // still reads the OUTGOING name, which is why
         // `reapplyStructuredOverrides` is handed the incoming
@@ -258,10 +256,10 @@ extension KiwiCore {
         // (#55 phase 6, #109).
         reapplyStructuredOverrides(nil)
         if heldRenumbered(since: heldBefore) { topUpDigitShortcuts() }
-        resolveSpaceDisplays()
-        retileFollowing(follow, pass: forceRetile ? .apply : .event)
-        // #1145: same tail as `apply(profile:)`, same reasons.
-        refreshStickyReach()
+        finishArrangementApply(
+            pass: forceRetile ? .apply : .event,
+            follow: follow
+        )
         // Last, like `apply(profile:)`'s `becameLive`: the filing
         // above read the outgoing arrangement, which this stands
         // down (`ProfileSaveAdoptionTests`).

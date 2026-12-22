@@ -1,18 +1,44 @@
 import Foundation
 
-/// The config reload's entry, and the live modes a Settings Save
+/// What a caller hands a reload besides the reload itself; each
+/// runs at its one fixed point, never a caller's own order (#4009).
+enum ConfigLoadInput {
+    /// A config whose profile-scoped state goes on top once the
+    /// reload's tail has run, the layout settle held across both,
+    /// since the reload's reset is no change (#3989).
+    case overlaying(GuiConfig)
+    /// Every live mode outlasts the reload but these Spaces'
+    /// (#3987); an empty set keeps every one.
+    case keepingModesExcept(Set<SpaceID>)
+}
+
+/// The config reload's entries, and the live modes a Settings Save
 /// keeps across it (#3987).
 extension KiwiCore {
     /// Loads (or reloads) init.lua into a fresh VM. A load rewrites
     /// Spaces no user act chose, so it clears their undo history
     /// rather than recording (#3515).
     public func loadConfig() {
-        loadConfig(keeping: [:])
+        reload(keeping: [:])
     }
 
-    /// `loadConfig`, putting `kept` modes back after the reload's
-    /// reset (#3987). Internal: `saveGuiConfig` is its one keeper.
-    func loadConfig(keeping kept: [SpaceID: LayoutMode]) {
+    /// `loadConfig` with a caller's input (`ConfigLoadInput`): a
+    /// backup restore and a gui adoption overlay, a Settings Save
+    /// keeps modes.
+    func loadConfig(_ input: ConfigLoadInput) {
+        switch input {
+        case .overlaying(let config):
+            holdLayoutSettle()
+            defer { releaseLayoutSettle() }
+            reload(keeping: [:])
+            applyProfileScopedState(from: config)
+        case .keepingModesExcept(let edited):
+            reload(keeping: modesToKeep(except: edited))
+        }
+    }
+
+    /// The reload, putting `kept` modes back after its reset.
+    private func reload(keeping kept: [SpaceID: LayoutMode]) {
         // A reload with no profile live rearranges silently (#4116).
         sendingSpaceChangeIfRearranged {
             recordingLayoutStep("config", undoable: false) {
