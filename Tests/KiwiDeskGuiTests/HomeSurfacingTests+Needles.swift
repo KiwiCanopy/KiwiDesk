@@ -130,7 +130,7 @@ extension HomeSurfacingTests {
             "ForEach(groups,id:\\.title){group($0)}",
             "SettingsSidebarRow(destination:destination,"
                 + "selected:model.destination==destination,"
-                + "rail:rail,listFocused:listFocused){"
+                + "rail:rail){"
                 + "model.navigate(to:destination)}",
             // The list is one Tab stop whose arrows open the page
             // beside, never wrapping, focus staying in the list.

@@ -12,8 +12,9 @@ import Testing
 @Suite("The header fits a long profile name (#4094)", .serialized)
 struct HeaderProfileNameFitTests {
     private static let long = "Test mit einem ziemlich langen Profilnamen"
-    /// The title's and the summary's rows from the header's top.
-    private static let titleRows: CGFloat = 64
+    /// The title's row from the header's top: its 16 pt padding
+    /// and the 22 pt title's line, above the summary.
+    private static let titleRows: CGFloat = 44
     /// A name the widest column shows whole beside the title.
     private static let medium = "Test mit langem Namen"
     /// The page column the window's least width leaves (#4152).
@@ -99,9 +100,9 @@ struct HeaderProfileNameFitTests {
     }
 
     /// The title ends before `end`; the chip after it gives way to
-    /// it, never the other way round. Only the title's and the
-    /// summary's rows are compared: a long name's chip drops under
-    /// them (#4152).
+    /// it, never the other way round. Only the title's row is
+    /// compared: the summary wraps and the chip drops before the
+    /// title gives way (#4152).
     @Test(
         "the title keeps its room beside a long name",
         arguments: zip(
