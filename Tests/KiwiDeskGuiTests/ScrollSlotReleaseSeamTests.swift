@@ -5,7 +5,9 @@ import Testing
 /// every reorder primitive releases the scrolling rest's slot
 /// (#1353) — `Space.swap`, `move` and `reorder` — or in a
 /// mode-bound `Space` extension the scrolling rest can never
-/// meet. A write beside a call site is how the App Bar drop
+/// meet, which lives in `Models/` too since #4017 and so is
+/// review's, not this scan's: the trade for one home per
+/// mutating `Space` member. A write beside a call site is how the App Bar drop
 /// reordered without releasing, and `ScrollSlotReleaseTests`
 /// cannot see a route that never calls the model.
 ///
@@ -36,17 +38,9 @@ struct ScrollSlotReleaseSeamTests {
     ]
 
     /// Files outside `Models/` allowed to write the order, with
-    /// today's count and the reason: a `Space` extension bound
-    /// to a mode whose spaces carry no scrolling rest — `setMode`
-    /// nils it on the way in (`WorkspaceManager`) — or an array
-    /// that is not a Space's at all.
+    /// today's count and the reason: an array that is not a
+    /// Space's at all.
     private let allowed: [String: Int] = [
-        // Stack promote/demote (stack mode only).
-        "Models/Space+StackZones.swift": 2,
-        // Track insertion placement (track mode only).
-        "Models/Space+TrackInsert.swift": 3,
-        // Track head hand-off and re-seat (track mode only).
-        "Models/Space+TrackState.swift": 4,
         // A local copy of a quit-grid group, not a Space.
         "App/KiwiCore+Teardown.swift": 2,
         // KiwiHub's Desktops reading, a snapshot, not a Space (#1229).
