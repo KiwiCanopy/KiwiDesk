@@ -86,8 +86,7 @@ extension APIReference {
         ),
         "set_desktop_reach": APIRecord(
             "Carries sticky windows with each macOS Desktop switch, "
-                + "off by default (needs the window-management "
-                + "bridge).",
+                + "off by default.",
             .boolean("enabled")
         ),
         "set_liquid_glass": APIRecord(
