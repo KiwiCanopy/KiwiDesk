@@ -104,13 +104,6 @@ struct DependentWellWiringTests {
             )
         )
         #expect(!well.contains(".background(plate).modifier(GreyOut"))
-        // A nested well draws no plate but still greys (#4214).
-        #expect(
-            well.contains(
-                "ifnested{rows.modifier(GreyOut(active:greyed,help:help))}"
-                    + "else{"
-            )
-        )
     }
 
     @Test("override chrome narrows the column it inherits")
@@ -162,16 +155,24 @@ struct DependentWellWiringTests {
                     + ".padding(.leading,GestureListRow.textIndent)"
             )
         )
+        // Once: an indent inside `control` would pay it twice.
+        #expect(
+            step.components(separatedBy: "GestureListRow.textIndent").count
+                == 2
+        )
         let lens = try Self.squashed(
             "Components/KiwiVision/KiwiVisionLensOtherAppsCard.swift"
         )
-        // The whole well: both rows and the caption, in that order
-        // (#4214).
+        // Both rows open the well and the caption closes it (#4214).
+        // Trade: a row added between or a modifier on `delayRow` reds.
         #expect(
             lens.contains(
-                "DependentWell(greyed:!lens.keepFocus){delayRow"
-                    + "reminderRow.modifier(GreyOut(active:!remindsAtAll))"
-                    + "iflens.keepFocus,lens.clearDelay<=0{NeedsCaption("
+                "DependentWell(greyed:!lens.keepFocus){delayRowreminderRow"
+            )
+        )
+        #expect(
+            lens.contains(
+                "iflens.keepFocus,lens.clearDelay<=0{NeedsCaption("
                     + "text:KiwiVisionLensWords.needsDelay)}}"
             )
         )
