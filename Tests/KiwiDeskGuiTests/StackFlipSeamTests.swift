@@ -138,6 +138,7 @@ struct StackFlipSeamTests {
         #expect(
             found == [
                 "TilingEngine+Layout.swift": 1,
+                "TilingEngine+TrackCapacity.swift": 1,
                 "KiwiCore+ResizeScrollSlot.swift": 1,
             ]
         )

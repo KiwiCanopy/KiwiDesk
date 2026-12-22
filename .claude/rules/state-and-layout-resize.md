@@ -39,6 +39,8 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+Issue.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+MotionCause.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+TrackSwap.swift"
+  - "Sources/KiwiDeskCore/Tiling/TilingEngine+TrackCapacity.swift"
+  - "Sources/KiwiDeskCore/Models/Space+Track*.swift"
 ---
 
 # Interactive resizes
