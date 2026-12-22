@@ -137,14 +137,10 @@ extension TilingEngine {
         // No display → unbounded: never spill, join and pile.
         guard let screen = Self.screen(for: space.id, in: state)
         else { return .max }
-        let context = settings.context(
-            bounds: layoutBounds(on: screen, for: space),
-            space: space,
-            sticky: [],
-            session: sessionRatios(space.id),
-            stackFlip: stackFlip(space.id)
-        )
-        return TrackLayout.trackCapacity(for: context)
+        // The render's own input, so the cap a spawn spills on is the
+        // one the pass draws (#4017).
+        let input = layoutInput(state: state, space: space, screen: screen)
+        return TrackLayout.trackCapacity(for: input.context)
     }
 
     /// The `NSScreen` a space lays out on: its assigned display's

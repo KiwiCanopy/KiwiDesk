@@ -24,6 +24,19 @@ struct TrackCapPlumbingNeedleTests {
         #expect(!source.contains("probesBeyondBounds ="))
     }
 
+    /// The cap a spawn spills on is the render's (#4017, V1-15).
+    @Test("The spawn's track capacity reads the render's own input")
+    func capacityRoutesThroughLayoutInput() throws {
+        let source = try SourceScan.functionBody(
+            of: "trackCapacity",
+            labeled: "for",
+            in: "TilingEngine+Layout.swift",
+            under: "Tiling"
+        )
+        #expect(source.contains("layoutInput("))
+        #expect(!source.contains("settings.context("))
+    }
+
     @Test("The track heal floors at the setting, never a learned one")
     func trackHealFloorsAtTheSetting() throws {
         let source = try SourceScan.functionBody(
