@@ -103,8 +103,7 @@ struct WhatsNewTrailWiringTests {
         #expect(
             source.contains(
                 ".onChange(of:model.nav.trailFocusRequest){_,_in"
-                    + "ifmodel.destination!=nil,"
-                    + "model.nav.navigationMovesFocus{"
+                    + "ifmodel.nav.navigationMovesFocus{"
                     + "contentFocused=true}}"
             )
         )

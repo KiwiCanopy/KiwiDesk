@@ -5,7 +5,8 @@ import Testing
 @testable import KiwiDeskCore
 
 /// The shell's transitions (#2737 ruling 13): only the root switch
-/// moves, and only a switch landing on Home owes the cards' converge.
+/// moves, and only a switch landing on Simple owes its sections'
+/// converge.
 /// Main-actor spend: models and a scan of the Settings tree.
 @MainActor
 @Suite("Shell motion")
@@ -16,41 +17,43 @@ struct ShellMotionTests {
         return makeTestModel(defaults: defaults)
     }
 
-    @Test("the switch owes the root it lands on one converge")
+    @Test("a switch to Simple owes its sections one converge")
     func switchConverges() {
-        let model = model()
+        let model = model(.advanced)
         #expect(!model.nav.convergePending)
-        model.pickRoot(.advanced)
-        #expect(model.nav.convergePending)
-        model.nav.convergePending = false
-        // Simple's sections fly in too (#2777), and pay it on arrival.
+        // Simple's sections fly in (#2777), and pay it on arrival.
         model.pickRoot(.simple)
         #expect(model.nav.convergePending)
         model.nav.convergePending = false
+        // Advanced's page fades in; it owes nothing (#4152).
+        model.pickRoot(.advanced)
+        #expect(!model.nav.convergePending)
+        model.pickRoot(.simple)
+        model.nav.convergePending = false
         // The bare header link is a switch too.
         model.openAdvanced()
-        #expect(model.nav.convergePending)
+        #expect(!model.showsSimple)
+        #expect(!model.nav.convergePending)
     }
 
     /// Inside Advanced a page swaps at once, so no page write owes
-    /// a converge.
-    @Test("a card's page and a landing owe no converge")
+    /// a converge; a navigation from Simple shows its page.
+    @Test("a sidebar row and a landing owe no converge")
     func pagesSwapAtOnce() {
-        let model = model()
-        model.pickRoot(.advanced)
-        // What Home's onAppear does once the cards have landed.
-        model.nav.convergePending = false
-        model.openFromCard(.bars)
-        #expect(model.nav.homeReturnFocus == .bars)
-        model.destination = nil
-        model.destination = .looks
-        model.destination = nil
+        let model = model(.advanced)
+        model.navigate(to: .bars)
+        model.navigate(to: .looks)
+        #expect(model.destination == .looks)
         #expect(!model.nav.convergePending)
         // A link from Simple lands on its page, not a converge.
         let simple = self.model()
-        simple.destination = .looks
+        simple.navigate(to: .looks)
         #expect(simple.showsSimple == false)
+        #expect(simple.destination == .looks)
         #expect(!simple.nav.convergePending)
+        // Simple keeps the page Advanced shows next.
+        simple.pickRoot(.simple)
+        #expect(simple.destination == .looks)
     }
 
     private func source(_ path: String) throws -> String {
@@ -67,17 +70,18 @@ struct ShellMotionTests {
         let shell = try source("SettingsView.swift")
         for needle in [
             "SimpleScreen(model:model).transition(simpleTransition)",
-            "HomeScreen(model:model).transition(homeTransition)",
             "detailPane(width).transition(pageTransition)",
+            "SettingsSidebar(model:model,rail:rail)",
+            ".transition(sidebarTransition)",
             ".animation(reduceMotion?nil:ShellMotion.spring,"
                 + "value:shellBranch)",
-            // Home to a page is not a branch change, so it swaps
+            // A page to a page is not a branch change, so it swaps
             // unanimated.
             "model.showsSimple?.simple:.advanced",
         ] {
             #expect(shell.contains(needle), "\(needle)")
         }
-        // Simple's sections take Home's flight and pay its debt
+        // Simple's sections take the flight and pay its debt
         // (#2777).
         let simple = try source("SimpleScreen.swift")
         #expect(simple.contains(".modifier(converge(0,geo.size))"))
@@ -86,18 +90,6 @@ struct ShellMotionTests {
         )
         #expect(
             simple.contains(
-                ".onAppear{arrived=truemodel.nav.convergePending=false}"
-            )
-        )
-        let home = try source("HomeScreen.swift")
-        #expect(home.contains(".modifier(HomeConverge(arrived:arrived,"))
-        #expect(
-            home.contains("State(initialValue:!model.nav.convergePending)")
-        )
-        #expect(home.contains("model.openFromCard(destination)"))
-        // The cards land once, and Home clears the debt it paid.
-        #expect(
-            home.contains(
                 ".onAppear{arrived=truemodel.nav.convergePending=false}"
             )
         )

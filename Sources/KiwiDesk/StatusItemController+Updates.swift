@@ -54,7 +54,7 @@ extension StatusItemController {
         )
         item.target = self
         item.image = NSImage(
-            systemSymbolName: "sparkles",
+            systemSymbolName: "newspaper",
             accessibilityDescription: nil
         )
         item.isEnabled = true

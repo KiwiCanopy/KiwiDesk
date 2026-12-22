@@ -6,9 +6,14 @@ import SwiftUI
 /// screen count and what Simple hides, then the switch. No search
 /// and no profile selector — every way into Advanced is named.
 extension SettingsHeaderBar {
+    /// Simple draws no sidebar, so its row clears the window's
+    /// buttons itself: their third ends near 78 pt (observed macOS
+    /// 26), less the bar's own 16 pt gutter, plus air.
+    static let trafficLightInset: CGFloat = 84
+
     var simpleTitleRow: some View {
         HStack(alignment: .top, spacing: 12) {
-            // Home's identity mark, so both roots start alike.
+            // The app's mark opens Simple's title.
             if let mark = BrandAssets.appMark {
                 Image(nsImage: mark)
                     .resizable()

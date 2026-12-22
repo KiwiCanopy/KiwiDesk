@@ -2,12 +2,12 @@ import AppKit
 import KiwiDeskCore
 
 /// The Settings window's title (#2059 ruling): the area shown —
-/// its destination label — or "Settings" on Home, never the app
+/// its page's label — or "Settings" on Simple, never the app
 /// name. The title bar hides it; the Window menu, Mission
 /// Control, VoiceOver and the App Bar read it.
 @MainActor
 enum SettingsWindowTitle {
-    /// The title for `destination`, nil being Home. Computed per
+    /// The title for `destination`, nil being Simple. Computed per
     /// read, so it follows the language (localization.md).
     static func of(_ destination: SettingsDestination?) -> String {
         destination?.title ?? L("home.title", "Settings")

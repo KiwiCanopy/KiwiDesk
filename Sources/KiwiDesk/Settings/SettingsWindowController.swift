@@ -16,9 +16,10 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     let model: SettingsModel
     private var window: NSWindow?
 
-    /// Initial open and minimum restore width
-    /// (`SettingsWidthClass.panelBreakpoint`).
-    static let firstRunWidth = SettingsWidthClass.panelBreakpoint
+    /// First open's size: the sidebar beside a full page column
+    /// (#4152 ▸ Ruling 6).
+    static let firstRunWidth: CGFloat = 900
+    static let firstRunHeight: CGFloat = 640
     convenience init(core: KiwiCore) {
         self.init(model: SettingsModel(core: core))
     }
@@ -255,7 +256,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
                 x: 0,
                 y: 0,
                 width: Self.firstRunWidth,
-                height: 620
+                height: Self.firstRunHeight
             ),
             styleMask: [
                 .titled, .closable, .miniaturizable,

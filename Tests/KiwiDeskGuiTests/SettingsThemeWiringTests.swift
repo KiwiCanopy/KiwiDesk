@@ -35,7 +35,7 @@ struct SettingsThemeWiringTests {
         "page": "SettingsView+Chrome.swift",
         "card": "SettingsSection.swift",
         "headerGround": "SettingsHeaderBar.swift",
-        "hoverEdge": "HomeCard.swift",
+        "hoverEdge": "ScreenCardFrame.swift",
         "hoverRiseShadow": "HoverRise.swift",
         "lightBoardEdge": "SchematicPalette.swift",
         "sunken": "Chips.swift",
@@ -80,7 +80,7 @@ struct SettingsThemeWiringTests {
         "ink": "SettingsHeaderBar.swift",
         "ink2": "SettingsHeaderBar+Status.swift",
         "ink3": "SettingsSearchField.swift",
-        "groupHeading": "HomeScreen.swift",
+        "groupHeading": "HomeSupportStrip.swift",
         "accent": "SettingsView.swift",
         // Re-pointed at the seal (#1198): the schematic "+"
         // badge was the first consumer, but the seal is the one

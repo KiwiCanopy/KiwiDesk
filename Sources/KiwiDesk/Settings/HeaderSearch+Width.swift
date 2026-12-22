@@ -1,17 +1,18 @@
 import SwiftUI
 
 /// The search field's width and the room from its leading edge to
-/// the header's trailing edge, read in the header's own space.
+/// the trailing edge of the space it is measured in.
 struct SearchPanelRoom: Equatable {
-    /// The header's coordinate space, named on its title row.
-    static let headerSpace = "settings.header"
+    /// The space the room is read in: the shell's, or the rail
+    /// popover's own (#4152), named through `searchPanelSpace()`.
+    static let space = "settings.search.room"
 
     var field: CGFloat = 0
     var room: CGFloat = 0
 
-    /// The field's room as `proxy` reads it in the header's space.
+    /// The field's room as `proxy` reads it in that space.
     static func measured(by proxy: GeometryProxy) -> SearchPanelRoom {
-        let space = NamedCoordinateSpace.named(headerSpace)
+        let space = NamedCoordinateSpace.named(space)
         let frame = proxy.frame(in: space)
         let header = proxy.bounds(of: space) ?? frame
         return SearchPanelRoom(
@@ -36,5 +37,13 @@ enum SearchPanelWidth {
         let wanted = min(max(room.field, floor), cap)
         guard room.room > 0 else { return wanted }
         return min(wanted, room.room)
+    }
+}
+
+extension View {
+    /// Names the space a search panel's room is read in: the edge
+    /// its results may not draw past.
+    func searchPanelSpace() -> some View {
+        coordinateSpace(.named(SearchPanelRoom.space))
     }
 }

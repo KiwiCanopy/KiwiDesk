@@ -1,11 +1,11 @@
 import Foundation
 import Testing
 
-/// The SHELL's own two focus statements — the pair gui.md cites
-/// as the exemplars of "every shape change states a focus
-/// destination", and the only wirings in the tree that had no
-/// needle at all until #998 (a push focuses the back chip; a
-/// return restores `nav.homeReturnFocus`).
+/// The SHELL's own focus statement — the exemplar gui.md cites
+/// for "every shape change states a focus destination", which had
+/// no needle at all until #998: a navigation focuses the content
+/// pane. Since #4152 no page is left for a navigator to return
+/// to, so the Home card's return restore retired with Home.
 ///
 /// Split from `KeyboardActionParityTests.swift` under the §2.1
 /// ceiling, same suite. Per-file private helpers are the
@@ -14,35 +14,24 @@ import Testing
 ///
 /// The raise needle spans the WHOLE `onChange` closure,
 /// including its key: #998 shipped as a wiring keyed on
-/// `destination != nil`, which fires on Home→area and never on
-/// area→area (a cross-reference, a search pick into another
-/// area) — so the raise existed, read as correct, and stated no
-/// destination on one navigation path. A needle on the
-/// assignment alone would have stayed green through exactly
-/// that.
+/// `destination != nil`, which fired on one navigation shape
+/// and never on page→page — so the raise existed, read as
+/// correct, and stated no destination on one navigation path.
 ///
-/// The raise needle carries its NEIGHBOUR — `.onExitCommand` —
-/// for the same reason it carries its key. Naming the file alone
-/// says the closure is somewhere in `SettingsView.swift`, and
-/// `guard-prover` (2026-09-01) showed the cost: moved onto the
-/// `selection == nil` branch, the raise fires from the subtree
-/// the Home→area transition is tearing down, states nothing on
-/// exactly that navigation, and the guard stayed green. The
-/// neighbour pins it to `structuredShell`'s own chain, which is
-/// the view that outlives both branches. Reordering that chain
-/// reds this on purpose: read the message, do not chase the
-/// bytes.
+/// The raise needle carries its NEIGHBOUR — the shell's
+/// `.ignoresSafeArea` — for the same reason it carries its key:
+/// naming the file alone says the closure is somewhere in
+/// `SettingsView.swift`, and `guard-prover` (2026-09-01) showed
+/// the cost of a raise moved onto a branch the navigation tears
+/// down. Reordering that chain reds this on purpose: read the
+/// message, do not chase the bytes.
 ///
-/// The push pair moved out of `SettingsHeaderBar` in #996: the
-/// destination is the content pane, so the raise has to live on
-/// `structuredShell` rather than on the pane it focuses —
-/// `onChange` does not fire on a view's first appearance, and
-/// the pane is CREATED by the Home→area transition, so the same
-/// closure hung there would state nothing on exactly the
-/// navigation #998 was about. The needle names the shell file
-/// for that reason, and moving it back is the regression.
+/// The raise lives on `structuredShell` rather than on the pane
+/// it focuses (#996): `onChange` does not fire on a view's first
+/// appearance, so a closure hung on a pane the navigation
+/// CREATES states nothing on exactly that navigation.
 extension KeyboardActionParityTests {
-    @Test("the shell states its two focus destinations")
+    @Test("the shell states its focus destination")
     func shellStatesItsFocusDestinations() throws {
         let wirings: [ShellWiring] = [
             ShellWiring(
@@ -57,49 +46,18 @@ extension KeyboardActionParityTests {
             ),
             ShellWiring(
                 "SettingsView.swift",
-                ".onExitCommand { if selection != nil "
-                    + "{ selection = nil } } "
-                    + ".onChange(of: model.destination) { _, now in "
-                    + "if now != nil, "
-                    + "model.nav.navigationMovesFocus "
+                ".ignoresSafeArea(.container, edges: .top) "
+                    + ".onChange(of: model.destination) { _, _ in "
+                    + "if model.nav.navigationMovesFocus "
                     + "{ contentFocused = true } }",
-                "and the raise is keyed on the VALUE: keyed on "
-                    + "`destination != nil` it fires on Home→area "
-                    + "only, so an area→area navigation destroys "
-                    + "the focused subtree and states nothing "
-                    + "(#998) — and it is GATED on the input "
-                    + "source, or a mouse click draws a focus "
-                    + "ring macOS would not have drawn (#991)"
-            ),
-            ShellWiring(
-                "HomeScreen.swift",
-                ".focused($focusedCard, equals: destination)",
-                "a Home card is the return destination"
-            ),
-            ShellWiring(
-                "SettingsModel+Converge.swift",
-                "nav.homeReturnFocus = destination",
-                "the push records which card to return to — "
-                    + "without it the restore reads nil forever"
-            ),
-            ShellWiring(
-                "HomeScreen.swift",
-                "model.openFromCard(destination)",
-                "a card opens through the verb that records it"
-            ),
-            ShellWiring(
-                "HomeScreen.swift",
-                "if let last = model.nav.homeReturnFocus { "
-                    + "if model.nav.navigationMovesFocus { "
-                    + "focusedCard = last } "
-                    + "model.nav.homeReturnFocus = nil }",
-                "and the return pays it, once — the whole "
-                    + "closure, so clearing the slot stays beside "
-                    + "the restore rather than leaking a stale "
-                    + "card into the next unrelated appear, and "
-                    + "the clear stays OUTSIDE the input-source "
-                    + "gate: a mouse pop must not restore focus, "
-                    + "but it must still empty the slot (#991)"
+                "and the raise is keyed on the VALUE, on the "
+                    + "shell's own chain: keyed on a presence it "
+                    + "fires on one navigation shape only, so a "
+                    + "page→page navigation destroys the focused "
+                    + "subtree and states nothing (#998) — and it "
+                    + "is GATED on the input source, or a mouse "
+                    + "click draws a focus ring macOS would not "
+                    + "have drawn (#991)"
             ),
             ShellWiring(
                 "SettingsModel.swift",
@@ -149,15 +107,13 @@ extension KeyboardActionParityTests {
     ///
     /// The neighbour in the needle above pins the pair's order,
     /// which catches the raise moving on its own. It does not
-    /// catch the pair moving TOGETHER onto the `selection == nil`
-    /// branch — adjacency survives that, and the raise is then
-    /// hung on the subtree the Home→area transition tears down,
-    /// which is #996/#998's defect exactly (`guard-prover`,
-    /// 2026-09-01; a refactor that moves "the Home behaviours
-    /// onto Home" moves both). What tells the two placements
-    /// apart is nesting: the raise must sit on the chain that
-    /// OUTLIVES both branches, never inside the closure that
-    /// builds them.
+    /// catch the pair moving TOGETHER into a branch — adjacency
+    /// survives that, and the raise is then hung on the subtree
+    /// the navigation tears down, which is #996/#998's defect
+    /// exactly (`guard-prover`, 2026-09-01). What tells the two
+    /// placements apart is nesting: the raise must sit on the
+    /// chain that OUTLIVES both branches, never inside the
+    /// closure that builds them.
     @Test("the raise hangs outside the branch it focuses")
     func raiseHangsOnTheOuterChain() throws {
         let dir = SourceScan.repoRoot(from: #filePath)
@@ -202,9 +158,9 @@ extension KeyboardActionParityTests {
                 rawValue:
                     "the arrival raise is INSIDE "
                     + "`chrome(width) { … }` — it is hung on one "
-                    + "of the two branches the navigation swaps, "
-                    + "so on Home→area it fires from the subtree "
-                    + "being torn down and states nothing. It "
+                    + "of the two branches the switch swaps, so it "
+                    + "fires from the subtree being torn down and "
+                    + "states nothing. It "
                     + "belongs on the chain outside that closure, "
                     + "which outlives both (#996)"
             )

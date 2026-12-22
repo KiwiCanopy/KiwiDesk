@@ -104,9 +104,6 @@ struct SettingsNavigation {
     /// and clears it.
     var shortcutsWholePage = false
 
-    /// Originating card destination when popping back to Home.
-    var homeReturnFocus: SettingsDestination?
-
     /// Whether the navigation that last moved `destination` — or
     /// changed the What's new trail's shape in place (#2038) —
     /// would have moved focus on the platform's own (#991).

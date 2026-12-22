@@ -29,7 +29,7 @@ struct SettingsNavigationResetTests {
     /// across visits (#3517 ruling 26).
     private static let survivesReset: Set<String> = [
         "pendingReveal", "pendingScroll",
-        "flash", "flashToken", "revealTarget", "homeReturnFocus",
+        "flash", "flashToken", "revealTarget",
         "trailFocusRequest", "areaSizesInPercent",
     ]
 
@@ -52,7 +52,6 @@ struct SettingsNavigationResetTests {
         nav.simpleChecklistLanding = true
         nav.convergePending = true
         nav.shortcutsWholePage = true
-        nav.homeReturnFocus = .shortcuts
         nav.navigationMovesFocus = true
         nav.trailFocusRequest = 3
         nav.areaSizesInPercent = true

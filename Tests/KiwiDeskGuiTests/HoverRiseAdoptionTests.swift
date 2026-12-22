@@ -24,7 +24,6 @@ struct HoverRiseAdoptionTests {
     @Test("every tile and card takes the one rise, and no fill lift")
     func surfacesAdopt() throws {
         for (path, needle) in [
-            ("HomeCard.swift", ".hoverRise(hovering,in:"),
             ("Components/Layouts/LayoutStrip.swift", ".hoverRise(risen,in:"),
             (
                 "Components/Looks/PaletteTile.swift",
@@ -73,7 +72,6 @@ struct HoverRiseAdoptionTests {
     @Test("a surface over opaque siblings raises its own zIndex")
     func opaqueSurfacesTakeZIndex() throws {
         for (path, needle) in [
-            ("HomeCard.swift", ".zIndex(hovering?1:0)"),
             (
                 "Components/Layouts/LayoutStrip.swift",
                 ".zIndex(hovered==mode?1:0)"

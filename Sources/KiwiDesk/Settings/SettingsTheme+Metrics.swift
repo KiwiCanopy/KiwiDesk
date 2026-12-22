@@ -4,17 +4,8 @@ import CoreGraphics
 /// (`SettingsThemeMetricTests`, `SettingsThemeTokenTests`,
 /// `SettingsThemeWiringTests`).
 extension SettingsTheme {
-
-    /// Home card corner radius.
+    /// A card's corner radius: banners and floating cards.
     static let cardRadius: CGFloat = 14
-
-    /// Home card heights for profile cards with plate vs compact
-    /// (`HomeCardChromeTests`, #786).
-    static let cardHeight: CGFloat = 152
-    static let cardHeightCompact: CGFloat = 105
-
-    /// Desktop plate height in profile card.
-    static let plateHeight: CGFloat = 92
 
     /// Detail panel fixed column width.
     static let panelWidth: CGFloat = 392

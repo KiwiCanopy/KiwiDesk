@@ -24,16 +24,16 @@ enum SettingsDestination: String, CaseIterable, Identifiable {
     /// Destinations scoped to the active profile. The order is
     /// load-bearing: search groups results by destination in it,
     /// so the colour page sits AFTER the things it paints
-    /// (`SettingsSearchTests`; `HomeCardOrderTests` pins the
-    /// shared membership).
+    /// (`SettingsSearchTests`; `SettingsSidebarOrderTests` pins
+    /// the shared membership).
     static let thisProfile: [SettingsDestination] = [
         .spaces, .layoutDefaults, .screens, .gapsAndBorders,
         .bars, .looks,
     ]
     /// Destinations scoped globally across the application. The
     /// checklist is LAST here so a search for "Spaces" or "Dock"
-    /// lists KiwiDesk's own rows before macOS's (#1365) — Home
-    /// orders its cards separately (`HomeCardOrder`).
+    /// lists KiwiDesk's own rows before macOS's (#1365) — the
+    /// sidebar orders its rows separately (`SettingsSidebarOrder`).
     static let wholeApp: [SettingsDestination] = [
         .profiles, .shortcuts, .appRules, .kiwiVision, .ai,
         .general, .macChecklist,
@@ -79,7 +79,7 @@ enum SettingsDestination: String, CaseIterable, Identifiable {
         case .shortcuts: return "keyboard"
         case .appRules: return "app.badge.checkmark"
         case .kiwiVision: return "binoculars"
-        case .ai: return "brain.head.profile"
+        case .ai: return "sparkles"
         case .general: return "gearshape"
         case .macChecklist: return "checklist"
         }

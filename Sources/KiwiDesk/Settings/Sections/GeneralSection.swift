@@ -22,6 +22,10 @@ struct GeneralSection: View {
             VStack(alignment: .leading, spacing: 20) {
                 appliesImmediatelySection
                 advancedSection
+                // About, support and What's new, at the foot of the
+                // app's own page (#4152 ▸ Ruling 1, ui-designer).
+                HomeSupportStrip(model: model)
+                    .padding(.top, 12)
             }
             .padding(.horizontal, SettingsMetrics.paneInset)
             .settingsPageBottom()

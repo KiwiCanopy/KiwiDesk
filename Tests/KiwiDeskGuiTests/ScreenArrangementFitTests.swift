@@ -43,15 +43,9 @@ struct ScreenArrangementFitTests {
         ]
     }
 
-    /// The Home card's own thumbnail size: the desktop plate's
-    /// interior at the grid's minimum card width (#786 —
-    /// `SettingsTheme.plateHeight` minus the Screens tile's
-    /// 8 pt padding on each side and the plate's 4 pt
-    /// `topAir`, inside a 240 pt card).
-    private let cardCanvas = CGSize(
-        width: 240 - 16,
-        height: SettingsTheme.plateHeight - 16 - 4
-    )
+    /// A thumbnail-sized canvas, the retired Home card's (#786):
+    /// the smallest picture the layout was ever asked to fill.
+    private let cardCanvas = CGSize(width: 224, height: 72)
 
     @Test("a chip-less canvas holds every display")
     func chipLessFitsTheCanvas() {
