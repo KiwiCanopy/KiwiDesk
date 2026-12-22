@@ -9,11 +9,14 @@ import Testing
 struct SettingsDestinationWriterTests {
     @Test("only the door and the repair write the page")
     func twoWriters() throws {
-        // A write of `destination`, bare or through `model.` or
-        // `self.`, never `==`. Trades: another receiver name
-        // (`m.destination =`) or a key path is review's.
+        // A write of `destination`, bare or through `self.`,
+        // `model.` or `self.model.`, never `==`; a binding
+        // (`$model.destination`, never a closure's `$0`) counts
+        // as a write. Trades: another receiver name
+        // (`m.destination =`) is review's.
         let write =
-            #/(?:^|[^\w.])(?:(?:model|self)\.)?destination\s*=(?!=)/#
+            #/(?:^|[^\w.])(?:self\.)?(?:model\.)?destination\s*=(?!=)/#
+        let binding = #/\$[A-Za-z_](?:\w*\.)+destination\b/#
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
         let files = try SourceScan.censusSources(under: root)
@@ -25,7 +28,7 @@ struct SettingsDestinationWriterTests {
                 try String(contentsOf: file, encoding: .utf8)
             )
             let hits = text.split(separator: "\n").filter { line in
-                line.contains(write)
+                (line.contains(write) || line.contains(binding))
                     && !line.contains("let destination")
                     && !line.contains("var destination")
             }.count

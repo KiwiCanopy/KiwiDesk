@@ -41,8 +41,9 @@ conventions a shell change must keep:
   `clusters`). **A page the user opens goes through
   `SettingsModel.navigate(to:)`**, which also shows Advanced and
   refuses a page the target hides; a page the target stops
-  offering moves through `settleLanding()`, and nothing else
-  writes `destination` (`SettingsDestinationWriterTests`). The
+  offering moves through `settleLanding()`, and nothing else in
+  `Sources/KiwiDesk` writes `destination`, a binding included
+  (`SettingsDestinationWriterTests`). The
   search panel shows NOTHING before
   a query (#1470): the field takes the window's arrival focus,
   so any row drawn before one pops over the page on every open

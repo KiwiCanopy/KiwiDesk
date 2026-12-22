@@ -23,16 +23,14 @@ extension SettingsModel {
     }
 
     /// Moves a page the sidebar no longer offers to the first row
-    /// it does (#18, #4152). A repair, not a navigation: it keeps
-    /// the input source the last navigation recorded (#991).
+    /// it does (#18, #4152). The write records the act that caused
+    /// the repair, as any other does (#991).
     func settleLanding() {
         let landing = SettingsSidebarOrder.landing(
             destination,
             editingStoredProfile: editingStoredProfile
         )
         guard landing != destination else { return }
-        let movesFocus = nav.navigationMovesFocus
         destination = landing
-        nav.navigationMovesFocus = movesFocus
     }
 }

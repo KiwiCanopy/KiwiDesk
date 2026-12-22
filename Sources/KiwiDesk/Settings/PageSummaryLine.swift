@@ -13,7 +13,7 @@ struct PageSummaryLine: View {
             Text(summary)
                 .font(.callout)
                 .foregroundStyle(SettingsTheme.ink2)
-                // Home's card allowed two; a locale needs them.
+                // Two lines: a locale needs them.
                 .lineLimit(2)
                 .truncationMode(.tail)
                 .fixedSize(horizontal: false, vertical: true)

@@ -71,9 +71,9 @@ extension SettingsView {
                     model: model,
                     visible: $firstRunVisible
                 )
+                .padding(.horizontal, SettingsMetrics.paneInset)
                 .frame(maxWidth: SettingsTheme.contentMaxWidth)
                 .frame(maxWidth: .infinity)
-                .padding(.horizontal, SettingsMetrics.paneInset)
                 .padding(.top, 12)
             }
             // Single reader across all sections (#277).

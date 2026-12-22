@@ -72,6 +72,15 @@ struct SearchPanelWidthTests {
                     + "of:SearchPanelRoom.measured){panelRoom=$0}"
             ) == 1
         )
+        // The helper names the space the panel measures in.
+        let width = try flat(
+            "Sources/KiwiDesk/Settings/HeaderSearch+Width.swift"
+        )
+        #expect(
+            width.occurrences(
+                of: "coordinateSpace(.named(SearchPanelRoom.space))"
+            ) == 1
+        )
         // Named by the shell, and by the rail's popover, which
         // draws outside it (#4152).
         for file in ["SettingsView.swift", "SettingsSidebar.swift"] {

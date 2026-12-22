@@ -145,9 +145,11 @@ struct SettingsSidebar: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .rowHoverHighlight(cornerRadius: 7)
         .keyboardShortcut("k", modifiers: .command)
-        .iconButtonAffordance(L("search.placeholder", "Search"))
+        .iconButtonAffordance(
+            L("search.placeholder", "Search"),
+            cornerRadius: 7
+        )
         .frame(maxWidth: .infinity)
         .popover(isPresented: $railSearch, arrowEdge: .trailing) {
             search { _ in railSearch = false }
