@@ -4756,8 +4756,8 @@ cleared them would be a second `load_profile`. What the verb
 lands on is the authored value where the members' learned
 floors allow it: the retile it triggers runs the split-floor
 heal, which is the standing exception. The noun is **sizing** — the collective
-of a layout's size adjustments (`.claude/rules/config-vocabulary.md`
-▸ noun glossary).
+of a layout's size adjustments (`.claude/rules/config-vocabulary-windows.md`
+▸ sizing).
 
 *Amended (#3808):* the verb lands on the authored value with no
 exception: no retile moves a ratio for an app's minimum any more,
@@ -9445,7 +9445,7 @@ rulings:
 - **Reach is a carry, never a membership.** macOS applies no
   second Desktop membership for a foreign window — the bridge's
   ADD reports performed and changes nothing
-  (`.claude/rules/os-private-apis.md` carries the probe; a
+  (`.claude/rules/os-private-apis-bridge.md` carries the probe; a
   version built on it was reverted, #1205/#1206). So
   reach is a MOVE: at every Desktop switch KiwiDesk moves each
   enabled sticky window onto the arriving Desktop of its own
@@ -25876,7 +25876,7 @@ sharply with
 [#1230](https://github.com/KiwiCanopy/KiwiDesk/issues/1230),
 where a Desktop's whole persisted Space set rides on the same
 key. The measurements behind all three, and the persistence
-mechanism the stamp rests on, are `.claude/rules/os-private-apis.md`'s
+mechanism the stamp rests on, are `.claude/rules/os-private-apis-desktop-store.md`'s
 to hold.
 
 The design degrades rather than breaking if macOS ever stops

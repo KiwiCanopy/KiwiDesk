@@ -1,7 +1,8 @@
 import CoreGraphics
 
 /// The committed SkyLight transaction a ring panel's move rides
-/// (#1956); os-private-apis.md says why it carries no order (#1962).
+/// (#1956); os-private-apis-windowserver.md says why it carries no
+/// order (#1962).
 extension SkyLight {
     typealias TransactionCreateFn =
         @convention(c) (ConnectionID) -> Unmanaged<CFTypeRef>?

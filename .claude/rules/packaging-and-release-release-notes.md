@@ -73,7 +73,7 @@ and `scripts/changelog-sync --body <file>` reads a DRAFT's body
 from a file — the mode to use before publishing, since a
 draft has no tag for `--release` to fetch. The same parser
 refuses a body it cannot read rather than half-rendering it, and
-`ChangelogParserTests` pins every refusal. `.claude/rules/site.md`
+`ChangelogParserTests` pins every refusal. `.claude/rules/site-changelog.md`
 owns the generated file and the rest of that contract.
 
 **Write the highlights for the installer, not for yourself.** A

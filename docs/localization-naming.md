@@ -65,7 +65,7 @@ construction: the word exists only as this feature's name. The
 palette picker's `PaletteShelf` is a source type no catalog value
 spells, so it raises no collision; the common noun *shelf* is not
 the name and is not UI copy
-(`.claude/rules/config-vocabulary.md` ▸ KiwiShelf).
+(`.claude/rules/config-vocabulary-bars.md` ▸ KiwiShelf).
 
 **Liquid Glass** is Apple's name for the material, and
 `colors.liquid_glass` has been Latin in every catalog since it

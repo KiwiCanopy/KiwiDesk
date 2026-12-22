@@ -3,7 +3,7 @@ import Foundation
 /// Sticky Desktop reach (#1145): a sticky window FOLLOWS its
 /// screen's Desktop switches, carried by the bridge MOVE — the
 /// one membership write macOS applies cross-app, the ADD being a
-/// silent no-op (os-private-apis.md). No ledger: where the
+/// silent no-op (os-private-apis-bridge.md). No ledger: where the
 /// WindowServer shows the window IS the state. Every entry point
 /// gates on `canDriveDesktops`; absent bridge the feature is
 /// inert and the GUI row is not shown.
@@ -146,7 +146,7 @@ extension KiwiCore {
                         && $0.isUser
                 })
             else { continue }
-            // Performed is not applied (os-private-apis.md): the
+            // Performed is not applied (os-private-apis-bridge.md): the
             // Bool is the dispatch, nothing verifies the landing,
             // and the settle's repeat is the only net.
             let performed = WMBridge.moveWindows([id], to: current.id)

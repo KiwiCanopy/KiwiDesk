@@ -3,7 +3,7 @@
 // the first build that reads it, like the feed's; `NextOnMyList`
 // names it on the app's side and check-site-tokens.py holds the two
 // together. ROADMAP.md sits at the repo root, outside `site/`, so
-// the Cloudflare build watch paths carry it (.claude/rules/site.md).
+// the Cloudflare build watch paths carry it (.claude/rules/site-hosting.md).
 import type { APIRoute } from "astro";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

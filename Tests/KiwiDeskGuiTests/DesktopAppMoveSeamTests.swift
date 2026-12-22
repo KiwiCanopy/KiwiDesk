@@ -6,7 +6,7 @@ import Testing
 
 /// A whole app's move has one sender, whose callers ask first, and
 /// KiwiHub keeps its panel open to say why none runs (#3943,
-/// os-private-apis.md).
+/// os-private-apis-desktop-routes.md).
 @MainActor
 @Suite("Desktop move of a whole app, its callers", .tags(.census))
 struct DesktopAppMoveSeamTests {

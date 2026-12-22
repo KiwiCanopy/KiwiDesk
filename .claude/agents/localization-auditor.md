@@ -22,6 +22,8 @@ every other file is translation-owned.
 
 - `.claude/rules/localization.md` — the tooling, the content
   guards and the Core-names/GUI-narrates seam. Canonical.
+- `.claude/rules/config-vocabulary.md` — the noun glossary's index;
+  read the sibling of every noun the strings render.
 - `docs/localization-naming.md` — which names stay English in which
   locale family, and why. Canonical for terminology.
 - `docs/translating.md` — the translator workflow.

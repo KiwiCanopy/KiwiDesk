@@ -60,7 +60,7 @@ extension KiwiCore {
     /// origin hidden under one is a blank screen.
     ///
     /// The hide's own Bool is deliberately unread: performed is
-    /// not applied either way (os-private-apis.md), and the one
+    /// not applied either way (os-private-apis-bridge.md), and the one
     /// honest check this surface allows is the deferred pointer
     /// re-query below — which verifies the SET landed, and only
     /// that; no pointer read can see the visual swap (#1023's

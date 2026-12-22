@@ -21,7 +21,8 @@ import Testing
 /// PR acts on the list. That is the whole mitigation for a block
 /// whose feature slipped OUT of the release it was unmarked by,
 /// and it is a human step by design — see
-/// `.claude/rules/site.md` ▸ *Unreleased docs mark themselves*.
+/// `.claude/rules/site-unreleased.md` ▸ *Unreleased docs mark
+/// themselves*.
 @Suite("Unreleased marker workflow (#1232)")
 struct UnreleasedStripWorkflowTests {
     private static let stripStep =

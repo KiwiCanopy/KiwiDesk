@@ -61,7 +61,7 @@ private let bridgeClasses: [String: AnyClass] = [
 /// Desktop — eagerly from the switch handler's one snapshot, and
 /// again from the settle. Multi-membership is not available
 /// (`AddWindowsToSpaces` performs and applies nothing on macOS
-/// 26.6.2, os-private-apis.md), so the move IS the state and
+/// 26.6.2, os-private-apis-bridge.md), so the move IS the state and
 /// there is no ledger to reconcile.
 ///
 /// The #888 fixture: Desktops 1–2 on the main display `UUID-A`

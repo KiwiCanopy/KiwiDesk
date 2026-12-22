@@ -23,8 +23,8 @@ ships.
 are indexed from the tree the binary is built from, so a marked
 block describes this build. The marker's grammar is
 `scripts/unreleased-strip`'s, loaded from there and never spelled
-here (`.claude/rules/site.md`); the release sweep therefore leaves
-the index unchanged.
+here (`.claude/rules/site-unreleased.md`); the release sweep
+therefore leaves the index unchanged.
 
 An inline `<svg>` figure is indexed as `[Figure: …]` carrying
 its `aria-label`: the drawing is markup, and its label is the

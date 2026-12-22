@@ -22,7 +22,9 @@ and who decides in seconds whether KiwiDesk is for them.
 - `docs/design-decisions.md` ▸ *Release notes are written for
   the person installing* — the rule any copy describing a
   release follows.
-- `.claude/rules/config-vocabulary.md` — the noun glossary.
+- `.claude/rules/config-vocabulary.md` and every
+  `.claude/rules/config-vocabulary-*.md` its index lists — the noun
+  glossary.
   Copy names a thing by its glossary word, or the page and the
   app disagree.
 - AGENTS.md §2.7 — the GUI north-star the pitch must not

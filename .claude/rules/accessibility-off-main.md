@@ -98,7 +98,7 @@ family's shared rules and its index.
   hold the behaviour. **A list read, off the main actor or on it,
   takes each listed window's layer through
   `FloatDetection.layerReader`, never a public window-list read** —
-  the instance of os-private-apis.md's WindowServer-read rule
+  the instance of os-private-apis-windowserver.md's WindowServer-read rule
   (#2531, `ListLayerReadSeamTests`). **`track` prefers the
   window's level, `EventLoop.readLevel`, over the public
   snapshot's layer, and takes no verdict on a raised window that

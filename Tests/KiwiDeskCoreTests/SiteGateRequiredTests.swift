@@ -2,7 +2,7 @@ import Foundation
 import Testing
 
 /// **`Build site` is required on `main` without stranding a PR that
-/// leaves the site alone** (`.claude/rules/site.md`). The verdict
+/// leaves the site alone** (`.claude/rules/site-gate.md`). The verdict
 /// clauses run the `changes` step from `site.yml` against a throwaway
 /// repository holding the real workflow, so they are the filter's own
 /// answer and not a reading of its text. One suite across two files,

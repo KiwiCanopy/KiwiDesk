@@ -224,7 +224,7 @@ extension KiwiCore {
     /// How long a move verb's departure record may wait for its
     /// vanish: past a slow app's destroy (Electron's trailed the
     /// swipe by up to ~3 s on device, 2026-09-08), and the verb's
-    /// bridge write is PERFORMED, not applied (os-private-apis.md),
+    /// bridge write is PERFORMED, not applied (os-private-apis-bridge.md),
     /// so a record whose vanish never comes must expire rather
     /// than name the window's next swipe departure as the verb's.
     static let desktopMoveDepartureWindow: TimeInterval = 10

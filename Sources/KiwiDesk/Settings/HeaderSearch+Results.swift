@@ -112,8 +112,8 @@ extension HeaderSearch {
     /// OWNERSHIP, not location: the literal translation collided
     /// in two catalogs (fr "Emplacements" is the tiling slot, zh
     /// 位置 is the "Position" label), and "Item" is a ruled noun
-    /// for a bar entry (config-vocabulary.md). The wire keeps
-    /// `place`.
+    /// for a bar entry (config-vocabulary-bars.md). The wire
+    /// keeps `place`.
     var placesHeader: some View {
         Text(L("search.places", "Made by you"))
             .font(.caption2.weight(.semibold))

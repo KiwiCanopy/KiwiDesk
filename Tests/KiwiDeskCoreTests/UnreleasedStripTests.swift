@@ -7,8 +7,8 @@ import Testing
 /// The stakes are the mirror of `ChangelogParserTests`'. A marker
 /// left standing badges shipped behavior as unreleased; a marker
 /// removed early presents unshipped behavior as shipped, with
-/// nothing on the page to hint at it. `.claude/rules/site.md` ▸
-/// *Unreleased docs mark themselves* argues why a sweep is what
+/// nothing on the page to hint at it. `.claude/rules/site-unreleased.md`
+/// ▸ *Unreleased docs mark themselves* argues why a sweep is what
 /// retires the marker at all — the corpus IS the state, so its
 /// rewrite has to be exact.
 ///
