@@ -68,12 +68,11 @@ struct DesktopBindingCountPinTests {
             )
         ]
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
-        NativeSpaces.activeSpaceIDOverride = 11
+        core.desktopMemory.topology.pinnedActiveSpace = 11
     }
 
     private func reset() {
         NativeSpaces.spacesOverride = nil
-        NativeSpaces.activeSpaceIDOverride = nil
     }
 
     @Test("a stored unpinned entry pins to its profile's counts once")

@@ -61,11 +61,11 @@ struct JumpActionsTests {
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 10
         WMBridge.classResolverOverride = { name in
             bridge ? bridgeClasses[name] : nil
         }
         let core = makeTestCore()
+        core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         for space in ["1", "2"] {
             core.state.workspaces.ensureSpace(SpaceID(space))

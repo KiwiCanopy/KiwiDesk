@@ -169,7 +169,11 @@ Then replace the comparison in `docs/performance.md` with the
 release's own — one table per pair, a row per bundle and load, the
 date, macOS version and commits named above it — measuring the
 previous release again in the same sitting, since times compare
-only within a table. The comparison it replaces becomes a link
+only within a table. Its *How it is measured* ▸ *The desk* names
+the desk this run used: from #4203 on, the fixture's two test apps
+and a VS Code on a fresh profile, where earlier tables used
+TextEdit, Script Editor and the owner's VS Code, so no row of an
+earlier table is carried over. The comparison it replaces becomes a link
 under *Earlier comparisons* to the page at the tag that shipped
 it; `docs.md`'s row for that page owns the rule. **Explain every
 counter that grows** against the previous release, by the PR that

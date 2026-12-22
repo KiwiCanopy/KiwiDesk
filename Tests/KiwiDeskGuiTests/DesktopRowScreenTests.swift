@@ -96,7 +96,6 @@ struct DesktopRowScreenTests {
     func refreshNamesTheScreens() {
         defer {
             NativeSpaces.spacesOverride = nil
-            NativeSpaces.activeSpaceIDOverride = nil
         }
         let stamp = DesktopIdentity(raw: "STAMP-A")
         NativeSpaces.spacesOverride = [
@@ -107,7 +106,6 @@ struct DesktopRowScreenTests {
                 identity: stamp
             )
         ]
-        NativeSpaces.activeSpaceIDOverride = 10
         let core = makeTestCore(
             configDirectory:
                 testTemporaryDirectory
@@ -115,6 +113,7 @@ struct DesktopRowScreenTests {
                     "kiwi-row-screen-\(UUID().uuidString)"
                 )
         )
+        core.desktopMemory.topology.pinnedActiveSpace = 10
         core.desktopMemory.readDisplayUUID = { _ in "UUID-A" }
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         let model = makeTestModel(core: core)

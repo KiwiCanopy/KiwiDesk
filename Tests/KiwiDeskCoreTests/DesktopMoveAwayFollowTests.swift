@@ -26,11 +26,11 @@ struct DesktopMoveAwayFollowTests {
         NativeSpaces.spacesOverride =
             spaces
             ?? authorityTopology(mainCurrent: 10, secondaryCurrent: 20)
-        NativeSpaces.activeSpaceIDOverride = 10
         WMBridge.classResolverOverride = {
             bridge ? desktopVerbBridgeClasses[$0] : nil
         }
         let core = makeTestCore()
+        core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         core.state.apply(
             .windowCreated(

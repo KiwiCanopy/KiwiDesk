@@ -65,9 +65,9 @@ struct StickyReturnFocusTests {
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 10
         WMBridge.classResolverOverride = { bridgeClasses[$0] }
         let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         core.desktopMemory.readActiveSpaceIsUser = { true }
         let box = Box()
@@ -113,7 +113,7 @@ struct StickyReturnFocusTests {
             mainCurrent: space,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = space
+        core.desktopMemory.topology.pinnedActiveSpace = space
         core.handle(.desktopChanged)
     }
 
@@ -134,7 +134,7 @@ struct StickyReturnFocusTests {
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 10
+        core.desktopMemory.topology.pinnedActiveSpace = 10
         core.handle(.windowFocused(other))
         core.handle(.desktopChanged)
         box.hosts[sticky] = 10

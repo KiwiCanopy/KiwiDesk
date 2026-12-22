@@ -218,10 +218,9 @@ struct MonitorChangeTests {
             ),
         ]
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
-        NativeSpaces.activeSpaceIDOverride = 11
+        core.desktopMemory.topology.pinnedActiveSpace = 11
         defer {
             NativeSpaces.spacesOverride = nil
-            NativeSpaces.activeSpaceIDOverride = nil
         }
         core.execute(
             "bind_profile_to_desktop",
