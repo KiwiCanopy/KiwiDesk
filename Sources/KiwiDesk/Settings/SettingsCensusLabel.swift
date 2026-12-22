@@ -2,7 +2,7 @@ import KiwiDeskCore
 
 extension SettingKey {
     /// A label naming KiwiHub at `%1$@` through its one key
-    /// (config-vocabulary.md ▸ KiwiHub, #2569), which the label
+    /// (config-vocabulary-kiwihub.md ▸ KiwiHub, #2569), which the label
     /// resolver fills as it fills `labelMode`.
     var labelNamesKiwiHub: Bool { self == .kiwishelf(.tintHubAndPlates) }
 }

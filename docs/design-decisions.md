@@ -4756,8 +4756,8 @@ cleared them would be a second `load_profile`. What the verb
 lands on is the authored value where the members' learned
 floors allow it: the retile it triggers runs the split-floor
 heal, which is the standing exception. The noun is **sizing** — the collective
-of a layout's size adjustments (`.claude/rules/config-vocabulary.md`
-▸ noun glossary).
+of a layout's size adjustments (`.claude/rules/config-vocabulary-windows.md`
+▸ sizing).
 
 *Amended (#3808):* the verb lands on the authored value with no
 exception: no retile moves a ratio for an app's minimum any more,

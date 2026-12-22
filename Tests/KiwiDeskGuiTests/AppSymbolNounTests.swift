@@ -3,7 +3,7 @@ import Testing
 
 /// The App Font option of "App glyph style" is not named with
 /// the word that names every app mark (#1690,
-/// `.claude/rules/config-vocabulary.md` ▸ glyph vs symbol).
+/// `.claude/rules/config-vocabulary-bars.md` ▸ glyph vs symbol).
 ///
 /// The defect: the option shipped as "Glyphs" beside "Glyphs per
 /// Space" and "Glyph gap", so the cap read as counting App Font
