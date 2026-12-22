@@ -29,7 +29,6 @@ struct TrackCapPlumbingNeedleTests {
     func capacityRoutesThroughLayoutInput() throws {
         let source = try SourceScan.functionBody(
             of: "trackCapacity",
-            labeled: "for",
             in: "TilingEngine+Layout.swift",
             under: "Tiling"
         )
