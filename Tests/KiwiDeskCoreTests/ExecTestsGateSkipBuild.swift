@@ -125,8 +125,9 @@ private struct Desk {
     let root: URL
 
     init() throws {
-        root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("gate-skip-\(UUID().uuidString)")
+        root = testTemporaryDirectory.appendingPathComponent(
+            "gate-skip-\(UUID().uuidString)"
+        )
         let bin = root.appendingPathComponent("bin")
         for dir in [bin, root.appendingPathComponent("gate")] {
             try FileManager.default.createDirectory(
