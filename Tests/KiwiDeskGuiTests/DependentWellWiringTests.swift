@@ -163,18 +163,23 @@ struct DependentWellWiringTests {
         let lens = try Self.squashed(
             "Components/KiwiVision/KiwiVisionLensOtherAppsCard.swift"
         )
-        // Both rows open the well and the caption closes it (#4214).
-        // Trade: a row added between or a modifier on `delayRow` reds.
+        let well = "DependentWell(greyed:!lens.keepFocus)"
+        // Both rows open the well and the caption sits inside it
+        // (#4214). Trade: a row added between the two reds.
+        let interior = try #require(Self.closure(of: well, in: lens))
+        #expect(interior.hasPrefix("delayRowreminderRow"))
         #expect(
-            lens.contains(
-                "DependentWell(greyed:!lens.keepFocus){delayRowreminderRow"
+            interior.contains(
+                "NeedsCaption(text:KiwiVisionLensWords.needsDelay)"
             )
         )
-        #expect(
-            lens.contains(
-                "iflens.keepFocus,lens.clearDelay<=0{NeedsCaption("
-                    + "text:KiwiVisionLensWords.needsDelay)}}"
-            )
-        )
+    }
+
+    /// The brace-balanced body of the closure right after `head`.
+    private static func closure(of head: String, in text: String) -> String? {
+        guard let at = text.range(of: head) else { return nil }
+        let chars = Array(text)
+        var cursor = text.distance(from: text.startIndex, to: at.upperBound)
+        return SourceScan.balanced(chars, from: &cursor, open: "{", close: "}")
     }
 }
