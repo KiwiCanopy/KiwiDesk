@@ -8,7 +8,9 @@ import QuartzCore
 /// parks at once and comes back with one write. One panel per
 /// screen, on screen only while a play runs; each tick of
 /// that screen's `DisplayLink` redraws the pocket and the plate at
-/// the size `BriefPocketPlan` gives for the moment.
+/// the size `BriefPocketPlan` gives for the moment — save the
+/// plate's flight, which Core Animation carries where the plate
+/// can fly (#4016), the tick only rounding it.
 @MainActor
 final class BriefPocketOverlay {
     private var panels: [DisplayID: NSPanel] = [:]
@@ -80,6 +82,8 @@ final class BriefPocketOverlay {
         let plate: SwitchPlateView
         let origin: CGPoint
         let begin: CFTimeInterval
+        /// Whether Core Animation carries the plate's flight.
+        let flies: Bool
         let timeline: BriefPocketPlan.Timeline
         let generation: Int
     }
@@ -90,6 +94,8 @@ final class BriefPocketOverlay {
     var isPlaying: Bool { play != nil }
     /// The request playing now, nil between plays.
     var playing: Request? { play?.request }
+    /// The playing panel's content, nil between plays.
+    var panelContent: NSView? { play?.root }
 
     /// Plays `request`, ending any play still running first.
     func play(_ request: Request) {
@@ -126,6 +132,19 @@ final class BriefPocketOverlay {
             request.screen.frame,
             primaryHeight: GeometryUtils.primaryHeight
         )
+        let begin = clock()
+        let timeline = BriefPocketPlan.timeline(
+            request.direction,
+            flight: request.flight
+        )
+        let flies = fly(
+            plate,
+            request,
+            timeline,
+            from: begin,
+            at: ax.origin,
+            host: root.effectiveAppearance
+        )
         let current = Play(
             request: request,
             panel: panel,
@@ -135,11 +154,9 @@ final class BriefPocketOverlay {
             plateHost: plateHost,
             plate: plate,
             origin: ax.origin,
-            begin: clock(),
-            timeline: BriefPocketPlan.timeline(
-                request.direction,
-                flight: request.flight
-            ),
+            begin: begin,
+            flies: flies,
+            timeline: timeline,
             generation: generation
         )
         play = current
@@ -207,6 +224,9 @@ final class BriefPocketOverlay {
             ),
             current
         )
+        guard !current.flies else {
+            return current.plate.round(BriefPocketPlan.plateRadius(for: rect))
+        }
         current.plate.place(
             rect,
             cornerRadius: BriefPocketPlan.plateRadius(for: rect),
@@ -217,6 +237,34 @@ final class BriefPocketOverlay {
 
     private func local(_ rect: CGRect, _ current: Play) -> CGRect {
         rect.offsetBy(dx: -current.origin.x, dy: -current.origin.y)
+    }
+
+    /// Hands `plate`'s flight to Core Animation, its frames local to
+    /// a screen whose AX origin is `origin`; false where it cannot.
+    private func fly(
+        _ plate: SwitchPlateView,
+        _ request: Request,
+        _ timeline: BriefPocketPlan.Timeline,
+        from begin: CFTimeInterval,
+        at origin: CGPoint,
+        host: NSAppearance
+    ) -> Bool {
+        let frames = BriefPocketPlan.flightFrames(
+            direction: request.direction,
+            window: request.window,
+            pocket: request.pocket,
+            timeline: timeline
+        ).map { $0.offsetBy(dx: -origin.x, dy: -origin.y) }
+        return plate.fly(
+            through: frames,
+            iconSides: frames.map(BriefPocketPlan.iconSide(on:)),
+            begin: begin + timeline.flightBegin,
+            duration: timeline.flightEnd - timeline.flightBegin,
+            cornerRadius: frames.first.map(BriefPocketPlan.plateRadius(for:))
+                ?? BriefPocketPlan.plateRadius,
+            host: host,
+            reduceMotion: reduceMotion()
+        )
     }
 
     private func panel(for request: Request) -> NSPanel {

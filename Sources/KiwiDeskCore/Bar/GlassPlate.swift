@@ -60,6 +60,17 @@ enum GlassPlate {
         fitContent(glass)
     }
 
+    /// Sets a glass's corner radius alone, its frame untouched: a
+    /// plate Core Animation flies is rounded each frame (#4016).
+    @MainActor
+    static func round(_ view: NSView, cornerRadius: CGFloat) {
+        guard #available(macOS 26, *),
+            let glass = view as? NSGlassEffectView,
+            glass.cornerRadius != cornerRadius
+        else { return }
+        glass.cornerRadius = cornerRadius
+    }
+
     /// Embeds `content` in the glass: inside its tint where
     /// `GlassTint` has made one the glass's content, else as the
     /// content itself.

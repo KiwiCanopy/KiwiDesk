@@ -97,6 +97,97 @@ final class SwitchPlateView: NSView {
         )
     }
 
+    /// Hands a flight through `frames` to Core Animation (#4016):
+    /// lays the plate out at the last frame, then keys its bounds
+    /// and position, and its icon's at `iconSides`, from `begin`
+    /// (media time) over `duration`, linear between frames. The
+    /// glass follows through `BarMotion.followHostResize`; the
+    /// plate keeps `cornerRadius` until `round` changes it. False,
+    /// with nothing keyed, where the surface cannot follow — the
+    /// material, or a shape the follow refuses: place it each
+    /// frame then.
+    @discardableResult
+    func fly(
+        through frames: [CGRect],
+        iconSides: [CGFloat],
+        begin: CFTimeInterval,
+        duration: TimeInterval,
+        cornerRadius radius: CGFloat,
+        host: NSAppearance,
+        reduceMotion: Bool
+    ) -> Bool {
+        guard let last = frames.last, let lastSide = iconSides.last,
+            frames.count == iconSides.count, let glass, let layer
+        else { return false }
+        icon?.wantsLayer = true
+        place(last, cornerRadius: radius, iconSide: lastSide, host: host)
+        BarMotion.layoutStill(glass)
+        // A new plate's glass builds its private layers at its first
+        // display; the follow needs them now.
+        window?.displayIfNeeded()
+        let iconLayer = icon?.layer
+        // Keys name the layers' frames as the views' own.
+        guard layer.anchorPoint == .zero, layer.frame == last,
+            icon.map({ $0.layer?.frame == $0.frame }) ?? true,
+            iconLayer?.anchorPoint ?? .zero == .zero
+        else { return false }
+        let key = { (path: String, rects: [CGRect]) in
+            BarMotion.pocketFlight(
+                path,
+                through: rects.map { rect in
+                    path == "position"
+                        ? NSValue(point: rect.origin)
+                        : NSValue(rect: CGRect(origin: .zero, size: rect.size))
+                },
+                begin: begin,
+                duration: duration,
+                reduceMotion: reduceMotion
+            )
+        }
+        guard let bounds = key("bounds", frames) else { return false }
+        layer.add(bounds, forKey: "bounds")
+        guard BarMotion.followHostResize(self, glass: glass, pair: [glass])
+        else {
+            layer.removeAnimation(forKey: "bounds")
+            return false
+        }
+        let icons = zip(frames, iconSides).map { frame, side in
+            CGRect(
+                x: (frame.width - side) / 2,
+                y: (frame.height - side) / 2,
+                width: side,
+                height: side
+            )
+        }
+        let keyed: [(CALayer?, String, [CGRect])] = [
+            (layer, "position", frames),
+            (iconLayer, "bounds", icons), (iconLayer, "position", icons),
+        ]
+        for case (let target?, let path, let rects) in keyed {
+            if let animation = key(path, rects) {
+                target.add(animation, forKey: path)
+            }
+        }
+        return true
+    }
+
+    /// Rounds the plate at `radius` with no other write, the tint's
+    /// fade with it: what a flight `fly` keyed asks of each frame.
+    func round(_ radius: CGFloat) {
+        guard let glass else {
+            plate.layer?.cornerRadius = radius
+            return
+        }
+        GlassPlate.round(glass, cornerRadius: radius)
+        guard let gradient = tint.gradient,
+            gradient.cornerRadius != radius
+        else { return }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        gradient.cornerRadius = radius
+        CATransaction.commit()
+    }
+
     /// A plate's surface on `ground`, hosting `content`: `.clear`
     /// glass under a Fill, `.regular` glass without one, else the
     /// material wearing the Fill flat (`FrostPlate`).
