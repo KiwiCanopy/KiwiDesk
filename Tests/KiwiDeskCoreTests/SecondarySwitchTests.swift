@@ -179,7 +179,7 @@ struct SecondarySwitchTests {
             mainCurrent: 10,
             secondaryCurrent: 21
         )
-        let snapshot = NativeSpaces.desktopSnapshot()
+        let snapshot = core.desktopMemory.topology.desktopSnapshot()
         #expect(
             core.switchedDisplays(in: snapshot).changed == ["UUID-B"]
         )

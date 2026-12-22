@@ -89,7 +89,8 @@ without anyone noticing; inside a review round it is the
 An agent stays on `model: inherit`; pin one to a smaller model
 only on an owner ruling, recorded here. The owner pinned
 `test-profiler` and `work-profiler` to `sonnet` on 2026-12-18
-(#4020); their frontmatter is the authority for the pin.
+(#4020) and `docs-steward` on 2026-12-22; their frontmatter is the
+authority for the pin.
 
 - **A pinned agent says when it is out of its depth.** Its report
   ends `Mechanism: not found` when it measured the numbers but
@@ -99,6 +100,10 @@ only on an owner ruling, recorded here. The owner pinned
   overrides the frontmatter, and the first report in the brief.
   That run reads the numbers and the code; measuring stays with
   the pinned run, and a missing number goes back to it.
+- **`docs-steward` runs once on Opus before a release**, over the
+  prose changed since the last one. On one commit with planted
+  errors Sonnet missed one of four, a rule citing a function that
+  does not exist, and Opus none (2026-12-22).
 - **A second, Opus-only agent file only if that re-ask keeps
   repeating** — one agent per profiler stays the shape until then.
 - `model:` does not cross into the Codex mirror, as `tools:` does

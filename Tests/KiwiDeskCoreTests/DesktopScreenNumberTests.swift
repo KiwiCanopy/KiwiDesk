@@ -142,7 +142,9 @@ struct DesktopScreenNumberTests {
     func landings() {
         let core = makeCore()
         defer { resetAuthorityOverrides() }
-        let landings = core.desktopLandings(in: NativeSpaces.desktopSnapshot())
+        let landings = core.desktopLandings(
+            in: core.desktopMemory.topology.desktopSnapshot()
+        )
         let dell = ScreenLabel(name: "DELL U2723")
         let builtIn = ScreenLabel(name: "Built-in")
         #expect(landings[3] == dell)

@@ -94,7 +94,7 @@ struct DesktopOverviewAreaTests {
         defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
-        let hidden = try #require(authoritySnapshot().key(of: 21))
+        let hidden = try #require(authoritySnapshot(core).key(of: 21))
         let keys = areas.compactMap { area in
             core.state.workspaces[placement: area].flatMap {
                 core.liveScreenOrder.slot(of: $0.key)?.description
@@ -119,7 +119,7 @@ struct DesktopOverviewAreaTests {
         defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
-        let hidden = try #require(authoritySnapshot().key(of: 21))
+        let hidden = try #require(authoritySnapshot(core).key(of: 21))
         let keys = areas.compactMap { area in
             core.state.workspaces[placement: area].flatMap {
                 core.liveScreenOrder.slot(of: $0.key)?.description
@@ -165,7 +165,7 @@ struct DesktopOverviewAreaTests {
             }
         }
         try #require(keys.count == 2)
-        let other = try #require(authoritySnapshot().key(of: 11))
+        let other = try #require(authoritySnapshot(core).key(of: 11))
         core.desktopMemory.areaSpaces[other] = [
             keys[0]: SpaceID(6), keys[1]: SpaceID(5),
         ]

@@ -21,10 +21,7 @@ struct JumpActAwayTests {
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
-        core.desktopMemory.readDisplayUUID = { id in
-            id == DisplayID(1) ? "UUID-A" : "UUID-B"
-        }
+        pinTwoDisplays(core)
         core.state.awayWindows[Self.id] = AwayWindow(
             id: Self.id,
             pid: Self.pid,

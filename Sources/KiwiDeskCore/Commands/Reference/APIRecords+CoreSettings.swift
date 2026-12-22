@@ -218,6 +218,10 @@ extension APIReference {
         "reload_config": APIRecord(
             "Reloads the configuration file from disk."
         ),
+        "open_settings": APIRecord(
+            "Opens the Settings window and brings it to the "
+                + "front."
+        ),
         "prepare_restart": APIRecord(
             "Makes the next stop an in-place restart if the service "
                 + "program passes the identity check."

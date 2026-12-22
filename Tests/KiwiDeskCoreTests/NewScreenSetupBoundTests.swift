@@ -18,7 +18,7 @@ struct NewScreenSetupBoundTests {
         )
     }
 
-    private func pinTopology() {
+    private func pinTopology(_ core: KiwiCore) {
         NativeSpaces.spacesOverride = [
             NativeSpace(
                 id: 11,
@@ -27,25 +27,24 @@ struct NewScreenSetupBoundTests {
                 identity: DesktopIdentity(raw: "STAMP-1")
             )
         ]
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         NativeSpaces.activeSpaceIDOverride = 11
     }
 
     private func resetTopology() {
         NativeSpaces.spacesOverride = nil
-        NativeSpaces.mainDisplayUUIDOverride = nil
         NativeSpaces.activeSpaceIDOverride = nil
     }
 
     @Test("a binding's load onto screens nobody holds asks with its Desktop")
     func boundLoadAsks() throws {
         defer { resetTopology() }
-        pinTopology()
         let core = makeTestCore(
             configDirectory:
                 testTemporaryDirectory
                 .appendingPathComponent("kiwi-3648-bound-\(UUID().uuidString)")
         )
+        pinTopology(core)
         try core.guiConfigStore.save(GuiConfig())
         var asks: [NewScreenSetup] = []
         core.onNewScreenSetup = { ask, announcing in

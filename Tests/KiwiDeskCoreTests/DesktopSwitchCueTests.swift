@@ -212,11 +212,11 @@ struct DesktopSwitchCueTests {
             )
         }
         NativeSpaces.spacesOverride = shared
-        let snapshot = NativeSpaces.desktopSnapshot()
+        let snapshot = core.desktopMemory.topology.desktopSnapshot()
         #expect(core.cueDisplay("Main", in: snapshot) == DisplayID(1))
         // The control: with each screen's own Desktops, an
         // identifier no screen answers to names none.
-        let split = authoritySnapshot(mainCurrent: 11)
+        let split = authoritySnapshot(core, mainCurrent: 11)
         #expect(core.cueDisplay("Main", in: split) == nil)
     }
 

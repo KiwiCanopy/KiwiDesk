@@ -190,9 +190,11 @@ struct ReplugFocusTests {
             )
         )
         desk.connect(core, docked: true)
-        let key = try #require(NativeSpaces.desktopSnapshot().mainCurrentKey)
+        let key = try #require(
+            core.desktopMemory.topology.desktopSnapshot().mainCurrentKey
+        )
         let number = try #require(
-            NativeSpaces.desktopSnapshot().authority
+            core.desktopMemory.topology.desktopSnapshot().authority
         )
         desk.connect(core, docked: false)
         core.desktopBindings[key] = DesktopBinding(
@@ -223,7 +225,9 @@ struct ReplugFocusTests {
         let other = try #require(
             NativeSpaces.spacesOverride?.first { $0.displayUUID == "UUID-LG" }
         )
-        let main = try #require(NativeSpaces.desktopSnapshot().mainCurrentKey)
+        let main = try #require(
+            core.desktopMemory.topology.desktopSnapshot().mainCurrentKey
+        )
         NativeSpaces.spacesOverride = [
             authoritySpace(
                 50,
@@ -278,7 +282,7 @@ struct ReplugFocusTests {
         defer { desk.reset() }
         let core = try desk.undocked(on: "Code")
         desk.connect(core, docked: true)
-        let reading = NativeSpaces.desktopSnapshot()
+        let reading = core.desktopMemory.topology.desktopSnapshot()
         core.noteReturning(in: reading)
         #expect(core.desktopsRearranged(in: reading))
         core.desktopMemory.returnedScreens?.at =
