@@ -115,7 +115,7 @@ struct JumpSwapMinimizedTests {
         #expect(calls.lines.contains("restore 7"))
         #expect(calls.lines.contains("activate \(pid)"))
         #expect(
-            core.jump.owed?.slot == .minimizes(holder: WindowID(2))
+            core.jump.owed?.minimizes == WindowID(2)
         )
         // Nothing of yours is touched before the arrival.
         #expect(calls.minimizes.isEmpty)
@@ -328,7 +328,7 @@ struct JumpSwapMinimizedTests {
         core.swapHere(.window(WindowID(7)))
         core.jump.rekey(old: WindowID(2), new: WindowID(12))
         #expect(
-            core.jump.owed?.slot == .minimizes(holder: WindowID(12))
+            core.jump.owed?.minimizes == WindowID(12)
         )
         #expect(core.jump.owed?.window == WindowID(7))
     }

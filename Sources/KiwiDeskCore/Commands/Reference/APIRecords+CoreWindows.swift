@@ -302,7 +302,7 @@ extension APIReference {
         ),
         "gather": APIRecord(
             "Moves every window of an app into the Space you are "
-                + "on, from other Desktops too.",
+                + "on; windows on other Desktops stay there.",
             .text("bundle_id")
         ),
         "run_shortcut": APIRecord(

@@ -4,47 +4,6 @@ import Testing
 
 @testable import KiwiDeskCore
 
-// MARK: - Bridge fakes (the resolver seam, never the machine)
-
-private enum Bridge {
-    nonisolated(unsafe) static var moves: [([NSNumber], UInt64)] = []
-}
-
-private final class FakePlistArrayResult: NSObject {
-    @objc let propertyListArray: [[String: Any]]
-    init(propertyListArray: [[String: Any]]) {
-        self.propertyListArray = propertyListArray
-    }
-}
-
-private final class FakeCopyManagedDisplaySpaces: NSObject {
-    @objc override init() {}
-    @objc func performWithWMBridgeDelegate() -> AnyObject? {
-        FakePlistArrayResult(propertyListArray: [["Spaces": []]])
-    }
-}
-
-private final class FakeMoveWindows: NSObject {
-    private let windows: [NSNumber]
-    private let space: UInt64
-
-    @objc(initWithWindows:spaceID:)
-    init(windows: [NSNumber], spaceID: UInt64) {
-        self.windows = windows
-        space = spaceID
-    }
-
-    @objc func performWithWMBridgeDelegate() {
-        Bridge.moves.append((windows, space))
-    }
-}
-
-private let bridgeClasses: [String: AnyClass] = [
-    "CopyManagedDisplaySpacesOperation":
-        FakeCopyManagedDisplaySpaces.self,
-    "MoveWindowsToManagedSpaceOperation": FakeMoveWindows.self,
-]
-
 // MARK: - Suite
 
 /// Move here files into the Space shown on the screen KiwiHub
@@ -58,8 +17,6 @@ struct JumpMoveHereScreenTests {
     private let bundle = "app.test.notes"
 
     private func makeCore() -> KiwiCore {
-        Bridge.moves = []
-        WMBridge.classResolverOverride = { bridgeClasses[$0] }
         let core = makeTestCore()
         core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
@@ -82,10 +39,6 @@ struct JumpMoveHereScreenTests {
         return core
     }
 
-    private func teardown() {
-        WMBridge.classResolverOverride = nil
-    }
-
     private func window(_ id: UInt32) -> ManagedWindow {
         ManagedWindow(
             id: WindowID(id),
@@ -100,29 +53,9 @@ struct JumpMoveHereScreenTests {
         core.state.workspaces.add(WindowID(id), to: SpaceID(space))
     }
 
-    /// Up on screen 2's away Desktop 21, remembered in Space 2.
-    private func park(_ core: KiwiCore) {
-        core.state.awayWindows[WindowID(7)] = AwayWindow(
-            id: WindowID(7),
-            pid: pid,
-            appName: "Notes",
-            appBundleID: bundle,
-            nativeSpace: 21
-        )
-        core.state.rememberedSpaces[WindowID(7)] = .departed("2")
-        let host = DesktopCensus.Host(space: 21, pid: pid, isUp: true)
-        core.desktopMemory.readCensus = { spaces in
-            DesktopCensus(
-                hosts: [WindowID(7): host],
-                shown: Set(spaces.filter(\.isCurrent).map(\.id))
-            )
-        }
-    }
-
     @Test("a tracked window lands in KiwiHub's screen's Space")
     func trackedLandsOnThePanelScreen() {
         let core = makeCore()
-        defer { teardown() }
         track(core, 1, in: "1")
         core.state.workspaces.focus(WindowID(1), in: "1")
         track(core, 2, in: "2")
@@ -136,7 +69,6 @@ struct JumpMoveHereScreenTests {
     @Test("a refused Move here leaves the focused screen active")
     func refusalSwitchesNothing() {
         let core = makeCore()
-        defer { teardown() }
         track(core, 1, in: "1")
         var fullscreen = window(3)
         fullscreen.isFullscreen = true
@@ -152,7 +84,6 @@ struct JumpMoveHereScreenTests {
     @Test("the target is what the panel's screen shows at the pick")
     func targetIsReadAtThePick() {
         let core = makeCore()
-        defer { teardown() }
         core.state.workspaces.assign("6", to: DisplayID(2))
         core.state.workspaces.show("6", on: DisplayID(2))
         track(core, 1, in: "1")
@@ -167,7 +98,6 @@ struct JumpMoveHereScreenTests {
     @Test("the panel's list reads the same here as the move")
     func snapshotReadsTheSameHere() {
         let core = makeCore()
-        defer { teardown() }
         track(core, 1, in: "1")
         core.state.workspaces.focus(WindowID(1), in: "1")
         track(core, 2, in: "1")
@@ -189,7 +119,6 @@ struct JumpMoveHereScreenTests {
     @Test("a pocketed window comes out on KiwiHub's screen")
     func pocketComesOutOnThePanelScreen() {
         let core = makeCore()
-        defer { teardown() }
         track(core, 1, in: "1")
         core.state.apply(.windowFocused(WindowID(1)))
         #expect(core.execute("pocket").isSuccess)
@@ -199,31 +128,12 @@ struct JumpMoveHereScreenTests {
         #expect(core.state.workspaces.activeSpace == "5")
     }
 
-    /// The hop lands on screen 2's shown Desktop, and the focus
-    /// owed for Space 5 pays at the arrival.
-    @Test("an away window hops onto KiwiHub's screen and is focused")
-    func awayHopsOntoThePanelScreen() {
-        let core = makeCore()
-        defer { teardown() }
-        track(core, 1, in: "1")
-        core.state.workspaces.focus(WindowID(1), in: "1")
-        park(core)
-        #expect(core.moveHere(.window(WindowID(7)), on: core.hub(2)))
-        #expect(Bridge.moves.map(\.1) == [20])
-        #expect(core.state.rememberedSpaces[WindowID(7)] == .departed("5"))
-        #expect(core.jump.owed?.space == "5")
-        core.handle(.windowCreated(window(7)))
-        #expect(core.state.workspaces.space(of: WindowID(7)) == "5")
-        #expect(core.state.workspaces.lastFocused == WindowID(7))
-    }
-
     /// Swap here from KiwiHub on screen 2 trades with screen 2's
     /// focus, not the focused screen's, and stays there (#2885 ▸
     /// Ruling 2).
     @Test("Swap here trades with the panel screen's window")
     func swapTradesWithThePanelScreen() {
         let core = makeCore()
-        defer { teardown() }
         track(core, 1, in: "1")
         core.state.workspaces.focus(WindowID(1), in: "1")
         track(core, 3, in: "5")
@@ -246,7 +156,6 @@ struct JumpMoveHereScreenTests {
     @Test("Swap here from an empty screen trades with the focus")
     func swapFromAnEmptyScreen() {
         let core = makeCore()
-        defer { teardown() }
         track(core, 1, in: "1")
         core.state.workspaces.focus(WindowID(1), in: "1")
         track(core, 2, in: "2")

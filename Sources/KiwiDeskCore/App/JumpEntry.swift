@@ -179,9 +179,6 @@ public enum JumpSwapBlock: Sendable, Equatable {
     case hiddenApp
     /// Up on another macOS Desktop, by its Mission Control number.
     case otherDesktop(Int?)
-    /// Its Space lays out on another screen than its Desktop's, so
-    /// yours cannot follow it there (#2884).
-    case otherScreen
     /// The row is your own window.
     case yours
     /// Yours floats where `floating` says the row's would.
@@ -192,11 +189,14 @@ public enum JumpSwapBlock: Sendable, Equatable {
     case nothingHere
 }
 
-/// Why Move here would refuse a row (#2885): full screen, or the
-/// sticky gate keeping it where it is.
+/// Why Move here would refuse a row (#2885): full screen, the
+/// sticky gate keeping it where it is, or its macOS Desktop.
 public enum JumpMoveBlock: Sendable, Equatable {
     case fullScreen
     case sticky
+    /// On a Desktop no screen shows, by its Mission Control number
+    /// (#4233).
+    case otherDesktop(Int?)
 }
 
 extension JumpEntry {

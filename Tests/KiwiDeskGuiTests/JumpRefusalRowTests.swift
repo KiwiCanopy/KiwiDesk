@@ -160,6 +160,13 @@ struct JumpRefusalRowTests {
         )
         #expect(JumpRowText.refusal(.otherDesktop(2)) == "Desktop 2")
         #expect(JumpRowText.refusal(JumpMoveBlock.sticky) == "Sticky")
+        #expect(
+            JumpRowText.refusal(JumpMoveBlock.otherDesktop(2)) == "Desktop 2"
+        )
+        #expect(
+            JumpRowText.refusal(JumpMoveBlock.otherDesktop(nil))
+                == "Another Desktop"
+        )
     }
 
     /// A label that already says the swap is off is read alone, so

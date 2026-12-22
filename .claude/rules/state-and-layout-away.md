@@ -13,7 +13,7 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+Reset.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+WakeFocus.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+SpaceMemory.swift"
-  - "Sources/KiwiDeskCore/State/StateCoordinator+TradedRecord.swift"
+  - "Sources/KiwiDeskCore/State/StateCoordinator+DepartureRedirect.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+WindowCreated.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+WindowDestroyed.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+Rekey.swift"
@@ -210,10 +210,7 @@ family's shared rules and its index.
   gone handler's `.closed` arm being the one promote-without-retire
   since the rank is kept for later arrivals
   (`HandedBreakEnderTests` ▸ `everyEnderPromotes`,
-  `ClosePromotesHandedBreakTests`); a record a KiwiHub swap takes
-  out of `departedSlots` (#2884) ends traded, put back, or through
-  `retireTakenRecord`, never dropped
-  (`JumpSwapAwayRecordTests`) — while a hide or a Desktop
+  `ClosePromotesHandedBreakTests`) — while a hide or a Desktop
   departure keeps it revocable. The residue the ruling accepts: a
   departing window of ANOTHER Desktop, live in the same-named
   Space for the settle's beat, hands its break into this row the

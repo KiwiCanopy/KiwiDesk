@@ -39,14 +39,25 @@ extension KiwiCore {
         on area: PlacementID? = nil
     ) -> JumpMoveBlock? {
         guard case .window(let id) = target else { return nil }
-        if let away = state.awayWindows[id] {
-            let desktops = desktopMemory.readDesktops()
-            return awayIsFullScreen(away, in: desktops) ? .fullScreen : nil
-        }
+        if let block = awayMoveBlock(id) { return block }
         guard let window = state.windows[id],
             let here = moveHereSpace(in: area)
         else { return nil }
         return jumpMoveBlock(window, into: here)
+    }
+
+    /// Why Swap here leaves `away` where it is (#4233): your
+    /// full-screen window answers first (#2930), then its own
+    /// full-screen Space, then its Desktop. The KiwiHub row and the
+    /// press both read it.
+    func awaySwapBlock(
+        _ away: AwayWindow,
+        partner: WindowID?,
+        desktops: DesktopSnapshot
+    ) -> JumpSwapBlock {
+        if let yours = yoursSwapBlock(partner) { return yours }
+        if awayIsFullScreen(away, in: desktops) { return .fullScreen }
+        return .otherDesktop(desktops.number(of: away.nativeSpace))
     }
 
     /// Your side's block for a row the verb cannot see — away,
@@ -139,7 +150,9 @@ extension KiwiCore {
     }
 
     /// Move here's refusal of `window`, nil where it moves it, finds
-    /// it here, takes it out of the pocket or only focuses it.
+    /// it here, takes it out of the pocket or only focuses it. The
+    /// list asks no compositor read per row, so a slow app's window
+    /// left behind by a switch is refused at the press (#4233).
     func jumpMoveBlock(
         _ window: ManagedWindow,
         into here: SpaceID

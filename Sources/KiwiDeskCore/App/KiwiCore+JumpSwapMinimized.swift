@@ -11,12 +11,17 @@ import Foundation
 extension KiwiCore {
     /// Why Swap here would not trade `record` with `partner`, read
     /// now; nil where it trades. Yours answers first (#2930), then
-    /// each side's slot. The KiwiHub row and the press both read it.
+    /// its Desktop, then each side's slot. The KiwiHub row and the
+    /// press both read it.
     func minimizedSwapBlock(
         _ record: StateCoordinator.MinimizedWindow,
         partner: WindowID?
     ) -> JumpSwapBlock? {
         if let yours = yoursSwapBlock(partner) { return yours }
+        // Its un-minimize would stay on its own Desktop (#4233).
+        if windowIsAway(record.id) {
+            return .otherDesktop(desktopNumber(hosting: record.id))
+        }
         if let block = partnerSlotBlock(partner) { return block }
         let app = AppRef(bundleID: record.bundleID, name: record.app)
         if arrivalFloats(
@@ -28,6 +33,32 @@ extension KiwiCore {
             return .floating
         }
         return nil
+    }
+
+    /// Why yours holds no slot to hand a minimized window (#2884),
+    /// nil where it does: in a Space, out of the pocket, and tiled,
+    /// since a float holds no slot (#2509).
+    func partnerSlotBlock(_ partner: WindowID?) -> JumpSwapBlock? {
+        guard let partner, state.workspaces.space(of: partner) != nil,
+            !state.isPocketed(partner)
+        else { return .nothingHere }
+        if isEffectiveFloatForPlacement(partner) { return .yoursFloating }
+        return nil
+    }
+
+    /// Whether a window coming back floats on its arrival: a hand
+    /// float kept for it, or a float rule matching its app and the
+    /// title it left with. A float holds no slot to take (#2509).
+    /// A detection guess needs the window's AX facts and is asked
+    /// only at the arrival.
+    func arrivalFloats(
+        _ id: WindowID,
+        pid: pid_t,
+        app: AppRef,
+        title: String
+    ) -> Bool {
+        if state.keepsFloating(id, pid: pid) { return true }
+        return eventLoop.floatRules.matches(app: app.listKey, title: title)
     }
 
     /// Restores `record` toward yours, from KiwiHub opened over
@@ -49,7 +80,7 @@ extension KiwiCore {
             in: home,
             at: wallClock(),
             relocates: true,
-            slot: .minimizes(holder: partner)
+            minimizes: partner
         )
         openOrFocus.deminiaturize(record.pid, record.id)
         activateApp(record.pid)

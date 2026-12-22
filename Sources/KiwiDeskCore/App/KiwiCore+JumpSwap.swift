@@ -4,9 +4,9 @@ import Foundation
 /// your slot and the focus, yours takes its slot, and you stay.
 /// "Your window" is the focus of the Space the panel's screen
 /// shows, as for Move here (#2791), else the global focus. A
-/// tracked row trades through the swap verbs, a row on a hidden
-/// Desktop through `swapAwayHere` and a minimized one through
-/// `swapMinimizedHere` (#2884); every refusal is cued.
+/// tracked row trades through the swap verbs and a minimized one
+/// through `swapMinimizedHere` (#2884); a window on a Desktop no
+/// screen shows stays there (#4233). Every refusal is cued.
 extension KiwiCore {
     /// Swaps `target`'s window with yours through the public swap
     /// verbs, so a refusal is the verb's own and the change report
@@ -16,12 +16,6 @@ extension KiwiCore {
         on area: PlacementID? = nil
     ) {
         withUserMotion {
-            if case .window(let id) = target,
-                let away = state.awayWindows[id]
-            {
-                swapAwayHere(away, on: area)
-                return
-            }
             if case .window(let id) = target,
                 let record = minimizedRecord(id)
             {
@@ -88,10 +82,7 @@ extension KiwiCore {
     ) -> WindowActionRefusal {
         switch swapRefusal(target, on: area) {
         case .hiddenApp: .cannotSwapHiddenApp
-        // An away row's blocks (#2884); a tracked row reaches the
-        // verb, which cues its own.
-        case .otherDesktop, .sticky: .cannotSwapHiddenDesktop
-        case .otherScreen: .cannotSwapAcrossScreens
+        case .otherDesktop: .cannotSwapHiddenDesktop
         case .unfiled: .cannotSwapUnfiled
         case .floating, .yoursFloating: .cannotSwapFloating
         case .nothingHere: .nothingHereToSwap
@@ -103,7 +94,9 @@ extension KiwiCore {
                     in: moveHereSpace(in: area)
                 ).map(windowTitle) ?? ""
             )
-        case nil, .pocketed, .yours, .yoursSticky:
+        // A tracked row's alone: it reaches the verb, which cues
+        // its own.
+        case nil, .pocketed, .sticky, .yours, .yoursSticky:
             .cannotSwapGone
         }
     }

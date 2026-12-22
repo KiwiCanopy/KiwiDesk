@@ -4,20 +4,6 @@ import Testing
 
 @testable import KiwiDeskCore
 
-private final class FakePlistArrayResult: NSObject {
-    @objc let propertyListArray: [[String: Any]]
-    init(propertyListArray: [[String: Any]]) {
-        self.propertyListArray = propertyListArray
-    }
-}
-
-private final class FakeCopyManagedDisplaySpaces: NSObject {
-    @objc override init() {}
-    @objc func performWithWMBridgeDelegate() -> AnyObject? {
-        FakePlistArrayResult(propertyListArray: [["Spaces": []]])
-    }
-}
-
 /// Which window `move_here` takes (#1513 ▸ Ruling): the most
 /// recently focused open window not already here, a minimized one
 /// only once none is left, by the shared `JumpTier` rule; a title
@@ -189,41 +175,6 @@ struct MoveHerePickTests {
         addWindow(core, 6, space: "3")
         core.eventLoop.shadows.focusedWindow = { _ in WindowID(6) }
         #expect(pick(core) == WindowID(6))
-    }
-
-    @Test("an away window is a candidate only with the Desktop bridge")
-    func awayNeedsTheBridge() {
-        for bridge in [false, true] {
-            WMBridge.classResolverOverride = { name in
-                bridge && name == "CopyManagedDisplaySpacesOperation"
-                    ? FakeCopyManagedDisplaySpaces.self : nil
-            }
-            defer {
-                WMBridge.classResolverOverride = nil
-            }
-            let (core, _) = makeCore()
-            core.desktopMemory.topology.pinnedSpaces = authorityTopology(
-                mainCurrent: 10,
-                secondaryCurrent: 20
-            )
-            #expect(core.canDriveDesktops == bridge)
-            addWindow(core, 1, space: "2")
-            // Stamped while tracked, then gone with its Desktop.
-            addWindow(core, 7, space: "3")
-            core.state.stampFocusRecency(WindowID(1))
-            core.state.stampFocusRecency(WindowID(7))
-            core.state.windows.remove(WindowID(7))
-            core.state.workspaces.remove(WindowID(7))
-            core.state.awayWindows[WindowID(7)] = AwayWindow(
-                id: WindowID(7),
-                pid: 100,
-                appName: "App100",
-                appBundleID: Self.bundle,
-                nativeSpace: 11
-            )
-            core.state.rememberedSpaces[WindowID(7)] = .departed("3")
-            #expect(pick(core) == WindowID(bridge ? 7 : 1))
-        }
     }
 
     @Test("a hidden app is unhidden, as the panel's Move here does")

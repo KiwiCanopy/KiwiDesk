@@ -178,10 +178,6 @@ final class DesktopMemory {
     /// ask again.
     var shortcutTopUpDeclined = 0
 
-    /// The apps a `gather` moved windows of from other Desktops,
-    /// drained by its one reap (#1510).
-    var gatherReapPIDs: Set<pid_t> = []
-
     /// Away windows WindowServer reported destroyed, awaiting the
     /// compositor's per-window check (#2660).
     var awayDestroyed: Set<WindowID> = []

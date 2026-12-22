@@ -869,21 +869,14 @@ rather than a profile or `gui.json`, lists nothing either. A row names the file 
 re-applied; a Desktop bound to another profile loads that profile
 after, so on that Desktop the screen shows the other profile's value.
 
-A **KiwiHub swap with a window on another macOS Desktop** trades
-the two windows' places only when both moves land in time
-([#2884](https://github.com/KiwiCanopy/KiwiDesk/issues/2884)).
-Where macOS accepts the move of the window you picked and never
-performs it, both windows stay on that Desktop, since its arrival
-is the first proof it moved and yours has left by then. Where the
-window you picked arrives more than five seconds after the press
-and before yours leaves, it keeps the place macOS opened it at, and
-where yours never leaves, the place that window had in its own
-Space is not given on to the window behind it. The swap also hands
-yours away for a window that then floats where KiwiDesk would float
-that window on a guess about its size, which reads the window
-itself and cannot while it is on another Desktop; a float rule for
-its app refuses the swap. Show that Desktop and move the window
-back, or swap again.
+:::unreleased
+**Move here on a hidden app** can switch to another macOS Desktop
+([#4233](https://github.com/KiwiCanopy/KiwiDesk/issues/4233)). KiwiDesk
+shows the app again to find its window, and macOS can then go to the
+Desktop the window is on. The window stays on that Desktop. macOS does
+not tell KiwiDesk which Desktop a hidden app's window is on before the
+app is shown. Go back to your Desktop yourself.
+:::
 
 A swap with a **minimized window** leaves yours where it is when
 the window comes back from the Dock more than five seconds after

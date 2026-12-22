@@ -85,11 +85,11 @@ struct JumpMoveHereTargetWiringTests {
         }
     }
 
-    /// A Move here hop's float is placed from the frame it reports,
-    /// after the filing and only for a hop: an app may report its
+    /// A followed Desktop move's float is placed from the frame it reports,
+    /// after the filing and only for such a move: an app may report its
     /// pre-move frame after macOS carried it, while a plain Jump's
     /// un-minimize keeps its frame (#2770).
-    @Test("only a hop's payment places the float, after the filing")
+    @Test("only a followed move's payment places the float, after the filing")
     func paymentPlacesTheHoppedFloat() throws {
         let file = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent(

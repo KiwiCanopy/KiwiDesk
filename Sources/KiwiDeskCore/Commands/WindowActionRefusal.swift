@@ -19,6 +19,8 @@ enum WindowActionRefusal: Equatable {
     case cannotMoveHere(window: String)
     /// The same verb on a full-screen window: its own macOS Space.
     case cannotMoveHereFullScreen
+    /// It is on a macOS Desktop no screen shows (#4233).
+    case cannotMoveHereOtherDesktop
     /// `move_here` found every matching window already here (#1513).
     case allHere(app: String)
     /// `move_here`'s title text matched no window of the app.
@@ -53,8 +55,6 @@ enum WindowActionRefusal: Equatable {
     case cannotSwapUnfiled
     case cannotSwapHiddenApp
     case cannotSwapHiddenDesktop
-    /// Yours would land in a Space on another screen (#2884).
-    case cannotSwapAcrossScreens
     /// KiwiHub's row names a window no longer tracked or listed.
     case cannotSwapGone
 
@@ -101,6 +101,11 @@ enum WindowActionRefusal: Equatable {
             L(
                 "window_action.refusal.cannot_move_here_full_screen",
                 "A full-screen window can't be moved here"
+            )
+        case .cannotMoveHereOtherDesktop:
+            L(
+                "window_action.refusal.cannot_move_here_other_desktop",
+                "A window on another Desktop can't be moved here"
             )
         case .allHere(let app):
             L(
@@ -185,12 +190,6 @@ enum WindowActionRefusal: Equatable {
                 "window_action.refusal.cannot_swap_hidden_desktop",
                 "A window on a hidden Desktop can't be swapped"
             )
-        case .cannotSwapAcrossScreens:
-            L(
-                "window_action.refusal.cannot_swap_across_screens",
-                "A swap can only take your window to a Space on its new "
-                    + "Desktop's screen"
-            )
         case .cannotSwapGone:
             L(
                 "window_action.refusal.cannot_swap_gone",
@@ -209,6 +208,8 @@ enum WindowActionRefusal: Equatable {
         case .cannotMoveHere: "cannot move the window here"
         case .cannotMoveHereFullScreen:
             "a full-screen window cannot be moved here"
+        case .cannotMoveHereOtherDesktop:
+            "a window on another Desktop cannot be moved here"
         case .allHere: "every matching window is already here"
         case .noTitleMatch: "no window title matches"
         case .alreadyIn: "the window is already in that Space"
@@ -231,9 +232,6 @@ enum WindowActionRefusal: Equatable {
             "a hidden app's window cannot be swapped"
         case .cannotSwapHiddenDesktop:
             "a window on a hidden Desktop cannot be swapped"
-        case .cannotSwapAcrossScreens:
-            "a swap can only take your window to a Space on its new "
-                + "Desktop's screen"
         case .cannotSwapGone: "the window is no longer here"
         }
     }
