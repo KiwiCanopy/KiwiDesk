@@ -161,7 +161,7 @@ struct DesktopFocusPaymentTests {
         let (core, _) = makeCore()
         defer { teardown() }
         leaveDesktop1(core)
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-X"
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-X"
         returnToDesktop1(core)
         #expect(core.desktopMemory.returnFocus.owed() == focused)
     }

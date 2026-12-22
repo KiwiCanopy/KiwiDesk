@@ -49,7 +49,7 @@ struct DesktopEventTests {
     /// snapshot, and the diff taken once against the core's
     /// stamped reading.
     private func emit(_ core: KiwiCore) {
-        let snapshot = NativeSpaces.desktopSnapshot()
+        let snapshot = core.desktopMemory.topology.desktopSnapshot()
         core.emitDesktopChange(
             snapshot,
             changed: core.switchedDisplays(in: snapshot).changed

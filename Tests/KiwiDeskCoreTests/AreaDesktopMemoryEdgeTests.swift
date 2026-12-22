@@ -55,7 +55,7 @@ struct AreaDesktopMemoryEdgeTests {
         from left: UInt64,
         to arriving: UInt64
     ) -> DesktopSnapshot {
-        let snapshot = authoritySnapshot(secondaryCurrent: arriving)
+        let snapshot = authoritySnapshot(core, secondaryCurrent: arriving)
         core.moveSwitchedDisplaySpaces(
             DisplaySwitch(
                 changed: ["UUID-B"],
@@ -78,7 +78,7 @@ struct AreaDesktopMemoryEdgeTests {
         defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
-        let arriving = try #require(authoritySnapshot().key(of: 21))
+        let arriving = try #require(authoritySnapshot(core).key(of: 21))
         let key = try #require(core.state.workspaces[placement: areas[1]]?.key)
         let number = try #require(core.liveScreenOrder.slot(of: key)?.number)
         core.desktopMemory.areaSpaces[arriving] = ["\(number)#9": SpaceID(7)]
@@ -95,7 +95,7 @@ struct AreaDesktopMemoryEdgeTests {
         defer { resetAuthorityOverrides() }
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
-        let snapshot = authoritySnapshot()
+        let snapshot = authoritySnapshot(core)
         let left = DesktopKey.number(3)
         try #require(snapshot.space(for: left)?.displayUUID == "UUID-B")
         core.rememberDeparture(
