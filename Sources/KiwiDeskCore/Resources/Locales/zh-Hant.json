@@ -2616,6 +2616,7 @@
   "search.places": "你建立的",
   "search.result_ax": "%2$@ 中的 %1$@",
   "search.result_value_ax": "%1$@，%2$@",
+  "segmented_picker.symbol_help": "%1$@（%2$@）",
   "settings.applies_at_once": "立即生效，套用至所有描述檔。",
   "settings.bindings_save.no_sidecar": "桌面綁定未儲存：gui.json 尚不存在。",
   "settings.bindings_save.unreadable": "桌面綁定未儲存：無法讀取 gui.json。",

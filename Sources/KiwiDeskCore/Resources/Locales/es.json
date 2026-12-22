@@ -2616,6 +2616,7 @@
   "search.places": "Creado por ti",
   "search.result_ax": "%1$@, en %2$@",
   "search.result_value_ax": "%1$@, %2$@",
+  "segmented_picker.symbol_help": "%1$@ (%2$@)",
   "settings.applies_at_once": "Los cambios se aplican al instante, en todos los perfiles.",
   "settings.bindings_save.no_sidecar": "Las asignaciones de Escritorio no se guardaron: gui.json aún no existe.",
   "settings.bindings_save.unreadable": "Las asignaciones de Escritorio no se guardaron: no se pudo leer gui.json.",

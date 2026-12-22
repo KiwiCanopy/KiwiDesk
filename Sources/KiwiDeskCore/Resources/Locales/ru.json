@@ -2616,6 +2616,7 @@
   "search.places": "Созданное тобой",
   "search.result_ax": "%1$@, в %2$@",
   "search.result_value_ax": "%1$@, %2$@",
+  "segmented_picker.symbol_help": "%1$@ (%2$@)",
   "settings.applies_at_once": "Изменения применяются сразу, во всех профилях.",
   "settings.bindings_save.no_sidecar": "Привязки рабочих столов не сохранены: gui.json ещё не существует.",
   "settings.bindings_save.unreadable": "Привязки рабочих столов не сохранены: не удалось прочитать gui.json.",

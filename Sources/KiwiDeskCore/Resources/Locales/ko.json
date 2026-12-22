@@ -2616,6 +2616,7 @@
   "search.places": "직접 만든 것",
   "search.result_ax": "%2$@의 %1$@",
   "search.result_value_ax": "%1$@, %2$@",
+  "segmented_picker.symbol_help": "%1$@(%2$@)",
   "settings.applies_at_once": "즉시, 모든 프로필에 적용됩니다.",
   "settings.bindings_save.no_sidecar": "데스크탑 바인딩이 저장되지 않았습니다: gui.json이 아직 없습니다.",
   "settings.bindings_save.unreadable": "데스크탑 바인딩이 저장되지 않았습니다: gui.json을 읽을 수 없습니다.",

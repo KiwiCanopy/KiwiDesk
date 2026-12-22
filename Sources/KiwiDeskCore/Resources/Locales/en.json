@@ -2616,6 +2616,7 @@
   "search.places": "Made by you",
   "search.result_ax": "%1$@, in %2$@",
   "search.result_value_ax": "%1$@, %2$@",
+  "segmented_picker.symbol_help": "%1$@ (%2$@)",
   "settings.applies_at_once": "Changes apply at once, in every profile.",
   "settings.bindings_save.no_sidecar": "Desktop bindings were not saved: gui.json does not exist yet.",
   "settings.bindings_save.unreadable": "Desktop bindings were not saved: gui.json could not be read.",

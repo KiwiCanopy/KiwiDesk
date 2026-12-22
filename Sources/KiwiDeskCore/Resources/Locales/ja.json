@@ -2616,6 +2616,7 @@
   "search.places": "作成したもの",
   "search.result_ax": "%2$@ 内の %1$@",
   "search.result_value_ax": "%1$@、%2$@",
+  "segmented_picker.symbol_help": "%1$@（%2$@）",
   "settings.applies_at_once": "すぐに、すべてのプロファイルに適用されます。",
   "settings.bindings_save.no_sidecar": "デスクトップの割り当ては保存されませんでした：gui.jsonがまだ存在しません。",
   "settings.bindings_save.unreadable": "デスクトップの割り当ては保存されませんでした：gui.jsonを読み込めませんでした。",

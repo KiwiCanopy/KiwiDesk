@@ -2616,6 +2616,7 @@
   "search.places": "Criado por você",
   "search.result_ax": "%1$@, em %2$@",
   "search.result_value_ax": "%1$@, %2$@",
+  "segmented_picker.symbol_help": "%1$@ (%2$@)",
   "settings.applies_at_once": "As alterações se aplicam na hora, em todos os perfis.",
   "settings.bindings_save.no_sidecar": "Os vínculos de Mesa não foram salvos: gui.json ainda não existe.",
   "settings.bindings_save.unreadable": "Os vínculos de Mesa não foram salvos: não foi possível ler gui.json.",

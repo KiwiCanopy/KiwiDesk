@@ -26,7 +26,8 @@ extension KiwiHubSide {
         L("jump.scope.label", "Show")
     }
 
-    /// The switch's segment and the footer's ⇥ hint.
+    /// The switch segment's tooltip and VoiceOver name, and the
+    /// footer's ⇥ hint.
     @MainActor var title: String {
         switch self {
         case .windows: return L("jump.scope.windows", "Windows")

@@ -20,12 +20,11 @@ struct SegmentedPicker<Value: Hashable>: View {
     /// equal sizing `hugsLabels` adds — a strip whose longest label
     /// must not cost every segment its width (#2246).
     let reservesWeight: Bool
-    /// A key that stands in for a segment's title while shown —
-    /// under the pointer, or every segment's while `showsHints` —
-    /// in a width reserved for the wider of the two, so the strip
-    /// never changes size (#1229 ▸ Tab bar). Read as the segment's
-    /// VoiceOver hint, never its name. A new caller adds its ground
-    /// to the contrast suite's pairings.
+    /// A key that stands in for every segment's label while
+    /// `showsHints`, in a width reserved for the wider of the two,
+    /// so the strip never changes size (#1229 ▸ Tab bar, #4168).
+    /// Read as the segment's VoiceOver hint, never its name. A new
+    /// caller adds its ground to the contrast suite's pairings.
     let hints: [Value: String]
     let showsHints: Bool
     /// The words VoiceOver reads a hint in.
@@ -33,6 +32,11 @@ struct SegmentedPicker<Value: Hashable>: View {
     /// A segment's name for VoiceOver where its title is a glyph
     /// a screen reader cannot say (#2460); the title otherwise.
     private let spokenTitles: [Value: String]
+    /// A glyph drawn in place of a segment's title (`GlyphImage`),
+    /// reserved at the selected weight; the title stays its
+    /// VoiceOver name and its tooltip (#4168). `spokenTitles` is for
+    /// a title that is itself a text glyph, drawn with no tooltip.
+    let symbols: [Value: String]
     @Binding private var selection: Value
     private let options: [(title: String, value: Value)]
     /// Optional field help text (#94).
@@ -41,8 +45,6 @@ struct SegmentedPicker<Value: Hashable>: View {
     let neutral: Bool
     @Namespace private var pillSpace
     @State var hoveredIndex: Int?
-    /// The segment under the pointer, selected or not.
-    @State var pointerIndex: Int?
     @FocusState private var focused: Bool
     @Environment(\.kiwiDeskReduceMotion)
     var reduceMotion
@@ -61,6 +63,7 @@ struct SegmentedPicker<Value: Hashable>: View {
         showsHints: Bool = false,
         spokenHint: @escaping (String) -> String = { $0 },
         spokenTitles: [Value: String] = [:],
+        symbols: [Value: String] = [:],
         selection: Binding<Value>,
         options: [(title: String, value: Value)],
         help: String? = nil,
@@ -75,6 +78,7 @@ struct SegmentedPicker<Value: Hashable>: View {
         self.showsHints = showsHints
         self.spokenHint = spokenHint
         self.spokenTitles = spokenTitles
+        self.symbols = symbols
         self._selection = selection
         self.options = options
         self.help = help
@@ -162,16 +166,10 @@ struct SegmentedPicker<Value: Hashable>: View {
                 spokenValue ?? selectedIndex.map { options[$0].title } ?? ""
             )
             .onChange(of: isEnabled) { _, now in
-                if !now {
-                    hoveredIndex = nil
-                    pointerIndex = nil
-                }
+                if !now { hoveredIndex = nil }
             }
             // A panel ordered out under the pointer sends no exit.
-            .onDisappear {
-                hoveredIndex = nil
-                pointerIndex = nil
-            }
+            .onDisappear { hoveredIndex = nil }
     }
 
     /// Moves the SELECTION one segment, as a native segmented
@@ -204,6 +202,7 @@ struct SegmentedPicker<Value: Hashable>: View {
         } label: {
             segmentLabel(
                 option.title,
+                symbol: symbols[option.value],
                 hint: hints[option.value],
                 selected: selected,
                 index: index
@@ -216,12 +215,14 @@ struct SegmentedPicker<Value: Hashable>: View {
         // VoiceOver and `isEnabled` stay (#997).
         .focusable(false)
         .accessibilityLabel(spokenTitles[option.value] ?? option.title)
+        .modifier(
+            SegmentTip(
+                text: symbols[option.value].map { _ in
+                    Self.symbolHelp(option.title, hint: hints[option.value])
+                }
+            )
+        )
         .onHover { inside in
-            if inside, isEnabled {
-                pointerIndex = index
-            } else if pointerIndex == index {
-                pointerIndex = nil
-            }
             updateHover(
                 inside: inside,
                 selected: selected,
