@@ -101,8 +101,9 @@ struct HeaderProfileNameFitTests {
 
     /// The title ends before `end`; the chip after it gives way to
     /// it, never the other way round. Only the title's row is
-    /// compared: the summary wraps and the chip drops before the
-    /// title gives way (#4152).
+    /// compared, against a short name at the widest column where the
+    /// full-size title is drawn: the summary wraps and the chip drops
+    /// before the title steps down (#4152).
     @Test(
         "the title keeps its room beside a long name",
         arguments: zip(
@@ -126,10 +127,27 @@ struct HeaderProfileNameFitTests {
         let short = try picture(
             "Desk",
             on: page,
-            width: width,
+            width: SettingsTheme.contentMaxWidth,
             shown: end,
             rows: Self.titleRows
         )
         #expect(long == short)
+    }
+
+    /// Where a long name fits beside the title only once capped, the
+    /// chip keeps the title's row: the header is no taller than with
+    /// a short name (#4152 ▸ 2b, the ladder's capped rung).
+    @Test("a capped name keeps the chip beside the title")
+    func cappedNameStaysInline() {
+        LocalizationManager.shared.select("en")
+        let width = SettingsTheme.contentMaxWidth
+        func height(_ name: String) -> CGFloat {
+            NSHostingController(
+                rootView: header(name, page: .spaces, width: width)
+            )
+            .sizeThatFits(in: CGSize(width: width, height: 400)).height
+        }
+        let longer = Self.long + " " + Self.long
+        #expect(height(longer) == height("Desk"))
     }
 }
