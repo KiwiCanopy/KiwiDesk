@@ -42,11 +42,11 @@ struct ScrollSlotReleaseSeamTests {
     /// that is not a Space's at all.
     private let allowed: [String: Int] = [
         // Stack promote/demote (stack mode only).
-        "Layouts/Space+StackZones.swift": 2,
+        "Models/Space+StackZones.swift": 2,
         // Track insertion placement (track mode only).
-        "Layouts/TrackLayout+Insert.swift": 3,
+        "Models/Space+TrackInsert.swift": 3,
         // Track head hand-off and re-seat (track mode only).
-        "Layouts/TrackLayout+SpaceState.swift": 4,
+        "Models/Space+TrackState.swift": 4,
         // A local copy of a quit-grid group, not a Space.
         "App/KiwiCore+Teardown.swift": 2,
         // KiwiHub's Desktops reading, a snapshot, not a Space (#1229).

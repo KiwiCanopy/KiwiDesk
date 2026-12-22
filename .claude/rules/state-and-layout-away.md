@@ -19,7 +19,7 @@ paths:
   - "Sources/KiwiDeskCore/State/StateCoordinator+Rekey.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+EffectiveMembers.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator.swift"
-  - "Sources/KiwiDeskCore/Layouts/TrackLayout+SpaceState.swift"
+  - "Sources/KiwiDeskCore/Models/Space+TrackState.swift"
   - "Sources/KiwiDeskCore/Models/SpaceModel.swift"
   - "Sources/KiwiDeskCore/Models/Space+Rekey.swift"
   - "Sources/KiwiDeskCore/Models/StateSnapshot+Pending.swift"
