@@ -10,17 +10,20 @@ its exit code and `cd x && swift test` locks the test rather
 than the `cd`; a leading `KIWIDESK_GATE_WAIT=<seconds>` moves in
 front of the wrapper, and a command that is more than one step
 is told it queues whole. A heredoc body is text the command
-writes, never a step, unless a shell reads it (#4175). Anything
-else, or a command already naming gate-lock, prints nothing and
-passes through unchanged.
+writes, never a step, unless a shell reads it (#4175), and so is
+a quoted argument where every command only writes or searches text
+(#4195). Anything else, or a command already naming gate-lock,
+prints nothing and passes through unchanged.
 
 A git command that discards uncommitted work is snapshotted
 first by `discard_guard`, beside this file; a command that RUNS a
 script which discards is refused while tracked files are dirty.
 
 Registered from the user-level settings so it reaches every
-worktree; `GateLockHookTests` pins that every heavy skill step
-is caught, `DiscardGuardHookTests` the snapshot.
+worktree, and run from the MAIN checkout's `scripts/`, so a fix
+here binds once that checkout has it; `GateLockHookTests` pins that
+every heavy skill step is caught, `DiscardGuardHookTests` the
+snapshot.
 """
 
 import json
@@ -34,7 +37,8 @@ import sys
 # prefix with its options (`env -u K`, `nice -n 5`, `time`, #4142;
 # one left off the list runs unqueued) or the warning gate — never
 # right after a quote, as in `grep "swift test"`. Trade: a separator
-# inside quotes counts, so `echo "a; swift test"` queues.
+# inside quotes counts, so `foo "a; swift test"` queues; `only_text`
+# exempts the commands known to run no argument.
 HEAVY = re.compile(
     r"(?:^|[;&|(\n]|\bthen\b|\bdo\b)\s*"
     r"(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*"
@@ -86,6 +90,49 @@ SHELLS = {
 }
 REDIRECT_TARGET = re.compile(r"[<>]+&?[ \t]*[^\s;&|()<>]+")
 DOT_SOURCE = re.compile(r"(?<![^\s;&|(){}])\.[ \t]+(?!-)[^\s;&|()]")
+
+
+# One shell word: quoted runs, plain `$NAME`s and characters no shell
+# acts on. A substitution, `$'…'`, a brace, a backslash outside double
+# quotes, a line continued inside them and a word-leading `#` match
+# nothing here.
+NAME = r"\$(?:\w|\{\w+\}|(?=[|)\s\"]))"
+WORD = (
+    r"(?!#)(?:'[^']*'|\"(?:[^\"\\$`]|\\[^\n]|" + NAME + r")*\"|" + NAME
+    + r"|[\w./:=@%+,^~\[\]*?!#-])+"
+)
+GAP = r"[ \t]+(?:\\\n[ \t]*)*"
+# Commands that write or search their arguments and run none of them:
+# `git grep -O`, `gh alias`, `printf -v`, `sort` and an assignment are
+# left out for that.
+TEXT_COMMAND = (
+    r"(?:echo|[ef]?grep|rg|cat|head|tail|wc|uniq|cut|tr|cd"
+    r"|git(?:" + GAP + "-C" + GAP + WORD + r")?" + GAP
+    + r"(?:add|commit|diff|log|show|status|tag)"
+    r"|gh" + GAP + r"(?:api|issue|pr|run))(?=[\s;|>]|\Z)"
+)
+# A whole command line of nothing but those, chained or piped. It
+# lists what is known to be text, never what may run (#4195): one
+# command, operator or expansion off the list and the line is judged
+# by `HEAVY`, quotes included, which costs a wait and hides no step.
+ONLY_TEXT = re.compile(
+    r"\s*(?:" + TEXT_COMMAND + "(?:" + GAP + WORD
+    + r"|[ \t]*>>?(?:&\d|[ \t]*" + WORD + r"))*"
+    r"[ \t]*(?:(?:&&|\|\||[;|\n])\s*|\Z))+",
+    re.DOTALL,
+)
+
+# What still makes a listed command run text: `rg --pre`, a pager,
+# and a hook or config written where the next git command reads it.
+# Trade: a path built from a variable is not seen.
+RUNS_TEXT = re.compile(r"--(?:pre|pager|hostname-bin)\b|\.git/")
+
+
+def only_text(command: str) -> bool:
+    """Whether every command in the line only writes or searches its
+    text, so nothing quoted in it is a step."""
+    bare = re.sub(r"[\"']", "", command)
+    return bool(ONLY_TEXT.fullmatch(command)) and not RUNS_TEXT.search(bare)
 
 
 def runs_a_body(text: str) -> bool:
@@ -216,7 +263,11 @@ def main() -> int:
     except Exception:  # never let the net break the gate queue
         note = None
     runs = without_heredoc_bodies(command)
-    if "gate-lock" in runs or not HEAVY.search(runs):
+    if (
+        "gate-lock" in runs
+        or not HEAVY.search(runs)
+        or only_text(command)
+    ):
         if note:
             json.dump({"systemMessage": note}, sys.stdout)
         return 0
