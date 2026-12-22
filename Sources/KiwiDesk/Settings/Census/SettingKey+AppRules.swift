@@ -42,15 +42,18 @@ extension AppRulesKey {
             return .row(.appRules, .floatRules, .showMore)
         case .ignoreRules:
             return .luaOnly
-        case .floatAutomatically, .tileRuleDelete:
+        case .floatAutomatically:
             return .row(.appRules, .automaticFloating, .atRest)
+        case .tileRuleDelete:
+            // Behind the card's options row (#4152 ▸ Ruling 9).
+            return .row(.appRules, .automaticFloating, .showMore)
         case .tileRules, .appRulesAddTile:
             // Greyed while the switch is off: nothing floats on a
             // guess then, so a Tile rule has nothing to change.
             return .row(
                 .appRules,
                 .automaticFloating,
-                .atRest,
+                .showMore,
                 gate: .setting(.appRules(.floatAutomatically))
             )
         }
@@ -84,8 +87,9 @@ extension AppRulesKey {
         case .spaceRuleDelete, .floatRuleDelete, .tileRuleDelete:
             return .dynamic
         case .floatAutomatically:
+            // Its card's title labels the switch (#4152 ▸ Ruling 9).
             return .text(
-                "app_rules.auto_float",
+                "app_rules.auto_list.title",
                 help: "app_rules.auto_float.help"
             )
         case .tileRules:

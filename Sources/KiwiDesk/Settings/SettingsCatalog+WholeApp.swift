@@ -53,6 +53,12 @@ struct AppRulesControls: Sendable {
         "app_rules.auto_list.title",
         "Automatic floating"
     )
+    /// The Automatic floating card's exceptions (#4152 ▸ Ruling 9).
+    let tileExceptions = SettingsDrawer(
+        "app_rules.tile_exceptions",
+        "Tile instead",
+        children: TileExceptionControls()
+    )
 }
 
 struct GeneralControls: Sendable {

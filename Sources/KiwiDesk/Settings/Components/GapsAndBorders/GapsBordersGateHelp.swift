@@ -13,13 +13,13 @@ enum GapsBordersGateHelp {
             return L(
                 "border.controls.disabled",
                 "Turn on %1$@ to edit these settings.",
-                L("border.enabled", "Show focus border")
+                L("border.title", "Focus border")
             )
         case .fitBorderOff:
             return L(
                 "border.fit_gaps.disabled",
                 "Turn on %1$@ to fit the gaps to it.",
-                L("border.enabled", "Show focus border")
+                L("border.title", "Focus border")
             )
         case .glowOff:
             return L(

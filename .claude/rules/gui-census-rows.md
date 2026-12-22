@@ -242,3 +242,9 @@ until the census row carries an instance the join can read,
 never resolved onto the first declared; which rows the fill takes at
 all is `docs/design-decisions.md` ▸ *A search hit lands on the
 control only where the section hides it* (#277).
+
+**A behaviour card's switch takes the card's own catalog key as
+its census label**, since the checkbox is named by the card's
+title; its options row's drawer then carries the census rows
+behind it like any drawer above (`SettingsSearchJoinTests` ▸
+`cardSwitchesTakeTheCardsKey`, #4152).

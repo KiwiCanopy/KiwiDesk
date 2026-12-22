@@ -54,14 +54,15 @@ extension BordersKey {
                 gate: .setting(.borders(.borderEnabled))
             )
         case .borderUnfocusedEnabled, .borderGlow:
-            return .row(.gapsAndBorders, .focusBorder, .atRest)
+            // Behind the card's options row (#4152 ▸ Ruling 9).
+            return .row(.gapsAndBorders, .focusBorder, .showMore)
         case .borderGlowSizeAuto:
             // Greys with the slider it governs: neither has an
             // effect while the glow is off (#1377).
             return .row(
                 .gapsAndBorders,
                 .focusBorder,
-                .atRest,
+                .showMore,
                 gate: .setting(.borders(.borderGlow))
             )
         case .borderUnfocusedColor:
@@ -82,7 +83,7 @@ extension BordersKey {
             return .row(
                 .gapsAndBorders,
                 .focusBorder,
-                .atRest,
+                .showMore,
                 gate: .anyOf([
                     .borders(.borderGlow),
                     .borders(.borderGlowSizeAuto),

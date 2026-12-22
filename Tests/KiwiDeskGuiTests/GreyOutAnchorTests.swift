@@ -30,12 +30,12 @@ struct GreyOutAnchorTests {
     /// gaining an occurrence is a conscious edit, so it updates
     /// the count.
     private let anchors: [(file: String, anchor: String, count: Int)] = [
-        // The header `?` anchor now reads the resolver's reason
-        // (#678 Phase 3): nil while the ring is on, the block
+        // The options row's `?` reads the resolver's reason (#678
+        // Phase 3, #4152): absent while the ring is on, the block
         // sentence while it is off — outside the greyed block.
         (
             "FocusBorderEditor.swift",
-            "help: blockReason.map(GapsBordersGateHelp.sentence)",
+            "offReason: blockReason.map(GapsBordersGateHelp.sentence)",
             1
         ),
         // Colors & glass (#678 Phase 3). Every gate on this

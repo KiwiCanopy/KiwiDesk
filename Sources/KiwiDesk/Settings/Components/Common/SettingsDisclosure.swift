@@ -14,6 +14,10 @@ struct SettingsDisclosure<Content: View, Accessory: View>: View {
         case attached
         /// Standalone card with background and padding.
         case card
+        /// A behaviour card's options (#4152 ▸ Ruling 9): under a
+        /// hairline like `.inline`, its summary right after the
+        /// title.
+        case behaviour
     }
 
     private let control: SettingsControl
@@ -76,7 +80,7 @@ struct SettingsDisclosure<Content: View, Accessory: View>: View {
 
     var body: some View {
         switch chrome {
-        case .inline, .attached:
+        case .inline, .attached, .behaviour:
             if scrollHoisted {
                 inlineBody.preference(
                     key: HoistedRevealAnchorsKey.self,
@@ -110,7 +114,7 @@ struct SettingsDisclosure<Content: View, Accessory: View>: View {
 
     private var inlineBody: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if chrome == .inline {
+            if chrome != .attached {
                 SettingsTheme.hairlineSubtle.frame(height: 1)
             }
             group
@@ -153,6 +157,7 @@ struct SettingsDisclosure<Content: View, Accessory: View>: View {
             SettingsDisclosureStyle(
                 summary: summary,
                 locked: locked,
+                summaryInline: chrome == .behaviour,
                 accessory: accessory
             )
         )
