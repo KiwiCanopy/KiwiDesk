@@ -12,10 +12,13 @@ enum SettingsShellWidth {
 
     /// Below this WINDOW width the sidebar becomes its icon rail.
     static let railBreakpoint: CGFloat = 760
-    /// What the floating sidebar and the rail take from the window:
-    /// the panel and its 8 pt either side.
-    static let sidebarSpan: CGFloat = 200 + 2 * sidebarInset
-    static let railSpan: CGFloat = 76 + 2 * sidebarInset
+    /// The floating sidebar's and the rail's own widths.
+    static let sidebarWidth: CGFloat = 200
+    static let railWidth: CGFloat = 76
+    /// What the sidebar and the rail take from the window: the
+    /// panel and its inset either side.
+    static let sidebarSpan: CGFloat = sidebarWidth + 2 * sidebarInset
+    static let railSpan: CGFloat = railWidth + 2 * sidebarInset
     static let sidebarInset: CGFloat = 8
 
     /// Whether a window this wide draws the rail.

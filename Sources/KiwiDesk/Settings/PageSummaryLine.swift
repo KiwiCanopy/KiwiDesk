@@ -27,7 +27,7 @@ struct PageSummaryLine: View {
         }
     }
 
-    /// Two lines at most: a locale needs them.
+    /// The summary in at most `limit` lines.
     private func line(limit: Int) -> some View {
         Text(summary)
             .font(.callout)

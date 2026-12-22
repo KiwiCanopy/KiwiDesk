@@ -7,8 +7,13 @@ import SwiftUI
 /// and no profile selector — every way into Advanced is named.
 extension SettingsHeaderBar {
     /// Simple draws no sidebar, so its row clears the window's
-    /// buttons itself.
-    static let trafficLightInset: CGFloat = SettingsWindowButtons.trailing + 5
+    /// buttons itself, inside the bar's gutter.
+    static let trafficLightInset: CGFloat =
+        SettingsWindowButtons.trailing + buttonAir - gutter
+    /// The bar's own leading padding, and the air left past the
+    /// window's buttons.
+    static let gutter: CGFloat = 16
+    static let buttonAir: CGFloat = 21
 
     var simpleTitleRow: some View {
         HStack(alignment: .top, spacing: 12) {

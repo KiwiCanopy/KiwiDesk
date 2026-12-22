@@ -19,13 +19,24 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     /// First open's size: the sidebar beside a full page column
     /// (#4152 ▸ Ruling 6).
     static let firstRunWidth: CGFloat = 900
+    static let firstRunHeight: CGFloat = 640
     /// The window's style; `SettingsWindowButtons` is measured
     /// against it.
     static let styleMask: NSWindow.StyleMask = [
         .titled, .closable, .miniaturizable,
         .resizable, .fullSizeContentView,
     ]
-    static let firstRunHeight: CGFloat = 640
+
+    /// The title bar that places the window's buttons; the window
+    /// and `SettingsWindowButtonsTests` both dress through it.
+    static func dressTitleBar(_ window: NSWindow) {
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        let toolbar = NSToolbar()
+        toolbar.showsBaselineSeparator = false
+        window.toolbar = toolbar
+        window.toolbarStyle = .unified
+    }
     convenience init(core: KiwiCore) {
         self.init(model: SettingsModel(core: core))
     }
@@ -269,12 +280,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             defer: false
         )
         SettingsWindowTitle.follow(model, in: window)
-        window.titleVisibility = .hidden
-        window.titlebarAppearsTransparent = true
-        let toolbar = NSToolbar()
-        toolbar.showsBaselineSeparator = false
-        window.toolbar = toolbar
-        window.toolbarStyle = .unified
+        Self.dressTitleBar(window)
         window.contentView = NSHostingView(
             rootView: LocaleScopedRoot {
                 SettingsView(model: model)

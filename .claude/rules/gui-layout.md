@@ -60,7 +60,8 @@ here:
   to a row owes that check in every catalog, since nothing
   narrower than its widest locale may set the page's width.
 - **The header gives way in its ruled order, in one ladder**
-  (#4152 ▸ 2b, the page header): the summary wraps, the profile
+  (#4152 ▸ 2b, the page header): the summary wraps (its shout
+  beside the line, then under it, is that rung), the profile
   name shortens to `SettingsHeaderBar.nameFloor`, the chip drops
   under the summary, the title steps down a size, and last the
   title truncates with its whole text in the tooltip. The ladder
@@ -98,11 +99,10 @@ here:
   framing `settingsLabelColumn` itself drifts from the shared
   axis invisibly in review and in every other guard
   (`SettingsRowShapeTests`' `allowed` map is the one copy of who
-  may). It swaps `AnyLayout`, never an `if`: both arrangements
-  draw the same two children, so a row changing its arrangement
-  keeps its identity, and a menu stays open and a field keeps
-  focus. What the scan watches is a label FRAMED to a settings
-  column, every spelling of it — a row laying its label out some
+  may). It swaps `AnyLayout`, never an `if`, so the two
+  arrangements draw the same two children. What the scan
+  watches is a label FRAMED to a settings column, every
+  spelling of it — a row laying its label out some
   third way (a `Grid`, a `Spacer`) is review's to catch, and a
   new column constant joins the needle list with its own site.
   One such spelling was already loose when the list was first
@@ -290,7 +290,11 @@ claim; the obligations a change here takes on:
   records it. Store it rather than re-reading at the statement:
   both statements run after the dispatching event is gone, so
   asking at the use site reads whatever event is current then,
-  which is the bug rather than the fix.
+  which is the bug rather than the fix. A caller may clear
+  `navigationMovesFocus` right after `navigate(to:)`, for a
+  destination that keeps focus where it is, and never sets it;
+  `SettingsModel.browse(to:)` and the What's new trail are the
+  two that do.
 - **A refusal spelled on a CONTAINER's focus binding says
   whether its focus can land on a descendant** (#1309). A
   container's `.focused($x)` reads "focus is WITHIN me", so a

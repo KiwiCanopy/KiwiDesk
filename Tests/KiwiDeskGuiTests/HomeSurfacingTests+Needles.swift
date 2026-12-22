@@ -110,7 +110,7 @@ extension HomeSurfacingTests {
             "ViewThatFits(in:.horizontal){inline(nameCap:nil)"
                 + "inline(nameCap:Self.nameFloor)",
             "ifdestination.showsProfileContext{"
-                + "profileChip(nameCap:nameCap)}rootSwitch",
+                + "profileChip(nameCap:nameCap).fixedSize()}rootSwitch",
             "ifdestination.showsProfileContext{"
                 + "profileChip(nameCap:nil)",
             // Every page is Advanced's, so the root switch draws
@@ -232,7 +232,6 @@ extension HomeSurfacingTests {
         "Settings/SettingsWindowController.swift": ["model.prepareToShow("],
         // A FRESH open lands on the last page, repaired to one
         // it can draw; a shown window keeps its page (#4152).
-        // An arrow in the sidebar keeps focus there (#4152).
         "Settings/SettingsModel+Show.swift": [
             // The landing settles after the target does.
             "settleSimpleTarget()settleLanding()",

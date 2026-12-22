@@ -51,9 +51,8 @@ struct SettingsSidebar: View {
         .shadow(color: .black.opacity(0.10 * edge), radius: 10, y: 2)
     }
 
-    /// One Tab stop: Up and Down open the page beside, without
-    /// wrapping; the selected row carries the platform's focus
-    /// colour while the list holds focus (#4152 ▸ 2b).
+    /// One Tab stop wearing the platform's focus ring: Up and Down
+    /// open the page beside, without wrapping (#4152 ▸ 2b).
     private var pageList: some View {
         VStack(alignment: .leading, spacing: Self.rowSpacing) {
             ForEach(groups, id: \.title) { group($0) }
@@ -62,10 +61,12 @@ struct SettingsSidebar: View {
         .padding(.bottom, 10)
         .focusable()
         .focused($listFocused)
-        .focusEffectDisabled()
         .onChange(of: listFocused) { _, now in
             // A click takes no keyboard focus (#991).
-            if now, ClickBornFocus.isClickBorn(focusMayBeADescendant: false) {
+            let click = ClickBornFocus.isClickBorn(
+                focusMayBeADescendant: false
+            )
+            if now, click {
                 listFocused = false
             }
         }
@@ -117,8 +118,7 @@ struct SettingsSidebar: View {
                     SettingsSidebarRow(
                         destination: destination,
                         selected: model.destination == destination,
-                        rail: rail,
-                        listFocused: listFocused
+                        rail: rail
                     ) { model.navigate(to: destination) }
                     .id(destination)
                 }

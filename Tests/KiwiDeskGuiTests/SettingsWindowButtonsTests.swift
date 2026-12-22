@@ -18,12 +18,7 @@ struct SettingsWindowButtonsTests {
             backing: .buffered,
             defer: false
         )
-        window.titleVisibility = .hidden
-        window.titlebarAppearsTransparent = true
-        let toolbar = NSToolbar()
-        toolbar.showsBaselineSeparator = false
-        window.toolbar = toolbar
-        window.toolbarStyle = .unified
+        SettingsWindowController.dressTitleBar(window)
         let height = try #require(window.contentView).frame.height
         var frame = CGRect.null
         for kind in [
@@ -53,16 +48,16 @@ struct SettingsWindowButtonsTests {
         #expect(drawn.height == SettingsWindowButtons.extent.height)
     }
 
+    /// Measured in the window, where each view places its edge.
     @Test("the shell clears the buttons")
     func shellClears() {
         let inset = SettingsShellWidth.sidebarInset
-        #expect(inset + 76 >= SettingsWindowButtons.trailing)
+        let buttons = SettingsWindowButtons.self
+        #expect(inset + SettingsShellWidth.railWidth >= buttons.trailing)
+        #expect(inset + SettingsSidebar.buttonClearance > buttons.bottom)
         #expect(
-            SettingsSidebar.buttonClearance > SettingsWindowButtons.bottom
-        )
-        #expect(
-            SettingsHeaderBar.trafficLightInset
-                > SettingsWindowButtons.trailing
+            SettingsHeaderBar.gutter + SettingsHeaderBar.trafficLightInset
+                > buttons.trailing
         )
     }
 }

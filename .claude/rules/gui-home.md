@@ -62,9 +62,8 @@ conventions a shell change must keep:
   `navigationMovesFocus` cleared, so focus stays in the list as a
   source list keeps it — a press that moved focus into the page
   would end the walk at its first step (`HomeSurfacingTests`
-  needles the step and the clear). The selected row draws the
-  platform's `keyboardFocusIndicatorColor` only while the list
-  holds focus, and the list speaks as one container,
+  needles the step and the clear). The list wears the platform's
+  focus ring, never one of its own, and speaks as one container,
   `sidebar.label`.
 - **A page's summary is an answer**: the header's
   `PageSummaryLine` draws its line from the draft through

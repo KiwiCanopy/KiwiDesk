@@ -38,7 +38,8 @@ the search field from anywhere in the window. In a window too
 narrow for the sidebar, which then shows its pages as icons,
 **⌘K** opens the search field in a popover.
 
-The sidebar is one Tab stop: **↑** and **↓** open the page above
+With Keyboard navigation on, the sidebar is one Tab stop: **↑**
+and **↓** open the page above
 or below at once, stopping at the first and last, and focus stays
 in the sidebar.
 :::

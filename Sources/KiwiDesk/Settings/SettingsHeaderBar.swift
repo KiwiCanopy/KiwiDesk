@@ -46,7 +46,7 @@ struct SettingsHeaderBar: View {
                 arrivedRow(arrived)
             }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, Self.gutter)
         .padding(.top, 16)
         .padding(.bottom, 18)
         .frame(maxWidth: .infinity, alignment: .leading)

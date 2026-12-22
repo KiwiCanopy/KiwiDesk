@@ -10,8 +10,6 @@ struct SettingsSidebarRow: View {
     let destination: SettingsDestination
     let selected: Bool
     let rail: Bool
-    /// The page list holds keyboard focus.
-    var listFocused = false
     let open: () -> Void
     @Environment(\.controlActiveState) private var activeState
 
@@ -46,7 +44,6 @@ struct SettingsSidebarRow: View {
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
                     .fill(fill)
             )
-            .overlay { focusRing }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -69,17 +66,5 @@ struct SettingsSidebarRow: View {
         return solid
             ? SettingsTheme.accent
             : SettingsTheme.accent.opacity(SettingsTheme.inactiveSelection)
-    }
-
-    /// The platform's focus colour on the selected row while the
-    /// list holds focus: a focus ring stays the platform's (#833).
-    @ViewBuilder private var focusRing: some View {
-        if selected, listFocused {
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .strokeBorder(
-                    Color(nsColor: .keyboardFocusIndicatorColor),
-                    lineWidth: 2
-                )
-        }
     }
 }

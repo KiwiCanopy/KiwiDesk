@@ -135,10 +135,11 @@ struct ProfileRowNameRoomTests {
     /// Two badges leave the title narrower than the setup chips,
     /// which is where the row would offer it too little. In English
     /// they share the name's line at the widest column; a longer
-    /// locale's drop under the name, which keeps its room (#4152).
+    /// locale's drop under the name as at the narrowest (#4152),
+    /// which `narrowDropsTheBadges` holds.
     @Test(
         "at full width the badges share the name's line in English",
-        arguments: ["en", "de", "ru"],
+        arguments: ["en"],
         [false, true]
     )
     func fullWidthIsOneLine(locale: String, ownLook: Bool) {
@@ -151,11 +152,7 @@ struct ProfileRowNameRoomTests {
             ownLook: ownLook,
             at: .widest
         )
-        if locale == "en" {
-            #expect(badged == bare)
-        } else {
-            #expect(badged >= bare)
-        }
+        #expect(badged == bare)
     }
 
     @Test("badges with no room take a line of their own")

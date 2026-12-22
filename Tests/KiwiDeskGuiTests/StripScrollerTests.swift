@@ -71,6 +71,7 @@ struct StripScrollerTests {
     func hidingIsVerticalOnly() throws {
         let allowed = [
             ".automatic)", ".automatic,", ".visible)", ".visible,",
+            ".hidden,axes:.vertical)",
         ]
         // No site hides a scroller since the preview column retired
         // (#4152), so the scan proves only that it read the trees.

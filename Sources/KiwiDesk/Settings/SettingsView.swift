@@ -56,8 +56,8 @@ struct SettingsView: View {
                 check: { model.updater.checkForUpdates() }
             ) { aboutRequest = nil }
         }
-        // The sync sheet (#2450) is the shell's: the footer that
-        // asks for it reflows between two mounts at 900 pt.
+        // The sync sheet (#2450) is the shell's, outliving the
+        // floating footer that asks for it.
         .sheet(item: $model.sync.review) { review in
             SyncReviewSheet(
                 review: review,
@@ -143,10 +143,9 @@ struct SettingsView: View {
             if !model.showsSimple {
                 SettingsSidebar(model: model, rail: rail)
                     .frame(
-                        width: (rail
-                            ? SettingsShellWidth.railSpan
-                            : SettingsShellWidth.sidebarSpan)
-                            - 2 * SettingsShellWidth.sidebarInset
+                        width: rail
+                            ? SettingsShellWidth.railWidth
+                            : SettingsShellWidth.sidebarWidth
                     )
                     .padding(SettingsShellWidth.sidebarInset)
                     .zIndex(1)
