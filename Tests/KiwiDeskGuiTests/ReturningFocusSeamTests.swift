@@ -252,20 +252,13 @@ struct ReturningFocusSeamTests {
     /// every create and on nothing else.
     @Test("the mirror rides the create block")
     func theMirrorRidesTheCreateBlock() throws {
-        let source = try SourceScan.strippedSource(
-            at: Self.core
-                .appendingPathComponent("App")
-                .appendingPathComponent("KiwiCore+Events.swift")
+        // The create block's staging (#4017); its call from the
+        // create arm is `ArrivalDisplayWiringTests`'.
+        let block = try SourceScan.functionBody(
+            of: "stageArrival",
+            in: "KiwiCore+ArrivalStage.swift",
+            under: "App"
         )
-        guard
-            let block = SourceScan.declarationBody(
-                after: "if case .windowCreated(let window) = event",
-                in: source
-            )
-        else {
-            Issue.record("handle no longer mirrors per create")
-            return
-        }
         #expect(block.contains("state.returningFocus ="))
         #expect(block.contains("state.arrivalDisplay ="))
     }
