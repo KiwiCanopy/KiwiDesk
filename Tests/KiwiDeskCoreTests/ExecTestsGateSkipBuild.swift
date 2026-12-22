@@ -168,10 +168,11 @@ private struct Desk {
         let path = (env["PATH"] ?? "/usr/bin:/bin")
             .split(separator: ":")
             .filter { !$0.hasSuffix("/scripts/gate-bin") }
+            .map(String.init)
         let other = root.appendingPathComponent("other/scripts/gate-bin")
         if foreign { try writeForeignShim(in: other) }
-        env["PATH"] = ((foreign ? [other.path] : []) + [bin] + path)
-            .joined(separator: ":")
+        let lead = foreign ? [other.path, bin] : [bin]
+        env["PATH"] = (lead + path).joined(separator: ":")
         env["KIWIDESK_REAL_SWIFT"] = nil
         env["KIWIDESK_GATE_LOCK_HELD"] = nested ? "1" : nil
         env["KIWIDESK_GATE_WAIT"] = nil
