@@ -171,6 +171,12 @@ extension KiwiCore {
             size: size,
             settledRead: channel.isSettledRead
         )
+        if answer.owesSettledRead {
+            // Not owed everywhere otherwise: a re-issuing pass or a
+            // switch schedules none.
+            scheduleSizeBoundProbe(id)
+            return
+        }
         if answer.confirmed {
             onLog(
                 "size bound confirmed for window \(id.raw) at "

@@ -1,7 +1,7 @@
 ---
 paths:
   - "Sources/KiwiDeskCore/Tiling/FrameApplier*.swift"
-  - "Sources/KiwiDeskCore/Tiling/EdgeBandWrite.swift"
+  - "Sources/KiwiDeskCore/Tiling/EdgeBandWrite*.swift"
   - "Sources/KiwiDeskCore/Tiling/SizeLedWrite.swift"
   - "Sources/KiwiDeskCore/Tiling/StashDepartures.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+Issue.swift"
@@ -52,7 +52,18 @@ family's shared rules and its index.
   moves a window ending near a screen's bottom or right edge
   clear of it before sizing it, which macOS would otherwise
   refuse; its docstring carries
-  the measurement. Lift only an edge `EdgeBandWrite.bands` names
+  the measurement. A window with no room to move is sized clear
+  first instead, so a new way for a lift to give up owes that size
+  (#4224, `EdgeBandFullExtentTests` ▸ `fullExtentShrinkLands`). Pass
+  `landing: false` for a spring's mid-flight frame, or its tail
+  redraws the window per frame (`EdgeBandFullExtentTests` ▸
+  `onlyTheLandingFrameIsSizedAhead`), and for no instant step, since
+  any may be the last. An echo can be read back between any two of
+  those steps, so an ask ending in a band records it
+  (`SizeBoundLearner.Ask.endsInBand`) and only a settled read
+  answers it: never tell our own steps apart by their geometry
+  (`EdgeBandEchoTests`). Lift
+  only an edge `EdgeBandWrite.bands` names
   (#2966, `EdgeBandGateTests`); its docstring carries where a band
   is measured and where it is not. A lift that runs where nothing
   refuses is a visible jump per press. A band answers for the frame

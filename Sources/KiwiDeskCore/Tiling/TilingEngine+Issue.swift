@@ -132,7 +132,8 @@ extension TilingEngine {
             size: issued.size,
             settledFrom: settledNow
                 ? current.size : probe?.baseline,
-            byUser: byUser
+            byUser: byUser,
+            endsInBand: applier.edgeBand(issued, setSize: true) != nil
         )
         if Self.instantAskOwesProbe(
             pass: pass,
