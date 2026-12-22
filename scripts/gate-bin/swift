@@ -1,0 +1,67 @@
+#!/bin/bash
+# The `swift` that scripts/gate-lock puts first on PATH (#4205): a
+# test run that skips its build refuses while the last build left
+# the test binaries unbuilt, however a gate script spells the call.
+#
+# The marker `kiwidesk-tests-unbuilt` sits in the build directory
+# (--scratch-path or --build-path, else .build under the package):
+# a `build --build-tests` writes it before it starts and removes it
+# when it exits 0; a plain `build` that fails writes it; a `test`
+# that builds removes it when it exits 0; `test --skip-build`
+# refuses while it is there. Every other call passes straight on.
+set -uo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+REAL="${KIWIDESK_REAL_SWIFT:-}"
+if [ -z "$REAL" ]; then
+    IFS=: read -r -a dirs <<< "$PATH"
+    for dir in "${dirs[@]}"; do
+        [ "$dir" = "$HERE" ] && continue
+        [ -x "$dir/swift" ] && { REAL="$dir/swift"; break; }
+    done
+fi
+[ -n "$REAL" ] || { echo "gate-bin: no swift on PATH" >&2; exit 127; }
+
+verb="${1:-}"
+case "$verb" in
+    build | test) ;;
+    *) exec "$REAL" "$@" ;;
+esac
+
+package=. build="" tests=0 skip=0 prev=""
+for arg in "$@"; do
+    case "$prev" in
+        --scratch-path | --build-path) build="$arg" ;;
+        --package-path) package="$arg" ;;
+    esac
+    case "$arg" in
+        --scratch-path=* | --build-path=*) build="${arg#*=}" ;;
+        --package-path=*) package="${arg#*=}" ;;
+        --build-tests) tests=1 ;;
+        --skip-build) skip=1 ;;
+    esac
+    prev="$arg"
+done
+MARK="${build:-$package/.build}/kiwidesk-tests-unbuilt"
+
+mark() { mkdir -p "$(dirname "$MARK")" && : > "$MARK"; }
+
+if [ "$verb" = test ] && [ "$skip" = 1 ]; then
+    if [ -e "$MARK" ]; then
+        echo "gate-bin: the last build left the test binaries" \
+            "unbuilt ($MARK); refusing --skip-build, which would" \
+            "test the previous binaries (#4205)" >&2
+        exit 1
+    fi
+    exec "$REAL" "$@"
+fi
+
+[ "$verb" = build ] && [ "$tests" = 1 ] && mark
+"$REAL" "$@"
+status=$?
+if [ "$status" -eq 0 ]; then
+    { [ "$verb" = test ] || [ "$tests" = 1 ]; } && rm -f "$MARK"
+elif [ "$verb" = build ]; then
+    mark
+fi
+exit "$status"

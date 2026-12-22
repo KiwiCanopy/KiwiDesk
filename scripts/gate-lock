@@ -39,6 +39,17 @@ if [ "$#" -eq 0 ]; then
     echo "usage: scripts/gate-lock <command ...>" >&2
     exit 64
 fi
+# Every `swift` the command runs goes through scripts/gate-bin, which
+# refuses a --skip-build test run after a failed build (#4205).
+BIN="$(cd "$(dirname "$0")" && pwd)/gate-bin"
+case ":$PATH:" in
+    *":$BIN:"*) ;;
+    *)
+        KIWIDESK_REAL_SWIFT="${KIWIDESK_REAL_SWIFT:-$(command -v swift)}"
+        export KIWIDESK_REAL_SWIFT PATH="$BIN:$PATH"
+        ;;
+esac
+
 if [ "${KIWIDESK_GATE_LOCK_HELD:-}" = 1 ]; then
     exec "$@"
 fi

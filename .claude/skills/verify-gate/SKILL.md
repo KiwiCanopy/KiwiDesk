@@ -118,9 +118,14 @@ its **exit code** decides.
 
 **A gate script runs its tests only after its own build
 succeeded** — chain them with `&&` or run the script under
-`set -e`. `swift test --skip-build` after a failed build tests the
-previous binary, so its green says nothing about the new code;
-three lanes read such a run as a pass on 2026-12-21.
+`set -eo pipefail` (a `| tail` hides the build's status from
+`set -e` alone). `swift test --skip-build` after a failed build
+tests the previous binary, so its green says nothing about the new
+code; three lanes read such a run as a pass on 2026-12-21. The
+backstop is `scripts/gate-bin/swift`, which `gate-lock` puts first
+on `PATH`: it refuses that `--skip-build` while the last build left
+the test binaries unbuilt (#4205). It cannot see an absolute
+`/usr/bin/swift`, `xcrun swift` or a run outside `gate-lock`.
 
 **A compiler warning reds CI even though step 1 passes (#1594,
 #1596).** `ci.yml`'s Build and Test steps ratchet
