@@ -32,6 +32,8 @@ struct SettingsSidebar: View {
                 .zIndex(1)
             ScrollViewReader { reader in
                 ScrollView { pageList }
+                    // An open below the fold shows the selection too.
+                    .onAppear { reader.scrollTo(model.destination) }
                     .onChange(of: model.destination) { _, now in
                         reader.scrollTo(now)
                     }
@@ -58,6 +60,8 @@ struct SettingsSidebar: View {
             ForEach(groups, id: \.title) { group($0) }
         }
         .padding(.horizontal, 8)
+        // Room inside the focus ring above the first heading.
+        .padding(.top, 5)
         .padding(.bottom, 10)
         .focusable()
         .focused($listFocused)
@@ -165,7 +169,8 @@ struct SettingsSidebar: View {
                 close($0)
                 model.nav.pendingReveal = $0
             },
-            inline: inline
+            inline: inline,
+            onTab: inline ? nil : { listFocused = true }
         )
         // A navigation clears the query and shuts the panel.
         .id(model.destination)

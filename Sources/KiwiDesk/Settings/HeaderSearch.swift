@@ -15,6 +15,8 @@ struct HeaderSearch: View {
     /// The rail's popover lays the results out in the flow below
     /// the field, so the popover fits them (#4152).
     var inline = false
+    /// Where a forward Tab leaves the field for.
+    var onTab: (() -> Void)?
 
     @State var query = ""
     /// The one cursor pointer and keys share (`DropdownCursor`).
@@ -51,6 +53,7 @@ struct HeaderSearch: View {
             focus: $focused,
             onMove: move,
             onCommit: commitHighlighted,
+            onTab: onTab,
             shortcutHint: true
         )
         .frame(minWidth: 110, maxWidth: .infinity)

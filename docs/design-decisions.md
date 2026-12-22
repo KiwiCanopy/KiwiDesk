@@ -14695,7 +14695,10 @@ above.
   widest, the cap, so a fit check measures two widths rather than
   one per band, and a row never rearranges under a resize drag.
   A row may still stack by its own choice, at every width, as the
-  Speed strip does. A band brought back is this ruling
+  Speed strip does, and as a gesture row does: its action stands
+  on a line of its own under the gesture, since at the narrowest
+  column a one-line row squeezed every action to a letter
+  (`ui-designer`). A band brought back is this ruling
   re-argued, not a fix.
 - **The save pill floats at every width.** See the amendment to
   *One draft, three views* above: the docked bar's reason ended

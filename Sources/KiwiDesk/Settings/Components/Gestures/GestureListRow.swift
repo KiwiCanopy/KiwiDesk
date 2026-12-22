@@ -39,9 +39,6 @@ struct GestureListRow: View {
     @State var choosingApp = false
     @State var choosingShortcut = false
     @State var editingLua: LuaEditRequest?
-    /// The gesture pop-up's drawn width, the directions' name column,
-    /// so their actions line up under the row's.
-    @State var gestureColumn: CGFloat = 0
     /// A gesture pop-up pick refused for the keys another row holds.
     @State var clash: String?
     /// The recorder's lines, drawn under the row (#3553).
@@ -55,40 +52,11 @@ struct GestureListRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: Self.rowGap) {
-                HStack(spacing: Self.columnGap) {
-                    disclosureSlot
-                    GestureIcon(input: key.input)
-                    gesturePicker
-                    actionContainer
-                }
-                Spacer(minLength: Self.rowGap)
-                reachColumn
-                GestureChordRecorder(
-                    name: recorderName,
-                    chord: key.chord,
-                    allowsNone: !key.input.needsModifier,
-                    refuse: refusal(of:),
-                    onRecord: { rekey(to: GestureKey(key.input, $0)) },
-                    armsOnAppear: armsOnAppear
-                )
-                .environment(\.recorderCaptionSlot, $keyCaptions)
-                AppRuleDeleteButton(
-                    help: L(
-                        "shortcuts.gestures.remove",
-                        "Remove gesture"
-                    ),
-                    sharedFrom: sharedReach
-                ) { removal in
-                    if action != nil {
-                        model.recordRemoval(
-                            .gesture,
-                            model.gestureReachKey(key),
-                            removal
-                        )
-                    }
-                    onRemove()
-                }
+            VStack(alignment: .leading, spacing: Self.lineGap) {
+                gestureLine
+                // The action under the gesture, whole at every width
+                // (#4152 ▸ 2b, ui-designer).
+                actionContainer.padding(.leading, Self.textIndent)
             }
             if hint != nil || !keyCaptions.isEmpty {
                 // What the row is, then what the last press left.
@@ -108,8 +76,7 @@ struct GestureListRow: View {
                 GestureDirectionRows(
                     model: model,
                     key: key,
-                    catalog: catalog,
-                    nameWidth: gestureColumn
+                    catalog: catalog
                 )
             }
         }
@@ -126,6 +93,48 @@ struct GestureListRow: View {
     /// The gap between the row's leading block and its trailing
     /// controls, which a setting row on these columns shares.
     static let rowGap: CGFloat = 8
+    /// Between a row's gesture line and its action line, tighter
+    /// than `rowGap` so the two read as one item.
+    static let lineGap: CGFloat = 4
+
+    /// The row's first line: the gesture, then its keys and the
+    /// trash at the trailing edge.
+    private var gestureLine: some View {
+        HStack(spacing: Self.rowGap) {
+            HStack(spacing: Self.columnGap) {
+                disclosureSlot
+                GestureIcon(input: key.input)
+                gesturePicker
+            }
+            Spacer(minLength: Self.rowGap)
+            reachColumn
+            GestureChordRecorder(
+                name: recorderName,
+                chord: key.chord,
+                allowsNone: !key.input.needsModifier,
+                refuse: refusal(of:),
+                onRecord: { rekey(to: GestureKey(key.input, $0)) },
+                armsOnAppear: armsOnAppear
+            )
+            .environment(\.recorderCaptionSlot, $keyCaptions)
+            AppRuleDeleteButton(
+                help: L(
+                    "shortcuts.gestures.remove",
+                    "Remove gesture"
+                ),
+                sharedFrom: sharedReach
+            ) { removal in
+                if action != nil {
+                    model.recordRemoval(
+                        .gesture,
+                        model.gestureReachKey(key),
+                        removal
+                    )
+                }
+                onRemove()
+            }
+        }
+    }
 
     /// Filled on a row with directions; empty elsewhere so every
     /// icon lines up.

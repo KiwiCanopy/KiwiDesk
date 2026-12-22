@@ -33,11 +33,6 @@ extension GestureListRow {
         .fixedSize()
         .accessibilityLabel(GestureListWords.gesture)
         .accessibilityValue(GestureListWords.input(key.input))
-        .onGeometryChange(for: CGFloat.self) {
-            $0.size.width
-        } action: {
-            gestureColumn = $0
-        }
     }
 
     /// The menu's items: one inline picker, so the current gesture

@@ -158,8 +158,12 @@ extension HomeSurfacingTests {
             "value:{[weakmodel]keyin"
                 + "model?.searchValue(for:key)}",
             // A navigation remounts the field (owner, 2026-08-10).
-            "model.nav.pendingReveal=$0},inline:inline)"
+            "model.nav.pendingReveal=$0},inline:inline,"
+                + "onTab:inline?nil:{listFocused=true})"
                 + ".id(model.destination)",
+            // An open shows the selected row, below the fold too.
+            "ScrollView{pageList}"
+                + ".onAppear{reader.scrollTo(model.destination)}",
         ],
         "Settings/HeaderSearch.swift": [
             // The predicate the query-only panel rests on: a
@@ -173,6 +177,8 @@ extension HomeSurfacingTests {
             // `SettingsSearch.results`' (`SettingsSearchTests` ▸
             // `emptyQuery`), not re-derived here (#1470).
             "lethits=hitsguard!hits.isEmpty",
+            // A forward Tab reaches the list the key loop skips.
+            "onCommit:commitHighlighted,onTab:onTab,",
             "??(searching?hits.first:nil)",
             "if!now{resetCursor()}}",
             // ⌘K focuses the field one hop later, because a

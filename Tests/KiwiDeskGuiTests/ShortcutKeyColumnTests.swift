@@ -9,7 +9,7 @@ import Testing
 /// one column (#3491): a gesture row ends in a trash, so a
 /// trash-less keyboard row holds the slot, and the wells end at one
 /// x, under a legacy scroller too, whose gutter a page that fits
-/// holds. Measured on the hosted page at the widest page column,
+/// holds. Measured on the hosted page at the narrowest page column,
 /// each well found by its focus ring at the well's own width.
 ///
 /// Main-actor spend: four hosted Shortcuts pages in an offscreen
@@ -32,10 +32,9 @@ struct ShortcutKeyColumnTests {
     ) async -> [CGFloat] {
         let model = makeTestModel()
         model.nav.shortcutsSegment = segment
-        // The widest column: the width this suite measured before
-        // #4152. At the narrowest the Mouse page's wells split (lane
-        // 5 of #4152 owns that page).
-        let width = SettingsTheme.contentMaxWidth
+        // The narrowest column, where a row that cannot hold its
+        // line pushes its well out first (#4152 ▸ 2b).
+        let width = SettingsShellWidth.narrowestColumn
         // Tall enough that Mouse & Trackpad fits and Built-in scrolls.
         let height: CGFloat = 2400
         let window = NSWindow(
