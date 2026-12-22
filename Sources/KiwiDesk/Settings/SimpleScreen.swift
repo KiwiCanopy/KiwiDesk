@@ -36,7 +36,7 @@ struct SimpleScreen: View {
                     }
             }
         }
-        .coordinateSpace(name: HomeConverge.space)
+        .coordinateSpace(name: SimpleConverge.space)
         .onAppear {
             arrived = true
             model.nav.convergePending = false
@@ -100,7 +100,7 @@ struct SimpleScreen: View {
     }
 
     /// Section `index`'s flight from the window's centre.
-    private func converge(_ index: Int, _ viewport: CGSize) -> HomeConverge {
-        HomeConverge(arrived: arrived, index: index, viewport: viewport)
+    private func converge(_ index: Int, _ viewport: CGSize) -> SimpleConverge {
+        SimpleConverge(arrived: arrived, index: index, viewport: viewport)
     }
 }

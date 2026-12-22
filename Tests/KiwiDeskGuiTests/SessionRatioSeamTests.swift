@@ -112,7 +112,7 @@ struct SessionRatioSeamTests {
         }
         #expect(
             found == [
-                "TilingEngine+Layout.swift": 2,
+                "TilingEngine+Layout.swift": 1,
                 "KiwiCore+ResizeScrollSlot.swift": 1,
             ]
         )

@@ -19,7 +19,7 @@ paths:
   - "Sources/KiwiDeskCore/State/StateCoordinator+Rekey.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+EffectiveMembers.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator.swift"
-  - "Sources/KiwiDeskCore/Layouts/TrackLayout+SpaceState.swift"
+  - "Sources/KiwiDeskCore/Models/Space+TrackState.swift"
   - "Sources/KiwiDeskCore/Models/SpaceModel.swift"
   - "Sources/KiwiDeskCore/Models/Space+Rekey.swift"
   - "Sources/KiwiDeskCore/Models/StateSnapshot+Pending.swift"
@@ -42,6 +42,7 @@ paths:
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+HeldSpaceBoot*.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+ShownDesktop*.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+StickyReturnFocus*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+ArrivalStage.swift"
 ---
 
 # Departed and away windows

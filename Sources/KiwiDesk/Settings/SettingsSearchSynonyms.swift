@@ -27,6 +27,27 @@ enum SettingsSearchSynonyms {
         if id == SettingsCatalog.general.generalAdvanced.control.id {
             return ["advanced"]
         }
+        // The support strip's links (#4152): the words a user
+        // arrives with for a tour, the notes and About.
+        let general = SettingsCatalog.general
+        if id == general.tour.id {
+            return [
+                "tour", "welcome", "introduction", "tutorial",
+                "walkthrough", "onboarding", "getting started",
+            ]
+        }
+        if id == general.whatsNew.id {
+            return [
+                "release notes", "changelog", "changes",
+                "new features", "highlights",
+            ]
+        }
+        if id == general.about.id {
+            return [
+                "version", "check for updates", "update",
+                "licence", "license", "credits",
+            ]
+        }
         // The card's retired title (#3688).
         if id == SettingsCatalog.screens.orphanPins.id {
             return ["disconnected"]

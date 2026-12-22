@@ -32,7 +32,7 @@ struct KiwiVisionAutoOpenWiringTests {
         // The fold's quiet arrival, mirrored ahead of the apply.
         (
             "state.arrivalFocus=arrivalFocus(of:window)",
-            "App/KiwiCore+Events.swift", 1
+            "App/KiwiCore+ArrivalStage.swift", 1
         ),
         // The one focus move, claimed ahead of the launch follow.
         (

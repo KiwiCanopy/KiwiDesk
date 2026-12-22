@@ -37,7 +37,7 @@ extension TilingEngine {
     /// Files the member a Monocle input shows, for a recording pass
     /// or one the motion gate holds, never for a read (#4001).
     func recordMonocleShown(
-        _ input: (space: Space, tiled: [WindowID], context: LayoutContext)
+        _ input: LayoutInput
     ) {
         guard input.space.mode == .monocle,
             let shown = input.context.focused,

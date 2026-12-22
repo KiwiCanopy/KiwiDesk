@@ -3,7 +3,7 @@ import Testing
 
 @testable import KiwiDesk
 
-/// The Home shell's surfacing branches and one-line wiring
+/// The Settings shell's surfacing branches and one-line wiring
 /// decisions (#678 turn 9), pinned by needles on the USE sites
 /// — the Monitors lesson, three times paid for: a surfacing
 /// gate ends in an `if` inside a `body`, and every other guard
@@ -13,12 +13,12 @@ import Testing
 /// the branch TOGETHER with what it draws or decides.
 ///
 /// Stated limit: these are existence pins, not behavior — the
-/// behavior halves live in `HomeCardOrderTests`,
+/// behavior halves live in `SettingsSidebarOrderTests`,
 /// and `HomeCardContentTests`.
 /// What only these can see is a branch or a wiring line being
 /// deleted whole with the suite green
 /// (`ZOrderSequenceWiringTests` is the precedent).
-@Suite("Home surfacing branches")
+@Suite("Shell surfacing branches")
 struct HomeSurfacingTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath

@@ -150,12 +150,21 @@ struct GetSettingsCommandTests {
     func spawnMapReadsTheTable() {
         let core = core()
         // Two passes, so a constant in the map matches one at most.
-        for value: SpawnPlacement in [.beforeFocused, .afterFocused] {
+        // A create stages the map (#4017), so each pass creates one.
+        for (index, value) in [SpawnPlacement.beforeFocused, .afterFocused]
+            .enumerated()
+        {
             for (_, path) in TilingSettings.spawnPlacementPaths {
                 core.tiler.settings[keyPath: path] = value
             }
             core.handle(
-                .windowDestroyed(WindowID(999_999), wasMinimized: false)
+                .windowCreated(
+                    ManagedWindow(
+                        id: WindowID(UInt32(999_990 + index)),
+                        pid: 900_990,
+                        appName: "Probe"
+                    )
+                )
             )
             let modes: [LayoutMode] = [
                 .bsp, .stack, .scrolling, .grid, .monocle,

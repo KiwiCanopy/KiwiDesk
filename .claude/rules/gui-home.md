@@ -11,53 +11,65 @@ paths:
   - "Sources/KiwiDesk/NewScreenSetup/**"
 ---
 
-# GUI: Home, the save pill and a diff row's ↺
+# GUI: the shell, the save pill and a diff row's ↺
 
 Part of [gui.md](gui.md), which holds the
 family's shared rules and its index.
 
-## Home, the shell (#678 turn 9)
+## The shell (#678 turn 9, #4152)
 
-Home (a card grid; `model.destination == nil`) is the only
-navigator — there is no sidebar. The conventions a shell change
-must keep:
+Advanced's navigator is the sidebar (`SettingsSidebar`, an icon
+rail in a narrow window), and a page is always shown — there is
+no Home and no back chip (`docs/design-decisions.md` ▸ *The
+sidebar is the navigator, and a page is always shown*). The
+conventions a shell change must keep:
 
 - **One offer predicate.** Whether a destination is offered —
   the #18 stored-profile axis — is answered by
-  `SettingsDestination.isReachable`, which the grid (through
-  `HomeCardOrder.offered`), the `settingsNavigate` guard, search
-  and the reveal all consult; a hand-negated copy is the drift
-  #18's one-predicate rule exists to prevent
-  (`HomeCardOrderTests`, `HomeSurfacingTests`). Gate no
+  `SettingsDestination.isReachable`, which the sidebar (through
+  `SettingsSidebarOrder.offered`), the fallback landing
+  (`SettingsSidebarOrder.landing`), the `settingsNavigate`
+  guard, search and the reveal all consult; a hand-negated copy
+  is the drift #18's one-predicate rule exists to prevent
+  (`SettingsSidebarOrderTests` ▸ `membership`, `landing`;
+  `HomeSurfacingTests`). Gate no
   destination on the screen count: Screens shows on one screen
   too (#2690; `SettingsSearchTests` ▸
-  `screensSearchableOnOneScreen`). The
+  `screensSearchableOnOneScreen`). **A page's row joins its
+  cluster in `SettingsSidebarOrder.groups`**, never a row drawn
+  beside that list (`SettingsSidebarOrderTests` ▸ `ruledOrder`,
+  `clusters`). **A page the user opens goes through
+  `SettingsModel.navigate(to:)`**, which also shows Advanced and
+  refuses a page the target hides; a page the target stops
+  offering moves through `settleLanding()`, and nothing else in
+  `Sources/KiwiDesk` writes `destination`, a binding included
+  (`SettingsDestinationWriterTests`). The
   search panel shows NOTHING before
   a query (#1470): the field takes the window's arrival focus,
-  so any row drawn before one pops over Home on every open
+  so any row drawn before one pops over the page on every open
   (#1468), and `results("")` stays empty so a bare Return
   cannot navigate somewhere unnamed (`SettingsSearchTests` ▸
   `emptyQuery`; `HomeSurfacingTests` needles the query-only
   panel). A "recent destinations" list under the field is a
   second navigator.
-- **A card is an answer**: subtitles derive from the draft
-  (`HomeCardContentTests` holds the derivations), save AI's,
-  which is fixed because KiwiDesk cannot read an AI app's state
-  (`docs/design-decisions.md` ▸ The AI page sets an AI app up
-  and never reports on it), and Shortcuts', which names its
-  page's segments from `ShortcutsSegment`'s titles while its
-  conflicts take the shout (#3184). Previews
-  come only from renderers that already ask the real data, and
-  only the Shortcuts conflict may shout — glyph + text, never
-  hue alone. A profile card's picture rides the desktop plate
-  (#786), drawn from the draft through the `schematicPalette`
+- **A page's summary is an answer**: the header's
+  `PageSummaryLine` draws its line from the draft through
+  `HomeCardContent` (`HomeCardContentTests` holds the
+  derivations), save AI's, which is fixed because KiwiDesk
+  cannot read an AI app's state (`docs/design-decisions.md` ▸
+  The AI page sets an AI app up and never reports on it), and
+  Shortcuts', which names its page's segments from
+  `ShortcutsSegment`'s titles while its conflicts take the shout
+  (#3184, `HomeCardConflictShoutTests`). Only the Shortcuts
+  conflict may shout — glyph + text, never hue alone.
+- **A desk picture takes its plate through `deskPlate` /
+  `platePaint`, the picture's one palette writer, and never
+  names `SettingsTheme.previewPlate` itself**
+  (`PlateGroundWiringTests`): it rides the desktop plate (#786),
+  drawn from the draft through the `schematicPalette`
   environment — never an init parameter — on the plate its
-  appearance picks (#2859, #3041), except Home's cards, whose plate
-  is dark in both modes (#3040): **a desk picture takes its plate through
-  `deskPlate` / `platePaint`, the picture's one palette
-  writer, and never names `SettingsTheme.previewPlate` itself**
-  (`PlateGroundWiringTests`). **A picture reads the paint's
-  values, never branches on its ground or picks its own
+  appearance picks (#2859, #3041). **A picture reads the
+  paint's values, never branches on its ground or picks its own
   fallback**: a plate view with no writer reads
   `SchematicPalette.unresolved`, and a value the light plate
   needs is an accessor on the paint. Every desk picture takes
@@ -67,8 +79,7 @@ must keep:
   `LookPicture.isLight` for a wallpaper (#3925), else
   `LookPattern.isLight` (#3927); the look picker's caption takes its
   ink and its shade from `LookCaptionShade`, and no drawing carries a
-  shade of its own (#3976); and only Home's cards
-  keep the dark plate (`PlateGroundWiringTests` ▸ `oneDarkHost`).
+  shade of its own (#3976).
   **No view forces an appearance where the plate paint could read it** — a
   `colorScheme` write, `preferredColorScheme`, an AppKit
   appearance set; a file in the Settings trees that must joins
@@ -76,13 +87,10 @@ must keep:
   register with its reason (#2871). On the dark
   plate the fold floors against it; on the light one a failing
   ring darkens (`lightRingHex`, #3041) and bars keep the look's own
-  colours, with no ink floor. The two
-  card heights derive from the group partition.
-  `HomeCardChromeTests` pins the heights pair, the plate's
-  shape, silence and group parity and the stroke-above-clip
-  order; `HomeCardPaletteWiringTests` the per-struct palette
-  consults, the floor and the shared border-width remap;
-  `PlateGroundTests` the ring over the bundled looks.
+  colours, with no ink floor. `HomeCardPaletteWiringTests` pins
+  the per-struct palette consults, the floor and the shared
+  border-width remap; `PlateGroundTests` the ring over the
+  bundled looks.
 - **A per-row surface explains; an aggregate surface counts only
   what the user should act on (#1094, live-read #1105).** A ⚠️
   on one row and a ring on one key show everything
@@ -198,8 +206,8 @@ must keep:
   from the settings count — a per-instance family made the
   two disagree on sight (owner 2026-08-10).
 - **A durable marking and a transient pointer state never
-  share a property** (#1173). Hover shipped on the Home card's
-  border, where the #760 marking then lived, so the two
+  share a property** (#1173). Hover shipped on a card's border,
+  where the #760 marking then lived, so the two
   differed only in strength — and pointing at a marked card
   OVERWROTE the channel carrying its marking, which no
   strength ceiling can fix. Separate them by what they ANSWER,

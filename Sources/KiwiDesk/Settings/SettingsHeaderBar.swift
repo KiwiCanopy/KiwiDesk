@@ -1,23 +1,18 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// Unified settings header bar for Home and area screens (#678).
+/// The page header (#4152 ▸ Ruling 4): the page's title and its
+/// live summary, the profile chip and the Simple | Advanced switch;
+/// on Simple, Simple's own title row.
 struct SettingsHeaderBar: View {
     @ObservedObject var model: SettingsModel
-    @State private var searchExpanded = false
-    @Environment(\.settingsWidth) private var width
 
-    private var destination: SettingsDestination? {
+    private var destination: SettingsDestination {
         model.destination
     }
 
     private var showsProfileContext: Bool {
-        destination?.showsProfileContext ?? true
-    }
-
-    /// Whether area title yields space to expanded search bar.
-    private var titleYields: Bool {
-        width.collapsesChrome && searchExpanded
+        model.showsSimple || destination.showsProfileContext
     }
 
     @ViewBuilder var body: some View {
@@ -56,12 +51,6 @@ struct SettingsHeaderBar: View {
         .padding(.bottom, 18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(SettingsTheme.headerGround)
-        .onChange(of: destination) { _, _ in
-            searchExpanded = false
-        }
-        .onChange(of: width) { _, now in
-            if !now.collapsesChrome { searchExpanded = false }
-        }
     }
 
     @ViewBuilder private var titleRow: some View {
@@ -73,35 +62,19 @@ struct SettingsHeaderBar: View {
     }
 
     private var advancedTitleRow: some View {
-        HStack(spacing: 12) {
-            if let destination {
-                backChip
-                if !titleYields {
-                    Text(destination.title)
-                        .font(.title2.weight(.bold))
-                        .foregroundStyle(SettingsTheme.ink)
-                        .lineLimit(1)
-                        .accessibilityAddTraits(.isHeader)
-                        .layoutPriority(2)
-                }
-            } else if !titleYields {
-                identity
-                    .layoutPriority(2)
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(destination.title)
+                    .font(.system(size: 22, weight: .bold))
+                    .foregroundStyle(SettingsTheme.ink)
+                    .lineLimit(1)
+                    .accessibilityAddTraits(.isHeader)
+                PageSummaryLine(model: model, destination: destination)
             }
-            HeaderSearch(
-                expanded: $searchExpanded,
-                context: searchContext,
-                value: { [weak model] key in
-                    model?.searchValue(for: key)
-                },
-                reveal: { model.nav.pendingReveal = $0 }
-            )
-            .id(destination)
-            if showsProfileContext {
-                // Whole while the search field can give, then the first
-                // to shorten; an opened search shares the row (#4094).
+            .layoutPriority(1)
+            Spacer(minLength: 12)
+            if destination.showsProfileContext {
                 profileChip
-                    .layoutPriority(titleYields ? 0 : 1)
             }
             // Every page is Advanced's, so it carries the switch too
             // (#2737 ruling 1); the Lua editor is neither root.
@@ -109,46 +82,6 @@ struct SettingsHeaderBar: View {
                 SettingsRootSwitch(model: model)
             }
         }
-        .padding(.leading, SettingsHeaderBar.trafficLightInset)
-        // The search panel's room ends at this row's trailing edge.
-        .coordinateSpace(.named(SearchPanelRoom.headerSpace))
-    }
-
-    /// "← Home" navigation back button.
-    private var backChip: some View {
-        Button {
-            model.destination = nil
-        } label: {
-            HStack(spacing: 5) {
-                Image(systemName: "chevron.backward")
-                    .font(.system(size: 11, weight: .semibold))
-                if let mark = BrandAssets.appMark {
-                    Image(nsImage: mark)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 22, height: 22)
-                }
-                // Shed with the chrome; never wrapped, or a squeezed
-                // row stacks it a letter per line.
-                if !width.collapsesChrome {
-                    Text(L("home.back", "Home"))
-                        .font(.callout)
-                        .fixedSize()
-                }
-            }
-            .foregroundStyle(SettingsTheme.ink)
-            .padding(.horizontal, ChipMetrics.padH)
-            .padding(.vertical, ChipMetrics.padV)
-            // A button chip: it lifts under the pointer (#2377).
-            .hoverHighlight(
-                cornerRadius: SettingsTheme.chipRadius,
-                padding: 0
-            )
-            .contentShape(ChipMetrics.shape)
-        }
-        .buttonStyle(.plain)
-        .keyboardShortcut("[", modifiers: .command)
-        .accessibilityLabel(L("home.back", "Home"))
     }
 
     /// Profile edit target dropdown chip (#18, #1393), the whole

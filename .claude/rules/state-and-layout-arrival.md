@@ -11,6 +11,7 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+AreaAtPoint.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+LaunchFollow.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Events.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+ArrivalStage.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+PreFold.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+GuiAdopt.swift"
   - "Sources/KiwiDeskCore/Models/WindowModel.swift"

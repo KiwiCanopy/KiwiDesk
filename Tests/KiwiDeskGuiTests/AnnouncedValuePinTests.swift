@@ -121,7 +121,10 @@ import Testing
         "KiwiVisionLensPage.swift": 1,
         // A lineup card group's screen count (#3821).
         "LineupsCard.swift": 1,
-        "HomeScreen.swift": 1,
+        // The support strip's heading at General's foot, and the
+        // sidebar's group titles (#4152).
+        "HomeSupportStrip.swift": 1,
+        "SettingsSidebar.swift": 1,
         // The key panel's Shortcuts section titles (#1292, #2246),
         // one heading level since the bands went.
         "ShortcutsSheetView.swift": 1,

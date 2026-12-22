@@ -53,7 +53,7 @@ extension KiwiCore {
         }
         var taken = declared.union(state.workspaces.allSpaces.map(\.id))
             .union(snapshot.spaces.map { SpaceID($0.id) })
-            .union(state.rememberedSpaces.values.map(\.space))
+            .union(returningSpaces)
         if let active = snapshot.activeSpace { taken.insert(SpaceID(active)) }
         let names = Self.orderedHeldNames(
             walked.map(\.id),

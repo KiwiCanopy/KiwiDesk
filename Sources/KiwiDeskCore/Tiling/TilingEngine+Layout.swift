@@ -3,6 +3,12 @@ import CoreGraphics
 
 // MARK: - Layout inputs & per-display placement
 
+/// One Space's layout input: the Space as it is placed, its tiled
+/// members and the context its layout reads (#4017).
+typealias LayoutInput = (
+    space: Space, tiled: [WindowID], context: LayoutContext
+)
+
 extension TilingEngine {
     /// The FOCUSED display's active-space layout inputs, the one
     /// source the focused-space consumers (`persistScrollRest`,
@@ -11,7 +17,7 @@ extension TilingEngine {
     /// else the main screen. `nil` without an active space or a screen.
     func layoutInput(
         state: StateCoordinator
-    ) -> (space: Space, tiled: [WindowID], context: LayoutContext)? {
+    ) -> LayoutInput? {
         guard
             let spaceID = state.workspaces.activeSpace,
             let space = state.workspaces[spaceID],
@@ -25,17 +31,20 @@ extension TilingEngine {
     /// per-display retile loop. Pure over the passed screen, so a
     /// secondary display's space lays out against its own bounds.
     /// `settings` is a what-if read's (the look picker's card,
-    /// #3719); nil reads the live ones.
+    /// #3719); nil reads the live ones. `mode` is a what-if read's
+    /// too (the Track capacity, #4017); nil lays the Space out as
+    /// it is placed.
     func layoutInput(
         state: StateCoordinator,
         space: Space,
         screen: NSScreen,
-        settings: TilingSettings? = nil
-    ) -> (space: Space, tiled: [WindowID], context: LayoutContext) {
+        settings: TilingSettings? = nil,
+        mode: LayoutMode? = nil
+    ) -> LayoutInput {
         let settings = settings ?? self.settings
         // A Space with tiling off lays out as Floating (#3008).
         var space = space
-        space.mode = state.placementMode(of: space)
+        space.mode = mode ?? state.placementMode(of: space)
         // The shelf's reservation (#293, #1517) comes off the
         // visible frame before any layout sees its bounds.
         // Parking stays physical (#3517 ruling 6): `visible` is the
@@ -98,47 +107,6 @@ extension TilingEngine {
         }
         if follows { context.gaps = .none }
         return (space, tiled, context)
-    }
-
-    /// The fill-then-spill capacity (#437) of every track-mode
-    /// space, keyed by id: how many windows its focused track
-    /// holds before a spawn spills into a new track. It is
-    /// geometry-derived (the space's display, `min_window_size`,
-    /// inner gap, axis), so it lives here and is mirrored into the
-    /// pure `StateCoordinator` before each event — spawn then reads
-    /// a plain Int and no geometry leaks into the state core. Empty
-    /// (skipped) when no space is in track mode, the common case.
-    func trackCapacities(
-        state: StateCoordinator
-    ) -> [SpaceID: Int] {
-        var caps: [SpaceID: Int] = [:]
-        for space in state.workspaces.allSpaces
-        where space.mode == .track {
-            caps[space.id] = trackCapacity(for: space, state: state)
-        }
-        return caps
-    }
-
-    /// One space's fill-then-spill capacity, laid out on its own
-    /// display (multi-monitor), for the spawn mirror and the
-    /// track-entry seed (#437). Works before the mode flips — it
-    /// reads only the usable area, min size, gap, and resolved
-    /// axis, none of which depend on the current partition.
-    func trackCapacity(
-        for space: Space,
-        state: StateCoordinator
-    ) -> Int {
-        // No display → unbounded: never spill, join and pile.
-        guard let screen = Self.screen(for: space.id, in: state)
-        else { return .max }
-        let context = settings.context(
-            bounds: layoutBounds(on: screen, for: space),
-            space: space,
-            sticky: [],
-            session: sessionRatios(space.id),
-            stackFlip: stackFlip(space.id)
-        )
-        return TrackLayout.trackCapacity(for: context)
     }
 
     /// The `NSScreen` a space lays out on: its assigned display's
@@ -209,13 +177,7 @@ extension TilingEngine {
         latestWins: Bool = false
     ) -> Bool {
         applier.sizeLedRuns[id] = run
-        // Every engine frame retires the open size ask (#1694);
-        // the layout loop re-opens one with `recordAsk` right
-        // after its own `applyFrame`, so only a LAYOUT frame is
-        // ever asked.
-        boundLearner.supersedeAsk(id)
-        placements.stamp(id, target: target)
-        motionGate.frameWritten(id)
+        noteWrite(id, target)
         // Reduce Motion takes the instant set, whose EUI hold the
         // engine's no-animation write lacks (#2187).
         if animated, !animation.reduceMotion(),
@@ -240,7 +202,7 @@ extension TilingEngine {
             applier.sizeLedRuns[id] = run  // cancel ended it
             // A parked corner may lie on a neighbour: no resend on
             // a park or an unpark, so a switch moves each window once.
-            setFrame(
+            writeInstant(
                 id,
                 target,
                 resend: !looksStashed(current) && !looksStashed(target)
@@ -267,9 +229,36 @@ extension TilingEngine {
         resend: Bool = false,
         latestWins: Bool = false
     ) {
-        boundLearner.supersedeAsk(id)  // as `applyFrame`, #1694
-        placements.stamp(id, target: frame)
+        noteWrite(id, frame)
+        writeInstant(
+            id,
+            frame,
+            setSize: setSize,
+            resend: resend,
+            latestWins: latestWins
+        )
+    }
+
+    /// What every engine frame write records, once per write: it
+    /// retires the open size ask — the layout loop re-opens one
+    /// with `recordAsk` after its own `applyFrame`, so only a LAYOUT
+    /// frame is ever asked (#1694) — stamps the placement and tells
+    /// the motion gate.
+    private func noteWrite(_ id: WindowID, _ target: CGRect) {
+        boundLearner.supersedeAsk(id)
+        placements.stamp(id, target: target)
         motionGate.frameWritten(id)
+    }
+
+    /// The instant set alone, for a caller that already noted the
+    /// write.
+    private func writeInstant(
+        _ id: WindowID,
+        _ frame: CGRect,
+        setSize: Bool = true,
+        resend: Bool = false,
+        latestWins: Bool = false
+    ) {
         applier.applyInstant(
             id,
             frame,
