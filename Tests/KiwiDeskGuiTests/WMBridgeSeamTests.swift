@@ -2,7 +2,7 @@ import Foundation
 import Testing
 
 /// Every call into SkyLight's window-management bridge goes
-/// through `WMBridge` (os-private-apis.md): the class-name
+/// through `WMBridge` (os-private-apis-bridge.md): the class-name
 /// prefix `SLSBridged` and the dispatch selector
 /// `performWithWMBridgeDelegate` are each spelled ONCE, in the
 /// wrapper's core file, and nowhere else in either source tree.

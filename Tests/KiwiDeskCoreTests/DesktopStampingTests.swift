@@ -5,7 +5,7 @@ import Testing
 
 /// What the stamping pass writes, and what it refuses (#1147).
 /// Reaches the bridge only through `classResolverOverride`
-/// (os-private-apis.md) and the topology only through its core's
+/// (os-private-apis-bridge.md) and the topology only through its core's
 /// pins, so nothing here touches the host's WindowServer.
 /// `.serialized`: the bridge resolver is process-global.
 ///

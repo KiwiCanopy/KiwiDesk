@@ -94,7 +94,7 @@ extension KiwiCore {
     /// its owed focus files it into `target` wherever it lands
     /// (#2770). An UNFILED entry — no remembered Space at all — is
     /// skipped, since its arrival would take its app rule. Performed
-    /// is not applied (os-private-apis.md): the arrival, or the
+    /// is not applied (os-private-apis-bridge.md): the arrival, or the
     /// reap's reconcile, is the verification. Returns the windows
     /// whose move was dispatched, or nil where the bridge refused.
     func hopAwayWindows(

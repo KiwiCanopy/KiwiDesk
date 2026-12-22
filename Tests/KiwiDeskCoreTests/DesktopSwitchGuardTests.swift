@@ -109,7 +109,7 @@ struct DesktopSwitchGuardTests {
             {
                 // Capability absent: the class does not resolve,
                 // so the dispatch answers false and the verb
-                // refuses (os-private-apis.md's nil ⇒ absent).
+                // refuses (os-private-apis-bridge.md's nil ⇒ absent).
                 return nil
             }
             if !hiding, name == "HideSpacesOperation" {

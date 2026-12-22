@@ -31,7 +31,7 @@ extension SkyLight {
 
     /// EVERY Space hosting `target` — several for an all-Desktops
     /// window (#1410). Nil when the read cannot be made, empty
-    /// for a window hosted nowhere (closed, os-private-apis.md).
+    /// for a window hosted nowhere (closed, os-private-apis-desktop-reads.md).
     static func windowSpaces(
         _ target: CGWindowID,
         connection: ConnectionID

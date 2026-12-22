@@ -118,7 +118,7 @@ these:
   `BorderOrderCensusTests`' `allowed` map; a front-order ring's
   level read is a second one (`levelOf`). The order is AppKit's
   because WindowServer applies no SkyLight order to an AppKit
-  panel ([os-private-apis.md](os-private-apis.md), #1962) — that
+  panel ([os-private-apis-windowserver.md](os-private-apis-windowserver.md), #1962) — that
   it MOVES the ring is `BorderStackingTests` ▸
   `reorderMovesTheRing`, which reads the stack back. This orders
   the AppKit panel and draws nothing: the `.transient` section

@@ -13,7 +13,7 @@ struct RuleFileShapeTests {
     /// entry, and nothing joins: a file that outgrows the ceiling is
     /// split instead.
     private static let notSplitYet: Set<String> = [
-        "localization.md", "os-private-apis.md", "tests.md",
+        "localization.md", "tests.md",
     ]
 
     /// The files that open with a contents list (#4021); a split

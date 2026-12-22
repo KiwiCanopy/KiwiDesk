@@ -127,7 +127,7 @@ struct DesktopCensusSeamTests {
 
     /// Every reach of the per-window symbol stays on its ruled sites,
     /// by call or by reference (#1410, #2968); the doors are
-    /// os-private-apis.md's.
+    /// os-private-apis-desktop-reads.md's.
     @Test("the raw per-window Space read has its ruled callers")
     func rawWindowSpaceReadHasRuledCallers() throws {
         let list = try SourceScan.identifierSites(

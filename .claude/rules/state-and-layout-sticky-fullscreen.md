@@ -48,7 +48,7 @@ family's shared rules and its index.
   the current Desktop of the screen it RENDERS on — from the switch
   handler's one snapshot, and again from the settle as the net — because
   the bridge MOVE is the one membership write macOS applies cross-app
-  ([os-private-apis.md](os-private-apis.md) owns why the ADD is not
+  ([os-private-apis-bridge.md](os-private-apis-bridge.md) owns why the ADD is not
   one). Keep the carry ledgerless: where the WindowServer shows the
   window IS the state, so a pass must stay idempotent for the settle to
   repeat, quit owes no undo, and a change that adds a membership record
