@@ -11,9 +11,6 @@ struct SettingsView: View {
     /// Scroll and flash task for pending reveal, held so a second
     /// search click supersedes the first instead of overlapping.
     @State var revealTask: Task<Void, Never>?
-    /// Whether the user opened the preview card this mount; false
-    /// offers "Show preview" (#1854, `DetailPanelTests`).
-    @State var previewShown = false
     /// The first-run banner, read once per mount (#1019).
     @State var firstRunVisible = false
     /// Arrival destination: the pane the raise below focuses, and
@@ -23,40 +20,24 @@ struct SettingsView: View {
     @Environment(\.accessibilityReduceMotion)
     var reduceMotion
 
-    /// Whether current destination supports detail panel.
-    var panelOffered: Bool {
-        // Simple draws each Space as its own preview (#2777).
-        !model.showsSimple
-            && SettingsDetailPanelOffer.offers(model.destination)
-            && !model.editingLua
-    }
-
     /// Which branch the content shows.
     var shellBranch: ShellMotion.Branch {
         model.showsSimple ? .simple : .advanced
     }
 
     var body: some View {
-        // The ONE measurement: every responsive verdict below
-        // derives from the class this hands down, so no site
-        // compares a width of its own (17a).
+        // The ONE measurement: the rail is the only thing the
+        // window's width decides (#4152 ▸ Ruling 6).
         GeometryReader { geo in
-            let window = geo.size.width
-            let width = SettingsWidthClass.of(
-                column: SettingsWidthClass.column(window: window)
+            shell(
+                rail: SettingsShellWidth.drawsRail(
+                    window: geo.size.width
+                )
             )
-            shell(width, rail: SettingsWidthClass.drawsRail(window: window))
-                .environment(\.settingsWidth, width)
-                // Re-docking retires the per-mount answer — a
-                // "not now" must not outlive the band it was given
-                // in (architecture review, 2026-08-11).
-                .onChange(of: width) { _, now in
-                    if now.docksPanel { previewShown = false }
-                }
         }
         .frame(
-            minWidth: SettingsWidthClass.minimum,
-            minHeight: SettingsWidthClass.minimumHeight
+            minWidth: SettingsShellWidth.minimum,
+            minHeight: SettingsShellWidth.minimumHeight
         )
         // Set ONCE at the root so no control can opt out (owner
         // ruled full kiwi, 2026-08-04); above the `editingLua`
@@ -110,16 +91,9 @@ struct SettingsView: View {
             apply(request)
         }
         .onAppear { apply(model.nav.pendingReveal) }
-        .onChange(of: model.destination) { _, _ in
-            previewShown = false
-        }
         // Bars reopens on All screens (#3612).
         .onChange(of: model.destination) { old, _ in
             if old == .bars { model.nav.barsScope = nil }
-        }
-        // The card is per mount, and a root switch is a navigation.
-        .onChange(of: model.showsSimple) { _, _ in
-            previewShown = false
         }
         // The Mac Checklist's one read (#1365), at the shell so
         // the Home card and the section count the same snapshot:
@@ -154,43 +128,37 @@ struct SettingsView: View {
         .environment(\.kiwiDeskReduceMotion, reduceMotion)
     }
 
-    @ViewBuilder private func shell(
-        _ width: SettingsWidthClass,
-        rail: Bool
-    ) -> some View {
+    @ViewBuilder private func shell(rail: Bool) -> some View {
         if model.editingLua {
-            chrome(width) { LuaEditorTab(model: model) }
+            chrome { LuaEditorTab(model: model) }
         } else {
-            structuredShell(width, rail: rail)
+            structuredShell(rail: rail)
         }
     }
 
     /// Advanced's sidebar beside the page column (header, page,
     /// save surface), or Simple across the window (#297, #4152).
-    private func structuredShell(
-        _ width: SettingsWidthClass,
-        rail: Bool
-    ) -> some View {
+    private func structuredShell(rail: Bool) -> some View {
         HStack(spacing: 0) {
             if !model.showsSimple {
                 SettingsSidebar(model: model, rail: rail)
                     .frame(
                         width: (rail
-                            ? SettingsWidthClass.railSpan
-                            : SettingsWidthClass.sidebarSpan)
-                            - 2 * SettingsWidthClass.sidebarInset
+                            ? SettingsShellWidth.railSpan
+                            : SettingsShellWidth.sidebarSpan)
+                            - 2 * SettingsShellWidth.sidebarInset
                     )
-                    .padding(SettingsWidthClass.sidebarInset)
+                    .padding(SettingsShellWidth.sidebarInset)
                     .zIndex(1)
                     .transition(sidebarTransition)
             }
-            chrome(width) {
+            chrome {
                 Group {
                     if model.showsSimple {
                         SimpleScreen(model: model)
                             .transition(simpleTransition)
                     } else {
-                        detailPane(width)
+                        detailPane
                             .transition(pageTransition)
                     }
                 }

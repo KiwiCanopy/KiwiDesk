@@ -26,7 +26,8 @@ struct ProfileRowNameRoomTests {
 
     private func points(_ width: RowWidth) -> CGFloat {
         switch width {
-        case .narrowest: SettingsWidthClass.minimum - Self.insets - 16
+        case .narrowest:
+            SettingsShellWidth.narrowestColumn - Self.insets - 16
         case .widest: SettingsTheme.contentMaxWidth - Self.insets
         }
     }

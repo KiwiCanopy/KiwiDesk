@@ -11,10 +11,11 @@ struct HomeSupportStrip: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            VStack(alignment: .leading, spacing: 10) {
-                HomeGroupHeading(
-                    L("home.support.heading", "Community & Support")
-                )
+            // Titled like a card, with no plate (#4152 ▸ 2b).
+            SettingsSection(
+                L("home.support.heading", "Community & Support"),
+                plated: false
+            ) {
                 // Three even columns, stacked once they do not fit
                 // (#2777 ruling 13).
                 ViewThatFits(in: .horizontal) {
@@ -185,29 +186,5 @@ extension EnvironmentValues {
     var openAbout: @MainActor () -> Void {
         get { self[OpenAboutKey.self] }
         set { self[OpenAboutKey.self] = newValue }
-    }
-}
-
-/// The strip's group heading: small monospaced capitals.
-struct HomeGroupHeading: View {
-    let title: String
-
-    init(_ title: String) {
-        self.title = title
-    }
-
-    var body: some View {
-        Text(title)
-            .font(
-                .system(
-                    size: 10,
-                    weight: .semibold,
-                    design: .monospaced
-                )
-            )
-            .tracking(1.3)
-            .foregroundStyle(SettingsTheme.groupHeading)
-            .textCase(.uppercase)
-            .accessibilityAddTraits(.isHeader)
     }
 }

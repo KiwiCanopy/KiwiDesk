@@ -99,43 +99,40 @@ restated `20...80` satisfies on the day it is written.
   and it reads broken instead of forthcoming (the site's App Store
   badge, removed rather than greyed — permanently, the store being
   out of scope; see `docs/design-decisions.md`).
-- **The live preview leads** its editor — in areas WITHOUT a
-  detail panel. An area in `SettingsDetailPanelOffer.offering`
-  watches its draft in the panel column instead, and its cards
-  carry no duplicate preview (`DetailPanelTests` holds the
-  migration and the offer set; the argument is in
-  `docs/design-decisions.md` ▸ two columns).
-- **That panel is the section's SIBLING, so it reads NOTHING
-  from an environment the section applies** — a selection the
-  section owns reaches it on `nav`, and live machine state is
-  read at the panel itself, once per panel render.** The two columns are mounted
-  beside each other, so `.environment(…)` written inside a
-  section's own body is invisible one column over: the keyboard
-  board drew every layer at once for as long as it shipped
-  because the panel could not see `\.keybindingLayerName`
-  (#1127). Give the selection one coalesced reading on
-  `SettingsNavigation` and have both columns take it — a reader
-  spelling the landing itself is how the `layoutModeTab` pair
-  came to answer two different defaults.
-  Which answer a value takes is decided by what it IS: a
-  selection is navigation state and parks on `nav`; a live
-  preference read would go stale parked there, so it is taken
-  fresh (#798 — the second instance, where the environment
+- **The live preview leads** its editor. The detail panel and
+  its floating card retired with nothing in their place (#4152 ▸
+  Ruling 5, 2b), so a page that shows a picture puts one of at
+  most 96 pt at the head of its card; the old panel previews stay
+  compiled and unmounted until their page's lane of #4152 adopts
+  or deletes each, and a lane that adopts one mounts it in the
+  page's own column, never in a second one beside it.
+- **A preview a section's selection steers reads that selection
+  on `nav`, and machine state at the preview, once per render** —
+  never from an environment the section applies, which a view
+  outside the section's subtree cannot see: the keyboard board
+  drew every layer at once for as long as it shipped because the
+  panel could not see `\.keybindingLayerName` (#1127). Give the
+  selection one coalesced reading on `SettingsNavigation` and
+  have every reader take it — a reader spelling the landing
+  itself is how the `layoutModeTab` pair came to answer two
+  different defaults. Which answer a value takes is decided by
+  what it IS: a selection is navigation state and parks on `nav`;
+  a live preference read would go stale parked there, so it is
+  taken fresh (#798 — the second instance, where the environment
   would have answered the EMPTY default and narrated a dormant
   chord as dead). A per-render read is not the N+1 #1105 bans:
-  that rule forbids one read per ROW, and the panel is one
+  that rule forbids one read per ROW, and a preview is one
   surface. `KeyboardLayerWiringTests` guards the selection half
   and `KeyboardHoverWiringTests` the live-read half, both keyed
-  on the use sites; a third panel taking a section-owned value
-  joins whichever it is.
+  on the keyboard preview's use sites; a further preview taking
+  a section-owned value joins whichever it is.
 - **A picture whose object is NOT the draft goes in a sheet, and
   writes nothing** (#859). Choose the container by whose object the
-  picture is — draft → the panel, anything the user is not editing
-  → a sheet off the thing that names it, save that a page with no
-  draft whose rows write at once takes the panel for its own live
-  values (KiwiVision's Focused window chip, #2103 — a lens's chip
-  is a draft like any other; `DetailPanelTests` holds the offer
-  set) — and keep the sheet
+  picture is — draft → the page's own preview, anything the user
+  is not editing → a sheet off the thing that names it, save that
+  a page with no draft whose rows write at once previews its own
+  live values (KiwiVision's Focused window chip, #2103 — a lens's
+  chip is a draft like any other) — and keep the sheet
   read-only, a sheet that grows a commit being a dialog wearing
   the wrong chrome — save Compare and Copy, whose two Keeps run
   through the closures its row hands it (#2324 ruling 14), and
@@ -280,7 +277,7 @@ restated `20...80` satisfies on the day it is written.
   is COMPARED stays at rest** (#1750). Only a host in
   `LayoutStoryWiringTests`' `hosts` map mounts
   `LayoutStoryThumbnail`, and a new host joins that map with its
-  reason — the Layouts chooser and its detail panel stay off
+  reason — the Layouts chooser and its live preview stay off
   it, since they restage as feedback on a changing draft. A
   story's phase and pace reach a schematic from the player
   alone: no other `LayoutSchematicView(` call

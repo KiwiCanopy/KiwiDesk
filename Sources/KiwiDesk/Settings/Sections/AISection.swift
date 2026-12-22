@@ -3,8 +3,8 @@ import SwiftUI
 
 /// The AI page (#1685 ▸ Ruling 6a): connect the user's own AI app
 /// to `kiwidesk mcp`, what it can do, and ready-made prompts to
-/// start from. Single column, no draft (`SettingsDetailPanelOffer`);
-/// no status of any AI app, which KiwiDesk cannot read.
+/// start from. No draft, and no status of any AI app, which
+/// KiwiDesk cannot read.
 struct AISection: View {
     @EnvironmentObject private var localization: LocalizationManager
 

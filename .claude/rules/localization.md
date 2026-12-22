@@ -128,7 +128,7 @@ census-labelled key away from its owning row (diff rows, the
 search index) routes through `SettingsCensusLabel`**, which
 loads the manifest as its English fallback — never a second
 `LocaleCatalog.load("en")` of its own, or two cached English
-copies drift. `DetailPanelTests` pins the caller set; the
+copies drift. `CensusLabelReaderTests` pins the caller set; the
 amendment is stated on `LocaleCatalog.load` and argued in
 `docs/design-decisions.md`, and it changes nothing about
 authoring: English still lives at the call sites, and a view

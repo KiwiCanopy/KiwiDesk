@@ -56,7 +56,6 @@ struct DependentWellAxisTests {
             view
             .frame(width: 640, alignment: .topLeading)
             .coordinateSpace(name: "host")
-            .environment(\.settingsWidth, .wide)
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 640, height: 400),
             styleMask: [.titled],

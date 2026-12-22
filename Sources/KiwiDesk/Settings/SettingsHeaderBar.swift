@@ -7,7 +7,7 @@ import SwiftUI
 struct SettingsHeaderBar: View {
     @ObservedObject var model: SettingsModel
 
-    private var destination: SettingsDestination {
+    var destination: SettingsDestination {
         model.destination
     }
 
@@ -61,32 +61,4 @@ struct SettingsHeaderBar: View {
         }
     }
 
-    private var advancedTitleRow: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(destination.title)
-                    .font(.system(size: 22, weight: .bold))
-                    .foregroundStyle(SettingsTheme.ink)
-                    .lineLimit(1)
-                    .accessibilityAddTraits(.isHeader)
-                PageSummaryLine(model: model, destination: destination)
-            }
-            .layoutPriority(1)
-            Spacer(minLength: 12)
-            if destination.showsProfileContext {
-                profileChip
-            }
-            // Every page is Advanced's, so it carries the switch too
-            // (#2737 ruling 1); the Lua editor is neither root.
-            if !model.editingLua {
-                SettingsRootSwitch(model: model)
-            }
-        }
-    }
-
-    /// Profile edit target dropdown chip (#18, #1393), the whole
-    /// chip its menu's hit area.
-    private var profileChip: some View {
-        ProfileEditTargetMenu(model: model)
-    }
 }

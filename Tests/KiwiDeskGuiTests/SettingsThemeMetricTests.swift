@@ -51,7 +51,7 @@ struct SettingsThemeMetricTests {
         "hoverShadowDrop": "HoverRise.swift",
         "hoverShadowRoom": "SidewaysStrip.swift",
         "hoverTopRoom": "SidewaysStrip.swift",
-        "panelWidth": "SettingsDetailPanel.swift",
+        "panelWidth": "KeyboardBoard.swift",
         "contentMaxWidth": "SettingsView+Detail.swift",
         "noticeFillOpacity": "WhatsNewTrailBanner.swift",
         "highlightWashOpacity": "UpdateNotesGroups.swift",

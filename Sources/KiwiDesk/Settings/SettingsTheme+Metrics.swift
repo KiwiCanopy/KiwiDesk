@@ -10,8 +10,9 @@ extension SettingsTheme {
     /// Detail panel fixed column width.
     static let panelWidth: CGFloat = 392
 
-    /// Content column maximum width ceiling.
-    static let contentMaxWidth: CGFloat = 980
+    /// The page column's cap, centred in the room beside the sidebar
+    /// (#4152 ▸ Ruling 5).
+    static let contentMaxWidth: CGFloat = 720
 
     /// Section container corner radius.
     static let sectionRadius: CGFloat = 16

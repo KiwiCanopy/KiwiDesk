@@ -2,12 +2,11 @@ import KiwiDeskCore
 import SwiftUI
 
 /// Settings window shell chrome: header, banners, content, and save surface
-/// (#678, 17a).
+/// (#678, #4152).
 extension SettingsView {
 
     /// Shared chrome wrapper for detail and raw config editor.
     @ViewBuilder func chrome(
-        _ width: SettingsWidthClass,
         @ViewBuilder _ content: () -> some View
     ) -> some View {
         VStack(spacing: 0) {
@@ -50,31 +49,11 @@ extension SettingsView {
                 ClickAwayResignsFocus()
                 content()
             }
-            .overlay(alignment: .bottomTrailing) {
-                showPreviewOffer(width)
-            }
-            // Save pill floats over content when undocked (#678, owner ruling
-            // 2026-08-09).
-            // The overlay is EMPTY below the row breakpoint
-            // rather than conditionally applied, so the content
-            // subtree's identity survives the crossing.
+            // The save pill floats over the page at every width
+            // (#678, owner ruling 2026-08-09; #4152).
             .overlay(alignment: .bottom) {
-                if !width.docksSavePill {
-                    SettingsFooter(model: model)
-                        .padding(.bottom, SettingsMetrics.savePillLift)
-                        .offset(
-                            x: -(dockedPanelWidth(width) ?? 0) / 2
-                        )
-                }
-            }
-            // Detached preview overlays above save pill (code review
-            // 2026-08-11).
-            .overlay(alignment: .topTrailing) {
-                detachedPreview(width)
-            }
-            // Docks save pill as sibling footer on narrow width classes (17a).
-            if width.docksSavePill {
-                SettingsFooter(model: model, docked: true)
+                SettingsFooter(model: model)
+                    .padding(.bottom, SettingsMetrics.savePillLift)
             }
         }
         .background(SettingsTheme.page)

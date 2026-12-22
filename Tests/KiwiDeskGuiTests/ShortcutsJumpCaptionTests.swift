@@ -20,7 +20,7 @@ struct ShortcutsJumpCaptionTests {
         #expect(
             bar.contains(
                 "VStack(alignment:.leading,spacing:Self.spacing){"
-                    + "if!width.collapsesChrome{caption}chips}"
+                    + "captionchips}"
             )
         )
         // The caption's font and ink are tunings; a theme ink and

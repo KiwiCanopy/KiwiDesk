@@ -95,20 +95,17 @@ struct SettingsRowShapeTests {
         )
     }
 
-    /// The shape switches LAYOUT rather than swapping
-    /// subtrees, and the label's column goes away entirely
-    /// when it stacks. Both halves matter: an `if` here would
-    /// tear the control down on every reflow (a menu closes, a
-    /// field loses focus mid-drag), and a stacked label still
-    /// framed to 210 pt would put the control under a label
-    /// that no longer reaches it.
+    /// The shape switches LAYOUT rather than swapping subtrees,
+    /// and the label's column goes away when a row stacks by its
+    /// own choice (`alwaysStacks`); no width stacks a row since
+    /// #4152.
     @Test("the shape swaps the layout, not the subtree")
     func shapeSwapsLayout() throws {
         let source = try squashed(
             "Sources/KiwiDesk/Settings/Components/Common/"
                 + "SettingsRowShape.swift"
         )
-        #expect(source.contains("letstacked=width.stacksRows"))
+        #expect(source.contains("letstacked=alwaysStacks"))
         #expect(
             source.contains(
                 "?AnyLayout(VStackLayout(alignment:.leading,"
@@ -212,34 +209,18 @@ struct SettingsRowShapeTests {
     func compactControlsTrail() throws {
         let root = Self.root.appendingPathComponent("Sources/KiwiDesk")
         var found: [String: Int] = [:]
-        var inline: Set<String> = []
         for file in try SourceScan.censusSources(under: root) {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
             .filter { !$0.isWhitespace }
             let name = file.lastPathComponent
-            let n =
-                source.occurrences(
-                    of: "SettingsRowShape(controlTrails:true){"
-                )
-                + source.occurrences(
-                    of: "SettingsRowShape(controlTrails:true,staysInline:"
-                )
+            let n = source.occurrences(
+                of: "SettingsRowShape(controlTrails:true){"
+            )
             if n > 0 { found[name] = n }
-            // One row may refuse the stack, and only while it has
-            // no caption (#3178).
-            if source.contains("staysInline:") {
-                inline.insert(name)
-            }
         }
         #expect(found == Self.trailing)
-        #expect(inline == ["SettingsActionRow.swift"])
-        let action = try squashed(
-            "Sources/KiwiDesk/Settings/Components/Common/"
-                + "SettingsActionRow.swift"
-        )
-        #expect(action.contains("staysInline:caption==nil"))
         // The menu row adds no `Spacer` of its own, which is what
         // pinned the menu to the axis before.
         let dropdown = try squashed(

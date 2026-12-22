@@ -18,6 +18,14 @@ extension SettingsModel {
         settingsRoot = .advanced
     }
 
+    /// Opens a page from the sidebar's arrow keys: the page shows at
+    /// once and focus stays in the sidebar, as a source list keeps
+    /// it (#4152 ▸ 2b, sidebar keys).
+    func browse(to destination: SettingsDestination) {
+        navigate(to: destination)
+        nav.navigationMovesFocus = false
+    }
+
     /// Owes Simple its sections' flight when a switch lands on it
     /// (#2777); Advanced's pages swap at once.
     func recordConverge(from old: SettingsRoot) {

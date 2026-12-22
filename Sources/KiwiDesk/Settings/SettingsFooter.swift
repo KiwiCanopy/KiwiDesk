@@ -1,14 +1,12 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// Floating save pill and docked footer bar for pending changes
+/// The floating save pill for pending changes
 /// (#678, #68 §3.12, #82).
 /// Excluded from grey-don't-hide rule (`GreyOutHidingTests`;
 /// Owner 2026-08-09, 2026-08-10).
 struct SettingsFooter: View {
     @ObservedObject var model: SettingsModel
-    /// Renders docked bar when true (17a).
-    var docked = false
     @State var namingNewProfile = false
     @State var newProfileName = ""
     @State var namingProfileCopy = false
@@ -34,7 +32,7 @@ struct SettingsFooter: View {
     var body: some View {
         Group {
             if hasWork {
-                bar
+                pill
                     .transition(
                         .opacity.combined(
                             with: .move(edge: .bottom)
@@ -155,10 +153,6 @@ struct SettingsFooter: View {
         .font(.callout)
     }
 
-    @ViewBuilder private var bar: some View {
-        if docked { dockedBar } else { pill }
-    }
-
     private var pill: some View {
         verbs
             .padding(.leading, 18)
@@ -184,19 +178,6 @@ struct SettingsFooter: View {
                     lineWidth: 1
                 )
             )
-    }
-
-    private var dockedBar: some View {
-        VStack(spacing: 0) {
-            SettingsTheme.planeRing.frame(height: 1)
-            HStack(spacing: 0) {
-                Spacer(minLength: 0)
-                verbs
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-            .background(SettingsTheme.savePill)
-        }
     }
 
     /// On the Starter the prompt names the user's first profile

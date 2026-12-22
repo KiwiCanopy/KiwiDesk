@@ -1,0 +1,40 @@
+import CoreGraphics
+
+/// The Settings window's widths (#4152 ▸ Rulings 5 and 6,
+/// `SettingsShellWidthTests`): its minimum, where the sidebar becomes
+/// its rail, and the page column a window leaves. Nothing sheds by
+/// width: a page lays out at whatever column it gets.
+enum SettingsShellWidth {
+    /// The window's hard minimum, and its height's — one fact with
+    /// two axes, read by the shell and the window alike.
+    static let minimum: CGFloat = 600
+    static let minimumHeight: CGFloat = 480
+
+    /// Below this WINDOW width the sidebar becomes its icon rail.
+    static let railBreakpoint: CGFloat = 760
+    /// What the floating sidebar and the rail take from the window:
+    /// the panel and its 8 pt either side.
+    static let sidebarSpan: CGFloat = 200 + 2 * sidebarInset
+    static let railSpan: CGFloat = 76 + 2 * sidebarInset
+    static let sidebarInset: CGFloat = 8
+
+    /// Whether a window this wide draws the rail.
+    static func drawsRail(window: CGFloat) -> Bool {
+        window < railBreakpoint
+    }
+
+    /// The page column a window this wide draws: the window less the
+    /// sidebar's or the rail's span (Simple draws neither), capped at
+    /// `SettingsTheme.contentMaxWidth`.
+    static func column(window: CGFloat, simple: Bool) -> CGFloat {
+        let span =
+            simple ? 0 : drawsRail(window: window) ? railSpan : sidebarSpan
+        return min(window - span, SettingsTheme.contentMaxWidth)
+    }
+
+    /// The narrowest page column Advanced draws, at the minimum
+    /// window beside the rail: what every fit check measures at.
+    static var narrowestColumn: CGFloat {
+        column(window: minimum, simple: false)
+    }
+}

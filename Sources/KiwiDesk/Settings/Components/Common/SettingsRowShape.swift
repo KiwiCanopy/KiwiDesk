@@ -1,28 +1,24 @@
 import SwiftUI
 
 /// Layout container switching between inline and stacked row layouts
-/// (`SettingsMetrics.labelColumn`, `SettingsRowShapeTests`, #678 turn 17a).
+/// (`SettingsMetrics.labelColumn`, `SettingsRowShapeTests`, #678,
+/// #4152). A row stacks only by its own choice; no width stacks it.
 ///
-/// Uses `AnyLayout` to preserve view identity and focus across window resize.
+/// Uses `AnyLayout` to keep view identity across the two arrangements.
 struct SettingsRowShape<Label: View, Control: View>: View {
-    @Environment(\.settingsWidth) private var width
     @Environment(\.settingsLabelColumn) private var labelColumn
     /// A compact control — a menu, a stepper, an action row's
     /// buttons — trails at its natural width and the label takes
     /// the free width, instead of the shared label column (#2439).
     var controlTrails = false
-    /// Keeps label and control side by side at every band: an
-    /// action row with no caption is one short line (#3178).
-    var staysInline = false
-    /// Stacks the control under its label at every band: a strip too
-    /// wide to share a row with the label column (#3254). Never with
-    /// `staysInline`, which it would override.
+    /// Stacks the control under its label: a strip too wide to
+    /// share a row with the label column (#3254).
     var alwaysStacks = false
     @ViewBuilder let label: Label
     @ViewBuilder let control: Control
 
     var body: some View {
-        let stacked = width.stacksRows && !staysInline || alwaysStacks
+        let stacked = alwaysStacks
         let column = stacked || controlTrails ? nil : labelColumn
         let layout =
             stacked

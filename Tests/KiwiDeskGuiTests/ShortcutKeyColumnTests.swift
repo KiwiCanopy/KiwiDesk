@@ -32,7 +32,7 @@ struct ShortcutKeyColumnTests {
     ) async -> [CGFloat] {
         let model = makeTestModel()
         model.nav.shortcutsSegment = segment
-        let width = SettingsWidthClass.minimum
+        let width = SettingsShellWidth.narrowestColumn
         // Tall enough that Mouse & Trackpad fits and Built-in scrolls.
         let height: CGFloat = 2400
         let window = NSWindow(

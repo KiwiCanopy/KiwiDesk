@@ -66,7 +66,7 @@ struct SettingsThemeWiringTests {
         "keyFree": "KeyboardBoard.swift",
         "keyReserved": "KeyboardBoard.swift",
         "keyConflict": "KeyboardBoard.swift",
-        "hairline": "SettingsDetailPanel.swift",
+        "hairline": "SettingsSidebar.swift",
         "hairlineSubtle": "GestureEntry.swift",
         "planeRing": "SettingsFooter.swift",
         "chipRest": "ButtonChipStyle.swift",
@@ -80,7 +80,7 @@ struct SettingsThemeWiringTests {
         "ink": "SettingsHeaderBar.swift",
         "ink2": "SettingsHeaderBar+Status.swift",
         "ink3": "SettingsSearchField.swift",
-        "groupHeading": "HomeSupportStrip.swift",
+        "groupHeading": "SettingsGroupHeading.swift",
         "accent": "SettingsView.swift",
         // Re-pointed at the seal (#1198): the schematic "+"
         // badge was the first consumer, but the seal is the one
@@ -94,7 +94,7 @@ struct SettingsThemeWiringTests {
         "warningInk": "SettingsHeaderBar+Status.swift",
         "danger": "KeyRecorderRejectionRow.swift",
         "highlight": "UpdateNotesGroups.swift",
-        "panel": "SettingsDetailPanel.swift",
+        "panel": "SyncSideCard.swift",
         "savePill": "SettingsFooter.swift",
         "savePillInk": "SettingsFooter.swift",
     ]

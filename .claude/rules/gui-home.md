@@ -52,6 +52,20 @@ conventions a shell change must keep:
   `emptyQuery`; `HomeSurfacingTests` needles the query-only
   panel). A "recent destinations" list under the field is a
   second navigator.
+- **The sidebar is one Tab stop, and its arrows browse** (#4152
+  ▸ 2b, the sidebar's keys). Focus is the page list's
+  (`.focusable()` on the list, each row `.focusable(false)`); Up
+  and Down open the neighbouring page in sidebar order at once,
+  stopping at the first and last row rather than wrapping, and
+  the rail does the same. An arrow opens its page through
+  `SettingsModel.browse(to:)`, which is `navigate(to:)` with
+  `navigationMovesFocus` cleared, so focus stays in the list as a
+  source list keeps it — a press that moved focus into the page
+  would end the walk at its first step (`HomeSurfacingTests`
+  needles the step and the clear). The selected row draws the
+  platform's `keyboardFocusIndicatorColor` only while the list
+  holds focus, and the list speaks as one container,
+  `sidebar.label`.
 - **A page's summary is an answer**: the header's
   `PageSummaryLine` draws its line from the draft through
   `HomeCardContent` (`HomeCardContentTests` holds the

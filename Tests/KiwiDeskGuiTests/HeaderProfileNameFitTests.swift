@@ -13,9 +13,7 @@ import Testing
 struct HeaderProfileNameFitTests {
     private static let long = "Test mit einem ziemlich langen Profilnamen"
     /// The page column the window's least width leaves (#4152).
-    private static let leastColumn = SettingsWidthClass.column(
-        window: SettingsWidthClass.minimum
-    )
+    private static let leastColumn = SettingsShellWidth.narrowestColumn
 
     private func header(
         _ name: String,
@@ -27,10 +25,6 @@ struct HeaderProfileNameFitTests {
         model.navigate(to: page)
         model.activeProfile = name
         return SettingsHeaderBar(model: model)
-            .environment(
-                \.settingsWidth,
-                SettingsWidthClass.of(column: width)
-            )
     }
 
     @Test(
@@ -80,15 +74,18 @@ struct HeaderProfileNameFitTests {
     func roomyShowsTheWholeName() throws {
         LocalizationManager.shared.select("en")
         // Room for the name only where the search field gives first.
-        let wide = SettingsWidthClass.rowBreakpoint + 80
+        let wide = SettingsTheme.contentMaxWidth
         #expect(
             try picture(Self.long + "m", width: wide)
                 != picture(Self.long + "i", width: wide)
         )
+        // Under the summary the chip has the column; a name past
+        // it still gives way.
         let narrow = Self.leastColumn
+        let longer = Self.long + " " + Self.long
         #expect(
-            try picture(Self.long + "m", width: narrow)
-                == picture(Self.long + "i", width: narrow)
+            try picture(longer + "m", width: narrow)
+                == picture(longer + "i", width: narrow)
         )
     }
 

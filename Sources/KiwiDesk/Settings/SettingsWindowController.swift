@@ -19,6 +19,12 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     /// First open's size: the sidebar beside a full page column
     /// (#4152 ▸ Ruling 6).
     static let firstRunWidth: CGFloat = 900
+    /// The window's style; `SettingsWindowButtons` is measured
+    /// against it.
+    static let styleMask: NSWindow.StyleMask = [
+        .titled, .closable, .miniaturizable,
+        .resizable, .fullSizeContentView,
+    ]
     static let firstRunHeight: CGFloat = 640
     convenience init(core: KiwiCore) {
         self.init(model: SettingsModel(core: core))
@@ -258,10 +264,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
                 width: Self.firstRunWidth,
                 height: Self.firstRunHeight
             ),
-            styleMask: [
-                .titled, .closable, .miniaturizable,
-                .resizable, .fullSizeContentView,
-            ],
+            styleMask: Self.styleMask,
             backing: .buffered,
             defer: false
         )
@@ -291,8 +294,8 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         )
         window.center()
         window.setFrameAutosaveName("KiwiDeskSettings")
-        // Clamp frame to shell minimum (`SettingsWidthClass.minimum`).
-        if window.frame.width < SettingsWidthClass.minimum {
+        // Clamp frame to shell minimum (`SettingsShellWidth.minimum`).
+        if window.frame.width < SettingsShellWidth.minimum {
             let content = window.contentRect(
                 forFrameRect: window.frame
             )

@@ -9,7 +9,6 @@ import SwiftUI
 /// layout only — every control it draws is Advanced's own.
 struct SimpleScreen: View {
     @ObservedObject var model: SettingsModel
-    @Environment(\.settingsWidth) private var width
     /// Whether the sections are in place: false only while the
     /// switch's converge has yet to play (#2777).
     @State private var arrived: Bool
@@ -79,10 +78,10 @@ struct SimpleScreen: View {
             // inset, as on Home.
             .frame(
                 minHeight: geo.size.height - Self.topGutter
-                    - SettingsMetrics.pageBottom(width),
+                    - SettingsMetrics.savePillClearance,
                 alignment: .top
             )
-            .padding(.bottom, SettingsMetrics.pageBottom(width))
+            .padding(.bottom, SettingsMetrics.savePillClearance)
             .padding(.top, Self.topGutter)
             .frame(maxWidth: .infinity)
         }

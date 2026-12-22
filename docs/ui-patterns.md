@@ -165,10 +165,13 @@ last linked row, likewise not greyed;
 `docs/design-decisions.md` ▸ *What's new leads with a spotlight*
 argues both.
 
-Every shipped segmented strip fits a full-width row at the
-720 pt minimum (`SettingsWidthClass.minimum`), measured against
-all ten locales (#95). Re-measure a strip before adding a
-segment to it.
+:::unreleased
+A segmented strip must fit a full-width row at the narrowest
+page column (`SettingsShellWidth.narrowestColumn`, the 600 pt
+window beside the sidebar's rail) in all ten locales (#95,
+#4152). Measure a strip there before adding a segment to it;
+`AnimationSpeedRowFitTests` is the worked check.
+:::
 
 **The per-Space override rows keep menus, not segmented
 controls (#291).** The override editor is a full pushed pane
@@ -324,9 +327,10 @@ Three boundaries, because System Settings itself draws them:
   this one.
 - **An action may be a bare noun where the verb would collide**,
   and "Layouts" on a preset card is the one that exists (#859):
-  its verb-phrase form is "Show layouts", and *show* is spoken
-  for in this window by the detail panel's own chip ("Show
-  preview") (`docs/localization-naming.md` ▸ Family C, rule 1).
+  its verb-phrase form is "Show layouts", and *show* was spoken
+  for in this window by the preview card's own button ("Show
+  preview", retired in #4152) when the noun was chosen
+  (`docs/localization-naming.md` ▸ Family C, rule 1).
   The clash is of *verbs*, not nouns: `fr` and `ru` both take
   the verb-phrase form, because in those catalogs the bare noun
   would be byte-identical to the Layout Defaults destination
@@ -653,14 +657,12 @@ arrives without travelling under Reduce Motion. The bar sits on
 the page ground and grows its lower hairline only once content
 slides under it. The
 caption line carries a readout at its trailing end, wrapping
-under the caption where both do not fit; the line is header
-chrome, the first thing a narrowing window drops — a name
-inside the readout is shortened before the sentence ever is,
-and the bare chips remain. Chips jump within one view; a
-segmented control picks between whole views shown one at a time
-— the Shortcuts page's three parts, the update window — and sits
-centred above the chips, which lead, so the two never read as one
-control (#3184).
+under the caption where both do not fit; a name inside the
+readout is shortened before the sentence ever is. Chips jump
+within one view; a segmented control picks between whole views
+shown one at a time — the Shortcuts page's three parts, the
+update window — and sits centred above the chips, which lead, so
+the two never read as one control (#3184).
 
 **An "Automatic" color well shows adaptivity as a shape, not
 an absence** (#429). Almost every color setting stores a
@@ -713,13 +715,11 @@ ties *within* a tier. A contributor placing a new field first
 asks **which tier**, then **where in it**. The tiers, top to
 bottom:
 
-1. **Preview / schematic** — in an area without a detail
-   panel, leads unconditionally, *unless* the section has one
-   master on/off toggle whose own state the preview depicts
-   (Focus border's dimmed-when-off preview): then the toggle
-   sits directly above the preview, as a gate above the gated.
-   In a panel area the preview lives in the panel column
-   instead, and this tier is empty.
+1. **Preview / schematic** — leads unconditionally, *unless*
+   the section has one master on/off toggle whose own state the
+   preview depicts (Focus border's dimmed-when-off preview):
+   then the toggle sits directly above the preview, as a gate
+   above the gated.
 2. **Defining / structural fields** the schematic takes as
    params — counts, ratios, axis / arrangement, positions —
    ordered coarse-to-fine. A *numeric-threshold* gate needs no
@@ -790,8 +790,7 @@ separates geometry controls from the behavior dropdowns
 (new-window placement).
 
 An **action row** (`SettingsActionRow`) is a title, a caption
-and a `?`, with short trailing buttons ("Export…", "Reset…"). A
-row with no caption stays one line at every width band (#3178).
+and a `?`, with short trailing buttons ("Export…", "Reset…").
 Each button is named for VoiceOver and anchored for search by
 its full action name from the destination's catalog, so the
 short word never stands alone. Groups of action rows inside one
@@ -825,62 +824,26 @@ to the preview:
   Displays-arrangement pattern).
 
 A new preview picks its bucket by asking "are its controls
-right here beside it," not by copying its page. Every area in
-`SettingsDetailPanelOffer` draws its preview in the panel
-column, where no control shares its row, so it lands in the
-standalone bucket by construction; the paired bucket stays for
-the next preview that does sit in a card beside the rows it
-drives.
+right here beside it," not by copying its page.
 
 ## Previews & schematics
 
-**The areas that watch their draft do it in a fixed detail
-panel; the rest keep full width.** Which ones is
-`SettingsDetailPanelOffer.offering` and nothing else — Gaps &
-Borders, Bars, Looks & Animations, Layout Defaults, Shortcuts
-(its keyboard board), Spaces and KiwiVision (#793, #794,
-#2103). They open as two columns: the controls, then a fixed
-392 pt right panel headed "Live preview · <area>" that redraws
-the area's preview from the *staged* draft, with a "Changed in
-this draft" list of old → new rows underneath, each a jump to
-the control that changed. The offer is consulted by the
-two-column mount, the save pill's centring offset and the
-guards alike — an area with nothing to show hides the panel
-and takes the full width, so absence is a stated verdict,
-never a missing branch. The panel mounts the area's *one*
-renderer — a migrated card preview, or (Shortcuts) a
-panel-first drawing with no card twin — and that area's cards
-carry no duplicate preview (`DetailPanelTests` holds the offer
-set and the removed in-card mounts; the ruling is in
-`docs/design-decisions.md` ▸ two columns).
-
-KiwiVision is in that set too (#2103). Its Default rows
-write at once, so on that chip the panel draws the live values
-they wrote; a lens's page is a draft saved with Save, so on a
-lens's chip the panel draws the draft's lens. *Why* is
-[Design decisions](design-decisions.md) ▸ the panel's object is
-the DRAFT.
-
 :::unreleased
-**The panel keeps its column only on a page column of 984 pt or
-more** — 1200 pt of window beside the sidebar; every width band
-is measured on the page column, the window less the sidebar or
-its rail (#4152). Below that it waits behind a "Show preview" button, which opens it as a
-card floating over the content — draggable by its grab bar,
-closable, and always landing whole inside the window. An area
-that offers a preview always has exactly one way to it at
-every width, and the pill's centring offset answers to the
-docked form alone. Opening and closing the card are
-per-mount, never a stored preference: navigating clears the
-answer, and from 984 the panel takes its column back
-whatever the answer was.
+**A page has one column, and its picture sits in it** (#4152 ▸
+Ruling 5). The 392 pt "Live preview" column, the floating
+preview card, its "Show preview" button and the per-page
+"Changed in this draft" list are gone, with nothing in their
+place; the save pill's list is where the draft is read. The old
+panel previews stay unmounted until each page's lane of #4152
+adopts or deletes its own, and a page that adopts one puts it at
+the head of its card, at most 96 pt tall.
 :::
 
 **A picture of something that is not the draft goes in a
-SHEET, not the panel** (#859): the preset preview is a sheet
-off the card, and Profiles stays out of
-`SettingsDetailPanelOffer.offering` (`DetailPanelTests` pins the
-refusal). *Why* is
+SHEET** (#859): the preset preview is a sheet off the card.
+KiwiVision's Default rows write at once, so a picture of them
+draws the live values they wrote; a lens's page is a draft saved
+with Save, so a picture of it draws the draft's lens. *Why* is
 [Design decisions](design-decisions.md) ▸ the panel's object is
 the DRAFT.
 
@@ -1505,7 +1468,7 @@ zero.** Save and Revert live in a dark pill floating over the
 content column — the unsaved count with the edit target's name
 ("3 unsaved changes to Desk"), then **Revert**, **Save a
 copy…** and **Save** — shown only while there is something to
-act on, and offset left of a panel holding its own column. The
+act on. The
 count line is the draft list's opener: while the draft has
 attributed rows, clicking it pops the old → new change list,
 each row a jump to the control that changed — the one such
@@ -1514,27 +1477,28 @@ is clean the pill disappears rather than greys: it is the
 narration of a draft, not an inapplicable control with a
 stored value to preserve. `GreyOutHidingTests` carries the
 exemption; the ruling is in `docs/design-decisions.md` ▸ the
-floating pill. Below a 684 pt page column the same three verbs
-and the same count dock into a full-width bar at the foot of the
-window — one view, two containers, because at that width the floating
-form covers the rows it is about. No draft, no bar.
+floating pill.
+
+:::unreleased
+The pill floats at every width; every page ends with room for it,
+so its last row scrolls clear (#4152).
+:::
 
 The pill's list also carries a **Live, not saved** section: each
 stored setting changed live outside Settings, narrated saved →
-live and counted with the rest. While one stands the pill and its
-bar stay, a clean draft included, and Save keeps it; the detail
-panel's "Changed in this draft" list leaves these rows to the
-pill.
+live and counted with the rest. While one stands the pill
+stays, a clean draft included, and Save keeps it.
 
 :::unreleased
-**Rows go two-line below a 684 pt page column.** A labelled
-row's control
-normally hangs off the shared 210 pt label axis or trails at the
-row's edge; below the row breakpoint the label moves above it and the control starts at
-the row's leading edge with the whole width in front of it,
-every row in the window at once, so the alignment that makes a
-section scannable is traded whole rather than per-row. Nothing
-is removed and nothing shrinks. Below a 760 pt window the
+**Nothing on a page gives way to width** (#4152). A row keeps its
+arrangement at every column from the narrowest, 508 pt, to the
+720 pt cap; a row whose control cannot share a line with the
+label column stacks at every width (`SettingsRowShape`'s
+`alwaysStacks`, the Speed strip). Only the page header yields,
+in order: the summary wraps, the profile name shortens, the chip
+drops under the summary, the title steps down a size, and last
+the title truncates, its whole text in the tooltip; the Simple |
+Advanced switch never moves. Below a 760 pt window the
 sidebar becomes a 76 pt icon rail, each icon carrying its page's
 name as its label and tooltip, and its search becomes a
 magnifying-glass button that opens the field and its results in

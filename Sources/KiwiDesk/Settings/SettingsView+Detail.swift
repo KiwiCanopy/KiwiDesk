@@ -36,25 +36,9 @@ extension SettingsView {
         }
     }
 
-    /// Two-column detail hosting content and docked preview panel (17a).
-    @ViewBuilder func detailPane(
-        _ width: SettingsWidthClass
-    ) -> some View {
-        HStack(spacing: 0) {
-            contentColumn
-            // `panelDocked` FIRST — the same predicate the pill's
-            // centring offset reads: a conjunct added there must
-            // move the pill and the mount together (review
-            // 2026-08-10; the two had already drifted once).
-            if panelDocked(width) {
-                SettingsTheme.hairline.frame(width: 1)
-                SettingsDetailPanel(
-                    model: model,
-                    destination: model.destination
-                )
-            }
-        }
-    }
+    /// The page column: one column, capped and centred
+    /// (#4152 ▸ Ruling 5).
+    var detailPane: some View { contentColumn }
 
     @ViewBuilder private var contentColumn: some View {
         VStack(spacing: 0) {

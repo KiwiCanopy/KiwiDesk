@@ -1,19 +1,14 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// The two role groups of Colors & glass, side by side, stacked
-/// where the window's rows stack (#1857): the halves of each
+/// The two role groups of Colors & glass, one above the other
+/// (#1857; one column, #4152 ▸ Ruling 5): the halves of each
 /// colour-vision pair are read together.
 struct RoleColorCards: View {
     @ObservedObject var model: SettingsModel
-    @Environment(\.settingsWidth) private var width
 
     var body: some View {
-        let layout =
-            width.stacksRows
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 20))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
-        layout {
+        VStack(alignment: .leading, spacing: 20) {
             ForEach(ColorRole.allCases, id: \.self) { role in
                 RoleColorCard(model: model, role: role)
             }

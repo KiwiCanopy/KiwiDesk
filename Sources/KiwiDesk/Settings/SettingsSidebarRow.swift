@@ -8,6 +8,8 @@ struct SettingsSidebarRow: View {
     let destination: SettingsDestination
     let selected: Bool
     let rail: Bool
+    /// The page list holds keyboard focus.
+    var listFocused = false
     let open: () -> Void
 
     static let height: CGFloat = 28
@@ -40,14 +42,29 @@ struct SettingsSidebarRow: View {
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
                     .fill(selected ? SettingsTheme.accent : .clear)
             )
+            .overlay { focusRing }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        // The list is the Tab stop, never a row (#4152 ▸ 2b).
+        .focusable(false)
         .rowHoverHighlight(lifts: !selected, cornerRadius: 7)
         .frame(maxWidth: .infinity)
         // A long name a locale cuts reads in full on hover.
         .help(destination.title)
         .accessibilityLabel(destination.title)
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    /// The platform's focus colour on the selected row while the
+    /// list holds focus: a focus ring stays the platform's (#833).
+    @ViewBuilder private var focusRing: some View {
+        if selected, listFocused {
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .strokeBorder(
+                    Color(nsColor: .keyboardFocusIndicatorColor),
+                    lineWidth: 2
+                )
+        }
     }
 }

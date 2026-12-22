@@ -8,6 +8,8 @@ import SwiftUI
 /// the connected count first.
 struct ProfileEditTargetMenu: View {
     @ObservedObject var model: SettingsModel
+    /// The widest the name draws; nil draws it whole (#4152).
+    var nameCap: CGFloat? = nil
 
     var body: some View {
         HStack(spacing: 4) {
@@ -77,6 +79,7 @@ struct ProfileEditTargetMenu: View {
                 Text(title)
                     .lineLimit(1)
                     .truncationMode(.tail)
+                    .frame(maxWidth: nameCap)
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.caption2)
                     .foregroundStyle(SettingsTheme.ink2)

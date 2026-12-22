@@ -22,7 +22,8 @@ struct AnimationSpeedRowFitTests {
         let codes = LocaleCatalog.availableLocales() + ["en"]
         #expect(codes.count >= 11)
         let interior =
-            SettingsWidthClass.minimum - SettingsMetrics.paneInset * 2
+            SettingsShellWidth.narrowestColumn
+            - SettingsMetrics.paneInset * 2
             - SettingsMetrics.sectionPlateInset * 2
         for code in codes {
             LocalizationManager.shared.select(code)
@@ -41,7 +42,7 @@ struct AnimationSpeedRowFitTests {
         }
     }
 
-    @Test("the row stacks its strip at every band")
+    @Test("the row stacks its strip")
     func rowStacks() throws {
         let flat = { (path: String) in
             try SourceScan.strippedSource(
@@ -64,10 +65,6 @@ struct AnimationSpeedRowFitTests {
             "Sources/KiwiDesk/Settings/Components/Common/"
                 + "SettingsRowShape.swift"
         )
-        #expect(
-            shape.contains(
-                "letstacked=width.stacksRows&&!staysInline||alwaysStacks"
-            )
-        )
+        #expect(shape.contains("letstacked=alwaysStacks"))
     }
 }
