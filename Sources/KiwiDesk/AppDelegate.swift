@@ -119,6 +119,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
         core.uiBridge.onOpenSettings = { [weak self] in
             self?.dashboard.show()
         }
+        // `open_whats_new` and `check_for_updates` (#4185).
+        core.uiBridge.onOpenWhatsNew = { [updater] version in
+            updater.whatsNew?.browse(at: version) ?? .unavailable
+        }
+        core.uiBridge.onCheckForUpdates = { [updater] in
+            updater.userCheck()
+        }
         // `restore_setup` or `reset_all_settings` replaced the files
         // under an open Settings: it re-reads, as its own Restore…
         // and Reset do (#2517, #4186).

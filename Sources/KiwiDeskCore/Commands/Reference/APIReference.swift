@@ -139,6 +139,8 @@ public enum APIReference {
             ("debug_log", "debug_log"),
             ("reload_config", "reload_config"),
             ("open_settings", "open_settings"),
+            ("open_whats_new", "open_whats_new"),
+            ("check_for_updates", "check_for_updates"),
             ("set_mouse_resize", "set_mouse_resize"),
             ("enable_wake_restore", "enable_wake_restore"),
             (

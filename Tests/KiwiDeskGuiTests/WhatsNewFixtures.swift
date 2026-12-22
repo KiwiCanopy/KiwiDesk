@@ -69,6 +69,9 @@ final class WhatsNewFakeUpdater: AppUpdating {
     var onUpdatePendingChanged: () -> Void = {}
     var onWillRelaunch: () -> Void = {}
     func checkForUpdates() {}
+    func startUserCheck(activate: () -> Void) -> UpdateCheckAnswer {
+        plainUserCheck(activate: activate)
+    }
 
     init(whatsNew: WhatsNewCoordinator) {
         self.whatsNew = whatsNew

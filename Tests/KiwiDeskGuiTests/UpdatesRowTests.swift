@@ -28,6 +28,9 @@ private final class FakeUpdater: AppUpdating {
 
     init(canCheck: Bool) { canCheckForUpdates = canCheck }
     func checkForUpdates() { checks += 1 }
+    func startUserCheck(activate: () -> Void) -> UpdateCheckAnswer {
+        plainUserCheck(activate: activate)
+    }
 }
 
 /// The "Update Available…" row (#874, #1536), drawn only while an

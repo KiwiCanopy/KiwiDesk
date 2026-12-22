@@ -9,6 +9,9 @@ import KiwiDeskCore
 final class ManagedUpdater: AppUpdating {
     var canCheckForUpdates: Bool { false }
     func checkForUpdates() {}
+    func startUserCheck(activate: () -> Void) -> UpdateCheckAnswer {
+        plainUserCheck(activate: activate)
+    }
     var updatePending: Bool { false }
     var onUpdatePendingChanged: () -> Void = {}
     let updates: UpdateStateStore

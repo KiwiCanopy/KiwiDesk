@@ -90,6 +90,13 @@ struct WhatsNewReleases {
         }
     }
 
+    /// The listed release a typed version names (#4185), compared
+    /// as Sparkle compares versions; nil when the menu omits it.
+    func release(named version: String) -> Option? {
+        items.first { Self.compare($0.version, version) == .orderedSame }
+            .map { .release($0.version) }
+    }
+
     /// The item a version names, for its shown string and date.
     func item(_ version: String) -> WhatsNewFeed.Item? {
         items.first { $0.version == version }
@@ -105,10 +112,15 @@ struct WhatsNewMenu {
     let offer: UpdateOffer
 
     /// Nil when `releases` is, or when the opening resolves no
-    /// notes — the window then draws no menu.
-    init?(_ releases: WhatsNewReleases?, owed: Bool) {
+    /// notes — the window then draws no menu. `at` picks the
+    /// opening over the default one (#4185).
+    init?(
+        _ releases: WhatsNewReleases?,
+        owed: Bool,
+        at pick: WhatsNewReleases.Option? = nil
+    ) {
         guard let releases else { return nil }
-        let opening = releases.opening(owed: owed)
+        let opening = pick ?? releases.opening(owed: owed)
         guard let offer = releases.offer(for: opening) else { return nil }
         self.releases = releases
         self.opening = opening
