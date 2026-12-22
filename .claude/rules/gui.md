@@ -243,3 +243,9 @@ the case that looks like one and is NOT — `WaitingDot`'s own
 doc comment rules what that mark keeps and what it drops, and
 `OnboardingProgressRow` never had a claim, the pips it fills
 being a static state it draws either way.
+
+## A blocking call from the GUI
+
+A tool or AX call that can wait on another process goes through
+`BlockingCall.run`; [core-boundaries.md](core-boundaries.md) owns
+the rule (#4015).
