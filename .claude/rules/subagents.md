@@ -101,9 +101,12 @@ authority for the pin.
   That run reads the numbers and the code; measuring stays with
   the pinned run, and a missing number goes back to it.
 - **`docs-steward` runs once on Opus before a release**, over the
-  prose changed since the last one. On one commit with planted
-  errors Sonnet missed one of four, a rule citing a function that
-  does not exist, and Opus none (2026-12-22).
+  prose changed since the last one. On one commit with four planted
+  errors an older Sonnet release missed one, a rule citing a
+  function that does not exist; the next Sonnet and Opus missed none
+  (2026-12-22). `sonnet` means whichever release the installed
+  Claude Code maps it to, so read the run's log before comparing
+  models.
 - **A second, Opus-only agent file only if that re-ask keeps
   repeating** — one agent per profiler stays the shape until then.
 - `model:` does not cross into the Codex mirror, as `tools:` does
