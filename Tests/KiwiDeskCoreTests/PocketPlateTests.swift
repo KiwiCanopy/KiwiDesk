@@ -41,7 +41,7 @@ struct PocketPlateTests {
             )
         }
         // A real screen, so the fallback square resolves (#531).
-        if let screen = NSScreen.main, let id = screen.kiwiDisplayID,
+        if let screen = NSScreen.screens.first, let id = screen.kiwiDisplayID,
             let space = core.state.workspaces.activeSpace
         {
             core.state.workspaces.upsertDisplay(

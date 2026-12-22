@@ -84,7 +84,7 @@ struct SwapWindowGuardTests {
     func tradeArmsTheRestore() throws {
         let core = makeCore(active: 5)
         core.execute("set_mode", args: [.string("1"), .string("scrolling")])
-        let screen = try #require(NSScreen.main)
+        let screen = try #require(NSScreen.screens.first)
         core.tiler.animation.animate(
             window: WindowID(999),
             on: screen,

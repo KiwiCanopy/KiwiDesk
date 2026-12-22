@@ -313,7 +313,7 @@ struct SizeBoundCorroborationProbeEngineTests {
 
     @Test("A probe in flight pins the ring at the anchor's answer")
     func probeInFlightPinsTheRing() throws {
-        let screen = try #require(NSScreen.main)
+        let screen = try #require(NSScreen.screens.first)
         let core = makeTestCore()
         let asked = CGSize(width: 1000, height: 800)
         let answered = CGSize(width: 715, height: 800)

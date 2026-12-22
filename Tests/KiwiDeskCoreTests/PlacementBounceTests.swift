@@ -155,7 +155,7 @@ struct PlacementBounceTests {
     @Test("The fixture's on-screen placement sits inside the bounds")
     func fixtureIsOnScreen() {
         let core = makeCore()
-        let screen = NSScreen.main ?? NSScreen.screens[0]
+        let screen = NSScreen.screens[0]
         #expect(core.tiler.visibleBounds(screen).contains(onscreen))
     }
 

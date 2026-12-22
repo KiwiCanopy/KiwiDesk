@@ -72,7 +72,7 @@ struct ZOrderCloseReturnArmTests {
     /// Holds the animation engine mid-flight so a scheduled
     /// restore stays pending instead of firing at once.
     private func startDummyPan(_ core: KiwiCore) -> Bool {
-        guard let screen = NSScreen.main else { return false }
+        guard let screen = NSScreen.screens.first else { return false }
         core.tiler.animation.animate(
             window: WindowID(999),
             on: screen,

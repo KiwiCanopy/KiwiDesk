@@ -13,7 +13,7 @@ import Testing
 )
 @MainActor
 struct BriefPocketPlayFlightTests {
-    /// A play on the main screen with a fake clock and a captured
+    /// A play on the primary screen with a fake clock and a captured
     /// tick. While `stepping`, each read moves the clock a second and
     /// notes whether the plate's glass had its layers then.
     @MainActor
@@ -31,7 +31,7 @@ struct BriefPocketPlayFlightTests {
             reduced: Bool,
             icon: NSImage? = nil
         ) throws {
-            let screen = try #require(NSScreen.main)
+            let screen = try #require(NSScreen.screens.first)
             let ax = GeometryUtils.flip(
                 screen.frame,
                 primaryHeight: GeometryUtils.primaryHeight

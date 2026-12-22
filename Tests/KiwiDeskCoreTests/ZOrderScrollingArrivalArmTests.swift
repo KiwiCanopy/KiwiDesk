@@ -67,7 +67,7 @@ struct ZOrderScrollingArrivalArmTests {
 
     /// Holds a scheduled restore pending instead of firing it.
     private func startDummyPan(_ core: KiwiCore) throws {
-        let screen = try #require(NSScreen.main)
+        let screen = try #require(NSScreen.screens.first)
         core.tiler.animation.animate(
             window: WindowID(999),
             on: screen,

@@ -23,6 +23,10 @@ bite large test PRs:
   A fixture driving a reader `VisibleBoundsRoutingTests.allowed` exempts
   also gives its fakes `frame` and `visibleFrame`: AppKit traps on an
   undrawn screen's (#4137, `HeldSpaceHomecomingTests`).
+  Take the host's screen as `NSScreen.screens.first`, the primary at
+  the origin: `NSScreen.main` follows keyboard focus, so with a
+  second screen attached a fixture lands on whichever one the
+  developer is typing on (#4228, `PrimaryScreenCensusTests`).
   `makeTestModel()` seeds its draft's Spaces from those host
   screens, and a display upserted after it re-seeds nothing, so a
   fixture that reasons about the Space list pins `config.spaces`

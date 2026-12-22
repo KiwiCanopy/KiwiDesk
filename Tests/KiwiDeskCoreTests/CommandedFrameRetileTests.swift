@@ -69,7 +69,7 @@ struct CommandedFrameRetileTests {
     func moveStartsFromTheFrameSent() throws {
         let core = makeTestCore()
         defer { core.tiler.animation.cancelAll(snapToTargets: false) }
-        _ = try #require(NSScreen.main?.kiwiDisplay)
+        _ = try #require(NSScreen.screens.first?.kiwiDisplay)
         let slot = try placedUnechoed(core)
         // A second window re-slots the first one.
         core.state.apply(
@@ -94,7 +94,7 @@ struct CommandedFrameRetileTests {
         // the pass must issue rather than skip on the old set.
         let core = makeTestCore()
         defer { core.tiler.animation.cancelAll(snapToTargets: false) }
-        _ = try #require(NSScreen.main?.kiwiDisplay)
+        _ = try #require(NSScreen.screens.first?.kiwiDisplay)
         let slotA = try placedUnechoed(core)
         let slotB = slotA.offsetBy(dx: 100, dy: 0)
         core.tiler.applyFrame(w1, from: slotA, to: slotB, animated: true)

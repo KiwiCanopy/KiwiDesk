@@ -74,7 +74,7 @@ struct ZOrderFocusJumpTests {
     /// with no display — callers skip, per the screen-guard
     /// convention.
     private func startDummyPan(_ core: KiwiCore) -> Bool {
-        guard let screen = NSScreen.main else { return false }
+        guard let screen = NSScreen.screens.first else { return false }
         core.tiler.animation.animate(
             window: WindowID(999),
             on: screen,

@@ -30,7 +30,7 @@ struct AnimationEngineStabilityTests {
         .enabled(if: NSScreen.main != nil)
     )
     func engineDrainsAtShortDurationOn60Hz() throws {
-        let screen = try #require(NSScreen.main)
+        let screen = try #require(NSScreen.screens.first)
         let display = try #require(screen.kiwiDisplayID)
         // The whole unstable band, not just its floor — the
         // duration chosen matters, and 50 ms is the wrong one.
@@ -107,7 +107,7 @@ struct AnimationEngineStabilityTests {
         .enabled(if: NSScreen.main != nil)
     )
     func nonFiniteTargetStartsNothing() throws {
-        let screen = try #require(NSScreen.main)
+        let screen = try #require(NSScreen.screens.first)
         let engine = AnimationEngine()
         var applied: [CGRect] = []
         engine.apply = { _, frame, _ in applied.append(frame) }

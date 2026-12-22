@@ -39,7 +39,7 @@ struct PocketPlaceTests {
                 )
             )
         )
-        let screen = try #require(NSScreen.main)
+        let screen = try #require(NSScreen.screens.first)
         let id = try #require(screen.kiwiDisplayID)
         let space = try #require(core.state.workspaces.activeSpace)
         let display = Display(id: id, name: "Main", frame: screen.frame)

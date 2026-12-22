@@ -114,7 +114,7 @@ struct ApplySettlePassTests {
         core.deferred.sleep = { _ in
             try? await Task.sleep(for: .seconds(3600))
         }
-        let screen = try #require(NSScreen.main)
+        let screen = try #require(NSScreen.screens.first)
         core.tiler.animation.animate(
             window: WindowID(1),
             on: screen,
@@ -143,7 +143,7 @@ struct ApplySettlePassTests {
         let (core, space) = makeHealedCore()
         core.execute("stack.set_master_ratio", args: [.number(0.6)])
         core.deferred.cancel(.applySettlePass)
-        let screen = try #require(NSScreen.main)
+        let screen = try #require(NSScreen.screens.first)
         core.tiler.animation.animate(
             window: WindowID(1),
             on: screen,

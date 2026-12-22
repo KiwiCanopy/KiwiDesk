@@ -107,7 +107,7 @@ struct UndeclaredSpaceDisplayTests {
     /// slide's ground. The main screen is the fixture's display, so
     /// a headless host skips (#531).
     private func slideCore() throws -> (KiwiCore, DisplayID) {
-        let screen = try #require(NSScreen.main)
+        let screen = try #require(NSScreen.screens.first)
         let display = try #require(screen.kiwiDisplayID)
         let core = makeTestCore()
         core.tiler.visibleBounds = { _ in

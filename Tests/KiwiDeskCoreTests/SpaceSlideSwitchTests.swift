@@ -25,7 +25,7 @@ struct SpaceSlideSwitchTests {
 
     /// Windows 1 and 2 in Space 1, shown; window 3 in Space 2.
     func makeCore(slide: Bool) throws -> (KiwiCore, WorkMeter) {
-        let display = try #require(NSScreen.main?.kiwiDisplayID)
+        let display = try #require(NSScreen.screens.first?.kiwiDisplayID)
         let core = makeTestCore()
         core.tiler.visibleBounds = { _ in
             CGRect(x: 0, y: 25, width: 1200, height: 775)
