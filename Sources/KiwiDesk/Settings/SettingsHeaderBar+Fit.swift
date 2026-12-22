@@ -34,7 +34,8 @@ extension SettingsHeaderBar {
             .layoutPriority(1)
             Spacer(minLength: 12)
             if destination.showsProfileContext {
-                profileChip(nameCap: nameCap)
+                // Whole beside the title, or capped: never squeezed.
+                profileChip(nameCap: nameCap).fixedSize()
             }
             rootSwitch
         }

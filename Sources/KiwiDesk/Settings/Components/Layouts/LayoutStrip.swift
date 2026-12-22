@@ -2,8 +2,8 @@ import KiwiDeskCore
 import SwiftUI
 
 /// Layout selection strip with live schematic thumbnails, drawn
-/// below `SchematicScale.tile` so the six fit a full-width pane
-/// (#2901). Narrower, it scrolls sideways with the gesture strip's
+/// below `SchematicScale.tile` (#2901). Where the pane is narrower
+/// than the run it scrolls sideways with the gesture strip's
 /// overflow fade, and a Tab onto a tile scrolls it into view.
 struct LayoutStrip: View {
     @ObservedObject var model: SettingsModel

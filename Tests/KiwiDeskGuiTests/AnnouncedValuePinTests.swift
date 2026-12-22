@@ -109,7 +109,7 @@ import Testing
         // the owner's "too small to read as one", on the channel
         // no number of points can answer.
         "SettingsDisclosureStyle.swift": 1,
-        "SettingsHeaderBar.swift": 1,
+        "SettingsHeaderBar+Fit.swift": 1,
         // #1655: the Space history group's heading.
         "SpaceHistoryRow.swift": 1,
         // #3089: the Tiling off group's heading.

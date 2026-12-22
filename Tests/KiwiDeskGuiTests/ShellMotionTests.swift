@@ -70,7 +70,7 @@ struct ShellMotionTests {
         let shell = try source("SettingsView.swift")
         for needle in [
             "SimpleScreen(model:model).transition(simpleTransition)",
-            "detailPane(width).transition(pageTransition)",
+            "detailPane.transition(pageTransition)",
             "SettingsSidebar(model:model,rail:rail)",
             ".transition(sidebarTransition)",
             ".animation(reduceMotion?nil:ShellMotion.spring,"

@@ -63,6 +63,12 @@ struct SettingsSidebar: View {
         .focusable()
         .focused($listFocused)
         .focusEffectDisabled()
+        .onChange(of: listFocused) { _, now in
+            // A click takes no keyboard focus (#991).
+            if now, ClickBornFocus.isClickBorn(focusMayBeADescendant: false) {
+                listFocused = false
+            }
+        }
         .onMoveCommand(perform: step)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(L("sidebar.label", "Settings pages"))

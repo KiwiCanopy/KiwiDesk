@@ -45,14 +45,16 @@ struct LayoutStripTests {
         )
     }
 
-    @Test("all six tiles fit the widest pane")
-    func sixFit() {
-        #expect(LayoutStrip.rowWidth <= Self.widestViewport)
+    /// Six tiles outrun even the widest pane since the 720 pt
+    /// column (#4152), so the cut tile's fade is the cue.
+    @Test("the widest pane fades only the cut end")
+    func widestFadesTheCut() {
+        #expect(LayoutStrip.rowWidth > Self.widestViewport)
         let fades = Self.fades(
             offset: 0,
             viewport: Self.widestViewport
         )
-        #expect(fades.leading == 0 && fades.trailing == 0)
+        #expect(fades.leading == 0 && fades.trailing > 0)
     }
 
     @Test("a narrow strip fades only an end that cuts a tile")

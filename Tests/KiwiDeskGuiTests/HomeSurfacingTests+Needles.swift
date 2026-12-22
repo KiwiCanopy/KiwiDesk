@@ -150,7 +150,8 @@ extension HomeSurfacingTests {
             "value:{[weakmodel]keyin"
                 + "model?.searchValue(for:key)}",
             // A navigation remounts the field (owner, 2026-08-10).
-            "model.nav.pendingReveal=$0}).id(model.destination)",
+            "model.nav.pendingReveal=$0},inline:inline)"
+                + ".id(model.destination)",
         ],
         "Settings/HeaderSearch.swift": [
             // The predicate the query-only panel rests on: a

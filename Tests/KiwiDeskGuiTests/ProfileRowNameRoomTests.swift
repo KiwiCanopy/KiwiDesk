@@ -133,9 +133,11 @@ struct ProfileRowNameRoomTests {
     }
 
     /// Two badges leave the title narrower than the setup chips,
-    /// which is where the row would offer it too little.
+    /// which is where the row would offer it too little. In English
+    /// they share the name's line at the widest column; a longer
+    /// locale's drop under the name, which keeps its room (#4152).
     @Test(
-        "at full width the badges stay on the name's line",
+        "at full width the badges share the name's line in English",
         arguments: ["en", "de", "ru"],
         [false, true]
     )
@@ -149,7 +151,11 @@ struct ProfileRowNameRoomTests {
             ownLook: ownLook,
             at: .widest
         )
-        #expect(badged == bare)
+        if locale == "en" {
+            #expect(badged == bare)
+        } else {
+            #expect(badged >= bare)
+        }
     }
 
     @Test("badges with no room take a line of their own")

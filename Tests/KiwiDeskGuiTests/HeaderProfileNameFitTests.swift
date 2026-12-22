@@ -12,6 +12,10 @@ import Testing
 @Suite("The header fits a long profile name (#4094)", .serialized)
 struct HeaderProfileNameFitTests {
     private static let long = "Test mit einem ziemlich langen Profilnamen"
+    /// The title's and the summary's rows from the header's top.
+    private static let titleRows: CGFloat = 64
+    /// A name the widest column shows whole beside the title.
+    private static let medium = "Test mit langem Namen"
     /// The page column the window's least width leaves (#4152).
     private static let leastColumn = SettingsShellWidth.narrowestColumn
 
@@ -45,12 +49,14 @@ struct HeaderProfileNameFitTests {
         #expect(drawn == width)
     }
 
-    /// The header's first `shown` points, all of it by default.
+    /// The header's first `shown` points, all of it by default, and
+    /// its top `rows` points, all of it by default.
     private func picture(
         _ name: String,
         on page: SettingsDestination = .profiles,
         width: CGFloat,
-        shown: CGFloat? = nil
+        shown: CGFloat? = nil,
+        rows: CGFloat? = nil
     ) throws -> Data {
         let view = NSHostingView(
             rootView: header(name, page: page, width: width)
@@ -59,6 +65,7 @@ struct HeaderProfileNameFitTests {
         view.layoutSubtreeIfNeeded()
         var area = view.bounds
         area.size.width = shown ?? width
+        if let rows { area.size.height = rows }
         let bitmap = try #require(
             view.bitmapImageRepForCachingDisplay(in: area)
         )
@@ -76,8 +83,8 @@ struct HeaderProfileNameFitTests {
         // Room for the name only where the search field gives first.
         let wide = SettingsTheme.contentMaxWidth
         #expect(
-            try picture(Self.long + "m", width: wide)
-                != picture(Self.long + "i", width: wide)
+            try picture(Self.medium + "m", width: wide)
+                != picture(Self.medium + "i", width: wide)
         )
         // Under the summary the chip has the column; a name past
         // it still gives way.
@@ -90,7 +97,9 @@ struct HeaderProfileNameFitTests {
     }
 
     /// The title ends before `end`; the chip after it gives way to
-    /// it, never the other way round.
+    /// it, never the other way round. Only the title's and the
+    /// summary's rows are compared: a long name's chip drops under
+    /// them (#4152).
     @Test(
         "the title keeps its room beside a long name",
         arguments: zip(
@@ -104,8 +113,20 @@ struct HeaderProfileNameFitTests {
     ) throws {
         LocalizationManager.shared.select("en")
         let width = Self.leastColumn
-        let long = try picture(Self.long, on: page, width: width, shown: end)
-        let short = try picture("Desk", on: page, width: width, shown: end)
+        let long = try picture(
+            Self.long,
+            on: page,
+            width: width,
+            shown: end,
+            rows: Self.titleRows
+        )
+        let short = try picture(
+            "Desk",
+            on: page,
+            width: width,
+            shown: end,
+            rows: Self.titleRows
+        )
         #expect(long == short)
     }
 }

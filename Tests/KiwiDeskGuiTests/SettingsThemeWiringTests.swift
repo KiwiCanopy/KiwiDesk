@@ -77,7 +77,7 @@ struct SettingsThemeWiringTests {
         "chipPressed": "ButtonChipStyle.swift",
         "chipEdge": "ShortcutsJumpBar.swift",
         "trackFill": "SegmentedPicker.swift",
-        "ink": "SettingsHeaderBar.swift",
+        "ink": "SettingsHeaderBar+Fit.swift",
         "ink2": "SettingsHeaderBar+Status.swift",
         "ink3": "SettingsSearchField.swift",
         "groupHeading": "SettingsGroupHeading.swift",
