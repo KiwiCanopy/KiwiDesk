@@ -64,11 +64,6 @@ struct DelayedCloseFixture {
         return (core, log)
     }
 
-    /// Resets the topology override should a confirmation throw.
-    func tearDown() {
-        NativeSpaces.spacesOverride = nil
-    }
-
     /// The sweep's census refusal: the episode the distrust opens.
     func refuse(_ core: KiwiCore) {
         core.eventLoop.refuseRemoval(
@@ -95,11 +90,10 @@ struct DelayedCloseFixture {
     /// it safe beside other suites, `.serialized` ordering this
     /// suite alone.
     func confirmClose(_ core: KiwiCore, minimized: Bool = false) {
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        defer { NativeSpaces.spacesOverride = nil }
         core.handle(.windowDestroyed(closing, wasMinimized: minimized))
     }
 

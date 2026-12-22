@@ -46,11 +46,11 @@ struct WindowStoreDoorParityTests {
     }
 
     private func makeCore() -> KiwiCore {
-        NativeSpaces.spacesOverride = [
+        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(1, display: "UUID-A", current: true),
             authoritySpace(4, display: "UUID-A"),
         ]
-        let core = makeAuthorityCore()
         core.tiler.visibleBounds = { _ in
             CGRect(x: 0, y: 0, width: 1200, height: 800)
         }

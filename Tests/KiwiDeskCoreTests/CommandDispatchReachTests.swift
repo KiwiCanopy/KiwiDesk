@@ -143,7 +143,7 @@ struct CommandDispatchReachTests {
     /// body that executes Desktop verbs. Pair with `unpin()`.
     private func pinMachine(_ core: KiwiCore) {
         WMBridge.classResolverOverride = { _ in nil }
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )

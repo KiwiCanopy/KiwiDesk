@@ -60,7 +60,7 @@ struct DesktopBindingPerCountTests {
     }
 
     private func pinTopology(_ core: KiwiCore) {
-        NativeSpaces.spacesOverride = [
+        core.desktopMemory.topology.pinnedSpaces = [
             NativeSpace(
                 id: 11,
                 displayUUID: "UUID-A",
@@ -70,10 +70,6 @@ struct DesktopBindingPerCountTests {
         ]
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         core.desktopMemory.topology.pinnedActiveSpace = 11
-    }
-
-    private func reset() {
-        NativeSpaces.spacesOverride = nil
     }
 
     private func bind(_ core: KiwiCore, _ name: String) {
@@ -104,7 +100,6 @@ struct DesktopBindingPerCountTests {
 
     @Test("another count adds beside; the same count replaces")
     func verbAddsAndReplaces() throws {
-        defer { reset() }
         let core = try seeded(screens: 1)
         bind(core, "Laptop")
         bind(core, "Dual")
@@ -130,7 +125,6 @@ struct DesktopBindingPerCountTests {
     /// load it.
     @Test("the gate picks the profile saved for the connected count")
     func gatePicksTheFit() throws {
-        defer { reset() }
         let core = try seeded(screens: 1)
         bind(core, "Dual")
         bind(core, "Laptop")
@@ -153,7 +147,6 @@ struct DesktopBindingPerCountTests {
     /// and the narrative lists the names.
     @Test("a list with no fit stands aside naming every entry")
     func noFitStandsAside() throws {
-        defer { reset() }
         let core = try seeded(screens: 3)
         bind(core, "Laptop")
         bind(core, "Dual")
@@ -184,7 +177,6 @@ struct DesktopBindingPerCountTests {
     /// door's stand-down, the verdict and in-effect agree.
     @Test("the gate prefers the live profile among fitting entries")
     func gatePrefersTheLiveProfile() throws {
-        defer { reset() }
         let core = try seeded(screens: 1)
         core.desktopBindings[.identity(stamp)] = DesktopBinding(
             entries: [
@@ -212,7 +204,6 @@ struct DesktopBindingPerCountTests {
     /// screens are unknown waits.
     @Test("a missing list and an unknown display reading")
     func unreadableAndWaiting() throws {
-        defer { reset() }
         let core = try seeded(screens: 1)
         let ghosts = DesktopBinding(
             profiles: ["Gone", "Also gone"],
@@ -240,7 +231,6 @@ struct DesktopBindingPerCountTests {
     /// never a listed one that stands aside.
     @Test("in-effect and the verdict name the picked entry")
     func readersFollowThePick() throws {
-        defer { reset() }
         let core = try seeded(screens: 1)
         bind(core, "Dual")
         bind(core, "Laptop")
@@ -263,7 +253,6 @@ struct DesktopBindingPerCountTests {
     /// sidecar, leaving the other entries as they are.
     @Test("a rename follows into the list")
     func renameFollowsTheList() throws {
-        defer { reset() }
         let core = try seeded(screens: 1)
         bind(core, "Laptop")
         bind(core, "Dual")
@@ -318,7 +307,6 @@ struct DesktopBindingPerCountTests {
     /// reads nor logs.
     @Test("the live profile is not re-read at the binding door")
     func liveProfileIsNotReread() throws {
-        defer { reset() }
         let core = try seeded(screens: 1)
         bind(core, "Laptop")
         #expect(core.profiles.currentName == "Laptop")

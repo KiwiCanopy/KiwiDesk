@@ -57,14 +57,14 @@ struct JumpActionsTests {
 
     private func makeCore(bridge: Bool = true) -> KiwiCore {
         Bridge.moves = []
-        NativeSpaces.spacesOverride = authorityTopology(
-            mainCurrent: 10,
-            secondaryCurrent: 20
-        )
         WMBridge.classResolverOverride = { name in
             bridge ? bridgeClasses[name] : nil
         }
         let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
+            mainCurrent: 10,
+            secondaryCurrent: 20
+        )
         core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         for space in ["1", "2"] {

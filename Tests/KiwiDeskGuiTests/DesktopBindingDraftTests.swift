@@ -40,12 +40,8 @@ struct DesktopBindingDraftTests {
         model.savedSidecar = config
     }
 
-    private func reset() {
-        NativeSpaces.spacesOverride = nil
-    }
-
     private func pin(_ core: KiwiCore) {
-        NativeSpaces.spacesOverride = [
+        core.desktopMemory.topology.pinnedSpaces = [
             NativeSpace(
                 id: 10,
                 displayUUID: "UUID-A",
@@ -62,7 +58,6 @@ struct DesktopBindingDraftTests {
     /// takes it, or its next Save writes the stale label back.
     @Test("an untouched draft adopts Core's relabel")
     func untouchedDraftAdoptsRelabel() throws {
-        defer { reset() }
         let model = pinnedModel()
         let id = ProfileID.legacy(name: "Work")
         var stale = GuiConfig()
@@ -88,7 +83,6 @@ struct DesktopBindingDraftTests {
     /// baseline moves with it, so nothing reads as unsaved.
     @Test("an untouched draft adopts Core's re-key")
     func untouchedDraftAdopts() throws {
-        defer { reset() }
         let model = pinnedModel()
         var stale = GuiConfig()
         stale.profileBindings = [
@@ -133,7 +127,6 @@ struct DesktopBindingDraftTests {
     /// is what the owner's device round caught (2026-09-04).
     @Test("only the live Desktop is current, never its dormant twin")
     func currentIsKeyedByDesktop() {
-        defer { reset() }
         let model = pinnedModel()
         model.desktops.current = 1
         model.desktops.currentKey = .identity(stamp)
@@ -184,7 +177,6 @@ struct DesktopBindingDraftTests {
     /// under its old number key (architect review, 2026-09-04).
     @Test("one edited binding does not block the rest adopting")
     func adoptionIsPerEntry() throws {
-        defer { reset() }
         let model = pinnedModel()
         var stale = GuiConfig()
         stale.profileBindings = [
@@ -225,7 +217,6 @@ struct DesktopBindingDraftTests {
     /// refresh must not throw it away.
     @Test("an edited draft keeps the user's binding")
     func editedDraftIsKept() throws {
-        defer { reset() }
         let model = pinnedModel()
         var stale = GuiConfig()
         stale.profileBindings = [

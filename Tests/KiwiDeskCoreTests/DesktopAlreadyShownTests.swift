@@ -26,8 +26,8 @@ struct DesktopAlreadyShownTests {
         )
     }
 
-    private func pinTopology() {
-        NativeSpaces.spacesOverride = authorityTopology(
+    private func pinTopology(_ core: KiwiCore) {
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
@@ -35,9 +35,9 @@ struct DesktopAlreadyShownTests {
 
     @Test("The stand-down reports switched: false, and says why")
     func standDownReportsNoSwitch() {
-        pinTopology()
         defer { resetAuthorityOverrides() }
         let core = makeTestCore()
+        pinTopology(core)
         pinTwoDisplays(core)
 
         let outcome = core.switchDesktop(
@@ -85,9 +85,9 @@ struct DesktopAlreadyShownTests {
         final class Box: @unchecked Sendable {
             var lines: [String] = []
         }
-        pinTopology()
         defer { resetAuthorityOverrides() }
         let core = makeTestCore()
+        pinTopology(core)
         pinTwoDisplays(core)
         let box = Box()
         core.onLog = { box.lines.append($0) }

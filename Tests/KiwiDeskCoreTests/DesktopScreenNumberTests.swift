@@ -48,11 +48,11 @@ struct DesktopScreenNumberTests {
     }
 
     private func makeCore() -> KiwiCore {
-        NativeSpaces.spacesOverride = authorityTopology(
+        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        let core = makeAuthorityCore()
         pinTwoDisplays(core)
         connectAuthority(
             core,

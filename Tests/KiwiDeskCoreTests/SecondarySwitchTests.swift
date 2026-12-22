@@ -25,7 +25,7 @@ struct SecondarySwitchTests {
             ]
         )
         pinTwoDisplays(core)
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
@@ -49,7 +49,7 @@ struct SecondarySwitchTests {
         let core = makeSeparateCore()
         #expect(core.profiles.currentName == "Loaded")
         // B swipes 20 → 21; the main display stays on Desktop 1.
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 21
         )
@@ -73,7 +73,7 @@ struct SecondarySwitchTests {
             args: [.number(2), .string("Bound")]
         )
         // Main swipes Desktop 1 → 2.
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 11,
             secondaryCurrent: 20
         )
@@ -175,7 +175,7 @@ struct SecondarySwitchTests {
     func diffFilesAtTheTail() {
         defer { resetAuthorityOverrides() }
         let core = makeSeparateCore()
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 21
         )

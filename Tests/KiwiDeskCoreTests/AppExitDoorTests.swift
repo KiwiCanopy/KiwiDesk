@@ -59,7 +59,7 @@ struct AppExitDoorTests {
     /// The compositor still hosts the windows on a Desktop nobody
     /// shows, as it can for a quit met by a Desktop switch.
     private func hostOnHiddenDesktop(_ core: KiwiCore) {
-        NativeSpaces.spacesOverride = [
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(1, display: "UUID-A", current: true),
             authoritySpace(4, display: "UUID-A"),
         ]

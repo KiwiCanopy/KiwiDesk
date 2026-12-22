@@ -53,13 +53,9 @@ struct DesktopBindingScreenTests {
         _ spaces: [NativeSpace],
         current: UInt64
     ) {
-        NativeSpaces.spacesOverride = spaces
+        core.desktopMemory.topology.pinnedSpaces = spaces
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         core.desktopMemory.topology.pinnedActiveSpace = current
-    }
-
-    private func reset() {
-        NativeSpaces.spacesOverride = nil
     }
 
     private func desk(
@@ -86,7 +82,6 @@ struct DesktopBindingScreenTests {
 
     @Test("the bind verb records the screen the Desktop is on")
     func bindVerbRecordsTheScreen() {
-        defer { reset() }
         let core = makeCore()
         pin(core, twoScreens(), current: 10)
         core.execute(
@@ -105,7 +100,6 @@ struct DesktopBindingScreenTests {
     /// by the reading in hand, in memory and in the sidecar.
     @Test("the reconcile refreshes a stale or missing screen")
     func reconcileRefreshesTheScreen() throws {
-        defer { reset() }
         let core = makeCore()
         pin(core, twoScreens(), current: 10)
         var stored = GuiConfig()
@@ -145,7 +139,6 @@ struct DesktopBindingScreenTests {
     /// or every bridgeless reading would blank the card.
     @Test("an unnamed display keeps the remembered screen")
     func unnamedDisplayKeepsTheScreen() {
-        defer { reset() }
         let core = makeCore()
         pin(core, twoScreens(), current: 10)
         core.desktopMemory.readDisplayUUID = { _ in nil }
@@ -169,7 +162,6 @@ struct DesktopBindingScreenTests {
     /// unplugged, so nothing may clear it on absence.
     @Test("a dormant record keeps its screen")
     func dormantRecordKeepsItsScreen() {
-        defer { reset() }
         let core = makeCore()
         pin(core, [desk(10, on: "UUID-A", stampA, current: 10)], current: 10)
         core.desktopBindings = [
@@ -190,7 +182,6 @@ struct DesktopBindingScreenTests {
     /// both of its keys, named by the screen it lives on.
     @Test("desktopScreens names every present Desktop by key")
     func desktopScreensNamesEveryPresentDesktop() {
-        defer { reset() }
         let core = makeCore()
         pin(core, twoScreens(), current: 10)
         let screens = core.desktopScreens(

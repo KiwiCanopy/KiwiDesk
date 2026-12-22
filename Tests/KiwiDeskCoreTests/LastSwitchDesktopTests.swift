@@ -22,7 +22,7 @@ struct LastSwitchDesktopTests {
             [authorityDisplay(1, "A"), authorityDisplay(2, "B", x: 100)]
         )
         pinTwoDisplays(core)
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
@@ -45,7 +45,7 @@ struct LastSwitchDesktopTests {
     }
 
     private func swipe(_ core: KiwiCore, main: UInt64, other: UInt64) {
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: main,
             secondaryCurrent: other
         )

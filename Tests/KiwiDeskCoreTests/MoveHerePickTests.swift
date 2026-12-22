@@ -194,10 +194,6 @@ struct MoveHerePickTests {
     @Test("an away window is a candidate only with the Desktop bridge")
     func awayNeedsTheBridge() {
         for bridge in [false, true] {
-            NativeSpaces.spacesOverride = authorityTopology(
-                mainCurrent: 10,
-                secondaryCurrent: 20
-            )
             WMBridge.classResolverOverride = { name in
                 bridge && name == "CopyManagedDisplaySpacesOperation"
                     ? FakeCopyManagedDisplaySpaces.self : nil
@@ -207,6 +203,10 @@ struct MoveHerePickTests {
                 resetAuthorityOverrides()
             }
             let (core, _) = makeCore()
+            core.desktopMemory.topology.pinnedSpaces = authorityTopology(
+                mainCurrent: 10,
+                secondaryCurrent: 20
+            )
             #expect(core.canDriveDesktops == bridge)
             addWindow(core, 1, space: "2")
             // Stamped while tracked, then gone with its Desktop.

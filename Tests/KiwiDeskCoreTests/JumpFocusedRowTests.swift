@@ -10,11 +10,11 @@ import Testing
 @MainActor
 struct JumpFocusedRowTests {
     private func makeCore(apps: [RunningApp] = []) -> KiwiCore {
-        NativeSpaces.spacesOverride = authorityTopology(
+        let core = makeTestCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        let core = makeTestCore()
         pinTwoDisplays(core)
         core.eventLoop.runningApplications = { apps }
         for space in ["1", "2"] {

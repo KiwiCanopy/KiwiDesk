@@ -61,12 +61,12 @@ struct StickyReturnFocusTests {
     private let third = WindowID(3)
 
     private func makeCore() -> (KiwiCore, Box) {
-        NativeSpaces.spacesOverride = authorityTopology(
+        WMBridge.classResolverOverride = { bridgeClasses[$0] }
+        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        WMBridge.classResolverOverride = { bridgeClasses[$0] }
-        let core = makeAuthorityCore()
         core.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(core)
         core.desktopMemory.readActiveSpaceIsUser = { true }
@@ -109,7 +109,7 @@ struct StickyReturnFocusTests {
     }
 
     private func switchMain(_ core: KiwiCore, to space: UInt64) {
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: space,
             secondaryCurrent: 20
         )
@@ -130,7 +130,7 @@ struct StickyReturnFocusTests {
         switchMain(core, to: 11)
         box.hosts[sticky] = 11
         box.hosts[other] = 10
-        NativeSpaces.spacesOverride = authorityTopology(
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )

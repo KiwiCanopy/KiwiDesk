@@ -20,11 +20,11 @@ struct KeptIntentTests {
     }
 
     func makeCore() -> KiwiCore {
-        NativeSpaces.spacesOverride = [
+        let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(1, display: "UUID-A", current: true),
             authoritySpace(4, display: "UUID-A"),
         ]
-        let core = makeAuthorityCore()
         core.desktopMemory.readWindowSpace = { _ in .hosted(4) }
         core.state.workspaces.ensureSpace("1")
         core.state.workspaces.activate("1")

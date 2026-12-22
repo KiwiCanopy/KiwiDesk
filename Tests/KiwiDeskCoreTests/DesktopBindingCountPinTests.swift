@@ -59,7 +59,7 @@ struct DesktopBindingCountPinTests {
     }
 
     private func pinTopology(_ core: KiwiCore) {
-        NativeSpaces.spacesOverride = [
+        core.desktopMemory.topology.pinnedSpaces = [
             NativeSpace(
                 id: 11,
                 displayUUID: "UUID-A",
@@ -69,10 +69,6 @@ struct DesktopBindingCountPinTests {
         ]
         core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         core.desktopMemory.topology.pinnedActiveSpace = 11
-    }
-
-    private func reset() {
-        NativeSpaces.spacesOverride = nil
     }
 
     @Test("a stored unpinned entry pins to its profile's counts once")
@@ -159,7 +155,6 @@ struct DesktopBindingCountPinTests {
 
     @Test("the verb files one entry per count the profile knows")
     func verbFilesEveryKnownCount() throws {
-        defer { reset() }
         let core = makeCore()
         pinTopology(core)
         connect(core, 1)
@@ -176,7 +171,6 @@ struct DesktopBindingCountPinTests {
 
     @Test("an entry fires only at its own count")
     func gateHoldsTheCount() throws {
-        defer { reset() }
         let core = makeCore()
         pinTopology(core)
         connect(core, 1)
@@ -204,7 +198,6 @@ struct DesktopBindingCountPinTests {
 
     @Test("an unpinned entry answers for its profile's counts")
     func unpinnedFollowsUntilPinned() throws {
-        defer { reset() }
         let core = makeCore()
         pinTopology(core)
         connect(core, 1)
@@ -243,7 +236,6 @@ struct DesktopBindingCountPinTests {
     /// every count it is bound for merged into one row.
     @Test("an other-count refusal names the profile once, by its file")
     func otherCountCensusMerges() throws {
-        defer { reset() }
         let core = makeCore()
         pinTopology(core)
         connect(core, 1)

@@ -133,8 +133,8 @@ struct ReplugFocusTests {
         defer { desk.reset() }
         let core = try desk.undocked(on: "Code")
         try desk.replug(core)
-        let spaces = try #require(NativeSpaces.spacesOverride)
-        NativeSpaces.spacesOverride =
+        let spaces = try #require(core.desktopMemory.topology.pinnedSpaces)
+        core.desktopMemory.topology.pinnedSpaces =
             spaces.map {
                 authoritySpace(
                     $0.id,
@@ -156,8 +156,10 @@ struct ReplugFocusTests {
         let core = try desk.undocked(on: "Code")
         try desk.replug(core)
         desk.unplug(core)
-        let left = try #require(NativeSpaces.spacesOverride?.first)
-        NativeSpaces.spacesOverride = [
+        let left = try #require(
+            core.desktopMemory.topology.pinnedSpaces?.first
+        )
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(
                 left.id,
                 display: "UUID-B",
@@ -223,16 +225,18 @@ struct ReplugFocusTests {
         core.handle(.displaysChanged([desk.builtIn, desk.lg]))
         core.settleMonitorChange()
         let other = try #require(
-            NativeSpaces.spacesOverride?.first { $0.displayUUID == "UUID-LG" }
+            core.desktopMemory.topology.pinnedSpaces?
+                .first { $0.displayUUID == "UUID-LG" }
         )
         let main = try #require(
             core.desktopMemory.topology.desktopSnapshot().mainCurrentKey
         )
-        NativeSpaces.spacesOverride = [
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(
                 50,
                 display: "UUID-B",
-                identity: NativeSpaces.spacesOverride?.first?.identity
+                identity: core.desktopMemory.topology.pinnedSpaces?.first?
+                    .identity
             ),
             authoritySpace(161, display: "UUID-B", current: true),
             other,
@@ -252,8 +256,8 @@ struct ReplugFocusTests {
         defer { desk.reset() }
         let core = try desk.undocked(on: "Browse")
         desk.connect(core, docked: true)
-        NativeSpaces.spacesOverride = NativeSpaces.spacesOverride?
-            .filter { $0.displayUUID == "UUID-LG" }
+        core.desktopMemory.topology.pinnedSpaces?
+            .removeAll { $0.displayUUID != "UUID-LG" }
         if desktopFirst { core.handleDesktopChange() }
         core.handle(.displaysChanged([desk.lg]))
         #expect(core.desktopMemory.returnedScreens == nil)
