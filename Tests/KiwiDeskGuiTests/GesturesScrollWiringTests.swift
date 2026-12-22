@@ -131,7 +131,7 @@ struct GesturesScrollWiringTests {
             + "AppRuleDeleteButton("
         #expect(tail.contains(trash))
         #expect(
-            tail.contains("onRemove()}}ifhint!=nil||!keyCaptions.isEmpty{")
+            tail.contains("onRemove()}}}")
         )
         let recorder = Self.squash(
             try Self.source("GestureChordRecorder.swift")

@@ -27,9 +27,19 @@ struct GestureRowFitTests {
             - SettingsMetrics.sectionPlateInset * 2
     }
 
-    /// The action line's width at its deepest, a direction under an
-    /// axis: past the directions' rail and the axis row's indent.
+    /// The action line of a row or a direction sub-row: past the
+    /// pop-up's edge, or past the directions' rail and an arrow,
+    /// whichever is deeper.
     private static var actionLine: CGFloat {
+        let direction =
+            GestureListRow.disclosureWidth + GestureIcon.width
+            + 2 * GestureListRow.columnGap
+        return interior - max(GestureListRow.textIndent, direction)
+    }
+
+    /// An axis row's action line, past the rail and the axis row's
+    /// own indent; it shows a family or "Per direction" alone.
+    private static var axisLine: CGFloat {
         interior - GestureListRow.disclosureWidth
             - GestureListRow.columnGap - GestureListRow.textIndent
     }
@@ -76,6 +86,13 @@ struct GestureRowFitTests {
                 #expect(
                     width <= Self.actionLine,
                     "\(code) “\(face)”: \(width) in \(Self.actionLine)"
+                )
+            }
+            for face in Self.axisFaces {
+                let width = Self.textWidth(face) + chrome
+                #expect(
+                    width <= Self.axisLine,
+                    "\(code) “\(face)”: \(width) in \(Self.axisLine)"
                 )
             }
         }
@@ -141,20 +158,23 @@ struct GestureRowFitTests {
         return max(a, b)
     }
 
-    /// Every face a gesture row's action pop-up shows from the app:
-    /// the catalogue's commands, the families, the grabs, the
-    /// per-direction words and the empty pick.
+    /// Every face a row's or a direction's action pop-up shows from
+    /// the app: the catalogue's commands, the grabs, an axis face
+    /// and the empty pick.
     private static func faces(_ catalog: SequenceActionCatalog) -> [String] {
-        let commands = catalog.groups.flatMap(\.commands)
-            .map(\.resolvedLabel)
+        catalog.groups.flatMap(\.commands).map(\.resolvedLabel)
+            + ModifierDragAction.allCases.map(GestureListWords.grab)
+            + axisFaces + [GestureListWords.chooseAction]
+    }
+
+    /// What an axis row's pop-up shows: a family, or the words for
+    /// a split.
+    private static var axisFaces: [String] {
         let inputs = GestureInput.allCases.filter {
             !$0.directions.isEmpty
         }
-        return commands
-            + GestureFamily.allCases.map(GestureListWords.family)
-            + ModifierDragAction.allCases.map(GestureListWords.grab)
+        return GestureFamily.allCases.map(GestureListWords.family)
             + inputs.map(GestureListWords.perDirection)
-            + [GestureListWords.chooseAction]
     }
 
     private static func textWidth(_ text: String) -> CGFloat {
