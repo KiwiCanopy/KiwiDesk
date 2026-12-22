@@ -117,7 +117,7 @@ extension TilingEngine {
         )
         guard placed else { return slots }
         assert(
-            !SplitOverflow.movesInward(input.space.mode) || cover != nil,
+            !input.space.mode.movesFloorsInward || cover != nil,
             "a placed inward pass owes laidOut its cover"
         )
         var issued = SplitOverflow.placed(
