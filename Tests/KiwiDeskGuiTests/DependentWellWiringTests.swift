@@ -170,7 +170,8 @@ struct DependentWellWiringTests {
         #expect(interior.hasPrefix("delayRowreminderRow"))
         #expect(
             interior.contains(
-                "NeedsCaption(text:KiwiVisionLensWords.needsDelay)"
+                "iflens.keepFocus,lens.clearDelay<=0{NeedsCaption("
+                    + "text:KiwiVisionLensWords.needsDelay)}"
             )
         )
     }
