@@ -34,8 +34,8 @@ struct AwayBootSeedTests {
             authoritySpace(4, display: "UUID-A"),
             authoritySpace(9, display: "UUID-A", isUser: false),
         ]
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
         let core = makeAuthorityCore()
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         core.state.workspaces.ensureSpace("1")
         core.state.workspaces.ensureSpace("2")
         core.state.workspaces.activate("1")

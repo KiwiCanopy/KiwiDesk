@@ -48,15 +48,18 @@ struct DesktopBindingScreenTests {
         return core
     }
 
-    private func pin(_ spaces: [NativeSpace], current: UInt64) {
+    private func pin(
+        _ core: KiwiCore,
+        _ spaces: [NativeSpace],
+        current: UInt64
+    ) {
         NativeSpaces.spacesOverride = spaces
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         NativeSpaces.activeSpaceIDOverride = current
     }
 
     private func reset() {
         NativeSpaces.spacesOverride = nil
-        NativeSpaces.mainDisplayUUIDOverride = nil
         NativeSpaces.activeSpaceIDOverride = nil
     }
 
@@ -85,8 +88,8 @@ struct DesktopBindingScreenTests {
     @Test("the bind verb records the screen the Desktop is on")
     func bindVerbRecordsTheScreen() {
         defer { reset() }
-        pin(twoScreens(), current: 10)
         let core = makeCore()
+        pin(core, twoScreens(), current: 10)
         core.execute(
             "bind_profile_to_desktop",
             args: [.number(2), .string("Work")]
@@ -104,8 +107,8 @@ struct DesktopBindingScreenTests {
     @Test("the reconcile refreshes a stale or missing screen")
     func reconcileRefreshesTheScreen() throws {
         defer { reset() }
-        pin(twoScreens(), current: 10)
         let core = makeCore()
+        pin(core, twoScreens(), current: 10)
         var stored = GuiConfig()
         stored.profileBindings = [
             .identity(stampA): DesktopBinding(
@@ -144,8 +147,8 @@ struct DesktopBindingScreenTests {
     @Test("an unnamed display keeps the remembered screen")
     func unnamedDisplayKeepsTheScreen() {
         defer { reset() }
-        pin(twoScreens(), current: 10)
         let core = makeCore()
+        pin(core, twoScreens(), current: 10)
         core.desktopMemory.readDisplayUUID = { _ in nil }
         // A name the live screen would replace, were it named.
         core.desktopBindings = [
@@ -168,8 +171,8 @@ struct DesktopBindingScreenTests {
     @Test("a dormant record keeps its screen")
     func dormantRecordKeepsItsScreen() {
         defer { reset() }
-        pin([desk(10, on: "UUID-A", stampA, current: 10)], current: 10)
         let core = makeCore()
+        pin(core, [desk(10, on: "UUID-A", stampA, current: 10)], current: 10)
         core.desktopBindings = [
             .identity(stampB): DesktopBinding(
                 profile: "Work",
@@ -189,10 +192,10 @@ struct DesktopBindingScreenTests {
     @Test("desktopScreens names every present Desktop by key")
     func desktopScreensNamesEveryPresentDesktop() {
         defer { reset() }
-        pin(twoScreens(), current: 10)
         let core = makeCore()
+        pin(core, twoScreens(), current: 10)
         let screens = core.desktopScreens(
-            in: NativeSpaces.desktopSnapshot()
+            in: core.desktopMemory.topology.desktopSnapshot()
         )
         #expect(screens[.identity(stampA)] == "Built-in")
         #expect(screens[.number(1)] == "Built-in")

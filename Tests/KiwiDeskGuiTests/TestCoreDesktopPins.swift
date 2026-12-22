@@ -13,7 +13,7 @@ func pinDesktopReads(_ core: KiwiCore) {
     // shelf stand-down's host Space (#2937) default LIVE. Pin "no
     // compositor", and the Desktop reading to no reading unless a
     // suite states a topology override, whose unstated reads stay
-    // live (`NativeSpaces.desktopSnapshot`).
+    // live (`SpaceTopology.desktopSnapshot`).
     core.desktopMemory.readWindowSpace = { _ in .unavailable }
     core.desktopMemory.readWindowOwners = { [:] }
     core.desktopMemory.readOffShown = { _ in false }
@@ -101,7 +101,6 @@ private func statesNoTopology(_ core: KiwiCore) -> Bool {
         && NativeSpaces.spacesOverride == nil
         && NativeSpaces.activeSpaceIDOverride == nil
         && NativeSpaces.activeDesktopNumberOverride == nil
-        && NativeSpaces.mainDisplayUUIDOverride == nil
 }
 
 /// `pinDesktopReads`' per-process memo of each display's UUID.

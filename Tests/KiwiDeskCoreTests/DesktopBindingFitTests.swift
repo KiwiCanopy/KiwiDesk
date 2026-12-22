@@ -67,7 +67,7 @@ struct DesktopBindingFitTests {
 
     /// One main display whose current Desktop is number 1,
     /// stamped so the binding files under an identity (#1147).
-    private func pinTopology() {
+    private func pinTopology(_ core: KiwiCore) {
         NativeSpaces.spacesOverride = [
             NativeSpace(
                 id: 11,
@@ -76,13 +76,12 @@ struct DesktopBindingFitTests {
                 identity: DesktopIdentity(raw: "STAMP-1")
             )
         ]
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         NativeSpaces.activeSpaceIDOverride = 11
     }
 
     private func resetTopology() {
         NativeSpaces.spacesOverride = nil
-        NativeSpaces.mainDisplayUUIDOverride = nil
         NativeSpaces.activeSpaceIDOverride = nil
     }
 
@@ -111,9 +110,11 @@ struct DesktopBindingFitTests {
     }
 
     /// Two screens, a one-screen profile to bind, and "Desk"
-    /// saved for exactly these displays and loaded clean.
+    /// saved for exactly these displays and loaded clean, over the
+    /// pinned topology.
     private func misfitCore() throws -> KiwiCore {
         let core = makeCore()
+        pinTopology(core)
         connect(core, 2)
         try seed(
             core,
@@ -129,7 +130,6 @@ struct DesktopBindingFitTests {
     @Test("A monitor change lets a misfit binding stand aside")
     func monitorChangeStandsAside() throws {
         defer { resetTopology() }
-        pinTopology()
         let core = try misfitCore()
         var log: [String] = []
         core.onLog = { log.append($0) }
@@ -149,7 +149,6 @@ struct DesktopBindingFitTests {
     @Test("The binding door lets a misfit binding stand aside")
     func bindingDoorStandsAside() throws {
         defer { resetTopology() }
-        pinTopology()
         let core = try misfitCore()
         var log: [String] = []
         core.onLog = { log.append($0) }
@@ -157,7 +156,7 @@ struct DesktopBindingFitTests {
         bind(core, "Golden")
         #expect(core.profiles.currentName == "Desk")
         core.applyDesktopBinding(
-            in: NativeSpaces.desktopSnapshot(),
+            in: core.desktopMemory.topology.desktopSnapshot(),
             cause: .event
         )
         #expect(core.profiles.currentName == "Desk")
@@ -174,10 +173,9 @@ struct DesktopBindingFitTests {
     @Test("The verdict mirrors the gate")
     func verdictMirrorsTheGate() throws {
         defer { resetTopology() }
-        pinTopology()
         let core = try misfitCore()
         bind(core, "Golden")
-        let snapshot = NativeSpaces.desktopSnapshot()
+        let snapshot = core.desktopMemory.topology.desktopSnapshot()
         #expect(
             core.profileVerdict(
                 activeBinding: core.mainDesktopBinding(in: snapshot)
@@ -193,8 +191,8 @@ struct DesktopBindingFitTests {
     @Test("A fitting binding loads on both doors")
     func fittingBindingLoads() throws {
         defer { resetTopology() }
-        pinTopology()
         let core = makeCore()
+        pinTopology(core)
         connect(core, 2)
         for fixture in [
             profile("Aardvark", monitors: live(core)),
@@ -221,8 +219,8 @@ struct DesktopBindingFitTests {
     @Test("Both doors agree on a profile saved for other monitors")
     func doorsAgreeOnOtherMonitors() throws {
         defer { resetTopology() }
-        pinTopology()
         let core = makeCore()
+        pinTopology(core)
         connect(core, 2)
         try seed(
             core,
@@ -248,8 +246,8 @@ struct DesktopBindingFitTests {
     @Test("Unknown displays make the binding wait")
     func unknownDisplaysMakeItWait() throws {
         defer { resetTopology() }
-        pinTopology()
         let core = makeCore()
+        pinTopology(core)
         try seed(
             core,
             [
@@ -281,8 +279,8 @@ struct DesktopBindingFitTests {
     @Test("The boot's first display event fires a waiting binding")
     func bootDisplayEventFiresIt() throws {
         defer { resetTopology() }
-        pinTopology()
         let core = makeCore()
+        pinTopology(core)
         try seed(
             core,
             [
@@ -301,7 +299,6 @@ struct DesktopBindingFitTests {
     @Test("A standing-aside binding is not in effect")
     func standingAsideIsNotInEffect() throws {
         defer { resetTopology() }
-        pinTopology()
         let core = try misfitCore()
         bind(core, "Golden")
         #expect(!core.isProfileInEffect("Golden"))

@@ -104,12 +104,12 @@ struct OpenOrFocusRingTests {
         // the OS then reports 20, and 30's arrival must not pay
         // over that report.
         defer { resetAuthorityOverrides() }
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
         NativeSpaces.spacesOverride = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
         let core = makeCore()
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         core.desktopMemory.readWindowSpace = {
             .hosted($0 == WindowID(10) ? 11 : 10)
         }

@@ -216,7 +216,7 @@ extension FullscreenStandDownTests {
         }
         let core = try #require(makeShelfCore(frame: screen))
         core.desktopMemory.readDisplayUUID = { _ in "UUID-A" }
-        NativeSpaces.mainDisplayUUIDOverride = "UUID-A"
+        core.desktopMemory.topology.pinnedMainUUID = "UUID-A"
         NativeSpaces.spacesOverride = [10, 11].map {
             NativeSpace(id: $0, displayUUID: "UUID-A", isCurrent: $0 == 11)
         }
@@ -234,14 +234,14 @@ extension FullscreenStandDownTests {
         core.frontStack = { [editor, screen].map { listed(frame: $0) } }
         owe()
         core.payDesktopCue(
-            in: NativeSpaces.desktopSnapshot(),
+            in: core.desktopMemory.topology.desktopSnapshot(),
             loadedProfile: nil
         )
         #expect(shown == 1)
         core.frontStack = { [screen, editor].map { listed(frame: $0) } }
         owe()
         core.payDesktopCue(
-            in: NativeSpaces.desktopSnapshot(),
+            in: core.desktopMemory.topology.desktopSnapshot(),
             loadedProfile: nil
         )
         #expect(shown == 1)

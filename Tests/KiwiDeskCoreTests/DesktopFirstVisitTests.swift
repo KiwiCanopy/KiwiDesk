@@ -46,7 +46,7 @@ struct DesktopFirstVisitTests {
         let core = core()
         core.state.workspaces.ensureSpace(SpaceID(2))
         core.state.workspaces.ensureSpace(SpaceID(3))
-        let snapshot = authoritySnapshot()
+        let snapshot = authoritySnapshot(core)
         // Space 1 is active; Desktop 1 is remembered on Space 2.
         core.desktopMemory.virtualSpaces[present] = SpaceID(2)
         #expect(
@@ -66,7 +66,7 @@ struct DesktopFirstVisitTests {
     func exhaustedPickIsTotal() {
         defer { resetAuthorityOverrides() }
         let core = core()
-        let snapshot = authoritySnapshot()
+        let snapshot = authoritySnapshot(core)
         // One Space, and it is the active one — nothing is free.
         #expect(core.state.workspaces.allSpaces.count == 1)
         #expect(
@@ -85,7 +85,7 @@ struct DesktopFirstVisitTests {
         defer { resetAuthorityOverrides() }
         let core = core()
         core.state.workspaces.ensureSpace(SpaceID(2))
-        let snapshot = authoritySnapshot()
+        let snapshot = authoritySnapshot(core)
         core.desktopMemory.virtualSpaces[absent] = SpaceID(2)
         // Space 2 is spoken for only by a Desktop the topology no
         // longer lists, so it is free.
@@ -119,7 +119,7 @@ struct DesktopFirstVisitTests {
                 settings: TilingSettings()
             )
         )
-        let snapshot = authoritySnapshot()
+        let snapshot = authoritySnapshot(core)
         // Space 2 is live but undeclared, so it is not a
         // candidate — and with nothing free the pick falls back
         // rather than answering nil.
@@ -165,7 +165,7 @@ struct DesktopFirstVisitTests {
         #expect(
             core.virtualSpaceTarget(
                 for: .number(4),
-                in: authoritySnapshot()
+                in: authoritySnapshot(core)
             ) == SpaceID(1)
         )
     }
@@ -243,7 +243,7 @@ struct DesktopFirstVisitTests {
             core.state.workspaces.ensureSpace(id)
             core.state.workspaces.assign(id, to: DisplayID(2))
         }
-        let snapshot = authoritySnapshot()
+        let snapshot = authoritySnapshot(core)
         // Space 1 is the main display's only one and is active,
         // so nothing is free THERE — the answer must still be a
         // main-display Space rather than 2 or 3.
