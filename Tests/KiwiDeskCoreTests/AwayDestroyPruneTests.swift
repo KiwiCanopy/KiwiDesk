@@ -19,11 +19,13 @@ struct AwayDestroyPruneTests {
     }
 
     private func makeCore() -> (KiwiCore, () -> [String]) {
-        NativeSpaces.spacesOverride = [
+        let core = makeAuthorityCore()
+        // On the core, never process-wide: two tests here await, and
+        // a global would reach every suite run meanwhile (#4171).
+        core.desktopMemory.topology.pinnedSpaces = [
             authoritySpace(1, display: "UUID-A", current: true),
             authoritySpace(4, display: "UUID-A"),
         ]
-        let core = makeAuthorityCore()
         var logs: [String] = []
         core.onLog = { logs.append($0) }
         core.desktopMemory.readWindowSpace = { _ in .hosted(4) }
@@ -53,7 +55,6 @@ struct AwayDestroyPruneTests {
     /// where `windowServerChanged` runs: it waits for the slot.
     @Test("a destroy the compositor confirms prunes the entry")
     func confirmedDestroyPrunes() async {
-        defer { resetAuthorityOverrides() }
         let (core, logs) = makeCore()
         defer {
             core.deferred.cancelAll()
@@ -80,7 +81,6 @@ struct AwayDestroyPruneTests {
 
     @Test("a window still hosted is left to the census")
     func hostedIsKept() {
-        defer { resetAuthorityOverrides() }
         let (core, logs) = makeCore()
         defer { core.deferred.cancelAll() }
         fileAway(core, 7)
@@ -92,7 +92,6 @@ struct AwayDestroyPruneTests {
 
     @Test("a destroy of a window not away owes no check")
     func otherDestroyOwesNothing() {
-        defer { resetAuthorityOverrides() }
         let (core, _) = makeCore()
         defer { core.deferred.cancelAll() }
         core.windowServerChanged(.destroyed, id: WindowID(9))
@@ -105,7 +104,6 @@ struct AwayDestroyPruneTests {
         arguments: [true, false]
     )
     func cadenceFollowsTheRoute(live: Bool) async {
-        defer { resetAuthorityOverrides() }
         let (core, _) = makeCore()
         defer { core.deferred.cancelAll() }
         fileAway(core, 7)
