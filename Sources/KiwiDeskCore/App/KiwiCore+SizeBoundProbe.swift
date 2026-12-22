@@ -55,7 +55,8 @@ extension KiwiCore {
     /// written instantly (Reduce Motion, animations off), which
     /// never settles: an app easing its own resize echoes a size
     /// it passes through, and only a read past it tells that from
-    /// a refusal (#2187).
+    /// a refusal (#2187). `observeSizeAnswer` calls it for a raw
+    /// echo off an edge-band ask, on any pass (#4224).
     /// Gated on the learner still wanting an answer for this
     /// window's last ask AND the state frame not already
     /// showing compliance — so the overwhelmingly common settle
@@ -155,7 +156,8 @@ extension KiwiCore {
     /// candidate) re-asks once, so the ladder completes without
     /// waiting for the user to cause another retile; an updated
     /// candidate does NOT re-ask, which is what keeps a slow
-    /// complying app's catch-up from looping probes.
+    /// complying app's catch-up from looping probes. A raw echo
+    /// off an edge-band ask only schedules the settled read (#4224).
     /// The channel carries the settled/raw verdict (#1049) —
     /// `SizeAnswerChannel.isSettledRead` is its one owner, and
     /// `SizeBoundLearner.observe` the argument.
@@ -172,8 +174,6 @@ extension KiwiCore {
             settledRead: channel.isSettledRead
         )
         if answer.owesSettledRead {
-            // Not owed everywhere otherwise: a re-issuing pass or a
-            // switch schedules none.
             scheduleSizeBoundProbe(id)
             return
         }

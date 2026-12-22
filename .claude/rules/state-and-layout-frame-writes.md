@@ -31,7 +31,8 @@ family's shared rules and its index.
   of its branch, through `onInstantLayoutAsk` after `recordAsk`;
   a re-issuing pass owes none, and neither does a pass inside
   `MotionGate.exemptingSwitch`, so a new caller of that scope
-  forgoes the probe on purpose (`ReduceMotionInstantWriteTests` ▸
+  forgoes the probe on purpose, save the one an edge-band ask's own
+  off-ask echo owes (#4224) (`ReduceMotionInstantWriteTests` ▸
   `instantAskOwesTheProbe`, `SizeBoundGateNeedleTests` ▸
   `instantAskProbeIsWired`). An instant set onto another screen
   writes its frame again after `crossScreenResendDelay`, since an
@@ -58,11 +59,8 @@ family's shared rules and its index.
   `landing: false` for a spring's mid-flight frame, or its tail
   redraws the window per frame (`EdgeBandFullExtentTests` ▸
   `onlyTheLandingFrameIsSizedAhead`), and for no instant step, since
-  any may be the last. An echo can be read back between any two of
-  those steps, so an ask ending in a band records it
-  (`SizeBoundLearner.Ask.endsInBand`) and only a settled read
-  answers it: never tell our own steps apart by their geometry
-  (`EdgeBandEchoTests`). Lift
+  any may be the last. What an echo read between those steps may
+  teach is [size-bounds](state-and-layout-size-bounds.md)'. Lift
   only an edge `EdgeBandWrite.bands` names
   (#2966, `EdgeBandGateTests`); its docstring carries where a band
   is measured and where it is not. A lift that runs where nothing

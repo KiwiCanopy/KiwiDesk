@@ -127,12 +127,15 @@ struct EdgeBandEchoTests {
     /// #1049's comply-then-snap-back pair, one settled read later.
     @Test("A snap back is learned at the settled read")
     func snapBackWaitsForTheSettledRead() throws {
-        let core = makeCore()
+        let calls = Calls()
+        let core = makeCore(calls: calls)
         let slot = try slot(core)
         var snapped = slot
         snapped.size.height -= 100
         send(.resized, slot, to: core)
+        #expect(calls.probes == 0)
         send(.resized, snapped, to: core)
+        #expect(calls.probes == 1)
         #expect(core.tiler.sizeBound(for: w) == nil)
         core.observeSizeAnswer(w, size: snapped.size, channel: .settleProbe)
         #expect(core.tiler.sizeBound(for: w) != nil)
@@ -147,17 +150,54 @@ struct EdgeBandEchoTests {
         #expect(core.tiler.candidateSizeBound(for: w) != nil)
     }
 
-    /// A re-issuing pass schedules no probe of its own (#2187).
+    /// A re-issuing pass schedules no probe of its own (#2187), so
+    /// the echo is what owes it.
     @Test("A re-issued ask owes the read from its echo")
     func reissuedAskOwesTheRead() throws {
         let calls = Calls()
         let core = makeCore(calls: calls)
-        core.retile(pass: .reissue)
-        #expect(calls.probes == 0)
+        core.tiler.animation.isEnabled = true
+        core.tiler.animation.reduceMotion = { true }
         var short = try slot(core)
         short.size.height -= 100
+        core.state.apply(.windowResized(w, short))
+        core.retile(pass: .reissue)
+        #expect(calls.probes == 0)
         send(.resized, short, to: core)
         #expect(calls.probes == 1)
+        // The control: an ordinary pass schedules its own.
+        calls.probes = 0
+        core.tiler.clearInstantTarget(w)
+        core.retile()
+        #expect(calls.probes == 1)
+    }
+
+    /// The flag is the issued frame's: a corroboration probe (#1439)
+    /// asks shorter than its slot, here clear of the band.
+    @Test("The issued frame decides, not the slot")
+    func issuedFrameDecides() throws {
+        let core = makeCore()
+        let full = try slot(core)
+        // The slot ends just inside the bottom band, clear of the right.
+        let line = screen.maxY - EdgeBandWrite.band
+        let region = CGRect(
+            x: 0,
+            y: 0,
+            width: screen.width - 100,
+            height: screen.height - (full.maxY - (line + 6))
+        )
+        core.tiler.visibleBounds = { _ in region }
+        core.retile()
+        #expect(core.tiler.boundLearner.lastAsks[w]?.endsInBand == true)
+        var tall = try slot(core)
+        tall.size.height += 100
+        for _ in 0..<2 {
+            core.observeSizeAnswer(w, size: tall.size, channel: .settleProbe)
+        }
+        #expect(core.tiler.sizeBound(for: w) != nil)
+        let ask = try #require(core.tiler.boundLearner.lastAsks[w])
+        #expect(try ask.size.height < slot(core).height)
+        #expect(!ask.endsInBand)
     }
 
     /// With separate Spaces no edge refuses, so a raw echo seeds as

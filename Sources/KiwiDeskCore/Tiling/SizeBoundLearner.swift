@@ -44,7 +44,8 @@ import Foundation
 /// than snapping hands it a mid-travel frame, a believed-tier
 /// twin of the cancel-mid-flight seed above; the next two
 /// same-ask observations overwrite it through the ordinary
-/// ladder, and the shape is bounded the same way.
+/// ladder, and the shape is bounded the same way. An edge-band
+/// ask waits for the settled read instead (#4224).
 ///
 /// Pure bookkeeping — no AX, no actors — so the confirm ladder
 /// is unit-testable (`SizeBoundLearnerTests`).
