@@ -28,6 +28,29 @@ struct StickyOverlaySpanTests {
         .components(separatedBy: "]").first
     }
 
+    /// A mark told to span before its panel exists builds it
+    /// spanning, or it stays on the Desktop it was built on.
+    @Test(
+        "a mark built while carried spans from the start",
+        arguments: ["StickyMarkOverlay", "OverflowMarkOverlay"]
+    )
+    func builtSpanning(file: String) throws {
+        let source = SourceScan.stripComments(
+            try String(
+                contentsOf: Self.root.appendingPathComponent(
+                    "Sources/KiwiDeskCore/Borders/\(file).swift"
+                ),
+                encoding: .utf8
+            )
+        )
+        #expect(
+            source.filter { !$0.isWhitespace }.contains(
+                "ifspans{panel.collectionBehavior"
+                    + ".insert(.canJoinAllSpaces)}"
+            )
+        )
+    }
+
     /// A sticky window stays on its Desktop unless the reach is on
     /// (#4233), and its mark with it.
     @Test("the sticky mark is built on one Desktop, spans when carried")
