@@ -3,8 +3,9 @@ import Foundation
 /// One core's reading of the WindowServer's Space topology (#4171):
 /// Core's only door to the `NativeSpaces` topology reads, held on
 /// `DesktopMemory.topology`. A DEBUG pin answers for its own core
-/// alone; an unpinned read falls through to `NativeSpaces`, which
-/// reads the live WindowServer. `@MainActor` like every core.
+/// alone; an unpinned read is `NativeSpaces`' live WindowServer one,
+/// or empty on a test's `pinnedOnly` (#4216). `@MainActor` like
+/// every core.
 public struct SpaceTopology {
     #if DEBUG
         /// Every Space, in Mission Control order.
@@ -20,10 +21,16 @@ public struct SpaceTopology {
         /// unpinned one (#523).
         public var pinnedDesktopNumber: Int?
 
-        /// Whether a pin states a topology `desktopSnapshot` reads.
-        public var isPinned: Bool {
-            pinnedSpaces != nil || pinnedActiveSpace != nil
-                || pinnedMainUUID != nil || pinnedDesktopNumber != nil
+        /// Whether an unpinned read reaches the live WindowServer.
+        private var readsHost = true
+
+        /// A topology that answers its pins alone, every unpinned
+        /// read empty or nil: `makeTestCore`'s, so a test core's
+        /// topology never reads the host's Desktops (#4216).
+        public static var pinnedOnly: SpaceTopology {
+            var topology = SpaceTopology()
+            topology.readsHost = false
+            return topology
         }
     #endif
 
@@ -33,6 +40,7 @@ public struct SpaceTopology {
     public func allSpaces() -> [NativeSpace] {
         #if DEBUG
             if let pinnedSpaces { return pinnedSpaces }
+            guard readsHost else { return [] }
         #endif
         return NativeSpaces.allSpaces()
     }
@@ -41,6 +49,7 @@ public struct SpaceTopology {
     public func activeSpaceID() -> SkyLight.SpaceID? {
         #if DEBUG
             if let pinnedActiveSpace { return pinnedActiveSpace }
+            guard readsHost else { return nil }
         #endif
         return NativeSpaces.activeSpaceID()
     }
@@ -51,6 +60,7 @@ public struct SpaceTopology {
             if let pinnedCurrentSpace {
                 return pinnedCurrentSpace(displayUUID)
             }
+            guard readsHost else { return nil }
         #endif
         return NativeSpaces.currentSpace(displayUUID: displayUUID)
     }
@@ -59,6 +69,7 @@ public struct SpaceTopology {
     public func mainDisplayUUID() -> String? {
         #if DEBUG
             if let pinnedMainUUID { return pinnedMainUUID }
+            guard readsHost else { return nil }
         #endif
         return NativeSpaces.mainDisplayUUID()
     }

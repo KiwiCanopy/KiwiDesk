@@ -258,9 +258,8 @@ final class DesktopMemory {
     var topology = SpaceTopology()
 
     /// Core's one Desktop reading — `stampedDesktopSnapshot`'s, whose
-    /// filed verdicts hang on it, and every query's. `makeTestCore`
-    /// pins it to no reading unless a suite states a topology
-    /// override; a fixture's unstated reads stay live.
+    /// filed verdicts hang on it, and every query's. A test prefers a
+    /// pin on `topology`.
     lazy var readDesktops: () -> DesktopSnapshot = { [unowned self] in
         topology.desktopSnapshot()
     }

@@ -162,15 +162,10 @@ struct ShownUserSpaceSeamTests {
                 ),
                 "\(twin)"
             )
-            // The filed half: the reading every verdict is filed
-            // from answers no reading unless a suite pins a
-            // topology on its core.
+            // The filed half: the topology every verdict is filed
+            // from answers its pins alone (#4216).
             #expect(
-                source.contains(
-                    "core.desktopMemory.readDesktops = { [unowned core] in\n"
-                        + "        statesNoTopology(core)\n"
-                        + "            ? DesktopSnapshot("
-                ),
+                source.contains("core.desktopMemory.topology = .pinnedOnly"),
                 "\(twin)"
             )
             let factory = try SourceScan.strippedSource(
