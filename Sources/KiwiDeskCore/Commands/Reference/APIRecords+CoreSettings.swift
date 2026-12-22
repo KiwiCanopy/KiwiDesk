@@ -222,6 +222,15 @@ extension APIReference {
             "Opens the Settings window and brings it to the "
                 + "front."
         ),
+        "open_whats_new": APIRecord(
+            "Opens What's new on the release given, or the running "
+                + "one.",
+            .text("version", optional: true)
+        ),
+        "check_for_updates": APIRecord(
+            "Checks for updates; installing stays in the update "
+                + "window."
+        ),
         "prepare_restart": APIRecord(
             "Makes the next stop an in-place restart if the service "
                 + "program passes the identity check."

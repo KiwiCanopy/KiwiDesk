@@ -269,6 +269,10 @@ extension KiwiCore {
             // The GUI's own window; names no tracked window (#4184).
             uiBridge.onOpenSettings()
             return .ok()
+        case "open_whats_new":
+            return openWhatsNew(args)
+        case "check_for_updates":
+            return checkForUpdates()
         case ServiceManager.prepareRestartCommand:
             return .ok(
                 .object(["in_place": .bool(prepareServiceRestart())])

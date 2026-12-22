@@ -25,6 +25,9 @@ private final class FakeUpdater: AppUpdating {
     var onUpdatePendingChanged: () -> Void = {}
     var onWillRelaunch: () -> Void = {}
     func checkForUpdates() { checks += 1 }
+    func startUserCheck(activate: () -> Void) -> UpdateCheckAnswer {
+        plainUserCheck(activate: activate)
+    }
 }
 
 /// The gentle scheduled-update reminder (#1013): a background

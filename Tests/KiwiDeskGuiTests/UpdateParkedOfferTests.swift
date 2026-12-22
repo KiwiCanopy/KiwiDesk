@@ -133,8 +133,10 @@ struct UpdateParkedOfferTests {
         #expect(log.checks == 0)
     }
 
-    /// The live updater asks the drop before the bring-forward,
-    /// which would clear the pending fact the drop reads.
+    /// The live updater hands the driver's drop and bring-forward
+    /// to the shared order in their own roles, so the drop runs
+    /// first (`UserUpdateCheckTests` ▸ `stepsInOrder`); swapped,
+    /// the bring-forward clears the pending fact the drop reads.
     @Test("the live check drops a parked offer first")
     func liveCheckDropsFirst() throws {
         let source = try SourceScan.strippedSource(
@@ -144,18 +146,18 @@ struct UpdateParkedOfferTests {
                 )
         )
         let after = try #require(
-            source.components(separatedBy: "func checkForUpdates() {")
+            source.components(separatedBy: "private func checkSteps(")
                 .dropFirst().first
         )
         let body = try #require(
             after.components(separatedBy: "func startOwnCheck()").first
+        ).split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        #expect(
+            body.contains(
+                "dropParked: driver.dropParkedOffer, "
+                    + "front: driver.focusOpenWindow, "
+                    + "start: startOwnCheck )"
+            )
         )
-        let drop = try #require(
-            body.range(of: "if driver.dropParkedOffer() { return }")
-        )
-        let focus = try #require(
-            body.range(of: "if driver.focusOpenWindow() { return }")
-        )
-        #expect(drop.upperBound < focus.lowerBound)
     }
 }
