@@ -77,10 +77,7 @@ struct SearchPanelWidthTests {
         for file in ["SettingsView.swift", "SettingsSidebar.swift"] {
             let named = try flat("Sources/KiwiDesk/Settings/" + file)
             #expect(
-                named.occurrences(
-                    of: ".coordinateSpace(.named("
-                        + "SearchPanelRoom.headerSpace))"
-                ) == 1,
+                named.occurrences(of: ".searchPanelSpace()") == 1,
                 Comment(rawValue: file)
             )
         }

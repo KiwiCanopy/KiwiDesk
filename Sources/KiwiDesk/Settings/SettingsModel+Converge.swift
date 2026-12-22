@@ -6,8 +6,14 @@ import KiwiDeskCore
 extension SettingsModel {
     /// Opens a page: the sidebar's row, a link, a landing. Every
     /// page is Advanced's (#2737), so a navigation shows it, and
-    /// the root is shown, not stored.
+    /// the root is shown, not stored. A page the edit target hides
+    /// is refused (#18).
     func navigate(to destination: SettingsDestination) {
+        guard
+            destination.isReachable(
+                editingStoredProfile: editingStoredProfile
+            )
+        else { return }
         self.destination = destination
         settingsRoot = .advanced
     }

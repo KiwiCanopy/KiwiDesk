@@ -71,6 +71,8 @@ extension SettingsView {
                     model: model,
                     visible: $firstRunVisible
                 )
+                .frame(maxWidth: SettingsTheme.contentMaxWidth)
+                .frame(maxWidth: .infinity)
                 .padding(.horizontal, SettingsMetrics.paneInset)
                 .padding(.top, 12)
             }

@@ -13,8 +13,10 @@ struct PageSummaryLine: View {
             Text(summary)
                 .font(.callout)
                 .foregroundStyle(SettingsTheme.ink2)
-                .lineLimit(1)
+                // Home's card allowed two; a locale needs them.
+                .lineLimit(2)
                 .truncationMode(.tail)
+                .fixedSize(horizontal: false, vertical: true)
             if let shout {
                 Label(text: shout)
             }

@@ -91,9 +91,9 @@ struct HomeFirstRunBanner: View {
             return L(
                 "home.firstrun.lede_profile",
                 "%1$d Spaces, keys bound, saved as %2$@. "
-                    + "Nothing below needs your attention — "
-                    + "this is where you come when you want "
-                    + "something different.",
+                    + "Nothing needs your attention — come back "
+                    + "to Settings when you want something "
+                    + "different.",
                 model.config.spaces.count,
                 profile
             )
@@ -101,9 +101,9 @@ struct HomeFirstRunBanner: View {
         return L(
             "home.firstrun.lede",
             "%1$d Spaces are set up and your keys are "
-                + "bound. Nothing below needs your attention "
-                + "— this is where you come when you want "
-                + "something different.",
+                + "bound. Nothing needs your attention — come "
+                + "back to Settings when you want something "
+                + "different.",
             model.config.spaces.count
         )
     }

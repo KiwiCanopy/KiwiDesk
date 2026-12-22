@@ -12,7 +12,10 @@ struct SettingsSidebar: View {
     /// AppKit puts them; the panel's content starts below them.
     static let buttonClearance: CGFloat = 44
     static let radius: CGFloat = 16
+    /// Row edge to row edge between clusters; above a group's
+    /// heading the gap is wider, so groups read stronger.
     static let clusterGap: CGFloat = 10
+    static let rowSpacing: CGFloat = 2
 
     @State private var searchExpanded = false
     @State private var railSearch = false
@@ -27,7 +30,7 @@ struct SettingsSidebar: View {
                 .padding(.bottom, 8)
                 .zIndex(1)
             ScrollView {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Self.rowSpacing) {
                     ForEach(groups, id: \.title) { group($0) }
                 }
                 .padding(.horizontal, 8)
@@ -42,12 +45,15 @@ struct SettingsSidebar: View {
             tint: nil,
             fallback: AnyShapeStyle(SettingsTheme.card)
         )
-        .overlay { shape.stroke(SettingsTheme.hairline) }
-        .shadow(
-            color: .black.opacity(reduceTransparency ? 0.10 : 0),
-            radius: 10,
-            y: 2
-        )
+        // Glass draws its own edge; the card fallback takes the
+        // edge and the shadow it does without (#2399's idiom).
+        .overlay { shape.stroke(SettingsTheme.hairline.opacity(edge)) }
+        .shadow(color: .black.opacity(0.10 * edge), radius: 10, y: 2)
+    }
+
+    /// 1 where the card fallback draws, 0 on glass.
+    private var edge: Double {
+        !GlassChromeVariant.drawable || reduceTransparency ? 1 : 0
     }
 
     private var shape: RoundedRectangle {
@@ -64,9 +70,11 @@ struct SettingsSidebar: View {
     private func group(_ group: SettingsSidebarOrder.Group) -> some View {
         heading(group.title)
         ForEach(group.clusters.indices, id: \.self) { index in
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Self.rowSpacing) {
                 if index > 0 {
-                    Color.clear.frame(height: Self.clusterGap)
+                    Color.clear.frame(
+                        height: Self.clusterGap - 2 * Self.rowSpacing
+                    )
                 }
                 ForEach(group.clusters[index]) { destination in
                     SettingsSidebarRow(
@@ -91,8 +99,9 @@ struct SettingsSidebar: View {
             Text(title.text)
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(SettingsTheme.ink2)
-                .padding(.leading, 8)
-                .padding(.top, 10)
+                // Lines up with the rows' symbols.
+                .padding(.leading, 6)
+                .padding(.top, 14)
                 .padding(.bottom, 2)
                 .accessibilityAddTraits(.isHeader)
         }
@@ -136,6 +145,7 @@ struct SettingsSidebar: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .rowHoverHighlight(cornerRadius: 7)
         .keyboardShortcut("k", modifiers: .command)
         .iconButtonAffordance(L("search.placeholder", "Search"))
         .frame(maxWidth: .infinity)
@@ -143,7 +153,7 @@ struct SettingsSidebar: View {
             search { _ in railSearch = false }
                 .padding(10)
                 .frame(width: 420, height: 440, alignment: .top)
-                .coordinateSpace(.named(SearchPanelRoom.headerSpace))
+                .searchPanelSpace()
                 .settingsPopoverChrome()
         }
     }

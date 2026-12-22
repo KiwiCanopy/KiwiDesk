@@ -95,14 +95,8 @@ struct SettingsView: View {
         // mode tab on the target — stored A → stored B leaves the
         // boolean true. The page must never be one the sidebar
         // just hid (#18); its first row is the repair target.
-        .onChange(of: model.editingStoredProfile) { _, editing in
-            let landing = SettingsSidebarOrder.landing(
-                model.destination,
-                editingStoredProfile: editing
-            )
-            if landing != model.destination {
-                model.destination = landing
-            }
+        .onChange(of: model.editingStoredProfile) { _, _ in
+            model.settleLanding()
         }
         .onChange(of: model.target) { _, _ in
             // A different profile means a different most-used
@@ -211,7 +205,7 @@ struct SettingsView: View {
         .background(SettingsTheme.page)
         .frame(maxWidth: .infinity)
         // The sidebar's search panel clamps to the window's width.
-        .coordinateSpace(.named(SearchPanelRoom.headerSpace))
+        .searchPanelSpace()
         .ignoresSafeArea(.container, edges: .top)
         // Stated by the SHELL, which outlives both branches, and
         // only where the platform would have moved focus itself
@@ -230,19 +224,8 @@ struct SettingsView: View {
                 contentFocused = true
             }
         }
-        .environment(\.settingsNavigate) { destination in
-            // Third #18 enforcement point beside the sidebar's offer
-            // filter and the onChange repair, which only fires on
-            // editing-flag transitions: links refuse only what the
-            // stored-profile axis hides (#2690).
-            guard
-                destination.isReachable(
-                    editingStoredProfile:
-                        model.editingStoredProfile
-                )
-            else { return }
-            model.navigate(to: destination)
-        }
+        // `navigate(to:)` refuses a page the target hides (#18).
+        .environment(\.settingsNavigate) { model.navigate(to: $0) }
         .environment(\.settingsLand) { anchor in
             model.land(on: anchor)
         }

@@ -26,16 +26,11 @@ extension HomeSurfacingTests {
             // A page the target just hid is repaired to the
             // sidebar's first row: a page is always shown (#18,
             // #4152 ▸ Ruling 5).
-            "letlanding=SettingsSidebarOrder.landing("
-                + "model.destination,editingStoredProfile:editing)"
-                + "iflanding!=model.destination{"
-                + "model.destination=landing}",
-            // A link refuses only what the stored-profile axis
-            // hides; no screen count gates a destination (#2690).
-            ".environment(\\.settingsNavigate){destinationin"
-                + "guarddestination.isReachable(editingStoredProfile:"
-                + "model.editingStoredProfile)else{return}"
-                + "model.navigate(to:destination)}",
+            ".onChange(of:model.editingStoredProfile){_,_in"
+                + "model.settleLanding()}",
+            // A link takes the one door, which refuses what the
+            // stored-profile axis hides (#2690).
+            ".environment(\\.settingsNavigate){model.navigate(to:$0)}",
             // The measured band is published ONCE, from the
             // shell's own geometry and on the page column: every
             // responsive decision below reads it from the
@@ -279,7 +274,11 @@ extension HomeSurfacingTests {
         ],
         "Settings/Home/HomeSupportStrip.swift": [
             // The footer draws the ONE update-state view (#1536).
-            "UpdateStateRow(store:model.updater.updates"
+            "UpdateStateRow(store:model.updater.updates",
+            // A search hit lands on the link itself (#4152).
+            ".searchAnchored(SettingsCatalog.general.whatsNew)",
+            ".searchAnchored(SettingsCatalog.general.tour)",
+            ".searchAnchored(SettingsCatalog.general.about)",
         ],
         "Settings/Home/UpdateStateRow.swift": [
             // The open answer says why the check is greyed, in the
@@ -321,10 +320,19 @@ extension HomeSurfacingTests {
         // A FRESH open lands on the last page, repaired to one
         // it can draw; a shown window keeps its page (#4152).
         "Settings/SettingsModel+Show.swift": [
-            "guard!windowShownelse{return}"
-                + "destination=SettingsSidebarOrder.landing("
+            // The landing settles after the target does.
+            "settleSimpleTarget()settleLanding()",
+            "letlanding=SettingsSidebarOrder.landing("
                 + "destination,editingStoredProfile:"
-                + "editingStoredProfile)"
+                + "editingStoredProfile)guardlanding!=destination"
+                + "else{return}",
+        ],
+        "Settings/SettingsModel+Converge.swift": [
+            // Every page opens through one door, which refuses a
+            // page the target hides (#18).
+            "guarddestination.isReachable(editingStoredProfile:"
+                + "editingStoredProfile)else{return}"
+                + "self.destination=destination"
         ],
         "Settings/HomeFirstRunBanner.swift": [
             // Dismiss retires permanently and unmounts.

@@ -45,7 +45,8 @@ struct SettingsSidebarRow: View {
         .buttonStyle(.plain)
         .rowHoverHighlight(lifts: !selected, cornerRadius: 7)
         .frame(maxWidth: .infinity)
-        .help(rail ? destination.title : "")
+        // A long name a locale cuts reads in full on hover.
+        .help(destination.title)
         .accessibilityLabel(destination.title)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }

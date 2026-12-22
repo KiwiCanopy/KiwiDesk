@@ -14,12 +14,25 @@ extension SettingsModel {
             reload()
         }
         guard !windowShown else { return }
-        destination = SettingsSidebarOrder.landing(
+        settingsRoot = SettingsRootPreference.read(from: preferences)
+        // After the target settles, or Simple's live target finds
+        // a page a stored one hid already moved.
+        settleSimpleTarget()
+        settleLanding()
+        nav.resetSurfaces()
+    }
+
+    /// Moves a page the sidebar no longer offers to the first row
+    /// it does (#18, #4152). A repair, not a navigation: it keeps
+    /// the input source the last navigation recorded (#991).
+    func settleLanding() {
+        let landing = SettingsSidebarOrder.landing(
             destination,
             editingStoredProfile: editingStoredProfile
         )
-        settingsRoot = SettingsRootPreference.read(from: preferences)
-        settleSimpleTarget()
-        nav.resetSurfaces()
+        guard landing != destination else { return }
+        let movesFocus = nav.navigationMovesFocus
+        destination = landing
+        nav.navigationMovesFocus = movesFocus
     }
 }

@@ -39,9 +39,10 @@ conventions a shell change must keep:
   cluster in `SettingsSidebarOrder.groups`**, never a row drawn
   beside that list (`SettingsSidebarOrderTests` ▸ `ruledOrder`,
   `clusters`). **A page the user opens goes through
-  `SettingsModel.navigate(to:)`**, which also shows Advanced;
-  a bare `destination` write is for the landing repairs alone,
-  and the rest is review's. The
+  `SettingsModel.navigate(to:)`**, which also shows Advanced and
+  refuses a page the target hides; a page the target stops
+  offering moves through `settleLanding()`, and nothing else
+  writes `destination` (`SettingsDestinationWriterTests`). The
   search panel shows NOTHING before
   a query (#1470): the field takes the window's arrival focus,
   so any row drawn before one pops over the page on every open
