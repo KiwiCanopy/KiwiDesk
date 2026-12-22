@@ -5,9 +5,16 @@ import Foundation
 /// type — never on `ColorPalette`, which also travels inside
 /// `SetupBundle`, where the bundle's own format governs (#945).
 struct PaletteDocument: Codable {
-    /// Format version of palettes.json schema (0 = legacy bare array,
-    /// #939; 3 since the drag markers' palette paths retired, #2797).
-    static let currentFormat = 3
+    /// Format version of the palettes.json schema; 0 = the legacy
+    /// bare array.
+    static let currentFormat = history.last!.format
+
+    /// Every bump, oldest first (#4008).
+    static let history: [FormatBump] = [
+        .bump(1, 939),
+        .bump(2, 1517, "shelfPaletteFormat"),
+        .bump(3, 2797, "dragLookPaletteFormat"),
+    ]
 
     /// Decoded format version preserved without normalization (#945).
     var format: Int

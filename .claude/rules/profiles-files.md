@@ -139,12 +139,18 @@ through `ConfigMigration.migrated` from the format the last
 release shipped, floor or no floor, never a direct call alone**:
 a direct call runs the step whatever the stamp says, and proves
 nothing about the bump (`ScrollDurationMigrationTests` ▸
-`bundleProfilesMigrate`). `ConfigMigrationFloorCensusTests` is
-the backstop for one spelling of a dropped bump — a floor past
-its shape's `currentFormat` — and is blind to a floor equal to
-an un-bumped one. It reads a floor's shape from its name, so a
-`static let` floor in a `ConfigMigration+` file ends in
-`BundleFormat`, `GuiFormat`,
+`bundleProfilesMigrate`). **A bump is a row, never prose
+(#4008)**: each shape's `history` table (`Profile`, `GuiConfig`,
+`SetupBundle`, `LookDocument`, `PaletteDocument`) takes one
+`FormatBump` per format, naming its issue and the floors it
+introduced, and `currentFormat` is its last row. A refused or
+withdrawn bump keeps its row with no floors.
+`ConfigMigrationFloorCensusTests` holds the formats contiguous
+and joins every floor to the one row at its value, so a step
+whose bump was dropped has no row to join; a floor appended to
+a shipped row instead of a new one passes, and is review's. It
+reads a floor's shape from its name, so a `static let` floor in
+a `ConfigMigration+` file ends in `BundleFormat`, `GuiFormat`,
 `LookFormat`, `PaletteFormat` or `ProfileFormat`
 and is an integer literal; a floor kept in a table owes that
 census a reader of the table, as `MachineConfig.moves` has.
