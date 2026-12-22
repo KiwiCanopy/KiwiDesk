@@ -36,13 +36,15 @@ extension WMBridge {
     ) -> PrivatePathVerdict {
         switch operation {
         case .copyManagedDisplaySpaces:
+            // Against the C reader on purpose: this row compares
+            // the two symbols, so no pin may stand in (#4171).
             return PrivatePathVerify.bridgeSpaces(
                 managedDisplaySpaces(),
                 against: NativeSpaces.allSpaces()
             )
         case .spaceCopyName, .spaceCopyValues:
             // Liveness only: the bridge is these values' one reader.
-            guard let active = NativeSpaces.activeSpaceID() else {
+            guard let active = context.activeSpace() else {
                 return .inconclusive("no active Space to read")
             }
             return operation == .spaceCopyName

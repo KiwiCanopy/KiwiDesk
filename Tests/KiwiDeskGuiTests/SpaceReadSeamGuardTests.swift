@@ -120,9 +120,10 @@ struct SpaceReadSeamGuardTests {
     }
 
     /// Inside `OS/`, a direct topology read lives only where it is
-    /// declared, in `SpaceTopology` and in the self-test's live
-    /// probes: a helper deriving from the topology takes a
-    /// `reading: SpaceTopology` and never reads the statics (#4171).
+    /// declared, in `SpaceTopology` and in a self-test row that
+    /// checks that symbol: a helper deriving from the topology takes
+    /// a `reading: SpaceTopology`, and any other row takes the fact
+    /// through `PrivatePathContext` (#4171).
     @Test("OS/ reads the topology directly only at its homes")
     func osReadsHaveRuledHomes() throws {
         let topology = "SpaceTopology.swift"
@@ -135,7 +136,6 @@ struct SpaceReadSeamGuardTests {
             ],
             "activeSpaceID": [
                 "NativeSpaces.swift": 1, topology: 4, skyLight: 1,
-                bridge: 1,
             ],
             "currentSpace": [
                 "NativeSpaces.swift": 3, topology: 2, skyLight: 1,

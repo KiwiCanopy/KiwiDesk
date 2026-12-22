@@ -24,11 +24,11 @@ struct OpenInBackgroundDesktopTests {
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        NativeSpaces.activeSpaceIDOverride = 10
         WMBridge.classResolverOverride = {
             bridge ? desktopVerbBridgeClasses[$0] : nil
         }
         let made = F.makeCore()
+        made.0.desktopMemory.topology.pinnedActiveSpace = 10
         pinTwoDisplays(made.0)
         return made
     }
