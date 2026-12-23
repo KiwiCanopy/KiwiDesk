@@ -115,7 +115,7 @@ struct SetupBundleArtifactTests {
                 case .wallpapers: !(bundle.wallpapers ?? [:]).isEmpty
                 case .desktopBindings: bundle.profileBindings != nil
                 case .migrationBackups, .machineConfig, .syncStamp,
-                    .syncLedger:
+                    .syncLedger, .clipboard:
                     false
                 }
             #expect(
@@ -226,6 +226,7 @@ struct SetupBundleArtifactTests {
             at: core.migrationBackups,
             withIntermediateDirectories: true
         )
+        try core.clipboardVault.prepare()
         let known = Set(
             ConfigArtifact.allCases.filter(\.livesOnThisMac)
                 .map { core.url(of: $0).lastPathComponent }

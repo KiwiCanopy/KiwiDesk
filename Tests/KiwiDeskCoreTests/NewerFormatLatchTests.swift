@@ -103,9 +103,14 @@ struct NewerFormatLatchTests {
             to: core.url(of: .desktopBindings),
             format: DesktopBindingsFile.currentFormat + 1
         )
+        try core.clipboardVault.prepare()
+        try core.clipboardVault.writeIndex(
+            Data("KWCB".utf8)
+                + Data([0, UInt8(ClipboardSeal.format + 1)])
+        )
         let artifacts: [ConfigArtifact] = [
             .guiConfig, .palettes, .looks, .machineConfig,
-            .desktopBindings,
+            .desktopBindings, .clipboard,
         ]
         #expect(
             core.newerFormatIssues()

@@ -325,6 +325,11 @@ bite large test PRs:
     suite folding `.appTerminated` alone over live windows passes on
     an order production never sends (#4002). Stateless, no
     assertions.
+  - *the clipboard desk* in `ClipboardFixture.swift` — a scratch
+    folder with an in-memory key store (#4167). Admitted on the
+    OMISSION ground: a suite that built its own store with the live
+    key store would read or delete the developer's own key
+    (`ClipboardKeychainSeamTests`). Its state is per instance.
   - *the hold-glide production fixture* in
     `HoldGlideFixture.swift` — a live `KiwiCore` with a real Lua
     binding body and a real release-reporting registrar, wired so

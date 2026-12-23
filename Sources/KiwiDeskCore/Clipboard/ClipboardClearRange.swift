@@ -1,0 +1,40 @@
+import Foundation
+
+/// The choices of Clear History… (#4167), by an item's date.
+public enum ClipboardClearRange: Equatable, Sendable {
+    case lastHour
+    case today
+    case todayAndYesterday
+    case all
+    /// Both ends included, in either order.
+    case custom(from: Date, to: Date)
+
+    /// The dates it covers. Every choice but a custom one is open
+    /// at the end: a clock set back leaves items dated after now.
+    func dates(now: Date, calendar: Calendar) -> ClosedRange<Date> {
+        let today = calendar.startOfDay(for: now)
+        switch self {
+        case .lastHour:
+            return now.addingTimeInterval(-3_600)...Date.distantFuture
+        case .today:
+            return today...Date.distantFuture
+        case .todayAndYesterday:
+            let yesterday = calendar.date(
+                byAdding: .day,
+                value: -1,
+                to: today
+            )
+            return (yesterday ?? today)...Date.distantFuture
+        case .all:
+            return Date.distantPast...Date.distantFuture
+        case .custom(let from, let to):
+            return min(from, to)...max(from, to)
+        }
+    }
+}
+
+/// What a clear would remove: the count and size its sheet names.
+public struct ClipboardTally: Equatable, Sendable {
+    public let count: Int
+    public let bytes: Int
+}

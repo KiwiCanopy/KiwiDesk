@@ -101,6 +101,12 @@ struct ConfigWriterCensusTests {
             "this Mac's sync agreement, in the machine folder, no "
                 + "config file (SyncFollowTests)"
         ),
+        "ClipboardVault.swift": (
+            1,
+            "the sealed clipboard history; the store opens nothing, "
+                + "and so writes nothing, over a newer index "
+                + "(ClipboardStoreOpenTests)"
+        ),
         "LogExport.swift": (1, "a log export the user picked"),
         "CrashRecovery.swift": (
             1,

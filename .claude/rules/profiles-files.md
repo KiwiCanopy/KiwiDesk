@@ -77,7 +77,8 @@ this Mac's `migration-backups/` as `<path>.corrupt` (#2324 ruling
 refusal: `GuiConfigStore.save`, `MachineFileStore.save`,
 `ProfileManager.clearForWrite` and each library's `keepCorrupt`
 in its write; a new door takes the same call
-(`CorruptFilePolicyTests`). The ruling's cost is
+(`CorruptFilePolicyTests`), save the sealed clipboard index, which
+is dropped with no copy ([clipboard.md](clipboard.md)). The ruling's cost is
 `docs/accepted-limitations.md`'s.
 
 ## A new file in the config directory answers the backup question

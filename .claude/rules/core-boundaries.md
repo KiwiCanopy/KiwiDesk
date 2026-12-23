@@ -291,4 +291,8 @@ itself when a ninth is added.
   `Task.detached` body** (#4015), in Core and in the GUI alike: the
   task pool has one thread per core, so a hung app holding a few
   would stall every other task. Nothing scans for one, so this is
-  review's.
+  review's. One exception: an actor whose executor is a dispatch
+  queue of its own (`ClipboardStore`, #4167) may block in its own
+  methods, none of which suspends; a read that another app answers
+  still goes through `BlockingCall.run`, or one hung app would hold
+  that actor's every caller.

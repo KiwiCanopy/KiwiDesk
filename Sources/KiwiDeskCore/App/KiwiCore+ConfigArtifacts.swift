@@ -36,6 +36,9 @@ public enum ConfigArtifact: CaseIterable, Sendable {
     /// Which version of each synced file this Mac and its sync
     /// folder last agreed on (#2324 slice 3, `SyncLedger`).
     case syncLedger
+    /// The clipboard history and its settings (#4167,
+    /// `ClipboardVault`): sealed for this Mac alone.
+    case clipboard
 
     /// What a backup carries.
     ///
@@ -56,7 +59,8 @@ public enum ConfigArtifact: CaseIterable, Sendable {
         case .guiConfig, .profiles, .palettes, .looks, .wallpapers:
             return true
         case .desktopBindings: return true
-        case .migrationBackups, .machineConfig, .syncStamp, .syncLedger:
+        case .migrationBackups, .machineConfig, .syncStamp, .syncLedger,
+            .clipboard:
             return false
         }
     }
@@ -76,7 +80,7 @@ public enum ConfigArtifact: CaseIterable, Sendable {
             .syncStamp:
             return false
         case .migrationBackups, .machineConfig, .desktopBindings,
-            .syncLedger:
+            .syncLedger, .clipboard:
             return true
         }
     }
@@ -102,13 +106,16 @@ public enum ConfigArtifact: CaseIterable, Sendable {
         case .syncLedger:
             return "which versions this Mac last matched with its "
                 + "sync folder; another Mac's folder is not this one"
+        case .clipboard:
+            return "what was copied on this Mac; its key never "
+                + "leaves this Mac either"
         }
     }
 }
 
 extension ConfigArtifact {
     /// The file's name, nil for a folder (`profiles`, the pictures,
-    /// the backups);
+    /// the backups, the clipboard history);
     /// `NewerFormatLatchTests` holds it to `KiwiCore.url(of:)`.
     public var fileName: String? {
         switch self {
@@ -119,7 +126,8 @@ extension ConfigArtifact {
         case .desktopBindings: return DesktopBindingsFile.fileName
         case .syncStamp: return "sync.json"
         case .syncLedger: return SyncLedger.fileName
-        case .profiles, .wallpapers, .migrationBackups: return nil
+        case .profiles, .wallpapers, .migrationBackups, .clipboard:
+            return nil
         }
     }
 }
@@ -128,6 +136,10 @@ extension KiwiCore {
     /// Where a migrated rewrite keeps the original (#1880).
     var migrationBackups: URL {
         Self.migrationBackups(in: machineDirectory)
+    }
+
+    var clipboardVault: ClipboardVault {
+        ClipboardVault(machineDirectory: machineDirectory)
     }
 
     /// Where each artifact lives.
@@ -149,6 +161,7 @@ extension KiwiCore {
             return machineDirectory.appendingPathComponent(
                 SyncLedger.fileName
             )
+        case .clipboard: return clipboardVault.directory
         }
     }
 
