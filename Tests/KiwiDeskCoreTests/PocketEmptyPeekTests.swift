@@ -96,6 +96,23 @@ struct PocketEmptyPeekTests {
         )
     }
 
+    @Test("an out window on another Desktop is not put back (#4233)")
+    func awayOutWindowIsNotNamed() throws {
+        LocalizationManager.shared.select("en")
+        let core = core()
+        bind(core)
+        core.execute("toggle_pocket_window")
+        core.execute("pocket")
+        core.execute("pocket")
+        core.windowIsOnShownDesktop = { [window] in $0 != window }
+        let state = try empty(core)
+        #expect(
+            state.lines.first?.drawn
+                == "Drag a window here, or press ⌃⌥P to pocket the "
+                + "focused window right away."
+        )
+    }
+
     @Test("no key bound: the drag line points at Settings, alone")
     func unboundPointsAtSettings() throws {
         LocalizationManager.shared.select("en")

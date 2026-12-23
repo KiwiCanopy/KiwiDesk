@@ -65,19 +65,24 @@ struct StickyVisitorReturnTests {
         core.desktopMemory.topology.pinnedActiveSpace = space
     }
 
-    /// Leaves Desktop 10 with the visitor focused and comes back,
-    /// the window filed away on `host` and not listed yet.
-    private func roundTrip(_ core: KiwiCore, awayOn host: UInt64) {
-        pinMain(core, to: 11)
-        core.handle(.desktopChanged)
-        core.state.apply(.windowDestroyed(sticky, wasMinimized: false))
-        core.state.awayWindows[sticky] = AwayWindow(
-            id: sticky,
+    /// `id`'s app stops listing it, and the ledger files it.
+    private func leave(_ core: KiwiCore, _ id: WindowID, to host: UInt64) {
+        core.state.apply(.windowDestroyed(id, wasMinimized: false))
+        core.state.awayWindows[id] = AwayWindow(
+            id: id,
             pid: 1,
             appName: "App",
             appBundleID: nil,
             nativeSpace: host
         )
+    }
+
+    /// Leaves Desktop 10 with the visitor focused and comes back,
+    /// the window filed away on `host` and not listed yet.
+    private func roundTrip(_ core: KiwiCore, awayOn host: UInt64) {
+        pinMain(core, to: 11)
+        core.handle(.desktopChanged)
+        leave(core, sticky, to: host)
         pinMain(core, to: 10)
         core.handle(.desktopChanged)
     }
@@ -98,6 +103,36 @@ struct StickyVisitorReturnTests {
         #expect(core.state.workspaces.lastFocused != sticky)
         settle(core)
         #expect(core.state.workspaces.lastFocused == sticky)
+    }
+
+    /// A fast app's window has left state when the handler runs.
+    @Test("gone before the switch is handled, it is still owed")
+    func leftAheadOfTheHandler() {
+        let core = makeCore()
+        leave(core, sticky, to: 10)
+        pinMain(core, to: 11)
+        core.handle(.desktopChanged)
+        #expect(core.desktopMemory.stickyLeft[10] == sticky)
+        pinMain(core, to: 10)
+        core.handle(.desktopChanged)
+        #expect(core.desktopMemory.stickyReturn?.window == sticky)
+    }
+
+    /// `other` is remembered in "2" and not listed yet either, so
+    /// #1207 would owe it: its arrival must not take the focus.
+    @Test("still due, it is owed alone")
+    func owedAlone() {
+        let core = makeCore()
+        pinMain(core, to: 11)
+        core.handle(.desktopChanged)
+        leave(core, sticky, to: 10)
+        leave(core, other, to: 10)
+        let left = core.desktopMemory.honoredFocus[SpaceID("2")]?[10]
+        #expect(left == other)
+        pinMain(core, to: 10)
+        core.handle(.desktopChanged)
+        #expect(core.desktopMemory.stickyReturn?.window == sticky)
+        #expect(core.desktopMemory.returnFocus.owed() == nil)
     }
 
     @Test("back after the settle, it takes the focus at its arrival")

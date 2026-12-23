@@ -82,6 +82,76 @@ struct PocketAwayTests {
         #expect(core.state.pocketPhase(of: two) == .out)
     }
 
+    /// A slow app still lists its window after the switch away, so
+    /// the slot's own tracking says nothing.
+    @Test("an out window still tracked elsewhere is not put back")
+    func trackedAwayOutIsSkipped() {
+        let core = makeCore()
+        mark(core, [one, two])
+        #expect(
+            core.state.pocketPutBackNext(focused: nil, skipping: [])
+                == two
+        )
+        core.windowIsOnShownDesktop = { [two] in $0 != two }
+        #expect(core.execute("pocket").isSuccess)
+        #expect(core.state.pocketPhase(of: one) == .pocketed)
+        #expect(core.state.pocketPhase(of: two) == .out)
+    }
+
+    @Test("a press that empties a slot spares the focus beside an away one")
+    func emptiedPressBesideAnAwayOne() {
+        let core = makeCore()
+        mark(core, [one, two])
+        core.putInPocket(one)
+        core.putInPocket(two)
+        leave(core, two)
+        core.state.apply(.windowDestroyed(one, wasMinimized: false))
+        core.eventLoop.processIdentity.runs = { $0 != 900_001 }
+        core.state.apply(.windowFocused(three))
+        #expect(core.execute("pocket").isSuccess)
+        #expect(core.state.pocket.map(\.window) == [two])
+    }
+
+    /// With none here the press acts on the focus, so it needs the
+    /// focused window's app in front (#292).
+    @Test("only away windows leave the press to the focus preflight")
+    func onlyAwayAsksThePreflight() {
+        let core = makeCore()
+        mark(core, [one])
+        core.putInPocket(one)
+        core.state.apply(.windowFocused(three))
+        core.frontmostPIDProvider = { 1 }
+        leave(core, one)
+        #expect(!core.execute("pocket").isSuccess)
+        #expect(core.state.pocket.map(\.window) == [one])
+    }
+
+    @Test("two of one app's slots on a Desktop: the out one goes first")
+    func appSlotPrefersTheOutOne() {
+        let core = makeCore()
+        core.state.markPocketWindow(one, owner: "app")
+        core.state.pocketWindow(one)
+        core.state.markPocketWindow(two, owner: "app")
+        #expect(core.state.pocket.map(\.window) == [one, two])
+        #expect(
+            core.state.pocketSlot(ownedBy: "app", skipping: [])?.window
+                == two
+        )
+        #expect(
+            core.state.pocketSlot(ownedBy: "app", skipping: [two])?.window
+                == one
+        )
+    }
+
+    @Test("a pocketed window is filed in no Space it left before")
+    func pocketedForgetsItsSpace() {
+        let core = makeCore()
+        core.state.remember(one, in: SpaceID("1"))
+        core.state.markPocketWindow(one)
+        core.state.pocketWindow(one)
+        #expect(core.state.rememberedSpaces[one] == nil)
+    }
+
     /// `two` went in last, so it is the one a press takes out when
     /// both are here.
     @Test("an away window put in last does not block the one here")
