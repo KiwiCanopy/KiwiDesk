@@ -63,7 +63,7 @@ struct BarPeekAnchorSeamTests {
                     in: text
                 ).filter { !$0.contains(":") }
             }
-            let own = String(name.prefix { $0 != "+" }) + ".swift"
+            let own = String(name.prefix { !"+.".contains($0) }) + ".swift"
             var derived: Set<String> = []
             for expression in handed {
                 let resolved = Self.anchorFile(expression, own: own)

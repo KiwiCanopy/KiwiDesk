@@ -319,16 +319,12 @@ struct SpaceBarLineupCellTests {
         let overlay = try Self.shown(Self.lineup("Mail"))
         let actions = SpaceBarGlyphActions()
         let peek = BarPeek(menus: NotificationCenter())
-        var asked: [BarPeekSource] = []
-        peek.schedule = { _, run in run() }
-        peek.content = { source, _ in
-            asked.append(source)
-            return nil
-        }
+        peek.schedule = { _, _ in }
         actions.peek = peek
         overlay.lineupView.glyphActions = actions
         overlay.lineupView.setHovered(true)
-        #expect(asked == [.lineup("Mail")])
+        #expect(peek.pending?.source == .lineup("Mail"))
+        #expect(peek.pending?.view === overlay.lineupView)
         overlay.lineupView.setHovered(false)
         #expect(peek.pending == nil)
     }
