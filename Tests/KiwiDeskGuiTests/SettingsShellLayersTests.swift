@@ -64,10 +64,10 @@ struct SettingsShellLayersTests {
                 "ifmodel.showsSimple{"
                     + "SettingsHeaderBar(model:model,root:.simple)"
                     + ".arrivalStep(0)"
-                    + ".transition(ShellRootTransition(root:.simple))}else{"
+                    + ".shellRoot(.simple)}else{"
                     + "SettingsHeaderBar(model:model,root:.advanced)"
                     + ".arrivalStep(0).padding(.leading,span)"
-                    + ".transition(ShellRootTransition(root:.advanced))}"
+                    + ".shellRoot(.advanced)}"
             )
         )
     }

@@ -73,11 +73,18 @@ final class SettingsModel: ObservableObject {
         didSet { onWindowTitle?(SettingsWindowTitle.of(titledPage)) }
     }
 
+    /// How the root shown last arrived (#4152 ▸ Ruling 7). It
+    /// outlives a surface reset: a target change resets those while
+    /// the switch that caused it still plays.
+    private(set) var rootArrival = RootArrival.still
+
     /// Shows a root, the one door after `init`, so no root changes
     /// without saying how it arrives. The root already shown keeps
-    /// its arrival: nothing arrives.
+    /// its arrival, nothing arriving, unless the open is a fresh one.
     func show(_ root: SettingsRoot, arrival: RootArrival) {
-        if root != settingsRoot { nav.rootArrival = arrival }
+        if root != settingsRoot || arrival == .still {
+            rootArrival = arrival
+        }
         settingsRoot = root
     }
 

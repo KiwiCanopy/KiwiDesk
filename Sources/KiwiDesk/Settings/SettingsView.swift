@@ -174,12 +174,12 @@ struct SettingsView: View {
                 if model.showsSimple {
                     SettingsHeaderBar(model: model, root: .simple)
                         .arrivalStep(0)
-                        .transition(ShellRootTransition(root: .simple))
+                        .shellRoot(.simple)
                 } else {
                     SettingsHeaderBar(model: model, root: .advanced)
                         .arrivalStep(0)
                         .padding(.leading, span)
-                        .transition(ShellRootTransition(root: .advanced))
+                        .shellRoot(.advanced)
                 }
             } content: {
                 if model.showsSimple {
@@ -187,18 +187,18 @@ struct SettingsView: View {
                         banners.arrivalStep(0)
                         SimpleScreen(model: model)
                     }
-                    .transition(ShellRootTransition(root: .simple))
+                    .shellRoot(.simple)
                 } else {
                     VStack(spacing: 0) {
                         banners.arrivalStep(0)
                         detailPane
                     }
                     .padding(.leading, span)
-                    .transition(ShellRootTransition(root: .advanced))
+                    .shellRoot(.advanced)
                 }
             }
         }
-        .environment(\.rootArrival, model.nav.rootArrival)
+        .environment(\.rootArrival, model.rootArrival)
         .background(SettingsTheme.page)
         .frame(maxWidth: .infinity)
         // The sidebar's search panel clamps to the window's width.

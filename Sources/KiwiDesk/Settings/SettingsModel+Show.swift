@@ -23,6 +23,19 @@ extension SettingsModel {
         settleSimpleTarget()
         settleLanding()
         nav.resetSurfaces()
+        settleReveal()
+    }
+
+    /// A fresh open that lands on a page opens on Advanced, so the
+    /// landing plays no switch from a Simple nobody saw (#4152 ▸
+    /// Ruling 7). A request the edit target hides changes no root.
+    private func settleReveal() {
+        guard
+            nav.pendingReveal?.resolved(
+                editingStoredProfile: editingStoredProfile
+            ) != nil
+        else { return }
+        show(.advanced, arrival: .still)
     }
 
     /// Moves a page the sidebar no longer offers to the first row

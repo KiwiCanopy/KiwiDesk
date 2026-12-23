@@ -14358,9 +14358,10 @@ Ruling 7, owner 2026-12-21; its details `ui-designer` and
 `architect-reviewer`.) The converge gathered Home's cards, and
 Home is gone. Now the root that leaves goes up as one block, the
 sidebar slides past the window's edge with Advanced, and the new
-root's items drop into place one after the other. The header, its
-line and the switch stand still, so the control just pressed stays
-under the pointer. The values are `ShellMotion`'s.
+root's items drop into place one after the other. The header's
+ground, its line and the switch stand still, so the control just
+pressed stays under the pointer; each root's title moves with it.
+The values are `ShellMotion`'s.
 
 - **The two roots overlap.** The new one starts shortly before the
   old one is gone. Played strictly in turn, a frame between them
@@ -14369,9 +14370,9 @@ under the pointer. The values are `ShellMotion`'s.
 - **The way in decides the arrival.** The switch and the bare
   Advanced link drop the root in. A link from Simple to a setting
   fades its page in whole, so nothing competes with the highlight
-  it lands on. A fresh open is still
-  (`ShellMotionTests` ▸ `switchDrops`, `landingFades`,
-  `openIsStill`).
+  it lands on. A fresh open is still, one that lands on a page
+  too (`ShellMotionTests` ▸ `switchDrops`, `landingFades`,
+  `openIsStill`, `landingOpenIsStill`).
 - **A second click turns round.** Both roots go back from where
   they are, as blocks and with no wait, so a changed mind never
   sits through the first pick's motion.

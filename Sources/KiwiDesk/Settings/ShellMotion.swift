@@ -6,7 +6,10 @@ import SwiftUI
 /// reader gates its own animation under Reduce Motion.
 enum ShellMotion {
     /// The sidebar's entry, and the save pill's shift with it.
-    static let spring = Animation.spring(response: 0.7, dampingFraction: 0.86)
+    private static let spring = Animation.spring(
+        response: 0.7,
+        dampingFraction: 0.86
+    )
     /// How far a root lifts as it leaves and drops as it arrives.
     static let lift: CGFloat = 14
     /// An arriving item's fade and its travel.
@@ -19,6 +22,13 @@ enum ShellMotion {
     /// `lastStep` on.
     static let stagger: Double = 0.03
     static let lastStep = 5
+
+    /// The sidebar's motion, and the save pill's beside it. A return
+    /// mid-way takes no wait.
+    static func sidebar(leaves: Bool, waits: Bool = true) -> Animation {
+        if leaves { return .easeIn(duration: Branch.advanced.leave) }
+        return waits ? spring.delay(Branch.advanced.wait) : spring
+    }
 
     static func stepDelay(_ index: Int) -> Double {
         Double(min(index, lastStep)) * stagger

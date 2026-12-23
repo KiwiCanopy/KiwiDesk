@@ -4,7 +4,7 @@ import SwiftUI
 /// Ruling 7). It leaves as one block; it arrives through its
 /// `arrivalStep`s. A switch back mid-way turns the block round from
 /// where it is, with no wait.
-struct ShellRootTransition: Transition {
+private struct ShellRootTransition: Transition {
     let root: ShellMotion.Branch
 
     func body(content: Content, phase: TransitionPhase) -> some View {
@@ -12,6 +12,19 @@ struct ShellRootTransition: Transition {
     }
 }
 
+extension View {
+    /// Mounts a title block or a page as `root`'s. The stack is the
+    /// point: a step sitting directly on the view a transition is
+    /// put on resolves outside it and never sees its values.
+    func shellRoot(_ root: ShellMotion.Branch) -> some View {
+        VStack(spacing: 0) { self }
+            .transition(ShellRootTransition(root: root))
+    }
+}
+
+/// Its animations are scoped to what they move: one put over the
+/// whole block reaches a picker laying out for the first time, whose
+/// highlight then slides into place.
 private struct ShellRootLayer: ViewModifier {
     let root: ShellMotion.Branch
     let phase: TransitionPhase
@@ -24,17 +37,13 @@ private struct ShellRootLayer: ViewModifier {
         content
             .environment(\.rootDropping, arriving && arrival == .drops)
             .environment(\.rootWait, root.wait)
-            .opacity(arriving && arrival == .fades ? 0 : 1)
             .animation(
-                reduceMotion ? nil : ShellMotion.fade.delay(root.wait),
-                value: arriving
-            )
-            .offset(y: gone ? -ShellMotion.lift : 0)
-            .opacity(gone ? 0 : 1)
-            .animation(
-                reduceMotion ? nil : blockMotion(gone: gone),
-                value: gone
-            )
+                reduceMotion ? nil : ShellMotion.fade.delay(root.wait)
+            ) { $0.opacity(arriving && arrival == .fades ? 0 : 1) }
+            .animation(reduceMotion ? nil : blockMotion(gone: gone)) {
+                $0.offset(y: gone ? -ShellMotion.lift : 0)
+                    .opacity(gone ? 0 : 1)
+            }
             .allowsHitTesting(!gone)
             .accessibilityHidden(gone)
     }
@@ -69,22 +78,13 @@ private struct ShellSidebarLayer: ViewModifier {
             .animation(
                 reduceMotion
                     ? nil
-                    : slide(
-                        ShellMotion.spring.delay(
-                            ShellMotion.Branch.advanced.wait
-                        )
-                    ),
+                    : slide(ShellMotion.sidebar(leaves: false)),
                 value: phase == .willAppear
             )
             .animation(
                 reduceMotion
                     ? nil
-                    : slide(
-                        gone
-                            ? .easeIn(
-                                duration: ShellMotion.Branch.advanced.leave
-                            ) : ShellMotion.spring
-                    ),
+                    : slide(ShellMotion.sidebar(leaves: gone, waits: false)),
                 value: gone
             )
             .allowsHitTesting(!gone)

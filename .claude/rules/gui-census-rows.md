@@ -57,7 +57,7 @@ Screen vocabulary of its own; the rest is review's. Keep every
 page Advanced's and store the root
 only on the switch's pick (`SimpleRootTests` ▸ `pageFlipsRoot`,
 `landingIsNotAPick`). Simple edits the loaded profile alone: a
-new writer of `settingsRoot = .simple` beside `pickRoot` and a
+new caller of `show(.simple, …)` beside `pickRoot` and a
 fresh open settles the edit target as they do
 (`SimpleRootTests` ▸ `simpleLeavesAStoredTarget`). A control
 Simple starts or stops drawing changes `SimpleCoverage` in the
@@ -76,8 +76,8 @@ on the page shown**: the shell's motion keys on the root alone
 — a page case in that key brings back a morph on every sidebar
 click. **Change the root through `SettingsModel.show(_:arrival:)`
 alone**, which writes how it arrives beside it: a second writer
-leaves the last arrival standing, and a fresh open then plays a
-switch (`ShellMotionTests` ▸ `openIsStill`). **A row's
+of either cuts a switch short or plays one on a fresh open
+(`ShellMotionTests` ▸ `openIsStill`, `aResetLeavesTheArrival`). **A row's
 menu is never the only door to an editor a row opens**: it is
 invisible at rest, so the row also draws a button, as every Space
 row's Customize does (#2674, `SpaceCustomizeButtonTests`); a

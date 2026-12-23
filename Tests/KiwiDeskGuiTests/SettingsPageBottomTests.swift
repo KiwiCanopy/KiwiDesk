@@ -49,6 +49,19 @@ struct SettingsPageBottomTests {
                 Comment(rawValue: "\(name) scroll views vs insets")
             )
         }
+        // The column brings the room it stands for.
+        let column = try SourceScan.strippedSource(
+            at: SourceScan.repoRoot(from: #filePath).appendingPathComponent(
+                "Sources/KiwiDesk/Settings/SettingsPageColumn.swift"
+            )
+        )
+        #expect(
+            column.filter { !$0.isWhitespace }.contains(
+                "ArrivalColumn(spacing:spacing){content}"
+                    + ".padding(.horizontal,SettingsMetrics.paneInset)"
+                    + ".settingsPageBottom()"
+            )
+        )
         for (name, source) in files {
             #expect(
                 !source.contains(".padding([.horizontal,.bottom],"),

@@ -20,13 +20,13 @@ struct ShellMotionTests {
     @Test("the switch and the bare Advanced link drop the root in")
     func switchDrops() {
         let model = model(.advanced)
-        #expect(model.nav.rootArrival == .still)
+        #expect(model.rootArrival == .still)
         model.pickRoot(.simple)
-        #expect(model.nav.rootArrival == .drops)
-        model.nav.rootArrival = .still
+        #expect(model.rootArrival == .drops)
+        model.show(.simple, arrival: .still)
         model.openAdvanced()
         #expect(!model.showsSimple)
-        #expect(model.nav.rootArrival == .drops)
+        #expect(model.rootArrival == .drops)
     }
 
     /// A link to a setting fades its page in whole, so nothing moves
@@ -37,11 +37,11 @@ struct ShellMotionTests {
         model.navigate(to: .looks)
         #expect(!model.showsSimple)
         #expect(model.destination == .looks)
-        #expect(model.nav.rootArrival == .fades)
+        #expect(model.rootArrival == .fades)
         let link = self.model()
         link.openAdvanced(SettingsAnchor(destination: .bars))
         link.navigate(to: .bars)
-        #expect(link.nav.rootArrival == .fades)
+        #expect(link.rootArrival == .fades)
         // Simple keeps the page Advanced shows next.
         model.pickRoot(.simple)
         #expect(model.destination == .looks)
@@ -55,9 +55,9 @@ struct ShellMotionTests {
         model.navigate(to: .bars)
         model.browse(to: .looks)
         #expect(model.destination == .looks)
-        #expect(model.nav.rootArrival == .still)
+        #expect(model.rootArrival == .still)
         model.pickRoot(.advanced)
-        #expect(model.nav.rootArrival == .still)
+        #expect(model.rootArrival == .still)
     }
 
     /// A link leaves the window on Advanced; the next open returns to
@@ -66,10 +66,32 @@ struct ShellMotionTests {
     func openIsStill() {
         let model = model()
         model.navigate(to: .looks)
-        #expect(model.nav.rootArrival == .fades)
+        #expect(model.rootArrival == .fades)
         model.prepareToShow(windowShown: false)
         #expect(model.showsSimple)
-        #expect(model.nav.rootArrival == .still)
+        #expect(model.rootArrival == .still)
+    }
+
+    /// The edit target's change resets the surfaces while the switch
+    /// that caused it plays; the arrival is not one of them.
+    @Test("leaving a stored profile for Simple still drops the root in")
+    func aResetLeavesTheArrival() {
+        let model = model(.advanced)
+        model.pickRoot(.simple)
+        model.nav.resetSurfaces()
+        #expect(model.rootArrival == .drops)
+    }
+
+    /// The landing applies once the window draws, so the root it
+    /// shows is settled before (`SettingsView.apply`).
+    @Test("a fresh open on a landing plays nothing")
+    func landingOpenIsStill() {
+        let model = model()
+        model.land(on: SettingsAnchor(destination: .looks))
+        model.prepareToShow(windowShown: false)
+        #expect(!model.showsSimple)
+        model.navigate(to: .looks)
+        #expect(model.rootArrival == .still)
     }
 
     /// The new root starts while the old one still draws, and the
@@ -156,14 +178,14 @@ struct ShellMotionTests {
         for root in ["simple", "advanced"] {
             #expect(
                 shell.occurrences(
-                    of: ".transition(ShellRootTransition(root:.\(root)))"
+                    of: ".shellRoot(.\(root))"
                 ) == 2,
                 "\(root)"
             )
         }
         for needle in [
             ".transition(ShellSidebarTransition(span:span))",
-            ".environment(\\.rootArrival,model.nav.rootArrival)",
+            ".environment(\\.rootArrival,model.rootArrival)",
             "model.showsSimple?.simple:.advanced",
             "SettingsHeaderBar(model:model,root:.simple).arrivalStep(0)",
             "SettingsHeaderBar(model:model,root:.advanced).arrivalStep(0)",
@@ -173,8 +195,13 @@ struct ShellMotionTests {
         #expect(shell.occurrences(of: "banners.arrivalStep(0)") == 2)
         #expect(!shell.contains(".animation("))
         let chrome = try source("SettingsView+Chrome.swift")
+        #expect(chrome.contains(".animation(nil,value:shellBranch)"))
+        // Under the switch, whose highlight glides on its press.
         #expect(
-            chrome.occurrences(of: ".animation(nil,value:shellBranch)") == 2
+            try source("SettingsShellHeader.swift").contains(
+                ".frame(height:1)}.animation(nil,value:branch)"
+                    + ".overlay(alignment:.topTrailing){rootSwitch}"
+            )
         )
         // The pill moves with the sidebar, inside the zone's refusal.
         #expect(
@@ -206,7 +233,14 @@ struct ShellMotionTests {
                     + ".environment(\\.rootWait,root.wait)"
             )
         )
-        #expect(layer.contains(".opacity(arriving&&arrival==.fades?0:1)"))
+        #expect(layer.contains("{$0.opacity(arriving&&arrival==.fades?0:1)}"))
+        // A step needs a container between it and the transition.
+        #expect(
+            layer.contains(
+                "VStack(spacing:0){self}"
+                    + ".transition(ShellRootTransition(root:root))"
+            )
+        )
         #expect(layer.occurrences(of: ".allowsHitTesting(!gone)") == 2)
         #expect(layer.occurrences(of: ".accessibilityHidden(gone)") == 2)
         let column = try source("SettingsPageColumn.swift")
@@ -215,7 +249,7 @@ struct ShellMotionTests {
                 "letdelay=wait+ShellMotion.stepDelay(index)"
             )
         )
-        #expect(column.occurrences(of: ".delay(delay),value:dropping") == 2)
+        #expect(column.occurrences(of: ".delay(delay)){$0.") == 2)
         #expect(column.contains("child.arrivalStep(index)"))
     }
 }

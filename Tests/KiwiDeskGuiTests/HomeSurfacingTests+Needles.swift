@@ -61,8 +61,8 @@ extension HomeSurfacingTests {
         ],
         "Settings/SettingsView+Chrome.swift": [
             // A moving page passes under the header (#4152).
-            "SettingsShellHeader(model:model,blocks:blocks)"
-                + ".animation(nil,value:shellBranch).zIndex(1)",
+            "SettingsShellHeader(model:model,branch:shellBranch,"
+                + "blocks:blocks).zIndex(1)",
             // The save pill FLOATS over the page at every width
             // (#678, owner 2026-08-09; #4152): an overlay, so it
             // reserves no layout space, and the only save surface.

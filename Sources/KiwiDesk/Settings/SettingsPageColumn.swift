@@ -56,22 +56,19 @@ private struct ArrivalStep: ViewModifier {
     func body(content: Content) -> some View {
         let delay = wait + ShellMotion.stepDelay(index)
         content
-            .opacity(dropping ? 0 : 1)
             .animation(
-                reduceMotion ? nil : ShellMotion.fade.delay(delay),
-                value: dropping
-            )
-            .offset(y: dropping ? -ShellMotion.lift : 0)
+                reduceMotion ? nil : ShellMotion.fade.delay(delay)
+            ) { $0.opacity(dropping ? 0 : 1) }
             .animation(
-                reduceMotion ? nil : ShellMotion.drop.delay(delay),
-                value: dropping
-            )
+                reduceMotion ? nil : ShellMotion.drop.delay(delay)
+            ) { $0.offset(y: dropping ? -ShellMotion.lift : 0) }
     }
 }
 
 extension View {
     /// Takes step `index` of the root's arrival. The title block and
-    /// whatever is fixed above a page's scroll view take step 0.
+    /// whatever is fixed above a page's scroll view take step 0. A
+    /// step holds no other: the inner one would move twice.
     func arrivalStep(_ index: Int) -> some View {
         modifier(ArrivalStep(index: index))
     }
