@@ -77,8 +77,8 @@ struct ShortcutKeyColumnTests {
         return ends
     }
 
-    /// The page's vertical scroll view: the tallest in the host,
-    /// since a sideways strip inside the page is a scroll view too.
+    /// The page's vertical scroll view: the tallest in the host, so
+    /// a sideways strip the page may hold is never taken for it.
     private func pageScroll(in host: NSView) -> NSScrollView? {
         var found: [NSScrollView] = []
         func walk(_ view: NSView) {
