@@ -176,6 +176,14 @@ struct DesktopsRereadTests {
         #expect(
             watch.contains(
                 "funcendDesktopWatch(){core.onDesktopsRead={}"
+                    + "guardlettoken=desktopSinkelse{return}"
+                    + "core.bus.removeSink(token)desktopSink=nil}"
+            )
+        )
+        // A second watch drops the first one's sink.
+        #expect(
+            watch.contains(
+                "funcwatchDesktops(_model:JumpModel){endDesktopWatch()"
             )
         )
         #expect(
