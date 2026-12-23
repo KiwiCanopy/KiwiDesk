@@ -158,7 +158,9 @@ struct JumpRefusalRowTests {
             JumpRowText.refusal(JumpSwapBlock.yoursFloating)
                 == "Yours can't be swapped"
         )
-        #expect(JumpRowText.refusal(.otherDesktop(2)) == "Desktop 2")
+        #expect(
+            JumpRowText.refusal(JumpSwapBlock.otherDesktop(2)) == "Desktop 2"
+        )
         #expect(JumpRowText.refusal(JumpMoveBlock.sticky) == "Sticky")
         #expect(
             JumpRowText.refusal(JumpMoveBlock.otherDesktop(2)) == "Desktop 2"
