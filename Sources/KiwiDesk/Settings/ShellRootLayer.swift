@@ -41,8 +41,7 @@ private struct ShellRootLayer: ViewModifier {
                 reduceMotion ? nil : ShellMotion.fade.delay(root.wait)
             ) { $0.opacity(arriving && arrival == .fades ? 0 : 1) }
             .animation(reduceMotion ? nil : blockMotion(gone: gone)) {
-                $0.offset(y: gone ? -ShellMotion.lift : 0)
-                    .opacity(gone ? 0 : 1)
+                $0.rootLift(gone).opacity(gone ? 0 : 1)
             }
             .allowsHitTesting(!gone)
             .accessibilityHidden(gone)

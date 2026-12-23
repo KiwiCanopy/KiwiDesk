@@ -96,3 +96,24 @@ extension EnvironmentValues {
         set { self[RootWaitKey.self] = newValue }
     }
 }
+
+/// A block's distance above its place. It interpolates the distance
+/// itself: a bare `.offset` in a scoped `.animation(_:body:)` hands
+/// its move to its children, outside the scope, and jumps.
+private struct RootLift: ViewModifier, Animatable {
+    var y: CGFloat
+
+    nonisolated var animatableData: CGFloat {
+        get { y }
+        set { y = newValue }
+    }
+
+    func body(content: Content) -> some View { content.offset(y: y) }
+}
+
+extension View {
+    /// Stands `ShellMotion.lift` above its place while `lifted`.
+    func rootLift(_ lifted: Bool) -> some View {
+        modifier(RootLift(y: lifted ? -ShellMotion.lift : 0))
+    }
+}

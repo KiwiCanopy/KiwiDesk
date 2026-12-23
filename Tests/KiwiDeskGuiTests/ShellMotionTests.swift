@@ -243,13 +243,16 @@ struct ShellMotionTests {
         )
         #expect(layer.occurrences(of: ".allowsHitTesting(!gone)") == 2)
         #expect(layer.occurrences(of: ".accessibilityHidden(gone)") == 2)
+        // A bare `.offset` jumps inside a scoped animation.
+        #expect(layer.contains("{$0.rootLift(gone).opacity(gone?0:1)}"))
         let column = try source("SettingsPageColumn.swift")
         #expect(
             column.contains(
                 "letdelay=wait+ShellMotion.stepDelay(index)"
             )
         )
-        #expect(column.occurrences(of: ".delay(delay)){$0.") == 2)
+        #expect(column.contains(".delay(delay)){$0.rootLift(dropping)}"))
+        #expect(column.contains(".delay(delay)){$0.opacity(dropping?0:1)}"))
         #expect(column.contains("child.arrivalStep(index)"))
     }
 }
