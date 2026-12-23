@@ -1,0 +1,125 @@
+import AppKit
+import CoreGraphics
+import Foundation
+import Testing
+
+@testable import KiwiDeskCore
+
+/// What the Space Bar's lineup cell shows and lists (#4230), read
+/// from the live lineups while the bar is built.
+@Suite("Space Bar lineup cell content (#4230)", .serialized)
+@MainActor
+struct SpaceBarLineupTests {
+    private let look = SpaceBarLook()
+
+    @Test("the current lineup, by its name cut as a Space's is")
+    func namesTheCurrent() throws {
+        let desk = try LineupDesk.make()
+        desk.show("Mail")
+        let cell = try #require(desk.core.spaceBarLineup(style: look))
+        #expect(cell.name == "Mail")
+        #expect(cell.glyph == .text("MA", tinted: true))
+        #expect(!cell.temporary)
+    }
+
+    @Test(
+        "digits keep three, an icon wins",
+        arguments: [
+            ("1", nil, SpaceGlyph.text("1", tinted: true)),
+            ("0012", nil, .text("001", tinted: true)),
+            ("1", "star", .symbol("star")),
+        ]
+    )
+    func ladder(name: String, icon: String?, glyph: SpaceGlyph) {
+        #expect(KiwiCore.identifierGlyph(name: name, icon: icon) == glyph)
+    }
+
+    @Test("the quiet cell stays while no lineup shows")
+    func noneShowing() throws {
+        let desk = try LineupDesk.make()
+        desk.show("Mail")
+        desk.go("5")
+        #expect(desk.core.spaceBarLineup(style: look) == SpaceBarLineup.none)
+    }
+
+    @Test("no lineup to show, or the switch off, draws no cell")
+    func noCell() throws {
+        let desk = try LineupDesk.make()
+        var off = look
+        off.showLineup = false
+        #expect(desk.core.spaceBarLineup(style: off) == nil)
+        desk.core.execute("delete_lineup", args: [.string("Mail")])
+        #expect(desk.core.spaceBarLineup(style: look) != nil)
+        desk.core.execute("delete_lineup", args: [.string("Project")])
+        #expect(desk.core.spaceBarLineup(style: look) == nil)
+        // One for another screen count offers nothing here.
+        let far = desk.core.execute(
+            "define_lineup",
+            args: [.string("Far"), .object(["3/1": .string("1")])]
+        )
+        #expect(far.isSuccess)
+        #expect(desk.core.spaceBarLineup(style: look) == nil)
+    }
+
+    @Test("the list checks the current and greys one with no Space")
+    func listRows() throws {
+        let desk = try LineupDesk.make()
+        desk.define("Lost", ["99", nil])
+        desk.show("Mail")
+        let far = desk.core.execute(
+            "define_lineup",
+            args: [.string("Far"), .object(["3/1": .string("1")])]
+        )
+        #expect(far.isSuccess)
+        let rows = desk.core.barMenuRows(.lineupList)
+        #expect(rows.map(\.title) == ["Project", "Mail", "Lost"])
+        #expect(rows.map(\.checked) == [false, true, false])
+        #expect(rows.map(\.enabled) == [true, true, false])
+        #expect(rows.map { $0.subtitle != nil } == [false, false, true])
+    }
+
+    @Test("a row shows its lineup")
+    func rowShows() throws {
+        let desk = try LineupDesk.make()
+        desk.show("Mail")
+        let row = try #require(desk.core.barMenuRows(.lineupList).first)
+        guard case .action(let perform) = row.kind else {
+            Issue.record("not an action")
+            return
+        }
+        perform()
+        #expect(desk.shown == ["1", "2"])
+    }
+
+    @Test("a right-click offers New Lineup above the shelf's rows")
+    func rightClick() throws {
+        let desk = try LineupDesk.make()
+        let rows = desk.core.barMenuRows(.lineup)
+        #expect(rows.first?.title == desk.core.newLineupRow().title)
+        #expect(
+            rows.suffix(3).map(\.title)
+                == desk.core.shelfSectionRows().map(\.title)
+        )
+    }
+
+    @Test("a temporary lineup wears the hourglass")
+    func temporary() throws {
+        let desk = try LineupDesk.make()
+        #expect(desk.core.execute("new_lineup").isSuccess)
+        let cell = try #require(desk.core.spaceBarLineup(style: look))
+        #expect(cell.temporary)
+        #expect(cell.glyph == .symbol("hourglass"))
+        #expect(
+            SpaceBarLineupView.spoken(cell)
+                != SpaceBarLineupView.hoverName(cell)
+        )
+    }
+
+    @Test("VoiceOver never hears the bare name")
+    func spoken() {
+        let one = SpaceBarLineup(name: "1", glyph: .text("1", tinted: true))
+        #expect(SpaceBarLineupView.hoverName(one) == "1")
+        #expect(SpaceBarLineupView.spoken(one) == "Lineup 1")
+        #expect(SpaceBarLineupView.spoken(.none) == "No lineup showing")
+    }
+}

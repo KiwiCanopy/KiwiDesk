@@ -101,6 +101,7 @@ extension KiwiCore {
         settings: TilingSettings,
         mode: LayoutMode,
         spaceItems: [SpaceBarOverlay.Item]?,
+        lineup: SpaceBarLineup? = nil,
         app: AppBarContent?,
         pocket: Bool,
         hover: Set<ShelfBar>,
@@ -126,6 +127,7 @@ extension KiwiCore {
                     settings: settings,
                     spaceItems: settings.spaceBarStyle.edge == edge
                         && bars.contains(.space) ? spaceItems : nil,
+                    lineup: lineup,
                     app: settings.appBarStyle.edge == edge
                         && bars.contains(.app) ? app : nil,
                     // A slot only beside a bar that rests here,
@@ -149,6 +151,7 @@ extension KiwiCore {
         strip: CGRect,
         settings: TilingSettings,
         spaceItems: [SpaceBarOverlay.Item]?,
+        lineup: SpaceBarLineup? = nil,
         app: AppBarContent?,
         pocket: Bool,
         drawn: Set<ShelfBar>
@@ -159,9 +162,11 @@ extension KiwiCore {
         let length = horizontal ? strip.width : strip.height
         let depth = horizontal ? strip.height : strip.width
         let look = settings.spaceBarLook
+        let lineup = lineup?.placed(besideAppBar: app != nil, shelf: shelf)
         let spaceNeed = spaceItems.map {
             SpaceBarOverlay.naturalLength(
                 items: $0,
+                lineup: lineup,
                 depth: depth,
                 look: look
             )
@@ -171,6 +176,7 @@ extension KiwiCore {
                 ShelfArrangement.hardFloor(
                     activeExtent: SpaceBarOverlay.activeExtent(
                         items: $0,
+                        lineup: lineup,
                         depth: depth,
                         look: look
                     ),

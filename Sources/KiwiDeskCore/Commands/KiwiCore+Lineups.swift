@@ -27,6 +27,8 @@ extension KiwiCore {
                 return .fail("no lineup named \(name)")
             }
             settleLineup()
+            // The lineup cell comes and goes with them (#4230).
+            updateBars()
             return .ok()
         }
         switch Self.parseLineup(name: name, Array(args.dropFirst())) {
@@ -35,6 +37,8 @@ extension KiwiCore {
         case .success(let lineup):
             declareLineup(lineup)
             settleLineup()
+            // The lineup cell comes and goes with them (#4230).
+            updateBars()
             return .ok()
         }
     }

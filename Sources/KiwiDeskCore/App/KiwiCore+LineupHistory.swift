@@ -41,7 +41,11 @@ extension KiwiCore {
             cells: current?.cellMap ?? [:]
         )
         lineupHistory.keep(only: Set(lineups.effective.map(\.name)))
-        if changed { emitLineupChange(current) }
+        guard changed else { return }
+        // Where two lineups show alike, the history just settled
+        // which one the cell names (#4230).
+        updateBars()
+        emitLineupChange(current)
     }
 
     /// Re-slots the temporary lineups' cells to where their Spaces

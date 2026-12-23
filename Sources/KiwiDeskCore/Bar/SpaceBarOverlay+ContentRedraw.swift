@@ -26,6 +26,7 @@ extension SpaceBarOverlay {
         guard last.strip == next.strip, last.style == next.style,
             last.stateMarkColors == next.stateMarkColors,
             (last.frontApp == nil) == (next.frontApp == nil),
+            last.lineup == next.lineup,
             last.items.count == next.items.count,
             zip(last.items, next.items).allSatisfy(Self.samePlace)
         else { return false }
@@ -47,7 +48,8 @@ extension SpaceBarOverlay {
                 items,
                 depth: depth,
                 look: style,
-                frontFollows: next.frontApp != nil
+                frontFollows: next.frontApp != nil,
+                lineup: next.lineup
             )
         }
         return lengths(last.items) == lengths(next.items)

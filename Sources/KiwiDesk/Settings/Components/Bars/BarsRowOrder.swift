@@ -98,6 +98,7 @@ enum BarsRowOrder {
         .spaceBar(.spaceBarGroupAdjacent),
         .spaceBar(.spaceBarHideEmpty),
         .spaceBar(.spaceBarShowFrontApp),
+        .spaceBar(.spaceBarShowLineup),
     ]
 
     /// Space Bar card, behind the Fine-tuning disclosure at its

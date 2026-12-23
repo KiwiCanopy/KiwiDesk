@@ -126,6 +126,7 @@ extension KiwiCore {
                 let app = down ? nil : appBarContent(on: id, settings: shown)
                 let items = down ? nil : spaceBarContent(on: id, style: look)
                 guard app != nil || items != nil else { continue }
+                let lineup = spaceBarLineup(style: look)
                 let carriesPocket = id == lead
                 let reveal = shelves.reveal
                 let hover = maximizedHoverBars(on: id)
@@ -138,6 +139,7 @@ extension KiwiCore {
                     settings: shown,
                     mode: shownMode(of: state.workspaces.activeSpace(on: id)),
                     spaceItems: items,
+                    lineup: lineup,
                     app: app,
                     pocket: carriesPocket && pocketRests(on: display.id),
                     hover: hover,
@@ -198,6 +200,7 @@ extension KiwiCore {
                     }),
                     let bar = placedSpaceBar(
                         items,
+                        lineup: lineup,
                         placement: id,
                         plan: plan,
                         // An App Bar in this area drawn or resting as

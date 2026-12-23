@@ -23,6 +23,7 @@ extension KiwiCore {
     /// #3359): that bar already names every window.
     func placedSpaceBar(
         _ items: [SpaceBarOverlay.Item],
+        lineup: SpaceBarLineup?,
         placement: PlacementID,
         plan: ShelfPlan,
         appBarShows: Bool,
@@ -45,6 +46,12 @@ extension KiwiCore {
         return SpaceBarManager.Bar(
             placement: placement,
             items: items,
+            // The plan's own App Bar condition, so the cell stands
+            // where its room was kept.
+            lineup: lineup?.placed(
+                besideAppBar: plan.resting.arrangement.app != nil,
+                shelf: style.shelf
+            ),
             frontApp: front?.app,
             frontWindow: front?.window,
             strip: plan.segment(slot),

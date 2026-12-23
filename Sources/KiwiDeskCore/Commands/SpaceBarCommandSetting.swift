@@ -27,6 +27,7 @@ enum SpaceBarCommandSetting {
     case activeIndicator(SpaceBarStyle.ActiveIndicator)
     case activeDimFactor(CGFloat)
     case showFrontApp(Bool)
+    case showLineup(Bool)
     case hideEmpty(Bool)
     case stickyBadge(Bool)
     case springDelay(Int)
@@ -112,6 +113,7 @@ enum SpaceBarCommandSetting {
         [
             "reserve": Self.reserve,
             "show_front_app": Self.showFrontApp,
+            "show_lineup": Self.showLineup,
             "hide_empty": Self.hideEmpty,
             "sticky_badge": Self.stickyBadge,
             "group_adjacent_windows": Self.groupAdjacentWindows,
@@ -225,6 +227,8 @@ enum SpaceBarCommandSetting {
             style.activeDimFactor = AppBarStyle.clampDim(value)
         case .showFrontApp(let value):
             style.showFrontApp = value
+        case .showLineup(let value):
+            style.showLineup = value
         case .hideEmpty(let value): style.hideEmpty = value
         case .groupAdjacentWindows(let value):
             style.groupAdjacentWindows = value
