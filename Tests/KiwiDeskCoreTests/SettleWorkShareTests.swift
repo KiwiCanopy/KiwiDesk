@@ -91,7 +91,7 @@ struct SettleWorkShareTests {
     @Test("the report carries every settle share under its own key")
     func reportCarriesTheShare() {
         let meter = WorkMeter(now: { 0 })
-        let keys: [(WritableKeyPath<WorkMeter.Counts, Int>, String)] = [
+        let keys: [(WorkMeter.Counter, String)] = [
             (\.framesIssued, "settle_frames_issued"),
             (\.framesSkipped, "settle_frames_skipped"),
             (\.parksIssued, "settle_parks_issued"),

@@ -19,7 +19,7 @@ reaches people who did not ask to read anything.
 - `.claude/rules/packaging-and-release-release-notes.md` ▸ the
   release body's form, the parser contract, and *curate the draft,
   then publish*.
-- `.claude/rules/site.md` — what happens to the block after
+- `.claude/rules/site-changelog.md` — what happens to the block after
   publication, which is why a mistake is expensive.
 - The live draft under `plan/` (`highlights-<version>.md`), if
   one exists: its Coverage block names the last commit already
@@ -171,8 +171,8 @@ it: the refresh of `ROADMAP.md`'s "Next on my list", the list the
 What's new window shows. The section's shape is the comment above
 it in that file; why it exists and what keeps it honest is
 `docs/design-decisions.md` ▸ *KiwiDesk draws its own update
-window*; what the site does with it is `.claude/rules/site.md` ▸
-`/roadmap.json`.
+window*; what the site does with it is
+`.claude/rules/site-feeds.md` ▸ `/roadmap.json`.
 
 1. **Remove what this release ships.** An item the highlights
    now carry is no longer next. When nothing is left, leave the

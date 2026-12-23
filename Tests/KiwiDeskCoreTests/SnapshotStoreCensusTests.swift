@@ -228,7 +228,7 @@ struct SnapshotStoreCensusTests {
                     resolved = false
                     break
                 }
-                value = child.value
+                value = lockedState(child.value) ?? child.value
             }
             #expect(resolved, "\(path) names no live property")
         }

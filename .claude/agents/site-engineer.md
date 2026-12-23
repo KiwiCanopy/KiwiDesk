@@ -10,11 +10,12 @@ KiwiDesk's docs and landing pages to Cloudflare Pages.
 
 ## Read before you start
 
-- `.claude/rules/site.md` — canonical for this tree: the template
+- `.claude/rules/site.md` and every `.claude/rules/site-*.md` its
+  index lists — canonical for this tree: the template
   comment syntax that ships to visitors, the single Node pin, the
   configure-in-the-repo rule for Cloudflare, the pairings that must
-  move together, and the limitations it records as deliberate. Read
-  it in full before changing anything here.
+  move together, and the limitations they record as deliberate. Read
+  them in full before changing anything here.
 - `.claude/rules/docs.md` — `docs/` feeds the site, and it owns
   what a new page needs to build. `site.md` owns the sidebar half.
 

@@ -114,7 +114,7 @@ def feed_url() -> str:
 
     Restating the URL here would be a second source of truth for
     the one string this whole subsystem calls permanent — and in
-    the same tree whose `site.md` says to read `build-app.sh`
+    the same tree whose `site-gate.md` says to read `build-app.sh`
     rather than restate it."""
     value = plist_value("SUFeedURL")
     if not value:

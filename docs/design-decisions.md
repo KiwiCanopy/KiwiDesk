@@ -4756,8 +4756,8 @@ cleared them would be a second `load_profile`. What the verb
 lands on is the authored value where the members' learned
 floors allow it: the retile it triggers runs the split-floor
 heal, which is the standing exception. The noun is **sizing** — the collective
-of a layout's size adjustments (`.claude/rules/config-vocabulary.md`
-▸ noun glossary).
+of a layout's size adjustments (`.claude/rules/config-vocabulary-windows.md`
+▸ sizing).
 
 *Amended (#3808):* the verb lands on the authored value with no
 exception: no retile moves a ratio for an app's minimum any more,
@@ -5617,6 +5617,13 @@ do not promote. A genuine limit is learned one probe
 grace (~0.6 s) after its animation settles rather than at echo
 time, which is the whole cost.
 
+:::unreleased
+A size that ends at a screen edge refusing small shrinks is written in
+several steps, so there a raw echo does not even seed or refresh: only
+the settle probe answers
+([#4224](https://github.com/KiwiCanopy/KiwiDesk/issues/4224)).
+:::
+
 **The permissive alternative is rejected, and the reasoning is
 worth keeping.** The obvious durable fix is to stop a learned
 bound refusing a press at all — three separate paths can
@@ -5925,9 +5932,9 @@ from it, so an instant write leaves the next frame's base exact.
 `resizeFloating` measures from a **frame**, and the only
 commanded base it can trust without a record of its own is the
 in-flight animation's target (#129/#1056) — which an instant
-write does not create, and which `AnimationEngine.animate` never
-creates at all under Reduce Motion, with animations off, or with
-the engine disabled: it opens `guard isEnabled, !reduceMotion()`.
+write does not create, so there is none at all under Reduce Motion
+or with animations off, where `TilingEngine.applyFrame` writes
+every frame instantly.
 So that path falls back to the echo-fed frame, and at glide rate
 most frames re-base on the *same* stale echo. Measured on
 device, 100 asks at ~102 Hz travelled 29% of what they asked
@@ -9445,7 +9452,7 @@ rulings:
 - **Reach is a carry, never a membership.** macOS applies no
   second Desktop membership for a foreign window — the bridge's
   ADD reports performed and changes nothing
-  (`.claude/rules/os-private-apis.md` carries the probe; a
+  (`.claude/rules/os-private-apis-bridge.md` carries the probe; a
   version built on it was reverted, #1205/#1206). So
   reach is a MOVE: at every Desktop switch KiwiDesk moves each
   enabled sticky window onto the arriving Desktop of its own
@@ -25966,7 +25973,7 @@ sharply with
 [#1230](https://github.com/KiwiCanopy/KiwiDesk/issues/1230),
 where a Desktop's whole persisted Space set rides on the same
 key. The measurements behind all three, and the persistence
-mechanism the stamp rests on, are `.claude/rules/os-private-apis.md`'s
+mechanism the stamp rests on, are `.claude/rules/os-private-apis-desktop-store.md`'s
 to hold.
 
 The design degrades rather than breaking if macOS ever stops

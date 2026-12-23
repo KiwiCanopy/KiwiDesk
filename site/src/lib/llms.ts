@@ -1,6 +1,6 @@
 // The pages /llms.txt lists and /llms/ serves as raw Markdown
 // (#3213): the Starlight sidebar minus its contributor group.
-// Both paths are permanent (.claude/rules/site.md).
+// Both paths are permanent (.claude/rules/site-feeds.md).
 import { getCollection } from "astro:content";
 import starlightConfig from "virtual:starlight/user-config";
 

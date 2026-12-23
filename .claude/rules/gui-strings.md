@@ -68,7 +68,7 @@ pane's label and hover keep `areaName` (#3697,
   switcher's last-app opener, "Show recent apps", named for the app
   strip it lands on (#4097), a further one being a ruling of its
   own. The pairing of a row with its panel's name
-  is [config-vocabulary.md](config-vocabulary.md)'s ▸ shortcuts
+  is [config-vocabulary-kiwihub.md](config-vocabulary-kiwihub.md)'s ▸ shortcuts
   panel. Renaming a row leaves the verb INSIDE its panel ("Jump")
   alone.
 - **A surface narrating the boot count reads

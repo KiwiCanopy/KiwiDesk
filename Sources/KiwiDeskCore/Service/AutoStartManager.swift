@@ -3,20 +3,19 @@ import Foundation
 /// Auto-start composition root folding `SMAppService` and LaunchAgent into
 /// `AutoStartLevel` (#576, #678, #1071, #96).
 public enum AutoStartManager {
-    /// Current status and availability, detached off main actor.
+    /// Current status and availability, read off the main actor.
     public static func current() async -> AutoStartStatus {
-        await Task.detached(priority: .userInitiated) { read() }
-            .value
+        await BlockingCall.run(qos: .userInitiated) { read() }
     }
 
     /// Drives the login item alone and returns updated status (#1071).
     public static func setLoginItem(
         _ enabled: Bool
     ) async -> AutoStartStatus {
-        await Task.detached(priority: .userInitiated) {
+        await BlockingCall.run(qos: .userInitiated) {
             _ = LoginItemManager.setEnabled(enabled)
             return read()
-        }.value
+        }
     }
 
     /// Blocking dual read combining login item and launchd service state.

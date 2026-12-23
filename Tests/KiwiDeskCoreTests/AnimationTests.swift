@@ -105,13 +105,13 @@ struct AnimationEngineTests {
     }
 
     @Test(
-        "Reduce Motion snaps to the target with no animation",
+        "A disabled engine snaps to the target with no animation",
         .enabled(if: NSScreen.main != nil)
     )
-    func reduceMotionSnaps() throws {
+    func disabledSnaps() throws {
         let screen = try #require(NSScreen.main)
         let engine = AnimationEngine()
-        engine.reduceMotion = { true }
+        engine.isEnabled = false
         var applies: [(frame: CGRect, setSize: Bool)] = []
         engine.apply = { _, frame, setSize in
             applies.append((frame, setSize.setsSize))
@@ -137,10 +137,10 @@ struct AnimationEngineTests {
     }
 
     @Test(
-        "Reduce Motion flipping on tears down an in-flight anim",
+        "Disabling the engine tears down an in-flight animation",
         .enabled(if: NSScreen.main != nil)
     )
-    func reduceMotionCancelsInFlight() throws {
+    func disablingCancelsInFlight() throws {
         let screen = try #require(NSScreen.main)
         let display = try #require(screen.kiwiDisplayID)
         let engine = AnimationEngine()
@@ -156,9 +156,9 @@ struct AnimationEngineTests {
         )
         engine.tick(display: display, dt: 1.0 / 120.0)
         #expect(engine.activeCount == 1)
-        // System flag flips on; the next animate snaps instantly and
-        // the guard's cancel tears down the running animation.
-        engine.reduceMotion = { true }
+        // The next animate snaps instantly and the guard's cancel
+        // tears down the running animation.
+        engine.isEnabled = false
         let target = CGRect(x: 10, y: 10, width: 500, height: 500)
         engine.animate(
             window: WindowID(1),

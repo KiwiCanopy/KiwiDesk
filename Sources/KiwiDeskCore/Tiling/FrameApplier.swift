@@ -189,7 +189,11 @@ final class FrameApplier {
         issued(id, frame)
         pendingResends[id] = nil  // a spring supersedes a resend
         _ = latestInstants.take(id)  // and a waiting grab frame
-        let band = edgeBand(frame, setSize: setSize)
+        let band = edgeBand(
+            frame,
+            setSize: setSize,
+            landing: write != .flight
+        )
         let lead = takeLead(id)
         if stageHeld(id, frame, setSize: setSize, band: band, lead: lead) {
             return

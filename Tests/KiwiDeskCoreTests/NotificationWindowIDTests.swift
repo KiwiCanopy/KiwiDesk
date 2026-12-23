@@ -49,7 +49,7 @@ struct NotificationWindowIDTests {
         // The seam stands in for the round-trip: production
         // resolves through `AXHelper.windowID(of:)`, and a call
         // here means a call into the app there.
-        loop.resolveWindowID = { _ in
+        loop.resolveWindowID = onMain { _ in
             asks()
             return id
         }

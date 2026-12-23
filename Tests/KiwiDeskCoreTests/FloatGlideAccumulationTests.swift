@@ -11,9 +11,9 @@ import Testing
 ///
 /// The defect this pins: `resizeFloating` measures from a frame,
 /// and its only commanded base was the in-flight animation's
-/// target. `AnimationEngine.animate` opens with `guard isEnabled,
-/// !reduceMotion()`, so with animations off, under Reduce Motion
-/// or with the engine disabled there was no target and it fell
+/// target. `TilingEngine.applyFrame` writes instantly with
+/// animations off and under Reduce Motion, and the engine starts
+/// nothing while disabled, so there was no target and it fell
 /// back to the echo-fed `state.windows[id].frame` — which in a
 /// test never advances at all, and on device advances at echo
 /// rate. Measured on device before the fix: 100 asks at ~102 Hz

@@ -59,7 +59,7 @@ as long as the highlights take to curate. `appcast-sync` reads
 the releases API and skips anything still a draft;
 `.github/workflows/changelog.yml` runs it on `release:
 published`, alongside the notes it shares a corpus with.
-`.claude/rules/site.md` owns the generated file itself.
+`.claude/rules/site-feeds.md` owns the generated file itself.
 
 **A typed release's item carries its notes twice: as HTML and as
 data (#1542).** The `<description>` HTML stays, because every

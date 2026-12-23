@@ -30,7 +30,7 @@ struct ShortcutSymbolPicker: View {
 
 extension ShortcutSymbolPicker {
     /// A Lua binding's picker, `</>` shown and never named
-    /// (config-vocabulary.md).
+    /// (config-vocabulary-kiwihub.md).
     static func lua(_ symbol: Binding<String>, name: String) -> Self {
         Self(
             symbol: symbol,

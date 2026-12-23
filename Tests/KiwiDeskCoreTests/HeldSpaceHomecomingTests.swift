@@ -77,8 +77,14 @@ struct HeldSpaceHomecomingTests {
     @Test("a hidden Space coming home keeps its windows' way back")
     func parkedWindowsComeAlong() throws {
         let core = try undocked()
+        // Read before the fakes go in: a `static let` would save them.
+        let savedList = ScreenList.override
+        let savedFrames = GeometryUtils.appKitVisibleFrameOverride
+        defer {
+            ScreenList.override = savedList
+            GeometryUtils.appKitVisibleFrameOverride = savedFrames
+        }
         let (main, side) = twoScreens(core)
-        defer { Self.restoreScreens() }
         let (own, returning) = (WindowID(40), WindowID(10))
         core.state.windows.upsert(desk.window(40))
         core.state.workspaces.add(own, to: home)
@@ -101,9 +107,6 @@ struct HeldSpaceHomecomingTests {
         }
     }
 
-    private static let savedList = ScreenList.override
-    private static let savedFrames = GeometryUtils.appKitVisibleFrameOverride
-
     /// The built-in and the DELL side by side, through the screen
     /// seams; animation off, since a fake screen has no display link.
     private func twoScreens(_ core: KiwiCore) -> (NSScreen, NSScreen) {
@@ -114,11 +117,6 @@ struct HeldSpaceHomecomingTests {
         core.tiler.visibleBounds = { GeometryUtils.axVisibleFrame(of: $0) }
         core.tiler.animation.isEnabled = false
         return (main, side)
-    }
-
-    private static func restoreScreens() {
-        ScreenList.override = savedList
-        GeometryUtils.appKitVisibleFrameOverride = savedFrames
     }
 }
 

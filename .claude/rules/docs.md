@@ -110,7 +110,7 @@ sidebar entry — see [site.md](site.md).
 auto-deploys from `main`, so the page otherwise describes `main`
 to a reader running the last release. The marker takes no version
 and is retired for you at the next release —
-[site.md](site.md) ▸ *Unreleased docs mark themselves* owns the
+[site-unreleased.md](site-unreleased.md) ▸ *Unreleased docs mark themselves* owns the
 whole argument, and it is stated here because that file does not
 load for whoever edits `docs/**`.
 

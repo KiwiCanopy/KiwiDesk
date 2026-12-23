@@ -1,7 +1,7 @@
 import { visit } from "unist-util-visit";
 
 // Badges a docs block that describes behavior `main` has but no
-// release does (#1232). `.claude/rules/site.md` ▸ "Unreleased docs
+// release does (#1232). `.claude/rules/site-unreleased.md` ▸ "Unreleased docs
 // mark themselves" owns the argument, including why the marker
 // names no version and what retires it.
 //

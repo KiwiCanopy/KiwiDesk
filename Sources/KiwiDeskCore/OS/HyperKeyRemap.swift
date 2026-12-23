@@ -274,34 +274,16 @@ extension HyperKeyRemap.Host {
 
     @MainActor static let live = Self(
         run: { arguments in
-            let process = Process()
-            process.executableURL = URL(
-                fileURLWithPath: "/usr/bin/hidutil"
-            )
-            process.arguments = arguments
-            let out = Pipe()
-            process.standardOutput = out
-            process.standardError = FileHandle.nullDevice
-            let exited = DispatchSemaphore(value: 0)
-            process.terminationHandler = { _ in exited.signal() }
-            guard (try? process.run()) != nil else { return nil }
-            // Drained beside the wait, so a long listing cannot
-            // fill the pipe and stall the exit.
-            nonisolated(unsafe) var data = Data()
-            let drained = DispatchGroup()
-            drained.enter()
-            DispatchQueue.global(qos: .userInitiated).async {
-                data = out.fileHandleForReading.readDataToEndOfFile()
-                drained.leave()
-            }
             // A wedged hidd must not freeze boot or quit.
-            guard exited.wait(timeout: .now() + 2) == .success else {
-                process.terminate()
-                return nil
-            }
-            drained.wait()
-            guard process.terminationStatus == 0 else { return nil }
-            return String(decoding: data, as: UTF8.self)
+            guard
+                let run = try? ToolRun.capture(
+                    "/usr/bin/hidutil",
+                    arguments,
+                    timeout: 2
+                ),
+                run.status == 0
+            else { return nil }
+            return String(decoding: run.stdout, as: UTF8.self)
         },
         readWritten: {
             HyperKeyRemap.recorded(

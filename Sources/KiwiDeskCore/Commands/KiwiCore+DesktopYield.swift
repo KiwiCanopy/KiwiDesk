@@ -182,9 +182,9 @@ extension KiwiCore {
         return .init(
             // Off the main actor: a slow Finder must not hold it.
             key: { pid in
-                await Task.detached(priority: .userInitiated) {
+                await BlockingCall.run(qos: .userInitiated) {
                     AXHelper.desktopKey(pid: pid)
-                }.value
+                }
             },
             release: { SkyLight.post(.release, for: $0, to: serial) },
             take: {

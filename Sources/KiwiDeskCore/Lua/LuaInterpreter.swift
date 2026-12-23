@@ -63,7 +63,7 @@ public final class LuaInterpreter {
     /// Budget per VM entry, in seconds.
     public var timeout: TimeInterval = 0.5
 
-    private nonisolated(unsafe) var state: OpaquePointer?
+    private var state: OpaquePointer?
     private var boxes: [FunctionBox] = []
 
     public init?() {
@@ -73,7 +73,7 @@ public final class LuaInterpreter {
         state = created
     }
 
-    deinit {
+    isolated deinit {
         if let state {
             lua_close(state)
         }

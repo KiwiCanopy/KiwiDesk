@@ -146,10 +146,9 @@ family's shared rules and its index.
   geometry from it, so an instant write leaves the next frame's
   base exact. `resizeFloating` measures from a FRAME, and its
   only commanded base was the in-flight animation's target
-  (#129/#1056) — which an instant write does not create, and
-  which `AnimationEngine.animate` never creates at all under
-  Reduce Motion, with animations off, or with the engine
-  disabled, since it opens `guard isEnabled, !reduceMotion()`.
+  (#129/#1056) — which an instant write does not create, so there
+  is none at all under Reduce Motion or with animations off, where
+  `TilingEngine.applyFrame` writes every frame instantly.
   That is why Reduce Motion was the configuration where the
   FLOATING path was worst: at glide rate most frames re-based on
   the same stale echo and 71% of a held resize was lost

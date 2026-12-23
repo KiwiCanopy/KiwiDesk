@@ -99,7 +99,7 @@ family's shared rules and its index.
   one `.awayDestroyCheck` slot (`AwayDestroyPruneTests`), which
   KiwiHub's ⌘W may feed too (#3951, `JumpActAwayTests`). The
   symbol and payload facts are
-  [os-private-apis.md](os-private-apis.md)'s. Residue: a window
+  [os-private-apis-windowserver.md](os-private-apis-windowserver.md)'s. Residue: a window
   created hidden and ordered in later (Electron's `show: false`)
   is not on the census when the sweep runs, so it waits for the
   heal's next tick, as before.

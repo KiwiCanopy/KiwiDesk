@@ -25,7 +25,7 @@ public enum OverviewMoveRefusal: Sendable, Equatable {
     /// macOS numbers no such Desktop.
     case unreachable
     /// This macOS lets KiwiDesk move no window between Desktops
-    /// (os-private-apis.md).
+    /// (os-private-apis-desktop-routes.md).
     case noDesktopBridge
 
     /// The failure text: the verb's own for the window's cases; the
