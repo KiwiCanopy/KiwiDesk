@@ -149,12 +149,15 @@ may be the layer. Obligations:
   `SpaceBarLineup.cellLength`, never from what it shows, so a
   lineup switch moves nothing (`SpaceBarLineupCellTests` ▸
   `constantLength`).
-- **The plan and the draw both take its room from
-  `SpaceBarLineup.extent`**, and its end from the one
-  `placed(besideAppBar:shelf:)`, so the length the shelf keeps is
-  the one the bar draws (▸ `needMatchesTheDraw`). A new reader of
+- **The plan places it and the draw reads `ShelfPlan.lineup`**,
+  both taking its room from `SpaceBarLineup.extent`, so the length
+  the shelf keeps is the one the bar draws (▸
+  `needMatchesTheDraw`). A new reader of
   the run's axis starts past the cell, at `ScrollGeom.leadingAxis`
   (▸ `overflow`).
 - **A change to the lineups that no Space switch follows repaints
-  through `updateBars()`** — defining, deleting, a settled current
-  one (`SpaceBarLineupDriverTests` ▸ `repaints`).
+  through `repaintLineupCell()`** (`SpaceBarLineupDriverTests` ▸
+  `repaints`); a settled current lineup owes none, since the switch
+  that showed it drew the bars (▸ `alikeLineups`).
+- **It draws only where its list has a row**, so a click never
+  opens nothing (`SpaceBarLineupTests` ▸ `temporaryElsewhere`).

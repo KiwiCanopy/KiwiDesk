@@ -29,6 +29,7 @@ extension KiwiCore {
                 settings: settings,
                 mode: app.space.mode,
                 spaceItems: nil,
+                lineup: nil,
                 app: app,
                 // Before any display, no pocket stands and no window
                 // maximizes.

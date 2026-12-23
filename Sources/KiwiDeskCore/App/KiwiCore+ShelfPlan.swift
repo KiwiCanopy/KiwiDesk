@@ -23,6 +23,8 @@ extension KiwiCore {
             )
         /// The bars drawn this pass, each in its resting slot.
         let drawn: Set<ShelfBar>
+        /// The lineup cell on the end its room was kept at (#4230).
+        let lineup: SpaceBarLineup?
         /// A plan over `arrangement`, the resting bars', drawing
         /// `drawn` — every bar it places unless named.
         init(
@@ -32,6 +34,7 @@ extension KiwiCore {
             arrangement: ShelfArrangement,
             shelfEdge: ShelfEdge,
             needs: [ShelfBar: CGFloat] = [:],
+            lineup: SpaceBarLineup? = nil,
             drawn: Set<ShelfBar>? = nil
         ) {
             self.edge = edge
@@ -39,6 +42,7 @@ extension KiwiCore {
             self.horizontal = horizontal
             self.shelfEdge = shelfEdge
             self.resting = (arrangement, needs)
+            self.lineup = lineup
             self.drawn =
                 drawn
                 ?? Set(
@@ -101,7 +105,7 @@ extension KiwiCore {
         settings: TilingSettings,
         mode: LayoutMode,
         spaceItems: [SpaceBarOverlay.Item]?,
-        lineup: SpaceBarLineup? = nil,
+        lineup: SpaceBarLineup?,
         app: AppBarContent?,
         pocket: Bool,
         hover: Set<ShelfBar>,
@@ -151,7 +155,7 @@ extension KiwiCore {
         strip: CGRect,
         settings: TilingSettings,
         spaceItems: [SpaceBarOverlay.Item]?,
-        lineup: SpaceBarLineup? = nil,
+        lineup: SpaceBarLineup?,
         app: AppBarContent?,
         pocket: Bool,
         drawn: Set<ShelfBar>
@@ -219,6 +223,7 @@ extension KiwiCore {
             needs: [.space: spaceNeed, .app: appNeed].compactMapValues {
                 $0
             },
+            lineup: lineup,
             drawn: drawn
         )
     }

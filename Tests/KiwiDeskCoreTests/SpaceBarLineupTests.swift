@@ -115,6 +115,22 @@ struct SpaceBarLineupTests {
         )
     }
 
+    @Test("a temporary lineup for other screens draws no cell")
+    func temporaryElsewhere() throws {
+        let desk = try LineupDesk.make()
+        for name in ["Project", "Mail"] {
+            desk.core.execute("delete_lineup", args: [.string(name)])
+        }
+        let slot = try #require(ScreenSlotKey(count: 3, number: 1))
+        let temp = try #require(
+            Lineup(name: "Temp", count: 3, cells: [slot: "1"])
+        )
+        desk.core.lineups.rewriteTemporary { $0 = [temp] }
+        #expect(desk.core.lineupReadings.contains(where: \.temporary))
+        #expect(desk.core.lineupListRows().isEmpty)
+        #expect(desk.core.spaceBarLineup(style: look) == nil)
+    }
+
     @Test("VoiceOver never hears the bare name")
     func spoken() {
         let one = SpaceBarLineup(name: "1", glyph: .text("1", tinted: true))
@@ -130,6 +146,9 @@ struct SpaceBarLineupTests {
         #expect(peek?.empty?.title == "Long name")
         #expect(peek?.empty?.rows.isEmpty == true)
         #expect(peek?.hasNothingToShow == false)
+        // The cell speaks; a bare "1" beside it would not (#4230).
+        #expect(peek?.speaks == false)
+        #expect(BarPeekContent(empty: core.pocketEmptyState()).speaks)
         let none = core.barPeekContent(.lineup(nil), on: nil)
         #expect(none?.empty?.title == "No lineup showing")
         #expect(!BarPeekSource.lineup("1").isList)

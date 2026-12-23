@@ -211,6 +211,9 @@ struct SpaceBarLineupCellTests {
         let placed = try #require(overlay.frontPlacement)
         #expect(placed.pinnedBound == 600)
         #expect(placed.after > overlay.itemContainer.frame.maxX)
+        let cell = overlay.lineupView.frame
+        #expect(cell.minX >= 0)
+        #expect(cell.maxX <= overlay.itemContainer.frame.minX)
     }
 
     @Test(
@@ -325,6 +328,14 @@ struct SpaceBarLineupCellTests {
         overlay.lineupView.setHovered(true)
         #expect(peek.pending?.source == .lineup("Mail"))
         #expect(peek.pending?.view === overlay.lineupView)
+        // A new name under a resting pointer is a new peek.
+        overlay.lineupView.configure(
+            Self.lineup("Work"),
+            horizontal: true,
+            style: Self.look()
+        )
+        overlay.lineupView.setHovered(true)
+        #expect(peek.pending?.source == .lineup("Work"))
         overlay.lineupView.setHovered(false)
         #expect(peek.pending == nil)
     }

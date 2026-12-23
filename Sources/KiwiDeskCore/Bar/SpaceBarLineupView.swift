@@ -230,6 +230,8 @@ final class SpaceBarLineupView: NSView {
         guard let menu = barContextMenus?.menu(for: .lineupList) else {
             return
         }
+        // A revealed bar stays while its list is open (#761).
+        glyphActions?.peek?.noteMenuAnchor(window)
         glyphActions?.present(menu, self)
     }
 

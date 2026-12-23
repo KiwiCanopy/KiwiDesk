@@ -34,7 +34,8 @@ extension KiwiCore {
             lineupHistory.keep(only: [])
             return
         }
-        followTemporaryLineups()
+        // A held retile may have drawn the cells before (#4230).
+        if followTemporaryLineups() { updateBars() }
         let current = currentLineup(in: lineupReadings)
         let changed = lineupHistory.settle(
             current: current?.lineup.name,
@@ -42,18 +43,19 @@ extension KiwiCore {
         )
         lineupHistory.keep(only: Set(lineups.effective.map(\.name)))
         guard changed else { return }
-        // Where two lineups show alike, the history just settled
-        // which one the cell names (#4230).
-        updateBars()
         emitLineupChange(current)
     }
 
     /// Re-slots the temporary lineups' cells to where their Spaces
     /// lay out now (#4234). Read on each settle, since a renumber, a
-    /// merge and a move each change it through another door.
-    func followTemporaryLineups() {
-        guard !lineups.temporary.isEmpty else { return }
+    /// merge and a move each change it through another door. Answers
+    /// whether any cell changed.
+    @discardableResult
+    func followTemporaryLineups() -> Bool {
+        let before = lineups.temporary
+        guard !before.isEmpty else { return false }
         lineups.followSpaces(count: liveScreenOrder.count, liveSlot(of:))
+        return lineups.temporary != before
     }
 
     /// Runs `body` with the lineup settle held, so `lineup_change`

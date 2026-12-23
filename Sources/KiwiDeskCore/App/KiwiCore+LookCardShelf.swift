@@ -28,7 +28,6 @@ extension KiwiCore {
             .map(Self.namingApps)
         let items = spaceBarContent(on: placementID, style: look)
         guard app != nil || items != nil else { return nil }
-        let lineup = spaceBarLineup(style: look)
         let planned = shelfPlans(
             // A screen with no area record yet is one area.
             visible: state.workspaces[placement: placementID].map {
@@ -37,7 +36,7 @@ extension KiwiCore {
             settings: shown,
             mode: shownMode(of: stored.id),
             spaceItems: items,
-            lineup: lineup,
+            lineup: spaceBarLineup(style: look),
             app: app,
             pocket: false,
             hover: [],
@@ -53,7 +52,6 @@ extension KiwiCore {
             if let items,
                 let bar = placedSpaceBar(
                     items,
-                    lineup: lineup,
                     placement: placementID,
                     plan: plan,
                     appBarShows: planned.contains {

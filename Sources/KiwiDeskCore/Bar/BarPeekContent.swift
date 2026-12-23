@@ -151,6 +151,9 @@ struct BarPeekContent: Equatable {
     let checks: Bool
     /// What an empty Pocket's click holds in place of rows (#2941).
     private(set) var empty: Empty?
+    /// Whether the peek itself speaks: the empty Pocket's, which no
+    /// menu twins. The lineup cell speaks for its own (#4230).
+    private(set) var speaks = false
 
     /// The windows shown, top to bottom: the rows' order.
     var order: [WindowID] { groups.flatMap { $0.rows.map(\.window) } }
@@ -164,10 +167,12 @@ struct BarPeekContent: Equatable {
         self.checks = checks
     }
 
-    /// An empty Pocket's peek (#2941): no rows, the empty state alone.
-    init(empty: Empty) {
+    /// Text and no window row: an empty Pocket's (#2941), or the
+    /// lineup's name, which `speaks` leaves to its cell (#4230).
+    init(empty: Empty, speaks: Bool = true) {
         self.init(groups: [], header: .full, checks: false)
         self.empty = empty
+        self.speaks = speaks
     }
 
     /// Whether the peek has anything to show.

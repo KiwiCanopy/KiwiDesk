@@ -138,6 +138,7 @@ extension KiwiCore {
         guard wrote else { return .failure(.notWritten) }
         settleAddedSpaces(Set(spaces.map(\.id)))
         settleLineup()
+        repaintLineupCell()
         return .success(kept.name)
     }
 

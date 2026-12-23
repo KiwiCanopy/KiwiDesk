@@ -154,6 +154,7 @@ struct StripEndInsetPlanTests {
             settings: settings,
             mode: .bsp,
             spaceItems: [item],
+            lineup: nil,
             app: nil,
             pocket: false,
             hover: [],

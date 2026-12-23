@@ -331,6 +331,7 @@ struct GlyphGapPlanTests {
                 settings: settings,
                 mode: app.space.mode,
                 spaceItems: items,
+                lineup: nil,
                 app: app,
                 pocket: false,
                 hover: [],
@@ -341,10 +342,9 @@ struct GlyphGapPlanTests {
         return plan.segment(slot).width
     }
 
-    /// Two Spaces of three glyphs: two gaps each.
     @Test("The planned length grows by the items' gaps")
     func planCountsGaps() {
-        let gaps: CGFloat = 2 * 2 * 5
+        let gaps: CGFloat = 2 * 2 * 5  // two Spaces of three glyphs
         #expect(spaceSegment(gap: 5) - spaceSegment(gap: 0) == gaps)
     }
 }

@@ -3,12 +3,12 @@ import Foundation
 /// The Space Bar's lineup cell and its list (#4230).
 extension KiwiCore {
     /// The cell every bar draws, or nil where it is switched off or
-    /// there is no lineup it could show. Judged while the bar is
+    /// its list would be empty. Judged while the bar is
     /// built: `lineupHistory.current` settles after the repaint.
     func spaceBarLineup(style: SpaceBarLook) -> SpaceBarLineup? {
         guard style.showLineup else { return nil }
         let readings = lineupReadings
-        guard readings.contains(where: { $0.offered || $0.temporary })
+        guard readings.contains(where: \.offered)
         else { return nil }
         guard let current = currentLineup(in: readings) else {
             return SpaceBarLineup.none

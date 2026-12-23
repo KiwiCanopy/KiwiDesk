@@ -48,7 +48,8 @@ extension KiwiCore {
                     title: SpaceBarLineupView.hoverName(name),
                     lines: [],
                     rows: []
-                )
+                ),
+                speaks: false
             )
         }
         let rows = barWindowRows(source.windows)

@@ -27,6 +27,26 @@ struct SpaceBarLineupDriverTests {
         return (core, display.id)
     }
 
+    /// Defines `name` as `space` on the area `on` lies in.
+    private func define(
+        _ name: String,
+        _ space: String,
+        on area: SpaceID,
+        in core: KiwiCore
+    ) throws {
+        let slot = try #require(core.liveSlot(of: area))
+        let reply = core.execute(
+            "define_lineup",
+            args: [
+                .string(name),
+                .object([slot.description: .string(space)]),
+            ]
+        )
+        #expect(reply.isSuccess)
+    }
+
+    /// Its Space is not shown, so the current lineup stays none and
+    /// no settle has anything to report.
     @Test(
         "defining a lineup draws the cell, deleting it takes it away",
         .enabled(if: NSScreen.main != nil)
@@ -35,21 +55,52 @@ struct SpaceBarLineupDriverTests {
         let (core, display) = try makeCore()
         let overlay = try #require(core.spaceBars.overlayForTesting(display))
         #expect(overlay.lineupView.isHidden)
-        let space = try #require(
+        let shown = try #require(
             core.state.workspaces.currentSpace(on: display)
         )
-        let slot = try #require(core.liveSlot(of: space))
-        let defined = core.execute(
-            "define_lineup",
-            args: [
-                .string("Mail"),
-                .object([slot.description: .string(space.raw)]),
-            ]
-        )
-        #expect(defined.isSuccess)
+        try define("Mail", "elsewhere", on: shown, in: core)
         #expect(!overlay.lineupView.isHidden)
-        #expect(overlay.lineupView.lineup.name == "Mail")
+        #expect(overlay.lineupView.lineup.name == nil)
         core.execute("delete_lineup", args: [.string("Mail")])
         #expect(overlay.lineupView.isHidden)
+    }
+
+    /// Both show the one Space on screen, so nothing moves but the
+    /// name.
+    @Test(
+        "showing a lineup like the current one renames the cell",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func alikeLineups() throws {
+        let (core, display) = try makeCore()
+        let overlay = try #require(core.spaceBars.overlayForTesting(display))
+        let shown = try #require(
+            core.state.workspaces.currentSpace(on: display)
+        )
+        for name in ["Mail", "Work"] {
+            try define(name, shown.raw, on: shown, in: core)
+        }
+        #expect(overlay.lineupView.lineup.name == "Mail")
+        core.execute("focus_lineup", args: [.string("Work")])
+        #expect(overlay.lineupView.lineup.name == "Work")
+    }
+
+    @Test(
+        "the open list holds a bar that hides",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func listHoldsTheBar() throws {
+        let (core, display) = try makeCore()
+        let overlay = try #require(core.spaceBars.overlayForTesting(display))
+        let shown = try #require(
+            core.state.workspaces.currentSpace(on: display)
+        )
+        try define("Mail", shown.raw, on: shown, in: core)
+        let panel = try #require(overlay.lineupView.window)
+        let peek = core.shelves.peek
+        peek.menuTrackingOverride = true
+        #expect(!peek.menuTracks(on: panel))
+        #expect(overlay.lineupView.accessibilityPerformPress())
+        #expect(peek.menuTracks(on: panel))
     }
 }
