@@ -440,7 +440,7 @@
   "desktop_overview.footer.put_back": "%1$@ 元に戻す",
   "desktop_overview.footer.show_directly": "%1$@ すぐに表示",
   "desktop_overview.footer.show_lineup": "%1$@ ラインナップを表示",
-  "desktop_overview.footer.step_lineup": "%1$@ 切り替え",
+  "desktop_overview.footer.step_lineup": "%1$@ 順に選択",
   "desktop_overview.footer.swap_here": "%1$@ ここと入れ替え",
   "desktop_overview.line.empty": "空",
   "desktop_overview.line.space": "スペース %1$@",

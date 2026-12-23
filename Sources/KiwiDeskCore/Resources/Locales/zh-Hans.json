@@ -440,7 +440,7 @@
   "desktop_overview.footer.put_back": "%1$@ 放回",
   "desktop_overview.footer.show_directly": "%1$@ 直接显示",
   "desktop_overview.footer.show_lineup": "%1$@ 显示阵容",
-  "desktop_overview.footer.step_lineup": "%1$@ 切换",
+  "desktop_overview.footer.step_lineup": "%1$@ 浏览",
   "desktop_overview.footer.swap_here": "%1$@ 互换到这里",
   "desktop_overview.line.empty": "空",
   "desktop_overview.line.space": "空间 %1$@",

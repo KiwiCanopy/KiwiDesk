@@ -440,7 +440,7 @@
   "desktop_overview.footer.put_back": "%1$@ Zurücklegen",
   "desktop_overview.footer.show_directly": "%1$@ Direkt anzeigen",
   "desktop_overview.footer.show_lineup": "%1$@ Aufstellung anzeigen",
-  "desktop_overview.footer.step_lineup": "%1$@ Wechseln",
+  "desktop_overview.footer.step_lineup": "%1$@ Blättern",
   "desktop_overview.footer.swap_here": "%1$@ Hierher tauschen",
   "desktop_overview.line.empty": "Leer",
   "desktop_overview.line.space": "Space %1$@",

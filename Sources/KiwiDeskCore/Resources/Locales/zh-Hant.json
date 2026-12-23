@@ -440,7 +440,7 @@
   "desktop_overview.footer.put_back": "%1$@ 放回",
   "desktop_overview.footer.show_directly": "%1$@ 直接顯示",
   "desktop_overview.footer.show_lineup": "%1$@ 顯示陣容",
-  "desktop_overview.footer.step_lineup": "%1$@ 切換",
+  "desktop_overview.footer.step_lineup": "%1$@ 瀏覽",
   "desktop_overview.footer.swap_here": "%1$@ 互換到這裡",
   "desktop_overview.line.empty": "空",
   "desktop_overview.line.space": "空間 %1$@",

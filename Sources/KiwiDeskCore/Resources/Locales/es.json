@@ -440,7 +440,7 @@
   "desktop_overview.footer.put_back": "%1$@ Devolver",
   "desktop_overview.footer.show_directly": "%1$@ Mostrar directamente",
   "desktop_overview.footer.show_lineup": "%1$@ Mostrar la formación",
-  "desktop_overview.footer.step_lineup": "%1$@ Cambiar",
+  "desktop_overview.footer.step_lineup": "%1$@ Recorrer",
   "desktop_overview.footer.swap_here": "%1$@ Intercambiar aquí",
   "desktop_overview.line.empty": "Vacío",
   "desktop_overview.line.space": "Espacio %1$@",
