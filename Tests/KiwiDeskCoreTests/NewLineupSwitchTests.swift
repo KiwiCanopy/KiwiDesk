@@ -46,10 +46,28 @@ struct NewLineupSwitchTests {
         )
     }
 
-    @Test("a switch holds its Spaces, and the cells follow the numbers")
+    /// A profile of these screens that names neither 5 nor 6.
+    private func writeOther(
+        _ core: KiwiCore,
+        lineups: [Lineup]? = nil
+    ) throws {
+        var other = desk.profile(
+            "other",
+            screens: [desk.builtIn.fingerprint, desk.dell.fingerprint],
+            spaces: ["1", "3"],
+            pins: ["3": desk.dell.fingerprint]
+        )
+        other.lineups = lineups
+        try core.profiles.write(other)
+    }
+
+    @Test("a held Space's cell follows the number a later switch gives it")
     func heldRenumber() throws {
         let core = try core()
+        try writeOther(core)
         try writeFive(core)
+        core.execute("load_profile", args: [.string("other")])
+        #expect(spaces(core) == ["5", "6"])
         core.execute("load_profile", args: [.string("five")])
         let held = Set(
             core.state.heldSpaces.filter {
@@ -60,6 +78,16 @@ struct NewLineupSwitchTests {
         #expect(held.count == 2)
         #expect(held.isDisjoint(with: ["5", "6"]))
         #expect(spaces(core) == held)
+    }
+
+    @Test("Spaces the next profile names itself leave the lineup")
+    func namedByTheNextProfile() throws {
+        let core = try core()
+        try writeFive(core)
+        core.execute("load_profile", args: [.string("five")])
+        #expect(!core.isTemporary("5"))
+        #expect(core.state.workspaces["5"]?.windows == [WindowID(30)])
+        #expect(core.lineups.temporary.isEmpty)
     }
 
     @Test("empty Spaces the next profile names are its own")
@@ -74,22 +102,14 @@ struct NewLineupSwitchTests {
     @Test("a stored Temp keeps the name")
     func storedTemp() throws {
         let core = try core()
-        var other = desk.profile(
-            "other",
-            screens: [desk.builtIn.fingerprint, desk.dell.fingerprint],
-            spaces: ["1", "3"],
-            pins: ["3": desk.dell.fingerprint]
-        )
-        other.lineups = [
-            try #require(
-                Lineup(
-                    name: "Temp",
-                    count: 2,
-                    cells: [ScreenSlotKey(count: 2, number: 1)!: "1"]
-                )
+        let stored = try #require(
+            Lineup(
+                name: "Temp",
+                count: 2,
+                cells: [ScreenSlotKey(count: 2, number: 1)!: "1"]
             )
-        ]
-        try core.profiles.write(other)
+        )
+        try writeOther(core, lineups: [stored])
         core.execute("load_profile", args: [.string("other")])
         #expect(core.lineups.stored.map(\.name) == ["Temp"])
         #expect(core.lineups.temporary.map(\.name) == ["Temp 2"])

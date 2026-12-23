@@ -160,8 +160,12 @@ struct CoreLocalizationBoundaryTests {
         // Pocket row's path names the Built-in part.
         "App/KiwiCore+BarWindowMenus.swift": 15,
         // A Space chip's New Space and Delete Space rows and why a
-        // Delete is greyed (#1790), on the same Core-drawn menu.
-        "App/KiwiCore+SpaceChipLifecycle.swift": 9,
+        // Delete is greyed (#1790), on the same Core-drawn menu. 14
+        // with New Lineup's row and its reasons (#4234).
+        "App/KiwiCore+SpaceChipLifecycle.swift": 14,
+        // The name a temporary lineup is made with (#4234): data the
+        // lineup carries, as a file's name would be.
+        "Commands/KiwiCore+NewLineup.swift": 2,
         // The window actions' refusal pills (#1518), which Core
         // draws on the window, as the resize pills are — and Jump
         // to window's Bring here refusal (#1875), move_here's
