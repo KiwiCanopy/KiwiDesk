@@ -5,17 +5,19 @@ import KiwiDeskCore
 /// it: the Desktops side then reads the desk again as the arriving
 /// Desktop's windows come in (#4233).
 extension JumpPanelController {
+    /// `isUp`, not `isOpen`: a switch's reads can land before the
+    /// panel's turn to come up, and it draws what was read first.
     func watchDesktops(_ model: JumpModel) {
         endDesktopWatch()
         var switched = false
         core.onDesktopsRead = { [weak self, weak model] in
             switched = true
-            guard let self, let model, self.isOpen else { return }
+            guard let self, let model, self.isUp else { return }
             model.refreshDesktops()
         }
         desktopSink = core.bus.addSink { [weak self, weak model] event, _ in
             guard let self, let model else { return }
-            guard switched, Self.movesWindows(event), self.isOpen
+            guard switched, Self.movesWindows(event), self.isUp
             else { return }
             model.refreshDesktops()
         }

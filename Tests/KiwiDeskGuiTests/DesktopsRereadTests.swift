@@ -129,6 +129,30 @@ struct DesktopsRereadTests {
         #expect(model.desktops?.owesRead == false)
     }
 
+    @Test("a carry's end speaks the selection the owed read leaves")
+    func spokenAfterTheOwedRead() throws {
+        var overview = DesktopsStateTests.overview()
+        let model = JumpModel(
+            snapshot: JumpSnapshot(entries: [], here: nil, hereIcon: nil),
+            icons: [:],
+            rowCap: 6
+        )
+        model.desktopsDoors.load = { overview }
+        model.setScope(.desktops)
+        let first = DesktopsPlace(screen: 1, line: 0)
+        model.desktops?.state.select(window: WindowID(3), in: first)
+        model.handle(.pickUp, repeated: false)
+        #expect(model.desktops?.state.isCarrying == true)
+        overview = Self.movedOverview()
+        model.refreshDesktops()
+        var spoken: [String] = []
+        model.onAnnounce = { spoken.append($0) }
+        let stale = model.desktopsSpoken
+        model.handle(.escape, repeated: false)
+        #expect(spoken == [model.desktopsSpoken])
+        #expect(spoken != [stale])
+    }
+
     /// A switch alone starts the reads, and the close ends them.
     @Test("the controller watches from the wiring to the close")
     func controllerWiring() throws {
@@ -151,14 +175,19 @@ struct DesktopsRereadTests {
         let watch = try squash("JumpPanelController+DesktopSwitch.swift")
         #expect(
             watch.contains(
+                "funcendDesktopWatch(){core.onDesktopsRead={}"
+            )
+        )
+        #expect(
+            watch.contains(
                 "core.onDesktopsRead={[weakself,weakmodel]inswitched=true"
-                    + "guardletself,letmodel,self.isOpenelse{return}"
+                    + "guardletself,letmodel,self.isUpelse{return}"
                     + "model.refreshDesktops()}"
             )
         )
         #expect(
             watch.contains(
-                "guardswitched,Self.movesWindows(event),self.isOpen"
+                "guardswitched,Self.movesWindows(event),self.isUp"
                     + "else{return}model.refreshDesktops()"
             )
         )

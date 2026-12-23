@@ -41,9 +41,6 @@ struct JumpActs: Equatable {
     /// Why the last press was refused, shown on the revealed row.
     var refusal: JumpActBlock?
 
-    /// A landing whose re-read a carry on Desktops put off.
-    var owesRead = false
-
     /// How long after a landing a lost keyboard is still its doing:
     /// KiwiDesk's own focus comes a beat after the window is gone.
     static let afterbeat: TimeInterval = 0.5
@@ -77,7 +74,7 @@ struct JumpActs: Equatable {
             || lastLanding.map { now - $0 < Self.afterbeat } ?? false
     }
 
-    var isIdle: Bool { pending.isEmpty && stuck.isEmpty && !owesRead }
+    var isIdle: Bool { pending.isEmpty && stuck.isEmpty }
 
     mutating func ask(_ press: Press) {
         var press = press

@@ -118,6 +118,33 @@ struct DesktopsMoveRefusalTests {
         #expect(core.state.windows[away] == nil)
     }
 
+    /// Tracked for a beat after a switch, or behind a full-screen
+    /// app: no change to yours lifts its Desktop, so that is named
+    /// first; full screen comes before it, as for a move.
+    @Test("a swap names the Desktop before your window's state")
+    func swapNamesTheDesktopFirst() {
+        let core = makeCore()
+        let other = WindowID(2)
+        core.state.apply(
+            .windowCreated(
+                ManagedWindow(id: other, pid: 900_401, appName: "Other")
+            )
+        )
+        core.state.apply(.windowFocused(window))
+        var mine = core.state.windows[window]!
+        mine.stickyScope = .global
+        core.state.windows.upsert(mine)
+        let swap = DesktopsAction.swapWindowHere(other)
+        #expect(perform(swap, on: core).footer == "Yours is sticky")
+        core.windowIsOnShownDesktop = { $0 != other }
+        #expect(
+            perform(swap, on: core).footer
+                == "Windows on another Desktop can’t be moved here"
+        )
+        core.state.apply(.windowFullscreenChanged(window, isFullscreen: true))
+        #expect(perform(swap, on: core).footer == "Yours is full screen")
+    }
+
     @Test("a pocketed window")
     func pocketed() {
         let core = makeCore()

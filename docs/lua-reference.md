@@ -8890,9 +8890,9 @@ split into areas, the column lists its Spaces under each area's
 name, each area marking the Space it shows, with **Not in a Space
 yet** last.
 
-A move in the overview stays on the Desktops your screens show. If a
-Desktop switches while KiwiHub is open, a window that went with the
-old one is refused with
+A move in the overview stays on the Desktops your screens show. While
+a full-screen app is in front, the windows of the Desktop behind it
+are listed, but a move is refused with
 `Windows on another Desktop can’t be moved here`. To send a window to
 another Desktop, use [`move_to_desktop`](#move_to_desktop).
 :::

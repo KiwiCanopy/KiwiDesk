@@ -135,6 +135,8 @@ extension JumpModel {
         defer { payOwedRead() }
         switch outcome {
         case .moved:
+            // First, so what is spoken is what stays selected.
+            payOwedRead()
             onAnnounce(desktopsSpoken)
         case .act(let action):
             desktopsDoors.act(action)

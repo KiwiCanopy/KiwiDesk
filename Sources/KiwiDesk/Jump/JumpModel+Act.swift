@@ -89,8 +89,7 @@ extension JumpModel {
         let (late, landed) = acts.settle(at: JumpActs.uptime()) {
             actDoors.landed($0.act, $0.target)
         }
-        let owed = acts.owesRead && desktops?.state.isCarrying != true
-        if landed || !late.isEmpty || owed { reread() }
+        if landed || !late.isEmpty { reread() }
         guard let press = late.last else { return }
         onAnnounce(JumpActText.staysSpoken(press))
         if let now = actTarget?.target, acts.stuck(on: now) == press {
@@ -104,8 +103,7 @@ extension JumpModel {
     /// its own row is gone.
     func reread() {
         rereadList()
-        acts.owesRead = desktops?.state.isCarrying == true
-        if !acts.owesRead { refreshDesktops() }
+        refreshDesktops()
     }
 
     private func rereadList() {

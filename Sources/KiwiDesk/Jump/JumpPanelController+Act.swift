@@ -39,8 +39,7 @@ extension JumpPanelController {
             while !Task.isCancelled {
                 guard let model, self?.isOpen == true, !model.acts.isIdle
                 else { return }
-                let waiting =
-                    !model.acts.pending.isEmpty || model.acts.owesRead
+                let waiting = !model.acts.pending.isEmpty
                 try? await Task.sleep(for: .milliseconds(waiting ? 100 : 1000))
                 guard !Task.isCancelled else { return }
                 model.settleActs()

@@ -66,12 +66,15 @@ struct JumpActRereadTests {
         box.gone = true
         model.settleActs()
         #expect(box.reads == before)
-        // The watch goes on until the read is made.
-        #expect(!model.acts.isIdle)
-        model.desktops?.state.cancelCarry()
+        // The side owes the read, and a switch meanwhile owes no
+        // second one (#4233).
+        model.refreshDesktops()
+        #expect(model.desktops?.owesRead == true)
+        model.handle(.escape, repeated: false)
+        #expect(model.desktops?.state.isCarrying == false)
+        #expect(box.reads == before + 1)
         model.settleActs()
         #expect(box.reads == before + 1)
-        #expect(model.acts.isIdle)
     }
 
     /// ⌘W pressed again must not reach a Space slid into the place.
