@@ -189,7 +189,8 @@ struct TestDeskStub {
         try write(
             app,
             "KDSubject",
-            "#!/bin/bash\n\(report)/bin/sleep \(hold)\n"
+            "#!/bin/bash\n\(report)"
+                + (hold > 0 ? "/bin/sleep \(hold)\n" : "")
                 + "exec -a \"$0\" /bin/sleep \(Self.stubLife)\n"
         )
         return app
@@ -266,9 +267,10 @@ struct TestDeskStub {
     /// Ends every stub this desk started, then its files.
     func remove() {
         // Only a pid still running a stub: a reaped one may be reused.
+        // Anywhere in the line, for a stub still before its `exec`.
         for pid in opened {
             let shown = try? command(of: pid)
-            if shown?.hasPrefix(root.path) == true { kill(pid, SIGKILL) }
+            if shown?.contains(root.path + "/") == true { kill(pid, SIGKILL) }
         }
         try? FileManager.default.removeItem(at: root)
     }
