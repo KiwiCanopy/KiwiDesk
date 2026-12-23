@@ -46,8 +46,9 @@ extension KiwiCore {
             return nil
         }
         // A filled pocket is the press's target, not the focus
-        // (#2446): only pocketing the focused window owns one.
-        if command == "pocket", !state.generalPocket.isEmpty {
+        // (#2446): only pocketing the focused window owns one, as
+        // with every pocket window on a hidden Desktop (#4233).
+        if command == "pocket", !shownGeneralPocket.isEmpty {
             return nil
         }
         // The wake heal (#1130), one-shot and time-bounded: the

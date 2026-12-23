@@ -6,7 +6,6 @@ import Foundation
 /// answers through. Core names it; the GUI narrates it.
 public enum OverviewMoveRefusal: Sendable, Equatable {
     case pocketed
-    case pocketWindow
     case fullScreen
     /// Full screen, asked for another Space of a shown Desktop.
     case fullScreenKeepsSpace(window: String)
@@ -33,7 +32,6 @@ public enum OverviewMoveRefusal: Sendable, Equatable {
     var message: String {
         switch self {
         case .pocketed: KiwiCore.pocketedMoveRefusal
-        case .pocketWindow: KiwiCore.outPocketMoveRefusal
         case .fullScreen: "a full-screen window cannot change Desktop"
         case .fullScreenKeepsSpace(let window):
             WindowActionRefusal.cannotChangeSpaceFullScreen(window: window)
@@ -58,11 +56,7 @@ extension KiwiCore {
         to target: DesktopTarget,
         follow: Bool
     ) -> OverviewMoveRefusal? {
-        switch state.pocketPhase(of: away.id) {
-        case .pocketed: return .pocketed
-        case .out: return .pocketWindow
-        case nil: break
-        }
+        if state.isPocketed(away.id) { return .pocketed }
         if isFullScreenHost(away.nativeSpace, in: target.spaces) {
             return .fullScreen
         }

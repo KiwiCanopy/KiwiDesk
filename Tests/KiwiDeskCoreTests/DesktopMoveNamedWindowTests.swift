@@ -191,23 +191,37 @@ struct DesktopMoveNamedWindowTests {
         #expect(movedWindows().isEmpty)
     }
 
-    @Test("an out pocket window refuses in both forms")
-    func outPocketRefuses() {
+    @Test("an out pocket window moves in both forms, keeping its slot")
+    func outPocketMoves() {
         let core = makeCore()
         defer { teardown() }
         core.execute("toggle_pocket_window")
         #expect(core.state.pocketPhase(of: focused) == .out)
-        var spoken: [String] = []
-        core.borders.announceRefusal = { spoken.append($0) }
-        let refusal = "a pocket window cannot change Desktop"
-        let unnamed = core.execute("move_to_desktop", args: [.number(2)])
-        #expect(unnamed.error == refusal)
+        #expect(
+            core.execute("move_to_desktop", args: [.number(2)]).isSuccess
+        )
+        #expect(movedWindows() == moved(focused))
+        DesktopVerbBridge.reset()
         let named = core.execute(
-            "move_to_desktop_and_follow",
+            "move_to_desktop",
             args: [.number(2), .null, .number(Double(focused.raw))]
         )
-        #expect(named.error == refusal)
-        #expect(spoken.count == 2)
+        #expect(named.isSuccess)
+        #expect(movedWindows() == moved(focused))
+        #expect(core.state.pocketPhase(of: focused) == .out)
+    }
+
+    /// It is on every Space of its Desktop, as a sticky window is.
+    @Test("an out pocket window takes no named Space")
+    func outPocketTakesNoSpace() {
+        let core = makeCore()
+        defer { teardown() }
+        core.execute("toggle_pocket_window")
+        let response = core.execute(
+            "move_to_desktop",
+            args: [.number(2), .string("mail")]
+        )
+        #expect(!response.isSuccess)
         #expect(movedWindows().isEmpty)
     }
 

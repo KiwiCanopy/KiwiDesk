@@ -189,6 +189,12 @@ extension KiwiCore {
         guard
             followFocus.claim(if: { $0 == window }) != nil
         else { return }
+        // In the pocket it is in no Space: reached here, it comes out
+        // (#4233).
+        if state.isPocketed(window) {
+            takePocketOut(window)
+            return
+        }
         guard let destination = state.workspaces.space(of: window)
         else {
             onLog(

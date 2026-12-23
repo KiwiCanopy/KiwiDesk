@@ -251,7 +251,9 @@ extension KiwiCore {
         }) {
             guard census.isAway(id), admitBootAway(id, host, refs: refs)
             else { continue }
+            // A pocketed window is in no Space (#4233).
             if state.rememberedSpace(of: id) == nil,
+                !state.isPocketed(id),
                 let key = NativeSpaces.key(of: host.space, in: spaces),
                 let space = desktopMemory.virtualSpaces[key],
                 state.workspaces[space] != nil

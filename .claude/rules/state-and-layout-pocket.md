@@ -38,7 +38,7 @@ family's shared rules and its index.
   becomes a Space or a flag on a member. The obligations run the
   other way:
   - **A new pass over EVERY tracked window — `state.windows.all`,
-    as the stash park, the marks, the Desktop carry, the window
+    as the stash park, the marks, the window
     switcher and `get_state` walk — asks `pocketPhase(of:)` and
     rules on the window in both phases**: it reaches the window
     where a Space reader does not, so forgetting it there acts on a
@@ -58,10 +58,16 @@ family's shared rules and its index.
   - **Ask whether a window is the pocket's through
     `StateCoordinator.pocketPhase(of:)`**, which answers the phase
     too, or `isPocketed`; a new consumer that draws, refuses
-    or skips for it states which phase it means. **The screen a
-    pocketed window waits on is `pocketHomeDisplay`**, the active
-    Space's, which the stash park and the Desktop carry both read;
-    a new reader of that screen takes it rather than deriving one.
+    or skips for it states which phase it means.
+  - **The pocket is per Desktop (#4233).** A pocket window stays on
+    its macOS Desktop in both phases, its slot kept while that
+    Desktop is hidden. A verb that steps the list or an app's key
+    skips `awayPocketWindows()`, "is the pocket empty here" is
+    `shownGeneralPocket`, and a take-out refuses through
+    `canTakePocketOut`; a new pocket verb reads those, never the bare
+    list, which would act on a window it cannot reach
+    (`PocketAwayTests`). A pocketed window parks on the screen it is
+    on, since another screen's corner is that screen's Desktop.
   - **macOS focusing the pocketed window takes it out in
     `handleWindowFocused`, after every distrust arm** — the
     ignored-panel re-report, the z-order echo, the #958 and #1532
@@ -99,9 +105,9 @@ family's shared rules and its index.
     slow app's window adopted after the replay comes back to it
     unfiled (`PocketEdgeTests` ▸ `adoptWaitsForSlowWindow`); a
     verb naming the pocketed window's id files it nowhere
-    (`explicitMoveRefused`), and a Desktop move refuses it in both
-    phases, the carry bringing an out one back whatever a move does
-    (#2888, `DesktopMoveNamedWindowTests`); a quit
+    (`explicitMoveRefused`), and a Desktop move refuses the pocketed
+    one alone, an out one moving as a global sticky window does
+    (#2888, #4233, `DesktopMoveNamedWindowTests`); a quit
     releases the pocket ahead of its capture
     (`releasePocketForQuit`), so no other snapshot carries one
     (`PocketSurfaceTests` ▸ `inPlaceCarries`,

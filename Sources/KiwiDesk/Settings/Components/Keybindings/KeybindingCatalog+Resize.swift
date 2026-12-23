@@ -209,10 +209,10 @@ extension KeybindingCatalog {
         help: {
             L(
                 "keybinding.pocket.help",
-                "Pockets your Pocket window from wherever you are, or "
-                    + "takes it out as a float on the screen you're "
-                    + "working on. With no Pocket window yet, it makes "
-                    + "the focused window one and pockets it."
+                "Pockets your Pocket window, or takes it out as a "
+                    + "float on the screen you're working on. With no "
+                    + "Pocket window on this Desktop, it makes the "
+                    + "focused window one and pockets it."
             )
         }
     )

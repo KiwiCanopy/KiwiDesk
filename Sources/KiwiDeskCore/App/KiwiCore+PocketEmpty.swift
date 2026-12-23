@@ -11,7 +11,10 @@ extension KiwiCore {
         if let chord = hooks.pocketVerbChord(.pocket) {
             // `pocket` puts the out window back before it marks the
             // focus, so the sentence says what the key would do.
-            let out = state.pocketPutBackNext(focused: focusedWindowID)
+            let out = state.pocketPutBackNext(
+                focused: focusedWindowID,
+                skipping: awayPocketWindows()
+            )
             lines.append(
                 Self.pocketLine(chord) { key in
                     out == nil

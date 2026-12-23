@@ -97,6 +97,7 @@ struct StickyReachDispatchStampTests {
         Bridge.reset()
         WMBridge.classResolverOverride = resolver
         let core = makeAuthorityCore()
+        core.tiler.settings.stickyStyle.desktopReach = true
         core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20

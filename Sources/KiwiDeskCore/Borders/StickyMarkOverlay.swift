@@ -15,7 +15,9 @@ final class StickyMarkOverlay {
     private static let expandDuration: TimeInterval = 0.22
     private static let holdDuration: TimeInterval = 1.6
     private static let collapseDuration: TimeInterval = 0.16
-    private var panel: NSPanel?
+    private(set) var panel: NSPanel?
+    /// Set through `setSpans`.
+    var spans = false
     private let placement: PanelPlacement
 
     /// AppKit keeps a visible panel alive after its owner is gone,
@@ -326,15 +328,13 @@ final class StickyMarkOverlay {
         panel.animationBehavior = .none
         // `.transient` hides the mark in Exposé/Mission Control at
         // the compositor level — it vanishes with the swipe, no
-        // handler lag. `.canJoinAllSpaces` is the bars' recipe: a
-        // carried sticky window (#1145) changes Desktop, and a
-        // single-Desktop panel strands the mark on the origin.
+        // handler lag.
         panel.collectionBehavior = [
-            .canJoinAllSpaces,
             .transient,
             .fullScreenAuxiliary,
             .ignoresCycle,
         ]
+        if spans { panel.collectionBehavior.insert(.canJoinAllSpaces) }
         applyGlyphs()
         // The plate rides a clear room, never the content view
         // itself: a plate the panel's size clips its own pop.

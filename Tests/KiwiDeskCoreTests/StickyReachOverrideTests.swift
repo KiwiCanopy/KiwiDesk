@@ -29,6 +29,7 @@ struct StickyReachOverrideTests {
                     "kiwi-reach-\(UUID().uuidString)"
                 )
         )
+        core.tiler.settings.stickyStyle.desktopReach = true
         core.state.apply(
             .windowCreated(
                 ManagedWindow(

@@ -172,8 +172,8 @@ final class SettingsModel: ObservableObject {
     /// What this Mac can do with Desktops, read once from the core:
     /// the one value both the drawn rows and search read (#4155).
     var desktopCapability: DesktopCapability
-    /// The Desktop bridge (#1145); gates the sticky-reach and Desktop
-    /// cue rows (hide, never grey — `KiwiCore.canDriveDesktops`'
+    /// The Desktop bridge (#1145); gates the Desktop cue
+    /// row (hide, never grey — `KiwiCore.canDriveDesktops`'
     /// ruling). A test flips it.
     var canDriveDesktops: Bool {
         get { desktopCapability.drive }

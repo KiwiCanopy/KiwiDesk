@@ -102,9 +102,9 @@ struct CoreLocalizationBoundaryTests {
         // menu's greyed row, both Core's.
         "Commands/AutoFloatReason+Rendering.swift": 7,
         // The pocket's sticky refusal (#2446), its keyed one, two
-        // spellings (#2612), its Desktop move refusal (#2888), on
-        // the same pill, and its list key's (#2974) by its edge.
-        "Commands/PocketRefusal.swift": 5,
+        // spellings (#2612), on the same pill, and its list key's
+        // (#2974) by its edge.
+        "Commands/PocketRefusal.swift": 4,
         // `run_shortcut`'s unknown-name pill (#3526), on the same
         // Core-drawn overlay.
         "Commands/KiwiCore+RunShortcut.swift": 1,

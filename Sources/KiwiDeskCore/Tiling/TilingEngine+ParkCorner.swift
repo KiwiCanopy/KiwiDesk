@@ -35,6 +35,21 @@ extension TilingEngine {
         return left < right ? .bottomLeft : .bottomRight
     }
 
+    /// The screen of `screens` a pocketed window parks on: the one
+    /// whose corner it is at, else the one holding most of it. A
+    /// parked window spills onto a neighbour, so the overlap alone
+    /// would walk it there on the next pass (#4233).
+    static func pocketParkBounds(
+        of frame: CGRect,
+        among screens: [CGRect]
+    ) -> CGRect? {
+        screens.first { looksStashed(frame, in: $0) }
+            ?? GeometryUtils.rect(
+                mostlyContaining: frame,
+                among: screens
+            )
+    }
+
     /// Area a screen-sized window parked at `corner` of `screen`
     /// covers on `others`.
     nonisolated static func parkOverlap(

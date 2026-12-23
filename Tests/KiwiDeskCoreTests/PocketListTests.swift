@@ -86,7 +86,7 @@ struct PocketListTests {
         markTwo(core)
         core.execute("pocket")
         core.execute("pocket")
-        #expect(core.state.pocketTakeOutNext == one)
+        #expect(core.state.pocketTakeOutNext(skipping: []) == one)
         core.execute("pocket")
         #expect(core.state.pocketPhase(of: one) == .out)
         #expect(core.state.pocketPhase(of: two) == .pocketed)

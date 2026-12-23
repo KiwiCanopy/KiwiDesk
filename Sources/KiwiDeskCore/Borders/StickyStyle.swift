@@ -28,10 +28,11 @@ public struct StickyStyle: Sendable, Equatable {
 
     /// Whether sticky windows follow the user across macOS
     /// Desktops (#1145) — carried onto the arriving Desktop of
-    /// their screen at each switch. Inert without the bridge
-    /// (`canDriveDesktops`); the `override_sticky_reach`
-    /// per-window override outranks it.
-    public var desktopReach = true
+    /// their screen at each switch. Off unless Lua or the CLI
+    /// turns it on: a window stays on its Desktop (#4233). Inert
+    /// without the bridge (`canDriveDesktops`); the
+    /// `override_sticky_reach` per-window override outranks it.
+    public var desktopReach = false
 
     /// Liquid Glass on the sticky mark (#1621), written by the one
     /// Liquid Glass row (#1307); the mark then takes `color` as a

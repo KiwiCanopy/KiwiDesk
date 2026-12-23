@@ -115,7 +115,7 @@ struct MacOSDesktopsPredicateTests {
 }
 
 /// The section's own reachability (#1125, #2655). The census path
-/// refuses a bridge-gated ROW at `indexes` (`StickyReachRowTests`),
+/// refuses a bridge-gated ROW at `indexes` (`DesktopBridgeRowSearchTests`),
 /// but a catalog declaration carries no gate and reaches the index
 /// through `extras` — so without the register search returned the
 /// door to a capability the Mac has none of (guard-prover,

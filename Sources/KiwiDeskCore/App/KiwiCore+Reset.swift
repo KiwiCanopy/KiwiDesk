@@ -144,7 +144,7 @@ extension KiwiCore {
         // starter shortcuts, and the Starter profile (no
         // sidecar, no profiles left).
         loadConfig()
-        // Default settings restore `desktop_reach` ON (#1145).
+        // Default settings restore `desktop_reach` OFF (#4233).
         finishArrangementApply(pass: .apply, follow: nil)
         onLog(
             cleared

@@ -35,8 +35,8 @@ extension KiwiCore {
     /// gates KiwiDesk-space membership, which a bare Desktop
     /// move does not touch — the re-home above stands down for a
     /// sticky window on exactly that ground): it physically
-    /// leaves — and the next Desktop switch carries it back to
-    /// wherever the user goes (#1145), which is the promise. An
+    /// leaves, and stays there unless its Desktop reach is on
+    /// (#4233), whose next switch carries it back (#1145). An
     /// explicit `space:` IS a membership write, so it takes that
     /// one gate before anything moves (#1150).
     func moveToDesktop(
