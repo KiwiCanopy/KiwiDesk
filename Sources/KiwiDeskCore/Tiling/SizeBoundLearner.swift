@@ -44,7 +44,8 @@ import Foundation
 /// than snapping hands it a mid-travel frame, a believed-tier
 /// twin of the cancel-mid-flight seed above; the next two
 /// same-ask observations overwrite it through the ordinary
-/// ladder, and the shape is bounded the same way.
+/// ladder, and the shape is bounded the same way. An edge-band
+/// ask waits for the settled read instead (#4224).
 ///
 /// Pure bookkeeping — no AX, no actors — so the confirm ladder
 /// is unit-testable (`SizeBoundLearnerTests`).
@@ -103,6 +104,11 @@ struct SizeBoundLearner {
         /// overlays lead it. A re-send of the same size from any
         /// other pass keeps it (`issueLayoutFrame`).
         var byUser = false
+        /// Whether the ask ends in an edge band, where one write is
+        /// several steps (`EdgeBandWrite`): a raw echo off the asked
+        /// size may be any of them, so only a settled read answers
+        /// this ask (#4224).
+        var endsInBand = false
     }
 
     /// The parked ledgers of gone windows (#1049): a slow AX
@@ -135,6 +141,9 @@ struct SizeBoundLearner {
     struct Answer: Equatable {
         var confirmed = false
         var performedProbe = false
+        /// A raw echo said nothing, so the settle probe owes the
+        /// answer (#4224).
+        var owesSettledRead = false
         /// A settled read answered a probe a layout frame was
         /// held for (#2758): the held frame is owed.
         var answeredHeldProbe = false
@@ -159,12 +168,14 @@ struct SizeBoundLearner {
         _ id: WindowID,
         size: CGSize,
         settledFrom: CGSize? = nil,
-        byUser: Bool = false
+        byUser: Bool = false,
+        endsInBand: Bool = false
     ) {
         lastAsks[id] = Ask(
             size: size,
             settledFrom: settledFrom,
-            byUser: byUser
+            byUser: byUser,
+            endsInBand: endsInBand
         )
         distrustProbeBaselines(id)
     }
@@ -244,6 +255,8 @@ struct SizeBoundLearner {
             confirmed: width.confirmed || height.confirmed,
             performedProbe: width.performedProbe
                 || height.performedProbe,
+            owesSettledRead: width.owesSettledRead
+                || height.owesSettledRead,
             answeredHeldProbe: heldAnswered
         )
     }

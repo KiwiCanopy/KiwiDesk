@@ -132,7 +132,8 @@ extension TilingEngine {
             size: issued.size,
             settledFrom: settledNow
                 ? current.size : probe?.baseline,
-            byUser: byUser
+            byUser: byUser,
+            endsInBand: applier.edgeBand(issued, setSize: true) != nil
         )
         if Self.instantAskOwesProbe(
             pass: pass,
@@ -175,7 +176,8 @@ extension TilingEngine {
     /// instant write never settles, so no animation schedules it
     /// (#2187). `wroteInstantly` is `applyFrame`'s own verdict. A
     /// re-issuing pass or a watched switch's owes none — a switch
-    /// would read every window it shows.
+    /// would read every window it shows. An edge-band ask's off-ask
+    /// echo owes its own on any pass (#4224).
     static func instantAskOwesProbe(
         pass: RetilePass,
         switching: Bool,
