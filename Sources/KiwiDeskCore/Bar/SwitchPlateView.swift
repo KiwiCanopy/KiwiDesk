@@ -94,8 +94,9 @@ final class SwitchPlateView: NSView {
 
     /// Hands a flight through `frames` to Core Animation (#4016):
     /// lays the plate out at the last frame, then keys its bounds
-    /// and position, and its icon's at `iconSides`, `delay` after
-    /// `clock` (media time) over `duration`, linear between frames.
+    /// and position, and its icon's position and scale at
+    /// `iconSides`, `delay` after `clock` (media time) over
+    /// `duration`, linear between frames.
     /// The glass follows through `BarMotion.followHostResize`; the
     /// plate keeps `cornerRadius` the whole flight. Returns
     /// the clock reading the keys count from, or nil, with nothing
@@ -116,6 +117,11 @@ final class SwitchPlateView: NSView {
         else { return nil }
         icon?.wantsLayer = true
         place(last, cornerRadius: radius, iconSide: lastSide, host: host)
+        // The image draws in a sublayer sized at layout, which keyed
+        // bounds never resize: lay it out at its largest side and
+        // scale it down (#4016).
+        let side = iconSides.max() ?? lastSide
+        icon?.frame = Self.iconFrame(side: side, in: last.size)
         BarMotion.layoutStill(glass)
         // A new plate's glass builds its private layers at its first
         // display; the follow needs them now.
@@ -149,17 +155,32 @@ final class SwitchPlateView: NSView {
             layer.removeAnimation(forKey: "bounds")
             return nil
         }
+        if let animation = key("position", frames) {
+            layer.add(animation, forKey: "position")
+        }
         let icons = zip(frames, iconSides).map {
             Self.iconFrame(side: $1, in: $0.size)
         }
-        let keyed: [(CALayer?, String, [CGRect])] = [
-            (layer, "position", frames),
-            (iconLayer, "bounds", icons), (iconLayer, "position", icons),
+        let scales = iconSides.map { NSNumber(value: Double($0 / side)) }
+        let iconKeys = [
+            ("position", icons.map { NSValue(point: $0.origin) }),
+            ("transform.scale", scales),
         ]
-        for case (let target?, let path, let rects) in keyed {
-            if let animation = key(path, rects) {
-                target.add(animation, forKey: path)
-            }
+        for (path, values) in iconKeys {
+            guard
+                let animation = BarMotion.pocketFlight(
+                    path,
+                    through: values,
+                    begin: start + delay,
+                    duration: duration,
+                    reduceMotion: reduceMotion
+                )
+            else { continue }
+            // Its model stays at the largest side: hold the last key
+            // until the play drops the plate.
+            animation.fillMode = .both
+            animation.isRemovedOnCompletion = false
+            iconLayer?.add(animation, forKey: path)
         }
         return start
     }
