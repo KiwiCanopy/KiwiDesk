@@ -5,42 +5,19 @@ import SwiftUI
 /// (#678, #4152).
 extension SettingsView {
 
-    /// Shared chrome wrapper for detail and raw config editor.
-    @ViewBuilder func chrome(
-        @ViewBuilder _ content: () -> some View
+    /// The shell's fixed parts round what a root draws: the header
+    /// over `blocks`, the page zone over `content`, the save pill.
+    /// `inset` is the shown root's own leading inset, which centres
+    /// the pill on its page.
+    func chrome(
+        inset: CGFloat = 0,
+        @ViewBuilder _ blocks: () -> some View,
+        @ViewBuilder content: () -> some View
     ) -> some View {
         VStack(spacing: 0) {
-            SettingsHeaderBar(model: model)
-                // Lift header z-index so search dropdown paints over content.
+            SettingsShellHeader(model: model, blocks: blocks)
+                // A page that leaves or arrives passes under it.
                 .zIndex(1)
-            // The hold banners outrank the per-section Lua one:
-            // with the core not running the whole dashboard is
-            // inert. Gated here (not self-gating) so the padding
-            // never reserves empty space when trusted.
-            switch model.coreHold {
-            case .permissionMissing:
-                PermissionPausedBanner(
-                    onResolve: model.onResolvePermission
-                )
-                .padding(.horizontal, 12)
-                .padding(.top, 10)
-            case .notStarted:
-                TilingIdleBanner(onStart: model.onStartTiling)
-                    .padding(.horizontal, 12)
-                    .padding(.top, 10)
-            case .running:
-                EmptyView()
-            }
-            if let trail = model.whatsNewTrail {
-                WhatsNewTrailBanner(
-                    trail: trail,
-                    next: model.followNext,
-                    back: model.returnToWhatsNew,
-                    dismiss: model.dismissWhatsNew
-                )
-                .padding(.horizontal, 12)
-                .padding(.top, 10)
-            }
             // `ClickAwayResignsFocus` installs a window-scoped
             // mouse-down monitor (#93) committing an edited field
             // when a click lands outside it — a zero-size,
@@ -54,9 +31,43 @@ extension SettingsView {
             .overlay(alignment: .bottom) {
                 SettingsFooter(model: model)
                     .padding(.bottom, SettingsMetrics.savePillLift)
+                    .padding(.leading, inset)
             }
         }
         .background(SettingsTheme.page)
         .ignoresSafeArea(.container, edges: .top)
+    }
+
+    /// The banners above a page, each root's own copy, so they
+    /// stand inside its inset and move with it.
+    @ViewBuilder var banners: some View {
+        // The hold banners outrank the per-section Lua one:
+        // with the core not running the whole dashboard is
+        // inert. Gated here (not self-gating) so the padding
+        // never reserves empty space when trusted.
+        switch model.coreHold {
+        case .permissionMissing:
+            PermissionPausedBanner(
+                onResolve: model.onResolvePermission
+            )
+            .padding(.horizontal, 12)
+            .padding(.top, 10)
+        case .notStarted:
+            TilingIdleBanner(onStart: model.onStartTiling)
+                .padding(.horizontal, 12)
+                .padding(.top, 10)
+        case .running:
+            EmptyView()
+        }
+        if let trail = model.whatsNewTrail {
+            WhatsNewTrailBanner(
+                trail: trail,
+                next: model.followNext,
+                back: model.returnToWhatsNew,
+                dismiss: model.dismissWhatsNew
+            )
+            .padding(.horizontal, 12)
+            .padding(.top, 10)
+        }
     }
 }

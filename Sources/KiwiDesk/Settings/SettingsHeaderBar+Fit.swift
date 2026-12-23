@@ -37,7 +37,7 @@ extension SettingsHeaderBar {
                 // Whole beside the title, or capped: never squeezed.
                 profileChip(nameCap: nameCap).fixedSize()
             }
-            rootSwitch
+            switchRoom
         }
     }
 
@@ -59,7 +59,7 @@ extension SettingsHeaderBar {
             }
             .layoutPriority(1)
             Spacer(minLength: 12)
-            rootSwitch
+            switchRoom
         }
     }
 
@@ -93,11 +93,10 @@ extension SettingsHeaderBar {
             )
     }
 
-    /// Every page is Advanced's, so it carries the switch too
-    /// (#2737 ruling 1); the Lua editor is neither root.
-    @ViewBuilder private var rootSwitch: some View {
-        if !model.editingLua {
-            SettingsRootSwitch(model: model).fixedSize()
+    /// The switch's room, so every rung counts it.
+    @ViewBuilder private var switchRoom: some View {
+        if SettingsRootSwitch.shows(model) {
+            SettingsRootSwitch.Room(model: model)
         }
     }
 

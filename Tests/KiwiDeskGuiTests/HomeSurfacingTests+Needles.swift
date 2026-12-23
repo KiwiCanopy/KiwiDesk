@@ -15,9 +15,14 @@ extension HomeSurfacingTests {
             // draws none (#4152 ▸ Ruling 1).
             "if!model.showsSimple{SettingsSidebar(model:model,"
                 + "rail:rail)",
+            // Every root keeps the banners above its page, the Lua
+            // editor's arm too (#4152 ▸ Ruling 7).
+            "}else{VStack(spacing:0){bannersdetailPane}",
+            "VStack(spacing:0){bannersLuaEditorTab(model:model)}",
             // Simple is one column: each Space card is its own
             // preview (#2777).
-            "ifmodel.showsSimple{SimpleScreen(model:model)",
+            "ifmodel.showsSimple{VStack(spacing:0){banners"
+                + "SimpleScreen(model:model)}",
             // About is a sheet the shell hosts, opened through the
             // action the shell hands Home (#1536).
             ".sheet(item:$aboutRequest)",
@@ -55,11 +60,14 @@ extension HomeSurfacingTests {
             ".screenShiftAlert(model)",
         ],
         "Settings/SettingsView+Chrome.swift": [
+            // A moving page passes under the header (#4152).
+            "SettingsShellHeader(model:model,blocks:blocks).zIndex(1)",
             // The save pill FLOATS over the page at every width
             // (#678, owner 2026-08-09; #4152): an overlay, so it
             // reserves no layout space, and the only save surface.
             ".overlay(alignment:.bottom){SettingsFooter(model:model)"
-                + ".padding(.bottom,SettingsMetrics.savePillLift)}"
+                + ".padding(.bottom,SettingsMetrics.savePillLift)"
+                + ".padding(.leading,inset)}",
         ],
         "Settings/SettingsView+Detail.swift": [
             // One page column, no preview column beside it
@@ -113,13 +121,23 @@ extension HomeSurfacingTests {
                 + "stacked(font:Self.smallTitleFont)"
                 + "stacked(font:Self.smallTitleFont,truncates:true)}",
             "ifdestination.showsProfileContext{"
-                + "profileChip(nameCap:nameCap).fixedSize()}rootSwitch",
+                + "profileChip(nameCap:nameCap).fixedSize()}switchRoom",
             "ifdestination.showsProfileContext{"
                 + "profileChip(nameCap:nil)",
+            // The rungs count the switch the shell draws over them.
+            "ifSettingsRootSwitch.shows(model){"
+                + "SettingsRootSwitch.Room(model:model)}",
+        ],
+        "Settings/SettingsRootSwitch.swift": [
+            "staticfuncshows(_model:SettingsModel)->Bool{!model.editingLua}"
+        ],
+        "Settings/SettingsShellHeader.swift": [
             // Every page is Advanced's, so the root switch draws
             // on every page, the Lua editor alone without it
             // (#2737 ruling 1, owner 2026-10-29).
-            "if!model.editingLua{SettingsRootSwitch(model:model)",
+            "ifSettingsRootSwitch.shows(model){"
+                + "SettingsRootSwitch(model:model)",
+            ".overlay(alignment:.topTrailing){rootSwitch}",
         ],
         "Settings/PageSummaryLine.swift": [
             // The conflict shout is drawn beside or under the line.
