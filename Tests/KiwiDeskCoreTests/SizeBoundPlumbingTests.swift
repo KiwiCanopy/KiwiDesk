@@ -57,7 +57,7 @@ struct SizeBoundPlumbingTests {
     func layoutInputThreadsLearner() throws {
         let core = makeTestCore()
         let screen = try #require(
-            NSScreen.main ?? NSScreen.screens.first
+            NSScreen.screens.first
         )
         core.tiler.visibleBounds = { _ in bounds }
         core.state.workspaces.setMode(SpaceID(1), .monocle)

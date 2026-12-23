@@ -109,7 +109,7 @@ struct AnimationEngineTests {
         .enabled(if: NSScreen.main != nil)
     )
     func disabledSnaps() throws {
-        let screen = try #require(NSScreen.main)
+        let screen = try #require(NSScreen.screens.first)
         let engine = AnimationEngine()
         engine.isEnabled = false
         var applies: [(frame: CGRect, setSize: Bool)] = []
@@ -141,7 +141,7 @@ struct AnimationEngineTests {
         .enabled(if: NSScreen.main != nil)
     )
     func disablingCancelsInFlight() throws {
-        let screen = try #require(NSScreen.main)
+        let screen = try #require(NSScreen.screens.first)
         let display = try #require(screen.kiwiDisplayID)
         let engine = AnimationEngine()
         var applies: [(frame: CGRect, setSize: Bool)] = []
@@ -185,7 +185,7 @@ struct AnimationEngineSizingTests {
         policy: SizePolicy = .throttledSmooth,
         rateHz: Int? = nil
     ) -> [(frame: CGRect, setSize: Bool)]? {
-        guard let screen = NSScreen.main,
+        guard let screen = NSScreen.screens.first,
             let display = screen.kiwiDisplayID
         else { return nil }
         let engine = AnimationEngine()
@@ -307,7 +307,7 @@ struct AnimationEngineSizingTests {
         .enabled(if: NSScreen.main != nil)
     )
     func retargetMidGrowLandsExact() throws {
-        let screen = try #require(NSScreen.main)
+        let screen = try #require(NSScreen.screens.first)
         let display = try #require(screen.kiwiDisplayID)
         let engine = AnimationEngine()
         var applies: [(frame: CGRect, setSize: Bool)] = []

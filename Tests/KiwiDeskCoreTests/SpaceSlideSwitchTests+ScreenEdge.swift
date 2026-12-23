@@ -15,7 +15,7 @@ extension SpaceSlideSwitchTests {
     )
     func screenSideEdgeSlidesVertically() throws {
         let (core, _) = try makeCore(slide: true)
-        let display = try #require(NSScreen.main?.kiwiDisplay)
+        let display = try #require(NSScreen.screens.first?.kiwiDisplay)
         core.state.workspaces.upsertDisplay(display)
         let key = try #require(core.screenSlot(of: display.id))
         core.tiler.settings.spaceBarStyle.edgeOverride = [key: .left]

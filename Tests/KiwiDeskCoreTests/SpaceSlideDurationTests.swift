@@ -166,7 +166,7 @@ struct SpaceSlideDurationTests {
         .enabled(if: NSScreen.main != nil)
     )
     func switchReadsThePace() throws {
-        let display = try #require(NSScreen.main?.kiwiDisplayID)
+        let display = try #require(NSScreen.screens.first?.kiwiDisplayID)
         let core = makeTestCore()
         core.tiler.animation.isEnabled = false
         core.setAppWide(persisting: false) {

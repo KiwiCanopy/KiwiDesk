@@ -153,7 +153,7 @@ struct FullscreenStandDownTests {
 
     @Test("The inactive-space stash skips a fullscreen window")
     func stashSkipsFullscreen() throws {
-        let screen = try #require(NSScreen.main)
+        let screen = try #require(NSScreen.screens.first)
         // A floating member of an inactive space is captured on
         // its first stash — the probe: a fullscreen one must be
         // skipped before that capture (it lives on its own

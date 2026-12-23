@@ -36,7 +36,7 @@ struct HeldSpaceMonocleTests {
     /// The member the layout input of `space` shows.
     private func anchor(_ core: KiwiCore, _ space: Int) throws -> WindowID? {
         let space = try #require(core.state.workspaces[SpaceID(space)])
-        let screen = try #require(ScreenList.mainOrFirst)
+        let screen = try #require(NSScreen.screens.first)
         return core.tiler.layoutInput(
             state: core.state,
             space: space,

@@ -81,7 +81,7 @@ struct PlacementDisplacementTests {
     @Test("The fixture's placement sits inside the pinned bounds")
     func fixtureIsOnScreen() {
         let core = makeCore()
-        let screen = NSScreen.main ?? NSScreen.screens[0]
+        let screen = NSScreen.screens[0]
         #expect(core.tiler.visibleBounds(screen).contains(onscreen))
     }
 

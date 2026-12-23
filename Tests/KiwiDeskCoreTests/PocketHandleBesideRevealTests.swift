@@ -85,7 +85,7 @@ struct PocketHandleBesideRevealTests {
         let handle = try #require(
             core.pocketHandleFrame(on: rig.display, risen: false)
         )
-        let screen = try #require(NSScreen.main)
+        let screen = try #require(NSScreen.screens.first)
         let position = KiwiCore.pocketHandleFrame(
             visible: GeometryUtils.axVisibleFrame(of: screen),
             edge: .left,

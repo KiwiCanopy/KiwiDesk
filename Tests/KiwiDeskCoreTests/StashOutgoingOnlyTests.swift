@@ -147,7 +147,7 @@ struct StashOutgoingOnlyTests {
         // An instant park, then an animated slide-in inside the
         // echo grace: the animation is the newer ask, and the
         // instant ledger still holds the corner.
-        let screen = try #require(NSScreen.main)
+        let screen = try #require(NSScreen.screens.first)
         try #require(screen.kiwiDisplay != nil)
         let engine = TilingEngine()
         let meter = WorkMeter(now: { 0 })
