@@ -1,22 +1,21 @@
-import Foundation
+import os
 
 /// Z-order raise generation (#418/#425) in a lock, not on the
 /// main actor: the drain reads it between raises to abandon a
-/// superseded sequence (#684). Minted ONLY by `stampZOrderRaise`
-/// on MainActor — `@unchecked Sendable` makes an off-actor
-/// `bump()` compile, and it would silently invalidate every
+/// superseded sequence (#684). Only the main actor mints one, by
+/// `stampZOrderRaise`: a stray `bump()` would invalidate every
 /// in-flight sequence's identity.
-final class ZOrderGeneration: @unchecked Sendable {
-    private let lock = NSLock()
-    private var current = 0
+final class ZOrderGeneration: Sendable {
+    private let current = OSAllocatedUnfairLock(initialState: 0)
 
-    var value: Int { lock.withLock { current } }
+    var value: Int { current.withLock { $0 } }
 
     /// Starts a new sequence, returning its generation.
+    @MainActor
     func bump() -> Int {
-        lock.withLock {
-            current += 1
-            return current
+        current.withLock {
+            $0 += 1
+            return $0
         }
     }
 }

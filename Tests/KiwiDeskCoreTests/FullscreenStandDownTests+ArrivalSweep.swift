@@ -51,12 +51,12 @@ extension FullscreenStandDownTests {
         loop.readEnhancedUI = { _ in false }
         loop.writeEnhancedUI = { _, _ in }
         loop.writeManualAX = { _, _ in }
-        loop.axWindows = { pid in
+        loop.axWindows = onMain { pid in
             box.queried.append(pid)
             return []
         }
         loop.activationPolicy = { _ in .regular }
-        loop.onScreenNormalWindowIDs = { box.census }
+        loop.onScreenNormalWindowIDs = onMain { box.census }
         #expect(loop.beginScan())
         loop.scanChunk(budget: nil)
         defer { loop.stop() }

@@ -69,12 +69,12 @@ struct FocusReportProvenanceTests {
         loop.appIsHidden = { _ in false }
         loop.frontmostPID = { nil }
         let dummy = element
-        loop.axWindows = { _ in box.listed.map { _ in dummy } }
+        loop.axWindows = onMain { _ in box.listed.map { _ in dummy } }
         // One tracked window, so the reconcile's ask answers it;
         // the arm itself resolves from the map (#1088) and reads
         // the frame through the coalescer, pumped synchronously
         // here so the report lands inside the call.
-        loop.resolveWindowID = { _ in box.listed.first }
+        loop.resolveWindowID = onMain { _ in box.listed.first }
         loop.axReads.reader = { _ in
             CGRect(x: 0, y: 0, width: 640, height: 480)
         }

@@ -205,7 +205,8 @@ struct ShownAreaRaiseSequenceTests {
         let generation = core.zOrderRaiseGeneration
         core.zOrderMachine.raise = { id, element in
             raise(id, element)
-            _ = generation.bump()
+            // The raise runs on `zOrderQueue`; only main mints.
+            DispatchQueue.main.sync { _ = generation.bump() }
         }
         core.raiseFloatsAndSticky(thenFocus: Self.tile)
         try await settle(core)

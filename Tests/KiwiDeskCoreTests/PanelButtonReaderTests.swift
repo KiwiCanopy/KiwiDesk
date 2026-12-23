@@ -32,13 +32,13 @@ struct PanelButtonReaderTests {
         let tracked = element(0)
         let untracked = [element(1), element(2)]
         loop.elements[pid] = [WindowID(30): tracked]
-        loop.axWindows = { _ in
+        loop.axWindows = onMain { _ in
             box.listReads += 1
             return [tracked] + untracked
         }
         // Every ask is recorded — the tracked element as -1 — so a
         // reader that asks the app about it is seen.
-        loop.resolveWindowID = { candidate in
+        loop.resolveWindowID = onMain { candidate in
             guard
                 let index = untracked.firstIndex(where: {
                     CFEqual($0, candidate)

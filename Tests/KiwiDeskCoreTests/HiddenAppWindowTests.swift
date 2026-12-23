@@ -87,7 +87,7 @@ struct HiddenAppWindowTests {
         }
         loop.writeEnhancedUI = { _, _ in }
         loop.writeManualAX = { _, _ in }
-        loop.activationPolicy = { _ in
+        loop.activationPolicy = onMain { _ in
             box.policyReads += 1
             return .regular
         }
@@ -99,7 +99,7 @@ struct HiddenAppWindowTests {
         // everything for want of a live id, which is what the
         // guard deleted does: three assertions below passed
         // that way in draft.
-        loop.axWindows = { _ in
+        loop.axWindows = onMain { _ in
             box.windowQueries += 1
             box.cursor = 0
             return box.listed.map { _ in self.dummyElement }
@@ -107,12 +107,12 @@ struct HiddenAppWindowTests {
         // One element per listed id, in order — a fake element
         // carries nothing to tell two apart, so the cursor is
         // what pairs them up.
-        loop.resolveWindowID = { _ in
+        loop.resolveWindowID = onMain { _ in
             defer { box.cursor += 1 }
             guard box.cursor < box.listed.count else { return nil }
             return box.listed[box.cursor]
         }
-        loop.appIsHidden = { _ in box.hidden }
+        loop.appIsHidden = onMain { _ in box.hidden }
         loop.onEvent = { event in
             switch event {
             case .windowDestroyed(let id, let wasMinimized):

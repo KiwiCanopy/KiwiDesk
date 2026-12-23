@@ -5,12 +5,13 @@ paths:
 
 # Core boundaries
 
-Deliberately short — it loads on every `KiwiDeskCore` edit. Seven
+Deliberately short — it loads on every `KiwiDeskCore` edit. Eight
 rules that bind anywhere in Core: five seams, each violated
 *outside* the directory that owns them, the one lifetime rule
-every panel owner owes and the one wording rule every refusal owes
-— the count is the seven bullets immediately below, so it corrects
-itself when an eighth is added.
+every panel owner owes, the one wording rule every refusal owes
+and the one threading rule every blocking call owes
+— the count is the eight bullets immediately below, so it corrects
+itself when a ninth is added.
 
 - **Core names, the GUI narrates (#96).** A user-facing
   condition detected in Core returns **structure** (a case, an
@@ -285,3 +286,9 @@ itself when an eighth is added.
   2026-12-15). Management needs `allowsManaging`, full access
   alone (`AccessibilityAccessWiringTests` ▸ `oneReader`,
   `liveReads`).
+- **Await a call that blocks on another process — AX, WindowServer,
+  a command line tool — through `BlockingCall.run`, never in a
+  `Task.detached` body** (#4015), in Core and in the GUI alike: the
+  task pool has one thread per core, so a hung app holding a few
+  would stall every other task. Nothing scans for one, so this is
+  review's.

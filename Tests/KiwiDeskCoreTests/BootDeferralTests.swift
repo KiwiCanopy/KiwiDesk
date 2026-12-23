@@ -75,7 +75,7 @@ struct BootDeferralTests {
         loop.readEnhancedUI = { _ in false }
         loop.writeEnhancedUI = { _, _ in }
         loop.writeManualAX = { _, _ in }
-        loop.axWindows = { _ in
+        loop.axWindows = onMain { _ in
             box.windowQueries += 1
             return []
         }

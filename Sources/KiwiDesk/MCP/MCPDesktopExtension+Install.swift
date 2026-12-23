@@ -87,9 +87,15 @@ extension MCPDesktopExtension {
         let executable = RunningCopy.executablePath
         let version = KiwiDeskVersion.semantic
         let icon = appIcon()
-        let output = try await Task.detached(priority: .userInitiated) {
-            try build(executable: executable, version: version, icon: icon)
-        }.value
+        let output = try await BlockingCall.run(qos: .userInitiated) {
+            Result {
+                try build(
+                    executable: executable,
+                    version: version,
+                    icon: icon
+                )
+            }
+        }.get()
         try await open(output, with: claude)
     }
 

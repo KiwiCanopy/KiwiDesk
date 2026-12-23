@@ -28,7 +28,9 @@ struct PlacementBounceSeamTests {
         // one animated apply, one instant apply. A third leaf
         // would place without stamping — the quit teardown's
         // direct `WindowControl.setFrame` is the ruled exception,
-        // the app being on its way out.
+        // the app being on its way out. The animated leaf also
+        // holds the Reduce Motion gate (#4015): a second caller
+        // would play motion under it.
         ("animation.animate(", ["TilingEngine+Layout.swift"]),
         ("applier.applyInstant(", ["TilingEngine+Layout.swift"]),
         // The one stamp, in the leaves' shared `noteWrite` (#4017)

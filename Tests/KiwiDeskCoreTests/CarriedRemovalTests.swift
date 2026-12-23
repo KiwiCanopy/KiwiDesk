@@ -72,21 +72,21 @@ struct CarriedRemovalTests {
         loop.writeEnhancedUI = { _, _ in }
         loop.writeManualAX = { _, _ in }
         loop.activationPolicy = { _ in .regular }
-        loop.onScreenNormalWindowIDs = {
+        loop.onScreenNormalWindowIDs = onMain {
             box.censusReads += 1
             return box.census
         }
         loop.onRemovalDistrust = { box.recheckFires += 1 }
-        loop.axWindows = { _ in
+        loop.axWindows = onMain { _ in
             box.cursor = 0
             return box.listed.map { _ in self.dummyElement }
         }
-        loop.resolveWindowID = { _ in
+        loop.resolveWindowID = onMain { _ in
             defer { box.cursor += 1 }
             guard box.cursor < box.listed.count else { return nil }
             return box.listed[box.cursor]
         }
-        loop.appIsHidden = { _ in box.hidden }
+        loop.appIsHidden = onMain { _ in box.hidden }
         loop.onEvent = { event in
             switch event {
             case .windowDestroyed(let id, let wasMinimized):
@@ -309,7 +309,7 @@ struct CarriedRemovalTests {
         let reborn = freshElement
         #expect(!CFEqual(dead, reborn))
         loop.elements[pid] = [WindowID(12): dead]
-        loop.axWindows = { _ in [reborn] }
+        loop.axWindows = onMain { _ in [reborn] }
         loop.resolveWindowID = { _ in WindowID(12) }
         let observer = loop.observers[pid] as? FakeObserver
         loop.reconcile(pid: pid, app: ref)

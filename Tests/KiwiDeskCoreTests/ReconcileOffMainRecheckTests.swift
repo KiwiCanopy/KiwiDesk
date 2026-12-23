@@ -94,8 +94,8 @@ struct ReconcileOffMainRecheckTests {
             }
         }
         let element = AXUIElementCreateApplication(pid)
-        loop.axWindows = { _ in
-            MainActor.assumeIsolated { box.listReads += 1 }
+        loop.axWindows = onMain { _ in
+            box.listReads += 1
             return [element]
         }
         let id = id

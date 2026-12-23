@@ -312,7 +312,7 @@ struct MoveHerePickTests {
             effects: &effects
         )
         var asked: [pid_t] = []
-        core.eventLoop.shadows.focusedWindow = { pid in
+        core.eventLoop.shadows.focusedWindow = onMain { pid in
             asked.append(pid)
             return nil
         }
