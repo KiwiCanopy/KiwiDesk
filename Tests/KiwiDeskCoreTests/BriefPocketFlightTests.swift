@@ -144,6 +144,24 @@ struct BriefPocketPlateFlightTests {
                 abs(CGFloat($0) * icon.bounds.width - $1) < 1e-6
             } && scales.count == sides.count
         )
+        let iconOrigins = try values(icon, "position").map(\.pointValue)
+        #expect(
+            iconOrigins
+                == zip(frames, sides).map {
+                    SwitchPlateView.iconFrame(side: $1, in: $0.size).origin
+                }
+        )
+        for path in SwitchPlateView.iconKeyPaths {
+            let held = try #require(icon.animation(forKey: path))
+            #expect(held.fillMode == .both && !held.isRemovedOnCompletion)
+        }
+        plate.place(
+            frames[0],
+            cornerRadius: 16,
+            iconSide: sides[0],
+            host: NSAppearance(named: .darkAqua)!
+        )
+        #expect(icon.animationKeys() ?? [] == [])
     }
 
     @Test("the material keys nothing and is placed each frame")

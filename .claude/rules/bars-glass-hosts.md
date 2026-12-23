@@ -146,15 +146,20 @@ and its index.
   minted in the same turn has no private layers until its first
   display, so force the window's display after `layoutStill`
   before the follow, or `followTargets` refuses and the plate is
-  placed every frame instead. Judge its cost per play, A-B-A on
-  the device against the same bundle placing every frame: the
-  busy median falls, the turns of 100 ms or more do not rise,
-  every play keys its flight and is seen moving mid-flight, and
-  beside a control that strips the follow and forces one layout,
-  the tail shows no glass layout and `followTargets`' presentation
-  sizes trail the host's by nothing mid-flight; re-run it when
-  the flight, the follow or the tick's writes change (#4016's
-  rulings keep the numbers).
+  placed every frame instead. Its `NSImageView` icon draws in a
+  sublayer sized at layout, which keyed bounds never resize: lay
+  the icon out at its largest side, key its position and
+  `transform.scale`, hold the last key, and clear the keys when
+  the plate is placed again (`BriefPocketPlayFlightTests` ▸
+  `iconFollowsTheFlight`). Judge its cost per play, A-B-A on the
+  device against the same bundle placing every frame: the busy
+  median falls, the turns of 100 ms or more do not rise, every
+  play keys its flight and is seen moving mid-flight, and beside
+  one control run that both strips the follow and forces one
+  layout, the tail shows no glass layout and `followTargets`'
+  presentation sizes trail the host's by nothing mid-flight;
+  re-run it when the flight, the follow or the tick's writes
+  change (#4016's rulings keep the numbers).
 - **Write a glass's content to the glass after every resize of
   the glass, through the one `GlassPlate.fitContent`** — called
   by `GlassPlate.update` and by `GlassBoxHost.setFrameSize`,

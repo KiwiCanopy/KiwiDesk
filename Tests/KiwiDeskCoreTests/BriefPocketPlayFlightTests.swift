@@ -164,7 +164,9 @@ struct BriefPocketPlayFlightTests {
         #expect(Set(sides).count > 1)
         // The image draws in the icon's sublayers at their laid-out
         // size; only a transform carries that drawing along.
-        let drawn = (icon.sublayers ?? [icon]).map(\.bounds.width)
+        let drawing = try #require(icon.sublayers)
+        try #require(!drawing.isEmpty)
+        let drawn = drawing.map(\.bounds.width)
         let key = try #require(
             icon.animation(forKey: "transform.scale")
                 as? CAKeyframeAnimation

@@ -82,6 +82,10 @@ final class SwitchPlateView: NSView {
         let bounds = CGRect(origin: .zero, size: rect.size)
         content.frame = bounds
         icon?.frame = Self.iconFrame(side: side, in: bounds.size)
+        // A flight's held icon keys would scale this frame again.
+        for path in Self.iconKeyPaths {
+            icon?.layer?.removeAnimation(forKey: path)
+        }
         Self.dress(
             plate,
             on: ground,
@@ -162,10 +166,13 @@ final class SwitchPlateView: NSView {
             Self.iconFrame(side: $1, in: $0.size)
         }
         let scales = iconSides.map { NSNumber(value: Double($0 / side)) }
-        let iconKeys = [
-            ("position", icons.map { NSValue(point: $0.origin) }),
-            ("transform.scale", scales),
-        ]
+        let iconKeys = zip(
+            Self.iconKeyPaths,
+            [
+                icons.map { NSValue(point: $0.origin) },
+                scales,
+            ]
+        )
         for (path, values) in iconKeys {
             guard
                 let animation = BarMotion.pocketFlight(
@@ -177,13 +184,16 @@ final class SwitchPlateView: NSView {
                 )
             else { continue }
             // Its model stays at the largest side: hold the last key
-            // until the play drops the plate.
+            // until the plate is dropped or placed again.
             animation.fillMode = .both
             animation.isRemovedOnCompletion = false
             iconLayer?.add(animation, forKey: path)
         }
         return start
     }
+
+    /// The icon layer's keys a flight holds past its end.
+    static let iconKeyPaths = ["position", "transform.scale"]
 
     /// The icon's frame, `side` points square, centred in `size`.
     static func iconFrame(side: CGFloat, in size: CGSize) -> CGRect {
