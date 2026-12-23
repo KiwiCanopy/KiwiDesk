@@ -64,11 +64,11 @@ struct DesktopsTemporaryLineupTests {
         )
         #expect(
             DesktopsText.addRefusal(.held)
-                == "Its Spaces belong to another profile"
+                == "Held Spaces can’t be added to the profile"
         )
         #expect(
             DesktopsText.addRefusal(.declaredElsewhere("init.lua"))
-                == "init.lua sets its Spaces itself"
+                == "init.lua sets this lineup’s Spaces"
         )
     }
 

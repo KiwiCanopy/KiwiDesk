@@ -51,12 +51,12 @@ extension DesktopsText {
         case .held:
             L(
                 "desktop_overview.lineup.held",
-                "Its Spaces belong to another profile"
+                "Held Spaces can’t be added to the profile"
             )
         case .declaredElsewhere(let source):
             L(
                 "desktop_overview.lineup.declared",
-                "%1$@ sets its Spaces itself",
+                "%1$@ sets this lineup’s Spaces",
                 source
             )
         case .notWritten:
