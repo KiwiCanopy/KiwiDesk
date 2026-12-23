@@ -107,7 +107,8 @@ final class MotionGate {
     /// holding it would split the desk, the bars showing a Space
     /// whose windows are not there (owner ruling 2026-10-06). Boot,
     /// the wake replay and a switch's settle are not switches. A
-    /// pass inside also owes no #677 settle probe (#2187).
+    /// pass inside also schedules no #677 settle probe (#2187); an
+    /// edge-band ask's off-ask echo still owes one (#4224).
     func exemptingSwitch(_ body: () -> Void) {
         let outer = switching
         switching = true

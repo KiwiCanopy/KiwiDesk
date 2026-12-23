@@ -39,6 +39,12 @@ extension SizeBoundLearner {
             lastAsks[id]?[keyPath: echoComplied] = true
             return Answer()
         }
+        // Ahead of the pair arm: a width a point or two over the
+        // ask reads as complied, and our own next step as its
+        // revocation. A real snap back pairs on the settled read.
+        if !settledRead, lastAsks[id]?.endsInBand == true {
+            return Answer(owesSettledRead: true)
+        }
         // The comply-then-revoke pair confirms in ONE cycle
         // (#1049): the ladder needs "the same answer twice"
         // because a single refusal can be a stale pre-ask frame

@@ -2,11 +2,17 @@ import ApplicationServices
 import CoreGraphics
 
 /// Which edges of `screen` refuse a small shrink of the frame it was
-/// asked for (#2966): a verdict about that frame's span, not the desk.
+/// asked for (#2966): a verdict about that frame's span, not the desk,
+/// and whether the write may clear them by size.
 struct EdgeBand: Equatable, Sendable {
     let screen: CGRect
     let bottom: Bool
     let right: Bool
+    /// False for a spring's mid-flight frame, which never writes a
+    /// size ahead of its own (#4224). An instant write counts as
+    /// landing, a held resize's step included: any step may be the
+    /// last.
+    var landing = true
 }
 
 /// A shrink near a screen's bottom or right edge, written from
@@ -27,11 +33,22 @@ struct EdgeBand: Equatable, Sendable {
 /// without a lift too, as `setFrame`'s size, position, size. Not
 /// measured, so they keep the band: two neighbours sharing a span, and
 /// a third screen past the edge beside a covering neighbour.
+///
+/// A window filling the screen has no room to move clear, so its size
+/// goes clear first and the write grows it back (#4224,
+/// `EdgeBandWrite+Size.swift`).
 enum EdgeBandWrite {
     /// How far inside a screen's bottom or right edge a shrink is
     /// refused: measured ~19 pt, escaped from ~25 pt, set wider so
     /// a band that differs by setup still clears.
     static let band: CGFloat = 32
+
+    /// The room a lift leaves under a screen's top, where the menu
+    /// bar would hold the window down in the band (#4224). A notched
+    /// panel's bar measured 32 pt (2026-12-23); set wider, since a
+    /// landing write with no lift is sized clear instead. A mid-flight
+    /// frame there is refused, and the landing takes up the rest.
+    static let topClearance: CGFloat = 64
 
     /// The screens with an edge refusing `frame`, each naming which.
     static func bands(
@@ -122,37 +139,29 @@ enum EdgeBandWrite {
                 current.height,
                 to: target.minY,
                 target.height,
-                within: screen.minY,
+                within: screen.minY + topClearance,
                 screen.maxY,
                 arriving: arriving
             ) : nil
         guard x != nil || y != nil else { return nil }
-        func kept(
-            _ now: CGFloat,
-            _ asked: CGFloat,
-            _ length: CGFloat,
-            _ low: CGFloat,
-            _ high: CGFloat
-        ) -> CGFloat {
-            max(low, min(arriving ? asked : now, high - length))
-        }
+        let kept = onScreen(target: target, current: current, screen)
+        return CGPoint(x: x ?? kept.x, y: y ?? kept.y)
+    }
+
+    /// Where `current` lies wholly on `screen`: its own corner, or an
+    /// arrival's target corner, clamped by its length.
+    static func onScreen(
+        target: CGRect,
+        current: CGRect,
+        _ screen: CGRect
+    ) -> CGPoint {
+        let arriving = !screen.contains(
+            CGPoint(x: current.midX, y: current.midY)
+        )
+        let corner = arriving ? target.origin : current.origin
         return CGPoint(
-            x: x
-                ?? kept(
-                    current.minX,
-                    target.minX,
-                    current.width,
-                    screen.minX,
-                    screen.maxX
-                ),
-            y: y
-                ?? kept(
-                    current.minY,
-                    target.minY,
-                    current.height,
-                    screen.minY,
-                    screen.maxY
-                )
+            x: max(screen.minX, min(corner.x, screen.maxX - current.width)),
+            y: max(screen.minY, min(corner.y, screen.maxY - current.height))
         )
     }
 
@@ -186,9 +195,9 @@ enum EdgeBandWrite {
         newer ?? waiting.flatMap { band(for: frame, among: [$0]) }
     }
 
-    /// Writes `frame` through `writer`, moved first where `band`
-    /// would refuse its size; runs on the app's frame queue. A nil
-    /// `band` is the plain write.
+    /// Writes `frame` through `writer`, clear of the edge first
+    /// where `band` would refuse its size; runs on the app's frame
+    /// queue. A nil `band` is the plain write.
     static func write(
         _ frame: CGRect,
         _ element: AXUIElement,
@@ -197,24 +206,5 @@ enum EdgeBandWrite {
     ) {
         lift(frame, element, nearEdgeOf: band, writer: writer)
         writer.setFrame(frame, element)
-    }
-
-    /// The move ahead of a size write, where one is owed.
-    static func lift(
-        _ frame: CGRect,
-        _ element: AXUIElement,
-        nearEdgeOf band: EdgeBand?,
-        writer: FrameWriter
-    ) {
-        if let band,
-            let current = writer.frame(element),
-            let origin = liftedOrigin(
-                target: frame,
-                current: current,
-                band: band
-            )
-        {
-            writer.setPosition(origin, element)
-        }
     }
 }

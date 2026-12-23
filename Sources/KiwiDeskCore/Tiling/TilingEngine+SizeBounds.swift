@@ -73,7 +73,8 @@ extension TilingEngine {
     /// may only SEED or refresh a candidate, never promote one
     /// (the #1049 comply-then-revoke pair excepted), because a
     /// reading equal to the pre-ask frame cannot be told from
-    /// an app that has not redrawn. The retile-time pass above
+    /// an app that has not redrawn. For an ask ending in an edge
+    /// band it does neither (`Ask.endsInBand`). The retile-time pass above
     /// and the settle probe are the promoting channels.
     /// The retile-time pass alone starved,
     /// because every unconfirmed retile re-issued the ask and
