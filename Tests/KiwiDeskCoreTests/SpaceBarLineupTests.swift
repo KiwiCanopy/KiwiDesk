@@ -131,6 +131,32 @@ struct SpaceBarLineupTests {
         #expect(desk.core.spaceBarLineup(style: look) == nil)
     }
 
+    /// A retile held through a switch drew the old cells.
+    @Test("a temporary lineup that followed its Spaces repaints once")
+    func followedRepaints() throws {
+        let desk = try LineupDesk.make()
+        let shown = desk.shown
+        try #require(shown.count == 2)
+        let first = try #require(desk.core.liveSlot(of: SpaceID(shown[0])))
+        let second = try #require(desk.core.liveSlot(of: SpaceID(shown[1])))
+        let temp = try #require(
+            Lineup(
+                name: "Temp",
+                count: 2,
+                cells: [
+                    first: SpaceID(shown[1]), second: SpaceID(shown[0]),
+                ]
+            )
+        )
+        desk.core.lineups.rewriteTemporary { $0 = [temp] }
+        let meter = WorkMeter()
+        desk.core.tiler.meter = meter
+        desk.core.settleLineup()
+        #expect(meter.snapshot(reset: false).counts.barRenders == 1)
+        desk.core.settleLineup()
+        #expect(meter.snapshot(reset: false).counts.barRenders == 1)
+    }
+
     @Test("VoiceOver never hears the bare name")
     func spoken() {
         let one = SpaceBarLineup(name: "1", glyph: .text("1", tinted: true))

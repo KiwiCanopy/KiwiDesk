@@ -85,6 +85,71 @@ struct SpaceBarLineupDriverTests {
         #expect(overlay.lineupView.lineup.name == "Work")
     }
 
+    /// Read where the lineup keeps its room, before anything draws.
+    @Test(
+        "the shelf keeps room for the cell",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func planKeepsRoom() throws {
+        let (core, _) = try makeCore()
+        let settings = core.tiler.settings
+        let items = (1...3).map {
+            SpaceBarOverlay.Item(
+                space: SpaceID($0),
+                spaceGlyph: .text("\($0)", tinted: true),
+                apps: [],
+                active: $0 == 1,
+                after: .none
+            )
+        }
+        let need = { (lineup: SpaceBarLineup?) in
+            core.shelfPlans(
+                visible: CGRect(x: 0, y: 0, width: 1200, height: 800),
+                settings: settings,
+                mode: .bsp,
+                spaceItems: items,
+                lineup: lineup,
+                app: nil,
+                pocket: false,
+                hover: [],
+                drawn: { $0.drawnAtRest }
+            ).first?.needs[.space]
+        }
+        let bare = try #require(need(nil))
+        let kept = try #require(need(SpaceBarLineup.none))
+        let extent = SpaceBarLineup.extent(
+            SpaceBarLineup.none,
+            depth: 40,
+            gap: settings.spaceBarLook.itemGap
+        )
+        #expect(abs(kept - bare - extent) < 0.01)
+    }
+
+    /// The cell's own button speaks its name (#2941).
+    @Test(
+        "the hover's name stays hidden from VoiceOver",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func hoverIsUnspoken() throws {
+        let (core, _) = try makeCore()
+        let peek = core.shelves.peek
+        defer { peek.panel.panel?.orderOut(nil) }
+        let content = try #require(
+            core.barPeekContent(.lineup("Mail"), on: nil)
+        )
+        peek.panel.show(
+            content,
+            shelf: KiwiShelf(),
+            edge: .bottom,
+            anchor: CGRect(x: 100, y: 0, width: 20, height: 20),
+            strip: CGRect(x: 0, y: 0, width: 1440, height: 30),
+            visible: CGRect(x: 0, y: 0, width: 1440, height: 900),
+            fades: false
+        )
+        let panel = try #require(peek.panel.panel)
+        #expect(!panel.isAccessibilityElement())
+    }
+
     @Test(
         "the open list holds a bar that hides",
         .enabled(if: NSScreen.main != nil)
