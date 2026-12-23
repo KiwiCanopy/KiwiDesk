@@ -36,7 +36,7 @@ struct SettingsDestinationWriterTests {
         }
         #expect(
             sites == [
-                "SettingsModel+Converge.swift": 1,
+                "SettingsModel+Navigate.swift": 1,
                 "SettingsModel+Show.swift": 1,
             ]
         )

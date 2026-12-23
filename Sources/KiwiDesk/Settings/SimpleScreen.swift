@@ -9,15 +9,6 @@ import SwiftUI
 /// layout only — every control it draws is Advanced's own.
 struct SimpleScreen: View {
     @ObservedObject var model: SettingsModel
-    /// Whether the sections are in place: false only while the
-    /// switch's converge has yet to play (#2777).
-    @State private var arrived: Bool
-
-    init(model: SettingsModel) {
-        self.model = model
-        _arrived = State(initialValue: !model.nav.convergePending)
-    }
-
     /// The one top gutter, Home's (#1536).
     private static let topGutter: CGFloat = 24
     /// The column's widest, and the room it keeps from the window's
@@ -35,11 +26,6 @@ struct SimpleScreen: View {
                     }
             }
         }
-        .coordinateSpace(name: SimpleConverge.space)
-        .onAppear {
-            arrived = true
-            model.nav.convergePending = false
-        }
         // A row or tile removed under the pointer sends no leave, so
         // a hover must not outlive the page (gui-swiftui.md).
         .onDisappear { model.nav.simpleHover = nil }
@@ -47,23 +33,16 @@ struct SimpleScreen: View {
 
     private func page(_ geo: GeometryProxy) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            ArrivalColumn(spacing: 20) {
                 // First: it teaches the keys the tour taught,
                 // before any control (ui-designer, #2737).
                 SimpleKiwiHubKeys(model: model)
-                    .modifier(converge(0, geo.size))
                 SimpleLookCard(model: model)
-                    .modifier(converge(1, geo.size))
                 SimpleAnimationsCard(model: model)
-                    .modifier(converge(2, geo.size))
                 SimpleSpacesCard(model: model)
-                    .modifier(converge(3, geo.size))
                 SimpleShortcutCards(model: model)
-                    .modifier(converge(4, geo.size))
                 SimpleMacChecklist(model: model)
-                    .modifier(converge(5, geo.size))
                 HomeSupportStrip(model: model)
-                    .modifier(converge(6, geo.size))
             }
             .frame(
                 width: max(
@@ -96,10 +75,5 @@ struct SimpleScreen: View {
         DispatchQueue.main.async {
             proxy.scrollTo(SimpleMacChecklist.anchor, anchor: .top)
         }
-    }
-
-    /// Section `index`'s flight from the window's centre.
-    private func converge(_ index: Int, _ viewport: CGSize) -> SimpleConverge {
-        SimpleConverge(arrived: arrived, index: index, viewport: viewport)
     }
 }

@@ -9,7 +9,7 @@ struct LooksSection: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            SettingsPageColumn {
                 SharedLookSection(model: model)
                 LooksShelf(model: model)
                 PaletteShelf(model: model)
@@ -18,8 +18,6 @@ struct LooksSection: View {
                 // Live cards last on a profile's page (#3218).
                 SpaceSwitchCard(model: model)
             }
-            .padding(.horizontal, SettingsMetrics.paneInset)
-            .settingsPageBottom()
         }
     }
 }

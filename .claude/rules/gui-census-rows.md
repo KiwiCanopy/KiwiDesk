@@ -71,11 +71,13 @@ no preview panel: each Space card's picture is its preview, drawn
 from the one `simplePreviewSettings` so a hovered look reaches
 every card, and lights its own Space (#2777, `SimplePreviewTests`
 ▸ `pictureReadsTheHover`). **Key no shell animation
-on the page shown**: the shell's spring keys on the root alone,
-and only a switch to Simple owes a converge, its sections'
-(`ShellMotionTests` ▸ `switchConverges`, `shellMountsTheMotion`,
-`pagesSwapAtOnce`) — a page case in that key brings back a morph
-on every sidebar click. **A row's
+on the page shown**: the shell's motion keys on the root alone
+(`ShellMotionTests` ▸ `shellMountsTheMotion`, `pagesSwapAtOnce`)
+— a page case in that key brings back a morph on every sidebar
+click. **Change the root through `SettingsModel.show(_:arrival:)`
+alone**, which writes how it arrives beside it: a second writer
+leaves the last arrival standing, and a fresh open then plays a
+switch (`ShellMotionTests` ▸ `openIsStill`). **A row's
 menu is never the only door to an editor a row opens**: it is
 invisible at rest, so the row also draws a button, as every Space
 row's Customize does (#2674, `SpaceCustomizeButtonTests`); a

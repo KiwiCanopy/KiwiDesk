@@ -67,12 +67,20 @@ final class SettingsModel: ObservableObject {
     /// The root this window shows (#2737). Only the switch stores
     /// it (`pickRoot`); a fresh open re-reads the stored choice.
     /// Simple keeps the page, so Advanced returns to it.
-    @Published var settingsRoot = SettingsRootPreference.firstOpen {
-        didSet {
-            recordConverge(from: oldValue)
-            onWindowTitle?(SettingsWindowTitle.of(titledPage))
-        }
+    @Published private(set) var settingsRoot =
+        SettingsRootPreference.firstOpen
+    {
+        didSet { onWindowTitle?(SettingsWindowTitle.of(titledPage)) }
     }
+
+    /// Shows a root, the one door after `init`, so no root changes
+    /// without saying how it arrives. The root already shown keeps
+    /// its arrival: nothing arrives.
+    func show(_ root: SettingsRoot, arrival: RootArrival) {
+        if root != settingsRoot { nav.rootArrival = arrival }
+        settingsRoot = root
+    }
+
     /// The page the window's title names: none on Simple.
     var titledPage: SettingsDestination? {
         settingsRoot == .simple ? nil : destination

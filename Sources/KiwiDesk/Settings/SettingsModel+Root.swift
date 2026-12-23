@@ -21,7 +21,7 @@ extension SettingsModel {
     /// landing the screen shows Advanced while Simple is stored.
     func pickRoot(_ root: SettingsRoot) {
         let apply = { [self] in
-            settingsRoot = root
+            show(root, arrival: .drops)
             SettingsRootPreference.write(root, to: preferences)
         }
         guard root == .simple, settingsRoot != .simple,
@@ -57,7 +57,7 @@ extension SettingsModel {
     /// user's pick. With an anchor the landing's own navigation
     /// flips the root; without one Advanced shows its last page.
     func openAdvanced(_ anchor: SettingsAnchor? = nil) {
-        guard let anchor else { return settingsRoot = .advanced }
+        guard let anchor else { return show(.advanced, arrival: .drops) }
         land(on: anchor)
     }
 

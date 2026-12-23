@@ -64,12 +64,10 @@ struct SpacesSection: View {
 
     private var spaceList: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            SettingsPageColumn {
                 spacesSection
                 LineupsCard(model: model)
             }
-            .padding(.horizontal, SettingsMetrics.paneInset)
-            .settingsPageBottom()
             .spaceReorderList(reorder)
         }
         .onChange(of: activeState) { _, now in

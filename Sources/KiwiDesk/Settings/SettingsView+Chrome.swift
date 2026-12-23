@@ -16,6 +16,11 @@ extension SettingsView {
     ) -> some View {
         VStack(spacing: 0) {
             SettingsShellHeader(model: model, blocks: blocks)
+                // The arriving block's height applies at once. The
+                // switch's own press animates what it changes, so
+                // both zones refuse it: only a root's transition and
+                // its steps move (#4152 ▸ Ruling 7).
+                .animation(nil, value: shellBranch)
                 // A page that leaves or arrives passes under it.
                 .zIndex(1)
             // `ClickAwayResignsFocus` installs a window-scoped
@@ -32,10 +37,24 @@ extension SettingsView {
                 SettingsFooter(model: model)
                     .padding(.bottom, SettingsMetrics.savePillLift)
                     .padding(.leading, inset)
+                    // With the sidebar, to its page's centre.
+                    .animation(
+                        reduceMotion ? nil : pillShift,
+                        value: shellBranch
+                    )
             }
+            .animation(nil, value: shellBranch)
         }
         .background(SettingsTheme.page)
         .ignoresSafeArea(.container, edges: .top)
+    }
+
+    /// The save pill's shift as the sidebar comes or goes.
+    private var pillShift: Animation? {
+        guard model.nav.rootArrival != .still else { return nil }
+        return model.showsSimple
+            ? .easeIn(duration: ShellMotion.Branch.advanced.leave)
+            : ShellMotion.spring.delay(ShellMotion.Branch.advanced.wait)
     }
 
     /// The banners above a page, each root's own copy, so they

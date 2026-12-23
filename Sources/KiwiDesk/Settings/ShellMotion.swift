@@ -1,70 +1,88 @@
 import SwiftUI
 
-/// The shell's motion (#2737 ruling 13): only the `Simple |
-/// Advanced` switch moves; a sidebar row swaps its page at once.
+/// The motion between the two roots (#4152 ▸ Ruling 7): the old
+/// root lifts away, the new one drops in item by item, the sidebar
+/// slides. A page to a page swaps at once. Plain values: every
+/// reader gates its own animation under Reduce Motion.
 enum ShellMotion {
-    /// The shell's spring; every reader gates it at its call.
+    /// The sidebar's entry, and the save pill's shift with it.
     static let spring = Animation.spring(response: 0.7, dampingFraction: 0.86)
-    /// Simple fades out before Advanced's page arrives.
-    static let simpleFade: Double = 0.16
-    /// Each card's lag behind the one before it, by grid index.
-    static let stagger: Double = 0.025
+    /// How far a root lifts as it leaves and drops as it arrives.
+    static let lift: CGFloat = 14
+    /// An arriving item's fade and its travel.
+    static let fade = Animation.easeOut(duration: 0.2)
+    static let drop = Animation.timingCurve(0.22, 1, 0.36, 1, duration: 0.6)
+    /// How long before the old root is gone the new one starts, so
+    /// no frame is blank.
+    static let overlap: Double = 0.06
+    /// Each item's lag behind the one above it, flat from
+    /// `lastStep` on.
+    static let stagger: Double = 0.03
+    static let lastStep = 5
 
-    /// Which root the shell shows, the one value its animation keys
-    /// on — a page to a page swaps unanimated.
+    static func stepDelay(_ index: Int) -> Double {
+        Double(min(index, lastStep)) * stagger
+    }
+
+    /// Which root the shell shows, the one value its motion keys on.
     enum Branch: Equatable {
         case simple, advanced
+
+        /// How long this root takes to leave; the sidebar leaves
+        /// with Advanced.
+        var leave: Double { self == .simple ? 0.16 : 0.25 }
+
+        /// How long this root waits for the other to leave.
+        var wait: Double {
+            (self == .simple ? Branch.advanced : .simple).leave
+                - ShellMotion.overlap
+        }
     }
 }
 
-/// Advanced's page leaving as Simple's sections gather: dimmed and blurred
-/// (#2737 ruling 13, #2777).
-struct ShellRecede: ViewModifier {
-    let active: Bool
-
-    func body(content: Content) -> some View {
-        content
-            .blur(radius: active ? 6 : 0)
-            .opacity(active ? 0 : 1)
-    }
+/// How the root shown last arrived (#4152 ▸ Ruling 7), written with
+/// the root by `SettingsModel.show(_:arrival:)`.
+enum RootArrival: Equatable {
+    /// At once: a fresh open.
+    case still
+    /// Its page fades in whole, so nothing competes with the
+    /// highlight a link lands on.
+    case fades
+    /// Item by item, from above: the switch and the bare Advanced
+    /// link.
+    case drops
 }
 
-/// A Simple section arriving from the window's
-/// centre under the switch (#2737 ruling 13, #2777): staggered by
-/// index, after the leaving root's fade.
-struct SimpleConverge: ViewModifier {
-    let arrived: Bool
-    let index: Int
-    let viewport: CGSize
-    @Environment(\.kiwiDeskReduceMotion) private var reduceMotion
+private struct RootArrivalKey: EnvironmentKey {
+    static let defaultValue = RootArrival.still
+}
 
-    func body(content: Content) -> some View {
-        let away = !(arrived || reduceMotion)
-        let centre = CGPoint(x: viewport.width / 2, y: viewport.height / 2)
-        return
-            content
-            .visualEffect { effect, proxy in
-                let frame = proxy.frame(in: .named(SimpleConverge.space))
-                return
-                    effect
-                    .offset(
-                        x: away ? centre.x - frame.midX : 0,
-                        y: away ? centre.y - frame.midY : 0
-                    )
-                    .scaleEffect(away ? 0.6 : 1)
-                    .opacity(away ? 0 : 1)
-            }
-            .animation(
-                reduceMotion
-                    ? nil
-                    : ShellMotion.spring.delay(
-                        ShellMotion.simpleFade
-                            + Double(index) * ShellMotion.stagger
-                    ),
-                value: arrived
-            )
+private struct RootDroppingKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+private struct RootWaitKey: EnvironmentKey {
+    static let defaultValue: Double = 0
+}
+
+extension EnvironmentValues {
+    /// The shell's arrival, read by a leaving root too: its own
+    /// transition keeps the values of its last render.
+    var rootArrival: RootArrival {
+        get { self[RootArrivalKey.self] }
+        set { self[RootArrivalKey.self] = newValue }
     }
 
-    /// The viewport the cards fly from the centre of.
-    nonisolated static let space = "simpleViewport"
+    /// True for a dropping root's first update alone: its steps
+    /// hold their items above their places until it clears.
+    var rootDropping: Bool {
+        get { self[RootDroppingKey.self] }
+        set { self[RootDroppingKey.self] = newValue }
+    }
+
+    /// What `ShellMotion.Branch.wait` says for the root around it.
+    var rootWait: Double {
+        get { self[RootWaitKey.self] }
+        set { self[RootWaitKey.self] = newValue }
+    }
 }

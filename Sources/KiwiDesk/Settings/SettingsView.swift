@@ -159,41 +159,46 @@ struct SettingsView: View {
                     )
                     .padding(SettingsShellWidth.sidebarInset)
                     // The header's ground runs the window's width;
-                    // the sidebar brings the page's own over it.
-                    .background(SettingsTheme.page)
+                    // the sidebar brings the page's own over it, and
+                    // past the edge its spring overshoots.
+                    .background {
+                        SettingsTheme.page.padding(
+                            .leading,
+                            -SettingsShellWidth.sidebarInset
+                        )
+                    }
                     .zIndex(1)
-                    .transition(sidebarTransition)
+                    .transition(ShellSidebarTransition(span: span))
             }
             chrome(inset: model.showsSimple ? 0 : span) {
                 if model.showsSimple {
                     SettingsHeaderBar(model: model, root: .simple)
+                        .arrivalStep(0)
+                        .transition(ShellRootTransition(root: .simple))
                 } else {
                     SettingsHeaderBar(model: model, root: .advanced)
+                        .arrivalStep(0)
                         .padding(.leading, span)
+                        .transition(ShellRootTransition(root: .advanced))
                 }
             } content: {
                 if model.showsSimple {
                     VStack(spacing: 0) {
-                        banners
+                        banners.arrivalStep(0)
                         SimpleScreen(model: model)
                     }
-                    .transition(simpleTransition)
+                    .transition(ShellRootTransition(root: .simple))
                 } else {
                     VStack(spacing: 0) {
-                        banners
+                        banners.arrivalStep(0)
                         detailPane
                     }
                     .padding(.leading, span)
-                    .transition(pageTransition)
+                    .transition(ShellRootTransition(root: .advanced))
                 }
             }
         }
-        // One gated spring on the root swap alone: a page to a page
-        // swaps unanimated (#2737).
-        .animation(
-            reduceMotion ? nil : ShellMotion.spring,
-            value: shellBranch
-        )
+        .environment(\.rootArrival, model.nav.rootArrival)
         .background(SettingsTheme.page)
         .frame(maxWidth: .infinity)
         // The sidebar's search panel clamps to the window's width.

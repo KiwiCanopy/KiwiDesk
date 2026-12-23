@@ -94,10 +94,9 @@ struct SettingsNavigation {
     /// at rest (#2777).
     var simpleHover: SimplePreviewHover?
 
-    /// Whether the root a switch landed on still owes its converge —
-    /// Home's cards or Simple's sections (#2777); the root plays it
-    /// once and clears this, so a remount does not replay it.
-    var convergePending = false
+    /// How the root shown last arrived (#4152 ▸ Ruling 7), written
+    /// with it by `SettingsModel.show(_:arrival:)`.
+    var rootArrival = RootArrival.still
 
     /// A reveal asked the Shortcuts page to build every part, for an
     /// anchor no part is known to hold (#3060); the page takes it
@@ -133,7 +132,7 @@ struct SettingsNavigation {
         spaceOverridesFocus = nil
         simpleHover = nil
         simpleChecklistLanding = false
-        convergePending = false
+        rootArrival = .still
         shortcutsWholePage = false
         // The latch is paired with the write that set it, so it
         // must not outlive the visit — a window re-shown states

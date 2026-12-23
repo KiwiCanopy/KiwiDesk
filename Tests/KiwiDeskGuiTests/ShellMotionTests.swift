@@ -1,13 +1,13 @@
-import Foundation
+import AppKit
+import SwiftUI
 import Testing
 
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// The shell's transitions (#2737 ruling 13): only the root switch
-/// moves, and only a switch landing on Simple owes its sections'
-/// converge.
-/// Main-actor spend: models and a scan of the Settings tree.
+/// The motion between the roots (#4152 ▸ Ruling 7): which door plays
+/// which arrival, and that the shell mounts it on the root alone.
+/// Main-actor spend: models, a few hosted stacks and source scans.
 @MainActor
 @Suite("Shell motion")
 struct ShellMotionTests {
@@ -17,43 +17,127 @@ struct ShellMotionTests {
         return makeTestModel(defaults: defaults)
     }
 
-    @Test("a switch to Simple owes its sections one converge")
-    func switchConverges() {
+    @Test("the switch and the bare Advanced link drop the root in")
+    func switchDrops() {
         let model = model(.advanced)
-        #expect(!model.nav.convergePending)
-        // Simple's sections fly in (#2777), and pay it on arrival.
+        #expect(model.nav.rootArrival == .still)
         model.pickRoot(.simple)
-        #expect(model.nav.convergePending)
-        model.nav.convergePending = false
-        // Advanced's page fades in; it owes nothing (#4152).
-        model.pickRoot(.advanced)
-        #expect(!model.nav.convergePending)
-        model.pickRoot(.simple)
-        model.nav.convergePending = false
-        // The bare header link is a switch too.
+        #expect(model.nav.rootArrival == .drops)
+        model.nav.rootArrival = .still
         model.openAdvanced()
         #expect(!model.showsSimple)
-        #expect(!model.nav.convergePending)
+        #expect(model.nav.rootArrival == .drops)
     }
 
-    /// Inside Advanced a page swaps at once, so no page write owes
-    /// a converge; a navigation from Simple shows its page.
-    @Test("a sidebar row and a landing owe no converge")
+    /// A link to a setting fades its page in whole, so nothing moves
+    /// beside the highlight it lands on.
+    @Test("a landing from Simple fades its page in")
+    func landingFades() {
+        let model = model()
+        model.navigate(to: .looks)
+        #expect(!model.showsSimple)
+        #expect(model.destination == .looks)
+        #expect(model.nav.rootArrival == .fades)
+        let link = self.model()
+        link.openAdvanced(SettingsAnchor(destination: .bars))
+        link.navigate(to: .bars)
+        #expect(link.nav.rootArrival == .fades)
+        // Simple keeps the page Advanced shows next.
+        model.pickRoot(.simple)
+        #expect(model.destination == .looks)
+    }
+
+    /// Inside Advanced nothing arrives, and picking the root on
+    /// screen restates no arrival.
+    @Test("a page to a page arrives nowhere")
     func pagesSwapAtOnce() {
         let model = model(.advanced)
         model.navigate(to: .bars)
-        model.navigate(to: .looks)
+        model.browse(to: .looks)
         #expect(model.destination == .looks)
-        #expect(!model.nav.convergePending)
-        // A link from Simple lands on its page, not a converge.
-        let simple = self.model()
-        simple.navigate(to: .looks)
-        #expect(simple.showsSimple == false)
-        #expect(simple.destination == .looks)
-        #expect(!simple.nav.convergePending)
-        // Simple keeps the page Advanced shows next.
-        simple.pickRoot(.simple)
-        #expect(simple.destination == .looks)
+        #expect(model.nav.rootArrival == .still)
+        model.pickRoot(.advanced)
+        #expect(model.nav.rootArrival == .still)
+    }
+
+    /// A link leaves the window on Advanced; the next open returns to
+    /// the stored Simple, at rest.
+    @Test("a fresh open plays nothing")
+    func openIsStill() {
+        let model = model()
+        model.navigate(to: .looks)
+        #expect(model.nav.rootArrival == .fades)
+        model.prepareToShow(windowShown: false)
+        #expect(model.showsSimple)
+        #expect(model.nav.rootArrival == .still)
+    }
+
+    /// The new root starts while the old one still draws, and the
+    /// stagger never runs past the sixth item.
+    @Test("no frame between the roots is blank")
+    func rootsOverlap() {
+        for (root, other) in [
+            (ShellMotion.Branch.simple, ShellMotion.Branch.advanced),
+            (.advanced, .simple),
+        ] {
+            #expect(root.wait > 0)
+            #expect(root.wait < other.leave)
+        }
+        let delays = (0...8).map(ShellMotion.stepDelay)
+        #expect(delays[0] == 0)
+        #expect(delays[1] > 0)
+        #expect(delays[5] > delays[4])
+        #expect(delays[6] == delays[5])
+        #expect(delays[8] == delays[5])
+    }
+
+    /// Hands out nothing where its switch is off, as a card that
+    /// draws only sometimes does.
+    private struct Sometimes: View {
+        let on: Bool
+        var body: some View {
+            if on { Color.red.frame(width: 40, height: 10) }
+        }
+    }
+
+    /// The column numbers its items and changes nothing else: an
+    /// item that draws nothing takes no step and no gap.
+    @Test("the column lays out as a plain stack")
+    func columnIsAPlainStack() {
+        @ViewBuilder func items() -> some View {
+            Sometimes(on: false)
+            Color.red.frame(width: 100, height: 30)
+            Sometimes(on: true)
+            ForEach(0..<3) { _ in Color.red.frame(width: 60, height: 20) }
+        }
+        func size(_ view: some View) -> CGSize {
+            NSHostingController(rootView: view)
+                .sizeThatFits(in: CGSize(width: 300, height: 900))
+        }
+        let column = size(ArrivalColumn(spacing: 20) { items() })
+        let stack = size(VStack(alignment: .leading, spacing: 20) { items() })
+        #expect(column == stack)
+        #expect(column.height == 180)
+    }
+
+    /// At rest the two title blocks are one height, so the page's top
+    /// holds across a switch.
+    @Test("both roots' title blocks stand equally tall")
+    func titleBlocksShareAHeight() {
+        LocalizationManager.shared.select("en")
+        let model = makeTestModel(core: makeTestCore())
+        model.show(.advanced, arrival: .still)
+        model.navigate(to: .spaces)
+        model.activeProfile = "Desk"
+        let width = SettingsTheme.contentMaxWidth
+        let heights = [ShellMotion.Branch.simple, .advanced].map { root in
+            NSHostingController(
+                rootView: SettingsHeaderBar(model: model, root: root)
+            )
+            .sizeThatFits(in: CGSize(width: width, height: 400)).height
+        }
+        #expect(heights[0] == heights[1])
+        #expect(heights[1] == SettingsHeaderBar.minHeight)
     }
 
     private func source(_ path: String) throws -> String {
@@ -63,35 +147,75 @@ struct ShellMotionTests {
             .filter { !$0.isWhitespace }
     }
 
-    /// The branches carry their transitions, and the one spring
-    /// they ride is gated in its argument and keyed on the root.
-    @Test("the shell mounts each branch's transition, gated")
+    /// Each root leaves in both zones with one transition, and the
+    /// zones refuse the animation the switch's press brings, or the
+    /// header's height would travel on a click and not on a link.
+    @Test("the shell mounts the roots' motion on the root alone")
     func shellMountsTheMotion() throws {
         let shell = try source("SettingsView.swift")
+        for root in ["simple", "advanced"] {
+            #expect(
+                shell.occurrences(
+                    of: ".transition(ShellRootTransition(root:.\(root)))"
+                ) == 2,
+                "\(root)"
+            )
+        }
         for needle in [
-            "SimpleScreen(model:model)}.transition(simpleTransition)",
-            "detailPane}.padding(.leading,span).transition(pageTransition)",
-            "SettingsSidebar(model:model,rail:rail)",
-            ".transition(sidebarTransition)",
-            ".animation(reduceMotion?nil:ShellMotion.spring,"
-                + "value:shellBranch)",
-            // A page to a page is not a branch change, so it swaps
-            // unanimated.
+            ".transition(ShellSidebarTransition(span:span))",
+            ".environment(\\.rootArrival,model.nav.rootArrival)",
             "model.showsSimple?.simple:.advanced",
+            "SettingsHeaderBar(model:model,root:.simple).arrivalStep(0)",
+            "SettingsHeaderBar(model:model,root:.advanced).arrivalStep(0)",
         ] {
             #expect(shell.contains(needle), "\(needle)")
         }
-        // Simple's sections take the flight and pay its debt
-        // (#2777).
-        let simple = try source("SimpleScreen.swift")
-        #expect(simple.contains(".modifier(converge(0,geo.size))"))
+        #expect(shell.occurrences(of: "banners.arrivalStep(0)") == 2)
+        #expect(!shell.contains(".animation("))
+        let chrome = try source("SettingsView+Chrome.swift")
         #expect(
-            simple.contains("State(initialValue:!model.nav.convergePending)")
+            chrome.occurrences(of: ".animation(nil,value:shellBranch)") == 2
         )
+        // The pill moves with the sidebar, inside the zone's refusal.
         #expect(
-            simple.contains(
-                ".onAppear{arrived=truemodel.nav.convergePending=false}"
+            chrome.contains(
+                ".padding(.leading,inset).animation("
+                    + "reduceMotion?nil:pillShift,value:shellBranch)"
             )
         )
+        // Simple's items are the column's, and Shortcuts' lazy page
+        // is one block.
+        #expect(
+            try source("SimpleScreen.swift")
+                .contains("ArrivalColumn(spacing:20){SimpleKiwiHubKeys(")
+        )
+        #expect(
+            try source("Sections/ShortcutsSection.swift")
+                .contains("page(expander)}.arrivalStep(0)")
+        )
+    }
+
+    /// The steps read the arriving root's one update, and both
+    /// motions of a step carry the root's wait.
+    @Test("the root's phase reaches its steps")
+    func phaseReachesTheSteps() throws {
+        let layer = try source("ShellRootLayer.swift")
+        #expect(
+            layer.contains(
+                ".environment(\\.rootDropping,arriving&&arrival==.drops)"
+                    + ".environment(\\.rootWait,root.wait)"
+            )
+        )
+        #expect(layer.contains(".opacity(arriving&&arrival==.fades?0:1)"))
+        #expect(layer.occurrences(of: ".allowsHitTesting(!gone)") == 2)
+        #expect(layer.occurrences(of: ".accessibilityHidden(gone)") == 2)
+        let column = try source("SettingsPageColumn.swift")
+        #expect(
+            column.contains(
+                "letdelay=wait+ShellMotion.stepDelay(index)"
+            )
+        )
+        #expect(column.occurrences(of: ".delay(delay),value:dropping") == 2)
+        #expect(column.contains("child.arrivalStep(index)"))
     }
 }

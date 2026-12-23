@@ -50,7 +50,7 @@ struct SettingsNavigationResetTests {
         nav.spaceOverridesFocus = SpaceID("code")
         nav.simpleHover = .look("Kiwi")
         nav.simpleChecklistLanding = true
-        nav.convergePending = true
+        nav.rootArrival = .drops
         nav.shortcutsWholePage = true
         nav.navigationMovesFocus = true
         nav.trailFocusRequest = 3

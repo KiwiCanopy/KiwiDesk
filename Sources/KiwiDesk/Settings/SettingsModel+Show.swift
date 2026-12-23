@@ -14,7 +14,10 @@ extension SettingsModel {
             reload()
         }
         guard !windowShown else { return }
-        settingsRoot = SettingsRootPreference.read(from: preferences)
+        show(
+            SettingsRootPreference.read(from: preferences),
+            arrival: .still
+        )
         // After the target settles, or Simple's live target finds
         // a page a stored one hid already moved.
         settleSimpleTarget()

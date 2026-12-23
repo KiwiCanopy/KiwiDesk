@@ -14002,12 +14002,10 @@ leave with them. The rest follows from there being no Home:
 - **One door opens a page.** `SettingsModel.navigate(to:)` sets
   the page and shows Advanced, since every page is Advanced's
   (#2737) and the root is shown, not stored. Switching to Simple
-  keeps the page for Advanced's return. Only a switch to Simple
-  owes a converge, since Home's cards were the other root's half
-  of it (`ShellMotionTests` ▸ `switchConverges`,
-  `pagesSwapAtOnce`); where #2737's and #2777's paragraphs below
-  name a Back to Home or Home's cards gathering, this amends
-  them.
+  keeps the page for Advanced's return. How the root arrives is
+  written with it (*The old root lifts away and the new one drops
+  in*, below); where #2737's and #2777's paragraphs below name a
+  Back to Home or Home's cards gathering, this amends them.
 - **Home's leftovers go where their question is asked.** The
   first-run banner sits at the head of whatever page shows, since
   a first open can land anywhere. The support strip — About,
@@ -14349,6 +14347,37 @@ spends time on every click (owner, 2026-10-29, retiring the card
 expand that shipped briefly). The shell's spring keys on the root
 alone, so a page change cannot ride it. Under Reduce Motion the
 switch is instant, with no fade put in its place.
+
+:::unreleased
+*Superseded (#4152 ▸ Ruling 7):* the converge is gone. What stays
+is its last half: a page swaps at once, the motion keys on the
+root alone, and Reduce Motion makes it instant.
+
+**The old root lifts away and the new one drops in.** (#4152 ▸
+Ruling 7, owner 2026-12-21; its details `ui-designer` and
+`architect-reviewer`.) The converge gathered Home's cards, and
+Home is gone. Now the root that leaves goes up as one block, the
+sidebar slides past the window's edge with Advanced, and the new
+root's items drop into place one after the other. The header, its
+line and the switch stand still, so the control just pressed stays
+under the pointer. The values are `ShellMotion`'s.
+
+- **The two roots overlap.** The new one starts shortly before the
+  old one is gone. Played strictly in turn, a frame between them
+  is blank, and a blank window reads as a reload
+  (`ShellMotionTests` ▸ `rootsOverlap`).
+- **The way in decides the arrival.** The switch and the bare
+  Advanced link drop the root in. A link from Simple to a setting
+  fades its page in whole, so nothing competes with the highlight
+  it lands on. A fresh open is still
+  (`ShellMotionTests` ▸ `switchDrops`, `landingFades`,
+  `openIsStill`).
+- **A second click turns round.** Both roots go back from where
+  they are, as blocks and with no wait, so a changed mind never
+  sits through the first pick's motion.
+- **The sidebar takes no fade.** Its glass drawn half clear reads
+  as a second material.
+:::
 
 **Simple has its own visibility rule.** *Grey, don't hide*
 governs the controls within a surface; what Simple draws at all
