@@ -49,20 +49,19 @@ final class SpaceBarLineupView: NSView {
         self.lineup = lineup
         self.horizontal = horizontal
         self.style = style
-        toolTip = Self.hoverName(lineup)
         setAccessibilityLabel(Self.spoken(lineup))
         needsLayout = true
         restyle()
     }
 
     /// The lineup's own name, or that none shows.
-    static func hoverName(_ lineup: SpaceBarLineup) -> String {
-        lineup.name ?? L("space_bar.lineup.none", "No lineup showing")
+    static func hoverName(_ name: String?) -> String {
+        name ?? L("space_bar.lineup.none", "No lineup showing")
     }
 
     /// Never the bare name: a "1" would sound like a Space.
     static func spoken(_ lineup: SpaceBarLineup) -> String {
-        guard let name = lineup.name else { return hoverName(lineup) }
+        guard let name = lineup.name else { return hoverName(nil) }
         return lineup.temporary
             ? L(
                 "space_bar.lineup.ax.temporary",
@@ -148,10 +147,7 @@ final class SpaceBarLineupView: NSView {
         case .symbol(let name):
             label.isHidden = true
             image.isHidden = false
-            image.image = NSImage(
-                systemSymbolName: name,
-                accessibilityDescription: nil
-            )
+            image.image = SymbolImage.named(name)
             image.symbolConfiguration = NSImage.SymbolConfiguration(
                 pointSize: style.identifierFontSize(forDepth: depth),
                 weight: SpaceBarItemView.identifierSymbolWeight
@@ -190,7 +186,14 @@ final class SpaceBarLineupView: NSView {
         setHovered(BarHoverHit.ownsPointer(self))
     }
 
+    /// Its one hover gate: every reading goes to the peek (#1946).
     func setHovered(_ hovered: Bool) {
+        glyphActions?.peek?.pointer(
+            in: self,
+            on: self,
+            source: hovered ? .lineup(lineup.name) : nil,
+            edge: style.edge
+        )
         guard hovered != isHovered else { return }
         isHovered = hovered
         restyle()

@@ -46,9 +46,6 @@ public enum BarPanel {
         panel.backgroundColor = .clear
         panel.hasShadow = false
         panel.ignoresMouseEvents = false
-        // KiwiDesk is never the active app while a bar is used, and
-        // the lineup cell names its lineup by tooltip (#4230).
-        panel.allowsToolTipsWhenApplicationIsInactive = true
         panel.level = level
         panel.isReleasedWhenClosed = false
         panel.animationBehavior = .none

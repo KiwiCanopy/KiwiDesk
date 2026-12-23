@@ -21,6 +21,7 @@ struct BarPeekAnchorSeamTests {
             "SpaceBarGlyphTarget.swift", "SpaceBarItemView.swift",
         ],
         "AppBarItemView+HoverTitle.swift": ["AppBarItemView.swift"],
+        "SpaceBarLineupView.swift": ["SpaceBarLineupView.swift"],
     ]
 
     @Test("every anchor reports the pointer from the listed files")

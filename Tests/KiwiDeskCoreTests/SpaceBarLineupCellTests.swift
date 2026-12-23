@@ -313,4 +313,23 @@ struct SpaceBarLineupCellTests {
         _ = view.menu(for: press)
         #expect(asked.last == .lineup)
     }
+
+    @Test("hovering peeks the lineup's name, leaving closes it")
+    func hoverPeeks() throws {
+        let overlay = try Self.shown(Self.lineup("Mail"))
+        let actions = SpaceBarGlyphActions()
+        let peek = BarPeek(menus: NotificationCenter())
+        var asked: [BarPeekSource] = []
+        peek.schedule = { _, run in run() }
+        peek.content = { source, _ in
+            asked.append(source)
+            return nil
+        }
+        actions.peek = peek
+        overlay.lineupView.glyphActions = actions
+        overlay.lineupView.setHovered(true)
+        #expect(asked == [.lineup("Mail")])
+        overlay.lineupView.setHovered(false)
+        #expect(peek.pending == nil)
+    }
 }

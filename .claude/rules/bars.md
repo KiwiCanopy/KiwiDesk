@@ -11,6 +11,7 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+SpaceBar.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+SpaceBarItems.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+SpaceBarRun.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+SpaceBarLineup.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+AppBar.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+AppBarGroups.swift"
   # The hover peek's content (#1946): built at show time from the
@@ -117,7 +118,7 @@ row its doors fall under, and add the file to each sibling's
 | [titles](bars-titles.md) | a gate on a title refresh, an item's accessibility label |
 | [peek](bars-peek.md) | what a hovered item shows, when it opens, holds or closes, a press in a bar |
 | [peek-list](bars-peek-list.md) | a list a click or key opens, its keys, what picking a row does, the focus check |
-| [space-items](bars-space-items.md) | a glyph's click target, a window menu on a list anchor, which apps a Space item shows, an item's reused views, a Space state's marker, the menu-bar Space mark |
+| [space-items](bars-space-items.md) | a glyph's click target, a window menu on a list anchor, which apps a Space item shows, an item's reused views, a Space state's marker, the lineup cell, the menu-bar Space mark |
 | [menus](bars-menus.md) | a menu row, its chord, a view that takes a right-click or a press |
 | [glyphs](bars-glyphs.md) | a glyph's frame, an App Font ligature, a symbol image, a size read off the strip's depth |
 | [fonts](bars-fonts.md) | a text field in a bar, its face, weight or baseline, a chord it draws |

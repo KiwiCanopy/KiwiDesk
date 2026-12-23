@@ -258,7 +258,7 @@ extension InterpolatedLabelTests {
         "shortcuts.tiling_off.bars_link": 2, "space_override.inherits_page": 1,
         "kiwishelf.show.space_bar.beside_always": 1,
         "kiwishelf.show.app_bar.beside_always": 1,
-        "space_bar.show_front_app.caption": 1,  // #3359
+        "space_bar.show_front_app.caption": 1, "space_bar.show_lineup.none": 1,
         "kiwishelf.show.pocket.beside_always": 2,  // #2978
         "kiwishelf.show.monocle.maximizes_link": 1,  // #2976
         "layout_defaults.maximize.show_bars.help": 2,

@@ -104,22 +104,35 @@ struct SpaceBarLineupTests {
 
     @Test("a temporary lineup wears the hourglass")
     func temporary() throws {
-        let desk = try LineupDesk.make()
-        #expect(desk.core.execute("new_lineup").isSuccess)
-        let cell = try #require(desk.core.spaceBarLineup(style: look))
+        let core = try HeldSpaceDesk().docked()
+        #expect(core.execute("new_lineup").isSuccess)
+        let cell = try #require(core.spaceBarLineup(style: look))
         #expect(cell.temporary)
         #expect(cell.glyph == .symbol("hourglass"))
         #expect(
             SpaceBarLineupView.spoken(cell)
-                != SpaceBarLineupView.hoverName(cell)
+                != SpaceBarLineupView.hoverName(cell.name)
         )
     }
 
     @Test("VoiceOver never hears the bare name")
     func spoken() {
         let one = SpaceBarLineup(name: "1", glyph: .text("1", tinted: true))
-        #expect(SpaceBarLineupView.hoverName(one) == "1")
+        #expect(SpaceBarLineupView.hoverName(one.name) == "1")
         #expect(SpaceBarLineupView.spoken(one) == "Lineup 1")
         #expect(SpaceBarLineupView.spoken(.none) == "No lineup showing")
+    }
+
+    @Test("the hover's one line is the full name")
+    func peekContent() {
+        let core = makeTestCore()
+        let peek = core.barPeekContent(.lineup("Long name"), on: nil)
+        #expect(peek?.empty?.title == "Long name")
+        #expect(peek?.empty?.rows.isEmpty == true)
+        #expect(peek?.hasNothingToShow == false)
+        let none = core.barPeekContent(.lineup(nil), on: nil)
+        #expect(none?.empty?.title == "No lineup showing")
+        #expect(!BarPeekSource.lineup("1").isList)
+        #expect(!BarPeekSource.lineup("1").opensOnClick)
     }
 }

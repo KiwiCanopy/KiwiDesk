@@ -24,6 +24,7 @@ enum SpaceBarFixtures {
         style.activeIndicator = .edgeMark
         style.activeDimFactor = 0.7
         style.showFrontApp = true
+        style.showLineup = false
         style.hideEmpty = true
         style.groupAdjacentWindows = false
         style.stickyBadge = false

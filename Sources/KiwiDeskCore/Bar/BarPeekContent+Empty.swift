@@ -1,6 +1,7 @@
 import Foundation
 
-/// An empty Pocket's click (#2941 ▸ Ruling): a header, the lines
+/// Text in place of window rows: the lineup cell's one name
+/// (#4230), or an empty Pocket's click (#2941 ▸ Ruling): a header, the lines
 /// saying how a window goes in, each chord drawn live and spoken
 /// as words, and the rows landing on the Pocket's Settings.
 extension BarPeekContent {

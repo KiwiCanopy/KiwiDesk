@@ -71,6 +71,11 @@ struct BarTextFieldCensusTests {
             door: ("BarTextGlyph.frame(", "SpaceBarItemView+Layout.swift"),
             reason: "App Font app glyphs (frame), minted per slot (#1942)"
         ),
+        "SpaceBarLineupView.swift": Entry(
+            count: 1,
+            door: ("BarTextGlyph.frame(", "SpaceBarLineupView.swift"),
+            reason: "the lineup's name (frame), as a Space's identifier"
+        ),
         "SpaceBarOverlay.swift": Entry(
             count: 1,
             door: ("BarTextGlyph.originY(", "SpaceBarOverlay+FrontApp.swift"),

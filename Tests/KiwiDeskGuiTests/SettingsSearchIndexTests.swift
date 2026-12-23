@@ -208,8 +208,8 @@ struct SettingsSearchIndexTests {
                 // #277 ruling (#1517); 19 by #1535, #1689, #1683
                 // and #1725, 13 since #2507: Fine-tuning's four
                 // rows, and Order and Minimum in Style, anchor in
-                // drawers.
-                .bars: 13,
+                // drawers; 14 with #4230's lineup switch.
+                .bars: 14,
                 // 7 since #277: the Animations drawer's five
                 // rows gained anchors; the palette shelf's three
                 // context-menu actions have no rendered row to

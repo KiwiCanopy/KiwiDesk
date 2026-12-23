@@ -20,6 +20,8 @@ paths:
   - "Sources/KiwiDeskCore/Layouts/SpaceBarStyle+Metrics.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+SpaceBarItems.swift"
   - "Sources/KiwiDesk/Settings/HomeCardPlate+ShelfStrip.swift"
+  - "Sources/KiwiDeskCore/Bar/SpaceBarLineup*.swift"
+  - "Sources/KiwiDeskCore/Bar/SpaceBarOverlay+Lineup.swift"
 ---
 
 # Item lengths and title slots

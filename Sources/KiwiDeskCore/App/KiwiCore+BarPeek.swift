@@ -42,6 +42,15 @@ extension KiwiCore {
         _ source: BarPeekSource,
         on space: SpaceID?
     ) -> BarPeekContent? {
+        if case .lineup(let name) = source {
+            return BarPeekContent(
+                empty: .init(
+                    title: SpaceBarLineupView.hoverName(name),
+                    lines: [],
+                    rows: []
+                )
+            )
+        }
         let rows = barWindowRows(source.windows)
         guard !rows.isEmpty else {
             // An empty Pocket explains itself (#2941).
@@ -102,7 +111,7 @@ extension BarPeekSource {
     var menuKind: SpaceBarGlyphPick.Kind {
         switch self {
         case .overflow, .space, .run, .pocket: .overflow
-        case .glyph, .appItem: .glyph
+        case .glyph, .appItem, .lineup: .glyph
         }
     }
 }
