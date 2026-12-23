@@ -130,16 +130,26 @@ struct SettingsView: View {
 
     @ViewBuilder private func shell(rail: Bool) -> some View {
         if model.editingLua {
-            chrome { LuaEditorTab(model: model) }
+            chrome {
+                SettingsHeaderBar(model: model, root: .advanced)
+            } content: {
+                VStack(spacing: 0) {
+                    banners
+                    LuaEditorTab(model: model)
+                }
+            }
         } else {
             structuredShell(rail: rail)
         }
     }
 
-    /// Advanced's sidebar beside the page column (header, page,
-    /// save surface), or Simple across the window (#297, #4152).
+    /// The two roots layered under one header, each at its own
+    /// leading inset: Simple across the window, Advanced past its
+    /// sidebar (#4152 ▸ Ruling 7). The sidebar is declared first, so
+    /// Tab and VoiceOver reach it before the page.
     private func structuredShell(rail: Bool) -> some View {
-        HStack(spacing: 0) {
+        let span = SettingsShellWidth.span(rail: rail)
+        return ZStack(alignment: .topLeading) {
             if !model.showsSimple {
                 SettingsSidebar(model: model, rail: rail)
                     .frame(
@@ -148,18 +158,33 @@ struct SettingsView: View {
                             : SettingsShellWidth.sidebarWidth
                     )
                     .padding(SettingsShellWidth.sidebarInset)
+                    // The header's ground runs the window's width;
+                    // the sidebar brings the page's own over it.
+                    .background(SettingsTheme.page)
                     .zIndex(1)
                     .transition(sidebarTransition)
             }
-            chrome {
-                Group {
-                    if model.showsSimple {
+            chrome(inset: model.showsSimple ? 0 : span) {
+                if model.showsSimple {
+                    SettingsHeaderBar(model: model, root: .simple)
+                } else {
+                    SettingsHeaderBar(model: model, root: .advanced)
+                        .padding(.leading, span)
+                }
+            } content: {
+                if model.showsSimple {
+                    VStack(spacing: 0) {
+                        banners
                         SimpleScreen(model: model)
-                            .transition(simpleTransition)
-                    } else {
-                        detailPane
-                            .transition(pageTransition)
                     }
+                    .transition(simpleTransition)
+                } else {
+                    VStack(spacing: 0) {
+                        banners
+                        detailPane
+                    }
+                    .padding(.leading, span)
+                    .transition(pageTransition)
                 }
             }
         }

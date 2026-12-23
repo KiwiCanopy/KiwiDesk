@@ -3,7 +3,7 @@ import KiwiDeskCore
 import SwiftUI
 
 /// Simple's title row (#2737): the edited profile's name, the
-/// screen count and what Simple hides, then the switch. No search
+/// screen count and what Simple hides, then the switch's room. No search
 /// and no profile selector — every way into Advanced is named.
 extension SettingsHeaderBar {
     /// Simple draws no sidebar, so its row clears the window's
@@ -14,6 +14,8 @@ extension SettingsHeaderBar {
     /// window's buttons.
     static let gutter: CGFloat = 16
     static let buttonAir: CGFloat = 21
+    /// The bar's top padding, the switch's too.
+    static let topInset: CGFloat = 16
 
     var simpleTitleRow: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -39,7 +41,7 @@ extension SettingsHeaderBar {
                 }
             }
             Spacer(minLength: 12)
-            SettingsRootSwitch(model: model)
+            SettingsRootSwitch.Room(model: model)
         }
         .padding(.leading, SettingsHeaderBar.trafficLightInset)
     }

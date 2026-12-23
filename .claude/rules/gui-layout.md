@@ -70,7 +70,11 @@ here:
   title truncates with its whole text in the tooltip. The ladder
   is the one `ViewThatFits` in `SettingsHeaderBar+Fit.swift`; a
   new header element takes a rung there, never a width test of
-  its own. The Simple | Advanced switch never moves and the chip
+  its own. `SettingsShellHeader` alone draws the ground and the
+  Simple | Advanced switch; a title block is handed its root,
+  never reads it, and keeps the switch's room in its rungs
+  through `SettingsRootSwitch.Room` (`SettingsShellLayersTests`).
+  The switch never moves and the chip
   never loses its name (`HomeSurfacingTests` needles the rungs;
   `HeaderProfileNameFitTests`).
 - **The save pill is one floating `SettingsFooter`, at every

@@ -25,6 +25,11 @@ enum SettingsShellWidth {
     static let railSpan: CGFloat = railWidth + 2 * sidebarInset
     static let sidebarInset: CGFloat = 8
 
+    /// The span the page starts past, sidebar or rail.
+    static func span(rail: Bool) -> CGFloat {
+        rail ? railSpan : sidebarSpan
+    }
+
     /// Whether a window this wide draws the rail.
     static func drawsRail(window: CGFloat) -> Bool {
         window < railBreakpoint
@@ -34,9 +39,8 @@ enum SettingsShellWidth {
     /// sidebar's or the rail's span (Simple draws neither), capped at
     /// `SettingsTheme.contentMaxWidth`.
     static func column(window: CGFloat, simple: Bool) -> CGFloat {
-        let span =
-            simple ? 0 : drawsRail(window: window) ? railSpan : sidebarSpan
-        return min(window - span, SettingsTheme.contentMaxWidth)
+        let taken = simple ? 0 : span(rail: drawsRail(window: window))
+        return min(window - taken, SettingsTheme.contentMaxWidth)
     }
 
     /// The narrowest page column Advanced draws, what every fit
