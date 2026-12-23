@@ -1,0 +1,137 @@
+import Foundation
+
+/// The history's files (#4167), under `clipboard/` in
+/// `MachineLocation`'s folder: `history/index` and one write-once
+/// file per blob in `history/blobs/`. It moves sealed bytes only,
+/// and creates nothing until `prepare()`.
+struct ClipboardVault: Sendable {
+    static let folderName = "clipboard"
+    static let indexName = "index"
+
+    /// `clipboard/`, the `ConfigArtifact`.
+    let directory: URL
+
+    init(machineDirectory: URL) {
+        directory = machineDirectory.appendingPathComponent(
+            Self.folderName,
+            isDirectory: true
+        )
+    }
+
+    var history: URL {
+        directory.appendingPathComponent("history", isDirectory: true)
+    }
+    private var blobs: URL {
+        history.appendingPathComponent("blobs", isDirectory: true)
+    }
+    private var index: URL {
+        history.appendingPathComponent(Self.indexName)
+    }
+
+    /// Creates the folders, readable by this user alone, and leaves
+    /// them out of Time Machine.
+    func prepare() throws {
+        for folder in [directory, history, blobs] {
+            try FileManager.default.createDirectory(
+                at: folder,
+                withIntermediateDirectories: true,
+                attributes: [.posixPermissions: 0o700]
+            )
+        }
+        var excluded = URLResourceValues()
+        excluded.isExcludedFromBackup = true
+        var folder = directory
+        try folder.setResourceValues(excluded)
+    }
+
+    /// The sealed index, nil where there is none. A file that is
+    /// there and cannot be read throws: it is not a lost one.
+    func readIndex() throws -> Data? { try read(index) }
+
+    func readBlob(_ name: String) throws -> Data? {
+        try read(blobs.appendingPathComponent(name))
+    }
+
+    func writeIndex(_ sealed: Data) throws { try write(sealed, to: index) }
+
+    func writeBlob(_ sealed: Data, name: String) throws {
+        try write(sealed, to: blobs.appendingPathComponent(name))
+    }
+
+    func blobNames() throws -> Set<String> {
+        guard exists(blobs) else { return [] }
+        return Set(
+            try FileManager.default.contentsOfDirectory(atPath: blobs.path)
+        )
+    }
+
+    /// Whether there is a history folder. Beside a switched-off
+    /// history it says a delete was cut short.
+    var hasHistory: Bool { exists(history) }
+
+    /// Deletes the blobs `names`; one that stays is swept by the
+    /// next open.
+    func deleteBlobs(_ names: Set<String>) {
+        for name in names {
+            try? FileManager.default.removeItem(
+                at: blobs.appendingPathComponent(name)
+            )
+        }
+    }
+
+    /// Deletes the index and every blob for good, never through the
+    /// Trash, and keeps the folder `hasHistory` reads.
+    func deleteContents() throws {
+        for url in [index, blobs] where exists(url) {
+            try FileManager.default.removeItem(at: url)
+        }
+    }
+
+    func deleteFolder() throws {
+        guard hasHistory else { return }
+        try FileManager.default.removeItem(at: history)
+    }
+
+    /// The refusal owed to an index a newer build wrote (#2325),
+    /// from its header alone: Config Issues asks on the main actor.
+    func newerFormat() -> NewerFormatOnDisk? {
+        guard let file = try? FileHandle(forReadingFrom: index)
+        else { return nil }
+        defer { try? file.close() }
+        guard
+            let head = try? file.read(upToCount: ClipboardSeal.formatBytes),
+            let format = ClipboardSeal.format(of: head),
+            format > ClipboardSeal.indexFormat
+        else { return nil }
+        return NewerFormatOnDisk(artifact: .clipboard, format: format)
+    }
+
+    private func exists(_ url: URL) -> Bool {
+        FileManager.default.fileExists(atPath: url.path)
+    }
+
+    private func read(_ url: URL) throws -> Data? {
+        do {
+            return try Data(contentsOf: url)
+        } catch CocoaError.fileReadNoSuchFile {
+            return nil
+        }
+    }
+
+    /// Dates live only inside the index (#4167), so every file
+    /// carries one constant date; its `ctime` cannot be set, and
+    /// still tells when it was written.
+    private func write(_ sealed: Data, to url: URL) throws {
+        try sealed.write(to: url, options: .atomic)
+        try FileManager.default.setAttributes(
+            [
+                .posixPermissions: 0o600,
+                .creationDate: Self.fileDate,
+                .modificationDate: Self.fileDate,
+            ],
+            ofItemAtPath: url.path
+        )
+    }
+
+    static let fileDate = Date(timeIntervalSince1970: 946_684_800)
+}

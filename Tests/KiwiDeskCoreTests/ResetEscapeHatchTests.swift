@@ -100,6 +100,21 @@ struct ResetEscapeHatchTests {
             )
         )
     }
+    /// #4167 ▸ Reset All Settings… leaves the clipboard alone.
+    @Test("Reset keeps the clipboard history")
+    func resetKeepsClipboard() throws {
+        let core = makeTestCore()
+        core.onLog = { _ in }
+        try core.guiConfigStore.save(GuiConfig())
+        try core.clipboardVault.prepare()
+        try core.clipboardVault.writeIndex(Data("sealed".utf8))
+        core.resetAllSettings(trash: {
+            try FileManager.default.removeItem(at: $0)
+        })
+        #expect(
+            try core.clipboardVault.readIndex() == Data("sealed".utf8)
+        )
+    }
 
     @Test("Reset reseeds first-launch state and keeps init.lua")
     func resetReseedsFirstLaunch() throws {

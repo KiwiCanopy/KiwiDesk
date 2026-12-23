@@ -83,7 +83,8 @@ public struct SetupBundle: Codable, Sendable, Equatable {
         case .looks: return looks != nil
         case .wallpapers: return wallpapers != nil
         case .desktopBindings: return profileBindings != nil
-        case .migrationBackups, .machineConfig, .syncStamp, .syncLedger:
+        case .migrationBackups, .machineConfig, .syncStamp, .syncLedger,
+            .clipboard:
             return false
         }
     }
