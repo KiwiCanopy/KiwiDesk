@@ -2207,7 +2207,7 @@
   "onboarding.keys.move_and_follow": "Mover a janela para um espaço e seguir",
   "onboarding.keys.move_to_space": "Mover a janela para um espaço",
   "onboarding.keys.none": "Nenhum atalho foi definido ainda. Adicione-os nos Ajustes quando quiser.",
-  "onboarding.keys.pocket": "Guardar a janela no Pocket e tirá-la de onde for",
+  "onboarding.keys.pocket": "Guardar a janela no Pocket e tirá-la em qualquer espaço",
   "onboarding.keys.swap": "Trocar a janela",
   "onboarding.keys.tier": "%1$@ move o foco. Adicione %2$@ para mover a janela.",
   "onboarding.keys.title": "Seus atalhos",

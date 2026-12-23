@@ -2207,7 +2207,7 @@
   "onboarding.keys.move_and_follow": "將視窗移動至空間並跟隨",
   "onboarding.keys.move_to_space": "將視窗移動至空間",
   "onboarding.keys.none": "尚未設定任何快速鍵。你可以隨時在「設定」中加入。",
-  "onboarding.keys.pocket": "將視窗放入 Pocket，隨處取出",
+  "onboarding.keys.pocket": "將視窗放入 Pocket，在任何空間取出",
   "onboarding.keys.swap": "對調視窗",
   "onboarding.keys.tier": "%1$@ 移動焦點。加上 %2$@ 就是移動視窗。",
   "onboarding.keys.title": "你的快速鍵",

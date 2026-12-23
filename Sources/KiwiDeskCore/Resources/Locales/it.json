@@ -2207,7 +2207,7 @@
   "onboarding.keys.move_and_follow": "Sposta la finestra in uno spazio e segui",
   "onboarding.keys.move_to_space": "Sposta la finestra in uno spazio",
   "onboarding.keys.none": "Non ci sono ancora scorciatoie assegnate. Aggiungile nelle Impostazioni quando vuoi.",
-  "onboarding.keys.pocket": "Metti la finestra nella Pocket e riprendila ovunque",
+  "onboarding.keys.pocket": "Metti la finestra nella Pocket e riprendila in qualsiasi spazio",
   "onboarding.keys.swap": "Scambia la finestra",
   "onboarding.keys.tier": "%1$@ sposta il focus. Aggiungi %2$@ per spostare la finestra.",
   "onboarding.keys.title": "Le tue scorciatoie",

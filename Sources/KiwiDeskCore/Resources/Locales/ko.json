@@ -2207,7 +2207,7 @@
   "onboarding.keys.move_and_follow": "윈도우를 공간으로 이동 및 추종",
   "onboarding.keys.move_to_space": "윈도우를 공간으로 이동",
   "onboarding.keys.none": "아직 지정된 단축키가 없습니다. 언제든 설정에서 추가할 수 있습니다.",
-  "onboarding.keys.pocket": "윈도우를 Pocket에 넣고 어디서든 꺼내기",
+  "onboarding.keys.pocket": "윈도우를 Pocket에 넣고 어느 공간에서든 꺼내기",
   "onboarding.keys.swap": "윈도우 맞바꾸기",
   "onboarding.keys.tier": "%1$@(으)로 포커스를 이동합니다. %2$@을(를) 더하면 윈도우가 이동합니다.",
   "onboarding.keys.title": "단축키",

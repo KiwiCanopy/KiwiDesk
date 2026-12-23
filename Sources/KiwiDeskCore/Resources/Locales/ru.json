@@ -2207,7 +2207,7 @@
   "onboarding.keys.move_and_follow": "Переместить окно в пространство и перейти",
   "onboarding.keys.move_to_space": "Переместить окно в пространство",
   "onboarding.keys.none": "Сочетания клавиш пока не назначены. Добавь их в Настройках, когда захочешь.",
-  "onboarding.keys.pocket": "Убрать окно в Pocket и достать откуда угодно",
+  "onboarding.keys.pocket": "Убрать окно в Pocket и достать в любом пространстве",
   "onboarding.keys.swap": "Поменять окно местами",
   "onboarding.keys.tier": "%1$@ перемещает фокус. Добавь %2$@, чтобы переместить окно.",
   "onboarding.keys.title": "Твои сочетания клавиш",

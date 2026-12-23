@@ -2207,7 +2207,7 @@
   "onboarding.keys.move_and_follow": "Move the window to a Space and follow it",
   "onboarding.keys.move_to_space": "Move the window to a Space",
   "onboarding.keys.none": "No shortcuts are set yet. Add them in Settings whenever you like.",
-  "onboarding.keys.pocket": "Pocket a window, then take it out from anywhere",
+  "onboarding.keys.pocket": "Pocket a window, then take it out in any Space",
   "onboarding.keys.swap": "Swap the window",
   "onboarding.keys.tier": "%1$@ moves your focus. Add %2$@ to move the window.",
   "onboarding.keys.title": "Your shortcuts",

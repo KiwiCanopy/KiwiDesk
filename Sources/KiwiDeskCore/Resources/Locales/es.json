@@ -2207,7 +2207,7 @@
   "onboarding.keys.move_and_follow": "Mover la ventana a un espacio y seguir",
   "onboarding.keys.move_to_space": "Mover la ventana a un espacio",
   "onboarding.keys.none": "Aún no hay atajos asignados. Añádelos en Ajustes cuando quieras.",
-  "onboarding.keys.pocket": "Meter la ventana en el Pocket y sacarla donde sea",
+  "onboarding.keys.pocket": "Meter la ventana en el Pocket y sacarla en cualquier espacio",
   "onboarding.keys.swap": "Intercambiar la ventana",
   "onboarding.keys.tier": "%1$@ mueve el foco. Añade %2$@ para mover la ventana.",
   "onboarding.keys.title": "Tus atajos",

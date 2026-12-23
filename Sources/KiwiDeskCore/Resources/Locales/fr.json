@@ -2207,7 +2207,7 @@
   "onboarding.keys.move_and_follow": "Déplacer la fenêtre vers un espace et suivre",
   "onboarding.keys.move_to_space": "Déplacer la fenêtre vers un espace",
   "onboarding.keys.none": "Aucun raccourci n'est encore configuré. Ajoutez-en dans les Réglages quand vous le souhaitez.",
-  "onboarding.keys.pocket": "Mettre la fenêtre dans la Pocket, l'en sortir partout",
+  "onboarding.keys.pocket": "Mettre la fenêtre dans la Pocket, l'en sortir dans n'importe quel espace",
   "onboarding.keys.swap": "Échanger la fenêtre",
   "onboarding.keys.tier": "%1$@ déplace le focus. Ajoutez %2$@ pour déplacer la fenêtre.",
   "onboarding.keys.title": "Vos raccourcis",

@@ -2207,7 +2207,7 @@
   "onboarding.keys.move_and_follow": "将窗口移动至空间并跟随",
   "onboarding.keys.move_to_space": "将窗口移动至空间",
   "onboarding.keys.none": "尚未设置任何快捷键。你可以随时在“设置”中添加。",
-  "onboarding.keys.pocket": "将窗口放入 Pocket，随处取出",
+  "onboarding.keys.pocket": "将窗口放入 Pocket，在任意空间取出",
   "onboarding.keys.swap": "对调窗口",
   "onboarding.keys.tier": "%1$@ 移动焦点。加上 %2$@ 就是移动窗口。",
   "onboarding.keys.title": "你的快捷键",
