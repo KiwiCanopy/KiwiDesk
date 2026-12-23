@@ -52,7 +52,7 @@ struct MaximizeColumnFitTests {
         let section = SettingsMetrics.sectionPlateInset * 2
         let pane = SettingsMetrics.paneInset * 2
         let interiors = [
-            SettingsShellWidth.narrowestColumn - pane - section,
+            SettingsShellWidth.goalColumn - pane - section,
             SettingsTheme.contentMaxWidth - pane - section,
         ]
         for code in Self.codes {

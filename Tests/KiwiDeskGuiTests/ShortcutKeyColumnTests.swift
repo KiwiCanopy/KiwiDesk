@@ -34,7 +34,7 @@ struct ShortcutKeyColumnTests {
         model.nav.shortcutsSegment = segment
         // The narrowest column, where a row that cannot hold its
         // line pushes its well out first (#4152 ▸ 2b).
-        let width = SettingsShellWidth.narrowestColumn
+        let width = SettingsShellWidth.goalColumn
         // Tall enough that Mouse & Trackpad fits and Built-in scrolls.
         let height: CGFloat = 2400
         let window = NSWindow(

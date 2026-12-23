@@ -17,34 +17,56 @@ struct SettingsShellWidthTests {
     /// to derive from, so a retune has to edit a test that says so.
     @Test("the widths are the ruled ones")
     func widthsAreRuled() {
-        #expect(SettingsShellWidth.minimum == 600)
+        #expect(SettingsShellWidth.minimum == 720)
+        #expect(SettingsShellWidth.goalMinimum == 600)
         #expect(SettingsShellWidth.minimumHeight == 480)
-        #expect(SettingsShellWidth.railBreakpoint == 760)
+        #expect(SettingsShellWidth.railBreakpoint == 844)
         #expect(SettingsShellWidth.sidebarSpan == 216)
         #expect(SettingsShellWidth.railSpan == 92)
         #expect(SettingsTheme.contentMaxWidth == 720)
-        // Rule 6: the 508 pt column every strip is measured at.
-        #expect(SettingsShellWidth.narrowestColumn == 508)
+        // The 628 pt column every strip is measured at, and the
+        // 508 pt goal the rows that fit it already hold.
+        #expect(SettingsShellWidth.narrowestColumn == 628)
+        #expect(SettingsShellWidth.goalColumn == 508)
     }
 
     /// The column is the window less what the shell draws beside
-    /// it, capped: the rail below 760, the sidebar from 760, and
-    /// nothing in Simple.
+    /// it, capped: the rail below the breakpoint, the sidebar from
+    /// it, and nothing in Simple.
     @Test("the column is what the window draws")
     func columnIsDrawn() {
         let col = SettingsShellWidth.column
-        #expect(col(600, false) == 508)
-        #expect(col(759, false) == 667)
-        #expect(col(760, false) == 544)
+        #expect(col(720, false) == 628)
+        #expect(col(843, false) == 720)
+        #expect(col(844, false) == 628)
         #expect(col(900, false) == 684)
         #expect(col(2000, false) == 720)
-        #expect(col(600, true) == 600)
+        #expect(col(720, true) == 720)
         #expect(col(2000, true) == 720)
-        for window in stride(from: 600.0, through: 1600, by: 1) {
+        let low = SettingsShellWidth.minimum
+        for window in stride(from: low, through: 1600, by: 1) {
             let cap = SettingsTheme.contentMaxWidth
             #expect(col(window, false) <= cap)
-            #expect(col(window, false) >= 508)
+            #expect(
+                col(window, false) >= SettingsShellWidth.narrowestColumn
+            )
         }
+    }
+
+    /// The sidebar shows once it leaves the minimum window's column,
+    /// whatever the minimum: no window wider than it draws less.
+    @Test("the sidebar never narrows the column below the minimum's")
+    func breakpointKeepsTheColumn() {
+        let shell = SettingsShellWidth.self
+        for minimum: CGFloat in [600, 720] {
+            let floor = minimum - shell.railSpan
+            let bp = shell.breakpoint(minimum: minimum)
+            #expect(bp - shell.sidebarSpan == floor)
+            #expect(bp - 1 - shell.railSpan > floor)
+        }
+        let derived = shell.breakpoint(minimum: shell.minimum)
+        #expect(shell.railBreakpoint == derived)
+        #expect(shell.goalColumn == shell.goalMinimum - shell.railSpan)
     }
 
     /// A window with no saved frame opens with the sidebar, never
@@ -56,6 +78,8 @@ struct SettingsShellWidthTests {
         #expect(width == 900)
         #expect(SettingsWindowController.firstRunHeight == 640)
         #expect(!SettingsShellWidth.drawsRail(window: width))
+        let column = SettingsShellWidth.column(window: width, simple: false)
+        #expect(column == 684)
         #expect(width >= SettingsShellWidth.minimum)
     }
 

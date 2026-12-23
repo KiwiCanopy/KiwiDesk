@@ -18,7 +18,7 @@ struct HeaderProfileNameFitTests {
     /// A name the widest column shows whole beside the title.
     private static let medium = "Test mit langem Namen"
     /// The page column the window's least width leaves (#4152).
-    private static let leastColumn = SettingsShellWidth.narrowestColumn
+    private static let leastColumn = SettingsShellWidth.goalColumn
 
     private func header(
         _ name: String,

@@ -23,9 +23,9 @@ button **immediately after the field's label text, inside the
 shared `settingsLabelColumn`** — where the question is born,
 and where System Settings puts its own info glyph.
 `labelColumn` holds the longest label plus the glyph; a long
-label + glyph truncates visibly (`lineLimit(1)`), and long
-German labels on help rows are shortening candidates for the de
-review pass. An *unlabeled*
+label + glyph takes a second line rather than truncating, as
+every label `SettingsRowShape` lays out does, so a narrow column
+wraps it. An *unlabeled*
 `SegmentedPicker` (icon tabs) has no label to sit beside, so
 its `?` trails the track. The button wears the shared
 `iconHoverChip` like every other icon-only borderless
@@ -167,8 +167,8 @@ argues both.
 
 :::unreleased
 A segmented strip must fit a full-width row at the narrowest
-page column (`SettingsShellWidth.narrowestColumn`, the 600 pt
-window beside the sidebar's rail) in all ten locales (#95,
+page column (`SettingsShellWidth.narrowestColumn`, 628 pt: the
+720 pt window beside the rail) in all ten locales (#95,
 #4152). Measure a strip there before adding a segment to it;
 `AnimationSpeedRowFitTests` is the worked check.
 :::
@@ -1491,14 +1491,14 @@ stays, a clean draft included, and Save keeps it.
 
 :::unreleased
 **Nothing on a page gives way to width** (#4152). A row keeps its
-arrangement at every column from the narrowest, 508 pt, to the
+arrangement at every column from the narrowest, 628 pt, to the
 720 pt cap; a row whose control cannot share a line with the
 label column stacks at every width (`SettingsRowShape`'s
 `alwaysStacks`, the Speed strip). Only the page header yields,
 in order: the summary wraps, the profile name shortens, the chip
 drops under the summary, the title steps down a size, and last
 the title truncates, its whole text in the tooltip; the Simple |
-Advanced switch never moves. Below a 760 pt window the
+Advanced switch never moves. Below an 844 pt window the
 sidebar becomes a 76 pt icon rail, each icon carrying its page's
 name as its label and tooltip, and its search becomes a
 magnifying-glass button that opens the field and its results in

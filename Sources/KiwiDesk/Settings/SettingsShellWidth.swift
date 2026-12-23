@@ -7,11 +7,15 @@ import CoreGraphics
 enum SettingsShellWidth {
     /// The window's hard minimum, and its height's — one fact with
     /// two axes, read by the shell and the window alike.
-    static let minimum: CGFloat = 600
+    static let minimum: CGFloat = 720
     static let minimumHeight: CGFloat = 480
 
-    /// Below this WINDOW width the sidebar becomes its icon rail.
-    static let railBreakpoint: CGFloat = 760
+    /// Below this WINDOW width the sidebar becomes its icon rail:
+    /// the sidebar shows once it leaves the column the rail has at
+    /// the minimum window, so no width draws less (#4152 ▸ 2b).
+    static var railBreakpoint: CGFloat {
+        breakpoint(minimum: minimum)
+    }
     /// The floating sidebar's and the rail's own widths.
     static let sidebarWidth: CGFloat = 200
     static let railWidth: CGFloat = 76
@@ -35,9 +39,20 @@ enum SettingsShellWidth {
         return min(window - span, SettingsTheme.contentMaxWidth)
     }
 
-    /// The narrowest page column Advanced draws, at the minimum
-    /// window beside the rail: what every fit check measures at.
+    /// The narrowest page column Advanced draws, what every fit
+    /// check measures at: the minimum window beside the rail.
     static var narrowestColumn: CGFloat {
-        column(window: minimum, simple: false)
+        minimum - railSpan
+    }
+
+    /// The minimum #4152 aims for once its page lanes fit it; a fit
+    /// check a row already passes there holds it at `goalColumn` too.
+    static let goalMinimum: CGFloat = 600
+    static var goalColumn: CGFloat {
+        goalMinimum - railSpan
+    }
+
+    static func breakpoint(minimum: CGFloat) -> CGFloat {
+        minimum - railSpan + sidebarSpan
     }
 }

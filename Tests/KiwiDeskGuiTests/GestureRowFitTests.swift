@@ -23,7 +23,7 @@ struct GestureRowFitTests {
     /// The card's interior at the narrowest column, less a showing
     /// legacy scroller.
     private static var interior: CGFloat {
-        SettingsShellWidth.narrowestColumn
+        SettingsShellWidth.goalColumn
             - LegacyScrollerGutter.width
             - SettingsMetrics.paneInset * 2
             - SettingsMetrics.sectionPlateInset * 2

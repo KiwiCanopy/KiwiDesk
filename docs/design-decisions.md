@@ -13969,7 +13969,7 @@ leave with them. The rest follows from there being no Home:
   Report a problem, the tour, What's new and the update check —
   sits at the foot of General, the app's own page, and of Simple
   as before.
-- **A narrow window keeps the navigator.** Below a 760 pt window
+- **A narrow window keeps the navigator.** Below an 844 pt window
   the sidebar becomes a 76 pt icon rail, each icon carrying its
   page's name as label and tooltip, and its search becomes a
   magnifying-glass button that opens the field and its results
@@ -14664,8 +14664,8 @@ Three consequences, each reachable another way and rejected:
 *Amended (#4152 ▸ Rulings 5 and 6, 2b):* the order "preview → row
 layout → chrome" no longer applies, since there is no preview
 column to drop and no row or chrome step left to take; "controls
-never" still holds, and so does the minimum window, now 600 ×
-480. The three consequences above are retired with the bands, and
+never" still holds, and so does the minimum window, 720 ×
+480; it moves to 600 once #4152's page lanes fit that column. The three consequences above are retired with the bands, and
 what replaced them is *One page column, capped at 720 pt*, below.
 :::
 
@@ -14690,8 +14690,9 @@ above.
 - **No width bands.** The bands gave way where the panel, a
   row's label axis and the header's search could not all fit.
   With the panel gone and the column capped,
-  a page has one narrowest column — the 600 pt minimum window
-  less the rail, `SettingsShellWidth.narrowestColumn` — and one
+  a page has one narrowest column — the minimum window less the
+  rail, `SettingsShellWidth.narrowestColumn`; the sidebar returns
+  only where it leaves at least that column — and one
   widest, the cap, so a fit check measures two widths rather than
   one per band, and a row never rearranges under a resize drag.
   A row may still stack by its own choice, at every width, as the
