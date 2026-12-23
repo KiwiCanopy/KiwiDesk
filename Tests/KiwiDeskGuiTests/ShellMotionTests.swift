@@ -6,8 +6,9 @@ import Testing
 @testable import KiwiDeskCore
 
 /// The motion between the roots (#4152 ▸ Ruling 7): which door plays
-/// which arrival, and that the shell mounts it on the root alone.
-/// Main-actor spend: models, a few hosted stacks and source scans.
+/// which arrival, and how the roots overlap. What the shell mounts
+/// is `ShellMotionWiringTests`'.
+/// Main-actor spend: models and a few hosted stacks.
 @MainActor
 @Suite("Shell motion")
 struct ShellMotionTests {
@@ -67,6 +68,18 @@ struct ShellMotionTests {
         let model = model()
         model.navigate(to: .looks)
         #expect(model.rootArrival == .fades)
+        model.prepareToShow(windowShown: false)
+        #expect(model.showsSimple)
+        #expect(model.rootArrival == .still)
+    }
+
+    /// The switch ends on the root the next open shows, so the open
+    /// changes no root and still says how it arrives.
+    @Test("a fresh open on the root last picked plays nothing")
+    func openOnTheSameRootIsStill() {
+        let model = model(.advanced)
+        model.pickRoot(.simple)
+        #expect(model.rootArrival == .drops)
         model.prepareToShow(windowShown: false)
         #expect(model.showsSimple)
         #expect(model.rootArrival == .still)
@@ -150,99 +163,5 @@ struct ShellMotionTests {
         }
         #expect(heights[0] == heights[1])
         #expect(heights[1] == SettingsHeaderBar.minHeight)
-    }
-
-    private func source(_ path: String) throws -> String {
-        let file = SourceScan.repoRoot(from: #filePath)
-            .appendingPathComponent("Sources/KiwiDesk/Settings/" + path)
-        return try SourceScan.strippedSource(at: file)
-            .filter { !$0.isWhitespace }
-    }
-
-    /// Each root leaves in both zones with one transition, and the
-    /// zones refuse the animation the switch's press brings, or the
-    /// header's height would travel on a click and not on a link.
-    @Test("the shell mounts the roots' motion on the root alone")
-    func shellMountsTheMotion() throws {
-        let shell = try source("SettingsView.swift")
-        for root in ["simple", "advanced"] {
-            #expect(
-                shell.occurrences(
-                    of: ".shellRoot(.\(root))"
-                ) == 2,
-                "\(root)"
-            )
-        }
-        for needle in [
-            ".transition(ShellSidebarTransition(span:span))",
-            ".environment(\\.rootArrival,model.rootArrival)",
-            "model.showsSimple?.simple:.advanced",
-            "SettingsHeaderBar(model:model,root:.simple).arrivalStep(0)",
-            "SettingsHeaderBar(model:model,root:.advanced).arrivalStep(0)",
-        ] {
-            #expect(shell.contains(needle), "\(needle)")
-        }
-        #expect(shell.occurrences(of: "banners.arrivalStep(0)") == 2)
-        #expect(!shell.contains(".animation("))
-        let chrome = try source("SettingsView+Chrome.swift")
-        #expect(chrome.contains(".animation(nil,value:shellBranch)"))
-        // Under the switch, whose highlight glides on its press.
-        #expect(
-            try source("SettingsShellHeader.swift").contains(
-                ".frame(height:1)}.animation(nil,value:branch)"
-                    + ".overlay(alignment:.topTrailing){rootSwitch}"
-            )
-        )
-        // The pill moves with the sidebar, inside the zone's refusal.
-        #expect(
-            chrome.contains(
-                ".padding(.leading,inset).animation("
-                    + "reduceMotion?nil:pillShift,value:shellBranch)"
-            )
-        )
-        // Simple's items are the column's, and Shortcuts' lazy page
-        // is one block.
-        #expect(
-            try source("SimpleScreen.swift")
-                .contains("ArrivalColumn(spacing:20){SimpleKiwiHubKeys(")
-        )
-        #expect(
-            try source("Sections/ShortcutsSection.swift")
-                .contains("page(expander)}.arrivalStep(0)")
-        )
-    }
-
-    /// The steps read the arriving root's one update, and both
-    /// motions of a step carry the root's wait.
-    @Test("the root's phase reaches its steps")
-    func phaseReachesTheSteps() throws {
-        let layer = try source("ShellRootLayer.swift")
-        #expect(
-            layer.contains(
-                ".environment(\\.rootDropping,arriving&&arrival==.drops)"
-                    + ".environment(\\.rootWait,root.wait)"
-            )
-        )
-        #expect(layer.contains("{$0.opacity(arriving&&arrival==.fades?0:1)}"))
-        // A step needs a container between it and the transition.
-        #expect(
-            layer.contains(
-                "VStack(spacing:0){self}"
-                    + ".transition(ShellRootTransition(root:root))"
-            )
-        )
-        #expect(layer.occurrences(of: ".allowsHitTesting(!gone)") == 2)
-        #expect(layer.occurrences(of: ".accessibilityHidden(gone)") == 2)
-        // A bare `.offset` jumps inside a scoped animation.
-        #expect(layer.contains("{$0.rootLift(gone).opacity(gone?0:1)}"))
-        let column = try source("SettingsPageColumn.swift")
-        #expect(
-            column.contains(
-                "letdelay=wait+ShellMotion.stepDelay(index)"
-            )
-        )
-        #expect(column.contains(".delay(delay)){$0.rootLift(dropping)}"))
-        #expect(column.contains(".delay(delay)){$0.opacity(dropping?0:1)}"))
-        #expect(column.contains("child.arrivalStep(index)"))
     }
 }

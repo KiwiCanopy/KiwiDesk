@@ -41,4 +41,35 @@ struct SettingsDestinationWriterTests {
             ]
         )
     }
+
+    /// A root's arrival is said by the switch, the two links and the
+    /// fresh open alone. One more caller, a target change say, would
+    /// stop a switch that still plays (#4152 ▸ Ruling 7).
+    @Test("only the doors say how a root arrives")
+    func arrivalCallers() throws {
+        // A call of `show(_:arrival:)`, one nested call allowed in
+        // its root; a schematic's own `arrival:` is not one. No
+        // `\b` before `show`: `model.show` is one Unicode word.
+        let call =
+            #/[^\w]show\([^()]*(?:\([^()]*\))?[^()]*\barrival:(?!\s*Root)/#
+        let root = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDesk")
+        let files = try SourceScan.censusSources(under: root)
+        #expect(files.count > 50)
+        var sites: [String: Int] = [:]
+        for file in files {
+            let text = SourceScan.stripComments(
+                try String(contentsOf: file, encoding: .utf8)
+            )
+            let hits = text.matches(of: call).count
+            if hits > 0 { sites[file.lastPathComponent] = hits }
+        }
+        #expect(
+            sites == [
+                "SettingsModel+Navigate.swift": 1,
+                "SettingsModel+Root.swift": 2,
+                "SettingsModel+Show.swift": 2,
+            ]
+        )
+    }
 }

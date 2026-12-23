@@ -72,12 +72,14 @@ from the one `simplePreviewSettings` so a hovered look reaches
 every card, and lights its own Space (#2777, `SimplePreviewTests`
 ▸ `pictureReadsTheHover`). **Key no shell animation
 on the page shown**: the shell's motion keys on the root alone
-(`ShellMotionTests` ▸ `shellMountsTheMotion`, `pagesSwapAtOnce`)
+(`ShellMotionWiringTests` ▸ `shellMountsTheMotion`,
+`ShellMotionTests` ▸ `pagesSwapAtOnce`)
 — a page case in that key brings back a morph on every sidebar
 click. **Change the root through `SettingsModel.show(_:arrival:)`
 alone**, which writes how it arrives beside it: a second writer
 of either cuts a switch short or plays one on a fresh open
-(`ShellMotionTests` ▸ `openIsStill`, `SimpleRootTests` ▸
+(`SettingsDestinationWriterTests` ▸ `arrivalCallers`,
+`ShellMotionTests` ▸ `openIsStill`, `SimpleRootTests` ▸
 `storedTargetKeepsTheArrival`). **A row's
 menu is never the only door to an editor a row opens**: it is
 invisible at rest, so the row also draws a button, as every Space
