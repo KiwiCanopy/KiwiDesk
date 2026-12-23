@@ -13,6 +13,7 @@ extension SettingsHeaderBar {
     /// The bar's own leading padding, and the air left past the
     /// window's buttons.
     static let gutter: CGFloat = 16
+    static let topInset: CGFloat = 16
     static let buttonAir: CGFloat = 21
 
     var simpleTitleRow: some View {
@@ -39,7 +40,7 @@ extension SettingsHeaderBar {
                 }
             }
             Spacer(minLength: 12)
-            SettingsRootSwitch(model: model)
+            SettingsRootSwitch.Room(model: model)
         }
         .padding(.leading, SettingsHeaderBar.trafficLightInset)
     }

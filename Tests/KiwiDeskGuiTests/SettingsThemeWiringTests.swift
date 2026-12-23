@@ -34,7 +34,7 @@ struct SettingsThemeWiringTests {
         // one `.tint` is set.
         "page": "SettingsView+Chrome.swift",
         "card": "SettingsSection.swift",
-        "headerGround": "SettingsHeaderBar.swift",
+        "headerGround": "SettingsShellHeader.swift",
         "hoverEdge": "ScreenCardFrame.swift",
         "hoverRiseShadow": "HoverRise.swift",
         "lightBoardEdge": "SchematicPalette.swift",

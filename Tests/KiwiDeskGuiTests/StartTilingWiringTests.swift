@@ -147,7 +147,7 @@ struct StartTilingWiringTests {
         #expect(
             chrome.contains(
                 "case .notStarted:\n"
-                    + "                TilingIdleBanner("
+                    + "            TilingIdleBanner("
                     + "onStart: model.onStartTiling)"
             )
         )

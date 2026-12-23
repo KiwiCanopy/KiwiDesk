@@ -1,29 +1,25 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// The page header (#4152 ▸ Ruling 4): the page's title and its
-/// live summary, the profile chip and the Simple | Advanced switch;
-/// on Simple, Simple's own title row.
+/// One root's title block (#4152 ▸ Ruling 4): the page's title, its
+/// live summary and the profile chip, or Simple's own title row,
+/// above the status lines. `SettingsShellHeader` draws the ground
+/// and the switch; a block keeps the switch's room.
 struct SettingsHeaderBar: View {
     @ObservedObject var model: SettingsModel
+    /// The root this block titles: handed in, never read from the
+    /// model, so a leaving block keeps its own title.
+    let root: ShellMotion.Branch
 
     var destination: SettingsDestination {
         model.destination
     }
 
     private var showsProfileContext: Bool {
-        model.showsSimple || destination.showsProfileContext
+        root == .simple || destination.showsProfileContext
     }
 
-    @ViewBuilder var body: some View {
-        VStack(spacing: 0) {
-            rows
-                .zIndex(1)
-            SettingsTheme.hairline.frame(height: 1)
-        }
-    }
-
-    private var rows: some View {
+    var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             titleRow
             if showsProfileContext {
@@ -47,18 +43,15 @@ struct SettingsHeaderBar: View {
             }
         }
         .padding(.horizontal, Self.gutter)
-        .padding(.top, 16)
+        .padding(.top, Self.topInset)
         .padding(.bottom, 18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(SettingsTheme.headerGround)
     }
 
     @ViewBuilder private var titleRow: some View {
-        if model.showsSimple {
-            simpleTitleRow
-        } else {
-            advancedTitleRow
+        switch root {
+        case .simple: simpleTitleRow
+        case .advanced: advancedTitleRow
         }
     }
-
 }

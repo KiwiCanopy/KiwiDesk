@@ -29,7 +29,7 @@ struct HeaderProfileNameFitTests {
         model.settingsRoot = .advanced
         model.navigate(to: page)
         model.activeProfile = name
-        return SettingsHeaderBar(model: model)
+        return SettingsHeaderBar(model: model, root: .advanced)
     }
 
     @Test(
