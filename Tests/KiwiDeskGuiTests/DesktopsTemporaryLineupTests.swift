@@ -71,6 +71,10 @@ struct DesktopsTemporaryLineupTests {
                 == "init.lua sets this lineup’s Spaces"
         )
         #expect(
+            DesktopsText.addRefusal(.otherCount)
+                == "For a different number of screens"
+        )
+        #expect(
             DesktopsText.addRefusal(.movedSpaces)
                 == "The profile keeps these Spaces on other screens"
         )

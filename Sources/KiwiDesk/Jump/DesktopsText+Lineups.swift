@@ -41,6 +41,8 @@ extension DesktopsText {
                 "spaces.add_to_profile.no_profile",
                 "Save these Spaces as a profile first"
             )
+        case .otherCount:
+            lineupReason(.otherScreenCount)
         case .otherScreens:
             L(
                 "desktop_overview.lineup.no_setup",
