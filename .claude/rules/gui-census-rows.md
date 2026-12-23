@@ -70,9 +70,7 @@ call; Advanced never folds (`SimpleLookRowTests`). Simple offers
 no preview panel: each Space card's picture is its preview, drawn
 from the one `simplePreviewSettings` so a hovered look reaches
 every card, and lights its own Space (#2777, `SimplePreviewTests`
-▸ `pictureReadsTheHover`). A docked column's width is answered by
-the one `SettingsView.dockedPanelWidth`, which the save pill
-centres against (`HomeSurfacingTests`). **Key no shell animation
+▸ `pictureReadsTheHover`). **Key no shell animation
 on the page shown**: the shell's spring keys on the root alone,
 and only a switch to Simple owes a converge, its sections'
 (`ShellMotionTests` ▸ `switchConverges`, `shellMountsTheMotion`,

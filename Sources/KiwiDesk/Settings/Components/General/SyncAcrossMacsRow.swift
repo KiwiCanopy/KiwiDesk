@@ -35,8 +35,10 @@ struct SyncAcrossMacsRow: View {
             ) {
                 picker
             } trailing: {
+                // Whole at its own width; the label wraps instead.
                 Button(SyncText.compare, action: compare)
                     .settingsActionButton()
+                    .fixedSize()
                     .disabled(folder == nil || refusal != nil)
             }
             ToggleRow(

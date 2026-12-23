@@ -73,22 +73,23 @@ struct StripScrollerTests {
             ".automatic)", ".automatic,", ".visible)", ".visible,",
             ".hidden,axes:.vertical)",
         ]
-        var sites = 0
-        for (name, source) in try Self.stripSources() {
+        // No site hides a scroller since the preview column retired
+        // (#4152), so the scan proves only that it read the trees.
+        let sources = try Self.stripSources()
+        #expect(!sources.isEmpty)
+        for (name, source) in sources {
             // The modifier's environment value is the same hide.
             #expect(
                 !source.contains("horizontalScrollIndicatorVisibility"),
                 "\(name) hides a strip through the environment"
             )
             for tail in Self.tails(of: ".scrollIndicators(", in: source) {
-                sites += 1
                 #expect(
                     allowed.contains { tail.hasPrefix($0) },
                     "\(name) hides more than the vertical axis"
                 )
             }
         }
-        #expect(sites > 0)
     }
 
     /// Room only where an overlay scroller draws over the content: a

@@ -16,7 +16,7 @@ paths:
 Part of [gui.md](gui.md), which holds the
 family's shared rules and its index.
 
-## Responsive width (#678 turn 17a)
+## Responsive width (#678 turn 17a, #4152)
 
 The window is the user's to make narrow — tiled like any other
 window (#678 item 18: `SettingsWindowController` stamps
@@ -26,90 +26,90 @@ the engine-side obligation this creates — own windows
 discriminate per window, and a new one is chrome by default —
 is in [input-and-animation-pointer.md](input-and-animation-pointer.md), which
 owns the `Events/` lane that enforces it), floatable if they
-say so, and hand-draggable either way. What
-a page sheds as it narrows, and in what order, is
-ruled: **preview → row layout → chrome, and controls never**,
-each band measured on the PAGE column — the window less the
-sidebar's span, or the rail's below the rail breakpoint
-(#4152) — never on the window. `SettingsWidthClass` holds the
-thresholds, the spans, the rail breakpoint and the window's
-hard minimum, below which it stops resizing. The argument is in
-`docs/design-decisions.md` ▸ narrow windows and ▸ *The sidebar is
-the navigator, and a page is always shown*; the obligations
-that fall on a change here:
+say so, and hand-draggable either way. Nothing on a page gives
+way to width: a page lays out at whatever column it is handed,
+and the window's width decides only whether the sidebar draws as
+its rail. "Controls never" is 17a's half that still stands. The
+argument is in `docs/design-decisions.md` ▸ *Narrow windows drop
+the preview before they drop a control* (amended) and ▸ *One page
+column, capped at 720 pt*; the obligations that fall on a change
+here:
 
-- **`SettingsWidthClass` is the one derivation.** The shell
-  measures the window once, derives the page column and the
-  rail from it there, and publishes the band through
-  `\.settingsWidth`; a site that compares a width of its own
-  is the drift the type exists to end, and a second literal
-  720 anywhere is how the window comes to resize below its
-  own narrowest band. Properties that share a threshold are
-  DERIVED from each other (`docksSavePill` *is*
-  `stacksRows`), never re-tested against the number.
-  `SettingsResponsiveOrderTests` walks every supported width
-  and holds the order as implications between them.
-- **A capability may lose its layout, never its reachability.**
-  An area offering a preview lands on exactly one of docked ·
-  floating · offer (`SettingsPreviewForm`, total by
-  construction; `SettingsResponsiveOrderTests`'
-  `previewIsAlwaysReachable` walks every band against every
-  answer) — a fourth state, no card and
-  no offer, is one deleted `else` away and is exactly what
-  "controls never" forbids. The detached card's close is
-  per-mount `@State` cleared on navigation, never a stored
-  preference: the panel is dropped by WIDTH, and an answer
-  that outlives the window growing back is the collapse
-  handle `DetailPanelTests` bans, wearing a different name.
-- **A card the user can move is clamped by arithmetic**, not
-  by a gesture bound — dragged past an edge at the minimum
-  there is nothing to bring it back
-  (`SettingsFloatingPanelTests`).
+- **`SettingsShellWidth` is the one derivation.** The window's
+  minimums, the rail breakpoint, the sidebar's and the rail's
+  spans and the page column are its; the shell reads the window's
+  width once, for the rail (`HomeSurfacingTests` needles the
+  read). A site comparing a width of its own, or a second literal
+  of one of those numbers, is the drift the type exists to end —
+  a stray copy of the minimum is how a window comes to resize
+  below what its layout was checked at. A value derived from
+  another is computed from it, never restated
+  (`SettingsShellWidthTests`).
+- **Nothing sheds by width** (#4152 ▸ 2b, widths). A row does not
+  stack, a caption does not drop, the search field does not fold
+  to a glyph and no surface changes container because the window
+  narrowed; a width environment or a band brought back is a
+  ruling to re-argue, not a fix. A row whose control cannot share
+  a line with the label column stacks by its own choice,
+  `SettingsRowShape`'s `alwaysStacks`, at every width.
+- **A fit check measures at `SettingsShellWidth.goalColumn`, the
+  600 pt goal's, where the row fits there, else at
+  `narrowestColumn`**, and at `SettingsTheme.contentMaxWidth` where
+  the widest column matters too — never at a window width or a
+  literal (`HeaderProfileNameFitTests` and `MaximizeColumnFitTests`
+  at the goal, `AnimationSpeedRowFitTests` at the shipped column). A
+  check moved to the goal stays there, so the goal loses no row it
+  already holds. A segment, a label or a control added
+  to a row owes that check in every catalog, since nothing
+  narrower than its widest locale may set the page's width.
+- **The header gives way in its ruled order, in one ladder**
+  (#4152 ▸ 2b, the page header): the summary wraps (its shout
+  beside the line, then under it, is that rung), the profile
+  name shortens to `SettingsHeaderBar.nameFloor`, the chip drops
+  under the summary, the title steps down a size, and last the
+  title truncates with its whole text in the tooltip. The ladder
+  is the one `ViewThatFits` in `SettingsHeaderBar+Fit.swift`; a
+  new header element takes a rung there, never a width test of
+  its own. The Simple | Advanced switch never moves and the chip
+  never loses its name (`HomeSurfacingTests` needles the rungs;
+  `HeaderProfileNameFitTests`).
+- **The save pill is one floating `SettingsFooter`, at every
+  width.** It overlays the page and reserves no layout space;
+  every page ends with the pill's room through
+  `SettingsPageBottom`, so its last row scrolls clear of the pill.
+  A second, docked container is the 17a form #4152 retired, and
+  two views describing one draft are two places for them to
+  disagree (`HomeSurfacingTests` needles the overlay and the
+  `hasWork` gate).
 - **A gesture that moves a live preview owns no build of it.**
   The `@GestureState` goes in a view that takes the preview as
-  an already-built child (`MovableCard`), never in one whose
-  body constructs it: a gesture update invalidates its
-  declaring view every frame, and `SettingsDetailPanel`'s body
-  diffs the whole draft and redraws a schematic. The symptom
-  is stutter under the pointer, which no suite can see — the
-  residue that survived even this shape is #813. The same
-  obligation binds any future surface that animates a preview.
+  an already-built child, never in one whose body constructs it:
+  a gesture update invalidates its declaring view every frame,
+  and a body that diffs the draft and redraws a schematic then
+  does both per frame. The symptom is stutter under the pointer,
+  which no suite can see. The retired floating preview card
+  kept its gesture in `MovableCard` for that reason, and the
+  residue that survived even that shape is #813.
 - **Two controls in one strip are two accessibility elements.**
   A label on the row that CONTAINS a button either renames it,
   swallows it or is dropped, and all three are invisible to
   every locale guard — both keys are present, both render
-  somewhere. The card's grip and its × are named apart, held
-  by `SettingsFloatingPanelTests` on the modifier's shape.
+  somewhere. Name each control on itself, never on their shared
+  container; the retired preview card's grip and its × were the
+  case.
 - **The row axis has one application site.**
   `SettingsRowShape` is where a label meets its control; a row
-  framing `settingsLabelColumn` itself keeps the wide
-  arrangement at every width, which is invisible in review and
-  in every other guard (`SettingsRowShapeTests`' `allowed` map
-  is the one copy of who may). It swaps `AnyLayout`, never an
-  `if`: both arrangements draw the same two children, so the
-  identity survives and a menu stays open, a field keeps focus
-  and the reflow animates instead of flickering under a drag.
-  What the scan watches is a label FRAMED to a settings column,
-  every spelling of it — a row laying its label out some third
-  way (a `Grid`, a `Spacer`) is review's to catch, and a new
-  column constant joins the needle list with its own site. One
-  such spelling was already loose when the list was first
+  framing `settingsLabelColumn` itself drifts from the shared
+  axis invisibly in review and in every other guard
+  (`SettingsRowShapeTests`' `allowed` map is the one copy of who
+  may). It swaps `AnyLayout`, never an `if`, so the two
+  arrangements draw the same two children. What the scan
+  watches is a label FRAMED to a settings column, every
+  spelling of it — a row laying its label out some
+  third way (a `Grid`, a `Spacer`) is review's to catch, and a
+  new column constant joins the needle list with its own site.
+  One such spelling was already loose when the list was first
   written.
-- **A component that changes KIND stays one view.** The save
-  pill docks into a full-width bar below the row band through a
-  parameter on `SettingsFooter`, not a second footer type —
-  two views describing one draft is two places for them to
-  disagree — and the shell, not the footer, decides which
-  container it mounts in. Both mounts are needled in
-  `HomeSurfacingTests`, because either one alone leaves a
-  width band with no save affordance at all. Stated residue,
-  since it is the one place this pass accepts what it forbids
-  for rows: the two containers are different structural
-  positions, so crossing that band rebuilds the footer and drops its
-  view state — an open unsaved popover closes, and a
-  half-typed profile name in its naming alert is lost. Both
-  need a resize mid-edit to reach, and the alternative is a
-  footer mounted in neither place properly.
 
 ## The keyboard path (#678 turn 20a)
 
@@ -245,7 +245,9 @@ claim; the obligations a change here takes on:
   The shell states one itself: a navigation focuses the
   CONTENT PANE, and a page is always shown, so there is no
   return to restore (`KeyboardActionParityTests` ▸
-  `shellStatesItsFocusDestinations`); a sub-view the shell
+  `shellStatesItsFocusDestinations`) — save the sidebar's
+  arrows, whose destination is the sidebar itself
+  ([gui-home.md](gui-home.md) ▸ The shell); a sub-view the shell
   cannot see states its own, and a deletion
   reads its
   neighbour through the one `DeletionFocus.neighbour` rule
@@ -291,7 +293,11 @@ claim; the obligations a change here takes on:
   records it. Store it rather than re-reading at the statement:
   both statements run after the dispatching event is gone, so
   asking at the use site reads whatever event is current then,
-  which is the bug rather than the fix.
+  which is the bug rather than the fix. A caller may clear
+  `navigationMovesFocus` right after `navigate(to:)`, for a
+  destination that keeps focus where it is, and never sets it;
+  `SettingsModel.browse(to:)` and the What's new trail are the
+  two that do.
 - **A refusal spelled on a CONTAINER's focus binding says
   whether its focus can land on a descendant** (#1309). A
   container's `.focused($x)` reads "focus is WITHIN me", so a

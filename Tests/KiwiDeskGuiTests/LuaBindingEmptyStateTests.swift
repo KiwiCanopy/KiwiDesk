@@ -142,14 +142,13 @@ struct LuaBindingEmptyStateTests {
                     + "SettingsMetrics.savePillLift)"
             )
         )
-        // The pill's room while it floats, the gutter while docked.
+        // A page ends with the floating pill's room.
+        let bottom = try Self.source("SettingsPageBottom.swift")
         #expect(
-            SettingsMetrics.pageBottom(.wide)
-                == SettingsMetrics.savePillClearance
-        )
-        #expect(
-            SettingsMetrics.pageBottom(.compact)
-                == SettingsMetrics.paneInset
+            bottom.contains(
+                "content.padding(.bottom,"
+                    + "SettingsMetrics.savePillClearance)"
+            )
         )
     }
 }

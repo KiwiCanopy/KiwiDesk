@@ -19,7 +19,7 @@ extension SpacesSection {
                     overridesHeader(space, mode: mode, gates: gates)
                     overridesBody(space, mode: mode, gates: gates)
                 }
-                .frame(maxWidth: 900, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, SettingsMetrics.paneInset)
                 .settingsPageBottom()
             }

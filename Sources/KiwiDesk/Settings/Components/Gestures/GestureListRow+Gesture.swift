@@ -13,15 +13,11 @@ extension GestureListRow {
             gestureItems
         } label: {
             HStack(spacing: 6) {
-                // As wide as the card's widest item, as a pop-up is,
-                // so every row's action column starts at one x.
-                ZStack(alignment: .leading) {
-                    ForEach(offered, id: \.self) {
-                        Text(GestureListWords.input($0)).hidden()
-                    }
-                    Text(GestureListWords.input(key.input))
-                }
-                Spacer(minLength: 0)
+                // As wide as its own name, giving way at its tail
+                // where the keys need the line (#4152 ▸ 2b, #3425).
+                Text(GestureListWords.input(key.input))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.caption.weight(.semibold))
                     .accessibilityHidden(true)
@@ -30,14 +26,10 @@ extension GestureListRow {
         .menuStyle(.button)
         .neutralMenuLabel()
         .menuIndicator(.hidden)
-        .fixedSize()
+        .fixedSize(horizontal: false, vertical: true)
+        .help(GestureListWords.input(key.input))
         .accessibilityLabel(GestureListWords.gesture)
         .accessibilityValue(GestureListWords.input(key.input))
-        .onGeometryChange(for: CGFloat.self) {
-            $0.size.width
-        } action: {
-            gestureColumn = $0
-        }
     }
 
     /// The menu's items: one inline picker, so the current gesture

@@ -79,17 +79,10 @@ struct SettingsAnchorIdentityTests {
         // suggestions over every navigation (owner, 2026-08-10;
         // `HomeSurfacingTests` pins the wire). Not a reveal
         // target: the field is chrome, and nothing inside the
-        // remounted subtree anchors.
-        "SettingsSidebar.swift": 1,
-        // Navigation identity again, and for the same reason
-        // one level out (17a): the detached preview card keeps
-        // its travel in `@State`, and its structural position
-        // is identical across a destination change, so without
-        // a key an area you never dragged opens with its
-        // preview parked where the last one was left. Not a
-        // reveal target either — the card is chrome over the
-        // pane, and the panel inside it anchors nothing.
-        "SettingsView+Preview.swift": 1,
+        // remounted subtree anchors. Its second keys each page's
+        // row for the list's `scrollTo` (#4152), a row, not an
+        // anchor.
+        "SettingsSidebar.swift": 2,
         // Scroll identity: a tab switch in the update window
         // opens the new tab at its top (#1666). Not a Settings
         // destination, so nothing there is a reveal target.

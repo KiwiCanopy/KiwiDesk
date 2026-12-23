@@ -3,8 +3,7 @@ import SwiftUI
 
 /// The Mac Checklist (#1365): the macOS settings a tiler fights,
 /// read live — essentials counted, optionals stated — and the
-/// habits no setting can hold. Single column: the card edits no
-/// draft, so it offers no panel (`SettingsDetailPanelOffer`). The
+/// habits no setting can hold. The card edits no draft. The
 /// read itself is the shell's (`SettingsView`), one snapshot for
 /// this section and the Home card alike.
 struct MacChecklistSection: View {

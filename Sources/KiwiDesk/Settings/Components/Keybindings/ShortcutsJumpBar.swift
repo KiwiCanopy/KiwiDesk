@@ -12,7 +12,6 @@ struct ShortcutsJumpBar: View {
     /// The chips drawn, in page order.
     let groups: [ShortcutsJumpGroup]
     let jump: (ShortcutsJumpGroup) -> Void
-    @Environment(\.settingsWidth) private var width
 
     /// Gaps between chips and between wrapped lines.
     static let spacing: CGFloat = 6
@@ -32,11 +31,10 @@ struct ShortcutsJumpBar: View {
             }
     }
 
-    /// The caption over the chips; header chrome, so it goes with
-    /// the chrome step and leaves the bare chips.
+    /// The caption over the chips.
     private var content: some View {
         VStack(alignment: .leading, spacing: Self.spacing) {
-            if !width.collapsesChrome { caption }
+            caption
             chips
         }
     }

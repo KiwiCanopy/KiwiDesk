@@ -107,11 +107,21 @@ struct GesturesScrollWiringTests {
         let listRow: [String] = [
             "HStack(spacing:Self.rowGap){HStack(spacing:Self.columnGap){",
             "disclosureSlotGestureIcon(input:key.input)",
-            "gesturePickeractionContainer}",
+            "gesturePicker}",
             "Spacer(minLength:Self.rowGap)reachColumn",
             "GestureChordRecorder(",
         ]
         #expect(list.contains(listRow.joined()))
+        // Only there: never again on a line of its own.
+        #expect(list.occurrences(of: "reachColumn") == 1)
+        // The action stands on a line of its own under the gesture,
+        // whole at every width (#4152 ▸ 2b, ui-designer).
+        #expect(
+            list.contains(
+                "gestureLineactionContainer"
+                    + ".padding(.leading,Self.textIndent)"
+            )
+        )
         // The recorder, then the trash, and nothing after them.
         let tail = try #require(
             list.components(separatedBy: "GestureChordRecorder(")
@@ -123,7 +133,7 @@ struct GesturesScrollWiringTests {
             + "AppRuleDeleteButton("
         #expect(tail.contains(trash))
         #expect(
-            tail.contains("onRemove()}}ifhint!=nil||!keyCaptions.isEmpty{")
+            tail.contains("onRemove()}}}")
         )
         let recorder = Self.squash(
             try Self.source("GestureChordRecorder.swift")

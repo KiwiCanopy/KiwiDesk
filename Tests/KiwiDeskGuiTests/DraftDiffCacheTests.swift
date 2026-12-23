@@ -86,7 +86,7 @@ struct DraftDiffCacheTests {
             try String(
                 contentsOf: SourceScan.repoRoot(from: #filePath)
                     .appendingPathComponent(
-                        "Sources/KiwiDesk/Settings/SettingsDetailPanel.swift"
+                        "Sources/KiwiDesk/Settings/SettingsDiffRowSource.swift"
                     ),
                 encoding: .utf8
             )

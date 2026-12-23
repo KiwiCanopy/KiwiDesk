@@ -102,8 +102,6 @@ import Testing
         "BehaviourCard.swift": 1,
         // The key sequence hint panel's title (#1871).
         "KeySequenceHintView.swift": 1,
-        // The panel's eyebrows, through its one helper.
-        "SettingsDetailPanel.swift": 1,
         // Gaps & Borders' preview groups (#2983).
         "GapsBordersPanelPreview.swift": 1,
         // Every drawer header, through the one style (#1021).
@@ -111,7 +109,7 @@ import Testing
         // the owner's "too small to read as one", on the channel
         // no number of points can answer.
         "SettingsDisclosureStyle.swift": 1,
-        "SettingsHeaderBar.swift": 1,
+        "SettingsHeaderBar+Fit.swift": 1,
         // #1655: the Space history group's heading.
         "SpaceHistoryRow.swift": 1,
         // #3089: the Tiling off group's heading.
@@ -121,9 +119,7 @@ import Testing
         "KiwiVisionLensPage.swift": 1,
         // A lineup card group's screen count (#3821).
         "LineupsCard.swift": 1,
-        // The support strip's heading at General's foot, and the
-        // sidebar's group titles (#4152).
-        "HomeSupportStrip.swift": 1,
+        // The sidebar's group titles (#4152).
         "SettingsSidebar.swift": 1,
         // The key panel's Shortcuts section titles (#1292, #2246),
         // one heading level since the bands went.
@@ -204,21 +200,6 @@ import Testing
                     + "change"
             )
         )
-    }
-
-    /// The census counts the helper's one trait, so it cannot see a
-    /// panel eyebrow leave the helper without a trait (#2983).
-    @Test("the panel's eyebrows take the one helper")
-    func panelEyebrowsTakeTheHelper() throws {
-        let url = try #require(
-            try ChromeScanRoots.sources(from: #filePath).first {
-                $0.lastPathComponent == "SettingsDetailPanel.swift"
-            }
-        )
-        let source = try SourceScan.strippedSource(at: url)
-            .filter { !$0.isWhitespace }
-        #expect(source.contains("eyebrow(headerSentence)"))
-        #expect(source.contains("eyebrow(L(\"panel.changed_in_draft\""))
     }
 
     /// The save pill's appearance announcement is cancellable —

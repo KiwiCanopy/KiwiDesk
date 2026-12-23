@@ -37,6 +37,11 @@ takes no focus, as anywhere on macOS. **⌘K** puts the cursor in
 the search field from anywhere in the window. In a window too
 narrow for the sidebar, which then shows its pages as icons,
 **⌘K** opens the search field in a popover.
+
+With Keyboard navigation on, the sidebar is one Tab stop: **↑**
+and **↓** open the page above
+or below at once, stopping at the first and last, and focus stays
+in the sidebar.
 :::
 
 The search field and **⌘K** belong to **Advanced**; the Simple

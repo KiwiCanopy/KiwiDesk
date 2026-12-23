@@ -21,6 +21,10 @@ struct SettingsSearchField: View {
     let onMove: (MoveCommandDirection) -> Void
     /// Commits selection and performs search reveal.
     let onCommit: () -> Void
+    /// Where a forward Tab goes; nil leaves Tab to the platform.
+    /// The sidebar names its page list, which the key loop skips
+    /// on its own (#4152 ▸ 2b, device 2026-12-23).
+    let onTab: (() -> Void)?
     /// Whether to display ⌘K shortcut hint when empty and unfocused.
     let shortcutHint: Bool
 
@@ -87,6 +91,10 @@ struct SettingsSearchField: View {
                 return .handled
             case .downArrow:
                 onMove(.down)
+                return .handled
+            case .tab:
+                guard let onTab else { return .ignored }
+                onTab()
                 return .handled
             default:
                 return .ignored

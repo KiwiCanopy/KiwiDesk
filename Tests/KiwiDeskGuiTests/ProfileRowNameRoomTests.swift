@@ -26,7 +26,8 @@ struct ProfileRowNameRoomTests {
 
     private func points(_ width: RowWidth) -> CGFloat {
         switch width {
-        case .narrowest: SettingsWidthClass.minimum - Self.insets - 16
+        case .narrowest:
+            SettingsShellWidth.goalColumn - Self.insets - 16
         case .widest: SettingsTheme.contentMaxWidth - Self.insets
         }
     }
@@ -132,10 +133,13 @@ struct ProfileRowNameRoomTests {
     }
 
     /// Two badges leave the title narrower than the setup chips,
-    /// which is where the row would offer it too little.
+    /// which is where the row would offer it too little. In English
+    /// they share the name's line at the widest column; a longer
+    /// locale's drop under the name as at the narrowest (#4152),
+    /// which `narrowDropsTheBadges` holds.
     @Test(
-        "at full width the badges stay on the name's line",
-        arguments: ["en", "de", "ru"],
+        "at full width the badges share the name's line in English",
+        arguments: ["en"],
         [false, true]
     )
     func fullWidthIsOneLine(locale: String, ownLook: Bool) {

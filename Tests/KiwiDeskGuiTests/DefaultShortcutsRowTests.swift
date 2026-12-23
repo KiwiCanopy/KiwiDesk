@@ -197,8 +197,8 @@ struct DefaultShortcutsRowTests {
         #expect(squashed.contains("caption:caption(reason),"))
     }
 
-    /// While Restore acts the row carries no caption, so it stays one
-    /// line at every band; what Restore does is the `?` (#3178).
+    /// While Restore acts the row carries no caption; what Restore
+    /// does is the `?` (#3178).
     @Test("the explanation is the ?, the caption a live state")
     func explanationInTheHelp() throws {
         let row = try Self.source(
@@ -219,15 +219,5 @@ struct DefaultShortcutsRowTests {
             )
         )
         #expect(row.contains("help:restoreExplain,"))
-        let action = try Self.source(
-            "Sources/KiwiDesk/Settings/Components/Common/"
-                + "SettingsActionRow.swift"
-        ).filter { !$0.isWhitespace }
-        #expect(action.contains("staysInline:caption==nil"))
-        let shape = try Self.source(
-            "Sources/KiwiDesk/Settings/Components/Common/"
-                + "SettingsRowShape.swift"
-        ).filter { !$0.isWhitespace }
-        #expect(shape.contains("letstacked=width.stacksRows&&!staysInline"))
     }
 }

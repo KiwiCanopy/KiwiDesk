@@ -11119,9 +11119,7 @@ puts controls on both sides — checkboxes left, menus and steppers
 right, sliders and strips between — which is not System Settings'
 look ([Apple-native binds
 behavior](#apple-native-binds-behavior-not-the-settings-guis-visual-idiom)
-says it need not be). Below the row breakpoint
-(`SettingsWidthClass.rowBreakpoint`) a trailing row stacks like
-every other, and at the content cap
+says it need not be). At the content cap
 (`SettingsTheme.contentMaxWidth`) a menu sits as far from its
 label as a stepper does. Owner ruling 2026-10-19,
 `SettingsRowShapeTests` ▸ `compactControlsTrail`,
@@ -11543,8 +11541,8 @@ saved: no pill, no row, and the next Save writes it into the
 profile without saying so. The change is a further reason the pill
 appears, and by #1197's ruling it is a row — under its own **Live,
 not saved** heading, narrated saved → live, so it never reads as an
-edit made here; the panel's "Changed in this draft" list leaves it
-to the pill for the same reason.
+edit made here; the detail panel's "Changed in this draft" list,
+while it stood, left it to the pill for the same reason.
 
 **Core decides which leaves count, through the one `KeepJudge`**
 the change report and `keep_settings` read (#1685) — keepable and
@@ -13843,7 +13841,7 @@ FRAME: a pair shows two states and leaves the tween to the
 reader, so it bought no motion and cost the strip its
 comparability. A tween does show motion, and it costs no width —
 every tile keeps its size. What separates the surfaces is how
-they are read. The Layouts chooser and its detail panel are
+they are read. The Layouts chooser and its live preview are
 compared at a glance while a draft changes, and they
 already use motion as feedback — a schematic restages when a
 setting moves — so a tile that plays on its own there would pull
@@ -13978,23 +13976,27 @@ leave with them. The rest follows from there being no Home:
   Report a problem, the tour, What's new and the update check —
   sits at the foot of General, the app's own page, and of Simple
   as before.
-- **A narrow window keeps the navigator.** Below a 760 pt window
-  the sidebar becomes a 76 pt icon rail, each icon carrying its
+- **A narrow window keeps the navigator.** Below
+  `SettingsShellWidth.railBreakpoint` the sidebar becomes a 76 pt icon rail, each icon carrying its
   page's name as label and tooltip, and its search becomes a
   magnifying-glass button that opens the field and its results
   in a popover. A hidden sidebar would need a control to bring it
-  back, which is the second click again. The width bands are
-  measured on the page column, the window less the sidebar or
-  rail, because they rule what a page can hold: each is its old
-  window width less the sidebar's span (`SettingsWidthClass`), so
-  a page sheds at the width it did with nothing beside it.
+  back, which is the second click again. The window's width
+  decides the rail alone; what a page holds is measured on the
+  page column it draws (`SettingsShellWidth`), and nothing on it
+  sheds by width (*One page column, capped at 720 pt*, below).
 - **The shell is a hand-built row, not the SwiftUI split view.**
   The sidebar is a fixed-width panel floating inside the window's
   edges, which a split view's columns do not draw, and a split
   view's divider cannot be locked (the #678 finding above). The
-  window's buttons stay where AppKit puts them, 20 pt from the
-  window's top and leading edges, which places them inside the
-  panel; a hand placement would drift from the platform's.
+  window's buttons stay where AppKit puts them, which places them
+  inside the panel; a hand placement would drift from the
+  platform's. Their footprint is one measured metric,
+  `SettingsWindowButtons`, which the sidebar's clearance and
+  Simple's leading inset derive from, and
+  `SettingsWindowButtonsTests` holds it to a real window's
+  buttons, so a platform that moves them reds one test rather
+  than misplacing two surfaces.
 :::
 
 **Home's two groups are scope-named: "This Profile" / "Whole
@@ -14449,6 +14451,17 @@ only surfaces beside a list state the list's number. The readout
 by its guard, so each row states old → new and jumps to the
 control that changed. Save and Revert live in the pill alone.
 
+:::unreleased
+*Amended (#4152 ▸ Ruling 5):* two views now. The detail panel and
+its "Changed in this draft" list retired, so the pill's popover is
+the one list of the draft. The docked bar retired too: the pill
+floats at every width, because since #2688 every page ends with
+the pill's room, so the rows it covered in a narrow window scroll
+clear of it, and a second container was the one place the shell changed a
+component's KIND — crossing it rebuilt the footer and dropped an
+open popover and a half-typed profile name with it.
+:::
+
 **The detail view is two columns, and the panel is where the draft
 is watched.** (#678 Phase 4.) An area that has something to show
 gets a fixed 392 pt right column: "Live preview · <area>" over the
@@ -14456,9 +14469,9 @@ area's preview drawn from the DRAFT, then the diff list. The
 redesign spec's `›` collapse handle is deliberately NOT built
 (owner 2026-08-10): the window drops the panel by WIDTH below 1200
 pt (turn 17a), and a manual collapse beside that is a persisted
-preference duplicating what the window already decides —
-`DetailPanelTests` pins the absence so a handle quietly returning
-must re-argue it. The detached card's close button is not that
+preference duplicating what the window already decides — the
+panel's suite pinned the absence so a handle quietly returning
+would have to re-argue it. The detached card's close button is not that
 handle and the difference is one stored key wide: it is per-mount
 state, cleared on every navigation, so it answers "not on this
 screen, right now" rather than "this area has no preview" — an
@@ -14478,10 +14491,18 @@ retire — the rule bans duplicates, not first previews. The in-card
 mounts are REMOVED in the same change — one screen must not state
 one fact twice — which narrows the "live preview leads its editor"
 convention to areas without a panel: in the panel areas no
-migrated preview survives in its card (`DetailPanelTests` holds
+migrated preview survives in its card (the panel's suite held
 the offer set and the removals both). Advanced Colours' four group
 previews left under this same rule once
 #793 gave it a panel — the condition changed, not the convention.
+
+:::unreleased
+*Superseded (#4152 ▸ Ruling 5, owner 2026-12-21):* one page
+column, capped at 720 pt, and no preview column or card ▸ *One
+page column, capped at 720 pt*, below. The live-preview convention
+is whole again: a page's picture sits in its own column, at the
+head of its card.
+:::
 
 **The panel's object is the DRAFT, so a picture of anything else
 is not a panel** — it is a sheet. (#859, owner 2026-08-16.)
@@ -14511,9 +14532,9 @@ is.** Draft → the panel. A catalog entry, a stored file, anything
 the user is not currently editing → a sheet off the thing that
 names it. That is also why the sheet stays *read-only*: the
 moment it grows a commit it is a dialog, and the commit belongs
-to the surface that owns the object. Profiles therefore joins no
-`SettingsDetailPanelOffer.offering` and its cards owe no preview
-migration — `DetailPanelTests` pins that refusal with all three
+to the surface that owns the object. Profiles therefore joined no
+`SettingsDetailPanelOffer.offering` and its cards owed no preview
+migration — the panel's suite pinned that refusal with all three
 grounds, precisely because the redesign prototype drew a panel
 here and a later reader would otherwise take the prototype for
 the ruling.
@@ -14540,6 +14561,14 @@ picture of anything else on such a page, a catalog entry or a
 stored file, still takes a sheet, and a page that grows a draft
 has its panel watch that draft like any other — on a KiwiVision
 lens's chip, the draft's lens.
+
+:::unreleased
+*Amended (#4152 ▸ Ruling 5):* the panel is gone, and the rule it
+carried stands without it — choose the container by whose object
+the picture is. A draft picture is the page's own, in its column;
+anything else is a sheet; and a page whose rows write at once
+pictures its live values.
+:::
 
 **A composite question needs a composite picture, in the colours
 the user actually set.** (#793, owner 2026-08-16.) Advanced
@@ -14581,6 +14610,12 @@ surplus at extreme widths is open.
 :::unreleased
 *Amended (#4152 ▸ Ruling 1):* Home's grid and its column cap are
 gone.
+:::
+
+:::unreleased
+*Superseded (#4152 ▸ Ruling 5):* the content column stops at
+720 pt and there is no panel ▸ *One page column, capped at 720
+pt*, below.
 :::
 
 **Narrow windows drop the preview before they drop a
@@ -14631,6 +14666,61 @@ Three consequences, each reachable another way and rejected:
   before the title does, or a long name would set the page's
   width (#4094). Nothing else in the header yields, because
   everything else in it is a control.
+
+:::unreleased
+*Amended (#4152 ▸ Rulings 5 and 6, 2b):* the order "preview → row
+layout → chrome" no longer applies, since there is no preview
+column to drop and no row or chrome step left to take; "controls
+never" still holds, and so does the minimum window,
+`SettingsShellWidth.minimum` × 480. The three consequences above are retired with the bands, and
+what replaced them is *One page column, capped at 720 pt*, below.
+:::
+
+:::unreleased
+**One page column, capped at 720 pt.** (#4152 ▸ Rulings 5 and 6,
+owner 2026-12-21; 2b, `architect-reviewer` and `ui-designer`.)
+A page lays out in one column, centred and capped at
+`SettingsTheme.contentMaxWidth`, and nothing on it changes with
+the window's width: the window decides only whether the sidebar
+draws as its rail. This supersedes *The detail view is two
+columns* and the 980 pt cap of *Wide windows cap the content*,
+above.
+
+- **No preview column, and nothing in its place.** The panel
+  repeated what the rows beside it already said, at the cost of
+  392 pt on every page that had one, and its "Changed in this
+  draft" list was a second list of a draft the save pill already
+  lists. A page that shows a picture puts one at the head of its
+  card, at most 96 pt tall. The old panel previews are adopted or
+  deleted page by page, so none is moved into a page whose rework
+  has not decided what that page shows.
+- **No width bands.** The bands gave way where the panel, a
+  row's label axis and the header's search could not all fit.
+  With the panel gone and the column capped,
+  a page has one narrowest column — the minimum window less the
+  rail, `SettingsShellWidth.narrowestColumn`; the sidebar returns
+  only where it leaves at least that column — and one
+  widest, the cap, so a fit check measures two widths rather than
+  one per band, and a row never rearranges under a resize drag.
+  A row may still stack by its own choice, at every width, as the
+  Speed strip does, and as a gesture row does: its action stands
+  on a line of its own under the gesture, since at the narrowest
+  column a one-line row squeezed every action to a letter
+  (`ui-designer`). A band brought back is this ruling
+  re-argued, not a fix.
+- **The save pill floats at every width.** See the amendment to
+  *One draft, three views* above: the docked bar's reason ended
+  with #2688, and its crossing was the one place a resize dropped
+  the user's work.
+- **The header is the one surface that gives way, in a fixed
+  order.** The summary wraps first, since it is a sentence; the
+  profile name then shortens to a floor, as #4094 ruled; the chip
+  drops under the summary; the title steps down a size; and last
+  the title truncates, whole in its tooltip and to VoiceOver. The
+  Simple | Advanced switch never moves, because it is a control,
+  and the chip never loses its name, because the name says which
+  profile an edit lands in.
+:::
 
 **An inline disclosure row leads with a thin rule.** (Owner
 2026-08-10: the App Bar's Style accordion was nearly

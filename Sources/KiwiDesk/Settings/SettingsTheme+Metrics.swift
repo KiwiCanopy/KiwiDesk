@@ -7,11 +7,13 @@ extension SettingsTheme {
     /// A card's corner radius: banners and floating cards.
     static let cardRadius: CGFloat = 14
 
-    /// Detail panel fixed column width.
+    /// The retired detail panel's width, still the keyboard board's
+    /// cap until the Shortcuts lane of #4152 retires it.
     static let panelWidth: CGFloat = 392
 
-    /// Content column maximum width ceiling.
-    static let contentMaxWidth: CGFloat = 980
+    /// The page column's cap, centred in the room beside the sidebar
+    /// (#4152 ▸ Ruling 5).
+    static let contentMaxWidth: CGFloat = 720
 
     /// Section container corner radius.
     static let sectionRadius: CGFloat = 16
@@ -57,6 +59,10 @@ extension SettingsTheme {
     /// The update window's Highlights wash over `card`
     /// (`SettingsThemeContrastTests`, #1542).
     static let highlightWashOpacity: CGFloat = 0.06
+
+    /// The sidebar's selected row while the window is not key: the
+    /// accent's wash over the sidebar (#4152, owner 2026-12-22).
+    static let inactiveSelection: CGFloat = 0.28
 
     /// Screen card stand scale and clamp metrics
     /// (`ScreensChromeWiringTests`, #758).

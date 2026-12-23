@@ -142,10 +142,10 @@ extension KeyboardActionParityTests {
         )
         let branches = try #require(
             SourceScan.declarationBody(
-                after: "chrome(width)",
+                after: "chrome {",
                 in: shell
             ),
-            "`chrome(width) { … }` is gone from structuredShell"
+            "`chrome { … }` is gone from structuredShell"
         )
         let raise = squashedShell(".onChange(of: model.destination)")
         #expect(
@@ -157,7 +157,7 @@ extension KeyboardActionParityTests {
             Comment(
                 rawValue:
                     "the arrival raise is INSIDE "
-                    + "`chrome(width) { … }` — it is hung on one "
+                    + "`chrome { … }` — it is hung on one "
                     + "of the two branches the switch swaps, so it "
                     + "fires from the subtree being torn down and "
                     + "states nothing. It "

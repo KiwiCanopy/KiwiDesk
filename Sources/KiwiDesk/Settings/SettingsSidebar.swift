@@ -8,17 +8,18 @@ struct SettingsSidebar: View {
     @ObservedObject var model: SettingsModel
     let rail: Bool
 
-    /// The window's buttons sit 20 pt from its top edge, where
-    /// AppKit puts them; the panel's content starts below them.
-    static let buttonClearance: CGFloat = 44
+    /// The panel's content starts below the window's buttons.
+    static let buttonClearance: CGFloat = SettingsWindowButtons.bottom + 11
     static let radius: CGFloat = 16
     /// Row edge to row edge between clusters; above a group's
     /// heading the gap is wider, so groups read stronger.
     static let clusterGap: CGFloat = 10
     static let rowSpacing: CGFloat = 2
+    static let railSearchWidth: CGFloat = 420
 
-    @State private var searchExpanded = false
     @State private var railSearch = false
+    /// The page list is one Tab stop; its arrows move the selection.
+    @FocusState private var listFocused: Bool
     @Environment(\.accessibilityReduceTransparency)
     private var reduceTransparency
 
@@ -29,12 +30,13 @@ struct SettingsSidebar: View {
                 .padding(.horizontal, rail ? 0 : 10)
                 .padding(.bottom, 8)
                 .zIndex(1)
-            ScrollView {
-                VStack(alignment: .leading, spacing: Self.rowSpacing) {
-                    ForEach(groups, id: \.title) { group($0) }
-                }
-                .padding(.horizontal, 8)
-                .padding(.bottom, 10)
+            ScrollViewReader { reader in
+                ScrollView { pageList }
+                    // An open below the fold shows the selection too.
+                    .onAppear { reader.scrollTo(model.destination) }
+                    .onChange(of: model.destination) { _, now in
+                        reader.scrollTo(now)
+                    }
             }
         }
         .frame(maxHeight: .infinity, alignment: .top)
@@ -49,6 +51,46 @@ struct SettingsSidebar: View {
         // edge and the shadow it does without (#2399's idiom).
         .overlay { shape.stroke(SettingsTheme.hairline.opacity(edge)) }
         .shadow(color: .black.opacity(0.10 * edge), radius: 10, y: 2)
+    }
+
+    /// One Tab stop wearing the platform's focus ring: Up and Down
+    /// open the page beside, without wrapping (#4152 ▸ 2b).
+    private var pageList: some View {
+        VStack(alignment: .leading, spacing: Self.rowSpacing) {
+            ForEach(groups, id: \.title) { group($0) }
+        }
+        .padding(.horizontal, 8)
+        // Room inside the focus ring above the first heading.
+        .padding(.top, 5)
+        .padding(.bottom, 10)
+        .focusable()
+        .focused($listFocused)
+        .onChange(of: listFocused) { _, now in
+            // A click takes no keyboard focus (#991).
+            let click = ClickBornFocus.isClickBorn(
+                focusMayBeADescendant: false
+            )
+            if now, click {
+                listFocused = false
+            }
+        }
+        .onMoveCommand(perform: step)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(L("sidebar.label", "Settings pages"))
+    }
+
+    private func step(_ direction: MoveCommandDirection) {
+        let order = groups.flatMap { $0.clusters.joined() }
+        guard let at = order.firstIndex(of: model.destination)
+        else { return }
+        let next: Int
+        switch direction {
+        case .up: next = at - 1
+        case .down: next = at + 1
+        default: return
+        }
+        guard order.indices.contains(next) else { return }
+        model.browse(to: order[next])
     }
 
     /// 1 where the card fallback draws, 0 on glass.
@@ -82,6 +124,7 @@ struct SettingsSidebar: View {
                         selected: model.destination == destination,
                         rail: rail
                     ) { model.navigate(to: destination) }
+                    .id(destination)
                 }
             }
         }
@@ -116,24 +159,25 @@ struct SettingsSidebar: View {
     }
 
     private func search(
+        inline: Bool = false,
         then close: @escaping (SettingsAnchor) -> Void
     ) -> some View {
         HeaderSearch(
-            expanded: rail ? .constant(true) : $searchExpanded,
             context: searchContext,
             value: { [weak model] key in model?.searchValue(for: key) },
             reveal: {
                 close($0)
                 model.nav.pendingReveal = $0
-            }
+            },
+            inline: inline,
+            onTab: inline ? nil : { listFocused = true }
         )
-        .environment(\.settingsWidth, .wide)
         // A navigation clears the query and shuts the panel.
         .id(model.destination)
     }
 
     /// The rail's search: a glyph, ⌘K included, whose popover holds
-    /// the field and its results.
+    /// the field and grows down to fit its results (#4152).
     private var railSearchButton: some View {
         Button {
             railSearch = true
@@ -152,9 +196,10 @@ struct SettingsSidebar: View {
         )
         .frame(maxWidth: .infinity)
         .popover(isPresented: $railSearch, arrowEdge: .trailing) {
-            search { _ in railSearch = false }
+            search(inline: true) { _ in railSearch = false }
                 .padding(10)
-                .frame(width: 420, height: 440, alignment: .top)
+                .frame(width: Self.railSearchWidth, alignment: .top)
+                .fixedSize(horizontal: false, vertical: true)
                 .searchPanelSpace()
                 .settingsPopoverChrome()
         }

@@ -6,16 +6,11 @@ import Testing
 /// Every `.sheet(` in the app's own chrome, and the two mechanics
 /// the idiom carries (#859).
 ///
-/// **This is the sheet half's register.** The panel half has one —
-/// `SettingsDetailPanelOffer.offering`, a data set consulted by the
-/// mount, the guards and the pill's offset alike. A sheet needs no
-/// *offer* set, because a panel is one shared surface deciding per
-/// destination while a sheet is per call site. What it does need is
-/// a census of those call sites: gui-conventions.md states both
-/// mechanics
-/// repo-wide, and before this suite they were guarded only for two
-/// hardcoded paths, so sheet #2 forgot both silently (architect
-/// review, 2026-08-17).
+/// **This is the sheet half's register.** A sheet is per call site,
+/// so what it needs is a census of those call sites:
+/// gui-conventions.md states both mechanics repo-wide, and before
+/// this suite they were guarded only for two hardcoded paths, so
+/// sheet #2 forgot both silently (architect review, 2026-08-17).
 ///
 /// The shape is the one `ActivationPolicySeamTests` and
 /// `SettingsRowShapeTests` already use — scan the trees, and let an

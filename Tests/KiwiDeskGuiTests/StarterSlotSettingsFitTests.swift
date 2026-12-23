@@ -5,15 +5,16 @@ import Testing
 @testable import KiwiDeskCore
 
 /// The starter Scrolling slot is sized so KiwiDesk's own Settings
-/// window, tiled right after onboarding, keeps its preview column
-/// (#1662). Derived from both constants and the tuned gaps, so
-/// retuning any of them re-asks the question.
-@Suite("Starter slot fits the Settings preview")
+/// window, tiled right after onboarding, keeps its sidebar rather
+/// than the rail (#1662, #4152 ▸ Ruling 6). Derived from both
+/// constants and the tuned gaps, so retuning any of them re-asks
+/// the question.
+@Suite("Starter slot fits the Settings sidebar")
 struct StarterSlotSettingsFitTests {
     /// Default point widths: the 13" MacBook Air — the narrowest
     /// the ruling covers — the 14" MacBook Pro, and a 1080p screen,
     /// the Widescreen class's floor.
-    @Test("a starter slot keeps the Settings preview docked")
+    @Test("a starter slot keeps the Settings sidebar")
     func slotFitsPreview() {
         for width: CGFloat in [1470, 1512, 1920] {
             let shape = ScreenClass.of(
@@ -30,7 +31,7 @@ struct StarterSlotSettingsFitTests {
                 horizontal: true
             )
             #expect(
-                slot >= SettingsWidthClass.panelBreakpoint,
+                slot >= SettingsShellWidth.railBreakpoint,
                 "\(width) pt (\(shape)): \(slot) pt"
             )
         }

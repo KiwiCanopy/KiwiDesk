@@ -12,29 +12,14 @@ extension KiwiShelfCard {
             guiManaged: model.guiManaged
         )
         let reason = gates.inertReason(for: .kiwishelf(.revealStyle))
-        SegmentedPicker(
-            L("kiwishelf.reveal_style.label", "Reveal"),
-            selection: shelf.revealStyle,
-            options: AppBarOptions.revealStyle.map { ($0.1, $0.0) },
-            help: L(
-                "kiwishelf.reveal_style.label.help",
-                "How a hidden bar appears: \u{201C}%1$@\u{201D} brings "
-                    + "the whole bar in from the screen edge; "
-                    + "\u{201C}%2$@\u{201D} grows it out of its mark, "
-                    + "and unfolds on a \u{201C}%5$@\u{201D} "
-                    + "background; \u{201C}%3$@\u{201D} "
-                    + "stretches it out of the mark along the edge, "
-                    + "then deepens it, or springs each box out of the "
-                    + "mark; \u{201C}%4$@\u{201D} fades it in where it "
-                    + "stands. A bar with no mark grows or unfolds "
-                    + "from the middle of the screen edge.",
-                L("kiwishelf.reveal_style.slide", "Slide"),
-                L("kiwishelf.reveal_style.grow", "Grow"),
-                L("kiwishelf.reveal_style.unfold", "Unfold"),
-                L("kiwishelf.reveal_style.fade", "Fade"),
-                L("app_bar.background_style.boxed", "Boxed")
-            )
-        )
+        // Four styles outgrow the label column's row in German, so
+        // the strip sits under its label, as the speed strip does
+        // (#4152 ▸ 2b, #3254).
+        SettingsRowShape(alwaysStacks: true) {
+            SettingsRowLabel(label: Self.revealLabel, help: Self.revealHelp)
+        } control: {
+            Self.revealStrip(selection: shelf.revealStyle)
+        }
         .modifier(GreyOut(active: reason != nil || animationsOff))
         .searchAnchored(SettingsCatalog.bars.kiwishelfRevealStyle)
         if reason == nil, gates.growPlaysAsUnfold {
@@ -154,5 +139,43 @@ extension KiwiShelfCard {
             let _ = assertionFailure("not a Durations row: \(key.id)")
             EmptyView()
         }
+    }
+
+    /// The strip at its natural width, each style its own label's.
+    static func revealStrip(
+        selection: Binding<KiwiShelf.RevealStyle>
+    ) -> some View {
+        SegmentedPicker(
+            spokenLabel: revealLabel,
+            reservesWeight: true,
+            selection: selection,
+            options: AppBarOptions.revealStyle.map { ($0.1, $0.0) }
+        )
+        .fixedSize()
+    }
+
+    static var revealLabel: String {
+        L("kiwishelf.reveal_style.label", "Reveal")
+    }
+
+    static var revealHelp: String {
+        L(
+            "kiwishelf.reveal_style.label.help",
+            "How a hidden bar appears: \u{201C}%1$@\u{201D} brings "
+                + "the whole bar in from the screen edge; "
+                + "\u{201C}%2$@\u{201D} grows it out of its mark, "
+                + "and unfolds on a \u{201C}%5$@\u{201D} "
+                + "background; \u{201C}%3$@\u{201D} "
+                + "stretches it out of the mark along the edge, "
+                + "then deepens it, or springs each box out of the "
+                + "mark; \u{201C}%4$@\u{201D} fades it in where it "
+                + "stands. A bar with no mark grows or unfolds "
+                + "from the middle of the screen edge.",
+            L("kiwishelf.reveal_style.slide", "Slide"),
+            L("kiwishelf.reveal_style.grow", "Grow"),
+            L("kiwishelf.reveal_style.unfold", "Unfold"),
+            L("kiwishelf.reveal_style.fade", "Fade"),
+            L("app_bar.background_style.boxed", "Boxed")
+        )
     }
 }

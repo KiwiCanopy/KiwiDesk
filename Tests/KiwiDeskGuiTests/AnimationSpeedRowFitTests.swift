@@ -21,27 +21,46 @@ struct AnimationSpeedRowFitTests {
         defer { LocalizationManager.shared.select("en") }
         let codes = LocaleCatalog.availableLocales() + ["en"]
         #expect(codes.count >= 11)
+        // The shipped column: Russian's strip needs 458 of the goal
+        // column's 452, which its page lane owes (#4152).
         let interior =
-            SettingsWidthClass.minimum - SettingsMetrics.paneInset * 2
+            SettingsShellWidth.narrowestColumn
+            - SettingsMetrics.paneInset * 2
             - SettingsMetrics.sectionPlateInset * 2
         for code in codes {
             LocalizationManager.shared.select(code)
             var pick: AnimationPacePreset? = .medium
-            let strip = SegmentedPicker(
-                spokenLabel: AnimationSpeedRow.label,
-                selection: Binding(get: { pick }, set: { pick = $0 }),
-                options: AnimationPacePreset.allCases.map {
-                    (AnimationSpeedRow.title(of: $0), Optional($0))
-                }
+            // The row's own strip, at the width it draws.
+            let strip = AnimationSpeedRow.strip(
+                spoken: nil,
+                selection: Binding(get: { pick }, set: { pick = $0 })
             )
-            let width = NSHostingView(rootView: strip.fixedSize())
-                .fittingSize.width
+            let width = NSHostingView(rootView: strip).fittingSize.width
             #expect(width > 200, "\(code) measured nothing")
             #expect(width <= interior, "\(code): \(width) in \(interior)")
         }
     }
 
-    @Test("the row stacks its strip at every band")
+    @Test("the Reveal strip fits the narrowest card in every catalog")
+    func revealFits() {
+        defer { LocalizationManager.shared.select("en") }
+        let interior =
+            SettingsShellWidth.narrowestColumn
+            - SettingsMetrics.paneInset * 2
+            - SettingsMetrics.sectionPlateInset * 2
+        for code in LocaleCatalog.availableLocales() + ["en"] {
+            LocalizationManager.shared.select(code)
+            var pick = KiwiShelf.RevealStyle.slide
+            let strip = KiwiShelfCard.revealStrip(
+                selection: Binding(get: { pick }, set: { pick = $0 })
+            )
+            let width = NSHostingView(rootView: strip).fittingSize.width
+            #expect(width > 150, "\(code) measured nothing")
+            #expect(width <= interior, "\(code): \(width) in \(interior)")
+        }
+    }
+
+    @Test("the row stacks its strip")
     func rowStacks() throws {
         let flat = { (path: String) in
             try SourceScan.strippedSource(
@@ -57,17 +76,33 @@ struct AnimationSpeedRowFitTests {
             row.contains(
                 "SettingsRowShape(alwaysStacks:true){"
                     + "SettingsRowLabel(label:Self.label,help:Self.help)"
-                    + "}control:{SegmentedPicker(spokenLabel:Self.label,"
+                    + "}control:{Self.strip(spoken:spoken,"
             )
         )
+        let reveal = try flat(
+            "Sources/KiwiDesk/Settings/Components/Bars/"
+                + "KiwiShelfCard+Reveal.swift"
+        )
+        #expect(
+            reveal.contains(
+                "SettingsRowShape(alwaysStacks:true){SettingsRowLabel("
+                    + "label:Self.revealLabel,help:Self.revealHelp)"
+                    + "}control:{Self.revealStrip("
+            )
+        )
+        // Each segment at its own label's width: an equal share fits
+        // the strip's sum and still cuts its longest label, which the
+        // width checks above cannot see.
+        for strip in [row, reveal] {
+            #expect(
+                strip.contains("SegmentedPicker(spokenLabel:")
+                    && strip.contains("reservesWeight:true,selection:")
+            )
+        }
         let shape = try flat(
             "Sources/KiwiDesk/Settings/Components/Common/"
                 + "SettingsRowShape.swift"
         )
-        #expect(
-            shape.contains(
-                "letstacked=width.stacksRows&&!staysInline||alwaysStacks"
-            )
-        )
+        #expect(shape.contains("letstacked=alwaysStacks"))
     }
 }

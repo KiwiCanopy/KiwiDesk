@@ -713,11 +713,11 @@ bite large test PRs:
   in the needle's own comment, and do not split it out.
 
   **In a NEGATIVE clause a value pin is fail-open, not a
-  tax.** `SettingsFloatingPanelTests` spelled a container's
-  whole padding chain to locate the row it then asserted was
-  unnamed; retuning any one of those paddings innocently stops
-  the needle matching, so the clause passes while the
-  regression it names lands. A negative clause therefore
+  tax.** The floating preview card's suite, deleted with the
+  card in #4152, spelled a container's whole padding chain to
+  locate the row it then asserted was unnamed; retuning any one of those
+  paddings innocently stopped the needle matching, so the clause
+  passed while the regression it named landed. A negative clause therefore
   locates its subject by something the subject cannot lose —
   a brace-balanced run, or a count over the file — never by a
   value that a later tuning is free to move.

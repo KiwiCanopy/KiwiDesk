@@ -131,9 +131,8 @@ struct SettingsLiveRowsTests {
             "SettingsModel+SaveAction.swift": [
                 "(isDirty||profileDirty||liveUnsaved)"
             ],
-            "SettingsDetailPanel.swift": [
-                "rows+=liveRows(for:model,leaving:diff.changedSettings)",
-                "rows(for:model).filter{$0.section==.draft}",
+            "SettingsDiffRowSource.swift": [
+                "rows+=liveRows(for:model,leaving:diff.changedSettings)"
             ],
         ]
         // A live write from outside reaches an open window that is

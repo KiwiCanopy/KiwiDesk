@@ -126,7 +126,7 @@ struct ShortcutsPanelScrollTests {
     /// whose intent for a mouse user is open (#3413 follow-up).
     @Test("no other view spells a hide as .hidden")
     func hiddenIsHeld() throws {
-        let allowed = ["SettingsDetailPanel.swift": 1]
+        let allowed: [String: Int] = [:]
         var found: [String: Int] = [:]
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources")

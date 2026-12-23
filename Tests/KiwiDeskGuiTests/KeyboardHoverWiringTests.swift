@@ -161,25 +161,7 @@ struct KeyboardHoverWiringTests {
         #expect(panel.contains("letshown=shownGroups(groups,"))
         #expect(panel.contains("groups.prefix(shown)"))
         #expect(panel.contains("viewportBottom.map{$0-top}"))
-        let detail = try Self.settingsSource("SettingsDetailPanel.swift")
-        #expect(
-            detail.contains(
-                ".environment(\\.panelViewportBottom,viewportBottom)"
-            )
-        )
-        // The producer, in the same coordinate space the consumer
-        // reads: a dropped measure leaves the value nil and the
-        // reading falls back to the block's height, green.
-        #expect(
-            detail.contains(
-                ".onGeometryChange(for:CGFloat.self){"
-                    + "$0.frame(in:.global).maxY}action:{"
-                    + "viewportBottom=$0}"
-            )
-        )
         #expect(panel.contains("geometry.frame(in:.global).minY"))
-        // The overlay draws above the diff list it may reach.
-        #expect(detail.contains("preview.zIndex(1)"))
         // Silent: the tally speaks, and the overlay is no
         // longer inside the slot's `children: .ignore`.
         #expect(

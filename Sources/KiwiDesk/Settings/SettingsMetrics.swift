@@ -1,5 +1,16 @@
 import SwiftUI
 
+/// The window's three buttons as AppKit draws them for the Settings
+/// window's style (macOS 27, `SettingsWindowButtonsTests`), from the
+/// window's top-leading corner: what the sidebar and Simple's title
+/// row clear (#4152).
+enum SettingsWindowButtons {
+    static let inset = CGPoint(x: 19, y: 19)
+    static let extent = CGSize(width: 60, height: 14)
+    static var trailing: CGFloat { inset.x + extent.width }
+    static var bottom: CGFloat { inset.y + extent.height }
+}
+
 /// Shared layout metrics and column width budgets for the Settings window.
 enum SettingsMetrics {
     /// Shared leading label column for sliders, pickers, and dropdowns
@@ -28,12 +39,6 @@ enum SettingsMetrics {
     /// pill's height (content-sized; 44 pt is its height as drawn
     /// on device, 2026-10-27) and a row gap.
     static let savePillClearance: CGFloat = savePillLift + 44 + paneInset
-
-    /// A page's bottom inset: the pill's room while it floats over
-    /// the pane, the plain gutter while it docks below it.
-    static func pageBottom(_ width: SettingsWidthClass) -> CGFloat {
-        width.docksSavePill ? paneInset : savePillClearance
-    }
 
     /// Inset between the pane's content and its arrival focus
     /// ring (#996). The ring is the platform's and is drawn at

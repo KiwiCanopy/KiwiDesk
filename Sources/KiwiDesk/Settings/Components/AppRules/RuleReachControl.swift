@@ -18,16 +18,23 @@ struct RuleReachControl: View {
     let reading: RuleReachReading
     /// The row's value in words, for the popover's top line.
     let value: String
+    /// The small profile button (#4152 ▸ lane 5, the gesture list):
+    /// an icon, filled while the row is not in every profile, its
+    /// words in the hover and the spoken value alone.
+    var compact = false
     @State private var request: RuleReachRequest?
 
     var body: some View {
-        let warning = RuleReachWords.differing(reading)
         Button {
             request = RuleReachRequest(id: app)
         } label: {
             HStack(spacing: 4) {
-                AppRuleMenuLabel(text: RuleReachWords.label(reading))
-                if warning != nil {
+                if compact {
+                    Image(systemName: Self.icon(everywhere: reading.shared))
+                } else {
+                    AppRuleMenuLabel(text: RuleReachWords.label(reading))
+                }
+                if RuleReachWords.differing(reading) != nil {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.caption)
                         .foregroundStyle(SettingsTheme.warningInk)
@@ -37,7 +44,10 @@ struct RuleReachControl: View {
         .buttonStyle(.borderless)
         .menuTriggerHover()
         .foregroundStyle(RuleReachWords.ink(reading))
-        .frame(minWidth: SettingsMetrics.ruleReachColumn, alignment: .leading)
+        .frame(
+            minWidth: compact ? nil : SettingsMetrics.ruleReachColumn,
+            alignment: .leading
+        )
         .help(RuleReachWords.spoken(reading))
         .accessibilityLabel(L("app_rules.reach", "Applies to"))
         .accessibilityValue(RuleReachWords.spoken(reading))
@@ -51,6 +61,14 @@ struct RuleReachControl: View {
             )
             .settingsPopoverChrome()
         }
+    }
+}
+
+extension RuleReachControl {
+    /// The profile button's icon: filled while the row is not in
+    /// every profile, so the state never rides colour alone.
+    static func icon(everywhere: Bool) -> String {
+        everywhere ? "person.2" : "person.2.fill"
     }
 }
 

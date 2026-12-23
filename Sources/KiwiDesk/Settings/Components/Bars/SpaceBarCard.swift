@@ -19,7 +19,7 @@ struct SpaceBarCard: View {
             SettingsCatalog.bars.spaceBarCard,
             caption: cardCaption
         ) {
-            // Preview strip renders in BarsPanelPreview (#678).
+            // The bar preview is unmounted until #4152's Bars lane.
             rows(BarsRowOrder.spaceBar)
             tuningDisclosure
         }

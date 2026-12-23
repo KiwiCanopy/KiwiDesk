@@ -3,10 +3,8 @@ import SwiftUI
 
 /// A titled action row: a title, an optional `?` and caption on
 /// the left, its buttons trailing — the AI page's cards and
-/// General ▸ Files & Reset (owner rulings 2026-10-17, #2439). Below
-/// `stacksRows` the buttons go under a caption; a row with none
-/// stays one line at every band (#3178). Each button names itself
-/// for VoiceOver (#812).
+/// General ▸ Files & Reset (owner rulings 2026-10-17, #2439). Each
+/// button names itself for VoiceOver (#812).
 struct SettingsActionRow<Action: View>: View {
     let title: String
     let caption: String?
@@ -20,10 +18,7 @@ struct SettingsActionRow<Action: View>: View {
     @ViewBuilder let button: Action
 
     var body: some View {
-        SettingsRowShape(
-            controlTrails: true,
-            staysInline: caption == nil
-        ) {
+        SettingsRowShape(controlTrails: true) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
                     // Drawn, not spoken: the button names itself.

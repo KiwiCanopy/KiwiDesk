@@ -12,7 +12,6 @@ struct GestureAxisRow: View {
     let key: GestureKey
     let axis: GestureAxis
     let catalog: SequenceActionCatalog
-    let nameWidth: CGFloat
     @Binding var open: Bool
 
     @State private var picking: SequencePickRequest?
@@ -30,19 +29,22 @@ struct GestureAxisRow: View {
         GestureListEdits.family(of: action, on: axis)
     }
 
+    /// Two lines, as the gesture row (#4152 ▸ 2b): the axis, then
+    /// its action under the name.
     var body: some View {
-        HStack(spacing: GestureListRow.columnGap) {
-            disclosure
-            Image(systemName: GestureListWords.axis(symbol: axis))
-                .foregroundStyle(SettingsTheme.ink2)
-                .frame(width: GestureIcon.width)
-                .accessibilityHidden(true)
-            Text(GestureListWords.axis(axis))
-                .frame(width: nameWidth, alignment: .leading)
-            menu
-            Spacer(minLength: 0)
-            KeyRecorderField.footprint
-            AppRuleDeleteButton.slot
+        VStack(alignment: .leading, spacing: GestureListRow.lineGap) {
+            HStack(spacing: GestureListRow.columnGap) {
+                disclosure
+                Image(systemName: GestureListWords.axis(symbol: axis))
+                    .foregroundStyle(SettingsTheme.ink2)
+                    .frame(width: GestureIcon.width)
+                    .accessibilityHidden(true)
+                Text(GestureListWords.axis(axis))
+                Spacer(minLength: 0)
+                KeyRecorderField.footprint
+                AppRuleDeleteButton.slot
+            }
+            menu.padding(.leading, GestureListRow.textIndent)
         }
     }
 

@@ -104,7 +104,7 @@ struct SharedLookSeamTests {
         )
         #expect(reload.contains("resetLookReach()"))
         let panel = try squashed(
-            "KiwiDesk/Settings/SettingsDetailPanel.swift"
+            "KiwiDesk/Settings/SettingsDiffRowSource.swift"
         )
         #expect(panel.contains("rows+=model.lookReachDiffRows()"))
     }

@@ -56,7 +56,8 @@ final class SettingsModel: ObservableObject {
     /// The `didSet` is the one place the input source is
     /// recorded (#991): every navigation path already passes
     /// through this property, and the read is only valid while
-    /// the event that caused it is still being dispatched.
+    /// the event that caused it is still being dispatched. A
+    /// caller may only clear the flag after it, never set it.
     @Published var destination: SettingsDestination = .spaces {
         didSet {
             nav.navigationMovesFocus = SettingsInputSource.movesFocus

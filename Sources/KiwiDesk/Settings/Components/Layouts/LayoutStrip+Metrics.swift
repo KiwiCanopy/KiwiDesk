@@ -3,8 +3,8 @@ import SwiftUI
 
 /// The strip's sizes and run (#2901).
 extension LayoutStrip {
-    /// The thumbnail's width: six tiles fit the pane at
-    /// `SettingsTheme.contentMaxWidth` (`LayoutStripTests`).
+    /// The thumbnail's width, below `SchematicScale.tile`; the run
+    /// scrolls where the pane is narrower (`LayoutStripTests`).
     nonisolated static let schematicWidth: CGFloat = 112
     /// Around the thumbnail inside its plate, and around the tile's
     /// content inside its chrome.

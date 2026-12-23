@@ -16,7 +16,6 @@ struct AppRuleFloatRow: View {
     let onDelete: (RuleRemoval) -> Void
     /// Target for restoring keyboard focus after deletion (#816).
     @FocusState.Binding var returningRow: String?
-    @Environment(\.settingsWidth) private var width
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -72,13 +71,10 @@ struct AppRuleFloatRow: View {
     }
 
     /// The pattern editor hangs under the VALUE it qualifies, not
-    /// the whole row; stacked, where no column places the value,
-    /// under the app name.
+    /// the whole row.
     private var editorInset: CGFloat {
-        width.stacksRows
-            ? SettingsMetrics.appRuleIdentityInset
-            : SettingsMetrics.appRuleIdentityColumn
-                + SettingsMetrics.appRuleColumnSpacing
+        SettingsMetrics.appRuleIdentityColumn
+            + SettingsMetrics.appRuleColumnSpacing
     }
 
     /// Two scopes and no "tiles" value: a row in this list floats,

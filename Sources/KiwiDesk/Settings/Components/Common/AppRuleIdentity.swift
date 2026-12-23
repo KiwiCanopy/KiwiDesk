@@ -10,7 +10,6 @@ struct AppRuleIdentity: View {
     /// the bundle lookup does. An empty `app` holds a blank icon
     /// slot and needs `name`.
     var name: String?
-    @Environment(\.settingsWidth) private var width
 
     var body: some View {
         let shown =
@@ -23,11 +22,9 @@ struct AppRuleIdentity: View {
             Text(shown)
                 .fontWeight(.medium)
                 .lineLimit(1)
-                // A column wide, so both lists' values line up;
-                // below the row breakpoint the name hugs instead.
+                // A column wide, so both lists' values line up.
                 .frame(
-                    width: width.stacksRows
-                        ? nil : SettingsMetrics.appRuleNameColumn,
+                    width: SettingsMetrics.appRuleNameColumn,
                     alignment: .leading
                 )
                 // The column truncates a long name.

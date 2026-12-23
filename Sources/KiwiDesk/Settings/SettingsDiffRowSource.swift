@@ -1,0 +1,71 @@
+import KiwiDeskCore
+import SwiftUI
+
+/// Builds display rows for uncommitted draft changes.
+@MainActor
+enum SettingsDiffRowSource {
+    static func rows(
+        for model: SettingsModel
+    ) -> [SettingsDiffRow] {
+        let diff = model.draftDiff
+        var rows: [SettingsDiffRow] = []
+        // One control's edges are one row while they agree (#2450),
+        // never over an edge the live rows narrate.
+        let liveApart = Set(liveKeys(for: model))
+            .subtracting(diff.changedSettings)
+        for key in SettingKey.summarized(
+            diff.changedSettings,
+            in: model.config,
+            apart: liveApart
+        ) {
+            // A key's own readout rows revert through its writer
+            // (#792) unless the producer stated a way of their own
+            // (#2412); every other row states its own way back.
+            rows += SettingsValueReadout.rows(
+                for: key,
+                old: model.diffBaseline,
+                new: model.config,
+                screenOrder: model.screenOrder,
+                baseScreenOrder: model.baseScreenOrder,
+                lineupRenames: model.lineupRenames
+            ).map {
+                var row = $0
+                row.revert =
+                    row.revert == .unstated
+                    ? .census : model.ownedRevert(row.revert)
+                return row
+            }
+        }
+        rows = SettingsDiffRowFold.folded(
+            rows,
+            reach: model.reachDiffRows()
+        )
+        rows += model.lookReachDiffRows()
+        if diff.luaChanged {
+            var lua = SettingsDiffRow.note(
+                .general(.advancedEditLua),
+                label: "init.lua",
+                note: L("diff.note.edited", "Edited")
+            )
+            lua.revert = .lua
+            rows.append(lua)
+        }
+        for orphan in diff.unattributed {
+            rows.append(
+                SettingsDiffRow.note(
+                    .general(.advancedEditLua),
+                    instance: orphan,
+                    label: orphan,
+                    note: L("diff.note.edited", "Edited")
+                )
+            )
+        }
+        // Drift the header claims but no config leaf carries
+        // (#1197) — ONE list, so the footer's N is still the
+        // count of the list it opens.
+        rows += driftRows(for: model)
+        rows += screenNumberRows(for: model)
+        rows += liveRows(for: model, leaving: diff.changedSettings)
+        return lookFolded(rows, for: model)
+    }
+}

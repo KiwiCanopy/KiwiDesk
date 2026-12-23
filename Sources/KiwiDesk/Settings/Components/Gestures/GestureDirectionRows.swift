@@ -16,8 +16,6 @@ struct GestureDirectionRows: View {
     @ObservedObject var model: SettingsModel
     let key: GestureKey
     let catalog: SequenceActionCatalog
-    /// The row's gesture pop-up width.
-    let nameWidth: CGFloat
     /// The axes whose directions show.
     @State private var openAxes: Set<GestureAxis> = []
 
@@ -65,7 +63,6 @@ struct GestureDirectionRows: View {
                             key: key,
                             axis: axis,
                             catalog: catalog,
-                            nameWidth: nameWidth,
                             open: openBinding(axis)
                         )
                         if openAxes.contains(axis) {
@@ -89,8 +86,7 @@ struct GestureDirectionRows: View {
                 model: model,
                 key: key,
                 direction: direction,
-                catalog: catalog,
-                nameWidth: nameWidth
+                catalog: catalog
             )
         }
     }
@@ -104,7 +100,6 @@ struct GestureDirectionRow: View {
     let key: GestureKey
     let direction: GestureDirection
     let catalog: SequenceActionCatalog
-    let nameWidth: CGFloat
 
     @State var picking: SequencePickRequest?
     @State var choosingApp = false
@@ -120,18 +115,25 @@ struct GestureDirectionRow: View {
         )
     }
 
+    /// Two lines, as the gesture row (#4152 ▸ 2b): the direction,
+    /// then its action under the name.
     var body: some View {
-        HStack(spacing: GestureListRow.columnGap) {
-            GlyphImage(GestureListWords.direction(symbol: direction))
-                .foregroundStyle(SettingsTheme.ink2)
-                .frame(width: GestureIcon.width)
-                .accessibilityHidden(true)
-            Text(GestureListWords.direction(direction))
-                .frame(width: nameWidth, alignment: .leading)
+        VStack(alignment: .leading, spacing: GestureListRow.lineGap) {
+            HStack(spacing: GestureListRow.columnGap) {
+                GlyphImage(GestureListWords.direction(symbol: direction))
+                    .foregroundStyle(SettingsTheme.ink2)
+                    .frame(width: GestureIcon.width)
+                    .accessibilityHidden(true)
+                Text(GestureListWords.direction(direction))
+                Spacer(minLength: 0)
+                heldKeys
+                AppRuleDeleteButton.slot
+            }
             actionContainer
-            Spacer(minLength: 0)
-            heldKeys
-            AppRuleDeleteButton.slot
+                .padding(
+                    .leading,
+                    GestureIcon.width + GestureListRow.columnGap
+                )
         }
     }
 
