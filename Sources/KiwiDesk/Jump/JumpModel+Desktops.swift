@@ -132,7 +132,6 @@ extension JumpModel {
     }
 
     private func answer(_ outcome: DesktopsOutcome) {
-        defer { payOwedRead() }
         switch outcome {
         case .moved:
             // First, so what is spoken is what stays selected.
@@ -154,6 +153,7 @@ extension JumpModel {
         }
     }
 
+    /// A carry ends in `.moved` alone: a drop reads the desk itself.
     private func payOwedRead() {
         guard let side = desktops, side.owesRead, !side.state.isCarrying
         else { return }

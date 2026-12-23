@@ -53,6 +53,19 @@ struct JumpActRereadTests {
         #expect(model.list.results.map(\.entry.app) == ["Notes", "Notes"])
     }
 
+    @Test("a landing on Desktops reads that side again")
+    func sameSide() {
+        let box = Box()
+        let model = model(box)
+        model.setScope(.desktops)
+        model.handle(.openSpace, repeated: false)
+        model.handle(.act(.close), repeated: false)
+        let before = box.reads
+        box.gone = true
+        model.settleActs()
+        #expect(box.reads == before + 1)
+    }
+
     @Test("a landing under a carry is read once the carry ends")
     func underACarry() {
         let box = Box()

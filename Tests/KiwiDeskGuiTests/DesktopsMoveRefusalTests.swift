@@ -147,6 +147,28 @@ struct DesktopsMoveRefusalTests {
         #expect(perform(swap, on: core).footer == "Yours is full screen")
     }
 
+    @Test("Move here names full screen before the Desktop")
+    func moveHereNamesFullScreenFirst() {
+        let core = makeCore()
+        let other = WindowID(2)
+        core.state.apply(
+            .windowCreated(
+                ManagedWindow(id: other, pid: 900_401, appName: "Other")
+            )
+        )
+        core.windowIsOnShownDesktop = { $0 != other }
+        let here = DesktopsAction.moveWindowHere(other)
+        #expect(
+            perform(here, on: core).footer
+                == "Windows on another Desktop can’t be moved here"
+        )
+        core.state.apply(.windowFullscreenChanged(other, isFullscreen: true))
+        #expect(
+            perform(here, on: core).footer
+                == JumpRowText.refusal(JumpMoveBlock.fullScreen)
+        )
+    }
+
     @Test("a pocketed window")
     func pocketed() {
         let core = makeCore()
