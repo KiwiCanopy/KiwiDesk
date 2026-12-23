@@ -61,7 +61,8 @@ struct GestureLongSwipesRow: View {
                 reading: reading,
                 value: ScrollGestureWords.value(
                     field.value(in: model.config.scrollGesture)
-                )
+                ),
+                compact: true
             )
         }
     }

@@ -27,14 +27,7 @@ struct AnimationSpeedRow: View {
             SettingsRowShape(alwaysStacks: true) {
                 SettingsRowLabel(label: Self.label, help: Self.help)
             } control: {
-                SegmentedPicker(
-                    spokenLabel: Self.label,
-                    spokenValue: spoken,
-                    selection: selection,
-                    options: AnimationPacePreset.allCases.map {
-                        (Self.title(of: $0), Optional($0))
-                    }
-                )
+                Self.strip(spoken: spoken, selection: selection)
             }
             .disabled(systemReduced || !model.guiManaged)
             .searchAnchored(SettingsCatalog.colors.animationSpeed)
@@ -53,6 +46,25 @@ struct AnimationSpeedRow: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+
+    /// The strip at its natural width, each segment its own label's
+    /// (#2246's line): an equal share of a narrow column cut the
+    /// longest speed (#4152 ▸ 2b, ui-designer).
+    static func strip(
+        spoken: String?,
+        selection: Binding<AnimationPacePreset?>
+    ) -> some View {
+        SegmentedPicker(
+            spokenLabel: label,
+            spokenValue: spoken,
+            reservesWeight: true,
+            selection: selection,
+            options: AnimationPacePreset.allCases.map {
+                (title(of: $0), Optional($0))
+            }
+        )
+        .fixedSize()
     }
 
     /// The segment the lengths read as; macOS Reduce Motion shows

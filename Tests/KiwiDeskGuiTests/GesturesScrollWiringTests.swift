@@ -108,7 +108,7 @@ struct GesturesScrollWiringTests {
             "HStack(spacing:Self.rowGap){HStack(spacing:Self.columnGap){",
             "disclosureSlotGestureIcon(input:key.input)",
             "gesturePicker}",
-            "Spacer(minLength:Self.rowGap)",
+            "Spacer(minLength:Self.rowGap)reachColumn",
             "GestureChordRecorder(",
         ]
         #expect(list.contains(listRow.joined()))
@@ -118,7 +118,6 @@ struct GesturesScrollWiringTests {
             list.contains(
                 "gestureLineactionContainer"
                     + ".padding(.leading,Self.textIndent)"
-                    + "reachColumn.padding(.leading,Self.textIndent)}"
             )
         )
         // The recorder, then the trash, and nothing after them.

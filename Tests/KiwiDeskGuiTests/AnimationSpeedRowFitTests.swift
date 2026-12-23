@@ -21,6 +21,8 @@ struct AnimationSpeedRowFitTests {
         defer { LocalizationManager.shared.select("en") }
         let codes = LocaleCatalog.availableLocales() + ["en"]
         #expect(codes.count >= 11)
+        // The shipped column: Russian's strip needs 458 of the goal
+        // column's 452, which its page lane owes (#4152).
         let interior =
             SettingsShellWidth.narrowestColumn
             - SettingsMetrics.paneInset * 2
@@ -28,15 +30,12 @@ struct AnimationSpeedRowFitTests {
         for code in codes {
             LocalizationManager.shared.select(code)
             var pick: AnimationPacePreset? = .medium
-            let strip = SegmentedPicker(
-                spokenLabel: AnimationSpeedRow.label,
-                selection: Binding(get: { pick }, set: { pick = $0 }),
-                options: AnimationPacePreset.allCases.map {
-                    (AnimationSpeedRow.title(of: $0), Optional($0))
-                }
+            // The row's own strip, at the width it draws.
+            let strip = AnimationSpeedRow.strip(
+                spoken: nil,
+                selection: Binding(get: { pick }, set: { pick = $0 })
             )
-            let width = NSHostingView(rootView: strip.fixedSize())
-                .fittingSize.width
+            let width = NSHostingView(rootView: strip).fittingSize.width
             #expect(width > 200, "\(code) measured nothing")
             #expect(width <= interior, "\(code): \(width) in \(interior)")
         }
@@ -58,7 +57,7 @@ struct AnimationSpeedRowFitTests {
             row.contains(
                 "SettingsRowShape(alwaysStacks:true){"
                     + "SettingsRowLabel(label:Self.label,help:Self.help)"
-                    + "}control:{SegmentedPicker(spokenLabel:Self.label,"
+                    + "}control:{Self.strip(spoken:spoken,"
             )
         )
         let shape = try flat(

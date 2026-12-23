@@ -14,6 +14,9 @@ extension KiwiShelfCard {
         let reason = gates.inertReason(for: .kiwishelf(.revealStyle))
         SegmentedPicker(
             L("kiwishelf.reveal_style.label", "Reveal"),
+            // Each style at its own width: an equal share cut the
+            // longest in German (#4152 ▸ 2b).
+            reservesWeight: true,
             selection: shelf.revealStyle,
             options: AppBarOptions.revealStyle.map { ($0.1, $0.0) },
             help: L(

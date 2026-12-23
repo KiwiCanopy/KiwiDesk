@@ -57,9 +57,6 @@ struct GestureListRow: View {
                 // The action under the gesture, whole at every width
                 // (#4152 ▸ 2b, ui-designer).
                 actionContainer.padding(.leading, Self.textIndent)
-                // "Applies to" on a line of its own, drawn only where
-                // the profiles offer it (#3225, ui-designer).
-                reachColumn.padding(.leading, Self.textIndent)
             }
             if hint != nil || !keyCaptions.isEmpty {
                 // What the row is, then what the last press left.
@@ -110,6 +107,7 @@ struct GestureListRow: View {
                 gesturePicker
             }
             Spacer(minLength: Self.rowGap)
+            reachColumn
             GestureChordRecorder(
                 name: recorderName,
                 chord: key.chord,

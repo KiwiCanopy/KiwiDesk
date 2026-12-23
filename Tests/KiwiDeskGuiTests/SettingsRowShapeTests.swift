@@ -135,6 +135,8 @@ struct SettingsRowShapeTests {
         )
         #expect(source.occurrences(of: "AnyLayout(") == 2)
         #expect(source.occurrences(of: "controlTrails") == 3)
+        // Every label it lays out may wrap (#4152 ▸ 2b).
+        #expect(source.contains(".environment(\\.rowLabelWraps,true)"))
         #expect(
             source.contains(
                 ".frame(maxWidth:controlTrails?.infinity:nil,"

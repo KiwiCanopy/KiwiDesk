@@ -5,63 +5,29 @@ import Testing
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// A gesture row's "Applies to" (#3225) stands on a line of its own
-/// under the action at the narrowest page column (#4152 ▸ 2b,
-/// ui-designer): every face it can wear for 12-character profile
-/// names, its ⚠ included, fits that line under a legacy scroller in
-/// every catalog, and a two-profile card still fits the column. A
-/// longer profile name may truncate; its whole text rides the hover
-/// and the spoken value.
+/// With two profiles every Mouse & Trackpad row draws its "Applies
+/// to" (#3225) as the small profile button (#4152 ▸ lane 5, the
+/// gesture list), so both whole cards, setting rows included, fit
+/// the narrowest page column under a legacy scroller in every
+/// catalog, and end at one edge.
 ///
-/// Main-actor spend: one hosted label per face and two hosted
-/// gesture lists per catalog.
-@Suite("Gesture rows place Applies to (#4152)", .serialized)
+/// Main-actor spend: two cards hosted in a window per catalog.
+@Suite("Gesture cards fit with Applies to (#4152)", .serialized)
 @MainActor
 struct GestureRowReachFitTests {
-    private static var interior: CGFloat {
-        SettingsShellWidth.narrowestColumn
+    /// The card's outer width at the narrowest column.
+    private static var column: CGFloat {
+        SettingsShellWidth.goalColumn
             - LegacyScrollerGutter.width
             - SettingsMetrics.paneInset * 2
-            - SettingsMetrics.sectionPlateInset * 2
-    }
-
-    /// The reach line, at the row's text indent.
-    private static var reachLine: CGFloat {
-        interior - GestureListRow.textIndent
     }
 
     private static var codes: [String] {
         LocaleCatalog.availableLocales() + ["en"]
     }
 
-    private static let names = [
-        "Workstation1", "Laptop-Home1", "Studio-Desk1",
-    ]
-
-    @Test("every face of Applies to fits its line in every catalog")
-    func facesFit() {
-        defer { LocalizationManager.shared.select("en") }
-        for code in Self.codes {
-            LocalizationManager.shared.select(code)
-            let faces = [
-                RuleReachWords.allProfiles,
-                L("app_rules.reach.only", "%1$@ only", Self.names[0]),
-                RuleReachWords.group(Array(Self.names.prefix(2))),
-                RuleReachWords.group(Self.names),
-            ]
-            for face in faces {
-                let width = Self.faceWidth(face)
-                #expect(width > 20, "\(code) “\(face)” measured nothing")
-                #expect(
-                    width <= Self.reachLine,
-                    "\(code) “\(face)”: \(width) in \(Self.reachLine)"
-                )
-            }
-        }
-    }
-
-    @Test("a card with Applies to fits the column in every catalog")
-    func cardFits() throws {
+    @Test("both cards fit the column with two profiles")
+    func cardsFit() async throws {
         defer { LocalizationManager.shared.select("en") }
         let model = try Self.twoProfileModel()
         #expect(model.offersReachColumn, "the fixture offers no reach")
@@ -70,26 +36,60 @@ struct GestureRowReachFitTests {
         )
         for code in Self.codes {
             LocalizationManager.shared.select(code)
+            var widths: [CGFloat] = []
             for device in [GestureInput.Device.mouse, .trackpad] {
-                let width = Self.listWidth(model, device, catalog)
+                let width = await Self.cardWidth(model, device, catalog)
                 #expect(width > 200, "\(code) \(device) measured nothing")
                 #expect(
-                    width <= Self.interior,
-                    "\(code) \(device): \(width) in \(Self.interior)"
+                    width <= Self.column,
+                    "\(code) \(device): \(width) in \(Self.column)"
                 )
+                widths.append(width)
             }
+            #expect(
+                Set(widths).count == 1,
+                "\(code): the cards end at \(widths)"
+            )
         }
     }
 
-    /// The control's label as it draws it, the ⚠ beside it.
-    private static func faceWidth(_ face: String) -> CGFloat {
-        let label = HStack(spacing: 4) {
-            AppRuleMenuLabel(text: face)
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.caption)
+    @Test("the button is filled while a row is not in every profile")
+    func iconCarriesTheState() {
+        let every = RuleReachControl.icon(everywhere: true)
+        let some = RuleReachControl.icon(everywhere: false)
+        #expect(every != some)
+        #expect(some.hasSuffix(".fill") && !every.hasSuffix(".fill"))
+    }
+
+    /// The card as the page lays it out: in a window, so its rows
+    /// seed on appear.
+    private static func cardWidth(
+        _ model: SettingsModel,
+        _ device: GestureInput.Device,
+        _ catalog: SequenceActionCatalog
+    ) async -> CGFloat {
+        let children = SettingsCatalog.shortcuts.gestures.children
+        let card = GestureListCard(
+            model: model,
+            device: device,
+            control: device == .mouse
+                ? children.naturalMouse : children.naturalTrackpad,
+            catalog: catalog
+        )
+        .environmentObject(RecorderCoordinator())
+        .environmentObject(LocalizationManager.shared)
+        let host = NSHostingController(rootView: card)
+        let window = NSWindow(contentViewController: host)
+        window.setContentSize(NSSize(width: column, height: 3000))
+        defer { window.orderOut(nil) }
+        var turns = 0
+        _ = await pollUntil(every: .milliseconds(50)) {
+            turns += 1
+            return turns > 4
         }
-        return NSHostingView(rootView: label.fixedSize())
-            .fittingSize.width
+        return host.sizeThatFits(
+            in: CGSize(width: column, height: 4000)
+        ).width
     }
 
     /// Two stored profiles, so every bound row offers its reach.
@@ -98,8 +98,8 @@ struct GestureRowReachFitTests {
         var config = GuiConfig()
         config.spaces = [SpaceID("1")]
         try core.guiConfigStore.save(config)
-        try core.profiles.save(profile(names[0]))
-        try core.profiles.write(profile(names[1]))
+        try core.profiles.save(profile("Workstation1"))
+        try core.profiles.write(profile("Laptop-Home1"))
         let model = makeTestModel(core: core)
         model.reload()
         return model
@@ -113,36 +113,5 @@ struct GestureRowReachFitTests {
             spaceModes: [:],
             settings: TilingSettings()
         )
-    }
-
-    private static func listWidth(
-        _ model: SettingsModel,
-        _ device: GestureInput.Device,
-        _ catalog: SequenceActionCatalog
-    ) -> CGFloat {
-        let entries = GestureListEdits.rows(
-            in: model.gestureLayerMap,
-            on: device,
-            scope: model.gestureScope
-        ).map { GestureListEntry($0) }
-        let offered = GestureListEdits.inputs(on: device)
-        let list = VStack(alignment: .leading, spacing: 10) {
-            ForEach(entries) { entry in
-                GestureListRow(
-                    model: model,
-                    entry: .constant(entry),
-                    others: [],
-                    offered: offered,
-                    catalog: catalog,
-                    open: .constant(Set(entries.map(\.id))),
-                    onUnbound: {},
-                    onRemove: {}
-                )
-            }
-        }
-        let hosted = list.environmentObject(RecorderCoordinator())
-        return NSHostingController(rootView: hosted)
-            .sizeThatFits(in: CGSize(width: interior, height: 4000))
-            .width
     }
 }
