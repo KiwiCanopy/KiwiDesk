@@ -58,6 +58,49 @@ struct SettingsShellLayersTests {
             #expect(!source.contains("showsSimple"), "\(file)")
             #expect(!source.contains("settingsRoot"), "\(file)")
         }
+        // Each is handed its own root, and only Advanced's is inset.
+        #expect(
+            try squashed("SettingsView.swift").contains(
+                "ifmodel.showsSimple{"
+                    + "SettingsHeaderBar(model:model,root:.simple)}else{"
+                    + "SettingsHeaderBar(model:model,root:.advanced)"
+                    + ".padding(.leading,span)}"
+            )
+        )
+    }
+
+    /// The switch is drawn over the title rows, so a row without its
+    /// room runs its title under it.
+    @Test("every title row leaves the switch its room")
+    func rowsLeaveTheSwitchRoom() throws {
+        let page = try squashed("SettingsHeaderBar+Fit.swift")
+        // `inline`, which also draws the chip, and `stacked`.
+        #expect(page.contains(".fixedSize()}switchRoom}"))
+        #expect(page.contains("Spacer(minLength:12)switchRoom}"))
+        #expect(
+            try squashed("SettingsHeaderBar+Simple.swift").contains(
+                "Spacer(minLength:12)SettingsRootSwitch.Room(model:model)}"
+            )
+        )
+        // Drawn at the rows' own trailing gutter, or it misses the room.
+        #expect(
+            try squashed("SettingsShellHeader.swift").contains(
+                "SettingsRootSwitch(model:model)"
+                    + ".padding(.top,SettingsHeaderBar.topInset)"
+                    + ".padding(.trailing,SettingsHeaderBar.gutter)"
+            )
+        )
+    }
+
+    /// The header's ground runs the window's width under the sidebar.
+    @Test("the sidebar brings the page's ground over the header's")
+    func sidebarCoversTheHeaderGround() throws {
+        #expect(
+            try squashed("SettingsView.swift").contains(
+                ".background(SettingsTheme.page).zIndex(1)"
+                    + ".transition(sidebarTransition)"
+            )
+        )
     }
 
     /// The shell insets Advanced by the span the column is measured

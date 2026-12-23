@@ -145,28 +145,37 @@ extension KeyboardActionParityTests {
             squashedShell(shell).contains(raise),
             "the arrival raise left structuredShell entirely"
         )
-        // The title blocks' closure and the pages': the switch swaps
-        // a branch in each (#4152 ▸ Ruling 7).
-        for zone in [
-            "chrome(inset: model.showsSimple ? 0 : span) {",
-            "content: {",
-        ] {
-            let branches = try #require(
-                SourceScan.declarationBody(after: zone, in: shell),
-                "`\(zone) … }` is gone from structuredShell"
+        // Any deeper brace is a closure or a branch the switch swaps:
+        // the sidebar, the title blocks, the pages (#4152 ▸ Ruling 7).
+        #expect(
+            try depth(of: ".onChange(of: model.destination)", in: shell)
+                == depth(of: "return ZStack(", in: shell),
+            Comment(
+                rawValue:
+                    "the arrival raise is INSIDE a closure of "
+                    + "structuredShell — hung on a branch the switch "
+                    + "swaps, it fires from the subtree being torn "
+                    + "down and states nothing. It belongs on the "
+                    + "shell's own chain, which outlives them (#996)"
             )
-            #expect(
-                !squashedShell(branches).contains(raise),
-                Comment(
-                    rawValue:
-                        "the arrival raise is INSIDE `\(zone) … }` — "
-                        + "it is hung on one of the two branches the "
-                        + "switch swaps, so it fires from the subtree "
-                        + "being torn down and states nothing. It "
-                        + "belongs on the chain outside that closure, "
-                        + "which outlives both (#996)"
-                )
-            )
+        )
+    }
+
+    /// How many braces are open where `needle` first stands.
+    private func depth(
+        of needle: String,
+        in source: String
+    ) throws -> Int {
+        let at = try #require(
+            source.range(of: needle),
+            "`\(needle)` is gone"
+        )
+        return source[..<at.lowerBound].reduce(0) { open, character in
+            switch character {
+            case "{": open + 1
+            case "}": open - 1
+            default: open
+            }
         }
     }
 }
