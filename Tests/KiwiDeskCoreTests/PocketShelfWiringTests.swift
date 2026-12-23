@@ -37,7 +37,7 @@ struct PocketShelfWiringTests {
                 )
             )
         )
-        let screen = try #require(NSScreen.main)
+        let screen = try #require(NSScreen.screens.first)
         let id = try #require(screen.kiwiDisplayID)
         let space = try #require(core.state.workspaces.activeSpace)
         core.state.workspaces.upsertDisplay(

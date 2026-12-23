@@ -15,7 +15,7 @@ struct BorderArrivalWiringTests {
     /// Window 1 in Space 1 (shown), window 2 in Space 2 (parked,
     /// its echo landed), both on the main screen.
     private func makeCore(slide: Bool = false) throws -> KiwiCore {
-        let screen = try #require(NSScreen.main)
+        let screen = try #require(NSScreen.screens.first)
         let display = try #require(screen.kiwiDisplayID)
         let core = makeTestCore()
         // The park and the "is it parked" read share one screen,

@@ -50,7 +50,7 @@ private func makeScrollingSpace(
 /// convention shared with `ScrollingDeferredRaiseTests`.
 @MainActor
 private func startDummyPan(_ core: KiwiCore) -> Bool {
-    guard let screen = NSScreen.main else { return false }
+    guard let screen = NSScreen.screens.first else { return false }
     core.tiler.animation.animate(
         window: WindowID(999),
         on: screen,

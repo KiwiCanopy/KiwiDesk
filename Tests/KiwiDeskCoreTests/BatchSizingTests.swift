@@ -255,14 +255,14 @@ struct BatchSizingEngineTests {
     // MARK: - Harness
 
     /// Drives one animation to settle and returns every applied
-    /// frame. Nil on a headless host (no `NSScreen.main`); every
+    /// frame. Nil on a headless host (no screen); every
     /// caller is gated on a screen and requires the answer.
     private func drive(
         from: CGRect? = nil,
         to: CGRect? = nil,
         sizing: BatchSizing
     ) -> [(frame: CGRect, setSize: Bool)]? {
-        guard let screen = NSScreen.main,
+        guard let screen = NSScreen.screens.first,
             let display = screen.kiwiDisplayID
         else { return nil }
         let engine = AnimationEngine()
@@ -293,7 +293,7 @@ struct BatchSizingEngineTests {
         from: BatchSizing,
         to sizing: BatchSizing
     ) -> (frame: CGRect, setSize: Bool)? {
-        guard let screen = NSScreen.main,
+        guard let screen = NSScreen.screens.first,
             let display = screen.kiwiDisplayID
         else { return nil }
         let engine = AnimationEngine()

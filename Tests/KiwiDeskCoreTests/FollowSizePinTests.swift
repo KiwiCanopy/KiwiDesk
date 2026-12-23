@@ -123,7 +123,7 @@ struct FollowSizePinTests {
         // `onFrameApplied` tee must COMPUTE the pin and pass
         // it — a tee passing nil ships green through every
         // other test in this suite.
-        let screen = try #require(NSScreen.main)
+        let screen = try #require(NSScreen.screens.first)
         let core = makeTestCore()
         let w = WindowID(1)
         core.borders.sync([
@@ -174,7 +174,7 @@ struct FollowSizePinTests {
         .enabled(if: NSScreen.main != nil)
     )
     func enginePinsMatchingTarget() throws {
-        let screen = try #require(NSScreen.main)
+        let screen = try #require(NSScreen.screens.first)
         let core = makeTestCore()
         let w = WindowID(1)
         let asked = CGSize(width: 900, height: 800)
@@ -232,7 +232,7 @@ struct FollowSizePinTests {
         // on it too — the eye saw two dances where one is the
         // floor. Geometry stays confirmed-only; only the pin
         // takes the fallback.
-        let screen = try #require(NSScreen.main)
+        let screen = try #require(NSScreen.screens.first)
         let core = makeTestCore()
         let w = WindowID(1)
         let asked = CGSize(width: 900, height: 800)

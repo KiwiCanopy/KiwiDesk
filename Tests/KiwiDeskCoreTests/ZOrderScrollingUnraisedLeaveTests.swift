@@ -80,7 +80,7 @@ struct ZOrderScrollingUnraisedLeaveTests {
 
     /// Holds the step's pan, its raise and its restore pending.
     private func startDummyPan(_ core: KiwiCore) throws {
-        let screen = try #require(NSScreen.main)
+        let screen = try #require(NSScreen.screens.first)
         core.tiler.animation.animate(
             window: WindowID(999),
             on: screen,

@@ -21,7 +21,7 @@ struct PocketScreenEdgeWiringTests {
                 testTemporaryDirectory
                 .appendingPathComponent("kiwi-edge-\(UUID().uuidString)")
         )
-        let screen = try #require(NSScreen.main)
+        let screen = try #require(NSScreen.screens.first)
         let id = try #require(screen.kiwiDisplayID)
         let space = try #require(core.state.workspaces.activeSpace)
         core.state.workspaces.upsertDisplay(
@@ -67,7 +67,7 @@ struct PocketScreenEdgeWiringTests {
         // A square, cut across the band the screen's edge runs.
         #expect(abs(mark.width - mark.height) < 0.5)
         let visible = GeometryUtils.axVisibleFrame(
-            of: try #require(NSScreen.main)
+            of: try #require(NSScreen.screens.first)
         )
         // On the left edge, not centred along the bottom.
         #expect(mark.midX < visible.midX)

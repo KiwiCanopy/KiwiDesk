@@ -179,7 +179,7 @@ struct AnimationSettleWatchdogTests {
     func healthyMotionNeverTrips() throws {
         // Through `animate`, so this rides the engine's real
         // duration-to-response mapping rather than a copy of it.
-        let screen = try #require(NSScreen.main)
+        let screen = try #require(NSScreen.screens.first)
         let screenDisplay = try #require(screen.kiwiDisplayID)
         for durationMS in Self.durations {
             for hz in [30.0, 60.0, 120.0] {

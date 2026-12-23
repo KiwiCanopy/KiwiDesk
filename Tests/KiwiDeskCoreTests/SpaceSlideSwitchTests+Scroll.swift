@@ -37,7 +37,7 @@ extension SpaceSlideSwitchTests {
     )
     func scrollSlidesWhileKeysAreInstant() throws {
         let (core, _) = try makeCore(slide: true)
-        let display = try #require(NSScreen.main?.kiwiDisplayID)
+        let display = try #require(NSScreen.screens.first?.kiwiDisplayID)
         core.setAppWide(persisting: false) {
             $0.spaceTransition = .none
             $0.spaceScrollTransition = .slide
@@ -58,7 +58,7 @@ extension SpaceSlideSwitchTests {
     )
     func keysSlideWhileScrollIsInstant() throws {
         let (core, _) = try makeCore(slide: true)
-        let display = try #require(NSScreen.main?.kiwiDisplayID)
+        let display = try #require(NSScreen.screens.first?.kiwiDisplayID)
         core.setAppWide(persisting: false) {
             $0.spaceTransition = .slide
             $0.spaceScrollTransition = .none

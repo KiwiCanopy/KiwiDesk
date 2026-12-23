@@ -236,7 +236,7 @@ struct ScreenNeighborsPlumbingTests {
     func layoutInputDetectsFromSeams() throws {
         let core = makeTestCore()
         let screen = try #require(
-            NSScreen.main ?? NSScreen.screens.first
+            NSScreen.screens.first
         )
         core.tiler.visibleBounds = { _ in screenA }
         // A screen below screenA's right half: the edge flags

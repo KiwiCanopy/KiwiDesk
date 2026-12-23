@@ -99,7 +99,7 @@ struct MaximizeShareScreenTests {
     )
     func unplacedReadsTheMainScreen() throws {
         let core = makeTestCore()
-        let main = try #require(ScreenList.mainOrFirst?.kiwiDisplayID)
+        let main = try #require(NSScreen.screens.first?.kiwiDisplayID)
         core.state.workspaces.upsertDisplay(
             Display(
                 id: main,

@@ -132,7 +132,7 @@ struct CommandedFocusFloatRaiseTests {
     func waitReadsAPan() throws {
         let core = makeCore()
         seed(core)
-        let screen = try #require(NSScreen.main)
+        let screen = try #require(NSScreen.screens.first)
         core.tiler.animation.animate(
             window: WindowID(999),
             on: screen,
