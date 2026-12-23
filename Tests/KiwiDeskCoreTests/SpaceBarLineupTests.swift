@@ -126,7 +126,7 @@ struct SpaceBarLineupTests {
             Lineup(name: "Temp", count: 3, cells: [slot: "1"])
         )
         desk.core.lineups.rewriteTemporary { $0 = [temp] }
-        #expect(desk.core.lineupReadings.contains(where: \.temporary))
+        #expect(desk.core.lineupReadings.map(\.temporary) == [true])
         #expect(desk.core.lineupListRows().isEmpty)
         #expect(desk.core.spaceBarLineup(style: look) == nil)
     }
