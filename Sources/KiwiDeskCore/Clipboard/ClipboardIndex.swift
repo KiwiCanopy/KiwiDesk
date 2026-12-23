@@ -67,6 +67,17 @@ struct ClipboardIndex: Codable, Equatable, Sendable {
         items.removeAll { ids.contains($0.id) }
     }
 
+    /// Matches the list to the files `present`: an item goes whose
+    /// original is missing, and only the entry of a missing preview.
+    mutating func settle(present: Set<String>) {
+        items = items.compactMap { item in
+            var item = item
+            item.blobs.removeAll { !present.contains($0.name) }
+            let kept = item.kind == .files || item.blob(.original) != nil
+            return kept ? item : nil
+        }
+    }
+
     /// Drops what is older than `interval`, favorites excepted.
     mutating func expire(now: Date, after interval: TimeInterval) {
         let limit = now.addingTimeInterval(-interval)

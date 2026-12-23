@@ -23,12 +23,18 @@ code owes.
   that cannot be read is *unavailable*: refuse every copy and keep
   every file (`ClipboardStoreOpenTests` ▸ `lockedKey`, `noDevice`,
   `unreadableFile`, `freshStarts`). A `try?` around one of those
-  reads turns a locked keychain into a lost history.
+  reads turns a locked keychain into a lost history. A dropped index
+  leaves no `.corrupt` copy, unlike a config file
+  (profiles-files.md): a history that cannot be opened serves
+  nobody, and a copy would outlive a delete.
+- **A closed or unavailable store never answers as an empty one.**
+  A new question throws `NotOpen`, as `items` and `tally` do, or a
+  caller shows a kept history as gone (`closedNeverReadsEmpty`).
 - **Expire and evict only through `cleanUp`, and call it only once
   the user's settings are in force**, after `init.lua` has run. An
   open drops neither (`openKeepsAll`): a limit read too early
   deletes what the real one would have kept.
-- **A changed stored shape takes a new `ClipboardSeal.indexFormat`
+- **A changed stored shape takes a new `ClipboardSeal.format`
   and a crossing.** An index that does not decode is dropped, so a
   renamed key wipes every user's history. `ClipboardFormatTests`
   pins format 1's content and the key derivation as literals; never

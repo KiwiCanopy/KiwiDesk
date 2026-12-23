@@ -2,8 +2,8 @@ import CryptoKit
 import Foundation
 
 /// One copy as captured, before the store holds it (#4167).
-public struct ClipboardCopy: Sendable {
-    public enum Content: Sendable {
+struct ClipboardCopy: Sendable {
+    enum Content: Sendable {
         case text(String)
         /// The bytes as copied, their uniform type identifier and
         /// the small preview stored beside them.
@@ -11,11 +11,11 @@ public struct ClipboardCopy: Sendable {
         case files([URL])
     }
 
-    public let content: Content
-    public let date: Date
-    public let sourceApp: String?
+    let content: Content
+    let date: Date
+    let sourceApp: String?
 
-    public init(_ content: Content, date: Date, sourceApp: String?) {
+    init(_ content: Content, date: Date, sourceApp: String?) {
         self.content = content
         self.date = date
         self.sourceApp = sourceApp

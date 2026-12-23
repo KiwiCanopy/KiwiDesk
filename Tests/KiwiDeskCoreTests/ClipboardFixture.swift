@@ -9,6 +9,7 @@ final class FakeClipboardKeys: ClipboardKeyStoring, @unchecked Sendable {
     private let lock = NSLock()
     private var secret: Data?
     private var readFailure: OSStatus?
+    private var missesNextRead = false
     private var deleteFailure: OSStatus?
 
     var stored: Data? { lock.withLock { secret } }
@@ -16,6 +17,9 @@ final class FakeClipboardKeys: ClipboardKeyStoring, @unchecked Sendable {
     func failReads(_ status: OSStatus?) {
         lock.withLock { readFailure = status }
     }
+    /// The next read finds nothing: another instance adds its key
+    /// between the read and the create.
+    func missNextRead() { lock.withLock { missesNextRead = true } }
     func failDeletes(_ status: OSStatus?) {
         lock.withLock { deleteFailure = status }
     }
@@ -25,7 +29,8 @@ final class FakeClipboardKeys: ClipboardKeyStoring, @unchecked Sendable {
             if let readFailure {
                 throw ClipboardKeychainError(status: readFailure)
             }
-            return secret
+            defer { missesNextRead = false }
+            return missesNextRead ? nil : secret
         }
     }
 
@@ -62,6 +67,18 @@ struct ClipboardDesk {
         let store = store()
         try await store.open()
         return store
+    }
+
+    /// Every file and folder below the machine folder, by its path
+    /// there, a file with its bytes.
+    func files() -> [String: Data] {
+        let paths = FileManager.default.subpaths(atPath: machine.path) ?? []
+        return Dictionary(
+            uniqueKeysWithValues: paths.map {
+                let url = machine.appendingPathComponent($0)
+                return ($0, (try? Data(contentsOf: url)) ?? Data())
+            }
+        )
     }
 
     var indexURL: URL {

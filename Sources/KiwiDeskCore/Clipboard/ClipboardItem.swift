@@ -27,7 +27,7 @@ struct ClipboardBlob: Codable, Equatable, Sendable {
 /// One entry of the clipboard history. It is written only inside
 /// the sealed index, so its date, app and preview are never on
 /// disk in the clear. A change to its stored shape owes a bump of
-/// `ClipboardSeal.indexFormat` and a crossing: an index that does
+/// `ClipboardSeal.format` and a crossing: an index that does
 /// not decode is dropped with the whole history.
 public struct ClipboardItem: Codable, Equatable, Sendable, Identifiable {
     public let id: UUID
@@ -43,7 +43,7 @@ public struct ClipboardItem: Codable, Equatable, Sendable, Identifiable {
     public let files: [URL]
     /// The content's SHA-256: identical copies share it.
     let digest: Data
-    let blobs: [ClipboardBlob]
+    var blobs: [ClipboardBlob]
 
     enum CodingKeys: String, CodingKey {
         case id

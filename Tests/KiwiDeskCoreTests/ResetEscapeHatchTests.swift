@@ -100,6 +100,7 @@ struct ResetEscapeHatchTests {
             )
         )
     }
+
     /// #4167 ▸ Reset All Settings… leaves the clipboard alone.
     @Test("Reset keeps the clipboard history")
     func resetKeepsClipboard() throws {

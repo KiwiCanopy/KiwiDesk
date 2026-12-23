@@ -13,8 +13,7 @@ import Foundation
 /// carry no content and no dates.
 actor ClipboardStore {
     private let queue = DispatchSerialQueue(
-        label: "com.kiwicanopy.kiwidesk.clipboard",
-        qos: .utility
+        label: "com.kiwicanopy.kiwidesk.clipboard"
     )
     nonisolated var unownedExecutor: UnownedSerialExecutor {
         queue.asUnownedSerialExecutor()
@@ -71,8 +70,11 @@ actor ClipboardStore {
             if let kept = try keys.read() {
                 secret = kept
             } else {
-                secret = try keys.create(Self.newSecret())
-                fresh = stored == nil ? nil : .keyLost
+                let offered = Self.newSecret()
+                secret = try keys.create(offered)
+                // An earlier secret come back may still open it.
+                fresh =
+                    stored == nil || secret != offered ? nil : .keyLost
             }
         } catch {
             throw .key((error as? ClipboardKeychainError)?.status ?? 0)
@@ -95,23 +97,17 @@ actor ClipboardStore {
         return fresh
     }
 
-    /// Matches the list and the files: a blob nothing names goes, and
-    /// an item goes whose blob is missing. A fresh start writes its
-    /// empty index first, so no crash leaves the old one behind.
+    /// Matches the list and the files, each way. A fresh start
+    /// writes its empty index first, so no crash leaves the old one.
     private func settle(
-        _ index: ClipboardIndex,
+        _ stored: ClipboardIndex,
         seal: ClipboardSeal,
         fresh: Bool
     ) throws -> ClipboardIndex {
-        var index = index
+        var index = stored
         let present = try vault.blobNames()
-        let broken = index.items.filter { item in
-            !item.blobs.allSatisfy { present.contains($0.name) }
-        }
-        if fresh || !broken.isEmpty {
-            index.remove(Set(broken.map(\.id)))
-            try write(index, seal: seal)
-        }
+        index.settle(present: present)
+        if fresh || index != stored { try write(index, seal: seal) }
         vault.deleteBlobs(present.subtracting(index.blobNames))
         return index
     }
@@ -124,7 +120,7 @@ actor ClipboardStore {
             let content = try seal.open(
                 file,
                 name: ClipboardVault.indexName,
-                knows: ClipboardSeal.indexFormat
+                knows: ClipboardSeal.format
             )
             guard
                 let index = try? JSONDecoder().decode(
@@ -145,7 +141,7 @@ actor ClipboardStore {
             seal.seal(
                 index.encoded(),
                 name: ClipboardVault.indexName,
-                format: ClipboardSeal.indexFormat
+                format: ClipboardSeal.format
             )
         )
     }
@@ -164,7 +160,11 @@ actor ClipboardStore {
             var keyGone = true
             do { try keys.delete() } catch { keyGone = false }
             try vault.deleteContents()
-            guard keyGone else { return false }
+            guard keyGone else {
+                // The folder is the mark that the key is still owed.
+                try vault.prepare()
+                return false
+            }
             try vault.deleteFolder()
             return true
         } catch {

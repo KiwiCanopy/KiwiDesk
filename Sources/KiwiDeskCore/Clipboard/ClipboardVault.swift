@@ -77,6 +77,7 @@ struct ClipboardVault: Sendable {
                 at: blobs.appendingPathComponent(name)
             )
         }
+        stampFolders()
     }
 
     /// Deletes the index and every blob for good, never through the
@@ -101,7 +102,7 @@ struct ClipboardVault: Sendable {
         guard
             let head = try? file.read(upToCount: ClipboardSeal.formatBytes),
             let format = ClipboardSeal.format(of: head),
-            format > ClipboardSeal.indexFormat
+            format > ClipboardSeal.format
         else { return nil }
         return NewerFormatOnDisk(artifact: .clipboard, format: format)
     }
@@ -118,19 +119,41 @@ struct ClipboardVault: Sendable {
         }
     }
 
-    /// Dates live only inside the index (#4167), so every file
-    /// carries one constant date; its `ctime` cannot be set, and
-    /// still tells when it was written.
+    /// Dates live only inside the index (#4167), so every file and
+    /// folder here carries one constant date; a `ctime` cannot be
+    /// set, and still tells when each was written. The file moves
+    /// into place finished, so a failure leaves the old one; a
+    /// temporary one left in `blobs/` is swept by the next open.
     private func write(_ sealed: Data, to url: URL) throws {
-        try sealed.write(to: url, options: .atomic)
-        try FileManager.default.setAttributes(
-            [
-                .posixPermissions: 0o600,
-                .creationDate: Self.fileDate,
-                .modificationDate: Self.fileDate,
-            ],
-            ofItemAtPath: url.path
-        )
+        let temporary = blobs.appendingPathComponent(UUID().uuidString)
+        do {
+            try sealed.write(to: temporary)
+            try FileManager.default.setAttributes(
+                [
+                    .posixPermissions: 0o600,
+                    .creationDate: Self.fileDate,
+                    .modificationDate: Self.fileDate,
+                ],
+                ofItemAtPath: temporary.path
+            )
+            guard rename(temporary.path, url.path) == 0 else {
+                throw CocoaError(.fileWriteUnknown)
+            }
+        } catch {
+            try? FileManager.default.removeItem(at: temporary)
+            throw error
+        }
+        stampFolders()
+    }
+
+    /// A folder's own date moves with every file in it.
+    private func stampFolders() {
+        for folder in [blobs, history] {
+            try? FileManager.default.setAttributes(
+                [.modificationDate: Self.fileDate],
+                ofItemAtPath: folder.path
+            )
+        }
     }
 
     static let fileDate = Date(timeIntervalSince1970: 946_684_800)

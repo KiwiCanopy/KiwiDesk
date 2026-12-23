@@ -16,7 +16,7 @@ struct ClipboardFormatTests {
 
     @Test("Format 1's index content still decodes, and encodes alike")
     func indexContent() throws {
-        #expect(ClipboardSeal.indexFormat == 1)
+        #expect(ClipboardSeal.format == 1)
         let stored = """
             {"items":[{"blobs":[{"bytes":42,"name":"N","role":"original",\
             "type":"public.utf8-plain-text"},{"bytes":43,"name":"P",\

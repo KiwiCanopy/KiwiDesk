@@ -39,6 +39,7 @@ struct CensusTagTests {
     /// A source tree goes through a door instead; the one walk that
     /// reads more than source is also in `sourceWalkers`.
     private static let walkers: [String: String] = [
+        "ClipboardFixture.swift": "a test history's own folder",
         "MigrationBackupTests.swift": "a fixture's backup folder",
         "LicensePackagingTests.swift": "fetched packages in .build",
         "TestDeskFixtureTests.swift": "the test desk's fixture files",

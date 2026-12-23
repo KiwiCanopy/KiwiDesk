@@ -32,8 +32,8 @@ struct ClipboardCopyTests {
         func digest(_ content: ClipboardCopy.Content) -> Data {
             ClipboardCopy(content, date: clipboardNoon, sourceApp: nil).digest
         }
-        let a = URL(fileURLWithPath: "/tmp/a")
-        let b = URL(fileURLWithPath: "/tmp/b")
+        let a = URL(fileURLWithPath: "/clip/a")
+        let b = URL(fileURLWithPath: "/clip/b")
         let png = Data("x".utf8)
         let all = [
             digest(.text("x")), digest(.text("y")),

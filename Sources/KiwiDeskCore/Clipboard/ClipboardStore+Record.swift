@@ -28,7 +28,12 @@ extension ClipboardStore {
                     date: copy.date,
                     sourceApp: copy.sourceApp
                 )
-                try evict(&next, settings: settings)
+                // A favorite is never evicted, so it needs no place.
+                try evict(
+                    &next,
+                    settings: settings,
+                    adding: twin.isFavorite ? nil : twin.id
+                )
                 try commit(next)
                 return .recorded
             }
@@ -100,7 +105,7 @@ extension ClipboardStore {
                     seal.seal(
                         part.data,
                         name: blob.name,
-                        format: ClipboardSeal.blobFormat
+                        format: ClipboardSeal.format
                     ),
                     name: blob.name
                 )
@@ -127,7 +132,8 @@ extension ClipboardStore {
     /// longer names; a list that fails to land leaves both as they
     /// were.
     private func commit(_ next: ClipboardIndex) throws {
-        guard let (seal, index) = opened, next != index else { return }
+        guard let (seal, index) = opened else { throw NotOpen() }
+        guard next != index else { return }
         try write(next, seal: seal)
         opened = (seal, next)
         vault.deleteBlobs(index.blobNames.subtracting(next.blobNames))
@@ -135,11 +141,20 @@ extension ClipboardStore {
 
     // MARK: Reading
 
-    /// Newest copy first.
-    var items: [ClipboardItem] { opened?.index.items ?? [] }
+    /// A question or a change met a closed or unavailable store: its
+    /// history may still be on disk, so it never reads as empty.
+    struct NotOpen: Error, Equatable {}
 
-    /// An item's bytes, opened; nil where it has none of that role
-    /// or the file does not open.
+    /// Newest copy first.
+    var items: [ClipboardItem] {
+        get throws {
+            guard let opened else { throw NotOpen() }
+            return opened.index.items
+        }
+    }
+
+    /// An item's bytes, opened; nil where it has none of that role,
+    /// the file does not open or the store is not open.
     func data(of id: UUID, _ role: ClipboardBlob.Role = .original) -> Data? {
         guard let (seal, index) = opened,
             let blob = index[id]?.blob(role),
@@ -148,7 +163,7 @@ extension ClipboardStore {
         return try? seal.open(
             file,
             name: blob.name,
-            knows: ClipboardSeal.blobFormat
+            knows: ClipboardSeal.format
         )
     }
 
@@ -181,12 +196,12 @@ extension ClipboardStore {
     func tally(
         _ dates: ClosedRange<Date>,
         includingFavorites: Bool
-    ) -> ClipboardTally {
-        let found =
-            opened?.index.matching(
-                dates,
-                includingFavorites: includingFavorites
-            ) ?? []
+    ) throws -> ClipboardTally {
+        guard let opened else { throw NotOpen() }
+        let found = opened.index.matching(
+            dates,
+            includingFavorites: includingFavorites
+        )
         return ClipboardTally(
             count: found.count,
             bytes: found.reduce(0) { $0 + $1.blobBytes }
@@ -209,7 +224,7 @@ extension ClipboardStore {
     private func change(
         _ edit: (inout ClipboardIndex) throws -> Void
     ) throws {
-        guard var next = opened?.index else { return }
+        guard var next = opened?.index else { throw NotOpen() }
         try edit(&next)
         try commit(next)
     }

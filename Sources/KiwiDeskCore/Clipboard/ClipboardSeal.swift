@@ -17,10 +17,11 @@ struct ClipboardSeal: Sendable {
         case newer(format: Int)
     }
 
-    /// The index file's format. `ClipboardFormatTests` pins its
-    /// content: a changed shape takes a new number and a crossing.
-    static let indexFormat = 1
-    static let blobFormat = 1
+    /// The one format of the index and the blobs, so the latch,
+    /// which reads the index alone, answers for both.
+    /// `ClipboardFormatTests` pins its content: a changed shape
+    /// takes a new number and a crossing.
+    static let format = 1
 
     static let secretBytes = 32
     static let magic = Data("KWCB".utf8)
