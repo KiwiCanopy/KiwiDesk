@@ -81,12 +81,11 @@ final class SwitchPlateView: NSView {
         frame = rect
         let bounds = CGRect(origin: .zero, size: rect.size)
         content.frame = bounds
-        icon?.frame = CGRect(
-            x: (bounds.width - side) / 2,
-            y: (bounds.height - side) / 2,
-            width: side,
-            height: side
-        )
+        icon?.frame = Self.iconFrame(side: side, in: bounds.size)
+        // A flight's held icon keys would scale this frame again.
+        for path in Self.iconKeyPaths {
+            icon?.layer?.removeAnimation(forKey: path)
+        }
         Self.dress(
             plate,
             on: ground,
@@ -94,6 +93,115 @@ final class SwitchPlateView: NSView {
             frame: bounds,
             cornerRadius: radius,
             host: host
+        )
+    }
+
+    /// Hands a flight through `frames` to Core Animation (#4016):
+    /// lays the plate out at the last frame, then keys its bounds
+    /// and position, and its icon's position and scale at
+    /// `iconSides`, `delay` after `clock` (media time) over
+    /// `duration`, linear between frames.
+    /// The glass follows through `BarMotion.followHostResize`; the
+    /// plate keeps `cornerRadius` the whole flight. Returns
+    /// the clock reading the keys count from, or nil, with nothing
+    /// keyed, where the surface cannot follow — the material, or a
+    /// shape the follow refuses: place it each frame then.
+    func fly(
+        through frames: [CGRect],
+        iconSides: [CGFloat],
+        clock: () -> CFTimeInterval,
+        delay: TimeInterval,
+        duration: TimeInterval,
+        cornerRadius radius: CGFloat,
+        host: NSAppearance,
+        reduceMotion: Bool
+    ) -> CFTimeInterval? {
+        guard let last = frames.last, let lastSide = iconSides.last,
+            frames.count == iconSides.count, let glass, let layer
+        else { return nil }
+        icon?.wantsLayer = true
+        place(last, cornerRadius: radius, iconSide: lastSide, host: host)
+        // The image draws in a sublayer sized at layout, which keyed
+        // bounds never resize: lay it out at its largest side and
+        // scale it down (#4016).
+        let side = iconSides.max() ?? lastSide
+        icon?.frame = Self.iconFrame(side: side, in: last.size)
+        BarMotion.layoutStill(glass)
+        // A new plate's glass builds its private layers at its first
+        // display; the follow needs them now.
+        window?.displayIfNeeded()
+        let iconLayer = icon?.layer
+        // Keys name the layers' frames as the views' own.
+        guard layer.anchorPoint == .zero, layer.frame == last,
+            icon.map({ $0.layer?.frame == $0.frame }) ?? true,
+            iconLayer?.anchorPoint ?? .zero == .zero
+        else { return nil }
+        // Read after the layout and display above, which would
+        // otherwise eat the flight's opening.
+        let start = clock()
+        let key = { (path: String, rects: [CGRect]) in
+            BarMotion.pocketFlight(
+                path,
+                through: rects.map { rect in
+                    path == "position"
+                        ? NSValue(point: rect.origin)
+                        : NSValue(rect: CGRect(origin: .zero, size: rect.size))
+                },
+                begin: start + delay,
+                duration: duration,
+                reduceMotion: reduceMotion
+            )
+        }
+        guard let bounds = key("bounds", frames) else { return nil }
+        layer.add(bounds, forKey: "bounds")
+        guard BarMotion.followHostResize(self, glass: glass, pair: [glass])
+        else {
+            layer.removeAnimation(forKey: "bounds")
+            return nil
+        }
+        if let animation = key("position", frames) {
+            layer.add(animation, forKey: "position")
+        }
+        let icons = zip(frames, iconSides).map {
+            Self.iconFrame(side: $1, in: $0.size)
+        }
+        let scales = iconSides.map { NSNumber(value: Double($0 / side)) }
+        let iconKeys = zip(
+            Self.iconKeyPaths,
+            [
+                icons.map { NSValue(point: $0.origin) },
+                scales,
+            ]
+        )
+        for (path, values) in iconKeys {
+            guard
+                let animation = BarMotion.pocketFlight(
+                    path,
+                    through: values,
+                    begin: start + delay,
+                    duration: duration,
+                    reduceMotion: reduceMotion
+                )
+            else { continue }
+            // Its model stays at the largest side: hold the last key
+            // until the plate is dropped or placed again.
+            animation.fillMode = .both
+            animation.isRemovedOnCompletion = false
+            iconLayer?.add(animation, forKey: path)
+        }
+        return start
+    }
+
+    /// The icon layer's keys a flight holds past its end.
+    static let iconKeyPaths = ["position", "transform.scale"]
+
+    /// The icon's frame, `side` points square, centred in `size`.
+    static func iconFrame(side: CGFloat, in size: CGSize) -> CGRect {
+        CGRect(
+            x: (size.width - side) / 2,
+            y: (size.height - side) / 2,
+            width: side,
+            height: side
         )
     }
 

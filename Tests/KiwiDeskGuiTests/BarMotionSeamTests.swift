@@ -33,6 +33,7 @@ struct BarMotionSeamTests {
         "BarMotion+PocketRise.swift", "BarMotion+PocketLight.swift",
         "BarMotion+PocketEntrance.swift",
         "BarMotion+Follow.swift", "BarMotion+HandleFill.swift",
+        "BarMotion+PocketFlight.swift",
     ]
 
     /// Ways to start AppKit or Core Animation motion. Type
