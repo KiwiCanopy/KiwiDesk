@@ -141,6 +141,102 @@ struct NewLineupFollowTests {
         #expect(file.lineups?.named(name)?.cells == [slot(1): "6"])
     }
 
+    private func move(_ core: KiwiCore, _ space: String, to screen: Display) {
+        let moved = core.execute(
+            "move_space_to_display",
+            args: [.string(space), .string(screen.name)]
+        )
+        #expect(moved.isSuccess)
+    }
+
+    @Test("Spaces all moved off their pins say so and write nothing")
+    func refusesMovedProfileSpaces() throws {
+        let core = try core()
+        #expect(core.addSpaceToProfile("5"))
+        #expect(core.addSpaceToProfile("6"))
+        move(core, "5", to: desk.dell)
+        move(core, "6", to: desk.builtIn)
+        let before = try core.profiles.read(name: "desk")
+        #expect(core.addLineupToProfile("Temp") == .failure(.movedSpaces))
+        #expect(try core.profiles.read(name: "desk") == before)
+        #expect(core.lineups.temporary.map(\.name) == ["Temp"])
+    }
+
+    /// Both follow the main screen, so only the cell there can show.
+    @Test("a profile Space with no pin is kept on the main screen alone")
+    func unpinnedProfileSpace() throws {
+        let core = try core()
+        #expect(core.addSpaceToProfile("5"))
+        #expect(core.addSpaceToProfile("6"))
+        var file = try core.profiles.read(name: "desk")
+        file.unpinAll("5")
+        file.unpinAll("6")
+        try core.profiles.write(file)
+        let name = try core.addLineupToProfile("Temp").get()
+        let kept = try core.profiles.read(name: "desk").lineups?.named(name)
+        #expect(kept?.cells.count == 1)
+        core.execute("load_profile", args: [.string("desk")])
+        let reading = core.lineupReadings.first { $0.lineup.name == name }
+        #expect(reading?.liveCells.count == 1)
+    }
+
+    /// The file the write lands on decides, loaded or not.
+    @Test("a hand edit of the file is judged too")
+    func judgesTheFile() throws {
+        let core = try core()
+        var file = try core.profiles.read(name: "desk")
+        let own = try #require(
+            Lineup(name: "1", count: 2, cells: [slot(1): "1"])
+        )
+        file.lineups = [own]
+        try core.profiles.write(file)
+        #expect(try core.addLineupToProfile("Temp").get() == "2")
+        let written = try core.profiles.read(name: "desk").lineups
+        #expect(written?.map(\.name) == ["1", "2"])
+
+        let other = try self.core()
+        var lost = try other.profiles.read(name: "desk")
+        let live = [desk.builtIn.fingerprint, desk.dell.fingerprint]
+        let released = lost.release(live)
+        #expect(released)
+        try other.profiles.write(lost)
+        #expect(other.addLineupToProfile("Temp") == .failure(.otherScreens))
+    }
+
+    @Test("a failed write moves no pin")
+    func failedWriteKeepsPins() throws {
+        let core = try core()
+        move(core, "5", to: desk.dell)
+        let pins = core.spacePins
+        let folder = try core.profiles.fileURL(name: "desk")
+            .deletingLastPathComponent().path
+        let files = FileManager.default
+        try files.setAttributes(
+            [.posixPermissions: 0o555],
+            ofItemAtPath: folder
+        )
+        defer {
+            try? files.setAttributes(
+                [.posixPermissions: 0o755],
+                ofItemAtPath: folder
+            )
+        }
+        #expect(core.addLineupToProfile("Temp") == .failure(.notWritten))
+        #expect(core.spacePins == pins)
+    }
+
+    @Test("the way back names the kept lineup")
+    func keptNameOnTheLastSwitch() throws {
+        let core = try core()
+        core.execute(
+            "focus_spaces",
+            args: [.array([.string("1"), .string("3")])]
+        )
+        #expect(core.spaceHistory.lastSwitch.lineupBefore == "Temp")
+        _ = try core.addLineupToProfile("Temp").get()
+        #expect(core.spaceHistory.lastSwitch.lineupBefore == "1")
+    }
+
     @Test("the trail and the event follow the kept name")
     func keptNameOnTheTrail() throws {
         let core = try core()

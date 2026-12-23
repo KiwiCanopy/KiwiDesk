@@ -16,6 +16,8 @@ extension KiwiCore {
         case notATemporaryLineup
         /// The profile holds no setup of these screens to pin in.
         case otherScreens
+        /// Each of the lineup's Spaces lies off its stored pin.
+        case movedSpaces
 
         var description: String {
             switch self {
@@ -31,6 +33,8 @@ extension KiwiCore {
                 return "no temporary lineup has this name"
             case .otherScreens:
                 return "the live profile has no setup for these screens"
+            case .movedSpaces:
+                return "the profile places these spaces on other screens"
             }
         }
     }
@@ -74,15 +78,21 @@ extension KiwiCore {
     }
 
     /// Live Space `id` as the live profile takes it: after the last
-    /// of `declared` before it in live order, on its live pin.
-    func addition(of id: SpaceID, to declared: Set<SpaceID>) -> AddedSpace {
+    /// of `declared` before it in live order, on `pin`, else on its
+    /// live pin.
+    func addition(
+        of id: SpaceID,
+        to declared: Set<SpaceID>,
+        pin: ScreenSlotKey? = nil
+    ) -> AddedSpace {
         addedSpace(
             id,
             after: state.workspaces.allSpaces.map(\.id)
                 .prefix { $0 != id }.last { declared.contains($0) },
-            pin: spacePins[id].flatMap {
-                liveScreenOrder.slot(of: ScreenAreaKey(parsing: $0))
-            }
+            pin: pin
+                ?? spacePins[id].flatMap {
+                    liveScreenOrder.slot(of: ScreenAreaKey(parsing: $0))
+                }
         )
     }
 

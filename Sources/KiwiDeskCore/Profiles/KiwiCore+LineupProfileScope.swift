@@ -51,41 +51,50 @@ extension KiwiCore {
         guard let made = lineups.temporary.named(name) else {
             return .failure(.notATemporaryLineup)
         }
-        // The file, for its pins: the live record holds none.
+        // The file the edit lands on, so a hand edit not loaded yet
+        // is judged too.
         guard
             let profile = profiles.currentName.flatMap({
                 try? profiles.read(name: $0)
             })
         else { return .failure(.notWritten) }
+        guard profile.set(matching: liveFingerprints) != nil else {
+            return .failure(.otherScreens)
+        }
         var declared = profile.declaredSpaces
         let pins = runtimePins(of: profile)
         var kept = made.keepingCells { slot, space in
             guard liveSlot(of: space) == slot else { return false }
-            // A Space already the profile's keeps the pin it has.
-            guard declared.contains(space), let pin = pins[space]
-            else { return true }
+            guard declared.contains(space) else { return true }
+            // A Space already the profile's keeps the pin it has, or
+            // follows the main screen.
+            guard let pin = pins[space] else { return slot == mainSlot }
             return liveScreenOrder.slot(of: ScreenAreaKey(parsing: pin))
                 == slot
         }
-        guard !kept.cells.isEmpty else { return .failure(.otherScreens) }
+        guard !kept.cells.isEmpty else { return .failure(.movedSpaces) }
         kept.name = Self.freeLineupName(
             among: lineups.stored + lineups.effective
-                + barMenuHooks.draftLineups()
+                + (profile.lineups ?? []) + barMenuHooks.draftLineups()
         )
         var spaces: [LiveProfileEdit.SpaceAddition] = []
+        var moved: [SpaceID: String] = [:]
         for space in state.workspaces.allSpaces.map(\.id)
         where made.cell(of: space) != nil && !declared.contains(space) {
             // A move by hand leaves the pin behind (#3578).
-            if kept.cell(of: space) != nil, let key = liveArea(of: space) {
-                spacePins[space] = key.description
-            }
-            spaces.append(.init(space, addition(of: space, to: declared)))
+            let area = kept.cell(of: space) == nil ? nil : liveArea(of: space)
+            moved[space] = area?.description
+            let pin = area.flatMap { liveScreenOrder.slot(of: $0) }
+            spaces.append(
+                .init(space, addition(of: space, to: declared, pin: pin))
+            )
             declared.insert(space)
         }
         let wrote = writeThroughLiveProfile(
             .addLineup(kept, spaces: spaces),
             // A clean draft re-reads live at the announcement.
             applying: {
+                spacePins.merge(moved) { $1 }
                 followRenames([lineups.keepTemporary(name, as: kept)])
             }
         )
@@ -93,5 +102,18 @@ extension KiwiCore {
         settleAddedSpaces(Set(spaces.map(\.id)))
         settleLineup()
         return .success(kept.name)
+    }
+
+    /// The slot a Space with no pin lays out in: the main screen's
+    /// area 0.
+    private var mainSlot: ScreenSlotKey? {
+        PositionalDisplays.ordered(
+            state.workspaces.allDisplays,
+            mainID: PositionalDisplays.liveMainID
+        ).first.flatMap {
+            liveScreenOrder.slot(
+                of: ScreenAreaKey(fingerprint: $0.fingerprint, areaID: 0)
+            )
+        }
     }
 }
