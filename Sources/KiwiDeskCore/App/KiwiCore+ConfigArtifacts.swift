@@ -161,7 +161,7 @@ extension KiwiCore {
             file: clipboardSettings,
             machine: ClipboardMachine(
                 frontApp: { [unowned self] in
-                    eventLoop.processIdentity.frontmostApp()?.ref.bundleID
+                    eventLoop.processIdentity.frontmostApp()?.ref
                 },
                 now: { [unowned self] in wallClock() }
             )

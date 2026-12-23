@@ -17,8 +17,8 @@ code owes.
   `quietLog`). The unified log stamps every line,
   so one line per copy records when the user copied. Log a change of
   state and a failure. `ClipboardStore` logs nothing and answers in
-  structure; its caller writes the line. Nothing scans for this, so
-  it is review's.
+  structure; its caller writes the line. `quietLog` sees a normal
+  run's lines alone, so the rest is review's.
 - **Drop a stored history only for a lost key, another key or an
   index that does not open.** A keychain, a file or a hardware id
   that cannot be read is *unavailable*: refuse every copy and keep
@@ -56,7 +56,18 @@ code owes.
   a tick, so a skip rule holds at the tick before, at this one and
   after the read (`ClipboardWatchTests`, `ClipboardRecorderTests` ▸
   `secureAfterRead`). A rule asked at one of them alone lets a
-  password through.
+  password through. The three together still miss an app entered
+  and left between two ticks, and one that never comes to the front,
+  such as a menu bar panel: claim no more.
+- **Let a copy settle before it is read.** Clearing the pasteboard
+  moves the count; adding the data and then a marker does not, so a
+  read right after the change finds nothing, or a password without
+  its mark. The wait and the second look at the markers narrow that
+  gap and do not close it (`ClipboardRecorderTests` ▸ `lateData`,
+  `ClipboardPasteboardTests` ▸ `lateMark`).
+- **A read may never return**, since the app that copied makes its
+  data on demand: a newer copy abandons it, and a bounded number may
+  hang at once (`ClipboardRecorderTests` ▸ `hungApp`).
 - **Take the change count without recording** at a start and after
   any stretch in which nothing could be recorded
   (`ClipboardWatchTests` ▸ `baseline`, `ClipboardRecorderTests` ▸
@@ -69,7 +80,8 @@ code owes.
   asked for**, since asking may fetch it from the other device
   (`ClipboardPasteboardTests` ▸ `remote`);
   `ClipboardRecorder.recordsRemoteCopies` is the one switch.
-- **Write the pasteboard only through `ClipboardRecorder.pick`**,
+- **Put a history item on the pasteboard only through
+  `ClipboardRecorder.pick`**,
   which notes its own count, or a pick is recorded as a copy
   (`ClipboardRecorderTests` ▸ `pick`).
 - **A settings file that does not read is unavailable, never off.**

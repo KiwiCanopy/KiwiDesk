@@ -3,7 +3,7 @@ import UniformTypeIdentifiers
 
 /// The pasteboard the recorder watches (#4167): the user's, or a
 /// test's own named one. The one file that touches a pasteboard in
-/// Core (`ClipboardPasteboardSeamTests`).
+/// Core (`ClipboardCaptureSeamTests`).
 struct ClipboardPasteboard: Sendable {
     let name: NSPasteboard.Name
 
@@ -26,6 +26,8 @@ struct ClipboardPasteboard: Sendable {
         /// The pasteboard moved on, so what was read may mix two
         /// copies.
         case changed
+        /// Cleared, with nothing added yet.
+        case empty
         /// macOS or the app that copied handed nothing over.
         case unreadable
     }
@@ -42,6 +44,7 @@ struct ClipboardPasteboard: Sendable {
         // An item renames an old-style type, so the board's list is
         // read beside the items' own.
         let types = (board.types ?? []).map(\.rawValue)
+        guard !types.isEmpty else { return .empty }
         guard !ClipboardSkipRules.isMarked(types),
             takingRemote || !ClipboardSkipRules.isRemote(types)
         else { return .skipped }
@@ -50,7 +53,9 @@ struct ClipboardPasteboard: Sendable {
         guard !ClipboardSkipRules.isMarked(itemTypes) else { return .skipped }
         let found = Self.content(of: items, limit: limit)
         guard board.changeCount == count else { return .changed }
-        return found
+        // A marker may arrive after the data, which moves no count.
+        let after = (board.types ?? []).map(\.rawValue)
+        return ClipboardSkipRules.isMarked(after) ? .skipped : found
     }
 
     /// Files first, then text, then an image: an app that copies
@@ -59,8 +64,10 @@ struct ClipboardPasteboard: Sendable {
         of items: [NSPasteboardItem],
         limit: Int?
     ) -> Reading {
-        let files = items.compactMap(fileURL)
-        if !files.isEmpty { return .copy(.files(files)) }
+        if items.contains(where: { $0.types.contains(.fileURL) }) {
+            let files = items.compactMap(fileURL)
+            return files.isEmpty ? .unreadable : .copy(.files(files))
+        }
         var unreadable = false
         if items.contains(where: { $0.types.contains(.string) }) {
             let texts = items.compactMap { $0.string(forType: .string) }
@@ -72,23 +79,20 @@ struct ClipboardPasteboard: Sendable {
             unreadable = texts.isEmpty
         }
         for item in items {
-            guard
-                let type = ClipboardImage.pick(
-                    from: item.types.map(\.rawValue)
-                )
-            else { continue }
-            guard let data = item.data(forType: .init(type)) else {
-                unreadable = true
-                continue
+            for type in ClipboardImage.ranked(item.types.map(\.rawValue)) {
+                guard let data = item.data(forType: .init(type)) else {
+                    unreadable = true
+                    continue
+                }
+                guard
+                    case .image(let kept, let keptType, let preview)? =
+                        ClipboardImage.content(data, type: type)
+                else { continue }
+                // As kept: a TIFF is often ten times its PNG.
+                return fits(kept.count, limit)
+                    ? .copy(.image(kept, type: keptType, preview: preview))
+                    : .skipped
             }
-            guard
-                case .image(let kept, let keptType, let preview)? =
-                    ClipboardImage.content(data, type: type)
-            else { continue }
-            // As kept: a TIFF is often ten times its PNG.
-            return fits(kept.count, limit)
-                ? .copy(.image(kept, type: keptType, preview: preview))
-                : .skipped
         }
         return unreadable ? .unreadable : .skipped
     }
@@ -97,28 +101,32 @@ struct ClipboardPasteboard: Sendable {
         limit.map { bytes <= $0 } ?? true
     }
 
-    /// The file an item names by path: Finder's own reference URL
-    /// means nothing after a restart.
+    /// The file an item names, by path: Finder's own reference URL
+    /// means nothing after a restart. nil where it names none.
     private static func fileURL(_ item: NSPasteboardItem) -> URL? {
         guard let text = item.string(forType: .fileURL),
             let url = URL(string: text), url.isFileURL
         else { return nil }
-        return (url as NSURL).filePathURL ?? url
+        return (url as NSURL).filePathURL
     }
 
     /// Puts `content` on the pasteboard and answers the change count
-    /// it left; a later write by another app counts past it.
-    func write(_ content: ClipboardCopy.Content) -> Int {
+    /// it left, a failed write included; a later write by another
+    /// app counts past it.
+    func write(
+        _ content: ClipboardCopy.Content
+    ) -> (count: Int, wrote: Bool) {
         let board = board
         let count = board.clearContents()
+        let wrote: Bool
         switch content {
         case .text(let text):
-            board.setString(text, forType: .string)
+            wrote = board.setString(text, forType: .string)
         case .image(let data, let type, _):
-            board.setData(data, forType: .init(type))
+            wrote = board.setData(data, forType: .init(type))
         case .files(let urls):
-            board.writeObjects(urls.map { $0 as NSURL })
+            wrote = board.writeObjects(urls.map { $0 as NSURL })
         }
-        return count
+        return (count, wrote)
     }
 }

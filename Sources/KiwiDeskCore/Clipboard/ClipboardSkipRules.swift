@@ -14,13 +14,14 @@ enum ClipboardSkipRules {
         "Pasteboard generator type",
     ]
 
-    /// 1Password, Bitwarden, Keychain Access and Passwords.
-    static let builtInApps = [
+    /// 1Password, Bitwarden, Keychain Access and Passwords, by the
+    /// lowercased bundle ID an `AppRef` carries.
+    static let builtInApps: Set<String> = [
         "com.1password.1password",
         "com.agilebits.onepassword7",
         "com.bitwarden.desktop",
         "com.apple.keychainaccess",
-        "com.apple.Passwords",
+        "com.apple.passwords",
     ]
 
     static func isMarked(_ types: some Sequence<String>) -> Bool {
@@ -33,11 +34,12 @@ enum ClipboardSkipRules {
         types.contains("com.apple.is-remote-clipboard")
     }
 
-    /// macOS compares bundle IDs without case, so this does.
-    static func skips(app: String?, adding listed: [String]) -> Bool {
+    /// `listed` is the user's, who names an app as every other app
+    /// list does (`AppRef.listKey`).
+    static func skips(app: AppRef?, adding listed: [String]) -> Bool {
         guard let app else { return false }
-        return (builtInApps + listed).contains {
-            $0.caseInsensitiveCompare(app) == .orderedSame
-        }
+        if let id = app.bundleID, builtInApps.contains(id) { return true }
+        guard let key = app.listKey else { return false }
+        return listed.contains { $0.lowercased() == key }
     }
 }

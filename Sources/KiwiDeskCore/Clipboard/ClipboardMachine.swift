@@ -6,10 +6,13 @@ import Foundation
 struct ClipboardMachine {
     var pasteboard = ClipboardPasteboard.general
     var deniesReads: (ClipboardPasteboard) -> Bool = { $0.deniesReads }
-    /// The front app's bundle ID.
-    var frontApp: () -> String?
+    var frontApp: () -> AppRef?
     var isSecureInput: () -> Bool = { IsSecureEventInputEnabled() }
     var now: () -> Date
+    /// The wait before each look at a copy (`ClipboardRecorder`).
+    var settle: @Sendable () async -> Void = {
+        try? await Task.sleep(for: .milliseconds(100))
+    }
     var every: (TimeInterval, @escaping @MainActor () -> Void) -> Timer =
         Timer.live
 

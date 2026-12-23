@@ -6,11 +6,11 @@ struct ClipboardWatch {
     /// What one tick reads, all of it cheap.
     struct Sighting: Equatable, Sendable {
         var count: Int
-        var app: String?
+        var app: AppRef?
         var isSecure: Bool
     }
 
-    /// A change to read, with the app it is filed under.
+    /// A change to read, with the bundle ID it is filed under.
     struct Change: Equatable, Sendable {
         let count: Int
         let app: String?
@@ -34,7 +34,7 @@ struct ClipboardWatch {
         guard let last, last.count != now.count, now.count != own,
             !Self.skips(last, listed), !Self.skips(now, listed)
         else { return nil }
-        return Change(count: now.count, app: last.app ?? now.app)
+        return Change(count: now.count, app: (last.app ?? now.app)?.bundleID)
     }
 
     /// KiwiDesk's own write left the pasteboard at `count`.

@@ -43,6 +43,11 @@ final class ClipboardRecorder {
     /// One read runs at a time; a newer change waits, and replaces
     /// one already waiting.
     private var capture: Task<Void, Never>?
+    /// Names the read in flight; an abandoned one's answer is dropped.
+    private var readID = 0
+    private var ticksReading = 0
+    /// Reads still on a thread, abandoned ones included.
+    private var readsOut = 0
     private var waiting: (change: ClipboardWatch.Change, date: Date)?
     private var ticksToSweep = 0
     private var sweep: Task<Void, Never>?
@@ -53,6 +58,13 @@ final class ClipboardRecorder {
     static let interval: TimeInterval = 0.5
     /// Ticks between two cleanups: a minute.
     static let sweepTicks = 120
+    /// Ticks after which a read gives way to a newer copy: an app
+    /// that hangs never answers for the data it promised.
+    static let patienceTicks = 10
+    /// Reads that may hang at once, each holding a thread.
+    static let readsAtOnce = 4
+    /// Looks at a copy that shows no types yet.
+    static let looks = 5
 
     /// Whether a copy made on another device (Universal Clipboard)
     /// is recorded: the one switch for it.
@@ -70,11 +82,12 @@ final class ClipboardRecorder {
 
     // MARK: On and off
 
-    /// Follows the stored settings. Call it once `init.lua` has run.
-    /// Only a file that reads as off finishes a delete cut short.
+    /// Follows the stored settings, once per launch, after `init.lua`
+    /// has run; a config reload calls `apply`, or this would start
+    /// over. Only a file that reads as off finishes a delete cut short.
     func resume() async {
         switch file.read() {
-        case .absent: return
+        case .absent: stop()
         case .corrupt, .newer:
             stop()
             status = .unavailable(.settings)
@@ -82,7 +95,7 @@ final class ClipboardRecorder {
             await start(settings)
         case .loaded:
             stop()
-            if file.vault.hasHistory { _ = await store.deleteEverything() }
+            if file.vault.hasHistory { _ = await deleteHistory() }
         }
     }
 
@@ -118,6 +131,7 @@ final class ClipboardRecorder {
     /// Stops recording and keeps the history.
     func stop() {
         run += 1
+        readID += 1
         timer?.cancel()
         timer = nil
         capture = nil
@@ -131,11 +145,16 @@ final class ClipboardRecorder {
     /// a delete cut short is finished at the next `resume`. False
     /// where something is still left to delete.
     func turnOff() async throws -> Bool {
-        var off = settings
+        // Never the live settings: they may hold a session's values.
+        var off = ClipboardSettings()
         if case .loaded(let stored) = file.read() { off = stored }
         off.isEnabled = false
         try file.write(off)
         stop()
+        return await deleteHistory()
+    }
+
+    private func deleteHistory() async -> Bool {
         let gone = await store.deleteEverything()
         if !gone { onLog("clipboard: history not fully deleted") }
         return gone
@@ -159,6 +178,7 @@ final class ClipboardRecorder {
 
     private func tick() {
         guard timer != nil else { return }
+        sweepIfDue()
         if machine.deniesReads(machine.pasteboard) {
             status = .unavailable(.readsDenied)
             // What is copied meanwhile is not recorded later.
@@ -166,34 +186,57 @@ final class ClipboardRecorder {
             return
         }
         status = .recording
-        sweepIfDue()
-        guard
-            let change = watch.change(
-                at: sighting(),
-                skipping: settings.skipApps
-            )
-        else { return }
-        waiting = (change, machine.now())
+        if let change = watch.change(
+            at: sighting(),
+            skipping: settings.skipApps
+        ) {
+            waiting = (change, machine.now())
+        }
+        abandonHungRead()
         readWaiting()
     }
 
+    private func abandonHungRead() {
+        guard capture != nil else { return }
+        ticksReading += 1
+        guard waiting != nil, ticksReading >= Self.patienceTicks
+        else { return }
+        readID += 1
+        capture = nil
+        noteFailure("an app did not hand over its copy")
+    }
+
     private func readWaiting() {
-        guard capture == nil, let (change, date) = waiting else { return }
+        guard capture == nil, readsOut < Self.readsAtOnce,
+            let (change, date) = waiting
+        else { return }
         waiting = nil
-        let run = run
-        let pasteboard = machine.pasteboard
+        ticksReading = 0
+        readsOut += 1
+        readID += 1
+        let id = readID
+        let (pasteboard, settle) = (machine.pasteboard, machine.settle)
         let limit = settings.skipLargerThanBytes
         capture = Task { [weak self] in
-            let reading = await BlockingCall.run(qos: .utility) {
-                pasteboard.read(
-                    at: change.count,
-                    limit: limit,
-                    takingRemote: Self.recordsRemoteCopies
-                )
+            var reading = ClipboardPasteboard.Reading.empty
+            for _ in 0..<Self.looks {
+                // An app clears the pasteboard, then adds its data and
+                // its markers, and only the clear moves the count.
+                await settle()
+                reading = await BlockingCall.run(qos: .utility) {
+                    pasteboard.read(
+                        at: change.count,
+                        limit: limit,
+                        takingRemote: Self.recordsRemoteCopies
+                    )
+                }
+                guard case .empty = reading else { break }
             }
-            guard let self, run == self.run else { return }
+            guard let self else { return }
+            self.readsOut -= 1
+            guard id == self.readID else { return }
             await self.keep(reading, change, date: date)
-            guard run == self.run else { return }
+            guard id == self.readID else { return }
             self.capture = nil
             self.readWaiting()
         }
@@ -208,13 +251,15 @@ final class ClipboardRecorder {
         guard !ClipboardWatch.skips(sighting(), settings.skipApps)
         else { return }
         switch reading {
-        case .skipped, .changed: return
+        case .skipped, .changed, .empty: return
         case .unreadable: noteFailure("a copy could not be read")
         case .copy(let content):
+            let run = run
             let outcome = await store.record(
                 ClipboardCopy(content, date: date, sourceApp: change.app),
                 settings: settings
             )
+            guard run == self.run else { return }
             switch outcome {
             case .recorded: refusal = nil
             case .refused(let why): refusal = why
@@ -229,12 +274,14 @@ final class ClipboardRecorder {
         guard ticksToSweep < 0 else { return }
         ticksToSweep = Self.sweepTicks
         let (now, settings, store) = (machine.now(), settings, store)
+        let run = run
         sweep = Task { [weak self] in
             do {
                 try await store.cleanUp(now: now, settings: settings)
             } catch is ClipboardStore.NotOpen {
             } catch {
-                self?.noteFailure("a cleanup could not be written")
+                guard let self, run == self.run else { return }
+                self.noteFailure("a cleanup could not be written")
             }
         }
     }
@@ -243,12 +290,13 @@ final class ClipboardRecorder {
 
     /// Puts an item on the pasteboard, which changes nothing in the
     /// history: the write is noted, so the next tick passes over it.
-    /// False where its content is gone.
+    /// False where its content is gone or the write failed.
     func pick(_ id: UUID) async throws -> Bool {
         guard let content = try await store.content(of: id)
         else { return false }
-        watch.noteOwnWrite(machine.pasteboard.write(content))
-        return true
+        let (count, wrote) = machine.pasteboard.write(content)
+        watch.noteOwnWrite(count)
+        return wrote
     }
 
     // MARK: Logging

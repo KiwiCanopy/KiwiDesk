@@ -33,8 +33,8 @@ public struct ClipboardSettings: Equatable, Sendable {
     /// item replaces it; 0 turns merging off.
     public var mergeWithin: TimeInterval = 30
 
-    /// Bundle IDs whose copies are not recorded, beside the built-in
-    /// ones (`ClipboardSkipRules`).
+    /// Apps whose copies are not recorded, by `AppRef.listKey`,
+    /// beside the built-in ones (`ClipboardSkipRules`).
     public var skipApps: [String] = []
 
     public init() {}

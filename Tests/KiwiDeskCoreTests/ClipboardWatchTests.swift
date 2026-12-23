@@ -28,7 +28,11 @@ struct ClipboardWatchTests {
         _ app: String? = editor,
         secure: Bool = false
     ) -> Sighting {
-        Sighting(count: count, app: app, isSecure: secure)
+        Sighting(
+            count: count,
+            app: app.map { AppRef(bundleID: $0, name: "") },
+            isSecure: secure
+        )
     }
 
     @Test("What was copied before the first tick is not recorded")
@@ -89,8 +93,24 @@ struct ClipboardWatchTests {
             "com.1password.1password", "com.bitwarden.desktop",
             "com.apple.keychainaccess", "com.apple.Passwords",
         ] {
-            #expect(ClipboardSkipRules.skips(app: app, adding: []))
+            let ref = AppRef(bundleID: app, name: "")
+            #expect(ClipboardSkipRules.skips(app: ref, adding: []))
         }
         #expect(!ClipboardSkipRules.skips(app: nil, adding: []))
+    }
+
+    @Test("An app with no bundle ID is skipped by its name, #3211")
+    func namedApp() {
+        let tool = AppRef(bundleID: nil, name: "Secrets")
+        #expect(ClipboardSkipRules.skips(app: tool, adding: ["secrets"]))
+        #expect(!ClipboardSkipRules.skips(app: tool, adding: []))
+        var watch = ClipboardWatch()
+        _ = watch.change(
+            at: .init(count: 1, app: tool, isSecure: false),
+            skipping: []
+        )
+        let change = watch.change(at: at(2), skipping: [])
+        // Filed under no app, never under a process name.
+        #expect(change != nil && change?.app == nil)
     }
 }

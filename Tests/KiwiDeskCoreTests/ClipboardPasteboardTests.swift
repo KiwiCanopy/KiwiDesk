@@ -125,16 +125,15 @@ struct ClipboardPasteboardTests {
         #expect(try side(#require(preview)) == ClipboardImage.previewSide)
     }
 
-    @Test("A TIFF alone becomes a PNG of its size")
-    func tiff() throws {
-        put([[.tiff: try image(.tiff, side: 40)]])
-        guard case .copy(.image(let data, let type, _)) = read() else {
+    @Test("An image that does not open gives way to one that does")
+    func svg() throws {
+        let png = try image(.png)
+        let svg = Data("<svg xmlns='http://www.w3.org/2000/svg'/>".utf8)
+        put([[.init(UTType.svg.identifier): svg, .png: png]])
+        guard case .copy(.image(png, "public.png", _)) = read() else {
             Issue.record("no image")
             return
         }
-        #expect(type == UTType.png.identifier)
-        #expect(try side(data) == 40)
-        #expect(data.starts(with: [0x89, 0x50, 0x4E, 0x47]))
     }
 
     @Test("A marked copy is skipped, whichever item carries the mark")
@@ -161,7 +160,7 @@ struct ClipboardPasteboardTests {
 
     @Test("A remote copy is told by its type, without its data")
     func remote() {
-        let owner = LazyOwner()
+        let owner = LazyOwner(adding: nil)
         let mark = NSPasteboard.PasteboardType(
             "com.apple.is-remote-clipboard"
         )
@@ -176,6 +175,20 @@ struct ClipboardPasteboardTests {
             Issue.record("a remote copy was not taken")
             return
         }
+    }
+
+    @Test("A mark added while the data is read still skips the copy")
+    func lateMark() {
+        let concealed = NSPasteboard.PasteboardType(
+            "org.nspasteboard.ConcealedType"
+        )
+        let owner = LazyOwner(adding: concealed)
+        board.declareTypes([.string], owner: owner)
+        guard case .skipped = read() else {
+            Issue.record("a marked copy was read")
+            return
+        }
+        #expect(owner.asked == 1)
     }
 
     @Test("The three ruled markers are known")
@@ -235,14 +248,14 @@ struct ClipboardPasteboardTests {
     func write() throws {
         let png = try image(.png)
         let url = URL(fileURLWithPath: "/clip/report.pdf")
-        #expect(subject.write(.text("kiwi")) == subject.changeCount)
+        #expect(subject.write(.text("kiwi")) == (subject.changeCount, true))
         #expect(board.string(forType: .string) == "kiwi")
         let count = subject.write(
             .image(png, type: UTType.png.identifier, preview: nil)
         )
-        #expect(count == subject.changeCount)
+        #expect(count == (subject.changeCount, true))
         #expect(board.data(forType: .png) == png)
-        #expect(subject.write(.files([url])) == subject.changeCount)
+        #expect(subject.write(.files([url])) == (subject.changeCount, true))
         guard case .copy(.files([url])) = read() else {
             Issue.record("no file")
             return
@@ -253,6 +266,11 @@ struct ClipboardPasteboardTests {
 /// Promises data, and counts how often it is asked for.
 private final class LazyOwner: NSObject {
     private(set) var asked = 0
+    private let marker: NSPasteboard.PasteboardType?
+
+    init(adding marker: NSPasteboard.PasteboardType?) {
+        self.marker = marker
+    }
 
     @objc func pasteboard(
         _ sender: NSPasteboard,
@@ -260,5 +278,9 @@ private final class LazyOwner: NSObject {
     ) {
         asked += 1
         sender.setString("far", forType: type)
+        if let marker {
+            sender.addTypes([marker], owner: nil)
+            sender.setData(Data([1]), forType: marker)
+        }
     }
 }

@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+import os
 
 @testable import KiwiDeskCore
 
@@ -134,6 +135,57 @@ struct ClipboardRecorderTests {
         #expect(try await bench.items().isEmpty)
     }
 
+    @Test("Data added after the clear is still recorded")
+    func lateData() async throws {
+        let bench = ClipboardBench()
+        await bench.recorder.start(bench.settings)
+        let name = bench.board.name
+        let looks = OSAllocatedUnfairLock(initialState: 0)
+        bench.whileSettling = {
+            let look = looks.withLock {
+                $0 += 1
+                return $0
+            }
+            guard look == 3 else { return }
+            NSPasteboard(name: name).setString("late", forType: .string)
+        }
+        bench.board.clearContents()
+        await bench.tick()
+        #expect(try await bench.items().map(\.preview) == ["late"])
+        // A pasteboard only cleared is given up on.
+        bench.whileSettling = nil
+        bench.board.clearContents()
+        await bench.tick()
+        #expect(try await bench.items().count == 1)
+    }
+
+    @Test("An app that never answers does not hold up the next copy")
+    func hungApp() async throws {
+        let bench = ClipboardBench()
+        await bench.recorder.start(bench.settings)
+        let gate = DispatchSemaphore(value: 0)
+        let owner = HungOwner(gate)
+        bench.board.declareTypes([.string], owner: owner)
+        bench.fire()
+        let hung = try #require(bench.recorder.captureInFlight)
+        #expect(await pollUntil { owner.isAsked })
+        let other = NSPasteboard(
+            name: NSPasteboard.Name("kiwi-test-\(UUID().uuidString)")
+        )
+        bench.recorder.machine.pasteboard = ClipboardPasteboard(
+            name: other.name
+        )
+        // Past the first one's count, or it reads as no change.
+        for _ in 0..<5 { other.clearContents() }
+        other.setString("next", forType: .string)
+        for _ in 0...ClipboardRecorder.patienceTicks { bench.fire() }
+        await bench.settle()
+        #expect(try await bench.items().map(\.preview) == ["next"])
+        gate.signal()
+        await hung.value
+        #expect(try await bench.items().map(\.preview) == ["next"])
+    }
+
     @Test("Turning off stores off, then deletes the history and key")
     func turnOff() async throws {
         let bench = ClipboardBench()
@@ -156,6 +208,12 @@ struct ClipboardRecorderTests {
         await bench.recorder.start(bench.settings)
         bench.desk.keys.failDeletes(errSecInteractionNotAllowed)
         #expect(try await !bench.recorder.turnOff())
+        bench.desk.keys.failDeletes(nil)
+        // Said each time it fails.
+        bench.desk.keys.failDeletes(errSecInteractionNotAllowed)
+        let lines = bench.log.count
+        await bench.recorder.resume()
+        #expect(bench.log.count == lines + 1)
         bench.desk.keys.failDeletes(nil)
         await bench.recorder.resume()
         #expect(!bench.desk.vault.hasHistory)
@@ -196,6 +254,8 @@ struct ClipboardRecorderTests {
         bench.copy("old")
         await bench.tick()
         bench.now += 8 * 86_400
+        // macOS refusing the reads does not keep an old item.
+        bench.isDenied = true
         for _ in 0...ClipboardRecorder.sweepTicks { bench.fire() }
         let sweep = try #require(bench.recorder.lastSweep)
         await sweep.value

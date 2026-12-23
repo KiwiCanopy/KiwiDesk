@@ -146,9 +146,6 @@ actor ClipboardStore {
         )
     }
 
-    /// Forgets the list; the files stay for the next `open()`.
-    func close() { opened = nil }
-
     /// Deletes the history, favorites included, and its key, and
     /// closes, so a copy still on its way is refused. The key goes
     /// first and the contents go even if it stays. True once both

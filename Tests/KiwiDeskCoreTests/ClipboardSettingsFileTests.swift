@@ -70,6 +70,15 @@ struct ClipboardSettingsFileTests {
         #expect(file.read() == .loaded(changed))
     }
 
+    /// A renamed step would make every file that holds it corrupt.
+    @Test("The steps of Remove items after keep their stored names")
+    func storedSteps() {
+        #expect(
+            ClipboardSettings.RemoveAfter.allCases.map(\.rawValue)
+                == ["hour", "day", "week", "month", "year"]
+        )
+    }
+
     @Test("A damaged file is corrupt, never off, and keeps a copy")
     func corrupt() throws {
         for text in ["", "{", #"{"format": 1, "enabled": false}"#] {
