@@ -125,4 +125,39 @@ struct ParkCornerScoringTests {
                 == .bottomLeft
         )
     }
+
+    /// Three screens in a row, pocketed on the middle one: the park
+    /// spills onto the right one, and the next pass must not follow
+    /// it there (#4233).
+    @Test("a pocketed window keeps its screen pass after pass")
+    @MainActor func pocketParkStays() throws {
+        let row = [0, 1000, 2000].map {
+            CGRect(x: $0, y: 0, width: 1000, height: 800)
+        }
+        var frame = CGRect(x: 1100, y: 100, width: 800, height: 600)
+        for _ in 0..<2 {
+            let bounds = try #require(
+                TilingEngine.pocketParkBounds(of: frame, among: row)
+            )
+            #expect(bounds == row[1])
+            frame = TilingEngine.stashFrame(
+                frame,
+                in: bounds,
+                corner: .bottomRight
+            )
+        }
+    }
+
+    /// A few points on another screen, the first one in the list.
+    @Test("an overlap picks the screen holding most of the window")
+    @MainActor func pocketParkTakesTheMost() {
+        let left = CGRect(x: 0, y: 0, width: 1000, height: 800)
+        let right = CGRect(x: 1000, y: 0, width: 1000, height: 800)
+        #expect(
+            TilingEngine.pocketParkBounds(
+                of: CGRect(x: 990, y: 100, width: 600, height: 400),
+                among: [left, right]
+            ) == right
+        )
+    }
 }

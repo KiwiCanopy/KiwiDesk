@@ -27,6 +27,7 @@ extension KiwiCore {
                     + "focus honored on w\(id.raw)"
             )
         }
+        retireLateStickyReturn(honored: id)
         guard let native = hostedNativeSpace(of: id) else { return }
         desktopMemory.honoredFocus[space, default: [:]][native] = id
         desktopMemory.lastHonoredOn[native] = id
@@ -49,8 +50,9 @@ extension KiwiCore {
     /// next. A standing follow (#1007) outranks the memory and the
     /// sticky debt alike. Only a window GONE from state is owed
     /// here: a window macOS restored and KiwiDesk already honored
-    /// is present and needs nothing, and a carried sticky (#1145)
-    /// takes the settle's debt instead (`oweStickyReturn`, #1564).
+    /// is present and needs nothing, and a sticky window takes
+    /// the settle's debt instead (`oweStickyReturn`, #1564), alone
+    /// where its own arrival is still due.
     /// Reached for EVERY user-Desktop
     /// arrival only because `virtualSpaceTarget` falls back to the
     /// first space (`DesktopFocusMemoryTests` ▸ the unremembered
@@ -73,8 +75,8 @@ extension KiwiCore {
             }
             return
         }
-        oweStickyReturn(native: native)
-        guard let remembered else { return }
+        guard !oweStickyReturn(native: native), let remembered
+        else { return }
         desktopMemory.returnFocus.record(remembered)
         onLog(
             "desktop return: owing focus to w\(remembered.raw) "
@@ -192,8 +194,8 @@ extension KiwiCore {
             .mapValues { $0 == old ? new : $0 }
         desktopMemory.stickyLeft = desktopMemory.stickyLeft
             .mapValues { $0 == old ? new : $0 }
-        if let owed = desktopMemory.stickyReturn, owed.window == old {
-            desktopMemory.stickyReturn = (new, owed.at)
+        if desktopMemory.stickyReturn?.window == old {
+            desktopMemory.stickyReturn?.window = new
         }
         for (space, entries) in desktopMemory.honoredFocus {
             for (native, id) in entries where id == old {

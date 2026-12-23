@@ -277,7 +277,6 @@ settings.stack.masterRatio
 settings.stack.newWindowPlacement
 settings.stack.stackPosition
 settings.stickyStyle.color
-settings.stickyStyle.desktopReach
 settings.stickyStyle.mark
 settings.tiling.offHidesBars
 settings.tiling.offHidesBorders

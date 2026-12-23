@@ -89,7 +89,9 @@ struct DesktopsMoveRefusalTests {
         return (model.desktops?.refusal, cues)
     }
 
-    @Test("a pocket window that is out, on every route to a Desktop")
+    /// Out of the pocket it is a sticky window (#4233): it takes no
+    /// named Space.
+    @Test("a pocket window that is out, on a Space of another Desktop")
     func pocketWindow() {
         let core = makeCore()
         defer { WMBridge.classResolverOverride = nil }
@@ -100,10 +102,9 @@ struct DesktopsMoveRefusalTests {
             .drop([window], target(hidden), follow: true),
             .moveYours(target(hidden), follow: false),
             .moveYours(target(hidden), follow: true),
-            .moveYoursToDesktop(hidden),
         ] {
             let result = perform(action, on: core)
-            #expect(result.footer == "Pocket windows can’t change Desktop")
+            #expect(result.footer == "Sticky windows keep their Space")
             #expect(result.cues.isEmpty)
         }
     }

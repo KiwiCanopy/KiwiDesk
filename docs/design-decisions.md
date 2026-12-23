@@ -7812,8 +7812,8 @@ flag would owe an exclusion in every reader of a Space's windows
 Outside every Space, a reader of a Space's members that forgets the
 pocket leaves the window hidden, which is the failure a user can
 recover from with the key. That covers only the Space readers: a
-walk over every tracked window — the stash park, the marks, the
-Desktop carry, the window switcher, `get_state` — reaches the window
+walk over every tracked window — the stash park, the marks,
+the window switcher, `get_state` — reaches the window
 in both states, so each such walk rules on it, and forgetting it
 there draws a mark on a parked window or parks it on the wrong
 screen.
@@ -7868,23 +7868,33 @@ tiles the window on the Space shown (owner, #2680): leaving the
 pocket is a return to the layout, so it ends where a Tile ends it,
 and a window a float rule or detection floats stays a float.
 
-**A pocketed window waits on one screen, the active Space's**
-(`StateCoordinator.pocketHomeDisplay`), and the park and the Desktop
-carry both read that one answer; two answers would park the window
-on one screen and carry it to the Desktop of another. Pocketing is
+:::unreleased
+**A pocketed window is parked on the screen it was put away from**
+(#4233, retiring the one waiting screen that followed the active
+Space). Parking it on another screen's corner is a Desktop move by
+macOS's hand, and the window now belongs to its Desktop. A take-out
+still brings it to the active Space's screen. Pocketing is
 a focused-window command and takes the #292 foreground check; taking
-the window out and putting it back act on no focus, so a filled
-pocket passes that check.
+the window out and putting it back act on no focus, so a pocket with
+a window on a shown Desktop passes that check.
+
+**The pocket is per Desktop (owner, #4233).** A pocket window stays on
+its macOS Desktop in both states, and `pocket` works the windows on
+the Desktops shown. The windows on hidden ones keep their slots and are
+stepped over: with none here the press marks the focused window, as on
+an empty pocket, since refusing would leave the key dead on every
+Desktop but one. `pocket_app` opens a window here for the same reason;
+the runner-up, switching to the Desktop that holds the app's window,
+turns a key that fetches into one that travels. The cost is an app
+with one window per Desktop, and that a pocketed window left on
+another Desktop is reached only from there.
+:::
 
 **Out of the pocket it is a global sticky float, borrowed whole.**
-"Comes with me wherever I go" is what the global sticky scope
-already does — every Space of every screen, carried across macOS
-Desktops (#1145) — so the out window takes that scope and the
-float flag rather than a third rendering rule. The pocket window is
-carried across Desktops in both states whatever
-`sticky.set_desktop_reach` says, since a pocketed window left on
-another Desktop is one the key can no longer reach. It follows that
-the sticky verbs, and the float verbs that would tile it
+Being on every Space of every screen is what the global sticky scope
+already does, so the out window takes that scope and the
+float flag rather than a third rendering rule. It follows
+that the sticky verbs, and the float verbs that would tile it
 (`make_tiled`, `toggle_floating`), are refused on it with their own
 pills: their scope is the pocket's, and letting `make_tiled` or
 `make_unsticky` through would leave a window the pocket still
@@ -7892,10 +7902,15 @@ claims tiled, or held to one Space, which is neither state.
 `make_floating` asks for what the window already is and succeeds
 without a pill.
 
-A Desktop move is refused on it for the same reason, though a
-sticky window's is allowed (#2888): a sticky window's carry can be
-turned off with `override_sticky_reach`, so its move can be made to
-last, and the pocket's carry cannot.
+:::unreleased
+Across Desktops it borrows nothing: a pocket window stays on its
+Desktop whatever `sticky.set_desktop_reach` or a reach pin says (#4233,
+retiring the carry that ignored both). The pocket is per Desktop, and a
+carry would bring one Desktop's pocket window into another's. A Desktop
+move is allowed on it, as on any sticky window: #2888 refused it only
+because that carry would have undone the move. A pocketed window still
+refuses, being parked rather than placed.
+:::
 
 **Not minimize, not ⌘H, not a Space.** Minimize animates into the
 Dock, changes the Dock's state, and drops the window from
@@ -7938,6 +7953,12 @@ next launch with no pocket would otherwise hold a window off-screen
 that no key can bring back. An update's in-place relaunch carries
 the slot (`StateSnapshot.pocket`), since that restart is meant to
 be invisible.
+
+:::unreleased
+A window in the pocket of a hidden Desktop is the exception (#4233):
+KiwiDesk does not track it there, so the quit cannot file it
+([Accepted limitations](accepted-limitations.md)).
+:::
 
 ### The pocket belongs to KiwiShelf (#2678)
 
@@ -9525,6 +9546,23 @@ rulings:
   closed mid-switch, an [accepted limitation](accepted-limitations.md),
   stated there.
 
+:::unreleased
+*Amended (#4233, owner):* a window stays on its macOS Desktop, sticky
+ones included, unless Lua or the CLI turns the reach on. A Desktop is
+close to a computer of its own, often with its own profile, and sticky
+is a promise about KiwiDesk's Spaces; the rulings above hold where the
+reach is on. `sticky.desktop_reach` starts off and has no Settings row:
+KiwiDesk does not encourage moving windows between Desktops, and macOS
+27.3 already refuses the move the carry needs. A sticky mark now slides
+away with its window as a ring does, and joins every Desktop only while
+its window is carried.
+
+A stored `true` was turned off once. The sticky group encodes whole, so
+every saved profile carried the old default as if it were a choice, and
+nothing stored tells the two apart. Leaving them on would have given
+the new default to nobody who already had a profile. The cost is that
+whoever chose the reach sets it again.
+:::
 
 ### Opening an app follows its window into its rule's Space (#1599)
 

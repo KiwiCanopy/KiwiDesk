@@ -89,15 +89,19 @@ family's shared rules and its index.
   and the owed window's later arrival must not pay over it (CI,
   2026-09-02: `OpenOrFocusRingTests` ▸ the re-track after the
   focus report). The payment claims BEFORE it raises, so its own
-  echo finds nothing to retire. The one PRESENT window a return
-  does owe is a carried sticky window its Desktop was LEFT with
-  (#1564): filed at the DEPARTURE by `rememberDeparture` from
-  `lastHonoredOn` — macOS's restore report beats the handler and
+  echo finds nothing to retire. A return owes one more window,
+  outside that memory: the sticky window its Desktop was LEFT with
+  (#1564), carried, or focused away from its home Space (#4233).
+  While that window is on the arriving Desktop and not listed yet, owe
+  it alone, and past the settle pay it at its arrival, within
+  `FollowFocusIntent.drainWindow` and in the Space it was deferred in
+  (`StickyVisitorReturnTests`). It is filed at the DEPARTURE by
+  `rememberDeparture` from `lastHonoredOn` — macOS's restore report beats the handler and
   overwrites the memory, so the departure's filing is what
   survives; the handler only COPIES that report-time memory and
   never reads a live focus — owed by `oweStickyReturn` behind the
   follow's precedence, taken at the head of every settle and paid
-  there by `payStickyReturn` once the carry landed, standing down
+  there by `payStickyReturn` once the window is here, standing down
   on a press or a commanded focus since the return — never on a
   focus REPORT, unlike the #1207 debt, since macOS's own restore
   may land after the handler and is the report this debt

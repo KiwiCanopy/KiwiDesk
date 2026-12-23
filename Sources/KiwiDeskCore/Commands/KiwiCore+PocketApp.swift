@@ -13,7 +13,12 @@ extension KiwiCore {
         }
         let bundleID = raw.lowercased()
         if emptyPocketIfGone() { updatePocketPlate() }
-        if let slot = state.pocketSlot(ownedBy: bundleID) {
+        // One on another Desktop stays there: this Desktop gets its
+        // own (#4233).
+        if let slot = state.pocketSlot(
+            ownedBy: bundleID,
+            skipping: awayPocketWindows()
+        ) {
             return stepKeyedPocket(slot)
         }
         // A window this press's twin already asked for is on its way.

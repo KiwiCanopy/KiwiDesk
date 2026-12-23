@@ -231,7 +231,7 @@ struct MachineTouchTests {
         arguments: [
             MachineTouchTests.coreFactory, "TestCoreTripwires.swift",
             "TestCoreDesktopPins.swift", "TestScratch.swift",
-            "PollUntil.swift",
+            "PollUntil.swift", "TestCoreClipboardPins.swift",
         ]
     )
     func testCoreTwins(file: String) throws {

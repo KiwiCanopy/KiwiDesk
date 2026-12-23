@@ -11,11 +11,6 @@ extension DesktopsText {
                 "desktop_overview.refusal.pocketed",
                 "Pocketed windows can’t change Desktop"
             )
-        case .pocketWindow:
-            L(
-                "desktop_overview.refusal.pocket_window",
-                "Pocket windows can’t change Desktop"
-            )
         case .fullScreen:
             L(
                 "desktop_overview.refusal.full_screen_move",

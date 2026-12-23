@@ -626,13 +626,12 @@ snaps back and the mark expands into a pill naming the home
 space. The same pill appears when you drag another window onto
 its slot.
 
-Where macOS supports it, sticky reaches across **macOS
-Desktops**: switch Desktops and sticky windows come along with
-the screen they are on. **Keep sticky windows visible across
-Desktops** (beside the mark toggle) switches it and appears only on a macOS that can
-drive Desktops; `override_sticky_reach` in Lua pins a single
-window the other way. Mission Control shows a sticky window on
-one Desktop at a time.
+:::unreleased
+Sticky windows stay on their **macOS Desktop** when you switch to
+another. Lua can bring them along, where macOS lets KiwiDesk move
+windows between Desktops
+([`sticky.set_desktop_reach`](lua-reference.md#stickyset_desktop_reach)).
+:::
 
 A global sticky window follows the space you focus onto its screen; when
 that space is a floating-mode space on another screen, KiwiDesk

@@ -59,12 +59,16 @@ public final class StickyMarkManager {
         /// Liquid Glass as drawn — the stored leaf through
         /// `LiquidGlassGate` (#1621).
         public let glass: Bool
+        /// Whether the window is carried across Desktops
+        /// (`stickyReachCarried`), its mark then on every one.
+        public let spans: Bool
 
         public init(
             window: WindowID,
             frame: CGRect,
             glyphs: [Glyph] = [.sticky()],
-            glass: Bool
+            glass: Bool,
+            spans: Bool = false
         ) {
             self.window = window
             self.frame = frame
@@ -72,6 +76,7 @@ public final class StickyMarkManager {
                 $0.kind == .sticky && $1.kind != .sticky
             }
             self.glass = glass
+            self.spans = spans
         }
     }
 
@@ -137,6 +142,7 @@ public final class StickyMarkManager {
                     movePanel: movePanel
                 )
             overlays[spec.window] = overlay
+            overlay.setSpans(spec.spans)
             overlay.setGlass(spec.glass)
             overlay.setGlyphs(spec.glyphs)
             let plate = standIn(spec.window)

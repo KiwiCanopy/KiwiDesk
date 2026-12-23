@@ -1,12 +1,13 @@
 import Foundation
 
-/// Sticky Desktop reach (#1145): a sticky window FOLLOWS its
-/// screen's Desktop switches, carried by the bridge MOVE — the
+/// Sticky Desktop reach (#1145), off unless Lua or the CLI turns it
+/// on (#4233): a sticky window FOLLOWS its screen's Desktop
+/// switches, carried by the bridge MOVE — the
 /// one membership write macOS applies cross-app, the ADD being a
 /// silent no-op (os-private-apis-bridge.md). No ledger: where the
 /// WindowServer shows the window IS the state. Every entry point
 /// gates on `canDriveDesktops`; absent bridge the feature is
-/// inert and the GUI row is not shown.
+/// inert.
 extension KiwiCore {
     /// The effective per-window verdict: the
     /// `override_sticky_reach` pin outranks the global
@@ -33,17 +34,17 @@ extension KiwiCore {
     /// The windows the carry follows — those a pass moves. A
     /// native-fullscreen window keeps its scope but travels
     /// nowhere (#670): a move would yank it out of its own space.
-    /// The pocket window travels in either phase, whatever the
-    /// toggle (#2446): left on another Desktop, it is out of reach.
+    /// The pocket window never travels (#4233), though out it holds
+    /// the global scope and may keep a pin.
     func stickyReachCarried() -> Set<WindowID> {
         guard canDriveDesktops else { return [] }
         return Set(
             state.windows.all
                 .filter {
                     !$0.isFullscreen
-                        && (state.pocketPhase(of: $0.id) != nil
-                            || ($0.stickyScope != .none
-                                && stickyReachEnabled(for: $0.id)))
+                        && $0.stickyScope != .none
+                        && state.pocketPhase(of: $0.id) == nil
+                        && stickyReachEnabled(for: $0.id)
                 }
                 .map(\.id)
         )
@@ -205,10 +206,8 @@ extension KiwiCore {
         let uuids = Set(spaces.map(\.displayUUID))
         if uuids.count <= 1 { return uuids.first }
         let display =
-            state.isPocketed(window.id)
-            ? state.pocketHomeDisplay
-            : state.stickyRenderSpace(of: window)
-                .flatMap { state.workspaces.display(of: $0) }
+            state.stickyRenderSpace(of: window)
+            .flatMap { state.workspaces.display(of: $0) }
         return display.flatMap { desktopMemory.readDisplayUUID($0) }
     }
 }

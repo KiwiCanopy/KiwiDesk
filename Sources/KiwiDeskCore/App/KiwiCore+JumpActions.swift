@@ -70,9 +70,14 @@ extension KiwiCore {
     }
 
     private func jumpToWindow(_ id: WindowID) {
-        // A pick takes the pocket out (#2446).
-        if state.isPocketed(id) {
-            takePocketOut(id)
+        // A pick takes the pocket out (#2446); one on another
+        // Desktop comes out where the reach pays its focus (#4233).
+        if state.isPocketed(id), state.awayWindows[id] == nil {
+            // Refused in the beat before it is filed away, or with
+            // its app hidden: the app's focus report takes it out.
+            if !takePocketOut(id), let pid = state.pocketSlot(of: id)?.pid {
+                activateApp(pid)
+            }
             return
         }
         if let window = state.windows[id] {

@@ -123,6 +123,7 @@ struct StickyReachCarryVerdictTests {
         core.state.setSticky(w1, .global)
         core.state.setSticky(w2, .display)
         core.state.setSticky(w4, .display)
+        core.tiler.settings.stickyStyle.desktopReach = true
         core.lastDesktop = .number(1)
         core.desktopMemory.lastDisplaySpaces = [
             "UUID-A": 10, "UUID-B": 20,
@@ -157,6 +158,35 @@ struct StickyReachCarryVerdictTests {
         core.state.stickyReachOverrides[w3] = true
         core.refreshStickyReach()
         #expect(Bridge.targets(of: w3).isEmpty)
+    }
+
+    @Test("reach starts off, and nothing is carried")
+    func startsOff() {
+        let core = makeCore()
+        defer { teardown() }
+        core.tiler.settings.stickyStyle = StickyStyle()
+        core.refreshStickyReach()
+        #expect(Bridge.moves.isEmpty)
+        #expect(core.stickyReachCarried().isEmpty)
+    }
+
+    /// Out, a pocket window holds the global scope, so the toggle and
+    /// a pin set before the mark would each carry it (#4233).
+    @Test("a pocket window is never carried, reach on or pinned")
+    func pocketWindowStays() {
+        let core = makeCore()
+        defer { teardown() }
+        core.state.stickyReachOverrides[w3] = true
+        core.state.markPocketWindow(w3)
+        #expect(core.state.windows[w3]?.stickyScope == .global)
+        core.refreshStickyReach()
+        #expect(Bridge.targets(of: w3).isEmpty)
+        #expect(Bridge.targets(of: w1) == [10])
+        core.state.pocketWindow(w3)
+        Bridge.reset()
+        core.refreshStickyReach()
+        #expect(Bridge.targets(of: w3).isEmpty)
+        #expect(Bridge.targets(of: w1) == [10])
     }
 
     @Test("a native-fullscreen sticky window is never carried")
@@ -227,17 +257,19 @@ struct StickyReachCarryVerdictTests {
         // The composed apply is the OTHER profile tail — a preset or
         // the starter seed — and no verb reaches it, so it earns its
         // own drive: a two-screen layout composed for the fixture's
-        // displays, applied with the toggle off.
+        // displays. Its settings hold reach off (#4233), so the
+        // pinned window is the one it carries.
         let sizes = core.state.workspaces.allDisplays.map(\.frame.size)
         let layout = try #require(
             StandardProfiles.all(sizes: sizes).first {
                 $0.screenCount == sizes.count
             }
         )
-        core.tiler.settings.stickyStyle.desktopReach = false
+        core.state.stickyReachOverrides[w1] = true
         Bridge.reset()
         _ = try core.applyStandard(layout)
-        #expect(!Bridge.moves.isEmpty)
+        #expect(!Bridge.targets(of: w1).isEmpty)
+        #expect(Bridge.targets(of: w2).isEmpty)
     }
 
     @Test("the removal gate reads the windows a carry holds in flight")

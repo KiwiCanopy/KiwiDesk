@@ -5,7 +5,7 @@ import Testing
 @testable import KiwiDeskCore
 
 /// Where the pocketed window lives (#2446): in no Space across a
-/// profile switch, and waiting on the active Space's screen.
+/// profile switch.
 @Suite("Pocket home", .serialized)
 @MainActor
 struct PocketHomeTests {
@@ -67,50 +67,5 @@ struct PocketHomeTests {
         core.apply(profile: b, cause: .event)
         #expect(core.state.workspaces.space(of: one) == nil)
         #expect(core.state.pocketedWindows == [one])
-    }
-
-    /// The window was pocketed on the main screen; the home is
-    /// the screen the user is on now, not the one it left.
-    @Test("the pocket waits on the active Space's screen")
-    func homeFollowsTheActiveSpace() {
-        let main = DisplayID(1)
-        let second = DisplayID(2)
-        var state = StateCoordinator(defaultSpace: SpaceID("1"))
-        state.workspaces.upsertDisplay(
-            Display(
-                id: main,
-                name: "Main",
-                frame: CGRect(x: 0, y: 0, width: 1728, height: 1117)
-            )
-        )
-        state.workspaces.upsertDisplay(
-            Display(
-                id: second,
-                name: "Second",
-                frame: CGRect(
-                    x: 1728,
-                    y: -164,
-                    width: 1920,
-                    height: 1080
-                )
-            )
-        )
-        state.workspaces.ensureSpace(SpaceID("5"))
-        state.workspaces.assign(SpaceID("1"), to: main)
-        state.workspaces.assign(SpaceID("5"), to: second)
-        state.workspaces.activate(SpaceID("1"))
-        state.apply(
-            .windowCreated(
-                ManagedWindow(id: one, pid: 900_001, appName: "App1")
-            )
-        )
-        state.workspaces.add(one, to: "1")
-        state.markPocketWindow(one)
-        state.pocketWindow(one)
-        #expect(state.pocketedWindows == [one])
-        #expect(state.pocketHomeDisplay == main)
-
-        state.workspaces.activate(SpaceID("5"))
-        #expect(state.pocketHomeDisplay == second)
     }
 }

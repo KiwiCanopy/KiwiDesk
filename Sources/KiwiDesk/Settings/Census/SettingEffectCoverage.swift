@@ -47,7 +47,6 @@ enum SettingEffectCoverage {
         .shortcuts(.switchToLayer), .shortcuts(.hyperKey),
         .shortcuts(.modifierSides), .shortcuts(.shortcutBase),
         .shortcuts(.restoreDefaults), .shortcuts(.`import`),
-        .borders(.stickyDesktopReach),
         .general(.startAtLogin),
         .general(.installUpdatesAutomatically),
         .general(.refusalSound), .general(.quitGridTargetDepth),
