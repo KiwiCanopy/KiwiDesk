@@ -170,9 +170,14 @@ struct TestDeskStub {
 
     /// A stub subject at `dir/KDSubject.app`: it writes `ids` to its
     /// `--report` file (no file at all when nil), then lives on under
-    /// its own path, as the built subject would.
+    /// its own path, as the built subject would. `hold` is the seconds
+    /// it stays `/bin/bash <path>` first, where `down` cannot see it.
     @discardableResult
-    func subject(at dir: URL, reporting ids: [Int]?) throws -> URL {
+    func subject(
+        at dir: URL,
+        reporting ids: [Int]?,
+        hold: Int = 0
+    ) throws -> URL {
         let app = dir.appendingPathComponent("KDSubject.app")
         let lines = (ids ?? []).map { "\($0)\\n" }.joined()
         let report =
@@ -184,14 +189,15 @@ struct TestDeskStub {
         try write(
             app,
             "KDSubject",
-            "#!/bin/bash\n\(report)"
+            "#!/bin/bash\n\(report)/bin/sleep \(hold)\n"
                 + "exec -a \"$0\" /bin/sleep \(Self.stubLife)\n"
         )
         return app
     }
 
     /// Starts the subject at `app` through the fake `open`, as
-    /// `windows` does; returns its pid.
+    /// `windows` does; returns its pid once the subject runs under its
+    /// own path, which `down` finds it by (#4247).
     func launchSubject(_ app: URL) throws -> pid_t {
         let before = opened.count
         let run = try spawn(
@@ -202,7 +208,21 @@ struct TestDeskStub {
         guard run.status == 0, opened.count == before + 1 else {
             throw CocoaError(.executableLoad)
         }
-        return opened[before]
+        let pid = opened[before]
+        let up = try pollBlocking {
+            try command(of: pid).hasPrefix(app.path + "/")
+        }
+        guard up else {
+            throw SubjectNeverUnderItsPath(shown: try command(of: pid))
+        }
+        return pid
+    }
+
+    struct SubjectNeverUnderItsPath: Error { let shown: String }
+
+    /// `pid`'s command line in the process table, empty once it ended.
+    private func command(of pid: pid_t) throws -> String {
+        try spawn("/bin/ps", ["-o", "command=", "-p", "\(pid)"]).stdout
     }
 
     /// Writes `text` as bundle `app`'s executable `name`.
@@ -224,11 +244,7 @@ struct TestDeskStub {
     /// Whether `pid` shows in the process table as a stub bundle.
     func runs(_ pid: pid_t) throws -> Bool {
         try pollBlocking {
-            let run = try spawn(
-                "/bin/ps",
-                ["-o", "command=", "-p", "\(pid)"]
-            )
-            return run.stdout.contains("KiwiDesk.app/Contents/MacOS")
+            try command(of: pid).contains("KiwiDesk.app/Contents/MacOS")
         }
     }
 
@@ -251,11 +267,8 @@ struct TestDeskStub {
     func remove() {
         // Only a pid still running a stub: a reaped one may be reused.
         for pid in opened {
-            let run = try? spawn(
-                "/bin/ps",
-                ["-o", "command=", "-p", "\(pid)"]
-            )
-            if run?.stdout.hasPrefix(root.path) == true { kill(pid, SIGKILL) }
+            let shown = try? command(of: pid)
+            if shown?.hasPrefix(root.path) == true { kill(pid, SIGKILL) }
         }
         try? FileManager.default.removeItem(at: root)
     }
