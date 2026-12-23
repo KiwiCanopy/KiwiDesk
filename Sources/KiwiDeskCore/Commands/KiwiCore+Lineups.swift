@@ -111,14 +111,17 @@ extension KiwiCore {
     /// The slot `space` lays out in on the connected screens, as the
     /// live order numbers it; nil for a Space with no screen.
     func liveSlot(of space: SpaceID) -> ScreenSlotKey? {
+        liveArea(of: space).flatMap { liveScreenOrder.slot(of: $0) }
+    }
+
+    /// The area `space` lays out in, as a runtime pin keys it.
+    func liveArea(of space: SpaceID) -> ScreenAreaKey? {
         guard let placement = state.workspaces.placement(of: space)
         else { return nil }
-        let key =
-            state.workspaces[placement: placement]?.key
+        return state.workspaces[placement: placement]?.key
             ?? screenFingerprint(of: placement.display).map {
                 ScreenAreaKey(fingerprint: $0, areaID: 0)
             }
-        return key.flatMap { liveScreenOrder.slot(of: $0) }
     }
 
     /// Every live lineup as the connected screens show it.

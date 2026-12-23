@@ -56,6 +56,38 @@ struct NewLineupFollowTests {
         #expect(core.lineupReadings.first?.showable == true)
     }
 
+    /// The merge's remap drops a cell where both areas hold one; a
+    /// temporary lineup keeps its Space instead.
+    @Test("an area merge drops no temporary cell")
+    func mergeKeepsCells() throws {
+        let core = makeTestCore()
+        let left = try #require(ScreenSlotKey(count: 1, number: 1))
+        let right = try #require(
+            ScreenSlotKey(count: 1, number: 1, areaID: 1)
+        )
+        let halves = ScreenShares(areas: [
+            ScreenArea(id: 0, x: 0, y: 0, w: 500, h: 1000),
+            ScreenArea(id: 1, x: 500, y: 0, w: 500, h: 1000),
+        ])
+        let whole = ScreenShares(areas: [
+            ScreenArea(id: 0, x: 0, y: 0, w: 1000, h: 1000)
+        ])
+        core.storeShares(halves, slot: left)
+        for name in ["Temp", "Lua"] {
+            let lineup = try #require(
+                Lineup(name: name, count: 1, cells: [left: "5", right: "6"])
+            )
+            if name == "Lua" {
+                core.lineups.define(lineup)
+            } else {
+                core.lineups.addTemporary(lineup)
+            }
+        }
+        core.storeShares(whole, slot: left)
+        #expect(core.lineups.defined.first?.cells.count == 1)
+        #expect(Set(cells(core)?.values.map(\.raw) ?? []) == ["5", "6"])
+    }
+
     /// 6 joins 5 on the built-in, so its cell is dead.
     @Test("a cell whose Space shares an area is not stored")
     func keepsLiveCellsAlone() throws {
@@ -63,10 +95,65 @@ struct NewLineupFollowTests {
         core.spacePins["6"] = desk.builtIn.fingerprint
         core.resolveSpaceDisplays()
         try #require(core.liveSlot(of: "6") == slot(1))
-        let name = try #require(core.addLineupToProfile("Temp"))
+        let name = try core.addLineupToProfile("Temp").get()
         let file = try core.profiles.read(name: "desk")
         #expect(file.lineups?.named(name)?.cells == [slot(1): "5"])
         #expect(file.orderedSpaces.contains("6"), "its Space is kept")
+    }
+
+    /// A move by hand changes no pin (#3578), and a stored cell
+    /// follows no Space.
+    @Test("moved Spaces are stored where they are, and still show")
+    func storesMovedPins() throws {
+        let core = try core()
+        for (space, screen) in [("5", desk.dell), ("6", desk.builtIn)] {
+            let moved = core.execute(
+                "move_space_to_display",
+                args: [.string(space), .string(screen.name)]
+            )
+            try #require(moved.isSuccess)
+        }
+        #expect(cells(core) == [slot(2): "5", slot(1): "6"])
+        let name = try core.addLineupToProfile("Temp").get()
+        let file = try core.profiles.read(name: "desk")
+        let pins = core.runtimePins(of: file)
+        #expect(pins["5"] == desk.dell.fingerprint)
+        #expect(pins["6"] == desk.builtIn.fingerprint)
+        core.execute("load_profile", args: [.string("desk")])
+        #expect(core.execute("focus_lineup", args: [.string(name)]).isSuccess)
+        #expect(core.lineupReadings.first?.liveCells.count == 2)
+    }
+
+    @Test("a profile Space moved off its pin is left out")
+    func leavesOutAMovedProfileSpace() throws {
+        let core = try core()
+        #expect(core.addSpaceToProfile("5"))
+        core.execute(
+            "move_space_to_display",
+            args: [.string("5"), .string(desk.dell.name)]
+        )
+        core.execute(
+            "move_space_to_display",
+            args: [.string("6"), .string(desk.builtIn.name)]
+        )
+        let name = try core.addLineupToProfile("Temp").get()
+        let file = try core.profiles.read(name: "desk")
+        #expect(file.lineups?.named(name)?.cells == [slot(1): "6"])
+    }
+
+    @Test("the trail and the event follow the kept name")
+    func keptNameOnTheTrail() throws {
+        let core = try core()
+        var names: [JSONValue?] = []
+        let token = core.bus.addSink { event, data in
+            guard event == .lineupChange else { return }
+            names.append(data.objectValue?["name"])
+        }
+        _ = try core.addLineupToProfile("Temp").get()
+        #expect(names == [.string("1")])
+        #expect(core.lineupHistory.current == "1")
+        #expect(core.lineupHistory.lastShown == "1")
+        core.bus.removeSink(token)
     }
 
     @Test("define_lineup of its name renames it, and the trail too")
@@ -119,7 +206,7 @@ struct NewLineupFollowTests {
         b.execute("load_profile", args: [.string("desk")])
         file([(30, "1"), (31, "1")], in: b)
         b.arrangeBootDesk(session: session)
-        #expect(cells(b).map { Array($0.values) } == [["6"]])
+        #expect(cells(b).map { Array($0.values) } == ["6"])
     }
 
     @Test("a restart keeps the name where it is free")

@@ -75,9 +75,13 @@ extension LineupStore {
     }
 
     /// The temporary lineup named `name` becomes `kept`, stored.
-    mutating func keepTemporary(_ name: String, as kept: Lineup) {
+    mutating func keepTemporary(
+        _ name: String,
+        as kept: Lineup
+    ) -> LineupRename {
         rewriteTemporary { $0.removeAll { $0.name == name } }
         if stored.named(kept.name) == nil { stored.append(kept) }
+        return LineupRename(from: name, to: kept.name)
     }
 
     /// Every cell at `count` screens follows its Space to the slot

@@ -40,7 +40,7 @@ public struct LineupStore: Equatable, Sendable {
 
     /// Adds `lineup`, or replaces the one of its name; a temporary
     /// lineup's name goes through `declare(_:naming:)`.
-    public mutating func define(_ lineup: Lineup) {
+    mutating func define(_ lineup: Lineup) {
         deleted.remove(lineup.name)
         if let index = defined.firstIndex(where: { $0.name == lineup.name }) {
             defined[index] = lineup
@@ -66,12 +66,18 @@ public struct LineupStore: Equatable, Sendable {
         deleted = []
     }
 
-    /// Applies a writer's rewrite (a Space delete, an area merge) to
-    /// every list alike.
+    /// Applies a writer's rewrite (a Space delete, a forgotten
+    /// count) to every list alike.
     public mutating func rewrite(_ body: (inout [Lineup]) -> Void) {
+        rewriteConfigured(body)
+        rewriteTemporary(body)
+    }
+
+    /// An area merge's rewrite: a temporary cell follows its Space
+    /// instead (`followSpaces`), so the merge drops none.
+    mutating func rewriteConfigured(_ body: (inout [Lineup]) -> Void) {
         body(&stored)
         body(&defined)
-        rewriteTemporary(body)
     }
 
     /// The temporary lineups' one writer, so none stays empty.

@@ -14,20 +14,6 @@ extension KiwiCore {
         }
     }
 
-    public func canAddLineupToProfile(_ name: String) -> Bool {
-        lineupScopeRefusal(of: name) == nil
-    }
-
-    /// Writes the temporary lineup named `name` and those of its
-    /// Spaces the profile lacks into the live profile, under the
-    /// next free lineup name, which it returns; nil where it could
-    /// not.
-    @discardableResult
-    public func addLineupToProfile(_ name: String) -> String? {
-        guard case .success(let kept) = keepLineup(name) else { return nil }
-        return kept
-    }
-
     /// Why the temporary lineup `name` cannot join the live profile.
     /// Asked before anything is written.
     func lineupScopeRefusal(of name: String) -> ProfileScopeRefusal? {
@@ -48,33 +34,53 @@ extension KiwiCore {
         return nil
     }
 
-    func keepLineup(_ name: String) -> Result<String, ProfileScopeRefusal> {
+    /// Writes the temporary lineup named `name` and those of its
+    /// Spaces the profile lacks into the live profile, under the
+    /// next free lineup name, which it returns. A stored lineup
+    /// follows no Space, so each cell it writes agrees with its
+    /// Space's stored pin.
+    @discardableResult
+    func addLineupToProfile(
+        _ name: String
+    ) -> Result<String, ProfileScopeRefusal> {
+        followTemporaryLineups()
         if let refusal = lineupScopeRefusal(of: name) {
             return .failure(refusal)
         }
-        followTemporaryLineups()
-        guard let made = lineups.temporary.named(name) else {
-            return .failure(.notATemporaryLineup)
+        guard let made = lineups.temporary.named(name),
+            let profile = profiles.active
+        else { return .failure(.notATemporaryLineup) }
+        var declared = profile.declaredSpaces
+        let pins = runtimePins(of: profile)
+        var kept = made.keepingCells { slot, space in
+            guard liveSlot(of: space) == slot else { return false }
+            // A Space already the profile's keeps the pin it has.
+            guard declared.contains(space), let pin = pins[space]
+            else { return true }
+            return liveScreenOrder.slot(of: ScreenAreaKey(parsing: pin))
+                == slot
         }
-        // Each Space's pin is written from where it lays out, so a
-        // cell elsewhere would be stored dead.
-        var kept = made.keepingCells { liveSlot(of: $1) == $0 }
         guard !kept.cells.isEmpty else { return .failure(.otherScreens) }
         kept.name = Self.freeLineupName(
             among: lineups.stored + lineups.effective
                 + barMenuHooks.draftLineups()
         )
-        var declared = profiles.active?.declaredSpaces ?? []
         var spaces: [LiveProfileEdit.SpaceAddition] = []
         for space in state.workspaces.allSpaces.map(\.id)
         where made.cell(of: space) != nil && !declared.contains(space) {
+            // A move by hand leaves the pin behind (#3578).
+            if kept.cell(of: space) != nil, let key = liveArea(of: space) {
+                spacePins[space] = key.description
+            }
             spaces.append(.init(space, addition(of: space, to: declared)))
             declared.insert(space)
         }
         let wrote = writeThroughLiveProfile(
             .addLineup(kept, spaces: spaces),
             // A clean draft re-reads live at the announcement.
-            applying: { lineups.keepTemporary(name, as: kept) }
+            applying: {
+                followRenames([lineups.keepTemporary(name, as: kept)])
+            }
         )
         guard wrote else { return .failure(.notWritten) }
         settleAddedSpaces(Set(spaces.map(\.id)))

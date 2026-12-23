@@ -46,6 +46,11 @@ public struct LastSwitch: Sendable, Equatable {
         if focusBefore == old { focusBefore = new }
     }
 
+    /// A temporary lineup's new name (#4234).
+    mutating func renameLineup(_ old: String, to new: String) {
+        if lineupBefore == old { lineupBefore = new }
+    }
+
     /// A Space dropped: a later one under its name is another Space.
     public mutating func forget(_ space: SpaceID) {
         before = before.filter { $0.value != space }

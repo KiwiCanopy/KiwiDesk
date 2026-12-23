@@ -32,7 +32,8 @@ rules and its index.
   area, a dropped cell clears it and never passes it on, and
   restoring that cell restores it (ruling 23): the live store through
   `LineupStore.rewrite`, which reaches the stored, the declared and
-  the temporary lineups alike, and the files through `GuiConfig`'s rename, remove,
+  the temporary lineups alike — a merge through `rewriteConfigured`,
+  which leaves the temporary ones to follow their Spaces — and the files through `GuiConfig`'s rename, remove,
   restore and `apply(_ remap:)`, `Profile.unpinUnlisted`,
   `LiveProfileEdit` and `Profile.forgetArrangement`. A new writer of
   a Space or area key joins one of those doors and earns a case in
@@ -77,7 +78,7 @@ rules and its index.
   `rewriteTemporary` alone, so none stays empty.
 - **A temporary cell answers every change of its Space**: its area
   through `followTemporaryLineups` on each settle, since a renumber,
-  a merge and a move reach no lineup writer, and its recorded id
+  a merge and a move write no temporary cell, and its recorded id
   through `StateSnapshot.renamingSpaces`. A cell whose Space shares
   another's area stays, dead, until the Space leaves; adding the
   lineup to the profile leaves such a cell out. A Space that joins
@@ -94,7 +95,10 @@ rules and its index.
 - **Add one to the profile through the one `LiveProfileEdit.addLineup`
   write**, live settled in `writeThroughLiveProfile`'s `applying`,
   ahead of the announcement at which a clean draft re-reads live
-  (`NewLineupSwitchTests` ▸ `addToProfile`).
+  (`NewLineupSwitchTests` ▸ `addToProfile`). Store only a cell its
+  Space's stored pin agrees with, since a stored cell follows no Space:
+  an added Space is pinned where it lies
+  (`NewLineupFollowTests` ▸ `storesMovedPins`).
 - **Restore a recorded one in `arrangeBootDesk` alone**, under the
   arrangement it was captured in, after the held and temporary Spaces
   are back. Drop a cell whose number the profile declared after the

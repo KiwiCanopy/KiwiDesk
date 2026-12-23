@@ -28,9 +28,14 @@ extension KiwiCore {
         )
     }
 
-    private func followRenames(_ renames: [LineupRename]) {
+    /// The trails keep naming a renamed lineup.
+    func followRenames(_ renames: [LineupRename]) {
         for rename in renames {
             lineupHistory.rename(rename.from, to: rename.to)
+            spaceHistory.lastSwitch.renameLineup(
+                rename.from,
+                to: rename.to
+            )
         }
     }
 

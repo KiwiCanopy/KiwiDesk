@@ -99,7 +99,8 @@ struct LineupStoreTemporaryTests {
         #expect(renames == [LineupRename(from: "Temp", to: "Temp 2")])
         #expect(store.temporary.first?.cell(of: "5") != nil)
         #expect(store.effective.named("Temp")?.cell(of: "1") != nil)
-        #expect(store.delete("Temp 2"))
+        let deleted = store.delete("Temp 2")
+        #expect(deleted)
         #expect(store.temporary.isEmpty && store.deleted.isEmpty)
     }
 

@@ -53,9 +53,13 @@ public struct LineupHistory: Sendable, Equatable {
         return true
     }
 
-    /// A lineup's new name, wherever the trail holds the old one.
+    /// A lineup's new name, wherever the trail holds the old one. The
+    /// current one's cells clear, so the next settle announces it.
     mutating func rename(_ from: String, to: String) {
-        if current == from { current = to }
+        if current == from {
+            current = to
+            currentCells = [:]
+        }
         if lastShown == from { lastShown = to }
         left = left.map { $0 == from ? to : $0 }
     }

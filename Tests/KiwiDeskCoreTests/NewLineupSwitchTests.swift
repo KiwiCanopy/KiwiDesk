@@ -159,8 +159,8 @@ struct NewLineupSwitchTests {
             told += 1
             storedAtTheAnnouncement = core.lineups.stored.map(\.name)
         }
-        #expect(core.canAddLineupToProfile("Temp"))
-        #expect(core.addLineupToProfile("Temp") == "1")
+        #expect(core.lineupScopeRefusal(of: "Temp") == nil)
+        #expect(try core.addLineupToProfile("Temp").get() == "1")
         #expect(told == 1)
         #expect(storedAtTheAnnouncement == ["1"])
         #expect(core.lineups.temporary.isEmpty)
@@ -195,14 +195,14 @@ struct NewLineupSwitchTests {
         two.name = "2"
         core.lineups.define(one)
         core.barMenuHooks.draftLineups = { [two] }
-        #expect(core.addLineupToProfile("Temp") == "3")
+        #expect(try core.addLineupToProfile("Temp").get() == "3")
     }
 
     @Test("a Space the profile already took is not added twice")
     func partlyAdded() throws {
         let core = try core()
         #expect(core.addSpaceToProfile("5"))
-        #expect(core.addLineupToProfile("Temp") != nil)
+        _ = try core.addLineupToProfile("Temp").get()
         let file = try core.profiles.read(name: "desk")
         #expect(file.orderedSpaces.filter { $0 == "5" }.count == 1)
         #expect(file.orderedSpaces.contains("6"))
@@ -214,17 +214,17 @@ struct NewLineupSwitchTests {
         let core = try core()
         let before = try core.profiles.read(name: "desk")
         #expect(core.lineupScopeRefusal(of: "Nope") == .notATemporaryLineup)
-        #expect(core.addLineupToProfile("Nope") == nil)
+        #expect((try? core.addLineupToProfile("Nope").get()) == nil)
         core.initDeclaredSpaces = ["6"]
         #expect(
             core.lineupScopeRefusal(of: "Temp")
                 == .declaredElsewhere("init.lua")
         )
-        #expect(core.addLineupToProfile("Temp") == nil)
+        #expect((try? core.addLineupToProfile("Temp").get()) == nil)
         core.initDeclaredSpaces = []
         core.handle(.displaysChanged([desk.builtIn]))
         #expect(core.lineupScopeRefusal(of: "Temp") == .otherScreens)
-        #expect(core.addLineupToProfile("Temp") == nil)
+        #expect((try? core.addLineupToProfile("Temp").get()) == nil)
         #expect(try core.profiles.read(name: "desk") == before)
     }
 
