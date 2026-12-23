@@ -29,13 +29,16 @@ struct SettingsRootSwitch: View {
         .fixedSize()
     }
 
+    /// Whether the header draws it: the Lua editor is neither root.
+    static func shows(_ model: SettingsModel) -> Bool { !model.editingLua }
+
     /// The switch's size as empty room: no pointer, focus or
     /// VoiceOver.
     struct Room: View {
         let model: SettingsModel
 
         var body: some View {
-            SettingsRootSwitch(model: model).hidden()
+            SettingsRootSwitch(model: model).disabled(true).hidden()
         }
     }
 

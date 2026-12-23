@@ -93,10 +93,9 @@ extension SettingsHeaderBar {
             )
     }
 
-    /// The switch's room, so every rung counts it; the Lua editor
-    /// is neither root and draws none.
+    /// The switch's room, so every rung counts it.
     @ViewBuilder private var switchRoom: some View {
-        if !model.editingLua {
+        if SettingsRootSwitch.shows(model) {
             SettingsRootSwitch.Room(model: model)
         }
     }

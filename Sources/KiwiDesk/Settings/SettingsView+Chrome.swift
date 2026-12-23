@@ -16,6 +16,8 @@ extension SettingsView {
     ) -> some View {
         VStack(spacing: 0) {
             SettingsShellHeader(model: model, blocks: blocks)
+                // A page that leaves or arrives passes under it.
+                .zIndex(1)
             // `ClickAwayResignsFocus` installs a window-scoped
             // mouse-down monitor (#93) committing an edited field
             // when a click lands outside it — a zero-size,

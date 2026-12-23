@@ -140,31 +140,34 @@ extension KeyboardActionParityTests {
                     + "belongs"
             )
         )
-        let branches = try #require(
-            SourceScan.declarationBody(
-                after: "content: {",
-                in: shell
-            ),
-            "`content: { … }` is gone from structuredShell"
-        )
         let raise = squashedShell(".onChange(of: model.destination)")
         #expect(
             squashedShell(shell).contains(raise),
             "the arrival raise left structuredShell entirely"
         )
-        #expect(
-            !squashedShell(branches).contains(raise),
-            Comment(
-                rawValue:
-                    "the arrival raise is INSIDE "
-                    + "`content: { … }` — it is hung on one "
-                    + "of the two branches the switch swaps, so it "
-                    + "fires from the subtree being torn down and "
-                    + "states nothing. It "
-                    + "belongs on the chain outside that closure, "
-                    + "which outlives both (#996)"
+        // The title blocks' closure and the pages': the switch swaps
+        // a branch in each (#4152 ▸ Ruling 7).
+        for zone in [
+            "chrome(inset: model.showsSimple ? 0 : span) {",
+            "content: {",
+        ] {
+            let branches = try #require(
+                SourceScan.declarationBody(after: zone, in: shell),
+                "`\(zone) … }` is gone from structuredShell"
             )
-        )
+            #expect(
+                !squashedShell(branches).contains(raise),
+                Comment(
+                    rawValue:
+                        "the arrival raise is INSIDE `\(zone) … }` — "
+                        + "it is hung on one of the two branches the "
+                        + "switch swaps, so it fires from the subtree "
+                        + "being torn down and states nothing. It "
+                        + "belongs on the chain outside that closure, "
+                        + "which outlives both (#996)"
+                )
+            )
+        }
     }
 }
 

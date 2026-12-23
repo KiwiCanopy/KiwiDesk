@@ -39,7 +39,9 @@ struct SettingsShellLayersTests {
         )
         #expect(
             try squashed("SettingsRootSwitch.swift")
-                .contains("SettingsRootSwitch(model:model).hidden()")
+                .contains(
+                    "SettingsRootSwitch(model:model).disabled(true).hidden()"
+                )
         )
     }
 
@@ -47,11 +49,11 @@ struct SettingsShellLayersTests {
     /// leaves.
     @Test("a title block is told its root")
     func blocksAreToldTheirRoot() throws {
-        for file in [
-            "SettingsHeaderBar.swift", "SettingsHeaderBar+Fit.swift",
-            "SettingsHeaderBar+Simple.swift",
-            "SettingsHeaderBar+Status.swift",
-        ] {
+        let blocks = try SourceScan.censusSources(under: Self.settings)
+            .map(\.lastPathComponent)
+            .filter { $0.hasPrefix("SettingsHeaderBar") }
+        #expect(blocks.count >= 4)
+        for file in blocks {
             let source = try squashed(file)
             #expect(!source.contains("showsSimple"), "\(file)")
             #expect(!source.contains("settingsRoot"), "\(file)")

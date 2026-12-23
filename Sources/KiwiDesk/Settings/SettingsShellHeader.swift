@@ -18,9 +18,10 @@ struct SettingsShellHeader<Blocks: View>: View {
     }
 
     /// Every page is Advanced's, so it carries the switch too
-    /// (#2737 ruling 1); the Lua editor is neither root.
+    /// (#2737 ruling 1). After the blocks, so Tab and VoiceOver
+    /// reach it last in the header on both roots.
     @ViewBuilder private var rootSwitch: some View {
-        if !model.editingLua {
+        if SettingsRootSwitch.shows(model) {
             SettingsRootSwitch(model: model)
                 .padding(.top, SettingsHeaderBar.topInset)
                 .padding(.trailing, SettingsHeaderBar.gutter)
