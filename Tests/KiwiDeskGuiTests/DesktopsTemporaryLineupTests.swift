@@ -70,6 +70,10 @@ struct DesktopsTemporaryLineupTests {
             DesktopsText.addRefusal(.declaredElsewhere("init.lua"))
                 == "init.lua sets this lineup’s Spaces"
         )
+        #expect(
+            DesktopsText.addRefusal(.movedSpaces)
+                == "The profile keeps these Spaces on other screens"
+        )
     }
 
     @Test("a temporary lineup says so and its line names ⌘S (#4234)")

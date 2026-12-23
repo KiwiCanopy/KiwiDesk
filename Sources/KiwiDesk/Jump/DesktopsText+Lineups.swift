@@ -46,6 +46,11 @@ extension DesktopsText {
                 "desktop_overview.lineup.no_setup",
                 "This profile has no screen setup for these screens"
             )
+        case .movedSpaces:
+            L(
+                "desktop_overview.lineup.moved_spaces",
+                "The profile keeps these Spaces on other screens"
+            )
         case .notATemporaryLineup:
             lineupReason(.gone)
         case .held:

@@ -455,6 +455,7 @@
   "desktop_overview.lineup.declared": "%1$@ definisce gli spazi di questa formazione",
   "desktop_overview.lineup.gone": "Questa formazione è stata eliminata",
   "desktop_overview.lineup.held": "Gli spazi conservati non possono essere aggiunti al profilo",
+  "desktop_overview.lineup.moved_spaces": "Il profilo tiene questi spazi su altri schermi",
   "desktop_overview.lineup.no_setup": "Questo profilo non ha una configurazione di schermi per questi schermi",
   "desktop_overview.lineup.no_space": "Nessuno spazio da mostrare",
   "desktop_overview.lineup.not_added": "Questa formazione non può essere aggiunta al profilo",

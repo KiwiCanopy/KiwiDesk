@@ -455,6 +455,7 @@
   "desktop_overview.lineup.declared": "このラインナップのスペースは %1$@ が設定しています",
   "desktop_overview.lineup.gone": "このラインナップは削除されました",
   "desktop_overview.lineup.held": "引き継いだスペースはプロファイルに追加できません",
+  "desktop_overview.lineup.moved_spaces": "プロファイルではこれらのスペースは別の画面にあります",
   "desktop_overview.lineup.no_setup": "このプロファイルにはこれらの画面に対応する画面構成がありません",
   "desktop_overview.lineup.no_space": "表示するスペースがありません",
   "desktop_overview.lineup.not_added": "このラインナップはプロファイルに追加できません",

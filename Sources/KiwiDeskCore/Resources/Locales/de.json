@@ -455,6 +455,7 @@
   "desktop_overview.lineup.declared": "%1$@ legt die Spaces dieser Aufstellung fest",
   "desktop_overview.lineup.gone": "Diese Aufstellung wurde gelöscht",
   "desktop_overview.lineup.held": "Übernommene Spaces können nicht zum Profil hinzugefügt werden",
+  "desktop_overview.lineup.moved_spaces": "Das Profil hält diese Spaces auf anderen Bildschirmen",
   "desktop_overview.lineup.no_setup": "Dieses Profil hat kein Bildschirm-Setup für diese Bildschirme",
   "desktop_overview.lineup.no_space": "Kein Space zum Anzeigen",
   "desktop_overview.lineup.not_added": "Diese Aufstellung kann nicht zum Profil hinzugefügt werden",

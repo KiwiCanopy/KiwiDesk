@@ -455,6 +455,7 @@
   "desktop_overview.lineup.declared": "此陣容的空間由 %1$@ 設定",
   "desktop_overview.lineup.gone": "此陣容已刪除",
   "desktop_overview.lineup.held": "保留的空間無法加入描述檔",
+  "desktop_overview.lineup.moved_spaces": "描述檔將這些空間放在其他螢幕上",
   "desktop_overview.lineup.no_setup": "此描述檔沒有適用於這些螢幕的螢幕組態",
   "desktop_overview.lineup.no_space": "沒有可顯示的空間",
   "desktop_overview.lineup.not_added": "無法將此陣容加入描述檔",

@@ -455,6 +455,7 @@
   "desktop_overview.lineup.declared": "Пространства этой расстановки задаёт %1$@",
   "desktop_overview.lineup.gone": "Эта расстановка удалена",
   "desktop_overview.lineup.held": "Перенесённые пространства нельзя добавить в профиль",
+  "desktop_overview.lineup.moved_spaces": "В профиле эти пространства находятся на других экранах",
   "desktop_overview.lineup.no_setup": "В этом профиле нет конфигурации экранов для этих экранов",
   "desktop_overview.lineup.no_space": "Нет пространства для показа",
   "desktop_overview.lineup.not_added": "Эту расстановку нельзя добавить в профиль",

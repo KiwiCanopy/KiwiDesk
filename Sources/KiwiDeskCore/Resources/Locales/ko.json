@@ -455,6 +455,7 @@
   "desktop_overview.lineup.declared": "이 라인업의 공간은 %1$@에서 설정합니다",
   "desktop_overview.lineup.gone": "이 라인업은 삭제되었습니다",
   "desktop_overview.lineup.held": "가져온 공간은 프로필에 추가할 수 없습니다",
+  "desktop_overview.lineup.moved_spaces": "프로필에서는 이 공간들이 다른 화면에 있습니다",
   "desktop_overview.lineup.no_setup": "이 프로필에는 이 화면들에 맞는 화면 구성이 없습니다",
   "desktop_overview.lineup.no_space": "표시할 공간 없음",
   "desktop_overview.lineup.not_added": "이 라인업은 프로필에 추가할 수 없습니다",

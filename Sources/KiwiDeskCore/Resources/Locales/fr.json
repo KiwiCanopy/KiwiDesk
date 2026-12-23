@@ -455,6 +455,7 @@
   "desktop_overview.lineup.declared": "%1$@ définit les espaces de cette composition",
   "desktop_overview.lineup.gone": "Cette composition a été supprimée",
   "desktop_overview.lineup.held": "Les espaces repris ne peuvent pas être ajoutés au profil",
+  "desktop_overview.lineup.moved_spaces": "Le profil garde ces espaces sur d'autres écrans",
   "desktop_overview.lineup.no_setup": "Ce profil n'a pas de configuration d'écrans pour ces écrans",
   "desktop_overview.lineup.no_space": "Aucun espace à afficher",
   "desktop_overview.lineup.not_added": "Cette composition ne peut pas être ajoutée au profil",
