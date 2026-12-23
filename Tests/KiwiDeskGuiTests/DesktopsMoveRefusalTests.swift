@@ -130,6 +130,8 @@ struct DesktopsMoveRefusalTests {
                 ManagedWindow(id: other, pid: 900_401, appName: "Other")
             )
         )
+        // Two Spaces: a sticky window trades within its own.
+        core.state.workspaces.add(other, to: "9")
         core.state.apply(.windowFocused(window))
         var mine = core.state.windows[window]!
         mine.stickyScope = .global
