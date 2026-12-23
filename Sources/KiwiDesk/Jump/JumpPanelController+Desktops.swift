@@ -41,18 +41,19 @@ extension JumpPanelController {
     ) {
         if let refusal = refusal(of: action, in: overview) {
             // The strip offered one that changed since (#4229).
-            if case .showLineup = action { model.refreshDesktops() }
+            if action.namesLineup { model.refreshDesktops() }
             model.refuseDesktops(refusal)
             return
         }
         if case .addLineup(let name) = action {
             // KiwiHub stays open on the lineup under its new name.
-            guard let kept = core.addLineupToProfile(name) else {
-                model.refuseDesktops(DesktopsText.addRefusal(.notWritten))
-                return
+            switch core.addLineupToProfile(name) {
+            case .success(let kept):
+                model.reloadDesktops(selecting: kept)
+                model.onAnnounce(model.desktopsSpoken)
+            case .failure(let refusal):
+                model.refuseDesktops(DesktopsText.addRefusal(refusal))
             }
-            model.reloadDesktops(selecting: kept)
-            model.onAnnounce(model.desktopsSpoken)
             return
         }
         if case .drop(let ids, let target, let follow) = action,
@@ -200,7 +201,7 @@ extension JumpPanelController {
             return ids.first.flatMap(overview.window)?.pid
         case .showLineup(let name):
             return core.overviewLandingPid(lineup: name)
-        case .drop(_, _, follow: false), .moveYours:
+        case .drop(_, _, follow: false), .moveYours, .addLineup:
             return nil
         }
     }

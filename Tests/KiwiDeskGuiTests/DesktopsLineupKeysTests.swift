@@ -334,7 +334,7 @@ struct DesktopsLineupKeysTests {
         )
         #expect(
             desktops.contains(
-                "ifcase.showLineup=action{model.refreshDesktops()}"
+                "ifaction.namesLineup{model.refreshDesktops()}"
                     + "model.refuseDesktops(refusal)"
             )
         )

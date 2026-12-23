@@ -46,7 +46,20 @@ extension DesktopsText {
                 "desktop_overview.lineup.no_setup",
                 "This profile has no screen setup for these screens"
             )
-        case .declaredElsewhere, .held, .notATemporaryLineup, .notWritten:
+        case .notATemporaryLineup:
+            lineupReason(.gone)
+        case .held:
+            L(
+                "desktop_overview.lineup.held",
+                "Its Spaces belong to another profile"
+            )
+        case .declaredElsewhere(let source):
+            L(
+                "desktop_overview.lineup.declared",
+                "%1$@ sets its Spaces itself",
+                source
+            )
+        case .notWritten:
             L(
                 "desktop_overview.lineup.not_added",
                 "This lineup can’t be added to the profile"

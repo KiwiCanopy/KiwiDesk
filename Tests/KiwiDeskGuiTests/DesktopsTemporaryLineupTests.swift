@@ -37,6 +37,41 @@ struct DesktopsTemporaryLineupTests {
         #expect(JumpKey.keep.keepsOpen)
     }
 
+    @Test("⌘S adds under the opener's own modifiers")
+    func addsUnderTheOpener() {
+        let box = DesktopsLineupKeysTests.Box()
+        let model = keys.model(box, lineups: Self.withTemp)
+        let panel = keys.panel(model)
+        model.latchOpener([.control, .option])
+        model.desktops?.state.select(lineup: "Temp")
+        let held: NSEvent.ModifierFlags = [.control, .option, .command]
+        _ = keys.press(panel, model, 124, "\u{F703}", held)
+        model.desktops?.state.select(lineup: "Temp")
+        _ = keys.press(panel, model, 1, "s", held)
+        #expect(box.actions == [.addLineup("Temp")])
+        #expect(!JumpKey.keep.readsHeldCommand(on: .windows))
+    }
+
+    @Test("a refused add says why, and re-reads the strip")
+    func refusals() {
+        LocalizationManager.shared.select("en")
+        #expect(DesktopsAction.addLineup("Temp").namesLineup)
+        #expect(DesktopsAction.showLineup("Temp").namesLineup)
+        #expect(!DesktopsAction.jumpWindow(WindowID(1)).namesLineup)
+        #expect(
+            DesktopsText.addRefusal(.notATemporaryLineup)
+                == "This lineup was deleted"
+        )
+        #expect(
+            DesktopsText.addRefusal(.held)
+                == "Its Spaces belong to another profile"
+        )
+        #expect(
+            DesktopsText.addRefusal(.declaredElsewhere("init.lua"))
+                == "init.lua sets its Spaces itself"
+        )
+    }
+
     @Test("a temporary lineup says so and its line names ⌘S (#4234)")
     func temporaryLineup() throws {
         LocalizationManager.shared.select("en")
@@ -56,7 +91,7 @@ struct DesktopsTemporaryLineupTests {
         #expect(keys.footer(state, .command).lit.contains(1))
         #expect(
             DesktopsText.spoken(state)
-                == "Lineups: Temp, temporary, Spaces: 7, 8"
+                == "Lineups: Temp, temporary, Spaces: 7 and 8"
         )
     }
 
@@ -94,7 +129,7 @@ struct DesktopsTemporaryLineupTests {
         #expect(
             desktops.contains(
                 "ifcase.addLineup(letname)=action{"
-                    + "guardletkept=core.addLineupToProfile(name)else{"
+                    + "switchcore.addLineupToProfile(name){"
             )
         )
         #expect(desktops.contains("model.reloadDesktops(selecting:kept)"))

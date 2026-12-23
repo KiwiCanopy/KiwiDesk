@@ -18,6 +18,17 @@ enum DesktopsAction: Equatable {
     case showLineup(String)
     /// Writes a temporary lineup into the profile (#4234).
     case addLineup(String)
+
+    /// Whether it acts on a lineup of the strip, which a refusal
+    /// then re-reads.
+    var namesLineup: Bool {
+        switch self {
+        case .showLineup, .addLineup: true
+        case .jump, .moveYours, .jumpWindow, .moveWindowHere,
+            .swapWindowHere, .drop:
+            false
+        }
+    }
 }
 
 /// Why a Desktops press does nothing, which the panel says.
