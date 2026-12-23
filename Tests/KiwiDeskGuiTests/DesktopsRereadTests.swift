@@ -15,7 +15,7 @@ struct DesktopsRereadTests {
     /// Space "3", which window 3 moves into.
     private let target = DesktopsPlace(screen: 1, line: 2)
 
-    @Test("window and Desktop events read the desk again")
+    @Test("window events read the desk again")
     func eventsThatMoveWindows() {
         let reads = KiwiNotification.allCases.filter(
             JumpPanelController.movesWindows
@@ -24,7 +24,7 @@ struct DesktopsRereadTests {
             Set(reads)
                 == [
                     .windowCreated, .windowDestroyed, .windowMovedToSpace,
-                    .spaceChange, .desktopChange,
+                    .spaceChange,
                 ]
         )
     }
@@ -96,7 +96,7 @@ struct DesktopsRereadTests {
         #expect(state.query == "App")
     }
 
-    @Test("a re-read leaves a carry alone")
+    @Test("a re-read leaves a carry alone and comes as it ends")
     func refreshWaitsOutACarry() throws {
         var overview = DesktopsStateTests.overview()
         let model = JumpModel(
@@ -117,6 +117,16 @@ struct DesktopsRereadTests {
         #expect(model.desktops?.state.carried == [WindowID(5)])
         let state = try #require(model.desktops?.state)
         #expect(state.line(target)?.windows.count == 1)
+        model.clickWindow(
+            WindowID(5),
+            in: DesktopsPlace(screen: 1, line: 0),
+            count: 1,
+            modifiers: .command
+        )
+        let after = try #require(model.desktops?.state)
+        #expect(!after.isCarrying)
+        #expect(after.line(target)?.windows.count == 2)
+        #expect(model.desktops?.owesRead == false)
     }
 
     /// A switch alone starts the reads, and the close ends them.
@@ -141,8 +151,14 @@ struct DesktopsRereadTests {
         let watch = try squash("JumpPanelController+DesktopSwitch.swift")
         #expect(
             watch.contains(
-                "ifevent==.desktopChange{switched=true}"
-                    + "guardswitched,Self.movesWindows(event),self.isOpen"
+                "core.onDesktopsRead={[weakself,weakmodel]inswitched=true"
+                    + "guardletself,letmodel,self.isOpenelse{return}"
+                    + "model.refreshDesktops()}"
+            )
+        )
+        #expect(
+            watch.contains(
+                "guardswitched,Self.movesWindows(event),self.isOpen"
                     + "else{return}model.refreshDesktops()"
             )
         )

@@ -8867,9 +8867,9 @@ nothing can be moved into.
   the first. A full-screen window cannot be picked up.
 - A click does what **Return** does on what you clicked: on a
   Space it goes there, on a window's icon it jumps to the window,
-  and while windows ride along it drops them there. **⇧**-click moves, **⌥**-click
-  swaps, **⌘**-click picks up. A double click acts once. Dragging
-  an icon onto a Space moves it, and you stay.
+  and while windows ride along it drops them there. **⇧**-click
+  moves, **⌥**-click swaps, **⌘**-click picks up. A double click
+  acts once. Dragging an icon onto a Space moves it, and you stay.
 - Typing finds windows by app and title; matches move to the
   front of their Space and the rest dim.
 - **Escape** steps back: the picked windows, the open Space, the
@@ -8882,6 +8882,7 @@ follows work and System Settings stays as it is. The footer
 names the follow beside **⇧Return**'s move; where the footer runs
 short it shows as a **⌃** key, which holding **⌃** lights.
 
+:::unreleased
 Past the panel's width the columns scroll sideways, and past its
 height each column scrolls down. **↑** **↓** walk one screen's
 Spaces, and **←** **→** step to the neighbouring screen. On a screen
@@ -8889,7 +8890,6 @@ split into areas, the column lists its Spaces under each area's
 name, each area marking the Space it shows, with **Not in a Space
 yet** last.
 
-:::unreleased
 A move in the overview stays on the Desktops your screens show. If a
 Desktop switches while KiwiHub is open, a window that went with the
 old one is refused with

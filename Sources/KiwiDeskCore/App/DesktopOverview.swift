@@ -1,7 +1,7 @@
 import Foundation
 
-/// What KiwiHub's Desktops side shows, read at ONE instant when the
-/// side opens (#1229): every screen in its physical order, the
+/// What KiwiHub's Desktops side shows, each reading taken at ONE
+/// instant (#1229): every screen in its physical order, the
 /// KiwiDesk Spaces on the macOS Desktop it shows and their windows
 /// (#4229). Facts only; the GUI words them (#96).
 public struct DesktopOverview: Sendable, Equatable {

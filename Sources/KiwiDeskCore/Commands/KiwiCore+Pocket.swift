@@ -140,7 +140,7 @@ extension KiwiCore {
     /// ahead of it by a caller that switches first (#2791).
     func canTakePocketOut(_ id: WindowID) -> Bool {
         state.pocketPhase(of: id) == .pocketed
-            && state.windows[id] != nil && !pocketIsAway(id)
+            && state.windows[id] != nil && !windowIsAway(id)
     }
 
     /// A slot whose window is not tracked: a hidden app, or an
@@ -153,7 +153,7 @@ extension KiwiCore {
 
     /// Why `takePocketOut(id)` answered false.
     func takeOutFailure(_ id: WindowID) -> String {
-        if pocketIsAway(id) { return Self.pocketOnAnotherDesktop }
+        if windowIsAway(id) { return Self.pocketOnAnotherDesktop }
         return state.windows[id] == nil
             ? Self.pocketAppHidden
             : "no active Space to take the pocket window out onto"

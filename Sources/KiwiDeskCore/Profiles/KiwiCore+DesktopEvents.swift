@@ -38,6 +38,7 @@ extension KiwiCore {
     ) {
         eventLoop.afterSwitchReads { [weak self] in
             self?.emitDesktopChangeNow(snapshot, changed: changed)
+            self?.onDesktopsRead()
         }
     }
 

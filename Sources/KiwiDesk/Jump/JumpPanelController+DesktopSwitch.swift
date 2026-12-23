@@ -8,9 +8,13 @@ extension JumpPanelController {
     func watchDesktops(_ model: JumpModel) {
         endDesktopWatch()
         var switched = false
+        core.onDesktopsRead = { [weak self, weak model] in
+            switched = true
+            guard let self, let model, self.isOpen else { return }
+            model.refreshDesktops()
+        }
         desktopSink = core.bus.addSink { [weak self, weak model] event, _ in
             guard let self, let model else { return }
-            if event == .desktopChange { switched = true }
             guard switched, Self.movesWindows(event), self.isOpen
             else { return }
             model.refreshDesktops()
@@ -18,6 +22,7 @@ extension JumpPanelController {
     }
 
     func endDesktopWatch() {
+        core.onDesktopsRead = {}
         guard let token = desktopSink else { return }
         core.bus.removeSink(token)
         desktopSink = nil
@@ -27,7 +32,7 @@ extension JumpPanelController {
     static func movesWindows(_ event: KiwiNotification) -> Bool {
         switch event {
         case .windowCreated, .windowDestroyed, .windowMovedToSpace,
-            .spaceChange, .desktopChange:
+            .spaceChange:
             true
         default:
             false

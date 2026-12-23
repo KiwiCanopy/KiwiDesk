@@ -29,8 +29,9 @@ extension KiwiCore {
         into space: SpaceID,
         follow: Bool
     ) -> OverviewMoveRefusal? {
-        if isOnAnotherDesktop(window) { return .onAnotherDesktop }
-        guard state.windows[window] != nil else { return nil }
+        guard state.windows[window] != nil else {
+            return state.awayWindows[window].map(awayMoveRefusal)
+        }
         // A pocket window that is out is on every Space, so it
         // answers as sticky.
         switch spaceMoveBlock(window) {
@@ -39,6 +40,7 @@ extension KiwiCore {
             return .fullScreenKeepsSpace(window: windowTitle(window))
         case nil: break
         }
+        if isOnAnotherDesktop(window) { return .onAnotherDesktop }
         let landing = landingDisplay(of: space, origin: .act(in: actArea))
         if stickyMoveBlock(window, to: space, landingOn: landing) != nil {
             return .sticky
@@ -48,9 +50,12 @@ extension KiwiCore {
             ? .alreadyIn(window: windowTitle(window)) : nil
     }
 
-    /// Whether `window` is only in the away ledger, on a macOS
-    /// Desktop no screen shows.
-    public func isOnAnotherDesktop(_ window: WindowID) -> Bool {
-        state.windows[window] == nil && state.awayWindows[window] != nil
+    /// A filed window's: its own full-screen Space, else its Desktop.
+    private func awayMoveRefusal(_ away: AwayWindow) -> OverviewMoveRefusal {
+        guard awayIsFullScreen(away, in: desktopMemory.readDesktops())
+        else { return .onAnotherDesktop }
+        return .fullScreenKeepsSpace(
+            window: away.title.isEmpty ? away.appName : away.title
+        )
     }
 }

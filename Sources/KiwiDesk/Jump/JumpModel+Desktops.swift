@@ -132,6 +132,7 @@ extension JumpModel {
     }
 
     private func answer(_ outcome: DesktopsOutcome) {
+        defer { payOwedRead() }
         switch outcome {
         case .moved:
             onAnnounce(desktopsSpoken)
@@ -149,6 +150,12 @@ extension JumpModel {
         case .dead:
             onDeadKey()
         }
+    }
+
+    private func payOwedRead() {
+        guard let side = desktops, side.owesRead, !side.state.isCarrying
+        else { return }
+        refreshDesktops()
     }
 
     /// After a drop that keeps KiwiHub open (#3165): reads the desk
@@ -169,11 +176,15 @@ extension JumpModel {
     /// Reads the desk again under the open side, for a window gone
     /// (#3951) or a Desktop switch (#4233): the place, and the window
     /// inside it or its neighbour, stay selected; the search and a
-    /// shown refusal stay as they are. A carry waits for the next
-    /// read.
+    /// shown refusal stay as they are. Under a carry the read waits
+    /// for its end.
     func refreshDesktops() {
-        guard scope == .desktops, let old = desktops?.state, !old.isCarrying
-        else { return }
+        guard scope == .desktops, let old = desktops?.state else { return }
+        guard !old.isCarrying else {
+            desktops?.owesRead = true
+            return
+        }
+        desktops?.owesRead = false
         let overview = desktopsDoors.load()
         var fresh = state(of: overview)
         if let was = old.place, let held = old.line(was),

@@ -3,8 +3,8 @@ import AppKit
 /// KiwiHub's Desktops side (#1229): one reading of every screen, on
 /// the macOS Desktop it shows (#4229). Its Spaces list their members
 /// from state; a window in macOS full screen lists on its Space's
-/// line wherever it is (#3486). Read once when the side opens; the
-/// panel keeps the reading.
+/// line wherever it is (#3486). The panel keeps a reading until
+/// something it shows has moved.
 extension KiwiCore {
     /// `area` is the area KiwiHub opened over: its screen's column
     /// and its area group are "here" (#3572).

@@ -69,6 +69,48 @@ struct DesktopOverviewAwayMoveTests {
         #expect(!core.isOnAnotherDesktop(WindowID(99)))
     }
 
+    /// A slow app's window stays tracked for a beat after the switch
+    /// away, so the compositor decides.
+    @Test("a tracked window the compositor puts elsewhere is refused")
+    func trackedElsewhereIsRefused() {
+        let core = makeCore()
+        defer { teardown() }
+        core.state.workspaces.ensureSpace(mail)
+        #expect(
+            core.overviewMoveRefusal(tracked, into: mail, follow: false) == nil
+        )
+        core.windowIsOnShownDesktop = { [tracked] in $0 != tracked }
+        #expect(core.isOnAnotherDesktop(tracked))
+        #expect(
+            core.overviewMoveRefusal(tracked, into: mail, follow: false)
+                == .onAnotherDesktop
+        )
+        // Filed and not tracked again yet: nothing to move.
+        core.windowIsOnShownDesktop = { _ in true }
+        #expect(core.isOnAnotherDesktop(away))
+    }
+
+    @Test("full screen is named ahead of the Desktop")
+    func fullScreenIsNamedFirst() {
+        let core = makeCore()
+        defer { teardown() }
+        core.state.workspaces.ensureSpace(mail)
+        core.desktopMemory.topology.pinnedSpaces?.append(
+            authoritySpace(98, display: "UUID-A", isUser: false)
+        )
+        core.state.awayWindows[away]?.nativeSpace = 98
+        core.state.apply(.windowFullscreenChanged(tracked, isFullscreen: true))
+        core.windowIsOnShownDesktop = { _ in false }
+        #expect(
+            core.overviewMoveRefusal(away, into: mail, follow: false)
+                == .fullScreenKeepsSpace(window: "Elsewhere")
+        )
+        #expect(
+            core.overviewMoveRefusal(tracked, into: mail, follow: false)
+                == .fullScreenKeepsSpace(window: "Here")
+        )
+    }
+
     @Test("the verb answers with the verdict's words")
     func verbSpeaksTheVerdict() {
         let core = makeCore()

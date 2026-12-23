@@ -61,7 +61,7 @@ import Foundation
 /// is what the memory was silently losing.
 extension KiwiCore {
     /// The Space a Desktop returns to, under either of its keys —
-    /// a read, for the Desktops side's hidden cards (#1229).
+    /// a read, for a returned screen's Desktops (#3860).
     func rememberedVirtualSpace(
         of native: SkyLight.SpaceID,
         in snapshot: DesktopSnapshot

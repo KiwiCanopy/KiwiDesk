@@ -168,7 +168,11 @@ struct DesktopEventTests {
                 isUser: false
             ),
         ]
+        // KiwiHub's open overview still learns of it (#4233).
+        var reads = 0
+        core.onDesktopsRead = { reads += 1 }
         emit(core)
         #expect(data(in: events()) == nil)
+        #expect(reads == 1)
     }
 }

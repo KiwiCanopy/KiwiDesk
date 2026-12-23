@@ -89,7 +89,7 @@ struct DesktopsMoveRefusalTests {
     }
 
     /// Nothing on this side brings a window off its own Desktop
-    /// (#4233): a drop leaves it, and a swap does not run.
+    /// (#4233): a drop leaves it, and neither pick runs.
     @Test("a window on another Desktop stays there")
     func otherDesktop() {
         let core = makeCore()
@@ -105,6 +105,7 @@ struct DesktopsMoveRefusalTests {
             DesktopsAction.drop([away], target, follow: false),
             .drop([away], target, follow: true),
             .swapWindowHere(away),
+            .moveWindowHere(away),
         ] {
             let result = perform(action, on: core)
             #expect(

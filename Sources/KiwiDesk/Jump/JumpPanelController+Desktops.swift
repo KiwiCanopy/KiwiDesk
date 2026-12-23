@@ -112,13 +112,10 @@ extension JumpPanelController {
         switch action {
         case .moveWindowHere(let id):
             return core.moveHereRefusal(.window(id), on: hub)
-                .map(JumpRowText.refusal)
+                .map(JumpRowText.refusal) ?? desktopRefusal(id)
         case .swapWindowHere(let id):
-            // A swap would bring it off its own Desktop (#4233).
             return core.swapRefusal(.window(id), on: hub)
-                .map(JumpRowText.refusal)
-                ?? (core.isOnAnotherDesktop(id)
-                    ? DesktopsText.moveRefusal(.onAnotherDesktop) : nil)
+                .map(JumpRowText.refusal) ?? desktopRefusal(id)
         case .moveYours(let target, let follow):
             return overview.yours.flatMap {
                 core.overviewMoveRefusal(
@@ -152,6 +149,12 @@ extension JumpPanelController {
             )
         else { return nil }
         return Failure(id: first, reason: reason)
+    }
+
+    /// Neither pick brings a window off its own Desktop (#4233).
+    private func desktopRefusal(_ id: WindowID) -> String? {
+        core.isOnAnotherDesktop(id)
+            ? DesktopsText.moveRefusal(.onAnotherDesktop) : nil
     }
 
     /// The app a pick leaves in front, where it names a window.
