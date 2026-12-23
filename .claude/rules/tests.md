@@ -394,7 +394,12 @@ bite large test PRs:
   or `PositionalDisplays.mainIDOverride` saves the value it found
   and restores it, never clears it, since a nil sends every later
   test back to a live WindowServer read (#1894, #4005,
-  `DesktopOverviewTests`). A process-wide override other suites
+  `DesktopOverviewTests`). Save it in a local or a stored property,
+  read before the set: a `static let`, a file-scope one or a
+  `lazy var` is first read at the restore, so it saves the test's
+  own fake and leaves it installed (#4222,
+  `SavedOverrideGuardTests`). A process-wide
+  override other suites
   set is the sixth: a suite that sets one and then suspends leaves
   its answer live for every test that runs in the gap, synchronous
   ones included, so a test that depends on the answer — nil
