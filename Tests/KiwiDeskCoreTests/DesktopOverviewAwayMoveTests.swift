@@ -85,6 +85,9 @@ struct DesktopOverviewAwayMoveTests {
             core.overviewMoveRefusal(tracked, into: mail, follow: false)
                 == .onAnotherDesktop
         )
+        // A hidden app's window is on no shown Desktop, and reads here.
+        core.windowIsOnShownDesktop = { _ in false }
+        #expect(!core.windowIsAway(WindowID(99)))
         // Filed and not tracked again yet: nothing to move.
         core.windowIsOnShownDesktop = { _ in true }
         #expect(core.isOnAnotherDesktop(away))

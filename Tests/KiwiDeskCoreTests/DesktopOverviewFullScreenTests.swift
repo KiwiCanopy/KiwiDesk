@@ -152,6 +152,9 @@ struct DesktopOverviewFullScreenTests {
         away(core, 2, on: 10, in: "1")
         away(core, 5, on: 11, in: "2")
         away(core, 6, on: 10, in: nil)
+        // Not up, as a hidden window: no line lists it.
+        away(core, 7, on: 10, in: nil)
+        core.state.awayWindows[WindowID(7)]?.isUp = false
         let screen = builtIn(core)
         #expect(screen.isBehindFullScreen)
         #expect(screen.spaces.map(\.space) == ["1", "2", nil])
