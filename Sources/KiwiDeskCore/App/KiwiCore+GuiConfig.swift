@@ -243,8 +243,8 @@ extension KiwiCore {
         // "already there" tolerance (±2 pt/edge) swallows
         // small edits — a 1 pt gap change moved every window
         // by ≤2 pt and visibly did nothing (#68). The incoming
-        // settings carry `desktop_reach`, and this IS the Settings
-        // toggle's apply path (#1145).
+        // settings carry `desktop_reach`, so an apply can change who
+        // is carried (#1145).
         finishArrangementApply(pass: .apply, follow: nil)
     }
 

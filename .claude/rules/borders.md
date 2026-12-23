@@ -62,7 +62,7 @@ Maximize or mode check beside it; a new kind of filling window
 joins that helper (`MonocleMaximizeChromeTests`). A reader routing
 beside it is review's, since nothing scans for one.
 
-## A ring stays on its window's Desktop; the mark spans them
+## An overlay stays on its window's Desktop unless carried
 
 **A ring panel joins every Desktop only while its window is
 carried, decided per ring from `stickyReachCarried()` and handed to
@@ -70,8 +70,9 @@ carried, decided per ring from `stickyReachCarried()` and handed to
 `StickyOverlaySpanTests`). A spanning ring stood on screen through
 every Desktop switch's slide until the switch handler hid it; a
 single-Desktop ring slides away with its window. A carried window
-changes Desktop under its overlays (#1145), so its ring spans, as
-the sticky mark always does — a single-Desktop panel strands
+changes Desktop under its overlays (#1145), so its ring spans, and
+its sticky mark with it (#4233, `StickyMarkOverlay.setSpans`) — a
+single-Desktop panel strands
 either on the origin (device-observed 2026-09-01). Two
 obligations:
 

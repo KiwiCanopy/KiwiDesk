@@ -77,6 +77,7 @@ public enum ConfigMigration {
         migratingSolidTaskbar,
         migratingKiwiOS09Border,
         migratingLookColors,
+        migratingDesktopReachOff,
     ]
 
     /// Runs after `steps`, and is skipped by

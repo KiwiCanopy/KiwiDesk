@@ -1,5 +1,5 @@
 {
-  "format" : 52,
+  "format" : 53,
   "id" : "test-desk-1",
   "monitor_sets" : [
     {
@@ -278,7 +278,7 @@
     },
     "sticky" : {
       "color" : "",
-      "desktop_reach" : true,
+      "desktop_reach" : false,
       "liquid_glass" : true,
       "mark" : true
     },

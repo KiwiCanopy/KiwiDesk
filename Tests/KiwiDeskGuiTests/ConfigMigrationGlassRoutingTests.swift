@@ -122,4 +122,33 @@ struct ConfigMigrationGlassRoutingTests {
             )
         )
     }
+
+    /// The reach step's edit matches by key as well (#4233).
+    @Test("The sticky reach step's key has one declarer")
+    func desktopReachKeyStaysUnique() throws {
+        let root = coreRoot
+        let prefix = root.path + "/"
+        var namers: Set<String> = []
+        for file in try SourceScan.censusSources(under: root) {
+            let source = SourceScan.stripComments(
+                try String(contentsOf: file, encoding: .utf8)
+            )
+            guard source.contains("\"desktop_reach\"") else { continue }
+            namers.insert(
+                file.path.hasPrefix(prefix)
+                    ? String(file.path.dropFirst(prefix.count))
+                    : file.path
+            )
+        }
+        #expect(
+            namers == [
+                "Borders/StickyStyle.swift",
+                "Commands/KiwiCore+StickyCommands.swift",
+                "Config/ConfigMigration+DesktopReach.swift",
+            ],
+            Comment(
+                rawValue: "`desktop_reach` named in: \(namers.sorted())"
+            )
+        )
+    }
 }

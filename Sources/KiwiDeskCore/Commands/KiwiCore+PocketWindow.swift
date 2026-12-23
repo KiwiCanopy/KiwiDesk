@@ -48,7 +48,6 @@ extension KiwiCore {
         }
         guard marked else { return }
         onLog("pocket: w\(id.raw) marked")
-        refreshStickyReach()
         if retiling { retile() }
         if !wasFloating { placeFloating(id) }
     }
@@ -64,7 +63,6 @@ extension KiwiCore {
             fileMembership(id, into: active, from: home)
         }
         onLog("pocket: w\(id.raw) unmarked")
-        refreshStickyReach()
         guard tileRefusal(of: id)?.refusesTile != true else {
             return retile()
         }

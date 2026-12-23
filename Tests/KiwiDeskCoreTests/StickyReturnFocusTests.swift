@@ -38,7 +38,7 @@ private let bridgeClasses: [String: AnyClass] = [
 
 /// A carried sticky window takes the focus back on a Desktop
 /// return (#1564): the focus a Desktop was LEFT with, when it was
-/// a carried sticky window, is paid at the settle — over the
+/// a sticky window, is paid at the settle — over the
 /// focus macOS restored ahead of the switch handler, and never
 /// over a click made since the switch.
 ///
@@ -93,6 +93,7 @@ struct StickyReturnFocusTests {
             )
         }
         core.state.setSticky(sticky, .global)
+        core.tiler.settings.stickyStyle.desktopReach = true
         core.lastDesktop = .number(1)
         // Boot's seed (`KiwiCore+BootSeams`): the Desktop shown.
         core.desktopMemory.lastDesktopSpace = 10
@@ -148,7 +149,7 @@ struct StickyReturnFocusTests {
         #expect(core.state.workspaces.lastFocused == other)
         core.desktopSettle(ifStill: core.desktopMemory.lastDesktopSpace)
         #expect(core.state.workspaces.lastFocused == sticky)
-        #expect(box.lines.contains { $0.contains("focus back to carried") })
+        #expect(box.lines.contains { $0.contains("focus back to sticky") })
     }
 
     @Test("a Desktop left with another window owes nothing")
@@ -232,10 +233,10 @@ struct StickyReturnFocusTests {
         #expect(box.lines.contains { $0.contains("a press or") })
     }
 
-    /// Reach off: the window was not carried, so nothing follows
-    /// the user back to take the focus.
-    @Test("a sticky window reach does not carry owes nothing")
-    func uncarriedOwesNothing() {
+    /// The control for `visitorTakesTheFocusBack`: at home, the
+    /// window is #1207's memory's, so this debt stays empty.
+    @Test("a sticky window left at home owes nothing here")
+    func atHomeOwesNothing() {
         let (core, box) = makeCore()
         defer { teardown() }
         core.tiler.settings.stickyStyle.desktopReach = false

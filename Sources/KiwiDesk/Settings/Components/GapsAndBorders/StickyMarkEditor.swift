@@ -38,20 +38,6 @@ struct StickyMarkEditor: View {
                 isOn: $model.config.settings.floatingStyle.mark,
                 help: Self.floatingMarkHelp
             )
-            // #1145: HIDDEN without the bridge — the
-            // liquid-glass shape; `canDriveDesktops`' docstring
-            // owns why this is never a grey.
-            if model.canDriveDesktops {
-                ToggleRow(
-                    label: L(
-                        "sticky.desktop_reach",
-                        "Keep sticky windows visible across Desktops"
-                    ),
-                    isOn: $model.config.settings.stickyStyle
-                        .desktopReach,
-                    help: Self.reachHelp
-                )
-            }
         }
     }
 
@@ -64,18 +50,6 @@ struct StickyMarkEditor: View {
                 + "only because of its Space's layout gets no "
                 + "mark.",
             L("layout.floating.name", "Floating")
-        )
-    }
-
-    private static var reachHelp: String {
-        L(
-            "sticky.desktop_reach.help",
-            "Extends the sticky promise to macOS Desktops: "
-                + "switch Desktops and your sticky windows are "
-                + "carried along, already there when you arrive. "
-                + "Turn this off and a sticky window stays on the "
-                + "Desktop it lives on, following only KiwiDesk's "
-                + "own Spaces."
         )
     }
 

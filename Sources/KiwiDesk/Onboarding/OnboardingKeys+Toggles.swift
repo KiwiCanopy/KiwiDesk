@@ -78,7 +78,7 @@ extension OnboardingKeys {
                 id: "pocket",
                 label: L(
                     "onboarding.keys.pocket",
-                    "Pocket a window, then take it out from anywhere"
+                    "Pocket a window, then take it out in any Space"
                 ),
                 chord: $0
             )

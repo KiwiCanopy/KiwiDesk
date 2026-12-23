@@ -811,7 +811,7 @@ every lens with why it cannot turn on.
 | | `set_swap_skips_cascade` | true\|false (default `true`) — swap from a pile targets the outside neighbor |
 | | `set_float_placement` | `center` (default) \| `keep` — where a window lands when it toggles to floating or moves into a floating Space |
 | | `set_float_size` | width, height (pt), or nothing to clear — the size a centred floating window takes ([`set_float_size`](lua-reference.md#set_float_size)) |
-| | `sticky.set_desktop_reach` | true\|false (default `true`) — sticky windows follow you across macOS Desktops (needs the window-management bridge) |
+| | `sticky.set_desktop_reach` | true\|false (default `false`) — sticky windows follow you across macOS Desktops (needs the window-management bridge) |
 | | `set_fallback_space` | space id ("" clears) — rehome target for the windows of a space that goes |
 | | `set_space_icon` | space id, icon (SF Symbol\|emoji\|char; "" clears) |
 | | `quit.set_layout` | `grid` (default) — how windows are spread on quit |
@@ -1141,6 +1141,10 @@ leaves the space out: `kiwidesk move_to_desktop 3 "" 4711`. The id
 may be one `get_state` lists under `away_windows`. Neither moves a
 full-screen window or a pocket window, named or focused. A named Space
 has [limits with *Displays have separate Spaces* off](lua-reference.md#move_to_desktop).
+
+:::unreleased
+A pocket window that is out of the pocket does move.
+:::
 
 `new_window` and `close_window` take the same optional window
 `id`. `new_window` presses that window's app's **File ▸ New

@@ -81,33 +81,21 @@ struct TrackedMoveRefusalTests {
         )
     }
 
-    @Test("an out pocket window keeps its Desktop, and is sticky there")
+    @Test("an out pocket window moves as a sticky one does")
     func pocketWindow() {
         let (core, cues) = makeCore()
         defer { teardown() }
         let marked = core.state.markPocketWindow(window)
         #expect(marked)
         for follow in [false, true] {
-            #expect(
-                reason(core, 11, into: "2", follow: follow) == .pocketWindow
-            )
+            #expect(reason(core, 11, into: "2", follow: follow) == .sticky)
         }
-        #expect(reason(core, 11, into: nil) == .pocketWindow)
-        #expect(reason(core, 10, into: nil) == .pocketWindow)
+        #expect(reason(core, 11, into: nil) == nil)
         // It is on every Space, so it takes no other one.
         #expect(reason(core, 10, into: "2") == .sticky)
         #expect(cues.lines.isEmpty)
         core.overviewMove(window, into: "2", onDesktop: 10, follow: false)
         #expect(core.state.workspaces.space(of: window) == "1")
-        cues.lines = []
-        // A shortcut or the CLI still draws the pill.
-        #expect(
-            core.execute(
-                "move_to_desktop",
-                args: [.number(2), .null, .number(7)]
-            ).error == KiwiCore.outPocketMoveRefusal
-        )
-        #expect(cues.lines == [PocketRefusal.desktopMoveSentence])
     }
 
     @Test("a pocketed window goes nowhere")

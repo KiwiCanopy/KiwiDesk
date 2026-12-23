@@ -101,12 +101,23 @@ final class DesktopMemory {
     /// The last honored focus per native Desktop, any Space (#1564)
     /// — filed beside `honoredFocus`, read at the departure.
     var lastHonoredOn: [SkyLight.SpaceID: WindowID] = [:]
-    /// The carried sticky window each Desktop was LEFT with
+    /// The sticky window each Desktop was LEFT with
     /// (#1564), filed at the departure and taken at the return.
     var stickyLeft: [SkyLight.SpaceID: WindowID] = [:]
-    /// The focus a return owes that window, and when it was owed,
-    /// paid at the settle.
-    var stickyReturn: (window: WindowID, at: ContinuousClock.Instant)?
+    /// The focus a return owes that window: paid at the settle, or
+    /// at its arrival where the app lists it later (#4233).
+    var stickyReturn: StickyReturn?
+
+    struct StickyReturn {
+        var window: WindowID
+        /// When it was owed, for the commanded-focus stand-down.
+        let at: ContinuousClock.Instant
+        /// The same moment on the core's wall clock, for the bound
+        /// a late payment shares with #1207's.
+        let stamped: Date
+        /// The Space the settle deferred it in, the window not back.
+        var lateIn: SpaceID?
+    }
 
     /// The focus a Desktop return owes its remembered window,
     /// paid at that window's ARRIVAL (#1207) — the #1007 shape,

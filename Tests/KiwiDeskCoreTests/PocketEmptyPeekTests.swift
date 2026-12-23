@@ -84,12 +84,32 @@ struct PocketEmptyPeekTests {
         core.execute("toggle_pocket_window")
         core.execute("pocket")
         core.execute("pocket")
-        #expect(core.state.pocketPutBackNext(focused: window) == window)
+        #expect(
+            core.state.pocketPutBackNext(focused: window, skipping: [])
+                == window
+        )
         let state = try empty(core)
         #expect(
             state.lines.first?.drawn
                 == "Drag a window here, or press ⌃⌥P to put back the "
                 + "one you used last."
+        )
+    }
+
+    @Test("an out window on another Desktop is not put back (#4233)")
+    func awayOutWindowIsNotNamed() throws {
+        LocalizationManager.shared.select("en")
+        let core = core()
+        bind(core)
+        core.execute("toggle_pocket_window")
+        core.execute("pocket")
+        core.execute("pocket")
+        core.windowIsOnShownDesktop = { [window] in $0 != window }
+        let state = try empty(core)
+        #expect(
+            state.lines.first?.drawn
+                == "Drag a window here, or press ⌃⌥P to pocket the "
+                + "focused window right away."
         )
     }
 

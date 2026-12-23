@@ -5,7 +5,7 @@ import Foundation
 /// is KNOWN in its slot and tracked in `windows`, never a member of
 /// a Space: a missed `space.windows` reader then leaves it hidden
 /// rather than drawing it. Out, it is a float with the global
-/// sticky scope, so every sticky derivation carries it. `pocket` is
+/// sticky scope, so every sticky derivation holds for it. `pocket` is
 /// in put-in order: the last pocketed slot came in most recently.
 extension StateCoordinator {
     /// The phase of `id`'s slot, or nil for a window not marked.
@@ -16,12 +16,6 @@ extension StateCoordinator {
     /// `id`'s slot, or nil for a window not marked.
     public func pocketSlot(of id: WindowID) -> PocketSlot? {
         pocket.first { $0.window == id }
-    }
-
-    /// The screen pocketed windows wait on: the active Space's.
-    /// The park and the Desktop carry both read it.
-    var pocketHomeDisplay: DisplayID? {
-        workspaces.activeSpace.flatMap { workspaces.display(of: $0) }
     }
 
     /// The app whose Pocket key owns `id`'s slot (#2612), nil for
@@ -42,9 +36,17 @@ extension StateCoordinator {
         pocket.filter { $0.keyedApp != nil }
     }
 
-    /// The slot `bundleID`'s Pocket key owns.
-    func pocketSlot(ownedBy bundleID: String) -> PocketSlot? {
-        pocket.first { $0.keyedApp == bundleID }
+    /// The slot `bundleID`'s Pocket key works, `away` ones skipped
+    /// (#4233): each Desktop may hold one, so two can meet on one,
+    /// where the out window goes first.
+    func pocketSlot(
+        ownedBy bundleID: String,
+        skipping away: Set<WindowID>
+    ) -> PocketSlot? {
+        let own = pocket.filter {
+            $0.keyedApp == bundleID && !away.contains($0.window)
+        }
+        return own.first { $0.phase == .out } ?? own.first
     }
 
     /// Whether `id` is in the pocket (not out of it).
@@ -58,19 +60,25 @@ extension StateCoordinator {
     }
 
     /// The window `pocket` takes out next: the general list's
-    /// one put in last.
-    public var pocketTakeOutNext: WindowID? {
-        generalPocket.last { $0.phase == .pocketed }?.window
+    /// one put in last, `away` ones skipped (#4233).
+    func pocketTakeOutNext(skipping away: Set<WindowID>) -> WindowID? {
+        generalPocket.last {
+            $0.phase == .pocketed && !away.contains($0.window)
+        }?.window
     }
 
     /// The out window `pocket` puts back next (#2678): `focused`
     /// where it is one, else the one focused last by the honored
     /// focus recency (#1840), which a take-out's own focus report
     /// stamps. Only a tracked window qualifies; a hidden app's
-    /// comes back by its unhide.
-    func pocketPutBackNext(focused: WindowID?) -> WindowID? {
+    /// comes back by its unhide. `away` ones are skipped (#4233).
+    func pocketPutBackNext(
+        focused: WindowID?,
+        skipping away: Set<WindowID>
+    ) -> WindowID? {
         let out = generalPocket.filter {
             $0.phase == .out && windows[$0.window] != nil
+                && !away.contains($0.window)
         }.map(\.window)
         if let focused, out.contains(focused) { return focused }
         return out.max {
@@ -91,6 +99,9 @@ extension StateCoordinator {
         userFloated.remove(id)
         tiledOverRule[id] = nil
         workspaces.remove(id)
+        // In no Space now: a Space it left before would list it as a
+        // member once its Desktop is hidden (#4233).
+        rememberedSpaces[id] = nil
         var slot = pocket.remove(at: index)
         slot.phase = .pocketed
         slot.cameFrom = nil

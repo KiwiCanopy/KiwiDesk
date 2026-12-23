@@ -341,7 +341,7 @@ struct GapsAndBordersControls: Sendable {
         children: FocusBorderOptionControls()
     )
     /// The sticky and floating windows' card: both marks'
-    /// switches and sticky's Desktop reach (#1799).
+    /// switches (#1799).
     let stickyWindows = SettingsControl(
         "sticky_floating.title",
         "Sticky & floating windows"

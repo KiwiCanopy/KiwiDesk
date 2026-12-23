@@ -90,6 +90,7 @@ struct StickyReachCarryTests {
             bridge ? bridgeClasses[name] : nil
         }
         let core = makeAuthorityCore()
+        core.tiler.settings.stickyStyle.desktopReach = true
         core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20

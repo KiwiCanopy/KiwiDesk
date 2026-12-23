@@ -227,20 +227,29 @@ struct DesktopMoveAwayTests {
         )
     }
 
-    @Test("an out pocket window refuses")
-    func outPocketRefuses() {
+    /// #4233: an out pocket window is a sticky window, and moves
+    /// like one.
+    @Test("an out pocket window moves, and takes no named Space")
+    func outPocketMoves() {
         let core = makeCore()
         defer { teardown() }
         core.execute("toggle_pocket_window")
         #expect(core.state.pocketPhase(of: focused) == .out)
         vanish(core, focused)
         #expect(
+            !core.execute(
+                "move_to_desktop",
+                args: [.number(1), .string("1"), .number(Double(focused.raw))]
+            ).isSuccess
+        )
+        #expect(DesktopVerbBridge.moves.isEmpty)
+        #expect(
             core.execute(
                 "move_to_desktop",
                 args: [.number(1), .null, .number(Double(focused.raw))]
-            ).error == "a pocket window cannot change Desktop"
+            ).isSuccess
         )
-        #expect(DesktopVerbBridge.moves.isEmpty)
+        #expect(DesktopVerbBridge.moves.count == 1)
     }
 
     @Test("a pocketed window refuses")

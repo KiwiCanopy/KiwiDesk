@@ -89,7 +89,7 @@ extension BordersKey {
                     .borders(.borderGlowSizeAuto),
                 ])
             )
-        case .borderDrawOrder:
+        case .borderDrawOrder, .stickyDesktopReach:
             return .luaOnly
         case .stickyMark, .floatingMark:
             // Ungated (StickyMarkUngatedTests).
@@ -97,15 +97,6 @@ extension BordersKey {
                 .gapsAndBorders,
                 .stickyWindows,
                 .atRest
-            )
-        case .stickyDesktopReach:
-            // HIDDEN without the bridge (#1145) — the
-            // liquid-glass shape, not a grey.
-            return .row(
-                .gapsAndBorders,
-                .stickyWindows,
-                .atRest,
-                gate: .runtime(.desktopBridgeAbsent)
             )
         case .dragGhostEnabled, .dragDropZoneEnabled:
             return .row(.gapsAndBorders, .dragAndDrop, .atRest)

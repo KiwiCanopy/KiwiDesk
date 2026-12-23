@@ -50,7 +50,8 @@ family's shared rules and its index.
   `DesktopMemory.readWindowSpace` — the classifier's hosted/gone
   reading — and two over the `SkyLight.windowSpaces` list, which
   ask a different question (is any host shown): the raise gate
-  per window behind `KiwiCore.windowIsOnShownDesktop`, the heal
+  per window behind `KiwiCore.windowIsOnShownDesktop`, which the
+  pocket's keys read too (`pocketIsAway`, #4233), the heal
   stand-down in a batch behind `DesktopMemory.readOffShown`.
   `DesktopCensusSeamTests` ▸ `rawWindowSpaceReadHasRuledCallers`
   pins every door's sites and the symbol's one spelling, and each

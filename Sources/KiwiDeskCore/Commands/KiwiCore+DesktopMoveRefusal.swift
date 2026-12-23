@@ -5,26 +5,15 @@ import Foundation
 extension KiwiCore {
     nonisolated static let pocketedMoveRefusal =
         "a pocketed window cannot change Desktop"
-    nonisolated static let outPocketMoveRefusal =
-        "a pocket window cannot change Desktop"
 
     /// The refusal of a window no Desktop move may take, in either
     /// form of the verb, ahead of the Space parse. A pocketed
-    /// window is filed nowhere (#2446), an out one is carried back
-    /// by `stickyReachCarried` whatever the move does, and a
-    /// full-screen one has its own macOS Space (#670).
+    /// window is filed nowhere (#2446) and a full-screen one has its
+    /// own macOS Space (#670); an out pocket window moves as a
+    /// sticky one does (#4233).
     func desktopMoveRefusal(_ window: WindowID) -> CommandResponse? {
         guard let verdict = desktopMoveVerdict(window) else { return nil }
         switch verdict {
-        case .pocketWindow:
-            soundIfDrawn(
-                flashRefusalPill(
-                    window,
-                    text: PocketRefusal.desktopMoveSentence,
-                    symbol: AutoFloatReason.pocket.pillSymbol,
-                    announce: true
-                )
-            )
         case .fullScreen:
             cueWindowAction(
                 .cannotMoveFullScreen(window: windowTitle(window)),
@@ -41,11 +30,7 @@ extension KiwiCore {
     /// `desktopMoveRefusal`'s decision for a tracked window, cueing
     /// nothing, so KiwiHub reads it ahead of the verb (#3943).
     func desktopMoveVerdict(_ window: WindowID) -> OverviewMoveRefusal? {
-        switch state.pocketPhase(of: window) {
-        case .pocketed: return .pocketed
-        case .out: return .pocketWindow
-        case nil: break
-        }
+        if state.isPocketed(window) { return .pocketed }
         guard let managed = state.windows[window] else { return nil }
         if managed.isFullscreen { return .fullScreen }
         return moveTakesOtherWindows(window, pid: managed.pid)
