@@ -14,6 +14,8 @@ extension KiwiCore {
         case notWritten
         /// No lineup `new_lineup` made has the name (#4234).
         case notATemporaryLineup
+        /// The lineup is one for another number of screens.
+        case otherCount
         /// The profile holds no setup of these screens to pin in.
         case otherScreens
         /// Each of the lineup's Spaces lies off its stored pin.
@@ -31,6 +33,8 @@ extension KiwiCore {
                 return "the profile file was not written"
             case .notATemporaryLineup:
                 return "no temporary lineup has this name"
+            case .otherCount:
+                return "the lineup is for another number of screens"
             case .otherScreens:
                 return "the live profile has no setup for these screens"
             case .movedSpaces:

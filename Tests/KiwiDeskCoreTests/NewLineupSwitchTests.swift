@@ -243,7 +243,7 @@ struct NewLineupSwitchTests {
         #expect((try? core.addLineupToProfile("Temp").get()) == nil)
         core.initDeclaredSpaces = []
         core.handle(.displaysChanged([desk.builtIn]))
-        #expect(core.lineupScopeRefusal(of: "Temp") == .otherScreens)
+        #expect(core.lineupScopeRefusal(of: "Temp") == .otherCount)
         #expect((try? core.addLineupToProfile("Temp").get()) == nil)
         #expect(try core.profiles.read(name: "desk") == before)
     }

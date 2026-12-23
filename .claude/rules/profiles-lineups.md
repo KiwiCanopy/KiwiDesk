@@ -97,7 +97,8 @@ rules and its index.
   ahead of the announcement at which a clean draft re-reads live
   (`NewLineupSwitchTests` ▸ `addToProfile`). Store only a cell its
   Space's stored pin agrees with, since a stored cell follows no Space:
-  an added Space is pinned where it lies
+  an added Space with a cell is pinned where it lies, and pins and
+  cells are both numbered in the order of the file the edit lands on
   (`NewLineupFollowTests` ▸ `storesMovedPins`).
 - **Restore a recorded one in `arrangeBootDesk` alone**, under the
   arrangement it was captured in, after the held and temporary Spaces
