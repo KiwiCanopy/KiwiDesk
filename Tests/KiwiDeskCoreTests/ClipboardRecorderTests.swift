@@ -127,10 +127,14 @@ struct ClipboardRecorderTests {
     func stopDuringRead() async throws {
         let bench = ClipboardBench()
         await bench.recorder.start(bench.settings)
-        bench.copy("late")
+        let gate = DispatchSemaphore(value: 0)
+        let owner = HungOwner(gate)
+        bench.board.declareTypes([.string], owner: owner)
         bench.fire()
         let reading = try #require(bench.recorder.captureInFlight)
+        #expect(await pollUntil { owner.isAsked })
         bench.recorder.stop()
+        gate.signal()
         await reading.value
         #expect(bench.timers == 0)
         #expect(bench.recorder.status == .off)
