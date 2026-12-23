@@ -58,7 +58,7 @@ family's shared rules and its index.
   `DesktopMemory.readWasShown`.
   `DesktopCensusSeamTests` ▸ `rawWindowSpaceReadHasRuledCallers`
   pins every door's sites and the symbol's one spelling, and each
-  door's default binding has its own guard (`rawHostReadHasOneHome`,
+  door's default binding has its own guard (`rawHostReadLivesInSeams`,
   `batchReadIsPinned`). Two readings that must not be
   confused: **"gone" is the SPACE LIST being empty**
   (`SLSCopySpacesForWindows` answering `[]`, or the id on no

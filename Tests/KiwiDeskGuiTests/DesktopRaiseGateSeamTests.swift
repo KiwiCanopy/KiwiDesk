@@ -118,16 +118,18 @@ struct DesktopRaiseGateSeamTests {
         }
     }
 
-    /// The second raw read lives behind its seam's default alone,
-    /// the shape the first one takes (#1410).
-    @Test("the raw shown-Desktop read has one home, the seam's default")
-    func rawHostReadHasOneHome() throws {
+    /// The second raw read lives behind a seam's default alone, the
+    /// shape the first one takes (#1410): the gate's own, and
+    /// `readWasShown`'s over an earlier reading (#4233).
+    @Test("the raw shown-Desktop read lives in the seams' defaults")
+    func rawHostReadLivesInSeams() throws {
         let sites = try SourceScan.identifierSites(
             of: "NativeSpaces.isOnShownDesktop",
             under: Self.core
         )
         #expect(
-            sites.map(\.file.lastPathComponent) == ["KiwiCore.swift"],
+            sites.map(\.file.lastPathComponent).sorted()
+                == ["DesktopMemory.swift", "KiwiCore.swift"],
             .init(
                 rawValue: "found "
                     + sites.map(\.site).joined(separator: ", ")
