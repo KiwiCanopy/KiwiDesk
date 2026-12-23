@@ -15,7 +15,7 @@ final class ClipboardBench {
     var file: ClipboardSettingsFile { recorder.file }
     var app: String? = "com.example.editor"
     /// What an app does between the change and the read.
-    var whileSettling: (@Sendable () -> Void)?
+    var whileSettling: (@Sendable () async -> Void)?
     var isSecure = false
     var isDenied = false
     var now = clipboardNoon
@@ -51,7 +51,8 @@ final class ClipboardBench {
             isSecureInput: { [unowned self] in isSecure },
             now: { [unowned self] in now },
             settle: { [unowned self] in
-                await MainActor.run { whileSettling }?()
+                let act = await MainActor.run { whileSettling }
+                await act?()
             },
             every: { [unowned self] _, fire in
                 timers += 1

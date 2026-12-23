@@ -40,15 +40,9 @@ final class ClipboardRecorder {
     private var settings = ClipboardSettings()
     private var watch = ClipboardWatch()
     private var timer: ClipboardMachine.Timer?
-    /// One read runs at a time; a newer change waits, and replaces
-    /// one already waiting.
+    private var turn = ClipboardReadTurn()
+    /// The read that counts, for a test to await.
     private var capture: Task<Void, Never>?
-    /// Names the read in flight; an abandoned one's answer is dropped.
-    private var readID = 0
-    private var ticksReading = 0
-    /// Reads still on a thread, abandoned ones included.
-    private var readsOut = 0
-    private var waiting: (change: ClipboardWatch.Change, date: Date)?
     private var ticksToSweep = 0
     private var sweep: Task<Void, Never>?
     private var hasFailed = false
@@ -58,11 +52,6 @@ final class ClipboardRecorder {
     static let interval: TimeInterval = 0.5
     /// Ticks between two cleanups: a minute.
     static let sweepTicks = 120
-    /// Ticks after which a read gives way to a newer copy: an app
-    /// that hangs never answers for the data it promised.
-    static let patienceTicks = 10
-    /// Reads that may hang at once, each holding a thread.
-    static let readsAtOnce = 4
     /// Looks at a copy that shows no types yet.
     static let looks = 5
 
@@ -131,11 +120,10 @@ final class ClipboardRecorder {
     /// Stops recording and keeps the history.
     func stop() {
         run += 1
-        readID += 1
         timer?.cancel()
         timer = nil
         capture = nil
-        waiting = nil
+        turn.cancel()
         hasFailed = false
         refusal = nil
         status = .off
@@ -190,31 +178,17 @@ final class ClipboardRecorder {
             at: sighting(),
             skipping: settings.skipApps
         ) {
-            waiting = (change, machine.now())
+            turn.offer(change, date: machine.now())
         }
-        abandonHungRead()
-        readWaiting()
+        if turn.tick() {
+            capture = nil
+            noteFailure("an app did not hand over its copy")
+        }
+        readNext()
     }
 
-    private func abandonHungRead() {
-        guard capture != nil else { return }
-        ticksReading += 1
-        guard waiting != nil, ticksReading >= Self.patienceTicks
-        else { return }
-        readID += 1
-        capture = nil
-        noteFailure("an app did not hand over its copy")
-    }
-
-    private func readWaiting() {
-        guard capture == nil, readsOut < Self.readsAtOnce,
-            let (change, date) = waiting
-        else { return }
-        waiting = nil
-        ticksReading = 0
-        readsOut += 1
-        readID += 1
-        let id = readID
+    private func readNext() {
+        guard let read = turn.next() else { return }
         let (pasteboard, settle) = (machine.pasteboard, machine.settle)
         let limit = settings.skipLargerThanBytes
         capture = Task { [weak self] in
@@ -223,22 +197,22 @@ final class ClipboardRecorder {
                 // An app clears the pasteboard, then adds its data and
                 // its markers, and only the clear moves the count.
                 await settle()
+                // Off reads no pasteboard, so a stop ends the looks.
+                guard self?.turn.counts(read.id) == true else { break }
                 reading = await BlockingCall.run(qos: .utility) {
                     pasteboard.read(
-                        at: change.count,
+                        at: read.change.count,
                         limit: limit,
                         takingRemote: Self.recordsRemoteCopies
                     )
                 }
                 guard case .empty = reading else { break }
             }
-            guard let self else { return }
-            self.readsOut -= 1
-            guard id == self.readID else { return }
-            await self.keep(reading, change, date: date)
-            guard id == self.readID else { return }
+            guard let self, self.turn.returned(read.id) else { return }
+            await self.keep(reading, read.change, date: read.date)
+            guard self.turn.finish(read.id) else { return }
             self.capture = nil
-            self.readWaiting()
+            self.readNext()
         }
     }
 

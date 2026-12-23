@@ -180,12 +180,27 @@ struct ClipboardRecorderTests {
         // Past the first one's count, or it reads as no change.
         for _ in 0..<5 { other.clearContents() }
         other.setString("next", forType: .string)
-        for _ in 0...ClipboardRecorder.patienceTicks { bench.fire() }
+        for _ in 0...ClipboardReadTurn.patienceTicks { bench.fire() }
         await bench.settle()
         #expect(try await bench.items().map(\.preview) == ["next"])
         gate.signal()
         await hung.value
         #expect(try await bench.items().map(\.preview) == ["next"])
+    }
+
+    @Test("A stop before the read asks no app for its data")
+    func stopWhileSettling() async throws {
+        let bench = ClipboardBench()
+        await bench.recorder.start(bench.settings)
+        let gate = DispatchSemaphore(value: 0)
+        gate.signal()
+        let owner = HungOwner(gate)
+        bench.whileSettling = { await bench.recorder.stop() }
+        bench.board.declareTypes([.string], owner: owner)
+        bench.fire()
+        let read = try #require(bench.recorder.captureInFlight)
+        await read.value
+        #expect(!owner.isAsked)
     }
 
     @Test("Turning off stores off, then deletes the history and key")

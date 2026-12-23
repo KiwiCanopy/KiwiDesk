@@ -67,7 +67,8 @@ code owes.
   `ClipboardPasteboardTests` ▸ `lateMark`).
 - **A read may never return**, since the app that copied makes its
   data on demand: a newer copy abandons it, and a bounded number may
-  hang at once (`ClipboardRecorderTests` ▸ `hungApp`).
+  hang at once (`ClipboardRecorderTests` ▸ `hungApp`,
+  `ClipboardReadTurnTests` ▸ `bound`).
 - **Take the change count without recording** at a start and after
   any stretch in which nothing could be recorded
   (`ClipboardWatchTests` ▸ `baseline`, `ClipboardRecorderTests` ▸
