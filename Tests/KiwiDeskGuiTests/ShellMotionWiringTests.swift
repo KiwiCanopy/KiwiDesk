@@ -77,7 +77,7 @@ struct ShellMotionWiringTests {
                     + ".environment(\\.rootWait,root.wait)"
             )
         )
-        #expect(layer.contains("{$0.opacity(arriving&&arrival==.fades?0:1)}"))
+        #expect(layer.contains("{$0.rootFade(arriving&&arrival==.fades)}"))
         // A step needs a container between it and the transition.
         #expect(
             layer.contains(
@@ -88,11 +88,13 @@ struct ShellMotionWiringTests {
         #expect(layer.occurrences(of: ".allowsHitTesting(!gone)") == 2)
         #expect(layer.occurrences(of: ".accessibilityHidden(gone)") == 2)
         // A bare `.offset` jumps inside a scoped animation.
-        #expect(layer.contains("{$0.rootLift(gone).opacity(gone?0:1)}"))
+        #expect(layer.contains("{$0.rootLift(gone).rootFade(gone)}"))
         // The lift travels only as an animatable distance.
         let motion = try source("ShellMotion.swift")
         #expect(motion.contains("structRootLift:ViewModifier,Animatable{"))
         #expect(motion.contains("varanimatableData:CGFloat{get{y}set{y="))
+        // Each fade is one picture, not one per layer.
+        #expect(motion.contains("compositingGroup().opacity(hidden?0:1)"))
         // A leaving root goes as one block, so its steps stay down.
         #expect(layer.contains("letarriving=phase==.willAppear"))
         #expect(layer.occurrences(of: "letgone=phase==.didDisappear") == 2)
@@ -116,7 +118,7 @@ struct ShellMotionWiringTests {
             )
         )
         #expect(column.contains(".delay(delay)){$0.rootLift(dropping)}"))
-        #expect(column.contains(".delay(delay)){$0.opacity(dropping?0:1)}"))
+        #expect(column.contains(".delay(delay)){$0.rootFade(dropping)}"))
         #expect(column.contains("child.arrivalStep(index)"))
     }
 

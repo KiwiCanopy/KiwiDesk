@@ -39,9 +39,9 @@ private struct ShellRootLayer: ViewModifier {
             .environment(\.rootWait, root.wait)
             .animation(
                 reduceMotion ? nil : ShellMotion.fade.delay(root.wait)
-            ) { $0.opacity(arriving && arrival == .fades ? 0 : 1) }
+            ) { $0.rootFade(arriving && arrival == .fades) }
             .animation(reduceMotion ? nil : blockMotion(gone: gone)) {
-                $0.rootLift(gone).opacity(gone ? 0 : 1)
+                $0.rootLift(gone).rootFade(gone)
             }
             .allowsHitTesting(!gone)
             .accessibilityHidden(gone)

@@ -58,7 +58,7 @@ private struct ArrivalStep: ViewModifier {
         content
             .animation(
                 reduceMotion ? nil : ShellMotion.fade.delay(delay)
-            ) { $0.opacity(dropping ? 0 : 1) }
+            ) { $0.rootFade(dropping) }
             .animation(
                 reduceMotion ? nil : ShellMotion.drop.delay(delay)
             ) { $0.rootLift(dropping) }

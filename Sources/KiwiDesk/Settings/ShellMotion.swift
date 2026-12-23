@@ -116,4 +116,11 @@ extension View {
     func rootLift(_ lifted: Bool) -> some View {
         modifier(RootLift(y: lifted ? -ShellMotion.lift : 0))
     }
+
+    /// Fades the view as one picture: a bare `.opacity` reaches each
+    /// layer on its own, so a card's halo or a picker's highlight
+    /// shows through what covers it.
+    func rootFade(_ hidden: Bool) -> some View {
+        compositingGroup().opacity(hidden ? 0 : 1)
+    }
 }
