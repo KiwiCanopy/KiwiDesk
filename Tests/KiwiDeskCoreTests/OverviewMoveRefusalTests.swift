@@ -107,6 +107,18 @@ struct OverviewMoveRefusalTests {
         #expect(reason(core, into: "2", follow: true) == .sticky)
     }
 
+    /// Unsticking it would not bring it here, so its Desktop is the
+    /// reason (#4233).
+    @Test("a sticky window on another Desktop names the Desktop")
+    func stickyElsewhere() {
+        let (core, _) = makeCore()
+        var managed = core.state.windows[window]!
+        managed.stickyScope = .global
+        core.state.windows.upsert(managed)
+        core.windowIsOnShownDesktop = { _ in false }
+        #expect(reason(core, into: "2") == .onAnotherDesktop)
+    }
+
     @Test("a screen-sticky window may change Space across screens")
     func screenSticky() {
         let (core, _) = makeCore()
