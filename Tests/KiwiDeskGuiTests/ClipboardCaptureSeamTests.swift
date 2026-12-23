@@ -1,0 +1,79 @@
+import Foundation
+import Testing
+
+/// The capture's touches stay where a test pins them (#4167): the
+/// developer's pasteboard holds whatever they copied last, passwords
+/// included, so no test names it and Core reaches it from one file.
+@Suite("The clipboard capture's seams", .tags(.census))
+struct ClipboardCaptureSeamTests {
+    private static let root = SourceScan.repoRoot(from: #filePath)
+    private static let core = "Sources/KiwiDeskCore"
+    // Split so this file never matches its own scan.
+    private static let type = "NS" + "Pasteboard"
+
+    private func files(naming needle: String, in tree: String) throws
+        -> Set<String>
+    {
+        Set(
+            try SourceScan.identifierSites(
+                of: needle,
+                under: Self.root.appendingPathComponent(tree)
+            ).map { $0.file.lastPathComponent }
+        )
+    }
+
+    @Test("Core touches a pasteboard from one file")
+    func oneFile() throws {
+        #expect(
+            try files(naming: Self.type, in: Self.core)
+                == ["ClipboardPasteboard.swift"]
+        )
+    }
+
+    @Test("No test names the general pasteboard")
+    func noTest() throws {
+        let trees = SourceScan.targetTrees(
+            under: Self.root.appendingPathComponent("Tests")
+        )
+        try #require(!trees.isEmpty)
+        for needle in [
+            Self.type + ".general", "Clipboard" + "Pasteboard.general",
+        ] {
+            for tree in trees {
+                let sites = try SourceScan.identifierSites(
+                    of: needle,
+                    under: tree
+                )
+                #expect(sites.isEmpty, "\(sites.map(\.site))")
+            }
+        }
+        #expect(
+            try files(
+                naming: "Clipboard" + "Pasteboard.general",
+                in: Self.core
+            )
+                == ["ClipboardMachine.swift"]
+        )
+    }
+
+    /// Until the Settings card exists nobody can turn the history
+    /// off again, so nothing may turn it on: the card's change
+    /// replaces this test with the boot door it adds.
+    @Test("Nothing in the app starts the recorder yet")
+    func nothingStartsIt() throws {
+        var callers: Set<String> = []
+        for tree in [Self.core, "Sources/KiwiDesk"] {
+            for call in ["start(", "resume(", "turnOff("] {
+                callers.formUnion(
+                    try files(naming: "clipboard." + call, in: tree)
+                )
+            }
+        }
+        #expect(callers.isEmpty)
+        // The needle finds the one call there is.
+        #expect(
+            try files(naming: "clipboard.stop(", in: Self.core)
+                == ["KiwiCore+Lifecycle.swift"]
+        )
+    }
+}

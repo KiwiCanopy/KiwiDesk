@@ -69,7 +69,7 @@ public final class KiwiCore {
     /// The float raise owed behind the tiled plane (#2284).
     let floatRaiseDebt = FloatRaiseDebt()
     let raiseHandBack = RaiseHandBack()
-
+    lazy var clipboard: ClipboardRecorder = makeClipboard()  // #4167
     /// A command reordered windows but its paired retile is the
     /// dispatcher's trailing `retile(pass: .apply)` (#153), so
     /// `layoutCommand` arms the z-order restore after it. Set via

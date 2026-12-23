@@ -11,7 +11,10 @@ final class FakeClipboardKeys: ClipboardKeyStoring, @unchecked Sendable {
     private var readFailure: OSStatus?
     private var missesNextRead = false
     private var deleteFailure: OSStatus?
+    private var readCount = 0
 
+    /// How often it was asked for, each a possible prompt.
+    var reads: Int { lock.withLock { readCount } }
     var stored: Data? { lock.withLock { secret } }
     func set(_ secret: Data?) { lock.withLock { self.secret = secret } }
     func failReads(_ status: OSStatus?) {
@@ -26,6 +29,7 @@ final class FakeClipboardKeys: ClipboardKeyStoring, @unchecked Sendable {
 
     func read() throws -> Data? {
         try lock.withLock {
+            readCount += 1
             if let readFailure {
                 throw ClipboardKeychainError(status: readFailure)
             }

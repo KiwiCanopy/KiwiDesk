@@ -60,6 +60,7 @@ extension KiwiCore {
         socket.onLog = log
         bus.onLog = log
         sleepWake.onLog = log
+        clipboard.onLog = log
         // Both force-settle nets report through this one (#611)
         // — an unobservable rescue is how a loud failure becomes
         // a quiet one.

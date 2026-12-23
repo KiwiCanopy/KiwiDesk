@@ -204,6 +204,7 @@ func makeTestCore(
     armForeignAppTripwires(core)
     armStartTripwire(core)
     pinDesktopReads(core)
+    pinClipboard(core)
     // The Desktop shortcut mark lives in the app's defaults; a
     // fixture offers nothing unless it states a mark.
     core.desktopMemory.readLegacyShortcutOffer = {

@@ -268,6 +268,7 @@ extension KiwiCore {
         // Its close task just went; an open match would claim the
         // next start's arrivals (#1385).
         closeCrossSession()
+        clipboard.stop()
         mouse.stop()
         shelves.reveal.stop()
         eventLoop.stop()

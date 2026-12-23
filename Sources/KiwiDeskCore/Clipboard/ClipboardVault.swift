@@ -28,16 +28,24 @@ struct ClipboardVault: Sendable {
         history.appendingPathComponent(Self.indexName)
     }
 
-    /// Creates the folders, readable by this user alone, and leaves
-    /// them out of Time Machine.
+    /// Creates the history's folders inside `clipboard/`.
     func prepare() throws {
-        for folder in [directory, history, blobs] {
-            try FileManager.default.createDirectory(
-                at: folder,
-                withIntermediateDirectories: true,
-                attributes: [.posixPermissions: 0o700]
-            )
-        }
+        try prepareDirectory()
+        for folder in [history, blobs] { try create(folder) }
+    }
+
+    private func create(_ folder: URL) throws {
+        try FileManager.default.createDirectory(
+            at: folder,
+            withIntermediateDirectories: true,
+            attributes: [.posixPermissions: 0o700]
+        )
+    }
+
+    /// Creates `clipboard/` alone, readable by this user alone, and
+    /// leaves it out of Time Machine. `hasHistory` stays as it was.
+    func prepareDirectory() throws {
+        try create(directory)
         var excluded = URLResourceValues()
         excluded.isExcludedFromBackup = true
         var folder = directory

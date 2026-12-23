@@ -107,6 +107,11 @@ struct ConfigWriterCensusTests {
                 + "and so writes nothing, over a newer index "
                 + "(ClipboardStoreOpenTests)"
         ),
+        "ClipboardSettingsFile.swift": (
+            1,
+            "the clipboard's own settings refuse a newer build's file "
+                + "(ClipboardSettingsFileTests)"
+        ),
         "LogExport.swift": (1, "a log export the user picked"),
         "CrashRecovery.swift": (
             1,
