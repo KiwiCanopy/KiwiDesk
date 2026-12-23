@@ -248,7 +248,7 @@ public final class EventLoop {
     /// list — the sweep destroying everything for want of a live
     /// id, exactly as it would with the guard deleted
     /// (`HiddenAppWindowTests`).
-    var resolveWindowID: (AXUIElement) -> WindowID? = {
+    var resolveWindowID: @Sendable (AXUIElement) -> WindowID? = {
         AXHelper.windowID(of: $0)
     }
 
@@ -271,17 +271,19 @@ public final class EventLoop {
 
     /// The adoption-heal gate's census (#675): on-screen layer-0
     /// window ids per owning pid, one snapshot per sweep.
-    var onScreenNormalWindowIDs: () -> [pid_t: Set<WindowID>] =
+    var onScreenNormalWindowIDs: @Sendable () -> [pid_t: Set<WindowID>] =
         AXHelper.onScreenNormalWindowIDs
 
     /// AX window list of an app — `attach`'s snapshot and
     /// `reconcile`'s live list.
-    var axWindows: (pid_t) -> [AXUIElement] = AXHelper.windows
+    var axWindows: @Sendable (pid_t) -> [AXUIElement] =
+        AXHelper.windows
 
     /// A window's native-fullscreen reading — `track`'s snapshot
     /// and `recheckFullscreen`'s change-only re-read (#670); a
     /// test drives both directions of the flag through it (#1272).
-    var readFullscreen: (AXUIElement) -> Bool = AXHelper.isFullscreen
+    var readFullscreen: @Sendable (AXUIElement) -> Bool =
+        AXHelper.isFullscreen
 
     /// The app macOS reports frontmost — read only before the first
     /// activation notification has set `lastActivePid` (#1322).
@@ -290,20 +292,19 @@ public final class EventLoop {
     /// the host's frontmost app.
     var frontmostPID: () -> pid_t? = { nil }
 
-    /// Activation policy for a pid. Also runs off the main actor
-    /// in the window-list read, so reads no loop state (#1936).
-    var activationPolicy: (pid_t) -> NSApplication.ActivationPolicy? = {
-        NSRunningApplication(processIdentifier: $0)?
-            .activationPolicy
-    }
+    /// Activation policy for a pid.
+    var activationPolicy:
+        @Sendable (pid_t) -> NSApplication.ActivationPolicy? = {
+            NSRunningApplication(processIdentifier: $0)?
+                .activationPolicy
+        }
 
     /// Whether an app is hidden — ⌘H, or an Electron app hiding
     /// itself as its last window closes, with no AX notification
     /// (#913). AX keeps listing a hidden app's windows at their
     /// last frames, so only this read releases their tiles. A
-    /// seam because a test cannot hide a real app; also runs off
-    /// the main actor in the window-list read.
-    var appIsHidden: (pid_t) -> Bool = {
+    /// seam because a test cannot hide a real app.
+    var appIsHidden: @Sendable (pid_t) -> Bool = {
         NSRunningApplication(processIdentifier: $0)?.isHidden
             ?? false
     }

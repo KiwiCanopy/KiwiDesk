@@ -110,11 +110,11 @@ extension SettingsModel {
         let header = core.logExportHeader
         isExportingLog = true
         defer { isExportingLog = false }
-        let outcome = await Task.detached(priority: .userInitiated) {
+        let outcome = await BlockingCall.run(qos: .userInitiated) {
             Result { () throws(LogExport.Failure) in
                 try export.export(range, to: url, header: header)
             }
-        }.value
+        }
         switch outcome {
         case .success(.written): return nil
         case .success(.empty): return .empty

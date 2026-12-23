@@ -187,12 +187,14 @@ extension SnapshotStoreCensusTests {
             (.behind, "an age-bounded echo ledger (#1161)"),
         "tiler.motionGate.owedWrites":
             (.behind, "a write owed until the hand rests (#2627)"),
-        "tiler.applier.instantTargets.entries":
+        "tiler.applier.instantTargets.state.targets":
             (.behind, "an age-bounded echo ledger (#881)"),
-        "tiler.applier.instantTargets.owedLapses":
+        "tiler.applier.instantTargets.state.owedLapses":
             (.behind, "a lapse owed until its echo or grace (#2882)"),
         "tiler.applier.recent.stamps":
             (.behind, "an age-bounded echo ledger (#1254)"),
+        "tiler.applier.inFlight.counts":
+            (.behind, "a frame write in flight (#4139)"),
         "tiler.animation.animations[]":
             (.behind, "an animation in flight"),
         "tiler.animation.ticks.heldSize":

@@ -31,18 +31,18 @@ extension KiwiCore {
     func desktopKeyReturn() -> DesktopKeyHandOver.Return {
         .init(
             key: { pid in
-                await Task.detached(priority: .userInitiated) {
+                await BlockingCall.run(qos: .userInitiated) {
                     AXHelper.desktopKey(pid: pid)
-                }.value
+                }
             },
             front: { [weak self] in self?.frontmostPIDProvider?() },
             makeMain: { [weak self] window in
                 guard let found = self?.eventLoop.element(for: window)
                 else { return false }
                 nonisolated(unsafe) let element = found
-                return await Task.detached(priority: .userInitiated) {
+                return await BlockingCall.run(qos: .userInitiated) {
                     AXHelper.makeMainUnlessMinimized(element)
-                }.value
+                }
             }
         )
     }

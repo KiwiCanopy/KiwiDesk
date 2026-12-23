@@ -9,9 +9,8 @@ import CoreGraphics
 /// stored ratio, weight or length, so every write needs a base
 /// that already includes the writes before it. The in-flight
 /// animation's target was that base (#129/#1056) and is bounded
-/// by the settle; but `AnimationEngine.animate` opens with
-/// `guard isEnabled, !reduceMotion()`, so with animations off,
-/// under Reduce Motion, or with the engine disabled there is no
+/// by the settle; but `TilingEngine.applyFrame` writes instantly
+/// with animations off and under Reduce Motion, so there is no
 /// target at all and the path fell back to the echo-fed frame.
 /// At press rate that costs one echo's lag; at a glide's ~100 Hz
 /// most frames re-based on the SAME stale echo and 71% of a held

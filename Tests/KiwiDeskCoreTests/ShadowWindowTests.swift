@@ -60,11 +60,11 @@ struct ShadowWindowTests {
         let elements = windows.indices.map { index in
             AXUIElementCreateApplication(pid_t(900_000 + index))
         }
-        loop.axWindows = { _ in
+        loop.axWindows = onMain { _ in
             box.siblingReads += 1
             return box.listed.map { elements[$0] }
         }
-        loop.shadows.traits = { element, _ in
+        loop.shadows.traits = onMain { element, _ in
             let index = elements.firstIndex { CFEqual($0, element) }
             let traits = index.map { box.windows[$0] }
             if let traits { box.traitReads.append(traits.id) }

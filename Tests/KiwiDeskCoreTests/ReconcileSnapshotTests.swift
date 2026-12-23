@@ -101,9 +101,9 @@ struct ReconcileSnapshotTests {
         let one = elementOne
         let two = elementTwo
         let (first, second) = (first, second)
-        loop.axWindows = { _ in [one, two] }
-        loop.resolveWindowID = { element in
-            MainActor.assumeIsolated { box.asked("id") }
+        loop.axWindows = onMain { _ in [one, two] }
+        loop.resolveWindowID = onMain { element in
+            box.asked("id")
             return CFEqual(element, one) ? first : second
         }
         loop.readFullscreen = { _ in
@@ -112,11 +112,9 @@ struct ReconcileSnapshotTests {
                 return box.fullscreen
             }
         }
-        loop.shadows.traits = { _, id in
-            MainActor.assumeIsolated {
-                box.asked("traits")
-                box.traitReads += 1
-            }
+        loop.shadows.traits = onMain { _, id in
+            box.asked("traits")
+            box.traitReads += 1
             return id.map {
                 WindowTraits(
                     id: $0,

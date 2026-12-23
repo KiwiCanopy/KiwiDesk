@@ -68,28 +68,27 @@ struct ReduceMotionFlagTests {
 
     /// The engine on the home, as Bootstrap wires it
     /// (`ReduceMotionHomeTests` ▸ `gatesAreWired`): under Off a
-    /// frame change lands at once, and no animation is left running.
-    @Test("the engine starts no animation under Off")
-    func engineStartsNothing() throws {
-        let screen = try #require(NSScreen.screens.first)
-        let engine = AnimationEngine()
-        engine.reduceMotion = { ReduceMotion.isOn }
-        var landed: [(WindowID, CGRect, Bool)] = []
-        engine.apply = { landed.append(($0, $1, $2.setsSize)) }
-        let target = CGRect(x: 100, y: 100, width: 400, height: 300)
+    /// frame change is written at once and starts no animation.
+    @Test(
+        "a frame change starts no animation under Off",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func frameChangeStartsNothing() {
+        let engine = TilingEngine()
+        engine.applier.elementProvider = { _ in nil }
+        engine.animation.reduceMotion = { ReduceMotion.isOn }
+        let from = CGRect(x: 0, y: 0, width: 300, height: 200)
+        let to = CGRect(x: 100, y: 100, width: 400, height: 300)
         withOff {
-            engine.animate(
-                window: WindowID(7),
-                on: screen,
-                from: CGRect(x: 0, y: 0, width: 300, height: 200),
-                to: target
+            let instant = engine.applyFrame(
+                WindowID(7),
+                from: from,
+                to: to,
+                animated: true
             )
+            #expect(instant)
         }
-        #expect(landed.count == 1)
-        #expect(landed.first?.1 == target)
-        #expect(landed.first?.2 == true)
-        let running = engine.animations.values.reduce(0) { $0 + $1.count }
-        #expect(running == 0)
+        #expect(engine.animation.activeCount == 0)
     }
 
     /// Off is a Reduce Motion read, so a Slide pick falls back to

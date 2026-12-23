@@ -79,12 +79,9 @@ struct ReconcileOffMainCloseTests {
             }
         }
         let dummy = AXUIElementCreateApplication(pid)
-        loop.axWindows = { _ in
-            let count = MainActor.assumeIsolated {
-                box.listReads += 1
-                return box.listed.count
-            }
-            return Array(repeating: dummy, count: count)
+        loop.axWindows = onMain { _ in
+            box.listReads += 1
+            return Array(repeating: dummy, count: box.listed.count)
         }
         loop.resolveWindowID = { _ in
             MainActor.assumeIsolated { box.listed.first }

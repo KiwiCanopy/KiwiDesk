@@ -68,7 +68,7 @@ struct BootPhaseTests {
         loop.writeEnhancedUI = { _, _ in }
         loop.writeManualAX = { _, _ in }
         loop.visiblePIDs = { [] }
-        loop.axWindows = { _ in
+        loop.axWindows = onMain { _ in
             box.windowQueries += 1
             return []
         }

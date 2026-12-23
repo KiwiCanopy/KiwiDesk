@@ -81,13 +81,13 @@ struct ShadowWindowFocusTests {
         loop.frontmostPID = { nil }
         loop.processIdentity.frontToBack = { box.front }
         let elements = windows.indices.map(element)
-        loop.shadows.traits = { element, _ in
+        loop.shadows.traits = onMain { element, _ in
             let index = elements.firstIndex { CFEqual($0, element) }
             let traits = index.map { box.windows[$0] }
             if let traits { box.traitReads.append(traits.id) }
             return traits
         }
-        loop.resolveWindowID = { _ in box.answer }
+        loop.resolveWindowID = onMain { _ in box.answer }
         // The reconcile's list read rides the coalescer (#1930),
         // pumped synchronously here.
         loop.axReads.deliver = { work in
@@ -153,8 +153,8 @@ struct ShadowWindowFocusTests {
         let twin = traits(2, buttons: false, children: 0)
         let (loop, box) = makeLoop([host, twin])
         loop.elements[pid] = [host.id: element(0)]
-        loop.axWindows = { _ in [self.element(0), self.element(1)] }
-        loop.resolveWindowID = { element in
+        loop.axWindows = onMain { _ in [self.element(0), self.element(1)] }
+        loop.resolveWindowID = onMain { element in
             CFEqual(element, self.element(1)) ? twin.id : host.id
         }
         loop.lastActivePid = pid
@@ -185,7 +185,7 @@ struct ShadowWindowFocusTests {
         let second = traits(2, buttons: true, children: 6)
         let twin = traits(3, buttons: false, children: 0)
         let (loop, box) = makeLoop([first, second, twin])
-        loop.axWindows = { _ in
+        loop.axWindows = onMain { _ in
             [self.element(0), self.element(1), self.element(2)]
         }
         #expect(
@@ -218,7 +218,7 @@ struct ShadowWindowFocusTests {
         let host = traits(1, buttons: true, children: 6)
         let twin = traits(2, buttons: false, children: 0)
         let (loop, box) = makeLoop([host, twin])
-        loop.axWindows = { _ in [self.element(0), self.element(1)] }
+        loop.axWindows = onMain { _ in [self.element(0), self.element(1)] }
         #expect(
             loop.shadowVerdict(element(1), id: twin.id, pid: pid)
                 == .shadow

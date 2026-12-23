@@ -317,28 +317,24 @@ public enum ServiceManager {
     private static func launchctl(
         _ arguments: [String]
     ) -> (status: Int32, output: String) {
-        let process = Process()
-        process.executableURL = URL(
-            fileURLWithPath: "/bin/launchctl"
-        )
-        process.arguments = arguments
-        let pipe = Pipe()
-        process.standardOutput = pipe
-        process.standardError = pipe
+        // Never bounded: a `bootout` waits for the app to quit, and a
+        // `print` given up on would read as a service not loaded.
         do {
-            try process.run()
+            let run = try ToolRun.capture(
+                "/bin/launchctl",
+                arguments,
+                timeout: nil
+            )
+            let output = [run.stdout, run.stderr]
+                .map {
+                    String(decoding: $0, as: UTF8.self)
+                        .trimmingCharacters(in: .whitespacesAndNewlines)
+                }
+                .filter { !$0.isEmpty }
+                .joined(separator: "\n")
+            return (run.status, output)
         } catch {
             return (1, "\(error)")
         }
-        process.waitUntilExit()
-        let data = pipe.fileHandleForReading
-            .readDataToEndOfFile()
-        let output = String(data: data, encoding: .utf8) ?? ""
-        return (
-            process.terminationStatus,
-            output.trimmingCharacters(
-                in: .whitespacesAndNewlines
-            )
-        )
     }
 }

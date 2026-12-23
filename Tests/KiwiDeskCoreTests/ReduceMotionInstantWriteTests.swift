@@ -84,6 +84,27 @@ struct ReduceMotionInstantWriteTests {
         #expect(engine.animation.isAnimating(window: id) == false)
     }
 
+    /// The engine asks nothing of Reduce Motion itself (#4015), so
+    /// this gate is what ends a spring already running.
+    @Test(
+        "Turning Reduce Motion on ends a running animation",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func turningOnEndsARunningAnimation() async {
+        let log = Log()
+        let engine = makeEngine(log)
+        engine.animation.reduceMotion = { false }
+        engine.applyFrame(id, from: from, to: onRight, animated: true)
+        #expect(engine.animation.isAnimating(window: id))
+        engine.animation.reduceMotion = { true }
+        await drain()
+        let before = log.all.count
+        engine.applyFrame(id, from: from, to: to, animated: true)
+        #expect(!engine.animation.isAnimating(window: id))
+        await drain()
+        #expect(log.all.dropFirst(before).contains("frame 400x300"))
+    }
+
     /// The settle probe's stand-in (#2187): an app easing its
     /// own resize echoes a size it only passes through, and the
     /// probe's read past it is what tells that from a refusal.

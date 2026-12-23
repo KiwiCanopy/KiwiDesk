@@ -84,34 +84,15 @@ public final class AppleShortcuts {
     /// where it could not be read in time. A press's miss takes it,
     /// so a shortcut made or renamed since the last read is seen.
     func readNow() -> [String]? {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: tool)
-        process.arguments = ["list"]
-        let out = Pipe()
-        process.standardOutput = out
-        process.standardError = FileHandle.nullDevice
-        let exited = DispatchSemaphore(value: 0)
-        process.terminationHandler = { _ in exited.signal() }
-        guard (try? process.run()) != nil else { return nil }
-        // Drained beside the wait, so a long list cannot fill the
-        // pipe and stall the exit.
-        nonisolated(unsafe) var data = Data()
-        let drained = DispatchGroup()
-        drained.enter()
-        DispatchQueue.global(qos: .userInitiated).async {
-            data = out.fileHandleForReading.readDataToEndOfFile()
-            drained.leave()
-        }
         guard
-            exited.wait(timeout: .now() + Self.readNowTimeout)
-                == .success
-        else {
-            process.terminate()
-            return nil
-        }
-        drained.wait()
-        guard process.terminationStatus == 0 else { return nil }
-        let list = Self.parse(String(decoding: data, as: UTF8.self))
+            let run = try? ToolRun.capture(
+                tool,
+                ["list"],
+                timeout: Self.readNowTimeout
+            ),
+            run.status == 0
+        else { return nil }
+        let list = Self.parse(String(decoding: run.stdout, as: UTF8.self))
         store(list)
         return list
     }

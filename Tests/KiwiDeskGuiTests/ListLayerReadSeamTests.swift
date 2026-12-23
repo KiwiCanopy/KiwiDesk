@@ -66,7 +66,7 @@ struct ListLayerReadSeamTests {
         ).filter { !$0.isWhitespace }
         #expect(
             offMain.contains(
-                "varreadLayers:(pid_t)->(WindowID)->Int?="
+                "varreadLayers:@Sendable(pid_t)->(WindowID)->Int?="
                     + "FloatDetection.layerReader"
             )
         )

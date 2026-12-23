@@ -70,17 +70,15 @@ struct SwitchReconcileTests {
         }
         loop.appIsHidden = { _ in false }
         loop.frontmostPID = { nil }
-        loop.axWindows = { pid in
-            let listed = MainActor.assumeIsolated {
-                box.listReads[pid, default: 0] += 1
-                return box.listed[pid]
-            }
-            return listed == nil ? [] : [AXUIElementCreateApplication(pid)]
+        loop.axWindows = onMain { pid in
+            box.listReads[pid, default: 0] += 1
+            return box.listed[pid] == nil
+                ? [] : [AXUIElementCreateApplication(pid)]
         }
-        loop.resolveWindowID = { element in
+        loop.resolveWindowID = onMain { element in
             var pid: pid_t = 0
             AXUIElementGetPid(element, &pid)
-            return MainActor.assumeIsolated { box.listed[pid] }
+            return box.listed[pid]
         }
         loop.axReads.deliver = { work in
             MainActor.assumeIsolated { work() }

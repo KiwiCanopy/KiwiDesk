@@ -33,7 +33,8 @@ public final class AnimationEngine {
     /// in production.
     var isEnabled = true
 
-    /// Whether macOS Reduce Motion is enabled.
+    /// Whether motion is reduced. `TilingEngine.applyFrame` reads it
+    /// and never calls `animate` while it is on (#2187).
     var reduceMotion: @MainActor () -> Bool = { false }
 
     /// General animation duration in ms (50–1000).
@@ -99,7 +100,9 @@ public final class AnimationEngine {
     /// #599). `sizing` is deliberately NOT derivable from
     /// `isNewWindow`: that flag marks the newly-opened window,
     /// while a make-room shrink hits the SIBLINGS, which retile
-    /// with `isNewWindow: false`.
+    /// with `isNewWindow: false`. Called only by
+    /// `TilingEngine.applyFrame`, which holds the Reduce Motion
+    /// gate: a direct call plays motion under it.
     public func animate(
         window: WindowID,
         on screen: NSScreen,
@@ -112,7 +115,7 @@ public final class AnimationEngine {
             cancel(window: window)
             return
         }
-        guard isEnabled, !reduceMotion() else {
+        guard isEnabled else {
             cancel(window: window)
             apply(window, target, .whole)
             return

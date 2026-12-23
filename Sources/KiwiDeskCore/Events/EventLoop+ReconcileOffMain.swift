@@ -94,12 +94,12 @@ struct OffMainReconcile {
     var departures = FlightDepartures()
     /// The list read's WindowServer layer per window; a test pins
     /// them.
-    var readLayers: (pid_t) -> (WindowID) -> Int? =
+    var readLayers: @Sendable (pid_t) -> (WindowID) -> Int? =
         FloatDetection.layerReader
     /// The list reader's `WindowFacts` door (#1883) — `track` and
     /// the recheck read theirs directly; a test hands a fabricated
     /// element a role through it.
-    var readFacts: (AXUIElement, Int?) -> WindowFacts = {
+    var readFacts: @Sendable (AXUIElement, Int?) -> WindowFacts = {
         WindowFacts.read($0, layer: $1)
     }
     /// When each app's last list read began.

@@ -95,14 +95,12 @@ struct ArrivalAdoptionTests {
         let listing = Listing()
         loop.offMain.readLayers = { _ in { listing.layers[$0] } }
         loop.readLevel = { listing.layers[$0] }
-        loop.axWindows = { _ in Array(elements.prefix(listing.count)) }
-        loop.resolveWindowID = { element in
+        loop.axWindows = onMain { _ in Array(elements.prefix(listing.count)) }
+        loop.resolveWindowID = onMain { element in
             elements.firstIndex { CFEqual($0, element) }.map { ids[$0] }
         }
-        loop.readFullscreen = { _ in
-            MainActor.assumeIsolated {
-                if box.applying { box.applySeams.append("fullscreen") }
-            }
+        loop.readFullscreen = onMain { _ in
+            if box.applying { box.applySeams.append("fullscreen") }
             return false
         }
         loop.offMain.readFacts = { _, layer in
@@ -112,16 +110,14 @@ struct ArrivalAdoptionTests {
                 layer: layer
             ) { "Arrived" }
         }
-        loop.shadows.traits = { element, known in
+        loop.shadows.traits = onMain { element, known in
             // A sibling read names no id.
             let id =
                 known
                 ?? elements.firstIndex { CFEqual($0, element) }.map {
                     ids[$0]
                 }
-            MainActor.assumeIsolated {
-                if box.applying { box.applySeams.append("traits") }
-            }
+            if box.applying { box.applySeams.append("traits") }
             return id.map {
                 let shell = listing.shells.contains($0)
                 return WindowTraits(

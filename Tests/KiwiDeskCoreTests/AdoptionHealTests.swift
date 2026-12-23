@@ -72,12 +72,12 @@ struct AdoptionHealTests {
         loop.readEnhancedUI = { _ in false }
         loop.writeEnhancedUI = { _, _ in }
         loop.writeManualAX = { _, _ in }
-        loop.axWindows = { _ in
+        loop.axWindows = onMain { _ in
             box.windowQueries += 1
             return []
         }
         loop.activationPolicy = { _ in .regular }
-        loop.onScreenNormalWindowIDs = {
+        loop.onScreenNormalWindowIDs = onMain {
             box.censusReads += 1
             return box.census
         }

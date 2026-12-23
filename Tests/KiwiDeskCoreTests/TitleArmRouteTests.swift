@@ -49,7 +49,7 @@ struct TitleArmRouteTests {
         let loop = EventLoop()
         let box = Box()
         loop.onLog = { box.logs.append($0) }
-        loop.resolveWindowID = { [id] _ in
+        loop.resolveWindowID = onMain { [id] _ in
             box.asked += 1
             return id
         }

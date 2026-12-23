@@ -24,14 +24,12 @@ extension EventLoop {
     func requestWakeSweep(
         then done: @escaping @MainActor () -> Void
     ) -> Task<Void, Never> {
-        nonisolated(unsafe) let read = onScreenNormalWindowIDs
-        return Task.detached(priority: .utility) { [weak self] in
-            let census = read()
-            await MainActor.run {
-                guard !Task.isCancelled else { return }
-                self?.wakeSweep(census: census)
-                done()
-            }
+        let read = onScreenNormalWindowIDs
+        return Task(priority: .utility) { [weak self] in
+            let census = await BlockingCall.run(qos: .utility, read)
+            guard !Task.isCancelled else { return }
+            self?.wakeSweep(census: census)
+            done()
         }
     }
 

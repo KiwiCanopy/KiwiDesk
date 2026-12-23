@@ -74,15 +74,15 @@ struct ReconcileAllPrefilterTests {
         loop.readEnhancedUI = { _ in false }
         loop.writeEnhancedUI = { _, _ in }
         loop.writeManualAX = { _, _ in }
-        loop.axWindows = { pid in
+        loop.axWindows = onMain { pid in
             box.queried.append(pid)
             return []
         }
-        loop.activationPolicy = { pid in
+        loop.activationPolicy = onMain { pid in
             box.handed.append(pid)
             return .regular
         }
-        loop.onScreenNormalWindowIDs = {
+        loop.onScreenNormalWindowIDs = onMain {
             box.censusReads += 1
             return box.census
         }

@@ -66,7 +66,7 @@ struct StartupWarmupSkipTests {
             box.euiWrites.append(on)
         }
         loop.writeManualAX = { _, _ in box.manualWrites += 1 }
-        loop.axWindows = { _ in
+        loop.axWindows = onMain { _ in
             box.windowQueries += 1
             return []
         }
@@ -174,7 +174,7 @@ struct StartupWarmupSkipTests {
         loop.runningApplications = { [app] }
         // Showing a window, or the census gate (#1037) would
         // skip the app before the scan this pins.
-        loop.onScreenNormalWindowIDs = { [self.pid: [WindowID(1)]] }
+        loop.onScreenNormalWindowIDs = onMain { [self.pid: [WindowID(1)]] }
         loop.reconcileAll()
         #expect(loop.observes(pid: pid))
         #expect(windowQueries() == 1)

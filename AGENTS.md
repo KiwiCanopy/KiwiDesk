@@ -308,7 +308,7 @@ These apply everywhere, whatever you touch:
 
 | Rule file | Scope (its `paths:` frontmatter decides) | Covers |
 |---|---|---|
-| [core-boundaries](.claude/rules/core-boundaries.md) | `Sources/KiwiDeskCore` | Core/GUI seam, logging, command records |
+| [core-boundaries](.claude/rules/core-boundaries.md) | `Sources/KiwiDeskCore` | Core/GUI seam, logging, command records, blocking calls |
 | [state-and-layout](.claude/rules/state-and-layout.md) | `State`, `Tiling`, `Layouts`, `Commands`, `App`, `Tabs`, `Models`, crash recovery | Index of the `state-and-layout-*.md` files: flat state, retiles, floats, focus, z-order, snapshots |
 | [profiles](.claude/rules/profiles.md) | `Config`, `Profiles`, and the files its family's `paths:` list | Index of the `profiles-*.md` files: keymap seeds, Desktop bindings, migrations, files and sync, screens, holds, writes |
 | [config-vocabulary](.claude/rules/config-vocabulary.md) | setting names, `CodingKeys`, copy, and the files its family's `paths:` list | Index of the `config-vocabulary-*.md` files: Lua name first, one noun per concept; the nouns of the bars, windows, Spaces and screens, looks, KiwiHub |

@@ -76,8 +76,8 @@ struct FocusArmDeliveryTests {
         loop.frontmostPID = { nil }
         loop.lastActivePid = pid
         let dummy = element
-        loop.axWindows = { _ in box.listed.map { _ in dummy } }
-        loop.resolveWindowID = { _ in box.listed.first }
+        loop.axWindows = onMain { _ in box.listed.map { _ in dummy } }
+        loop.resolveWindowID = onMain { _ in box.listed.first }
         loop.axReads.reader = { _ in
             MainActor.assumeIsolated { box.frame }
         }
