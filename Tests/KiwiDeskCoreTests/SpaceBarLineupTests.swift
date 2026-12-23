@@ -144,7 +144,7 @@ struct SpaceBarLineupTests {
         let temp = try #require(
             Lineup(
                 name: "Temp",
-                count: 2,
+                count: first.count,
                 cells: [
                     first: SpaceID(shown[1]), second: SpaceID(shown[0]),
                 ]
