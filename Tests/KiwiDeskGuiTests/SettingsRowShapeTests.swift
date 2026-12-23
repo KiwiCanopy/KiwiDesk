@@ -135,8 +135,13 @@ struct SettingsRowShapeTests {
         )
         #expect(source.occurrences(of: "AnyLayout(") == 2)
         #expect(source.occurrences(of: "controlTrails") == 3)
-        // Every label it lays out may wrap (#4152 ▸ 2b).
-        #expect(source.contains(".environment(\\.rowLabelWraps,true)"))
+        // The shared label wraps rather than cuts (#4152 ▸ 2b).
+        #expect(
+            source.contains(
+                "Text(label).lineLimit(2)"
+                    + ".fixedSize(horizontal:false,vertical:true)"
+            )
+        )
         #expect(
             source.contains(
                 ".frame(maxWidth:controlTrails?.infinity:nil,"

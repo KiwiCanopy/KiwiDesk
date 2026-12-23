@@ -32,7 +32,7 @@ struct ShortcutKeyColumnTests {
     ) async -> [CGFloat] {
         let model = makeTestModel()
         model.nav.shortcutsSegment = segment
-        // The narrowest column, where a row that cannot hold its
+        // The 600 pt goal's column, where a row that cannot hold its
         // line pushes its well out first (#4152 ▸ 2b).
         let width = SettingsShellWidth.goalColumn
         // Tall enough that Mouse & Trackpad fits and Built-in scrolls.

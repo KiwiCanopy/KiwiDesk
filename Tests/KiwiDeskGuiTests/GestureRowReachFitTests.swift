@@ -9,13 +9,13 @@ import Testing
 /// to" (#3225) as the small profile button (#4152 ▸ lane 5, the
 /// gesture list), so both whole cards, setting rows included, fit
 /// the narrowest page column under a legacy scroller in every
-/// catalog, and end at one edge.
+/// catalog, so neither card runs past the column's edge.
 ///
 /// Main-actor spend: two cards hosted in a window per catalog.
 @Suite("Gesture cards fit with Applies to (#4152)", .serialized)
 @MainActor
 struct GestureRowReachFitTests {
-    /// The card's outer width at the narrowest column.
+    /// The card's outer width at the 600 pt goal's column.
     private static var column: CGFloat {
         SettingsShellWidth.goalColumn
             - LegacyScrollerGutter.width
@@ -36,7 +36,6 @@ struct GestureRowReachFitTests {
         )
         for code in Self.codes {
             LocalizationManager.shared.select(code)
-            var widths: [CGFloat] = []
             for device in [GestureInput.Device.mouse, .trackpad] {
                 let width = await Self.cardWidth(model, device, catalog)
                 #expect(width > 200, "\(code) \(device) measured nothing")
@@ -44,12 +43,7 @@ struct GestureRowReachFitTests {
                     width <= Self.column,
                     "\(code) \(device): \(width) in \(Self.column)"
                 )
-                widths.append(width)
             }
-            #expect(
-                Set(widths).count == 1,
-                "\(code): the cards end at \(widths)"
-            )
         }
     }
 

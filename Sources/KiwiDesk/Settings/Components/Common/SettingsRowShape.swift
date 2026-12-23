@@ -28,9 +28,6 @@ struct SettingsRowShape<Label: View, Control: View>: View {
             : AnyLayout(HStackLayout())
         layout {
             label
-                // A label wraps rather than cut at a narrow column
-                // (#4152 ▸ 2b, ui-designer).
-                .environment(\.rowLabelWraps, true)
                 // `nil` when stacked — the modifier stays in the
                 // chain rather than becoming an `if`, which would
                 // wrap the label in `_ConditionalContent` and give
@@ -53,30 +50,18 @@ struct SettingsRowShape<Label: View, Control: View>: View {
 struct SettingsRowLabel: View {
     let label: String
     var help: String? = nil
-    @Environment(\.rowLabelWraps) private var wraps
 
     var body: some View {
         HStack(spacing: 4) {
             Text(label)
-                .lineLimit(wraps ? 2 : 1)
-                .fixedSize(horizontal: false, vertical: wraps)
+                // Wraps rather than cuts at a narrow column (#4152 ▸
+                // 2b, ui-designer).
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityHidden(true)
             if let help {
                 HelpButton(explanation: help, subject: label)
             }
         }
-    }
-}
-
-private struct RowLabelWrapsKey: EnvironmentKey {
-    static let defaultValue = false
-}
-
-extension EnvironmentValues {
-    /// Whether a row's label may take a second line: set by
-    /// `SettingsRowShape` for every row it lays out.
-    var rowLabelWraps: Bool {
-        get { self[RowLabelWrapsKey.self] }
-        set { self[RowLabelWrapsKey.self] = newValue }
     }
 }

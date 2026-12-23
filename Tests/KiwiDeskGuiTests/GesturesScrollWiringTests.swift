@@ -112,6 +112,8 @@ struct GesturesScrollWiringTests {
             "GestureChordRecorder(",
         ]
         #expect(list.contains(listRow.joined()))
+        // Only there: never again on a line of its own.
+        #expect(list.occurrences(of: "reachColumn") == 1)
         // The action stands on a line of its own under the gesture,
         // whole at every width (#4152 ▸ 2b, ui-designer).
         #expect(

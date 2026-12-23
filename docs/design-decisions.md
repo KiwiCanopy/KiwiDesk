@@ -13969,8 +13969,8 @@ leave with them. The rest follows from there being no Home:
   Report a problem, the tour, What's new and the update check —
   sits at the foot of General, the app's own page, and of Simple
   as before.
-- **A narrow window keeps the navigator.** Below an 844 pt window
-  the sidebar becomes a 76 pt icon rail, each icon carrying its
+- **A narrow window keeps the navigator.** Below
+  `SettingsShellWidth.railBreakpoint` the sidebar becomes a 76 pt icon rail, each icon carrying its
   page's name as label and tooltip, and its search becomes a
   magnifying-glass button that opens the field and its results
   in a popover. A hidden sidebar would need a control to bring it
@@ -14664,8 +14664,8 @@ Three consequences, each reachable another way and rejected:
 *Amended (#4152 ▸ Rulings 5 and 6, 2b):* the order "preview → row
 layout → chrome" no longer applies, since there is no preview
 column to drop and no row or chrome step left to take; "controls
-never" still holds, and so does the minimum window, 720 ×
-480; it moves to 600 once #4152's page lanes fit that column. The three consequences above are retired with the bands, and
+never" still holds, and so does the minimum window,
+`SettingsShellWidth.minimum` × 480. The three consequences above are retired with the bands, and
 what replaced them is *One page column, capped at 720 pt*, below.
 :::
 

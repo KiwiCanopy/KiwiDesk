@@ -20,7 +20,7 @@ import Testing
 @Suite("Gesture rows fit the narrowest column (#4152)")
 @MainActor
 struct GestureRowFitTests {
-    /// The card's interior at the narrowest column, less a showing
+    /// The card's interior at the 600 pt goal's column, less a showing
     /// legacy scroller.
     private static var interior: CGFloat {
         SettingsShellWidth.goalColumn

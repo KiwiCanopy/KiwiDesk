@@ -62,8 +62,13 @@ struct SettingsShellWidthTests {
             let floor = minimum - shell.railSpan
             let bp = shell.breakpoint(minimum: minimum)
             #expect(bp - shell.sidebarSpan == floor)
-            #expect(bp - 1 - shell.railSpan > floor)
         }
+        let col = { shell.column(window: $0, simple: false) }
+        let bp = shell.railBreakpoint
+        #expect(col(bp) == shell.narrowestColumn)
+        #expect(col(bp - 1) > shell.narrowestColumn)
+        // Retire goal* once the minimum reaches it.
+        #expect(shell.goalMinimum < shell.minimum)
         let derived = shell.breakpoint(minimum: shell.minimum)
         #expect(shell.railBreakpoint == derived)
         #expect(shell.goalColumn == shell.goalMinimum - shell.railSpan)

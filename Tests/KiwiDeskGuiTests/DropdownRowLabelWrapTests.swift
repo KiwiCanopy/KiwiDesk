@@ -28,6 +28,7 @@ struct DropdownRowLabelWrapTests {
         let codes = LocaleCatalog.availableLocales() + ["en"]
         #expect(codes.count >= 11)
         let label = { SpaceSwitchCard.spaceScrollTransitionLabel }
+        var wrapped = false
         for code in codes {
             LocalizationManager.shared.select(code)
             let one = Self.size(of: "Ag").height
@@ -41,12 +42,16 @@ struct DropdownRowLabelWrapTests {
                 row.height < one * 2.6,
                 "\(code): \(row.height) tall, one line \(one)"
             )
+            wrapped = wrapped || row.height > one * 1.5
         }
+        // A cut one-line label passes both bounds; a wrap shows.
+        #expect(wrapped, "no catalog's label took a second line")
     }
 
     @Test("a label-column row wraps rather than cuts")
     func columnLabelWraps() {
         defer { LocalizationManager.shared.select("en") }
+        var wrapped = false
         for code in LocaleCatalog.availableLocales() + ["en"] {
             LocalizationManager.shared.select(code)
             let label = SettingsCatalog.kiwiVision.focusedFill.text
@@ -60,7 +65,9 @@ struct DropdownRowLabelWrapTests {
                 row.height < one * 2.6,
                 "\(code): \(row.height) tall, one line \(one)"
             )
+            wrapped = wrapped || row.height > one * 1.5
         }
+        #expect(wrapped, "no catalog's label took a second line")
     }
 
     /// KiwiVision's Maximize strip under `label`, at the interior.

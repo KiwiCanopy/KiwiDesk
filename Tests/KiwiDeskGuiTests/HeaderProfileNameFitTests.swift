@@ -17,7 +17,7 @@ struct HeaderProfileNameFitTests {
     private static let titleRows: CGFloat = 44
     /// A name the widest column shows whole beside the title.
     private static let medium = "Test mit langem Namen"
-    /// The page column the window's least width leaves (#4152).
+    /// The 600 pt goal's page column (#4152).
     private static let leastColumn = SettingsShellWidth.goalColumn
 
     private func header(

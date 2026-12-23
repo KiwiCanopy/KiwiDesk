@@ -52,11 +52,14 @@ here:
   ruling to re-argue, not a fix. A row whose control cannot share
   a line with the label column stacks by its own choice,
   `SettingsRowShape`'s `alwaysStacks`, at every width.
-- **A fit check measures at `SettingsShellWidth.narrowestColumn`**,
-  and at `SettingsTheme.contentMaxWidth` where the widest column
-  matters too — never at a window width or a literal
-  (`AnimationSpeedRowFitTests`, `HeaderProfileNameFitTests`,
-  `MaximizeColumnFitTests`). A segment, a label or a control added
+- **A fit check measures at `SettingsShellWidth.goalColumn`, the
+  600 pt goal's, where the row fits there, else at
+  `narrowestColumn`**, and at `SettingsTheme.contentMaxWidth` where
+  the widest column matters too — never at a window width or a
+  literal (`HeaderProfileNameFitTests` and `MaximizeColumnFitTests`
+  at the goal, `AnimationSpeedRowFitTests` at the shipped column). A
+  check moved to the goal stays there, so the goal loses no row it
+  already holds. A segment, a label or a control added
   to a row owes that check in every catalog, since nothing
   narrower than its widest locale may set the page's width.
 - **The header gives way in its ruled order, in one ladder**

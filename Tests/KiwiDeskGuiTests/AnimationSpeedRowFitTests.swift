@@ -41,6 +41,25 @@ struct AnimationSpeedRowFitTests {
         }
     }
 
+    @Test("the Reveal strip fits the narrowest card in every catalog")
+    func revealFits() {
+        defer { LocalizationManager.shared.select("en") }
+        let interior =
+            SettingsShellWidth.narrowestColumn
+            - SettingsMetrics.paneInset * 2
+            - SettingsMetrics.sectionPlateInset * 2
+        for code in LocaleCatalog.availableLocales() + ["en"] {
+            LocalizationManager.shared.select(code)
+            var pick = KiwiShelf.RevealStyle.slide
+            let strip = KiwiShelfCard.revealStrip(
+                selection: Binding(get: { pick }, set: { pick = $0 })
+            )
+            let width = NSHostingView(rootView: strip).fittingSize.width
+            #expect(width > 150, "\(code) measured nothing")
+            #expect(width <= interior, "\(code): \(width) in \(interior)")
+        }
+    }
+
     @Test("the row stacks its strip")
     func rowStacks() throws {
         let flat = { (path: String) in
@@ -58,6 +77,17 @@ struct AnimationSpeedRowFitTests {
                 "SettingsRowShape(alwaysStacks:true){"
                     + "SettingsRowLabel(label:Self.label,help:Self.help)"
                     + "}control:{Self.strip(spoken:spoken,"
+            )
+        )
+        let reveal = try flat(
+            "Sources/KiwiDesk/Settings/Components/Bars/"
+                + "KiwiShelfCard+Reveal.swift"
+        )
+        #expect(
+            reveal.contains(
+                "SettingsRowShape(alwaysStacks:true){SettingsRowLabel("
+                    + "label:Self.revealLabel,help:Self.revealHelp)"
+                    + "}control:{Self.revealStrip("
             )
         )
         let shape = try flat(
