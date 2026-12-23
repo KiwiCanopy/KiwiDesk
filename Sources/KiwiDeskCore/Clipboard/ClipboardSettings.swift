@@ -1,9 +1,9 @@
 import Foundation
 
-/// What the store keeps and for how long (#4167 ▸ Settings).
+/// The clipboard history's settings (#4167 ▸ Settings).
 public struct ClipboardSettings: Equatable, Sendable {
     /// The steps of *Remove items after*. The raw value is stored.
-    public enum RemoveAfter: String, Sendable, CaseIterable {
+    public enum RemoveAfter: String, Codable, Sendable, CaseIterable {
         case hour
         case day
         case week
@@ -23,17 +23,27 @@ public struct ClipboardSettings: Equatable, Sendable {
         }
     }
 
+    public var isEnabled = false
     public var removeAfter = RemoveAfter.week
     /// Megabytes of 1,000,000 bytes; 0 is no limit.
     public var historyLimit = 1_000
+    /// Megabytes; a larger copy is not recorded, 0 records any.
+    public var skipLargerThan = 50
     /// Seconds in which a copy that extends or trims the newest
     /// item replaces it; 0 turns merging off.
     public var mergeWithin: TimeInterval = 30
+
+    /// Bundle IDs whose copies are not recorded, beside the built-in
+    /// ones (`ClipboardSkipRules`).
+    public var skipApps: [String] = []
 
     public init() {}
 
     /// `historyLimit` in bytes, nil for no limit.
     var historyLimitBytes: Int? { Self.bytes(megabytes: historyLimit) }
+
+    /// `skipLargerThan` in bytes, nil for no limit.
+    var skipLargerThanBytes: Int? { Self.bytes(megabytes: skipLargerThan) }
 
     static func bytes(megabytes: Int) -> Int? {
         guard megabytes > 0 else { return nil }

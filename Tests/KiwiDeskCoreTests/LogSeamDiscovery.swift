@@ -54,6 +54,7 @@ protocol LogSeamOwner: AnyObject {
 extension AnimationEngine: LogSeamOwner {}
 extension AppDesktopMove: LogSeamOwner {}
 extension BorderManager: LogSeamOwner {}
+extension ClipboardRecorder: LogSeamOwner {}
 extension CrashRecovery: LogSeamOwner {}
 extension DesktopKeyPress: LogSeamOwner {}
 extension EventBus: LogSeamOwner {}

@@ -142,6 +142,32 @@ extension KiwiCore {
         ClipboardVault(machineDirectory: machineDirectory)
     }
 
+    var clipboardSettings: ClipboardSettingsFile {
+        ClipboardSettingsFile(
+            vault: clipboardVault,
+            backups: migrationBackups
+        )
+    }
+
+    /// The one place the live history is put together, all of it
+    /// from this core's machine folder. Building it touches nothing.
+    func makeClipboard() -> ClipboardRecorder {
+        ClipboardRecorder(
+            store: ClipboardStore(
+                vault: clipboardVault,
+                keys: ClipboardKeychain(machineDirectory: machineDirectory),
+                device: ClipboardDevice.identifier
+            ),
+            file: clipboardSettings,
+            machine: ClipboardMachine(
+                frontApp: { [unowned self] in
+                    eventLoop.processIdentity.frontmostApp()?.ref.bundleID
+                },
+                now: { [unowned self] in wallClock() }
+            )
+        )
+    }
+
     /// Where each artifact lives.
     func url(of artifact: ConfigArtifact) -> URL {
         switch artifact {
