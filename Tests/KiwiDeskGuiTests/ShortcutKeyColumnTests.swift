@@ -69,8 +69,9 @@ struct ShortcutKeyColumnTests {
         let page = pageScroll(in: host)
         let content = page?.documentView?.frame.height ?? 0
         let shown = page?.contentView.bounds.height ?? 0
+        #expect(page != nil, "\(segment): no scroll view")
         #expect(
-            page != nil && (content > shown) == scrolls,
+            page == nil || (content > shown) == scrolls,
             "\(segment): page \(content) pt in a \(shown) pt viewport"
         )
         return ends
