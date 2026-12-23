@@ -75,9 +75,17 @@ rules and its index.
   moved a held one off that number (`NewLineupSwitchTests` ▸
   `emptyTrap`, `heldRenumber`). Write the list through
   `rewriteTemporary` alone, so none stays empty.
-- **Install a stored list through `installLineups`**, which renames a
-  temporary lineup of a name it brings (`NewLineupSwitchTests` ▸
-  `storedTemp`), and read `LineupStore.configured`, never
+- **A temporary cell answers every change of its Space**: its area
+  through `followTemporaryLineups` on each settle, since a renumber,
+  a merge and a move reach no lineup writer, and its recorded id
+  through `StateSnapshot.renamingSpaces`. A cell whose Space shares
+  another's area stays, dead, until the Space leaves; adding the
+  lineup to the profile leaves such a cell out. A Space that joins
+  the profile stays the lineup's (`NewLineupFollowTests`).
+- **Install a stored list through `installLineups` and a declaration
+  through `declareLineup`**: a temporary lineup of a name either
+  brings is renamed, on the trail too (`NewLineupSwitchTests` ▸
+  `storedTemp`, `NewLineupFollowTests` ▸ `defineRenames`), and read `LineupStore.configured`, never
   `effective`, for what a file or the Lineups card may hold
   (`LineupsCardTests` ▸ `luaCardSkipsTemporary`).
 - **`new_lineup` retiles only once every Space it made is shown**: a
@@ -89,5 +97,6 @@ rules and its index.
   (`NewLineupSwitchTests` ▸ `addToProfile`).
 - **Restore a recorded one in `arrangeBootDesk` alone**, under the
   arrangement it was captured in, after the held and temporary Spaces
-  are back, keeping only the cells whose Space is one of them
-  (`NewLineupSwitchTests` ▸ `restart`).
+  are back. Drop a cell whose number the profile declared after the
+  capture, and keep the recorded name where it is free
+  (`NewLineupSwitchTests` ▸ `restart`, `NewLineupFollowTests`).

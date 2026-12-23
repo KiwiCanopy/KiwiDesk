@@ -33,7 +33,7 @@ extension KiwiCore {
         case .failure(let problem):
             return .fail(problem.message)
         case .success(let lineup):
-            lineups.define(lineup)
+            declareLineup(lineup)
             settleLineup()
             return .ok()
         }

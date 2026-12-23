@@ -92,14 +92,57 @@ struct LineupStoreTemporaryTests {
         #expect(store.effective.named("Temp")?.cell(of: "1") != nil)
     }
 
-    @Test("define_lineup of its name replaces it; a delete removes it")
+    @Test("define_lineup of its name renames it; a delete removes it")
     func defineAndDelete() {
         var store = store([lineup("Temp", ["5"])])
-        store.define(lineup("Temp", ["1"]))
-        #expect(store.temporary.isEmpty)
+        let renames = store.declare(lineup("Temp", ["1"]), naming: naming)
+        #expect(renames == [LineupRename(from: "Temp", to: "Temp 2")])
+        #expect(store.temporary.first?.cell(of: "5") != nil)
         #expect(store.effective.named("Temp")?.cell(of: "1") != nil)
-        store.addTemporary(lineup("Temp 2", ["6"]))
         #expect(store.delete("Temp 2"))
         #expect(store.temporary.isEmpty && store.deleted.isEmpty)
+    }
+
+    private func slot(_ number: Int, of count: Int = 2) -> ScreenSlotKey {
+        ScreenSlotKey(count: count, number: number)!
+    }
+
+    @Test("the marked cells follow their Spaces, a swap included")
+    func follows() {
+        var store = store([lineup("Temp", ["5", "6"])])
+        let one = slot(1)
+        let two = slot(2)
+        store.followSpaces(count: 2) { $0 == "5" ? two : one }
+        #expect(store.temporary.first?.cells == [two: "5", one: "6"])
+        #expect(store.stored.first?.cells == [one: "1", two: "5"])
+        // Both in one area: the one at home keeps the cell.
+        store.followSpaces(count: 2) { _ in two }
+        #expect(store.temporary.first?.cells == [two: "5", one: "6"])
+        // One with no slot gives way and takes the vacated cell.
+        store.followSpaces(count: 2) { $0 == "6" ? two : nil }
+        #expect(store.temporary.first?.cells == [two: "6", one: "5"])
+        // Another screen count reaches none.
+        let far = slot(3, of: 3)
+        store.followSpaces(count: 3) { _ in far }
+        #expect(store.temporary.first?.cells == [two: "6", one: "5"])
+    }
+
+    @Test("a Space alone in its lineup takes its cell to a new area")
+    func followsToANewArea() {
+        var store = store([lineup("Temp", ["5"])])
+        store.followSpaces(count: 2) { _ in slot(2) }
+        #expect(store.temporary.first?.cells == [slot(2): "5"])
+    }
+
+    @Test("the trail follows a new name wherever it holds the old")
+    func trailFollows() {
+        var trail = LineupHistory()
+        trail.willShow("Temp")
+        trail.settle(current: "Temp", cells: [:])
+        trail.rename("Temp", to: "Temp 2")
+        #expect(trail.current == "Temp 2" && trail.lastShown == "Temp 2")
+        trail.settle(current: "Work", cells: [:])
+        trail.rename("Temp 2", to: "Temp 3")
+        #expect(trail.left == ["Temp 3"])
     }
 }

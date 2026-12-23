@@ -52,9 +52,14 @@ extension KiwiCore {
         if let refusal = lineupScopeRefusal(of: name) {
             return .failure(refusal)
         }
-        guard var kept = lineups.temporary.named(name) else {
+        followTemporaryLineups()
+        guard let made = lineups.temporary.named(name) else {
             return .failure(.notATemporaryLineup)
         }
+        // Each Space's pin is written from where it lays out, so a
+        // cell elsewhere would be stored dead.
+        var kept = made.keepingCells { liveSlot(of: $1) == $0 }
+        guard !kept.cells.isEmpty else { return .failure(.otherScreens) }
         kept.name = Self.freeLineupName(
             among: lineups.stored + lineups.effective
                 + barMenuHooks.draftLineups()
@@ -62,7 +67,7 @@ extension KiwiCore {
         var declared = profiles.active?.declaredSpaces ?? []
         var spaces: [LiveProfileEdit.SpaceAddition] = []
         for space in state.workspaces.allSpaces.map(\.id)
-        where kept.cell(of: space) != nil && !declared.contains(space) {
+        where made.cell(of: space) != nil && !declared.contains(space) {
             spaces.append(.init(space, addition(of: space, to: declared)))
             declared.insert(space)
         }

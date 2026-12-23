@@ -53,6 +53,13 @@ public struct LineupHistory: Sendable, Equatable {
         return true
     }
 
+    /// A lineup's new name, wherever the trail holds the old one.
+    mutating func rename(_ from: String, to: String) {
+        if current == from { current = to }
+        if lastShown == from { lastShown = to }
+        left = left.map { $0 == from ? to : $0 }
+    }
+
     /// Only lineups in `names` stay on the trail, so one deleted and
     /// defined again later starts with none.
     public mutating func keep(only names: Set<String>) {

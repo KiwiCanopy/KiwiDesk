@@ -478,10 +478,11 @@ works on it by that name.
 
 The lineup loses a Space when that Space goes, and goes with the last
 one. It lasts through a reload, a Settings Save and a restart, and no
-save writes it into the profile. `define_lineup` with its name replaces
-it, and `delete_lineup` removes it and leaves its Spaces. When a
-profile brings a lineup of the same name, the temporary one takes the
-next free name.
+save writes it into the profile. A Space you move to another area, or
+whose screen gets another number, takes its place in the lineup along.
+`delete_lineup` removes the lineup and leaves its Spaces. When a profile
+or `define_lineup` brings a lineup of the same name, the temporary one
+takes the next free name.
 
 It returns a table with the lineup's `name` and `cells`, each slot
 mapped to its Space. It refuses where there is only one area, where

@@ -34,7 +34,7 @@ extension AppDelegate {
         }
         core.barMenuHooks.layoutChar = LayoutKeyGlyph.char
         core.barMenuHooks.draftLineups = { [weak self] in
-            self?.dashboardIfCreated?.liveDraftLineups ?? []
+            self?.dashboardIfCreated?.model.liveDraftLineups ?? []
         }
     }
 

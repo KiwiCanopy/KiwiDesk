@@ -16,7 +16,22 @@ extension KiwiCore {
     /// Installs a profile's or the config's lineups as the live
     /// stored list: the apply doors' one way in.
     func installLineups(_ list: [Lineup]) {
-        lineups.install(stored: list) { Self.temporaryLineupName($0) }
+        followRenames(
+            lineups.install(stored: list) { Self.temporaryLineupName($0) }
+        )
+    }
+
+    /// `define_lineup`'s way in: a temporary lineup yields its name.
+    func declareLineup(_ lineup: Lineup) {
+        followRenames(
+            lineups.declare(lineup) { Self.temporaryLineupName($0) }
+        )
+    }
+
+    private func followRenames(_ renames: [LineupRename]) {
+        for rename in renames {
+            lineupHistory.rename(rename.from, to: rename.to)
+        }
     }
 
     /// Why a new lineup cannot be made now, nil where it can.

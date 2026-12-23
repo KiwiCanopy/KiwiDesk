@@ -38,10 +38,10 @@ public struct LineupStore: Equatable, Sendable {
         return list
     }
 
-    /// Adds `lineup`, or replaces the one of its name.
+    /// Adds `lineup`, or replaces the one of its name; a temporary
+    /// lineup's name goes through `declare(_:naming:)`.
     public mutating func define(_ lineup: Lineup) {
         deleted.remove(lineup.name)
-        temporary.removeAll { $0.name == lineup.name }
         if let index = defined.firstIndex(where: { $0.name == lineup.name }) {
             defined[index] = lineup
         } else {

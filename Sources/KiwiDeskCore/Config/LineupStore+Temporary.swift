@@ -1,21 +1,46 @@
 import Foundation
 
+/// A temporary lineup's new name, for the trail to follow.
+struct LineupRename: Equatable, Sendable {
+    let from: String
+    let to: String
+}
+
 /// The temporary lineups (#4234): only these lose a cell with its
-/// Space's drop and follow a held Space's number, since a stored or
-/// declared cell names the profile's own Space.
+/// Space's drop and follow a held Space's number and any Space's
+/// area, since a stored or declared cell names the profile's own.
 extension LineupStore {
     /// Whether `new_lineup` made the lineup named `name`.
     public func isTemporary(_ name: String) -> Bool {
         temporary.named(name) != nil
     }
 
-    /// Replaces the stored list. A temporary lineup whose name it
-    /// brings takes the next free one, `naming` its number.
+    /// Replaces the stored list, and answers what `yieldNames` does.
+    @discardableResult
     mutating func install(
         stored list: [Lineup],
         naming: (Int) -> String
-    ) {
+    ) -> [LineupRename] {
         stored = list
+        return yieldNames(naming)
+    }
+
+    /// `define_lineup`'s declaration, answering as `install` does.
+    @discardableResult
+    mutating func declare(
+        _ lineup: Lineup,
+        naming: (Int) -> String
+    ) -> [LineupRename] {
+        define(lineup)
+        return yieldNames(naming)
+    }
+
+    /// A temporary lineup of a stored or declared one's name takes
+    /// the next free one, `naming` its number; each rename made.
+    private mutating func yieldNames(
+        _ naming: (Int) -> String
+    ) -> [LineupRename] {
+        var renames: [LineupRename] = []
         let taken = Set((stored + defined).map(\.name))
         for lineup in temporary where taken.contains(lineup.name) {
             let name = freeTemporaryName(naming)
@@ -25,15 +50,21 @@ extension LineupStore {
                     list[index].name = name
                 }
             }
+            renames.append(LineupRename(from: lineup.name, to: name))
         }
+        return renames
     }
 
-    /// The first name `naming` gives that no lineup has, a deleted
-    /// one included, since a reload brings that back.
+    /// Whether a temporary lineup may take `name`: no lineup has it,
+    /// a deleted one included, since a reload brings that back.
+    func isFree(_ name: String) -> Bool {
+        (stored + defined + temporary).named(name) == nil
+    }
+
+    /// The first free name `naming` gives.
     func freeTemporaryName(_ naming: (Int) -> String) -> String {
-        let taken = Set((stored + defined + temporary).map(\.name))
         var number = 1
-        while taken.contains(naming(number)) { number += 1 }
+        while !isFree(naming(number)) { number += 1 }
         return naming(number)
     }
 
@@ -47,6 +78,19 @@ extension LineupStore {
     mutating func keepTemporary(_ name: String, as kept: Lineup) {
         rewriteTemporary { $0.removeAll { $0.name == name } }
         if stored.named(kept.name) == nil { stored.append(kept) }
+    }
+
+    /// Every cell at `count` screens follows its Space to the slot
+    /// `live` gives, as a renumber, a merge or a move leaves it.
+    mutating func followSpaces(
+        count: Int,
+        _ live: (SpaceID) -> ScreenSlotKey?
+    ) {
+        rewriteTemporary { list in
+            for index in list.indices where list[index].count == count {
+                list[index].followSpaces(live)
+            }
+        }
     }
 
     /// Drops the cells naming `spaces`, which are gone or another

@@ -56,7 +56,8 @@ struct LineupDraftTests {
         #expect(
             text.contains(
                 "core.barMenuHooks.draftLineups={[weakself]in"
-                    + "self?.dashboardIfCreated?.liveDraftLineups??[]}"
+                    + "self?.dashboardIfCreated?.model"
+                    + ".liveDraftLineups??[]}"
             )
         )
     }
