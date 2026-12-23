@@ -156,16 +156,20 @@ struct JumpHiddenAppTests {
     @Test(
         "a window on a Desktop hidden at the press stays there",
         arguments: [
-            (.hosted(11), "2"), (.hosted(10), "1"), (.unavailable, "1"),
-        ] as [(WindowSpaceReading, String)]
+            ([11], "2"), ([10], "1"), ([], "1"),
+            // On every Desktop, a hidden one listed first (#1410).
+            ([11, 10], "1"),
+        ] as [([SkyLight.SpaceID], String)]
     )
-    func otherDesktopStandsDown(host: WindowSpaceReading, ends: String) {
+    func otherDesktopStandsDown(hosts: [SkyLight.SpaceID], ends: String) {
         let core = makeCore()
         core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 10,
             secondaryCurrent: 20
         )
-        core.desktopMemory.readWindowSpace = { _ in host }
+        core.desktopMemory.readWasShown = { _, spaces in
+            NativeSpaces.hostsShownSpace(hosts, in: spaces)
+        }
         core.moveHere(.hiddenApp(100))
         core.desktopMemory.topology.pinnedSpaces = authorityTopology(
             mainCurrent: 11,

@@ -245,7 +245,11 @@ extension KiwiCore {
                 spaceIcon: nil,
                 status: .minimized,
                 movesHere: here != nil && moveBlock == nil,
-                swapBlock: minimizedSwapBlock(record, partner: partner),
+                swapBlock: minimizedSwapBlock(
+                    record,
+                    partner: partner,
+                    away: moveBlock
+                ),
                 moveBlock: moveBlock,
                 isOtherApp: jumpIsOtherApp(
                     AppRef(bundleID: record.bundleID, name: record.app)

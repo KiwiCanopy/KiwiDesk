@@ -53,10 +53,10 @@ final class JumpState {
         /// `move_here`'s title text: the window moves only if its
         /// title contains it.
         let matching: String?
-        /// The native Spaces the screens showed at the press: a
-        /// window hosted on none of them stays (#4233). Empty where
-        /// no reading answered.
-        let shown: Set<SkyLight.SpaceID>
+        /// The Desktops as the press found them: a window on none
+        /// that a screen showed then stays (#4233). Empty where no
+        /// reading answered.
+        let desktops: [NativeSpace]
     }
 
     private(set) var owedApp: OwedApp?
@@ -66,7 +66,7 @@ final class JumpState {
         in space: SpaceID,
         at now: Date,
         matching text: String?,
-        shown: Set<SkyLight.SpaceID> = []
+        desktops: [NativeSpace] = []
     ) {
         owedApp = OwedApp(
             pid: pid,
@@ -74,7 +74,7 @@ final class JumpState {
             at: now,
             commandedAt: .now,
             matching: text,
-            shown: shown
+            desktops: desktops
         )
     }
 

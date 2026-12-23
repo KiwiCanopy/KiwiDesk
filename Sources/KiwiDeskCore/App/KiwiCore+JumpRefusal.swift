@@ -27,9 +27,17 @@ extension KiwiCore {
             )
         }
         if let record = minimizedRecord(id) {
-            return minimizedSwapBlock(record, partner: partner)
+            return minimizedSwapBlock(
+                record,
+                partner: partner,
+                away: awayMoveBlock(id)
+            )
         }
         guard state.windows[id] != nil else { return nil }
+        // Not the verb's own gate: `swap` by id stays as it is.
+        if case .otherDesktop(let number) = awayMoveBlock(id) {
+            return yours ?? .otherDesktop(number)
+        }
         return jumpSwapBlock(id, partner: partner)
     }
 
@@ -151,8 +159,8 @@ extension KiwiCore {
 
     /// Move here's refusal of `window`, nil where it moves it, finds
     /// it here, takes it out of the pocket or only focuses it. The
-    /// list asks no compositor read per row, so a slow app's window
-    /// left behind by a switch is refused at the press (#4233).
+    /// list asks no compositor read per tracked row, so a slow app's
+    /// window left behind by a switch is refused at the press (#4233).
     func jumpMoveBlock(
         _ window: ManagedWindow,
         into here: SpaceID

@@ -13,9 +13,7 @@ enum WindowActionRefusal: Equatable {
     /// `gather` found no window of the app to bring (#1510).
     case nothingToGather(app: String)
     /// Jump to window's Move here cannot move the window into
-    /// this Space (#1875): a move the sticky gate stood down, or
-    /// an away window the hop cannot reach — no bridge, another
-    /// screen's Desktop, unfiled, no census.
+    /// this Space (#1875): the filing did not take.
     case cannotMoveHere(window: String)
     /// The same verb on a full-screen window: its own macOS Space.
     case cannotMoveHereFullScreen

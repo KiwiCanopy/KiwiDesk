@@ -300,6 +300,37 @@ struct WindowStaysOnDesktopTests {
         #expect(!core.moveHere(target))
         #expect(recorder.cued(.cannotMoveHereOtherDesktop))
         #expect(core.state.workspaces.space(of: WindowID(2)) == "2")
+        track(core, 1, in: "1")
+        core.state.workspaces.focus(WindowID(1), in: "1")
+        #expect(core.swapRefusal(target) == .otherDesktop(2))
+        core.swapHere(target)
+        #expect(recorder.cued(.cannotSwapHiddenDesktop))
+        #expect(core.state.workspaces.space(of: WindowID(2)) == "2")
+        #expect(core.state.workspaces.space(of: WindowID(1)) == "1")
+    }
+
+    /// The ledger keeps a closed window until its next look.
+    @Test(
+        "a window closed while away never stands in for its app",
+        arguments: [SkyLight.SpaceID(11), 98]
+    )
+    func closedWhileAway(host: SkyLight.SpaceID) {
+        let (core, _) = makeCore()
+        defer { teardown() }
+        core.desktopMemory.topology.pinnedSpaces?.append(
+            authoritySpace(98, display: "UUID-A", isUser: false)
+        )
+        park(core)
+        core.state.awayWindows[away]?.nativeSpace = host
+        #expect(
+            core.moveHerePick(bundleID: Self.bundle, into: "1", text: nil)
+                != .noWindow
+        )
+        core.desktopMemory.readWindowSpace = { _ in .gone }
+        #expect(
+            core.moveHerePick(bundleID: Self.bundle, into: "1", text: nil)
+                == .noWindow
+        )
     }
 
     @Test("swap by id refuses an away window")

@@ -22,7 +22,10 @@ extension KiwiCore {
                 swapMinimizedHere(record, on: area)
                 return
             }
-            guard case .window(let id) = target, state.windows[id] != nil
+            // A slow app's window outlives its Desktop in the state, and
+            // the verb would file it here (#4233).
+            guard case .window(let id) = target, state.windows[id] != nil,
+                awayMoveBlock(id) == nil
             else {
                 refuseJumpSwap(target, on: area)
                 return

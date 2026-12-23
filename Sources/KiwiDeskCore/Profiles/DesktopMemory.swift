@@ -233,6 +233,16 @@ final class DesktopMemory {
         NativeSpaces.anyOffShownDesktop($0, reading: topology)
     }
 
+    /// Whether a window is on a Desktop some screen showed in an
+    /// EARLIER reading, any of its Desktops counting: a hidden app's
+    /// Move here, whose unhide may switch Desktops (#4233). Pinned to
+    /// nil by `makeTestCore`.
+    var readWasShown: @MainActor (WindowID, [NativeSpace]) -> Bool? = {
+        window,
+        spaces in
+        NativeSpaces.isOnShownDesktop(window, in: { spaces })
+    }
+
     /// Whether a screen no Desktop reading filed shows a user
     /// Desktop — the shelf stand-down's live read (#2937), pinned
     /// to true by `makeTestCore`.

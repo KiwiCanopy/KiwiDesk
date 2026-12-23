@@ -61,13 +61,20 @@ extension KiwiCore {
         return desktopMemory.readDesktops().number(of: host)
     }
 
+    /// The app's filed windows, one closed since left out: the
+    /// ledger drops it only at its next look.
+    func openAwayWindows(app: String) -> [AwayWindow] {
+        awayWindows(app: app).filter {
+            desktopMemory.readWindowSpace($0.id) != .gone
+        }
+    }
+
     /// The app's open windows on a Desktop no screen shows, a
-    /// full-screen one and a filed one closed since left out.
+    /// full-screen one left out.
     func windowsElsewhere(bundleID: String) -> [WindowID] {
         let desktops = desktopMemory.readDesktops()
-        let filed = awayWindows(app: bundleID).filter {
+        let filed = openAwayWindows(app: bundleID).filter {
             !awayIsFullScreen($0, in: desktops)
-                && desktopMemory.readWindowSpace($0.id) != .gone
         }
         let tracked = state.windows.all.filter {
             $0.appBundleID?.lowercased() == bundleID && !$0.isFullscreen

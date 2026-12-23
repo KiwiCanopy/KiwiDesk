@@ -53,8 +53,7 @@ family's shared rules and its index.
   claims it and re-files the departure the fold just recorded
   (`StateCoordinator.redirectDeparture`, which also drops the
   #1207 slot rank, meaningful only in the Space it was taken
-  in, unless a KiwiHub swap trades the two windows' records,
-  #2884), and the arrival's remembered-space rule pays it; a
+  in), and the arrival's remembered-space rule pays it; a
   Desktop its screen ALREADY shows files NOW through
   `addFocusedToSpace`, on the same `isCurrent` gate the #1010
   re-home splits on, and the explicit name outranks that

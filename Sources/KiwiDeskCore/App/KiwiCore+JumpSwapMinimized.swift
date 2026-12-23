@@ -15,12 +15,13 @@ extension KiwiCore {
     /// press both read it.
     func minimizedSwapBlock(
         _ record: StateCoordinator.MinimizedWindow,
-        partner: WindowID?
+        partner: WindowID?,
+        away: JumpMoveBlock?
     ) -> JumpSwapBlock? {
         if let yours = yoursSwapBlock(partner) { return yours }
         // Its un-minimize would stay on its own Desktop (#4233).
-        if windowIsAway(record.id) {
-            return .otherDesktop(desktopNumber(hosting: record.id))
+        if case .otherDesktop(let number) = away {
+            return .otherDesktop(number)
         }
         if let block = partnerSlotBlock(partner) { return block }
         let app = AppRef(bundleID: record.bundleID, name: record.app)
@@ -68,7 +69,12 @@ extension KiwiCore {
         on area: PlacementID?
     ) {
         let partner = jumpSwapPartner(in: moveHereSpace(in: area))
-        guard minimizedSwapBlock(record, partner: partner) == nil,
+        guard
+            minimizedSwapBlock(
+                record,
+                partner: partner,
+                away: awayMoveBlock(record.id)
+            ) == nil,
             let partner, let home = state.workspaces.space(of: partner)
         else {
             refuseJumpSwap(.window(record.id), on: area)

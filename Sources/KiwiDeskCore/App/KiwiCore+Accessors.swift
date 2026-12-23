@@ -76,7 +76,7 @@ extension KiwiCore {
     }
 
     /// Whether this macOS lets KiwiDesk use the Desktop bridge — the
-    /// capability behind every carry, hop and stamp (#884). A switch
+    /// capability behind every carry and stamp (#884). A switch
     /// asks `canSwitchDesktops`, a move `canMoveToDesktops`.
     ///
     /// The ONE reader of the bridge's availability outside the

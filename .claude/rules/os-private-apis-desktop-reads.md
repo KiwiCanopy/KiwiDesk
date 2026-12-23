@@ -45,15 +45,17 @@ family's shared rules and its index.
   `AwayBootSeedTests` ▸ `noCensusSeedsNothing`,
   `LifecycleReasonTests`' `.unknown` clauses), and a new
   consumer owes that clause. The per-window symbol
-  (`SLSCopySpacesForWindows`) has THREE ruled doors and no fourth
-  (#1410, #2968): the census's `SkyLight.windowSpace` behind
+  (`SLSCopySpacesForWindows`) has FOUR ruled doors and no fifth
+  (#1410, #2968, #4233): the census's `SkyLight.windowSpace` behind
   `DesktopMemory.readWindowSpace` — the classifier's hosted/gone
-  reading — and two over the `SkyLight.windowSpaces` list, which
+  reading — and three over the `SkyLight.windowSpaces` list, which
   ask a different question (is any host shown): the raise gate
   per window behind `KiwiCore.windowIsOnShownDesktop`, which the
   pocket's keys and KiwiHub's moves read too (`windowIsAway`,
   #4233), the heal stand-down in a batch behind
-  `DesktopMemory.readOffShown`.
+  `DesktopMemory.readOffShown`, and a hidden app's Move here
+  against the Desktops its press found behind
+  `DesktopMemory.readWasShown`.
   `DesktopCensusSeamTests` ▸ `rawWindowSpaceReadHasRuledCallers`
   pins every door's sites and the symbol's one spelling, and each
   door's default binding has its own guard (`rawHostReadHasOneHome`,

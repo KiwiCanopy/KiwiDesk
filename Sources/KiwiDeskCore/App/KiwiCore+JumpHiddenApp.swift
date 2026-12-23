@@ -14,14 +14,12 @@ extension KiwiCore {
         matching text: String?
     ) {
         enterMoveHereSpace(active)
-        let shown = desktopMemory.readDesktops().spaces
-            .filter(\.isCurrent).map(\.id)
         jump.oweApp(
             pid,
             in: active,
             at: wallClock(),
             matching: text,
-            shown: Set(shown)
+            desktops: desktopMemory.readDesktops().spaces
         )
         jump(to: .hiddenApp(pid))
     }
@@ -50,7 +48,7 @@ extension KiwiCore {
             state.workspaces.activeSpace == owed.space,
             !pressed, !commanded, !managed.isFullscreen,
             landed != owed.space,
-            wasShown(window, among: owed.shown),
+            desktopMemory.readWasShown(window, owed.desktops) != false,
             stickyMoveBlock(window, to: owed.space) == nil
         else {
             onLog("move here: w\(window.raw) unhidden — move stood down")
@@ -67,19 +65,5 @@ extension KiwiCore {
         fileMembership(window, into: owed.space, from: landed)
         onLog("move here: unhidden w\(window.raw) filed here")
         return true
-    }
-
-    /// Whether `window`'s Desktop was one of `shown`; an unread host
-    /// or an empty reading refuses nothing. Never
-    /// `windowIsOnShownDesktop`: the unhide may have taken the user
-    /// to its Desktop by now.
-    private func wasShown(
-        _ window: WindowID,
-        among shown: Set<SkyLight.SpaceID>
-    ) -> Bool {
-        guard !shown.isEmpty,
-            case .hosted(let host) = desktopMemory.readWindowSpace(window)
-        else { return true }
-        return shown.contains(host)
     }
 }

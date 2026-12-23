@@ -91,7 +91,7 @@ extension KiwiCore {
             windowsElsewhere(bundleID: bundleID)
             + minimized.filter(windowIsAway)
         let desktops = desktopMemory.readDesktops()
-        let awayFullScreen = awayWindows(app: bundleID)
+        let awayFullScreen = openAwayWindows(app: bundleID)
             .filter { awayIsFullScreen($0, in: desktops) }.map(\.id)
         guard
             !(ring + minimized + elsewhere + awayFullScreen).isEmpty
