@@ -3156,7 +3156,7 @@
   "space_bar.show_front_app.caption": "Hidden while an App Bar is shown or set to %1$@.",
   "space_bar.show_front_app.help": "Adds a trailing segment with the focused window of the Space each screen currently shows. Icon-only on vertical bars.",
   "space_bar.show_lineup": "Show current lineup",
-  "space_bar.show_lineup.help": "Adds a cell beside the Spaces with the lineup your screens show. Click it to switch to another.",
+  "space_bar.show_lineup.help": "Adds a cell beside the Spaces with the lineup your screens show. Click it to switch to another lineup.",
   "space_bar.show_lineup.none": "Add a lineup in %1$@ first.",
   "space_bar.spring_delay": "Spring delay",
   "space_bar.spring_delay.help": "Drag a window onto a Space and hold this long for the view to spring to that Space, so you can drop the window into its layout. A quicker drop moves the window there without switching.",

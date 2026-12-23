@@ -3156,7 +3156,7 @@
   "space_bar.show_front_app.caption": "Masqué tant qu'une App Bar est affichée ou réglée sur « %1$@ ».",
   "space_bar.show_front_app.help": "Ajoute un segment final affichant la fenêtre active de l'espace sur chaque écran. Icône uniquement sur les barres verticales.",
   "space_bar.show_lineup": "Afficher la composition actuelle",
-  "space_bar.show_lineup.help": "Ajoute à côté des espaces une cellule avec la composition que vos écrans affichent. Cliquez dessus pour passer à une autre.",
+  "space_bar.show_lineup.help": "Ajoute à côté des espaces une cellule avec la composition que vos écrans affichent. Cliquez dessus pour passer à une autre composition.",
   "space_bar.show_lineup.none": "Ajoutez d'abord une composition dans « %1$@ ».",
   "space_bar.spring_delay": "Délai de survol",
   "space_bar.spring_delay.help": "Faites glisser une fenêtre sur un espace et maintenez-la ce temps pour basculer la vue sur cet espace, permettant de la déposer dans sa disposition. Un dépôt plus rapide déplace la fenêtre sans basculer d'espace.",

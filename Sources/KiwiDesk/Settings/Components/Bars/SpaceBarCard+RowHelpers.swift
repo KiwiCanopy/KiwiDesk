@@ -49,7 +49,8 @@ extension SpaceBarCard {
             help: L(
                 "space_bar.show_lineup.help",
                 "Adds a cell beside the Spaces with the lineup your "
-                    + "screens show. Click it to switch to another."
+                    + "screens show. Click it to switch to another "
+                    + "lineup."
             )
         )
         .modifier(

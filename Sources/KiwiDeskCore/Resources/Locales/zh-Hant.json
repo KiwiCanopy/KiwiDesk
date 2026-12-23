@@ -3156,7 +3156,7 @@
   "space_bar.show_front_app.caption": "App Bar 顯示或設為「%1$@」時隱藏。",
   "space_bar.show_front_app.help": "在尾端加上一個區段，顯示每個螢幕目前所顯示空間的焦點視窗。在垂直列上只顯示圖像。",
   "space_bar.show_lineup": "顯示目前陣容",
-  "space_bar.show_lineup.help": "在空間旁加上一個儲存格，顯示各螢幕目前的陣容。按一下即可切換到其他陣容。",
+  "space_bar.show_lineup.help": "在空間旁加上一格，顯示各螢幕目前的陣容。點按即可切換到其他陣容。",
   "space_bar.show_lineup.none": "請先在「%1$@」中加入陣容。",
   "space_bar.spring_delay": "彈開延遲",
   "space_bar.spring_delay.help": "將視窗拖到某個空間上並停留這麼久，畫面就會彈到那個空間，讓你把視窗放進它的佈局。更快放開則會把視窗移過去而不切換。",

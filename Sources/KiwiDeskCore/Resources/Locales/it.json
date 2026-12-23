@@ -3156,7 +3156,7 @@
   "space_bar.show_front_app.caption": "Nascosto mentre una App Bar è visibile o impostata su «%1$@».",
   "space_bar.show_front_app.help": "Aggiunge un segmento finale con la finestra con focus dello spazio attualmente mostrato da ciascuno schermo. Sulle barre verticali mostra solo l'icona.",
   "space_bar.show_lineup": "Mostra formazione attuale",
-  "space_bar.show_lineup.help": "Aggiunge accanto agli spazi una cella con la formazione mostrata dai tuoi schermi. Fai clic per passare a un'altra.",
+  "space_bar.show_lineup.help": "Aggiunge accanto agli spazi una cella con la formazione mostrata dai tuoi schermi. Fai clic sulla cella per passare a un'altra formazione.",
   "space_bar.show_lineup.none": "Aggiungi prima una formazione in «%1$@».",
   "space_bar.spring_delay": "Ritardo di attivazione",
   "space_bar.spring_delay.help": "Trascina una finestra su uno spazio e tieni premuto per questo tempo perché la vista passi a quello spazio, così puoi rilasciare la finestra nel suo layout. Un rilascio più rapido sposta comunque la finestra lì, senza cambiare spazio.",
