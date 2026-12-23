@@ -5617,6 +5617,13 @@ do not promote. A genuine limit is learned one probe
 grace (~0.6 s) after its animation settles rather than at echo
 time, which is the whole cost.
 
+:::unreleased
+A size that ends at a screen edge refusing small shrinks is written in
+several steps, so there a raw echo does not even seed or refresh: only
+the settle probe answers
+([#4224](https://github.com/KiwiCanopy/KiwiDesk/issues/4224)).
+:::
+
 **The permissive alternative is rejected, and the reasoning is
 worth keeping.** The obvious durable fix is to stop a learned
 bound refusing a press at all — three separate paths can

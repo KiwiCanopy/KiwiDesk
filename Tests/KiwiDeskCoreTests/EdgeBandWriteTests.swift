@@ -144,7 +144,8 @@ struct EdgeBandWriteTests {
     @Test("Nothing refused, nothing lifted")
     func nothingRefusedIsNotLifted() {
         // A grow, an unchanged height, a bottom already clear of
-        // the band, and a window too tall for any lift to clear.
+        // the band, and a window too tall for any lift to clear,
+        // which `EdgeBandFullExtentTests` sizes clear instead.
         let grow = CGRect(x: 16, y: 602, width: 840, height: 400)
         let clear = start.offsetBy(dx: 0, dy: -300)
         let tall = CGRect(x: 0, y: 17, width: 1728, height: 1100)

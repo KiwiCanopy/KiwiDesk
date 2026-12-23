@@ -40,7 +40,12 @@ family's shared rules and its index.
   other raw promotion is barred, because an echo reporting the
   pre-ask frame is the same bytes whether the app refused or
   has merely not redrawn yet, and under load the second is
-  ordinary for any app. A new `SizeAnswerChannel` therefore
+  ordinary for any app. An ask ending in an edge band
+  (`Ask.endsInBand`) takes no raw answer at all, the pair
+  included, and its off-ask echo owes the settled read instead
+  (#4224, `EdgeBandEchoTests`): one such write is several steps,
+  so never tell ours apart by their geometry. A new
+  `SizeAnswerChannel` therefore
   owes an honest `isSettledRead`, and widening what counts as
   settled re-opens #1083 through that door —
   `SizeBoundBaselineTests` holds all three verdicts (the same
