@@ -168,6 +168,18 @@ struct DesktopOverviewFullScreenTests {
         #expect(screen.spaces[2].windows.map(\.id) == [WindowID(6)])
     }
 
+    @Test("the held Desktop's windows keep their order in the Space")
+    func heldKeepTheirOrder() throws {
+        let core = makeCore(frontA: 12)
+        defer { reset() }
+        away(core, 2, on: 10, in: "1")
+        away(core, 8, on: 10, in: "1")
+        core.state.departedSlots[WindowID(2)] = .init(rank: 1)
+        core.state.departedSlots[WindowID(8)] = .init(rank: 0)
+        let line = try #require(builtIn(core).spaces.first)
+        #expect(line.windows.map(\.id) == [WindowID(8), WindowID(2)])
+    }
+
     @Test("a full-screen Space on B leaves A's column as it is")
     func otherScreenUntouched() throws {
         let core = makeCore(frontB: 22)

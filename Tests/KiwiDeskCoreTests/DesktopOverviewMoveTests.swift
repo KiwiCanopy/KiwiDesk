@@ -91,6 +91,10 @@ struct DesktopOverviewMoveTests {
         core.state.workspaces.add(WindowID(1), to: "1")
         #expect(core.overviewMove(WindowID(1), into: "2", follow: false))
         #expect(core.state.workspaces.space(of: WindowID(1)) == "2")
+        #expect(core.state.workspaces.activeSpace == "1")
+        #expect(core.overviewMove(WindowID(1), into: "1", follow: false))
+        #expect(core.overviewMove(WindowID(1), into: "2", follow: true))
+        #expect(core.state.workspaces.activeSpace == "2")
     }
 
     @Test("a jump to a shown screen's Space switches no Desktop")
@@ -113,6 +117,22 @@ struct DesktopOverviewMoveTests {
         show(core, 12)
         core.overviewJump(to: "2", lastFocused: nil)
         #expect(presses.ids == [shortcut])
+    }
+
+    @Test("behind a full-screen Space a jump prefers the last window")
+    func jumpGoesToTheLastFocused() {
+        let (core, presses) = makeCore()
+        defer { reset() }
+        core.state.apply(
+            .windowCreated(
+                ManagedWindow(id: WindowID(1), pid: 900_300, appName: "A")
+            )
+        )
+        core.state.workspaces.add(WindowID(1), to: "2")
+        show(core, 12)
+        core.overviewJump(to: "2", lastFocused: WindowID(1))
+        #expect(core.state.workspaces.activeSpace == "2")
+        #expect(presses.ids.isEmpty)
     }
 
     /// B's Desktop is shown while A's is not.
