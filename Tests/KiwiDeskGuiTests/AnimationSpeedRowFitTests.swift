@@ -90,6 +90,15 @@ struct AnimationSpeedRowFitTests {
                     + "}control:{Self.revealStrip("
             )
         )
+        // Each segment at its own label's width: an equal share fits
+        // the strip's sum and still cuts its longest label, which the
+        // width checks above cannot see.
+        for strip in [row, reveal] {
+            #expect(
+                strip.contains("SegmentedPicker(spokenLabel:")
+                    && strip.contains("reservesWeight:true,selection:")
+            )
+        }
         let shape = try flat(
             "Sources/KiwiDesk/Settings/Components/Common/"
                 + "SettingsRowShape.swift"
