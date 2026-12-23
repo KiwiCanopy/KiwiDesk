@@ -7,7 +7,7 @@ import Foundation
 extension KiwiCore {
     /// Why a Space cannot move into or out of the profile. English:
     /// the CLI's machine contract; the GUI greys by `canAddToProfile`.
-    enum ProfileScopeRefusal: Error, CustomStringConvertible {
+    enum ProfileScopeRefusal: Equatable, Error, CustomStringConvertible {
         case noProfile
         case declaredElsewhere(String)
         case held

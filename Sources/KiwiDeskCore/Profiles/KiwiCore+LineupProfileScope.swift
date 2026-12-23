@@ -24,7 +24,8 @@ extension KiwiCore {
         // A pin lands only where a set covers these screens, and a
         // cell whose Space lost its pin is dead.
         guard lineup.count == liveScreenOrder.count,
-            profiles.active?.set(matching: liveFingerprints) != nil
+            let sets = profiles.active?.monitorSets,
+            sets.contains(where: { $0.matches(liveFingerprints) })
         else { return .otherScreens }
         for space in lineup.cells.values.sorted(by: { $0.raw < $1.raw }) {
             if let refusal = profileScopeRefusal(of: space) {
@@ -47,9 +48,15 @@ extension KiwiCore {
         if let refusal = lineupScopeRefusal(of: name) {
             return .failure(refusal)
         }
-        guard let made = lineups.temporary.named(name),
-            let profile = profiles.active
-        else { return .failure(.notATemporaryLineup) }
+        guard let made = lineups.temporary.named(name) else {
+            return .failure(.notATemporaryLineup)
+        }
+        // The file, for its pins: the live record holds none.
+        guard
+            let profile = profiles.currentName.flatMap({
+                try? profiles.read(name: $0)
+            })
+        else { return .failure(.notWritten) }
         var declared = profile.declaredSpaces
         let pins = runtimePins(of: profile)
         var kept = made.keepingCells { slot, space in
