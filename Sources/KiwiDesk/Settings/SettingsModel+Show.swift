@@ -28,13 +28,9 @@ extension SettingsModel {
 
     /// A fresh open that lands on a page opens on Advanced, so the
     /// landing plays no switch from a Simple nobody saw (#4152 ▸
-    /// Ruling 7). A request the edit target hides changes no root.
+    /// Ruling 7).
     private func settleReveal() {
-        guard
-            nav.pendingReveal?.resolved(
-                editingStoredProfile: editingStoredProfile
-            ) != nil
-        else { return }
+        guard nav.pendingReveal != nil else { return }
         show(.advanced, arrival: .still)
     }
 

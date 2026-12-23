@@ -72,16 +72,6 @@ struct ShellMotionTests {
         #expect(model.rootArrival == .still)
     }
 
-    /// The edit target's change resets the surfaces while the switch
-    /// that caused it plays; the arrival is not one of them.
-    @Test("leaving a stored profile for Simple still drops the root in")
-    func aResetLeavesTheArrival() {
-        let model = model(.advanced)
-        model.pickRoot(.simple)
-        model.nav.resetSurfaces()
-        #expect(model.rootArrival == .drops)
-    }
-
     /// The landing applies once the window draws, so the root it
     /// shows is settled before (`SettingsView.apply`).
     @Test("a fresh open on a landing plays nothing")

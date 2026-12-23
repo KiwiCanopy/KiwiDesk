@@ -77,7 +77,8 @@ on the page shown**: the shell's motion keys on the root alone
 click. **Change the root through `SettingsModel.show(_:arrival:)`
 alone**, which writes how it arrives beside it: a second writer
 of either cuts a switch short or plays one on a fresh open
-(`ShellMotionTests` ▸ `openIsStill`, `aResetLeavesTheArrival`). **A row's
+(`ShellMotionTests` ▸ `openIsStill`, `SimpleRootTests` ▸
+`storedTargetKeepsTheArrival`). **A row's
 menu is never the only door to an editor a row opens**: it is
 invisible at rest, so the row also draws a button, as every Space
 row's Customize does (#2674, `SpaceCustomizeButtonTests`); a

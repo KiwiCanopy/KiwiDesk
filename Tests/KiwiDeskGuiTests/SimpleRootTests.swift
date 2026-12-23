@@ -132,6 +132,19 @@ struct SimpleRootTests {
         #expect(!model.editingStoredProfile)
     }
 
+    /// The target's change resets the surfaces while the switch that
+    /// caused it plays (`SettingsView`); the arrival is not one.
+    @Test("leaving a stored profile for Simple still drops the root in")
+    func storedTargetKeepsTheArrival() throws {
+        let model = try withStoredProfile()
+        model.navigate(to: .spaces)
+        model.selectEditTarget("p")
+        model.pickRoot(.simple)
+        #expect(!model.editingStoredProfile)
+        model.nav.resetSurfaces()
+        #expect(model.rootArrival == .drops)
+    }
+
     /// Unsaved edits to the stored profile ask first; nothing
     /// moves until the user confirms.
     @Test("a dirty stored target asks before Simple")
