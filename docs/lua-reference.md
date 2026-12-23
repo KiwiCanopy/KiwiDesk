@@ -8869,7 +8869,8 @@ your screens there is no strip.
   and **→** step, **↓** and **↑** go back to the Spaces, and
   **Escape** returns to where you were. Typing leaves the strip and
   searches.
-- While windows ride along the strip does nothing.
+- While windows ride along the strip does nothing. While a lineup is
+  selected, **⌘Q**, **⌘H** and **⌘W** do nothing.
 :::
 
 - **↑** **↓** **←** **→** choose a Space; **Return** goes there,

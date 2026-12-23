@@ -17,14 +17,21 @@ extension KiwiCore {
         }
     }
 
-    /// Why `focus_lineup` would refuse the lineup now; one gone
-    /// since the overview read it, or for another screen count now,
-    /// has no Space to show.
+    /// Why `focus_lineup` would refuse the lineup now, each of its
+    /// own refusals apart (#3033).
     public func overviewLineupBlock(
         _ name: String
     ) -> DesktopOverview.LineupBlock? {
         lineupReadings.first { $0.lineup.name == name }
-            .map(Self.overviewBlock) ?? .noSpace
+            .map(Self.overviewBlock) ?? .gone
+    }
+
+    /// The app the lineup named `name` would leave in front, asked
+    /// before it shows.
+    public func overviewLandingPid(lineup name: String) -> pid_t? {
+        lineupReadings.first { $0.lineup.name == name && $0.showable }
+            .flatMap { jumpHereFocus(in: lineupFocus(of: $0)) }
+            .flatMap { state.windows[$0]?.pid }
     }
 
     /// Shows the lineup named `name`; whether the verb did.
@@ -36,6 +43,7 @@ extension KiwiCore {
     private static func overviewBlock(
         _ reading: LineupReading
     ) -> DesktopOverview.LineupBlock? {
-        reading.showable ? nil : .noSpace
+        guard reading.offered else { return .otherScreenCount }
+        return reading.showable ? nil : .noSpace
     }
 }

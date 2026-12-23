@@ -3,7 +3,9 @@ import KiwiDeskCore
 
 /// KiwiHub stands on every macOS Desktop, so one can switch under
 /// it: the Desktops side then reads the desk again as the arriving
-/// Desktop's windows come in (#4233).
+/// Desktop's windows come in (#4233), and when the lineup shown or
+/// the screens change (#4229). A lineup defined or deleted unshown
+/// raises nothing: a press of it is refused, and reads again.
 extension JumpPanelController {
     /// `isUp`, not `isOpen`: a switch's reads can land before the
     /// panel's turn to come up, and it draws what was read first.
@@ -17,7 +19,9 @@ extension JumpPanelController {
         }
         desktopSink = core.bus.addSink { [weak self, weak model] event, _ in
             guard let self, let model else { return }
-            guard switched, Self.movesWindows(event), self.isUp
+            guard self.isUp,
+                Self.changesLineups(event)
+                    || switched && Self.movesWindows(event)
             else { return }
             model.refreshDesktops()
         }
@@ -28,6 +32,11 @@ extension JumpPanelController {
         guard let token = desktopSink else { return }
         core.bus.removeSink(token)
         desktopSink = nil
+    }
+
+    /// Whether `event` changes the lineups offered or the one shown.
+    static func changesLineups(_ event: KiwiNotification) -> Bool {
+        event == .lineupChange || event == .monitorChange
     }
 
     /// Whether `event` can move a window between lines.

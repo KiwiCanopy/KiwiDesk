@@ -40,6 +40,8 @@ extension JumpPanelController {
         model: JumpModel
     ) {
         if let refusal = refusal(of: action, in: overview) {
+            // The strip offered one that changed since (#4229).
+            if case .showLineup = action { model.refreshDesktops() }
             model.refuseDesktops(refusal)
             return
         }
@@ -65,7 +67,7 @@ extension JumpPanelController {
             return
         }
         let own = ProcessInfo.processInfo.processIdentifier
-        let pid = Self.landingPid(action, in: overview)
+        let pid = landingPid(action, in: overview)
         guard
             dismiss(
                 distrusting: pid.map {
@@ -170,8 +172,8 @@ extension JumpPanelController {
         return DesktopsText.moveRefusal(.onAnotherDesktop)
     }
 
-    /// The app a pick leaves in front, where it names a window.
-    private static func landingPid(
+    /// The app a pick leaves in front, where one is known.
+    private func landingPid(
         _ action: DesktopsAction,
         in overview: DesktopOverview
     ) -> pid_t? {
@@ -183,7 +185,9 @@ extension JumpPanelController {
             return target.lastFocused.flatMap(overview.window)?.pid
         case .drop(let ids, _, follow: true):
             return ids.first.flatMap(overview.window)?.pid
-        default:
+        case .showLineup(let name):
+            return core.overviewLandingPid(lineup: name)
+        case .drop(_, _, follow: false), .moveYours:
             return nil
         }
     }

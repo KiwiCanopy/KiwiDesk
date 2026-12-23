@@ -63,9 +63,33 @@ struct DesktopOverviewLineupTests {
                 == ["Project", "Mail", "Dead"]
         )
         #expect(desk.core.overviewLineupBlock("Dead") == .noSpace)
-        #expect(desk.core.overviewLineupBlock("Three") == .noSpace)
+        #expect(desk.core.overviewLineupBlock("Three") == .otherScreenCount)
         #expect(desk.core.overviewLineupBlock("Mail") == nil)
-        #expect(desk.core.overviewLineupBlock("No such") == .noSpace)
+        #expect(desk.core.overviewLineupBlock("No such") == .gone)
+    }
+
+    @Test("the landing app is the one in front once it shows")
+    func landing() throws {
+        let desk = try LineupDesk.make()
+        for (id, space) in [(41, "4"), (31, "3")] as [(UInt32, SpaceID)] {
+            desk.core.state.apply(
+                .windowCreated(
+                    ManagedWindow(
+                        id: WindowID(id),
+                        pid: pid_t(900_000 + id),
+                        appName: "App"
+                    )
+                )
+            )
+            desk.core.state.workspaces.add(WindowID(id), to: space)
+            desk.core.state.workspaces.focus(WindowID(id), in: space)
+        }
+        let pid = desk.core.overviewLandingPid(lineup: "Mail")
+        #expect(desk.core.overviewShow(lineup: "Mail"))
+        let front = try #require(desk.core.focusedWindowID)
+        #expect(pid == desk.core.state.windows[front]?.pid)
+        #expect(pid != nil)
+        #expect(desk.core.overviewLandingPid(lineup: "No such") == nil)
     }
 
     @Test("showing one puts all its Spaces on the screens")

@@ -4,7 +4,9 @@ import KiwiDeskCore
 /// The hints of the overview's strip of lineups (#4229).
 extension JumpFooter {
     /// Whether ⌘← and ⌘→ step a lineup, as the panel's keys ask.
-    var stepsLineups: Bool { (desktops?.lineups ?? 0) > 0 }
+    var stepsLineups: Bool {
+        desktops.map { $0.lineups > 0 && !$0.isCarrying } ?? false
+    }
 
     /// The strip's own line, the side switch aside.
     func lineupEntries(_ desktops: DesktopsFooterState) -> [DesktopsHint] {

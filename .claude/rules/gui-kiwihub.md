@@ -147,12 +147,13 @@ through `JumpModel.latchOpener`** (#3168): a modifier still held
 from the opener counts for nothing until it is let go, so ↩ under
 the ⌥ of ⌥⇥ jumps. The built-in ← → take the same read, so they
 step under the opener's ⌥ as ↑ ↓ do (`JumpStaleModifierTests` ▸ `arrowsUnderTheOpener`).
-⌘Q, ⌘H and ⌘W, and the overview's ⌘← ⌘→ (#4229), are the one
-exception: read a ⌘ still held from the opener as held, and any other
+⌘Q, ⌘H and ⌘W, and the overview's ⌘← ⌘→ and ⌘1–9 (#4229), are the
+one exception: read a ⌘ still held from the opener as held, and any other
 stale modifier as let go (#3951, `JumpActKeyTests` ▸
 `heldFromTheOpener`, `DesktopsLineupKeysTests` ▸
 `stepUnderTheOpener`). A lineup step latches its ⌘, so ↩ under it shows
-the lineup rather than picking a window up. A new
+the lineup rather than picking a window up, and a step that does nothing
+latches nothing (`carryLatchesNothing`). A new
 opener door or a new pick reader joins
 `JumpStaleModifierTests` ▸ `wiring`.
 

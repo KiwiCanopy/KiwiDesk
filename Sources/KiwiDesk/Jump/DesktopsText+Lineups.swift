@@ -32,6 +32,13 @@ extension DesktopsText {
         switch block {
         case .noSpace:
             L("desktop_overview.lineup.no_space", "No Space to show")
+        case .gone:
+            L("desktop_overview.lineup.gone", "This lineup was deleted")
+        case .otherScreenCount:
+            L(
+                "desktop_overview.lineup.other_count",
+                "For a different number of screens"
+            )
         }
     }
 
@@ -53,7 +60,7 @@ extension DesktopsText {
             "desktop_overview.ax.lineup",
             "%1$@, Spaces: %2$@",
             spoken(lineup),
-            lineup.spaces.map(\.raw).joined(separator: ", ")
+            LocalizedList.join(lineup.spaces.map(\.raw))
         )
     }
 }

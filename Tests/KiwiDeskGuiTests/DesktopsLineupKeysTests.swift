@@ -112,6 +112,31 @@ struct DesktopsLineupKeysTests {
         #expect(press(panel, model, 36, "\r", held) == .pick(moveHere: false))
     }
 
+    /// ⌘ and the opener's two latch together at the step.
+    @Test("a digit after a step under the opener's modifiers shows")
+    func digitAfterAStepUnderTheOpener() {
+        let box = Box()
+        let model = model(box)
+        let panel = panel(model)
+        model.latchOpener([.control, .option])
+        let held: NSEvent.ModifierFlags = [.control, .option, .command]
+        _ = press(panel, model, 124, "\u{F703}", held)
+        _ = press(panel, model, 18, "1", held)
+        #expect(box.actions == [.showLineup("Work")])
+    }
+
+    /// A step that does nothing latches nothing, so ⌘↩ still picks up.
+    @Test("⌘→ during a carry leaves ⌘ fresh")
+    func carryLatchesNothing() {
+        let model = model()
+        let panel = panel(model)
+        model.handle(.openSpace, repeated: false)
+        #expect(press(panel, model, 36, "\r", .command) == .pickUp)
+        #expect(model.desktops?.state.isCarrying == true)
+        #expect(press(panel, model, 124, "\u{F703}", .command) == nil)
+        #expect(press(panel, model, 36, "\r", .command) == .pickUp)
+    }
+
     @Test("⌘← and ⌘→ stay the field's without a lineup to show")
     func arrowsStayTheFields() {
         let blocked = [DesktopsLineupStripTests.lineups()[1]]
@@ -229,7 +254,7 @@ struct DesktopsLineupKeysTests {
         _ = state.press(.stepLineup(-1), repeated: false)
         #expect(
             DesktopsText.spoken(state)
-                == "Lineups: Mail, current, Spaces: 2, 5"
+                == "Lineups: Mail, current, Spaces: 2 and 5"
         )
         #expect(
             state.lineups.suffix(2).map { DesktopsText.spoken($0) }
@@ -299,6 +324,17 @@ struct DesktopsLineupKeysTests {
         #expect(
             desktops.contains(
                 "case.showLineup(letname):core.overviewShow(lineup:name)"
+            )
+        )
+        #expect(
+            desktops.contains(
+                "returncore.overviewLandingPid(lineup:name)"
+            )
+        )
+        #expect(
+            desktops.contains(
+                "ifcase.showLineup=action{model.refreshDesktops()}"
+                    + "model.refuseDesktops(refusal)"
             )
         )
         // A row takes one ring, the lineup's outline, unfilled.

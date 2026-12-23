@@ -165,13 +165,12 @@ extension JumpPanel {
         }
         // As for ⌘Q: ⌘ still held steps on, another stale one is let
         // go (#4229).
-        let step = key(
+        if let lineup = key(
             event.keyCode,
             pickModifiers(flags).union(flags.intersection(.command))
-        )
-        if case .stepLineup = step {
-            onStepChord(flags)
-            return step
+        ), lineup.readsHeldCommand(on: scope()) {
+            if case .stepLineup = lineup { onStepChord(flags) }
+            return lineup
         }
         let full = key(event.keyCode, flags)
         // The back chord is matched first, as `JumpKey.of` does.

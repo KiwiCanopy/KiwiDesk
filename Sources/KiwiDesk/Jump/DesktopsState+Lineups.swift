@@ -15,9 +15,9 @@ extension DesktopsState {
         showableLineups + overview.lineups.filter { $0.block != nil }
     }
 
-    /// Whether ⌘← and ⌘→ have a lineup to step to; without one they
-    /// stay the search field's.
-    var stepsLineups: Bool { !showableLineups.isEmpty }
+    /// Whether ⌘← and ⌘→ step a lineup now; without one to step to,
+    /// or while windows ride along, they stay the search field's.
+    var stepsLineups: Bool { !isCarrying && !showableLineups.isEmpty }
 
     var selectedLineup: DesktopOverview.Lineup? {
         strip.flatMap { strip in
@@ -46,7 +46,7 @@ extension DesktopsState {
     ) -> DesktopsOutcome? {
         switch key {
         case .stepLineup(let delta):
-            guard !isCarrying, stepsLineups else { return .dead }
+            guard stepsLineups else { return .dead }
             stepLineup(delta, wrap: !repeated)
             return .moved
         case .quick(let index, moveHere: false):

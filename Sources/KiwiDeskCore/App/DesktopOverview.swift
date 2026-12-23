@@ -8,7 +8,8 @@ public struct DesktopOverview: Sendable, Equatable {
     public let screens: [Screen]
     /// The window the user is in, which "Move window there" moves.
     public let yours: WindowID?
-    /// Every lineup, in definition order (#4229).
+    /// The lineups for the connected screen count, in definition
+    /// order (#4229).
     public let lineups: [Lineup]
 
     public init(
@@ -48,6 +49,10 @@ public struct DesktopOverview: Sendable, Equatable {
     public enum LineupBlock: Sendable, Equatable {
         /// No Space of it is in its own area any more.
         case noSpace
+        /// Deleted since the overview read it.
+        case gone
+        /// For another screen count than is connected now.
+        case otherScreenCount
     }
 
     /// One connected screen's column.

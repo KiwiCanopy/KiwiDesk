@@ -12,9 +12,8 @@ extension JumpFooter {
     /// reads it: the latched set where that read picks or is Esc, else the
     /// keys held now.
     func press(_ key: UInt16) -> JumpKey? {
-        // ⌘ still held steps the lineups, as in the panel (#4229).
-        let step = read(key, modifiers.union(now.intersection(.command)))
-        if case .stepLineup = step { return step }
+        let lineup = read(key, modifiers.union(now.intersection(.command)))
+        if lineup?.readsHeldCommand(on: scope) == true { return lineup }
         let latched = read(key, modifiers)
         if latched?.picks == true || latched == .escape { return latched }
         return read(key, now)
