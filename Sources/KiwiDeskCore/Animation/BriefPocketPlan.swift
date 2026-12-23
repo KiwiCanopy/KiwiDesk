@@ -122,6 +122,31 @@ enum BriefPocketPlan {
         )
     }
 
+    /// The plate's frames through its flight, `rate` a second from
+    /// `flightBegin` to `flightEnd`, both ends included, in a view
+    /// whose origin is `origin` in the plan's space: the values Core
+    /// Animation flies it through, linear between (#4016).
+    static func flightFrames(
+        direction: Direction,
+        window: CGRect,
+        pocket: CGRect,
+        timeline: Timeline,
+        in origin: CGPoint,
+        rate: Double = 60
+    ) -> [CGRect] {
+        let span = timeline.flightEnd - timeline.flightBegin
+        let steps = max(1, Int((span * rate).rounded(.up)))
+        return (0...steps).map { step in
+            plateFrame(
+                at: timeline.flightBegin + span * Double(step) / Double(steps),
+                direction: direction,
+                window: window,
+                pocket: pocket,
+                timeline: timeline
+            ).offsetBy(dx: -origin.x, dy: -origin.y)
+        }
+    }
+
     /// The plate's corner radius at `frame`: the switch plate's,
     /// down to the mark's rounding as it nears the mark's size.
     static func plateRadius(for frame: CGRect) -> CGFloat {

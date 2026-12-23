@@ -7,6 +7,8 @@ paths:
   - "Sources/KiwiDeskCore/Bar/GlassBackdrop.swift"
   - "Sources/KiwiDeskCore/Bar/BarMotion.swift"
   - "Sources/KiwiDeskCore/Bar/BarMotion+Follow.swift"
+  - "Sources/KiwiDeskCore/Bar/BarMotion+PocketFlight.swift"
+  - "Sources/KiwiDeskCore/Bar/SwitchPlateView.swift"
   - "Sources/KiwiDeskCore/Bar/*BoxGlass.swift"
   - "Sources/KiwiDeskCore/Bar/AppBarItemView.swift"
   - "Sources/KiwiDeskCore/Bar/AppBarItemView+Paint.swift"
@@ -129,6 +131,35 @@ and its index.
   `GlassBox`, `GlassPlate` or `GlassTint` needs on a layer no
   view owns widens `writeStill` to take the layer; it never goes
   in raw.
+- **A glass flown by keyframes outside `GlassBox` — the brief
+  pocket's plate, `SwitchPlateView.fly` — keys its host's bounds
+  and position once and takes no per-frame write: its corner
+  radius is set once, at the pocket end's value, before the keys**
+  (#4016, `BriefPocketPlateFlightTests` ▸ `glassKeysTheFlight`;
+  `BriefPocketPlayFlightTests` ▸ `playKeysAndTicksWriteNothing`).
+  A frame write mid-flight is #2095's crescent again, and a public
+  `NSGlassEffectView.cornerRadius` write lays the glass out (device
+  2026-12-23: 14 layouts a play after the flight). Its glass
+  follows through the same `followHostResize`, which must take a
+  keyframed host animation as it does a basic one
+  (`glassKeysTheFlight` reads the follow on the glass). A glass
+  minted in the same turn has no private layers until its first
+  display, so force the window's display after `layoutStill`
+  before the follow, or `followTargets` refuses and the plate is
+  placed every frame instead. Its `NSImageView` icon draws in a
+  sublayer sized at layout, which keyed bounds never resize: lay
+  the icon out at its largest side, key its position and
+  `transform.scale`, hold the last key, and clear the keys when
+  the plate is placed again (`BriefPocketPlayFlightTests` ▸
+  `iconFollowsTheFlight`). Judge its cost per play, A-B-A on the
+  device against the same bundle placing every frame: the busy
+  median falls, the turns of 100 ms or more do not rise, every
+  play keys its flight and is seen moving mid-flight, and beside
+  one control run that both strips the follow and forces one
+  layout, the tail shows no glass layout and `followTargets`'
+  presentation sizes trail the host's by nothing mid-flight;
+  re-run it when the flight, the follow or the tick's writes
+  change (#4016's rulings keep the numbers).
 - **Write a glass's content to the glass after every resize of
   the glass, through the one `GlassPlate.fitContent`** — called
   by `GlassPlate.update` and by `GlassBoxHost.setFrameSize`,

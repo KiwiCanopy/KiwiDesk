@@ -8,7 +8,9 @@ import QuartzCore
 /// parks at once and comes back with one write. One panel per
 /// screen, on screen only while a play runs; each tick of
 /// that screen's `DisplayLink` redraws the pocket and the plate at
-/// the size `BriefPocketPlan` gives for the moment.
+/// the size `BriefPocketPlan` gives for the moment — save the
+/// plate's flight, which Core Animation carries where the plate
+/// can fly, at the pocket end's corner radius (#4016).
 @MainActor
 final class BriefPocketOverlay {
     private var panels: [DisplayID: NSPanel] = [:]
@@ -34,7 +36,8 @@ final class BriefPocketOverlay {
     var icon: @MainActor (pid_t) -> NSImage? = {
         BarIconCache.icon(pid: $0)
     }
-    /// The clock every time here is measured on.
+    /// The clock every time here is measured on: media time, which
+    /// the flight's Core Animation keys begin on too (#4016).
     var clock: @MainActor () -> CFTimeInterval = { CACurrentMediaTime() }
     /// Builds a play's frame clock on its screen — one
     /// `DisplayLinkDriver` per play, which reports a starved clock
@@ -80,6 +83,8 @@ final class BriefPocketOverlay {
         let plate: SwitchPlateView
         let origin: CGPoint
         let begin: CFTimeInterval
+        /// Whether Core Animation carries the plate's flight.
+        let flies: Bool
         let timeline: BriefPocketPlan.Timeline
         let generation: Int
     }
@@ -90,6 +95,8 @@ final class BriefPocketOverlay {
     var isPlaying: Bool { play != nil }
     /// The request playing now, nil between plays.
     var playing: Request? { play?.request }
+    /// The playing panel's content, nil between plays.
+    var panelContent: NSView? { play?.root }
 
     /// Plays `request`, ending any play still running first.
     func play(_ request: Request) {
@@ -126,6 +133,19 @@ final class BriefPocketOverlay {
             request.screen.frame,
             primaryHeight: GeometryUtils.primaryHeight
         )
+        let timeline = BriefPocketPlan.timeline(
+            request.direction,
+            flight: request.flight
+        )
+        let keyed = fly(
+            plate,
+            request,
+            timeline,
+            at: ax.origin,
+            host: root.effectiveAppearance
+        )
+        let flies = keyed != nil
+        let begin = keyed ?? clock()
         let current = Play(
             request: request,
             panel: panel,
@@ -135,11 +155,9 @@ final class BriefPocketOverlay {
             plateHost: plateHost,
             plate: plate,
             origin: ax.origin,
-            begin: clock(),
-            timeline: BriefPocketPlan.timeline(
-                request.direction,
-                flight: request.flight
-            ),
+            begin: begin,
+            flies: flies,
+            timeline: timeline,
             generation: generation
         )
         play = current
@@ -207,6 +225,8 @@ final class BriefPocketOverlay {
             ),
             current
         )
+        // A glass radius write lays the glass out (#4016).
+        guard !current.flies else { return }
         current.plate.place(
             rect,
             cornerRadius: BriefPocketPlan.plateRadius(for: rect),
@@ -217,6 +237,37 @@ final class BriefPocketOverlay {
 
     private func local(_ rect: CGRect, _ current: Play) -> CGRect {
         rect.offsetBy(dx: -current.origin.x, dy: -current.origin.y)
+    }
+
+    /// Hands `plate`'s flight to Core Animation, its frames local to
+    /// a screen whose AX origin is `origin`: the clock reading the
+    /// keys count from, or nil where it cannot.
+    private func fly(
+        _ plate: SwitchPlateView,
+        _ request: Request,
+        _ timeline: BriefPocketPlan.Timeline,
+        at origin: CGPoint,
+        host: NSAppearance
+    ) -> CFTimeInterval? {
+        let frames = BriefPocketPlan.flightFrames(
+            direction: request.direction,
+            window: request.window,
+            pocket: request.pocket,
+            timeline: timeline,
+            in: origin
+        )
+        return plate.fly(
+            through: frames,
+            iconSides: frames.map(BriefPocketPlan.iconSide(on:)),
+            clock: clock,
+            delay: timeline.flightBegin,
+            duration: timeline.flightEnd - timeline.flightBegin,
+            cornerRadius: BriefPocketPlan.plateRadius(
+                for: BriefPocketPlan.markFrame(in: request.pocket)
+            ),
+            host: host,
+            reduceMotion: reduceMotion()
+        )
     }
 
     private func panel(for request: Request) -> NSPanel {
