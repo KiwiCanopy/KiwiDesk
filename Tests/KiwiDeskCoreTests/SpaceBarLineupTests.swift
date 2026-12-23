@@ -12,6 +12,8 @@ import Testing
 struct SpaceBarLineupTests {
     private let look = SpaceBarLook()
 
+    init() { LocalizationManager.shared.select("en") }
+
     @Test("the current lineup, by its name cut as a Space's is")
     func namesTheCurrent() throws {
         let desk = try LineupDesk.make()
