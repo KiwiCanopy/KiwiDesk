@@ -177,6 +177,33 @@ struct ClipboardPasteboardTests {
         }
     }
 
+    /// The later checks would drop these too, but only after the app
+    /// handed over its data.
+    @Test("A marked or replaced copy is not asked for its data")
+    func notAsked() {
+        let owner = LazyOwner(adding: nil)
+        // Not a UTI, so only the board lists it, never an item.
+        let mark = NSPasteboard.PasteboardType("Pasteboard generator type")
+        board.declareTypes([.string, mark], owner: owner)
+        guard case .skipped = read() else {
+            Issue.record("a marked copy was read")
+            return
+        }
+        #expect(owner.asked == 0)
+        board.declareTypes([.string], owner: owner)
+        guard
+            case .changed = subject.read(
+                at: subject.changeCount - 1,
+                limit: nil,
+                takingRemote: true
+            )
+        else {
+            Issue.record("a later copy was read")
+            return
+        }
+        #expect(owner.asked == 0)
+    }
+
     @Test("A mark added while the data is read still skips the copy")
     func lateMark() {
         let concealed = NSPasteboard.PasteboardType(
