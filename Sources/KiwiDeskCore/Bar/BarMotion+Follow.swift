@@ -39,15 +39,16 @@ extension BarMotion {
     static let followKey = "kiwi.follow.bounds"
 
     /// Whether `host` is gliding to a new size: it carries a Core
-    /// Animation bounds animation, the one a follow copies.
+    /// Animation bounds animation — basic, or keyframed as the brief
+    /// pocket's plate is (#4016) — the one a follow copies.
     @MainActor
     static func carriesResize(_ host: NSView) -> Bool {
         hostResize(host) != nil
     }
 
     @MainActor
-    private static func hostResize(_ host: NSView) -> CABasicAnimation? {
-        host.layer?.animation(forKey: "bounds") as? CABasicAnimation
+    private static func hostResize(_ host: NSView) -> CAPropertyAnimation? {
+        host.layer?.animation(forKey: "bounds") as? CAPropertyAnimation
     }
 
     /// Copies `host`'s Core Animation bounds animation onto every

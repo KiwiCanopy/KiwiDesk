@@ -119,6 +119,7 @@ extension BarMotionSeamTests {
         "followHostResize": ["hostResize(", "followTargets("],
         "followTargets": [],
         "isInTree": [],
+        "pocketFlight": ["reduceMotion"],
     ]
 
     /// Members whose motion Reduce Motion deliberately KEEPS, each
