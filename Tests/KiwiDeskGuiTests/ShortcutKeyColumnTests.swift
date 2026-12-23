@@ -24,19 +24,24 @@ struct ShortcutKeyColumnTests {
     private static let steadyPolls = 6
 
     /// The wells' trailing edges on `segment`, at least `least`,
-    /// once they stop moving.
+    /// once they stop moving, after requiring that the page scrolls
+    /// exactly when `scrolls` says: a page that outgrows the window
+    /// shows the host's own scroller, whatever style is forced.
     private func wellEnds(
         _ segment: ShortcutsSegment,
         least: Int,
+        scrolls: Bool,
         style: NSScroller.Style? = nil
     ) async -> [CGFloat] {
+        // Short enough that every segment scrolls, or tall enough
+        // that Mouse & Trackpad fits; a well's x owes the height
+        // nothing else.
+        let height: CGFloat = scrolls ? 1200 : 3600
         let model = makeTestModel()
         model.nav.shortcutsSegment = segment
         // The 600 pt goal's column, where a row that cannot hold its
         // line pushes its well out first (#4152 ▸ 2b).
         let width = SettingsShellWidth.goalColumn
-        // Tall enough that Mouse & Trackpad fits and Built-in scrolls.
-        let height: CGFloat = 2400
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: width, height: height),
             styleMask: [.titled],
@@ -61,7 +66,26 @@ struct ShortcutKeyColumnTests {
             return steady >= Self.steadyPolls
         }
         #expect(settled, "the wells never settled")
+        let page = pageScroll(in: host)
+        let content = page?.documentView?.frame.height ?? 0
+        let shown = page?.contentView.bounds.height ?? 0
+        #expect(
+            page != nil && (content > shown) == scrolls,
+            "\(segment): page \(content) pt in a \(shown) pt viewport"
+        )
         return ends
+    }
+
+    /// The page's vertical scroll view: the tallest in the host,
+    /// since a sideways strip inside the page is a scroll view too.
+    private func pageScroll(in host: NSView) -> NSScrollView? {
+        var found: [NSScrollView] = []
+        func walk(_ view: NSView) {
+            if let scroll = view as? NSScrollView { found.append(scroll) }
+            view.subviews.forEach(walk)
+        }
+        walk(host)
+        return found.max { $0.frame.height < $1.frame.height }
     }
 
     /// The record wells: the focus rings at the page's commonest
@@ -87,15 +111,15 @@ struct ShortcutKeyColumnTests {
         return out.filter { abs($0.width - well) < 0.5 }
     }
 
-    /// In a window tall enough that Mouse & Trackpad fits while
-    /// Built-in scrolls, the wells share one x under the scroller
+    /// With Built-in scrolling and Mouse & Trackpad fitting its
+    /// window, the wells share one x under the scroller
     /// this Mac shows: CI's, with no trackpad, is legacy, and a
     /// legacy scroller's gutter is held on the page that fits.
     @Test("Built-in and Mouse & Trackpad wells end at one x")
     func oneKeyColumn() async {
         LocalizationManager.shared.select("en")
-        let keys = await wellEnds(.builtIn, least: 10)
-        let gestures = await wellEnds(.mouse, least: 5)
+        let keys = await wellEnds(.builtIn, least: 10, scrolls: true)
+        let gestures = await wellEnds(.mouse, least: 5, scrolls: false)
         #expect(keys.count >= 10, "Built-in drew \(keys.count) wells")
         #expect(gestures.count >= 5, "Mouse drew \(gestures.count) wells")
         let all = Set((keys + gestures).map { ($0 * 2).rounded() / 2 })
@@ -116,8 +140,12 @@ struct ShortcutKeyColumnTests {
     @Test("a fitting page keeps a legacy scroller's width")
     func fittingPageKeepsTheGutter() async {
         LocalizationManager.shared.select("en")
-        let overlay = Set(await wellEnds(.mouse, least: 5, style: .overlay))
-        let legacy = Set(await wellEnds(.mouse, least: 5, style: .legacy))
+        let overlay = Set(
+            await wellEnds(.mouse, least: 5, scrolls: false, style: .overlay)
+        )
+        let legacy = Set(
+            await wellEnds(.mouse, least: 5, scrolls: false, style: .legacy)
+        )
         #expect(overlay.count == 1 && legacy.count == 1)
         #expect(
             legacy.map { $0 + LegacyScrollerGutter.width } == Array(overlay),
