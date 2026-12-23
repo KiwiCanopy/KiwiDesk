@@ -40,6 +40,20 @@ struct NewLineupJoinTests {
         #expect(moved.isSuccess)
     }
 
+    /// As an editor saves it: KiwiDesk's own write would take the
+    /// order live at once.
+    private func swapScreensByHand(in core: KiwiCore) throws {
+        let url = try core.profiles.fileURL(name: "desk")
+        var json = try #require(
+            try JSONSerialization.jsonObject(with: Data(contentsOf: url))
+                as? [String: Any]
+        )
+        json["monitor_sets"] = [
+            ["monitors": [desk.dell.fingerprint, desk.builtIn.fingerprint]]
+        ]
+        try JSONSerialization.data(withJSONObject: json).write(to: url)
+    }
+
     @Test("a joined Space keeps its cell through another profile")
     func joinedSpaceComesHome() throws {
         let core = try core()
@@ -73,14 +87,7 @@ struct NewLineupJoinTests {
     @Test("a file whose screens were swapped gets its own numbers")
     func storesInTheFilesOrder() throws {
         let core = try core()
-        var file = try core.profiles.read(name: "desk")
-        file.upsert(
-            MonitorSet(monitors: [
-                desk.dell.fingerprint, desk.builtIn.fingerprint,
-            ]),
-            reordering: true
-        )
-        try core.profiles.write(file)
+        try swapScreensByHand(in: core)
         try #require(core.liveSlot(of: "5") == slot(1))
         let name = try core.addLineupToProfile("Temp").get()
         let written = try core.profiles.read(name: "desk")
