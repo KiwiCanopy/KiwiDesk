@@ -12,7 +12,7 @@ struct ClipboardStoreTests {
     private func texts(_ store: ClipboardStore) async throws -> [String?] {
         var out: [String?] = []
         for item in try await store.items {
-            out.append(await store.text(of: item.id))
+            out.append(try await store.text(of: item.id))
         }
         return out
     }
@@ -30,7 +30,7 @@ struct ClipboardStoreTests {
         let item = try #require(try await again.items.first)
         #expect(item.preview == "first line")
         #expect(item.sourceApp == "com.example.editor")
-        #expect(await again.text(of: item.id) == text)
+        #expect(try await again.text(of: item.id) == text)
     }
 
     @Test("An image keeps its bytes and its preview; files, locations")
@@ -54,10 +54,10 @@ struct ClipboardStoreTests {
         let items = try await store.items
         #expect(items.map(\.kind) == [.files, .image])
         #expect(items[0].files == [url])
-        #expect(await store.data(of: items[0].id) == nil)
-        #expect(await store.data(of: items[1].id) == gif)
-        #expect(await store.data(of: items[1].id, .preview) == small)
-        #expect(await store.text(of: items[1].id) == nil)
+        #expect(try await store.data(of: items[0].id) == nil)
+        #expect(try await store.data(of: items[1].id) == gif)
+        #expect(try await store.data(of: items[1].id, .preview) == small)
+        #expect(try await store.text(of: items[1].id) == nil)
         #expect(try desk.vault.blobNames().count == 2)
     }
 
@@ -133,7 +133,7 @@ struct ClipboardStoreTests {
         let items = try await store.items
         #expect(items.count == 1)
         #expect(items[0].isFavorite)
-        #expect(await store.text(of: items[0].id) == "a")
+        #expect(try await store.text(of: items[0].id) == "a")
         #expect(try desk.vault.blobNames().count == 1)
     }
 
@@ -260,7 +260,7 @@ struct ClipboardStoreTests {
         await #expect(throws: (any Error).self) {
             try await store.delete(before[0].id)
         }
-        #expect(await store.text(of: before[0].id) == "a")
+        #expect(try await store.text(of: before[0].id) == "a")
     }
 
     @Test("Cleanup, delete and clear take the files with the items")

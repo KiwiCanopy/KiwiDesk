@@ -24,7 +24,7 @@ extension ClipboardStore {
             next.remove([merged.id])
         }
         do {
-            if let twin, copy.parts.isEmpty || data(of: twin.id) != nil {
+            if let twin, isWhole(twin, beside: copy) {
                 next.recopy(
                     twin.id,
                     date: copy.date,
@@ -39,7 +39,7 @@ extension ClipboardStore {
                 try commit(next)
                 return .recorded
             }
-            // A twin whose file no longer opens gives way to this copy.
+            // A twin that lost a file gives way to this copy.
             var item = Self.item(for: copy)
             if let twin {
                 item.isFavorite = twin.isFavorite
@@ -63,6 +63,16 @@ extension ClipboardStore {
         }
     }
 
+    /// Whether `twin` still holds what `copy` brings: every part of
+    /// it, and an original that opens.
+    private func isWhole(
+        _ twin: ClipboardItem,
+        beside copy: ClipboardCopy
+    ) -> Bool {
+        copy.parts.allSatisfy { twin.blob($0.role) != nil }
+            && (copy.parts.isEmpty || (try? data(of: twin.id)) != nil)
+    }
+
     /// The newest item, where `copy` only extends or trims it.
     private func replaced(
         by copy: ClipboardCopy,
@@ -74,7 +84,7 @@ extension ClipboardStore {
                 at: copy.date,
                 within: settings.mergeWithin
             ),
-            let old = text(of: newest.id),
+            let old = try? text(of: newest.id),
             ClipboardCopy.extendsOrTrims(old, new)
         else { return nil }
         return newest
@@ -160,11 +170,14 @@ extension ClipboardStore {
         }
     }
 
-    /// An item's bytes, opened; nil where it has none of that role,
-    /// the file does not open or the store is not open.
-    func data(of id: UUID, _ role: ClipboardBlob.Role = .original) -> Data? {
-        guard let (seal, index) = opened,
-            let blob = index[id]?.blob(role),
+    /// An item's bytes, opened; nil where it has none of that role
+    /// or the file does not open.
+    func data(
+        of id: UUID,
+        _ role: ClipboardBlob.Role = .original
+    ) throws -> Data? {
+        guard let (seal, index) = opened else { throw NotOpen() }
+        guard let blob = index[id]?.blob(role),
             let file = try? vault.readBlob(blob.name)
         else { return nil }
         return try? seal.open(
@@ -175,9 +188,10 @@ extension ClipboardStore {
     }
 
     /// A text item's whole text.
-    func text(of id: UUID) -> String? {
-        guard opened?.index[id]?.kind == .text else { return nil }
-        return data(of: id).map { String(decoding: $0, as: UTF8.self) }
+    func text(of id: UUID) throws -> String? {
+        guard let opened else { throw NotOpen() }
+        guard opened.index[id]?.kind == .text else { return nil }
+        return try data(of: id).map { String(decoding: $0, as: UTF8.self) }
     }
 
     // MARK: Changing
