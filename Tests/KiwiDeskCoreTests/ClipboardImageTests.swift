@@ -82,28 +82,29 @@ struct ClipboardImageTests {
         return (kept, type)
     }
 
-    /// Every pixel, drawn at 16 bits a component.
-    private func pixels(_ data: Data) throws -> [UInt16] {
+    /// Every pixel's bytes, drawn at the picture's own depth: a PNG
+    /// stores its alpha apart, so a deeper drawing shows a rounding
+    /// the picture itself never had.
+    private func pixels(_ data: Data, bits: Int) throws -> [UInt8] {
         let source = try #require(
             CGImageSourceCreateWithData(data as CFData, nil)
         )
         let image = try #require(
             CGImageSourceCreateImageAtIndex(source, 0, nil)
         )
-        var out = [UInt16](
+        var out = [UInt8](
             repeating: 0,
-            count: image.width * image.height * 4
+            count: image.width * image.height * bits / 2
         )
         let drawn = out.withUnsafeMutableBytes { bytes in
             let context = CGContext(
                 data: bytes.baseAddress,
                 width: image.width,
                 height: image.height,
-                bitsPerComponent: 16,
-                bytesPerRow: image.width * 8,
+                bitsPerComponent: bits,
+                bytesPerRow: image.width * bits / 2,
                 space: CGColorSpaceCreateDeviceRGB(),
                 bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-                    | CGBitmapInfo.byteOrder16Little.rawValue
             )
             context?.draw(
                 image,
@@ -129,7 +130,9 @@ struct ClipboardImageTests {
         let png = try kept(original)
         #expect(png.type == UTType.png.identifier)
         #expect(png.data.starts(with: [0x89, 0x50, 0x4E, 0x47]))
-        let (before, after) = (try pixels(original), try pixels(png.data))
+        let (before, after) = (
+            try pixels(original, bits: bits), try pixels(png.data, bits: bits)
+        )
         #expect(before == after)
         #expect(Set(before).count > 16)
     }

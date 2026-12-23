@@ -68,7 +68,7 @@ final class ClipboardRecorder {
 
     /// Whether a copy made on another device (Universal Clipboard)
     /// is recorded: the one switch for it.
-    static let recordsRemoteCopies = true
+    nonisolated static let recordsRemoteCopies = true
 
     init(
         store: ClipboardStore,

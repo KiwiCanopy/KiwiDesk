@@ -104,6 +104,8 @@ struct ClipboardRecorderTests {
     func newerHistory() async throws {
         let bench = ClipboardBench()
         await bench.recorder.start(bench.settings)
+        bench.copy("kept")
+        await bench.tick()
         var index = try Data(contentsOf: bench.desk.indexURL)
         index[5] = UInt8(ClipboardSeal.format + 1)
         try index.write(to: bench.desk.indexURL)
