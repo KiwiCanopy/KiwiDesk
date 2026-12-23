@@ -68,7 +68,7 @@ struct ExecTestsTestDeskWindows {
     /// Stopping by the whole root: a subject from a root the desk's
     /// begins, or anywhere else, is not the desk's. The desk's own stub
     /// is held before its `exec`, so a launch that returns early fails
-    /// here every time, not only under load (#4247).
+    /// here on an idle machine too, not only under load (#4247).
     @Test("a subject from another root is left running")
     func otherRootIsLeft() throws {
         let desk = try TestDeskStub()

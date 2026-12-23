@@ -242,10 +242,11 @@ struct TestDeskStub {
         )
     }
 
-    /// Whether `pid` shows in the process table as a stub bundle.
+    /// Whether `pid` shows in the process table as a stub bundle: by
+    /// the line's start, since the fake `open`'s `env` names it too.
     func runs(_ pid: pid_t) throws -> Bool {
         try pollBlocking {
-            try command(of: pid).contains("KiwiDesk.app/Contents/MacOS")
+            try command(of: pid).hasPrefix(root.path + "/")
         }
     }
 
