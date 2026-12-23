@@ -30,10 +30,10 @@ code owes.
 - **A closed or unavailable store never answers as an empty one.**
   A new question throws `NotOpen`, as `items` and `tally` do, or a
   caller shows a kept history as gone (`closedNeverReadsEmpty`).
-- **Expire and evict only through `cleanUp`, and call it only once
-  the user's settings are in force**, after `init.lua` has run. An
-  open drops neither (`openKeepsAll`): a limit read too early
-  deletes what the real one would have kept.
+- **Call `record` and `cleanUp` only once the user's settings are in
+  force**, after `init.lua` has run. Both evict, and a limit read too
+  early deletes what the real one would have kept. An open expires
+  and evicts nothing (`openKeepsAll`).
 - **A changed stored shape takes a new `ClipboardSeal.format`
   and a crossing.** An index that does not decode is dropped, so a
   renamed key wipes every user's history. `ClipboardFormatTests`

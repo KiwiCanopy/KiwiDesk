@@ -11,6 +11,8 @@ extension ClipboardStore {
         case failed
     }
 
+    /// Keeps `copy`, evicting what the size limit asks. Call it only
+    /// with the user's settings in force: what it evicts is gone.
     func record(_ copy: ClipboardCopy, settings: ClipboardSettings) -> Outcome
     {
         guard let (seal, index) = opened else { return .closed }
@@ -22,7 +24,7 @@ extension ClipboardStore {
             next.remove([merged.id])
         }
         do {
-            if let twin {
+            if let twin, copy.parts.isEmpty || data(of: twin.id) != nil {
                 next.recopy(
                     twin.id,
                     date: copy.date,
@@ -37,7 +39,12 @@ extension ClipboardStore {
                 try commit(next)
                 return .recorded
             }
-            let item = Self.item(for: copy)
+            // A twin whose file no longer opens gives way to this copy.
+            var item = Self.item(for: copy)
+            if let twin {
+                item.isFavorite = twin.isFavorite
+                next.remove([twin.id])
+            }
             next.insert(item)
             // Refused before anything is written or evicted.
             try evict(&next, settings: settings, adding: item.id)

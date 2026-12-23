@@ -45,9 +45,11 @@ struct ClipboardKeychainSeamTests {
 
     @Test("No test builds the live key store or a keychain call")
     func noTest() throws {
-        for tree in SourceScan.targetTrees(
+        let trees = SourceScan.targetTrees(
             under: Self.root.appendingPathComponent("Tests")
-        ) {
+        )
+        try #require(!trees.isEmpty)
+        for tree in trees {
             for needle in Self.calls + [Self.liveStore] {
                 let sites = try SourceScan.identifierSites(
                     of: needle,
@@ -59,5 +61,18 @@ struct ClipboardKeychainSeamTests {
                 )
             }
         }
+    }
+
+    /// The live store's needle has a site to find, or a rename
+    /// would leave `noTest` looking for nothing.
+    @Test("The live store's needle still names the type")
+    func needleNamesTheType() throws {
+        let file = Self.root.appendingPathComponent(
+            "Sources/KiwiDeskCore/Clipboard/\(Self.keychainFile)"
+        )
+        let source = try SourceScan.strippedSource(at: file)
+        #expect(
+            source.contains("struct \(Self.liveStore.dropLast()):")
+        )
     }
 }

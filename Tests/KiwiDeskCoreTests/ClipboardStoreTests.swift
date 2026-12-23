@@ -122,6 +122,21 @@ struct ClipboardStoreTests {
         #expect(try desk.vault.blobNames() == blobs)
     }
 
+    @Test("A copy replaces an identical item whose file is damaged")
+    func damagedTwin() async throws {
+        let store = try await desk.opened()
+        _ = await store.record(clipboardText("a"), settings: settings)
+        let old = try #require(try await store.items.first)
+        try await store.setFavorite(old.id, true)
+        try desk.vault.writeBlob(Data("bad".utf8), name: old.blobs[0].name)
+        _ = await store.record(clipboardText("a", at: 99), settings: settings)
+        let items = try await store.items
+        #expect(items.count == 1)
+        #expect(items[0].isFavorite)
+        #expect(await store.text(of: items[0].id) == "a")
+        #expect(try desk.vault.blobNames().count == 1)
+    }
+
     @Test("A copy that extends or trims the newest replaces it")
     func merges() async throws {
         let store = try await desk.opened()

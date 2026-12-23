@@ -30,6 +30,9 @@ struct ClipboardKeychain: ClipboardKeyStoring {
     /// key of the folder a normal launch uses.
     let account: String
 
+    /// `machineDirectory` exists by now (`KiwiCore.resolveDirectories`):
+    /// a missing folder's symlinks do not resolve, and would name
+    /// another account.
     init(machineDirectory: URL) {
         let folder = Self.path(machineDirectory)
         account =
