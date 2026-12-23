@@ -115,7 +115,7 @@ extension JumpPanelController {
                 .map(JumpRowText.refusal) ?? desktopRefusal(id)
         case .swapWindowHere(let id):
             return core.swapRefusal(.window(id), on: hub)
-                .map(JumpRowText.refusal) ?? desktopRefusal(id)
+                .map(Self.words) ?? desktopRefusal(id)
         case .moveYours(let target, let follow):
             return overview.yours.flatMap {
                 core.overviewMoveRefusal(
@@ -155,6 +155,15 @@ extension JumpPanelController {
     private func desktopRefusal(_ id: WindowID) -> String? {
         core.isOnAnotherDesktop(id)
             ? DesktopsText.moveRefusal(.onAnotherDesktop) : nil
+    }
+
+    /// The footer says why in a sentence where a row has room for the
+    /// Desktop's name alone (#4233).
+    private static func words(_ block: JumpSwapBlock) -> String {
+        guard case .otherDesktop = block else {
+            return JumpRowText.refusal(block)
+        }
+        return DesktopsText.moveRefusal(.onAnotherDesktop)
     }
 
     /// The app a pick leaves in front, where it names a window.

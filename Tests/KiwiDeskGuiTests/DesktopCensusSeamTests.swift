@@ -173,7 +173,7 @@ struct DesktopCensusSeamTests {
                 "windowIsOnShownDesktop",
                 [
                     "KiwiCore.swift", "KiwiCore+DesktopRaiseGate.swift",
-                    "KiwiCore+PocketAway.swift",
+                    "KiwiCore+WindowAway.swift",
                 ], 3
             ),
             ("SkyLight.copySpacesForWindows", [census], 1),
