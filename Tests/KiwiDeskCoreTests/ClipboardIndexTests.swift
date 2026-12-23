@@ -70,7 +70,7 @@ struct ClipboardIndexTests {
     }
 
     @Test("Expiry drops what is older, never a favorite")
-    func expires() {
+    func expires() throws {
         var index = ClipboardIndex(items: [
             Self.item("edge", at: -60), Self.item("old", at: -61),
             Self.item("kept", at: -900, favorite: true),
@@ -78,7 +78,8 @@ struct ClipboardIndexTests {
         index.expire(now: clipboardNoon, after: 60)
         #expect(names(index) == ["edge", "kept"])
         // Un-favorited, it goes at the next cleanup.
-        index.setFavorite(index.items[1].id, false)
+        let kept = try #require(index.items.last)
+        index.setFavorite(kept.id, false)
         index.expire(now: clipboardNoon, after: 60)
         #expect(names(index) == ["edge"])
     }
