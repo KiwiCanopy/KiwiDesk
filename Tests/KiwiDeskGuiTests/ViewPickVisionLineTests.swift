@@ -239,11 +239,10 @@ struct ViewPickVisionLineTests {
         ).split(whereSeparator: \.isWhitespace).joined()
         #expect(
             chip.contains(
-                "privatevarhint:String{"
-                    + "ViewPickText.hint(for:item,number:number)}"
+                "hint:ViewPickText.hint(for:item,number:number))"
             )
         )
-        #expect(chip.contains(".accessibilityHint(hint)"))
+        #expect(chip.contains(".accessibilityHint(face.hint)"))
         #expect(chip.contains("visionOff:visionOff"))
         let side = try SourceScan.blankedSource(
             at: SourceScan.repoRoot(from: #filePath)

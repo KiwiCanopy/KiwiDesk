@@ -66,8 +66,10 @@ enum DesktopsText {
         L("desktop_overview.footer.open_space", "%1$@ Open Space", "⌘↓")
     }
 
-    static var back: String {
-        L("desktop_overview.footer.back", "%1$@ Back", "⌘↑")
+    static var back: String { back("⌘↑") }
+
+    static func back(_ key: String) -> String {
+        L("desktop_overview.footer.back", "%1$@ Back", key)
     }
 
     static var pickUp: String {

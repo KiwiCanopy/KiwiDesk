@@ -8,10 +8,51 @@ public struct DesktopOverview: Sendable, Equatable {
     public let screens: [Screen]
     /// The window the user is in, which "Move window there" moves.
     public let yours: WindowID?
+    /// The lineups for the connected screen count, in definition
+    /// order (#4229).
+    public let lineups: [Lineup]
 
-    public init(screens: [Screen], yours: WindowID?) {
+    public init(
+        screens: [Screen],
+        yours: WindowID?,
+        lineups: [Lineup] = []
+    ) {
         self.screens = screens
         self.yours = yours
+        self.lineups = lineups
+    }
+
+    /// One lineup as the connected screens could show it (#4229).
+    public struct Lineup: Sendable, Equatable {
+        public let name: String
+        /// The lineup the screens show now, as `current_lineup`.
+        public let isCurrent: Bool
+        /// The Spaces showing it would put on the screens.
+        public let spaces: [SpaceID]
+        /// Why it cannot show now, nil where it can.
+        public let block: LineupBlock?
+
+        public init(
+            name: String,
+            isCurrent: Bool = false,
+            spaces: [SpaceID],
+            block: LineupBlock? = nil
+        ) {
+            self.name = name
+            self.isCurrent = isCurrent
+            self.spaces = spaces
+            self.block = block
+        }
+    }
+
+    /// Why a lineup cannot show.
+    public enum LineupBlock: Sendable, Equatable {
+        /// No Space of it is in its own area any more.
+        case noSpace
+        /// Deleted since the overview read it.
+        case gone
+        /// For another screen count than is connected now.
+        case otherScreenCount
     }
 
     /// One connected screen's column.

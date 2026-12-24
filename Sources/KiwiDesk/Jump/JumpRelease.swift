@@ -115,7 +115,7 @@ extension JumpKey {
         case .act, .keep, .openSpace, .leaveSpace, .pickUp: true
         case .step, .page, .side, .pick, .swapHere, .quick, .quickSwap,
             .dead, .escape, .stepScope, .settings, .swallow, .newWindow,
-            .follow:
+            .follow, .stepLineup:
             false
         }
     }

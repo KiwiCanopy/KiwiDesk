@@ -37,8 +37,11 @@ struct DesktopLineView: View {
             .place(place),
             selected: isSelected && !state.isInside,
             clickable: state.target(place) != nil
-        )
+        ) && !isOutlined
     }
+    /// In the selected lineup (#4229): the one ring a row takes, in
+    /// place of any fill.
+    private var isOutlined: Bool { state.outlines(place) }
 
     var body: some View {
         HStack(spacing: 4) {
@@ -83,6 +86,8 @@ struct DesktopLineView: View {
             .overlay(shape.strokeBorder(paint.selection, lineWidth: 2))
         } else if wearsFill {
             shape.fill(paint.fill(paint.selection))
+        } else if isOutlined {
+            shape.strokeBorder(paint.selection, lineWidth: 2)
         } else if isLifted {
             shape.fill(paint.fill(paint.rowHover))
         }

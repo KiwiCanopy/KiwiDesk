@@ -279,7 +279,7 @@ final class JumpPanelController: NSObject {
         panel.pickModifiers = { [weak model] in
             model?.pickModifiers($0) ?? $0
         }
-        panel.onBackChord = { [weak model] in model?.latchOpener($0) }
+        panel.onStepChord = { [weak model] in model?.latchOpener($0) }
         model.onPick = { [weak self] entry, pick in
             self?.pick(entry, pick)
         }
@@ -338,6 +338,9 @@ final class JumpPanelController: NSObject {
             }
         }
         panel.scope = { [weak model] in model?.scope ?? .windows }
+        panel.lineups = { [weak model] in
+            model?.desktops?.state.stepsLineups ?? false
+        }
         panel.naming = { [weak model] in model?.isNaming ?? false }
         wireView(model)
         wireDesktops(model)

@@ -161,6 +161,8 @@ struct SettingsAnchorIdentityTests {
         // tile clear of the fade (#3135, #2901). Not a Settings
         // destination, so nothing there is a reveal target.
         "JumpStripView.swift": 1,
+        // The same of the overview's strip of lineups (#4229).
+        "LineupStripView.swift": 1,
     ]
 
     @Test("no ad-hoc .id() outside collection identity")

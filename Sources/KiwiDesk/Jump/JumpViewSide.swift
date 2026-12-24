@@ -109,14 +109,17 @@ struct JumpViewSide: View {
                 index,
                 item in
                 ViewChip(
-                    item: item,
-                    line: line,
+                    face: ViewChip.Face(
+                        item,
+                        on: line,
+                        number: list.number(line, index),
+                        visionOff: list.visionIsOff
+                    ),
                     number: list.number(line, index),
                     isSelected: isSelected(line, index),
                     isLifted: isLifted(item, line, index),
                     isDimmed: list.isDimmed(line, index),
                     showsNumber: input.commandHeld && selectedLine == line,
-                    visionOff: list.visionIsOff,
                     onActivate: { onApply(item) },
                     onHover: { onHover(item.pick) },
                     onHoverEnd: { onHoverEnd(item.pick) }

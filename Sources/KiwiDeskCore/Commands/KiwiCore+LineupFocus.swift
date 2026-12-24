@@ -45,16 +45,14 @@ extension KiwiCore {
                     + "\(reading.lineup.count)"
             )
         }
-        let live = reading.liveCells
-        let members = live.map(\.space)
+        let members = reading.liveCells.map(\.space)
         guard !members.isEmpty else {
             return .fail(
                 "A lineup shows only cells whose Space is still in "
                     + "their area"
             )
         }
-        let named = live.first { $0.slot == reading.lineup.focus }
-        let focus = named?.space ?? focusStaying(among: members)
+        let focus = lineupFocus(of: reading)
         lineupHistory.willShow(name)
         switchSpace(
             to: focus,
@@ -62,6 +60,13 @@ extension KiwiCore {
             alsoShowing: members.filter { $0 != focus }
         )
         return .ok()
+    }
+
+    /// The Space a shown `reading` focuses; it has a live cell.
+    func lineupFocus(of reading: LineupReading) -> SpaceID {
+        let live = reading.liveCells
+        return live.first { $0.slot == reading.lineup.focus }?.space
+            ?? focusStaying(among: live.map(\.space))
     }
 
     /// The next (+1) or previous (−1) lineup in definition order,

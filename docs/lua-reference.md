@@ -8850,6 +8850,30 @@ full-screen app is in front, its screen's column shows the Desktop
 behind it, and going to a Space there switches to that Desktop. A
 window no Space holds is listed under **Not in a Space yet**, which
 nothing can be moved into.
+
+Above the screens stand your [lineups](#define_lineup--delete_lineup),
+with a check on the one your screens show now. Lineups for another
+number of screens are left out. One whose Spaces have all left their
+areas comes last, dimmed, with `No Space to show`. With no lineup for
+your screens there is no strip.
+
+- **⌘→** and **⌘←** select the next and the previous lineup, from the
+  one shown now, and outline its Spaces below. **Return** shows it, as
+  [`focus_lineup`](#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last)
+  does, and closes KiwiHub; until then nothing on your screens
+  changes. Without a lineup that can show, both move the cursor in the
+  search field.
+- **⌘1** … **⌘9** show one of the first nine at once, and a click shows
+  the one you click. Holding **⌘** shows the numbers.
+- Let go of the **⌃⌥** of **⌃⌥O** first. With the default shortcuts
+  **⌃⌥⌘→** goes to the next Space, and **⌃⌥⌘1** moves your window to
+  Space 1 and follows it.
+- **↑** from a screen's top Space selects the strip too. There **←**
+  and **→** step, **↓** and **↑** go back to the Spaces, and
+  **Escape** returns to where you were. Typing leaves the strip and
+  searches.
+- While windows ride along the strip does nothing. While a lineup is
+  selected, **⌘Q**, **⌘H** and **⌘W** do nothing.
 :::
 
 - **↑** **↓** **←** **→** choose a Space; **Return** goes there,

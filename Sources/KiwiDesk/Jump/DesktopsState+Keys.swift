@@ -15,6 +15,7 @@ enum DesktopsAction: Equatable {
     case moveWindowHere(WindowID)
     case swapWindowHere(WindowID)
     case drop([WindowID], DesktopsTarget, follow: Bool)
+    case showLineup(String)
 }
 
 /// Why a Desktops press does nothing, which the panel says.
@@ -52,6 +53,9 @@ extension DesktopsState {
     /// One press, as `JumpKey` reads it on this side. A query
     /// matching nothing leaves the keys nowhere to land (#3624).
     mutating func press(_ key: JumpKey, repeated: Bool) -> DesktopsOutcome {
+        if let outcome = lineupKey(key, repeated: repeated) {
+            return outcome
+        }
         if matchesNothing, key.movesOrPicks { return .dead }
         return act(key, repeated: repeated)
     }
@@ -112,7 +116,7 @@ extension DesktopsState {
             guard !isCarrying, let window else { return .dead }
             return .act(.swapWindowHere(window))
         case .quick, .quickSwap, .dead, .keep, .settings, .swallow, .stepScope,
-            .newWindow, .act:
+            .newWindow, .act, .stepLineup:
             return .dead
         }
     }
