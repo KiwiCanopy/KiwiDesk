@@ -168,6 +168,8 @@ struct WindowStaysPicksTests {
     @Test("a hidden app is unhidden though one window is away")
     func hiddenAppBesideAway() {
         let core = makeCore()
+        var activated: [pid_t] = []
+        core.openOrFocus.activate = { activated.append($0) }
         file(core, away, on: 11)
         core.eventLoop.appIsHidden = { _ in true }
         let response = core.execute(
@@ -175,6 +177,7 @@ struct WindowStaysPicksTests {
             args: [.string(Self.bundle)]
         )
         #expect(response.isSuccess)
+        #expect(activated == [pid])
         #expect(core.jump.owedApp?.pid == pid)
     }
 }
