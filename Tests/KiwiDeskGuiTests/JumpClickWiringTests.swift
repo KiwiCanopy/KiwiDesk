@@ -51,7 +51,7 @@ struct JumpClickWiringTests {
                     + "selected:index==list.selection,clickable:true)"
             )
         )
-        #expect(panel.contains("input:model.input,onApply:"))
+        #expect(panel.contains("input:model.input,layer:model.layerKeys,"))
         // ⇧'s and ⌥'s line follow the one derived row (#2808).
         #expect(
             panel.contains(

@@ -46,20 +46,10 @@ extension JumpFooter {
     }
 
     /// Whether a shortcut of the current layer answers `key` under
-    /// the keys held now: it runs ahead of the panel (#3761), so the
-    /// key's hint stays unlit (#4267). A shortcut told apart by its
-    /// side takes one side's press alone and unlights nothing.
+    /// the keys held now, so its hint stays unlit (#4267).
     func isTaken(_ key: UInt16) -> Bool {
-        let press = KeyCombo(keyCode: key, flags: now)
-        if layerChords.contains(press) { return true }
-        // Under Hyper its rows answer the bare key.
-        return hyperHeld
-            && layerChords.contains(
-                KeyCombo(
-                    keyCode: press.keyCode,
-                    modifiers: press.modifiers.union(.hyper)
-                )
-            )
+        JumpLayerKeys(chords: layerChords, hyperHeld: hyperHeld)
+            .take(key, under: now)
     }
 
     /// Whether the side switch lights: Tab steps a side.

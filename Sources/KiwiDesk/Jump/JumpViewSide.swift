@@ -10,6 +10,7 @@ struct JumpViewSide: View {
     /// The held ⌘ and the item the pointer lifts (#2365), read in
     /// this body alone (#4016).
     let input: JumpInput
+    let layer: JumpLayerKeys
     /// An item was clicked: the model selects it and its one apply
     /// door decides what it does.
     let onApply: (ViewPickList.Item) -> Void
@@ -76,7 +77,6 @@ struct JumpViewSide: View {
 
     private var tiles: some View {
         let items = list.items(.layout)
-        let held = input.commandHeld && selectedLine == .layout
         return HStack(spacing: JumpLayoutTile.spacing) {
             ForEach(Array(items.enumerated()), id: \.element.id) {
                 index,
@@ -91,8 +91,7 @@ struct JumpViewSide: View {
                         isCurrent: item.isCurrent,
                         isDimmed: list.isDimmed(.layout, index)
                             || !item.isApplicable,
-                        showsNumber: held
-                            && list.number(.layout, index) != nil,
+                        showsNumber: showsNumber(.layout, index),
                         onActivate: { onApply(item) },
                         onHover: { onHover(item.pick) },
                         onHoverEnd: { onHoverEnd(item.pick) }
@@ -119,7 +118,7 @@ struct JumpViewSide: View {
                     isSelected: isSelected(line, index),
                     isLifted: isLifted(item, line, index),
                     isDimmed: list.isDimmed(line, index),
-                    showsNumber: input.commandHeld && selectedLine == line,
+                    showsNumber: showsNumber(line, index),
                     onActivate: { onApply(item) },
                     onHover: { onHover(item.pick) },
                     onHoverEnd: { onHoverEnd(item.pick) }
@@ -127,6 +126,16 @@ struct JumpViewSide: View {
             }
         }
         .padding(.vertical, 2)
+    }
+
+    /// The selected line's ⌘ numbers, save one a shortcut takes
+    /// (#4269).
+    func showsNumber(_ line: ViewPickList.Line, _ index: Int) -> Bool {
+        input.commandHeld && selectedLine == line
+            && layer.shown(
+                list.number(line, index),
+                under: input.pressedModifiers
+            ) != nil
     }
 
     private func isSelected(_ line: ViewPickList.Line, _ index: Int) -> Bool {

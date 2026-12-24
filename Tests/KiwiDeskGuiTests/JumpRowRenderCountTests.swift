@@ -15,7 +15,7 @@ struct JumpRowRenderCountTests {
     /// Eleven windows: two in Space 2 that ⌥ can swap here and ⇧
     /// can move here, a third there that floats, which ⇧ moves but ⌥
     /// cannot swap, then eight already here, which neither reaches.
-    private static func model() -> JumpModel {
+    static func model() -> JumpModel {
         let entries = (1...11).map { id -> JumpEntry in
             let there = id <= 3
             let block: JumpSwapBlock? = id == 3 ? .floating : nil
