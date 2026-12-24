@@ -79,7 +79,7 @@ struct GestureListRow: View {
     }
 
     /// Where a caption under the row starts: past the disclosure
-    /// and the icon, on the pop-up's edge.
+    /// and the icon, on the short word's edge.
     static let textIndent: CGFloat =
         disclosureWidth + GestureIcon.width + 2 * columnGap
     nonisolated static let disclosureWidth: CGFloat = 14

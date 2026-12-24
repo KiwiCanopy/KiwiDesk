@@ -161,6 +161,8 @@ struct ShortcutsGateTests {
                     // Long swipes' grey (#3369), and its step
                     // length's (#3505).
                     .noPanSwipe, .longSwipesOff,
+                    // The hover delay's (#2379).
+                    .hoverFocusOff,
                 ]
         )
     }

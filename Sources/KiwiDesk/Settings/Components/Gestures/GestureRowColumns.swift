@@ -10,7 +10,6 @@ struct GestureRowColumns: Equatable {
     var word: CGFloat?
     /// The profile button's column, 0 where the page offers none.
     var reach: CGFloat = 0
-    var recorder: CGFloat = KeyRecorderField.labelMinWidth
 
     /// From the symbol's leading edge to the lead's trailing edge.
     var lead: CGFloat {
@@ -46,8 +45,7 @@ struct GestureRowFit: Equatable {
     func columns(in width: CGFloat?) -> GestureRowColumns {
         var columns = GestureRowColumns(
             word: word,
-            reach: reach,
-            recorder: recorder
+            reach: reach
         )
         if let width, actionRoom(columns, in: width) < action {
             columns.word = nil
@@ -85,14 +83,23 @@ extension GestureRowFit {
         self.word = names.map { Self.width($0) }.max() ?? 0
         self.action =
             faces.map { face in
-                let icon: CGFloat = face.kind == .application ? 20 : 0
-                return Self.width(face.title(in: catalog)) + icon
-                    + GestureRowColumns.chevronGap
-                    + GestureRowColumns.chevrons
+                Self.width(face.title(in: catalog)) + Self.chrome(face.kind)
             }
             .max() ?? 0
         self.reach = reach
         self.recorder = GestureChordRecorder.wellWidth
+    }
+
+    /// What a trigger draws beside its title: the user's own Lua a
+    /// dashed capsule, any other its chevrons, an app its icon too.
+    static func chrome(_ kind: KeyBinding.Kind) -> CGFloat {
+        let chevrons =
+            GestureRowColumns.chevronGap + GestureRowColumns.chevrons
+        return switch kind {
+        case .custom: 2 * ButtonChipStyle.metrics(for: .regular).horizontal
+        case .application: chevrons + 16 + GestureRowColumns.chevronGap
+        default: chevrons
+        }
     }
 
     /// `text`'s drawn width in the row's font, rounded up.

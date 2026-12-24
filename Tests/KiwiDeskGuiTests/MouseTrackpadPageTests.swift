@@ -150,8 +150,7 @@ struct MouseTrackpadPageTests {
     func readiesRecorders() throws {
         let page = Self.squash(try Self.source(Self.page))
         for needle in [
-            "model.core.recheckHyperKey()",
-            "coordinator.holdHotkeys(of:model)",
+            ".editsPickedLayer(of:model,with:coordinator)",
             ".recorderKeys(model)", ".environmentObject(coordinator)",
         ] {
             #expect(page.contains(needle), Comment(rawValue: needle))

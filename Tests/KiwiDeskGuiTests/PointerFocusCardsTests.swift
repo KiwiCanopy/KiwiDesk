@@ -25,14 +25,30 @@ struct PointerFocusCardsTests {
         for needle in [
             "isOn:$model.config.settings.mouse.hoverFocus,",
             "drawer:controls.hoverFocusOptions,",
-            "offReason:isOn?nil:Self.offReason",
-            "delayRow.modifier(GreyOut(active:!isOn,help:Self.offReason))",
+            "ShortcutsGates(config:model.config)"
+                + ".inertReason(for:.behaviour(.mouseHoverFocusDelay))",
+            "offReason:reason==nil?nil:Self.offReason",
+            "delayRow.modifier("
+                + "GreyOut(active:reason!=nil,help:Self.offReason))",
             "value:$model.config.settings.mouse.hoverFocusDelayMS,"
                 + "in:Self.delayRange",
         ] {
             #expect(cards.contains(needle), Comment(rawValue: needle))
         }
         #expect(!cards.contains("ifisOn{"))
+    }
+
+    @Test("the delay is out of play exactly while the switch is off")
+    func delayGate() {
+        var config = GuiConfig()
+        let key = SettingKey.behaviour(.mouseHoverFocusDelay)
+        config.settings.mouse.hoverFocus = true
+        #expect(ShortcutsGates(config: config).inertReason(for: key) == nil)
+        config.settings.mouse.hoverFocus = false
+        #expect(
+            ShortcutsGates(config: config).inertReason(for: key)
+                == .hoverFocusOff
+        )
     }
 
     @Test("a card with no options draws no row")

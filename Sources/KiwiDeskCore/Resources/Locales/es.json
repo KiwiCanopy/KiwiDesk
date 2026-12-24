@@ -2749,7 +2749,7 @@
   "shortcuts.gestures.family.swap": "Intercambiar por dirección",
   "shortcuts.gestures.family.track": "Mover al Track siguiente",
   "shortcuts.gestures.family.walk": "Recorrer la lista de ventanas",
-  "shortcuts.gestures.follow_focus": "El puntero se mueve a la ventana que recibe el foco tras un atajo, un cambio de Espacio o de aplicación, o al cerrar una ventana.",
+  "shortcuts.gestures.follow_focus": "El puntero se mueve a la ventana que recibe el foco tras un atajo, un cambio de espacio o de app, o al cerrar una ventana.",
   "shortcuts.gestures.glyph_click": "Haz clic en un icono de aplicación para ir a su Espacio y enfocar su ventana.",
   "shortcuts.gestures.glyph_peek": "Pasa el puntero sobre un icono de aplicación o un +n para ver sus ventanas; haz clic en una para ir a ella. Nada cambia hasta que hagas clic.",
   "shortcuts.gestures.grab.move": "Mover la ventana",

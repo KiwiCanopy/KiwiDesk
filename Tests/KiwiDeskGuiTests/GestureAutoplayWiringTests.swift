@@ -51,8 +51,8 @@ struct GestureAutoplayWiringTests {
         }
     }
 
-    /// Only the entry animates in the gestures part, and none of the
-    /// part's picture files starts anything as it appears or changes.
+    /// Only the entry animates among the gesture files, and none of the
+    /// picture files starts anything as it appears or changes.
     @Test("nothing animates or plays on its own")
     func noSelfStart() throws {
         let dir = Self.root.appendingPathComponent(
@@ -85,7 +85,7 @@ struct GestureAutoplayWiringTests {
         }
     }
 
-    /// No file of the gestures part or the Shortcuts page carries
+    /// No gesture file and no Shortcuts section file carries
     /// the retired play's plumbing back.
     @Test("nothing arms a play")
     func noArming() throws {

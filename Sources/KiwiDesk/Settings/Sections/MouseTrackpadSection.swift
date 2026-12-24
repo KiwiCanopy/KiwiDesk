@@ -27,23 +27,7 @@ struct MouseTrackpadSection: View {
         .environmentObject(coordinator)
         // A container, so the pane's title names it (#812).
         .accessibilityElement(children: .contain)
-        .onAppear {
-            model.dropMissingShortcutsLayer()
-            // Another tool may have changed the Hyper remap; heal
-            // before any recorder here starts (#3550).
-            model.core.recheckHyperKey()
-            coordinator.holdHotkeys(of: model)
-        }
-        .onChange(of: model.config.layers.map(\.name)) { _, _ in
-            model.dropMissingShortcutsLayer()
-        }
-        .onChange(of: model.target) { _, _ in
-            model.dropMissingShortcutsLayer()
-            coordinator.invalidate()
-        }
-        .onChange(of: selected) { _, _ in
-            coordinator.invalidate()
-        }
+        .editsPickedLayer(of: model, with: coordinator)
     }
 
     private var catalog: SequenceActionCatalog {

@@ -13792,8 +13792,8 @@ window count", and exactly one claim ever cleared it: Scrolling's
 `follow` anchor, where the viewport pans the minimum to reveal the
 newly focused window. A still picture cannot show motion.
 (It binds the FRAME, not motion: a picture that teaches a
-GESTURE rather than a rest state — the Shortcuts page's Mouse &
-Trackpad part's, argued under Shortcuts below — may move.)
+GESTURE rather than a rest state — the Mouse & Trackpad page's,
+argued under Shortcuts below — may move.)
 
 A thumbnail that is read rather than compared — the welcome
 tour's and the preset preview's — may move too; *A thumbnail that
@@ -20009,7 +20009,10 @@ sidebar's Shortcuts row, and the subtitle naming the parts is the
 page header's summary line.
 
 *Amended (#4152 ▸ lane 5a):* the page has two parts, Built-in and
-Personal. The mouse and trackpad are a page of their own.
+Personal. The mouse and trackpad are a page of their own (*Mouse &
+Trackpad is a page*, below). Where an entry below calls Mouse &
+Trackpad a part or segment, read that page; its layer strip leads
+the page, and Pointer follows focus is a behaviour card there.
 :::
 
 - **Built-in** opens first and alone keeps chips, Show & hide

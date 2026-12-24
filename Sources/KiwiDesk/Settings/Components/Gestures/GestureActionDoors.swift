@@ -49,7 +49,7 @@ struct GestureActionDoors<Menu: View>: View {
                 opensOnAppear: true,
                 onClose: { choosingShortcut = false }
             )
-            .fixedSize()
+            // Unfixed: a user's long name is cut at the slot's end.
         } else {
             menu.popover(item: $editingLua) { _ in
                 luaPopover.settingsPopoverChrome()

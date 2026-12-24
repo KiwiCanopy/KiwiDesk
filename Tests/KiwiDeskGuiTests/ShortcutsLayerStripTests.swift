@@ -38,11 +38,28 @@ struct ShortcutsLayerStripTests {
                     + "{LayerStripEditor(model:model,selected:selection)"
             )
         )
+        // One lifecycle for both, so neither loses a step alone.
         for page in [section, mouse] {
             #expect(
-                page.occurrences(of: "model.dropMissingShortcutsLayer()")
-                    == 3
+                page.occurrences(
+                    of: ".editsPickedLayer(of:model,with:coordinator)"
+                ) == 1
             )
+            #expect(!page.contains("dropMissingShortcutsLayer("))
+        }
+        for step in [
+            ".onAppear{model.dropMissingShortcutsLayer()"
+                + "model.core.recheckHyperKey()"
+                + "coordinator.holdHotkeys(of:model)}",
+            ".onChange(of:model.config.layers.map(\\.name)){_,_in"
+                + "model.dropMissingShortcutsLayer()}",
+            ".onChange(of:model.target){_,_in"
+                + "model.dropMissingShortcutsLayer()"
+                + "coordinator.invalidate()}",
+            ".onChange(of:model.nav.shortcutsLayerSelection){_,_in"
+                + "coordinator.invalidate()}",
+        ] {
+            #expect(strip.contains(step), Comment(rawValue: step))
         }
     }
 

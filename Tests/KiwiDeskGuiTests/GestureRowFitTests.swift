@@ -55,12 +55,12 @@ struct GestureRowFitTests {
             recorder: 112
         )
         #expect(fit.columns(in: nil).word == 80)
-        let words = GestureRowColumns(word: 80, reach: 28, recorder: 112)
+        let words = GestureRowColumns(word: 80, reach: 28)
         let slack = fit.actionRoom(words, in: 1000) - fit.action
         #expect(fit.columns(in: 1000 - slack) == words)
         let bare = fit.columns(in: 999 - slack)
         #expect(bare.word == nil)
-        #expect(bare.reach == 28 && bare.recorder == 112)
+        #expect(bare.reach == 28)
         // What the words held goes to the actions.
         #expect(
             fit.actionRoom(bare, in: 500) - fit.actionRoom(words, in: 500)
@@ -140,16 +140,33 @@ struct GestureRowFitTests {
         let id = UUID()
         for code in Self.codes {
             LocalizationManager.shared.select(code)
-            for title in [
-                GestureListWords.chooseAction,
-                GestureListWords.family(.focus),
-            ] {
-                let face = SequencePickFace(
+            for face in [
+                SequencePickFace(
                     id: id,
                     kind: .navigation,
                     lua: "",
-                    title: title
-                )
+                    title: GestureListWords.chooseAction
+                ),
+                SequencePickFace(
+                    id: id,
+                    kind: .navigation,
+                    lua: "",
+                    title: GestureListWords.family(.focus)
+                ),
+                SequencePickFace(
+                    id: id,
+                    kind: .application,
+                    lua: KeybindingCatalog.appCommand("com.apple.finder"),
+                    title: "Finder"
+                ),
+                SequencePickFace(
+                    id: id,
+                    kind: .custom,
+                    lua: "KiwiDesk.reload_config()",
+                    title: "Tidy the desk"
+                ),
+            ] {
+                let title = face.title(in: catalog)
                 let fit = GestureRowFit(
                     names: [title],
                     faces: [face],
@@ -163,6 +180,7 @@ struct GestureRowFitTests {
                     pins: [],
                     plainInk: SettingsTheme.ink,
                     onPick: { _ in },
+                    onEditLua: {},
                     request: .constant(nil)
                 )
                 let drawn = NSHostingView(rootView: menu.fixedSize())
@@ -194,6 +212,28 @@ struct GestureRowFitTests {
                 }
             }
         }
+    }
+
+    /// The picker a "Shortcut…" pick swaps in shows a name of the
+    /// user's, which is cut at the slot's end, never past the card.
+    @Test("a long Apple Shortcut's name is cut while choosing")
+    func choosingStaysInTheSlot() {
+        let name = String(repeating: "Sort the inbox ", count: 12)
+        let doors = GestureActionDoors(
+            choosingApp: .constant(false),
+            choosingShortcut: .constant(true),
+            editingLua: .constant(nil),
+            picking: .constant(nil),
+            core: model.core,
+            id: UUID(),
+            current: AppleShortcutAction.action(name),
+            subject: "",
+            write: { _ in }
+        ) { EmptyView() }
+        #expect(GestureRowFit.width(name) > 400)
+        let width = NSHostingController(rootView: doors)
+            .sizeThatFits(in: CGSize(width: 120, height: 40)).width
+        #expect(width > 60 && width <= 120.5, "\(width)")
     }
 
     /// The width a card's rows ask for, every row open.

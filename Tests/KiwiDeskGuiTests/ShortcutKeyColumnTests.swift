@@ -22,8 +22,9 @@ struct ShortcutKeyColumnTests {
     /// laid out: a page still building its parts or settling its
     /// layout reads a moving set.
     private static let steadyPolls = 6
-    /// The app rows Personal draws, each with a trash.
-    private static let apps = 5
+    /// The app rows Personal draws, each with a trash; more than any
+    /// other control the page repeats.
+    private static let apps = 8
 
     /// The wells' trailing edges on `segment`, at least `least`,
     /// once they stop moving, after requiring that the page scrolls
@@ -115,7 +116,11 @@ struct ShortcutKeyColumnTests {
         for ring in out where ring.width >= floor {
             tally[(ring.width * 2).rounded() / 2, default: 0] += 1
         }
-        guard let well = tally.max(by: { $0.value < $1.value })?.key
+        guard
+            let well = tally.max(by: {
+                // Of two widths as common, the narrower is the well's.
+                ($0.value, -$0.key) < ($1.value, -$1.key)
+            })?.key
         else { return [] }
         return out.filter { abs($0.width - well) < 0.5 }
     }

@@ -10,6 +10,7 @@ paths:
   - "Sources/KiwiDesk/Settings/SettingsView+Reveal*.swift"
   - "Sources/KiwiDesk/Settings/Components/Gestures/**"
   - "Sources/KiwiDesk/Settings/Sections/*Shortcut*.swift"
+  - "Sources/KiwiDesk/Settings/Sections/MouseTrackpad*.swift"
   - "Sources/KiwiDesk/Settings/Components/Simple/SimpleKiwiHub*.swift"
   - "Sources/KiwiDesk/Settings/SettingsValueReadout+Shortcuts*.swift"
   - "Sources/KiwiDesk/Shortcuts/**"

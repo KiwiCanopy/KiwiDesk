@@ -6,7 +6,12 @@ import SwiftUI
 struct HoverFocusCard: View {
     @ObservedObject var model: SettingsModel
 
-    private var isOn: Bool { model.config.settings.mouse.hoverFocus }
+    /// Why the delay is out of play, the one answer behind the row's
+    /// summary and its grey.
+    private var reason: ShortcutsGates.InertReason? {
+        ShortcutsGates(config: model.config)
+            .inertReason(for: .behaviour(.mouseHoverFocusDelay))
+    }
 
     var body: some View {
         let controls = SettingsCatalog.mouseTrackpad
@@ -25,10 +30,12 @@ struct HoverFocusCard: View {
                 summary: Self.delayText(
                     model.config.settings.mouse.hoverFocusDelayMS
                 ),
-                offReason: isOn ? nil : Self.offReason
+                offReason: reason == nil ? nil : Self.offReason
             )
         ) {
-            delayRow.modifier(GreyOut(active: !isOn, help: Self.offReason))
+            delayRow.modifier(
+                GreyOut(active: reason != nil, help: Self.offReason)
+            )
         }
     }
 

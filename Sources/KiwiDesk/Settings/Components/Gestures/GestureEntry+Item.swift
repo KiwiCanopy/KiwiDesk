@@ -20,16 +20,12 @@ extension GestureEntry where Picture == GestureItemPicture {
         _ item: GestureItem,
         settings: TilingSettings,
         gestures: ScrollGestureBase,
-        help: String? = nil,
-        helpSubject: String? = nil,
         @ViewBuilder control: @escaping () -> Control
     ) {
         self.init(
             item.sentence(settings),
             pace: item.pace,
             off: item.isOff(gestures),
-            help: help,
-            helpSubject: helpSubject,
             picture: {
                 GestureItemPicture(item: item, t: $0, gestures: gestures)
             },

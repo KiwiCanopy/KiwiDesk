@@ -1,6 +1,9 @@
 import Foundation
 import Testing
 
+@testable import KiwiDesk
+@testable import KiwiDeskCore
+
 /// A Shortcuts row that holds a setting lays out through the one
 /// `ShortcutSettingRow` (#2670), and every shortcut row draws the
 /// shortcuts panel's glyph through its one resolver. The recorder
@@ -12,7 +15,19 @@ struct ShortcutSettingRowSeamTests {
 
     /// File basename → why it lays out a recorder footprint itself.
     private static let allowed: [String: String] = [
-        "ShortcutSettingRow.swift": "the one shape"
+        "ShortcutSettingRow.swift": "the one shape",
+        "GestureDirectionRows.swift":
+            "a split gesture row's sub-row echoes the row's keys in "
+            + "the recorder column, read-only (#3281)",
+        "GestureAxisRow.swift":
+            "a swipe row's axis line holds the recorder column "
+            + "empty, so its picker lines up with the direction "
+            + "rows' (#1873)",
+    ]
+
+    /// Both recorders' footprints: a key row's and a gesture row's.
+    private static let footprints = [
+        "KeyRecorderField.footprint", "GestureChordRecorder.footprint",
     ]
 
     /// File basename → the setting rows it builds through the one
@@ -94,11 +109,44 @@ struct ShortcutSettingRowSeamTests {
         var found: Set<String> = []
         for file in files {
             let source = try SourceScan.strippedSource(at: file)
-            if source.contains("KeyRecorderField.footprint") {
+            if Self.footprints.contains(where: source.contains) {
                 found.insert(file.lastPathComponent)
             }
         }
         #expect(found == Set(Self.allowed.keys))
+    }
+
+    /// The column is measured over `scrollFields`, so a scroll row
+    /// that mounts a profile button has to be one of them.
+    @Test("every scroll row with a profile button is measured")
+    @MainActor func scrollRowsAreMeasured() throws {
+        let files = try SourceScan.censusSources(
+            under: Self.root.appendingPathComponent(
+                "Sources/KiwiDesk/Settings/Components/Gestures"
+            )
+        )
+        var named: Set<ScrollGestureField> = []
+        var mounts = 0
+        for file in files {
+            let source = try SourceScan.strippedSource(at: file)
+            guard source.contains("family: .scroll,") else { continue }
+            mounts += source.occurrences(of: "family: .scroll,")
+            named.formUnion(
+                ScrollGestureField.allCases.filter {
+                    source.contains(".\($0),")
+                        || source.contains(".\($0)\n")
+                        || source.contains(".\($0) ")
+                }
+            )
+        }
+        #expect(mounts == 2)
+        #expect(
+            named
+                == Set(
+                    GestureListCard.scrollFields(on: .mouse)
+                        + GestureListCard.scrollFields(on: .trackpad)
+                )
+        )
     }
 
     /// A strip inside a setting row's footprint hugs its labels at

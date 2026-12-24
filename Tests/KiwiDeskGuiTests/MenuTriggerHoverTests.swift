@@ -138,12 +138,28 @@ struct MenuTriggerHoverTests {
                 seen += 1
                 let rest = controlChain(in: source, from: hit.upperBound)
                 #expect(
-                    rest.contains(".menuTriggerHover()"),
+                    rest.contains(".menuTriggerHover()")
+                        || rest.contains(".modifier(ReachHover("),
                     Comment(rawValue: "\(name): no trigger lift")
                 )
             }
         }
         #expect(seen > 4)
+        // The one trigger that also draws as an icon (#4152): its
+        // words still take the text tier.
+        let reach = try SourceScan.strippedSource(
+            at: SourceScan.repoRoot(from: #filePath)
+                .appendingPathComponent(
+                    "Sources/KiwiDesk/Settings/Components/AppRules/"
+                        + "RuleReachControl.swift"
+                )
+        ).filter { !$0.isWhitespace }
+        #expect(
+            reach.contains(
+                "ifcompact{content.iconHoverChip()}"
+                    + "else{content.menuTriggerHover()}"
+            )
+        )
     }
 
     /// The text tier rests at nothing and lifts on a chip token,

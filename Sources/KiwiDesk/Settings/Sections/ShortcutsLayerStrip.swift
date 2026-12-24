@@ -29,6 +29,44 @@ struct ShortcutsLayerStrip: View {
     }
 }
 
+/// What a page editing the picked layer owes its recorders: a pick
+/// that still exists, the Hyper remap healed before one starts
+/// (#3550), the hotkeys held while one records (#213), and none left
+/// armed over another layer or target.
+private struct PickedLayerEditing: ViewModifier {
+    @ObservedObject var model: SettingsModel
+    let coordinator: RecorderCoordinator
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                model.dropMissingShortcutsLayer()
+                model.core.recheckHyperKey()
+                coordinator.holdHotkeys(of: model)
+            }
+            .onChange(of: model.config.layers.map(\.name)) { _, _ in
+                model.dropMissingShortcutsLayer()
+            }
+            .onChange(of: model.target) { _, _ in
+                model.dropMissingShortcutsLayer()
+                coordinator.invalidate()
+            }
+            .onChange(of: model.nav.shortcutsLayerSelection) { _, _ in
+                coordinator.invalidate()
+            }
+    }
+}
+
+extension View {
+    /// Every page under a `ShortcutsLayerStrip` takes this one.
+    func editsPickedLayer(
+        of model: SettingsModel,
+        with coordinator: RecorderCoordinator
+    ) -> some View {
+        modifier(PickedLayerEditing(model: model, coordinator: coordinator))
+    }
+}
+
 extension SettingsModel {
     /// Falls back to the default layer if the remembered selection
     /// no longer exists (e.g. after a reload). Nil rather than the

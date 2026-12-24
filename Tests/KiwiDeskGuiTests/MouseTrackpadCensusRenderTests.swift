@@ -4,9 +4,10 @@ import Testing
 
 @testable import KiwiDesk
 
-/// The Mouse & Trackpad page renders from the census (#4152 ▸ lane
-/// 5a): every key placed there is in exactly the order list of its
-/// container and tier.
+/// Mouse & Trackpad's order lists are the census (#4152 ▸ lane 5a):
+/// every key placed there is in exactly the list of its container and
+/// tier. Only the Trackpad card's foot walks its list; the rest are
+/// drawn by hand, so their lists hold membership alone.
 @Suite("Mouse & Trackpad render ↔ census parity")
 struct MouseTrackpadCensusRenderTests {
     private static let lists:

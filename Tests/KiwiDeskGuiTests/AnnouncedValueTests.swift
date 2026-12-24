@@ -85,7 +85,7 @@ import Testing
         // #2614: a recorder's Sides menu, named for its row.
         "KeyRecorderField+Sides.swift": 1,
         // #3281: Natural scrolling's pop-up, named for its card, and
-        // the gesture pop-up's text-only face, named "Gesture".
+        // the gesture pop-up's own face, named "Gesture".
         "GestureListCard+Natural.swift": 1,
         "GestureListRow+Gesture.swift": 1,
         // #3644: a Space chip's Screen pull-down in the New Screen

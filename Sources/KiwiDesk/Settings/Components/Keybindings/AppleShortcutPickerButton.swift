@@ -33,7 +33,6 @@ struct AppleShortcutPickerButton: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
-            .fixedSize(horizontal: true, vertical: false)
         }
         .settingsPopUpTrigger()
         .accessibilityValue(selection ?? Self.placeholder)

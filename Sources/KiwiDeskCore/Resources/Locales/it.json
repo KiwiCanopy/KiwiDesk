@@ -2822,7 +2822,7 @@
   "shortcuts.gestures.remove": "Rimuovi gesto",
   "shortcuts.gestures.row_name": "%1$@ con %2$@",
   "shortcuts.gestures.rows": "Gesti",
-  "shortcuts.gestures.scroll.hold": "Premi tasti…",
+  "shortcuts.gestures.scroll.hold": "Tieni giù…",
   "shortcuts.gestures.scroll.long_swipes": "Gli scorrimenti lunghi a due dita spostano il focus più lontano",
   "shortcuts.gestures.scroll.long_swipes_off": "Funziona quando uno scorrimento a due dita è impostato su «%1$@» o «%2$@».",
   "shortcuts.gestures.scroll.mouse": "Mouse",

@@ -33,6 +33,14 @@ extension GestureListCard {
         )
     }
 
+    /// The scroll settings `device`'s card draws with a profile
+    /// button of their own, Natural scrolling first.
+    static func scrollFields(
+        on device: GestureInput.Device
+    ) -> [ScrollGestureField] {
+        device == .mouse ? [.naturalMouse] : [.naturalTrackpad, .longSwipes]
+    }
+
     /// The profile button's column: wider while a row wears its ⚠.
     private static func reachWidth(
         _ keys: [GestureKey],
@@ -40,12 +48,9 @@ extension GestureListCard {
         in model: SettingsModel
     ) -> CGFloat {
         guard model.offersReachColumn else { return 0 }
-        let fields: [ScrollGestureField] =
-            device == .mouse
-            ? [.naturalMouse] : [.naturalTrackpad, .longSwipes]
         let readings =
             keys.map { model.gestureReach(model.gestureReachKey($0)) }
-            + fields.map { model.scrollReach($0.rawValue) }
+            + scrollFields(on: device).map { model.scrollReach($0.rawValue) }
         let warned = readings.contains {
             $0.flatMap(RuleReachWords.differing) != nil
         }
