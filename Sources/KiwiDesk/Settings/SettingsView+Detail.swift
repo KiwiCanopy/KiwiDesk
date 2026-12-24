@@ -46,8 +46,10 @@ extension SettingsView {
                 CustomLuaBanner(savingAdopts: !model.sidecarExists)
                     .padding(.horizontal, 12)
                     .padding(.top, 10)
+                    .arrivalStep(0)
                 Divider()
                     .padding(.top, 10)
+                    .arrivalStep(0)
             }
             // Once, at the head of whatever page shows (#4152).
             if firstRunVisible {
@@ -59,6 +61,7 @@ extension SettingsView {
                 .frame(maxWidth: SettingsTheme.contentMaxWidth)
                 .frame(maxWidth: .infinity)
                 .padding(.top, 12)
+                .arrivalStep(0)
             }
             // Single reader across all sections (#277).
             ScrollViewReader { proxy in

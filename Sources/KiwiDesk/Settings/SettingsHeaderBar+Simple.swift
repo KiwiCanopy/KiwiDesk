@@ -16,6 +16,10 @@ extension SettingsHeaderBar {
     static let buttonAir: CGFloat = 21
     /// The bar's top padding, the switch's too.
     static let topInset: CGFloat = 16
+    /// Both roots' blocks at rest, a title over a one-line summary,
+    /// so the page under them keeps its place across a switch
+    /// (#4152 ▸ Ruling 7).
+    static let minHeight: CGFloat = 78
 
     var simpleTitleRow: some View {
         HStack(alignment: .top, spacing: 12) {

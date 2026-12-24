@@ -151,6 +151,8 @@ struct ReduceMotionGateTests {
         )
         guard !args.isEmpty else { return false }
         if args.contains("reduceMotion") { return true }
+        // A literal nil refuses the ambient animation: no motion.
+        if args == "nil" { return true }
         // A bare identifier: resolve it to its declaration and
         // require the gate there.
         let identifier = args.trimmingCharacters(

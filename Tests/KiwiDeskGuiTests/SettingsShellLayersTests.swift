@@ -62,9 +62,12 @@ struct SettingsShellLayersTests {
         #expect(
             try squashed("SettingsView.swift").contains(
                 "ifmodel.showsSimple{"
-                    + "SettingsHeaderBar(model:model,root:.simple)}else{"
+                    + "SettingsHeaderBar(model:model,root:.simple)"
+                    + ".arrivalStep(0)"
+                    + ".shellRoot(.simple)}else{"
                     + "SettingsHeaderBar(model:model,root:.advanced)"
-                    + ".padding(.leading,span)}"
+                    + ".arrivalStep(0).padding(.leading,span)"
+                    + ".shellRoot(.advanced)}"
             )
         )
     }
@@ -97,8 +100,9 @@ struct SettingsShellLayersTests {
     func sidebarCoversTheHeaderGround() throws {
         #expect(
             try squashed("SettingsView.swift").contains(
-                ".background(SettingsTheme.page).zIndex(1)"
-                    + ".transition(sidebarTransition)"
+                ".background{SettingsTheme.page.padding(.leading,"
+                    + "-SettingsShellWidth.sidebarInset)}.zIndex(1)"
+                    + ".transition(ShellSidebarTransition(span:span))"
             )
         )
     }

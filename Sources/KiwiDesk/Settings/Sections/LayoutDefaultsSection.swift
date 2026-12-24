@@ -17,7 +17,7 @@ struct LayoutDefaultsSection: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            SettingsPageColumn {
                 minSizeSection
                 MaximizeCard(model: model)
                 LayoutStrip(model: model, selection: selected)
@@ -26,10 +26,8 @@ struct LayoutDefaultsSection: View {
                     mode: selected.wrappedValue
                 )
             }
-            .padding(.horizontal, SettingsMetrics.paneInset)
             .frame(maxWidth: scrollerBound ?? .infinity, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .settingsPageBottom()
         }
         // One width whether a pick's card scrolls or fits, so the
         // strip and the rows hold still across picks (#3503).

@@ -63,9 +63,8 @@ struct SimpleMacChecklistTests {
         let screen = try squashed("Settings/SimpleScreen.swift")
         #expect(
             screen.contains(
-                "SimpleShortcutCards(model:model).modifier(converge(4,"
-                    + "geo.size))SimpleMacChecklist(model:model)"
-                    + ".modifier(converge(5,geo.size))"
+                "SimpleShortcutCards(model:model)"
+                    + "SimpleMacChecklist(model:model)"
                     + "HomeSupportStrip(model:model)"
             )
         )

@@ -77,10 +77,25 @@ here:
   The switch never moves and the chip
   never loses its name (`HomeSurfacingTests` needles the rungs;
   `HeaderProfileNameFitTests`).
+- **A page's scroll view holds one `SettingsPageColumn`.** It
+  carries the page's side room and the pill's, and numbers each
+  item it is handed as one step of the root's arrival (#4152 ▸
+  Ruling 7). Pass the items as direct children: a stack wrapped
+  round them arrives as one block. What is fixed above the scroll
+  view takes `.arrivalStep(0)`, with the title block; review
+  catches one without it, drawn at once over the root still
+  leaving. A step never holds another, so a page moving onto the
+  column drops a step it took whole. Scope an arrival's animation
+  to what it moves (`.animation(_:body:)`): over the whole item it
+  reaches a picker's first layout. Inside that scope move with
+  `rootLift`, since a bare `.offset` jumps there, and fade with
+  `rootFade`, since a bare `.opacity` fades each layer on its own.
+  Simple alone takes the bare `ArrivalColumn`, for its own side
+  room.
 - **The save pill is one floating `SettingsFooter`, at every
   width.** It overlays the page and reserves no layout space;
-  every page ends with the pill's room through
-  `SettingsPageBottom`, so its last row scrolls clear of the pill.
+  a page's `SettingsPageColumn` ends with the pill's room, so its
+  last row scrolls clear of the pill.
   A second, docked container is the 17a form #4152 retired, and
   two views describing one draft are two places for them to
   disagree (`HomeSurfacingTests` needles the overlay and the

@@ -5,7 +5,8 @@ import SwiftUI
 /// Apps and Other apps, its own values for the Default
 /// cards, then — under "Every lens" — Never dimmed, which writes at
 /// once. Everything above that heading waits for the page's Save.
-/// Greyed where `init.lua` owns the config.
+/// Greyed where `init.lua` owns the config. One step of the root's
+/// arrival until #4152's KiwiVision lane splits it.
 struct KiwiVisionLensPage: View {
     @ObservedObject var model: SettingsModel
     let lens: VisionLens

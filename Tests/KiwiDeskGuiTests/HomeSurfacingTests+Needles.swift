@@ -17,12 +17,12 @@ extension HomeSurfacingTests {
                 + "rail:rail)",
             // Every root keeps the banners above its page, the Lua
             // editor's arm too (#4152 ▸ Ruling 7).
-            "}else{VStack(spacing:0){bannersdetailPane}",
+            "}else{VStack(spacing:0){banners.arrivalStep(0)detailPane}",
             "VStack(spacing:0){bannersLuaEditorTab(model:model)}",
             // Simple is one column: each Space card is its own
             // preview (#2777).
-            "ifmodel.showsSimple{VStack(spacing:0){banners"
-                + "SimpleScreen(model:model)}",
+            "ifmodel.showsSimple{VStack(spacing:0){"
+                + "banners.arrivalStep(0)SimpleScreen(model:model)}",
             // About is a sheet the shell hosts, opened through the
             // action the shell hands Home (#1536).
             ".sheet(item:$aboutRequest)",
@@ -61,13 +61,15 @@ extension HomeSurfacingTests {
         ],
         "Settings/SettingsView+Chrome.swift": [
             // A moving page passes under the header (#4152).
-            "SettingsShellHeader(model:model,blocks:blocks).zIndex(1)",
+            "SettingsShellHeader(model:model,branch:shellBranch,"
+                + "blocks:blocks).zIndex(1)",
             // The save pill FLOATS over the page at every width
             // (#678, owner 2026-08-09; #4152): an overlay, so it
             // reserves no layout space, and the only save surface.
             ".overlay(alignment:.bottom){SettingsFooter(model:model)"
                 + ".padding(.bottom,SettingsMetrics.savePillLift)"
-                + ".padding(.leading,inset)}",
+                + ".padding(.leading,inset).animation("
+                + "reduceMotion?nil:pillShift,value:shellBranch)}",
         ],
         "Settings/SettingsView+Detail.swift": [
             // One page column, no preview column beside it
@@ -272,7 +274,7 @@ extension HomeSurfacingTests {
                 + "editingStoredProfile)guardlanding!=destination"
                 + "else{return}",
         ],
-        "Settings/SettingsModel+Converge.swift": [
+        "Settings/SettingsModel+Navigate.swift": [
             // Every page opens through one door, which refuses a
             // page the target hides (#18).
             "guarddestination.isReachable(editingStoredProfile:"
