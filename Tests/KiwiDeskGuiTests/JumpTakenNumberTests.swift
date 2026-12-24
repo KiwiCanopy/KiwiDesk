@@ -82,6 +82,9 @@ struct JumpTakenNumberTests {
                 onHover: { _ in },
                 onHoverEnd: { _ in }
             )
+            // The digits reach the selected line alone.
+            let other: ViewPickList.Line = line == .layout ? .profile : .layout
+            #expect(![0, 1].contains { side.showsNumber(other, $0) })
             return [0, 1].map { side.showsNumber(line, $0) }
         }
         for line in [ViewPickList.Line.layout, .profile] {
