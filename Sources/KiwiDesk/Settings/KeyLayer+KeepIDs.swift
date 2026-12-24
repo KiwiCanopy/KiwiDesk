@@ -1,7 +1,7 @@
 import Foundation
 import KiwiDeskCore
 
-extension [KeyLayer] {
+extension Array where Element == KeyLayer {
     /// Gives each binding the id of its equal in `drafted`, its steps'
     /// ids with it, so a reload keeps the row being edited (#4152).
     /// Ids are the draft's own: decoding mints new ones, and equality

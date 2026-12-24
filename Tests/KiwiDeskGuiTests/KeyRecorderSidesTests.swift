@@ -35,12 +35,17 @@ struct KeyRecorderSidesTests {
     @Test("the slot sits before the well, gated on sides and rest")
     func slotWiring() throws {
         let field = try Self.source("KeyRecorderField.swift")
-        let badge = try #require(field.range(of: "conflictBadge\n"))
-        let slot = try #require(field.range(of: "sidesSlot\n"))
+        let marks = try #require(field.range(of: "leadingMarks }\n"))
         let well = try #require(field.range(of: "recordButton\n"))
-        #expect(badge.upperBound <= slot.lowerBound)
-        #expect(slot.upperBound <= well.lowerBound)
+        #expect(marks.upperBound <= well.lowerBound)
         let sides = try Self.source("KeyRecorderField+Sides.swift")
+        let held = try #require(
+            sides.range(of: "} else {\n            conflictBadge\n")
+        )
+        #expect(
+            sides[held.upperBound...].trimmingCharacters(in: .whitespaces)
+                .hasPrefix("sidesSlot\n")
+        )
         #expect(sides.contains("if let sides = recorderSides {"))
         #expect(sides.contains("recording: recording,"))
         #expect(sides.contains("hyperKey: sides.hyperKey"))

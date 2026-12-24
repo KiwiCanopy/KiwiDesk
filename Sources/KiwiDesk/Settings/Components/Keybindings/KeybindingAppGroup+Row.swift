@@ -9,11 +9,7 @@ extension ApplicationsGroup {
         _ binding: Binding<KeyBinding>
     ) -> some View {
         ShortcutKeyRow {
-            VStack(alignment: .leading, spacing: 4) {
-                identity(binding.wrappedValue).shortcutLineTitle()
-                actionMenu(binding)
-                    .padding(.leading, SettingsMetrics.appRuleIdentityInset)
-            }
+            identity(binding.wrappedValue).shortcutLineTitle()
             Spacer()
             if drawsReach {
                 KeyReachColumn(
@@ -65,6 +61,11 @@ extension ApplicationsGroup {
                 layer: layerName,
                 binding: binding.wrappedValue
             ) { remove(binding.wrappedValue.id) }
+        } under: {
+            // Under the name, across the row: beside it, the longest
+            // action fits no language's narrow window (#4152).
+            actionMenu(binding)
+                .padding(.leading, SettingsMetrics.appRuleIdentityInset)
         }
         .id(binding.wrappedValue.id.uuidString)
     }

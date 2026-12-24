@@ -88,6 +88,8 @@ struct LayerRowWriterCensusTests {
                 "key reach: an action's rows become exactly the"
                     + " draft's, after removing every row of that action"
             ),
+        "KiwiDesk/Settings/KeyLayer+KeepIDs.swift":
+            (1, "a reload's own row under its old id, equal in content"),
         "KiwiDesk/Settings/Sections/ShortcutsSection.swift":
             (1, "layer editor: writes back the rows it was handed"),
         "KiwiDesk/Settings/Components/Simple/SimpleShortcutCards.swift":

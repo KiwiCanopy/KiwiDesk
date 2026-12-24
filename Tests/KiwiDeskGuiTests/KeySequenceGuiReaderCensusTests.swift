@@ -59,6 +59,8 @@ struct KeySequenceGuiReaderCensusTests {
             (1, "KiwiHub's chord by Lua: a leader never matches"),
         "Settings/Components/Simple/SimpleShortcutCards.swift":
             (2, "the apps card's rows: a sequence rides whole"),
+        "Settings/KeyLayer+KeepIDs.swift":
+            (4, "ids across a reload: a leader keeps its steps' too"),
         "Settings/Sections/ShortcutsSection.swift":
             (2, "the page's editable rows: a sequence rides whole"),
         "Settings/SettingsModel+AppWide.swift":
