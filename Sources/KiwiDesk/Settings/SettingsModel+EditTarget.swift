@@ -91,6 +91,8 @@ extension SettingsModel {
     }
 
     private func apply(_ state: TargetState) {
+        var state = state
+        state.config.layers.keepIDs(of: config.layers)
         if isDirty {
             HomeFirstRunState.retire(preferences)
         }

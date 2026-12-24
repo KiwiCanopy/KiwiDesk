@@ -115,7 +115,7 @@ struct ShortcutsFilterDrawnTests {
         }
     }
 
-    /// A reload decodes every binding under a new id.
+    /// A reload that keeps no id, as one onto another profile can.
     @Test("a reload under a filter brings in no row")
     func reloadIsNoAddition() {
         LocalizationManager.shared.select("en")

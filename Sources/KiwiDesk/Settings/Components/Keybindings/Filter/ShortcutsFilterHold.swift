@@ -3,10 +3,10 @@ import KiwiDeskCore
 /// The rows the filter holds on the page. Matches are worked out
 /// afresh when the text, the layer or the part changes; after that a
 /// row may join and never leaves, so one being recorded, cleared or
-/// added stays under the hand working on it (#4152). A reload gives
-/// every binding a new id, so those are worked out afresh. Not observed:
-/// the section's own body reads and advances it, and asking twice
-/// answers the same.
+/// added stays under the hand working on it (#4152). A reload that
+/// mints every binding a new id brings in no row. Not observed: the
+/// section's own body reads and advances it, and asking twice answers
+/// the same.
 @MainActor
 final class ShortcutsFilterHold {
     private struct Asked: Equatable {
