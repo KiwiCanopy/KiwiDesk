@@ -141,6 +141,7 @@ struct KeyboardActionParityTests {
             ".contextMenu { menu() }",
             ".accessibilityActions { menu() }",
             ".focusedValue(\\.rowActionFocus, catcher)",
+            ".background(RowFocusReader(catcher: catcher))",
             "charactersIgnoringModifiers == \".\"",
             "== .control",
             "addLocalMonitorForEvents(",
