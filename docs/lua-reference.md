@@ -5087,6 +5087,25 @@ It is also hidden while an App Bar on that screen is set to
 space_bar.set_show_front_app(false)
 ```
 
+:::unreleased
+
+### space_bar.set_show_lineup
+
+**Expects:** boolean (default `true`).
+
+**Does:** shows the current lineup in a cell beside the Spaces, on
+every bar: its icon, else its name shortened as a Space's is. The
+cell is there only while a lineup for the connected screens, or a
+temporary one, exists. Click it to pick another lineup.
+
+**Example:**
+
+```lua
+space_bar.set_show_lineup(false)
+```
+
+:::
+
 ### space_bar.set_front_app_title_cap
 
 **Expects:** a character count, 8–80 (default `10`). Values

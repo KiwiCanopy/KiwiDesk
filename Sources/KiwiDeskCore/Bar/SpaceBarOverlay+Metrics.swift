@@ -24,7 +24,8 @@ extension SpaceBarOverlay {
         _ items: [Item],
         depth: CGFloat,
         look: SpaceBarLook,
-        frontFollows: Bool
+        frontFollows: Bool,
+        lineup: SpaceBarLineup? = nil
     ) -> [CGFloat] {
         let gap = look.itemGap
         let leadsWithLayer = leadsWithLayer(items)
@@ -51,7 +52,8 @@ extension SpaceBarOverlay {
                     index: index,
                     depth: depth,
                     look: look,
-                    frontFollows: frontFollows
+                    frontFollows: frontFollows,
+                    lineup: lineup
                 )
             )
             return index == 0 && leadsWithLayer
@@ -67,14 +69,16 @@ extension SpaceBarOverlay {
         index: Int,
         depth: CGFloat,
         look: SpaceBarLook,
-        frontFollows: Bool
+        frontFollows: Bool,
+        lineup: SpaceBarLineup? = nil
     ) -> ItemEnds {
         let item = items[index]
         let horizontal = look.edge.isHorizontal
         let place = runPlace(
             index: index,
             count: items.count,
-            frontFollows: frontFollows
+            frontFollows: frontFollows,
+            lineup: lineup
         )
         let badged = SpaceBarItemView.badgesIdentifier(
             collapsed: item.collapse?.drawsDisc ?? false,
@@ -109,9 +113,13 @@ extension SpaceBarOverlay {
     nonisolated static func runPlace(
         index: Int,
         count: Int,
-        frontFollows: Bool
+        frontFollows: Bool,
+        lineup: SpaceBarLineup? = nil
     ) -> (first: Bool, last: Bool) {
-        (index == 0, index == count - 1 && !frontFollows)
+        (
+            index == 0 && lineup?.atEnd != false,
+            index == count - 1 && !frontFollows && lineup?.atEnd != true
+        )
     }
 
     /// The Space run's natural length along the shelf — the
@@ -123,6 +131,7 @@ extension SpaceBarOverlay {
     /// shares the shelf, the one case a need is read.
     static func naturalLength(
         items: [Item],
+        lineup: SpaceBarLineup? = nil,
         depth: CGFloat,
         look: SpaceBarLook
     ) -> CGFloat {
@@ -131,10 +140,12 @@ extension SpaceBarOverlay {
             items,
             depth: depth,
             look: look,
-            frontFollows: false
+            frontFollows: false,
+            lineup: lineup
         )
         return runTotal(lengths: lengths, gap: gap, frontExtent: 0)
             + endPads(gap: gap)
+            + SpaceBarLineup.extent(lineup, depth: depth, gap: gap)
     }
 
     /// The pads a fitting run leaves beside it — `pad` at the end
@@ -162,9 +173,10 @@ extension SpaceBarOverlay {
 
     /// The active Space item's length — what the shelf's hard
     /// floor keeps in view (#1517); the longest item where none is
-    /// active.
+    /// active — and the lineup cell, which never scrolls (#4230).
     static func activeExtent(
         items: [Item],
+        lineup: SpaceBarLineup? = nil,
         depth: CGFloat,
         look: SpaceBarLook
     ) -> CGFloat {
@@ -172,12 +184,18 @@ extension SpaceBarOverlay {
             items,
             depth: depth,
             look: look,
-            frontFollows: false
+            frontFollows: false,
+            lineup: lineup
+        )
+        let cell = SpaceBarLineup.extent(
+            lineup,
+            depth: depth,
+            gap: look.itemGap
         )
         if let index = items.firstIndex(where: \.active) {
-            return lengths[index]
+            return cell + lengths[index]
         }
-        return lengths.max() ?? 0
+        return cell + (lengths.max() ?? 0)
     }
 
     /// Calculates item frames and front segment start coordinate,
@@ -229,6 +247,20 @@ extension SpaceBarOverlay {
             cursor += length + gap
         }
         return RunMetrics(itemFrames: frames, frontStart: cursor)
+    }
+
+    /// Content run start for given alignment (#293 QA, #385).
+    nonisolated static func contentStart(
+        total: CGFloat,
+        axis: CGFloat,
+        alignment: KiwiShelf.Alignment,
+        pad: CGFloat
+    ) -> CGFloat {
+        switch alignment {
+        case .start: return pad
+        case .center: return max((axis - total) / 2, pad)
+        case .end: return max(axis - total - pad, pad)
+        }
     }
 
     /// Full run length along axis including gaps and front segment
@@ -288,6 +320,7 @@ extension SpaceBarOverlay {
         at local: CGPoint,
         strip: CGRect,
         fades: ShelfOverflow.Fades,
+        leadingAxis: CGFloat = 0,
         trailingAxis: CGFloat,
         horizontal: Bool
     ) -> ScrollDirection? {
@@ -295,9 +328,11 @@ extension SpaceBarOverlay {
         let crossPos = horizontal ? local.y : local.x
         let crossLen = horizontal ? strip.height : strip.width
         guard crossPos >= 0, crossPos <= crossLen,
-            axisPos >= 0, axisPos <= trailingAxis
+            axisPos >= leadingAxis, axisPos <= trailingAxis
         else { return nil }
-        if fades.leading > 0, axisPos < fades.leading { return .back }
+        if fades.leading > 0, axisPos < leadingAxis + fades.leading {
+            return .back
+        }
         if fades.trailing > 0, axisPos > trailingAxis - fades.trailing {
             return .forward
         }

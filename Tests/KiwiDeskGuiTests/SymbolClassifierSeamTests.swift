@@ -46,6 +46,8 @@ struct SymbolClassifierSeamTests {
             "builds the peek's more-line chevron from a fixed name",
         "Sources/KiwiDeskCore/Bar/BarPeekBody+Parts.swift":
             "builds the peek's focus check from a fixed name",
+        "Sources/KiwiDeskCore/Bar/SpaceBarLineupView.swift":
+            "builds the lineup's glyph through the door",
         "Sources/KiwiDeskCore/Bar/SpaceBarItemView+Marker.swift":
             "builds the Space marker's image from a fixed name",
         "Sources/KiwiDeskCore/Borders/StickyMarkOverlay+Glyphs.swift":

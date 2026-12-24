@@ -197,6 +197,7 @@ struct ShelfFloorWiringTests {
             settings: settings,
             mode: app.space.mode,
             spaceItems: spaces,
+            lineup: nil,
             app: app,
             pocket: false,
             hover: [],

@@ -66,7 +66,7 @@ struct SpaceBarCommandParityTests {
         .inactiveContent(.count), .itemLabel(.layout),
         .activeIndicator(.edgeMark),
         .activeDimFactor(0.7),
-        .showFrontApp(true), .hideEmpty(true),
+        .showFrontApp(true), .showLineup(false), .hideEmpty(true),
         .groupAdjacentWindows(false),
         .stickyBadge(false),
         .springDelay(1000),
@@ -148,7 +148,7 @@ struct SpaceBarCommandParityTests {
         for key: SpaceBarStyle.CodingKeys
     ) -> [JSONValue] {
         switch key {
-        case .reserve, .showFrontApp, .hideEmpty,
+        case .reserve, .showFrontApp, .showLineup, .hideEmpty,
             .stickyBadge, .groupAdjacentWindows:
             return [.bool(true)]
         case .activeIndicator: return [.string("edge_mark")]

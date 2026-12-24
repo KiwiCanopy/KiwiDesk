@@ -18,12 +18,17 @@ enum BarPeekSource: Equatable {
     /// The pocket plate (#2678): the windows inside, in put-in
     /// order, then the apps' own pocket windows (#2923).
     case pocket([WindowID])
+    /// The Space Bar's lineup cell (#4230): the lineup's name, nil
+    /// where none shows. No window event renames one, and a change
+    /// redraws the cell, so the name cannot go stale here.
+    case lineup(String?)
 
     var windows: [WindowID] {
         switch self {
         case .glyph(let ids), .overflow(let ids), .appItem(let ids),
             .space(let ids), .run(let ids), .pocket(let ids):
             ids
+        case .lineup: []
         }
     }
 
@@ -47,6 +52,7 @@ enum BarPeekSource: Equatable {
         switch self {
         case .overflow, .space, .run, .pocket: true
         case .glyph, .appItem: windows.count > 1
+        case .lineup: false
         }
     }
 
@@ -69,7 +75,7 @@ enum BarPeekSource: Equatable {
         case .run: .fromPill
         case .overflow, .pocket: .outOfItem
         case .glyph, .appItem: isList ? .outOfItem : nil
-        case .space: nil
+        case .space, .lineup: nil
         }
     }
 
@@ -85,7 +91,7 @@ enum BarPeekSource: Equatable {
         switch self {
         case .appItem: return .none
         case .glyph: return .name
-        case .overflow, .space, .run, .pocket: return .full
+        case .overflow, .space, .run, .pocket, .lineup: return .full
         }
     }
 
@@ -145,6 +151,9 @@ struct BarPeekContent: Equatable {
     let checks: Bool
     /// What an empty Pocket's click holds in place of rows (#2941).
     private(set) var empty: Empty?
+    /// Whether the peek itself speaks: the empty Pocket's, which no
+    /// menu twins. The lineup cell speaks for its own (#4230).
+    private(set) var speaks = false
 
     /// The windows shown, top to bottom: the rows' order.
     var order: [WindowID] { groups.flatMap { $0.rows.map(\.window) } }
@@ -158,10 +167,12 @@ struct BarPeekContent: Equatable {
         self.checks = checks
     }
 
-    /// An empty Pocket's peek (#2941): no rows, the empty state alone.
-    init(empty: Empty) {
+    /// Text and no window row: an empty Pocket's (#2941), or the
+    /// lineup's name, which `speaks` leaves to its cell (#4230).
+    init(empty: Empty, speaks: Bool = true) {
         self.init(groups: [], header: .full, checks: false)
         self.empty = empty
+        self.speaks = speaks
     }
 
     /// Whether the peek has anything to show.

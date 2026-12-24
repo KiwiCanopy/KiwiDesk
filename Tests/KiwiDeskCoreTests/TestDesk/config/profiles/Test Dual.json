@@ -273,6 +273,7 @@
       "item_label" : "identifier",
       "reserve" : true,
       "show_front_app" : false,
+      "show_lineup" : true,
       "spring_delay" : 1500,
       "sticky_badge" : true,
       "visibility" : "always"

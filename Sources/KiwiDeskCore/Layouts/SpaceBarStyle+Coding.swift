@@ -20,6 +20,7 @@ extension SpaceBarStyle {
         case activeIndicator = "active_indicator"
         case activeDimFactor = "active_dim_factor"
         case showFrontApp = "show_front_app"
+        case showLineup = "show_lineup"
         case hideEmpty = "hide_empty"
         case stickyBadge = "sticky_badge"
         case springDelay = "spring_delay"
@@ -105,6 +106,11 @@ extension SpaceBarStyle {
                 Bool.self,
                 forKey: .showFrontApp
             ) ?? defaults.showFrontApp
+        showLineup =
+            try container.decodeIfPresent(
+                Bool.self,
+                forKey: .showLineup
+            ) ?? defaults.showLineup
         hideEmpty =
             try container.decodeIfPresent(
                 Bool.self,

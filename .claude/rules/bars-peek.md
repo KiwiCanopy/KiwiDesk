@@ -14,6 +14,7 @@ paths:
   - "Sources/KiwiDeskCore/Borders/PocketPlateOverlay.swift"
   - "Sources/KiwiDeskCore/Layouts/KiwiShelf+PeekInk.swift"
   - "Sources/KiwiDeskCore/Layouts/OverflowMark.swift"
+  - "Sources/KiwiDeskCore/Bar/SpaceBarLineup*.swift"
 ---
 
 # The hover peek
@@ -38,7 +39,10 @@ and its index.
   asks only where it hides text — Core's cut verdict
   (`barItemTitle`, the one branch the item text also takes) or a
   label it did not draw in full (#1514). An overflow mark (#2235)
-  feeds the same peek through `BarPeekSource.run`. Every LIST
+  feeds the same peek through `BarPeekSource.run`. The lineup
+  cell (#4230) stands for no window: it hands its lineup's name
+  through `BarPeekSource.lineup`, a label whose content is the
+  text form `BarPeekContent.Empty`. Every LIST
   group wears its app's icon, a one-app list's too (#2571,
   `BarPeekContentTests` ▸ `oneAppKeepsItsIcon`,
   `OverflowMarkWiringTests` ▸ `coreAsksForIcons`). **What a

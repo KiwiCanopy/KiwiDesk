@@ -16,6 +16,7 @@ paths:
   - "Sources/KiwiDeskCore/Bar/IndicatorBarBadgeCell.swift"
   - "Sources/KiwiDeskCore/Layouts/KiwiShelf+Font.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Shelf.swift"
+  - "Sources/KiwiDeskCore/Bar/SpaceBarLineup*.swift"
 ---
 
 # Bar text and its baseline

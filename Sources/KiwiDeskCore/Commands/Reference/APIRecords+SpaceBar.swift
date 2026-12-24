@@ -69,6 +69,10 @@ extension APIReference {
                 + "frontmost window.",
             .boolean("enabled")
         ),
+        "set_show_lineup": APIRecord(
+            "Shows the current lineup in a cell beside the Spaces.",
+            .boolean("enabled")
+        ),
         "set_front_app_title_cap": APIRecord(
             "Sets how many characters of the front window's "
                 + "title the front-app segment shows.",
