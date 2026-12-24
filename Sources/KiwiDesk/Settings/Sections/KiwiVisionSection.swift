@@ -11,7 +11,7 @@ struct KiwiVisionSection: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            SettingsPageColumn {
                 KiwiVisionLensStrip(model: model)
                 if let lens = selectedLens {
                     KiwiVisionLensPage(model: model, lens: lens)
@@ -19,8 +19,6 @@ struct KiwiVisionSection: View {
                     defaultPage
                 }
             }
-            .padding(.horizontal, SettingsMetrics.paneInset)
-            .settingsPageBottom()
         }
     }
 

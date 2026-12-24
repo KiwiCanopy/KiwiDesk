@@ -42,7 +42,6 @@ private struct RowActions<MenuContent: View>: ViewModifier {
     let menu: () -> MenuContent
     @State private var catcher = RowChordCatcher.Token()
     @State private var chordMenuShown = false
-    @FocusedValue(\.rowActionFocus) private var current
 
     func body(content: Content) -> some View {
         content
@@ -50,6 +49,7 @@ private struct RowActions<MenuContent: View>: ViewModifier {
             .accessibilityActions { menu() }
             .focusedValue(\.rowActionFocus, catcher)
             .background(RowChordCatcher(token: catcher))
+            .background(RowFocusReader(catcher: catcher))
             .popover(
                 isPresented: $chordMenuShown,
                 attachmentAnchor: .rect(.bounds)
@@ -67,6 +67,18 @@ private struct RowActions<MenuContent: View>: ViewModifier {
                     shown.wrappedValue = true
                 }
             }
+    }
+}
+
+/// The one reader of `rowActionFocus`, drawing nothing. With the
+/// value read in the row's own body, floating Settings on Simple
+/// froze the app (#4256).
+private struct RowFocusReader: View {
+    let catcher: RowChordCatcher.Token
+    @FocusedValue(\.rowActionFocus) private var current
+
+    var body: some View {
+        Color.clear
             .onChange(of: current === catcher) { _, isFocused in
                 if isFocused {
                     RowChordMonitor.shared.noteFocused(

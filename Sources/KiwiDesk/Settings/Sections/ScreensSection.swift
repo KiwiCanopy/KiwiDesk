@@ -24,7 +24,7 @@ struct ScreensSection: View {
             hasOrphanedPins: !rows.orphans.isEmpty
         )
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            SettingsPageColumn(spacing: 16) {
                 Text(areaCaption)
                     .font(.callout)
                     .foregroundStyle(.secondary)
@@ -34,8 +34,6 @@ struct ScreensSection: View {
                 newScreensCard()
                 fingerprintsDrawer(rows: rows)
             }
-            .padding(.horizontal, SettingsMetrics.paneInset)
-            .settingsPageBottom()
         }
         // The splits as drawn, so a floor or renumber that draws a
         // screen whole also lets go of its area (#3647).

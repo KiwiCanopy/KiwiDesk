@@ -15,9 +15,13 @@ extension SettingsView {
         @ViewBuilder content: () -> some View
     ) -> some View {
         VStack(spacing: 0) {
-            SettingsShellHeader(model: model, blocks: blocks)
-                // A page that leaves or arrives passes under it.
-                .zIndex(1)
+            SettingsShellHeader(
+                model: model,
+                branch: shellBranch,
+                blocks: blocks
+            )
+            // A page that leaves or arrives passes under it.
+            .zIndex(1)
             // `ClickAwayResignsFocus` installs a window-scoped
             // mouse-down monitor (#93) committing an edited field
             // when a click lands outside it — a zero-size,
@@ -32,10 +36,25 @@ extension SettingsView {
                 SettingsFooter(model: model)
                     .padding(.bottom, SettingsMetrics.savePillLift)
                     .padding(.leading, inset)
+                    // With the sidebar, to its page's centre.
+                    .animation(
+                        reduceMotion ? nil : pillShift,
+                        value: shellBranch
+                    )
             }
+            // The switch's press animates what it changes; the page
+            // refuses it, as the title blocks do.
+            .animation(nil, value: shellBranch)
         }
         .background(SettingsTheme.page)
         .ignoresSafeArea(.container, edges: .top)
+    }
+
+    /// The save pill's shift as the sidebar comes or goes. It reads
+    /// no phase, so on a return mid-way it trails by the wait.
+    private var pillShift: Animation? {
+        guard model.rootArrival != .still else { return nil }
+        return ShellMotion.sidebar(leaves: model.showsSimple)
     }
 
     /// The banners above a page, each root's own copy, so they

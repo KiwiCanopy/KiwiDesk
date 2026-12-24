@@ -63,6 +63,9 @@ struct ShortcutsSection: View {
                 }
                 page(expander)
             }
+            // One block: the lazy list builds its parts as they
+            // scroll in, and those never move (#4152 ▸ Ruling 7).
+            .arrivalStep(0)
             // A container, so the pane's title names it rather
             // than renaming every chip beneath (#812).
             .accessibilityElement(children: .contain)

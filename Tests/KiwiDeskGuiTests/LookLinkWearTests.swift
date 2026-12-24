@@ -33,7 +33,7 @@ struct LookLinkWearTests {
     @Test("Advanced lands on the Looks page")
     func advancedLands() throws {
         let model = makeTestModel()
-        model.settingsRoot = .advanced
+        model.show(.advanced, arrival: .still)
         model.wearLinkedLook(try linked(model))
         #expect(
             model.nav.pendingReveal
@@ -44,7 +44,7 @@ struct LookLinkWearTests {
     @Test("Simple stays on Simple, its line led by the look")
     func simpleStays() throws {
         let model = makeTestModel()
-        model.settingsRoot = .simple
+        model.show(.simple, arrival: .still)
         model.wearLinkedLook(try linked(model))
         #expect(model.showsSimple)
         #expect(model.nav.pendingReveal == nil)

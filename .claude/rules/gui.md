@@ -125,6 +125,8 @@ call inside it unprovable (guard-prover, #989). The three sites
 that used it were normalized. A model has no environment to
 read, so it takes `reduceMotion` as a parameter from its caller
 (`setAutoStart`) and names it at the call.
+A literal `.animation(nil, value:)` passes: it refuses the
+ambient animation, so there is no motion to gate.
 
 **Outside the Settings window the gate reads KiwiDesk's Reduce
 Motion, never macOS's alone** (#3252): a view takes

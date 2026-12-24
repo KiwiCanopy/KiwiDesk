@@ -12,7 +12,7 @@ struct MacChecklistSection: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            SettingsPageColumn {
                 essentials
                 optionals
                 habits
@@ -21,8 +21,6 @@ struct MacChecklistSection: View {
                         SettingsCatalog.macChecklist.guideLink
                     )
             }
-            .padding(.horizontal, SettingsMetrics.paneInset)
-            .settingsPageBottom()
         }
     }
 

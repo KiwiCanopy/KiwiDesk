@@ -19,7 +19,7 @@ struct GeneralSection: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            SettingsPageColumn {
                 appliesImmediatelySection
                 advancedSection
                 // About, support and What's new, at the foot of the
@@ -27,8 +27,6 @@ struct GeneralSection: View {
                 HomeSupportStrip(model: model)
                     .padding(.top, 12)
             }
-            .padding(.horizontal, SettingsMetrics.paneInset)
-            .settingsPageBottom()
         }
     }
 
