@@ -48,7 +48,7 @@ struct SettingsRowShapeTests {
     /// shape this clause has just excused.
     private static let allowed: [String: String] = [
         "ColorField.swift":
-            "the colour grid's own axis, never the row axis"
+            "a colour row's own short axis, never the row axis"
     ]
 
     @Test("only the shape frames a label to the column")

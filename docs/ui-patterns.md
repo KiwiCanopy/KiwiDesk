@@ -827,8 +827,8 @@ to the preview:
   Displays-arrangement pattern).
 
 :::unreleased
-The Colors & glass scene is standalone and takes no caption, since
-every fact in it is a row's value (#4152 ▸ Ruling 13).
+The Colors & glass scene is paired: it spans its card above the rows
+it draws, whose values are every fact in it (#4152 ▸ Ruling 13).
 :::
 
 A new preview picks its bucket by asking "are its controls
