@@ -59,6 +59,9 @@ struct ShortcutsGates {
         /// Long swipes is off, so its step length steps nothing
         /// (#3505).
         case longSwipesOff
+        /// Focus follows the pointer is off, so its delay times
+        /// nothing (#2379).
+        case hoverFocusOff
     }
 
     /// Evaluates inert reason for setting key.
@@ -85,6 +88,8 @@ struct ShortcutsGates {
         case .behaviour(.tilingOffHidesBorders):
             return config.settings.borderStyle.enabled
                 ? nil : .focusBorderOff
+        case .behaviour(.mouseHoverFocusDelay):
+            return config.settings.mouse.hoverFocus ? nil : .hoverFocusOff
         case .shortcuts(.restoreDefaults):
             if selectedLayer != KeyLayer.defaultName {
                 return .otherLayerPicked
@@ -192,6 +197,7 @@ struct ShortcutsGates {
         .shortcuts(.scrollStepLength),
         .behaviour(.tilingOffHidesBars),
         .behaviour(.tilingOffHidesBorders),
+        .behaviour(.mouseHoverFocusDelay),
     ]
 
     /// Gated keys resolved dynamically in view state: Import's

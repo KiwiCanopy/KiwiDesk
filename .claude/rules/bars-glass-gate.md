@@ -61,10 +61,10 @@ and its index.
   downstream (`glassEnabled`, `hasBox`, `GlassHosting`, the
   plate painters) reads the copy; `GlassTint`'s AppKit painters
   refuse a colour beneath it as the net, while `GlassTint.paint`
-  takes the SwiftUI caller's own value and never reads the Mac's
-  (`ColorsSceneTests` ▸ `machineSettingIsNotRead`), and the observer that re-draws
-  BOTH bars on the flip is wired in `start()` and retired in
-  `stop()`, its token owned per core and never a static — a
+  takes the SwiftUI caller's verdict and never reads the Mac's
+  (`ColorsSceneTests` ▸ `machineSettingIsNotRead`). The observer
+  that re-draws BOTH bars on the flip is wired in `start()` and
+  retired in `stop()`, its token owned per core and never a static — a
   stopped core draws nothing, and the next core must not inherit
   the last one's observer. A new bar surface's render takes
   the same read — the roster is DERIVED Core-wide from every type

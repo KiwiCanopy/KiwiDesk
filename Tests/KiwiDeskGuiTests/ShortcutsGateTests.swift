@@ -161,6 +161,8 @@ struct ShortcutsGateTests {
                     // Long swipes' grey (#3369), and its step
                     // length's (#3505).
                     .noPanSwipe, .longSwipesOff,
+                    // The hover delay's (#2379).
+                    .hoverFocusOff,
                 ]
         )
     }
@@ -192,7 +194,7 @@ struct ShortcutsGateTests {
     func everyGatedRowIsResolved() {
         let gated = Set(
             SettingKey.allCases.filter {
-                $0.placement.area == .shortcuts
+                [.shortcuts, .mouseTrackpad].contains($0.placement.area)
                     && $0.placement.gate != nil
             }
         )

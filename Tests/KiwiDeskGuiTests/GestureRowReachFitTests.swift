@@ -11,7 +11,8 @@ import Testing
 /// the narrowest page column under a legacy scroller in every
 /// catalog, so neither card runs past the column's edge.
 ///
-/// Main-actor spend: two cards hosted in a window per catalog.
+/// Main-actor spend: two cards hosted in a window per catalog,
+/// each spun for 40 ms.
 @Suite("Gesture cards fit with Applies to (#4152)", .serialized)
 @MainActor
 struct GestureRowReachFitTests {
@@ -27,7 +28,7 @@ struct GestureRowReachFitTests {
     }
 
     @Test("both cards fit the column with two profiles")
-    func cardsFit() async throws {
+    func cardsFit() throws {
         defer { LocalizationManager.shared.select("en") }
         let model = try Self.twoProfileModel()
         #expect(model.offersReachColumn, "the fixture offers no reach")
@@ -37,7 +38,9 @@ struct GestureRowReachFitTests {
         for code in Self.codes {
             LocalizationManager.shared.select(code)
             for device in [GestureInput.Device.mouse, .trackpad] {
-                let width = await Self.cardWidth(model, device, catalog)
+                let (width, controls) = Self.card(model, device, catalog)
+                // The seeded rows are drawn, not the setting row alone.
+                #expect(controls > 10, "\(code) \(device): \(controls)")
                 #expect(width > 200, "\(code) \(device) measured nothing")
                 #expect(
                     width <= Self.column,
@@ -56,18 +59,20 @@ struct GestureRowReachFitTests {
     }
 
     /// The card as the page lays it out: in a window, so its rows
-    /// seed on appear.
-    private static func cardWidth(
+    /// seed on appear. Spun rather than awaited: the language picked
+    /// is the process's, and a suite running in the gap would lay out
+    /// in it.
+    private static func card(
         _ model: SettingsModel,
         _ device: GestureInput.Device,
         _ catalog: SequenceActionCatalog
-    ) async -> CGFloat {
-        let children = SettingsCatalog.shortcuts.gestures.children
+    ) -> (width: CGFloat, controls: Int) {
+        let controls = SettingsCatalog.mouseTrackpad
         let card = GestureListCard(
             model: model,
             device: device,
             control: device == .mouse
-                ? children.naturalMouse : children.naturalTrackpad,
+                ? controls.naturalMouse : controls.naturalTrackpad,
             catalog: catalog
         )
         .environmentObject(RecorderCoordinator())
@@ -76,14 +81,20 @@ struct GestureRowReachFitTests {
         let window = NSWindow(contentViewController: host)
         window.setContentSize(NSSize(width: column, height: 3000))
         defer { window.orderOut(nil) }
-        var turns = 0
-        _ = await pollUntil(every: .milliseconds(50)) {
-            turns += 1
-            return turns > 4
+        for _ in 0..<4 {
+            host.view.layoutSubtreeIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
         }
-        return host.sizeThatFits(
-            in: CGSize(width: column, height: 4000)
-        ).width
+        var drawn = 0
+        func count(_ view: NSView) {
+            if String(describing: type(of: view)) == "_FocusRingView" {
+                drawn += 1
+            }
+            view.subviews.forEach(count)
+        }
+        count(host.view)
+        let size = host.sizeThatFits(in: CGSize(width: column, height: 4000))
+        return (size.width, drawn)
     }
 
     /// Two stored profiles, so every bound row offers its reach.

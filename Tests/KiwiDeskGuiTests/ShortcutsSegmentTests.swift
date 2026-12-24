@@ -4,10 +4,10 @@ import Testing
 
 @testable import KiwiDesk
 
-/// The Shortcuts page's three parts (#3184): what each draws, where
-/// the part shown is kept, and how a hit, a Go to or a conflict
-/// reaches a row on the part not shown. Main-actor spend: one test
-/// model per test and three small source reads.
+/// The Shortcuts page's two parts (#3184, #4152 ▸ lane 5a): what
+/// each draws, where the part shown is kept, and how a hit, a Go
+/// to or a conflict reaches a row on the part not shown. Main-actor spend:
+/// one test model per test and three small source reads.
 @Suite("Shortcuts page segments")
 @MainActor
 struct ShortcutsSegmentTests {
@@ -29,7 +29,6 @@ struct ShortcutsSegmentTests {
                 .appleShortcuts, .keySequences, .luaBindings,
             ]
         )
-        #expect(ShortcutsPagePart.parts(in: .mouse) == [.gestures])
         for part in ShortcutsPagePart.allCases {
             #expect(!part.segments.isEmpty, "\(part) is drawn nowhere")
         }
@@ -65,10 +64,6 @@ struct ShortcutsSegmentTests {
         #expect(model.nav.shortcutsSegment == .personal)
         model.showShortcutsSegment(holding: catalog.layersCard.control.id)
         #expect(model.nav.shortcutsSegment == .personal)
-        model.showShortcutsSegment(
-            holding: catalog.gestures.children.longSwipes.id
-        )
-        #expect(model.nav.shortcutsSegment == .mouse)
         model.showShortcutsSegment(holding: catalog.focusKeys.id)
         #expect(model.nav.shortcutsSegment == .builtIn)
         model.showShortcutsSegment(holding: "no such row")

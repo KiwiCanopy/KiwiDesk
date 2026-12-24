@@ -13,6 +13,7 @@ enum SettingsDestination: String, CaseIterable, Identifiable {
     // Whole App
     case profiles
     case shortcuts
+    case mouseTrackpad
     case appRules
     case kiwiVision
     case ai
@@ -35,8 +36,8 @@ enum SettingsDestination: String, CaseIterable, Identifiable {
     /// lists KiwiDesk's own rows before macOS's (#1365) — the
     /// sidebar orders its rows separately (`SettingsSidebarOrder`).
     static let wholeApp: [SettingsDestination] = [
-        .profiles, .shortcuts, .appRules, .kiwiVision, .ai,
-        .general, .macChecklist,
+        .profiles, .shortcuts, .mouseTrackpad, .appRules,
+        .kiwiVision, .ai, .general, .macChecklist,
     ]
 
     @MainActor var title: String {
@@ -55,6 +56,8 @@ enum SettingsDestination: String, CaseIterable, Identifiable {
         case .profiles: return L("destination.profiles", "Profiles")
         case .shortcuts:
             return L("destination.shortcuts", "Shortcuts")
+        case .mouseTrackpad:
+            return L("destination.mouse_trackpad", "Mouse & Trackpad")
         case .appRules:
             return L("destination.app_rules", "App Rules")
         case .kiwiVision:
@@ -77,6 +80,7 @@ enum SettingsDestination: String, CaseIterable, Identifiable {
         case .bars: return "menubar.rectangle"
         case .profiles: return "square.stack.3d.up"
         case .shortcuts: return "keyboard"
+        case .mouseTrackpad: return "computermouse"
         case .appRules: return "app.badge.checkmark"
         case .kiwiVision: return "binoculars"
         case .ai: return "sparkles"
@@ -131,6 +135,8 @@ enum SettingsDestination: String, CaseIterable, Identifiable {
                 green: 0.35,
                 blue: 0.38
             )
+        case .mouseTrackpad:
+            return Color(red: 0.36, green: 0.45, blue: 0.62)
         case .appRules: return .red
         case .kiwiVision:
             return Color(red: 0.19, green: 0.69, blue: 0.78)

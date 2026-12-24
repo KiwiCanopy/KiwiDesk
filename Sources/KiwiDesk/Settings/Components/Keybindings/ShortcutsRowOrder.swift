@@ -13,23 +13,8 @@ enum ShortcutsRowOrder {
         .layers,
         .luaBindings,
         .defaultShortcuts,
-        .gestures,
         .modifierKeys,
         .macosDesktops,
-    ]
-
-    /// The Mouse & Trackpad part's settings; an edit to the part's
-    /// order reorders this list to match. The explainer entries
-    /// are not settings.
-    static let gesturesMore: [SettingKey] = [
-        .shortcuts(.scrollNaturalMouse),
-        .shortcuts(.gestureBindings),
-        .shortcuts(.scrollNaturalTrackpad),
-        .shortcuts(.scrollLongSwipes),
-        .shortcuts(.scrollStepLength),
-        .behaviour(.mouseHoverFocus),
-        .behaviour(.mouseHoverFocusDelay),
-        .behaviour(.mouseFollowsFocus),
     ]
 
     /// Show & hide ▸ KiwiHub order: its sides in the order of their keys,
