@@ -9,7 +9,7 @@ import Testing
 /// column (#3491): an app's row ends in a trash, so a trash-less
 /// keyboard row holds the slot, and the wells end at one
 /// x, under a legacy scroller too, whose gutter a page that fits
-/// holds. Measured on the hosted page at the narrowest page column,
+/// holds. Measured on the hosted page at `roomyColumn`,
 /// each well found by its focus ring at the well's own width.
 ///
 /// Main-actor spend: five hosted Shortcuts pages in an offscreen
@@ -25,6 +25,10 @@ struct ShortcutKeyColumnTests {
     /// The app rows Personal draws, each with a trash; more than any
     /// other control the page repeats.
     private static let apps = 8
+    /// A column every language's rows fit. While these tests wait,
+    /// another suite may change the language, and a row that
+    /// overflows ends its well where its words push it.
+    private static let roomyColumn: CGFloat = 900
 
     /// The wells' trailing edges on `segment`, at least `least`,
     /// once they stop moving, after requiring that the page scrolls
@@ -35,7 +39,7 @@ struct ShortcutKeyColumnTests {
         least: Int,
         scrolls: Bool,
         style: NSScroller.Style? = nil,
-        width: CGFloat = SettingsShellWidth.narrowestColumn
+        width: CGFloat = Self.roomyColumn
     ) async -> [CGFloat] {
         // Short enough that every segment scrolls, or tall enough
         // that Personal fits; a well's x owes the height
