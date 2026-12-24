@@ -123,9 +123,14 @@ struct NewLineupJoinTests {
     @Test("what stands in the way is named, by the file")
     func namesTheReason() throws {
         let core = try core()
-        try writeSetsByHand([], in: core)
-        try #require(core.profiles.read(name: "desk").monitorSets.isEmpty)
-        try #require(core.profiles.active?.monitorSets.isEmpty == false)
+        let others = [["LEFT:10x10", "RIGHT:10x10"]]
+        try writeSetsByHand(others, in: core)
+        let file = try core.profiles.read(name: "desk")
+        try #require(file.monitorSets.map(\.monitors) == others)
+        // The live sets still cover these screens.
+        try #require(
+            core.profiles.active?.monitorSets.map(\.monitors) != others
+        )
         #expect(core.lineupScopeRefusal(of: "Temp") == .otherScreens)
         #expect(core.addLineupToProfile("Temp") == .failure(.otherScreens))
         core.handle(.displaysChanged([desk.builtIn]))
