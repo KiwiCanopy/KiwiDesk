@@ -88,8 +88,10 @@ here:
   column drops a step it took whole. Scope an arrival's animation
   to what it moves (`.animation(_:body:)`): over the whole item it
   reaches a picker's first layout. Inside that scope move with
-  `rootLift`, since a bare `.offset` jumps there. Simple alone takes the bare
-  `ArrivalColumn`, for its own side room.
+  `rootLift`, since a bare `.offset` jumps there, and fade with
+  `rootFade`, since a bare `.opacity` fades each layer on its own.
+  Simple alone takes the bare `ArrivalColumn`, for its own side
+  room.
 - **The save pill is one floating `SettingsFooter`, at every
   width.** It overlays the page and reserves no layout space;
   a page's `SettingsPageColumn` ends with the pill's room, so its
