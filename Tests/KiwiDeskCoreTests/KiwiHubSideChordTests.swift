@@ -30,6 +30,20 @@ struct KiwiHubSideChordTests {
     private let view = "ctrl+alt+l"
     private let lastApp = "ctrl+alt+u"
     private let other = "ctrl+alt+p"
+    private let viewDoor: KiwiHubDoor
+    private let lastAppDoor: KiwiHubDoor
+
+    init() throws {
+        viewDoor = try #require(KiwiHubDoor(lua: KiwiHubSide.view.lua))
+        lastAppDoor = try #require(KiwiHubDoor(lua: KiwiHubSide.lastAppLua))
+    }
+
+    @Test("an opener is marked with its side, and whether it is the side's")
+    func doors() {
+        #expect(viewDoor.side == .view && viewDoor.opensSide)
+        #expect(lastAppDoor.side == .windows && !lastAppDoor.opensSide)
+        #expect(KiwiHubDoor(lua: "kiwivision.toggle()") == nil)
+    }
 
     private func combo(_ text: String) throws -> KeyCombo {
         try #require(KeyCombo.parse(text))
@@ -67,8 +81,7 @@ struct KiwiHubSideChordTests {
             ["default": [l: 1, u: 2, p: 3]],
             icons: [:],
             preferredLayer: "default",
-            kiwiHubSideRefs: [1],
-            kiwiHubDoors: [1: .view, 2: .windows]
+            kiwiHubDoors: [1: viewDoor, 2: lastAppDoor]
         )
         let all = Set([l, u, p])
         #expect(Set(registrar.live.values) == all)
@@ -120,8 +133,7 @@ struct KiwiHubSideChordTests {
             ["default": [try combo("hyper+l"): 1]],
             icons: [:],
             preferredLayer: "default",
-            kiwiHubSideRefs: [1],
-            kiwiHubDoors: [1: .view]
+            kiwiHubDoors: [1: viewDoor]
         )
         #expect(keys.hyperHasShortcuts)
         keys.setKiwiHubSides(on: [.windows])
@@ -131,9 +143,9 @@ struct KiwiHubSideChordTests {
     @Test("a released or reset binding drops its mark")
     func marksGo() throws {
         let keys = KeybindingManager(registrar: ChordRegistrar())
-        keys.kiwiHubDoors.refs = [1: .view, 2: .windows]
+        keys.kiwiHubDoors.refs = [1: viewDoor, 2: lastAppDoor]
         keys.releaseBinding(1)
-        #expect(keys.kiwiHubDoors.refs == [2: .windows])
+        #expect(keys.kiwiHubDoors.refs == [2: lastAppDoor])
         keys.reset()
         #expect(keys.kiwiHubDoors.refs.isEmpty)
     }

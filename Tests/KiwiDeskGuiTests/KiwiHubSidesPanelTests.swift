@@ -78,6 +78,37 @@ struct KiwiHubSidesPanelTests {
         #expect(model.scope == .shortcuts)
     }
 
+    @Test("a panel waiting for its turn to open follows the sides too")
+    func arrivingPanel() throws {
+        let controller = panel()
+        var turns: [@MainActor () -> Void] = []
+        controller.handBack.nextTurn = { turns.append($0) }
+        controller.show(.windows)
+        defer { controller.panel?.orderOut(nil) }
+        let model = try #require(controller.currentModel)
+        #expect(controller.isUp && !controller.isOpen)
+        turn(.windows, on: false, in: controller)
+        #expect(!model.sides.contains(.windows))
+        #expect(model.scope == model.sides.first)
+        #expect(!turns.isEmpty)
+    }
+
+    @Test("an open Shortcuts side reads its list again")
+    func openShortcuts() throws {
+        let controller = panel()
+        controller.show(.shortcuts)
+        defer { controller.panel?.orderOut(nil) }
+        let model = try #require(controller.currentModel)
+        var loads = 0
+        model.shortcutsDoors.load = {
+            loads += 1
+            return nil
+        }
+        turn(.view, on: false, in: controller)
+        #expect(loads == 1)
+        #expect(model.scope == .shortcuts)
+    }
+
     @Test("a panel on its way out changes nothing")
     func leavingPanel() throws {
         let controller = panel()
@@ -120,19 +151,25 @@ struct KiwiHubSidesPanelTests {
         }
     }
 
-    @Test("⌘ held shows no ⇥ keycap with one side on")
+    @Test("⌘ held shows ⇥ with one side on only as the opener")
     func commandLine() throws {
-        func caps(_ sides: [JumpScope]) throws -> [String] {
+        func caps(
+            _ sides: [JumpScope],
+            opener: String = "cmd+tab"
+        ) throws -> [String] {
             let footer = JumpFooter(
                 scope: .windows,
                 sides: sides,
                 modifiers: .command,
+                lastAppCombo: KeyCombo.parse(opener),
                 acts: JumpFooterActs(live: [], shows: false)
             )
             return try #require(footer.commandLine).map(\.text)
         }
         #expect(try caps(Self.two).contains("⇥"))
-        #expect(try !caps([.windows]).contains("⇥"))
+        // One side on: a key only as the opener, wherever that is.
+        #expect(try caps([.windows]).contains("⇥"))
+        #expect(try !caps([.windows], opener: "cmd+u").contains("⇥"))
     }
 
     @Test("the switch is drawn only where there is a side to go to")
@@ -148,59 +185,6 @@ struct KiwiHubSidesPanelTests {
                 "ifmodel.sides.count>1{JumpScopeSwitch(model:model)}"
             )
         )
-    }
-
-    @Test("an off side's chord is printed nowhere (#4166)")
-    func offChordUnprinted() throws {
-        let core = makeTestCore(
-            configDirectory:
-                testTemporaryDirectory
-                .appendingPathComponent("kiwi-hubprint-\(UUID().uuidString)")
-        )
-        let lua = try #require(LuaInterpreter())
-        core.keys.lua = lua
-        core.applyStructuredKeybindings(
-            layers: [
-                KeyLayer(
-                    name: KeyLayer.defaultName,
-                    bindings: [
-                        KeyBinding(
-                            combo: "ctrl+alt+u",
-                            lua: KiwiHubSide.lastAppLua
-                        )
-                    ]
-                )
-            ],
-            profile: nil,
-            lua: lua
-        )
-        func printed() -> Bool {
-            ShortcutsOpenBinding.combo(
-                core: core,
-                lua: KiwiHubSide.lastAppLua
-            ) != nil
-        }
-        func listed() -> Bool {
-            var seen = false
-            _ = JumpPanelController.reference(
-                core: core,
-                gestures: false,
-                dropsOpeners: false,
-                stepping: {
-                    seen = !$0.bindings.isEmpty
-                    return $0
-                }
-            )
-            return seen
-        }
-        #expect(printed() && listed())
-        core.setAppWide(persisting: false) {
-            $0.kiwiHubSides = KiwiHubSides(
-                order: [],
-                enabled: ["windows": false]
-            )
-        }
-        #expect(!printed() && !listed())
     }
 
     // MARK: - The tour

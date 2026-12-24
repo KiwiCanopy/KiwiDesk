@@ -37,7 +37,7 @@ extension JumpFooter {
         let opens = scope == .windows && openerActs
         // One side on: Tab is a key here only as the opener (#4166).
         let tab =
-            sides.count > 1 || opens
+            sides.count > 1 || (opens && tabIsOpener(now))
             ? [
                 CommandHint(
                     text: "⇥",

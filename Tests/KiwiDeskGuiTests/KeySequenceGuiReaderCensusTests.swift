@@ -21,11 +21,7 @@ struct KeySequenceGuiReaderCensusTests {
     /// is right there).
     private static let readers: [String: (Int, String)] = [
         "Jump/JumpPanelController+Shortcuts.swift":
-            (
-                2,
-                "names a gesture's action by catalogue (#1873); drops an"
-                    + " off side's openers by Lua, never a leader (#4166)"
-            ),
+            (1, "names a gesture's action by catalogue (#1873)"),
         "Onboarding/OnboardingKeys+Chords.swift":
             (2, "chord by Lua: a leader's empty Lua never matches"),
         "Onboarding/OnboardingKeys+Toggles.swift":

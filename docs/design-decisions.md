@@ -19544,7 +19544,9 @@ shortcut goes back to macOS and other apps** (owner, 2026-12-25): a
 key that is taken and does nothing reads as broken, and with the
 Windows side off ⌘⇥ would leave the Mac without an App Switcher. The
 row keeps its keys in Shortcuts, where they stay reserved, since they
-return with the side.
+return with the side. A gesture and a key sequence stay KiwiDesk's and
+are refused: neither is a chord another app is waiting for, and a
+sequence's leader opens its other keys as well.
 
 **A query never brings the strip in (#3704, owner ruling
 2026-11-27, amending #3168).** [Trade-off] A strip shown on All by

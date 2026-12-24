@@ -24,29 +24,53 @@ struct KiwiHubSideReaderTests {
     @Test("every read of all the sides is on the list")
     func readers() throws {
         var found: [String: Int] = [:]
-        let root = SourceScan.repoRoot(from: #filePath)
-            .appendingPathComponent("Sources")
-        for file in try SourceScan.censusSources(under: root) {
-            let text = try SourceScan.strippedSource(at: file)
-                .split(whereSeparator: \.isWhitespace).joined()
+        for (file, text) in try Self.sources() {
             let reads = ["KiwiHubSide.allCases", "JumpScope.allCases"]
                 .map { text.components(separatedBy: $0).count - 1 }
                 .reduce(0, +)
-            if reads > 0 { found[file.lastPathComponent, default: 0] += reads }
+            if reads > 0 { found[file, default: 0] += reads }
         }
         #expect(found == Self.allowed.mapValues(\.count))
     }
 
-    /// `Self.allCases` inside the type's own extension reads them too.
-    @Test("the panel's side type steps through a list it is given")
-    func noSelfRead() throws {
-        let text = try SourceScan.strippedSource(
-            at: SourceScan.repoRoot(from: #filePath)
-                .appendingPathComponent(
-                    "Sources/KiwiDesk/Jump/JumpScope.swift"
-                )
-        )
-        #expect(text.contains("func stepped("))
-        #expect(!text.contains("allCases"))
+    /// `Self.allCases` inside the type's own extensions reads them
+    /// too: `KiwiCore+KiwiHub.swift` finds the side a Lua opens.
+    @Test("the type's own extensions read all of its cases once")
+    func selfReads() throws {
+        var found: [String: Int] = [:]
+        for (file, text) in try Self.sources()
+        where text.contains("extensionKiwiHubSide")
+            || text.contains("extensionJumpScope")
+        {
+            found[file] = text.components(separatedBy: "allCases").count - 1
+        }
+        #expect(found == ["KiwiCore+KiwiHub.swift": 1, "JumpScope.swift": 0])
+    }
+
+    /// The panel's own doors refuse no side; Core's does.
+    @Test("only Core's door opens the panel on a side")
+    func oneDoor() throws {
+        var found: [String: Int] = [:]
+        for (file, text) in try Self.sources() {
+            let calls = ["jumpPanel?.toggle", "jumpPanel?.show"]
+                .map { text.components(separatedBy: $0).count - 1 }
+                .reduce(0, +)
+            if calls > 0 { found[file] = calls }
+        }
+        #expect(found == ["AppDelegate+KiwiHub.swift": 2])
+    }
+
+    /// Every source file's name and its text without comments or
+    /// white space.
+    private static func sources() throws -> [(String, String)] {
+        let root = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources")
+        return try SourceScan.censusSources(under: root).map {
+            (
+                $0.lastPathComponent,
+                try SourceScan.strippedSource(at: $0)
+                    .split(whereSeparator: \.isWhitespace).joined()
+            )
+        }
     }
 }

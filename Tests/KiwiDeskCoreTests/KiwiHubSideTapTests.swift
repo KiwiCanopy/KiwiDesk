@@ -316,27 +316,28 @@ struct KiwiHubSideTapTests {
             return
         }
         let combo = try #require(KeyCombo.parse("cmd+cmd"))
+        let door = try #require(KiwiHubDoor(lua: KiwiHubSide.view.lua))
         core.keys.bind(combo, ref: ref)
-        core.keys.kiwiHubSideRefs = [ref]
+        core.keys.kiwiHubDoors.refs = [ref: door]
         core.keys.fire(ref: ref, combo: combo)
-        #expect(core.keys.kiwiHubSideRefs.isEmpty)
+        #expect(core.keys.kiwiHubDoors.refs.isEmpty)
         #expect(core.keys.bindings(for: "default")[combo] == nil)
 
         // A rebind releases the ref it replaces.
         let first = try #require(try? lua.makeFunction(body: "").get())
         let second = try #require(try? lua.makeFunction(body: "").get())
         core.keys.bind(combo, ref: first)
-        core.keys.kiwiHubSideRefs = [first]
+        core.keys.kiwiHubDoors.refs = [first: door]
         core.keys.bind(combo, ref: second)
-        #expect(core.keys.kiwiHubSideRefs.isEmpty)
+        #expect(core.keys.kiwiHubDoors.refs.isEmpty)
 
         // A redefined layer releases the refs it drops.
         let kept = try #require(try? lua.makeFunction(body: "").get())
         let dropped = try #require(try? lua.makeFunction(body: "").get())
         let other = try #require(KeyCombo.parse("ctrl+ctrl"))
         core.keys.defineLayer("hub", bindings: [combo: kept, other: dropped])
-        core.keys.kiwiHubSideRefs = [kept, dropped]
+        core.keys.kiwiHubDoors.refs = [kept: door, dropped: door]
         core.keys.defineLayer("hub", bindings: [combo: kept])
-        #expect(core.keys.kiwiHubSideRefs == [kept])
+        #expect(core.keys.kiwiHubDoors.refs == [kept: door])
     }
 }

@@ -9120,7 +9120,9 @@ least one side stays on, so turning off the last one is refused.
 The shortcut of a side that is off goes back to macOS and other
 apps, **⌘⇥** included, and returns when you turn the side on. A
 shortcut that `init.lua` binds with `bind` or `define_layer` stays
-KiwiDesk's, so remove that line as well.
+KiwiDesk's, so remove that line as well. A gesture that opens the
+side, and a key sequence with a step that does, stay KiwiDesk's too,
+and do nothing while the side is off.
 
 The sides are the Mac's, not a profile's.
 

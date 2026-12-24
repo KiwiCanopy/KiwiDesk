@@ -206,6 +206,12 @@ family's shared rules and its index.
     a single tap's lapse (`KiwiHubHeldTapTests`,
     `KiwiHubSideTapTests`). The why
     is `docs/design-decisions.md` ▸ the #1872/#1229/#1873 amendment.
+  - **A reader of the chords KiwiDesk answers takes
+    `answeredBindings(for:)`, never `bindings(for:)`** (#4166):
+    an off KiwiHub side's chord is macOS's again, and `bindings(for:)`
+    still declares it (`KiwiHubSideChordTests`). Mark every opener
+    with a `KiwiHubDoor`, one map for the side tap and the chord
+    handed back.
   - **On its own thread, deciding from the rows handed it** and
     passing every event no swallowing consumer answers; the
     callback does

@@ -1,17 +1,35 @@
 import Foundation
 
+/// What a binding that opens KiwiHub does (#4166).
+struct KiwiHubDoor: Equatable, Sendable {
+    /// The side it lands on, the last-app opener counted as Windows.
+    let side: KiwiHubSide
+    /// Whether it runs a side's own Lua rather than the last-app
+    /// opener's: only such a tap fires under KiwiHub (#1229).
+    let opensSide: Bool
+
+    /// nil where `lua` opens nothing of KiwiHub's.
+    init?(lua: String) {
+        guard let side = KiwiHubSide(openedBy: lua) else { return nil }
+        self.side = side
+        opensSide = KiwiHubSide(boundLua: lua) != nil
+    }
+}
+
 /// The bindings that open KiwiHub, and the sides that are off
 /// (#4166).
 struct KiwiHubDoors {
-    /// The structured bindings opening KiwiHub, by ref, each with
-    /// the side it lands on. A `keys.bind` function is never among
-    /// them: its action cannot be read.
-    var refs: [Int32: KiwiHubSide] = [:]
+    /// The structured bindings opening KiwiHub, by ref; set by
+    /// `replaceLayers`, pruned by `releaseBinding`. A `keys.bind`
+    /// function is never among them: its action cannot be read.
+    var refs: [Int32: KiwiHubDoor] = [:]
     var off: Set<KiwiHubSide> = []
 
     func isShut(_ ref: Int32) -> Bool {
-        refs[ref].map(off.contains) ?? false
+        refs[ref].map { off.contains($0.side) } ?? false
     }
+
+    func opensSide(_ ref: Int32) -> Bool { refs[ref]?.opensSide ?? false }
 }
 
 extension KeybindingManager {

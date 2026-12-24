@@ -172,11 +172,6 @@ public final class KeybindingManager {
     var modifierTapHold = ModifierTapHold.none {
         didSet { holdChanged(from: oldValue) }
     }
-    /// The refs whose structured binding runs a KiwiHub side's own
-    /// Lua, carried as `opensKiwiHubSide`; set by `replaceLayers`,
-    /// pruned by `releaseBinding`. A `keys.bind` function is never
-    /// marked: its action cannot be read.
-    var kiwiHubSideRefs: Set<Int32> = []
     var kiwiHubDoors = KiwiHubDoors()
     let registrar: HotkeyRegistrar
 
@@ -185,7 +180,9 @@ public final class KeybindingManager {
         wireHoldGlideChannels(registrar: registrar)
     }
 
-    /// Bindings for specified layer name.
+    /// What the layer declares, an off KiwiHub side's chord included;
+    /// a reader of the chords KiwiDesk answers takes
+    /// `answeredBindings(for:)` (#4166).
     public func bindings(
         for layer: String
     ) -> [KeyCombo: Int32] {
@@ -280,7 +277,6 @@ public final class KeybindingManager {
         }
         releaseSequences(sequences)
         layers = [:]
-        kiwiHubSideRefs = []
         kiwiHubDoors.refs = [:]
         sequences = [:]
         layerIcons = [:]
@@ -297,8 +293,7 @@ public final class KeybindingManager {
         sequences newSequences: [String: [KeySequence]] = [:],
         icons: [String: String],
         preferredLayer: String,
-        kiwiHubSideRefs newSideRefs: Set<Int32>,
-        kiwiHubDoors newDoors: [Int32: KiwiHubSide] = [:]
+        kiwiHubDoors newDoors: [Int32: KiwiHubDoor]
     ) {
         let oldLayers = layers
         let oldSequences = sequences
@@ -306,7 +301,6 @@ public final class KeybindingManager {
 
         deactivate()
         layers = replacements
-        kiwiHubSideRefs = newSideRefs
         kiwiHubDoors.refs = newDoors
         sequences = newSequences
         if layers[Self.defaultLayer] == nil {

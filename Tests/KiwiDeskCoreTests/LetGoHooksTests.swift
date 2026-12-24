@@ -83,7 +83,7 @@ struct LetGoHooksTests {
             [layer: [hyperH: 1]],
             icons: [:],
             preferredLayer: layer,
-            kiwiHubSideRefs: []
+            kiwiHubDoors: [:]
         )
         keys.hyperEnabled = true
         var heard: [HyperPhase] = []
