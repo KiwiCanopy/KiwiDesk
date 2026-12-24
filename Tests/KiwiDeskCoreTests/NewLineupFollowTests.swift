@@ -203,10 +203,11 @@ struct NewLineupFollowTests {
         #expect(other.addLineupToProfile("Temp") == .failure(.otherScreens))
     }
 
-    @Test("a failed write moves no pin")
+    @Test("a failed write moves no pin and keeps the lineup temporary")
     func failedWriteKeepsPins() throws {
         let core = try core()
         move(core, "5", to: desk.dell)
+        move(core, "6", to: desk.builtIn)
         let pins = core.spacePins
         let folder = try core.profiles.fileURL(name: "desk")
             .deletingLastPathComponent().path
@@ -223,6 +224,8 @@ struct NewLineupFollowTests {
         }
         #expect(core.addLineupToProfile("Temp") == .failure(.notWritten))
         #expect(core.spacePins == pins)
+        #expect(core.lineups.temporary.map(\.name) == ["Temp"])
+        #expect(core.lineups.stored.isEmpty)
     }
 
     @Test("the way back names the kept lineup")

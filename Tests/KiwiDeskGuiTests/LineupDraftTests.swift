@@ -44,6 +44,8 @@ struct LineupDraftTests {
         model.addLineup()
         #expect(model.config.lineups.map(\.name) == ["1", "3"])
         #expect(model.liveDraftLineups.map(\.name) == ["1", "3"])
+        model.target = .storedProfile("Two")
+        #expect(model.liveDraftLineups.isEmpty)
     }
 
     @Test("Core reads the open draft's names through the hook")

@@ -139,6 +139,32 @@ struct SpaceChipLifecycleRowsTests {
         #expect(alone?.subtitle == "Needs at least two areas")
     }
 
+    @Test("New Lineup gives its Spaces their number shortcuts")
+    func newLineupShortcuts() throws {
+        LocalizationManager.shared.select("en")
+        let core = try HeldSpaceDesk().docked()
+        var config = GuiConfig()
+        config.layers = [
+            KeyLayer(
+                name: KeyLayer.defaultName,
+                bindings: DefaultKeybindings.digitTopUp(
+                    existing: [],
+                    spaces: ["1", "2", "3", "4"],
+                    base: config.shortcutBase
+                )
+            )
+        ]
+        try core.guiConfigStore.save(config)
+        perform(row(core, one, "New Lineup"))
+        try #require(core.isTemporary("5") && core.isTemporary("6"))
+        let bound =
+            core.persistedGuiConfig()?.layers
+            .first { $0.isDefault }?.bindings.map(\.lua) ?? []
+        for space in ["1", "5", "6"] {
+            #expect(bound.contains("KiwiDesk.focus_space(\"\(space)\")"))
+        }
+    }
+
     @Test("Delete Space deletes an empty Space")
     func deleteEmpty() {
         let core = seededCore()
