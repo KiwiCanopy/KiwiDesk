@@ -26,7 +26,7 @@ struct HeaderProfileNameFitTests {
         width: CGFloat
     ) -> some View {
         let model = makeTestModel(core: makeTestCore())
-        model.settingsRoot = .advanced
+        model.show(.advanced, arrival: .still)
         model.navigate(to: page)
         model.activeProfile = name
         return SettingsHeaderBar(model: model, root: .advanced)

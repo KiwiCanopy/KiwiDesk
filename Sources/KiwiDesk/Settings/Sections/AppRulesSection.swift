@@ -52,13 +52,11 @@ struct AppRulesSection: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                SettingsPageColumn {
                     spaceList
                     floatList
                     automaticList
                 }
-                .padding(.horizontal, SettingsMetrics.paneInset)
-                .settingsPageBottom()
             }
             .task(id: revealedRow) {
                 guard let reveal = revealedRow else { return }

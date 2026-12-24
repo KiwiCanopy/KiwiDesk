@@ -1,8 +1,7 @@
 import KiwiDeskCore
 
-/// The Simple | Advanced switch's converge debt (#2737 ruling 13),
-/// recorded in `settingsRoot`'s `didSet`. A page change records
-/// nothing: it swaps at once.
+/// The doors that open a page. A page to a page swaps at once; from
+/// Simple the page fades in whole (#4152 ▸ Ruling 7).
 extension SettingsModel {
     /// Opens a page: the sidebar's row, a link, a landing. Every
     /// page is Advanced's (#2737), so a navigation shows it, and
@@ -15,7 +14,7 @@ extension SettingsModel {
             )
         else { return }
         self.destination = destination
-        settingsRoot = .advanced
+        show(.advanced, arrival: .fades)
     }
 
     /// Opens a page from the sidebar's arrow keys: the page shows at
@@ -24,14 +23,5 @@ extension SettingsModel {
     func browse(to destination: SettingsDestination) {
         navigate(to: destination)
         nav.navigationMovesFocus = false
-    }
-
-    /// Owes Simple its sections' flight when a switch lands on it
-    /// (#2777); Advanced's pages swap at once.
-    func recordConverge(from old: SettingsRoot) {
-        guard settingsRoot != old, settingsRoot == .simple else {
-            return
-        }
-        nav.convergePending = true
     }
 }

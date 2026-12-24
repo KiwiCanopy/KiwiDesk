@@ -9,7 +9,7 @@ struct GapsAndBordersSection: View {
         ScrollView {
             // Mounted card composition pinned by
             // `GapsAndBordersGateWiringTests` (#754).
-            VStack(alignment: .leading, spacing: 20) {
+            SettingsPageColumn {
                 SharedLookPointer(model: model)
                 GapsEditor(model: model)
                 BordersCard(model: model)
@@ -17,8 +17,6 @@ struct GapsAndBordersSection: View {
                 DragVisualsEditor(model: model)
                 StickyMarkEditor(model: model)
             }
-            .padding(.horizontal, SettingsMetrics.paneInset)
-            .settingsPageBottom()
         }
     }
 }

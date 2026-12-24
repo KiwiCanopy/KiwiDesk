@@ -57,7 +57,7 @@ Screen vocabulary of its own; the rest is review's. Keep every
 page Advanced's and store the root
 only on the switch's pick (`SimpleRootTests` ▸ `pageFlipsRoot`,
 `landingIsNotAPick`). Simple edits the loaded profile alone: a
-new writer of `settingsRoot = .simple` beside `pickRoot` and a
+new caller of `show(.simple, …)` beside `pickRoot` and a
 fresh open settles the edit target as they do
 (`SimpleRootTests` ▸ `simpleLeavesAStoredTarget`). A control
 Simple starts or stops drawing changes `SimpleCoverage` in the
@@ -71,11 +71,16 @@ no preview panel: each Space card's picture is its preview, drawn
 from the one `simplePreviewSettings` so a hovered look reaches
 every card, and lights its own Space (#2777, `SimplePreviewTests`
 ▸ `pictureReadsTheHover`). **Key no shell animation
-on the page shown**: the shell's spring keys on the root alone,
-and only a switch to Simple owes a converge, its sections'
-(`ShellMotionTests` ▸ `switchConverges`, `shellMountsTheMotion`,
-`pagesSwapAtOnce`) — a page case in that key brings back a morph
-on every sidebar click. **A row's
+on the page shown**: the shell's motion keys on the root alone
+(`ShellMotionWiringTests` ▸ `shellMountsTheMotion`,
+`ShellMotionTests` ▸ `pagesSwapAtOnce`)
+— a page case in that key brings back a morph on every sidebar
+click. **Change the root through `SettingsModel.show(_:arrival:)`
+alone**, which writes how it arrives beside it: a second writer
+of either cuts a switch short or plays one on a fresh open
+(`SettingsDestinationWriterTests` ▸ `arrivalCallers`,
+`ShellMotionTests` ▸ `openIsStill`, `SimpleRootTests` ▸
+`storedTargetKeepsTheArrival`). **A row's
 menu is never the only door to an editor a row opens**: it is
 invisible at rest, so the row also draws a button, as every Space
 row's Customize does (#2674, `SpaceCustomizeButtonTests`); a

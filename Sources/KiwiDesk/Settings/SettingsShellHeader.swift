@@ -5,6 +5,7 @@ import SwiftUI
 /// moves when the root changes. The roots' title blocks stand on it.
 struct SettingsShellHeader<Blocks: View>: View {
     @ObservedObject var model: SettingsModel
+    let branch: ShellMotion.Branch
     @ViewBuilder let blocks: Blocks
 
     var body: some View {
@@ -12,9 +13,13 @@ struct SettingsShellHeader<Blocks: View>: View {
             ZStack(alignment: .topLeading) { blocks }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(SettingsTheme.headerGround)
-                .overlay(alignment: .topTrailing) { rootSwitch }
             SettingsTheme.hairline.frame(height: 1)
         }
+        // The arriving block's height applies at once: the switch's
+        // press animates what it changes. Below the switch, whose own
+        // highlight glides on that press.
+        .animation(nil, value: branch)
+        .overlay(alignment: .topTrailing) { rootSwitch }
     }
 
     /// Every page is Advanced's, so it carries the switch too

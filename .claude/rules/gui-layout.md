@@ -77,10 +77,25 @@ here:
   The switch never moves and the chip
   never loses its name (`HomeSurfacingTests` needles the rungs;
   `HeaderProfileNameFitTests`).
+- **A page's scroll view holds one `SettingsPageColumn`.** It
+  carries the page's side room and the pill's, and numbers each
+  item it is handed as one step of the root's arrival (#4152 ▸
+  Ruling 7). Pass the items as direct children: a stack wrapped
+  round them arrives as one block. What is fixed above the scroll
+  view takes `.arrivalStep(0)`, with the title block; review
+  catches one without it, drawn at once over the root still
+  leaving. A step never holds another, so a page moving onto the
+  column drops a step it took whole. Scope an arrival's animation
+  to what it moves (`.animation(_:body:)`): over the whole item it
+  reaches a picker's first layout. Inside that scope move with
+  `rootLift`, since a bare `.offset` jumps there, and fade with
+  `rootFade`, since a bare `.opacity` fades each layer on its own.
+  Simple alone takes the bare `ArrivalColumn`, for its own side
+  room.
 - **The save pill is one floating `SettingsFooter`, at every
   width.** It overlays the page and reserves no layout space;
-  every page ends with the pill's room through
-  `SettingsPageBottom`, so its last row scrolls clear of the pill.
+  a page's `SettingsPageColumn` ends with the pill's room, so its
+  last row scrolls clear of the pill.
   A second, docked container is the 17a form #4152 retired, and
   two views describing one draft are two places for them to
   disagree (`HomeSurfacingTests` needles the overlay and the
@@ -133,9 +148,13 @@ claim; the obligations a change here takes on:
   beside the seam is how a crossed pairing or a stale mirror
   ships, and `KeyboardActionParityTests` bans it outside the
   seam file while pinning the seam's own composition (the one
-  builder, the chord, the focus gate). The chord, the hidden
-  anchor mechanism and the focus-gating argument are
-  `ContextShortcut.swift`'s doc's to own — the user-facing copy
+  builder, the chord, the focus gate). Read the focused row only
+  in the seam's empty `RowFocusReader`, never in a view that draws
+  the row: there a focus move re-runs every row, and floating
+  Settings on Simple froze the app (macOS 27.3, 2026-12-24, #4256;
+  `KeyboardActionParityTests` ▸ `onlyALeafReadsTheFocusedRow`). The
+  chord, the hidden anchor mechanism and the focus-gating argument
+  are `ContextShortcut.swift`'s doc's to own — the user-facing copy
   is `docs/user-guide.md` ▸ Using Settings from the Keyboard,
   and the ruling behind the shape (a key on the focused row,
   after a visible `⋯` was rejected twice and a whole-chip

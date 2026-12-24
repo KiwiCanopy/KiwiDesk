@@ -14,12 +14,24 @@ extension SettingsModel {
             reload()
         }
         guard !windowShown else { return }
-        settingsRoot = SettingsRootPreference.read(from: preferences)
+        show(
+            SettingsRootPreference.read(from: preferences),
+            arrival: .still
+        )
         // After the target settles, or Simple's live target finds
         // a page a stored one hid already moved.
         settleSimpleTarget()
         settleLanding()
         nav.resetSurfaces()
+        settleReveal()
+    }
+
+    /// A fresh open that lands on a page opens on Advanced, so the
+    /// landing plays no switch from a Simple nobody saw (#4152 ▸
+    /// Ruling 7).
+    private func settleReveal() {
+        guard nav.pendingReveal != nil else { return }
+        show(.advanced, arrival: .still)
     }
 
     /// Moves a page the sidebar no longer offers to the first row

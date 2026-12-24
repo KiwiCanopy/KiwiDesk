@@ -45,7 +45,11 @@ struct SettingsHeaderBar: View {
         .padding(.horizontal, Self.gutter)
         .padding(.top, Self.topInset)
         .padding(.bottom, 18)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(
+            maxWidth: .infinity,
+            minHeight: Self.minHeight,
+            alignment: .topLeading
+        )
     }
 
     @ViewBuilder private var titleRow: some View {

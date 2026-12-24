@@ -10,15 +10,13 @@ struct AISection: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            SettingsPageColumn {
                 setup
                 // A prompt shows what the AI app can do and acts
                 // at once, so it leads the list (#1685 ▸ Ruling 6a).
                 prompts
                 AICapabilitiesCard()
             }
-            .padding(.horizontal, SettingsMetrics.paneInset)
-            .settingsPageBottom()
         }
     }
 

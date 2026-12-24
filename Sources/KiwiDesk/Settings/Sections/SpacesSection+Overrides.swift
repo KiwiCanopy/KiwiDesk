@@ -12,16 +12,14 @@ extension SpacesSection {
             mode: mode
         )
         VStack(alignment: .leading, spacing: 0) {
-            overridesBreadcrumb(space)
-            Divider()
+            overridesBreadcrumb(space).arrivalStep(0)
+            Divider().arrivalStep(0)
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                SettingsPageColumn(spacing: 16) {
                     overridesHeader(space, mode: mode, gates: gates)
                     overridesBody(space, mode: mode, gates: gates)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, SettingsMetrics.paneInset)
-                .settingsPageBottom()
             }
         }
     }

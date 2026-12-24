@@ -10,14 +10,12 @@ struct BarsSection: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            SettingsPageColumn {
                 SharedLookPointer(model: model)
                 KiwiShelfCard(model: model)
                 SpaceBarCard(model: model)
                 AppBarCard(model: model)
             }
-            .padding(.horizontal, SettingsMetrics.paneInset)
-            .settingsPageBottom()
         }
     }
 }
