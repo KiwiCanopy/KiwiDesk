@@ -11,6 +11,7 @@ struct KiwiHubSideReaderTests {
     /// File name to its reads and why each wants every side.
     private static let allowed: [String: (count: Int, why: String)] = [
         "KiwiHubSides.swift": (2, "the resolver itself"),
+        "KeybindingManager+KiwiHubSides.swift": (1, "the sides that are off"),
         "KeybindingCatalog.swift": (1, "an off side keeps its row"),
         "JumpPanelController+Shortcuts.swift": (1, "chords by side"),
         "JumpModel.swift": (1, "the value before the core's"),

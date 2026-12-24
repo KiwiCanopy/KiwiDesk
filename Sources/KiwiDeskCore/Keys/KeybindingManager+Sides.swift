@@ -219,11 +219,12 @@ extension KeybindingManager {
     /// alone: a row the tap would answer is Carbon's (#3136).
     public var tapIsRefused: Bool { tapRefusal != nil }
 
-    /// Releases one binding's ref and its KiwiHub side mark, since
+    /// Releases one binding's ref and its KiwiHub marks, since
     /// Lua reuses a freed ref for the next binding (#1229).
     func releaseBinding(_ ref: Int32) {
         lua?.release(ref: ref)
         kiwiHubSideRefs.remove(ref)
+        kiwiHubDoors.refs[ref] = nil
     }
 }
 

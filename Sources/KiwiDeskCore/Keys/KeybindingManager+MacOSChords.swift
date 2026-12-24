@@ -113,7 +113,7 @@ extension KeybindingManager {
     /// or not macOS granted them.
     public var layerChords: Set<KeyCombo> {
         let combos =
-            Array(bindings(for: currentLayer).keys)
+            Array(answeredBindings(for: currentLayer).keys)
             + sequences(for: currentLayer).map(\.leader)
         return Set(
             combos.filter { !modifierSides || !$0.modifiers.isSided }

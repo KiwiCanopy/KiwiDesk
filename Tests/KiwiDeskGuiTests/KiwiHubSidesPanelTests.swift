@@ -148,6 +148,59 @@ struct KiwiHubSidesPanelTests {
         )
     }
 
+    @Test("an off side's chord is printed nowhere (#4166)")
+    func offChordUnprinted() throws {
+        let core = makeTestCore(
+            configDirectory:
+                testTemporaryDirectory
+                .appendingPathComponent("kiwi-hubprint-\(UUID().uuidString)")
+        )
+        let lua = try #require(LuaInterpreter())
+        core.keys.lua = lua
+        core.applyStructuredKeybindings(
+            layers: [
+                KeyLayer(
+                    name: KeyLayer.defaultName,
+                    bindings: [
+                        KeyBinding(
+                            combo: "ctrl+alt+u",
+                            lua: KiwiHubSide.lastAppLua
+                        )
+                    ]
+                )
+            ],
+            profile: nil,
+            lua: lua
+        )
+        func printed() -> Bool {
+            ShortcutsOpenBinding.combo(
+                core: core,
+                lua: KiwiHubSide.lastAppLua
+            ) != nil
+        }
+        func listed() -> Bool {
+            var seen = false
+            _ = JumpPanelController.reference(
+                core: core,
+                gestures: false,
+                dropsOpeners: false,
+                stepping: {
+                    seen = !$0.bindings.isEmpty
+                    return $0
+                }
+            )
+            return seen
+        }
+        #expect(printed() && listed())
+        core.setAppWide(persisting: false) {
+            $0.kiwiHubSides = KiwiHubSides(
+                order: [],
+                enabled: ["windows": false]
+            )
+        }
+        #expect(!printed() && !listed())
+    }
+
     // MARK: - The tour
 
     @Test("the keys step names the sides that are on, in order")

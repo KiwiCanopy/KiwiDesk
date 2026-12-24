@@ -8,6 +8,8 @@ struct PreparedKeybindings {
     var refs: [String: [KeyCombo: Int32]]
     /// The refs running a KiwiHub side's own Lua (#1229).
     var kiwiHubSideRefs: Set<Int32>
+    /// The refs opening KiwiHub, by the side each lands on (#4166).
+    var kiwiHubDoors: [Int32: KiwiHubSide]
     var sequences: [String: [KeySequence]]
     var icons: [String: String]
     var registeredLayers: [KeyLayer]
@@ -41,7 +43,8 @@ extension KiwiCore {
             sequences: prepared.sequences,
             icons: prepared.icons,
             preferredLayer: preferredLayer,
-            kiwiHubSideRefs: prepared.kiwiHubSideRefs
+            kiwiHubSideRefs: prepared.kiwiHubSideRefs,
+            kiwiHubDoors: prepared.kiwiHubDoors
         )
         installedKeybindings = .structured(
             prepared.registeredLayers,
@@ -65,6 +68,7 @@ extension KiwiCore {
     ) -> PreparedKeybindings {
         var refs: [String: [KeyCombo: Int32]] = [:]
         var sideRefs: Set<Int32> = []
+        var doors: [Int32: KiwiHubSide] = [:]
         var sequences: [String: [KeySequence]] = [:]
         var icons: [String: String] = [:]
         var registeredLayers: [KeyLayer] = []
@@ -74,6 +78,7 @@ extension KiwiCore {
             let prepared = prepare(layer: layer, lua: lua)
             refs[layer.name] = prepared.refs
             sideRefs.formUnion(prepared.sideRefs)
+            doors.merge(prepared.doors) { $1 }
             skipped += prepared.skipped
             let built = prepareSequences(layer, lua: lua)
             sequences[layer.name] = built.sequences
@@ -92,6 +97,7 @@ extension KiwiCore {
         return PreparedKeybindings(
             refs: refs,
             kiwiHubSideRefs: sideRefs,
+            kiwiHubDoors: doors,
             sequences: sequences,
             icons: icons,
             registeredLayers: registeredLayers,
@@ -105,6 +111,7 @@ extension KiwiCore {
     ) -> (
         refs: [KeyCombo: Int32],
         sideRefs: Set<Int32>,
+        doors: [Int32: KiwiHubSide],
         bindings: [KeyBinding],
         skipped: [InstalledKeybindings.Skipped]
     ) {
@@ -162,6 +169,13 @@ extension KiwiCore {
                 ordered.map(\.value)
                     .filter { KiwiHubSide(boundLua: $0.binding.lua) != nil }
                     .map(\.ref)
+            ),
+            doors: Dictionary(
+                uniqueKeysWithValues: ordered.map(\.value).compactMap {
+                    entry in
+                    KiwiHubSide(openedBy: entry.binding.lua)
+                        .map { (entry.ref, $0) }
+                }
             ),
             bindings: ordered.map(\.value.binding),
             // A key another row installed still fires (#2574).

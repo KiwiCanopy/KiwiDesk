@@ -30,6 +30,8 @@ extension JumpPanelController {
             model.sides != core.kiwiHubSides
         else { return }
         model.sides = core.kiwiHubSides
+        // An off side's chord is no longer KiwiDesk's.
+        readLayer(into: model)
         if let first = model.sides.first, !model.sides.contains(model.scope) {
             model.setScope(first)
         }
@@ -88,6 +90,12 @@ extension JumpPanelController {
             config = raw
         } else {
             return nil
+        }
+        // An off side's chord is macOS's again (#4166).
+        for index in layers.indices {
+            layers[index].bindings.removeAll {
+                core.opensOffKiwiHubSide($0.lua)
+            }
         }
         guard
             let layer = stepping(

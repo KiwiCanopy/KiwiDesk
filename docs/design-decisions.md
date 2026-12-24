@@ -19539,7 +19539,12 @@ all. One side always stays on, so KiwiHub never opens empty: a verb
 that would turn off the last one is refused, and a file that leaves
 none on shows the first and is not rewritten. A side turned off
 leaves the switch, **Tab**, the menu and the tour, and every opener
-is refused in Core, so no door is left that still opens it.
+is refused in Core, so no door is left that still opens it. **Its
+shortcut goes back to macOS and other apps** (owner, 2026-12-25): a
+key that is taken and does nothing reads as broken, and with the
+Windows side off ⌘⇥ would leave the Mac without an App Switcher. The
+row keeps its keys in Shortcuts, where they stay reserved, since they
+return with the side.
 
 **A query never brings the strip in (#3704, owner ruling
 2026-11-27, amending #3168).** [Trade-off] A strip shown on All by

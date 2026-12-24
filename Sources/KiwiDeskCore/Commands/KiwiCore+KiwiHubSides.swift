@@ -8,6 +8,13 @@ extension KiwiCore {
     /// (`KiwiHubSideReaderTests`).
     public var kiwiHubSides: [KiwiHubSide] { appWide.kiwiHubSides.shown }
 
+    /// Whether `lua` opens a side that is off, so its chord is not
+    /// KiwiDesk's now and nothing prints it.
+    public func opensOffKiwiHubSide(_ lua: String) -> Bool {
+        KiwiHubSide(openedBy: lua).map { !kiwiHubSides.contains($0) }
+            ?? false
+    }
+
     /// Opens KiwiHub on `side`, switches it there, or closes it
     /// where that side is up; refused where the side is off.
     @discardableResult

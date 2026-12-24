@@ -219,7 +219,10 @@ turned off is drawn, named and opened nowhere
 (`KiwiHubSideReaderTests` ▸ `readers`, whose `allowed` map names the
 reads that want every side; `KiwiHubSideDoorTests`). A piece that
 points at another side — the switch, a ⇥ hint — is left out while one
-side is on (`KiwiHubSidesPanelTests`).
+side is on (`KiwiHubSidesPanelTests`). A reader of the chords KiwiDesk
+answers takes `KeybindingManager.answeredBindings(for:)`, and a
+printed opener comes through `ShortcutsOpenBinding`, since an off
+side's chord is macOS's again (`KiwiHubSideChordTests`).
 
 ## The overview's strip takes the selection off the lines (#4229)
 

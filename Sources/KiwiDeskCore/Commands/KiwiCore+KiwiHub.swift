@@ -36,6 +36,16 @@ extension KiwiHubSide {
         else { return nil }
         self = side
     }
+
+    /// The side a binding running `lua` lands on, the last-app opener
+    /// counted, which draws the Windows side (#4166).
+    init?(openedBy lua: String) {
+        if lua == Self.lastAppLua {
+            self = .windows
+        } else {
+            self.init(boundLua: lua)
+        }
+    }
 }
 
 /// KiwiHub's window, telling Core the side it shows, which

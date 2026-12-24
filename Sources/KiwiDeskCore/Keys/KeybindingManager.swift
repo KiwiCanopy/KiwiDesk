@@ -177,6 +177,7 @@ public final class KeybindingManager {
     /// pruned by `releaseBinding`. A `keys.bind` function is never
     /// marked: its action cannot be read.
     var kiwiHubSideRefs: Set<Int32> = []
+    var kiwiHubDoors = KiwiHubDoors()
     let registrar: HotkeyRegistrar
 
     public init(registrar: HotkeyRegistrar = CarbonHotkeyCenter()) {
@@ -280,6 +281,7 @@ public final class KeybindingManager {
         releaseSequences(sequences)
         layers = [:]
         kiwiHubSideRefs = []
+        kiwiHubDoors.refs = [:]
         sequences = [:]
         layerIcons = [:]
         layerMeta = [:]
@@ -295,7 +297,8 @@ public final class KeybindingManager {
         sequences newSequences: [String: [KeySequence]] = [:],
         icons: [String: String],
         preferredLayer: String,
-        kiwiHubSideRefs newSideRefs: Set<Int32>
+        kiwiHubSideRefs newSideRefs: Set<Int32>,
+        kiwiHubDoors newDoors: [Int32: KiwiHubSide] = [:]
     ) {
         let oldLayers = layers
         let oldSequences = sequences
@@ -304,6 +307,7 @@ public final class KeybindingManager {
         deactivate()
         layers = replacements
         kiwiHubSideRefs = newSideRefs
+        kiwiHubDoors.refs = newDoors
         sequences = newSequences
         if layers[Self.defaultLayer] == nil {
             layers[Self.defaultLayer] = [:]
