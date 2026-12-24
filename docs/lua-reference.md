@@ -8865,6 +8865,9 @@ your screens there is no strip.
   search field.
 - **⌘1** … **⌘9** show one of the first nine at once, and a click shows
   the one you click. Holding **⌘** shows the numbers.
+- Let go of the **⌃⌥** of **⌃⌥O** first. With the default shortcuts
+  **⌃⌥⌘→** goes to the next Space, and **⌃⌥⌘1** moves your window to
+  Space 1 and follows it.
 - **↑** from a screen's top Space selects the strip too. There **←**
   and **→** step, **↓** and **↑** go back to the Spaces, and
   **Escape** returns to where you were. Typing leaves the strip and

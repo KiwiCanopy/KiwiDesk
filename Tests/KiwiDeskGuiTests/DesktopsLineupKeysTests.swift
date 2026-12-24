@@ -99,8 +99,9 @@ struct DesktopsLineupKeysTests {
         #expect(box.actions == [.showLineup("Work")])
     }
 
-    /// The overview opens on ⌃⌥O, whose modifiers may still be held.
-    @Test("⌘→ steps under the opener's own modifiers")
+    /// The panel's reading alone: a layer's shortcut on the chord,
+    /// ⌃⌥⌘→ by default, runs before it (#3761).
+    @Test("⌘→ reaching the panel under the opener's modifiers steps")
     func stepUnderTheOpener() {
         let model = model()
         let panel = panel(model)
@@ -113,7 +114,7 @@ struct DesktopsLineupKeysTests {
     }
 
     /// ⌘ and the opener's two latch together at the step.
-    @Test("a digit after a step under the opener's modifiers shows")
+    @Test("a digit reaching the panel after such a step shows its lineup")
     func digitAfterAStepUnderTheOpener() {
         let box = Box()
         let model = model(box)

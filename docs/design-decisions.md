@@ -18955,7 +18955,11 @@ runner-up: it is free on the overview, yet points nowhere, and ⌘ stays
 down from the step to the digits. The cost is the search field's
 cursor on ⌘← ⌘→, taken only while a lineup can show. A step latches ⌘
 as an opener does, since ⌘↩ is Pick up and ↩ right after a step must
-show the lineup. The strip has no "+": it is where lineups are chosen,
+show the lineup. With the opener's ⌃⌥ still down, ⌘→ is ⌃⌥⌘→, Go to
+next Space by default, and that shortcut runs, as a shortcut on any
+KiwiHub key does (#3761). Taking the chord while the overview is open
+was refused: one chord would mean two things by whether ⌃⌥ had been let
+go since. The strip has no "+": it is where lineups are chosen,
 and a second place to make one would need naming and saving there too
 (#4234 owns making one). Lineups for another
 number of screens are left out rather than dimmed: nothing the user

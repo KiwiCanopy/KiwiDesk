@@ -153,7 +153,11 @@ stale modifier as let go (#3951, `JumpActKeyTests` ▸
 `heldFromTheOpener`, `DesktopsLineupKeysTests` ▸
 `stepUnderTheOpener`). A lineup step latches its ⌘, so ↩ under it shows
 the lineup rather than picking a window up, and a step that does nothing
-latches nothing (`carryLatchesNothing`). A new
+latches nothing (`carryLatchesNothing`). The latch reads only a press
+that reaches the panel: a layer's shortcut on the held chord runs first
+(#3761), as the default ⌃⌥⌘← ⌃⌥⌘→ and ⌃⌥⌘ digits do under ⌃⌥O. Never
+claim a KiwiHub key works under an opener's modifiers from a panel test
+alone. A new
 opener door or a new pick reader joins
 `JumpStaleModifierTests` ▸ `wiring`.
 
