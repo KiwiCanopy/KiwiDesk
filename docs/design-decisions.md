@@ -303,9 +303,8 @@ ends the assignment at once, so the app's next window opens where you
 are. An
 app with more windows is refused with a pill rather than moved whole:
 a window command that takes windows you did not name is worse than one
-that says no. Sticky carries, `gather`, KiwiHub's swap and
-`open_in_background` stay on the bridge, since they send windows of
-any app without asking.
+that says no. Sticky carries and `open_in_background` stay on the
+bridge, since they send windows of any app without asking.
 
 Where a Desktop lives on another screen, the verbs act on THAT
 screen — `focus_desktop 3` switches the screen holding Desktop 3,
@@ -14002,12 +14001,10 @@ leave with them. The rest follows from there being no Home:
 - **One door opens a page.** `SettingsModel.navigate(to:)` sets
   the page and shows Advanced, since every page is Advanced's
   (#2737) and the root is shown, not stored. Switching to Simple
-  keeps the page for Advanced's return. Only a switch to Simple
-  owes a converge, since Home's cards were the other root's half
-  of it (`ShellMotionTests` ▸ `switchConverges`,
-  `pagesSwapAtOnce`); where #2737's and #2777's paragraphs below
-  name a Back to Home or Home's cards gathering, this amends
-  them.
+  keeps the page for Advanced's return. How the root arrives is
+  written with it (*The old root lifts away and the new one drops
+  in*, below); where #2737's and #2777's paragraphs below name a
+  Back to Home or Home's cards gathering, this amends them.
 - **Home's leftovers go where their question is asked.** The
   first-run banner sits at the head of whatever page shows, since
   a first open can land anywhere. The support strip — About,
@@ -14349,6 +14346,43 @@ spends time on every click (owner, 2026-10-29, retiring the card
 expand that shipped briefly). The shell's spring keys on the root
 alone, so a page change cannot ride it. Under Reduce Motion the
 switch is instant, with no fade put in its place.
+
+:::unreleased
+*Superseded (#4152 ▸ Ruling 7):* the converge is gone. What stays
+is its last half: a page swaps at once, the motion keys on the
+root alone, and Reduce Motion makes it instant.
+
+**The old root lifts away and the new one drops in.** (#4152 ▸
+Ruling 7, owner 2026-12-21; its details `ui-designer` and
+`architect-reviewer`.) The converge gathered Home's cards, and
+Home is gone. Now the root that leaves goes up as one block, the
+sidebar slides past the window's edge with Advanced, and the new
+root's items drop into place one after the other. The header's
+ground, its line and the switch stand still, so the control just
+pressed stays under the pointer; each root's title moves with it.
+The values are `ShellMotion`'s.
+
+- **The two roots overlap.** The new one starts shortly before the
+  old one is gone. Played strictly in turn, a frame between them
+  is blank, and a blank window reads as a reload
+  (`ShellMotionTests` ▸ `rootsOverlap`).
+- **The way in decides the arrival.** The switch and the bare
+  Advanced link drop the root in. A link from Simple to a setting
+  fades its page in whole, so nothing competes with the highlight
+  it lands on. A fresh open is still, one that lands on a page
+  too (`ShellMotionTests` ▸ `switchDrops`, `landingFades`,
+  `openIsStill`, `landingOpenIsStill`).
+- **The items settle on the sidebar's spring** (owner,
+  2026-12-24, over a calmer curve). On that curve most of the drop
+  was over before the items had faded in, so nobody saw them land.
+  The price is accepted: their text still drifts a little for a
+  moment after it can be read.
+- **A second click turns round.** Both roots go back from where
+  they are, as blocks and with no wait, so a changed mind never
+  sits through the first pick's motion.
+- **The sidebar takes no fade.** Its glass drawn half clear reads
+  as a second material.
+:::
 
 **Simple has its own visibility rule.** *Grey, don't hide*
 governs the controls within a surface; what Simple draws at all
@@ -18631,27 +18665,21 @@ has not followed — with the switch to that Space after the trade.
 *Amended* (#3572): "your window" is the focus of the Space shown in
 the area KiwiHub opened over, the same "here" Move here reads.
 
-*Amended* (#2884): a window on a hidden Desktop swaps too. Neither
-window can be filed where it is going at the press: yours joins
-KiwiDesk state on that Desktop only when the Desktop is shown, and
-the away window only when it arrives here, which may not happen. So
-each half is paid at that window's own moment, through the door
-that already pays it: the away window comes through Move here's
-hop, and yours leaves through `move_to_desktop` with the away
-window's Space named. A second payer beside either would race the
-one already there. The hop goes first because the two orders fail
-differently: a refused hop moves nothing, and a refused Desktop
-move after it leaves a plain Move here, while yours moving first
-and the hop failing would leave yours on another Desktop, the
-half-swap the #2884 ruling forbids. The windows trade their
-departure records whole, the slot rank and the break provenance
-together, so each heads the column the other headed: yours takes
-the away window's record at its departure, and its own record
-passes to the away window, whose arrival then returns into your
-slot like any return from a Desktop. Spaces are shared across
-Desktops, so the away window's Space can be yours: the same two
-moves then trade Desktops and slots in one Space. A float on either
-side is refused, as no slot is there to hand over.
+*Amended* (owner, #4233, retiring #2884's swap across Desktops): a
+window on a Desktop no screen shows stays there, for `gather`,
+`move_here`, Move here and Swap here alike. Each of them says "bring it
+here" about an app or a row, and none names a Desktop, so a window that
+left its Desktop on one of them broke an arrangement nobody had asked to
+change. `move_to_desktop` names one, and is the way across. The press is
+refused with the reason rather than carried out in part, and
+`move_here` never opens the app instead: opening an app whose window is
+on another Desktop goes to that Desktop, which is the move the press did
+not ask for. "Here" is every Desktop a screen shows, so a window still
+comes over from another screen. The Desktop is asked ahead of the
+pocket, of sticky and of a minimize, since each of those answers leads to
+a window that would open somewhere else. A hidden app is the one row that
+goes ahead without an answer, because macOS names no Desktop for its
+window until the app is shown.
 
 *Amended* (#2884, minimized): a swap with a minimized window trades
 states, by owner ruling: the minimized window comes back into your

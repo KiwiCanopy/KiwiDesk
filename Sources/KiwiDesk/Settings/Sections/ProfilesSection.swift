@@ -15,7 +15,7 @@ struct ProfilesSection: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            SettingsPageColumn {
                 Text(areaCaption)
                     .font(.callout)
                     .foregroundStyle(.secondary)
@@ -28,8 +28,6 @@ struct ProfilesSection: View {
                 DesktopsGroup(model: model)
                 KnownSetupsGroup(model: model)
             }
-            .padding(.horizontal, SettingsMetrics.paneInset)
-            .settingsPageBottom()
         }
     }
 

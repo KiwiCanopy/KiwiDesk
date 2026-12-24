@@ -98,7 +98,7 @@ struct JumpMovesHereTests {
         #expect(movesHere(core, 5) == true)
     }
 
-    @Test("an away window moves here only with the Desktop bridge")
+    @Test("an away window stays on its Desktop, with the bridge or not")
     func awayWindow() {
         for bridge in [false, true] {
             let core = makeCore(bridge: bridge)
@@ -112,7 +112,7 @@ struct JumpMovesHereTests {
             )
             core.state.rememberedSpaces[WindowID(7)] = .departed("2")
             #expect(core.canDriveDesktops == bridge)
-            #expect(movesHere(core, 7) == bridge)
+            #expect(movesHere(core, 7) == false)
         }
     }
 
@@ -134,20 +134,5 @@ struct JumpMovesHereTests {
             let moved = space == "1"
             #expect(claim == moved, Comment(rawValue: "\(scope)"))
         }
-    }
-
-    @Test("an away window with no bundle id cannot move here")
-    func awayWithoutBundle() {
-        let core = makeCore(bridge: true)
-        defer { teardown() }
-        core.state.awayWindows[WindowID(8)] = AwayWindow(
-            id: WindowID(8),
-            pid: 100,
-            appName: "Notes",
-            appBundleID: nil,
-            nativeSpace: 11
-        )
-        core.state.rememberedSpaces[WindowID(8)] = .departed("2")
-        #expect(movesHere(core, 8) == false)
     }
 }

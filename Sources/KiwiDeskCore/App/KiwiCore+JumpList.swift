@@ -65,7 +65,7 @@ extension KiwiCore {
         let yours = yoursSwapBlock(partner)
         let windows =
             trackedJumpEntries(here: here, hub: hub, partner: partner)
-            + awayJumpEntries(here: here, hub: hub, partner: partner)
+            + awayJumpEntries(hub: hub, partner: partner)
             + minimizedJumpEntries(here: here, partner: partner)
         let ordered = windows.enumerated().sorted { lhs, rhs in
             if lhs.element.tier != rhs.element.tier {
@@ -173,7 +173,6 @@ extension KiwiCore {
     /// not reachable (#1146). The Desktop number comes from ONE
     /// topology reading, taken only when there is an entry.
     private func awayJumpEntries(
-        here: SpaceID?,
         hub: DisplayID?,
         partner: WindowID?
     ) -> [JumpEntry] {
@@ -198,15 +197,13 @@ extension KiwiCore {
                     : .away(
                         desktop: snapshot.number(of: entry.nativeSpace)
                     ),
-                movesHere: !fullScreen && canDriveDesktops
-                    && entry.appBundleID != nil && here != nil,
                 // Swap here's one verdict, as the press asks it.
                 swapBlock: awaySwapBlock(
                     entry,
                     partner: partner,
                     desktops: snapshot
                 ),
-                moveBlock: fullScreen ? .fullScreen : nil,
+                moveBlock: awayMoveBlock(entry, in: snapshot),
                 isOtherApp: jumpIsOtherApp(
                     AppRef(bundleID: entry.appBundleID, name: entry.appName)
                 ),
@@ -238,7 +235,8 @@ extension KiwiCore {
         return state.minimizeOrder.reversed().filter { record in
             known.map { $0.contains(record.id) } ?? true
         }.map { record in
-            JumpEntry(
+            let moveBlock = awayMoveBlock(record.id)
+            return JumpEntry(
                 target: .window(record.id),
                 pid: record.pid,
                 app: record.app,
@@ -246,8 +244,13 @@ extension KiwiCore {
                 space: nil,
                 spaceIcon: nil,
                 status: .minimized,
-                movesHere: here != nil,
-                swapBlock: minimizedSwapBlock(record, partner: partner),
+                movesHere: here != nil && moveBlock == nil,
+                swapBlock: minimizedSwapBlock(
+                    record,
+                    partner: partner,
+                    away: moveBlock
+                ),
+                moveBlock: moveBlock,
                 isOtherApp: jumpIsOtherApp(
                     AppRef(bundleID: record.bundleID, name: record.app)
                 )
@@ -290,9 +293,7 @@ extension KiwiCore {
     /// Whether `moveHere(_:)` would move a tracked window: not a
     /// full-screen one, not one already here, and not one the
     /// sticky gate holds — a ∞ window, already drawn here, is only
-    /// focused. An away row asks the bridge and its bundle id, the
-    /// hop's gates known ahead of it: whether it reaches is known
-    /// only when it runs.
+    /// focused.
     private func jumpMovesHere(
         _ window: ManagedWindow,
         from space: SpaceID?,

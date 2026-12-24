@@ -14,7 +14,13 @@ extension KiwiCore {
         matching text: String?
     ) {
         enterMoveHereSpace(active)
-        jump.oweApp(pid, in: active, at: wallClock(), matching: text)
+        jump.oweApp(
+            pid,
+            in: active,
+            at: wallClock(),
+            matching: text,
+            desktops: desktopMemory.readDesktops().spaces
+        )
         jump(to: .hiddenApp(pid))
     }
 
@@ -23,7 +29,8 @@ extension KiwiCore {
     /// then files the window under the Space it now holds. Stands
     /// down past the follow's bound, off the Space it was owed for,
     /// after a press or a commanded focus since, and for a window
-    /// no move can take — full screen, or held by the sticky gate.
+    /// no move can take — full screen, held by the sticky gate, or
+    /// on a Desktop no screen showed at the press (#4233).
     /// Returns whether it filed the window; the handler, which
     /// decides whether this report retiles, places it.
     @discardableResult
@@ -41,6 +48,7 @@ extension KiwiCore {
             state.workspaces.activeSpace == owed.space,
             !pressed, !commanded, !managed.isFullscreen,
             landed != owed.space,
+            desktopMemory.readWasShown(window, owed.desktops) != false,
             stickyMoveBlock(window, to: owed.space) == nil
         else {
             onLog("move here: w\(window.raw) unhidden — move stood down")

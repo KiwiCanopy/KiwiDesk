@@ -151,8 +151,8 @@ extension KiwiCore {
     /// is a restore's, which touches no focus and tells no one.
     /// `placedAt` is a float trade's frame (#2887), already on the
     /// target's screen: placed as it stands, never centred or
-    /// re-anchored — the third ruled no-re-anchor filing, beside
-    /// the #492 drop-commit and Move here's hop. `origin` is an act
+    /// re-anchored — the second ruled no-re-anchor filing, beside
+    /// the #492 drop-commit. `origin` is an act
     /// door's (`move_to_space`, #3805); every other filing declares.
     func settleFiling(
         _ window: WindowID,

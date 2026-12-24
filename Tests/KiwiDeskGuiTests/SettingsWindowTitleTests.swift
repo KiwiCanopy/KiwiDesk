@@ -28,7 +28,7 @@ struct SettingsWindowTitleTests {
         LocalizationManager.shared.select("en")
         defer { LocalizationManager.shared.select(nil) }
         let model = makeTestModel()
-        model.settingsRoot = .advanced
+        model.show(.advanced, arrival: .still)
         model.navigate(to: .spaces)
         let window = NSWindow(
             contentRect: .zero,

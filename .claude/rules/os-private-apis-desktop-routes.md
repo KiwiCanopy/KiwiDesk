@@ -23,7 +23,7 @@ family's shared rules and its index.
   to Desktop N" through the one `DesktopKeyPress`, never a key of
   your own (#3931, owner 2026-12-15).** Ask `canSwitchDesktops`
   before a switch, `canMoveToDesktops` before a window move, and
-  `canDriveDesktops` before a carry, a hop or a stamp: the last is
+  `canDriveDesktops` before a carry or a stamp: the last is
   the bridge alone. Pick the route by
   `canDriveDesktops`, never by what `setCurrentSpace` returns: an
   async operation macOS refused still reports that it performed

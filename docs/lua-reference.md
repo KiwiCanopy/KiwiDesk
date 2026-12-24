@@ -8518,13 +8518,15 @@ See [Finding a bundle identifier](#finding-a-bundle-identifier).
 on, in the order the Space Bar lists them, after the windows
 already there. Floating windows stay floating and sticky windows
 stay sticky; a window in native full screen keeps its own Space.
-Windows up on another macOS Desktop of the same screen are moved
-onto the Desktop you are looking at, without switching to theirs;
-another screen's Desktops are left alone, unless "Displays have
-separate Spaces" is off and every screen shares them. That needs the
-Desktop bridge; without it they stay where they are. It never
-launches the app: with no window to move, it does nothing and
-reports an error.
+It never launches the app: with no window to move, it does nothing
+and reports an error.
+
+:::unreleased
+Windows on a macOS Desktop no screen shows stay there. When every
+window outside this Space is on one, a refusal on the focused window
+says so. To send a window to another Desktop, use
+[move_to_desktop](#move_to_desktop).
+:::
 
 **Example:**
 
@@ -8545,19 +8547,16 @@ identifier](#finding-a-bundle-identifier).
 
 **Does:** moves one window of the app into the Space you are on
 and focuses it: the open window you focused most recently that is
-not here yet — in another Space, or up on another macOS Desktop —
-and only once none is left, a minimized one. Press it again for
-the next. The app's other windows stay where they are; to move
+not in this Space yet, and only once none is left, a minimized
+one. Press it again for the next. The app's other windows stay where they are; to move
 them all, use [gather](#gather).
 
 With a title, only windows whose title contains it count,
 ignoring case and accents, so `"Inbox"` keeps finding Mail's
 window as its message count changes.
 
-- A window in native full screen is skipped, and so is a window
-  on another Desktop when the Desktop bridge is absent. When
-  nothing else is left, a refusal says the window can't be moved
-  here.
+- A window in native full screen is skipped. When nothing else is
+  left, a refusal says the window can't be moved here.
 - Every matching window already here, or a title no window has,
   shows a refusal on the focused window and moves nothing. A
   sticky window shown here counts as here.
@@ -8565,6 +8564,13 @@ window as its message count changes.
   focused moves here — with a title, only if it matches.
 - An app with no window at all is opened, the same as
   [focus_or_spawn](#focus_or_spawn).
+
+:::unreleased
+A window on a macOS Desktop no screen shows, minimized or not, stays
+there. When no other window is left to move, a refusal says so, and
+the app is not opened. A hidden app's window moves only if its
+Desktop was shown when you pressed the key.
+:::
 
 **Example:**
 
@@ -8723,15 +8729,11 @@ the screen KiwiHub opened on, else the focused window. A hidden app
 and a pocketed window are refused. A refused swap or Move here keeps
 KiwiHub open, with the refusal sound where that is on.
 
-A window on another macOS Desktop swaps too: the window comes here
-into your place, and yours moves to that Desktop, into the Space
-and the place the window had there. It is refused when it floats or
-is in no Space, when yours floats, when either is sticky where it
-is, when its Space lays out on
-another screen than that Desktop's, and on a Mac where KiwiDesk
-cannot move windows between Desktops. Where yours cannot leave once
-the window is on its way, the window still comes here, as Move here
-would bring it, and yours stays.
+:::unreleased
+A window on a macOS Desktop no screen shows, minimized or not, stays
+there: **⇧Return** and **⌥Return** are refused, and its row says which
+Desktop it is on. **Return** goes to it.
+:::
 
 A minimized window swaps by trading places with yours: it comes
 back from the Dock into your place, and yours is minimized. It is

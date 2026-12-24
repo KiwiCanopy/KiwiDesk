@@ -4,7 +4,7 @@ import Foundation
 /// one window of its app (#3943).
 extension KiwiCore {
     /// Whether KiwiDesk can move a window to another Desktop by either
-    /// route. A carry, a hop and a stamp ask `canDriveDesktops`.
+    /// route. A carry and a stamp ask `canDriveDesktops`.
     public var canMoveToDesktops: Bool {
         canDriveDesktops || desktopMemory.appMove.isAvailable()
     }

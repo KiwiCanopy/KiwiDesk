@@ -58,23 +58,4 @@ struct PendingSpaceAssignmentTests {
         #expect(ledger.claim(moved, at: t0) == nil)
         #expect(ledger.claim(other, at: t0) == mail)
     }
-
-    /// A KiwiHub swap's trade rides only a recorded name (#2884):
-    /// a shown Desktop records none, so there is nothing to carry.
-    @Test("a carried trade rides a recorded name and its re-key")
-    func carriedTradeRidesTheName() {
-        let ledger = PendingSpaceAssignment()
-        let trade = PendingSpaceAssignment.Trade(
-            slot: .init(rank: 2, trackBreak: .head),
-            partner: WindowID(7)
-        )
-        #expect(!ledger.carry(trade, to: moved))
-        #expect(ledger.trade(of: moved) == nil)
-        ledger.record(moved, space: mail, at: t0)
-        #expect(ledger.carry(trade, to: moved))
-        ledger.rekey(old: moved, new: other)
-        #expect(ledger.trade(of: other) == trade)
-        #expect(ledger.claim(other, at: t0) == mail)
-        #expect(ledger.trade(of: other) == nil)
-    }
 }
