@@ -44,11 +44,11 @@ struct JumpFooterLitTests {
     }
 
     private func previous(_ scope: JumpScope) -> String {
-        "⇧⇥ " + scope.stepped(forward: false).title
+        "⇧⇥ " + scope.stepped(forward: false, in: JumpScope.allCases).title
     }
 
     private func next(_ scope: JumpScope) -> String {
-        "⇥ " + scope.stepped(forward: true).title
+        "⇥ " + scope.stepped(forward: true, in: JumpScope.allCases).title
     }
 
     @Test("Desktops outside a Space lights what each chord does")

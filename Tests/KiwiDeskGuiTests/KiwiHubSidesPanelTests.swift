@@ -23,7 +23,7 @@ struct KiwiHubSidesPanelTests {
         let controller = JumpPanelController(core: core)
         controller.reduceMotion = { true }
         controller.handBack.isAppActive = { false }
-        controller.handBack.nextTurn = { _ in }
+        controller.handBack.nextTurn = { $0() }
         controller.handBack.orderFrontKey = { $0.orderFrontRegardless() }
         return controller
     }
@@ -34,10 +34,8 @@ struct KiwiHubSidesPanelTests {
         in controller: JumpPanelController
     ) {
         let answer = controller.core.execute(
-            CommandRequest(
-                command: "kiwihub.set_side",
-                args: [.string(side.rawValue), .bool(on)]
-            )
+            "kiwihub.set_side",
+            args: [.string(side.rawValue), .bool(on)]
         )
         #expect(answer.isSuccess)
         controller.sidesChanged()
@@ -66,8 +64,10 @@ struct KiwiHubSidesPanelTests {
         controller.show(.windows)
         defer { controller.panel?.orderOut(nil) }
         let model = try #require(controller.currentModel)
+        #expect(controller.isOpen)
         #expect(model.sides == [.windows, .shortcuts, .desktops])
         turn(.desktops, on: false, in: controller)
+        #expect(model.sides == [.windows, .shortcuts])
         #expect(model.scope == .windows, "the shown side is still on")
         model.handle(.stepScope(forward: true), repeated: false)
         #expect(model.scope == .shortcuts)
@@ -84,7 +84,9 @@ struct KiwiHubSidesPanelTests {
         controller.show(.windows)
         defer { controller.panel?.orderOut(nil) }
         let model = try #require(controller.currentModel)
+        #expect(controller.isOpen)
         controller.close()
+        #expect(!controller.isOpen)
         turn(.windows, on: false, in: controller)
         #expect(model.scope == .windows)
         #expect(model.sides == JumpScope.allCases)
@@ -232,7 +234,7 @@ struct KiwiHubSidesPanelTests {
     func tourGesture() {
         func ids(_ sides: [KiwiHubSide]) -> [String] {
             OnboardingGestures.families(
-                bindings: GestureMap.standardSeeds,
+                bindings: GestureSeeds.seeds(on: .standard),
                 screens: 1,
                 layer: nil,
                 sides: sides

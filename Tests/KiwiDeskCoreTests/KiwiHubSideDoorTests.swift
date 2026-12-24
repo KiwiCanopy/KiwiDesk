@@ -13,7 +13,7 @@ struct KiwiHubSideDoorTests {
         _ verb: String,
         _ args: JSONValue...
     ) -> CommandResponse {
-        core.execute(CommandRequest(command: verb, args: args))
+        core.execute(verb, args: args)
     }
 
     @Test("a side turned off opens by no door, and says so")

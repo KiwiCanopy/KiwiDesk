@@ -51,10 +51,8 @@ struct KiwiHubSideChordTests {
     private func turn(_ side: String, _ on: Bool, _ core: KiwiCore) {
         #expect(
             core.execute(
-                CommandRequest(
-                    command: "kiwihub.set_side",
-                    args: [.string(side), .bool(on)]
-                )
+                "kiwihub.set_side",
+                args: [.string(side), .bool(on)]
             ).isSuccess
         )
     }

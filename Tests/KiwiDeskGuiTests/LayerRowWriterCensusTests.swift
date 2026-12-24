@@ -22,6 +22,8 @@ struct LayerRowWriterCensusTests {
 
     /// File → (writes, why it holds the rule).
     private static let writers: [String: (Int, String)] = [
+        "KiwiDesk/Jump/JumpPanelController+Shortcuts.swift":
+            (1, "drops rows from the sheet's own copy (#4166)"),
         "KiwiDeskCore/Config/NavigationChords.swift":
             (1, "the dedupe itself"),
         "KiwiDeskCore/Config/KeyBinding+Sequence.swift":
