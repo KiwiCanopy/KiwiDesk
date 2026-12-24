@@ -33,6 +33,9 @@ extension AppDelegate {
             }
         }
         core.barMenuHooks.layoutChar = LayoutKeyGlyph.char
+        core.barMenuHooks.draftLineups = { [weak self] in
+            self?.dashboardIfCreated?.model.liveDraftLineups ?? []
+        }
     }
 
     /// A bar menu verb's catalog Lua body (#2869 ▸ 2): a binding

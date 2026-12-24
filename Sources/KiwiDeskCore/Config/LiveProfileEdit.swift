@@ -11,6 +11,9 @@ public enum LiveProfileEdit {
     case addSpace(SpaceID, AddedSpace)
     /// A Space removed from the profile (#1790).
     case removeSpace(SpaceID)
+    /// A temporary lineup added to the profile, with those of its
+    /// Spaces the profile lacks (#4234).
+    case addLineup(Lineup, spaces: [SpaceAddition])
     /// What `keep_settings` writes (#1685): live leaves and the
     /// layouts of Spaces the profile already declares.
     case kept(KeptLeaves)
@@ -29,7 +32,8 @@ public enum LiveProfileEdit {
     var repaintsLiveLook: Bool {
         switch self {
         case .kept, .lookWallpaper: return false
-        case .settings, .addSpace, .removeSpace, .replaceSpaces:
+        case .settings, .addSpace, .removeSpace, .addLineup,
+            .replaceSpaces:
             return true
         }
     }
@@ -38,8 +42,20 @@ public enum LiveProfileEdit {
     /// so the adoption record must follow the file (#1245).
     var redeclares: Bool {
         switch self {
-        case .addSpace, .removeSpace, .replaceSpaces: return true
+        case .addSpace, .removeSpace, .addLineup, .replaceSpaces:
+            return true
         case .settings, .kept, .lookWallpaper: return false
+        }
+    }
+
+    /// One Space `addLineup` brings along.
+    public struct SpaceAddition: Sendable, Equatable {
+        public let id: SpaceID
+        public let space: AddedSpace
+
+        public init(_ id: SpaceID, _ space: AddedSpace) {
+            self.id = id
+            self.space = space
         }
     }
 }
@@ -109,6 +125,14 @@ extension Array where Element == SpaceID {
     }
 }
 
+extension Array where Element == Lineup {
+    /// `self` with `lineup` last; one of its name already there, a
+    /// draft's own, stays.
+    fileprivate func adding(_ lineup: Lineup) -> [Lineup] {
+        named(lineup.name) == nil ? self + [lineup] : self
+    }
+}
+
 extension Profile {
     /// Applies `edit` to this profile's file shape; a pin lands
     /// only where a set covers `monitors`, whose order numbered it.
@@ -133,6 +157,11 @@ extension Profile {
             unpinAll(id)
             lineups?.removeSpace(id)
             settings.removeSpace(id)
+        case .addLineup(let lineup, let additions):
+            for added in additions {
+                apply(.addSpace(added.id, added.space), monitors: monitors)
+            }
+            lineups = (lineups ?? []).adding(lineup)
         case .kept(let leaves):
             settings = leaves.applied(to: settings)
             spaceModes.merge(leaves.spaceModes) { $1 }
@@ -162,6 +191,11 @@ extension GuiConfig {
             settings.spaceIcons[id] = added.icon
         case .removeSpace(let id):
             removeSpace(id)
+        case .addLineup(let lineup, let additions):
+            for added in additions {
+                apply(.addSpace(added.id, added.space))
+            }
+            lineups = lineups.adding(lineup)
         case .kept(let leaves):
             settings = leaves.applied(to: settings)
             for (id, mode) in leaves.spaceModes {

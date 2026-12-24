@@ -104,6 +104,13 @@ it and then left it with nothing in it, so a Space shortcut that
 made one by mistake leaves nothing behind. Temporary Spaces sit
 in the Space Bar in number order.
 
+:::unreleased
+**New Lineup** on the same menu, or
+[`new_lineup`](lua-reference.md#new_lineup), makes a temporary Space
+on every screen and area at once and shows them together. They are a
+temporary lineup, which goes when the last of its Spaces does.
+:::
+
 The Space KiwiDesk makes for a screen left with none of the
 profile's Spaces is temporary too. Unplug that screen while the
 Space holds windows and it is held, then comes back with the

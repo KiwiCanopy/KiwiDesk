@@ -160,6 +160,47 @@ public struct Lineup: Equatable, Sendable {
         return result
     }
 
+    /// Each cell moves to the slot `live` says its Space lays out in
+    /// (#4234). A Space already in its cell comes first; one whose
+    /// slot another took keeps its own cell where that is free, else
+    /// takes a vacated one, so none is lost.
+    mutating func followSpaces(_ live: (SpaceID) -> ScreenSlotKey?) {
+        let old = cells.sorted { $0.key < $1.key }
+        let slots = old.map { live($0.value) }
+        guard zip(old, slots).contains(where: { $1 != nil && $1 != $0.key })
+        else { return }
+        var new: [ScreenSlotKey: SpaceID] = [:]
+        for (cell, slot) in zip(old, slots) where slot == cell.key {
+            new[cell.key] = cell.value
+        }
+        var left: [(key: ScreenSlotKey, value: SpaceID)] = []
+        for (cell, slot) in zip(old, slots) where slot != cell.key {
+            if let slot, slot.count == count, new[slot] == nil {
+                new[slot] = cell.value
+            } else {
+                left.append(cell)
+            }
+        }
+        for cell in left {
+            let free =
+                new[cell.key] == nil
+                ? cell.key : old.map(\.key).first { new[$0] == nil }
+            if let free { new[free] = cell.value }
+        }
+        let focused = focus.flatMap { cells[$0] }
+        cells = new
+        focus = focused.flatMap { cell(of: $0) }
+    }
+
+    /// The lineup with the cells `keep` accepts alone.
+    func keepingCells(where keep: (ScreenSlotKey, SpaceID) -> Bool) -> Lineup {
+        var copy = self
+        for (slot, space) in cells where !keep(slot, space) {
+            copy.drop(slot)
+        }
+        return copy
+    }
+
     /// A cell leaves, and a focus on it with it: the focus never
     /// passes to another cell (ruling 23).
     private mutating func drop(_ slot: ScreenSlotKey) {

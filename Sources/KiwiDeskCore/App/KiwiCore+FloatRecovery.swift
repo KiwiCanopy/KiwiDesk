@@ -89,6 +89,8 @@ extension KiwiCore {
                 pin: spacePins[id]
             )
         }
+        let marked = lineups.temporary
+        snapshot.temporaryLineups = marked.isEmpty ? nil : marked
         // Only the frames change; every other field rides as
         // captured (the held Spaces, #1646).
         return snapshot.mappingWindowRecords { record in
