@@ -38,19 +38,13 @@ struct SettingsSidebar: View {
                         reader.scrollTo(now)
                     }
             }
+            .clipShape(scrolledShape)
         }
         .frame(maxHeight: .infinity, alignment: .top)
-        .glassChrome(
-            in: shape,
-            enabled: true,
-            variant: .regular,
-            tint: nil,
-            fallback: AnyShapeStyle(SettingsTheme.card)
-        )
-        // Glass draws its own edge; the card fallback takes the
-        // edge and the shadow it does without (#2399's idiom).
-        .overlay { shape.stroke(SettingsTheme.hairline.opacity(edge)) }
-        .shadow(color: .black.opacity(0.10 * edge), radius: 10, y: 2)
+        // Beneath the content, never around it: `glassChrome` clips
+        // to its shape, and the results panel draws past the sidebar
+        // (#4280, `SearchPanelClickTests`).
+        .background { ground }
     }
 
     /// One Tab stop wearing the platform's focus ring: Up and Down
@@ -96,6 +90,30 @@ struct SettingsSidebar: View {
     /// 1 where the card fallback draws, 0 on glass.
     private var edge: Double {
         !GlassChromeVariant.drawable || reduceTransparency ? 1 : 0
+    }
+
+    private var ground: some View {
+        Color.clear
+            .glassChrome(
+                in: shape,
+                enabled: true,
+                variant: .regular,
+                tint: nil,
+                fallback: AnyShapeStyle(SettingsTheme.card)
+            )
+            // Glass draws its own edge; the card fallback takes the
+            // edge and the shadow it does without (#2399's idiom).
+            .overlay { shape.stroke(SettingsTheme.hairline.opacity(edge)) }
+            .shadow(color: .black.opacity(0.10 * edge), radius: 10, y: 2)
+    }
+
+    /// Keeps scrolled rows inside the ground's lower corners.
+    private var scrolledShape: UnevenRoundedRectangle {
+        UnevenRoundedRectangle(
+            bottomLeadingRadius: Self.radius,
+            bottomTrailingRadius: Self.radius,
+            style: .continuous
+        )
     }
 
     private var shape: RoundedRectangle {
