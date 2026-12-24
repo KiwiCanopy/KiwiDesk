@@ -31,10 +31,10 @@ extension JumpFooter {
     /// Whether a shortcut takes ⌘ with the letter of `act`, which the
     /// layout places (#3951).
     func isTaken(_ act: JumpAct) -> Bool {
-        let bound = layerChords.filter { $0.modifiers == .command }
-        guard !bound.isEmpty, let key = letterKey(act.letter)
+        guard !layerChords.isEmpty, let code = letterKey(act.letter),
+            let key = UInt16(exactly: code)
         else { return false }
-        return bound.contains { $0.keyCode == key }
+        return isTaken(key)
     }
 
     /// Whether the opener or its back form lights; the layer takes
@@ -47,7 +47,8 @@ extension JumpFooter {
 
     /// Whether a shortcut of the current layer answers `key` under
     /// the keys held now: it runs ahead of the panel (#3761), so the
-    /// key's hint stays unlit (#4267).
+    /// key's hint stays unlit (#4267). A shortcut told apart by its
+    /// side takes one side's press alone and unlights nothing.
     func isTaken(_ key: UInt16) -> Bool {
         let press = KeyCombo(keyCode: key, flags: now)
         if layerChords.contains(press) { return true }
