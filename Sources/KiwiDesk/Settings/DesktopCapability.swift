@@ -1,13 +1,12 @@
 import KiwiDeskCore
 
 /// What this Mac can do with Desktops (#4155), read from the core.
-/// Settings holds one: its bridge and move rows are drawn exactly
-/// where search offers them. `switch` gates search only.
+/// Settings holds one: its bridge rows are drawn exactly where search
+/// offers them. `switch` gates search only.
 struct DesktopCapability: Hashable {
     /// The Desktop bridge (#1145): its gated census rows.
     var drive: Bool
-    /// A window can move to another Desktop (#3943); in
-    /// `SettingsModel.searchReach`, whether a move row is drawn.
+    /// A window can move to another Desktop (#3943).
     var move: Bool
     /// KiwiDesk can switch Desktops (#3931).
     var `switch`: Bool
@@ -35,14 +34,12 @@ struct DesktopCapability: Hashable {
 }
 
 extension SettingsModel {
-    /// What search may offer: the Desktop moves drawer draws while a
-    /// move has a key, whatever this macOS can do (#4233).
-    var searchReach: DesktopCapability {
-        var reach = desktopCapability
-        reach.move =
-            (config.layers + cleanConfig.layers)
+    /// Whether the Desktop moves drawer draws: `movesHaveRows`'s
+    /// answer from the bindings alone, since search asks it per
+    /// keystroke (#4233, #805).
+    var desktopMovesDrawn: Bool {
+        (config.layers + cleanConfig.layers)
             .flatMap(\.bindings)
             .contains(where: KeybindingCatalog.recordsDesktopMove)
-        return reach
     }
 }

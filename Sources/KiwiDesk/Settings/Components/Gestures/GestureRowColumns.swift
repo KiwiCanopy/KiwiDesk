@@ -27,6 +27,12 @@ struct GestureRowColumns: Equatable {
     /// The profile button alone, and with its ⚠.
     static let reachIcon: CGFloat = 28
     static let reachWarned: CGFloat = 46
+
+    /// The column over rows wearing `readings`: wide while any warns.
+    static func reach(_ readings: [RuleReachReading?]) -> CGFloat {
+        readings.contains { $0.flatMap(RuleReachWords.differing) != nil }
+            ? reachWarned : reachIcon
+    }
 }
 
 /// What a card's rows need, from which its columns follow: the one

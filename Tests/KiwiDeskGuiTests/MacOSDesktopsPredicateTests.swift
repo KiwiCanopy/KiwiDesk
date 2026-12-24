@@ -82,7 +82,7 @@ struct MacOSDesktopsPredicateTests {
         #expect(
             MacOSDesktopsGroup.movesHaveRows(expander) == !rows.isEmpty
         )
-        return (rows.map(\.lua), model.searchReach.move)
+        return (rows.map(\.lua), model.desktopMovesDrawn)
     }
 
     /// Exactly the commands with a key, in any layer, ordered by
@@ -141,16 +141,18 @@ struct MacOSDesktopsSearchTests {
     }
 
     private func indexedDoors(
-        move: Bool,
+        moves: Bool,
         switch switches: Bool
     ) -> Set<String> {
         let reach = DesktopCapability(
             drive: false,
-            move: move,
+            // What this Mac can move decides nothing here (#4233).
+            move: !moves,
             switch: switches
         )
         return Set(
-            SettingsSearchIndex.rows(reach).compactMap(\.anchor.anchor)
+            SettingsSearchIndex.rows(reach, desktopMovesDrawn: moves)
+                .compactMap(\.anchor.anchor)
         )
         .intersection(doorIDs())
     }
@@ -158,19 +160,19 @@ struct MacOSDesktopsSearchTests {
     @Test("the section is offered only where it leads somewhere")
     func doorsFollowTheCapability() {
         LocalizationManager.shared.select("en")
-        // No bridge: the moves drawer follows the move alone (#3943).
+        // The moves drawer follows its own rows.
         #expect(
-            indexedDoors(move: true, switch: true) == doorIDs(),
-            "both names are search rows where a window can move"
+            indexedDoors(moves: true, switch: true) == doorIDs(),
+            "both names are search rows where a move has a key"
         )
         // Switching by key alone (#3931) draws the section and no
         // moves drawer.
         #expect(
-            indexedDoors(move: false, switch: true)
+            indexedDoors(moves: false, switch: true)
                 == [SettingsCatalog.shortcuts.desktopsSection.id]
         )
         #expect(
-            indexedDoors(move: false, switch: false).isEmpty,
+            indexedDoors(moves: false, switch: false).isEmpty,
             Comment(
                 rawValue: "a name indexed on a Mac that draws "
                     + "no section lands on nothing"

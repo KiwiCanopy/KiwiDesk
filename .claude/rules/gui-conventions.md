@@ -115,9 +115,9 @@ restated `20...80` satisfies on the day it is written.
 - **A preview a section's selection steers reads that selection
   on `nav`, and machine state at the preview, once per render** —
   never from an environment the section applies, which a view
-  outside the section's subtree cannot see: a preview once
-  drew every layer at once for as long as it shipped because it
-  could not see `\.keybindingLayerName` (#1127). Give the
+  outside the section's subtree cannot see: one preview
+  drew every layer at once for as long as it shipped, unable to
+  see `\.keybindingLayerName` (#1127). Give the
   selection one coalesced reading on `SettingsNavigation` and
   have every reader take it — a reader spelling the landing
   itself is how the `layoutModeTab` pair came to answer two

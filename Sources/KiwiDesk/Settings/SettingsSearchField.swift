@@ -17,8 +17,9 @@ struct SettingsSearchField: View {
     /// field. No default value, deliberately: a default on a
     /// required collaboration is fail-open — a call site that
     /// forgot it would get a silently mouse-only field, the bug
-    /// this parameter exists to fix.
-    let onMove: (MoveCommandDirection) -> Void
+    /// this parameter exists to fix. nil leaves the arrows to the
+    /// caret.
+    let onMove: ((MoveCommandDirection) -> Void)?
     /// Commits selection and performs search reveal.
     let onCommit: () -> Void
     /// Where a forward Tab goes; nil leaves Tab to the platform.
@@ -104,9 +105,11 @@ struct SettingsSearchField: View {
             else { return .ignored }
             switch press.key {
             case .upArrow:
+                guard let onMove else { return .ignored }
                 onMove(.up)
                 return .handled
             case .downArrow:
+                guard let onMove else { return .ignored }
                 onMove(.down)
                 return .handled
             case .tab:

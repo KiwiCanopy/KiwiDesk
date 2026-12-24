@@ -639,6 +639,7 @@ the answer. A non-interactive value state in a control row (the
 slot size's "Default — orientation standard") renders in the
 same capsule language rather than as bare gray prose.
 
+:::unreleased
 **Jump chips are the capsule language as buttons** (#1520). A long
 page whose groups the reader needs a map of — Shortcuts ▸
 Built-in is the one — pins a row of chips over its scroll, one per
@@ -676,6 +677,7 @@ and it never takes focus on arrival. What it leaves is drawn as it
 stood; a card, a sub-heading or a chip with no row left is not
 drawn, and a drawer holding a match opens and goes back once the
 text clears.
+:::
 
 **An "Automatic" color well shows adaptivity as a shape, not
 an absence** (#429). Almost every color setting stores a

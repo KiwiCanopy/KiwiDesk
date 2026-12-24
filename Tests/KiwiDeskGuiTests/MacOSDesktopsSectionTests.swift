@@ -52,7 +52,7 @@ struct MacOSDesktopsSectionTests {
         let section = [
             "SettingsSection(SettingsCatalog.shortcuts",
             ".desktopsSection,help:helpText)",
-            "{ifmodel.canDriveDesktops,",
+            "{ifSelf.drawsCue(model,expander),",
             "filter.shows(.shortcuts(.desktopCue))",
             "{DesktopCueRow(model:model)}",
             "ForEach(ShortcutsRowOrder.macosDesktopsAtRest,",

@@ -84,9 +84,9 @@ struct ShortcutsFamilyRows {
                 landings: desktops.landings
             )
         case .moveToDesktop:
-            return offeredMoves(KeybindingCatalog.moveToDesktopRows)
+            return moves(KeybindingCatalog.moveToDesktopRows)
         case .moveToDesktopFollow:
-            return offeredMoves(KeybindingCatalog.moveToDesktopFollowRows)
+            return moves(KeybindingCatalog.moveToDesktopFollowRows)
         case .layoutCycle:
             return KeybindingCatalog.layoutCycleRows
         case .viewPicker:
@@ -165,8 +165,11 @@ struct ShortcutsFamilyRows {
         }
     }
 
-    /// The offered moves of one verb, whose commands `make` builds.
-    private func offeredMoves(
+    /// One verb's moves, whose commands `make` builds: every Desktop,
+    /// or where this macOS moves no window the ones with a key. The
+    /// page and KiwiHub draw `KeybindingCatalog.offeredMoves` instead;
+    /// the action pickers read this (#4233).
+    private func moves(
         _ make: ([Int], Set<Int>, [Int: ScreenLabel], Bool) -> [NavCommand]
     ) -> [NavCommand] {
         let all = make(
@@ -175,6 +178,7 @@ struct ShortcutsFamilyRows {
             desktops.landings,
             desktops.canMove
         )
+        guard !desktops.canMove else { return all }
         return all.filter { desktops.boundMoves.contains($0.lua) }
     }
 

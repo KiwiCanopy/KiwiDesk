@@ -1344,9 +1344,11 @@ A combo can also be a modifier tapped alone, `cmd+cmd` or `rcmd`
   same app twice to bind one shortcut per behaviour.
 
 :::unreleased
-A move to a macOS Desktop has a row in the list only while it has a
-shortcut, on every macOS version. Bind a new one in `init.lua` with
-[`move_to_desktop`](lua-reference.md#move_to_desktop).
+A move to a macOS Desktop has a row under **macOS Desktops** only
+while it has a shortcut, on every macOS version. To bind a new
+one, add a binding under **Shortcuts ▸ Personal ▸ Lua bindings**
+whose Lua is [`KiwiDesk.move_to_desktop(3)`](lua-reference.md#move_to_desktop),
+or `move_to_desktop_and_follow`.
 :::
 
 A floating window's resize and move shortcuts run under a bar on

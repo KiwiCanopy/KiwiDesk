@@ -23,7 +23,7 @@ extension ShortcutsSection {
         SettingsSearchField(
             text: $model.nav.shortcutsFilter,
             focus: $filterFocused,
-            onMove: { _ in },
+            onMove: nil,
             onCommit: {},
             onTab: nil,
             shortcutHint: false,

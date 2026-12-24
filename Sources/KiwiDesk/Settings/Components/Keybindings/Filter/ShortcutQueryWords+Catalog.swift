@@ -22,20 +22,27 @@ extension ShortcutQueryWords {
             ),
         ]
         for (kind, list) in own {
-            for word in list.split(whereSeparator: ",、，".contains) {
-                let folded = ShortcutQuery.fold(
-                    word.trimmingCharacters(in: .whitespaces)
-                )
-                if !folded.isEmpty { words.modifiers[folded] = .kind(kind) }
+            for word in spellings(list) {
+                words.modifiers[word] = .kind(kind)
             }
         }
         words.modifiers[ShortcutQuery.fold(HyperKeyWords.keyName)] = .hyper
-        words.sides[
-            ShortcutQuery.fold(L("monitors.split.left", "Left"))
-        ] = .left
-        words.sides[
-            ShortcutQuery.fold(L("monitors.split.right", "Right"))
-        ] = .right
+        // Every form a side takes beside a modifier, the chord's own
+        // short one (`chord.side.*`) included.
+        for word in spellings(L("shortcuts.filter.words.left", "left")) {
+            words.sides[word] = .left
+        }
+        for word in spellings(L("shortcuts.filter.words.right", "right")) {
+            words.sides[word] = .right
+        }
         return words
+    }
+
+    private static func spellings(_ list: String) -> [String] {
+        list.split(whereSeparator: ",、，".contains)
+            .map {
+                ShortcutQuery.fold($0.trimmingCharacters(in: .whitespaces))
+            }
+            .filter { !$0.isEmpty }
     }
 }

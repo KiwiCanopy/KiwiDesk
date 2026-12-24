@@ -200,7 +200,10 @@ whose list a new chord row joins).
   joins the list by its placement; a row with a list of its own — a
   binding, an add row — owes an entry there and a `filter.shows` at
   its mount, or it vanishes under every filter
-  (`ShortcutsFilterTests` ▸ `censusIsCovered`). A card walks
+  (`ShortcutsFilterTests` ▸ `censusIsCovered`, `everyMatchIsDrawn`).
+  A new sub-heading or drawer title joins
+  `ShortcutsFilterRows.titles(over:in:)`, or it keeps none of its
+  rows. A card walks
   `filter.shown(_:)` over its order list and gates each sub-heading
   and drawer on `shows(anyOf:)`.
 - **A row under a hand never leaves**: matches go through
@@ -208,7 +211,7 @@ whose list a new chord row joins).
   directly (`ShortcutsFilterTests` ▸ `rowsAreHeld`).
 - **A drawer on the page takes `filteredDrawer` for its arrival**,
   never an `onAppear` of its own, which would leave a match folded
-  away.
+  away (`ShortcutsDrawerMemoryTests`).
 - **A landing on a named row clears the filter first**, through
   `SettingsModel.clearShortcutsFilter()` (`ShortcutsFilterTests` ▸
   `landingClears`).

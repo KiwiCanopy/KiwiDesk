@@ -13,6 +13,8 @@ struct ShortcutsFilterEntry: Equatable {
     var titles: [String] = []
     /// An add row is drawn like any other and counts as no match.
     var counts = true
+    /// A binding's own row, whose id is the binding's.
+    var isBinding = false
 
     func matches(_ query: ShortcutQuery) -> Bool {
         query.matches(names: names, combo: combo)
@@ -37,6 +39,7 @@ struct ShortcutsFilterRows {
     let bindings: [KeyBinding]
     let layersExist: Bool
     let restoresDefaults: Bool
+    let drawsDesktopCue: Bool
 
     static func of(
         _ model: SettingsModel,
@@ -48,7 +51,8 @@ struct ShortcutsFilterRows {
             expander: expander,
             bindings: bindings,
             layersExist: ShortcutsGates(config: model.config).layersExist,
-            restoresDefaults: layer == KeyLayer.defaultName
+            restoresDefaults: layer == KeyLayer.defaultName,
+            drawsDesktopCue: MacOSDesktopsGroup.drawsCue(model, expander)
         )
     }
 
@@ -78,12 +82,13 @@ struct ShortcutsFilterRows {
             guard let area = key.placement.area,
                 SettingsDestination(area: area) == .shortcuts,
                 !own.contains(key),
+                key != .shortcuts(.desktopCue) || drawsDesktopCue,
                 let part = key.placement.container.flatMap(
                     ShortcutsPagePart.init(_:)
                 )
             else { return [] }
             let titles = Self.titles(over: key, in: part)
-            guard let rows = expander.rows(for: key) else {
+            guard expander.rows(for: key) != nil else {
                 return [
                     ShortcutsFilterEntry(
                         id: key.id,
@@ -95,7 +100,11 @@ struct ShortcutsFilterRows {
                     )
                 ]
             }
-            return rows.map { entry($0, part, key: key, titles: titles) }
+            // Under the key that mounts them: a run's leader draws its
+            // followers' rows too.
+            return expander.renderedRows(for: key).map {
+                entry($0, part, key: key, titles: titles)
+            }
         }
     }
 
@@ -202,10 +211,12 @@ struct ShortcutsFilterRows {
 
     private var personal: [ShortcutsFilterEntry] {
         bindings.compactMap { binding in
-            if ApplicationsGroup.isAppRow(binding) {
+            let part = ShortcutsPagePart.owner(of: binding)
+            switch part {
+            case .openApplications:
                 return row(
                     binding,
-                    .openApplications,
+                    part,
                     [
                         ApplicationsGroup.appName(binding),
                         ApplicationsGroup.actionLabel(
@@ -213,21 +224,15 @@ struct ShortcutsFilterRows {
                         ),
                     ]
                 )
+            case .appleShortcuts:
+                let name = AppleShortcutAction.name(from: binding.lua)
+                return row(binding, part, [name ?? binding.desc])
+            case .keySequences, .luaBindings:
+                return row(binding, part, [binding.desc])
+            default:
+                // A navigation row, Built-in's own.
+                return nil
             }
-            if let name = AppleShortcutAction.name(from: binding.lua) {
-                return row(binding, .appleShortcuts, [name])
-            }
-            if binding.isSequence {
-                return row(binding, .keySequences, [binding.desc])
-            }
-            if ShortcutsGates.isLuaBinding(binding) {
-                return row(
-                    binding,
-                    .luaBindings,
-                    [binding.desc]
-                )
-            }
-            return nil
         } + [
             add(
                 ShortcutsFilterEntry.addApplication,
@@ -262,7 +267,8 @@ struct ShortcutsFilterRows {
             part: part,
             names: names,
             combo: KeyCombo.parse(binding.combo),
-            titles: [part.title]
+            titles: [part.title],
+            isBinding: true
         )
     }
 

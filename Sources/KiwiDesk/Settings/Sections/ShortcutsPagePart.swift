@@ -82,15 +82,11 @@ enum ShortcutsPagePart: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Whether the page draws a rule above this part in `segment`:
+    /// Whether the page draws a rule above this part of `parts`, the
+    /// ones drawn:
     /// between Built-in's Modifier keys, which apply on every layer,
     /// and the part after it, the layer's own rows (owner
     /// 2026-11-08).
-    func ruledAbove(in segment: ShortcutsSegment) -> Bool {
-        ruledAbove(among: Self.parts(in: segment))
-    }
-
-    /// The same question of the parts drawn, which a filter thins.
     func ruledAbove(among parts: [Self]) -> Bool {
         guard let at = parts.firstIndex(of: self), at > 0 else {
             return false
@@ -173,7 +169,7 @@ enum ShortcutsPagePart: String, CaseIterable, Identifiable {
     }
 
     /// The part drawing a binding row the recorder names by id.
-    private static func owner(of binding: KeyBinding) -> ShortcutsPagePart {
+    static func owner(of binding: KeyBinding) -> ShortcutsPagePart {
         if PocketAppLuaArg.bundleID(of: binding.lua) != nil { return .pocket }
         if AppleShortcutAction.isRow(binding) { return .appleShortcuts }
         switch binding.kind {
@@ -240,4 +236,5 @@ enum ShortcutsPagePart: String, CaseIterable, Identifiable {
 @MainActor
 final class ShortcutsPageState {
     var built: Set<ShortcutsPagePart> = []
+    let drawers = ShortcutsDrawerMemory()
 }

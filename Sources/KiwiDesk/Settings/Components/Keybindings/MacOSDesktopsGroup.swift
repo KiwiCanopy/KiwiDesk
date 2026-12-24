@@ -9,8 +9,8 @@ import SwiftUI
 /// The section is removed, never greyed, where the families
 /// expand to nothing — no way to switch, no reachable Desktop —
 /// and the cue and the moves where only the bridge would serve
-/// them (#3931). Search refuses its names on the same two
-/// questions (`SettingsSearchIndex.offers`).
+/// them (#3931). Search asks the same of its names
+/// (`SettingsSearchIndex.offers`).
 struct MacOSDesktopsGroup: View {
     @ObservedObject var model: SettingsModel
     @Binding var bindings: [KeyBinding]
@@ -34,6 +34,14 @@ struct MacOSDesktopsGroup: View {
         hasRows(ShortcutsRowOrder.macosDesktopsMore, expander)
     }
 
+    /// Whether the switch cue's row draws, here and to the filter.
+    static func drawsCue(
+        _ model: SettingsModel,
+        _ expander: ShortcutsFamilyRows
+    ) -> Bool {
+        model.canDriveDesktops && hasRows(expander)
+    }
+
     private static func hasRows(
         _ keys: [SettingKey],
         _ expander: ShortcutsFamilyRows
@@ -49,7 +57,7 @@ struct MacOSDesktopsGroup: View {
             ) {
                 // `ShortcutsRowOrder.macosDesktopsList`, drawn by
                 // its own view.
-                if model.canDriveDesktops,
+                if Self.drawsCue(model, expander),
                     filter.shows(.shortcuts(.desktopCue))
                 {
                     DesktopCueRow(model: model)

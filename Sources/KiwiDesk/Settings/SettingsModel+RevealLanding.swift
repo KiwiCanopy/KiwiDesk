@@ -45,11 +45,13 @@ extension SettingsModel {
     }
 
     /// Clears the Shortcuts filter, answering whether one was live.
-    /// The parts it left out are unbuilt, so none counts as built.
+    /// The parts it left out are unbuilt, so none counts as built, and
+    /// a drawer it opened stays open for the row landed on.
     @discardableResult func clearShortcutsFilter() -> Bool {
         guard !nav.shortcutsFilter.isEmpty else { return false }
         nav.shortcutsFilter = ""
         shortcutsPage.built = []
+        shortcutsPage.drawers.forget()
         return true
     }
 

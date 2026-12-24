@@ -11403,7 +11403,7 @@ an unlabelled native representation announced a percentage of
 range for a 6 pt gap, because a row's label and readout are
 SIBLINGS and a sibling `Text` names nothing, and it held no
 keyboard focus either. A picture read per mark is the same
-failure at a larger size: the keyboard map (gone since #4152) was
+failure at a larger size: the keyboard map was
 a bare glyph per key, every state living in a fill or a ring.
 
 The rule that comes out is one sentence: **a control that is
@@ -16306,7 +16306,7 @@ key — in the draft or saved, in any layer, so a row cleared in the
 draft stays until Save — and the drawer and its search entry only
 while it has a row. The list no longer depends on what this macOS
 can do; a bound move the Mac cannot make stays, dimmed. The Track
-drawer below keeps the offer rule.
+drawer keeps the offer rule.
 :::
 
 **A drawer of settings opens when asked** (#3261). *Config
@@ -16383,6 +16383,13 @@ working since it replaces the motion, and a look is per profile
 while the cue is app-wide. Profiles ▸ Desktops, left with the
 bindings alone, stays collapsed while nothing is bound
 (2026-09-24).
+
+:::unreleased
+*Amended (#4233, owner, and #4152 ▸ lane 5b):* the section's drawer
+holds only the moves that have a key, and is absent with none.
+Search offers its name on that fact, not on whether this Mac can
+move a window.
+:::
 
 **Overrides always resolve; no display setting changes what
 runs.** There is no stored flag deciding whether a
@@ -16952,8 +16959,10 @@ cost is accepted — ten keys a power user might have wanted bound
 separately are gone for good, and "the keypad works like the
 number row" is worth more than they are.
 
+:::unreleased
 *The next paragraph and the "taken" tally below argued the
 keyboard map, which #4152 removed ▸ The keyboard map is gone.*
+:::
 
 **The keypad is deliberately NOT drawn on the Settings board
 (#1074).** `KeyboardMatrix.PhysicalType` distinguishes ANSI, ISO
@@ -17276,7 +17285,7 @@ AX menu-bar tree of twelve running apps (2026-09-15, macOS
 26.6.2 — the same sweep #1176 below describes), comma sat only
 on `⌘,` and `⇧⌘,`. The row binds the key CODE (43, the ANSI
 comma position), so it is reachable on every board; where that
-key prints another character the board shows that character,
+key prints another character the recorder shows that character,
 the trade every lettered default already makes. Which
 population has it follows the seed's own rule below: a new
 setup, or an existing one through Shortcuts ▸ Built-in ▸
@@ -20949,6 +20958,12 @@ layer's name instead, in words, at the trailing end of the
 caption line over the chips, and that line is the first thing a
 narrowing window drops since it is header chrome.
 
+:::unreleased
+*Superseded (#4152 ▸ lane 5b):* the bar has no caption line and
+names no layer; the layer strip above the part switch does
+(#3535).
+:::
+
 **Fewer groups, chosen by what a header tells apart.** The
 General drawer — two rows, Show shortcuts panel and Open
 Settings — was dissolved, a two-row drawer being a disclosure
@@ -21067,6 +21082,11 @@ of side padding the chips stand on two lines at the narrowest
 column in every language. One "Jump to" pop-up beside the filter was
 refused, since it hides the map the chips exist to be, and a
 sideways strip as well, since half the languages would scroll it.
+:::
+
+:::unreleased
+*Superseded (#4152 ▸ lane 5b):* the chips carry no drawn caption ▸
+*The chips are regular-size and carry no caption*, above.
 :::
 
 **The row says what it is.** A "Jump to" caption sits on a line

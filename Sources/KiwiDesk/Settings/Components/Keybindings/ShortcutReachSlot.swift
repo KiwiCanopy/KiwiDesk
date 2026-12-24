@@ -39,32 +39,30 @@ extension EnvironmentValues {
 
 extension SettingsModel {
     /// One width for the page's rows on `layer`, wider while any of
-    /// them wears its ⚠, so the buttons stand in one column.
+    /// them wears its ⚠, so the buttons stand in one column. A setting
+    /// row with a profile button joins `settings`
+    /// (`ShortcutReachWidthCensusTests`).
     func shortcutReachWidth(layer: String) -> CGFloat {
-        guard offersReachColumn else { return 0 }
+        guard offersReachColumn, encodedReach != nil else { return 0 }
+        if let width = encodedCache?.shortcutWidths[layer] { return width }
         let bindings =
             config.layers.first { $0.name == layer }?.bindings ?? []
-        let settings = [
+        let settings: [RuleReachReading?] = [
             wrapReach(), historyReach(), cycleReach(), tilingStartReach(),
             tilingOffHidesReach(RuleReachTable<Bool>.offHidesBordersKey),
             tilingOffHidesReach(RuleReachTable<Bool>.offHidesBarsKey),
         ]
-        let warned =
-            settings.contains { Self.wearsWarning($0) }
-            || bindings.contains {
-                Self.wearsWarning(
+        let width = GestureRowColumns.reach(
+            settings
+                + bindings.lazy.map {
                     KeyReachColumn.reading(
                         model: self,
                         layer: layer,
                         binding: $0
                     )
-                )
-            }
-        return warned
-            ? GestureRowColumns.reachWarned : GestureRowColumns.reachIcon
-    }
-
-    private static func wearsWarning(_ reading: RuleReachReading?) -> Bool {
-        reading.flatMap(RuleReachWords.differing) != nil
+                }
+        )
+        encodedCache?.shortcutWidths[layer] = width
+        return width
     }
 }

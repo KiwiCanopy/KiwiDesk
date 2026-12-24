@@ -41,10 +41,9 @@ struct SettingsNavigation {
     var areaSizesInPercent = false
 
     /// Selected keybinding layer in Shortcuts — on the model
-    /// rather than the section's `@State` (#1127), because the
-    /// live preview panel is the section's SIBLING: the
-    /// `keybindingLayerName` environment the rows read never
-    /// reaches it. Read it through `shortcutsLayerSelection`.
+    /// rather than the section's `@State` (#1127), because a landing
+    /// and `shortcutsLayerBindings` read it outside the section. Read
+    /// it through `shortcutsLayerSelection`.
     var shortcutsLayer: String?
 
     /// The selected layer, coalesced ONCE: nothing latches the

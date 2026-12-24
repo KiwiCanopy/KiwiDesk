@@ -30,12 +30,7 @@ struct SequenceActionNameFitTests {
         let expander = ShortcutsFamilyRows(
             spaces: ["1", "2", "mail"],
             icons: [:],
-            desktops: KeybindingCatalog.DesktopOffer(
-                desktops: [1, 2],
-                boundMoves: Set(
-                    KeybindingCatalog.moveToDesktop([1, 2]).map(\.lua)
-                )
-            ),
+            desktops: KeybindingCatalog.DesktopOffer(desktops: [1, 2]),
             resizeStep: 42,
             layerNames: [KeyLayer.defaultName, "Mouse"],
             currentLayer: KeyLayer.defaultName,

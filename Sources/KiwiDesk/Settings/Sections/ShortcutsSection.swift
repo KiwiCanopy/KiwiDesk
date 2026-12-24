@@ -36,8 +36,8 @@ struct ShortcutsSection: View {
         RecorderCoordinator(scrollsInPlace: true)
 
     /// The selected layer lives on `nav` rather than here
-    /// (#1127): the live preview panel is this section's
-    /// sibling, so it can only learn the layer from the model.
+    /// (#1127): a landing and `shortcutsLayerBindings` read it from
+    /// the model.
     /// Cleared per visit by `SettingsNavigation.resetSurfaces()`.
     var selection: Binding<String> {
         Binding(
@@ -106,6 +106,7 @@ struct ShortcutsSection: View {
         .onChange(of: filter) { _, now in announce(now) }
         .onDisappear {
             model.shortcutsPage.built = []
+            model.shortcutsPage.drawers.forget()
             model.nav.shortcutsFilter = ""
             filterAnnouncement?.cancel()
         }
@@ -196,7 +197,10 @@ struct ShortcutsSection: View {
             .environment(\.keybindingLayerName, selected)
             .environment(\.shortcutsSegment, segment)
             .environment(\.shortcutsFilter, filter)
-            .environment(\.shortcutsFilterHold, filterHold)
+            .environment(
+                \.shortcutsDrawerMemory,
+                model.shortcutsPage.drawers
+            )
             // Every key well on the page stands left of the trash
             // column, a row with no trash holding its slot, so the
             // segments share one key column (#3491).

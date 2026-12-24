@@ -87,7 +87,12 @@ struct ShortcutsFilterTests {
             if let drawn = rows.expander.rows(for: key), drawn.isEmpty {
                 continue
             }
-            #expect(entries.contains { $0.key == key }, "\(key.id)")
+            // A run's leader lists its followers' rows.
+            let run = ShortcutsRowOrder.interleavedRuns.first {
+                $0.contains(key)
+            }
+            let mounts = run?.first ?? key
+            #expect(entries.contains { $0.key == mounts }, "\(key.id)")
         }
         #expect(walked > 40)
         for entry in entries where entry.counts {

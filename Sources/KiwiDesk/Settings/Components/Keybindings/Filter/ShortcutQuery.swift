@@ -16,7 +16,11 @@ struct ShortcutQuery: Equatable {
         /// too; a glyph has none.
         case modifier(Modifier, side: ModifierSide?, word: String?)
         case key(String)
-        case text(String)
+        /// A side word straight after `modifier`, as French writes it:
+        /// that side, the arrow of that name, or part of a name.
+        case trailingSide(ModifierSide, of: Modifier, word: String)
+        /// `key` is `word` as a key's own letter spells it.
+        case text(String, key: String)
     }
 
     let terms: [Term]
@@ -27,7 +31,7 @@ struct ShortcutQuery: Equatable {
         let (tokens, open) = Self.tokens(text)
         // The last word may still be incomplete, from three letters.
         func modifier(_ at: Int) -> Modifier? {
-            guard case .word(let word) = tokens[at] else {
+            guard case .word(let word, _) = tokens[at] else {
                 if case .glyph(let kind) = tokens[at] { return kind }
                 return nil
             }
@@ -43,33 +47,38 @@ struct ShortcutQuery: Equatable {
             switch token {
             case .glyph: true
             case .key: false
-            case .word(let word): words.modifiers[word] != nil
+            case .word(let word, _): words.modifiers[word] != nil
             }
         }
         let held = tokens.contains(where: whole)
         var terms: [Term] = []
         var side: ModifierSide?
+        var last: Modifier?
         for (at, token) in tokens.enumerated() {
             if let kind = modifier(at) {
                 var spelled: String?
-                if case .word(let word) = token { spelled = word }
+                if case .word(let word, _) = token { spelled = word }
                 terms.append(.modifier(kind, side: side, word: spelled))
                 side = nil
+                last = kind
                 continue
             }
+            defer { last = nil }
             switch token {
             case .glyph: break
             case .key(let key): terms.append(.key(key))
-            case .word(let word):
+            case .word(let word, let key):
                 if let named = words.sides[word], at + 1 < tokens.count,
                     modifier(at + 1) != nil
                 {
                     side = named
-                } else if held, Self.namesKey(word) {
+                } else if held, Self.namesKey(key) {
                     // Beside a modifier a key's name is that key.
-                    terms.append(.key(word))
+                    terms.append(.key(key))
+                } else if let named = words.sides[word], let last {
+                    terms.append(.trailingSide(named, of: last, word: word))
                 } else {
-                    terms.append(.text(word))
+                    terms.append(.text(word, key: key))
                 }
             }
         }
@@ -91,8 +100,12 @@ struct ShortcutQuery: Equatable {
                 return Self.named(word, in: names)
             case .key(let key):
                 return keys.contains(key)
-            case .text(let word):
-                return keys.contains(word) || Self.named(word, in: names)
+            case .trailingSide(let side, let kind, let word):
+                if let combo, Self.holds(combo, kind, side) { return true }
+                return keys.contains(side == .left ? "left" : "right")
+                    || Self.named(word, in: names)
+            case .text(let word, let key):
+                return keys.contains(key) || Self.named(word, in: names)
             }
         }
     }
@@ -128,13 +141,25 @@ struct ShortcutQuery: Equatable {
             .keys
         )
         names.insert(
-            fold(ComboSymbols.render(bare, layoutChar: layoutChar))
+            foldKey(ComboSymbols.render(bare, layoutChar: layoutChar))
         )
         return names
     }
 
     private static func namesKey(_ word: String) -> Bool {
-        word.count == 1 || KeyCombo.keyCodes[word] != nil
+        if KeyCombo.keyCodes[word] != nil { return true }
+        guard word.count == 1, let scalar = word.unicodeScalars.first
+        else { return false }
+        // One Chinese, Japanese or Korean sign is a word: no layout
+        // draws one on a key.
+        return !scalar.properties.isIdeographic
+            && !(0x3040...0x30FF).contains(scalar.value)
+            && !(0xAC00...0xD7A3).contains(scalar.value)
+    }
+
+    /// A key's letter keeps its accent: Ö and O are two keys.
+    private static func foldKey(_ text: String) -> String {
+        text.folding(options: .widthInsensitive, locale: nil).lowercased()
     }
 
     static func fold(_ text: String) -> String {
@@ -167,7 +192,8 @@ struct ShortcutQueryWords: Equatable {
 extension ShortcutQuery {
     private enum Token: Equatable {
         case glyph(Modifier)
-        case word(String)
+        /// Folded as a name, and as a key.
+        case word(String, key: String)
         case key(String)
     }
 
@@ -187,7 +213,9 @@ extension ShortcutQuery {
         var out: [Token] = []
         var word = ""
         func flush() {
-            if !word.isEmpty { out.append(.word(fold(word))) }
+            if !word.isEmpty {
+                out.append(.word(fold(word), key: foldKey(word)))
+            }
             word = ""
         }
         for (at, char) in chars.enumerated() {

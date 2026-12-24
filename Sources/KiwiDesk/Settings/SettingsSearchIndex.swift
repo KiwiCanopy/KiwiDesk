@@ -31,6 +31,7 @@ enum SettingsSearchIndex {
     private struct CacheKey: Hashable {
         let locale: String
         let reach: DesktopCapability
+        let desktopMovesDrawn: Bool
     }
 
     /// The index, per locale and reach.
@@ -50,14 +51,18 @@ enum SettingsSearchIndex {
         }
     #endif
 
-    static func rows(_ reach: DesktopCapability) -> [SettingsSearchIndexRow] {
+    static func rows(
+        _ reach: DesktopCapability,
+        desktopMovesDrawn: Bool = false
+    ) -> [SettingsSearchIndexRow] {
         let key = CacheKey(
             locale: LocalizationManager.shared.effectiveLocale
                 ?? "system",
-            reach: reach
+            reach: reach,
+            desktopMovesDrawn: desktopMovesDrawn
         )
         if let built = cache[key] { return built }
-        let built = build(reach)
+        let built = build(reach, desktopMovesDrawn: desktopMovesDrawn)
         cache[key] = built
         return built
     }
@@ -106,7 +111,8 @@ enum SettingsSearchIndex {
     /// row of the area, never the indexed subset, or the refusal
     /// resurfaces the control as an extra for a row nothing draws.
     private static func build(
-        _ reach: DesktopCapability
+        _ reach: DesktopCapability,
+        desktopMovesDrawn: Bool
     ) -> [SettingsSearchIndexRow] {
         let all = SettingKey.allCases.filter {
             indexes($0, reach: reach)
@@ -130,6 +136,7 @@ enum SettingsSearchIndex {
                     in: destination,
                     entries,
                     reach: reach,
+                    desktopMovesDrawn: desktopMovesDrawn,
                     claimed: Set(
                         entries.filter {
                             $0.control.key.map(labelled.contains)
@@ -170,10 +177,14 @@ enum SettingsSearchIndex {
         [SettingsCatalog.shortcuts.desktopsSection.id]
     }
 
-    /// Whether this Mac draws the catalog control `id`.
-    private static func offers(_ id: String, reach: DesktopCapability) -> Bool
-    {
-        if moveGatedControls.contains(id) { return reach.move }
+    /// Whether the catalog control `id` is drawn. The moves drawer
+    /// stands while a move has a key, whatever this Mac can do (#4233).
+    private static func offers(
+        _ id: String,
+        reach: DesktopCapability,
+        desktopMovesDrawn: Bool
+    ) -> Bool {
+        if moveGatedControls.contains(id) { return desktopMovesDrawn }
         if switchGatedControls.contains(id) { return reach.switch }
         return true
     }
@@ -185,6 +196,7 @@ enum SettingsSearchIndex {
         in destination: SettingsDestination,
         _ entries: [SettingsIndexEntry],
         reach: DesktopCapability,
+        desktopMovesDrawn: Bool,
         claimed: Set<String>
     ) -> [SettingsSearchIndexRow] {
         // An options row named for its one setting is that setting
@@ -198,7 +210,13 @@ enum SettingsSearchIndex {
             !claimed.contains($0.control.id)
                 && !echoed.contains($0.control.id)
         }
-        .filter { offers($0.control.id, reach: reach) }
+        .filter {
+            offers(
+                $0.control.id,
+                reach: reach,
+                desktopMovesDrawn: desktopMovesDrawn
+            )
+        }
         .map { entry in
             var path = [destination.title]
             if let surface =

@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import KiwiDesk
@@ -119,6 +120,56 @@ struct ShortcutQueryTests {
         #expect(found("right") == ["Focus next Space"])
     }
 
+    /// French and Spanish write the side after the modifier; there it
+    /// may as well be the arrow or part of a name.
+    @Test("a side after a modifier is the side, the arrow or a name")
+    func trailingSide() {
+        var words = ShortcutQueryWords.english
+        words.sides["droite"] = .right
+        #expect(found("cmd droite", words: words) == ["Zoom reset"])
+        #expect(found("ctrl droite", words: words) == ["Focus next Space"])
+        #expect(found("shift droite", words: words).isEmpty)
+        let named = ShortcutQuery("cmd droite", words: words)
+        #expect(
+            named.matches(
+                names: ["Aller à droite"],
+                combo: KeyCombo.parse("command+j"),
+                layoutChar: { _ in nil }
+            )
+        )
+    }
+
+    @Test("an accented letter is a key of its own")
+    func accentedKey() {
+        func holds(_ text: String, _ drawn: String) -> Bool {
+            ShortcutQuery(text, words: .english).matches(
+                names: ["Focus"],
+                combo: KeyCombo.parse("control+j"),
+                layoutChar: { _ in drawn }
+            )
+        }
+        #expect(holds("⌃ö", "Ö"))
+        #expect(holds("⌃ß", "ß"))
+        #expect(!holds("⌃ö", "O"))
+        #expect(!holds("⌃o", "Ö"))
+    }
+
+    @Test("one sign of Chinese, Japanese or Korean is a word")
+    func ideographIsAWord() {
+        for (sign, name) in [
+            ("左", "左のウインドウ"),
+            ("창", "왼쪽 창"),
+        ] {
+            #expect(
+                ShortcutQuery("⌃ " + sign, words: .english).matches(
+                    names: [name],
+                    combo: KeyCombo.parse("control+j"),
+                    layoutChar: { _ in nil }
+                )
+            )
+        }
+    }
+
     @Test("a lone letter is a key or part of a name")
     func loneLetter() {
         #expect(found("k").contains("Show Hyper help"))
@@ -133,6 +184,27 @@ struct ShortcutQueryTests {
         #expect(words.sides["links"] == .left)
         for (word, kind) in ShortcutQueryWords.english.modifiers {
             #expect(words.modifiers[word] == kind, "\(word)")
+        }
+    }
+
+    /// The word a chord is drawn with must find it.
+    @Test("every catalog reads the side its own chords draw")
+    @MainActor func drawnSidesAreRead() {
+        defer { LocalizationManager.shared.select("en") }
+        let locales = LocaleCatalog.availableLocales() + ["en"]
+        #expect(locales.count > 10)
+        for locale in locales {
+            LocalizationManager.shared.select(locale)
+            let words = ShortcutQueryWords.current
+            for (drawn, side) in [
+                (L("chord.side.left", "Left%1$@", ""), ModifierSide.left),
+                (L("chord.side.right", "Right%1$@", ""), .right),
+            ] {
+                let word = ShortcutQuery.fold(
+                    drawn.trimmingCharacters(in: .whitespaces)
+                )
+                #expect(words.sides[word] == side, "\(locale): \(drawn)")
+            }
         }
     }
 
