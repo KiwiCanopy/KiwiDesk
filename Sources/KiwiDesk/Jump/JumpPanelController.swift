@@ -105,12 +105,11 @@ final class JumpPanelController: NSObject {
         )
         // The chord that opened the panel is still held (#3168).
         model.latchOpener(NSEvent.modifierFlags)
-        model.chords = liveChords()
         model.hold = JumpHold(
             pressed: pressed,
             hyperHeld: core.keys.hyperHold.isHeld
         )
-        model.lastAppCombo = lastAppCombo(model)
+        readLayer(into: model)
         model.settings = core.tiler.settings
         let panel = self.panel ?? makePanel()
         self.panel = panel

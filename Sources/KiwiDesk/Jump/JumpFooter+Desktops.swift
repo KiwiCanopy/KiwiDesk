@@ -37,6 +37,8 @@ struct DesktopsHint {
     /// The key the hint names; nil for the side switch, which
     /// `JumpFooter.lit` lights itself.
     var key: UInt16?
+    /// The further keys it names, which a shortcut may take (#4267).
+    var others: [UInt16] = []
     var chord: NSEvent.ModifierFlags = []
     /// Whether the press would act on the selection.
     var live = true
@@ -170,6 +172,7 @@ extension JumpFooter {
             entries.indices.filter { index in
                 let hint = entries[index]
                 guard let key = hint.key, hint.live,
+                    !isTaken([key] + hint.others),
                     !hint.chord.isEmpty || key == JumpKey.returnKey,
                     let named = JumpKey.of(
                         keyCode: key,
