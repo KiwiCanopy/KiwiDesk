@@ -43,7 +43,7 @@ struct ShortcutsSection: View {
     var selection: Binding<String> {
         Binding(
             get: { selected },
-            set: { model.nav.shortcutsLayer = $0 }
+            set: { model.pickShortcutsLayer($0) }
         )
     }
 

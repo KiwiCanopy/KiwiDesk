@@ -24,7 +24,7 @@ struct ShortcutsLayerPickTests {
                 "Settings/Sections/ShortcutsSection.swift"
             )
         )
-        #expect(section.contains("set:{model.nav.shortcutsLayer=$0}"))
+        #expect(section.contains("set:{model.pickShortcutsLayer($0)}"))
         #expect(section.contains("model.nav.shortcutsLayerSelection"))
         // Both strip mounts take that binding, not a local one.
         #expect(section.occurrences(of: "selected:selection") == 2)

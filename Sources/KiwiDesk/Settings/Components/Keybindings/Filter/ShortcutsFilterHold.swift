@@ -3,8 +3,8 @@ import KiwiDeskCore
 /// The rows the filter holds on the page. Matches are worked out
 /// afresh when the text, the layer or the part changes; after that a
 /// row may join and never leaves, so one being recorded, cleared or
-/// added stays under the hand working on it (#4152). A reload that
-/// mints every binding a new id brings in no row. Not observed: the
+/// added stays under the hand working on it (#4152). A reload brings
+/// in no row, whichever ids it keeps. Not observed: the
 /// section's own body reads and advances it, and asking twice answers
 /// the same.
 @MainActor
@@ -22,12 +22,14 @@ final class ShortcutsFilterHold {
     /// The binding rows seen, by id; one that joins them was added
     /// under the filter.
     private var known: Set<String> = []
+    private var reloads = 0
 
     func filter(
         _ text: String,
         layer: String,
         segment: ShortcutsSegment,
         open: String? = nil,
+        reloads: Int = 0,
         words: @autoclosure () -> ShortcutQueryWords,
         entries: @autoclosure () -> [ShortcutsFilterEntry]
     ) -> ShortcutsFilter {
@@ -44,7 +46,8 @@ final class ShortcutsFilterHold {
         if now == asked {
             shown.formUnion(matched)
             // A first row is one row; more at once is a reload.
-            let fresh = ids.subtracting(known)
+            let fresh =
+                reloads == self.reloads ? ids.subtracting(known) : []
             if known.isEmpty ? fresh.count == 1 : fresh != ids {
                 shown.formUnion(fresh)
             }
@@ -55,6 +58,7 @@ final class ShortcutsFilterHold {
             opened = []
             known = ids
         }
+        self.reloads = reloads
         if let open { opened.insert(open) }
         let drawn = shown.union(opened)
         let here = entries.filter {

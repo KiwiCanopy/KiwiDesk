@@ -76,7 +76,8 @@ struct LuaWellTests {
             model.cancelLuaWell()
             #expect(Self.rows(model).count == (named ? 3 : 2))
         }
-        #expect(Self.rows(model)[2].lua.isEmpty)
+        #expect(Self.rows(model).last?.desc == "Mine")
+        #expect(Self.rows(model).last?.lua.isEmpty == true)
         // An old row that happens to be empty stays.
         let empty = KeyBinding(kind: .custom)
         model.config.layers[0].bindings = [empty]

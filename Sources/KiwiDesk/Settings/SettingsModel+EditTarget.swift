@@ -31,7 +31,7 @@ extension SettingsModel {
     func selectEditTarget(_ name: String?) {
         let normalized = Self.editTarget(name, loaded: activeProfile)
         guard normalized != target else { return }
-        nav.luaWell = nil
+        closeLuaWell()
         target = normalized
         reload()
     }
@@ -99,6 +99,7 @@ extension SettingsModel {
         }
         suppressDirty = true
         config = state.config
+        shortcutsPage.reloads += 1
         settleLuaWell()
         luaSource = state.luaSource
         suppressDirty = false

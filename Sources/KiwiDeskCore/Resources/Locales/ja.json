@@ -1039,7 +1039,7 @@
   "key_recorder.help_press_sides": "ショートカットは、1つのキーと⌃ Control、⌥ Option、⇧ Shift、⌘ Commandの任意の組み合わせです。キーを押した時点で確定します。修飾キーを単独で押すと、そのタップを記録します。どの修飾キーでも2回、左または右の修飾キーなら1回です。1つのキーに2つ目の意味を持たせるには、レイヤーを追加してください。押した側が保たれます。%1$@は %2$@ として記録されます。",
   "key_recorder.narrowed": "これを実行するのは%1$@だけです。%2$@は「%3$@」を実行します。",
   "key_recorder.narrowed.spoken": "これを実行: %1$@。「%3$@」を実行: %2$@。",
-  "key_recorder.press_keys": "キーを押してください…",
+  "key_recorder.press_keys": "キーを押す…",
   "key_recorder.record": "記録",
   "key_recorder.replace": "置き換える",
   "key_recorder.replace.help": "ショートカットをここに移します。「%1$@」のショートカットはなくなります。",

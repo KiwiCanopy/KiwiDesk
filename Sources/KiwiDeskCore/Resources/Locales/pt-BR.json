@@ -1039,7 +1039,7 @@
   "key_recorder.help_press_sides": "Um atalho é uma tecla mais qualquer combinação de ⌃ Controle, ⌥ Opção, ⇧ Shift e ⌘ Comando — ele é fixado no momento em que você pressiona a tecla. Pressione um modificador sozinho para gravar o toque: duas vezes para qualquer modificador, uma vez para um esquerdo ou direito. Adicione uma camada para dar um segundo significado à mesma tecla. O lado que você pressiona é mantido: %1$@ é gravado como %2$@.",
   "key_recorder.narrowed": "Só %1$@ executa isto. %2$@ executa “%3$@”.",
   "key_recorder.narrowed.spoken": "Executa isto: %1$@. Executa “%3$@”: %2$@.",
-  "key_recorder.press_keys": "Pressione as teclas…",
+  "key_recorder.press_keys": "Pressione…",
   "key_recorder.record": "Gravar",
   "key_recorder.replace": "Substituir",
   "key_recorder.replace.help": "Move o atalho para cá e deixa “%1$@” sem nenhum.",

@@ -39,7 +39,7 @@ extension SettingsModel {
     }
 
     /// Closes first: the group field commits as it leaves, which
-    /// `luaWellField` then refuses.
+    /// `writeLuaWell` then refuses.
     func cancelLuaWell() {
         guard let well = nav.luaWell else { return }
         nav.luaWell = nil
@@ -59,6 +59,34 @@ extension SettingsModel {
         nav.luaWell = luaRow(well.id).map {
             OpenLuaWell(id: well.id, lua: $0.lua, group: $0.group)
         }
+    }
+
+    /// Runs a row's ↺, which closes the well over a row it changed:
+    /// its Cancel would bring back what ↺ took.
+    func revertingUnderLuaWell(_ revert: () -> Void) {
+        let before = nav.luaWell.flatMap { luaRow($0.id) }
+        revert()
+        guard let well = nav.luaWell, luaRow(well.id) != before else { return }
+        nav.luaWell = nil
+    }
+
+    /// Puts back the well a refused Save's reload closed.
+    func reopenLuaWell(_ held: OpenLuaWell?) {
+        guard let held, luaRow(held.id) != nil else { return }
+        nav.luaWell = held
+    }
+
+    /// The page's layer and part move through these two, so a value
+    /// still being typed lands before the well goes: the fields refuse
+    /// a write once it has.
+    func pickShortcutsLayer(_ name: String) {
+        if name != nav.shortcutsLayerSelection { closeLuaWell() }
+        nav.shortcutsLayer = name
+    }
+
+    func pickShortcutsPart(_ part: ShortcutsSegment) {
+        if part != nav.shortcutsSegmentSelection { closeLuaWell() }
+        nav.shortcutsSegment = part
     }
 
     /// Writes one of the row's fields while its well is open.

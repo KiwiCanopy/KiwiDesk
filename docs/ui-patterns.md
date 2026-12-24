@@ -368,9 +368,8 @@ Ruling 13).
 
 A connector (`Advanced: Lua bindings`) is not the fix: it
 restores the tier reading but re-splits the format. Dropping
-the qualifier loses nothing — collapsed by default, boxed, at
-the bottom of the page, and Shortcuts' own caption ("the
-power-user escape hatch") already say it. The bare "Advanced"
+the qualifier loses nothing — collapsed by default, boxed and
+at the bottom of the page already say it. The bare "Advanced"
 (General) is untouched by the rule: no noun, nothing to
 misparse, and it is the only advanced thing on its page.
 
@@ -1424,7 +1423,14 @@ menu itself stays native. A button that opens a pop-up of its
 own — the Font and app pickers' triggers and the profile chip —
 draws as the native pop-up beside it: a capsule on the chip
 ladder with no edge, still lifting under the pointer
-(`settingsPopUpTrigger()`). A searchable dropdown is the exception
+(`settingsPopUpTrigger()`).
+
+:::unreleased
+A shortcut row's icon picker is the exception: a 28 pt icon button
+with no chevron (#4152).
+:::
+
+A searchable dropdown is the exception
 to custom full-row picker entries: its pointer and keys share one
 cursor, moved by real pointer motion only, and the font family
 picker, the app picker and the header search draw it as a solid

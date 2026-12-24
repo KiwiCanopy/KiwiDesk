@@ -19,7 +19,7 @@ extension ShortcutsSection {
     /// view, at the well's own pace.
     func hold(_ scroll: LuaWellScroll?, _ proxy: ScrollViewProxy) {
         guard let scroll else { return }
-        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
+        withAnimation(SettingsDisclosureMotion.open(reduceMotion)) {
             proxy.scrollTo(scroll.line, anchor: scroll.anchor)
         }
     }

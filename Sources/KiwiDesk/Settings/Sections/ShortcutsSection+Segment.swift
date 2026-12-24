@@ -47,7 +47,7 @@ extension ShortcutsSection {
     func show(_ picked: ShortcutsSegment, proxy: ScrollViewProxy) {
         guard picked != segment else { return }
         proxy.scrollTo(Self.pageTop, anchor: .top)
-        model.nav.shortcutsSegment = picked
+        model.pickShortcutsPart(picked)
     }
 }
 

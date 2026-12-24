@@ -20,10 +20,13 @@ struct ActionsListLinkTests {
             return
         }
         let body = text[drawer.upperBound...]
-        let end =
-            body.range(of: "private var advancedDrawerCaption")?
-            .lowerBound ?? body.endIndex
-        #expect(body[..<end].contains("ActionsListLink()"))
+        // Up to the drawer's own modifiers.
+        guard let end = body.range(of: ".onChange(of: advancedExpanded)")
+        else {
+            Issue.record("the Lua bindings drawer's end moved")
+            return
+        }
+        #expect(body[..<end.lowerBound].contains("ActionsListLink()"))
     }
 
     @Test("the link opens the generated page's route")

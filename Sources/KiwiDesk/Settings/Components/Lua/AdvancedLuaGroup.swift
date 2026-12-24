@@ -69,7 +69,7 @@ struct AdvancedLuaGroup: View {
         let open = model.nav.luaWell?.id
         let scroll = model.shortcutsPage.luaPlaces[id]?
             .anchor(swapping: open != nil)
-        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
+        withAnimation(SettingsDisclosureMotion.open(reduceMotion)) {
             if open == id {
                 model.closeLuaWell()
             } else {

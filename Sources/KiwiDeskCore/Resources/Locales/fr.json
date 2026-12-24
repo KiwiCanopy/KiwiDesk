@@ -1039,7 +1039,7 @@
   "key_recorder.help_press_sides": "Un raccourci est une touche associée à ⌃ Control, ⌥ Option, ⇧ Shift et ⌘ Command — il s'enregistre dès la pression. Appuyez sur un modificateur seul pour enregistrer l'appui : deux fois pour n'importe quel modificateur, une fois pour un modificateur gauche ou droit. Ajoutez un calque pour donner un second sens à une même touche. Le côté pressé est conservé : %1$@ est enregistré comme %2$@.",
   "key_recorder.narrowed": "Ceci ne se déclenche qu'avec %1$@. %2$@ déclenche « %3$@ ».",
   "key_recorder.narrowed.spoken": "Déclenche ceci : %1$@. Déclenche « %3$@ » : %2$@.",
-  "key_recorder.press_keys": "Appuyez sur les touches…",
+  "key_recorder.press_keys": "Appuyez…",
   "key_recorder.record": "Enregistrer",
   "key_recorder.replace": "Remplacer",
   "key_recorder.replace.help": "Déplace le raccourci ici et laisse « %1$@ » sans raccourci.",

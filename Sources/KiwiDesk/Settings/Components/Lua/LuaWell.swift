@@ -29,7 +29,8 @@ struct LuaWell: View {
                 ShortcutGroupField(
                     group: field(\.group),
                     inUse: { model.shortcutGroupsInUse() },
-                    rowName: name
+                    rowName: name,
+                    onEscape: cancel
                 )
             }
             LuaBodyBox(
@@ -44,12 +45,9 @@ struct LuaWell: View {
             HStack {
                 LuaActionsLink()
                 Spacer()
-                Button(L("footer.cancel", "Cancel")) {
-                    model.cancelLuaWell()
-                    onClose(.cancel)
-                }
-                .settingsActionButton()
-                .keyboardShortcut(.cancelAction)
+                Button(L("footer.cancel", "Cancel"), action: cancel)
+                    .settingsActionButton()
+                    .keyboardShortcut(.cancelAction)
                 Button(L("common.done", "Done")) {
                     model.closeLuaWell()
                     onClose(.done)
@@ -58,6 +56,11 @@ struct LuaWell: View {
                 .keyboardShortcut(.return, modifiers: .command)
             }
         }
+    }
+
+    private func cancel() {
+        model.cancelLuaWell()
+        onClose(.cancel)
     }
 
     private func field(

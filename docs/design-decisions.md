@@ -15711,6 +15711,11 @@ ones, so rows wouldn't line up. Clearing is a control, not a
 choice: the remove button sits beside the tabs (disabled when
 nothing is set) instead of posing as a grid cell under Recents.
 
+:::unreleased
+*Amended (#4152 ▸ lane 5c):* the remove button sits beside the
+search field, which takes focus as the picker opens.
+:::
+
 ### Shortcuts
 
 **[Rationale]**
@@ -21119,8 +21124,9 @@ sideways strip as well, since half the languages would scroll it.
 **Your own shortcuts are one line each, and their Lua opens in
 place** (#4152 ▸ Ruling 15 and lane 5c, owner and `ui-designer`,
 2026-12-25). Personal's rows had two lines, an editor in a popover
-and room kept on every row for marks few rows draw, and at the
-narrowest window they ran past the card in most languages.
+and room kept on every row for marks few rows draw, and in the
+508 pt column the 600 pt minimum aims for they ran past the card in
+most languages.
 
 - **A Lua binding is one line**: icon, title, `</>`, the first line
   of its Lua in grey, profiles, keys, trash. Where a card is too
@@ -21133,20 +21139,21 @@ narrowest window they ran past the card in most languages.
   draft as it is typed, so ⌘S and Revert ask nothing, and only
   Cancel takes it back, to the last Save where there was one.
 - **One editor is open at a time**, and the row clicked keeps its
-  place as another closes above it. Done, another row, layer, part
-  or profile, folding the drawer and leaving the page close it and
-  keep the text. A filter, a scroll or a Save never does.
+  place as another closes above it. Done, `</>` again, another row,
+  layer, part or profile, folding the drawer and leaving the page
+  close it and keep the text, and a Revert that changes the row
+  closes it. A filter, a scroll or a Save never does.
 - **Done always closes.** Lua with an error keeps its warning on
   the row. A Done that refuses was refused as a nag.
 - **An app row's action stands under the app's name.** Beside it,
-  the longest action fits no language's narrowest window, and one
+  the longest action fits no language in that column, and one
   layout for every width beats a card that rearranges. The action's
   explanation moves to the card's title, once.
 - **The conflict mark and the Sides menu take room only while they
   draw** on Personal; they stand before the well, so the wells still
   line up. Built-in keeps the held slot of #2614, its titles being
   short.
-- **An icon a row leads with is a plain square button.** The pop-up
+- **A Personal row's icon is a plain square button.** The pop-up
   face of #2777, with its chevron, cost the title 40 pt and named
   nothing the icon does not.
 :::

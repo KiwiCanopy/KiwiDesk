@@ -4,13 +4,15 @@ import SwiftUI
 /// A Lua binding's shortcut group (#2544 ▸ Ruling): a field taking
 /// any name, beside a menu of the built-in groups, the user's own
 /// and Custom. Typed text is stored on Return or when the field
-/// loses focus; Escape puts the stored group back.
+/// loses focus; Escape puts the stored group back, and goes on to
+/// `onEscape` where it already stands.
 struct ShortcutGroupField: View {
     @Binding var group: String
     /// The groups bindings make of their own, in KiwiHub's order.
     let inUse: () -> [String]
     /// The binding's name for VoiceOver.
     let rowName: String
+    var onEscape: (() -> Void)?
 
     @State private var text = ""
     /// New group… emptied the field; an empty commit keeps the group.
@@ -24,7 +26,7 @@ struct ShortcutGroupField: View {
             TextField(placeholder, text: $text)
                 .textFieldStyle(.roundedBorder)
                 .commitsOnSave($editing, commit)
-                .onExitCommand(perform: revert)
+                .onExitCommand(perform: escape)
                 .accessibilityLabel(axLabel)
             NativePullDown(header: builtInHeader, items: menuItems) {
                 Image(systemName: "chevron.down")
@@ -53,6 +55,11 @@ struct ShortcutGroupField: View {
         startedNew = false
         if stored != group { group = stored }
         text = naming.shown(stored)
+    }
+
+    private func escape() {
+        let stands = !startedNew && text == naming.shown(group)
+        if stands, let onEscape { onEscape() } else { revert() }
     }
 
     private func revert() {

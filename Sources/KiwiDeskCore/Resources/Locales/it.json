@@ -1039,7 +1039,7 @@
   "key_recorder.help_press_sides": "Una scorciatoia è un tasto più una qualsiasi combinazione di ⌃ Controllo, ⌥ Opzione, ⇧ Maiuscole e ⌘ Comando: viene fissata nel momento in cui premi il tasto. Premi un modificatore da solo per registrare la pressione: due volte per qualsiasi modificatore, una volta per uno sinistro o destro. Aggiungi un livello per dare a uno stesso tasto un secondo significato. Il lato che premi viene conservato: %1$@ viene registrato come %2$@.",
   "key_recorder.narrowed": "Solo %1$@ attiva questa scorciatoia. %2$@ attiva «%3$@».",
   "key_recorder.narrowed.spoken": "Attiva questa scorciatoia: %1$@. Attiva «%3$@»: %2$@.",
-  "key_recorder.press_keys": "Premi i tasti…",
+  "key_recorder.press_keys": "Premi tasti…",
   "key_recorder.record": "Registra",
   "key_recorder.replace": "Sostituisci",
   "key_recorder.replace.help": "Sposta qui la scorciatoia e lascia «%1$@» senza.",

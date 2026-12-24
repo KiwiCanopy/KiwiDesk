@@ -10,6 +10,7 @@ extension ShortcutsSection {
             layer: selected,
             segment: segment,
             open: model.nav.luaWell?.id.uuidString,
+            reloads: model.shortcutsPage.reloads,
             words: .current,
             entries: ShortcutsFilterRows.of(
                 model,

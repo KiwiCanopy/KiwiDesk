@@ -17,7 +17,10 @@ extension IconPicker {
         return lists.joined().first { $0.matches(query) }?.glyph
     }
 
-    static func takesText(_ query: String, symbolsOnly: Bool) -> Bool {
+    nonisolated static func takesText(
+        _ query: String,
+        symbolsOnly: Bool
+    ) -> Bool {
         query.count == 1 && !symbolsOnly
     }
 

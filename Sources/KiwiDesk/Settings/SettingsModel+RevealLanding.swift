@@ -37,10 +37,10 @@ extension SettingsModel {
     func showShortcutsSegment(holding anchor: String) {
         clearShortcutsFilter()
         if ShortcutsGates.drawnOnDefaultLayerAlone(anchor) {
-            nav.shortcutsLayer = KeyLayer.defaultName
+            pickShortcutsLayer(KeyLayer.defaultName)
         }
         if let part = shortcutsSegment(holding: anchor) {
-            nav.shortcutsSegment = part
+            pickShortcutsPart(part)
         }
     }
 

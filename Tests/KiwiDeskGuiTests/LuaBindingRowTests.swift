@@ -97,7 +97,7 @@ struct LuaBindingRowTests {
         )
         #expect(row.contains("KeyRecorderField(name:name,"))
         #expect(
-            try Self.source("Lua/LuaWell.swift").contains("rowName:name)")
+            try Self.source("Lua/LuaWell.swift").contains("rowName:name,")
         )
     }
 

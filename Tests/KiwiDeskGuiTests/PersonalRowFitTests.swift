@@ -67,12 +67,25 @@ struct PersonalRowFitTests {
     /// must fit in it with one.
     @Test("a Lua row fits its line at the width that brings it in")
     func luaLineFits() throws {
+        defer { LocalizationManager.shared.select("en") }
         LocalizationManager.shared.select("en")
         let model = try Self.twoProfileModel()
         model.setAppWide { $0.modifierSides = true }
-        let width = Self.size(of: .luaBindings, model, luaLine: true).width
-        #expect(width > Self.column, "the line changes nothing")
-        #expect(width <= AdvancedLuaGroup.luaLineMinWidth)
+        for code in LocaleCatalog.availableLocales() + ["en"] {
+            LocalizationManager.shared.select(code)
+            let width = Self.size(of: .luaBindings, model, luaLine: true)
+                .width
+            #expect(width > 200, "\(code) drew nothing")
+            #expect(
+                width <= AdvancedLuaGroup.luaLineMinWidth,
+                "\(code): \(width)"
+            )
+        }
+        #expect(
+            Self.size(of: .luaBindings, model, luaLine: true).width
+                > Self.size(of: .luaBindings, model).width,
+            "the line changes nothing"
+        )
     }
 
     @Test("every card fits with two profiles and every mark drawn")

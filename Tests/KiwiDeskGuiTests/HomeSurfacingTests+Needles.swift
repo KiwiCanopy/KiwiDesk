@@ -279,6 +279,7 @@ extension HomeSurfacingTests {
             // page the target hides (#18).
             "guarddestination.isReachable(editingStoredProfile:"
                 + "editingStoredProfile)else{return}"
+                + "ifdestination!=self.destination{closeLuaWell()}"
                 + "self.destination=destination",
             // A sidebar arrow keeps focus in the list (#4152 2b).
             "navigate(to:destination)nav.navigationMovesFocus=false",

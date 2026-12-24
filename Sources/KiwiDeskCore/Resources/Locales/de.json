@@ -1039,7 +1039,7 @@
   "key_recorder.help_press_sides": "Ein Tastenkürzel besteht aus einer Taste plus ⌃ Control, ⌥ Option, ⇧ Shift oder ⌘ Command — es rastet ein, sobald du die Taste drückst. Tippe eine Sondertaste allein an, um das Antippen aufzunehmen: zweimal bei jeder Sondertaste, einmal bei einer linken oder rechten. Füge eine Ebene hinzu, um einer Taste eine zweite Bedeutung zu geben. Die gedrückte Seite bleibt erhalten: %1$@ wird als %2$@ aufgenommen.",
   "key_recorder.narrowed": "Nur %1$@ löst dies aus. %2$@ löst „%3$@“ aus.",
   "key_recorder.narrowed.spoken": "Löst dies aus: %1$@. Löst „%3$@“ aus: %2$@.",
-  "key_recorder.press_keys": "Tasten drücken…",
+  "key_recorder.press_keys": "Drück Tasten…",
   "key_recorder.record": "Aufnehmen",
   "key_recorder.replace": "Ersetzen",
   "key_recorder.replace.help": "Verschiebt das Tastenkürzel hierher. „%1$@“ hat dann keines mehr.",

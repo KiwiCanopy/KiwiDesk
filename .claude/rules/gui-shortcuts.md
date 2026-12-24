@@ -248,16 +248,21 @@ whose list a new chord row joins).
   `censusContainersArePartsOfThePage`). Rows come into view with
   no motion of their own (owner ruling on #3060).
 
-**Open, close and write a Lua binding's well through
-`SettingsModel+LuaWell`**, never by a row's own `@State`: the lazy
-page drops a row that scrolls away, and Cancel would then put back
-the wrong text (#4152, `LuaWellTests`). A field in the well writes
+**Open and write a Lua binding's well through
+`SettingsModel+LuaWell`, and keep which one is open there, on `nav`,
+never in a row's own `@State`**: the lazy page drops a row that
+scrolls away, and Cancel would then put back the wrong text (#4152,
+`LuaWellTests`). A door that moves the page's layer or part goes
+through `pickShortcutsLayer` or `pickShortcutsPart`, and one that
+leaves the page calls `closeLuaWell()` first, so a value still being
+typed lands before the well refuses it. A field in the well writes
 through `writeLuaWell`, which refuses a commit that arrives after
 Cancel. State keyed by a binding's id relies on a reload keeping the
 ids of unchanged rows: a new path that replaces `config.layers` with
 a decoded copy calls `keepIDs(of:)` first (`KeepBindingIDsTests`).
 
-**A Personal row that gains a control or a longer text goes through
-`PersonalRowFitTests`**, which lays every card out in every catalog
-at the narrowest column with both marks drawn. The marks take room
-there only while they draw (`\.recorderMarksOnDemand`).
+**A Lua, app, Apple Shortcut or Pocket app row that gains a control
+or a longer text goes through `PersonalRowFitTests`**, which lays
+those cards out in every catalog at `SettingsShellWidth.goalColumn`
+with every mark drawn. On Personal the marks take room only while
+they draw (`\.recorderMarksOnDemand`).
