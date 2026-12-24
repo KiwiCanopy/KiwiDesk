@@ -25,7 +25,6 @@ struct DependentIndentScanTests {
         "LayerReachChecklist.swift": 1,
         "RuleReachChecklist.swift": 1,
         "SpaceBarCard+Rows.swift": 1,
-        "LooksShelf+KeepColors.swift": 1,
         // Drawn pictures and chips: geometry, not rows.
         "SpaceAssignmentChip.swift": 1,
         // The footer pill's own inset.

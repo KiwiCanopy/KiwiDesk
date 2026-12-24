@@ -47,6 +47,7 @@ public enum APIReference {
             ("delete_space", "delete_space"),
             ("define_lineup", "define_lineup"),
             ("delete_lineup", "delete_lineup"),
+            ("new_lineup", "new_lineup"),
             ("focus_lineup", "focus_lineup"),
             ("focus_lineup_next", "focus_lineup_next"),
             ("focus_lineup_previous", "focus_lineup_previous"),

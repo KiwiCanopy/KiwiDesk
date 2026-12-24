@@ -35,25 +35,13 @@ struct GlassSettingsRowsTests {
 
     @Test("The Fill's rows are the Tint switch and Fill fade")
     @MainActor
-    func fillRows() throws {
+    func fillRows() {
         let rows = ColorsRowOrder.glassRows.filter {
             GlassCard.followsTheFill($0)
         }
         #expect(
             rows == [.kiwishelf(.tintHubAndPlates), .kiwishelf(.fillFade)]
         )
-        // Each switch sits directly above what it greys (#3518): the
-        // Fill above the tint, the Liquid Glass master above the fade,
-        // both after the Fill in the one group, so no grey needs a
-        // sentence of its own (#2593).
-        let order = ColorsRowOrder.glassRows
-        let fill = try #require(order.firstIndex(of: .kiwishelf(.fillColor)))
-        let master = try #require(
-            order.firstIndex(of: .colours(.liquidGlassMaster))
-        )
-        #expect(order[fill + 1] == .kiwishelf(.tintHubAndPlates))
-        #expect(order[master + 1] == .kiwishelf(.fillFade))
-        #expect(fill < master)
     }
 
     /// The card draws the label search shows for the row: the

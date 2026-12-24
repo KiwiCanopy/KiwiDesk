@@ -27,6 +27,8 @@ struct CrossSessionRekeyParityTests {
         "arrangement": (.carried, "whose Spaces the modes are (#1646)"),
         "arrangementRecords":
             (.dropped, "the #1230 records name only old ids"),
+        "temporaryLineups":
+            (.dropped, "their temporary Spaces are not re-created"),
         "loginSession": (.dropped, "the gate's stamp; read already"),
         "frozenForLogout": (.dropped, "the file's mark; read already"),
         "pocket": (.dropped, "in-place only, never another session's"),
@@ -106,6 +108,13 @@ struct CrossSessionRekeyParityTests {
             arrangement: .profile("P")
         )
         snapshot.arrangementRecords = .init([.profile("P"): ["3": [w]]])
+        snapshot.temporaryLineups = [
+            Lineup(
+                name: "Temp",
+                count: 1,
+                cells: [ScreenSlotKey(count: 1, number: 1)!: "3"]
+            )!
+        ]
         snapshot.loginSession = 4
         snapshot.frozenForLogout = true
         snapshot.pocket = [PocketSlot(window: w, phase: .pocketed)]

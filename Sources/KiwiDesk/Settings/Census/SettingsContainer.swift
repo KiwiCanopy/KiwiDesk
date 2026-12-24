@@ -84,8 +84,6 @@ enum SettingsContainer: CaseIterable, Hashable {
     case builtInProfiles
     case savedProfiles
     case scrolling
-    /// "Shared look" on Looks & Animations (#1752).
-    case sharedLook
     case sizeAndFloat
     case spaceBar
     /// Looks & Animations' app-wide Space switch card (#3218).
@@ -136,7 +134,7 @@ enum SettingsContainer: CaseIterable, Hashable {
             .profilesPerMacOSSpace, .knownScreenSetups, .builtInProfiles,
             .floatRules, .secondAccent,
             .spaceRules, .automaticFloating,
-            .savedProfiles, .scrolling, .sharedLook, .sizeAndFloat,
+            .savedProfiles, .scrolling, .sizeAndFloat,
             .spaceList, .spacePlacement, .spaceSwitch, .stack,
             .stickyWindows, .track, .windowMarks:
             return nil

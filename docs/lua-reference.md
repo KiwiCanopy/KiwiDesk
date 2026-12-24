@@ -464,6 +464,40 @@ KiwiDesk.define_lineup("Work", { ["2/1"] = "mail", ["2/2#1"] = 4 },
 KiwiDesk.delete_lineup("Work")
 ```
 
+### new_lineup
+
+:::unreleased
+**Expects:** nothing.
+
+**Does:** makes one new Space in each area — a screen that is not
+split is one area — and shows them all in one switch. The focus stays
+in the area it is in. The Spaces take the next free numbers and are
+[temporary](spaces-and-desktops.md), and together they are a temporary
+lineup, `Temp`, then `Temp 2`, in your language. Every lineup command
+works on it by that name.
+
+The lineup loses a Space when that Space goes, and goes with the last
+one. It lasts through a reload, a Settings Save and a restart, and no
+save writes it into the profile. A Space you move to another area, or
+whose screen gets another number, takes its place in the lineup along.
+`delete_lineup` removes the lineup and leaves its Spaces. When a profile
+or `define_lineup` brings a lineup of the same name, the temporary one
+takes the next free name.
+
+It returns a table with the lineup's `name` and `cells`, each slot
+mapped to its Space. It refuses where there is only one area, where
+the only screens are identical ones KiwiDesk cannot tell apart, where
+neither a profile nor a built-in Standard is live, and while `init.lua`
+loads. **New Lineup** on a Space's right-click menu does the same and
+also gives the new Spaces their `⌃⌥` number shortcuts.
+
+**Example:**
+
+```lua
+KiwiDesk.bind("ctrl+alt+n", function() KiwiDesk.new_lineup() end)
+```
+:::
+
 ### focus_lineup / focus_lineup_next / focus_lineup_previous / focus_lineup_last
 
 **Expects:** `focus_lineup` takes a lineup's name; the other three
@@ -11674,6 +11708,11 @@ every live cell's Space is shown; `current_lineup` names the
 [lineup shown now](#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last),
 `nil` for none. It is partly shown when it is
 offered and some, but not every, live cell's Space is shown.
+
+:::unreleased
+Each lineup also has `temporary`, true for one
+[`new_lineup`](#new_lineup) made.
+:::
 
 Each space object has: `id`, `mode`, `windows` (array of window ids),
 `focused` (focused window id or `nil`), `away_windows` (ids of the

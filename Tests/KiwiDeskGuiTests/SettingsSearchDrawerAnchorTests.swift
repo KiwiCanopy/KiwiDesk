@@ -80,6 +80,10 @@ struct SettingsSearchDrawerAnchorTests {
                 [SettingsCatalog.colors.motionMore]
             ),
             (
+                .looks, "Looks & Animations", .palettes,
+                [SettingsCatalog.colors.paletteShelf]
+            ),
+            (
                 .looks, "Looks & Animations", .accent,
                 [SettingsCatalog.colors.colorsDrawer]
             ),
@@ -310,9 +314,8 @@ struct SettingsSearchDrawerAnchorTests {
             $0.anchor.anchor == top
         }
         #expect(after.isEmpty, Comment(rawValue: "\(after.map(\.id))"))
-        let glass = SettingsCatalog.colors.liquidGlassGroup.id
         let glassRow = SettingsSearchIndex.rows(.noDesktops).first {
-            $0.anchor.anchor == glass
+            $0.key == .colours(.liquidGlassMaster)
         }
         #expect((glassRow != nil) == AppBarStyle.glassAvailable)
     }
@@ -331,8 +334,7 @@ struct SettingsSearchDrawerAnchorTests {
         let app = rows.first {
             $0.key == .appBar(.appBarActiveIndicator)
         }
-        // At rest on their own card, so each lands on the card
-        // (no anchor) and never on a drawer.
+        // At rest, so each lands on its card, never on a drawer.
         #expect(space != nil)
         #expect(app != nil)
         #expect(space?.anchor.anchor == nil)

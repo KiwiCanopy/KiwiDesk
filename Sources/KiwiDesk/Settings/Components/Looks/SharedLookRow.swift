@@ -1,12 +1,12 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// "Shared look" (#1752): the card at the top of Looks & Animations
-/// choosing whether this page's profile wears the one shared look or
-/// keeps its own (#2820), and naming who else wears it. It gates the
-/// Looks, palette and Glass cards below it; Animations stays per
-/// profile.
-struct SharedLookSection: View {
+/// "Shared look" (#1752): the Look card's first row (#4152 ▸ lane
+/// 4), choosing whether this page's profile wears the one shared look
+/// or keeps its own (#2820), and naming who else wears it. It governs
+/// the looks beneath it, Colors & glass and the animation switches; the
+/// speed is app-wide.
+struct SharedLookRow: View {
     @ObservedObject var model: SettingsModel
     @State var shareRequest: LookShareRequest?
 
@@ -17,21 +17,22 @@ struct SharedLookSection: View {
     }
 
     var body: some View {
-        SettingsSection(
-            SettingsCatalog.colors.sharedLook,
-            caption: L(
-                "looks.shared.caption",
-                "A look is every color, the bars' styling, Liquid "
-                    + "Glass, the focus border's shape, the window "
-                    + "gaps and the animations."
-            )
-        ) {
-            SettingsRowShape(controlTrails: true) {
-                SettingsRowLabel(label: choiceLabel)
+        VStack(alignment: .leading, spacing: 6) {
+            SettingsRowShape {
+                SettingsRowLabel(
+                    label: Self.choiceTitle,
+                    help: L(
+                        "looks.shared.caption",
+                        "A look is every color, the bars' styling, "
+                            + "Liquid Glass, the focus border's shape, "
+                            + "the window gaps and the animations."
+                    )
+                )
             } control: {
                 choice
                     .disabled(greyReason != nil || model.lookSwitchHeld)
             }
+            .searchAnchored(SettingsCatalog.colors.sharedLook)
             if let greyReason {
                 Text(greyReason)
                     .font(.caption)
@@ -57,8 +58,6 @@ struct SharedLookSection: View {
             }
         }
     }
-
-    private var choiceLabel: String { L("looks.reach.choice", "Look") }
 
     /// Why the control greys: a Lua-owned config sets its own look,
     /// and a built-in layout has no file to own one in.

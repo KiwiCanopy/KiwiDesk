@@ -21,10 +21,8 @@ struct AnimationSpeedRowFitTests {
         defer { LocalizationManager.shared.select("en") }
         let codes = LocaleCatalog.availableLocales() + ["en"]
         #expect(codes.count >= 11)
-        // The shipped column: Russian's strip needs 458 of the goal
-        // column's 452, which its page lane owes (#4152).
         let interior =
-            SettingsShellWidth.narrowestColumn
+            SettingsShellWidth.goalColumn
             - SettingsMetrics.paneInset * 2
             - SettingsMetrics.sectionPlateInset * 2
         for code in codes {

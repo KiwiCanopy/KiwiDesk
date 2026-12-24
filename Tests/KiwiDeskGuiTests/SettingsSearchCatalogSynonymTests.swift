@@ -80,6 +80,10 @@ struct SettingsSearchCatalogSynonymTests {
                 "files-and-reset",
                 "the drawer's retired title, now a root's (#2737)"
             ),
+            SettingsCatalog.colors.colorsAndGlass.id: (
+                "finish",
+                "the retired title of its Fill and glass rows (#4152)"
+            ),
             SettingsCatalog.screens.orphanPins.id: (
                 "waiting-pins",
                 "the card's retired title, \"disconnected\" (#3688)"

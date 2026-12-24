@@ -98,8 +98,10 @@ family's shared rules and its index.
   per saved profile and per composed Standard, keyed by the
   arrangement and Space name (#1802, #1829,
   `ProfilePartitioningRestartTests` ▸
-  `unreadableRecordIsIsolated`), and each Space record's
-  `pending` key. Every Space record a capture builds carries
+  `unreadableRecordIsIsolated`), its `temporaryLineups` (#4234,
+  `NewLineupSwitchTests` ▸ `unreadable`), and each Space record's
+  `pending` key. A snapshot field that names a Space is renamed in
+  `StateSnapshot.renamingSpaces` with the records. Every Space record a capture builds carries
   the windows that Space filed and that have not arrived —
   `pending`, or a held Space's `held.remembered` — through the
   one `StateCoordinator.spaceRecord(of:session:)`, quit and

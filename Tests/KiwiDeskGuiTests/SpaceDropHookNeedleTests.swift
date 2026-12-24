@@ -18,6 +18,7 @@ struct SpaceDropHookNeedleTests {
         #expect(body.contains("spaceHistory.trails.forget(space)"))
         #expect(body.contains("spaceHistory.lastSwitch.forget(space)"))
         #expect(body.contains("oweShortcutDropIfLiveOnly(space)"))
+        #expect(body.contains("lineups.dropTemporaryCells(of: [space])"))
     }
 
     @Test("a held renumber carries the history")
@@ -29,6 +30,7 @@ struct SpaceDropHookNeedleTests {
         )
         #expect(body.contains("spaceHistory.trails.rekey("))
         #expect(body.contains("spaceHistory.lastSwitch.rekey("))
+        #expect(body.contains("lineups.rekeyTemporaryCells(source"))
     }
 
     @Test("every end of a hold owes its shortcuts first")

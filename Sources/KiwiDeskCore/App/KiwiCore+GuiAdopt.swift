@@ -42,8 +42,9 @@ extension KiwiCore {
             )) ?? ""
         var config = guiConfigSeed()
         // The adoption comments out `define_lineup`, so what the
-        // script declared becomes the stored lineups (#3821).
-        config.lineups = lineups.effective
+        // script declared becomes the stored lineups (#3821); a
+        // temporary one stays out, as its Spaces do (#4234).
+        config.lineups = lineups.configured
         classifying(&config)
         let dropped = NavigationChords.deduplicate(&config)
         // Before the ledger records a store that cannot land (#2325).

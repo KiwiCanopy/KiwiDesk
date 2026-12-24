@@ -903,6 +903,12 @@ kiwidesk define_lineup Work '{"2/1":"mail","2/2#1":"4"}' '{"focus":"2/2#1"}'
 `delete_lineup` takes the name. Both last the session; see
 [define_lineup](lua-reference.md#define_lineup--delete_lineup).
 `get_state` also returns `lineups` and `current_lineup`.
+
+:::unreleased
+`new_lineup` takes nothing and prints the new lineup's `name` and
+`cells`; see [new_lineup](lua-reference.md#new_lineup).
+:::
+
 `focus_lineup` takes the name; `focus_lineup_next`,
 `focus_lineup_previous` and `focus_lineup_last` take nothing
 ([focus_lineup](lua-reference.md#focus_lineup--focus_lineup_next--focus_lineup_previous--focus_lineup_last)).

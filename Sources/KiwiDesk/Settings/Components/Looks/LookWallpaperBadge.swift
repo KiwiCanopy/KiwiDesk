@@ -1,16 +1,14 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// The wallpaper badge on a look's plate (#3478), a shipped one's too
-/// (#3925): drawn at rest, it says whether the look carries a picture
-/// and opens the wallpaper items of the tile's own menu (ui-patterns ▸
-/// hover never creates the only affordance). Out of VoiceOver and the focus
+/// The wallpaper badge on the plate of a look that carries a picture
+/// (#3478, #4152 ▸ Ruling 13): drawn at rest, it says so and opens
+/// the wallpaper items of the tile's own menu (ui-patterns ▸ hover
+/// never creates the only affordance). Out of VoiceOver and the focus
 /// loop: the tile's accessibility actions and ⌃. carry the same
 /// items, so a second stop per tile would add nothing.
 struct LookWallpaperBadge<Items: View>: View {
-    let wallpaper: LookWallpaper?
-    /// A shipped look's items save a copy, and the hover text says so.
-    var onCopy = false
+    let wallpaper: LookWallpaper
     @ViewBuilder let items: () -> Items
     @State private var hovered = false
 
@@ -58,27 +56,15 @@ struct LookWallpaperBadge<Items: View>: View {
     /// The shape carries the state, never the colour.
     private var symbol: String { Self.symbol(for: wallpaper) }
 
-    static func symbol(for wallpaper: LookWallpaper?) -> String {
-        switch wallpaper?.count ?? 0 {
-        case 0: "photo.badge.plus"
-        case 1: "photo.fill"
-        default: "photo.stack.fill"
-        }
+    static func symbol(for wallpaper: LookWallpaper) -> String {
+        wallpaper.count > 1 ? "photo.stack.fill" : "photo.fill"
     }
 
     private var help: String {
-        if onCopy {
-            return L(
-                "looks.wallpaper.badge.copy",
-                "Add a wallpaper to a copy of this look"
-            )
-        }
-        return wallpaper == nil
-            ? L("looks.wallpaper.badge.add", "Add a wallpaper to this look")
-            : L(
-                "looks.wallpaper.badge.change",
-                "Change or remove this look's wallpaper"
-            )
+        L(
+            "looks.wallpaper.badge.change",
+            "Change or remove this look's wallpaper"
+        )
     }
 }
 

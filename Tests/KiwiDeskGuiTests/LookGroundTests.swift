@@ -82,7 +82,7 @@ struct LookGroundTests {
         }
         #expect(worn.count > Self.shipped.count)
         for (name, settings, pattern) in worn {
-            for size in [LookPlate.Size.tile, .gallery] {
+            for size in LookPlate.Size.allCases {
                 let low = try LookRingProbe.lowestContrast(
                     settings,
                     pattern,
@@ -237,7 +237,7 @@ struct LookGroundTests {
             looks + "LookPlate.swift": [
                 "pattern:pattern)", "settings:barSettings,",
             ],
-            looks + "SharedLookSection+Choice.swift": [
+            looks + "SharedLookRow+Choice.swift": [
                 "own" + worn + "draft,among:bundled)",
                 "shared" + worn + "shared,among:bundled)",
             ],

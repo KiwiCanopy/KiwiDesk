@@ -2,7 +2,8 @@ import KiwiDeskCore
 import SwiftUI
 
 /// Look shelf (#1684): bundled and saved shelf designs, applied
-/// one-shot like a palette, directly above the palette shelf.
+/// one-shot like a palette, under the Shared look row that says whom
+/// a pick reaches (#4152 ▸ lane 4).
 struct LooksShelf: View {
     @ObservedObject var model: SettingsModel
     @State var saveRequest: NameEditRequest?
@@ -35,18 +36,24 @@ struct LooksShelf: View {
         SettingsSection(
             SettingsCatalog.colors.looksShelf,
             caption: L(
-                "looks.caption",
-                "Apply a bundled or saved look — its colors, "
-                    + "where the bars sit, KiwiShelf's shape, font "
-                    + "and indicators, the focus border's shape and "
-                    + "sheen, and the window gaps. A one-time "
-                    + "paint, not a live link; what the bars show "
-                    + "is never part of a look. Its gaps move your "
-                    + "windows once you save. A look you saved also "
-                    + "brings its animations; a bundled one leaves "
-                    + "yours as they are."
+                "looks.card.caption",
+                "Sets the colors, bars, focus border and window gaps "
+                    + "in one click. Gaps move your windows once you "
+                    + "save."
+            ),
+            help: L(
+                "looks.card.help",
+                "A look sets every color, where the bars sit, "
+                    + "KiwiShelf's shape, font and indicators, the "
+                    + "focus border's shape and sheen, and the window "
+                    + "gaps. It is a one-time paint, not a live link; "
+                    + "what the bars show is never part of a look. A "
+                    + "look you saved also brings its animations; a "
+                    + "bundled one leaves yours as they are."
             )
         ) {
+            SharedLookRow(model: model)
+            Divider()
             bundledGroup
             keepColorsRow
             userGroup
@@ -72,7 +79,6 @@ struct LooksShelf: View {
                         look,
                         pattern: LookPattern(bundled: look),
                         caption: LookDescriptions.caption(for: look.name),
-                        badge: AnyView(copyBadge(look)),
                         dropping: dropTarget == look.name,
                         drawing: model.lookCopies.drawing.contains(look.name)
                     )
@@ -89,24 +95,20 @@ struct LooksShelf: View {
         }
     }
 
+    /// My looks' heading and its buttons (`LookCardFitTests`).
+    var userHeader: some View {
+        HStack {
+            groupHeader(L("looks.mine", "My looks"))
+            Spacer()
+            browseButton
+            importButton
+            shareButton
+        }
+    }
+
     private var userGroup: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                groupHeader(L("looks.mine", "My looks"))
-                Spacer()
-                browseButton
-                Button {
-                    importLook()
-                } label: {
-                    Label(
-                        L("looks.import", "Import…"),
-                        systemImage: "square.and.arrow.down"
-                    )
-                }
-                .settingsActionButton()
-                .controlSize(.small)
-                shareButton
-            }
+            userHeader
             LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
                 ForEach(model.userLooks, id: \.name) { look in
                     card(
@@ -114,7 +116,7 @@ struct LooksShelf: View {
                         pattern: nil,
                         caption: look.author.map(LookTile.byline),
                         captionLines: userCaptionLines,
-                        badge: AnyView(wallpaperBadge(look)),
+                        badge: wallpaperBadge(look),
                         dropping: dropTarget == look.name
                     )
                     .focused($returningTile, equals: look.name)
@@ -176,6 +178,7 @@ struct LooksShelf: View {
             pattern: pattern,
             caption: caption,
             captionLines: captionLines,
+            plateSize: .desktop,
             badge: badge,
             dropping: dropping,
             drawing: drawing
@@ -301,7 +304,8 @@ struct LooksShelf: View {
         DashedActionTile(
             systemImage: "plus",
             label: saveCurrentLabel,
-            captionLines: userCaptionLines
+            captionLines: userCaptionLines,
+            desktopPlate: true
         ) {
             saveRequest = NameEditRequest(seed: nextUserName())
         }

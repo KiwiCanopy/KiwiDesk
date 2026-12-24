@@ -12,7 +12,8 @@ extension KiwiCore {
                 name: reading.lineup.name,
                 isCurrent: reading.lineup.name == current,
                 spaces: reading.liveCells.map(\.space),
-                block: Self.overviewBlock(reading)
+                block: Self.overviewBlock(reading),
+                isTemporary: reading.temporary
             )
         }
     }

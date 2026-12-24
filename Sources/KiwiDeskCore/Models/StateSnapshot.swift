@@ -191,6 +191,9 @@ public struct StateSnapshot: Codable, Sendable, Equatable {
     /// Every arrangement's #1230 record (#1802, #1829,
     /// `StateSnapshot+ProfileRecords`).
     public var arrangementRecords: ArrangementRecords?
+    /// The temporary lineups (#4234), in every capture as their
+    /// Spaces are (`KiwiCore+TemporarySpaceBoot`).
+    public var temporaryLineups: [Lineup]?
     /// The login session the file was written in, stamped by
     /// `CrashRecovery`'s write (#1385); nil in an older build's.
     public var loginSession: Int32?
@@ -219,6 +222,7 @@ public struct StateSnapshot: Codable, Sendable, Equatable {
     enum CodingKeys: String, CodingKey {
         case windows, spaces, activeSpace, capturedAt, arrangement
         case arrangementRecords, loginSession, frozenForLogout
+        case temporaryLineups
         case pocket = "pockets"
     }
 
@@ -240,6 +244,10 @@ public struct StateSnapshot: Codable, Sendable, Equatable {
         arrangementRecords = try? c.decodeIfPresent(
             ArrangementRecords.self,
             forKey: .arrangementRecords
+        )
+        temporaryLineups = try? c.decodeIfPresent(
+            [Lineup].self,
+            forKey: .temporaryLineups
         )
         // Unreadable reads as unstamped, which the gate refuses.
         loginSession = try? c.decodeIfPresent(

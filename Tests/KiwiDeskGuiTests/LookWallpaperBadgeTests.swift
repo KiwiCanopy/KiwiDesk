@@ -6,10 +6,10 @@ import Testing
 @testable import KiwiDeskCore
 
 /// The Looks shelf's wallpaper badge (#3478): visible at rest on a
-/// saved tile and a shipped one (#3925), its glyph naming the state,
-/// its items the row menu's own. Main actor: the statics it
-/// reads live on views; its spend is a scan of three files and of
-/// the look picker's folder.
+/// tile whose look carries a picture and on no other (#4152 ▸ Ruling
+/// 13), its glyph naming the state, its items the row menu's own.
+/// Main actor: the statics it reads live on views; its spend is a
+/// scan of three files and of the look picker's folder.
 @Suite("Look wallpaper badge")
 @MainActor
 struct LookWallpaperBadgeTests {
@@ -27,22 +27,21 @@ struct LookWallpaperBadgeTests {
         )
     }
 
-    @Test("the glyph's shape names none, one or a picture per screen")
+    @Test("the glyph's shape names one or a picture per screen")
     func glyphNamesTheState() {
         typealias Badge = LookWallpaperBadge<EmptyView>
         let symbols = [
-            Badge.symbol(for: nil),
             Badge.symbol(for: .all(Self.a)),
             Badge.symbol(for: .perScreen([1: Self.a, 2: Self.b])),
         ]
-        #expect(Set(symbols).count == 3)
-        #expect(symbols[0] == "photo.badge.plus")
+        #expect(Set(symbols).count == 2)
     }
 
-    /// Each group mounts its own badge, and the tile draws it outside
-    /// its button, whose label takes no clicks for a menu inside it.
+    /// The saved group alone mounts a badge, and the tile draws it
+    /// outside its button, whose label takes no clicks for a menu
+    /// inside it.
     /// Simple's Look line and the look picker take none (#3925).
-    @Test("both groups mount their badge, over the tile's button")
+    @Test("the saved group mounts the badge, over the tile's button")
     func tilesMountIt() throws {
         let components = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk/Settings/Components")
@@ -58,14 +57,13 @@ struct LookWallpaperBadgeTests {
                 range: user.upperBound..<shelf.endIndex
             )
         )
-        // `card(` both groups call hands its badge on unchanged.
-        for (badge, group) in [
-            ("copyBadge(", shelf[shipped.upperBound..<user.lowerBound]),
-            ("wallpaperBadge(", shelf[user.upperBound..<end.lowerBound]),
-        ] {
-            #expect(shelf.ranges(of: badge).count == 1, "\(badge)")
-            #expect(group.contains("badge:AnyView(\(badge)look))"))
-        }
+        #expect(!shelf[shipped.upperBound..<user.lowerBound].contains("adge"))
+        #expect(shelf.ranges(of: "wallpaperBadge(").count == 1)
+        #expect(
+            shelf[user.upperBound..<end.lowerBound]
+                .contains("badge:wallpaperBadge(look)")
+        )
+        // `card(`, which both groups call, hands it on unchanged.
         #expect(shelf.contains("badge:badge,"))
         let simple = try SourceScan.strippedSource(
             at: components.appendingPathComponent(
@@ -119,10 +117,6 @@ struct LookWallpaperBadgeTests {
                 "privatevarsymbol:String{Self.symbol(for:wallpaper)}"
             )
         )
-        // A shipped tile's says what its items do: save a copy.
-        #expect(
-            view.contains("ifonCopy{returnL(\"looks.wallpaper.badge.copy\"")
-        )
         let shelf = try SourceScan.strippedSource(
             at: dir.appendingPathComponent("LooksShelf+Badge.swift")
         ).filter { !$0.isWhitespace }
@@ -132,11 +126,7 @@ struct LookWallpaperBadgeTests {
                     + "menuItem(key,look,divides:false)"
             )
         )
-        #expect(
-            shelf.contains(
-                "LookWallpaperBadge(wallpaper:nil,onCopy:true){"
-                    + "bundledMenu(look)}"
-            )
-        )
+        // Only a look with a picture gets one.
+        #expect(shelf.contains("look.wallpaper.map{wallpaperin"))
     }
 }

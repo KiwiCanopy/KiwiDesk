@@ -31,8 +31,7 @@ struct BarMenuLandingTests {
                     anchor: ColorsAndGlassSection.head.id
                 )
         )
-        // The head is the open Liquid Glass group, so the
-        // Colors drawer stays shut (#2593).
+        // The head is the card, so its drawers stay shut (#2593).
         #expect(
             !SettingsCatalog.colors.colorsDrawer.shouldExpand(
                 revealing: ColorsAndGlassSection.head.id

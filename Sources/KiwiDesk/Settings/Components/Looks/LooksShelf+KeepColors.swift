@@ -27,7 +27,11 @@ extension LooksShelf {
                 )
                 .font(.caption)
                 .foregroundStyle(SettingsTheme.ink3)
-                .padding(.leading, 20)
+                .padding(
+                    .leading,
+                    SettingsMetrics.checkboxWidth
+                        + SettingsMetrics.checkboxLabelGap
+                )
             }
         }
     }

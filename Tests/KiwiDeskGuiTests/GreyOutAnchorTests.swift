@@ -162,7 +162,7 @@ struct GreyOutAnchorTests {
         let source = try SourceScan.strippedSource(at: file)
         let loop = try #require(
             SourceScan.declarationBody(
-                after: "ForEach(Self.rows",
+                after: "ForEach(SettingWells.groups(Self.rows)",
                 in: source
             )
         )

@@ -59,8 +59,10 @@ and its index.
   exactly once — glass off AND the Fill at full alpha, since the
   setting asks for opaque backgrounds — and every consumer
   downstream (`glassEnabled`, `hasBox`, `GlassHosting`, the
-  plate painters) reads the copy; `GlassTint` refuses a
-  colour beneath it as the net, and the observer that re-draws
+  plate painters) reads the copy; `GlassTint`'s AppKit painters
+  refuse a colour beneath it as the net, while `GlassTint.paint`
+  takes the SwiftUI caller's own value and never reads the Mac's
+  (`ColorsSceneTests` ▸ `machineSettingIsNotRead`), and the observer that re-draws
   BOTH bars on the flip is wired in `start()` and retired in
   `stop()`, its token owned per core and never a static — a
   stopped core draws nothing, and the next core must not inherit

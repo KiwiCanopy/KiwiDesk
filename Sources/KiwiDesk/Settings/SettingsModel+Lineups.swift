@@ -61,7 +61,7 @@ extension SettingsModel {
     /// What the card lists: the draft's lineups, or under a
     /// Lua-managed config the live ones, read-only (ruling 15).
     var listedLineups: [Lineup] {
-        guiManaged ? config.lineups : core.lineups.effective
+        guiManaged ? config.lineups : core.lineups.configured
     }
 
     /// The lineups a shortcut can show: the listed ones, and those a
@@ -131,11 +131,19 @@ extension SettingsModel {
         return shown
     }
 
+    /// What a kept temporary lineup's name must be free among: the
+    /// draft of the live profile, none while another is edited.
+    var liveDraftLineups: [Lineup] {
+        target == .live ? config.lineups : []
+    }
+
     /// Adds a lineup of what the screens show now, under the first
-    /// free numbered name.
+    /// free number, `init.lua`'s lineups counted.
     func addLineup() {
         let places = lineupPlaces
-        let name = Self.freeLineupName(among: config.lineups)
+        let name = KiwiCore.freeLineupName(
+            among: config.lineups + core.lineups.defined
+        )
         guard
             let lineup = Lineup(
                 name: name,
@@ -144,14 +152,6 @@ extension SettingsModel {
             )
         else { return }
         config.lineups.append(lineup)
-    }
-
-    static func freeLineupName(among lineups: [Lineup]) -> String {
-        for number in 1... {
-            let name = L("lineups.default_name", "Lineup %1$d", number)
-            if lineups.named(name) == nil { return name }
-        }
-        return ""
     }
 
     /// Renames a lineup with its shortcuts and gestures through

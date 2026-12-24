@@ -40,8 +40,8 @@ extension StateSnapshot {
         return copy
     }
 
-    /// This snapshot with Space ids renamed — the records and the
-    /// active Space.
+    /// This snapshot with Space ids renamed — the records, the
+    /// active Space and the temporary lineups' cells.
     func renamingSpaces(_ renames: [SpaceID: SpaceID]) -> StateSnapshot {
         guard !renames.isEmpty else { return self }
         func renamed(_ raw: String) -> String {
@@ -50,6 +50,11 @@ extension StateSnapshot {
         var copy = self
         copy.spaces = spaces.map { $0.renamed(to: renamed($0.id)) }
         copy.activeSpace = activeSpace.map(renamed)
+        copy.temporaryLineups = temporaryLineups?.map { lineup in
+            var lineup = lineup
+            lineup.mapSpaces { renames[$0] ?? $0 }
+            return lineup
+        }
         return copy
     }
 }

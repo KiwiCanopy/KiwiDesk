@@ -15,6 +15,10 @@ extension APIReference {
             "Removes a lineup for this session.",
             .text("name")
         ),
+        "new_lineup": APIRecord(
+            "Makes a new temporary Space in each area and shows them "
+                + "together as a temporary lineup."
+        ),
         "focus_lineup": APIRecord(
             "Shows a lineup, one Space per area, in one switch; "
                 + "the focus goes to its focus area or stays.",

@@ -6,7 +6,7 @@ import Foundation
 /// issue and in `docs/design-decisions.md`.
 extension KiwiCore {
     func spaceLifecycleRows(_ id: SpaceID) -> [BarMenuRow] {
-        [newSpaceRow(beside: id), deleteSpaceRow(id)]
+        [newSpaceRow(beside: id), newLineupRow(), deleteSpaceRow(id)]
     }
 
     /// The next minted number, pinned to the chip's screen so it
@@ -17,10 +17,10 @@ extension KiwiCore {
         .action(
             L("bar.menu.new_space", "New Space"),
             enabled: chipScreen(of: id) != nil,
+            symbol: temporarySymbol,
             // What it makes, said where it is chosen (#1790) — and
             // with no arrangement live nothing is temporary.
-            subtitle: liveHome == nil
-                ? nil : L("bar.menu.new_space.temporary", "temporary")
+            subtitle: temporarySubtitle
         ) { [weak self] in
             guard let self, chipScreen(of: id) != nil else { return }
             // Made in the clicked chip's area, pinned there (#3805).
@@ -29,6 +29,56 @@ extension KiwiCore {
                 in: state.workspaces.placement(of: id)
             )
             topUpDigitShortcuts()
+        }
+    }
+
+    /// `new_lineup` from the bar (#4234), its Spaces given their
+    /// ⌃⌥N as New Space's is.
+    private func newLineupRow() -> BarMenuRow {
+        let refusal = newLineupRefusal
+        return .action(
+            L("bar.menu.new_lineup", "New Lineup"),
+            enabled: refusal == nil,
+            symbol: temporarySymbol,
+            // Its own key: a language agrees it with the lineup.
+            subtitle: refusal.map(newLineupSubtitle)
+                ?? L("bar.menu.new_lineup.temporary", "temporary")
+        ) { [weak self] in
+            guard let self,
+                execute(Self.newLineupCommand).isSuccess
+            else { return }
+            topUpDigitShortcuts()
+        }
+    }
+
+    /// With no arrangement live nothing is temporary (#1790).
+    private var temporarySubtitle: String? {
+        liveHome == nil
+            ? nil : L("bar.menu.new_space.temporary", "temporary")
+    }
+
+    /// The Space marker's hourglass, on the rows that make a
+    /// temporary Space (owner, #4234).
+    private var temporarySymbol: String? {
+        liveHome == nil
+            ? nil : SpaceBarItemView.Marker.temporary.symbol
+    }
+
+    private func newLineupSubtitle(_ refusal: NewLineupRefusal) -> String? {
+        switch refusal {
+        case .configLoading: return nil
+        case .noArrangement:
+            return L("bar.menu.new_lineup.no_profile", "Needs a profile")
+        case .oneArea:
+            return L(
+                "bar.menu.new_lineup.one_area",
+                "Needs at least two areas"
+            )
+        case .sameScreens:
+            return L(
+                "bar.menu.new_lineup.same_screens",
+                "Identical screens count as one area"
+            )
         }
     }
 
