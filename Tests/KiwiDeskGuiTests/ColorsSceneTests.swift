@@ -1,9 +1,9 @@
 import AppKit
-import KiwiDeskCore
 import SwiftUI
 import Testing
 
 @testable import KiwiDesk
+@testable import KiwiDeskCore
 
 /// The live scene of Colors & glass shows the Fill, the glass and
 /// Reduce transparency as they are set (#4152 ▸ Ruling 13), which its
@@ -21,6 +21,30 @@ struct ColorsSceneTests {
             reduceTransparency: reduced,
             increaseContrast: false
         )
+    }
+
+    /// The value handed in decides, never the Mac's own setting,
+    /// which CI's runner has on.
+    @Test(
+        "the scene never re-reads the Mac's Reduce transparency",
+        .enabled(if: GlassChromeVariant.drawable),
+        arguments: [true, false]
+    )
+    func machineSettingIsNotRead(machine: Bool) {
+        var settings = Self.settings(glass: true)
+        settings.kiwishelf.tintHubAndPlates = true
+        settings.shortcutPanelLiquidGlass = true
+        LiquidGlassGate.pinning(reduce: machine) {
+            let finish = Self.finish(settings)
+            guard case .glass(.some) = finish.shelf else {
+                Issue.record("the shelf lost its tint: \(finish.shelf)")
+                return
+            }
+            guard case .glass(.some) = finish.hub else {
+                Issue.record("KiwiHub lost its tint: \(finish.hub)")
+                return
+            }
+        }
     }
 
     private static func settings(

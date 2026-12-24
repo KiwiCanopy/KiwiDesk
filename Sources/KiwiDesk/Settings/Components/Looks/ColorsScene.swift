@@ -68,7 +68,11 @@ extension PaletteSceneFinish {
         let kiwishelf = settings.kiwishelf
         if kiwishelf.glassEnabled, !reduceTransparency {
             shelf = .glass(
-                GlassTint.paint(kiwishelf.glassFill, edge: .top)
+                GlassTint.paint(
+                    kiwishelf.glassFill,
+                    edge: .top,
+                    reduceTransparency: reduceTransparency
+                )
             )
         } else {
             shelf =

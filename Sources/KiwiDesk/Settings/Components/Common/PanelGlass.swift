@@ -56,10 +56,12 @@ struct PanelGlass: Equatable {
     /// Over the material the Fill is flat, so nothing fades.
     @MainActor
     func paint(on ground: PanelGround, increaseContrast: Bool) -> GlassPaint? {
+        // `ground` is `.glass` only with Reduce transparency off.
         guard ground == .glass, let shelf else { return nil }
         return GlassTint.paint(
             shelf.panelGlassFill(increaseContrast: increaseContrast),
-            edge: .top
+            edge: .top,
+            reduceTransparency: false
         )
     }
 

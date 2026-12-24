@@ -42,10 +42,20 @@ struct NoColourFillTests {
         // Below macOS 26 `rendered` answers nil for every Fill.
         guard #available(macOS 26, *) else { return }
         try #require(
-            GlassTint.paint(GlassFill(hex: "#FF0000"), edge: .top) != nil
+            GlassTint.paint(
+                GlassFill(hex: "#FF0000"),
+                edge: .top,
+                reduceTransparency: false
+            ) != nil
         )
-        #expect(GlassTint.paint(GlassFill(hex: "nope"), edge: .top) == nil)
-        #expect(GlassTint.pin("nope") == nil)
+        #expect(
+            GlassTint.paint(
+                GlassFill(hex: "nope"),
+                edge: .top,
+                reduceTransparency: false
+            ) == nil
+        )
+        #expect(GlassTint.pin("nope", drawsGlass: true) == nil)
     }
 
     /// The consumer: the shelf's solid plate draws no colour for an
