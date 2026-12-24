@@ -232,32 +232,12 @@ struct DesktopAppMoveTests {
         #expect(calls.assigned.isEmpty)
     }
 
-    @Test("the overview is told why, for a shown window and a hidden one")
-    func overviewReason() {
+    @Test("the verb names a hidden window's reason, and moves nothing")
+    func hiddenWindowReason() {
         let (core, calls) = makeCore()
         defer { teardown() }
-        func reason(_ id: WindowID, _ native: UInt64) -> OverviewMoveRefusal? {
-            core.overviewMoveRefusal(
-                id,
-                toDesktop: native,
-                into: "2",
-                follow: false
-            )
-        }
-        #expect(reason(window, 11) == nil)
         park(core, other)
-        #expect(reason(window, 11) == .severalWindows)
-        #expect(reason(other, 21) == .severalWindows)
-        // A shown Desktop's Space is a plain Space move.
-        #expect(reason(window, 10) == nil)
-        // The verb names a hidden window's reason, and moves nothing.
         #expect(move(core, other).error == KiwiCore.singleWindowAppsOnly)
-        core.state.apply(.windowFullscreenChanged(window, isFullscreen: true))
-        #expect(core.state.windows[window]?.isFullscreen == true)
-        #expect(reason(window, 11) == .fullScreen)
-        core.state.apply(.windowFullscreenChanged(window, isFullscreen: false))
-        core.desktopMemory.appMove.isAvailable = { false }
-        #expect(reason(window, 11) == .noDesktopBridge)
         #expect(calls.assigned.isEmpty)
     }
 

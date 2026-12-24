@@ -50,8 +50,8 @@ struct EchoClockSeamTests {
         "BarPeek.swift": 1,
         // `PanelPresence.uptime`, KiwiHub's click hold (#3209).
         "PanelEntrance.swift": 1,
-        // `DesktopsLanding.uptime`, a drop's landing wait (#3208).
-        "JumpPanelController+Landing.swift": 1,
+        // `JumpActs.uptime`, how long an app has to answer (#3951).
+        "JumpActs.swift": 1,
     ]
 
     @Test("the host uptime is read only as a seam's default")

@@ -1,0 +1,203 @@
+import AppKit
+import Foundation
+import KiwiDeskCore
+import Testing
+
+@testable import KiwiDesk
+
+/// The open Desktops side reads the desk again and keeps what the
+/// user has: the selection, the search, a refusal and a carry
+/// (#3951, #4233). The overview is `DesktopsStateTests.overview()`:
+/// screen 1 is KiwiHub's.
+@MainActor
+@Suite("Desktops side reads the desk again")
+struct DesktopsRereadTests {
+    /// Space "3", which window 3 moves into.
+    private let target = DesktopsPlace(screen: 1, line: 2)
+
+    @Test("window events read the desk again")
+    func eventsThatMoveWindows() {
+        let reads = KiwiNotification.allCases.filter(
+            JumpPanelController.movesWindows
+        )
+        #expect(
+            Set(reads)
+                == [
+                    .windowCreated, .windowDestroyed, .windowMovedToSpace,
+                    .spaceChange,
+                ]
+        )
+    }
+
+    /// The overview with window 3 moved off Space "1" into Space "3".
+    private static func movedOverview() -> DesktopOverview {
+        let old = DesktopsStateTests.overview()
+        let lines = old.screens[1].spaces.enumerated().map { index, line in
+            var windows = line.windows
+            if index == 0 { windows.removeAll { $0.id.raw == 3 } }
+            if index == 2 {
+                windows.append(DesktopsStateTests.window(3, "App 3"))
+            }
+            return DesktopOverview.SpaceLine(
+                space: line.space,
+                mode: line.mode,
+                isShown: line.isShown,
+                marker: line.marker,
+                windows: windows,
+                lastFocused: line.lastFocused
+            )
+        }
+        return DesktopOverview(
+            screens: [old.screens[0], DesktopsStateTests.screen(lines)],
+            yours: old.yours
+        )
+    }
+
+    @Test("a re-read keeps the selection, the search and the refusal")
+    func refreshKeepsWhatTheUserHas() throws {
+        var overview = DesktopsStateTests.overview()
+        let model = JumpModel(
+            snapshot: JumpSnapshot(entries: [], here: nil, hereIcon: nil),
+            icons: [:],
+            rowCap: 6
+        )
+        model.desktopsDoors.load = { overview }
+        model.setScope(.desktops)
+        let first = DesktopsPlace(screen: 1, line: 0)
+        model.desktops?.state.select(window: WindowID(5), in: first)
+        model.refuseDesktops("refused")
+        overview = Self.movedOverview()
+        model.refreshDesktops()
+        let state = try #require(model.desktops?.state)
+        #expect(state.place == first)
+        #expect(state.window == WindowID(5))
+        #expect(model.desktops?.refusal == "refused")
+        #expect(state.line(target)?.windows.count == 2)
+    }
+
+    @Test("a re-read keeps a place away from the start, and the search")
+    func refreshKeepsAPlaceAndTheSearch() throws {
+        var overview = DesktopsStateTests.overview()
+        let model = JumpModel(
+            snapshot: JumpSnapshot(entries: [], here: nil, hereIcon: nil),
+            icons: [:],
+            rowCap: 6
+        )
+        model.desktopsDoors.load = { overview }
+        model.setScope(.desktops)
+        model.setDesktopsQuery("App")
+        let away = DesktopsPlace(screen: 1, line: 2)
+        model.desktops?.state.select(away)
+        overview = Self.movedOverview()
+        model.refreshDesktops()
+        let state = try #require(model.desktops?.state)
+        #expect(state.place == away)
+        #expect(state.window == nil)
+        #expect(state.query == "App")
+    }
+
+    @Test("a re-read leaves a carry alone and comes as it ends")
+    func refreshWaitsOutACarry() throws {
+        var overview = DesktopsStateTests.overview()
+        let model = JumpModel(
+            snapshot: JumpSnapshot(entries: [], here: nil, hereIcon: nil),
+            icons: [:],
+            rowCap: 6
+        )
+        model.desktopsDoors.load = { overview }
+        model.setScope(.desktops)
+        model.clickWindow(
+            WindowID(5),
+            in: DesktopsPlace(screen: 1, line: 0),
+            count: 1,
+            modifiers: .command
+        )
+        overview = Self.movedOverview()
+        model.refreshDesktops()
+        #expect(model.desktops?.state.carried == [WindowID(5)])
+        let state = try #require(model.desktops?.state)
+        #expect(state.line(target)?.windows.count == 1)
+        model.clickWindow(
+            WindowID(5),
+            in: DesktopsPlace(screen: 1, line: 0),
+            count: 1,
+            modifiers: .command
+        )
+        let after = try #require(model.desktops?.state)
+        #expect(!after.isCarrying)
+        #expect(after.line(target)?.windows.count == 2)
+        #expect(model.desktops?.owesRead == false)
+    }
+
+    @Test("a carry's end speaks the selection the owed read leaves")
+    func spokenAfterTheOwedRead() throws {
+        var overview = DesktopsStateTests.overview()
+        let model = JumpModel(
+            snapshot: JumpSnapshot(entries: [], here: nil, hereIcon: nil),
+            icons: [:],
+            rowCap: 6
+        )
+        model.desktopsDoors.load = { overview }
+        model.setScope(.desktops)
+        let first = DesktopsPlace(screen: 1, line: 0)
+        model.desktops?.state.select(window: WindowID(3), in: first)
+        model.handle(.pickUp, repeated: false)
+        #expect(model.desktops?.state.isCarrying == true)
+        overview = Self.movedOverview()
+        model.refreshDesktops()
+        var spoken: [String] = []
+        model.onAnnounce = { spoken.append($0) }
+        let stale = model.desktopsSpoken
+        model.handle(.escape, repeated: false)
+        #expect(spoken == [model.desktopsSpoken])
+        #expect(spoken != [stale])
+    }
+
+    /// A switch alone starts the reads, and the close ends them.
+    @Test("the controller watches from the wiring to the close")
+    func controllerWiring() throws {
+        let root = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDesk/Jump")
+        func squash(_ file: String) throws -> String {
+            try SourceScan.strippedSource(
+                at: root.appendingPathComponent(file)
+            ).split(whereSeparator: \.isWhitespace).joined()
+        }
+        let desktops = try squash("JumpPanelController+Desktops.swift")
+        #expect(desktops.occurrences(of: "watchDesktops(model)") == 1)
+        let controller = try squash("JumpPanelController.swift")
+        #expect(
+            controller.contains(
+                "privatefuncfadeOut(holdUnseen:TimeInterval){"
+                    + "endDesktopWatch()"
+            )
+        )
+        let watch = try squash("JumpPanelController+DesktopSwitch.swift")
+        #expect(
+            watch.contains(
+                "funcendDesktopWatch(){core.onDesktopsRead={}"
+                    + "guardlettoken=desktopSinkelse{return}"
+                    + "core.bus.removeSink(token)desktopSink=nil}"
+            )
+        )
+        // A second watch drops the first one's sink.
+        #expect(
+            watch.contains(
+                "funcwatchDesktops(_model:JumpModel){endDesktopWatch()"
+            )
+        )
+        #expect(
+            watch.contains(
+                "core.onDesktopsRead={[weakself,weakmodel]inswitched=true"
+                    + "guardletself,letmodel,self.isUpelse{return}"
+                    + "model.refreshDesktops()}"
+            )
+        )
+        #expect(
+            watch.contains(
+                "guardswitched,Self.movesWindows(event),self.isUp"
+                    + "else{return}model.refreshDesktops()"
+            )
+        )
+    }
+}

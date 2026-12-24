@@ -172,8 +172,7 @@ struct JumpPanelView: View {
                         model.clickPlace(
                             $0,
                             count: $1,
-                            modifiers: $2,
-                            opens: $3
+                            modifiers: $2
                         )
                     },
                     onWindow: {

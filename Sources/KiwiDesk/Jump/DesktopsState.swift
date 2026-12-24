@@ -2,10 +2,9 @@ import Foundation
 import KiwiDeskCore
 
 /// A Space line on the Desktops side, by its indices into the
-/// overview: screen column, Desktop card, line (#1229).
+/// overview: screen column, line (#1229).
 struct DesktopsPlace: Hashable {
     var screen: Int
-    var desktop: Int
     var line: Int
 }
 
@@ -48,56 +47,48 @@ struct DesktopsState: Equatable {
         let screens = overview.screens
         guard !screens.isEmpty else { return nil }
         let screen = screens.firstIndex(where: \.isHere) ?? 0
-        let desktops = screens[screen].desktops
-        guard !desktops.isEmpty else { return nil }
-        // Behind a full-screen Space, the Desktop the live Spaces
-        // hold (#3486).
-        let desktop =
-            desktops.firstIndex(where: \.isShown)
-            ?? desktops.firstIndex(where: \.holdsLive) ?? 0
-        guard !desktops[desktop].spaces.isEmpty else { return nil }
+        guard !screens[screen].spaces.isEmpty else { return nil }
         return DesktopsPlace(
             screen: screen,
-            desktop: desktop,
-            line: desktops[desktop].landingLine
+            line: screens[screen].landingLine
         )
     }
 
     // MARK: Reading
 
-    func desktop(_ place: DesktopsPlace) -> DesktopOverview.Desktop? {
-        guard overview.screens.indices.contains(place.screen) else {
-            return nil
-        }
-        let desktops = overview.screens[place.screen].desktops
-        guard desktops.indices.contains(place.desktop) else { return nil }
-        return desktops[place.desktop]
-    }
-
     func line(_ place: DesktopsPlace) -> DesktopOverview.SpaceLine? {
-        guard let desktop = desktop(place),
-            desktop.spaces.indices.contains(place.line)
+        let screens = overview.screens
+        guard screens.indices.contains(place.screen),
+            screens[place.screen].spaces.indices.contains(place.line)
         else { return nil }
-        return desktop.spaces[place.line]
+        return screens[place.screen].spaces[place.line]
     }
 
-    /// Where `space` is now on the Desktop `place` names, else that
-    /// place's own line: a Space gone above it moved it up (#3951).
+    /// Where `space` is now on `place`'s screen, else that place's
+    /// own line: a Space gone above it moved it up (#3951).
     func place(
         of space: SpaceID?,
         near place: DesktopsPlace
     ) -> DesktopsPlace? {
-        guard let desktop = desktop(place) else { return nil }
-        guard
-            let line = desktop.spaces.firstIndex(where: {
-                $0.space == space
-            })
+        guard overview.screens.indices.contains(place.screen) else {
+            return nil
+        }
+        let spaces = overview.screens[place.screen].spaces
+        guard let line = spaces.firstIndex(where: { $0.space == space })
         else { return place }
-        return DesktopsPlace(
-            screen: place.screen,
-            desktop: place.desktop,
-            line: line
-        )
+        return DesktopsPlace(screen: place.screen, line: line)
+    }
+
+    /// Where `space` is on any screen.
+    func place(of space: SpaceID) -> DesktopsPlace? {
+        for (screen, column) in overview.screens.enumerated() {
+            if let line = column.spaces.firstIndex(where: {
+                $0.space == space
+            }) {
+                return DesktopsPlace(screen: screen, line: line)
+            }
+        }
+        return nil
     }
 
     var selectedLine: DesktopOverview.SpaceLine? { place.flatMap(line) }

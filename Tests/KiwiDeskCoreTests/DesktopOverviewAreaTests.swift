@@ -4,22 +4,23 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// KiwiHub's Desktops side on a split screen (#3572 ruling 2): each
-/// Desktop's lines grouped by area in reading order, each group's
-/// own shown Space, the unfiled line last in no group, and the line
-/// a whole-Desktop pick lands on (ruling 5). Display A unsplit with
+/// KiwiHub's Desktops side on a split screen (#3572 ruling 2): the
+/// screen's lines grouped by area in reading order, each group's own
+/// shown Space, the unfiled line last in no group, and the line the
+/// side opens on (ruling 5). Display A unsplit with
 /// Space 1; display B split side by side, Spaces 6 and 3 in its
 /// left area (3 shown) and 4 and 5 in its right; B shows Desktop 20
-/// and hides 21.
+/// and has a full-screen Space 22 elsewhere.
 @Suite("Desktop overview by area (#3572)", .serialized)
 @MainActor
 struct DesktopOverviewAreaTests {
     private func makeCore() -> (KiwiCore, [PlacementID]) {
         let core = makeAuthorityCore()
-        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
-            mainCurrent: 10,
-            secondaryCurrent: 20
-        )
+        core.desktopMemory.topology.pinnedSpaces =
+            authorityTopology(
+                mainCurrent: 10,
+                secondaryCurrent: 20
+            ) + [authoritySpace(22, display: "UUID-B", isUser: false)]
         pinTwoDisplays(core)
         let wide = Display(
             id: DisplayID(2),
@@ -64,8 +65,7 @@ struct DesktopOverviewAreaTests {
     func groupsInReadingOrder() throws {
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
-        let screen = try split(core.desktopOverview(on: areas[1]))
-        let shown = try #require(screen.desktops.first { $0.isShown })
+        let shown = try split(core.desktopOverview(on: areas[1]))
         #expect(shown.spaces.map(\.space) == ["6", "3", "4", "5"])
         #expect(shown.areas.map(\.lines) == [0..<2, 2..<4])
         #expect(shown.areas.map(\.position) == [[.left], [.right]])
@@ -85,127 +85,43 @@ struct DesktopOverviewAreaTests {
                 $0.display == DisplayID(1)
             }
         )
-        #expect(plain.desktops.allSatisfy { $0.areas.isEmpty })
+        #expect(plain.areas.isEmpty)
     }
 
-    @Test("a hidden Desktop marks each area's filed Space")
-    func hiddenMarksEachArea() throws {
-        let (core, areas) = makeCore()
-        try #require(areas.count == 2)
-        let hidden = try #require(authoritySnapshot(core).key(of: 21))
-        let keys = areas.compactMap { area in
-            core.state.workspaces[placement: area].flatMap {
-                core.liveScreenOrder.slot(of: $0.key)?.description
-            }
-        }
-        try #require(keys.count == 2)
-        core.desktopMemory.areaSpaces[hidden] = [
-            keys[0]: SpaceID(6), keys[1]: SpaceID(5),
-        ]
-        let screen = try split(core.desktopOverview(on: areas[0]))
-        let card = try #require(screen.desktops.first { !$0.isShown })
-        #expect(
-            card.spaces.map(\.isShown) == [true, false, false, true]
+    /// A window no Space holds, in macOS full screen on B.
+    private func addUnfiled(_ core: KiwiCore, _ id: UInt32) {
+        var entry = AwayWindow(
+            id: WindowID(id),
+            pid: 900_300,
+            appName: "A",
+            appBundleID: nil,
+            nativeSpace: 22
         )
-    }
-
-    /// The switch moves the cursor's area to the cursor and every
-    /// other area to its own target (`areaSpaceTargets`), so an
-    /// entry filed for the cursor's area is not what returns.
-    @Test("a hidden card marks what the switch will show")
-    func hiddenFollowsTheSwitch() throws {
-        let (core, areas) = makeCore()
-        try #require(areas.count == 2)
-        let hidden = try #require(authoritySnapshot(core).key(of: 21))
-        let keys = areas.compactMap { area in
-            core.state.workspaces[placement: area].flatMap {
-                core.liveScreenOrder.slot(of: $0.key)?.description
-            }
-        }
-        try #require(keys.count == 2)
-        core.desktopMemory.virtualSpaces[hidden] = SpaceID(5)
-        core.desktopMemory.areaSpaces[hidden] = [
-            keys[0]: SpaceID(6), keys[1]: SpaceID(4),
-        ]
-        let screen = try split(core.desktopOverview(on: areas[0]))
-        let card = try #require(screen.desktops.first { !$0.isShown })
-        #expect(
-            card.spaces.map(\.isShown) == [true, false, false, true]
-        )
-    }
-
-    /// Nothing filed: the switch takes a free Space for the lead
-    /// area and a free one for the other, and the card marks those.
-    @Test("a first visit marks the switch's free Spaces")
-    func firstVisitFollowsTheSwitch() throws {
-        let (core, areas) = makeCore()
-        try #require(areas.count == 2)
-        let screen = try split(core.desktopOverview(on: areas[0]))
-        let card = try #require(screen.desktops.first { !$0.isShown })
-        #expect(
-            card.spaces.map(\.isShown) == [true, false, false, true]
-        )
-    }
-
-    /// Every Space of the screen shown elsewhere: the switch's cursor
-    /// falls back to the screen's first Space, in the right area,
-    /// and the left area finds nothing free.
-    @Test("a full screen marks the switch's fallback")
-    func fallbackFollowsTheSwitch() throws {
-        let (core, areas) = makeCore()
-        try #require(areas.count == 2)
-        let keys = areas.compactMap { area in
-            core.state.workspaces[placement: area].flatMap {
-                core.liveScreenOrder.slot(of: $0.key)?.description
-            }
-        }
-        try #require(keys.count == 2)
-        let other = try #require(authoritySnapshot(core).key(of: 11))
-        core.desktopMemory.areaSpaces[other] = [
-            keys[0]: SpaceID(6), keys[1]: SpaceID(5),
-        ]
-        let screen = try split(core.desktopOverview(on: areas[0]))
-        let card = try #require(screen.desktops.first { !$0.isShown })
-        #expect(
-            card.spaces.map(\.isShown) == [false, false, true, false]
-        )
+        entry.isUp = true
+        core.state.awayWindows[WindowID(id)] = entry
     }
 
     @Test("area ranges run in order and cover all but unfiled")
     func rangesCoverTheLines() throws {
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
-        var entry = AwayWindow(
-            id: WindowID(41),
-            pid: 900_300,
-            appName: "A",
-            appBundleID: nil,
-            nativeSpace: 21
-        )
-        entry.isUp = true
-        core.state.awayWindows[WindowID(41)] = entry
+        addUnfiled(core, 41)
         let screen = try split(core.desktopOverview(on: areas[0]))
-        for desktop in screen.desktops {
-            var next = 0
-            for area in desktop.areas {
-                #expect(area.lines.lowerBound == next)
-                next = area.lines.upperBound
-            }
-            let unfiled = desktop.spaces.last?.space == nil ? 1 : 0
-            #expect(next == desktop.spaces.count - unfiled)
+        var next = 0
+        for area in screen.areas {
+            #expect(area.lines.lowerBound == next)
+            next = area.lines.upperBound
         }
-        #expect(screen.desktops.contains { $0.spaces.last?.space == nil })
+        #expect(next == screen.spaces.count - 1)
+        #expect(screen.spaces.count == 5)
     }
 
-    @Test("a Desktop pick lands on the here area's shown line")
+    @Test("the side opens on the here area's shown line")
     func landingLine() throws {
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
         func landing(_ here: PlacementID?) throws -> Int {
-            let screen = try split(core.desktopOverview(on: here))
-            return try #require(
-                screen.desktops.first { $0.isShown }
-            ).landingLine
+            try split(core.desktopOverview(on: here)).landingLine
         }
         #expect(try landing(areas[1]) == 2)
         #expect(try landing(areas[0]) == 1)
@@ -217,22 +133,13 @@ struct DesktopOverviewAreaTests {
     func unfiledStaysLast() throws {
         let (core, areas) = makeCore()
         try #require(areas.count == 2)
-        var entry = AwayWindow(
-            id: WindowID(40),
-            pid: 900_300,
-            appName: "A",
-            appBundleID: nil,
-            nativeSpace: 21
-        )
-        entry.isUp = true
-        core.state.awayWindows[WindowID(40)] = entry
+        addUnfiled(core, 40)
         let screen = try split(core.desktopOverview(on: areas[0]))
-        let card = try #require(screen.desktops.first { !$0.isShown })
-        let last = try #require(card.spaces.last)
+        let last = try #require(screen.spaces.last)
         #expect(last.space == nil)
         #expect(last.windows.map(\.id) == [WindowID(40)])
-        #expect(card.area(of: card.spaces.count - 1) == nil)
-        #expect(card.areas.last?.lines.upperBound == card.spaces.count - 1)
+        #expect(screen.area(of: screen.spaces.count - 1) == nil)
+        #expect(screen.areas.last?.lines.upperBound == screen.spaces.count - 1)
     }
 }
 

@@ -31,19 +31,9 @@ struct DesktopsRefusalFooterTests {
             "Movie",
             block: .fullScreen
         )
-        let screen = DesktopOverview.Screen(
-            display: DisplayID(1),
-            name: "Built-in",
-            isMain: true,
-            isHere: true,
-            desktops: [
-                DesktopsStateTests.desktop(
-                    1,
-                    shown: true,
-                    [DesktopsStateTests.line("1", [movie], shown: true)]
-                )
-            ]
-        )
+        let screen = DesktopsStateTests.screen([
+            DesktopsStateTests.line("1", [movie], shown: true)
+        ])
         return DesktopOverview(screens: [screen], yours: nil)
     }
 
@@ -57,7 +47,7 @@ struct DesktopsRefusalFooterTests {
         model.handle(.openSpace, repeated: false)
         #expect(model.desktops?.refusal == "This Space has no windows")
         #expect(spoken == ["This Space has no windows"])
-        let place = DesktopsPlace(screen: 1, desktop: 0, line: 1)
+        let place = DesktopsPlace(screen: 1, line: 1)
         #expect(model.desktops?.swell == .place(place))
         model.handle(.step(-1), repeated: false)
         #expect(model.desktops?.refusal == nil)
@@ -70,10 +60,9 @@ struct DesktopsRefusalFooterTests {
         model.handle(.openSpace, repeated: false)
         #expect(model.desktops?.refusal != nil)
         model.clickPlace(
-            DesktopsPlace(screen: 1, desktop: 0, line: 0),
+            DesktopsPlace(screen: 1, line: 0),
             count: 1,
-            modifiers: [],
-            opens: false
+            modifiers: []
         )
         #expect(model.desktops?.refusal == nil)
     }
@@ -146,7 +135,7 @@ struct DesktopsRefusalFooterTests {
         let model = model()
         let overview = DesktopsStateTests.overview()
         let state = DesktopsStateTests.state(overview)
-        let place = DesktopsPlace(screen: 1, desktop: 1, line: 1)
+        let place = DesktopsPlace(screen: 1, line: 3)
         let target = try #require(state.target(place))
         model.reloadDesktops(selecting: target)
         #expect(model.desktops?.state.place == place)
@@ -158,7 +147,7 @@ struct DesktopsRefusalFooterTests {
         #expect(model.desktops?.state.query == "Safari")
         #expect(
             model.desktops?.state.place
-                == DesktopsPlace(screen: 1, desktop: 1, line: 0)
+                == DesktopsPlace(screen: 1, line: 2)
         )
     }
 

@@ -8,8 +8,7 @@ extension JumpModel {
     func enterDesktops() {
         endDesktopsRefusal()
         let overview = desktopsDoors.load()
-        let pids = overview.screens.flatMap(\.desktops)
-            .flatMap(\.spaces).flatMap(\.windows).map(\.pid)
+        let pids = overview.windows.map(\.pid)
         desktops = DesktopsSide(
             state: state(of: overview),
             icons: loadIcons(Set(pids))
@@ -35,15 +34,13 @@ extension JumpModel {
         answer(outcome)
     }
 
-    /// A click on a Space line, or a card's title for its shown
-    /// line, is ↩ there on release (#3209): a line goes to its Space,
-    /// a title to its Desktop, and a carry drops; ⇧ moves your window
-    /// there. A double click's second press acts on nothing.
+    /// A click on a Space line is ↩ there on release (#3209): it goes
+    /// to its Space, and a carry drops; ⇧ moves your window there. A
+    /// double click's second press acts on nothing.
     func clickPlace(
         _ place: DesktopsPlace,
         count: Int,
-        modifiers: NSEvent.ModifierFlags,
-        opens: Bool
+        modifiers: NSEvent.ModifierFlags
     ) {
         guard scope == .desktops, var state = desktops?.state else { return }
         endDesktopsRefusal()
@@ -54,15 +51,8 @@ extension JumpModel {
         desktops?.state = state
         // ⌘↩ and ⌥↩ name a window, which a place is not.
         guard modifiers.isDisjoint(with: [.option, .command]) else { return }
-        if state.isCarrying || modifiers.contains(.shift) {
-            let moveHere = !state.isCarrying
-            return clickDesktops(.pick(moveHere: moveHere))
-        }
-        if opens {
-            clickDesktops(.pick(moveHere: false))
-        } else if let desktop = state.desktop(place) {
-            desktopsDoors.act(.jumpDesktop(desktop))
-        }
+        let moveHere = !state.isCarrying && modifiers.contains(.shift)
+        clickDesktops(.pick(moveHere: moveHere))
     }
 
     /// A click on a window's icon is ↩ on it on release (#3209):
@@ -144,6 +134,8 @@ extension JumpModel {
     private func answer(_ outcome: DesktopsOutcome) {
         switch outcome {
         case .moved:
+            // First, so what is spoken is what stays selected.
+            payOwedRead()
             onAnnounce(desktopsSpoken)
         case .act(let action):
             desktopsDoors.act(action)
@@ -161,6 +153,13 @@ extension JumpModel {
         }
     }
 
+    /// A carry ends in `.moved` alone: a drop reads the desk itself.
+    private func payOwedRead() {
+        guard let side = desktops, side.owesRead, !side.state.isCarrying
+        else { return }
+        refreshDesktops()
+    }
+
     /// After a drop that keeps KiwiHub open (#3165): reads the desk
     /// again and selects `target`'s line.
     func reloadDesktops(selecting target: DesktopsTarget) {
@@ -168,21 +167,7 @@ extension JumpModel {
         let query = desktops?.state.query ?? ""
         enterDesktops()
         guard var state = desktops?.state else { return }
-        let overview = state.overview
-        for (screen, row) in overview.screens.enumerated()
-        where row.display == target.display {
-            for (desktop, card) in row.desktops.enumerated()
-            where card.native == target.desktop.native {
-                guard
-                    let line = card.spaces.firstIndex(where: {
-                        $0.space == target.space
-                    })
-                else { continue }
-                state.select(
-                    DesktopsPlace(screen: screen, desktop: desktop, line: line)
-                )
-            }
-        }
+        if let place = state.place(of: target.space) { state.select(place) }
         // Last, so a target the query dims gives way to a match.
         if !query.isEmpty { state.setQuery(query) }
         desktops?.state = state
@@ -190,14 +175,18 @@ extension JumpModel {
         onResultsChange()
     }
 
-    /// Reads the desk again under the open side, for a drop still
-    /// landing (#3208) or a window gone (#3951): the place, and the
-    /// window inside it or its neighbour, stay selected; the search
-    /// and a shown refusal stay as they are. A carry waits for the
-    /// next read.
+    /// Reads the desk again under the open side, for a window gone
+    /// (#3951) or a Desktop switch (#4233): the place, and the window
+    /// inside it or its neighbour, stay selected; the search and a
+    /// shown refusal stay as they are. Under a carry the read waits
+    /// for its end.
     func refreshDesktops() {
-        guard scope == .desktops, let old = desktops?.state, !old.isCarrying
-        else { return }
+        guard scope == .desktops, let old = desktops?.state else { return }
+        guard !old.isCarrying else {
+            desktops?.owesRead = true
+            return
+        }
+        desktops?.owesRead = false
         let overview = desktopsDoors.load()
         var fresh = state(of: overview)
         if let was = old.place, let held = old.line(was),
@@ -223,10 +212,8 @@ extension JumpModel {
         }
         // Last, so a selection the fresh read dims gives way.
         if !old.query.isEmpty { fresh.setQuery(old.query) }
-        let pids = Set(
-            overview.screens.flatMap(\.desktops).flatMap(\.spaces)
-                .flatMap(\.windows).map(\.pid)
-        ).subtracting(desktops.map { Set($0.icons.keys) } ?? [])
+        let pids = Set(overview.windows.map(\.pid))
+            .subtracting(desktops.map { Set($0.icons.keys) } ?? [])
         if !pids.isEmpty { desktops?.icons.merge(loadIcons(pids)) { $1 } }
         desktops?.state = fresh
         onResultsChange()
@@ -235,21 +222,15 @@ extension JumpModel {
     /// The side's state over `overview`, sized from the panel.
     private func state(of overview: DesktopOverview) -> DesktopsState {
         // The width the panel grants the side for this overview's
-        // columns (#3570 ▸ Ruling 4), read before the state exists;
-        // the grid's header column measured once here (#3602).
-        let gutter = DesktopsGeometry.gutter(of: overview)
+        // columns (#3570 ▸ Ruling 4), read before the state exists.
         let width = room.width(
             JumpPanelRoom.fit(of: .desktops),
-            content: DesktopsGeometry.preferredWidth(
-                of: overview,
-                gutter: gutter
-            )
+            content: DesktopsGeometry.preferredWidth(of: overview)
         )
         let geometry = DesktopsGeometry(
             overview: overview,
             width: width,
-            cap: sheetCap,
-            gutter: gutter
+            cap: sheetCap
         )
         return DesktopsState(overview: overview, geometry: geometry)
     }

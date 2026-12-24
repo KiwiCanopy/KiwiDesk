@@ -243,7 +243,7 @@ struct PocketAwayTests {
         leave(core, one)
         core.windowIsOnShownDesktop = { _ in true }
         core.state.apply(.windowFocused(three))
-        #expect(!core.pocketIsAway(one))
+        #expect(!core.windowIsAway(one))
         #expect(!core.execute("pocket").isSuccess)
         #expect(core.state.pocket.map(\.window) == [one])
     }
@@ -254,7 +254,7 @@ struct PocketAwayTests {
         mark(core, [one])
         core.putInPocket(one)
         core.windowIsOnShownDesktop = { [one] in $0 != one }
-        #expect(core.pocketIsAway(one))
+        #expect(core.windowIsAway(one))
         #expect(!core.canTakePocketOut(one))
     }
 }

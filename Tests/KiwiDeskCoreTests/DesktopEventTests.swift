@@ -168,7 +168,35 @@ struct DesktopEventTests {
                 isUser: false
             ),
         ]
+        // KiwiHub's open overview still learns of it (#4233).
+        var reads = 0
+        core.onDesktopsRead = { reads += 1 }
         emit(core)
         #expect(data(in: events()) == nil)
+        #expect(reads == 1)
+    }
+
+    /// The overview re-reads the arrivals, so its hook waits for
+    /// the switch's own reads, as the event does (#4233).
+    @Test("The re-read hook waits for the switch's reads")
+    func readHookWaitsForTheFold() {
+        let (core, events) = makeEventCore()
+        var eventsAtRead: [Int] = []
+        core.onDesktopsRead = {
+            eventsAtRead.append(
+                events().filter { $0.0 == .desktopChange }.count
+            )
+        }
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
+            mainCurrent: 10,
+            secondaryCurrent: 21
+        )
+        core.eventLoop.beginSwitchReconcile()
+        emit(core)
+        #expect(eventsAtRead.isEmpty, "ran ahead of the reads")
+        let owed = core.eventLoop.switchReads.afterFold
+        core.eventLoop.switchReads.drop()
+        owed.forEach { $0() }
+        #expect(eventsAtRead == [1])
     }
 }

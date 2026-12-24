@@ -166,6 +166,9 @@ final class JumpState {
         )
     }
 
+    /// `KiwiCore.onDesktopsRead`'s store.
+    var onDesktopsRead: @MainActor () -> Void = {}
+
     /// Runs a minimized swap's second half after the arrival's own
     /// arm (#2884). Pinned by `makeTestCore` to run at once.
     var afterArrival: (@escaping @MainActor () -> Void) -> Void = {

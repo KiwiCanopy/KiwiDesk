@@ -30,8 +30,8 @@ final class JumpPanelController: NSObject {
     /// This opening; a fade a later show overtook orders nothing
     /// out.
     private(set) var presence = PanelPresence(reduceMotion: true)
-    /// The bus sink a stay-open drop reads the desk through (#3208).
-    var landingSink: UUID?
+    /// The bus sink a Desktop switch is seen through (#4233).
+    var desktopSink: UUID?
     /// Watches ⌘Q, ⌘H and ⌘W land while the panel is open (#3951).
     var actWatch: Task<Void, Never>?
     /// Seam for KiwiDesk's Reduce Motion (#565, #3252), read once
@@ -220,7 +220,7 @@ final class JumpPanelController: NSObject {
     /// Fades the panel out, then orders it out; it stops taking
     /// keys and clicks the moment the fade starts.
     private func fadeOut(holdUnseen: TimeInterval) {
-        endLanding()
+        endDesktopWatch()
         currentModel?.leave()
         presence.fadeOut(
             panel,

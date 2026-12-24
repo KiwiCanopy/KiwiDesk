@@ -26,6 +26,11 @@ struct JumpActs: Equatable {
         }
     }
 
+    /// The acts' clock in uptime seconds, a seam over the host read.
+    @MainActor static var uptime: () -> TimeInterval = {
+        ProcessInfo.processInfo.systemUptime
+    }
+
     /// How long an app has before its row says it is still there.
     static let patience: TimeInterval = 2
 
@@ -35,9 +40,6 @@ struct JumpActs: Equatable {
     var notice: Press?
     /// Why the last press was refused, shown on the revealed row.
     var refusal: JumpActBlock?
-
-    /// A landing whose re-read a carry on Desktops put off.
-    var owesRead = false
 
     /// How long after a landing a lost keyboard is still its doing:
     /// KiwiDesk's own focus comes a beat after the window is gone.
@@ -72,7 +74,7 @@ struct JumpActs: Equatable {
             || lastLanding.map { now - $0 < Self.afterbeat } ?? false
     }
 
-    var isIdle: Bool { pending.isEmpty && stuck.isEmpty && !owesRead }
+    var isIdle: Bool { pending.isEmpty && stuck.isEmpty }
 
     mutating func ask(_ press: Press) {
         var press = press

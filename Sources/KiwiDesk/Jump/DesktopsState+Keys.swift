@@ -1,10 +1,8 @@
 import KiwiDeskCore
 
-/// Where a move lands: a Space on a Desktop of a screen.
+/// Where a move lands: a Space, on whichever screen shows it.
 struct DesktopsTarget: Equatable {
     let space: SpaceID
-    let desktop: DesktopOverview.Desktop
-    let display: DisplayID
     let lastFocused: WindowID?
 }
 
@@ -13,8 +11,6 @@ struct DesktopsTarget: Equatable {
 enum DesktopsAction: Equatable {
     case jump(DesktopsTarget)
     case moveYours(DesktopsTarget, follow: Bool)
-    case jumpDesktop(DesktopOverview.Desktop)
-    case moveYoursToDesktop(DesktopOverview.Desktop)
     case jumpWindow(WindowID)
     case moveWindowHere(WindowID)
     case swapWindowHere(WindowID)
@@ -32,8 +28,6 @@ enum DesktopsRefusal: Equatable {
     case nothingYours
     /// Every picked window is already in that Space.
     case alreadyThere(SpaceID)
-    /// macOS numbers no such Desktop, so no verb reaches it.
-    case unreachable
 }
 
 /// A press's result.
@@ -50,15 +44,9 @@ enum DesktopsOutcome: Equatable {
 extension DesktopsState {
     /// The target `place` names, nil for the unfiled windows' line.
     func target(_ place: DesktopsPlace) -> DesktopsTarget? {
-        guard let desktop = desktop(place), let line = line(place),
-            let space = line.space
+        guard let line = line(place), let space = line.space
         else { return nil }
-        return DesktopsTarget(
-            space: space,
-            desktop: desktop,
-            display: overview.screens[place.screen].display,
-            lastFocused: line.lastFocused
-        )
+        return DesktopsTarget(space: space, lastFocused: line.lastFocused)
     }
 
     /// One press, as `JumpKey` reads it on this side. A query
@@ -123,9 +111,7 @@ extension DesktopsState {
         case .swapHere:
             guard !isCarrying, let window else { return .dead }
             return .act(.swapWindowHere(window))
-        case .quick(let index, let moveHere):
-            return digit(index, shift: moveHere)
-        case .quickSwap, .dead, .keep, .settings, .swallow, .stepScope,
+        case .quick, .quickSwap, .dead, .keep, .settings, .swallow, .stepScope,
             .newWindow, .act:
             return .dead
         }
@@ -170,27 +156,12 @@ extension DesktopsState {
         return .act(.jump(target))
     }
 
-    private func digit(_ index: Int, shift: Bool) -> DesktopsOutcome {
-        guard let place = desktop(digit: index),
-            let desktop = desktop(place)
-        else { return .dead }
-        if isCarrying {
-            guard let target = target(place) else {
-                return .refuse(.noSpace)
-            }
-            return drop(on: target, follow: false)
-        }
-        guard shift else { return .act(.jumpDesktop(desktop)) }
-        guard overview.yours != nil else { return .refuse(.nothingYours) }
-        return .act(.moveYoursToDesktop(desktop))
-    }
-
     /// The carried windows not already in `target`'s Space.
     private func drop(
         on target: DesktopsTarget,
         follow: Bool
     ) -> DesktopsOutcome {
-        let line = target.desktop.spaces.first { $0.space == target.space }
+        let line = place(of: target.space).flatMap(line)
         let there = Set(line?.windows.map(\.id) ?? [])
         let moving = carried.filter { !there.contains($0) }
         guard !moving.isEmpty else {

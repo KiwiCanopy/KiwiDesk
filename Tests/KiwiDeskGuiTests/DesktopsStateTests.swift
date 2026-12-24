@@ -6,7 +6,7 @@ import Testing
 
 /// The Desktops side's selection and keys (#1229), pure: places
 /// before windows, the carry, Esc's layers, search order. Two
-/// screens; the second is KiwiHub's and shows Desktop 1's Space "1".
+/// screens; the second is KiwiHub's and shows its Space "1".
 @Suite("Desktops side state")
 struct DesktopsStateTests {
     static func window(
@@ -39,17 +39,16 @@ struct DesktopsStateTests {
         )
     }
 
-    static func desktop(
-        _ label: Int,
-        shown: Bool,
-        _ spaces: [DesktopOverview.SpaceLine]
-    ) -> DesktopOverview.Desktop {
-        DesktopOverview.Desktop(
-            native: UInt64(label),
-            label: label,
-            number: label,
-            isShown: shown,
-            profile: nil,
+    static func screen(
+        _ spaces: [DesktopOverview.SpaceLine],
+        behindFullScreen: Bool = false
+    ) -> DesktopOverview.Screen {
+        DesktopOverview.Screen(
+            display: DisplayID(1),
+            name: "Built-in",
+            isMain: true,
+            isHere: true,
+            isBehindFullScreen: behindFullScreen,
             spaces: spaces
         )
     }
@@ -66,8 +65,7 @@ struct DesktopsStateTests {
             geometry: DesktopsGeometry(
                 overview: overview,
                 width: 600,
-                cap: cap,
-                gutter: nil
+                cap: cap
             )
         )
     }
@@ -78,42 +76,19 @@ struct DesktopsStateTests {
             name: "DELL",
             isMain: false,
             isHere: false,
-            desktops: [
-                desktop(1, shown: true, [line("5", [window(9, "Mail")])])
-            ]
+            spaces: [line("5", [window(9, "Mail")])]
         )
-        let here = DesktopOverview.Screen(
-            display: DisplayID(1),
-            name: "Built-in",
-            isMain: true,
-            isHere: true,
-            desktops: [
-                desktop(
-                    1,
-                    shown: true,
-                    [
-                        line(
-                            "1",
-                            (1...7).map { window(UInt32($0), "App \($0)") },
-                            shown: true,
-                            last: 6
-                        ),
-                        line("2", []),
-                    ]
-                ),
-                desktop(
-                    2,
-                    shown: false,
-                    [
-                        line(
-                            "1",
-                            [window(20, "Safari")]
-                        ),
-                        line("2", [], shown: true),
-                    ]
-                ),
-            ]
-        )
+        let here = screen([
+            line(
+                "1",
+                (1...7).map { window(UInt32($0), "App \($0)") },
+                shown: true,
+                last: 6
+            ),
+            line("2", []),
+            line("3", [window(20, "Safari")]),
+            line("4", []),
+        ])
         return DesktopOverview(
             screens: [other, here],
             yours: yours.map(WindowID.init)
@@ -123,38 +98,37 @@ struct DesktopsStateTests {
     @Test("opens on the line the KiwiHub screen shows")
     func opensHere() {
         let state = Self.state(Self.overview())
-        #expect(state.place == DesktopsPlace(screen: 1, desktop: 0, line: 0))
+        #expect(state.place == DesktopsPlace(screen: 1, line: 0))
     }
 
     @Test("↑↓ walk a screen's column; a held key stops at an end")
     func verticalSteps() {
         var state = Self.state(Self.overview())
         _ = state.press(.step(1), repeated: false)
-        #expect(state.place == DesktopsPlace(screen: 1, desktop: 0, line: 1))
-        // On down into the next Desktop of the same screen.
+        #expect(state.place == DesktopsPlace(screen: 1, line: 1))
         _ = state.press(.step(1), repeated: false)
-        #expect(state.place == DesktopsPlace(screen: 1, desktop: 1, line: 0))
+        #expect(state.place == DesktopsPlace(screen: 1, line: 2))
         _ = state.press(.step(1), repeated: false)
-        #expect(state.place == DesktopsPlace(screen: 1, desktop: 1, line: 1))
+        #expect(state.place == DesktopsPlace(screen: 1, line: 3))
         _ = state.press(.step(1), repeated: true)
-        #expect(state.place == DesktopsPlace(screen: 1, desktop: 1, line: 1))
+        #expect(state.place == DesktopsPlace(screen: 1, line: 3))
         // A fresh press wraps inside the column, never to a screen.
         _ = state.press(.step(1), repeated: false)
-        #expect(state.place == DesktopsPlace(screen: 1, desktop: 0, line: 0))
+        #expect(state.place == DesktopsPlace(screen: 1, line: 0))
     }
 
-    @Test("← → step between screens, keeping Desktop and line")
+    @Test("← → step between screens, keeping the line")
     func sideSteps() {
         var state = Self.state(Self.overview())
         _ = state.press(.step(3), repeated: false)
-        #expect(state.place == DesktopsPlace(screen: 1, desktop: 1, line: 1))
-        // The other screen has one Desktop of one line: clamped.
+        #expect(state.place == DesktopsPlace(screen: 1, line: 3))
+        // The other screen has one line: clamped.
         _ = state.press(.side(-1), repeated: false)
-        #expect(state.place == DesktopsPlace(screen: 0, desktop: 0, line: 0))
+        #expect(state.place == DesktopsPlace(screen: 0, line: 0))
         _ = state.press(.side(-1), repeated: true)
         #expect(state.place?.screen == 0)
         _ = state.press(.side(-1), repeated: false)
-        #expect(state.place == DesktopsPlace(screen: 1, desktop: 0, line: 0))
+        #expect(state.place == DesktopsPlace(screen: 1, line: 0))
     }
 
     @Test("⌘↓ opens on the last-focused window, scrolled into view")
@@ -182,7 +156,7 @@ struct DesktopsStateTests {
         var state = Self.state(Self.overview())
         _ = state.press(.step(2), repeated: false)
         let target = state.target(state.place!)!
-        #expect(target.desktop.label == 2)
+        #expect(target.space == "3")
         #expect(
             state.press(.pick(moveHere: false), repeated: false)
                 == .act(.jump(target))
@@ -221,8 +195,8 @@ struct DesktopsStateTests {
         )
     }
 
-    @Test("a window on a hidden Desktop is picked up (#3171)")
-    func hiddenWindowPicks() {
+    @Test("a window on a Space not shown is picked up")
+    func otherSpaceWindowPicks() {
         var state = Self.state(Self.overview())
         _ = state.press(.step(2), repeated: false)
         _ = state.press(.openSpace, repeated: false)
@@ -233,15 +207,7 @@ struct DesktopsStateTests {
     @Test("a full-screen window is not picked up")
     func fullScreenRefuses() {
         let blocked = Self.window(30, "Movie", block: .fullScreen)
-        let screen = DesktopOverview.Screen(
-            display: DisplayID(1),
-            name: "Built-in",
-            isMain: true,
-            isHere: true,
-            desktops: [
-                Self.desktop(1, shown: true, [Self.line("1", [blocked])])
-            ]
-        )
+        let screen = Self.screen([Self.line("1", [blocked])])
         var state = Self.state(DesktopOverview(screens: [screen], yours: nil))
         _ = state.press(.openSpace, repeated: false)
         #expect(
@@ -284,24 +250,29 @@ struct DesktopsStateTests {
         state.setQuery("App 7")
         let drawn = state.ordered(state.place!).map(\.id.raw)
         #expect(drawn == [7, 1, 2, 3, 4, 5, 6])
-        let empty = DesktopsPlace(screen: 1, desktop: 0, line: 1)
+        let empty = DesktopsPlace(screen: 1, line: 1)
         #expect(!state.reaches(empty))
     }
 
-    @Test("⌘ digits name the selected row's Desktops; ⇧ moves yours")
-    func digits() {
-        var state = Self.state(Self.overview())
-        let second = Self.overview().screens[1].desktops[1]
-        #expect(
-            state.press(.quick(1, moveHere: false), repeated: false)
-                == .act(.jumpDesktop(second))
-        )
-        #expect(
-            state.press(.quick(1, moveHere: true), repeated: false)
-                == .act(.moveYoursToDesktop(second))
-        )
-        #expect(
-            state.press(.quick(4, moveHere: false), repeated: false) == .dead
-        )
+    /// A place, inside a Space, and while carrying.
+    @Test("⌘ digits and ⇧⌘ digits do nothing on this side")
+    func digitsAreDead() {
+        let outside = Self.state(Self.overview())
+        var inside = outside
+        _ = inside.press(.openSpace, repeated: false)
+        var carrying = inside
+        _ = carrying.press(.pickUp, repeated: false)
+        #expect(carrying.isCarrying)
+        for state in [outside, inside, carrying] {
+            for moveHere in [false, true] {
+                var state = state
+                let was = state
+                #expect(
+                    state.press(.quick(1, moveHere: moveHere), repeated: false)
+                        == .dead
+                )
+                #expect(state == was)
+            }
+        }
     }
 }

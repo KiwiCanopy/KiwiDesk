@@ -2,12 +2,10 @@ import CoreGraphics
 import KiwiDeskCore
 
 /// The Desktops side's arrows (#1229, #3570 ruling 4). Each screen
-/// is a column: among places ↑↓ walk its Desktops' lines top to
-/// bottom, across area groups (#3572), and ←→ step to the
-/// neighbouring screen, keeping the Desktop and line where they
-/// can; in the shared-Desktop grid they stay in the Desktop's row
-/// and land on the line nearest the one they left (#3602). Inside
-/// a Space ←→ walk its windows and ↑↓ take the places' route,
+/// is a column: among places ↑↓ walk its lines top to bottom,
+/// across area groups (#3572), and ←→ step to the neighbouring
+/// screen, keeping the line where they can. Inside a Space ←→ walk
+/// its windows and ↑↓ take the places' route,
 /// re-entering where a line holds windows (#3169). Under a query
 /// every move lands only on a match (#3624), stepping past dimmed
 /// lines, windows and screens. A fresh press wraps at an end, a
@@ -29,9 +27,9 @@ extension DesktopsState {
         select(next)
     }
 
-    /// ← / → among screens, keeping the Desktop and the line where
-    /// the next screen has them; under a query, skipping a screen
-    /// with no match and landing on the match nearest that place.
+    /// ← / → among screens, keeping the line where the next screen
+    /// has it; under a query, skipping a screen with no match and
+    /// landing on the match nearest that place.
     mutating func moveScreen(_ delta: Int, wrap: Bool) {
         guard let place else { return }
         let screens = Array(overview.screens.indices)
@@ -47,40 +45,12 @@ extension DesktopsState {
                 wrap: wrap
             )
         else { return }
-        let desktops = overview.screens[screen].desktops
-        let desktop = min(place.desktop, desktops.count - 1)
-        let line =
-            geometry.grid == nil
-            ? place.line
-            : nearestLine(to: place, on: screen, desktop: desktop)
-        let kept = clamped(screen: screen, desktop: desktop, line: line)
-        select(nearestMatch(to: kept) ?? kept)
-    }
-
-    /// The line of `desktop` on `screen` whose top lies nearest the
-    /// top of `place`'s line, both read from their cells' tops; a
-    /// tie goes up.
-    func nearestLine(
-        to place: DesktopsPlace,
-        on screen: Int,
-        desktop: Int
-    ) -> Int {
-        guard let source = self.desktop(place) else { return place.line }
-        let line = geometry.line
-        let from = DesktopsGeometry.lineTop(
-            of: source,
-            at: place.line,
-            line: line
+        let lines = overview.screens[screen].spaces.count
+        let kept = DesktopsPlace(
+            screen: screen,
+            line: max(0, min(place.line, lines - 1))
         )
-        let target = overview.screens[screen].desktops[desktop]
-        let distances = target.spaces.indices.map {
-            abs(
-                DesktopsGeometry.lineTop(of: target, at: $0, line: line)
-                    - from
-            )
-        }
-        guard let least = distances.min() else { return 0 }
-        return distances.firstIndex(of: least) ?? 0
+        select(nearestMatch(to: kept) ?? kept)
     }
 
     /// ← / → inside a Space: the next window as drawn.
@@ -125,47 +95,11 @@ extension DesktopsState {
         select(window: drawn[pick].id, in: target)
     }
 
-    /// The Desktop ⌘ and digit `index` (0-based) names in the
-    /// selected screen's column, on its landing line.
-    func desktop(digit index: Int) -> DesktopsPlace? {
-        guard let place else { return nil }
-        let desktops = overview.screens[place.screen].desktops
-        guard desktops.indices.contains(index) else { return nil }
-        return clamped(
-            screen: place.screen,
-            desktop: index,
-            line: desktops[index].landingLine
-        )
-    }
-
-    /// How many Desktops the selected column's digits reach.
-    var digitCount: Int {
-        guard let place else { return 0 }
-        return min(overview.screens[place.screen].desktops.count, 9)
-    }
-
-    /// Every place down a screen's column: each Desktop's lines in
-    /// turn, top to bottom.
+    /// Every place down a screen's column, top to bottom.
     func columnOrder(screen: Int) -> [DesktopsPlace] {
-        let desktops = overview.screens[screen].desktops
-        return desktops.indices.flatMap { desktop in
-            desktops[desktop].spaces.indices.map {
-                DesktopsPlace(screen: screen, desktop: desktop, line: $0)
-            }
+        overview.screens[screen].spaces.indices.map {
+            DesktopsPlace(screen: screen, line: $0)
         }
-    }
-
-    private func clamped(
-        screen: Int,
-        desktop: Int,
-        line: Int
-    ) -> DesktopsPlace {
-        let lines = overview.screens[screen].desktops[desktop].spaces
-        return DesktopsPlace(
-            screen: screen,
-            desktop: desktop,
-            line: max(0, min(line, lines.count - 1))
-        )
     }
 
     /// One step from `index` through KiwiHub's one list step

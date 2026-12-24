@@ -39,8 +39,7 @@ extension JumpPanelController {
             while !Task.isCancelled {
                 guard let model, self?.isOpen == true, !model.acts.isIdle
                 else { return }
-                let waiting =
-                    !model.acts.pending.isEmpty || model.acts.owesRead
+                let waiting = !model.acts.pending.isEmpty
                 try? await Task.sleep(for: .milliseconds(waiting ? 100 : 1000))
                 guard !Task.isCancelled else { return }
                 model.settleActs()
@@ -61,7 +60,7 @@ extension JumpPanelController {
         guard isOpen, let panel, let model = currentModel,
             NSEvent.pressedMouseButtons == 0, !Self.clickedJustNow,
             model.acts.takesKeys(
-                at: DesktopsLanding.uptime(),
+                at: JumpActs.uptime(),
                 ended: {
                     core.jumpActRefusal(.quit, on: $0.target) == .notOpen
                 }

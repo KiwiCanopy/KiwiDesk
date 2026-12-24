@@ -4,47 +4,32 @@ import SwiftUI
 
 /// KiwiHub's Desktops side (#1229, #3570 ruling 4): one column per
 /// screen in physical left-to-right order, the screen's name as its
-/// header, its Desktops stacked downward. The columns share the
-/// panel's width down to a floor past which the row of screens
-/// scrolls sideways, never wrapping; past the height cap each
-/// column scrolls down. With shared Desktops on two or more screens
-/// the Desktops are rows instead (`DesktopsGridView`, #3602).
+/// header, the Spaces of the Desktop it shows below (#4229). The
+/// columns share the panel's width down to a floor past which the
+/// row of screens scrolls sideways, never wrapping; past the height
+/// cap each column scrolls down.
 struct DesktopsSideView: View {
     let state: DesktopsState
     let icons: [pid_t: NSImage]
-    let onPlace: (DesktopsPlace, Int, NSEvent.ModifierFlags, Bool) -> Void
+    let onPlace: (DesktopsPlace, Int, NSEvent.ModifierFlags) -> Void
     let onWindow: (WindowID, DesktopsPlace, Int, NSEvent.ModifierFlags) -> Void
     let onMore: (DesktopsPlace, Bool) -> Void
     let onDrop: ([WindowID], DesktopsPlace) -> Void
     /// The panel's VoiceOver action for ⌘,.
     let onSettings: () -> Void
-    /// The pointer's lift over a title, a line or an icon (#3209).
+    /// The pointer's lift over a line or an icon (#3209).
     let pointer: DesktopsPointer
 
     private var geometry: DesktopsGeometry { state.geometry }
 
     var body: some View {
-        Group {
-            if geometry.grid == nil {
-                columns
-            } else {
-                DesktopsGridView(
-                    state: state,
-                    icons: icons,
-                    onPlace: onPlace,
-                    onWindow: onWindow,
-                    onMore: onMore,
-                    onDrop: onDrop,
-                    pointer: pointer
-                )
-            }
-        }
-        .frame(height: geometry.height)
-        .desktopTitleHints()
-        .accessibilityAction(
-            named: Text(DesktopsText.editInSettings),
-            onSettings
-        )
+        columns
+            .frame(height: geometry.height)
+            .desktopTitleHints()
+            .accessibilityAction(
+                named: Text(DesktopsText.editInSettings),
+                onSettings
+            )
     }
 
     private var columns: some View {
@@ -79,15 +64,7 @@ struct DesktopsSideView: View {
                 selected: selected(in: screen),
                 ids: ids(of: screen)
             ) {
-                VStack(
-                    alignment: .leading,
-                    spacing: DesktopsGeometry.desktopGap
-                ) {
-                    ForEach(row.desktops.indices, id: \.self) { index in
-                        card(screen, index)
-                            .id(DesktopsScrollID.desktop(screen, index))
-                    }
-                }
+                lines(screen)
             }
             .frame(height: geometry.body, alignment: .top)
         }
@@ -96,11 +73,10 @@ struct DesktopsSideView: View {
         .accessibilityLabel(Self.title(row))
     }
 
-    private func card(_ screen: Int, _ index: Int) -> some View {
-        DesktopCardView(
+    private func lines(_ screen: Int) -> some View {
+        DesktopColumnView(
             state: state,
             screen: screen,
-            index: index,
             geometry: geometry,
             width: geometry.columns[screen],
             icons: icons,
@@ -120,22 +96,9 @@ struct DesktopsSideView: View {
         return .line(place)
     }
 
-    /// A column's scroll ids top to bottom: each Desktop's title,
-    /// then its lines, so a reveal upward shows the title too.
+    /// A column's scroll ids top to bottom.
     private func ids(of screen: Int) -> [DesktopsScrollID] {
-        let desktops = state.overview.screens[screen].desktops
-        return desktops.indices.flatMap { desktop -> [DesktopsScrollID] in
-            [.desktop(screen, desktop)]
-                + desktops[desktop].spaces.indices.map {
-                    .line(
-                        DesktopsPlace(
-                            screen: screen,
-                            desktop: desktop,
-                            line: $0
-                        )
-                    )
-                }
-        }
+        state.columnOrder(screen: screen).map { .line($0) }
     }
 
     /// The screen's name, its position added where a twin shares it.
@@ -172,8 +135,5 @@ struct DesktopsSideView: View {
 /// holds it, and nudged another (#3164).
 enum DesktopsScrollID: Hashable {
     case screen(Int)
-    case desktop(Int, Int)
-    /// A shared Desktop's row in the grid (#3602).
-    case row(Int)
     case line(DesktopsPlace)
 }

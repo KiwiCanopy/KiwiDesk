@@ -52,15 +52,14 @@ struct JumpFooterLitTests {
     }
 
     @Test("Desktops outside a Space lights what each chord does")
-    func desktopsOutside() throws {
+    func desktopsOutside() {
         LocalizationManager.shared.select("en")
         let state = Self.outside
-        try #require(DesktopsFooterState(state).digits > 0)
         // Jump · Move window there · Move window & follow · Open
-        // Space · digits · ⇥; ⌃↩ stands at rest (#3769).
+        // Space · ⇥; ⌃↩ stands at rest (#3769).
         let cases: [(NSEvent.ModifierFlags, Set<Int>)] = [
-            ([], [0, 5]), (.shift, [1, 5]), (.option, []),
-            (.command, [3, 4]), ([.shift, .command], [4]),
+            ([], [0, 4]), (.shift, [1, 4]), (.option, []),
+            (.command, [3]), ([.shift, .command], []),
             ([.option, .command], []), ([.shift, .option], []),
             (.control, [2]),
         ]
@@ -94,12 +93,10 @@ struct JumpFooterLitTests {
         #expect(width(folded) < width(desktops(state)) - 40)
         #expect(
             desktops(state).fitSteps.map(\.folded)
-                == [false] + Array(repeating: true, count: 4)
+                == [false] + Array(repeating: true, count: 3)
         )
         let shifted = desktops(state, .shift).hints
         #expect(shifted.last == previous(.desktops))
-        // ⇧ alone still rewrites the digits, unlit (owner).
-        #expect(shifted[4].hasPrefix("⇧⌘1"))
         #expect(desktops(state, .option).hints.last == next(.desktops))
     }
 
@@ -146,13 +143,13 @@ struct JumpFooterLitTests {
         #expect(desktops(state, .shift).lit == [5])
         #expect(desktops(state, .option).lit == [])
         #expect(desktops(state, .command).lit == [3, 4])
-        // Carried out of the Space: Drop · ⌃↩ · Esc · digits · ⇥.
+        // Carried out of the Space: Drop · ⌃↩ · Esc · ⇥.
         _ = state.press(.leaveSpace, repeated: false)
         let out = desktops(state)
-        #expect(out.hints.count == 5)
+        #expect(out.hints.count == 4)
         #expect(out.hints.last == next(.desktops))
-        #expect(out.lit == [0, 4])
-        #expect(desktops(state, .command).lit == [3])
+        #expect(out.lit == [0, 3])
+        #expect(desktops(state, .command).lit == [])
         #expect(desktops(state, [.shift, .command]).lit == [])
     }
 

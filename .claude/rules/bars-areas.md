@@ -73,8 +73,8 @@ reading a bar still makes for itself:
   [state-and-layout-away.md](state-and-layout-away.md)'s — this line
   exists because that file does not load when you edit
   `Bar/**`. KiwiHub's Desktops side (#1229) is no bar: it reads
-  the ledger by ruling, for the Desktops no screen shows alone,
-  and its lines for a shown Desktop read the members alone
+  the ledger by ruling, for a screen behind a full-screen Space
+  and for windows in full screen alone
   (`KiwiCore+DesktopOverview.swift`).
 - A bar derivation answering *which window holds the SYSTEM
   focus* — the glyph tint, the `+n` badge's, a list peek's check,

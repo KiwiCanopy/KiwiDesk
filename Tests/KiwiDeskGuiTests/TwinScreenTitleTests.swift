@@ -63,7 +63,7 @@ struct TwinScreenTitleTests {
                 name: "Twin (2)",
                 isMain: false,
                 isHere: false,
-                desktops: [],
+                spaces: [],
                 position: position
             )
         }

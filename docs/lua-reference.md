@@ -8830,13 +8830,7 @@ and past the last line **↓** comes back to the first, **↑** the
 other way. Holding the key down stops at the end instead.
 
 The `"desktops"` side is the **Desktop overview**, the fourth side,
-after View: one row per screen, left to right, each screen's
-Desktops as columns, and in each column the screen's Spaces with
-their windows. A window on a Desktop no screen shows is listed in the
-Space it returns to, or under **Not in a Space yet**, which nothing
-can be moved into. A window in macOS full screen is listed in its
-Space on the Desktop its screen shows, or, while a full-screen app
-is in front, on the Desktop that screen showed last. The menu bar's **Show Desktop overview in KiwiHub** row
+after View. The menu bar's **Show Desktop overview in KiwiHub** row
 opens it too. The side is seeded on **⌃⌥O**, and **Shortcuts ▸
 Built-in ▸ Show & hide ▸ KiwiHub** lists the row to rebind or clear.
 While KiwiHub has the keyboard, a modifier tap whose Shortcuts row
@@ -8845,10 +8839,20 @@ to the overview closes it; a tap bound in `init.lua`, and every
 other modifier tap, does nothing there, or while another KiwiDesk
 panel has the keyboard.
 
+:::unreleased
+The overview shows one column per screen, left to right: the Spaces
+on the macOS Desktop that screen shows, with their windows. Windows
+on other Desktops are not listed; the window switcher lists them. A
+window in macOS full screen is listed in its Space. While a
+full-screen app is in front, its screen's column shows the Desktop
+behind it, and going to a Space there switches to that Desktop. A
+window no Space holds is listed under **Not in a Space yet**, which
+nothing can be moved into.
+:::
+
 - **↑** **↓** **←** **→** choose a Space; **Return** goes there,
   **⇧Return** moves your window there, **⌃Return** moves it and
-  follows; **⌘1**–**⌘9** go to that Desktop of the row and
-  **⇧⌘1**–**⇧⌘9** move your window there.
+  follows.
 - **⌘↓** opens the Space to choose a window, **⌘↑** goes back.
   Inside, **Return** jumps to the window, **⇧Return** moves it to
   the Space KiwiHub's screen shows and **⌥Return** swaps it with
@@ -8860,14 +8864,12 @@ panel has the keyboard.
 - **⌘Return** picks the window up, or puts it back; picked
   windows ride along while you choose another Space, and
   **Return** drops them there, **⌃Return** drops them and follows
-  the first, **⌘1**–**⌘9** drop them on that Desktop's shown
-  Space. A full-screen window cannot be picked up.
+  the first. A full-screen window cannot be picked up.
 - A click does what **Return** does on what you clicked: on a
   Space it goes there, on a window's icon it jumps to the window,
-  on a Desktop's title it goes to that Desktop, and while windows
-  ride along it drops them there. **⇧**-click moves, **⌥**-click
-  swaps, **⌘**-click picks up. A double click acts once. Dragging
-  an icon onto a Space moves it, and you stay.
+  and while windows ride along it drops them there. **⇧**-click
+  moves, **⌥**-click swaps, **⌘**-click picks up. A double click
+  acts once. Dragging an icon onto a Space moves it, and you stay.
 - Typing finds windows by app and title; matches move to the
   front of their Space and the rest dim.
 - **Escape** steps back: the picked windows, the open Space, the
@@ -8880,24 +8882,20 @@ follows work and System Settings stays as it is. The footer
 names the follow beside **⇧Return**'s move; where the footer runs
 short it shows as a **⌃** key, which holding **⌃** lights.
 
-The overview lays each screen out as a column instead, left to
-right, its Desktops stacked downward; past the panel's width the
-columns scroll sideways, and past its height each column scrolls
-down. **↑** **↓** walk one screen's Desktops, **←** **→** step to
-the neighbouring screen, and **⌘1**–**⌘9** go to that Desktop of
-the selected screen. On a screen split into areas, each Desktop
-lists its Spaces under each area's name, each area marking the
-Space it shows, with **Not in a Space yet** last; clicking a
-Desktop's title goes to the Space shown in the area KiwiHub opened
-over, else in the first area.
+:::unreleased
+Past the panel's width the columns scroll sideways, and past its
+height each column scrolls down. **↑** **↓** walk one screen's
+Spaces, and **←** **→** step to the neighbouring screen. On a screen
+split into areas, the column lists its Spaces under each area's
+name, each area marking the Space it shows, with **Not in a Space
+yet** last.
 
-With **Displays have separate Spaces** off and two or more screens,
-the overview draws one row per Desktop instead, the screens still
-columns: the Desktop's name, its ✓ and its profile head the row on
-the left, and the whole grid scrolls down as one under the screens'
-names. **←** **→** stay on the Desktop and land on the Space beside
-the one you left. A click on a row's name goes to the Desktop as a
-title click does.
+A move in the overview stays on the Desktops your screens show. While
+a full-screen app is in front, the windows of the Desktop behind it
+are listed, but a move is refused with
+`Windows on another Desktop can’t be moved here`. To send a window to
+another Desktop, use [`move_to_desktop`](#move_to_desktop).
+:::
 
 While anything is typed, the arrows land only on what matches, and
 when the selected Space stops matching the selection moves to the

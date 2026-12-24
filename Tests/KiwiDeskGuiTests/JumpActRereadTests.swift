@@ -53,6 +53,19 @@ struct JumpActRereadTests {
         #expect(model.list.results.map(\.entry.app) == ["Notes", "Notes"])
     }
 
+    @Test("a landing on Desktops reads that side again")
+    func sameSide() {
+        let box = Box()
+        let model = model(box)
+        model.setScope(.desktops)
+        model.handle(.openSpace, repeated: false)
+        model.handle(.act(.close), repeated: false)
+        let before = box.reads
+        box.gone = true
+        model.settleActs()
+        #expect(box.reads == before + 1)
+    }
+
     @Test("a landing under a carry is read once the carry ends")
     func underACarry() {
         let box = Box()
@@ -66,12 +79,15 @@ struct JumpActRereadTests {
         box.gone = true
         model.settleActs()
         #expect(box.reads == before)
-        // The watch goes on until the read is made.
-        #expect(!model.acts.isIdle)
-        model.desktops?.state.cancelCarry()
+        // The side owes the read, and a switch meanwhile owes no
+        // second one (#4233).
+        model.refreshDesktops()
+        #expect(model.desktops?.owesRead == true)
+        model.handle(.escape, repeated: false)
+        #expect(model.desktops?.state.isCarrying == false)
+        #expect(box.reads == before + 1)
         model.settleActs()
         #expect(box.reads == before + 1)
-        #expect(model.acts.isIdle)
     }
 
     /// ⌘W pressed again must not reach a Space slid into the place.
@@ -98,11 +114,7 @@ struct JumpActRereadTests {
         let first = try #require(model.desktops?.state.place)
         model.desktops?.state.select(
             window: WindowID(20),
-            in: DesktopsPlace(
-                screen: first.screen,
-                desktop: first.desktop,
-                line: 1
-            )
+            in: DesktopsPlace(screen: first.screen, line: 1)
         )
         box.overview = Self.overview(["2", "3"])
         model.refreshDesktops()
@@ -113,28 +125,18 @@ struct JumpActRereadTests {
     private static func overview(_ spaces: [String]) -> DesktopOverview {
         DesktopOverview(
             screens: [
-                DesktopOverview.Screen(
-                    display: DisplayID(1),
-                    name: "Built-in",
-                    isMain: true,
-                    isHere: true,
-                    desktops: [
-                        DesktopsStateTests.desktop(
-                            1,
-                            shown: true,
-                            spaces.map {
-                                DesktopsStateTests.line(
-                                    $0,
-                                    [
-                                        DesktopsStateTests.window(
-                                            UInt32($0)! * 10,
-                                            "App"
-                                        )
-                                    ]
+                DesktopsStateTests.screen(
+                    spaces.map {
+                        DesktopsStateTests.line(
+                            $0,
+                            [
+                                DesktopsStateTests.window(
+                                    UInt32($0)! * 10,
+                                    "App"
                                 )
-                            }
+                            ]
                         )
-                    ]
+                    }
                 )
             ],
             yours: nil

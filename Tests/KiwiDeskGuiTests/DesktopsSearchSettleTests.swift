@@ -7,18 +7,18 @@ import Testing
 /// Where the Desktops selection goes when a carry ends or the desk
 /// is read again under a query, and what a click or a key from a
 /// dimmed line does (#3624). The overview is
-/// `DesktopsSearchTests.overview()`: under "ter" only Desktop 3's
-/// first line matches.
+/// `DesktopsSearchTests.overview()`: under "ter" only Space 3's line
+/// matches.
 @Suite("Desktops search settles the selection")
 struct DesktopsSearchSettleTests {
     typealias Search = DesktopsSearchTests
 
-    static func place(_ desktop: Int, _ line: Int = 0) -> DesktopsPlace {
-        Search.place(desktop, line)
+    static func place(_ space: Int) -> DesktopsPlace {
+        Search.place(space)
     }
 
     /// Terminal picked up under "ter", then the selection taken to
-    /// Desktop 1 by a click.
+    /// Space 1 by a click.
     static func carrying() -> DesktopsState {
         var state = Search.state()
         state.setQuery("ter")
@@ -37,7 +37,7 @@ struct DesktopsSearchSettleTests {
         _ = state.press(.leaveSpace, repeated: false)
         // The standing query reaches every line during the carry.
         _ = state.press(.step(2), repeated: false)
-        #expect(state.place == Self.place(4))
+        #expect(state.place == Self.place(5))
         _ = state.togglePick(WindowID(4))
         #expect(!state.isCarrying)
         #expect(state.place == Self.place(3))
@@ -108,7 +108,7 @@ struct DesktopsSearchSettleTests {
         model.setScope(.desktops)
         model.setDesktopsQuery("zzz")
         let target = try #require(model.desktops?.state.target(Self.place(2)))
-        model.clickPlace(Self.place(2), count: 1, modifiers: [], opens: true)
+        model.clickPlace(Self.place(2), count: 1, modifiers: [])
         #expect(box.actions == [.jump(target)])
         #expect(box.beeps == 0)
     }
@@ -116,7 +116,7 @@ struct DesktopsSearchSettleTests {
     @Test("a query with no match on a later screen settles on an earlier")
     func settleWrapsToEarlierScreens() {
         var state = Search.state()
-        state.select(DesktopsPlace(screen: 1, desktop: 0, line: 0))
+        state.select(DesktopsPlace(screen: 1, line: 0))
         state.setQuery("ter")
         #expect(state.place == Self.place(3))
     }
@@ -128,7 +128,7 @@ struct DesktopsSearchSettleTests {
         state.select(Self.place(2))
         #expect(state.press(.openSpace, repeated: false) == .dead)
         #expect(!state.isInside)
-        state.select(Self.place(5))
+        state.select(Self.place(6))
         #expect(
             state.press(.openSpace, repeated: false) == .refuse(.emptySpace)
         )
@@ -143,7 +143,7 @@ struct DesktopsSearchSettleTests {
         #expect(state.place == Self.place(1))
         _ = state.press(.step(-1), repeated: false)
         #expect(state.place == Self.place(3))
-        state.select(Self.place(4))
+        state.select(Self.place(5))
         _ = state.press(.step(-1), repeated: true)
         #expect(state.place == Self.place(3))
     }
@@ -153,7 +153,7 @@ struct DesktopsSearchSettleTests {
         var state = Search.state()
         state.setQuery("i")
         // Mail on the other screen; Safari and Terminal here.
-        state.select(DesktopsPlace(screen: 1, desktop: 0, line: 0))
+        state.select(DesktopsPlace(screen: 1, line: 0))
         _ = state.press(.side(-1), repeated: false)
         #expect(state.place == Self.place(2))
     }

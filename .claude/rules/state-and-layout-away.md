@@ -363,19 +363,21 @@ family's shared rules and its index.
   else: a merge added in another bar derivation — a new item
   builder, the front-app segment — reds nothing, so each new
   author owes the branch deliberately. KiwiHub's Desktops side
-  (#1229) is the ruled ledger reader beside the bars: a Desktop
-  no screen shows lists the ledger's up windows through
-  `awayMembers(of:)`, a shown one its members alone, and a new
-  reader there states which half it is
-  (`DesktopOverviewTests`). Two halves are ruled beside them
-  (#3486): a window away on a full-screen Space lists on its
-  remembered Space's line on its host screen's shown Desktop, and
-  while that screen shows a full-screen Space the Desktop
-  `heldDesktop(on:in:)` names — `tilingToggleDesktop`'s record,
-  never a store of its own — lists its members, then its ledger
-  windows by rank, then the full-screen ones; the overview's move
-  door reads that Desktop as shown through the same resolver
-  (`DesktopOverviewFullScreenTests`).
+  (#1229) is the ruled ledger reader beside the bars, and it reads
+  only what belongs to a Desktop its screens hold: list no window
+  of a Desktop no screen shows (#4229, `DesktopOverviewTests` ▸
+  `hiddenDesktopIsAbsent`). Two readings are ruled (#3486): a
+  window away on a full-screen Space lists on its remembered
+  Space's line on its host screen, and while that screen shows a
+  full-screen Space its column lists the members, then the ledger
+  windows of the Desktop `heldDesktop(on:in:)` names —
+  `tilingToggleDesktop`'s record, never a store of its own — by
+  rank, then the full-screen ones; the overview's jump asks the
+  same resolver at the press (`DesktopOverviewFullScreenTests`,
+  `DesktopOverviewMoveTests`). Its moves cross no Desktop: refuse an
+  away window there, a swap included (#4233,
+  `DesktopOverviewAwayMoveTests` ▸ `awayIsRefused`,
+  `DesktopsMoveRefusalTests` ▸ `otherDesktop`).
   Second, the bar is kept clean at TWO independent points — the
   member list (`state.effectiveMembers`, which never yields an
   away id) and the resolution (`state.windows[id]`, which drops

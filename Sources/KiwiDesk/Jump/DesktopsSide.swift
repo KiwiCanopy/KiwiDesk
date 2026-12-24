@@ -9,12 +9,14 @@ struct DesktopsSide {
     var icons: [pid_t: NSImage] = [:]
     var refusal: String?
     var swell: DesktopsSwell?
+    /// A reading a carry put off, paid as it ends.
+    var owesRead = false
 }
 
 /// What the Desktops side reaches outside the panel; the controller
 /// wires them (`JumpPanelController+Desktops.swift`).
 struct DesktopsDoors {
-    /// Reads the whole desk now.
+    /// Reads the desk now.
     var load: () -> DesktopOverview = {
         DesktopOverview(screens: [], yours: nil)
     }

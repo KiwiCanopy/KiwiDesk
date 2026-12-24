@@ -9,9 +9,7 @@ enum JumpHover: Equatable {
     case item(ViewPickList.Pick)
     /// A tile of the Windows side's app strip (#3135).
     case tile(Int)
-    /// The Desktops side (#3209): a Desktop card's title, a Space's
-    /// line, a window's icon.
-    case desktop(screen: Int, index: Int)
+    /// The Desktops side (#3209): a Space's line, a window's icon.
     case place(DesktopsPlace)
     case window(WindowID)
 

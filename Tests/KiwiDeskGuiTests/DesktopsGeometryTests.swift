@@ -6,7 +6,7 @@ import Testing
 @testable import KiwiDesk
 
 /// The Desktops side's derived sizes (#3164, #3570 ruling 4): one
-/// column per screen, its Desktops stacked; the line height from 36
+/// column per screen, its Spaces stacked; the line height from 36
 /// down to 30 pt fitting the tallest column under the cap; the
 /// columns sharing the panel's width over a 224 pt floor, and the
 /// side asking one narrowest column per screen; icons at the line
@@ -20,10 +20,9 @@ struct DesktopsGeometryTests {
     typealias T = DesktopsStateTests
     static let cap = T.cap
 
-    /// `desktops` Desktops of `spaces` Space lines each.
+    /// A screen of `spaces` Space lines.
     static func screen(
         _ id: UInt32,
-        desktops: Int,
         spaces: Int
     ) -> DesktopOverview.Screen {
         DesktopOverview.Screen(
@@ -31,17 +30,11 @@ struct DesktopsGeometryTests {
             name: "Screen \(id)",
             isMain: id == 1,
             isHere: id == 1,
-            desktops: (1...desktops).map { label in
-                T.desktop(
-                    label,
-                    shown: label == 1,
-                    (1...spaces).map { T.line("\($0)", [], shown: $0 == 1) }
-                )
-            }
+            spaces: (1...spaces).map { T.line("\($0)", [], shown: $0 == 1) }
         )
     }
 
-    /// An area group over `lines` of a split screen's Desktop.
+    /// An area group over `lines` of a split screen.
     static func area(
         _ id: Int,
         lines: Range<Int>,
@@ -64,29 +57,25 @@ struct DesktopsGeometryTests {
         G(
             overview: DesktopOverview(screens: screens, yours: nil),
             width: width,
-            cap: cap,
-            gutter: nil
+            cap: cap
         )
     }
 
     @Test("the line is the tallest from 36 to 30 pt that fits")
     func lineHeight() {
-        let one = Self.geometry([Self.screen(1, desktops: 1, spaces: 4)])
+        let one = Self.geometry([Self.screen(1, spaces: 4)])
         #expect(one.line == G.tallestLine)
-        // Three Desktops of three lines stacked in one column: the
-        // budget less three titles and two gaps, over nine lines.
+        // Eleven lines share the budget below the tallest line.
         let screens = [
-            Self.screen(1, desktops: 3, spaces: 3),
-            Self.screen(2, desktops: 1, spaces: 2),
+            Self.screen(1, spaces: 11),
+            Self.screen(2, spaces: 2),
         ]
         let two = Self.geometry(screens)
         let budget = Self.cap - G.chrome
-        let fixed = 3 * (G.titleHeight + G.titleGap) + 2 * G.desktopGap
-        let fit = ((budget - fixed) / 9).rounded(.down)
+        let fit = (budget / 11).rounded(.down)
         #expect(fit < G.tallestLine && fit > G.shortestLine)
         #expect(two.line == fit)
-        #expect(two.stacks[0] == fixed + 9 * fit)
-        #expect(two.stacks[1] == G.titleHeight + G.titleGap + 2 * fit)
+        #expect(two.stacks == [11 * fit, 2 * fit])
         #expect(two.height == G.chrome + two.stacks[0])
         #expect(two.height <= Self.cap)
         #expect(
@@ -97,8 +86,8 @@ struct DesktopsGeometryTests {
     @Test("below 30 pt the column scrolls down")
     func scrollsBelowTheFloor() {
         let deep = Self.geometry([
-            Self.screen(1, desktops: 1, spaces: 12),
-            Self.screen(2, desktops: 1, spaces: 1),
+            Self.screen(1, spaces: 13),
+            Self.screen(2, spaces: 1),
         ])
         #expect(deep.line == G.shortestLine)
         #expect(deep.height == Self.cap)
@@ -106,24 +95,19 @@ struct DesktopsGeometryTests {
         #expect(deep.stacks[0] > deep.body)
         // More screens never shorten the line: they add columns.
         let five = Self.geometry(
-            (1...5).map { Self.screen($0, desktops: 1, spaces: 4) }
+            (1...5).map { Self.screen($0, spaces: 4) }
         )
         #expect(five.line == G.tallestLine)
     }
 
-    @Test("an area adds its header and gap to its Desktop (#3572)")
+    @Test("an area adds its header and gap to its column (#3572)")
     func areasCountTheirHeaders() {
-        let plain = T.desktop(
-            1,
-            shown: true,
-            [T.line("1", []), T.line("2", [])]
-        )
-        let split = DesktopOverview.Desktop(
-            native: 1,
-            label: 1,
-            number: 1,
-            isShown: true,
-            profile: nil,
+        let plain = Self.screen(1, spaces: 2)
+        let split = DesktopOverview.Screen(
+            display: plain.display,
+            name: plain.name,
+            isMain: true,
+            isHere: true,
             spaces: plain.spaces,
             areas: [
                 Self.area(0, lines: 0..<1),
@@ -132,8 +116,7 @@ struct DesktopsGeometryTests {
         )
         let header = G.areaHeight + G.areaGap
         #expect(
-            G.card(of: split, line: 30) == G.card(of: plain, line: 30)
-                + 2 * header
+            G.stack(split, line: 30) == G.stack(plain, line: 30) + 2 * header
         )
         #expect(G.areaHeight == 16)
     }
@@ -143,15 +126,15 @@ struct DesktopsGeometryTests {
         let room = JumpPanelView.width - 2 * G.rowInset
         #expect(room == 688)
         let two = Self.geometry([
-            Self.screen(1, desktops: 1, spaces: 2),
-            Self.screen(2, desktops: 5, spaces: 2),
+            Self.screen(1, spaces: 2),
+            Self.screen(2, spaces: 10),
         ])
         let half = ((room - G.divider) / 2).rounded(.down)
         #expect(two.columns == [half, half])
         // Four screens outgrow the panel: every column at the floor,
         // so the row of screens scrolls sideways.
         let four = Self.geometry(
-            (1...4).map { Self.screen($0, desktops: 2, spaces: 2) }
+            (1...4).map { Self.screen($0, spaces: 4) }
         )
         #expect(four.columns == Array(repeating: G.narrowestColumn, count: 4))
         let drawn = four.columns.reduce(0, +) + 3 * G.divider
@@ -164,27 +147,24 @@ struct DesktopsGeometryTests {
             G.preferredWidth(
                 of: DesktopOverview(
                     screens: (1...count).map {
-                        Self.screen($0, desktops: 1, spaces: 1)
+                        Self.screen($0, spaces: 1)
                     },
                     yours: nil
-                ),
-                gutter: nil
+                )
             )
         }
         #expect(asked(1) == 2 * G.rowInset + G.narrowestColumn)
-        // Each screen adds a column and its divider, whatever its
-        // Desktops.
+        // Each screen adds a column and its divider.
         #expect(asked(4) - asked(3) == G.narrowestColumn + G.divider)
         // Granted, the columns stand at the floor exactly.
         let overview = DesktopOverview(
-            screens: (1...5).map { Self.screen($0, desktops: 3, spaces: 2) },
+            screens: (1...5).map { Self.screen($0, spaces: 6) },
             yours: nil
         )
         let granted = G(
             overview: overview,
-            width: G.preferredWidth(of: overview, gutter: nil),
-            cap: Self.cap,
-            gutter: nil
+            width: G.preferredWidth(of: overview),
+            cap: Self.cap
         )
         #expect(granted.columns.allSatisfy { $0 == G.narrowestColumn })
     }
@@ -192,14 +172,14 @@ struct DesktopsGeometryTests {
     @Test("icons follow the line; slots follow the width")
     func iconsAndSlots() {
         let g = Self.geometry([
-            Self.screen(1, desktops: 1, spaces: 2),
-            Self.screen(2, desktops: 2, spaces: 2),
+            Self.screen(1, spaces: 2),
+            Self.screen(2, spaces: 4),
         ])
         #expect(g.line == 36)
         #expect(g.icon == 28)
         let short = Self.geometry([
-            Self.screen(1, desktops: 1, spaces: 12),
-            Self.screen(2, desktops: 1, spaces: 8),
+            Self.screen(1, spaces: 12),
+            Self.screen(2, spaces: 8),
         ])
         #expect(short.icon == 22)
         // The floor of 22 holds by construction at the shortest line.
@@ -209,7 +189,7 @@ struct DesktopsGeometryTests {
         // At 28 pt icons: two 343 pt columns, four at 224 pt.
         #expect(g.slots == [7, 7])
         let four = Self.geometry(
-            (1...4).map { Self.screen($0, desktops: 1, spaces: 2) }
+            (1...4).map { Self.screen($0, spaces: 2) }
         )
         #expect(four.slots == [3, 3, 3, 3])
     }
@@ -226,7 +206,7 @@ struct DesktopsGeometryTests {
         #expect(state.slots(place) == slots[1])
         // Seven windows on the line, five shown: two after.
         #expect(state.hidden(place).after == 2)
-        let other = DesktopsPlace(screen: 0, desktop: 0, line: 0)
+        let other = DesktopsPlace(screen: 0, line: 0)
         #expect(state.slots(other) == slots[0])
     }
 
@@ -237,8 +217,7 @@ struct DesktopsGeometryTests {
         let geometry = G(
             overview: overview,
             width: 640,
-            cap: Self.cap,
-            gutter: nil
+            cap: Self.cap
         )
         let fresh = DesktopsState(overview: overview, geometry: geometry)
         let place = try #require(fresh.place)
@@ -262,8 +241,7 @@ struct DesktopsGeometryTests {
             geometry: G(
                 overview: overview,
                 width: 540,
-                cap: Self.cap,
-                gutter: nil
+                cap: Self.cap
             )
         )
         #expect(narrow.slots(place) == 4)
@@ -313,13 +291,11 @@ struct DesktopsGeometryTests {
             .replacingOccurrences(of: " ", with: "")
             .replacingOccurrences(of: "\n", with: "")
         let wiring = [
-            "letgutter=DesktopsGeometry.gutter(of:overview)",
             "letwidth=room.width(JumpPanelRoom.fit(of:.desktops),",
             "content:DesktopsGeometry.preferredWidth(",
-            "of:overview,gutter:gutter))",
+            "of:overview))",
             "letgeometry=DesktopsGeometry(",
-            "overview:overview,width:width,cap:sheetCap,",
-            "gutter:gutter)",
+            "overview:overview,width:width,cap:sheetCap)",
         ].joined()
         #expect(model.contains(wiring))
         // The panel's width reads the same geometry's ask (#3602).
