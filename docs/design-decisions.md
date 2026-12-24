@@ -13262,6 +13262,12 @@ change the picture visibly after each arrival. The gallery stays
 link-only; a look file carries its picture only where its export was
 asked to.
 
+:::unreleased
+*Amended* (#4152 ▸ Ruling 13): only a tile whose look carries a
+picture draws the badge. On every other tile it marked an absence, on
+a shelf meant to be read as pictures. The line under My looks, now
+always shown, teaches the drop and the right-click instead.
+:::
 
 **A look's own pictures are stored by screen number and found by
 setup** (#3954). A number is a monitor's only among as many screens:
@@ -13295,6 +13301,11 @@ a copy gets the picture (owner, 2026-12-17, replacing "no badge" of
 2026-12-15). It offers no Remove Wallpaper, as it holds no picture.
 Simple's Look line and the look picker draw no badge. The look
 picker's Wear with Wallpaper saves no copy (#3977, below).
+
+:::unreleased
+*Amended* (#4152 ▸ Ruling 13): a shipped tile draws no badge, since it
+holds no picture; its menu and a dropped file still save the copy.
+:::
 
 **The look picker shows a shipped look and its copy, the user's own
 looks first** (#3966, owner 2026-12-17). After Current come the saved
@@ -14667,6 +14678,15 @@ omission is data with a reason attached
 disclaiming itself, and `PaletteSceneRoleTests` holds every
 palette path to being drawn or argued away — so a new colour
 cannot quietly miss the page that exists to show them all.
+
+:::unreleased
+*Amended* (#4152 ▸ Ruling 13): the scene heads Colors & glass at a
+fixed height and also shows the Fill, Liquid Glass, the fade and the
+sheen as set. One shelf stands for both bars, which draw one set of
+colours. The glass is drawn, never live, over two hard-edged discs,
+since glass over a flat ground looks like no glass. It takes no
+caption, as every fact in it is the value of a row beneath it.
+:::
 
 **Wide windows cap the content, not the panel.** (#678 Phase 4; owner
 2026-08-10.) The prototype was drawn at 1440 and the breakpoints only
@@ -21989,6 +22009,23 @@ what the glass covers in a caption under it.
 and the fade in the switch's, the fade naming the Fill in a
 `NeedsCaption` while the switch is on and the Fill has none — ▸
 *A dependent row sits in a well under its parent*.
+:::
+
+:::unreleased
+*Amended* (#4152 ▸ Ruling 13, `ui-designer` and
+`architect-reviewer`, 2026-12-24): the section opens with the live
+scene, and **Finish** retires as a title. The Fill and the glass each
+hold a well, so each takes its own small heading, **Fill** and
+**Glass**, and the sheen stands last without one; below macOS 26,
+where the Fill alone holds a well, neither heading shows. The
+palettes move into the section as a drawer, **Color palette**, above
+the **Colors** drawer and shut on every visit, its closed row naming
+the palette worn, or "Custom colors". Every colour group in the
+Colors drawer is one column, the two role groups included (#4152 ▸
+Ruling 5). A look already sets every colour, so a second shelf
+of tiles under the looks asked which of the two to pick. This is a
+second drawer beside the first, never inside it, so search stays one
+hop. The cost is one click to reach a palette.
 :::
 
 Two consequences bind future work. **A destination's title is a

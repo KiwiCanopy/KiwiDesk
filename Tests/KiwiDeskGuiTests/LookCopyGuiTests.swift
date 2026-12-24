@@ -5,7 +5,7 @@ import Testing
 @testable import KiwiDeskCore
 
 /// A shipped look's wallpaper items (#3925): the menu and the drop
-/// save a copy, its badge opens the same menu, and the app installs
+/// save a copy, and the app installs
 /// the drawing. The views' halves are needled, as no test clicks a menu.
 @Suite("Look copies in Settings (#3925)")
 @MainActor
@@ -47,7 +47,7 @@ struct LookCopyGuiTests {
         )
         let group = shelf[start.upperBound..<end.lowerBound]
         #expect(group.contains(".rowActions{bundledMenu(look)}"))
-        #expect(group.contains("badge:AnyView(copyBadge(look)),"))
+        #expect(!group.contains("badge:"))
         #expect(group.contains("attachWallpaper(at:url,to:look,onCopy:true)"))
         #expect(
             shelf.contains("menuItem(key,look,divides:false,onCopy:true)")
@@ -130,7 +130,7 @@ struct LookCopyGuiTests {
             )
         )
         #expect(
-            try Self.source(Self.looks + "SharedLookSection+Choice.swift")
+            try Self.source(Self.looks + "SharedLookRow+Choice.swift")
                 .contains("$0.match(draft,among:model.userLooks)==.applied")
         )
     }
@@ -167,16 +167,12 @@ struct LookCopyGuiTests {
         )
     }
 
-    /// The hint teaches the drop with no saved look too.
-    @Test("the drop hint asks only whether a picture is kept")
-    func hintWithoutSavedLooks() throws {
+    /// The hint is the one thing on the shelf that teaches the drop,
+    /// so it shows whatever is saved (#4152 ▸ Ruling 13).
+    @Test("the drop hint always shows")
+    func hintAlwaysShows() throws {
         let badge = try Self.source(Self.looks + "LooksShelf+Badge.swift")
-        #expect(
-            badge.contains(
-                "varwallpaperHint:someView{if!model.userLooks"
-                    + ".contains(where:{$0.wallpaper!=nil}){"
-            )
-        )
+        #expect(badge.contains("varwallpaperHint:someView{Text("))
     }
 
     /// A new copy had no picture a skipped screen could keep.

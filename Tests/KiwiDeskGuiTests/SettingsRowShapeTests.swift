@@ -30,7 +30,7 @@ struct SettingsRowShapeTests {
     ///
     /// `ColorField` is here on the standing exception rather
     /// than as an oversight: the colour fields live in their
-    /// own two-column grid, deliberately NOT on the shared row
+    /// own groups, deliberately NOT on the shared row
     /// axis (`SettingsMetrics.colorLabelColumn`), so they are
     /// not rows this shape governs.
     ///
@@ -48,7 +48,7 @@ struct SettingsRowShapeTests {
     /// shape this clause has just excused.
     private static let allowed: [String: String] = [
         "ColorField.swift":
-            "the colour grid's own axis, never the row axis"
+            "a colour row's own short axis, never the row axis"
     ]
 
     @Test("only the shape frames a label to the column")
@@ -193,7 +193,6 @@ struct SettingsRowShapeTests {
         // Menus.
         "DropdownRow.swift": 1,
         "KiwiShelfCard+Font.swift": 1,
-        "SharedLookSection.swift": 1,
         // Steppers: the labelled row, and those a parent labels.
         "StepperRow.swift": 1,
         "GeneralSection+AppWide.swift": 1,

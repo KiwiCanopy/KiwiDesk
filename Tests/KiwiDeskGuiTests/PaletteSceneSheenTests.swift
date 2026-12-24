@@ -44,8 +44,8 @@ struct PaletteSceneSheenTests {
 
     @Test("the sheen draws at panel scale only, from the switch")
     func sheensAtPanelOnly() {
-        #expect(Self.scene(.panel, sheen: 0.5).sheens)
-        #expect(!Self.scene(.panel, sheen: 0).sheens)
+        #expect(Self.scene(.panel(PaletteSceneFinish()), sheen: 0.5).sheens)
+        #expect(!Self.scene(.panel(PaletteSceneFinish()), sheen: 0).sheens)
         #expect(!Self.scene(.tile, sheen: 0.5).sheens)
     }
 
@@ -62,7 +62,9 @@ struct PaletteSceneSheenTests {
 
     private static func liftedPixels(sheen: CGFloat) throws -> Int {
         let renderer = ImageRenderer(
-            content: scene(.panel, sheen: sheen).frame(width: 320)
+            content: scene(.panel(PaletteSceneFinish()), sheen: sheen).frame(
+                width: 320
+            )
         )
         renderer.scale = 1
         let image = try #require(renderer.cgImage)
@@ -105,7 +107,7 @@ struct PaletteSceneSheenTests {
     @Test(
         "every palette scene reads the draft's sheen",
         arguments: [
-            "Looks/PaletteScenePanel.swift",
+            "Looks/ColorsScene.swift",
             "Looks/PaletteShelf.swift",
         ]
     )
@@ -116,7 +118,11 @@ struct PaletteSceneSheenTests {
             )
             .appendingPathComponent(file)
         let source = try SourceScan.strippedSource(at: url)
-        let needle = "drawsSheen: model.config.settings.borderStyle.sheen"
-        #expect(source.components(separatedBy: needle).count - 1 == 1)
+        // The scene is handed the settings, the drawer the model.
+        let reads = [
+            "drawsSheen: settings.borderStyle.sheen",
+            "drawsSheen: model.config.settings.borderStyle.sheen",
+        ].map { source.components(separatedBy: $0).count - 1 }
+        #expect(reads.reduce(0, +) == 1)
     }
 }

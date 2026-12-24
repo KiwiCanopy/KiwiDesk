@@ -21,6 +21,7 @@ struct LookTile: View {
     /// Told when the pointer enters and leaves, for a surface that
     /// previews the look under it (Simple, #2737 ruling 9).
     var hover: ((Bool) -> Void)?
+    var plateSize = LookPlate.Size.tile
     /// The shelf's wallpaper badge, over the plate's corner and
     /// outside the tile's button, whose label takes no clicks for a
     /// menu inside it (#3478).
@@ -55,6 +56,7 @@ struct LookTile: View {
                 // 3), so it reserves no caption room.
                 captionLines: captionLines
                     ?? (caption == nil ? 0 : Self.captionRoom),
+                desktopPlate: plateSize == .desktop,
                 pointerOver: badge == nil ? nil : pointerOver
             ) {
                 ZStack {
@@ -62,6 +64,7 @@ struct LookTile: View {
                         settings: preview,
                         spaceLabels: spaceLabels,
                         pattern: pattern,
+                        size: plateSize,
                         picture: picture
                     )
                     if dropping { LookWallpaperDropCue() }

@@ -4,8 +4,9 @@ import KiwiDeskCore
 enum PaletteSceneScale {
     /// The palette shelf's 72 pt tile: composition at a glance.
     case tile
-    /// The detail panel: all visible roles drawn simultaneously.
-    case panel
+    /// The live scene: all visible roles at once, on the shelf and
+    /// KiwiHub grounds it is handed.
+    case panel(PaletteSceneFinish)
 }
 
 /// Census of drawn and withheld palette roles (`PaletteSceneRoleTests`,
@@ -53,11 +54,4 @@ enum PaletteSceneRoles {
         "kiwishelf.handle_color": "an Auto bar's resting handle, "
             + "which the scene's shown bars never leave",
     ]
-
-    static func drawn(at scale: PaletteSceneScale) -> Set<String> {
-        switch scale {
-        case .tile: return tile
-        case .panel: return panel
-        }
-    }
 }

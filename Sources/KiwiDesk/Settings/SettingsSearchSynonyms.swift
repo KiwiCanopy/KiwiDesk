@@ -48,6 +48,10 @@ enum SettingsSearchSynonyms {
                 "licence", "license", "credits",
             ]
         }
+        // The retired title of its Fill and glass rows (#4152).
+        if id == SettingsCatalog.colors.colorsAndGlass.id {
+            return ["finish"]
+        }
         // The card's retired title (#3688).
         if id == SettingsCatalog.screens.orphanPins.id {
             return ["disconnected"]

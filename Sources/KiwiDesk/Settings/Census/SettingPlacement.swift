@@ -77,6 +77,9 @@ struct SettingPlacement: Hashable {
     var gate: SettingGate?
     /// True if exempt from container-level gate.
     var exemptFromContainerGate = false
+    /// The row directly above it whose well it sits in
+    /// (`SettingWells`, #4152 ▸ Ruling 11).
+    var wellParent: SettingKey?
 
     /// No individual GUI row (#754; see `SettingKey.masterWrites`).
     static let luaOnly = SettingPlacement(
@@ -102,14 +105,16 @@ struct SettingPlacement: Hashable {
         _ container: SettingsContainer,
         _ tier: SettingTier,
         gate: SettingGate? = nil,
-        exemptFromContainerGate: Bool = false
+        exemptFromContainerGate: Bool = false,
+        wellParent: SettingKey? = nil
     ) -> SettingPlacement {
         SettingPlacement(
             area: area,
             container: container,
             tier: tier,
             gate: gate,
-            exemptFromContainerGate: exemptFromContainerGate
+            exemptFromContainerGate: exemptFromContainerGate,
+            wellParent: wellParent
         )
     }
 }

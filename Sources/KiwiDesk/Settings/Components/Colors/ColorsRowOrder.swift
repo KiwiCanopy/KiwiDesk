@@ -2,11 +2,6 @@
 enum ColorsRowOrder {
     // MARK: - Colours & Animations
 
-    /// The Shared look card's one row (#1752).
-    static let sharedLookAtRest: [SettingKey] = [
-        .colours(.lookAppliesTo)
-    ]
-
     /// Context menu for user looks (#1684), the wallpaper items
     /// between Export and Delete (#3478).
     static let looksContextMenu: [SettingKey] = [
@@ -19,8 +14,7 @@ enum ColorsRowOrder {
     ]
 
     /// Context menu for shipped looks (#3925): each item saves a
-    /// copy carrying the picture. The tile's wallpaper badge opens this
-    /// whole list, so an item of another kind needs a filter there.
+    /// copy carrying the picture.
     static let bundledLooksContextMenu: [SettingKey] = [
         .colours(.lookChooseWallpaper),
         .colours(.lookUseCurrentWallpaper),
@@ -34,7 +28,7 @@ enum ColorsRowOrder {
         .colours(.paletteDelete),
     ]
 
-    /// The Finish group's rows, at rest (#2593, #3514): the Fill
+    /// The Fill's and the glass's rows, at rest (#2593): the Fill
     /// and the tint it greys, which need no glass, then the #1307
     /// master above the fade it greys (#2569), then the sheen's own
     /// row (#1644) — each switch directly above what it greys.
@@ -54,15 +48,16 @@ enum ColorsRowOrder {
         .colours(.spaceScrollTransition),
     ]
 
-    /// The Motion card's at-rest rows: the speed preset (#3238),
-    /// then the window animations' master.
+    /// The Animations card's face: the speed preset alone (#3238,
+    /// #4152 ▸ Ruling 13).
     static let motionAtRest: [SettingKey] = [
-        .colours(.animationSpeed),
-        .colours(.animationsMaster),
+        .colours(.animationSpeed)
     ]
 
-    /// Motion card disclosure rows.
+    /// "More animation settings": the window animations' switch,
+    /// then the four events it gates.
     static let motionMore: [SettingKey] = [
+        .colours(.animationsMaster),
         .colours(.animationsOnWindowResize),
         .colours(.animationsOnWindowSwap),
         .colours(.animationsOnRelayout),

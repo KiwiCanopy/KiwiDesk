@@ -1,31 +1,40 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// The card's one choice (#2820 ▸ Ruling 1): Shared or This profile
+/// The row's one choice (#2820 ▸ Ruling 1): Shared or This profile
 /// only, for this page's profile alone, written at once and greyed
 /// while the draft has unsaved edits. Switching an own look to
 /// Shared asks first (`LookShareSheet`).
-extension SharedLookSection {
+extension SharedLookRow {
     var choice: some View {
-        SegmentedPicker(
-            spokenLabel: choiceTitle,
-            hugsLabels: true,
+        Self.strip(
             selection: Binding(
                 get: { follows },
                 set: { pick($0) }
-            ),
+            )
+        )
+    }
+
+    /// Each segment at its own label's width: equal ones outgrow the
+    /// column beside the label (`LookCardFitTests`).
+    static func strip(selection: Binding<Bool>) -> some View {
+        SegmentedPicker(
+            spokenLabel: choiceTitle,
+            reservesWeight: true,
+            selection: selection,
             options: [(sharedTitle, true), (ownTitle, false)]
         )
         .fixedSize()
     }
 
-    private var choiceTitle: String { L("looks.reach.choice", "Look") }
+    /// The control's own name, which `SharedLookPointer` links by.
+    static var choiceTitle: String { SettingsCatalog.colors.sharedLook.text }
 
-    private var sharedTitle: String {
+    private static var sharedTitle: String {
         L("looks.reach.shared", "Shared")
     }
 
-    private var ownTitle: String {
+    private static var ownTitle: String {
         L("looks.reach.own_only", "This profile only")
     }
 

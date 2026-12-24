@@ -29,6 +29,9 @@ struct SettingEffectCoverageTests {
         ScreensGates.resolved.union(ScreensGates.resolvedElsewhere),
         KiwiVisionGates.resolved,
         ProfilesGates.resolved.union(ProfilesGates.resolvedElsewhere),
+        AnimationsGates.resolved.union(
+            AnimationsGates.resolvedElsewhere
+        ),
         GapsBordersGates.resolved.union(
             GapsBordersGates.resolvedElsewhere
         ),

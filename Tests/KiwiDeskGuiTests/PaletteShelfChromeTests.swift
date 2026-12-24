@@ -113,7 +113,7 @@ struct PaletteShelfChromeTests {
         // happens to contain. The shelf hands it to the shared
         // `DashedActionTile`, which names the button with it.
         let shelf = try squashed("PaletteShelf.swift")
-        #expect(shelf.contains("label:saveCurrentLabel)"))
+        #expect(shelf.contains("label:saveCurrentLabel,"))
         let dashed = try squashed("DashedActionTile.swift")
         #expect(dashed.contains(".accessibilityLabel(label)"))
     }

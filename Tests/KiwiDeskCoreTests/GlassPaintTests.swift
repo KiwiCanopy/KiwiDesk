@@ -22,7 +22,11 @@ struct GlassPaintTests {
     func paintCarriesTheEnds() throws {
         try #require(Self.drawsGlass, "no glass below macOS 26")
         let paint = try #require(
-            GlassTint.paint(GlassFill(hex: "#FF0000FF", fade: 100), edge: .top)
+            GlassTint.paint(
+                GlassFill(hex: "#FF0000FF", fade: 100),
+                edge: .top,
+                reduceTransparency: false
+            )
         )
         #expect(abs(paint.anchorAlpha - Double(GlassTint.maxAlpha)) < 0.001)
         #expect(
@@ -31,7 +35,11 @@ struct GlassPaintTests {
         )
         #expect(paint.red > 0.99 && paint.green < 0.01)
         let even = try #require(
-            GlassTint.paint(GlassFill(hex: "#FF0000FF", fade: 0), edge: .top)
+            GlassTint.paint(
+                GlassFill(hex: "#FF0000FF", fade: 0),
+                edge: .top,
+                reduceTransparency: false
+            )
         )
         #expect(even.anchorAlpha == even.farAlpha)
     }
@@ -41,27 +49,42 @@ struct GlassPaintTests {
     func topFadeRunsDown() throws {
         try #require(Self.drawsGlass, "no glass below macOS 26")
         let paint = try #require(
-            GlassTint.paint(GlassFill(hex: "#14201CB3"), edge: .top)
+            GlassTint.paint(
+                GlassFill(hex: "#14201CB3"),
+                edge: .top,
+                reduceTransparency: false
+            )
         )
         #expect(paint.start == CGPoint(x: 0.5, y: 0))
         #expect(paint.end == CGPoint(x: 0.5, y: 1))
         #expect(paint.pin == .dark)
         // A light Fill pins SwiftUI glass light (#2569 ▸ Ruling).
         let light = try #require(
-            GlassTint.paint(GlassFill(hex: "#F2F2F7B3"), edge: .top)
+            GlassTint.paint(
+                GlassFill(hex: "#F2F2F7B3"),
+                edge: .top,
+                reduceTransparency: false
+            )
         )
         #expect(light.pin == .light)
     }
 
     @Test("No colour, no paint")
     func noColourNoPaint() {
-        #expect(GlassTint.paint(GlassFill(hex: ""), edge: .top) == nil)
-        LiquidGlassGate.pinning(reduce: true) {
-            #expect(
-                GlassTint.paint(GlassFill(hex: "#14201CB3"), edge: .top)
-                    == nil
-            )
-        }
+        #expect(
+            GlassTint.paint(
+                GlassFill(hex: ""),
+                edge: .top,
+                reduceTransparency: false
+            ) == nil
+        )
+        #expect(
+            GlassTint.paint(
+                GlassFill(hex: "#14201CB3"),
+                edge: .top,
+                reduceTransparency: true
+            ) == nil
+        )
     }
 
     /// KiwiHub and the cue plates draw the look's own inks on its

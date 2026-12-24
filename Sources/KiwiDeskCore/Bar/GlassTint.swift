@@ -72,13 +72,14 @@ public enum GlassTint {
     /// set `tintColor` that way.
     @MainActor
     private static func rendered(
-        _ fill: GlassFill
+        _ fill: GlassFill,
+        drawsGlass: Bool
     ) -> (anchor: NSColor, floor: NSColor)? {
         let hex = fill.hex
         // The one drawing authority, not a second `#available`
         // beside it: nothing here touches a macOS 26 API, so the
         // check is policy rather than the compiler's (#1374).
-        guard LiquidGlassGate.drawsGlass, KiwiShelf.hasColour(hex) else {
+        guard drawsGlass, KiwiShelf.hasColour(hex) else {
             return nil
         }
         let color = NSColor(kiwiHex: hex)
@@ -117,7 +118,8 @@ public enum GlassTint {
     private static func pinnedAppearance(
         _ hex: String
     ) -> NSAppearance? {
-        pin(hex) == .dark ? NSAppearance(named: .darkAqua) : nil
+        pin(hex, drawsGlass: LiquidGlassGate.drawsGlass) == .dark
+            ? NSAppearance(named: .darkAqua) : nil
     }
 
     /// The variant a Fill decides: dark for a dark Fill, light
@@ -125,8 +127,11 @@ public enum GlassTint {
     /// glass draws. AppKit can pin only dark; SwiftUI takes both
     /// (#2569 ▸ Ruling). `wantsLightInk` is the one threshold.
     @MainActor
-    public static func pin(_ hex: String) -> GlassPaint.Pin? {
-        guard LiquidGlassGate.drawsGlass, KiwiShelf.hasColour(hex) else {
+    static func pin(
+        _ hex: String,
+        drawsGlass: Bool
+    ) -> GlassPaint.Pin? {
+        guard drawsGlass, KiwiShelf.hasColour(hex) else {
             return nil
         }
         return NSColor(kiwiHex: hex).wantsLightInk ? .dark : .light
@@ -135,12 +140,16 @@ public enum GlassTint {
     /// The Fill as SwiftUI glass paints it (#2569): the AppKit
     /// painter's capped ends, the Fill's pin, the fade's points in
     /// SwiftUI's y-down unit space; nil where `apply` paints none.
+    /// Reduce transparency is the caller's environment value, which
+    /// decided its ground too, never a second read of the Mac's.
     @MainActor
     public static func paint(
         _ fill: GlassFill,
-        edge: AppBarEdge
+        edge: AppBarEdge,
+        reduceTransparency: Bool
     ) -> GlassPaint? {
-        guard let ends = rendered(fill),
+        let drawsGlass = AppBarStyle.glassAvailable && !reduceTransparency
+        guard let ends = rendered(fill, drawsGlass: drawsGlass),
             let anchor = ends.anchor.usingColorSpace(.sRGB)
         else { return nil }
         let direction = fade(from: edge)
@@ -152,7 +161,7 @@ public enum GlassTint {
             farAlpha: ends.floor.alphaComponent,
             start: CGPoint(x: direction.start.x, y: 1 - direction.start.y),
             end: CGPoint(x: direction.end.x, y: 1 - direction.end.y),
-            pin: pin(fill.hex)
+            pin: pin(fill.hex, drawsGlass: drawsGlass)
         )
     }
 
@@ -249,7 +258,12 @@ public enum GlassTint {
     ) -> Bool {
         guard let gradient = backdrop.gradient else { return false }
         gradient.cornerRadius = cornerRadius
-        guard let ends = rendered(fill) else {
+        guard
+            let ends = rendered(
+                fill,
+                drawsGlass: LiquidGlassGate.drawsGlass
+            )
+        else {
             gradient.colors = nil
             return false
         }

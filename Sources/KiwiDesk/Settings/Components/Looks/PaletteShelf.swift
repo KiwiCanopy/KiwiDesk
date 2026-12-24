@@ -1,7 +1,8 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// Color palette shelf (#375, #678).
+/// The Color palette drawer in Colors & glass (#375, #678, #4152 ▸
+/// lane 4), shut on every visit, its summary the applied palette.
 struct PaletteShelf: View {
     @ObservedObject var model: SettingsModel
     /// The model's copy (#805) — the shelf holds none of its own.
@@ -24,27 +25,50 @@ struct PaletteShelf: View {
     ]
 
     var body: some View {
-        SettingsSection(
+        let live = liveColors
+        SettingsDisclosure(
             SettingsCatalog.colors.paletteShelf,
-            caption: L(
-                "palettes.caption",
-                "Apply a bundled or saved set of colors to the "
-                    + "App Bar, Space Bar, borders, and drag "
-                    + "visuals — a one-time paint, not a live link."
-            )
+            summary: Self.summary(model.allPalettes, live: live)
         ) {
-            let live = liveColors
-            bundledGroup(live)
-            userGroup(live)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(
+                    L(
+                        "palettes.caption",
+                        "Apply a bundled or saved set of colors to the "
+                            + "App Bar, Space Bar, borders, and drag "
+                            + "visuals — a one-time paint, not a live "
+                            + "link."
+                    )
+                )
+                .font(.caption)
+                .foregroundStyle(SettingsTheme.ink3)
+                .fixedSize(horizontal: false, vertical: true)
+                bundledGroup(live)
+                userGroup(live)
+            }
         }
         .onAppear(perform: reload)
+    }
+
+    /// The palette whose colours the draft wears, by name.
+    static func summary(
+        _ palettes: [ColorPalette],
+        live: [String: String]
+    ) -> String {
+        palettes.first { $0.isApplied(matching: live) }?.name
+            ?? L("palettes.summary.custom", "Custom colors")
     }
 
     private func bundledGroup(
         _ live: [String: String]
     ) -> some View {
         VStack(alignment: .leading, spacing: 8) {
+            // The Glow link draws only while Glow is off, so its search
+            // hit lands on the heading, which always draws.
             groupHeader(L("palettes.bundled", "Bundled"))
+                .searchAnchored(
+                    SettingsCatalog.colors.paletteShelf.children.neonGlow
+                )
             LazyVGrid(
                 columns: columns,
                 alignment: .leading,
@@ -73,6 +97,15 @@ struct PaletteShelf: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 groupHeader(L("palettes.mine", "My palettes"))
+                    .searchAnchored(
+                        SettingsCatalog.colors.paletteShelf.children.rename
+                    )
+                    .searchAnchored(
+                        SettingsCatalog.colors.paletteShelf.children.export
+                    )
+                    .searchAnchored(
+                        SettingsCatalog.colors.paletteShelf.children.delete
+                    )
                 Spacer()
                 Button {
                     importPalette()
@@ -84,6 +117,9 @@ struct PaletteShelf: View {
                 }
                 .settingsActionButton()
                 .controlSize(.small)
+                .searchAnchored(
+                    SettingsCatalog.colors.paletteShelf.children.importPalette
+                )
             }
             LazyVGrid(
                 columns: columns,
@@ -153,6 +189,8 @@ struct PaletteShelf: View {
             ) {
                 PaletteSceneThumbnail(
                     palette: palette,
+                    // The drawer's ground is the tile's usual one.
+                    ground: SettingsTheme.card,
                     drawsBorder: model.config.settings.kiwishelf.border,
                     drawsSheen: model.config.settings.borderStyle.sheen
                 )
@@ -212,9 +250,16 @@ struct PaletteShelf: View {
 
     /// Trailing "+" tile saving current colors as a user palette.
     private var addTile: some View {
-        DashedActionTile(systemImage: "plus", label: saveCurrentLabel) {
+        DashedActionTile(
+            systemImage: "plus",
+            label: saveCurrentLabel,
+            ground: SettingsTheme.card
+        ) {
             saveRequest = NameEditRequest(seed: nextUserName())
         }
+        .searchAnchored(
+            SettingsCatalog.colors.paletteShelf.children.saveCurrent
+        )
         .popover(item: $saveRequest) { request in
             savePopover(request)
                 .settingsPopoverChrome()
