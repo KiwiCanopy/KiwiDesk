@@ -50,49 +50,31 @@ struct ColorsCensusRenderTests {
 
     // MARK: - Colours & Animations
 
-    /// The shelf's at-rest half, hand-listed on purpose. Its
-    /// four affordances are four different shapes — a tile grid,
-    /// a link hanging under one tile, a trailing add-tile and a
-    /// header button — so there is no order list to compare
-    /// against, and a `ForEach` invented to create one would be
-    /// a worse renderer rather than a census-driven one.
-    ///
-    /// A hand list is itself one more place to forget (the #520
-    /// caveat), and it is taken here because the alternative is
-    /// no net at all: a palette action added to the census with
-    /// no shelf affordance would otherwise ship invisible.
-    @Test("the palette shelf's at-rest actions are the census's")
-    func palettesAtRest() {
-        #expect(
-            censusRows(.coloursAndMotion, .palettes, .atRest)
-                == [
-                    .colours(.paletteApply),
-                    .colours(.paletteNeonGlowHint),
-                    .colours(.paletteSave),
-                    .colours(.paletteImport),
-                ]
-        )
-    }
-
-    /// The per-palette context menu. `.showMore` is the nearest
-    /// true tier for a menu (not visible at rest, one interaction
-    /// away) and the census says so in prose; what this pins is
-    /// that the menu and the census agree on WHICH actions hide
-    /// there — an action added to the menu with no census row
-    /// reds here.
-    @Test("the palette context menu is the census's show-more set")
-    func palettesContextMenu() {
+    /// The palette drawer's rows, hand-listed on purpose: a tile
+    /// grid, a link under one tile, a trailing add-tile and a header
+    /// button are four shapes with no order list behind them, and an
+    /// action added to the census with no affordance would otherwise
+    /// ship invisible. The per-palette menu is the fifth, and its
+    /// own list is the renderer's.
+    @Test("the palette drawer's actions are the census's")
+    func palettesDrawer() {
         pin(
-            ColorsRowOrder.palettesContextMenu,
+            [
+                .colours(.paletteApply),
+                .colours(.paletteNeonGlowHint),
+                .colours(.paletteSave),
+                .colours(.paletteImport),
+            ] + ColorsRowOrder.palettesContextMenu,
             .coloursAndMotion,
             .palettes,
             .showMore,
-            "palette context menu"
+            "palette drawer"
         )
+        #expect(censusRows(.coloursAndMotion, .palettes, .atRest).isEmpty)
     }
 
     /// The look shelf's at-rest half, hand-listed for the palette
-    /// shelf's reason (#1684): a tile grid, the "Keep previous
+    /// drawer's reason (#1684): a tile grid, the "Keep previous
     /// colors" row a click surfaces (#1752), a trailing add-tile and
     /// the header's buttons, the gallery's doors among them (#1740).
     @Test("the look shelf's at-rest actions are the census's")
@@ -135,9 +117,6 @@ struct ColorsCensusRenderTests {
             .atRest,
             "motion at rest"
         )
-        // The drawer draws its rows in two lists: the ones under
-        // the master's grey and the shelf glide's outside it
-        // (#1838); one tier, two orders.
         pin(
             ColorsRowOrder.motionMore,
             .coloursAndMotion,

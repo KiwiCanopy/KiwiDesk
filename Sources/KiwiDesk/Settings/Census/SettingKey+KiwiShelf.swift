@@ -191,7 +191,8 @@ extension KiwiShelfKey {
                 .coloursAndMotion,
                 .glass,
                 .atRest,
-                gate: .runtime(.liquidGlassUnavailable)
+                gate: .runtime(.liquidGlassUnavailable),
+                wellParent: .colours(.liquidGlassMaster)
             )
         case .tintHubAndPlates:
             // The Fill tints the panels over their material too
@@ -202,14 +203,15 @@ extension KiwiShelfKey {
                 .coloursAndMotion,
                 .glass,
                 .atRest,
-                exemptFromContainerGate: true
+                exemptFromContainerGate: true,
+                wellParent: .kiwishelf(.fillColor)
             )
         case .activeItemColor, .highlightColor, .hoverFillColor:
             // The accent's bar half (#1857).
             return .row(.coloursAndMotion, .accent, .showMore)
         case .fillColor:
-            // Drawn first in the Finish group, above the tint it
-            // greys, outside the Colors drawer (#2593, #3514).
+            // Drawn first in Colors & glass, above the tint it
+            // greys, outside its drawers (#2593).
             return .row(.coloursAndMotion, .kiwishelf, .atRest)
         case .itemColor, .hoverItemColor, .groupBadgeColor,
             .groupBadgeTextColor, .handleColor:

@@ -93,7 +93,13 @@ extension ColoursKey {
                 exemptFromContainerGate: true
             )
         case .animationsMaster:
-            return .row(.coloursAndMotion, .motion, .atRest)
+            // Greyed under the speed preset's Off (#3238).
+            return .row(
+                .coloursAndMotion,
+                .motion,
+                .showMore,
+                gate: .setting(.colours(.animationSpeed))
+            )
         case .animationSpeed:
             // App-wide (#3238), so it greys where init.lua owns the
             // config, as the Space switch pickers do (#2142).
@@ -123,7 +129,10 @@ extension ColoursKey {
                 .coloursAndMotion,
                 .motion,
                 .showMore,
-                gate: .setting(.colours(.animationsMaster))
+                gate: .anyOf([
+                    .colours(.animationsMaster),
+                    .colours(.animationSpeed),
+                ])
             )
         case .animationsOnExpand:
             // KiwiShelf ▸ Show ▸ Durations; its length is Lua-only
@@ -165,7 +174,7 @@ extension ColoursKey {
             // control (owner ruling, 2026-11-12, #3238).
             return .luaOnly
         case .paletteApply, .paletteSave, .paletteImport:
-            return .row(.coloursAndMotion, .palettes, .atRest)
+            return .row(.coloursAndMotion, .palettes, .showMore)
         case .paletteRename, .paletteExport, .paletteDelete:
             // Context menu actions pinned by ColorsCensusRenderTests.
             return .row(.coloursAndMotion, .palettes, .showMore)
@@ -202,7 +211,7 @@ extension ColoursKey {
             return .row(
                 .coloursAndMotion,
                 .palettes,
-                .atRest,
+                .showMore,
                 gate: .runtime(.paletteGlowPairing)
             )
         }
@@ -292,7 +301,7 @@ extension ColoursKey {
         case .lookKeepPreviousColors:
             return .text("looks.keep_previous_colors")
         case .lookAppliesTo:
-            return .text("looks.reach.choice")
+            return .text("looks.shared.title")
         case .lookSave:
             return .text("looks.save_current")
         case .lookBrowse:

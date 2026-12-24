@@ -105,7 +105,7 @@ struct PaletteSceneSheenTests {
     @Test(
         "every palette scene reads the draft's sheen",
         arguments: [
-            "Looks/PaletteScenePanel.swift",
+            "Looks/ColorsScene.swift",
             "Looks/PaletteShelf.swift",
         ]
     )
@@ -116,7 +116,11 @@ struct PaletteSceneSheenTests {
             )
             .appendingPathComponent(file)
         let source = try SourceScan.strippedSource(at: url)
-        let needle = "drawsSheen: model.config.settings.borderStyle.sheen"
-        #expect(source.components(separatedBy: needle).count - 1 == 1)
+        // The scene is handed the settings, the drawer the model.
+        let reads = [
+            "drawsSheen: settings.borderStyle.sheen",
+            "drawsSheen: model.config.settings.borderStyle.sheen",
+        ].map { source.components(separatedBy: $0).count - 1 }
+        #expect(reads.reduce(0, +) == 1)
     }
 }

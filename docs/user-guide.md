@@ -375,7 +375,7 @@ look sits in `gui.json`; a profile with its own carries
 look if the profile it was saved from does. With a Lua-owned
 `init.lua` there is no shared look.
 
-**Looks & Animations ▸ Shared look ▸ Look** sets the profile you
+The **Shared look** choice in Looks & Animations sets the profile you
 are editing to **Shared** or **This profile only**, at once rather
 than with **Save**, and only while nothing else is unsaved. A look
 the switch replaces — the profile's own look, or the shared look

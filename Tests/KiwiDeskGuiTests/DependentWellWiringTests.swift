@@ -20,27 +20,6 @@ struct DependentWellWiringTests {
         ).filter { !$0.isWhitespace }
     }
 
-    @Test("each Glass follower sits in the well of the row above")
-    @MainActor
-    func glassWellParents() {
-        let fill = SettingKey.kiwishelf(.fillColor)
-        let master = SettingKey.colours(.liquidGlassMaster)
-        let tint = SettingKey.kiwishelf(.tintHubAndPlates)
-        let fade = SettingKey.kiwishelf(.fillFade)
-        let sheen = SettingKey.colours(.borderSheen)
-        #expect(GlassCard.wellParent(tint) == fill)
-        #expect(GlassCard.wellParent(fade) == master)
-        // The switch does not gate the sheen (#1644).
-        #expect(GlassCard.wellParent(sheen) == nil)
-        #expect(GlassCard.wellParent(master) == nil)
-        // Each parent directly above its well in the census order.
-        let order = ColorsRowOrder.glassRows
-        for key in [tint, fade] {
-            let at = order.firstIndex(of: key) ?? 0
-            #expect(at > 0 && order[at - 1] == GlassCard.wellParent(key))
-        }
-    }
-
     @Test("the fade names the Fill only while it has no colour")
     @MainActor
     func fadeNeedsTheFill() {
@@ -70,9 +49,8 @@ struct DependentWellWiringTests {
     @Test("the card draws the wells and the caption")
     func glassCardDrawsTheWells() throws {
         let card = try Self.squashed("Components/Looks/GlassCard.swift")
-        #expect(card.contains("if!Self.sitsInWell(key){"))
-        #expect(card.contains("well(under:key)"))
-        #expect(card.contains("letidle=leavesWellIdle(parent)"))
+        #expect(card.contains("ForEach(SettingWells.groups(Self.rows),"))
+        #expect(card.contains("letidle=leavesWellIdle(group.head)"))
         #expect(card.contains("DependentWell(greyed:idle)"))
         #expect(
             card.contains(
@@ -81,7 +59,7 @@ struct DependentWellWiringTests {
             )
         )
         // The pointer row follows the well, never splits it off.
-        let well = try #require(card.range(of: "well(under:key)"))
+        let well = try #require(card.range(of: "well(group)"))
         let pointer = try #require(card.range(of: "GlassSystemPointer()"))
         #expect(well.lowerBound < pointer.lowerBound)
         #expect(card.contains("case.kiwishelf(.fillColor):!shelf.hasFill"))

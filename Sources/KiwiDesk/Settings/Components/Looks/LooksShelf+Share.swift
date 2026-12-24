@@ -7,16 +7,13 @@ import SwiftUI
 /// prefilled.
 extension LooksShelf {
     var shareButton: some View {
-        Button {
+        headerButton(
+            Self.shareShort,
+            full: L("looks.share", "Share current look…"),
+            systemImage: "square.and.arrow.up"
+        ) {
             shareRequest = NameEditRequest(seed: shareSeed)
-        } label: {
-            Label(
-                L("looks.share", "Share current look…"),
-                systemImage: "square.and.arrow.up"
-            )
         }
-        .settingsActionButton()
-        .controlSize(.small)
         .popover(item: $shareRequest) { request in
             sharePopover(request)
                 .settingsPopoverChrome()

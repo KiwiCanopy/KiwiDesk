@@ -252,15 +252,15 @@ struct ShelfBorderPreviewTests {
     /// The rim is DRAWN, not only decided. The palette's border
     /// is a magenta nothing else in the scene uses. Rendered at
     /// 1x and read back as sRGB, the scene has a band of magenta
-    /// pixels where the plates are rimmed while the switch is on,
+    /// pixels where the shelf is rimmed while the switch is on,
     /// and none while it is off. Counting the rim's own colour,
     /// not "any difference", keeps renderer noise out of it.
     @Test("The palette panel draws its rim only with the switch on")
     func sceneDrawsTheRim() throws {
         let on = try Self.rimPixels(drawsBorder: true)
         let off = try Self.rimPixels(drawsBorder: false)
-        // Two plates, each rimmed about 2 px wide round a
-        // 300-odd-pt strip: well over a thousand pixels.
+        // One plate, rimmed 1.5 px wide round a 300 pt strip: over
+        // 600 pixels, some of them blended.
         #expect(on > 500, "rim pixels with the switch on: \(on)")
         #expect(off == 0, "rim pixels with the switch off: \(off)")
     }
@@ -322,7 +322,7 @@ struct ShelfBorderPreviewTests {
     @Test(
         "Every palette scene reads the draft's border switch",
         arguments: [
-            "Looks/PaletteScenePanel.swift",
+            "Looks/ColorsScene.swift",
             "Looks/PaletteShelf.swift",
         ]
     )
@@ -333,8 +333,11 @@ struct ShelfBorderPreviewTests {
             )
             .appendingPathComponent(file)
         let source = try SourceScan.strippedSource(at: url)
-        let needle = "drawsBorder: model.config.settings.kiwishelf.border"
-        let pieces = source.components(separatedBy: needle)
-        #expect(pieces.count - 1 == 1, "\(file)")
+        // The scene is handed the settings, the drawer the model.
+        let reads = [
+            "drawsBorder: settings.kiwishelf.border",
+            "drawsBorder: model.config.settings.kiwishelf.border",
+        ].map { source.components(separatedBy: $0).count - 1 }
+        #expect(reads.reduce(0, +) == 1, "\(file)")
     }
 }

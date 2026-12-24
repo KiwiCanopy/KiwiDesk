@@ -1,30 +1,34 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// Which of the card's rows sit in which well (#4152 ▸ Ruling 11),
-/// and the caption a row there takes for a second wait.
+/// The card's group headings, and the caption a row in one of its
+/// wells takes for a second wait (#4152 ▸ Rulings 11 and 13).
 extension GlassCard {
-    /// The row whose well `key` sits in (#4152 ▸ Ruling 11): the
-    /// setting directly above it that it depends on. The Fill's
-    /// second follower, the fade, sits under the switch instead
-    /// and names the Fill in a caption.
-    static func wellParent(_ key: SettingKey) -> SettingKey? {
-        switch key {
-        case .kiwishelf(.tintHubAndPlates): .kiwishelf(.fillColor)
-        case .kiwishelf(.fillFade): .colours(.liquidGlassMaster)
+    /// Whether the groups are titled: only where two of them hold a
+    /// well, so below macOS 26 the Fill's stands untitled.
+    static func titles(_ groups: [SettingWellGroup]) -> Bool {
+        groups.filter { !$0.well.isEmpty }.count >= 2
+    }
+
+    /// The title over a group, nil for a row that stands alone.
+    static func title(of group: SettingWellGroup) -> String? {
+        switch group.head {
+        case .kiwishelf(.fillColor): L("kiwishelf.color.fill", "Fill")
+        case .colours(.liquidGlassMaster):
+            L("colors.glass.heading", "Glass")
         default: nil
         }
     }
 
-    /// Whether `key` is drawn in its parent's well rather than at
-    /// the top level: only while that parent is drawn on this Mac.
-    static func sitsInWell(_ key: SettingKey) -> Bool {
-        wellParent(key).map(rows.contains) ?? false
-    }
-
-    /// The rows in `parent`'s well, in census order.
-    static func wellRows(under parent: SettingKey) -> [SettingKey] {
-        rows.filter { wellParent($0) == parent }
+    /// The rule parting the Fill from what follows it, and the
+    /// group's title.
+    @ViewBuilder func heading(of group: SettingWellGroup) -> some View {
+        let groups = SettingWells.groups(Self.rows)
+        let follows = groups.count > 1 && group == groups[1]
+        if follows { Divider().padding(.top, 6) }
+        if Self.titles(groups), let title = Self.title(of: group) {
+            SettingsGroupHeading(title: title, followsGroup: follows)
+        }
     }
 
     /// The caption a row in a well takes while the Fill, which is
@@ -36,7 +40,7 @@ extension GlassCard {
         wellIdle: Bool
     ) -> String? {
         guard !wellIdle, followsTheFill(key),
-            wellParent(key) != .kiwishelf(.fillColor),
+            key.placement.wellParent != .kiwishelf(.fillColor),
             !hasFill
         else { return nil }
         return needsFill

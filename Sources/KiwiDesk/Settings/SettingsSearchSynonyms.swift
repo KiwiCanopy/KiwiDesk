@@ -172,7 +172,7 @@ enum SettingsSearchSynonyms {
                 "reduce motion", "slide speed", "fade speed",
             ]
         case .colours(.liquidGlassMaster):
-            return ["glass", "translucent", "transparency"]
+            return ["glass", "translucent", "transparency", "finish"]
         // Each well is labelled by its group (#2389), so the
         // words drawn beside it still reach it.
         case .colours(.accentPaint), .colours(.secondAccentPaint):

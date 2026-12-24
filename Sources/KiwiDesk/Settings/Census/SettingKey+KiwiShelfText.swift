@@ -171,7 +171,7 @@ extension KiwiShelfKey {
                 help: "kiwishelf.reveal_style.label.help"
             )
         case .fillColor:
-            return .text("kiwishelf.color.fill")
+            return .text("colors.fill_color")
         case .borderColor:
             return .text("kiwishelf.color.border")
         case .itemColor:

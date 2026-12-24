@@ -36,67 +36,96 @@ struct MotionCard: View {
                 ForEach(ColorsRowOrder.motionAtRest, id: \.id) { key in
                     row(for: key).modifier(GreyOut(active: greyed(key)))
                 }
-                disclosure.modifier(
-                    GreyOut(active: reduceMotion || kiwiDeskOff)
-                )
-                // Signpost stays outside the Reduce Motion gate
+                disclosure
+                // Signposts stay outside the Reduce Motion gate
                 // (#171; `LinkedCaption`).
-                CrossReferenceRow(
-                    prose: Self.scrollingXrefProse,
-                    linkTitle: L(
-                        "behavior.animations.scrolling_xref_link",
-                        "Layout Defaults ▸ Scrolling"
-                    ),
-                    destination: .layoutDefaults
-                )
-                CrossReferenceRow(
-                    prose: Self.barsXrefProse,
-                    // The destination's own title, which is the card's.
-                    linkTitle: SettingsDestination.bars.title,
-                    destination: .bars
-                )
+                VStack(alignment: .leading, spacing: 2) {
+                    CrossReferenceRow(
+                        prose: Self.scrollingXrefProse,
+                        linkTitle: L(
+                            "behavior.animations.scrolling_xref_link",
+                            "Layout Defaults ▸ Scrolling"
+                        ),
+                        destination: .layoutDefaults
+                    )
+                    CrossReferenceRow(
+                        prose: Self.barsXrefProse,
+                        // The destination's own title, which is the
+                        // card's.
+                        linkTitle: SettingsDestination.bars.title,
+                        destination: .bars
+                    )
+                }
             }
         }
     }
 
     /// Whether `key` greys: the card's Reduce Motion gate, less any
-    /// row the census exempts, one `GreyOut` per row, never nested
-    /// (gui.md). KiwiDesk's own Off greys every row below the speed
-    /// preset (#3238): a wiring predicate, since its reason and fix
-    /// are the preset row's own box, which no census gate draws.
+    /// row the census exempts, else the row's own gate; one `GreyOut`
+    /// per row, never nested (gui.md).
     private func greyed(_ key: SettingKey) -> Bool {
         if reduceMotion { return !key.placement.exemptFromContainerGate }
-        return kiwiDeskOff && key != .colours(.animationSpeed)
+        return gates.inertReason(for: key) != nil
     }
 
-    /// The speed preset's Off, app-wide (#3238).
-    private var kiwiDeskOff: Bool { model.appWide.animationReduceMotion }
+    private var gates: AnimationsGates {
+        AnimationsGates(
+            settings: model.config.settings,
+            animationsOff: model.appWide.animationReduceMotion
+        )
+    }
 
+    /// Its rows grey, never the drawer, so it opens at any time.
     private var disclosure: some View {
         SettingsDisclosure(
             SettingsCatalog.colors.motionMore,
             isExpanded: $moreExpanded,
-            scrollHoisted: true
+            scrollHoisted: true,
+            summary: reduceMotion ? nil : Self.summary(gates)
         ) {
             VStack(alignment: .leading, spacing: 8) {
-                rows(ColorsRowOrder.motionMore)
-                    .modifier(
-                        GreyOut(
-                            active: !animationsMasterBinding
-                                .wrappedValue
+                ForEach(ColorsRowOrder.motionMore, id: \.id) { key in
+                    row(for: key).modifier(GreyOut(active: greyed(key)))
+                    // Once, under the switch the four rows wait on.
+                    if key == .colours(.animationsMaster) {
+                        NeedsCaption(
+                            text: reduceMotion
+                                ? nil : Self.needsMaster(gates)
                         )
-                    )
+                    }
+                }
             }
-            .padding(.top, 8)
         }
     }
 
-    @ViewBuilder private func rows(
-        _ keys: [SettingKey]
-    ) -> some View {
-        ForEach(keys, id: \.id) { key in
-            row(for: key)
+    /// The shut drawer's reading: none while the preset is Off, whose
+    /// box above says so.
+    static func summary(_ gates: AnimationsGates) -> String? {
+        guard !gates.animationsOff else { return nil }
+        let toggles = AnimationSettings.masterToggles
+        let on = toggles.filter { gates.settings.animations[keyPath: $0] }
+        if on.isEmpty { return L("diff.value.off", "Off") }
+        if on.count == toggles.count { return L("diff.value.on", "On") }
+        return L(
+            "animations.more.summary.partial",
+            "On: %1$d of %2$d",
+            on.count,
+            toggles.count
+        )
+    }
+
+    /// "Needs Animate windows", while that switch alone leaves the
+    /// four rows under it idle.
+    static func needsMaster(_ gates: AnimationsGates) -> String? {
+        let first = SettingKey.colours(.animationsOnWindowResize)
+        guard gates.inertReason(for: first) == .masterOff else {
+            return nil
         }
+        return L("animations.needs_master", "Needs %1$@", masterLabel)
+    }
+
+    static var masterLabel: String {
+        L("behavior.animations.master", "Animate windows")
     }
 
     @ViewBuilder private func row(
@@ -154,7 +183,7 @@ struct MotionCard: View {
     /// macOS Reduce Motion's box with its one fix, which Simple's
     /// Animations card draws too (#3238).
     static var reduceMotionBox: some View {
-        WarningBox(text: reduceMotionWarning) {
+        WarningBox(text: reduceMotionWarning, accessoryBelow: true) {
             Button(openAccessibilityTitle) { openAccessibilityDisplay() }
                 .settingsActionButton()
         }

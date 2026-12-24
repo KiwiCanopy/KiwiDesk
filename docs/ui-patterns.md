@@ -1202,7 +1202,15 @@ shows picked and takes no input. Where `init.lua` owns the config,
 the preset and **Turn On** grey and the row says why. A pick writes
 at once, in every profile, and durations that match no speed show
 the preset with nothing picked over a caption saying they are
-custom. Its drawer is **Per event**.
+custom.
+
+:::unreleased
+Its drawer is **More animation settings** (#4152 ▸ Ruling 13), led by
+the **Animate windows** master, whose switches grey under it with a
+"Needs Animate windows" caption. The closed row counts what is on:
+"On", "Off" or "On: 3 of 4". Under the speed's Off every row in the
+drawer greys, but the drawer itself still opens.
+:::
 
 The Space switch is not on that card either: **Switching
 Spaces**, the card after Animations (#3218), holds **Space
@@ -1441,8 +1449,9 @@ the same card, it goes in a `DependentWell`: a sunken plate with
 `dependentWellRadius` corners. While the parent leaves them idle
 the rows grey as a whole and the plate stays, since the plate is
 what ties them to their parent. Its controls stay on the shared
-label column (▸ *Row layout & alignment*). Each site is held by
-`DependentWellWiringTests`; the worked cases are the Fill's Tint
+label column (▸ *Row layout & alignment*). A census row names its
+parent as `wellParent`, held by `SettingWellCensusTests`, and each
+site is held by `DependentWellWiringTests`; the worked cases are the Fill's Tint
 row and Long swipes' Step length. Four rules shape it:
 
 - **A well never draws a plate inside a plate.** A disclosure's

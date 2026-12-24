@@ -56,12 +56,15 @@ restated `20...80` satisfies on the day it is written.
   write that column only relative to what you inherit; never draw
   a plate inside a well or a disclosure's content, where a
   `DependentWell` draws none (`isInsideDependentWell`); name a
-  second wait in a `NeedsCaption`. A new well site joins
-  `DependentWellWiringTests`, its needle covering the well's whole
-  content and its placement, never the head alone (#4214); which
-  rows take one is `docs/ui-patterns.md`'s. A literal leading padding left in
-  Settings joins `DependentIndentScanTests`' register with what it
-  indents instead.
+  second wait in a `NeedsCaption`. A dependent row with a census key
+  declares its parent as `wellParent`, directly after it in its
+  order list, and a card drawing from that list groups through
+  `SettingWells.groups` (`SettingWellCensusTests`). A new well site
+  joins `DependentWellWiringTests`, its needle covering the well's
+  whole content and its placement, never the head alone (#4214);
+  which rows take one is `docs/ui-patterns.md`'s. A literal leading
+  padding left in Settings joins `DependentIndentScanTests`'
+  register with what it indents instead.
 - **A feature you switch on draws as a `BehaviourCard`** (#4152 ▸
   Ruling 9): its checkbox is the card's face, and its options sit
   behind the card's one options row, drawn from the drawer,

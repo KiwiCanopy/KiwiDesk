@@ -5,21 +5,19 @@ import SwiftUI
 /// the wallpaper items of the tile's own menu, built by the one
 /// `menuItem`, so its labels cannot drift from the row menu's (#845).
 extension LooksShelf {
-    func wallpaperBadge(_ look: ShelfLook) -> some View {
+    /// Nil for a look with no picture, whose menu and drop still
+    /// add one (#4152 ▸ Ruling 13).
+    func wallpaperBadge(_ look: ShelfLook) -> AnyView? {
         // The raw value, as Remove's grey reads it: a name this build
         // cannot use still holds a picture Remove can clear.
-        LookWallpaperBadge(wallpaper: look.wallpaper) {
-            ForEach(Self.wallpaperMenu, id: \.id) { key in
-                menuItem(key, look, divides: false)
-            }
-        }
-    }
-
-    /// A shipped tile's badge (#3925): its whole menu is wallpaper
-    /// items, each saving a copy.
-    func copyBadge(_ look: ShelfLook) -> some View {
-        LookWallpaperBadge(wallpaper: nil, onCopy: true) {
-            bundledMenu(look)
+        look.wallpaper.map { wallpaper in
+            AnyView(
+                LookWallpaperBadge(wallpaper: wallpaper) {
+                    ForEach(Self.wallpaperMenu, id: \.id) { key in
+                        menuItem(key, look, divides: false)
+                    }
+                }
+            )
         }
     }
 
@@ -46,18 +44,18 @@ extension LooksShelf {
         }
     }
 
-    /// Teaches the drop while no saved look holds a picture; with
-    /// none saved too, since a shipped look takes one (#3925).
-    @ViewBuilder var wallpaperHint: some View {
-        if !model.userLooks.contains(where: { $0.wallpaper != nil }) {
-            Text(
-                L(
-                    "looks.wallpaper.hint",
-                    "Drop a picture on a look to give it a wallpaper."
-                )
+    /// Teaches the drop and the menu, which a tile with no picture
+    /// shows nothing of; a shipped look takes one too (#3925).
+    var wallpaperHint: some View {
+        Text(
+            L(
+                "looks.wallpaper.hint",
+                "Drop a picture on a look to give it a wallpaper, or "
+                    + "right-click it for more."
             )
-            .font(.caption)
-            .foregroundStyle(SettingsTheme.ink3)
-        }
+        )
+        .font(.caption)
+        .foregroundStyle(SettingsTheme.ink3)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }

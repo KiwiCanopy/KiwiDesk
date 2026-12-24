@@ -1,10 +1,10 @@
 import Foundation
 import Testing
 
-/// The Looks picture inks an idle item on BOTH bars from the one
-/// `idleInk` the live bar's `KiwiShelf.idleItemColor` answers
-/// (#1938): a strip that spelled the item colour again would show
-/// the App Bar brighter than the bar the user gets.
+/// The Looks picture inks an idle item from the one `idleInk` the
+/// live bar's `KiwiShelf.idleItemColor` answers (#1938): a strip
+/// that spelled the item colour again would show the bars brighter
+/// than the user gets them.
 @Suite("Palette scene idle ink")
 struct PaletteSceneIdleInkTests {
     private static let file =
@@ -27,9 +27,9 @@ struct PaletteSceneIdleInkTests {
         return body.split(whereSeparator: \.isWhitespace).joined()
     }
 
-    @Test("both strips draw their idle items in the one idle ink")
+    @Test("the strip draws its idle items in the one idle ink")
     func idleItemsTakeTheIdleInk() throws {
-        for name in ["spaceBarStrip", "appBarStrip"] {
+        for name in ["shelfStrip"] {
             let body = try strip(name)
             #expect(body.contains("item(idleInk)"), "\(name)")
             // Every plain `item(` is the idle ink or the active

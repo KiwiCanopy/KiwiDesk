@@ -17,6 +17,16 @@ struct PaletteSceneThumbnail: View {
     /// Which roles this drawing shows (#793, `PaletteSceneRoles`).
     var scene: PaletteSceneScale = .tile
 
+    /// The panel's shelf and KiwiHub grounds; a tile draws the flat
+    /// Fill.
+    var finish = PaletteSceneFinish()
+
+    /// The tile's own ground, apart from what it stands on.
+    var ground = SettingsTheme.sunken
+
+    /// The desk plate's paint the panel draws on.
+    @Environment(\.schematicPalette) var plate
+
     /// Whether the draft draws the shelf's border (#1679): the
     /// panel rims its bar plates only then, as the live shelf does.
     /// No default, so a call site cannot drop the draft's switch.
@@ -73,38 +83,27 @@ struct PaletteSceneThumbnail: View {
     var scale: CGFloat {
         switch scene {
         case .tile: return height / Self.baseHeight
-        case .panel: return Self.panelScale
+        case .panel: return 1
         }
-    }
-
-    /// Fixed scale factor for the panel scene.
-    static let panelScale: CGFloat = 1.9
-
-    /// Computed panel scene height (`PaletteSceneRoleTests`).
-    static var panelHeight: CGFloat {
-        (10 + 20 + 7 + 30 + 7 + 22 + 7 + 10 + 20 + 16)
-            * panelScale
     }
 
     var body: some View {
-        ZStack {
-            RoundedRectangle(
-                cornerRadius: Self.plateRadius * scale
-            )
-            .fill(SettingsTheme.sunken)
-            content
-                .padding(8 * scale)
-        }
-        .frame(
-            height: scene == .panel ? Self.panelHeight : height
-        )
-        .frame(maxWidth: .infinity)
-    }
-
-    @ViewBuilder private var content: some View {
         switch scene {
-        case .tile: tileScene
-        case .panel: panelScene
+        case .tile:
+            tileScene
+                .padding(8 * scale)
+                .background(
+                    RoundedRectangle(
+                        cornerRadius: Self.plateRadius * scale
+                    )
+                    .fill(ground)
+                )
+                .frame(height: height)
+                .frame(maxWidth: .infinity)
+        case .panel:
+            panelScene
+                .frame(height: SettingsMetrics.colorsSceneHeight)
+                .frame(maxWidth: .infinity)
         }
     }
 

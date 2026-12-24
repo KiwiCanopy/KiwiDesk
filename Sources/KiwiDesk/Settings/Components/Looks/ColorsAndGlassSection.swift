@@ -1,11 +1,11 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// Looks & Animations ▸ Colors & glass (#2389, #2593): the
-/// finish always open, then every other colour by role and by
-/// surface in one drawer, shut on every visit, its groups split
-/// by hairlines so no card sits inside a card. The one area a
-/// colour renders in (`SettingsColorSurfaceTests`).
+/// Looks & Animations ▸ Colors & glass (#2389, #2593): the scene,
+/// the Fill and the glass always open, then the palettes and every
+/// other colour in a drawer each, shut on every visit (#4152 ▸ lane
+/// 4). The one area a colour renders in
+/// (`SettingsColorSurfaceTests`).
 struct ColorsAndGlassSection: View {
     @ObservedObject var model: SettingsModel
 
@@ -13,6 +13,7 @@ struct ColorsAndGlassSection: View {
         SettingsSection(SettingsCatalog.colors.colorsAndGlass) {
             VStack(alignment: .leading, spacing: 14) {
                 GlassCard(model: model)
+                PaletteShelf(model: model)
                 SettingsDisclosure(
                     SettingsCatalog.colors.colorsDrawer,
                     summary: summary
@@ -30,10 +31,10 @@ struct ColorsAndGlassSection: View {
         }
     }
 
-    /// The control a landing on the section reveals: its first
-    /// group, so a reorder of the groups moves this one line.
+    /// The control a landing on the section reveals: the card, so
+    /// its scene shows with the rows.
     nonisolated static var head: SettingsControl {
-        SettingsCatalog.colors.liquidGlassGroup
+        SettingsCatalog.colors.colorsAndGlass
     }
 
     /// Where the section is, for a sentence on another page that

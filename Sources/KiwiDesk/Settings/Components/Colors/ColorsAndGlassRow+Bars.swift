@@ -8,7 +8,9 @@ extension ColorsAndGlassRow {
         switch key {
         case .fillColor:
             HexColorField(
-                label: L("kiwishelf.color.fill", "Fill"),
+                label: L("colors.fill_color", "Fill color"),
+                // At rest among full-width rows, so on their axis.
+                labelWidth: SettingsMetrics.labelColumn,
                 clearable: true,
                 hex: shelf.fillColor
             )

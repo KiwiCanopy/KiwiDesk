@@ -227,7 +227,10 @@ struct SettingsSearchIndexTests {
                 // Glass gate (#2569 ▸ amendment), so it counts.
                 // 22: #3478's three wallpaper actions; 23: #3925's
                 // Copy with Look's Own Wallpaper.
-                .looks: 23,
+                // 15 since #4152 lane 4: the palettes' six rows and
+                // the Animate windows master sit in drawers, and the
+                // Shared look row takes its own control's key.
+                .looks: 15,
                 // 6: `(action) presets.layouts` joined anchor-less
                 // in #859 — the preset card's preview opener. This
                 // count RISING is the unusual direction the

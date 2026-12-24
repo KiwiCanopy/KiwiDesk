@@ -15,6 +15,9 @@ struct PaletteTile<Plate: View>: View {
     /// Lines the caption wraps to, reserved so a row of tiles
     /// ends level; zero draws no caption line at all.
     var captionLines = 1
+    /// A plate in a desktop's 16:10 at the tile's width, for the
+    /// Looks shelf (#4152 ▸ Ruling 13); otherwise `plateHeight`.
+    var desktopPlate = false
     /// False keeps the hover edge and drops the rise: the setup tour
     /// sits on `page` in scrollers with no room for one (#3042).
     var rises = true
@@ -38,8 +41,7 @@ struct PaletteTile<Plate: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            plate()
-                .frame(height: Self.plateHeight)
+            sizedPlate
             nameLine
             if captionLines > 0 {
                 Text(caption ?? " ")
@@ -68,6 +70,19 @@ struct PaletteTile<Plate: View>: View {
             )
         )
         .onHover { hovered = $0 }
+    }
+
+    @ViewBuilder private var sizedPlate: some View {
+        if desktopPlate {
+            Color.clear
+                .aspectRatio(
+                    HomeCardBarsTile.screenAspect,
+                    contentMode: .fit
+                )
+                .overlay { plate() }
+        } else {
+            plate().frame(height: Self.plateHeight)
+        }
     }
 
     /// The applied tile, whose click changes nothing, stays flat

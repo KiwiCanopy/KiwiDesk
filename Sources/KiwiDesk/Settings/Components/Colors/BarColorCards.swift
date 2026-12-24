@@ -17,7 +17,7 @@ struct KiwiShelfColorCard: View {
             subsection: true,
             plated: false
         ) {
-            ColorGrid {
+            VStack(alignment: .leading, spacing: 8) {
                 ColorsAndGlassRows(
                     model: model,
                     keys: ColorsRowOrder.kiwishelfColorRows

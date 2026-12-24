@@ -59,7 +59,7 @@ struct LookDesk: View {
     /// gaps, so the ground shows (#3927).
     private var inset: CGSize {
         CGSize(
-            width: plate.size.height * (plate.size == .tile ? 0.05 : 0.11),
+            width: plate.size.height * plate.size.sideRoom,
             height: plate.size.height * 0.05
         )
     }

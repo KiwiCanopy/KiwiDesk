@@ -165,7 +165,7 @@ struct SettingsCatalogTests {
         // #2655: the macOS Desktops section in for the Focus
         // card's Desktop drawer, net zero. Then #2654 to #3184, and
         // #3199-#3532, #3517, #3612-#3618, #3038, #3648, #3644, #3821, #4152.
-        #expect(allEntries.count == 256)  // 256: 2b support heading
+        #expect(allEntries.count == 261)  // 261 since #4152 lane 4
         // And the two-ground split behind that number.
         let modeTabs = allEntries.filter {
             $0.1.control.key == nil

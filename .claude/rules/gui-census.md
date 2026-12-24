@@ -121,7 +121,7 @@ surfacing and hiding, so that line would cut the enum in half.
 The rule that needs no guessing:
 
 - a declared gate is answered by the resolver
-  (`BarsGates`, `ShortcutsGates`), never
+  (`BarsGates`, `ShortcutsGates`, `AnimationsGates`), never
   re-implemented inline beside it — a renderer whose predicate
   drifts from the declaration greys the wrong row, or hides one
   entirely, and the tier case is invisible by construction

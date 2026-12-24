@@ -20,9 +20,7 @@ struct PlateGroundWiringTests {
         "BarsPanelPreview.swift":
             ".deskPlate(settings,in:RoundedRectangle("
             + "cornerRadius:SettingsTheme.panelPlateRadius))",
-        "PaletteScenePanel.swift":
-            ".deskPlate(settings,in:RoundedRectangle("
-            + "cornerRadius:SettingsTheme.panelPlateRadius))",
+        "ColorsScene.swift": ".deskPlate(settings,in:plate)",
         "KeyboardPreviewPanel.swift": ".platePaint(model.config.settings)",
         "KeyboardBoard.swift": ".fill((palette??.unresolved).base)",
         "GesturesPart.swift": ".platePaint(settings)",
