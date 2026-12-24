@@ -1,9 +1,8 @@
 import KiwiDeskCore
 
-/// The Shortcuts page's gesture editors read and write the selected
-/// layer's map (#3535): the one `nav.shortcutsLayer` the key parts
-/// read, so a layer pick above the switcher retargets Mouse &
-/// Trackpad too.
+/// The Mouse & Trackpad page's gesture editors read and write the
+/// selected layer's map (#3535): the one `nav.shortcutsLayer`
+/// Shortcuts reads too, so a pick on either page retargets both.
 extension SettingsModel {
     /// The selected layer's sparse map in the draft.
     var gestureLayerMap: GestureMap {

@@ -56,7 +56,7 @@ struct ShortcutsSection: View {
         let expander = self.expander
         ScrollViewReader { proxy in
             VStack(spacing: 0) {
-                layerStrip
+                ShortcutsLayerStrip(model: model)
                 segmentControl(proxy)
                 if segment == .builtIn {
                     jumpBar(proxy, expander: expander)
@@ -80,14 +80,8 @@ struct ShortcutsSection: View {
                 scrollToEnd(proxy)
             }
         }
+        .editsPickedLayer(of: model, with: coordinator)
         .onAppear {
-            ensureSelection()
-            // Another tool may have changed the Hyper remap; heal
-            // before any recorder here starts (#3550).
-            model.core.recheckHyperKey()
-            // Suspend hotkeys while capturing to avoid trigger during edit
-            // (#213).
-            coordinator.holdHotkeys(of: model)
             coordinator.segmentHolding = { [model] anchor in
                 model.shortcutsSegment(holding: anchor)
             }
@@ -105,18 +99,6 @@ struct ShortcutsSection: View {
             takeWholePageRequest()
         }
         .onDisappear { model.shortcutsPage.built = [] }
-        .onChange(of: model.config.layers.map(\.name)) {
-            _,
-            _ in
-            ensureSelection()
-        }
-        .onChange(of: model.target) { _, _ in
-            ensureSelection()
-            coordinator.invalidate()
-        }
-        .onChange(of: selected) { _, _ in
-            coordinator.invalidate()
-        }
     }
 
     /// The page's bottom edge, padding included.
@@ -265,11 +247,6 @@ struct ShortcutsSection: View {
         // the 2026-08-04 ruling that the layers card leads).
         case .modifierKeys:
             ModifierKeysCard(model: model)
-        case .gestures:
-            GesturesPart(
-                model: model,
-                expander: expander
-            )
         case .layers:
             LayersCard(
                 model: model,

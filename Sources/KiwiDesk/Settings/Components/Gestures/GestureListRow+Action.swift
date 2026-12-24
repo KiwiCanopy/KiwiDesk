@@ -9,7 +9,7 @@ import SwiftUI
 extension GestureListRow {
     var actionMenu: some View {
         SequenceActionMenu(
-            face: face,
+            face: faces.row(entry.id),
             catalog: catalog,
             spokenLabel: L(
                 "shortcuts.gestures.action_name",
@@ -18,6 +18,7 @@ extension GestureListRow {
             ),
             pins: pins,
             showsCatalogue: offersCatalogue,
+            plainInk: SettingsTheme.ink,
             onPick: { bind(GestureListEdits.action(picking: $0)) },
             onApp: appDoor,
             onShortcut: shortcutDoor,
@@ -54,36 +55,8 @@ extension GestureListRow {
         key.input.directions.isEmpty && !key.input.isDrag
     }
 
-    var actionTitle: String {
-        switch action {
-        case nil: GestureListWords.chooseAction
-        case .family(let family): GestureListWords.family(family)
-        case .split(let split): GestureListWords.face(split, on: key.input)
-        case .grab(let grab): GestureListWords.grab(grab)
-        case .run(let run):
-            AppleShortcutAction.name(from: run.lua)
-                ?? catalog.command(running: run.lua)?.resolvedLabel
-                ?? GestureListWords.value(action, on: key.input)
-        }
-    }
-
-    /// The trigger's face: a command reads the catalogue; a family,
-    /// a split, a grab or nothing yet reads its own words.
-    var face: SequencePickFace {
-        if case .run(let run) = action {
-            return SequencePickFace(
-                id: entry.id,
-                kind: run.kind,
-                lua: run.lua,
-                desc: run.meta.desc
-            )
-        }
-        return SequencePickFace(
-            id: entry.id,
-            kind: .navigation,
-            lua: "",
-            title: actionTitle
-        )
+    var faces: GestureActionFaces {
+        GestureActionFaces(key: key, action: action, catalog: catalog)
     }
 
     var pins: [SequencePickPin] {
@@ -127,7 +100,7 @@ extension GestureListRow {
 /// symbol or custom glyph.
 struct GestureIcon: View {
     let input: GestureInput
-    static let width: CGFloat = 26
+    nonisolated static let width: CGFloat = 26
 
     var body: some View {
         // A tap's and a swipe's dots count its fingers (#3281).

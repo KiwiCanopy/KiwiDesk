@@ -113,7 +113,7 @@ struct CrossReferenceRowSlotTests {
         "WindowMarksColorCard.swift:ColorsAndGlassHelp.unfocusedReference",
         "WindowMarksColorCard.swift:ColorsAndGlassHelp.dimmedReference",
         // Siblings assert these; ShelfBorderColorGateTests the border.
-        "GesturesShelfEntries.swift:prose",  // GesturesPartTests
+        "GesturesShelfEntries.swift:prose",  // MouseTrackpadPageTests
         "MacHabitRow.swift:prose",  // MacChecklistCrossReferenceTests
         "AppRulesSection+Lists.swift:Self.noSpacesProse",  // AppRulePinTests
         "BarColorCards.swift:ColorsAndGlassHelp.shelfBorderReference",

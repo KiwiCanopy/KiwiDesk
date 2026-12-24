@@ -110,21 +110,39 @@ struct HomeCardContentTests {
         #expect(!off.contains("3 pt"))
     }
 
-    /// The tile names the page's three parts (#3184), in segment
+    /// The tile names the page's two parts (#3184), in segment
     /// order; its conflicts are the shout's.
-    @Test("the shortcuts subtitle names the three parts")
+    @Test("the shortcuts subtitle names the two parts")
     func shortcutsAnswer() {
         pinEnglish()
         let line = HomeCardContent.subtitle(
             for: .shortcuts,
             model: model()
         )
-        #expect(line == "Built-in · Personal · Mouse & Trackpad")
+        #expect(line == "Built-in · Personal")
         #expect(
             line
                 == ShortcutsSegment.allCases.map(\.title)
                 .joined(separator: " · ")
         )
+    }
+
+    @Test("the Mouse & Trackpad subtitle counts each device's gestures")
+    func mouseTrackpadAnswer() {
+        pinEnglish()
+        let model = model()
+        func line() -> String {
+            HomeCardContent.subtitle(for: .mouseTrackpad, model: model)
+        }
+        model.config.layers.append(KeyLayer(name: "Coding"))
+        model.nav.shortcutsLayer = "Coding"
+        #expect(line() == "Mouse: 0 · Trackpad: 0")
+        model.gestureLayerMap = GestureMap([
+            GestureKey(.wheel, [.control]): .bound(.family(.space)),
+            GestureKey(.swipe3, [.control]): .bound(.family(.space)),
+            GestureKey(.swipe4, [.control]): .bound(.family(.layout)),
+        ])
+        #expect(line() == "Mouse: 1 · Trackpad: 2")
     }
 
     @Test("the conflict shout appears only with conflicts")

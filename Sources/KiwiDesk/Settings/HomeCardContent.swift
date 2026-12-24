@@ -83,11 +83,13 @@ enum HomeCardContent {
                 displayCount: model.displays.count,
                 pinCount: model.config.spacePins.count
             )
-        // Names the page's three parts (#3184); its conflicts are
+        // Names the page's two parts (#3184); its conflicts are
         // the shout's.
         case .shortcuts:
             return ShortcutsSegment.allCases.map(\.title)
                 .joined(separator: " · ")
+        case .mouseTrackpad:
+            return mouseTrackpadSubtitle(model)
         case .profiles:
             let summaries = model.profiles.summaries
             guard !summaries.isEmpty else {
@@ -246,5 +248,24 @@ extension HomeCardContent {
                 "On · Dim %1$@, blur off",
                 dim
             )
+    }
+}
+
+extension HomeCardContent {
+    /// How many gestures each device binds on the selected layer.
+    static func mouseTrackpadSubtitle(_ model: SettingsModel) -> String {
+        func count(_ device: GestureInput.Device) -> Int {
+            GestureListEdits.rows(
+                in: model.gestureLayerMap,
+                on: device,
+                scope: model.gestureScope
+            ).count
+        }
+        return L(
+            "home.card.mouse_trackpad.subtitle",
+            "Mouse: %1$d · Trackpad: %2$d",
+            count(.mouse),
+            count(.trackpad)
+        )
     }
 }

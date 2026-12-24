@@ -1,7 +1,7 @@
 import KiwiDeskCore
 
-/// Catalog declarations for the Shortcuts destination and its
-/// three parts (#3184).
+/// Catalog declarations for the Shortcuts destination and its two
+/// parts (#3184).
 
 struct ShortcutsControls: Sendable {
     /// Layer definition and switching: a collapsible card on
@@ -155,23 +155,6 @@ struct ShortcutsControls: Sendable {
         "shortcuts.advanced.title",
         "Lua bindings"
     )
-    /// The Mouse & Trackpad part (#3184) with its settings, then its
-    /// groups. A drawer no disclosure draws: a hit on a setting
-    /// "opens" it by picking the part (`ShortcutsSegmentTests` ▸
-    /// `hitPicksThePart`).
-    let gestures = SettingsDrawer(
-        "shortcuts.gestures.title",
-        "Mouse & Trackpad",
-        children: GesturesControls()
-    )
-    let gesturesOnWindows = SettingsControl(
-        "shortcuts.gestures.group.windows",
-        "On your windows"
-    )
-    let gesturesOnShelf = SettingsControl(
-        "shortcuts.gestures.group.shelf",
-        "On the KiwiShelf"
-    )
 }
 
 /// Shortcuts ▸ Layers rows drawn under a selected layer, keyed on
@@ -201,43 +184,5 @@ struct ModifierKeysControls: Sendable {
     let modifierSides = SettingsControl(
         "shortcuts.modifier_sides",
         "Tell left and right modifiers apart"
-    )
-}
-
-/// Shortcuts ▸ Mouse & trackpad rows, keyed on their census label
-/// keys (moved from Behavior ▸ Mouse with #1726).
-struct GesturesControls: Sendable {
-    let longSwipes = SettingsControl(
-        "shortcuts.gestures.scroll.long_swipes",
-        "Long two-finger swipes move focus further"
-    )
-    /// Long swipes' Step length slider (#3505).
-    let stepLength = SettingsControl(
-        "shortcuts.gestures.scroll.step_length",
-        "Step length"
-    )
-    let naturalTrackpad = SettingsControl(
-        "shortcuts.gestures.scroll.trackpad",
-        "Trackpad"
-    )
-    let naturalMouse = SettingsControl(
-        "shortcuts.gestures.scroll.mouse",
-        "Mouse"
-    )
-    let gestureBindings = SettingsControl(
-        "shortcuts.gestures.rows",
-        "Gestures"
-    )
-    let hoverFocus = SettingsControl(
-        "behavior.mouse.hover_focus",
-        "Focus follows the pointer"
-    )
-    let hoverFocusDelay = SettingsControl(
-        "behavior.mouse.hover_focus_delay",
-        "Hover delay"
-    )
-    let followsFocus = SettingsControl(
-        "behavior.mouse.follows_focus",
-        "Pointer follows focus"
     )
 }

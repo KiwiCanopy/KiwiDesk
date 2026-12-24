@@ -204,6 +204,11 @@ extension SettingsButtonStyleConventionTests {
                 "The layout Menu taking plain style, so its face "
                     + "is the card's picture and layout name"
             ),
+            "GestureListRow+Gesture.swift": (
+                1, ".buttonStyle(.plain)",
+                "A gesture row's Menu taking plain style, so its face "
+                    + "is the row's symbol, word and chevrons (#4152)"
+            ),
             // The profile chip's menu draws its label whole
             // through the button menu style (owner, 2026-10-17).
             "ProfileHeader.swift": (

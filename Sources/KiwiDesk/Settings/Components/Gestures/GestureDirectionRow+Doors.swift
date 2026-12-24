@@ -25,10 +25,11 @@ extension GestureDirectionRow {
     /// ink (#3199 ▸ Ruling); the picker it opens keeps its own.
     private var actionMenu: some View {
         SequenceActionMenu(
-            face: face,
+            face: faces.direction(direction, id),
             catalog: catalog,
             spokenLabel: spokenLabel,
             pins: [],
+            plainInk: inherited ? SettingsTheme.ink2 : SettingsTheme.ink,
             onPick: { command in
                 guard
                     case .run(let arm) = GestureListEdits.action(
@@ -42,9 +43,6 @@ extension GestureDirectionRow {
             onLua: startLua,
             onEditLua: { editingLua = LuaEditRequest(id: id) },
             request: $picking
-        )
-        .foregroundStyle(
-            inherited ? SettingsTheme.ink2 : SettingsTheme.ink
         )
     }
 

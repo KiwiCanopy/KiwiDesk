@@ -25,6 +25,7 @@ struct ShortcutSettingRow<Reach: View, Control: View>: View {
     var columns: Columns = .shortcuts
     @Environment(\.keybindingReservesTrashSlot)
     private var reservesTrashSlot
+    @Environment(\.gestureColumns) private var gestureColumns
 
     init(
         title: String,
@@ -84,7 +85,10 @@ struct ShortcutSettingRow<Reach: View, Control: View>: View {
     /// `GestureListRow`'s columns, spelled from its constants.
     private var gesturesRow: some View {
         HStack(spacing: GestureListRow.rowGap) {
-            HStack(spacing: GestureListRow.columnGap) {
+            HStack(
+                alignment: checkbox == nil ? .center : .firstTextBaseline,
+                spacing: GestureListRow.columnGap
+            ) {
                 Color.clear.frame(
                     width: GestureListRow.disclosureWidth,
                     height: 1
@@ -95,8 +99,13 @@ struct ShortcutSettingRow<Reach: View, Control: View>: View {
                 titled
             }
             Spacer(minLength: GestureListRow.rowGap)
-            reach
-            GestureChordRecorder.footprint.overlay { control }
+            GestureReachColumn { reach }
+            // A checkbox's title takes the empty footprint where no
+            // reach column has to line up past it.
+            if checkbox == nil || gestureColumns.reach > 0 {
+                GestureChordRecorder.footprint
+                    .overlay(alignment: .leading) { control }
+            }
             AppRuleDeleteButton.slot
         }
     }

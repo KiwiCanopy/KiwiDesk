@@ -4,9 +4,10 @@ import SwiftUI
 /// A feature you switch on, as a card (#4152 ▸ Ruling 9): a
 /// checkbox whose label is a symbol, the card's title and a line
 /// on what the feature does, then its options behind a labelled
-/// row the card draws. The adopter greys the options while the
-/// feature is off; the row itself stays live (#527), its `?`
-/// saying why and its shut summary saying the values wait.
+/// row the card draws, or no row where it has none. The adopter
+/// greys the options while the feature is off; the row itself stays
+/// live (#527), its `?` saying why and its shut summary saying the
+/// values wait.
 ///
 /// The title labels the checkbox, and the summary is its hint;
 /// the checkbox speaks its own on or off. `help` sits right after
@@ -30,7 +31,7 @@ struct BehaviourCard<Accessory: View, Children, Options: View>: View {
     private let summary: String
     @Binding private var isOn: Bool
     private let help: String?
-    private let row: OptionsRow
+    private let row: OptionsRow?
     @ViewBuilder private let accessory: () -> Accessory
     @ViewBuilder private let options: () -> Options
 
@@ -40,7 +41,7 @@ struct BehaviourCard<Accessory: View, Children, Options: View>: View {
         summary: String,
         isOn: Binding<Bool>,
         help: String? = nil,
-        row: OptionsRow,
+        row: OptionsRow?,
         @ViewBuilder accessory: @escaping () -> Accessory,
         @ViewBuilder options: @escaping () -> Options
     ) {
@@ -57,24 +58,7 @@ struct BehaviourCard<Accessory: View, Children, Options: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             face
-            SettingsDisclosure(
-                row.drawer,
-                chrome: .behaviour,
-                isExpanded: row.isExpanded,
-                summary: Self.rowSummary(
-                    row.summary,
-                    isOn: isOn || row.holdsNothing
-                )
-            ) {
-                options()
-            } accessory: {
-                if let rowHelp {
-                    HelpButton(
-                        explanation: rowHelp,
-                        subject: row.drawer.control.text
-                    )
-                }
-            }
+            if let row { optionsRow(row) }
         }
         .padding(SettingsMetrics.sectionPlateInset)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -82,6 +66,30 @@ struct BehaviourCard<Accessory: View, Children, Options: View>: View {
         .hoistsNestedRevealAnchors()
         .searchAnchorCard(control)
         .reportsSectionFrame(control)
+    }
+
+    private func optionsRow(_ row: OptionsRow) -> some View {
+        SettingsDisclosure(
+            row.drawer,
+            chrome: .behaviour,
+            isExpanded: row.isExpanded,
+            summary: Self.rowSummary(
+                row.summary,
+                isOn: isOn || row.holdsNothing
+            )
+        ) {
+            options()
+        } accessory: {
+            if let rowHelp = Self.rowHelp(
+                help: row.help,
+                offReason: row.offReason
+            ) {
+                HelpButton(
+                    explanation: rowHelp,
+                    subject: row.drawer.control.text
+                )
+            }
+        }
     }
 
     /// While off, the shut row's values are not in effect, and it
@@ -94,10 +102,6 @@ struct BehaviourCard<Accessory: View, Children, Options: View>: View {
     }
 
     /// The row's `?`: its own help, then why the options are grey.
-    private var rowHelp: String? {
-        Self.rowHelp(help: row.help, offReason: row.offReason)
-    }
-
     /// The adopter's reason is shown exactly as handed: the card
     /// adds no gate of its own, so the grey decides it alone.
     static func rowHelp(help: String?, offReason: String?) -> String? {
@@ -187,6 +191,32 @@ extension BehaviourCard where Accessory == EmptyView {
             row: row,
             accessory: { EmptyView() },
             options: options
+        )
+    }
+}
+
+extension BehaviourCard
+where
+    Accessory == EmptyView, Children == SettingsNoChildren,
+    Options == EmptyView
+{
+    /// A feature with no options draws its face alone.
+    @MainActor init(
+        _ control: SettingsControl,
+        symbol: String,
+        summary: String,
+        isOn: Binding<Bool>,
+        help: String? = nil
+    ) {
+        self.init(
+            control,
+            symbol: symbol,
+            summary: summary,
+            isOn: isOn,
+            help: help,
+            row: nil,
+            accessory: { EmptyView() },
+            options: { EmptyView() }
         )
     }
 }

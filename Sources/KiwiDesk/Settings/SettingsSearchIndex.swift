@@ -187,35 +187,45 @@ enum SettingsSearchIndex {
         reach: DesktopCapability,
         claimed: Set<String>
     ) -> [SettingsSearchIndexRow] {
-        entries.filter { !claimed.contains($0.control.id) }
-            .filter { offers($0.control.id, reach: reach) }
-            .map { entry in
-                var path = [destination.title]
-                if let surface =
-                    entry.control.surface.displayName,
-                    surface != entry.control.text
-                {
-                    path.append(surface)
-                }
-                if let parent = entry.parent {
-                    path.append(parent.text)
-                }
-                return SettingsSearchIndexRow(
-                    key: nil,
-                    label: entry.control.text,
-                    synonyms: SettingsSearchSynonyms.catalogTerms(
-                        for: entry.control.id
-                    ),
-                    destination: destination,
-                    anchor: SettingsAnchor(
-                        destination: destination,
-                        surface: entry.control.surface,
-                        anchor: entry.control.id
-                    ),
-                    path: path,
-                    tier: .atRest
-                )
+        // An options row named for its one setting is that setting
+        // (#4152 ▸ lane 5a): the child's hit opens it, so its own would
+        // read as the same result twice.
+        let echoed = Set(
+            entries.filter { $0.parent?.text == $0.control.text }
+                .compactMap { $0.parent?.id }
+        )
+        return entries.filter {
+            !claimed.contains($0.control.id)
+                && !echoed.contains($0.control.id)
+        }
+        .filter { offers($0.control.id, reach: reach) }
+        .map { entry in
+            var path = [destination.title]
+            if let surface =
+                entry.control.surface.displayName,
+                surface != entry.control.text
+            {
+                path.append(surface)
             }
+            if let parent = entry.parent {
+                path.append(parent.text)
+            }
+            return SettingsSearchIndexRow(
+                key: nil,
+                label: entry.control.text,
+                synonyms: SettingsSearchSynonyms.catalogTerms(
+                    for: entry.control.id
+                ),
+                destination: destination,
+                anchor: SettingsAnchor(
+                    destination: destination,
+                    surface: entry.control.surface,
+                    anchor: entry.control.id
+                ),
+                path: path,
+                tier: .atRest
+            )
+        }
     }
 
     private static func row(

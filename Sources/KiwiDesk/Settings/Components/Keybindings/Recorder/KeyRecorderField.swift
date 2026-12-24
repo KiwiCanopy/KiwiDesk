@@ -114,15 +114,6 @@ struct KeyRecorderField: View {
         }
     }
 
-    /// Fixed-width slot reserving space across icon states (#264).
-    func iconSlot<Content: View>(
-        @ViewBuilder _ content: () -> Content
-    ) -> some View {
-        Color.clear
-            .frame(width: Self.iconSlotWidth)
-            .overlay { content() }
-    }
-
     private var clearButton: some View {
         iconSlot {
             if !combo.isEmpty && !recording {
@@ -147,17 +138,22 @@ struct KeyRecorderField: View {
     /// The record button's well, its width included; the footprint
     /// draws it hidden, so a setting row lines up (#3160). The tint
     /// and chrome a caller adds paint and leave the width alone.
+    /// `width` fixes the whole well, its label cut at the tail.
     static func recordWell(
         _ label: String,
+        width: CGFloat? = nil,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
             Text(verbatim: label)
-                .frame(minWidth: labelMinWidth)
+                .lineLimit(width == nil ? nil : 1)
+                .frame(minWidth: width == nil ? labelMinWidth : 0)
+                .frame(maxWidth: width == nil ? nil : .infinity)
                 .monospaced()
         }
         .buttonStyle(.bordered)
         .controlSize(.regular)
+        .frame(width: width)
     }
 
     private var recordButton: some View {

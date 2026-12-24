@@ -5,6 +5,7 @@ enum SettingsArea: CaseIterable, Hashable {
     case gapsAndBorders
     case layoutDefaults
     case shortcuts
+    case mouseTrackpad
     case coloursAndMotion
     case bars
     case spacesAndLayouts

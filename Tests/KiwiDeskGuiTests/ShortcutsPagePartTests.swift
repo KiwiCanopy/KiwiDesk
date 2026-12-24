@@ -100,22 +100,6 @@ struct ShortcutsPagePartTests {
         }
     }
 
-    /// A hit on a Mouse & Trackpad entry lands in the gestures part,
-    /// never on a whole-page rebuild.
-    @Test("every gesture entry is in the gestures part")
-    func gestureEntriesHaveTheirPart() {
-        let expander = Self.expander()
-        for item in GestureItem.allCases {
-            #expect(
-                ShortcutsPagePart.owner(
-                    of: item.anchor,
-                    expander: expander,
-                    bindings: []
-                ) == .gestures
-            )
-        }
-    }
-
     /// The recorder names an app or Lua row by its binding's id and
     /// an app's pocket key by its Lua; each finds its own part rather
     /// than the page.

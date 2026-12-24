@@ -2,7 +2,7 @@ import KiwiDeskCore
 import SwiftUI
 
 /// An open row's directions (#3199 ▸ Ruling): a hairline rail
-/// in the disclosure's slot, then one sub-row per direction on the
+/// in the card's leading padding, then one sub-row per direction on the
 /// row's own columns — the arrow under the icon, the name under the
 /// gesture pop-up, the action under the row's, the row's keys
 /// echoed under its recorder. While the row binds
@@ -49,32 +49,31 @@ struct GestureDirectionRows: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: GestureListRow.columnGap) {
-            SettingsTheme.hairlineSubtle
-                .frame(width: 1)
-                .frame(maxHeight: .infinity)
-                .frame(width: GestureListRow.disclosureWidth)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 6) {
-                if GestureListEdits.splitsByAxis(key.input) {
-                    ForEach(GestureAxis.allCases, id: \.self) { axis in
-                        GestureAxisRow(
-                            model: model,
-                            key: key,
-                            axis: axis,
-                            catalog: catalog,
-                            open: openBinding(axis)
-                        )
-                        if openAxes.contains(axis) {
-                            directionRows(axis.directions)
-                        }
+        VStack(alignment: .leading, spacing: 6) {
+            if GestureListEdits.splitsByAxis(key.input) {
+                ForEach(GestureAxis.allCases, id: \.self) { axis in
+                    GestureAxisRow(
+                        model: model,
+                        key: key,
+                        axis: axis,
+                        catalog: catalog,
+                        open: openBinding(axis)
+                    )
+                    if openAxes.contains(axis) {
+                        directionRows(axis.directions)
                     }
-                } else {
-                    directionRows(key.input.directions)
                 }
+            } else {
+                directionRows(key.input.directions)
             }
         }
-        .fixedSize(horizontal: false, vertical: true)
+        // In the card's padding, clear of an axis's own disclosure.
+        .overlay(alignment: .leading) {
+            SettingsTheme.hairlineSubtle
+                .frame(width: 1)
+                .offset(x: -4)
+                .accessibilityHidden(true)
+        }
         .onAppear { openAxes.formUnion(splitAxes()) }
     }
 
@@ -115,25 +114,19 @@ struct GestureDirectionRow: View {
         )
     }
 
-    /// Two lines, as the gesture row (#4152 ▸ 2b): the direction,
-    /// then its action under the name.
     var body: some View {
-        VStack(alignment: .leading, spacing: GestureListRow.lineGap) {
-            HStack(spacing: GestureListRow.columnGap) {
+        GestureRowLine {
+            EmptyView()
+        } lead: {
+            GestureArrowLead(name: GestureListWords.direction(direction)) {
                 GlyphImage(GestureListWords.direction(symbol: direction))
-                    .foregroundStyle(SettingsTheme.ink2)
-                    .frame(width: GestureIcon.width)
-                    .accessibilityHidden(true)
-                Text(GestureListWords.direction(direction))
-                Spacer(minLength: 0)
-                heldKeys
-                AppRuleDeleteButton.slot
             }
+        } action: {
             actionContainer
-                .padding(
-                    .leading,
-                    GestureIcon.width + GestureListRow.columnGap
-                )
+        } trailing: {
+            GestureReachColumn { EmptyView() }
+            heldKeys
+            AppRuleDeleteButton.slot
         }
     }
 
@@ -142,11 +135,12 @@ struct GestureDirectionRow: View {
     /// read as an empty or dimmed recorder; the action's spoken
     /// label carries it. A keyless row echoes nothing.
     private var heldKeys: some View {
-        KeyRecorderField.footprint.overlay {
+        GestureChordRecorder.footprint.overlay(alignment: .leading) {
             if !key.chord.isEmpty {
                 Text(verbatim: ScrollChordGlyphs.text(key.chord))
                     .monospaced()
                     .foregroundStyle(SettingsTheme.ink2)
+                    .frame(width: GestureChordRecorder.wellWidth)
                     .accessibilityHidden(true)
             }
         }
@@ -182,42 +176,8 @@ struct GestureDirectionRow: View {
         return GestureListEdits.family(of: action, on: axis) != nil
     }
 
-    /// The arm's step; a family's reads its catalogue name, else
-    /// the arm's own words.
-    var face: SequencePickFace {
-        let arm = GestureListEdits.arms(of: action, on: key.input)?[
-            direction
-        ]
-        guard let arm else {
-            return SequencePickFace(
-                id: id,
-                kind: .navigation,
-                lua: "",
-                title: GestureListWords.chooseAction
-            )
-        }
-        var title: String?
-        if let family = familyOfArm,
-            catalog.command(running: arm.lua) == nil
-        {
-            title = GestureListWords.arm(family, toward: direction)
-        }
-        return SequencePickFace(
-            id: id,
-            kind: arm.kind,
-            lua: arm.lua,
-            desc: arm.meta.desc,
-            title: title
-        )
-    }
-
-    /// The family this direction steps by: the row's, or its
-    /// axis's on a swipe (#1873).
-    private var familyOfArm: GestureFamily? {
-        if case .family(let family) = action { return family }
-        return GestureAxis(of: direction).flatMap {
-            GestureListEdits.family(of: action, on: $0)
-        }
+    var faces: GestureActionFaces {
+        GestureActionFaces(key: key, action: action, catalog: catalog)
     }
 
     /// Edits this direction's arm alone (`GestureListEdits.arm`).

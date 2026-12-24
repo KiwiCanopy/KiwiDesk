@@ -236,7 +236,8 @@ struct DefaultShortcutsRow: View {
         case .matchesDefaults?, .otherLayerPicked?, .onlyDefaultLayer?,
             .trackUnused?,
             .appWideLuaOwned?, .storedProfilePage?, .noBarShows?,
-            .focusBorderOff?, .noPanSwipe?, .longSwipesOff?:
+            .focusBorderOff?, .noPanSwipe?, .longSwipesOff?,
+            .hoverFocusOff?:
             return L(
                 "shortcuts.restore_defaults.at_defaults",
                 "Every default shortcut is in place."
