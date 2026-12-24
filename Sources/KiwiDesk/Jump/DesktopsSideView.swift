@@ -15,6 +15,8 @@ struct DesktopsSideView: View {
     let onWindow: (WindowID, DesktopsPlace, Int, NSEvent.ModifierFlags) -> Void
     let onMore: (DesktopsPlace, Bool) -> Void
     let onDrop: ([WindowID], DesktopsPlace) -> Void
+    /// A lineup on the strip was clicked (#4229).
+    let onLineup: (String) -> Void
     /// The panel's VoiceOver action for ⌘,.
     let onSettings: () -> Void
     /// The pointer's lift over a line or an icon (#3209).
@@ -23,13 +25,21 @@ struct DesktopsSideView: View {
     private var geometry: DesktopsGeometry { state.geometry }
 
     var body: some View {
-        columns
-            .frame(height: geometry.height)
-            .desktopTitleHints()
-            .accessibilityAction(
-                named: Text(DesktopsText.editInSettings),
-                onSettings
-            )
+        VStack(spacing: 0) {
+            if geometry.strip > 0 {
+                LineupStripView(
+                    state: state,
+                    pointer: pointer,
+                    onShow: onLineup
+                )
+            }
+            columns.frame(height: geometry.columnsHeight)
+        }
+        .desktopTitleHints()
+        .accessibilityAction(
+            named: Text(DesktopsText.editInSettings),
+            onSettings
+        )
     }
 
     private var columns: some View {
@@ -43,7 +53,7 @@ struct DesktopsSideView: View {
                     if screen > 0 {
                         PanelDivider(
                             axis: .vertical,
-                            length: geometry.height
+                            length: geometry.columnsHeight
                                 - 2 * DesktopsGeometry.sidePadding
                         )
                     }
@@ -88,12 +98,14 @@ struct DesktopsSideView: View {
         )
     }
 
-    /// The selected line's scroll id, where it is in this column.
+    /// The scroll id kept in view: the selected line, else the first
+    /// one the selected lineup outlines in this column.
     private func selected(in screen: Int) -> DesktopsScrollID? {
-        guard let place = state.place, place.screen == screen else {
-            return nil
+        guard let place = state.place else {
+            return state.columnOrder(screen: screen)
+                .first(where: state.outlines).map { .line($0) }
         }
-        return .line(place)
+        return place.screen == screen ? .line(place) : nil
     }
 
     /// A column's scroll ids top to bottom.

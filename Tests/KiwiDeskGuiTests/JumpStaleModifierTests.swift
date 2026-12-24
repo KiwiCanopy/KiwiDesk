@@ -188,7 +188,7 @@ struct JumpStaleModifierTests {
         )
         panel.back = { chord }
         var latched: [NSEvent.ModifierFlags] = []
-        panel.onBackChord = { latched.append($0) }
+        panel.onStepChord = { latched.append($0) }
         let back = keyDown(48, "\t", [.shift, .option])
         #expect(panel.key(for: back) == .side(-1))
         #expect(latched == [[.shift, .option]])
@@ -228,7 +228,7 @@ struct JumpStaleModifierTests {
         panel.scope = { .desktops }
         panel.back = { KeyCombo(keyCode: 48, modifiers: [.shift, .option]) }
         var latched = 0
-        panel.onBackChord = { _ in latched += 1 }
+        panel.onStepChord = { _ in latched += 1 }
         _ = panel.key(for: keyDown(48, "\t", [.shift, .option]))
         #expect(latched == 0)
         panel.scope = { .windows }
@@ -270,7 +270,7 @@ struct JumpStaleModifierTests {
         )
         #expect(
             controller.contains(
-                "panel.onBackChord={[weakmodel]inmodel?.latchOpener($0)}"
+                "panel.onStepChord={[weakmodel]inmodel?.latchOpener($0)}"
             )
         )
         let strip = try squash("JumpPanelController+Strip.swift")

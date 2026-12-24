@@ -12,18 +12,23 @@ extension JumpFooter {
     /// reads it: the latched set where that read picks or is Esc, else the
     /// keys held now.
     func press(_ key: UInt16) -> JumpKey? {
-        let latched = JumpKey.of(
-            keyCode: key,
-            modifiers: modifiers,
-            scope: scope,
-            naming: naming
-        )
+        let lineup = read(key, modifiers.union(now.intersection(.command)))
+        if lineup?.readsHeldCommand(on: scope) == true { return lineup }
+        let latched = read(key, modifiers)
         if latched?.picks == true || latched == .escape { return latched }
-        return JumpKey.of(
+        return read(key, now)
+    }
+
+    private func read(
+        _ key: UInt16,
+        _ held: NSEvent.ModifierFlags
+    ) -> JumpKey? {
+        JumpKey.of(
             keyCode: key,
-            modifiers: now,
+            modifiers: held,
             scope: scope,
-            naming: naming
+            naming: naming,
+            lineups: stepsLineups
         )
     }
 

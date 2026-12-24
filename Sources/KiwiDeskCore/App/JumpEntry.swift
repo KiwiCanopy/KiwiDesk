@@ -111,9 +111,9 @@ public struct JumpSnapshot: Sendable, Equatable {
     public let entries: [JumpEntry]
     public let here: SpaceID?
     public let hereIcon: SpaceGlyph?
-    /// Whether Swap here trades with a window in `here`; where that
-    /// Space has no focus it trades with the global one (#2885), and
-    /// no row draws a route to `here`.
+    /// Whether your window for a Swap here is in `here`; where that
+    /// Space has no focus it is the global one (#2885), and no row
+    /// draws a route to `here`.
     public let swapsInHere: Bool
     /// The app strip's apps, most recently used first (#3135).
     public let apps: [JumpApp]
@@ -122,8 +122,9 @@ public struct JumpSnapshot: Sendable, Equatable {
     /// where none was ever focused.
     public let lastUsed: JumpEntry.Target?
     /// The window you are in — the one the list leaves out, where
-    /// it is also the one Swap here trades with — which the panel
+    /// it is also your window for a Swap here — which the panel
     /// draws greyed as the current window (#3168); nil otherwise.
+    /// Named on a hidden Desktop too, where no swap runs (#4262).
     public let yours: JumpEntry?
     /// Every running regular app with a bundle id, KiwiDesk left
     /// out (#3704); empty for a fixture that names none.

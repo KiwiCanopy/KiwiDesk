@@ -90,6 +90,18 @@ extension JumpModel {
         }
     }
 
+    /// A click on a lineup shows it, as ↩ does (#4229); one that
+    /// cannot show, or any while windows ride along, takes none.
+    func clickLineup(_ name: String) {
+        guard scope == .desktops, var state = desktops?.state else { return }
+        endDesktopsRefusal()
+        restPointerForClick()
+        state.select(lineup: name)
+        guard state.strip?.lineup == name else { return }
+        desktops?.state = state
+        answer(.act(.showLineup(name)))
+    }
+
     /// A "+n" count: opens the Space on the next window hidden on
     /// that side, one more per click (#1229 ▸ Mouse).
     func clickMore(_ place: DesktopsPlace, forward: Bool) {
@@ -181,12 +193,14 @@ extension JumpModel {
     /// shown refusal stay as they are. Under a carry the read waits
     /// for its end.
     func refreshDesktops() {
-        guard scope == .desktops, let old = desktops?.state else { return }
+        guard scope == .desktops, var old = desktops?.state else { return }
         guard !old.isCarrying else {
             desktops?.owesRead = true
             return
         }
         desktops?.owesRead = false
+        let lineup = old.strip?.lineup
+        old.leaveStrip()
         let overview = desktopsDoors.load()
         var fresh = state(of: overview)
         if let was = old.place, let held = old.line(was),
@@ -212,6 +226,7 @@ extension JumpModel {
         }
         // Last, so a selection the fresh read dims gives way.
         if !old.query.isEmpty { fresh.setQuery(old.query) }
+        if let lineup { fresh.select(lineup: lineup) }
         let pids = Set(overview.windows.map(\.pid))
             .subtracting(desktops.map { Set($0.icons.keys) } ?? [])
         if !pids.isEmpty { desktops?.icons.merge(loadIcons(pids)) { $1 } }

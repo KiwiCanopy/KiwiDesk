@@ -30,6 +30,17 @@ struct DesktopsState: Equatable {
     private(set) var queryLeadsCarry = false
     /// Each line's first shown slot, where it scrolled.
     private(set) var offsets: [DesktopsPlace: Int] = [:]
+    /// The lineup strip's selection (#4229); nil off the strip.
+    private(set) var strip: Strip?
+
+    /// A selected lineup, and the line and window it stands in for:
+    /// `place` and `window` are nil meanwhile, so no reader acts on
+    /// a line the strip has taken the keys from.
+    struct Strip: Equatable {
+        var lineup: String
+        let place: DesktopsPlace?
+        let window: WindowID?
+    }
 
     var isInside: Bool { window != nil }
     var isCarrying: Bool { !carried.isEmpty }
@@ -142,6 +153,7 @@ struct DesktopsState: Equatable {
     /// leaves the Space for its place. Called for the user's edit
     /// alone: during a carry it hands the carry to the query.
     mutating func setQuery(_ text: String) {
+        leaveStrip()
         query = text
         queryLeadsCarry = isCarrying && !text.isEmpty
         offsets = [:]
@@ -153,6 +165,7 @@ struct DesktopsState: Equatable {
 
     mutating func select(_ place: DesktopsPlace) {
         guard line(place) != nil else { return }
+        strip = nil
         self.place = place
         window = nil
     }
@@ -162,9 +175,33 @@ struct DesktopsState: Equatable {
         guard ordered(place).contains(where: { $0.id == id }) else {
             return
         }
+        strip = nil
         self.place = place
         window = id
         reveal()
+    }
+
+    /// Selects a lineup that can show; entering the strip clears the
+    /// search, as leaving it by typing starts one (#4229).
+    mutating func select(lineup name: String) {
+        guard !isCarrying, showableLineups.contains(where: { $0.name == name })
+        else { return }
+        if strip != nil {
+            strip?.lineup = name
+            return
+        }
+        if !query.isEmpty { setQuery("") }
+        strip = Strip(lineup: name, place: place, window: window)
+        place = nil
+        window = nil
+    }
+
+    /// Back to the line, and the window, the strip was entered from.
+    mutating func leaveStrip() {
+        guard let strip else { return }
+        self.strip = nil
+        place = strip.place
+        window = strip.window
     }
 
     /// Scrolls the selected window's line so the window shows.

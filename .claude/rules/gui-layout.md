@@ -148,9 +148,13 @@ claim; the obligations a change here takes on:
   beside the seam is how a crossed pairing or a stale mirror
   ships, and `KeyboardActionParityTests` bans it outside the
   seam file while pinning the seam's own composition (the one
-  builder, the chord, the focus gate). The chord, the hidden
-  anchor mechanism and the focus-gating argument are
-  `ContextShortcut.swift`'s doc's to own — the user-facing copy
+  builder, the chord, the focus gate). Read the focused row only
+  in the seam's empty `RowFocusReader`, never in a view that draws
+  the row: there a focus move re-runs every row, and floating
+  Settings on Simple froze the app (macOS 27.3, 2026-12-24, #4256;
+  `KeyboardActionParityTests` ▸ `onlyALeafReadsTheFocusedRow`). The
+  chord, the hidden anchor mechanism and the focus-gating argument
+  are `ContextShortcut.swift`'s doc's to own — the user-facing copy
   is `docs/user-guide.md` ▸ Using Settings from the Keyboard,
   and the ruling behind the shape (a key on the focused row,
   after a visible `⋯` was rejected twice and a whole-chip

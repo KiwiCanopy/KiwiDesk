@@ -29,6 +29,14 @@ struct DesktopsRereadTests {
         )
     }
 
+    @Test("the shown lineup and the screens read it again")
+    func eventsThatChangeLineups() {
+        let reads = KiwiNotification.allCases.filter(
+            JumpPanelController.changesLineups
+        )
+        #expect(Set(reads) == [.lineupChange, .monitorChange])
+    }
+
     /// The overview with window 3 moved off Space "1" into Space "3".
     private static func movedOverview() -> DesktopOverview {
         let old = DesktopsStateTests.overview()
@@ -195,7 +203,8 @@ struct DesktopsRereadTests {
         )
         #expect(
             watch.contains(
-                "guardswitched,Self.movesWindows(event),self.isUp"
+                "guardself.isUp,Self.changesLineups(event)"
+                    + "||switched&&Self.movesWindows(event)"
                     + "else{return}model.refreshDesktops()"
             )
         )

@@ -18833,6 +18833,13 @@ is no keyboard stop.
 screen and draws no Desktop title, so nothing is left to ring, and
 every KiwiHub hover keeps the grey lift.
 
+*Amended (#4229, ui-designer, 2026-12-22):* one ring lands on a row.
+While a lineup is selected on the overview's strip, each of its
+Spaces' lines takes the 2 pt selection ring with no fill, and no line
+is filled. The fill means "↩ acts here" and only the chip has it; the
+rings say which lines ↩ on that chip would put on the screens, so two
+shapes keep the two meanings apart.
+
 Under *Tint KiwiHub and plates* (#2569) the panel wears the bars'
 look (▸ the shortcuts panel entry), so its marks take the look's
 colours. The selection takes KiwiShelf's highlight, and the lift
@@ -18990,6 +18997,29 @@ app lists the Desktop behind it, since that is where its Spaces wait,
 and a jump there switches to it. The trade-off is that nothing in
 KiwiHub shows at a glance which Desktop holds what; Mission Control
 does.
+
+*Amended* (owner, 2026-12-22, #4229): **lineups are a strip above the
+screens, never groups of the list.** Lineups share Spaces, so grouping
+the list by lineup would draw one Space several times and leave a move
+no single target. The strip lists each lineup once and the list each
+Space once, and selecting a lineup outlines its Spaces where they
+stand. ⌘← ⌘→ point the way the strip runs and only preview, so a user
+who forgot what a lineup holds can look before ↩ switches every
+screen; ⌘1–9 is for the one who knows and shows it at once. ⌃⇥ was the
+runner-up: it is free on the overview, yet points nowhere, and ⌘ stays
+down from the step to the digits. The cost is the search field's
+cursor on ⌘← ⌘→, taken only while a lineup can show. A step latches ⌘
+as an opener does, since ⌘↩ is Pick up and ↩ right after a step must
+show the lineup. With the opener's ⌃⌥ still down, ⌘→ is ⌃⌥⌘→, Go to
+next Space by default, and that shortcut runs, as a shortcut on any
+KiwiHub key does (#3761). Taking the chord while the overview is open
+was refused: one chord would mean two things by whether ⌃⌥ had been let
+go since. The strip has no "+": it is where lineups are chosen,
+and a second place to make one would need naming and saving there too
+(#4234 owns making one). Lineups for another
+number of screens are left out rather than dimmed: nothing the user
+does on this desk could make one fit, while a dead one is fixed by
+moving a Space back.
 
 KiwiDesk keeps no Space set per Desktop (state-and-layout-spaces.md), so
 every Desktop of a screen lists that screen's live Spaces: a

@@ -50,6 +50,13 @@ struct DesktopsMoveRefusalTests {
         return (model.desktops?.refusal, cues)
     }
 
+    /// Deleted while KiwiHub is open: the panel stays, and says so.
+    @Test("a lineup that is gone")
+    func goneLineup() {
+        let result = perform(.showLineup("No such"), on: makeCore())
+        #expect(result.footer == "This lineup was deleted")
+    }
+
     /// Out of the pocket it is a sticky window (#4233): it takes no
     /// named Space.
     @Test("a pocket window that is out")

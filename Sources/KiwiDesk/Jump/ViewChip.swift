@@ -1,7 +1,8 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// One item on the View side's Profile or KiwiVision line (#2309):
+/// One item on the View side's Profile or KiwiVision line (#2309),
+/// or a lineup on the Desktop overview's strip (#4229):
 /// its name, semibold behind a filled check circle where it is
 /// current (#3210) — both in the chip's own ink, never the accent,
 /// and every name holding its semibold width so the line never
@@ -11,20 +12,29 @@ import SwiftUI
 /// name sits centred in the same width (ruling 5).
 struct ViewChip: View {
     @Environment(\.kiwiHubPaint) private var paint
-    let item: ViewPickList.Item
-    let line: ViewPickList.Line
+    let face: Face
     let number: Int?
     let isSelected: Bool
     /// The pointer lifts this chip, grey (#2365).
     let isLifted: Bool
     let isDimmed: Bool
     let showsNumber: Bool
-    /// Whether the KiwiVision line shows nothing on, which the
-    /// spoken line title says (#2103 ruling 56).
-    var visionOff = false
     let onActivate: () -> Void
     let onHover: () -> Void
     let onHoverEnd: () -> Void
+
+    /// What a chip says of its face.
+    struct Face {
+        let name: String
+        var isCurrent = false
+        /// A create chip leads with a plus (#2359 ruling 2).
+        var isCreate = false
+        var isApplicable = true
+        var chord: String?
+        var refusal: String?
+        let spoken: String
+        let hint: String
+    }
 
     /// The number slot, wide enough for "⌘9" at the chip's size.
     static let slot: CGFloat = 22
@@ -40,17 +50,13 @@ struct ViewChip: View {
         }
         .buttonStyle(.plain)
         .focusable(false)
-        .accessibilityLabel(
-            ViewPickText.spoken(item, on: line, visionOff: visionOff)
-        )
+        .accessibilityLabel(face.spoken)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityHint(hint)
+        .accessibilityHint(face.hint)
         .onContinuousHover { phase in
             if case .active = phase { onHover() } else { onHoverEnd() }
         }
     }
-
-    private var hint: String { ViewPickText.hint(for: item, number: number) }
 
     private var badgeShown: Bool { showsNumber && number != nil }
 
@@ -82,21 +88,21 @@ struct ViewChip: View {
 
     private var label: some View {
         HStack(spacing: 4) {
-            if item.isCurrent {
+            if face.isCurrent {
                 Image(systemName: "checkmark.circle.fill")
             }
             // A create chip leads with an unfilled plus; its label
             // is its name (#2359 ruling 2).
-            if item.pick.isCreate {
+            if face.isCreate {
                 Image(systemName: "plus")
                     .font(.system(size: 10, weight: .semibold))
                     .accessibilityHidden(true)
             }
             name
-            if let chord = item.chord {
+            if let chord = face.chord {
                 Text(chord).foregroundStyle(secondaryInk)
             }
-            if let refusal = item.refusal {
+            if let refusal = face.refusal {
                 Text(refusal).foregroundStyle(secondaryInk)
             }
         }
@@ -107,12 +113,12 @@ struct ViewChip: View {
 
     /// The name in its weight, over the room its semibold takes.
     private var name: some View {
-        Text(item.name)
+        Text(face.name)
             .fontWeight(.semibold)
             .hidden()
             .overlay {
-                Text(item.name)
-                    .fontWeight(item.isCurrent ? .semibold : .regular)
+                Text(face.name)
+                    .fontWeight(face.isCurrent ? .semibold : .regular)
                     .lineLimit(1)
             }
             .lineLimit(1)
@@ -120,10 +126,10 @@ struct ViewChip: View {
 
     private var ink: AnyShapeStyle {
         if isSelected { return AnyShapeStyle(paint.selectionInk) }
-        if isLifted, item.isApplicable, let ink = paint.hoverInk {
+        if isLifted, face.isApplicable, let ink = paint.hoverInk {
             return AnyShapeStyle(ink)
         }
-        return item.isApplicable
+        return face.isApplicable
             ? AnyShapeStyle(.primary) : AnyShapeStyle(.tertiary)
     }
 
@@ -144,5 +150,33 @@ struct ViewChip: View {
                 )
                 .overlay(Capsule().strokeBorder(.separator))
         }
+    }
+}
+
+extension ViewChip.Face {
+    /// A View side item's face. `visionOff` is whether the KiwiVision
+    /// line shows nothing on, which its spoken title says (#2103
+    /// ruling 56).
+    @MainActor
+    init(
+        _ item: ViewPickList.Item,
+        on line: ViewPickList.Line,
+        number: Int?,
+        visionOff: Bool = false
+    ) {
+        self.init(
+            name: item.name,
+            isCurrent: item.isCurrent,
+            isCreate: item.pick.isCreate,
+            isApplicable: item.isApplicable,
+            chord: item.chord,
+            refusal: item.refusal,
+            spoken: ViewPickText.spoken(
+                item,
+                on: line,
+                visionOff: visionOff
+            ),
+            hint: ViewPickText.hint(for: item, number: number)
+        )
     }
 }

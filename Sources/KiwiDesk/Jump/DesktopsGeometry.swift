@@ -18,6 +18,9 @@ struct DesktopsGeometry: Equatable {
     static let headerHeight: CGFloat = 22
     /// An area group's header on a split screen (#3572 ruling 2).
     static let areaHeight: CGFloat = 16
+    /// The strip of lineups above the screens, its divider included
+    /// (#4229).
+    static let stripHeight: CGFloat = 36
     /// The side's own padding above and below its columns.
     static let sidePadding: CGFloat = 8
     /// Between a column's header and its first line, and between an
@@ -46,6 +49,8 @@ struct DesktopsGeometry: Equatable {
     /// The height each screen column's lines take below its
     /// header, whole.
     let stacks: [CGFloat]
+    /// The strip's height, 0 where there is no lineup.
+    let strip: CGFloat
     /// The side's height: the tallest column whole up to the cap,
     /// past which the columns scroll down.
     let height: CGFloat
@@ -54,7 +59,9 @@ struct DesktopsGeometry: Equatable {
 
     init(overview: DesktopOverview, width: CGFloat, cap: CGFloat) {
         let screens = overview.screens
-        let budget = cap - Self.chrome
+        let strip = overview.lineups.isEmpty ? 0 : Self.stripHeight
+        self.strip = strip
+        let budget = cap - strip - Self.chrome
         let line = Self.lineHeight(screens, budget: budget)
         self.line = line
         stacks = screens.map { Self.stack($0, line: line) }
@@ -62,7 +69,7 @@ struct DesktopsGeometry: Equatable {
             count: screens.count,
             room: width - 2 * Self.rowInset
         )
-        height = min(Self.chrome + (stacks.max() ?? 0), cap)
+        height = min(strip + Self.chrome + (stacks.max() ?? 0), cap)
         preferred = Self.preferredWidth(of: overview)
     }
 
@@ -81,8 +88,11 @@ struct DesktopsGeometry: Equatable {
 
     /// The height of the scroll below the screens' headers.
     var body: CGFloat {
-        max(height - Self.chrome, 0)
+        max(columnsHeight - Self.chrome, 0)
     }
+
+    /// The height of the screens' columns below the strip.
+    var columnsHeight: CGFloat { height - strip }
 
     /// The icon slots each screen column's lines show at once; more
     /// fold into "+n".

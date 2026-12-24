@@ -14,6 +14,9 @@ struct DesktopsFooterState: Equatable {
     /// The refusal shown in place of the hints until the next key,
     /// click or selection change (#3170).
     var refusal: String?
+    /// Whether a lineup is selected, and how many can show (#4229).
+    var onStrip = false
+    var lineups = 0
 
     init(_ state: DesktopsState, refusal: String? = nil) {
         isInside = state.isInside
@@ -21,6 +24,8 @@ struct DesktopsFooterState: Equatable {
         selectionPicked = state.window.map(state.carried.contains) ?? false
         selectionPickable =
             state.window.map { state.pickBlock($0) == nil } ?? false
+        onStrip = state.strip != nil
+        lineups = state.showableLineups.count
         self.refusal = refusal
     }
 }
@@ -82,6 +87,7 @@ extension JumpFooter {
             if desktops.isInside { return carry + [pick, back, next] }
             return carry + [next]
         }
+        if desktops.onStrip { return lineupEntries(desktops) + [next] }
         let jump = DesktopsHint(text: DesktopsText.jump, key: enter)
         if desktops.isInside {
             let swaps = modifiers.contains(.option)
@@ -110,7 +116,14 @@ extension JumpFooter {
             chord: .control,
             keycap: followFolded
         )
-        return [jump, there, follow, open, next]
+        guard desktops.lineups > 0 else {
+            return [jump, there, follow, open, next]
+        }
+        let digits = lineupDigits(desktops, DesktopsText.showLineup)
+        return [
+            jump, there, follow, stepHint(DesktopsText.toLineups), open,
+            digits, next,
+        ]
     }
 
     /// ⌃↩ Move window & follow folded to its key (#3769).
@@ -121,6 +134,7 @@ extension JumpFooter {
     var showsFollow: Bool {
         guard let desktops else { return false }
         return !desktops.isCarrying && !desktops.isInside
+            && !desktops.onStrip
     }
 
     /// One candidate of the shedding line: `shown` hints, ⌃↩ folded
@@ -161,7 +175,8 @@ extension JumpFooter {
                         keyCode: key,
                         modifiers: hint.chord,
                         scope: .desktops,
-                        naming: naming
+                        naming: naming,
+                        lineups: stepsLineups
                     )
                 else { return false }
                 return press(key) == named

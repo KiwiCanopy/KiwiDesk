@@ -40,13 +40,13 @@ extension KiwiCore {
     /// The window you are in, as a row would draw it: the one the
     /// list leaves out (`jumpFocusedWindow`), and only where it is
     /// also the one Swap here trades with, so the greyed row and ⌥↩
-    /// never name two windows (#3168). Its blocks are display only.
+    /// never name two windows (#3168); drawn on a hidden Desktop too
+    /// (#4262). Its blocks are display only.
     private func jumpYours(
         here: SpaceID?,
         hub: DisplayID?
     ) -> JumpEntry? {
-        let partner = jumpSwapPartner(in: here)
-        guard let id = jumpFocusedWindow(), id == partner,
+        guard let id = jumpFocusedWindow(), id == jumpYourWindow(in: here),
             let window = state.windows[id]
         else { return nil }
         return trackedJumpEntry(window, here: here, hub: hub, partner: id)

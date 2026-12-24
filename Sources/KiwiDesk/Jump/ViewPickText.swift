@@ -158,24 +158,34 @@ enum ViewPickText {
         on line: ViewPickList.Line,
         visionOff: Bool = false
     ) -> String {
-        var name = item.name
-        if item.isCurrent {
-            name = L("view_picker.ax.current", "%1$@, current", name)
-        }
-        if let refusal = item.refusal ?? item.inertReason {
-            name = L(
-                "view_picker.ax.refused",
-                "%1$@, %2$@",
-                name,
-                refusal
-            )
-        }
         // With nothing on, no chip says "current": the line says
         // KiwiVision is off (#2103 ruling 56).
         let heading =
             line == .vision && visionOff
             ? L("view_picker.ax.vision_off", "%1$@, off", title(line))
             : title(line)
+        return spoken(
+            name: item.name,
+            isCurrent: item.isCurrent,
+            refusal: item.refusal ?? item.inertReason,
+            heading: heading
+        )
+    }
+
+    /// One chip under its heading.
+    static func spoken(
+        name: String,
+        isCurrent: Bool,
+        refusal: String?,
+        heading: String
+    ) -> String {
+        var name = name
+        if isCurrent {
+            name = L("view_picker.ax.current", "%1$@, current", name)
+        }
+        if let refusal {
+            name = L("view_picker.ax.refused", "%1$@, %2$@", name, refusal)
+        }
         return L("view_picker.ax.item", "%1$@: %2$@", heading, name)
     }
 

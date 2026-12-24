@@ -36,7 +36,8 @@ extension KiwiCore {
             }
         return DesktopOverview(
             screens: screens,
-            yours: jumpFocusedWindow()
+            yours: jumpFocusedWindow(),
+            lineups: overviewLineups
         )
     }
 

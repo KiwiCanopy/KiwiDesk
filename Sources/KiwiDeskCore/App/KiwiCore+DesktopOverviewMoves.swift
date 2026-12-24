@@ -40,7 +40,7 @@ extension KiwiCore {
 
     /// One verb inside the user motion scope (#804); whether it ran.
     @discardableResult
-    private func overviewSend(_ verb: String, _ args: [JSONValue]) -> Bool {
+    func overviewSend(_ verb: String, _ args: [JSONValue]) -> Bool {
         withUserMotion { execute(verb, args: args) }.isSuccess
     }
 }
