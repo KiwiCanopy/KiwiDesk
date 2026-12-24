@@ -89,7 +89,8 @@ extension KiwiCore {
     /// membership door — no focus, no event, one retile. The
     /// focused window is paired but left where it is, a carried
     /// hand float floating there (#1864); a sticky one
-    /// and one a user verb filed (`placed`) are never paired.
+    /// and one a user verb filed or pocketed (`placed`) are never
+    /// paired.
     func crossSessionSettlePass() {
         guard crossSessionStillApplies() else { return }
         state.crossSession.settle()

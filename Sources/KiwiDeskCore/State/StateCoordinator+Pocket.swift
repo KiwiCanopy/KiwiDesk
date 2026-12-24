@@ -94,6 +94,7 @@ extension StateCoordinator {
         guard let index = pocketIndex(of: id),
             pocket[index].phase == .out, windows[id] != nil
         else { return }
+        stampUserFiling(id)
         windows.setFloating(id, true)
         windows.setSticky(id, .none)
         userFloated.remove(id)
