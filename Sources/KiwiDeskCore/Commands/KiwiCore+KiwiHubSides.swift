@@ -1,0 +1,73 @@
+import Foundation
+
+/// KiwiHub's sides as the user keeps them, and the one door every
+/// opener takes (#4166).
+extension KiwiCore {
+    /// The sides that are on, in order: what a reader of KiwiHub's
+    /// sides asks, never `KiwiHubSide.allCases`
+    /// (`KiwiHubSideReaderTests`).
+    public var kiwiHubSides: [KiwiHubSide] { appWide.kiwiHubSides.shown }
+
+    /// Opens KiwiHub on `side`, switches it there, or closes it
+    /// where that side is up; refused where the side is off.
+    @discardableResult
+    public func showKiwiHub(_ side: KiwiHubSide) -> CommandResponse {
+        if let refusal = offRefusal(side) { return refusal }
+        uiBridge.onKiwihubShow(side)
+        return .ok()
+    }
+
+    /// The last-app opener (#3135), which draws the Windows side and
+    /// is off with it.
+    func showKiwiHubLastApp() -> CommandResponse {
+        if let refusal = offRefusal(.windows) { return refusal }
+        uiBridge.onKiwihubShowLastApp()
+        return .ok()
+    }
+
+    private func offRefusal(_ side: KiwiHubSide) -> CommandResponse? {
+        guard !kiwiHubSides.contains(side) else { return nil }
+        return .fail(
+            "the \(side.rawValue) side is off in KiwiHub; "
+                + "kiwihub.set_side turns it on"
+        )
+    }
+
+    /// `kiwihub.set_side(side, enabled)`.
+    func setKiwiHubSide(_ args: [JSONValue]) -> CommandResponse {
+        guard let raw = args.first?.stringValue,
+            let side = KiwiHubSide(rawValue: raw)
+        else { return .expected(KiwiHubSide.self) }
+        guard let on = args.dropFirst().first?.boolValue else {
+            return .fail("expected boolean")
+        }
+        var sides = appWide.kiwiHubSides
+        guard sides.set(side, on: on) else {
+            return .fail("KiwiHub needs at least one side")
+        }
+        setAppWide(persisting: false) { $0.kiwiHubSides = sides }
+        return .ok()
+    }
+
+    /// `kiwihub.set_side_order(sides)`: one list, or one argument
+    /// per side. The sides left out follow in the default order, so
+    /// none at all restores it.
+    func setKiwiHubSideOrder(_ args: [JSONValue]) -> CommandResponse {
+        let items: [JSONValue]
+        if args.count == 1, let list = args.first?.arrayValue {
+            items = list
+        } else {
+            items = args
+        }
+        let named = items.compactMap(\.stringValue)
+            .compactMap(KiwiHubSide.init(rawValue:))
+        guard named.count == items.count else {
+            return .expected(KiwiHubSide.self)
+        }
+        guard Set(named.map(\.rawValue)).count == named.count else {
+            return .fail("expected each side once")
+        }
+        setAppWide(persisting: false) { $0.kiwiHubSides.reorder(named) }
+        return .ok()
+    }
+}

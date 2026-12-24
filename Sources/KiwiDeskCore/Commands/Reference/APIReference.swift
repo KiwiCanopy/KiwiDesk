@@ -324,7 +324,10 @@ public enum APIReference {
             "set_clear_wallpaper", "set_clear_app", "set_never_dimmed",
             "set_maximize", "define_lens", "delete_lens",
         ],
-        "kiwihub": ["show", "show_last_app", "set_key"],
+        "kiwihub": [
+            "show", "show_last_app", "set_key", "set_side",
+            "set_side_order",
+        ],
         "look": [
             "list", "current", "apply", "save", "delete", "show_picker",
         ],

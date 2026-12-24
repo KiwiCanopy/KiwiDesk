@@ -71,14 +71,16 @@ extension KiwiCore {
             guard let raw = args.first?.stringValue,
                 let side = KiwiHubSide(rawValue: raw)
             else { return CommandResponse.expected(KiwiHubSide.self) }
-            uiBridge.onKiwihubShow(side)
-            return .ok()
+            return showKiwiHub(side)
         case "kiwihub.show_last_app":
             // The app strip's opener (#3135).
-            uiBridge.onKiwihubShowLastApp()
-            return .ok()
+            return showKiwiHubLastApp()
         case "kiwihub.set_key":
             return setKiwiHubKey(args)
+        case "kiwihub.set_side":
+            return setKiwiHubSide(args)
+        case "kiwihub.set_side_order":
+            return setKiwiHubSideOrder(args)
         default:
             return .fail("unknown command: \(command)")
         }

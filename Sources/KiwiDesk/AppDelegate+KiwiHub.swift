@@ -15,8 +15,8 @@ extension AppDelegate {
         jumpPanel.onEditShortcuts = { [weak self] in
             self?.openSettingsFromTour(at: .shortcuts)
         }
-        statusItem.onOpenDesktopOverview = { [weak jumpPanel] in
-            jumpPanel?.toggle(.desktops)
+        statusItem.onOpenDesktopOverview = { [weak core] in
+            core?.showKiwiHub(.desktops)
         }
         jumpPanel.hold = { [weak self] in self?.coreHold ?? .running }
         // ⌃⌥J/K/L open KiwiHub on a side (#2246, #2265).

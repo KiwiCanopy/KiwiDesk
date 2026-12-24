@@ -321,5 +321,15 @@ extension APIReference {
             .choice("key", KiwiHubKey.self),
             .text("combo", optional: true)
         ),
+        "set_side": APIRecord(
+            "Turns a KiwiHub side on or off; one side always stays on.",
+            .choice("side", KiwiHubSide.self),
+            .boolean("enabled")
+        ),
+        "set_side_order": APIRecord(
+            "Sets the order of KiwiHub's sides: a table, or one per "
+                + "argument; no side restores the default.",
+            .choice("sides", KiwiHubSide.self, optional: true)
+        ),
     ]
 }

@@ -9105,6 +9105,42 @@ kiwihub.set_key("page_down", "ctrl+d")
 kiwihub.set_key("page_up", "ctrl+u")
 ```
 
+:::unreleased
+### kiwihub.set_side
+
+**Expects:** a side — `"windows"`, `"shortcuts"`, `"view"` or
+`"desktops"` — and `true` or `false`.
+
+**Does:** turns that side of KiwiHub on or off. A side that is off
+leaves KiwiHub, and [`kiwihub.show`](#kiwihubshow) refuses it. With
+`"windows"` off,
+[`kiwihub.show_last_app`](#kiwihubshow_last_app) is refused too. At
+least one side stays on, so turning off the last one is refused.
+
+The sides are the Mac's, not a profile's.
+
+**Example:**
+
+```lua
+kiwihub.set_side("view", false)
+```
+
+### kiwihub.set_side_order
+
+**Expects:** one or more sides, as a table or one per argument, each
+once.
+
+**Does:** sets the order **Tab** steps through KiwiHub's sides. A
+side you leave out follows the ones you name; no side at all
+restores the default order.
+
+**Example:**
+
+```lua
+kiwihub.set_side_order({ "desktops", "windows" })
+```
+:::
+
 ### Retired panel verbs
 
 `show_shortcuts`, `show_jump_to_window` and `show_layout_picker`
