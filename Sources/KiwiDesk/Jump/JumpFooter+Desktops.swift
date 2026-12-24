@@ -169,7 +169,7 @@ extension JumpFooter {
         return Set(
             entries.indices.filter { index in
                 let hint = entries[index]
-                guard let key = hint.key, hint.live,
+                guard let key = hint.key, hint.live, !isTaken(key),
                     !hint.chord.isEmpty || key == JumpKey.returnKey,
                     let named = JumpKey.of(
                         keyCode: key,

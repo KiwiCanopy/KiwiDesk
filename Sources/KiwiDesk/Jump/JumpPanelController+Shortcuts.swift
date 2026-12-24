@@ -21,6 +21,7 @@ extension JumpPanelController {
         guard isOpen, let model = currentModel else { return }
         model.chords = liveChords()
         model.lastAppCombo = lastAppCombo(model)
+        model.layerChords = core.keys.layerChords
         if model.scope == .shortcuts { model.reloadShortcuts() }
     }
 

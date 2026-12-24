@@ -95,7 +95,9 @@ extension JumpFooter {
     /// The lit ⌘↩: where ⌘ presses it and the selection, or the
     /// strip's tile, names an app (#3704).
     var windowsNewWindowLit: Set<Int> {
-        guard opensNewWindow, newWindowPressed(modifiers) else { return [] }
+        guard opensNewWindow, newWindowPressed(modifiers),
+            !isTaken(JumpKey.returnKey)
+        else { return [] }
         let slots = windowsSlots(held: modifiers)
         return Set(slots.indices.filter { slots[$0].role == .newWindow })
     }
@@ -109,14 +111,17 @@ extension JumpFooter {
     }
 
     /// The Windows pick: ↩'s or the digits', unless the selection
-    /// would refuse it (#2885).
+    /// would refuse it (#2885) or a shortcut takes its key (#4267).
     var windowsLeading: Int? {
-        switch windowsPick(modifiers) {
+        let pick = windowsPick(modifiers)
+        let key = pick == .digits ? Self.digitKey : JumpKey.returnKey
+        guard !isTaken(key) else { return nil }
+        switch pick {
         case .moveHere:
             return selectionMoves ? WindowsHint.moveHere.rawValue : nil
         case .swapHere:
             return selectionSwaps ? WindowsHint.swapHere.rawValue : nil
-        case let pick: return pick?.rawValue
+        default: return pick?.rawValue
         }
     }
 

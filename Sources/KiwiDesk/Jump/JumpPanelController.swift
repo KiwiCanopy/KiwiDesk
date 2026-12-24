@@ -111,6 +111,7 @@ final class JumpPanelController: NSObject {
             hyperHeld: core.keys.hyperHold.isHeld
         )
         model.lastAppCombo = lastAppCombo(model)
+        model.layerChords = core.keys.layerChords
         model.settings = core.tiler.settings
         let panel = self.panel ?? makePanel()
         self.panel = panel

@@ -19,6 +19,28 @@ extension JumpFooter {
         return read(key, now)
     }
 
+    /// The digit a ⌘1–9 hint is read by.
+    static let digitKey = UInt16(JumpKey.digitRows[0])
+
+    /// Whether a shortcut of the current layer answers `key` under
+    /// the keys held now: it runs ahead of the panel (#3761), so the
+    /// key's hint stays unlit (#4267).
+    func isTaken(_ key: UInt16) -> Bool {
+        let press = KeyCombo(keyCode: key, flags: now)
+        if layerChords.contains(press) { return true }
+        // Under Hyper its rows answer the bare key.
+        return hyperHeld
+            && layerChords.contains(
+                KeyCombo(
+                    keyCode: press.keyCode,
+                    modifiers: press.modifiers.union(.hyper)
+                )
+            )
+    }
+
+    /// Whether the side switch lights: Tab steps a side.
+    var tabLit: Bool { tabSteps(now) && !isTaken(JumpKey.tab) }
+
     private func read(
         _ key: UInt16,
         _ held: NSEvent.ModifierFlags

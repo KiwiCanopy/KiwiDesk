@@ -18614,6 +18614,15 @@ after Next app, and the line still sheds Next app first, then the
 side switch, then Apps, then the rest from the end — where a hint
 stands and when it goes are two orders.
 
+:::unreleased
+
+*Amended (#4267): a hint whose key a shortcut of the current layer
+answers stays unlit.* The shortcut runs ahead of the panel (#3761),
+so with the keys of ⌃⌥O still held ⌘→ goes to the next Space and
+its Lineups hint must not promise a step.
+
+:::
+
 **Short of room, a modifier hint becomes its key before any hint
 goes (#3249).** Where a language's Windows line does not fit,
 Swap here, then the digits, then Move here draw as a bare keycap

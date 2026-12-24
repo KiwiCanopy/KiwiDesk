@@ -15,6 +15,26 @@ struct MacOSChordHoldTests {
         try #require(KeyCombo.parse(text))
     }
 
+    /// What KiwiHub's footer reads to leave a hint unlit (#4267).
+    @Test("the layer's chords are the current layer's, side-blind")
+    func layerChords() throws {
+        let rig = MacOSChordRig()
+        rig.manager.bind(try combo("ctrl+alt+cmd+right"), ref: 1)
+        rig.manager.bind(try combo("lcmd+left"), ref: 2)
+        #expect(
+            rig.manager.layerChords == [
+                try combo("ctrl+alt+cmd+right"), try combo("cmd+left"),
+            ]
+        )
+        rig.manager.modifierSides = true
+        #expect(
+            rig.manager.layerChords == [try combo("ctrl+alt+cmd+right")]
+        )
+        rig.manager.defineLayer("other", bindings: [:])
+        _ = rig.manager.switchLayer("other")
+        #expect(rig.manager.layerChords.isEmpty)
+    }
+
     // MARK: - KiwiHub's back key
 
     @Test("KiwiHub's back key is taken while it shows, and only ⇧⌘⇥")

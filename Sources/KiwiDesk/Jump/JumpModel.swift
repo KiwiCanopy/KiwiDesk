@@ -92,6 +92,9 @@ final class JumpModel: ObservableObject {
     /// Windows footer names and lights; nil where it is unbound
     /// (#3159, #3667).
     @Published var lastAppCombo: KeyCombo?
+    /// The current layer's chords, which run ahead of the panel's own
+    /// keys: a hint one of them takes stays unlit (#4267).
+    @Published var layerChords: Set<KeyCombo> = []
     /// The live settings the panel draws: its glass, its paint and
     /// the layout tiles, kept current while it is open (#2604).
     @Published var settings = TilingSettings()
