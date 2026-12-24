@@ -6,7 +6,7 @@ import KiwiDeskCore
 @MainActor
 enum GestureListWords {
     static func device(_ device: GestureInput.Device) -> String {
-        let children = SettingsCatalog.shortcuts.gestures.children
+        let children = SettingsCatalog.mouseTrackpad
         switch device {
         case .mouse: return children.naturalMouse.text
         case .trackpad: return children.naturalTrackpad.text
@@ -102,11 +102,11 @@ enum GestureListWords {
         case .forward:
             L("shortcuts.gestures.direction.forward", "Forward")
         case .clockwise:
-            L("shortcuts.gestures.direction.clockwise", "Clockwise")
+            L("shortcuts.gestures.direction.clockwise", "Turn right")
         case .counterClockwise:
             L(
                 "shortcuts.gestures.direction.counter_clockwise",
-                "Counterclockwise"
+                "Turn left"
             )
         }
     }
@@ -115,8 +115,11 @@ enum GestureListWords {
         switch direction {
         case .up: "arrow.up"
         case .down: "arrow.down"
-        case .left, .back: "arrow.left"
-        case .right, .forward: "arrow.right"
+        case .left: "arrow.left"
+        case .right: "arrow.right"
+        // A symbol-only card names a direction by its mark alone.
+        case .back: "chevron.left"
+        case .forward: "chevron.right"
         case .clockwise: turnClockwise.drawn
         case .counterClockwise: turnCounterClockwise.drawn
         }

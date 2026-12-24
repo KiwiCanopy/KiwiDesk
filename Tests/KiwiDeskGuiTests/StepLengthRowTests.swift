@@ -84,22 +84,27 @@ struct StepLengthRowTests {
 
     /// The row greys on the gate above and writes the stored step
     /// length through the scale, never a value of its own.
-    @Test("the row reads the gate and writes through the scale")
+    @Test("the well reads the gate, the row writes through the scale")
     func rowWiring() throws {
-        let root = SourceScan.repoRoot(from: #filePath)
-        let url = root.appendingPathComponent(
-            "Sources/KiwiDesk/Settings/Components/Gestures/"
-                + "GestureStepLengthRow.swift"
-        )
-        let row = SourceScan.stripComments(
-            try String(contentsOf: url, encoding: .utf8)
-        ).split(whereSeparator: \.isWhitespace).joined()
-        #expect(
-            row.contains(".inertReason(for:.shortcuts(.scrollStepLength))")
-        )
-        #expect(
-            row.contains("DependentWell(greyed:reason!=nil,help:help)")
-        )
+        func source(_ file: String) throws -> String {
+            try SourceScan.strippedSource(
+                at: SourceScan.repoRoot(from: #filePath)
+                    .appendingPathComponent(
+                        "Sources/KiwiDesk/Settings/Components/Gestures/"
+                            + file
+                    )
+            ).filter { !$0.isWhitespace }
+        }
+        let foot = try source("GestureTrackpadFoot.swift")
+        for needle in [
+            "SettingWells.groups(Self.rows)",
+            "letreason=reason(for:group.well)",
+            "gates.inertReason(for:$0)",
+            "DependentWell(greyed:reason!=nil,help:help(reason))",
+        ] {
+            #expect(foot.contains(needle), Comment(rawValue: needle))
+        }
+        let row = try source("GestureStepLengthRow.swift")
         #expect(
             row.contains(
                 "guard!StepLengthScale.keeps(stored,at:$0)else{return}"

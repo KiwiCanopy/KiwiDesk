@@ -137,7 +137,7 @@ struct GesturesLayoutTests {
         let long = String(repeating: "Move the pointer along ", count: 4)
         func entry() -> some View {
             GestureEntry("Short") {
-                GesturePicture.FollowFocus(t: $0)
+                GesturePicture.Swap(t: $0)
             } control: {
                 Toggle(long, isOn: .constant(true))
             }

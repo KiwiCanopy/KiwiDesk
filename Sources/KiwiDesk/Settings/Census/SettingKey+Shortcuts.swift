@@ -227,24 +227,27 @@ extension ShortcutsKey {
             // Long swipes' dependent slider (#3505): greyed while
             // Long swipes is off or greyed.
             return .row(
-                .shortcuts,
-                .gestures,
-                .showMore,
-                gate: .setting(.shortcuts(.scrollLongSwipes))
+                .mouseTrackpad,
+                .trackpadGestures,
+                .atRest,
+                gate: .setting(.shortcuts(.scrollLongSwipes)),
+                wellParent: .shortcuts(.scrollLongSwipes)
             )
         case .scrollLongSwipes:
             // The Trackpad card's foot (#3369): greyed while no
             // two-finger swipe runs the pan.
             return .row(
-                .shortcuts,
-                .gestures,
-                .showMore,
+                .mouseTrackpad,
+                .trackpadGestures,
+                .atRest,
                 gate: .runtime(.noPanSwipe)
             )
-        case .scrollNaturalTrackpad, .scrollNaturalMouse,
-            .gestureBindings:
-            // The Mouse & trackpad drawer's first group (#1656).
-            return .row(.shortcuts, .gestures, .showMore)
+        case .scrollNaturalTrackpad:
+            return .row(.mouseTrackpad, .trackpadGestures, .atRest)
+        case .scrollNaturalMouse, .gestureBindings:
+            // The bindings span both cards; a hit lands on the Mouse
+            // card's (#3301).
+            return .row(.mouseTrackpad, .mouseGestures, .atRest)
         case .restoreDefaults:
             // Drawn on `default` alone (#3260); greys at the defaults.
             return .row(

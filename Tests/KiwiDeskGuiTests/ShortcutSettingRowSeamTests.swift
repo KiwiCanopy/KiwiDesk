@@ -12,14 +12,7 @@ struct ShortcutSettingRowSeamTests {
 
     /// File basename → why it lays out a recorder footprint itself.
     private static let allowed: [String: String] = [
-        "ShortcutSettingRow.swift": "the one shape",
-        "GestureDirectionRows.swift":
-            "a split gesture row's sub-row echoes the row's keys in "
-            + "the recorder column, read-only (#3281)",
-        "GestureAxisRow.swift":
-            "a swipe row's axis line holds the recorder column "
-            + "empty, so its picker lines up with the direction "
-            + "rows' (#1873)",
+        "ShortcutSettingRow.swift": "the one shape"
     ]
 
     /// File basename → the setting rows it builds through the one
@@ -33,7 +26,7 @@ struct ShortcutSettingRowSeamTests {
         "ShortcutBaseRow.swift": "which base the shortcuts start from",
         "SpaceHistoryRow.swift": "how the Space history is kept",
         "TilingOffRows.swift": "what a Space without tiling does",
-        "GestureListCard.swift":
+        "GestureListCard+Natural.swift":
             "Natural scrolling, a value over the gesture rows' "
             + "recorders (#3281)",
         "GestureLongSwipesRow.swift":
@@ -65,12 +58,12 @@ struct ShortcutSettingRowSeamTests {
         let card = try SourceScan.strippedSource(
             at: Self.root.appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Components/Gestures/"
-                    + "GestureListCard.swift"
+                    + "GestureListCard+Natural.swift"
             )
         )
         let row = try #require(
             SourceScan.declarationBody(
-                after: "private var naturalRow:",
+                after: "var naturalRow:",
                 in: card
             )
         )

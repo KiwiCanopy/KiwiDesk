@@ -46,12 +46,9 @@ struct ShortcutsFamilyRowsTests {
         //  - a container the section draws by hand (the layer
         //    strip and the icon row that rides it, the app list,
         //    the raw-Lua list and its Import action);
-        //  - the rows here that are not shortcuts at all — the
-        //    Mouse & trackpad drawer's mouse settings (#1726, #2379),
-        //    whose census cases live in the Behaviour sub-enum,
-        //    and its scroll gestures (#1656, #1519) — controls the
-        //    drawer's entries draw — Focus's Space history setting
-        //    (#1655) and Size & float's Tiling off rows (#3089).
+        //  - the rows here that are not shortcuts at all: Focus's
+        //    Space history setting (#1655) and Size & float's Tiling
+        //    off rows (#3089).
         let handDrawn: Set<SettingKey> = [
             .shortcuts(.layers),
             .shortcuts(.layersIcon),
@@ -61,15 +58,6 @@ struct ShortcutsFamilyRowsTests {
             .shortcuts(.advanced),
             .shortcuts(.import),
             .shortcuts(.restoreDefaults),
-            .behaviour(.mouseFollowsFocus),
-            .behaviour(.mouseHoverFocus),
-            .behaviour(.mouseHoverFocusDelay),
-            .shortcuts(.scrollLongSwipes),
-            .shortcuts(.scrollStepLength),
-            .shortcuts(.scrollNaturalTrackpad),
-            .shortcuts(.scrollNaturalMouse),
-            // The gesture cards' rows, drawn by `GestureListCard`.
-            .shortcuts(.gestureBindings),
             .shortcuts(.spaceHistory),
             .shortcuts(.focusWrap),
             // The Tiling off rows, drawn by `TilingOffRows` (#3089).

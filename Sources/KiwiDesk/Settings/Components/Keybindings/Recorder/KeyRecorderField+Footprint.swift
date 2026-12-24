@@ -2,11 +2,11 @@ import SwiftUI
 
 extension KeyRecorderField {
     /// Fixed width for trailing action icon slots (#264).
-    static let iconSlotWidth: CGFloat = 20
+    nonisolated static let iconSlotWidth: CGFloat = 20
     /// The chord label's least width, so recorders line up; a
     /// sided chord fits it in every catalog
     /// (`ChordGlyphsWidthTests`).
-    static let labelMinWidth: CGFloat = 110
+    nonisolated static let labelMinWidth: CGFloat = 110
 
     /// The empty field's footprint, drawn hidden, so a row in a
     /// shortcut list that holds no recorder lines its trailing
@@ -14,6 +14,15 @@ extension KeyRecorderField {
     /// field's own slots and button metrics, the Sides slot
     /// included while sides are told apart (#2614).
     static var footprint: some View { RecorderFootprint() }
+
+    /// Fixed-width slot reserving space across icon states (#264).
+    func iconSlot<Content: View>(
+        @ViewBuilder _ content: () -> Content
+    ) -> some View {
+        Color.clear
+            .frame(width: Self.iconSlotWidth)
+            .overlay { content() }
+    }
 }
 
 /// The footprint as a view, so it reads `\.recorderSides` as the

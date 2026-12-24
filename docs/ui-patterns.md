@@ -301,7 +301,9 @@ from the drawer, summary, help and off reason its adopter hands
 it. While the feature is off the options grey, the shut summary
 adds "(not in effect)", and the row stays live, its `?` adding
 why. `BehaviourCard` draws it and `BehaviourCardWiringTests`
-holds it; the cards are Focus border and Automatic floating.
+holds it; the cards are Focus border, Automatic floating, Focus
+follows pointer and Pointer follows focus, the last with no
+options and so no row.
 :::
 
 ## Shared visual language
@@ -664,7 +666,7 @@ caption line carries a readout at its trailing end, wrapping
 under the caption where both do not fit; a name inside the
 readout is shortened before the sentence ever is. Chips jump
 within one view; a segmented control picks between whole views
-shown one at a time — the Shortcuts page's three parts, the
+shown one at a time — the Shortcuts page's two parts, the
 update window — and sits centred above the chips, which lead, so
 the two never read as one control (#3184).
 
@@ -1512,7 +1514,10 @@ stays, a clean draft included, and Save keeps it.
 arrangement at every column from the narrowest to the
 720 pt cap; a row whose control cannot share a line with the
 label column stacks at every width (`SettingsRowShape`'s
-`alwaysStacks`, the Speed strip). Only the page header yields,
+`alwaysStacks`, the Speed strip). A gesture card yields once for
+all its rows: where its widest action would not fit beside the
+gestures' short words, the card draws the symbols alone
+(`GestureRowFit`). Otherwise only the page header yields,
 in order: the summary wraps, the profile name shortens, the chip
 drops under the summary, the title steps down a size, and last
 the title truncates, its whole text in the tooltip; the Simple |

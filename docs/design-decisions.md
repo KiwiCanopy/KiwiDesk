@@ -11685,10 +11685,10 @@ takes the card's title as its census label, so VoiceOver, search
 and the card name one thing, and a search hit lands on the card.
 
 KiwiVision is no behaviour card: it is a mode you enter, not a
-feature that stays on. The two pointer features wait for the
-Mouse & Trackpad page's rework, since they are rows inside a
-card there and a card for each would be a plate inside a plate
-(ui-designer). The pattern itself is `docs/ui-patterns.md` ▸
+feature that stays on. The two pointer features are cards of
+their own on the Mouse & Trackpad page; *Pointer follows focus*
+has no options, so its card draws no options row rather than an
+empty one (ui-designer). The pattern itself is `docs/ui-patterns.md` ▸
 *A feature you switch on is a behaviour card*.
 :::
 
@@ -14795,11 +14795,11 @@ above.
   widest, the cap, so a fit check measures two widths rather than
   one per band, and a row never rearranges under a resize drag.
   A row may still stack by its own choice, at every width, as the
-  Speed strip does, and as a gesture row does: its action stands
-  on a line of its own under the gesture, since at the narrowest
-  column a one-line row squeezed every action to a letter
-  (`ui-designer`). A band brought back is this ruling
-  re-argued, not a fix.
+  Speed strip does. One card gives way, once for all its rows:
+  a gesture card draws symbols without their words where its
+  widest action would not fit beside them (*Mouse & Trackpad is a
+  page*, below). A band brought back is this ruling re-argued,
+  not a fix.
 - **The save pill floats at every width.** See the amendment to
   *One draft, three views* above: the docked bar's reason ended
   with #2688, and its crossing was the one place a resize dropped
@@ -20007,6 +20007,9 @@ Home, the other two add a navigator.
 *Amended (#4152 ▸ Rulings 1 and 4):* the Home tile is the
 sidebar's Shortcuts row, and the subtitle naming the parts is the
 page header's summary line.
+
+*Amended (#4152 ▸ lane 5a):* the page has two parts, Built-in and
+Personal. The mouse and trackpad are a page of their own.
 :::
 
 - **Built-in** opens first and alone keeps chips, Show & hide
@@ -20170,6 +20173,44 @@ settings to edit, not a picture to read, and a picture moving
 below the cards draws the eye from them. Hover is the one
 trigger, and Reduce Motion stills it.
 
+
+:::unreleased
+**Mouse & Trackpad is a page, and a gesture is one line on it.**
+(#4152 ▸ Ruling 15 and lane 5a, owner and `ui-designer`.) The
+third part of Shortcuts is a sidebar page beside it, under the
+same name. A segment showed one of three parts, so a reader who
+wanted a gesture first had to know that it lived behind a page
+about keys. The page runs from the lists you edit to what you only
+read: the Mouse card, the Trackpad card, one behaviour card each
+for *Focus follows pointer* and *Pointer follows focus*, then the
+pictures of what the mouse does on your windows and on the
+KiwiShelf. The two switches lose their pictures, since a card's
+summary line says the same in the place every other behaviour
+card says it. The layer strip leads both pages and holds one
+pick, so the layer chosen on one is the layer edited on the other.
+
+- **One line per gesture.** Symbol and short word, action, keys.
+  The word drops the finger count ("Swipe"), which the symbol's
+  dots carry; the full name is in the menu, in the hover and in
+  VoiceOver. Gesture and action are plain pop-ups with up and down
+  chevrons and a hover plate, not filled boxes: with two boxes and
+  a key well per row, a list of nine rows read as a wall of
+  buttons.
+- **A card gives up its words, never its actions.** Where the
+  widest action a card holds would not fit beside the words, the
+  whole card draws its symbols alone. The action is what tells two
+  rows of one gesture apart, so it is the last thing to shorten.
+  The card decides once, from every row it holds and everything
+  those rows can open to, so opening a row never moves the
+  columns. Deciding per row was refused, since the actions would
+  no longer start on one edge.
+- **A direction stands on the gesture's own columns**, its arrow
+  under the symbol, and only the rail at the left edge shows the
+  level. An indent would cost the action the width the words were
+  given up for. A direction that follows its row's family is
+  written in grey ink but keeps its chevrons, because it is still
+  a picker.
+:::
 
 **An entry lands with its feature, and greys where its surface is
 off.** Describing #1528's clicks before they ship teaches what the

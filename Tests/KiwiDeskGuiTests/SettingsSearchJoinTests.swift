@@ -55,6 +55,10 @@ struct SettingsSearchJoinTests {
             .focusBorder,
         .appRules(.floatAutomatically): SettingsCatalog.appRules
             .automaticList,
+        .behaviour(.mouseHoverFocus): SettingsCatalog.mouseTrackpad
+            .hoverFocus,
+        .behaviour(.mouseFollowsFocus): SettingsCatalog.mouseTrackpad
+            .followsFocus,
     ]
 
     /// A behaviour card's switch takes its card's title as its

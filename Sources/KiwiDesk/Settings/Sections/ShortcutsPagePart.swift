@@ -26,7 +26,6 @@ enum ShortcutsPagePart: String, CaseIterable, Identifiable {
     case appleShortcuts
     case keySequences
     case luaBindings
-    case gestures
 
     var id: String { "shortcuts.part." + rawValue }
 
@@ -40,7 +39,6 @@ enum ShortcutsPagePart: String, CaseIterable, Identifiable {
         case .layers, .openApplications, .appleShortcuts, .keySequences,
             .luaBindings:
             return [.personal]
-        case .gestures: return [.mouse]
         default: return [.builtIn]
         }
     }
@@ -84,7 +82,6 @@ enum ShortcutsPagePart: String, CaseIterable, Identifiable {
     init?(_ container: SettingsContainer) {
         switch container {
         case .modifierKeys: self = .modifierKeys
-        case .gestures: self = .gestures
         case .defaultShortcuts: self = .defaultShortcuts
         case .layers: self = .layers
         case .showHide: self = .showHide
@@ -167,9 +164,8 @@ enum ShortcutsPagePart: String, CaseIterable, Identifiable {
     }
 
     /// Catalog controls no census row labels — the cards' own titles,
-    /// the sub-headings and drawers inside them — and the Mouse &
-    /// Trackpad entries. A control added to the page or moved
-    /// between cards is placed here.
+    /// the sub-headings and drawers inside them. A control added to the
+    /// page or moved between cards is placed here.
     @MainActor private static let catalogOwners: [String: Self] = {
         let catalog = SettingsCatalog.shortcuts
         var owners: [String: Self] = [:]
@@ -177,9 +173,6 @@ enum ShortcutsPagePart: String, CaseIterable, Identifiable {
             owners[group.control.id] = Self(group)
         }
         let more: [(SettingsControl, Self)] = [
-            (catalog.gestures.control, .gestures),
-            (catalog.gesturesOnWindows, .gestures),
-            (catalog.gesturesOnShelf, .gestures),
             (catalog.openApplications, .openApplications),
             (catalog.luaBindings.control, .luaBindings),
             (catalog.modifierKeys.control, .modifierKeys),
@@ -195,7 +188,6 @@ enum ShortcutsPagePart: String, CaseIterable, Identifiable {
             (catalog.inactiveShortcuts, .inactive),
         ]
         for (control, part) in more { owners[control.id] = part }
-        for item in GestureItem.allCases { owners[item.anchor] = .gestures }
         return owners
     }()
 

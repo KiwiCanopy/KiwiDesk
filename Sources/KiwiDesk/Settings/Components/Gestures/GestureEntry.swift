@@ -138,7 +138,7 @@ enum GesturePace {
 }
 
 /// The ground every gesture picture sits on, the Home cards'
-/// plate in the paint `GesturesPart` resolves (#2859), sized
+/// plate in the paint `MouseTrackpadSection` resolves (#2859), sized
 /// once.
 struct GesturePlate<Content: View>: View {
     nonisolated static var size: CGSize {

@@ -200,6 +200,8 @@ struct ShortcutsGates {
     /// `DefaultShortcutsRow` keeps it. Naming it keeps the gap
     /// deliberate.
     static let resolvedElsewhere: Set<SettingKey> = [
-        .shortcuts(.`import`)
+        .shortcuts(.`import`),
+        // Its switch's own card greys it.
+        .behaviour(.mouseHoverFocusDelay),
     ]
 }

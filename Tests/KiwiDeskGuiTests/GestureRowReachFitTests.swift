@@ -62,12 +62,12 @@ struct GestureRowReachFitTests {
         _ device: GestureInput.Device,
         _ catalog: SequenceActionCatalog
     ) async -> CGFloat {
-        let children = SettingsCatalog.shortcuts.gestures.children
+        let controls = SettingsCatalog.mouseTrackpad
         let card = GestureListCard(
             model: model,
             device: device,
             control: device == .mouse
-                ? children.naturalMouse : children.naturalTrackpad,
+                ? controls.naturalMouse : controls.naturalTrackpad,
             catalog: catalog
         )
         .environmentObject(RecorderCoordinator())

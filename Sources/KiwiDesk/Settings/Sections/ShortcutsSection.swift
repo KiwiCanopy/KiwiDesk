@@ -56,7 +56,7 @@ struct ShortcutsSection: View {
         let expander = self.expander
         ScrollViewReader { proxy in
             VStack(spacing: 0) {
-                layerStrip
+                ShortcutsLayerStrip(model: model)
                 segmentControl(proxy)
                 if segment == .builtIn {
                     jumpBar(proxy, expander: expander)
@@ -81,7 +81,7 @@ struct ShortcutsSection: View {
             }
         }
         .onAppear {
-            ensureSelection()
+            model.dropMissingShortcutsLayer()
             // Another tool may have changed the Hyper remap; heal
             // before any recorder here starts (#3550).
             model.core.recheckHyperKey()
@@ -108,10 +108,10 @@ struct ShortcutsSection: View {
         .onChange(of: model.config.layers.map(\.name)) {
             _,
             _ in
-            ensureSelection()
+            model.dropMissingShortcutsLayer()
         }
         .onChange(of: model.target) { _, _ in
-            ensureSelection()
+            model.dropMissingShortcutsLayer()
             coordinator.invalidate()
         }
         .onChange(of: selected) { _, _ in
@@ -265,11 +265,6 @@ struct ShortcutsSection: View {
         // the 2026-08-04 ruling that the layers card leads).
         case .modifierKeys:
             ModifierKeysCard(model: model)
-        case .gestures:
-            GesturesPart(
-                model: model,
-                expander: expander
-            )
         case .layers:
             LayersCard(
                 model: model,

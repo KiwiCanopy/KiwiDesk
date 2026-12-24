@@ -6,13 +6,16 @@ import Testing
 
 @testable import KiwiDesk
 
-/// Shortcuts ▸ Mouse & Trackpad (#1726, #3184): where the part
-/// mounts, its groups and their entries, and how the entries grey.
-@Suite("Mouse & Trackpad part")
-struct GesturesPartTests {
+/// The Mouse & Trackpad page (#4152 ▸ lane 5a): its cards' order,
+/// its picture entries and how those grey.
+@Suite("Mouse & Trackpad page")
+struct MouseTrackpadPageTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
     private static let gestures =
         "Sources/KiwiDesk/Settings/Components/Gestures/"
+
+    private static let page =
+        "Sources/KiwiDesk/Settings/Sections/MouseTrackpadSection.swift"
 
     private static func source(_ path: String) throws -> String {
         SourceScan.stripComments(
@@ -36,15 +39,15 @@ struct GesturesPartTests {
     }
 
     /// Every entry is built from its item and anchored so a hit
-    /// lands on it, and the part draws the items in their declared
-    /// order, its groups by where the hand is.
+    /// lands on it, and the page draws the items in their declared
+    /// order, its cards by where the hand is.
     @Test("the entries are the items, in order, each anchored")
     func entriesAreTheItems() throws {
         var all = ""
-        for file in [
-            "GesturesPart.swift", "GesturesShelfEntries.swift",
+        for path in [
+            Self.page, Self.gestures + "GesturesShelfEntries.swift",
         ] {
-            all += Self.squash(try Self.source(Self.gestures + file))
+            all += Self.squash(try Self.source(path))
         }
         var at: [GestureItem: String.Index] = [:]
         for item in GestureItem.allCases {
@@ -70,21 +73,23 @@ struct GesturesPartTests {
                 == GestureItem.allCases.count + 1
         )
         // Within a group, the items' order; across groups, the
-        // drawer body's.
+        // page's.
         let items = GestureItem.allCases
         for (a, b) in zip(items, items.dropFirst()) where a.group == b.group {
             #expect(try #require(at[a]) < (try #require(at[b])), "\(a) \(b)")
         }
-        let drawer = Self.squash(
-            try Self.source(Self.gestures + "GesturesPart.swift")
-        )
+        let page = Self.squash(try Self.source(Self.page))
         let needles = [
-            "SettingsCatalog.shortcuts.gesturesOnWindows",
-            "focusEntries", "windowEntries",
-            "SettingsCatalog.shortcuts.gesturesOnShelf",
+            "Text(LayerScopeWords.noGestures(", "device:.mouse",
+            "device:.trackpad", "HoverFocusCard(",
+            "PointerFollowsFocusCard(",
+            "SettingsSection(SettingsCatalog.mouseTrackpad"
+                + ".gesturesOnWindows)",
+            "SettingsSection(SettingsCatalog.mouseTrackpad"
+                + ".gesturesOnShelf)",
             "GesturesShelfEntries(",
         ]
-        let order = needles.compactMap { drawer.range(of: $0)?.lowerBound }
+        let order = needles.compactMap { page.range(of: $0)?.lowerBound }
         #expect(order.count == needles.count && order == order.sorted())
         // Group order follows the items' declared groups.
         let ranks = GestureItem.allCases.compactMap {
@@ -103,10 +108,7 @@ struct GesturesPartTests {
         )
         #expect(!group.contains("GreyOut("))
         #expect(!group.contains("offReasons"))
-        let drawer = try Self.source(
-            Self.gestures + "GesturesPart.swift"
-        )
-        #expect(!drawer.contains("GreyOut("))
+        #expect(!(try Self.source(Self.page)).contains("GreyOut("))
         let entry = Self.squash(
             try Self.source(Self.gestures + "GestureEntry.swift")
         )
@@ -141,23 +143,22 @@ struct GesturesPartTests {
         #expect(!entry[control.upperBound..<end.lowerBound].contains("dim"))
     }
 
-    @Test("the part mounts once, alone on Mouse & Trackpad")
-    func mountsAlone() throws {
-        #expect(ShortcutsPagePart.parts(in: .mouse) == [.gestures])
-        #expect(ShortcutsPagePart.gestures.segments == [.mouse])
-        let body = try Self.source(
-            "Sources/KiwiDesk/Settings/Sections/ShortcutsSection.swift"
-        )
-        let squashed = body.filter { !$0.isWhitespace }
-        #expect(
-            squashed.contains(
-                "case.gestures:GesturesPart(model:model,"
-            ),
-            "the gestures part draws the groups"
-        )
-        #expect(
-            body.components(separatedBy: "GesturesPart(").count == 2,
-            "the part mounts exactly once"
-        )
+    /// The page suspends hotkeys and heals the Hyper remap before a
+    /// recorder starts, as Shortcuts does, and never names its layer
+    /// to one: a gesture's keys are no layer's chord.
+    @Test("the page readies its recorders")
+    func readiesRecorders() throws {
+        let page = Self.squash(try Self.source(Self.page))
+        for needle in [
+            "model.core.recheckHyperKey()",
+            "coordinator.holdHotkeys(of:model)",
+            ".recorderKeys(model)", ".environmentObject(coordinator)",
+        ] {
+            #expect(page.contains(needle), Comment(rawValue: needle))
+        }
+        #expect(!page.contains("keybindingLayerName,"))
+        // The cards are the page column's own children, so each
+        // takes its arrival step.
+        #expect(page.contains("SettingsPageColumn{cards}"))
     }
 }

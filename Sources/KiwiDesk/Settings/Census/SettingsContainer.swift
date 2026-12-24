@@ -61,7 +61,12 @@ enum SettingsContainer: CaseIterable, Hashable {
     case secondAccent
     case monocle
     case motion
-    case gestures
+    /// Mouse & Trackpad's four cards that hold a setting (#4152 ▸
+    /// lane 5a).
+    case mouseGestures
+    case trackpadGestures
+    case hoverFocus
+    case pointerFollowsFocus
     /// The Modifier keys card, above the layer header: the Hyper
     /// key (#1870), the base (#2460) and the sides switch (#2601).
     case modifierKeys
@@ -126,7 +131,8 @@ enum SettingsContainer: CaseIterable, Hashable {
             .habits, .kiwishelf, .appliesImmediately, .layers,
             .layout,
             .lineups, .looks, .luaBindings,
-            .screenFingerprints, .newScreens, .monocle, .gestures,
+            .screenFingerprints, .newScreens, .monocle, .mouseGestures,
+            .trackpadGestures, .hoverFocus, .pointerFollowsFocus,
             .modifierKeys,
             .moveWindows, .macosDesktops, .openApplications,
             .optionalSettings, .palettes, .perSpaceOverrides, .pocket,

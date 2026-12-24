@@ -33,12 +33,40 @@ struct GestureChordRecorder: View {
 
     private var recording: Bool { coordinator.active == fieldID }
 
+    nonisolated static let clearGap: CGFloat = 6
+
+    static var holdLabel: String {
+        L("shortcuts.gestures.scroll.hold", "Hold keys…")
+    }
+
+    /// One well width per language (#4152 ▸ lane 5): a gesture holds
+    /// modifiers alone, so it fits every one of them, "Gesture only"
+    /// and "Record", and no wider.
+    static var wellWidth: CGFloat {
+        let font = NSFont.monospacedSystemFont(
+            ofSize: NSFont.systemFontSize,
+            weight: .regular
+        )
+        let every: ScrollChord = [
+            .hyper, .control, .option, .shift, .command,
+        ]
+        let labels = [
+            noneLabel, L("key_recorder.record", "Record"),
+            holdLabel, ScrollChordGlyphs.text(every),
+        ]
+        let widest = labels.map { GestureRowFit.width($0, font: font) }
+            .max()
+        return (widest ?? 0) + 2 * wellInset
+    }
+    /// The bordered well's own side padding.
+    private static let wellInset: CGFloat = 12
+
     /// The empty recorder's width, drawn hidden: the well and the ×
     /// slot, as `body` lays them out, so a row holding no recorder
     /// lines its reach up with the gesture rows'.
     static var footprint: some View {
-        HStack(spacing: 6) {
-            KeyRecorderField.recordWell(" ") {}
+        HStack(spacing: clearGap) {
+            KeyRecorderField.recordWell(" ", width: wellWidth) {}
             Color.clear.frame(width: KeyRecorderField.iconSlotWidth)
         }
         .hidden()
@@ -47,7 +75,7 @@ struct GestureChordRecorder: View {
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 4) {
-            HStack(spacing: 6) {
+            HStack(spacing: Self.clearGap) {
                 recordButton
                 clearButton
             }
@@ -66,19 +94,23 @@ struct GestureChordRecorder: View {
     }
 
     private var recordButton: some View {
-        KeyRecorderField.recordWell(label, action: toggle)
-            .tint(buttonTint)
-            .foregroundStyle(buttonTint)
-            .modifier(
-                RecorderButtonChrome(recording: recording, flashing: flashing)
-            )
-            // Dim, never disable: re-recording is how a row leaves
-            // Hyper, as a key row's well (#1870, #3407).
-            .opacity(hyperDormant ? 0.55 : 1)
-            .help(hyperDormant ? Self.dormantCaption : Self.recordHelp)
-            .accessibilityLabel(name)
-            .accessibilityValue(SidedChordWords.label(label))
-            .accessibilityHint(hyperDormant ? Self.dormantCaption : "")
+        KeyRecorderField.recordWell(
+            label,
+            width: Self.wellWidth,
+            action: toggle
+        )
+        .tint(buttonTint)
+        .foregroundStyle(buttonTint)
+        .modifier(
+            RecorderButtonChrome(recording: recording, flashing: flashing)
+        )
+        // Dim, never disable: re-recording is how a row leaves
+        // Hyper, as a key row's well (#1870, #3407).
+        .opacity(hyperDormant ? 0.55 : 1)
+        .help(hyperDormant ? Self.dormantCaption : Self.recordHelp)
+        .accessibilityLabel(name)
+        .accessibilityValue(SidedChordWords.label(label))
+        .accessibilityHint(hyperDormant ? Self.dormantCaption : "")
     }
 
     private var clearButton: some View {
@@ -141,7 +173,7 @@ struct GestureChordRecorder: View {
     ) -> String {
         if recording {
             return preview.isEmpty
-                ? L("shortcuts.gestures.scroll.hold", "Hold keys…")
+                ? holdLabel
                 : preview
         }
         if !chord.isEmpty { return ScrollChordGlyphs.text(chord) }

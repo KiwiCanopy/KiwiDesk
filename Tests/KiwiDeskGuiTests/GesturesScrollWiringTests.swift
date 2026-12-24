@@ -38,8 +38,7 @@ struct GesturesScrollWiringTests {
         #expect(
             Self.squash(body).contains(
                 "revealed(boundRows)ifdevice==.trackpad{GestureRule()"
-                    + "GestureLongSwipesRow(model:model)"
-                    + "GestureStepLengthRow(model:model)}"
+                    + "GestureTrackpadFoot(model:model)}"
             )
         )
         let users = try SourceScan.censusSources(
@@ -48,7 +47,9 @@ struct GesturesScrollWiringTests {
             ((try? String(contentsOf: $0, encoding: .utf8)) ?? "")
                 .contains("GestureLongSwipesRow(")
         }
-        #expect(users.map(\.lastPathComponent) == ["GestureListCard.swift"])
+        #expect(
+            users.map(\.lastPathComponent) == ["GestureTrackpadFoot.swift"]
+        )
     }
 
     /// The row asks the census gate, greys the checkbox alone, and
@@ -90,38 +91,42 @@ struct GesturesScrollWiringTests {
         )
         let columns: [String] = [
             "someView{HStack(spacing:GestureListRow.rowGap){",
-            "HStack(spacing:GestureListRow.columnGap){",
+            "HStack(alignment:checkbox==nil?.center:.firstTextBaseline,",
+            "spacing:GestureListRow.columnGap){",
             "Color.clear.frame(width:GestureListRow",
             ".disclosureWidth,height:1)",
             "IconGlyphLabel(icon:Self.settingGlyph)",
             ".frame(width:GestureIcon.width)",
             ".accessibilityHidden(true)titled}",
-            "Spacer(minLength:GestureListRow.rowGap)reach",
-            "GestureChordRecorder.footprint.overlay{control}",
+            "Spacer(minLength:GestureListRow.rowGap)",
+            "GestureReachColumn{reach}",
+            "ifcheckbox==nil||gestureColumns.reach>0{",
+            "GestureChordRecorder.footprint",
+            ".overlay(alignment:.leading){control}}",
             "AppRuleDeleteButton.slot}}",
         ]
         let needle = columns.joined()
         #expect(gestures.hasPrefix(needle))
         // The row it lines up with: the same columns, in order.
         let list = Self.squash(try Self.source("GestureListRow.swift"))
-        let listRow: [String] = [
-            "HStack(spacing:Self.rowGap){HStack(spacing:Self.columnGap){",
-            "disclosureSlotGestureIcon(input:key.input)",
-            "gesturePicker}",
-            "Spacer(minLength:Self.rowGap)reachColumn",
-            "GestureChordRecorder(",
-        ]
-        #expect(list.contains(listRow.joined()))
-        // Only there: never again on a line of its own.
-        #expect(list.occurrences(of: "reachColumn") == 1)
-        // The action stands on a line of its own under the gesture,
-        // whole at every width (#4152 ▸ 2b, ui-designer).
         #expect(
             list.contains(
-                "gestureLineactionContainer"
-                    + ".padding(.leading,Self.textIndent)"
+                "GestureRowLine{disclosureSlot}lead:{gesturePicker}"
+                    + "action:{actionContainer}trailing:{"
+                    + "GestureReachColumn{reachColumn}GestureChordRecorder("
             )
         )
+        // Only there: never again on a line of its own.
+        #expect(list.occurrences(of: "reachColumn") == 1)
+        #expect(list.occurrences(of: "actionContainer") == 1)
+        // Every line of a card is that one shape (#4152 ▸ lane 5).
+        for file in ["GestureAxisRow.swift", "GestureDirectionRows.swift"] {
+            let row = Self.squash(try Self.source(file))
+            #expect(
+                row.contains("trailing:{GestureReachColumn{EmptyView()}"),
+                Comment(rawValue: file)
+            )
+        }
         // The recorder, then the trash, and nothing after them.
         let tail = try #require(
             list.components(separatedBy: "GestureChordRecorder(")
@@ -139,12 +144,15 @@ struct GesturesScrollWiringTests {
             try Self.source("GestureChordRecorder.swift")
         )
         #expect(
-            recorder.contains("HStack(spacing:6){recordButtonclearButton}")
+            recorder.contains(
+                "HStack(spacing:Self.clearGap){recordButtonclearButton}"
+            )
         )
         #expect(
             recorder.contains(
-                "HStack(spacing:6){KeyRecorderField.recordWell(\"\"){}"
-                    + "Color.clear.frame(width:KeyRecorderField"
+                "HStack(spacing:clearGap){KeyRecorderField.recordWell("
+                    + "\"\",width:wellWidth){}Color.clear"
+                    + ".frame(width:KeyRecorderField"
                     + ".iconSlotWidth)}"
             )
         )
@@ -211,15 +219,16 @@ struct GesturesScrollWiringTests {
         // naming its own input's field, through the one row that
         // carries the column.
         let card = try Self.source("GestureListCard.swift")
+        let naturalFile = try Self.source("GestureListCard+Natural.swift")
         #expect(
-            Self.squash(card).contains(
+            Self.squash(naturalFile).contains(
                 "device==.mouse?.naturalMouse:.naturalTrackpad"
             )
         )
         let natural = try #require(
             SourceScan.declarationBody(
-                after: "private var naturalRow:",
-                in: card
+                after: "var naturalRow:",
+                in: naturalFile
             )
         )
         #expect(natural.contains("naturalReach"))
@@ -230,27 +239,10 @@ struct GesturesScrollWiringTests {
         let reach = try #require(
             SourceScan.declarationBody(
                 after: "private var naturalReach:",
-                in: card
+                in: naturalFile
             )
         )
         #expect(reach.contains("model.scrollReach(field.rawValue)"))
         #expect(reach.contains("family: .scroll"))
-    }
-
-    /// Each group is a card of its own (#3184): entries inside a
-    /// card are split by a `GestureRule`, a card's edge needs none,
-    /// and no in-card heading is left from the one-card shape.
-    @Test("each group is its own card, its entries ruled apart")
-    func groupsAreCards() throws {
-        let part = Self.squash(try Self.source("GesturesPart.swift"))
-        #expect(!part.contains("SettingsGroupHeading("))
-        #expect(!part.contains("GestureRule()}SettingsSection("))
-        // No card ends on a rule, the last one included.
-        #expect(!part.contains("GestureRule()}"))
-        #expect(
-            part.components(separatedBy: "SettingsSection(").count - 1
-                == GestureItem.Group.allCases.count
-        )
-        #expect(part.contains("focusEntriesGestureRule()windowEntries"))
     }
 }

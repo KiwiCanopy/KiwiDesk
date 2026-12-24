@@ -312,7 +312,7 @@ restated `20...80` satisfies on the day it is written.
   `docs/design-decisions.md` ▸ *A thumbnail that is read rather
   than compared* carries why.
 - **A gesture picture is not a schematic.** A Mouse & Trackpad
-  entry on the Shortcuts page teaches a gesture rather than a rest
+  entry teaches a gesture rather than a rest
   state, so its picture may move while hovered, and never by
   itself: no play on appear, on a click or on a landing (owner,
   #3281). Otherwise it
@@ -321,7 +321,7 @@ restated `20...80` satisfies on the day it is written.
   (`ReduceMotionGateTests`). `GestureAutoplayWiringTests` holds
   hover as the only trigger. An entry's sentence, picture,
   surface and pace live once, on `GestureItem`
-  (`GesturesPartTests` ▸ `entriesAreTheItems`). Whether it
+  (`MouseTrackpadPageTests` ▸ `entriesAreTheItems`). Whether it
   actually moves is a device check, since no headless suite sees
   an animation run (#1726; `docs/design-decisions.md` ▸ Shortcuts
   carries why).

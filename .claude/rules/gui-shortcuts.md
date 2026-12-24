@@ -67,7 +67,14 @@ only with its reason (`ShortcutSettingRowSeamTests` ▸
 it takes `ShortcutSettingRow.Columns.gestures`, the gesture rows'
 columns read from `GestureListRow`'s constants, with text under it
 at `GestureListRow.textIndent` (#3401, `GesturesScrollWiringTests` ▸
-`longSwipesTakesTheRowColumns`). **A setting row
+`longSwipesTakesTheRowColumns`). **Every line of a gesture card
+lays out through `GestureRowLine` on the card's shared
+`GestureRowColumns`, and whatever a row can show joins
+`GestureActionFaces`** (#4152 ▸ lane 5a): the card measures those
+faces to decide, once for all its rows, whether it draws words or
+symbols alone, so a face drawn but not measured overruns the card
+(`GestureRowFitTests` ▸ `measureIsTheDrawing`, `seededCardsFit`).
+**A setting row
 wears the one setting glyph, `ShortcutSettingRow.settingGlyph`, in
 the key rows' ink, never a topic glyph of its own**
 (`ShortcutSettingRowSeamTests` ▸ `settingRowWearsTheGlyph`).

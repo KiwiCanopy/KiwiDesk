@@ -29,22 +29,19 @@ struct GestureAxisRow: View {
         GestureListEdits.family(of: action, on: axis)
     }
 
-    /// Two lines, as the gesture row (#4152 ▸ 2b): the axis, then
-    /// its action under the name.
     var body: some View {
-        VStack(alignment: .leading, spacing: GestureListRow.lineGap) {
-            HStack(spacing: GestureListRow.columnGap) {
-                disclosure
+        GestureRowLine {
+            disclosure
+        } lead: {
+            GestureArrowLead(name: GestureListWords.axis(axis)) {
                 Image(systemName: GestureListWords.axis(symbol: axis))
-                    .foregroundStyle(SettingsTheme.ink2)
-                    .frame(width: GestureIcon.width)
-                    .accessibilityHidden(true)
-                Text(GestureListWords.axis(axis))
-                Spacer(minLength: 0)
-                KeyRecorderField.footprint
-                AppRuleDeleteButton.slot
             }
-            menu.padding(.leading, GestureListRow.textIndent)
+        } action: {
+            menu
+        } trailing: {
+            GestureReachColumn { EmptyView() }
+            GestureChordRecorder.footprint
+            AppRuleDeleteButton.slot
         }
     }
 
@@ -69,13 +66,7 @@ struct GestureAxisRow: View {
 
     private var menu: some View {
         SequenceActionMenu(
-            face: SequencePickFace(
-                id: id,
-                kind: .navigation,
-                lua: "",
-                title: family.map(GestureListWords.family)
-                    ?? GestureListWords.perDirection(key.input)
-            ),
+            face: faces.axis(axis, id),
             catalog: catalog,
             spokenLabel: L(
                 "shortcuts.gestures.axis_action",
@@ -94,15 +85,19 @@ struct GestureAxisRow: View {
                 ) { pick(family) }
             },
             showsCatalogue: false,
+            // Grey ink, chevrons and hover kept: it is still a picker
+            // (ui-designer).
+            plainInk: isWhole ? SettingsTheme.ink2 : SettingsTheme.ink,
             onPick: { _ in },
             onApp: nil,
             onLua: nil,
             onEditLua: nil,
             request: $picking
         )
-        .foregroundStyle(
-            isWhole ? SettingsTheme.ink2 : SettingsTheme.ink
-        )
+    }
+
+    private var faces: GestureActionFaces {
+        GestureActionFaces(key: key, action: action, catalog: catalog)
     }
 
     /// While the row binds one family the axis reads in secondary
