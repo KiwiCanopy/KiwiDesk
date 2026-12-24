@@ -34,14 +34,20 @@ extension JumpFooter {
                 act: $0
             )
         }
-        let tab = CommandHint(
-            text: "⇥",
-            keycap: true,
-            lit: tabSteps(now) || (scope == .windows && openerActs)
-        )
+        let opens = scope == .windows && openerActs
+        // One side on: Tab is a key here only as the opener (#4166).
+        let tab =
+            sides.count > 1 || opens
+            ? [
+                CommandHint(
+                    text: "⇥",
+                    keycap: true,
+                    lit: tabSteps(now) || opens
+                )
+            ] : []
         switch scope {
-        case .windows: return windowsCommand + three + [tab]
-        case .desktops: return desktopsCommand + three + [tab]
+        case .windows: return windowsCommand + three + tab
+        case .desktops: return desktopsCommand + three + tab
         case .shortcuts, .view: return nil
         }
     }

@@ -14,6 +14,9 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     /// Opens KiwiHub on its Desktops side (#1229).
     var onOpenDesktopOverview: () -> Void = {}
     var onShowConfigIssues: () -> Void = {}
+    /// Whether KiwiHub's Desktops side is on (#4166); its row leaves
+    /// the menu with it.
+    var showsOverviewProvider: () -> Bool = { true }
     /// The combo bound to the Desktop overview (#3470), read fresh
     /// on each menu open so AppKit renders the live binding.
     var overviewComboProvider: () -> KeyCombo? = { nil }

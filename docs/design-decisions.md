@@ -19528,6 +19528,19 @@ they are the Mac's own chords, and a quit is never a pick.
   `init.lua` or adopted into `gui.json`, gets a Config Issues entry,
   since its key would otherwise stop working without a word.
 
+**A side can be turned off, and the stored list is additive
+(#4166, 2026-12-25).** [Trade-off] Which of KiwiHub's sides are on
+and their order are the Mac's, in two keys of `gui.json`'s `kiwihub`
+group that are written only where they differ from the default, with
+no new format number. An older release drops them at its next save,
+which shows every side again: that loses a preference, where a new
+format number would keep an older Mac from reading the shared file at
+all. One side always stays on, so KiwiHub never opens empty: a verb
+that would turn off the last one is refused, and a file that leaves
+none on shows the first and is not rewritten. A side turned off
+leaves the switch, **Tab**, the menu and the tour, and every opener
+is refused in Core, so no door is left that still opens it.
+
 **A query never brings the strip in (#3704, owner ruling
 2026-11-27, amending #3168).** [Trade-off] A strip shown on All by
 a query would answer "which apps hold a match" with its dimmed

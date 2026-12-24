@@ -14,6 +14,7 @@ struct JumpPanelFooter: View {
         return JumpFooterRow(
             footer: JumpFooter(
                 scope: model.scope,
+                sides: model.sides,
                 modifiers: model.heldModifiers,
                 heldNow: model.input.pressedModifiers,
                 hasSelection: model.hasSelection,

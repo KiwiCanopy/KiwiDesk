@@ -13,12 +13,14 @@ import SwiftUI
 typealias JumpScope = KiwiHubSide
 
 extension KiwiHubSide {
-    /// The side ⇥ (forward) or ⇧⇥ reaches, wrapping.
-    func stepped(forward: Bool) -> JumpScope {
-        let all = Self.allCases
-        let index = all.firstIndex(of: self) ?? 0
-        let offset = forward ? 1 : all.count - 1
-        return all[(index + offset) % all.count]
+    /// The side ⇥ (forward) or ⇧⇥ reaches among `sides`, wrapping;
+    /// from a side turned off, the first (#4166).
+    func stepped(forward: Bool, in sides: [JumpScope]) -> JumpScope {
+        guard let index = sides.firstIndex(of: self) else {
+            return sides.first ?? self
+        }
+        let offset = forward ? 1 : sides.count - 1
+        return sides[(index + offset) % sides.count]
     }
 
     /// The scope switch's VoiceOver name.

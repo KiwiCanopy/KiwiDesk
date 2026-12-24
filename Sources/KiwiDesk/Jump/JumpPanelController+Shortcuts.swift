@@ -23,6 +23,18 @@ extension JumpPanelController {
         if model.scope == .shortcuts { model.reloadShortcuts() }
     }
 
+    /// The sides changed while the panel is open (#4166): it shows
+    /// the ones that are on, and leaves one that went off.
+    func sidesChanged() {
+        guard isOpen, let model = currentModel,
+            model.sides != core.kiwiHubSides
+        else { return }
+        model.sides = core.kiwiHubSides
+        if let first = model.sides.first, !model.sides.contains(model.scope) {
+            model.setScope(first)
+        }
+    }
+
     /// Builds the shortcuts reference for the active key layer
     /// (`ShortcutsReferenceBuilder`, #820).
     func buildReference() -> ShortcutsReference? {

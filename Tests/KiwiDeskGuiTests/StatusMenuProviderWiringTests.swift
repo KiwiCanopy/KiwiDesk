@@ -61,6 +61,12 @@ struct StatusMenuProviderWiringTests {
         )
         #expect(
             squashed.contains(
+                "statusItem.showsOverviewProvider={[weakcore]in"
+                    + "core?.kiwiHubSides.contains(.desktops)??true}"
+            )
+        )
+        #expect(
+            squashed.contains(
                 "jumpPanel.hold={[weakself]inself?.coreHold??.running}"
             )
         )

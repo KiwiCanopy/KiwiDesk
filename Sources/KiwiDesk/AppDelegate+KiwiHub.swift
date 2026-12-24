@@ -18,6 +18,9 @@ extension AppDelegate {
         statusItem.onOpenDesktopOverview = { [weak core] in
             core?.showKiwiHub(.desktops)
         }
+        statusItem.showsOverviewProvider = { [weak core] in
+            core?.kiwiHubSides.contains(.desktops) ?? true
+        }
         jumpPanel.hold = { [weak self] in self?.coreHold ?? .running }
         // ⌃⌥J/K/L open KiwiHub on a side (#2246, #2265).
         core.uiBridge.onKiwihubShow = { [weak jumpPanel] side in

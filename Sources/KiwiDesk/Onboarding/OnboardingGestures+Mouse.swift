@@ -8,7 +8,8 @@ import KiwiDeskCore
 extension OnboardingGestures {
     static func mouseFamilies(
         bindings: [GestureKey: GestureAction],
-        layer: KeyLayer?
+        layer: KeyLayer?,
+        sides: [KiwiHubSide] = KiwiHubSide.allCases
     ) -> [OnboardingKeyFamily] {
         let keys = bindings.keys.sorted()
         // Read as the trackpad rows read theirs: what one way of
@@ -70,7 +71,7 @@ extension OnboardingGestures {
         }
         rows = Array(rows.prefix(limit))
         // ⌃⌥K alone teaches no gesture: no rows then.
-        if !rows.isEmpty, let gateway = gateway(layer) {
+        if !rows.isEmpty, let gateway = gateway(layer, sides) {
             rows.append(gateway)
         }
         return rows
