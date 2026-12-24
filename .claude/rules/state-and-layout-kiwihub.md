@@ -87,10 +87,10 @@ family's shared rules and its index.
   read `awayWindows` alone for it. Refuse through
   `awayMoveBlock`, ahead of the pocket, sticky and un-minimize arms,
   each of which would open the window on its own Desktop, and cue
-  `cannotMoveHereOtherDesktop` on the focused window. A trade asks for
-  your own window too, through `jumpSwapPartner`, never
+  `cannotMoveHereOtherDesktop` on the focused window. KiwiHub's Swap here
+  asks for your own window too, through `jumpSwapPartner`, never
   `focusedWindowID` or `jumpHereFocus` alone (#4262,
-  `SwapHerePartnerAwayTests`). A KiwiHub list
+  `SwapHerePartnerAwayTests`); the swap verbs do not. A KiwiHub list
   row asks no compositor read per tracked window; the press does.
   `move_here` never falls through to `launch` while the app has a
   window elsewhere, since that reach switches Desktop. A hidden app's
