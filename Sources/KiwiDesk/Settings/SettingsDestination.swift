@@ -57,7 +57,7 @@ enum SettingsDestination: String, CaseIterable, Identifiable {
         case .shortcuts:
             return L("destination.shortcuts", "Shortcuts")
         case .mouseTrackpad:
-            return L("shortcuts.gestures.title", "Mouse & Trackpad")
+            return L("destination.mouse_trackpad", "Mouse & Trackpad")
         case .appRules:
             return L("destination.app_rules", "App Rules")
         case .kiwiVision:
