@@ -89,7 +89,8 @@ extension KiwiCore {
     /// membership door — no focus, no event, one retile. The
     /// focused window is paired but left where it is, a carried
     /// hand float floating there (#1864); a sticky one
-    /// and one a user verb filed (`placed`) are never paired.
+    /// and one a user verb filed or pocketed (`placed`) are never
+    /// paired.
     func crossSessionSettlePass() {
         guard crossSessionStillApplies() else { return }
         state.crossSession.settle()
@@ -188,13 +189,11 @@ extension KiwiCore {
     }
 
     /// Every tracked window the match may still take: never a
-    /// sticky one, a transient overlay or one in the pocket, which
-    /// belongs to no Space (#4261).
+    /// sticky one or a transient overlay.
     private func crossSessionCandidates() -> [CrossSessionMatch.Candidate] {
         state.windows.all.compactMap { window in
             guard !window.isTransientOverlay,
                 window.stickyScope == .none,
-                !state.isPocketed(window.id),
                 let app = window.appBundleID
             else { return nil }
             return .init(id: window.id, app: app, title: window.title)

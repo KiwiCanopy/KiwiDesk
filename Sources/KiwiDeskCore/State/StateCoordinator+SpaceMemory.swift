@@ -53,7 +53,8 @@ extension StateCoordinator {
     /// A filing by a user verb or drop while the cross-session
     /// match is open: no restore pass may undo it (#1385). Called
     /// by the user filing seams, `KiwiCore.addFocusedToSpace` and
-    /// the trade's `fileTrade` (#2509).
+    /// the trade's `fileTrade` (#2509), and by `pocketWindow`, since
+    /// the pocket is the user's choice too (#4261).
     mutating func stampUserFiling(_ id: WindowID) {
         // A window the user filed is no titled rule's (#3341).
         titledRulePending[id] = nil

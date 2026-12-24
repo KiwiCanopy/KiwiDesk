@@ -60,15 +60,19 @@ extension KiwiCore {
             .flatMap { state.focusAnchor(of: $0) }
     }
 
-    /// The window a Swap here from `here`'s screen trades with: its
-    /// Space's focus, else the global one. Nil too where that one is
-    /// on a hidden Desktop, which a slow app's is for a beat after a
-    /// Desktop switch (#4262).
+    /// Your window, from `here`'s screen: its Space's focus, else
+    /// the global one.
+    func jumpYourWindow(in here: SpaceID?) -> WindowID? {
+        jumpHereFocus(in: here) ?? focusedWindowID
+    }
+
+    /// The window a Swap here from `here`'s screen trades with:
+    /// yours, nil where it is on a hidden Desktop, as a slow app's
+    /// is for a beat after a Desktop switch (#4262).
     func jumpSwapPartner(in here: SpaceID?) -> WindowID? {
-        guard let yours = jumpHereFocus(in: here) ?? focusedWindowID,
-            awayMoveBlock(yours) == nil
-        else { return nil }
-        return yours
+        jumpYourWindow(in: here).flatMap {
+            awayMoveBlock($0) == nil ? $0 : nil
+        }
     }
 
     /// A row no verb can see — a hidden app, a window on a hidden

@@ -43,6 +43,23 @@ struct SwapHerePartnerAwayTests {
         return core
     }
 
+    /// Why the picked window's drawn row refuses the swap.
+    private func row(_ core: KiwiCore) -> JumpSwapBlock? {
+        core.jumpSnapshot().entries
+            .first { $0.target == .window(picked) }?.swapBlock
+    }
+
+    /// The list leaves your window out, so the greyed row names it.
+    @Test("your window is still named as yours", arguments: [false, true])
+    func stillYours(yoursAway: Bool) throws {
+        let core = makeCore(yoursAway: yoursAway)
+        core.frontmostPIDProvider = { 900_234 }
+        try #require(core.jumpFocusedWindow() == yours)
+        let snapshot = core.jumpSnapshot()
+        #expect(snapshot.yours?.target == .window(yours))
+        #expect(snapshot.entries.map(\.target) == [.window(picked)])
+    }
+
     @Test(
         "an open window trades only with yours here",
         arguments: [false, true]
@@ -54,6 +71,7 @@ struct SwapHerePartnerAwayTests {
             core.swapRefusal(.window(picked))
                 == (yoursAway ? .nothingHere : nil)
         )
+        #expect(row(core) == (yoursAway ? .nothingHere : nil))
         core.swapHere(.window(picked))
         let spaces = core.state.workspaces
         #expect(spaces.space(of: yours) == (yoursAway ? "1" : "2"))
@@ -79,6 +97,7 @@ struct SwapHerePartnerAwayTests {
             core.swapRefusal(.window(picked))
                 == (yoursAway ? .nothingHere : nil)
         )
+        #expect(row(core) == (yoursAway ? .nothingHere : nil))
         core.swapHere(.window(picked))
         #expect(restored == (yoursAway ? [] : [picked]))
     }
