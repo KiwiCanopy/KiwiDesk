@@ -118,10 +118,8 @@ struct MotionCard: View {
     /// four rows under it idle.
     static func needsMaster(_ gates: AnimationsGates) -> String? {
         let first = SettingKey.colours(.animationsOnWindowResize)
-        guard gates.inertReason(for: first) == .masterOff else {
-            return nil
-        }
-        return L("animations.needs_master", "Needs %1$@", masterLabel)
+        return gates.inertReason(for: first)
+            .flatMap(AnimationsGateHelp.sentence)
     }
 
     static var masterLabel: String {

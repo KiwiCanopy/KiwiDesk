@@ -48,3 +48,21 @@ struct AnimationsGates {
         .colours(.animationSpeed)
     ]
 }
+
+/// The sentence for each reason; nil where the card says it already.
+@MainActor enum AnimationsGateHelp {
+    static func sentence(
+        for reason: AnimationsGates.InertReason
+    ) -> String? {
+        switch reason {
+        // The preset above the rows reads Off.
+        case .speedOff: nil
+        case .masterOff:
+            L(
+                "animations.needs_master",
+                "Needs %1$@",
+                MotionCard.masterLabel
+            )
+        }
+    }
+}

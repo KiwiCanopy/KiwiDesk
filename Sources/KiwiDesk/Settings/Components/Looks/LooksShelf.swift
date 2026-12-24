@@ -95,15 +95,20 @@ struct LooksShelf: View {
         }
     }
 
+    /// My looks' heading and its buttons (`LookCardFitTests`).
+    var userHeader: some View {
+        HStack {
+            groupHeader(L("looks.mine", "My looks"))
+            Spacer()
+            browseButton
+            importButton
+            shareButton
+        }
+    }
+
     private var userGroup: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                groupHeader(L("looks.mine", "My looks"))
-                Spacer()
-                browseButton
-                importButton
-                shareButton
-            }
+            userHeader
             LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
                 ForEach(model.userLooks, id: \.name) { look in
                     card(

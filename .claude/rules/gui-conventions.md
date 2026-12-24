@@ -57,9 +57,12 @@ restated `20...80` satisfies on the day it is written.
   a plate inside a well or a disclosure's content, where a
   `DependentWell` draws none (`isInsideDependentWell`); name a
   second wait in a `NeedsCaption`. A dependent row with a census key
-  declares its parent as `wellParent`, directly after it in its
-  order list, and a card drawing from that list groups through
-  `SettingWells.groups` (`SettingWellCensusTests`). A new well site
+  that takes a well declares its parent as `wellParent`, directly
+  after it in its order list, never on a row inside a drawer, whose
+  content is one well already; a card drawing from that list groups
+  through `SettingWells.groups` (`SettingWellCensusTests`, whose
+  `orders` and `handDrawn` lists a new list or a hand-drawn site
+  joins). A new well site
   joins `DependentWellWiringTests`, its needle covering the well's
   whole content and its placement, never the head alone (#4214);
   which rows take one is `docs/ui-patterns.md`'s. A literal leading
@@ -142,7 +145,7 @@ restated `20...80` satisfies on the day it is written.
   the sync sheet at Save,
   whose one Save runs through the closure the shell hands it
   (#2450), and the switch-to-Shared prompt, whose answer runs
-  through the closure the Shared look card hands it (#2820; a
+  through the closure the Shared look row hands it (#2820; a
   further one is a ruling too). A read-only sheet also
   answers the keyboard both ways:
   Return on its one dismissal, and Escape, which a

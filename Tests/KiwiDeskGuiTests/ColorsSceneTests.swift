@@ -74,13 +74,14 @@ struct ColorsSceneTests {
             .bare, .flat(opaque: false), .flat(opaque: true), .glass(nil),
         ]
         var pictures: Set<Data> = []
+        var hardStep = 0
+        var softStep = 0
         for ground in grounds {
             var finish = PaletteSceneFinish()
             finish.shelf = ground
             let scene = PaletteSceneThumbnail(
                 palette: PaletteCatalog.defaultPalette(),
-                scene: .panel,
-                finish: finish,
+                scene: .panel(finish),
                 drawsBorder: false,
                 drawsSheen: 0
             )
@@ -88,6 +89,10 @@ struct ColorsSceneTests {
             renderer.scale = 1
             let image = try #require(renderer.cgImage)
             #expect(image.height == Int(SettingsMetrics.colorsSceneHeight))
+            // The disc's rim under the shelf: a hard step on the bare
+            // desk, none through the glass.
+            if ground == .bare { hardStep = Self.steepest(image) }
+            if ground == .glass(nil) { softStep = Self.steepest(image) }
             pictures.insert(
                 try #require(
                     NSBitmapImageRep(cgImage: image).tiffRepresentation
@@ -95,5 +100,46 @@ struct ColorsSceneTests {
             )
         }
         #expect(pictures.count == grounds.count)
+        #expect(hardStep > 15, "bare: \(hardStep)")
+        #expect(softStep * 2 < hardStep, "glass: \(softStep)")
+    }
+
+    /// The largest jump between neighbouring pixels on the shelf's
+    /// middle line, across the trailing half of the desk disc and
+    /// clear of the shelf's items.
+    private static func steepest(_ image: CGImage) -> Int {
+        let bitmap = NSBitmapImageRep(cgImage: image)
+        let row = Int(
+            PaletteSceneThumbnail.Panel.inset
+                + PaletteSceneThumbnail.Panel.shelf / 2
+        )
+        let reds = (330..<380).map { x in
+            let color = bitmap.colorAt(x: x, y: row)?
+                .usingColorSpace(.sRGB)
+            return Int((color?.redComponent ?? 0) * 255)
+        }
+        return zip(reds, reds.dropFirst()).map { abs($0 - $1) }.max() ?? 0
+    }
+
+    /// The Tint switch and KiwiHub's own leaf each reach its plate.
+    @Test("KiwiHub's plate follows its tint and its glass")
+    func hubFollowsItsSwitches() {
+        var settings = Self.settings(glass: true)
+        settings.kiwishelf.tintHubAndPlates = true
+        settings.shortcutPanelLiquidGlass = false
+        guard case .material(.some) = Self.finish(settings).hub else {
+            Issue.record("the tinted plate lost its Fill")
+            return
+        }
+        settings.kiwishelf.tintHubAndPlates = false
+        #expect(Self.finish(settings).hub == .material(nil))
+        guard GlassChromeVariant.drawable else { return }
+        settings.shortcutPanelLiquidGlass = true
+        #expect(Self.finish(settings).hub == .glass(nil))
+        settings.kiwishelf.tintHubAndPlates = true
+        guard case .glass(.some) = Self.finish(settings).hub else {
+            Issue.record("the tinted glass lost its Fill")
+            return
+        }
     }
 }

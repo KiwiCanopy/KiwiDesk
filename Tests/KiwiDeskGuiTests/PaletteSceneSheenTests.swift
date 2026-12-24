@@ -44,8 +44,8 @@ struct PaletteSceneSheenTests {
 
     @Test("the sheen draws at panel scale only, from the switch")
     func sheensAtPanelOnly() {
-        #expect(Self.scene(.panel, sheen: 0.5).sheens)
-        #expect(!Self.scene(.panel, sheen: 0).sheens)
+        #expect(Self.scene(.panel(PaletteSceneFinish()), sheen: 0.5).sheens)
+        #expect(!Self.scene(.panel(PaletteSceneFinish()), sheen: 0).sheens)
         #expect(!Self.scene(.tile, sheen: 0.5).sheens)
     }
 
@@ -62,7 +62,9 @@ struct PaletteSceneSheenTests {
 
     private static func liftedPixels(sheen: CGFloat) throws -> Int {
         let renderer = ImageRenderer(
-            content: scene(.panel, sheen: sheen).frame(width: 320)
+            content: scene(.panel(PaletteSceneFinish()), sheen: sheen).frame(
+                width: 320
+            )
         )
         renderer.scale = 1
         let image = try #require(renderer.cgImage)

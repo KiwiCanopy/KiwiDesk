@@ -11,16 +11,11 @@ enum SettingWells {
     /// `rows` in order, each dependent row in the well of the row
     /// before it. A row whose parent does not lead the group before
     /// it heads its own group, so no row is ever lost.
-    static func groups(
-        _ rows: [SettingKey],
-        placement: (SettingKey) -> SettingPlacement = {
-            $0.placement
-        }
-    ) -> [SettingWellGroup] {
+    static func groups(_ rows: [SettingKey]) -> [SettingWellGroup] {
         var groups: [SettingWellGroup] = []
         for key in rows {
             if let last = groups.indices.last,
-                placement(key).wellParent == groups[last].head
+                key.placement.wellParent == groups[last].head
             {
                 groups[last].well.append(key)
             } else {

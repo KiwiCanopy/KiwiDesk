@@ -48,6 +48,10 @@ enum SettingsSearchSynonyms {
                 "licence", "license", "credits",
             ]
         }
+        // The retired title of its Fill and glass rows (#4152).
+        if id == SettingsCatalog.colors.colorsAndGlass.id {
+            return ["finish"]
+        }
         // The card's retired title (#3688).
         if id == SettingsCatalog.screens.orphanPins.id {
             return ["disconnected"]
@@ -172,7 +176,7 @@ enum SettingsSearchSynonyms {
                 "reduce motion", "slide speed", "fade speed",
             ]
         case .colours(.liquidGlassMaster):
-            return ["glass", "translucent", "transparency", "finish"]
+            return ["glass", "translucent", "transparency"]
         // Each well is labelled by its group (#2389), so the
         // words drawn beside it still reach it.
         case .colours(.accentPaint), .colours(.secondAccentPaint):

@@ -38,11 +38,16 @@ struct PanelGlass: Equatable {
     /// Reduce transparency.
     private var drawable: Bool { enabled && GlassChromeVariant.drawable }
 
+    /// Whether it draws under the live Reduce transparency.
+    func glassDrawn(reduceTransparency: Bool) -> Bool {
+        drawable && !reduceTransparency
+    }
+
     /// What the surface draws on: Core's one answer, handed the
     /// leaf as drawn under the live Reduce transparency.
     func ground(reduceTransparency: Bool) -> PanelGround {
         shelf?.panelGround(
-            glassDrawn: drawable && !reduceTransparency,
+            glassDrawn: glassDrawn(reduceTransparency: reduceTransparency),
             reduceTransparency: reduceTransparency
         ) ?? .untinted
     }

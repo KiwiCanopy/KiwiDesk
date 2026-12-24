@@ -4,8 +4,8 @@ import SwiftUI
 /// "Shared look" (#1752): the Look card's first row (#4152 ▸ lane
 /// 4), choosing whether this page's profile wears the one shared look
 /// or keeps its own (#2820), and naming who else wears it. It governs
-/// the looks beneath it and Colors & glass; Animations stays per
-/// profile.
+/// the looks beneath it, Colors & glass and the animation switches; the
+/// speed is app-wide.
 struct SharedLookRow: View {
     @ObservedObject var model: SettingsModel
     @State var shareRequest: LookShareRequest?

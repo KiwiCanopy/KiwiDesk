@@ -63,7 +63,12 @@ struct PaletteShelf: View {
         _ live: [String: String]
     ) -> some View {
         VStack(alignment: .leading, spacing: 8) {
+            // The Glow link draws only while Glow is off, so its search
+            // hit lands on the heading, which always draws.
             groupHeader(L("palettes.bundled", "Bundled"))
+                .searchAnchored(
+                    SettingsCatalog.colors.paletteShelf.children.neonGlow
+                )
             LazyVGrid(
                 columns: columns,
                 alignment: .leading,
@@ -160,9 +165,6 @@ struct PaletteShelf: View {
         }
         .buttonStyle(.link)
         .controlSize(.small)
-        .searchAnchored(
-            SettingsCatalog.colors.paletteShelf.children.neonGlow
-        )
     }
 
     private func groupHeader(_ text: String) -> some View {

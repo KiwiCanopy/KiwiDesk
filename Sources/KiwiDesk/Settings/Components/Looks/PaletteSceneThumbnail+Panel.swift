@@ -23,13 +23,13 @@ extension PaletteSceneThumbnail {
         }
     }
 
-    var panelScene: some View {
+    func panelScene(_ finish: PaletteSceneFinish) -> some View {
         ZStack {
             desk(softened: false)
             if case .glass = finish.shelf { frosted { shelfMask } }
             if case .glass = finish.hub { frosted { hubMask } }
             VStack(spacing: Panel.gap) {
-                shelfStrip
+                shelfStrip(finish.shelf)
                 HStack(spacing: Panel.gap) {
                     windowTile(
                         ring: sheened("border.focused_color"),
@@ -44,7 +44,7 @@ extension PaletteSceneThumbnail {
                         symbol: FloatingStyle.symbolName
                     )
                     pocketTile
-                    hubTile
+                    hubTile(finish.hub)
                 }
             }
             .padding(Panel.inset)
@@ -84,15 +84,18 @@ extension PaletteSceneThumbnail {
         softened: Bool
     ) -> some View {
         let spread = softened ? Panel.blur : 0
-        return Circle()
-            .fill(
+        let paint =
+            softened
+            ? AnyShapeStyle(
                 RadialGradient(
-                    colors: [color, softened ? color.opacity(0) : color],
+                    colors: [color, color.opacity(0)],
                     center: .center,
                     startRadius: radius - spread,
                     endRadius: radius + spread
                 )
-            )
+            ) : AnyShapeStyle(color)
+        return Circle()
+            .fill(paint)
             .frame(
                 width: 2 * (radius + spread),
                 height: 2 * (radius + spread)
@@ -168,8 +171,10 @@ extension PaletteSceneThumbnail {
     /// Both bars draw the shelf's one set (#1517), so one strip
     /// stands for them; an idle item is its item colour at the idle
     /// alpha.
-    private var shelfStrip: some View {
-        fill(finish.shelf, in: shelfShape)
+    private func shelfStrip(
+        _ ground: PaletteSceneFinish.Ground
+    ) -> some View {
+        fill(ground, in: shelfShape)
             .overlay {
                 if borderRim != nil {
                     shelfShape.strokeBorder(
@@ -286,8 +291,8 @@ extension PaletteSceneThumbnail {
 
     /// The KiwiHub plate's text: over the Fill the shelf's own item
     /// ink, which is picked to read on it.
-    private var hubInk: Color {
-        switch finish.hub {
+    private func hubInk(_ ground: PaletteSceneFinish.Ground) -> Color {
+        switch ground {
         case .glass(nil), .material(nil): SettingsTheme.ink3
         case .bare, .flat, .glass, .material:
             color("kiwishelf.item_color")
@@ -296,16 +301,19 @@ extension PaletteSceneThumbnail {
 
     /// KiwiHub's plate, for the Tint switch: a search field over two
     /// result lines.
-    private var hubTile: some View {
+    private func hubTile(
+        _ ground: PaletteSceneFinish.Ground
+    ) -> some View {
         let ink = (plate ?? .unresolved).ink
-        return fill(finish.hub, in: tileShape)
+        let text = hubInk(ground)
+        return fill(ground, in: tileShape)
             .overlay(tileShape.strokeBorder(ink.opacity(0.25)))
             .overlay {
                 VStack(alignment: .leading, spacing: 5) {
-                    Capsule().fill(hubInk.opacity(0.5))
+                    Capsule().fill(text.opacity(0.5))
                         .frame(height: 9)
                     ForEach([0.8, 0.55], id: \.self) { share in
-                        Capsule().fill(hubInk.opacity(0.35))
+                        Capsule().fill(text.opacity(0.35))
                             .frame(height: 4)
                             .scaleEffect(x: share, anchor: .leading)
                     }

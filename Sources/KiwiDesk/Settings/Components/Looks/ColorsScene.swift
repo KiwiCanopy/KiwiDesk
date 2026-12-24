@@ -17,11 +17,12 @@ struct ColorsScene: View {
                 name: "",
                 colors: ColorPaletteKeys.extract(from: settings)
             ),
-            scene: .panel,
-            finish: PaletteSceneFinish(
-                settings: settings,
-                reduceTransparency: reduceTransparency,
-                increaseContrast: increaseContrast
+            scene: .panel(
+                PaletteSceneFinish(
+                    settings: settings,
+                    reduceTransparency: reduceTransparency,
+                    increaseContrast: increaseContrast
+                )
             ),
             drawsBorder: settings.kiwishelf.border,
             drawsSheen: settings.borderStyle.sheen
@@ -65,8 +66,7 @@ extension PaletteSceneFinish {
         increaseContrast: Bool
     ) {
         let kiwishelf = settings.kiwishelf
-        let drawable = GlassChromeVariant.drawable && !reduceTransparency
-        if drawable, kiwishelf.liquidGlass {
+        if kiwishelf.glassEnabled, !reduceTransparency {
             shelf = .glass(
                 GlassTint.paint(kiwishelf.glassFill, edge: .top)
             )
@@ -84,7 +84,9 @@ extension PaletteSceneFinish {
             )
         case .frost(let fill): hub = .material(fill)
         case .untinted:
-            hub = drawable && panel.enabled ? .glass(nil) : .material(nil)
+            hub =
+                panel.glassDrawn(reduceTransparency: reduceTransparency)
+                ? .glass(nil) : .material(nil)
         }
     }
 }

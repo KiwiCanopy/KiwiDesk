@@ -14681,13 +14681,11 @@ cannot quietly miss the page that exists to show them all.
 
 :::unreleased
 *Amended* (#4152 ▸ Ruling 13): the scene heads Colors & glass at a
-fixed 96 pt, and it also shows the Fill, Liquid Glass, the fade and
-the sheen as they are set. One shelf stands for both bars, which draw
-one set of colours, and a KiwiHub plate stands for the Tint switch.
-The glass is drawn, never live: two hard-edged discs lie behind it,
-since glass over a flat ground looks like no glass. No caption
-explains the picture, as every fact in it is the value of a row
-beneath it.
+fixed height and also shows the Fill, Liquid Glass, the fade and the
+sheen as set. One shelf stands for both bars, which draw one set of
+colours. The glass is drawn, never live, over two hard-edged discs,
+since glass over a flat ground looks like no glass. It takes no
+caption, as every fact in it is the value of a row beneath it.
 :::
 
 **Wide windows cap the content, not the panel.** (#678 Phase 4; owner
@@ -21992,7 +21990,9 @@ hold a well, so each takes its own small heading, **Fill** and
 where the Fill alone holds a well, neither heading shows. The
 palettes move into the section as a drawer, **Color palette**, above
 the **Colors** drawer and shut on every visit, its closed row naming
-the palette worn. A look already sets every colour, so a second shelf
+the palette worn, or "Custom colors". Every colour group in the
+Colors drawer is one column, the two role groups included (#4152 ▸
+Ruling 5). A look already sets every colour, so a second shelf
 of tiles under the looks asked which of the two to pick. This is a
 second drawer beside the first, never inside it, so search stays one
 hop. The cost is one click to reach a palette.

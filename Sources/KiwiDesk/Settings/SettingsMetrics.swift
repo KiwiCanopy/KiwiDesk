@@ -87,7 +87,8 @@ enum SettingsMetrics {
     /// digits with `monospacedDigit()`.
     static let readoutColumn: CGFloat = 72
 
-    /// Label column for two-column color fields grid.
+    /// Label column of a color row, short so the swatch and hex
+    /// field stay close to the name.
     static let colorLabelColumn: CGFloat = 140
 
     /// Label column for color swatch inside `OverrideChrome` (#2, #135).

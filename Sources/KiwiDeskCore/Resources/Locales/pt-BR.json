@@ -1707,7 +1707,7 @@
   "looks.bundled": "Looks incluídos",
   "looks.byline": "de %1$@",
   "looks.card.caption": "Define as cores, as barras, o contorno de foco e os espaçamentos das janelas com um clique. Os espaçamentos movem suas janelas assim que você salvar.",
-  "looks.card.help": "Um look define todas as cores, onde as barras ficam, a forma, a fonte e os indicadores do KiwiShelf, a forma e o reflexo do contorno de foco, e os espaçamentos das janelas. É uma aplicação única, não um link ativo; o que as barras mostram nunca faz parte de um look. Um look que você salvou também traz as animações dele; um incluído deixa as suas como estão.",
+  "looks.card.help": "Um look define todas as cores, onde as barras ficam, a forma, a fonte e os indicadores do KiwiShelf, a forma e o reflexo do contorno de foco, e os espaçamentos das janelas. É aplicado uma única vez, não é um link ativo; o que as barras mostram nunca faz parte de um look. Um look que você salvou também traz as animações dele; um incluído deixa as suas como estão.",
   "looks.card.title": "Look",
   "looks.default_name": "Meu look",
   "looks.delete": "Excluir look",

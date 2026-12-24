@@ -25,26 +25,10 @@ struct LookCardFitTests {
         defer { LocalizationManager.shared.select("en") }
         let codes = LocaleCatalog.availableLocales() + ["en"]
         #expect(codes.count >= 11)
+        let shelf = LooksShelf(model: makeTestModel())
         for code in codes {
             LocalizationManager.shared.select(code)
-            let row = HStack(spacing: 8) {
-                Text(L("looks.mine", "My looks")).font(.headline)
-                ForEach(
-                    [
-                        LooksShelf.browseShort, LooksShelf.importShort,
-                        LooksShelf.shareShort,
-                    ],
-                    id: \.self
-                ) { title in
-                    Button {
-                    } label: {
-                        Label(title, systemImage: "square.and.arrow.down")
-                    }
-                    .settingsActionButton()
-                    .controlSize(.small)
-                }
-            }
-            let width = Self.width(row)
+            let width = Self.width(shelf.userHeader)
             #expect(width > 150, "\(code) measured nothing")
             #expect(width <= Self.interior, "\(code): \(width)")
         }

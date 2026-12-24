@@ -17,10 +17,6 @@ struct PaletteSceneThumbnail: View {
     /// Which roles this drawing shows (#793, `PaletteSceneRoles`).
     var scene: PaletteSceneScale = .tile
 
-    /// The panel's shelf and KiwiHub grounds; a tile draws the flat
-    /// Fill.
-    var finish = PaletteSceneFinish()
-
     /// The tile's own ground, apart from what it stands on.
     var ground = SettingsTheme.sunken
 
@@ -40,7 +36,10 @@ struct PaletteSceneThumbnail: View {
     /// at `.panel` only. A 1–2 pt ramp on a 72 pt tile is under a
     /// pixel of lift, so it is a fact the thumbnail cannot render
     /// and is left undrawn there (gui-conventions.md ▸ #753).
-    var sheens: Bool { drawsSheen != 0 && scene == .panel }
+    var sheens: Bool {
+        guard case .panel = scene else { return false }
+        return drawsSheen != 0
+    }
 
     /// A stroke's paint for `path`: Core's ramp (#702, via
     /// `SheenPaint`) while `sheens`, else the flat colour.
@@ -100,8 +99,8 @@ struct PaletteSceneThumbnail: View {
                 )
                 .frame(height: height)
                 .frame(maxWidth: .infinity)
-        case .panel:
-            panelScene
+        case .panel(let finish):
+            panelScene(finish)
                 .frame(height: SettingsMetrics.colorsSceneHeight)
                 .frame(maxWidth: .infinity)
         }

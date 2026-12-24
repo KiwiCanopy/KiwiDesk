@@ -84,6 +84,7 @@ struct ColorsCensusRenderTests {
                 == [
                     .colours(.lookApply),
                     .colours(.lookKeepPreviousColors),
+                    .colours(.lookAppliesTo),
                     .colours(.lookSave),
                     .colours(.lookBrowse),
                     .colours(.lookImport),
@@ -165,7 +166,7 @@ struct ColorsCensusRenderTests {
     }
 
     /// The area's render knows exactly its containers — the
-    /// Shared look card first since #1752, Colors & glass' five
+    /// Look card first since #4152, Colors & glass' five
     /// groups since #2389; another would mount nowhere, so it
     /// must fail loud here rather than ship an unreachable row.
     @Test("Looks & Animations holds its containers")
@@ -173,7 +174,7 @@ struct ColorsCensusRenderTests {
         #expect(
             containers(of: .coloursAndMotion)
                 == [
-                    .sharedLook, .looks, .palettes, .glass, .accent,
+                    .looks, .palettes, .glass, .accent,
                     .secondAccent, .kiwishelf, .windowMarks, .motion,
                     .spaceSwitch,
                 ]

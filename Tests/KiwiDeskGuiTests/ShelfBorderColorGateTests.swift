@@ -235,14 +235,14 @@ struct ShelfBorderPreviewTests {
         )
         let on = PaletteSceneThumbnail(
             palette: palette,
-            scene: .panel,
+            scene: .panel(PaletteSceneFinish()),
             drawsBorder: true,
             drawsSheen: 0
         )
         #expect(on.borderRim == on.color("kiwishelf.border_color"))
         let off = PaletteSceneThumbnail(
             palette: palette,
-            scene: .panel,
+            scene: .panel(PaletteSceneFinish()),
             drawsBorder: false,
             drawsSheen: 0
         )
@@ -275,7 +275,7 @@ struct ShelfBorderPreviewTests {
         let renderer = ImageRenderer(
             content: PaletteSceneThumbnail(
                 palette: ColorPalette(name: "", colors: colors),
-                scene: .panel,
+                scene: .panel(PaletteSceneFinish()),
                 drawsBorder: drawsBorder,
                 drawsSheen: 0
             )

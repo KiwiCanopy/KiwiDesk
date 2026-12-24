@@ -2,11 +2,6 @@
 enum ColorsRowOrder {
     // MARK: - Colours & Animations
 
-    /// The Shared look card's one row (#1752).
-    static let sharedLookAtRest: [SettingKey] = [
-        .colours(.lookAppliesTo)
-    ]
-
     /// Context menu for user looks (#1684), the wallpaper items
     /// between Export and Delete (#3478).
     static let looksContextMenu: [SettingKey] = [

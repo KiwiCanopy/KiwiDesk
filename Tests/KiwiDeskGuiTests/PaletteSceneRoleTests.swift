@@ -126,7 +126,7 @@ struct PaletteSceneRoleTests {
                     + SettingsMetrics.sectionPlateInset) * 2
             let scene = PaletteSceneThumbnail(
                 palette: PaletteCatalog.defaultPalette(),
-                scene: .panel,
+                scene: .panel(PaletteSceneFinish()),
                 drawsBorder: true,
                 drawsSheen: 0
             )

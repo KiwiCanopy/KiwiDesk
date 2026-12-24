@@ -199,7 +199,7 @@ extension ColoursKey {
             .lookUseOwnWallpaper, .lookRemoveWallpaper:
             return .row(.coloursAndMotion, .looks, .showMore)
         case .lookAppliesTo:
-            return .row(.coloursAndMotion, .sharedLook, .atRest)
+            return .row(.coloursAndMotion, .looks, .atRest)
         case .accentPaint:
             // Its grey reads the card's own ticks — editor state the
             // saved config cannot answer, so a wiring predicate and

@@ -19,7 +19,7 @@ struct PaletteSceneIdleInkTests {
         )
         let body = try #require(
             SourceScan.declarationBody(
-                after: "private var \(name): some View",
+                after: "private func \(name)(",
                 in: text
             ),
             Comment(rawValue: "no `\(name)` to scan")

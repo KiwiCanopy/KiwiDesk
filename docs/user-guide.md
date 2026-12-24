@@ -317,8 +317,8 @@ is set from Lua (`quit.set_layout`).
 **`look`** holds the shared look: every color, the bars' styling,
 Liquid Glass, the focus border's shape and the global gaps, worn
 by every profile without its own. Settings writes it; choose
-whether each profile uses it in **Looks & Animations ▸ Shared
-look**.
+whether each profile uses it in **Looks & Animations ▸ Look ▸
+Shared look**.
 
 A `profile_bindings` entry names its profiles as a list,
 `profiles`, one per screen count, each for all screen setups — a

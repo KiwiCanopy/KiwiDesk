@@ -357,8 +357,12 @@ the drawer** (#678). A word a page already spends on its own
 section ("Advanced", General's) cannot also name *which rows a
 drawer hides*. The colours' own section is **"Colors & glass"**
 (#2389), named for what it holds, after the page it replaced was
-called Advanced Colors, and its one drawer is **Colors**
-(#2593).
+called Advanced Colors.
+
+:::unreleased
+Its two drawers are **Color palette** and **Colors** (#4152 ▸
+Ruling 13).
+:::
 
 A connector (`Advanced: Lua bindings`) is not the fix: it
 restores the tier reading but re-splits the format. Dropping
@@ -780,10 +784,9 @@ value embedded in the label string ("Columns: 3") or a plain
 readout beside arrows reads as passive, so the value is a real
 `TextField` that commits and clamps on Return / focus loss, with
 an optional unit `suffix` ("ms") between the field and the
-arrows. The color grid is the exception to the shared axis: its
-two-column `HexColorField` layout keeps its own label width
-(`colorLabelColumn`), because the shared axis would misalign the
-grid's second column. Dropdowns go through `DropdownRow` and
+arrows. A color row is the exception to the shared axis: its
+`HexColorField` keeps its own label width (`colorLabelColumn`), so
+the swatch and the hex field stay close to a short name. Dropdowns go through `DropdownRow` and
 take `.controlSize(.large)` so a menu button's height sits with
 the capsule tracks around it. Within a section, a `Divider`
 separates geometry controls from the behavior dropdowns
@@ -813,8 +816,8 @@ only choice that pins it to one line down the whole pane. See
 tab.** Which one is decided by whether controls sit right next
 to the preview:
 
-- **Standalone illustration** (a Layout schematic, a bar or
-  palette scene) — centered in its card with a caption below.
+- **Standalone illustration** (a Layout schematic or a bar
+  scene) — centered in its card with a caption below.
   No control column shares its row, so it reads as a figure,
   the way System Settings centers a wallpaper thumbnail over
   its label.
@@ -822,6 +825,11 @@ to the preview:
   — left-aligned, flush with the control rows it drives, so
   preview and controls read as one stack (the accent-swatch /
   Displays-arrangement pattern).
+
+:::unreleased
+The Colors & glass scene is standalone and takes no caption, since
+every fact in it is a row's value (#4152 ▸ Ruling 13).
+:::
 
 A new preview picks its bucket by asking "are its controls
 right here beside it," not by copying its page.
@@ -1207,9 +1215,9 @@ custom.
 :::unreleased
 Its drawer is **More animation settings** (#4152 ▸ Ruling 13), led by
 the **Animate windows** master, whose switches grey under it with a
-"Needs Animate windows" caption. The closed row counts what is on:
-"On", "Off" or "On: 3 of 4". Under the speed's Off every row in the
-drawer greys, but the drawer itself still opens.
+"Needs Animate windows" caption. The closed row counts what is on
+("On", "Off" or "On: 3 of 4"), and reads nothing under the speed's
+Off or macOS's Reduce Motion. The drawer itself opens under either.
 :::
 
 The Space switch is not on that card either: **Switching
@@ -1449,10 +1457,11 @@ the same card, it goes in a `DependentWell`: a sunken plate with
 `dependentWellRadius` corners. While the parent leaves them idle
 the rows grey as a whole and the plate stays, since the plate is
 what ties them to their parent. Its controls stay on the shared
-label column (▸ *Row layout & alignment*). A census row names its
-parent as `wellParent`, held by `SettingWellCensusTests`, and each
-site is held by `DependentWellWiringTests`; the worked cases are the Fill's Tint
-row and Long swipes' Step length. Four rules shape it:
+label column (▸ *Row layout & alignment*). A census row that takes a
+well names its parent as `wellParent`, held by
+`SettingWellCensusTests`, and each site is held by
+`DependentWellWiringTests`; the worked cases are the Fill's Tint row
+and Long swipes' Step length. Four rules shape it:
 
 - **A well never draws a plate inside a plate.** A disclosure's
   content is already sunken, so a `DependentWell` there or inside

@@ -4,7 +4,7 @@ import SwiftUI
 
 /// My looks' three buttons (#1740). Each draws one word, since the
 /// full names outgrow the narrowest column in several catalogs
-/// (`LooksHeaderFitTests`); hover and VoiceOver give them.
+/// (`LookCardFitTests` ▸ `headerFits`); hover and VoiceOver give them.
 extension LooksShelf {
     /// Browse looks…: the gallery's site page in the browser.
     var browseButton: some View {
