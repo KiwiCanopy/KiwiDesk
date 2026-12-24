@@ -29,6 +29,7 @@ struct JumpPanelFooter: View {
                 },
                 stripSteps: model.list.snapshot.apps.count > 1,
                 lastAppCombo: model.lastAppCombo,
+                layerChords: model.layerChords,
                 release: model.release,
                 hyperHeld: model.hold.hyperHeld,
                 acts: model.footerActs,

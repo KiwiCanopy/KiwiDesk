@@ -11,6 +11,9 @@ struct DashedActionTile: View {
     let label: String
     /// The caption lines the line's other tiles reserve.
     var captionLines = 1
+    /// Draws the plate at a desktop's shape, as its neighbours'.
+    var desktopPlate = false
+    var ground = SettingsTheme.sunken
     let action: () -> Void
 
     var body: some View {
@@ -18,12 +21,13 @@ struct DashedActionTile: View {
             PaletteTile(
                 name: " ",
                 dashed: true,
-                captionLines: captionLines
+                captionLines: captionLines,
+                desktopPlate: desktopPlate
             ) {
                 RoundedRectangle(
                     cornerRadius: PaletteSceneThumbnail.plateRadius
                 )
-                .fill(SettingsTheme.sunken)
+                .fill(ground)
                 .overlay(
                     VStack(spacing: 4) {
                         Image(systemName: systemImage).font(.title2)

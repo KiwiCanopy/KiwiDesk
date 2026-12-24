@@ -21,16 +21,54 @@ struct LookPlate: View {
     /// The gallery draws on a taller canvas, so its bars take a
     /// desk's share at their font's own size, and alone stands the
     /// pocket, which a tile has no room for.
-    enum Size {
-        case tile, gallery
+    enum Size: CaseIterable {
+        /// Simple, the tour and the share sheet.
+        case tile
+        /// The Looks shelf's 16:10 tile (#4152 ▸ Ruling 13), which
+        /// fills the plate its column gives it.
+        case desktop
+        case gallery
 
+        /// The canvas height; a `.desktop` one is its narrowest
+        /// column's, the unit its insets and shadows scale by.
         @MainActor var height: CGFloat {
             PaletteSceneThumbnail.baseHeight * desk
         }
         /// The desk's own geometry — gaps, the ring, the pocket —
         /// grows with the canvas; the bars keep their font's size.
-        var desk: CGFloat { self == .tile ? 1 : 2 }
+        var desk: CGFloat {
+            switch self {
+            case .tile: 1
+            case .desktop: 82.0 / 72
+            case .gallery: 2
+            }
+        }
+        /// The bars' scale on the picture: smaller than the Bars
+        /// card's, so both bars and the pocket fit the width.
+        var barScale: CGFloat {
+            switch self {
+            case .tile, .gallery: 0.62
+            case .desktop: 0.7
+            }
+        }
+        @MainActor var cornerRadius: CGFloat {
+            switch self {
+            case .tile, .desktop: PaletteSceneThumbnail.plateRadius
+            case .gallery: PaletteSceneThumbnail.plateRadius * desk
+            }
+        }
+        /// Room beside the windows, as a share of `height`.
+        var sideRoom: CGFloat {
+            switch self {
+            case .tile, .desktop: 0.05
+            case .gallery: 0.11
+            }
+        }
         var drawsPocket: Bool { self == .gallery }
+        /// Nil fills the host's plate.
+        @MainActor var fixedHeight: CGFloat? {
+            self == .desktop ? nil : height
+        }
     }
 
     var body: some View {
@@ -40,7 +78,7 @@ struct LookPlate: View {
                 settings: barSettings,
                 pocketStands: pocketRest == .section,
                 spaceCount: spaceLabels.count,
-                scale: Self.barScale,
+                scale: size.barScale,
                 spaceLabels: spaceLabels,
                 wellContent: AnyView(LookDesk(plate: self)),
                 appArt: Self.appArt(settings.kiwishelf.iconSource),
@@ -56,21 +94,14 @@ struct LookPlate: View {
             }
         }
         .clipShape(
-            RoundedRectangle(
-                cornerRadius: PaletteSceneThumbnail.plateRadius
-                    * size.height / PaletteSceneThumbnail.baseHeight
-            )
+            RoundedRectangle(cornerRadius: size.cornerRadius)
         )
-        .frame(height: size.height)
+        .frame(height: size.fixedHeight)
         .frame(maxWidth: .infinity)
         // Hidden from VoiceOver, never from the pointer: the plate is
         // most of a card's Button label, so a click on it is the click.
         .accessibilityHidden(true)
     }
-
-    /// The bars' scale on the picture: smaller than the Bars
-    /// card's, so both bars and the pocket fit a tile's width.
-    static let barScale: CGFloat = 0.62
 
     /// The look's ground, shared with the look picker's backdrop
     /// (#3038).
@@ -79,8 +110,9 @@ struct LookPlate: View {
             Image(decorative: picture.image, scale: 1)
                 .resizable()
                 .aspectRatio(contentMode: .fill)
-                .frame(height: size.height)
-                .frame(maxWidth: .infinity)
+                .frame(minWidth: 0, maxWidth: .infinity)
+                .frame(minHeight: 0, maxHeight: .infinity)
+                .frame(height: size.fixedHeight)
                 .clipped()
         } else {
             LookGround(settings: settings, pattern: pattern)

@@ -46,6 +46,9 @@ enum SettingsMetrics {
     /// rather than the ring being restyled.
     static let focusRingInset: CGFloat = 6
 
+    /// The live scene heading Colors & glass (#4152 ▸ Ruling 13).
+    static let colorsSceneHeight: CGFloat = 96
+
     /// Extra room above a shelf's second group (My looks, My
     /// palettes), so groups part wider than a header from its grid.
     static let shelfGroupGap: CGFloat = 12
@@ -84,7 +87,8 @@ enum SettingsMetrics {
     /// digits with `monospacedDigit()`.
     static let readoutColumn: CGFloat = 72
 
-    /// Label column for two-column color fields grid.
+    /// Label column of a color row, short so the swatch and hex
+    /// field stay close to the name.
     static let colorLabelColumn: CGFloat = 140
 
     /// Label column for color swatch inside `OverrideChrome` (#2, #135).

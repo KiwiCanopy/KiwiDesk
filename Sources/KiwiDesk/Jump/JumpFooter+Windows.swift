@@ -95,7 +95,9 @@ extension JumpFooter {
     /// The lit ⌘↩: where ⌘ presses it and the selection, or the
     /// strip's tile, names an app (#3704).
     var windowsNewWindowLit: Set<Int> {
-        guard opensNewWindow, newWindowPressed(modifiers) else { return [] }
+        guard opensNewWindow, newWindowPressed(modifiers),
+            !isTaken(JumpKey.returnKey)
+        else { return [] }
         let slots = windowsSlots(held: modifiers)
         return Set(slots.indices.filter { slots[$0].role == .newWindow })
     }
@@ -103,20 +105,25 @@ extension JumpFooter {
     /// The lit Windows opener: its entry where the held keys press
     /// its chord, with or without a selection (#3667).
     var windowsOpenerLit: Set<Int> {
-        guard openerLit(now) else { return [] }
+        guard openerActs else { return [] }
         let slots = windowsSlots(held: modifiers)
         return Set(slots.indices.filter { slots[$0].role == .opener })
     }
 
     /// The Windows pick: ↩'s or the digits', unless the selection
-    /// would refuse it (#2885).
+    /// would refuse it (#2885) or a shortcut takes its key (#4267).
     var windowsLeading: Int? {
-        switch windowsPick(modifiers) {
+        let pick = windowsPick(modifiers)
+        // Letting go picks without a key (#3964).
+        let letsGo = pick == .jump && release != nil
+        let keys = pick == .digits ? Self.digitKeys() : [JumpKey.returnKey]
+        guard letsGo || !isTaken(keys) else { return nil }
+        switch pick {
         case .moveHere:
             return selectionMoves ? WindowsHint.moveHere.rawValue : nil
         case .swapHere:
             return selectionSwaps ? WindowsHint.swapHere.rawValue : nil
-        case let pick: return pick?.rawValue
+        default: return pick?.rawValue
         }
     }
 

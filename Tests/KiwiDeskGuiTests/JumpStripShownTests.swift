@@ -261,11 +261,7 @@ struct JumpStripShownTests {
                     + ".async{self?.refit(animated:true)}}"
             )
         )
-        #expect(
-            controller.contains(
-                "model.lastAppCombo=lastAppCombo(model)"
-            )
-        )
+        #expect(controller.contains("readLayer(into:model)"))
         #expect(
             try squash("JumpPanelController+Shortcuts.swift")
                 .contains("model.lastAppCombo=lastAppCombo(model)")

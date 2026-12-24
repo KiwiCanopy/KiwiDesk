@@ -66,7 +66,7 @@ enum JumpKey: Equatable {
     private static let enter: UInt16 = 76
     static let escapeKey: UInt16 = 53
     static let tab: UInt16 = 48
-    private static let left: UInt16 = 123
+    static let left: UInt16 = 123
     static let right: UInt16 = 124
     static let sKey: UInt16 = 1
     private static let comma: UInt16 = 43

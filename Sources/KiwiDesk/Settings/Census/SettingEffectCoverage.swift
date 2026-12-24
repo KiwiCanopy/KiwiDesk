@@ -60,7 +60,7 @@ enum SettingEffectCoverage {
         .kiwiVision(.fadeCurve), .kiwiVision(.appearance),
         .kiwiVision(.clearWallpaper), .kiwiVision(.clearApp),
         .kiwiVision(.neverDimmed), .kiwiVision(.maximize),
-        .kiwiVision(.lenses),
+        .kiwiVision(.lenses), .colours(.animationSpeed),
     ]
 
     /// Gates a stored setting decides that no setter note covers
@@ -78,6 +78,11 @@ enum SettingEffectCoverage {
         .layout(.trackOverrideLimit), .gaps(.perSpaceOverride),
         .behaviour(.minSizePerSpaceOverride),
         .colours(.animationsOnReveal),
+        .colours(.animationsMaster),
+        .colours(.animationsOnWindowResize),
+        .colours(.animationsOnWindowSwap),
+        .colours(.animationsOnRelayout),
+        .colours(.animationsOnStateChange),
         .kiwishelf(.handleThickness),
         .layout(.stackMasterOrientation),
         .layout(.gridFillEmptyCells), .layout(.gridColumns),

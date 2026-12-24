@@ -15,10 +15,7 @@ extension MotionCard {
             AnimationSpeedRow(model: model)
         case .animationsMaster:
             ToggleRow(
-                label: L(
-                    "behavior.animations.master",
-                    "Animate windows"
-                ),
+                label: Self.masterLabel,
                 isOn: animationsMasterBinding,
                 help: L(
                     "behavior.animations.master.help",
@@ -28,6 +25,9 @@ extension MotionCard {
                         + "System Settings ▸ Accessibility ▸ "
                         + "Reduce Motion on also keeps them off."
                 )
+            )
+            .searchAnchored(
+                SettingsCatalog.colors.motionMore.children.animateWindows
             )
         case .animationsOnWindowResize:
             Toggle(

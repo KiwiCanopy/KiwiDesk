@@ -157,7 +157,7 @@ struct GateReasonPlacementTests {
         )
         #expect(
             source.contains(
-                "WarningBox(text:reduceMotionWarning)"
+                "WarningBox(text:reduceMotionWarning,accessoryBelow:true)"
                     + "{Button(openAccessibilityTitle)"
                     + "{openAccessibilityDisplay()}"
             )

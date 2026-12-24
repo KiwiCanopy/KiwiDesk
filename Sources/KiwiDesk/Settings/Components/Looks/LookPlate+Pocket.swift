@@ -30,7 +30,7 @@ extension LookPlate {
         HomeCardBarsTile(
             settings: settings,
             pocketStands: false,
-            scale: Self.barScale
+            scale: size.barScale
         ).crossSize(settings.kiwishelf.thickness)
     }
 

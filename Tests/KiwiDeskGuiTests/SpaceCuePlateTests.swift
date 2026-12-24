@@ -55,9 +55,7 @@ struct SpaceCuePlateTests {
             ]
         )
         #expect(
-            ColorsRowOrder.motionAtRest == [
-                .colours(.animationSpeed), .colours(.animationsMaster),
-            ]
+            ColorsRowOrder.motionAtRest == [.colours(.animationSpeed)]
         )
         #expect(SettingKey.colours(.spaceSlideDuration).placement == .luaOnly)
         #expect(SettingsContainer.spaceSwitch.gate == nil)
