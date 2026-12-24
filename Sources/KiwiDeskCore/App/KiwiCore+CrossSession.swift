@@ -188,11 +188,13 @@ extension KiwiCore {
     }
 
     /// Every tracked window the match may still take: never a
-    /// sticky one or a transient overlay.
+    /// sticky one, a transient overlay or one in the pocket, which
+    /// belongs to no Space (#4261).
     private func crossSessionCandidates() -> [CrossSessionMatch.Candidate] {
         state.windows.all.compactMap { window in
             guard !window.isTransientOverlay,
                 window.stickyScope == .none,
+                !state.isPocketed(window.id),
                 let app = window.appBundleID
             else { return nil }
             return .init(id: window.id, app: app, title: window.title)
