@@ -68,7 +68,10 @@ enum ShortcutGap: CaseIterable {
         case .sameScreens:
             return LineupsGateHelp.sentence(for: .sameScreens)
         case .noProfile:
-            return L("bar.menu.new_lineup.no_profile", "Needs a profile")
+            return L(
+                "keybinding.new_lineup.no_profile",
+                "A new lineup needs a profile."
+            )
         }
     }
 

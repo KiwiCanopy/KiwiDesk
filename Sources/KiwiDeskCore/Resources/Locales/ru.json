@@ -1134,6 +1134,7 @@
   "keybinding.move_window_to_prev_track": "Переместить окно в предыдущий Track",
   "keybinding.new_lineup": "Создать новую расстановку",
   "keybinding.new_lineup.help": "Создаёт в каждом участке новое временное пространство и показывает их вместе. Расстановка исчезает вместе со своими пространствами.",
+  "keybinding.new_lineup.no_profile": "Для новой расстановки нужен профиль.",
   "keybinding.next_layout": "Переключить на следующую раскладку",
   "keybinding.open_settings": "Открыть настройки",
   "keybinding.pocket": "Убрать в Pocket или достать",

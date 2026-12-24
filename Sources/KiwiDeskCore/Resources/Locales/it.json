@@ -1134,6 +1134,7 @@
   "keybinding.move_window_to_prev_track": "Sposta la finestra sul Track precedente",
   "keybinding.new_lineup": "Crea una nuova formazione",
   "keybinding.new_lineup.help": "Crea un nuovo spazio temporaneo in ogni area e li mostra insieme. La formazione sparisce insieme ai suoi spazi.",
+  "keybinding.new_lineup.no_profile": "Una nuova formazione richiede un profilo.",
   "keybinding.next_layout": "Passa al layout successivo",
   "keybinding.open_settings": "Apri Impostazioni",
   "keybinding.pocket": "Metti nella Pocket o tira fuori",

@@ -1134,6 +1134,7 @@
   "keybinding.move_window_to_prev_track": "將視窗移至上一條軌道",
   "keybinding.new_lineup": "新增陣容",
   "keybinding.new_lineup.help": "在每個分區中新增一個暫時空間，並一起顯示。陣容會隨其空間一起移除。",
+  "keybinding.new_lineup.no_profile": "新增陣容需要描述檔。",
   "keybinding.next_layout": "切換至下一個佈局",
   "keybinding.open_settings": "打開設定",
   "keybinding.pocket": "放入或取出 Pocket",

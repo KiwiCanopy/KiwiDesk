@@ -1134,6 +1134,7 @@
   "keybinding.move_window_to_prev_track": "Move window to previous track",
   "keybinding.new_lineup": "Make a new lineup",
   "keybinding.new_lineup.help": "Makes one new temporary Space in each area and shows them together. The lineup goes when its Spaces do.",
+  "keybinding.new_lineup.no_profile": "A new lineup needs a profile.",
   "keybinding.next_layout": "Switch to next layout",
   "keybinding.open_settings": "Open Settings",
   "keybinding.pocket": "Pocket or take out",

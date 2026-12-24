@@ -1134,6 +1134,7 @@
   "keybinding.move_window_to_prev_track": "In den vorherigen Track verschieben",
   "keybinding.new_lineup": "Neue Aufstellung anlegen",
   "keybinding.new_lineup.help": "Legt in jedem Abschnitt einen neuen temporären Space an und zeigt sie zusammen an. Die Aufstellung verschwindet mit ihren Spaces.",
+  "keybinding.new_lineup.no_profile": "Eine neue Aufstellung braucht ein Profil.",
   "keybinding.next_layout": "Zum nächsten Layout wechseln",
   "keybinding.open_settings": "Einstellungen öffnen",
   "keybinding.pocket": "In die Pocket stecken oder herausholen",

@@ -1134,6 +1134,7 @@
   "keybinding.move_window_to_prev_track": "将窗口移动到上一条轨道",
   "keybinding.new_lineup": "新建阵容",
   "keybinding.new_lineup.help": "在每个分区中新建一个临时空间，并一起显示。阵容会随其空间一起移除。",
+  "keybinding.new_lineup.no_profile": "新建阵容需要描述文件。",
   "keybinding.next_layout": "切换到下一个布局",
   "keybinding.open_settings": "打开设置",
   "keybinding.pocket": "放入或取出 Pocket",

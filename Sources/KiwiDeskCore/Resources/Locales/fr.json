@@ -1134,6 +1134,7 @@
   "keybinding.move_window_to_prev_track": "Déplacer vers le Track précédent",
   "keybinding.new_lineup": "Créer une composition",
   "keybinding.new_lineup.help": "Crée un nouvel espace temporaire dans chaque secteur et les affiche ensemble. La composition disparaît avec ses espaces.",
+  "keybinding.new_lineup.no_profile": "Une nouvelle composition nécessite un profil.",
   "keybinding.next_layout": "Passer à la disposition suivante",
   "keybinding.open_settings": "Ouvrir les Réglages",
   "keybinding.pocket": "Mettre dans la Pocket ou en sortir",
