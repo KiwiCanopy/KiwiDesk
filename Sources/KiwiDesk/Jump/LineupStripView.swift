@@ -52,14 +52,7 @@ struct LineupStripView: View {
         let isSelected = state.strip?.lineup == lineup.name
         let target = JumpHover.lineup(lineup.name)
         return ViewChip(
-            face: ViewChip.Face(
-                name: lineup.name,
-                isCurrent: lineup.isCurrent,
-                isApplicable: lineup.block == nil,
-                refusal: lineup.block.map(DesktopsText.lineupReason),
-                spoken: DesktopsText.spoken(lineup),
-                hint: number.map { LayoutPickText.chordHint("⌘\($0)") } ?? ""
-            ),
+            face: ViewChip.Face(lineup, number: number),
             number: number,
             isSelected: isSelected,
             isLifted: pointer.lifts(
@@ -72,6 +65,21 @@ struct LineupStripView: View {
             onActivate: { onShow(lineup.name) },
             onHover: { pointer.onHover(target) },
             onHoverEnd: { pointer.onHoverEnd(target) }
+        )
+    }
+}
+
+extension ViewChip.Face {
+    /// A lineup's face: greyed with its reason where it cannot show.
+    @MainActor
+    init(_ lineup: DesktopOverview.Lineup, number: Int?) {
+        self.init(
+            name: lineup.name,
+            isCurrent: lineup.isCurrent,
+            isApplicable: lineup.block == nil,
+            refusal: lineup.block.map(DesktopsText.lineupReason),
+            spoken: DesktopsText.spoken(lineup),
+            hint: number.map { LayoutPickText.chordHint("⌘\($0)") } ?? ""
         )
     }
 }

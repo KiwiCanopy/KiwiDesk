@@ -85,6 +85,11 @@ struct DesktopsLineupStripTests {
             _ = state.press(.stepLineup(1), repeated: true)
         }
         #expect(state.strip?.lineup == "Play")
+        // Inside the strip a held plain arrow stops there too.
+        for _ in 0..<2 {
+            _ = state.press(.side(1), repeated: true)
+        }
+        #expect(state.strip?.lineup == "Play")
     }
 
     @Test("the only lineup selects itself")
@@ -183,6 +188,17 @@ struct DesktopsLineupStripTests {
         )
     }
 
+    @Test("a lineup that cannot show is greyed with its reason")
+    func faces() {
+        LocalizationManager.shared.select("en")
+        let lineups = Self.lineups()
+        let work = ViewChip.Face(lineups[0], number: 1)
+        #expect(work.isCurrent && work.isApplicable && work.refusal == nil)
+        let lost = ViewChip.Face(lineups[1], number: nil)
+        #expect(!lost.isCurrent && !lost.isApplicable)
+        #expect(lost.refusal == "No Space to show")
+    }
+
     @Test("only nine lineups take a number")
     func nineNumbers() {
         let state = DesktopsStateTests.state(
@@ -198,7 +214,10 @@ struct DesktopsLineupStripTests {
     func upEnters() {
         var state = Self.state(current: "Mail")
         let top = state.columnOrder(screen: 1)[0]
-        state.select(top)
+        // From any other line ↑ goes one line up.
+        state.select(state.columnOrder(screen: 1)[1])
+        #expect(state.press(.step(-1), repeated: false) == .moved)
+        #expect(state.strip == nil && state.place == top)
         #expect(state.press(.step(-1), repeated: true) == .moved)
         #expect(state.strip == nil && state.place == top)
         #expect(walk(&state, [.step(-1)]) == ["Mail"])

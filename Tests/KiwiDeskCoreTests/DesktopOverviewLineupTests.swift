@@ -71,6 +71,8 @@ struct DesktopOverviewLineupTests {
     @Test("the landing app is the one in front once it shows")
     func landing() throws {
         let desk = try LineupDesk.make()
+        // The right area leads, so the first cell is not the answer.
+        desk.go("2")
         for (id, space) in [(41, "4"), (31, "3")] as [(UInt32, SpaceID)] {
             desk.core.state.apply(
                 .windowCreated(
