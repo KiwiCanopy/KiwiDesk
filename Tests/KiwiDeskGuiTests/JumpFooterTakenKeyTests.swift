@@ -7,7 +7,7 @@ import Testing
 /// A hint whose key a shortcut of the current layer answers under the
 /// keys held now stays unlit (#4267): that shortcut runs ahead of the
 /// panel (#3761).
-@Suite("KiwiHub footer leaves a taken key unlit (#4267)", .tags(.census))
+@Suite("KiwiHub footer leaves a taken key unlit (#4267)")
 @MainActor
 struct JumpFooterTakenKeyTests {
     private static let opener: NSEvent.ModifierFlags = [.control, .option]
@@ -38,32 +38,29 @@ struct JumpFooterTakenKeyTests {
 
     @Test("a bound chord leaves only its own ⌘ hint unlit")
     func overview() throws {
-        // Step, Open Space and the digits, in that order.
+        // Step (3) and the digits (5); ⌘↓ (4) reads the opener's keys
+        // as held, so it presses nothing under them (#3677).
         let cases: [(Set<KeyCombo>, Set<Int>)] = [
-            ([], [3, 4, 5]),
-            (try chords("ctrl+opt+cmd+right"), [4, 5]),
-            (try chords("ctrl+opt+cmd+down"), [3, 5]),
-            (try chords("ctrl+opt+cmd+1"), [3, 4]),
+            ([], [3, 5]),
+            (try chords("ctrl+opt+cmd+right"), [5]),
+            (try chords("ctrl+opt+cmd+1"), [3]),
             // A hint naming several keys needs every one of them.
-            (try chords("ctrl+opt+cmd+left"), [4, 5]),
-            (try chords("ctrl+opt+cmd+3"), [3, 4]),
+            (try chords("ctrl+opt+cmd+left"), [5]),
+            (try chords("ctrl+opt+cmd+3"), [3]),
             // Three lineups: the hint names no 4.
-            (try chords("ctrl+opt+cmd+4"), [3, 4, 5]),
+            (try chords("ctrl+opt+cmd+4"), [3, 5]),
             // Another chord on the same key takes nothing.
-            (try chords("cmd+right", "ctrl+opt+right"), [3, 4, 5]),
+            (try chords("cmd+right", "ctrl+opt+right"), [3, 5]),
         ]
         for (taken, lit) in cases {
             #expect(footer(.desktops, .command, taken: taken).lit == lit)
         }
-        // The opener let go, the same shortcut is no longer pressed.
-        #expect(
-            footer(
-                .desktops,
-                .command,
-                stale: [],
-                taken: try chords("ctrl+opt+cmd+right")
-            ).lit == [3, 4, 5]
-        )
+        // The opener let go, its chords are no longer pressed.
+        func alone(_ taken: Set<KeyCombo>) -> Set<Int> {
+            footer(.desktops, .command, stale: [], taken: taken).lit
+        }
+        #expect(alone(try chords("ctrl+opt+cmd+right")) == [3, 4, 5])
+        #expect(alone(try chords("cmd+down")) == [3, 5])
     }
 
     @Test("↩, the digits, ⌘↩ and Tab ask it on the other sides")
