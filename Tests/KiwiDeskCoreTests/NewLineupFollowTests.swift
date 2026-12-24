@@ -193,14 +193,6 @@ struct NewLineupFollowTests {
         #expect(try core.addLineupToProfile("Temp").get() == "2")
         let written = try core.profiles.read(name: "desk").lineups
         #expect(written?.map(\.name) == ["1", "2"])
-
-        let other = try self.core()
-        var lost = try other.profiles.read(name: "desk")
-        let live = [desk.builtIn.fingerprint, desk.dell.fingerprint]
-        let released = lost.release(live)
-        #expect(released)
-        try other.profiles.write(lost)
-        #expect(other.addLineupToProfile("Temp") == .failure(.otherScreens))
     }
 
     @Test("a failed write moves no pin and keeps the lineup temporary")

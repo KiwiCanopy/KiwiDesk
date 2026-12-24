@@ -74,7 +74,8 @@ rules and its index.
   `rekeysMarkedCells`). A switch drops the marked cells naming a
   Space the incoming arrangement declares, after its hold, which
   moved a held one off that number (`NewLineupSwitchTests` ▸
-  `emptyTrap`, `heldRenumber`). Write the list through
+  `emptyTrap`, `heldRenumber`), and spares one still held under its
+  declared number (`NewLineupJoinTests` ▸ `joinedSpaceComesHome`). Write the list through
   `rewriteTemporary` alone, so none stays empty.
 - **A temporary cell answers every change of its Space**: its area
   through `followTemporaryLineups` on each settle, since a renumber,
@@ -99,7 +100,8 @@ rules and its index.
   Space's stored pin agrees with, since a stored cell follows no Space:
   an added Space with a cell is pinned where it lies, and pins and
   cells are both numbered in the order of the file the edit lands on
-  (`NewLineupFollowTests` ▸ `storesMovedPins`).
+  (`NewLineupFollowTests` ▸ `storesMovedPins`, `NewLineupJoinTests` ▸
+  `storesInTheFilesOrder`).
 - **Restore a recorded one in `arrangeBootDesk` alone**, under the
   arrangement it was captured in, after the held and temporary Spaces
   are back. Drop a cell whose number the profile declared after the

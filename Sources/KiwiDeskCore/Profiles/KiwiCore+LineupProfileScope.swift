@@ -41,7 +41,8 @@ extension KiwiCore {
     }
 
     /// Judged on the file the edit lands on, read once, so a hand
-    /// edit not loaded yet counts in every answer.
+    /// edit not loaded yet counts, save one of a screen's areas:
+    /// a Space lies in the area it has live.
     private func lineupJoin(
         of name: String
     ) -> Result<LineupJoin, ProfileScopeRefusal> {

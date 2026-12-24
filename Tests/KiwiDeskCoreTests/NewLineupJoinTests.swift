@@ -41,16 +41,17 @@ struct NewLineupJoinTests {
     }
 
     /// As an editor saves it: KiwiDesk's own write would take the
-    /// order live at once.
-    private func swapScreensByHand(in core: KiwiCore) throws {
+    /// sets live at once.
+    private func writeSetsByHand(
+        _ sets: [[String]],
+        in core: KiwiCore
+    ) throws {
         let url = try core.profiles.fileURL(name: "desk")
         var json = try #require(
             try JSONSerialization.jsonObject(with: Data(contentsOf: url))
                 as? [String: Any]
         )
-        json["monitor_sets"] = [
-            ["monitors": [desk.dell.fingerprint, desk.builtIn.fingerprint]]
-        ]
+        json["monitor_sets"] = sets.map { ["monitors": $0] }
         try JSONSerialization.data(withJSONObject: json).write(to: url)
     }
 
@@ -87,7 +88,10 @@ struct NewLineupJoinTests {
     @Test("a file whose screens were swapped gets its own numbers")
     func storesInTheFilesOrder() throws {
         let core = try core()
-        try swapScreensByHand(in: core)
+        try writeSetsByHand(
+            [[desk.dell.fingerprint, desk.builtIn.fingerprint]],
+            in: core
+        )
         try #require(core.liveSlot(of: "5") == slot(1))
         let name = try core.addLineupToProfile("Temp").get()
         let written = try core.profiles.read(name: "desk")
@@ -119,13 +123,11 @@ struct NewLineupJoinTests {
     @Test("what stands in the way is named, by the file")
     func namesTheReason() throws {
         let core = try core()
-        var lost = try core.profiles.read(name: "desk")
-        let released = lost.release([
-            desk.builtIn.fingerprint, desk.dell.fingerprint,
-        ])
-        #expect(released)
-        try core.profiles.write(lost)
+        try writeSetsByHand([], in: core)
+        try #require(core.profiles.read(name: "desk").monitorSets.isEmpty)
+        try #require(core.profiles.active?.monitorSets.isEmpty == false)
         #expect(core.lineupScopeRefusal(of: "Temp") == .otherScreens)
+        #expect(core.addLineupToProfile("Temp") == .failure(.otherScreens))
         core.handle(.displaysChanged([desk.builtIn]))
         #expect(core.lineupScopeRefusal(of: "Temp") == .otherCount)
     }
