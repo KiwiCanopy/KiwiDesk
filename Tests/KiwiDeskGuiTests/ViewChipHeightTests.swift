@@ -35,6 +35,33 @@ struct ViewChipHeightTests {
         )
     }
 
+    private func width(temporary: Bool) -> CGFloat {
+        let lineup = DesktopOverview.Lineup(
+            name: "Temp",
+            spaces: ["5"],
+            isTemporary: temporary
+        )
+        let chip = ViewChip(
+            face: ViewChip.Face(lineup, number: nil),
+            number: nil,
+            isSelected: false,
+            isLifted: false,
+            isDimmed: false,
+            showsNumber: false,
+            onActivate: {},
+            onHover: {},
+            onHoverEnd: {}
+        )
+        return NSHostingController(rootView: chip)
+            .sizeThatFits(in: Self.offered).width
+    }
+
+    @Test("a temporary lineup's chip draws its hourglass")
+    func temporaryIsMarked() {
+        let plain = width(temporary: false)
+        #expect(plain > 0 && width(temporary: true) > plain)
+    }
+
     private func height(_ view: some View) -> CGFloat {
         NSHostingController(rootView: view)
             .sizeThatFits(in: Self.offered).height

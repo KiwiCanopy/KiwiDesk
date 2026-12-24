@@ -18634,6 +18634,16 @@ after Next app, and the line still sheds Next app first, then the
 side switch, then Apps, then the rest from the end — where a hint
 stands and when it goes are two orders.
 
+:::unreleased
+
+*Amended (#4267): a hint whose key a shortcut of the current layer
+answers stays unlit.* The shortcut runs ahead of the panel (#3761),
+so with the keys of ⌃⌥O still held ⌘→ goes to the next Space and
+its Lineups hint must not promise a step. A hint naming several
+keys lights only where each of them acts.
+
+:::
+
 **Short of room, a modifier hint becomes its key before any hint
 goes (#3249).** Where a language's Windows line does not fit,
 Swap here, then the digits, then Move here draw as a bare keycap
@@ -19020,6 +19030,14 @@ and a second place to make one would need naming and saving there too
 number of screens are left out rather than dimmed: nothing the user
 does on this desk could make one fit, while a dead one is fixed by
 moving a Space back.
+
+:::unreleased
+A temporary lineup (#4234) wears the hourglass its Spaces wear, and ⌘S
+while it is selected adds it to the profile with them, the chord that
+keeps a layout on the View side. It is a key and no button, as every
+other act on this side is. KiwiHub stays open, since the lineup takes
+its new name there and an add moves nothing on the screens.
+:::
 
 KiwiDesk keeps no Space set per Desktop (state-and-layout-spaces.md), so
 every Desktop of a screen lists that screen's live Spaces: a

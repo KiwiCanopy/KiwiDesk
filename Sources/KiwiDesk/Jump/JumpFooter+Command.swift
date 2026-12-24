@@ -30,14 +30,14 @@ extension JumpFooter {
         let three = JumpAct.allCases.map {
             CommandHint(
                 text: JumpActText.hint($0, shows: acts.shows),
-                lit: acts.live.contains($0),
+                lit: acts.live.contains($0) && !isTaken($0),
                 act: $0
             )
         }
         let tab = CommandHint(
             text: "⇥",
             keycap: true,
-            lit: tabSteps(now) || (scope == .windows && openerLit(now))
+            lit: tabSteps(now) || (scope == .windows && openerActs)
         )
         switch scope {
         case .windows: return windowsCommand + three + [tab]

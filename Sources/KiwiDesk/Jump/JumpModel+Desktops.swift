@@ -187,6 +187,13 @@ extension JumpModel {
         onResultsChange()
     }
 
+    /// After an add to the profile (#4234): reads the desk again and
+    /// selects the lineup by the name it has now.
+    func reloadDesktops(selecting lineup: String) {
+        refreshDesktops()
+        desktops?.state.select(lineup: lineup)
+    }
+
     /// Reads the desk again under the open side, for a window gone
     /// (#3951) or a Desktop switch (#4233): the place, and the window
     /// inside it or its neighbour, stay selected; the search and a

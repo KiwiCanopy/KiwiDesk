@@ -53,7 +53,7 @@ extension JumpFooter {
 
     /// The opener's back chord, where `held` with its key presses it,
     /// read through the panel's own match.
-    private func pressedBack(_ held: NSEvent.ModifierFlags) -> KeyCombo? {
+    func pressedBack(_ held: NSEvent.ModifierFlags) -> KeyCombo? {
         guard
             let back = JumpKey.back(
                 of: lastAppCombo,

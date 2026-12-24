@@ -8900,6 +8900,9 @@ your screens there is no strip.
 - Let go of the **⌃⌥** of **⌃⌥O** first. With the default shortcuts
   **⌃⌥⌘→** goes to the next Space, and **⌃⌥⌘1** moves your window to
   Space 1 and follows it.
+- **⌘S** adds a selected temporary lineup, one with an hourglass, to
+  the profile with its Spaces. KiwiHub stays open on it under its new
+  name.
 - **↑** from a screen's top Space selects the strip too. There **←**
   and **→** step, **↓** and **↑** go back to the Spaces, and
   **Escape** returns to where you were. Typing leaves the strip and

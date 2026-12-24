@@ -25,6 +25,55 @@ extension DesktopsText {
         L("desktop_overview.footer.lineups", "%1$@ Lineups", stepKeys)
     }
 
+    static var addToProfile: String {
+        L(
+            "desktop_overview.footer.add_to_profile",
+            "%1$@ Add to profile",
+            "⌘S"
+        )
+    }
+
+    /// Why ⌘S cannot add a temporary lineup to the profile (#4234).
+    static func addRefusal(_ refusal: KiwiCore.ProfileScopeRefusal) -> String {
+        switch refusal {
+        case .noProfile:
+            L(
+                "spaces.add_to_profile.no_profile",
+                "Save these Spaces as a profile first"
+            )
+        case .otherCount:
+            lineupReason(.otherScreenCount)
+        case .otherScreens:
+            L(
+                "desktop_overview.lineup.no_setup",
+                "This profile has no screen setup for these screens"
+            )
+        case .movedSpaces:
+            L(
+                "desktop_overview.lineup.moved_spaces",
+                "The profile keeps these Spaces on other screens"
+            )
+        case .notATemporaryLineup:
+            lineupReason(.gone)
+        case .held:
+            L(
+                "desktop_overview.lineup.held",
+                "Held Spaces can’t be added to the profile"
+            )
+        case .declaredElsewhere(let source):
+            L(
+                "desktop_overview.lineup.declared",
+                "%1$@ sets this lineup’s Spaces",
+                source
+            )
+        case .notWritten:
+            L(
+                "desktop_overview.lineup.not_added",
+                "This lineup can’t be added to the profile"
+            )
+        }
+    }
+
     /// Why a lineup cannot show.
     static func lineupReason(
         _ block: DesktopOverview.LineupBlock
@@ -46,7 +95,12 @@ extension DesktopsText {
     /// current".
     static func spoken(_ lineup: DesktopOverview.Lineup) -> String {
         ViewPickText.spoken(
-            name: lineup.name,
+            name: lineup.isTemporary
+                ? L(
+                    "desktop_overview.ax.temporary_lineup",
+                    "%1$@, temporary",
+                    lineup.name
+                ) : lineup.name,
             isCurrent: lineup.isCurrent,
             refusal: lineup.block.map(lineupReason),
             heading: L("lineups.title", "Lineups")
