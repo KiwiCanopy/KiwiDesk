@@ -227,7 +227,9 @@ struct ShortcutsFilterRows {
             case .appleShortcuts:
                 let name = AppleShortcutAction.name(from: binding.lua)
                 return row(binding, part, [name ?? binding.desc])
-            case .keySequences, .luaBindings:
+            case .keySequences:
+                return row(binding, part, [binding.label])
+            case .luaBindings:
                 return row(binding, part, [binding.desc])
             default:
                 // A navigation row, Built-in's own.
