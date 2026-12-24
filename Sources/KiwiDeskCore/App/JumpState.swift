@@ -5,10 +5,11 @@ import Foundation
 /// the list drops a stale minimize record by.
 ///
 /// The focus is owed only where a move was DISPATCHED for that
-/// window — a hop the bridge accepted, an un-minimize — so its
-/// arrival is certain; it is paid at that arrival with a plain
-/// focus, never a Space switch, and only while the Space it was
-/// owed for is still the active one. A Move here that lands
+/// window — an un-minimize, a Desktop move followed onto a
+/// shown Desktop — so its arrival is certain; it is paid at
+/// that arrival with a plain focus, never a Space switch, and
+/// only while the Space it was owed for is still the active
+/// one. A Move here that lands
 /// elsewhere (an un-minimized window taking its app rule) is
 /// filed into that Space at the payment, so nothing is filed
 /// ahead of an arrival that may never come, even where the focus
@@ -30,40 +31,13 @@ final class JumpState {
         /// Move here: file the window into `space` if it lands
         /// anywhere else; a Jump's focus only stands down there.
         let relocates: Bool
-        /// Move here's hop from another Desktop (#2770).
+        /// A followed Desktop move onto a shown Desktop (#2770).
         let hopped: Bool
-        /// A KiwiHub swap's partner (#2884): whose slot the arrival
-        /// takes, and how it gives it up (`SwapSlot`).
-        let slot: SwapSlot?
-    }
-
-    /// Whose slot a swapped-in window takes at its arrival, and
-    /// how `holder` gives it up (#2884).
-    enum SwapSlot: Equatable {
-        /// `holder` left for the away window's Desktop. While it is
-        /// still a member it is seated there (`Space.seat`); once
-        /// it departed, the departure handed its record on and the
-        /// arrival fold already returned the window into its slot.
-        case leftForDesktop(holder: WindowID)
-        /// `holder` minimizes in the arrival's place: only once the
-        /// arrival is filed beside it and the minimize was written
-        /// is the arrival seated. An absent holder trades nothing.
-        case minimizes(holder: WindowID)
-
-        var holder: WindowID {
-            switch self {
-            case .leftForDesktop(let holder), .minimizes(let holder):
-                holder
-            }
-        }
-
-        func rekeyed(old: WindowID, new: WindowID) -> SwapSlot {
-            guard holder == old else { return self }
-            switch self {
-            case .leftForDesktop: return .leftForDesktop(holder: new)
-            case .minimizes: return .minimizes(holder: new)
-            }
-        }
+        /// A KiwiHub swap's partner (#2884): it minimizes in the
+        /// arrival's place, only once the arrival is filed beside
+        /// it, and the arrival is seated only once the minimize was
+        /// written. An absent partner trades nothing.
+        var minimizes: WindowID?
     }
 
     private(set) var owed: Owed?
@@ -79,6 +53,10 @@ final class JumpState {
         /// `move_here`'s title text: the window moves only if its
         /// title contains it.
         let matching: String?
+        /// The Desktops as the press found them: a window on none
+        /// that a screen showed then stays (#4233). Empty where no
+        /// reading answered.
+        let desktops: [NativeSpace]
     }
 
     private(set) var owedApp: OwedApp?
@@ -87,14 +65,16 @@ final class JumpState {
         _ pid: pid_t,
         in space: SpaceID,
         at now: Date,
-        matching text: String?
+        matching text: String?,
+        desktops: [NativeSpace] = []
     ) {
         owedApp = OwedApp(
             pid: pid,
             space: space,
             at: now,
             commandedAt: .now,
-            matching: text
+            matching: text,
+            desktops: desktops
         )
     }
 
@@ -126,7 +106,7 @@ final class JumpState {
         at now: Date,
         relocates: Bool,
         hopped: Bool = false,
-        slot: SwapSlot? = nil
+        minimizes: WindowID? = nil
     ) {
         owed = Owed(
             window: window,
@@ -135,7 +115,7 @@ final class JumpState {
             commandedAt: .now,
             relocates: relocates,
             hopped: hopped,
-            slot: slot
+            minimizes: minimizes
         )
     }
 
@@ -162,7 +142,7 @@ final class JumpState {
             commandedAt: current.commandedAt,
             relocates: current.relocates,
             hopped: current.hopped,
-            slot: current.slot?.rekeyed(old: old, new: new)
+            minimizes: current.minimizes == old ? new : current.minimizes
         )
     }
 
@@ -204,7 +184,7 @@ extension KiwiCore {
         // The trade is the filing, paid whatever the focus does,
         // after it (#2884).
         defer {
-            if case .minimizes(let holder) = owed.slot {
+            if let holder = owed.minimizes {
                 jump.afterArrival { [weak self] in
                     self?.tradeMinimized(
                         window,
@@ -237,8 +217,7 @@ extension KiwiCore {
     /// Move here's filing: a landing elsewhere files into the owed
     /// Space (a hidden one parks it) past the sticky gate, and a
     /// hopped float that landed there is placed on its new screen.
-    /// Both need the Space still to exist. A swap's window is then
-    /// seated in its slot (#2884).
+    /// Both need the Space still to exist.
     private func fileMoveHere(_ window: WindowID, _ owed: JumpState.Owed) {
         guard let landed = state.workspaces.space(of: window),
             state.workspaces[owed.space] != nil
@@ -249,17 +228,13 @@ extension KiwiCore {
             else { return }
             fileMembership(window, into: owed.space, from: landed)
         } else if owed.hopped, reanchorFloat(window, to: owed.space) {
-            // A hopped float may report its pre-move frame (#2770).
+            // A moved float may report its pre-move frame (#2770).
             onLog("move here: w\(window.raw) placed on its new screen")
-        }
-        if case .leftForDesktop(let holder) = owed.slot {
-            seat(window, in: owed.space, holder: holder)
         }
     }
 
     /// Seats `window` in its partner's slot while the partner is
-    /// still a member of `space`; the caller lays it out (the
-    /// arrival's own retile, or the minimized trade's retile).
+    /// still a member of `space`; the caller lays it out.
     func seat(
         _ window: WindowID,
         in space: SpaceID,

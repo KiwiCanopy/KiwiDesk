@@ -37,10 +37,6 @@ struct DepartedSlotRetireSeamTests {
             hits == [
                 // The retire door.
                 "State/StateCoordinator+SpaceMemory.swift": 1,
-                // A swap's take (traded, put back or retired
-                // through `retireTakenRecord`) and its record
-                // exchange (#2884).
-                "State/StateCoordinator+TradedRecord.swift": 2,
                 // `rekey` moves the entry to the fresh id.
                 "State/StateCoordinator+Rekey.swift": 1,
             ],

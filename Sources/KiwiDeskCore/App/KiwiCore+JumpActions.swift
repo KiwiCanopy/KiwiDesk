@@ -23,7 +23,8 @@ extension KiwiCore {
     /// Moves `target` into the Space `area` shows — the area
     /// KiwiHub opened over, read at the pick (#3572) — else the
     /// active Space, and focuses it at its arrival (#2791). Returns
-    /// false, cued, where it cannot move. A hidden app has no
+    /// false, cued, where it cannot move, a window on a Desktop no
+    /// screen shows included (#4233). A hidden app has no
     /// window to move yet: it is unhidden, and the window it brings
     /// back focused is moved here at its report.
     @discardableResult
@@ -35,6 +36,17 @@ extension KiwiCore {
             guard let active = moveHereSpace(in: area) else {
                 jump(to: target)
                 return true
+            }
+            if case .window(let id) = target,
+                let block = awayMoveBlock(id)
+            {
+                cueOnFocusedWindow(
+                    block == .fullScreen
+                        ? .cannotMoveHereFullScreen
+                        : .cannotMoveHereOtherDesktop,
+                    verb: "move here"
+                )
+                return false
             }
             // Out of the pocket and here is the pocket's own way.
             if case .window(let id) = target,
@@ -54,9 +66,6 @@ extension KiwiCore {
             }
             if let window = state.windows[id] {
                 return moveTracked(window, into: active)
-            }
-            if let away = state.awayWindows[id] {
-                return moveAway(away, into: active)
             }
             if let parked = minimizedRecord(id) {
                 // Filed here at its arrival, wherever it lands.
@@ -187,49 +196,6 @@ extension KiwiCore {
             }
         }
         pickBarRow(window.id, on: nil)
-        return true
-    }
-
-    /// Hops the window onto the Desktop its screen shows, filed
-    /// into `active`, and owes it the focus at its arrival.
-    private func moveAway(
-        _ away: AwayWindow,
-        into active: SpaceID
-    ) -> Bool {
-        // The row's own verdict: a full-screen window stays (#2930).
-        let fullScreen = awayIsFullScreen(
-            away,
-            in: desktopMemory.readDesktops()
-        )
-        guard !fullScreen else {
-            cueWindowAction(.cannotMoveHereFullScreen, on: away.id)
-            return false
-        }
-        guard let bundleID = away.appBundleID?.lowercased(),
-            let hopped = hopAwayWindows(
-                bundleID: bundleID,
-                into: active,
-                only: away.id
-            ),
-            hopped.contains(away.id)
-        else {
-            cueWindowAction(
-                .cannotMoveHere(
-                    window: away.title.isEmpty ? away.appName : away.title
-                ),
-                on: away.id
-            )
-            return false
-        }
-        // It may land on another screen than `active`'s (#2770).
-        enterMoveHereSpace(active)
-        jump.owe(
-            away.id,
-            in: active,
-            at: wallClock(),
-            relocates: true,
-            hopped: true
-        )
         return true
     }
 

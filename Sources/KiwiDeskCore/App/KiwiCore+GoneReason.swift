@@ -41,13 +41,10 @@ extension KiwiCore {
         // replaces the remembered Space, and the arrival's
         // ordinary rule lands the window in it.
         let crossingBase = pendingSpace.crossingBase(of: id)
-        let trade = pendingSpace.trade(of: id)
         var crossing: SpaceID?
-        var paid = false
         if let space = pendingSpace.claim(id),
-            state.redirectDeparture(of: id, to: space, trade: trade)
+            state.redirectDeparture(of: id, to: space)
         {
-            paid = true
             crossing = crossingBase == nil ? nil : space
             // Created at the claim, and only for a departure
             // the redirect took: the arrival's
@@ -59,8 +56,6 @@ extension KiwiCore {
                     + "under space \(space.raw)"
             )
         }
-        // A trade no departure paid ends its record (#2884).
-        if !paid { state.retireTakenRecord(trade?.slot) }
         let spaces = desktopMemory.topology.allSpaces()
         // A quit closes the window for good, though the compositor can
         // still host it or a switch just ran (#4002).

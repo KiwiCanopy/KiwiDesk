@@ -103,15 +103,16 @@ struct AwayFullScreenTests {
         #expect(core.moveHere(.window(WindowID(7))) == false)
         let cue = WindowActionRefusal.cannotMoveHereFullScreen.logReason
         #expect(logs.contains { $0.contains(cue) })
-        // On a user Desktop it is the other-Desktop row it was, its
-        // swap no longer refused as full screen (#2884).
+        // On a user Desktop its Desktop is the reason (#4233).
         core.state.awayWindows[WindowID(7)]?.nativeSpace = 4
         let desk = core.jumpEntries().first
         #expect(desk?.status == .away(desktop: 2))
-        #expect(desk?.swapBlock == .nothingHere)
-        #expect(desk?.moveBlock == nil)
-        #expect(desk?.movesHere == true)
-        #expect(core.moveHereRefusal(.window(WindowID(7))) == nil)
+        #expect(desk?.swapBlock == .otherDesktop(2))
+        #expect(desk?.moveBlock == .otherDesktop(2))
+        #expect(desk?.movesHere == false)
+        #expect(
+            core.moveHereRefusal(.window(WindowID(7))) == .otherDesktop(2)
+        )
     }
 
     /// The owner's eyeball: from your full-screen window, a row on
@@ -139,6 +140,10 @@ struct AwayFullScreenTests {
         }
         #expect(away?.swapBlock == .yoursFullScreen)
         #expect(core.swapRefusal(.window(WindowID(7))) == .yoursFullScreen)
+        // Its own full-screen Space comes second too.
+        core.state.awayWindows[WindowID(7)]?.nativeSpace = 9
+        #expect(core.swapRefusal(.window(WindowID(7))) == .yoursFullScreen)
+        core.state.awayWindows[WindowID(7)]?.nativeSpace = 4
         // Row and press agree on every row, a tracked one included,
         // which keeps the verb's own verdict.
         let tiled = ManagedWindow(

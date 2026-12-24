@@ -151,6 +151,38 @@ struct JumpHiddenAppTests {
         #expect(core.state.workspaces.space(of: WindowID(5)) == "2")
     }
 
+    /// Desktop 10 shown at the press; the unhide then takes the
+    /// user to 11, so only the press's reading tells them apart.
+    @Test(
+        "a window on a Desktop hidden at the press stays there",
+        arguments: [
+            ([11], "2"), ([10], "1"), ([], "1"),
+            // On every Desktop, a hidden one listed first (#1410).
+            ([11, 10], "1"),
+        ] as [([SkyLight.SpaceID], String)]
+    )
+    func otherDesktopStandsDown(hosts: [SkyLight.SpaceID], ends: String) {
+        let core = makeCore()
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
+            mainCurrent: 10,
+            secondaryCurrent: 20
+        )
+        core.desktopMemory.readWasShown = { _, spaces in
+            NativeSpaces.hostsShownSpace(hosts, in: spaces)
+        }
+        core.moveHere(.hiddenApp(100))
+        core.desktopMemory.topology.pinnedSpaces = authorityTopology(
+            mainCurrent: 11,
+            secondaryCurrent: 20
+        )
+        returns(core)
+        core.payHiddenAppMove(focused: WindowID(5))
+        #expect(
+            core.state.workspaces.space(of: WindowID(5)) == SpaceID(ends)
+        )
+        #expect(core.jump.owedApp == nil)
+    }
+
     @Test("a window already here owes nothing and moves nothing")
     func alreadyHere() {
         let core = makeCore()

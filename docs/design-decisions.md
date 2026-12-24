@@ -303,9 +303,8 @@ ends the assignment at once, so the app's next window opens where you
 are. An
 app with more windows is refused with a pill rather than moved whole:
 a window command that takes windows you did not name is worse than one
-that says no. Sticky carries, `gather`, KiwiHub's swap and
-`open_in_background` stay on the bridge, since they send windows of
-any app without asking.
+that says no. Sticky carries and `open_in_background` stay on the
+bridge, since they send windows of any app without asking.
 
 Where a Desktop lives on another screen, the verbs act on THAT
 screen — `focus_desktop 3` switches the screen holding Desktop 3,
@@ -18631,27 +18630,21 @@ has not followed — with the switch to that Space after the trade.
 *Amended* (#3572): "your window" is the focus of the Space shown in
 the area KiwiHub opened over, the same "here" Move here reads.
 
-*Amended* (#2884): a window on a hidden Desktop swaps too. Neither
-window can be filed where it is going at the press: yours joins
-KiwiDesk state on that Desktop only when the Desktop is shown, and
-the away window only when it arrives here, which may not happen. So
-each half is paid at that window's own moment, through the door
-that already pays it: the away window comes through Move here's
-hop, and yours leaves through `move_to_desktop` with the away
-window's Space named. A second payer beside either would race the
-one already there. The hop goes first because the two orders fail
-differently: a refused hop moves nothing, and a refused Desktop
-move after it leaves a plain Move here, while yours moving first
-and the hop failing would leave yours on another Desktop, the
-half-swap the #2884 ruling forbids. The windows trade their
-departure records whole, the slot rank and the break provenance
-together, so each heads the column the other headed: yours takes
-the away window's record at its departure, and its own record
-passes to the away window, whose arrival then returns into your
-slot like any return from a Desktop. Spaces are shared across
-Desktops, so the away window's Space can be yours: the same two
-moves then trade Desktops and slots in one Space. A float on either
-side is refused, as no slot is there to hand over.
+*Amended* (owner, #4233, retiring #2884's swap across Desktops): a
+window on a Desktop no screen shows stays there, for `gather`,
+`move_here`, Move here and Swap here alike. Each of them says "bring it
+here" about an app or a row, and none names a Desktop, so a window that
+left its Desktop on one of them broke an arrangement nobody had asked to
+change. `move_to_desktop` names one, and is the way across. The press is
+refused with the reason rather than carried out in part, and
+`move_here` never opens the app instead: opening an app whose window is
+on another Desktop goes to that Desktop, which is the move the press did
+not ask for. "Here" is every Desktop a screen shows, so a window still
+comes over from another screen. The Desktop is asked ahead of the
+pocket, of sticky and of a minimize, since each of those answers leads to
+a window that would open somewhere else. A hidden app is the one row that
+goes ahead without an answer, because macOS names no Desktop for its
+window until the app is shown.
 
 *Amended* (#2884, minimized): a swap with a minimized window trades
 states, by owner ruling: the minimized window comes back into your
