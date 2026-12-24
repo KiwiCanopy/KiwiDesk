@@ -30,6 +30,8 @@ struct ViewChip: View {
         /// A create chip leads with a plus (#2359 ruling 2).
         var isCreate = false
         var isApplicable = true
+        /// A temporary lineup's hourglass, after its name (#4234).
+        var isTemporary = false
         var chord: String?
         var refusal: String?
         let spoken: String
@@ -99,6 +101,12 @@ struct ViewChip: View {
                     .accessibilityHidden(true)
             }
             name
+            if face.isTemporary {
+                // The Space Bar's marker symbol (#1790).
+                Image(systemName: "hourglass")
+                    .font(.caption2)
+                    .accessibilityHidden(true)
+            }
             if let chord = face.chord {
                 Text(chord).foregroundStyle(secondaryInk)
             }

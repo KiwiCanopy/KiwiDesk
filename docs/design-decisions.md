@@ -19031,6 +19031,14 @@ number of screens are left out rather than dimmed: nothing the user
 does on this desk could make one fit, while a dead one is fixed by
 moving a Space back.
 
+:::unreleased
+A temporary lineup (#4234) wears the hourglass its Spaces wear, and ⌘S
+while it is selected adds it to the profile with them, the chord that
+keeps a layout on the View side. It is a key and no button, as every
+other act on this side is. KiwiHub stays open, since the lineup takes
+its new name there and an add moves nothing on the screens.
+:::
+
 KiwiDesk keeps no Space set per Desktop (state-and-layout-spaces.md), so
 every Desktop of a screen lists that screen's live Spaces: a
 hidden Desktop's windows come from the away ledger, each in the

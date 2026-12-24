@@ -223,6 +223,11 @@ current, which Spaces it would show and why it cannot from
 `DesktopOverview.lineups`, which Core builds from `lineupReadings`,
 and ask `overviewLineupBlock` again at the press.
 
+**⌘S adds only a selected temporary lineup, asks
+`lineupScopeRefusal(of:)` at the press and leaves KiwiHub open on the
+name the add gave it** (#4234, `DesktopsTemporaryLineupTests` ▸
+`addsToTheProfile`, `reloadSelectsTheNewName`, `wiring`).
+
 ## KiwiHub's input stays off the panel body (#4016)
 
 **KiwiHub's per-event input — the held modifiers and the pointer's

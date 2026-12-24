@@ -33,7 +33,7 @@ extension KiwiCore {
 
     /// Why the temporary lineup `name` cannot join the live profile.
     /// Asked before anything is written.
-    func lineupScopeRefusal(of name: String) -> ProfileScopeRefusal? {
+    public func lineupScopeRefusal(of name: String) -> ProfileScopeRefusal? {
         if case .failure(let refusal) = lineupJoin(of: name) {
             return refusal
         }
@@ -96,7 +96,7 @@ extension KiwiCore {
     /// follows no Space, so each cell it writes agrees with its
     /// Space's stored pin.
     @discardableResult
-    func addLineupToProfile(
+    public func addLineupToProfile(
         _ name: String
     ) -> Result<String, ProfileScopeRefusal> {
         let join: LineupJoin
