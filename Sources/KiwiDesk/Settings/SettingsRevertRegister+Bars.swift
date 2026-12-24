@@ -107,6 +107,8 @@ extension SettingsRevertRegister {
             .leaf(\.settings.spaceBarStyle.groupAdjacentWindows),
         .spaceBar(.spaceBarShowFrontApp):
             .leaf(\.settings.spaceBarStyle.showFrontApp),
+        .spaceBar(.spaceBarShowLineup):
+            .leaf(\.settings.spaceBarStyle.showLineup),
         .spaceBar(.spaceBarSpringDelay):
             .leaf(\.settings.spaceBarStyle.springDelay),
         .spaceBar(.spaceBarInactiveContent):

@@ -43,6 +43,8 @@ extension SettingsValueReadout {
                 o.showFrontApp,
                 n.showFrontApp
             )
+        case .spaceBarShowLineup:
+            return spaceBarOnOffRow(census, o.showLineup, n.showLineup)
         case .spaceBarSpringDelay:
             return spaceBarRow(
                 census,

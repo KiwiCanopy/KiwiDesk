@@ -34,7 +34,7 @@ final class BarPeekPanel {
     var drawn: BarPeekContent? {
         didSet {
             panel?.setAccessibilityElement(
-                drawn?.empty != nil || (drawn != nil && body.keyed)
+                drawn?.speaks == true || (drawn != nil && body.keyed)
             )
         }
     }

@@ -138,6 +138,7 @@ extension KiwiCore {
                     settings: shown,
                     mode: shownMode(of: state.workspaces.activeSpace(on: id)),
                     spaceItems: items,
+                    lineup: spaceBarLineup(style: look),
                     app: app,
                     pocket: carriesPocket && pocketRests(on: display.id),
                     hover: hover,

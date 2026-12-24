@@ -27,6 +27,7 @@ extension KiwiCore {
                 return .fail("no lineup named \(name)")
             }
             settleLineup()
+            repaintLineupCell()
             return .ok()
         }
         switch Self.parseLineup(name: name, Array(args.dropFirst())) {
@@ -35,8 +36,16 @@ extension KiwiCore {
         case .success(let lineup):
             declareLineup(lineup)
             settleLineup()
+            repaintLineupCell()
             return .ok()
         }
+    }
+
+    /// Lineups changed with no Space switch to redraw the cell that
+    /// comes and goes with them (#4230); a config load's tail does.
+    func repaintLineupCell() {
+        guard !configLoading else { return }
+        updateBars()
     }
 
     struct LineupProblem: Error { let message: String }

@@ -60,6 +60,7 @@ extension SpaceBarOverlay {
     /// section is placed.
     func syncHoverToPointer() {
         for view in itemViews { view.syncHoverToPointer() }
+        lineupView.syncHoverToPointer()
         backCount.syncHoverToPointer()
         forwardCount.syncHoverToPointer()
     }

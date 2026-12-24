@@ -8,6 +8,7 @@ enum SpaceBarKey: String, CaseIterable, Hashable {
     case spaceBarGroupAdjacent =
         "settings.spaceBarStyle.groupAdjacentWindows"
     case spaceBarShowFrontApp = "settings.spaceBarStyle.showFrontApp"
+    case spaceBarShowLineup = "settings.spaceBarStyle.showLineup"
     case spaceBarSpringDelay = "settings.spaceBarStyle.springDelay"
     case spaceBarInactiveContent =
         "settings.spaceBarStyle.inactiveContent"
@@ -35,6 +36,14 @@ extension SpaceBarKey {
             .spaceBarGroupAdjacent, .spaceBarActiveIndicator,
             .spaceBarInactiveContent, .spaceBarItemLabel:
             return .row(.bars, .spaceBar, .atRest)
+        case .spaceBarShowLineup:
+            // Inert until a lineup exists (#4230).
+            return .row(
+                .bars,
+                .spaceBar,
+                .atRest,
+                gate: .setting(.spaces(.lineups))
+            )
         case .spaceBarSpringDelay, .spaceBarGlyphSpan,
             .spaceBarGlyphGap:
             // The Fine-tuning drawer: numbers (#2507).
@@ -99,6 +108,11 @@ extension SpaceBarKey {
             return .text(
                 "space_bar.show_front_app",
                 help: "space_bar.show_front_app.help"
+            )
+        case .spaceBarShowLineup:
+            return .text(
+                "space_bar.show_lineup",
+                help: "space_bar.show_lineup.help"
             )
         case .spaceBarSpringDelay:
             return .text(

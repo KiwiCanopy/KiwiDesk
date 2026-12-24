@@ -45,6 +45,7 @@ extension KiwiCore {
         return SpaceBarManager.Bar(
             placement: placement,
             items: items,
+            lineup: plan.lineup,
             frontApp: front?.app,
             frontWindow: front?.window,
             strip: plan.segment(slot),

@@ -203,6 +203,17 @@ public final class SpaceBarOverlay {
         view.isHidden = true
         return view
     }()
+    /// The lineup cell and its rule (#4230).
+    let lineupView = SpaceBarLineupView()
+    let lineupDivider: NSView = {
+        let view = NSView()
+        view.wantsLayer = true
+        view.isHidden = true
+        return view
+    }()
+    /// Where the Spaces' part of the section starts, past a leading
+    /// lineup cell.
+    var runLead: CGFloat = 0
     // Optional trailing front-app segment (#293).
     let frontBox = NSView()
     /// The windows the shown front-app segment stands for (#2024).
@@ -225,6 +236,7 @@ public final class SpaceBarOverlay {
     /// One show's input, compared whole to skip a repeat (#1901).
     struct Shown: Equatable {
         let items: [Item]
+        var lineup: SpaceBarLineup? = nil
         let frontApp: SpaceBarItemView.App?
         let strip: CGRect
         let style: SpaceBarLook
@@ -249,6 +261,7 @@ public final class SpaceBarOverlay {
     /// Renders `items` into `strip` in AX coordinates.
     func show(
         items: [Item],
+        lineup: SpaceBarLineup? = nil,
         frontApp: SpaceBarItemView.App? = nil,
         strip: CGRect,
         style: SpaceBarLook,
@@ -260,6 +273,7 @@ public final class SpaceBarOverlay {
         }
         let next = Shown(
             items: items,
+            lineup: lineup,
             frontApp: frontApp,
             strip: strip,
             style: style,
@@ -325,20 +339,6 @@ public final class SpaceBarOverlay {
         cancelDragAutoScroll()
         root.isHidden = true
         onRendered()
-    }
-
-    /// Content run start for given alignment (#293 QA, #385).
-    nonisolated static func contentStart(
-        total: CGFloat,
-        axis: CGFloat,
-        alignment: KiwiShelf.Alignment,
-        pad: CGFloat
-    ) -> CGFloat {
-        switch alignment {
-        case .start: return pad
-        case .center: return max((axis - total) / 2, pad)
-        case .end: return max(axis - total - pad, pad)
-        }
     }
 }
 

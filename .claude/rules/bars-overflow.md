@@ -16,6 +16,7 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+ShelfDivider.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ShelfPlan.swift"
   - "Sources/KiwiDesk/Settings/HomeCardPlate+ShelfStrip.swift"
+  - "Sources/KiwiDeskCore/Bar/SpaceBarOverlay+Lineup.swift"
 ---
 
 # Overflow: fades, following and scrolling

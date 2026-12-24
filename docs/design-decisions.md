@@ -24316,6 +24316,20 @@ either (#1528). The identifier is structural and the
 compact glyphs are the point of the overview; a labelled-glyph
 mode needs its own demonstrated use case first.
 
+:::unreleased
+
+**Amended by #4230 (owner ruling 2026-12-23): the current lineup
+has one cell beside the Spaces.** A user who switches whole screen
+sets thinks in lineups, and the bar named only their parts. The
+cell has a constant length, taken from the bar's thickness and
+never from the text, so nothing moves when lineups switch; it stays
+in place while no lineup shows, for the same reason. A thin rule
+alone sets it apart from a Space. It replaces the 2026-12-22 ruling,
+where the name stood beside the bar, and #3821's, which kept lineup
+names out of the Space Bar.
+
+:::
+
 **Space identifiers are icon-only, with settled fallbacks.**
 (#293, revised QA 2026-07-19.) The configured Space icon (SF
 Symbol | emoji | single character) renders alone — no

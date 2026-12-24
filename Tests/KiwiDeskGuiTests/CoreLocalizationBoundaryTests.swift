@@ -133,6 +133,10 @@ struct CoreLocalizationBoundaryTests {
         // tiling off (#3008).
         "Bar/SpaceBarItemView+Marker.swift": 7,
         "Bar/SpaceBarOverlay+FrontApp.swift": 2,
+        // The lineup cell's hover name, VoiceOver label and list
+        // (#4230), all drawn or spoken by Core's own view.
+        "Bar/SpaceBarLineupView.swift": 3,
+        "App/KiwiCore+SpaceBarLineup.swift": 1,
         // A glyph target's VoiceOver name and each side's `+n`
         // target's (#1528).
         "Bar/SpaceBarItemView+Targets.swift": 3,

@@ -37,6 +37,8 @@ extension SpaceBarCard {
                 .foregroundStyle(.secondary)
                 .padding(.leading, 20)
             }
+        case .spaceBarShowLineup:
+            showLineupRow
         case .spaceBarGroupAdjacent:
             ToggleRow(
                 label: L(

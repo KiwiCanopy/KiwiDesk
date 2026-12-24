@@ -39,6 +39,33 @@ extension SpaceBarCard {
         )
     }
 
+    /// The lineup cell's switch (#4230), greyed while there is no
+    /// lineup to show: neither this draft's nor a live one, which
+    /// `init.lua` or New Lineup may have made.
+    @ViewBuilder var showLineupRow: some View {
+        ToggleRow(
+            label: L("space_bar.show_lineup", "Show current lineup"),
+            isOn: style.showLineup,
+            help: L(
+                "space_bar.show_lineup.help",
+                "Adds a cell beside the Spaces with the lineup your "
+                    + "screens show. Click it to switch to another "
+                    + "lineup."
+            )
+        )
+        .modifier(
+            GreyOut(
+                active: model.config.lineups.isEmpty
+                    && model.core.lineups.effective.isEmpty,
+                help: L(
+                    "space_bar.show_lineup.none",
+                    "Add a lineup in %1$@ first.",
+                    L("destination.spaces", "Spaces")
+                )
+            )
+        )
+    }
+
     /// The Windows in other Spaces `?` (#1683): each segment's own label
     /// interpolated, so the prose cannot drift from it (#818).
     var inactiveContentHelp: String {
