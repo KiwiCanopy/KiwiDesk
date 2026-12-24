@@ -55,7 +55,7 @@ struct RecorderCaptionSlotTests {
         components + "Keybindings/Recorder/ShortcutKeyRow.swift": [
             ".environment(\\.recorderCaptionSlot,$captions)",
             "if!captions.isEmpty{RecorderCaptionLines(captions:captions)"
-                + ".padding(.leading,SettingsMetrics.shortcutTextIndent)}",
+                + ".padding(.leading,textIndent)}",
         ],
         components + "Gestures/GestureListRow.swift": [
             ".environment(\\.recorderCaptionSlot,$keyCaptions)",

@@ -34,6 +34,8 @@ extension EnvironmentValues {
 /// row (`ShortcutKeyRowSeamTests`).
 struct ShortcutKeyRow<Content: View, Under: View>: View {
     let spacing: CGFloat?
+    /// Where the lines under the first start: under its title.
+    let textIndent: CGFloat
     let content: Content
     /// A control on a line of its own, above the captions, for a row
     /// whose first line has no width left for it (#4152).
@@ -43,10 +45,12 @@ struct ShortcutKeyRow<Content: View, Under: View>: View {
 
     init(
         spacing: CGFloat? = nil,
+        textIndent: CGFloat = SettingsMetrics.shortcutTextIndent,
         @ViewBuilder content: () -> Content,
         @ViewBuilder under: () -> Under
     ) {
         self.spacing = spacing
+        self.textIndent = textIndent
         self.content = content()
         self.under = under()
     }
@@ -61,13 +65,13 @@ struct ShortcutKeyRow<Content: View, Under: View>: View {
             under
             if !captions.isEmpty {
                 RecorderCaptionLines(captions: captions)
-                    .padding(.leading, SettingsMetrics.shortcutTextIndent)
+                    .padding(.leading, textIndent)
             }
             if let conflict {
                 RecorderConflictLine(rejection: conflict) {
                     self.conflict = nil
                 }
-                .padding(.leading, SettingsMetrics.shortcutTextIndent)
+                .padding(.leading, textIndent)
             }
         }
     }
@@ -76,9 +80,14 @@ struct ShortcutKeyRow<Content: View, Under: View>: View {
 extension ShortcutKeyRow where Under == EmptyView {
     init(
         spacing: CGFloat? = nil,
+        textIndent: CGFloat = SettingsMetrics.shortcutTextIndent,
         @ViewBuilder content: () -> Content
     ) {
-        self.init(spacing: spacing, content: content) { EmptyView() }
+        self.init(
+            spacing: spacing,
+            textIndent: textIndent,
+            content: content
+        ) { EmptyView() }
     }
 
     #if DEBUG

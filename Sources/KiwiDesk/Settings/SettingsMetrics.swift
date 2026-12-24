@@ -82,6 +82,8 @@ enum SettingsMetrics {
     /// Where text under a Shortcuts row starts: under the row's
     /// title, past the icon slot (#2670).
     static let shortcutTextIndent: CGFloat = shortcutIconSlot + 8
+    /// The same on a row led by a compact icon button (#4152).
+    static let iconButtonTextIndent: CGFloat = IconPicker.compactSide + 8
 
     /// Trailing readout of a slider row (#406). Sized for proportional
     /// digits with `monospacedDigit()`.

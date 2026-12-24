@@ -1,6 +1,9 @@
 ---
 paths:
   - "Sources/KiwiDesk/Settings/Components/Keybindings/**"
+  - "Sources/KiwiDesk/Settings/Components/Lua/**"
+  - "Sources/KiwiDesk/Settings/SettingsModel+LuaWell*.swift"
+  - "Sources/KiwiDesk/Settings/KeyLayer+KeepIDs*.swift"
   - "Sources/KiwiDesk/Settings/Components/Icons/IconGlyphLabel*.swift"
   - "Sources/KiwiDesk/Settings/Components/Common/FocusBorderPreview*.swift"
   - "Sources/KiwiDesk/Settings/Components/Looks/PaletteSceneThumbnail*.swift"
@@ -244,3 +247,17 @@ whose list a new chord row joins).
   sees (`ShortcutsPagePartTests` ▸ `catalogControlsHaveParts`,
   `censusContainersArePartsOfThePage`). Rows come into view with
   no motion of their own (owner ruling on #3060).
+
+**Open, close and write a Lua binding's well through
+`SettingsModel+LuaWell`**, never by a row's own `@State`: the lazy
+page drops a row that scrolls away, and Cancel would then put back
+the wrong text (#4152, `LuaWellTests`). A field in the well writes
+through `writeLuaWell`, which refuses a commit that arrives after
+Cancel. State keyed by a binding's id relies on a reload keeping the
+ids of unchanged rows: a new path that replaces `config.layers` with
+a decoded copy calls `keepIDs(of:)` first (`KeepBindingIDsTests`).
+
+**A Personal row that gains a control or a longer text goes through
+`PersonalRowFitTests`**, which lays every card out in every catalog
+at the narrowest column with both marks drawn. The marks take room
+there only while they draw (`\.recorderMarksOnDemand`).

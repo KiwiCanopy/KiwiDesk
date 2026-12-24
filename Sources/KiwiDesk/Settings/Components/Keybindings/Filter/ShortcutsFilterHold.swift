@@ -17,6 +17,8 @@ final class ShortcutsFilterHold {
 
     private var asked: Asked?
     private var shown: Set<String> = []
+    /// The rows opened under this text, drawn and counted as no match.
+    private var opened: Set<String> = []
     /// The binding rows seen, by id; one that joins them was added
     /// under the filter.
     private var known: Set<String> = []
@@ -25,6 +27,7 @@ final class ShortcutsFilterHold {
         _ text: String,
         layer: String,
         segment: ShortcutsSegment,
+        open: String? = nil,
         words: @autoclosure () -> ShortcutQueryWords,
         entries: @autoclosure () -> [ShortcutsFilterEntry]
     ) -> ShortcutsFilter {
@@ -49,17 +52,21 @@ final class ShortcutsFilterHold {
         } else {
             asked = now
             shown = matched
+            opened = []
             known = ids
         }
+        if let open { opened.insert(open) }
+        let drawn = shown.union(opened)
         let here = entries.filter {
-            shown.contains($0.id) && $0.part.segments.contains(segment)
+            drawn.contains($0.id) && $0.part.segments.contains(segment)
         }
         return ShortcutsFilter(
             text: text,
             ids: Set(here.map(\.id)),
             keys: Set(here.compactMap(\.key)),
             parts: Set(here.map(\.part)),
-            count: here.count { $0.counts },
+            count: here.count { $0.counts && shown.contains($0.id) },
+            foundNone: !here.contains { shown.contains($0.id) },
             elsewhere: entries.count {
                 $0.counts && matched.contains($0.id)
                     && !$0.part.segments.contains(segment)

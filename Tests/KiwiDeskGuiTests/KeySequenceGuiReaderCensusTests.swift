@@ -71,6 +71,8 @@ struct KeySequenceGuiReaderCensusTests {
             (1, "sameRows compares a sequence's whole tree"),
         "Settings/SettingsModel+LayerReachEdit.swift":
             (2, "a delete counts the layer's own rows whole"),
+        "Settings/SettingsModel+LuaWell.swift":
+            (3, "one Lua binding's row by its id: never a sequence's"),
         "Settings/SettingsModel+LiveWrite.swift":
             (4, "a written chord takes a leader's chord as a row's"),
         "Settings/DesktopCapability.swift":

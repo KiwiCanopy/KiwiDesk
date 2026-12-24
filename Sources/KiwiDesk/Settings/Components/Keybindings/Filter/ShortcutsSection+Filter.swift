@@ -9,6 +9,7 @@ extension ShortcutsSection {
             model.nav.shortcutsFilter,
             layer: selected,
             segment: segment,
+            open: model.nav.luaWell?.id.uuidString,
             words: .current,
             entries: ShortcutsFilterRows.of(
                 model,
@@ -51,7 +52,7 @@ extension ShortcutsSection {
         proxy: ScrollViewProxy
     ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            if filter.ids.isEmpty {
+            if filter.foundNone {
                 Text(ShortcutsFilterWords.none)
                     .foregroundStyle(.secondary)
             }
@@ -79,7 +80,7 @@ extension ShortcutsSection {
         filterAnnouncement = nil
         guard filter.isLive else { return }
         filterAnnouncement = DelayedAnnouncement.schedule(
-            filter.ids.isEmpty
+            filter.foundNone
                 ? ShortcutsFilterWords.none
                 : L("jump.ax.results", "Results: %1$d", filter.count)
         )

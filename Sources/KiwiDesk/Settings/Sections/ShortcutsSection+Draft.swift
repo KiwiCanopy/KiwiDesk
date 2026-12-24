@@ -3,16 +3,6 @@ import SwiftUI
 
 /// The section's reads of the draft.
 extension ShortcutsSection {
-    var advancedDrawerCaption: String {
-        L(
-            "shortcuts.advanced.caption",
-            "This is the "
-                + "power-user escape hatch — the "
-                + "groups above cover the built-in "
-                + "actions."
-        )
-    }
-
     /// The Lua bindings section's shut line: the selected layer's
     /// bindings by name once one exists, or what one is.
     var luaSummary: String {
@@ -23,6 +13,15 @@ extension ShortcutsSection {
             return L("shortcuts.lua.summary", "Bind any Lua to a key")
         }
         return LocalizedList.join(names)
+    }
+
+    /// Holds an opening well's line in place, or brings the well into
+    /// view, at the well's own pace.
+    func hold(_ scroll: LuaWellScroll?, _ proxy: ScrollViewProxy) {
+        guard let scroll else { return }
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
+            proxy.scrollTo(scroll.line, anchor: scroll.anchor)
+        }
     }
 
     /// Family-to-rows expansion for the selected layer.

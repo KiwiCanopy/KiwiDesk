@@ -1527,7 +1527,9 @@ label column stacks at every width (`SettingsRowShape`'s
 `alwaysStacks`, the Speed strip). A gesture card yields once for
 all its rows: where its widest action would not fit beside the
 gestures' short words, the card draws the symbols alone
-(`GestureRowFit`). Otherwise only the page header yields,
+(`GestureRowFit`). The Lua bindings card yields the same way: where
+a title and its Lua do not both fit, no row draws its Lua.
+Otherwise only the page header yields,
 in order: the summary wraps, the profile name shortens, the chip
 drops under the summary, the title steps down a size, and last
 the title truncates, its whole text in the tooltip; the Simple |

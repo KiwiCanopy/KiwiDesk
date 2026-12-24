@@ -10,7 +10,7 @@ import Testing
 /// 5c): the action stands under the app's name, a name wraps, and the
 /// marks take room only while they draw.
 ///
-/// Main-actor spend: three cards laid out twice per catalog, with no
+/// Main-actor spend: four cards laid out twice per catalog, with no
 /// wait in between.
 @Suite("Personal rows fit the goal's column (#4152)", .serialized)
 @MainActor
@@ -23,7 +23,7 @@ struct PersonalRowFitTests {
     }
 
     private static let parts: [ShortcutsPagePart] = [
-        .openApplications, .appleShortcuts, .pocket,
+        .openApplications, .appleShortcuts, .pocket, .luaBindings,
     ]
 
     /// Every row holds a clash, so its ⚠ draws, and a sided chord.
@@ -41,6 +41,12 @@ struct PersonalRowFitTests {
                 label: "Visual Studio Code Insiders"
             )
         } + [
+            KeyBinding(
+                combo: chord,
+                lua: "KiwiDesk.reload_config(); KiwiDesk.focus(\"left\")",
+                kind: .custom,
+                desc: "Reload the config and go left"
+            ),
             {
                 var binding = AppleShortcutAction.binding(
                     "Turn the living room lights off and lock up"
@@ -56,6 +62,18 @@ struct PersonalRowFitTests {
                 return binding
             }(),
         ]
+
+    /// The card draws the Lua line from this width on, so its rows
+    /// must fit in it with one.
+    @Test("a Lua row fits its line at the width that brings it in")
+    func luaLineFits() throws {
+        LocalizationManager.shared.select("en")
+        let model = try Self.twoProfileModel()
+        model.setAppWide { $0.modifierSides = true }
+        let width = Self.size(of: .luaBindings, model, luaLine: true).width
+        #expect(width > Self.column, "the line changes nothing")
+        #expect(width <= AdvancedLuaGroup.luaLineMinWidth)
+    }
 
     @Test("every card fits with two profiles and every mark drawn")
     func cardsFit() throws {
@@ -115,7 +133,8 @@ struct PersonalRowFitTests {
 
     private static func size(
         of part: ShortcutsPagePart,
-        _ model: SettingsModel
+        _ model: SettingsModel,
+        luaLine: Bool = false
     ) -> CGSize {
         let section = ShortcutsSection(model: model)
         let list = Binding(
@@ -125,6 +144,15 @@ struct PersonalRowFitTests {
         let view = Group {
             if part == .appleShortcuts {
                 AppleShortcutsCard(model: model, bindings: list)
+            } else if part == .luaBindings {
+                // As the card draws once it has read this width.
+                AdvancedLuaGroup(
+                    model: model,
+                    bindings: list,
+                    onAdd: {},
+                    onScroll: { _ in },
+                    showsLuaLine: luaLine
+                )
             } else {
                 section.actionGroup(
                     part,

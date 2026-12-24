@@ -58,7 +58,7 @@ struct IconPicker: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
-            .iconButtonAffordance(chooseHelp)
+            .iconButtonAffordance(chooseHelp, padding: 0)
         } else {
             Button {
                 showing = true
@@ -86,7 +86,7 @@ struct IconPicker: View {
         }
     }
 
-    static let compactSide: CGFloat = 28
+    nonisolated static let compactSide: CGFloat = 28
 
     private var glyph: some View {
         IconGlyphLabel(

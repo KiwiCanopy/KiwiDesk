@@ -238,4 +238,8 @@ final class ShortcutsPageState {
     var built: Set<ShortcutsPagePart> = []
     /// What each drawer returns to; every landing empties it too.
     let drawers = ShortcutsDrawerMemory()
+    /// Where each Lua row's line stands, for its well's opening.
+    var luaPlaces: [UUID: LuaRowPlace] = [:]
+    /// The well whose body takes the caret as it is built, once.
+    var wellFocus: UUID?
 }

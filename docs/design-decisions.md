@@ -15832,6 +15832,12 @@ records what is pressed, forgetting an earlier pick. Refused:
 holding both keys of a modifier (a two-key gesture nobody finds)
 and double-tap-and-hold (it collides with recording ⌘⌘).
 
+:::unreleased
+*Amended (#4152 ▸ lane 5c):* on Shortcuts ▸ Personal the slot is
+held only while the menu draws ▸ *Your own shortcuts are one line
+each, and their Lua opens in place*, below.
+:::
+
 What it unblocks: reading keys needs no Input Monitoring, so
 #1874's "tap Hyper alone for Escape" turns on whether posting the
 Escape does, which is #1874's to measure.
@@ -21107,6 +21113,42 @@ of side padding the chips stand on two lines at the narrowest
 column in every language. One "Jump to" pop-up beside the filter was
 refused, since it hides the map the chips exist to be, and a
 sideways strip as well, since half the languages would scroll it.
+:::
+
+:::unreleased
+**Your own shortcuts are one line each, and their Lua opens in
+place** (#4152 ▸ Ruling 15 and lane 5c, owner and `ui-designer`,
+2026-12-25). Personal's rows had two lines, an editor in a popover
+and room kept on every row for marks few rows draw, and at the
+narrowest window they ran past the card in most languages.
+
+- **A Lua binding is one line**: icon, title, `</>`, the first line
+  of its Lua in grey, profiles, keys, trash. Where a card is too
+  narrow for both, every row of it drops the grey line, since an
+  untitled row already reads its Lua as its title. Lua typed into
+  the row itself (#2544) is gone: a one-line field that turned into
+  a readout at the second line was two controls for one thing.
+- **`</>` opens the editor under its row**, not over the page: the
+  shortcut group, the Lua, then Cancel and Done. Text goes to the
+  draft as it is typed, so ⌘S and Revert ask nothing, and only
+  Cancel takes it back, to the last Save where there was one.
+- **One editor is open at a time**, and the row clicked keeps its
+  place as another closes above it. Done, another row, layer, part
+  or profile, folding the drawer and leaving the page close it and
+  keep the text. A filter, a scroll or a Save never does.
+- **Done always closes.** Lua with an error keeps its warning on
+  the row. A Done that refuses was refused as a nag.
+- **An app row's action stands under the app's name.** Beside it,
+  the longest action fits no language's narrowest window, and one
+  layout for every width beats a card that rearranges. The action's
+  explanation moves to the card's title, once.
+- **The conflict mark and the Sides menu take room only while they
+  draw** on Personal; they stand before the well, so the wells still
+  line up. Built-in keeps the held slot of #2614, its titles being
+  short.
+- **An icon a row leads with is a plain square button.** The pop-up
+  face of #2777, with its chevron, cost the title 40 pt and named
+  nothing the icon does not.
 :::
 
 :::unreleased

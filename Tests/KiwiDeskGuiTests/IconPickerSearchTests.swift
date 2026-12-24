@@ -8,11 +8,13 @@ import Testing
 struct IconPickerSearchTests {
     @Test("Return takes the first result the popover draws")
     func firstResult() throws {
-        let mail = try #require(
-            IconCatalog.symbols.first { $0.matches("mail") }
+        // No symbol's own name, which would lead the results.
+        let word = "keyboa"
+        let listed = try #require(
+            IconCatalog.symbols.first { $0.matches(word) }
         )
         #expect(
-            IconPicker.firstResult("mail", symbolsOnly: true) == mail.glyph
+            IconPicker.firstResult(word, symbolsOnly: true) == listed.glyph
         )
         // One character is text first, where the caller takes text.
         #expect(IconPicker.firstResult("7", symbolsOnly: false) == "7")

@@ -176,11 +176,12 @@ struct LayerRowWriterCensusTests {
         "KiwiDesk/Settings/Components/Keybindings/Recorder/"
             + "RecorderCoordinator.swift":
             (1, "the recorder's Replace: removes a combo from its holder"),
+        "KiwiDesk/Settings/SettingsModel+LuaWell.swift":
+            (1, "one open Lua row, by id: its Lua and group (#4152)"),
         "KiwiDesk/Settings/Components/Lua/AdvancedLuaGroup.swift":
             (
-                2,
-                "custom rows, which are no navigation action; the "
-                    + "editor's body reaches one row's Lua by id (#2544)"
+                1,
+                "custom rows, which are no navigation action"
             ),
         "KiwiDesk/Settings/Components/Keybindings/KeybindingAppGroup.swift":
             (1, "application rows, which are no navigation action"),

@@ -12,6 +12,8 @@ struct ShortcutsFilter: Equatable {
     var parts: Set<ShortcutsPagePart> = []
     /// Rows drawn, the add rows left out.
     var count = 0
+    /// No row matches, whatever an open row keeps drawn.
+    var foundNone = false
     /// Matches in the page's other part.
     var elsewhere = 0
 
