@@ -8710,6 +8710,11 @@ fewest fingers — and the rest behind **+N**, which names them on
 hover. Every other gesture is a row under **Gestures**. Typing a
 gesture's name finds its row and brings that badge to the front.
 
+:::unreleased
+A gesture that opens a [side turned off](#kiwihubset_side) is not
+listed.
+:::
+
 Gestures that run the same action share one row under
 **Gestures**, wearing each badge.
 
@@ -9121,8 +9126,8 @@ The shortcut of a side that is off goes back to macOS and other
 apps, **⌘⇥** included, and returns when you turn the side on. A
 shortcut that `init.lua` binds with `bind` or `define_layer` stays
 KiwiDesk's, so remove that line as well. A gesture that opens the
-side, and a key sequence with a step that does, stay KiwiDesk's too,
-and do nothing while the side is off.
+side stays KiwiDesk's too and does nothing while the side is off. So
+does such a step of a key sequence, while its other steps still work.
 
 The sides are the Mac's, not a profile's.
 

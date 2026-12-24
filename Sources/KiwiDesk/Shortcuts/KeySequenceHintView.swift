@@ -51,7 +51,8 @@ struct KeySequenceHintView: View {
                 .moreBelowFade()
                 .onPreferenceChange(SheetHeightKey.self) { sheetHeight = $0 }
             }
-            PanelDivider()
+            // Every key can open an off side of KiwiHub (#4166).
+            if listsKeys { PanelDivider() }
             footer
         }
         .padding(14)
@@ -64,6 +65,10 @@ struct KeySequenceHintView: View {
             glass: glass,
             fallback: AnyShapeStyle(.regularMaterial)
         )
+    }
+
+    private var listsKeys: Bool {
+        !hint.branches.isEmpty || reference?.isEmpty == false
     }
 
     /// "📁 Leader › 📁 Windows" on one line, cut from the head so
