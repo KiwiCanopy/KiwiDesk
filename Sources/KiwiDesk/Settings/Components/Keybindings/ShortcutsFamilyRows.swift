@@ -35,6 +35,8 @@ struct ShortcutsFamilyRows {
     var lineupIcons: [String: String] = [:]
     /// `KeybindingCatalog.offersLineupSteps`.
     var lineupSteps = false
+    /// Why the screens can show no new lineup now (#4234).
+    var newLineupGap: ShortcutGap? = nil
 
     func rows(for key: SettingKey) -> [NavCommand]? {
         guard case .shortcuts(let family) = key else {
@@ -59,6 +61,8 @@ struct ShortcutsFamilyRows {
             return lineups.map {
                 KeybindingCatalog.showLineup($0, icon: lineupIcons[$0])
             }
+        case .newLineup:
+            return [KeybindingCatalog.newLineup(gap: newLineupGap)]
         case .spaceHistoryStep:
             return KeybindingCatalog.spaceHistoryRows
         case .spaceLast:

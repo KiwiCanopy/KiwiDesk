@@ -38,7 +38,8 @@ extension ShortcutsFamilyRows {
             lineupSteps: KeybindingCatalog.offersLineupSteps(
                 lineups: lineups.map(\.name),
                 bindings: bindings
-            )
+            ),
+            newLineupGap: ShortcutGap(model.lineupAreaReason)
         )
     }
 }

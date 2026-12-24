@@ -17,6 +17,8 @@ enum ShortcutsKey: String, CaseIterable, Hashable {
     case lineupStep =
         "keybinding.lineup_{previous,next,last,or_space_last}"
     case showLineup = "keybinding.show_lineup (x N lineups)"
+    /// Always drawn, greyed with fewer than two areas (#4234).
+    case newLineup = "keybinding.new_lineup"
     /// Back / forward through the Space history (#1655).
     case spaceHistoryStep = "keybinding.space_{back,forward}"
     /// Which history the history verbs walk (#1655, #3206).
@@ -136,7 +138,7 @@ extension ShortcutsKey {
                 gate: .runtime(.layersExist)
             )
         case .focusWrap, .focusDir, .screenLast, .spaceStep,
-            .lineupStep, .showLineup,
+            .lineupStep, .showLineup, .newLineup,
             .spaceHistoryStep, .spaceHistory, .spaceLast, .goToSpace:
             return .row(.shortcuts, .focus, .atRest)
         // One card for what shows and hides: KiwiHub's sides

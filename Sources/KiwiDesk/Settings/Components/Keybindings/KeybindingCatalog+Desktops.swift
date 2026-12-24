@@ -110,7 +110,7 @@ extension KeybindingCatalog {
         _ number: Int,
         absent: Set<Int>,
         movable: Bool
-    ) -> DesktopGap? {
+    ) -> ShortcutGap? {
         guard movable else { return .noMoves }
         return absent.contains(number) ? .away : nil
     }

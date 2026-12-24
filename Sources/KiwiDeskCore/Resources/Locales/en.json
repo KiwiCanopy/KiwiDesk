@@ -1132,6 +1132,8 @@
   "keybinding.move_to_space_follow": "Move to Space %1$@ & follow",
   "keybinding.move_window_to_next_track": "Move window to next track",
   "keybinding.move_window_to_prev_track": "Move window to previous track",
+  "keybinding.new_lineup": "Make a new lineup",
+  "keybinding.new_lineup.help": "Makes one new temporary Space in each area and shows them together. The lineup goes when its Spaces do.",
   "keybinding.next_layout": "Switch to next layout",
   "keybinding.open_settings": "Open Settings",
   "keybinding.pocket": "Pocket or take out",

@@ -222,11 +222,11 @@ struct DesktopShortcutOfferTests {
             resizeStep: 50,
             layerNames: [KeyLayer.defaultName]
         )
-        #expect(reference.desktopAway.map(\.gap) == [.noMoves])
-        let caption = try #require(DesktopGap.caption(for: [.noMoves]))
-        #expect(caption == DesktopGap.noMoves.hint)
-        #expect(caption != DesktopGap.caption(for: [.away]))
-        #expect(DesktopGap.caption(for: []) == nil)
+        #expect(reference.unavailable.map(\.gap) == [.noMoves])
+        let caption = try #require(ShortcutGap.caption(for: [.noMoves]))
+        #expect(caption == ShortcutGap.noMoves.hint)
+        #expect(caption != ShortcutGap.caption(for: [.away]))
+        #expect(ShortcutGap.caption(for: []) == nil)
     }
 
     /// The builder defaults to a Mac that moves windows, so its one

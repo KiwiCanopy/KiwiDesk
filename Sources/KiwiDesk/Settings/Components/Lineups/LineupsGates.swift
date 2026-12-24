@@ -34,8 +34,13 @@ struct LineupsGates {
         }
         if !guiManaged { return .luaOwned }
         if !placementEditable { return .noLayoutHere }
-        if areaCount >= 2 { return nil }
-        return screenCount < 2 ? .oneArea : .sameScreens
+        return Self.areaReason(areas: areaCount, screens: screenCount)
+    }
+
+    /// Why the connected screens can show no lineup at all.
+    static func areaReason(areas: Int, screens: Int) -> InertReason? {
+        if areas >= 2 { return nil }
+        return screens < 2 ? .oneArea : .sameScreens
     }
 
     /// Whether a listed lineup's name, icon, place and trash work: a
@@ -52,8 +57,12 @@ struct LineupsGates {
 @MainActor
 enum LineupsGateHelp {
     /// A link where the cause is set on another page: its prose
-    /// carries `CrossReferenceRow.linkSlot`.
-    static func sentence(for reason: LineupsGates.InertReason) -> String {
+    /// carries `link`, `CrossReferenceRow.linkSlot` where the row
+    /// draws the link itself.
+    static func sentence(
+        for reason: LineupsGates.InertReason,
+        link: String = CrossReferenceRow.linkSlot
+    ) -> String {
         switch reason {
         case .luaOwned:
             L(
@@ -72,7 +81,7 @@ enum LineupsGateHelp {
                 "lineups.gate.one_area",
                 "A lineup needs at least two areas. Connect another "
                     + "screen, or split this one in %1$@.",
-                CrossReferenceRow.linkSlot
+                link
             )
         case .sameScreens:
             L(

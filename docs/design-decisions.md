@@ -27613,6 +27613,13 @@ A lineup kept in the profile drops "Temp", which would mislead, and
 takes the next free number, as one added in Settings does (#4230). A
 number is what a Space has by default too, and the Space Bar shortens
 "Lineup 1" and "Lineup 2" to the same two letters.
+
+Its Shortcuts row, **Make a new lineup**, is drawn with one area too,
+greyed under the Lineups card's own reason (#4152 ▸ lane 5b,
+`ui-designer`). The other lineup rows wait for a lineup; this one makes
+the first, so hiding it would hide the way in. It still takes a key,
+and a key sequence still offers it, since the reason names the screens
+connected now and not the ones the key is for.
 :::
 
 **App Rules target profile Spaces only.** A rule is config, and a

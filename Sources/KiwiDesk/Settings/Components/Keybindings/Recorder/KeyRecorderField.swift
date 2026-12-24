@@ -135,6 +135,37 @@ struct KeyRecorderField: View {
         }
     }
 
+    /// The record button's well, its width included; the footprint
+    /// draws it hidden, so a setting row lines up (#3160). The tint
+    /// and chrome a caller adds paint and leave the width alone.
+    /// `width` fixes the whole well, its label cut at the tail.
+    static func recordWell(
+        _ label: String,
+        width: CGFloat? = nil,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Text(verbatim: label)
+                .lineLimit(width == nil ? nil : 1)
+                .frame(minWidth: width == nil ? labelMinWidth : 0)
+                .frame(maxWidth: width == nil ? nil : .infinity)
+                .monospaced()
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.regular)
+        .frame(width: width)
+        // A tight row squeezes the name, never the well, or the keys
+        // leave their column (#4152); only a chord that did not
+        // parse, shown raw, may be too long for that.
+        .fixedSize(
+            horizontal: width == nil && label.count <= rawLength,
+            vertical: false
+        )
+    }
+
+    /// Longer than any drawn chord or prompt.
+    private static let rawLength = 24
+
     private var recordButton: some View {
         Self.recordWell(label, action: toggle)
             .tint(buttonTint)
@@ -187,13 +218,6 @@ struct KeyRecorderField: View {
             return nil
         }
         return ModifierTapWords.spoken(parsed)
-    }
-
-    /// How recording works, then what the conflict check cannot see:
-    /// a chord the Shortcuts app holds (#3526).
-    private var recordHelp: String {
-        let how = recorderSides == nil ? Self.recordHelp : Self.recordSidesHelp
-        return how + "\n" + AppleShortcutAction.conflictBlindSpot
     }
 
     /// A Hyper chord while no Hyper key is set: it cannot fire.

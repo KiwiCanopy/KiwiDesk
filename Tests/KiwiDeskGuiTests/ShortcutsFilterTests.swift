@@ -87,6 +87,10 @@ struct ShortcutsFilterTests {
             if let drawn = rows.expander.rows(for: key), drawn.isEmpty {
                 continue
             }
+            // `ShortcutsFilterDrawnTests` holds the cue's own.
+            if key == .shortcuts(.desktopCue), !rows.drawsDesktopCue {
+                continue
+            }
             // A run's leader lists its followers' rows.
             let run = ShortcutsRowOrder.interleavedRuns.first {
                 $0.contains(key)

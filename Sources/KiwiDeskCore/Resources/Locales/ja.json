@@ -1132,6 +1132,8 @@
   "keybinding.move_to_space_follow": "ウインドウをスペース %1$@ に移動して追従",
   "keybinding.move_window_to_next_track": "ウインドウを次のトラックに移動",
   "keybinding.move_window_to_prev_track": "ウインドウを前のトラックに移動",
+  "keybinding.new_lineup": "新規ラインナップを作成",
+  "keybinding.new_lineup.help": "各エリアに一時的なスペースを新しく1つずつ作り、まとめて表示します。ラインナップは、そのスペースがなくなると削除されます。",
   "keybinding.next_layout": "次のレイアウトに切り替える",
   "keybinding.open_settings": "設定を開く",
   "keybinding.pocket": "Pocket に入れる/取り出す",

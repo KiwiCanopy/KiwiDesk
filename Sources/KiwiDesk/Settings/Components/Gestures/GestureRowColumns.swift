@@ -29,6 +29,7 @@ struct GestureRowColumns: Equatable {
     static let reachWarned: CGFloat = 46
 
     /// The column over rows wearing `readings`: wide while any warns.
+    @MainActor
     static func reach(_ readings: [RuleReachReading?]) -> CGFloat {
         readings.contains { $0.flatMap(RuleReachWords.differing) != nil }
             ? reachWarned : reachIcon

@@ -41,7 +41,7 @@ extension SettingsModel {
     /// One width for the page's rows on `layer`, wider while any of
     /// them wears its ⚠, so the buttons stand in one column. A setting
     /// row with a profile button joins `settings`
-    /// (`ShortcutReachWidthCensusTests`).
+    /// (`ShortcutsFilterDrawnTests` ▸ `columnReadsEverySetting`).
     func shortcutReachWidth(layer: String) -> CGFloat {
         guard offersReachColumn, encodedReach != nil else { return 0 }
         if let width = encodedCache?.shortcutWidths[layer] { return width }

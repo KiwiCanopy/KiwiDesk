@@ -1132,6 +1132,8 @@
   "keybinding.move_to_space_follow": "Nach Space %1$@ verschieben & folgen",
   "keybinding.move_window_to_next_track": "In den nächsten Track verschieben",
   "keybinding.move_window_to_prev_track": "In den vorherigen Track verschieben",
+  "keybinding.new_lineup": "Neue Aufstellung anlegen",
+  "keybinding.new_lineup.help": "Legt in jedem Abschnitt einen neuen temporären Space an und zeigt sie zusammen an. Die Aufstellung verschwindet mit ihren Spaces.",
   "keybinding.next_layout": "Zum nächsten Layout wechseln",
   "keybinding.open_settings": "Einstellungen öffnen",
   "keybinding.pocket": "In die Pocket stecken oder herausholen",

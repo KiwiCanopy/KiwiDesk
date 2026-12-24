@@ -67,7 +67,8 @@ struct ShortcutsFilterDrawnTests {
         let drawn = lists.flatMap { left.shown($0) }
             .flatMap(expander.renderedRows(for:))
             .map(\.lua).filter(left.shows)
-        #expect(drawn.count == 3)
+        // Two Spaces, the last screen and Desktop 2.
+        #expect(drawn.count == 4)
         #expect(Set(drawn) == left.ids)
         #expect(left.parts == [.moveWindows, .macosDesktops])
     }
@@ -177,7 +178,10 @@ struct ShortcutsFilterDrawnTests {
                 readings.insert(String(match.1))
             }
         }
-        readings.remove("keyReach")
+        // A key's own, a layer's strip and a sequence's save.
+        for other in ["keyReach", "layerReach", "carrySequenceReach"] {
+            #expect(readings.remove(other) != nil, "\(other)")
+        }
         #expect(readings.count >= 5)
         for reading in readings {
             #expect(column.contains(reading + "("), "\(reading)")
