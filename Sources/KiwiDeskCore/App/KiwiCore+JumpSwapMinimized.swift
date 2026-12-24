@@ -37,11 +37,10 @@ extension KiwiCore {
     }
 
     /// Why yours holds no slot to hand a minimized window (#2884),
-    /// nil where it does: in a Space, out of the pocket, and tiled,
-    /// since a float holds no slot (#2509).
+    /// nil where it does: in a Space, as a pocketed window never is,
+    /// and tiled, since a float holds no slot (#2509).
     func partnerSlotBlock(_ partner: WindowID?) -> JumpSwapBlock? {
-        guard let partner, state.workspaces.space(of: partner) != nil,
-            !state.isPocketed(partner)
+        guard let partner, state.workspaces.space(of: partner) != nil
         else { return .nothingHere }
         if isEffectiveFloatForPlacement(partner) { return .yoursFloating }
         return nil

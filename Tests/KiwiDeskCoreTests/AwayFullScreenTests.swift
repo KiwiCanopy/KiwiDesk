@@ -140,6 +140,10 @@ struct AwayFullScreenTests {
         }
         #expect(away?.swapBlock == .yoursFullScreen)
         #expect(core.swapRefusal(.window(WindowID(7))) == .yoursFullScreen)
+        // Its own full-screen Space comes second too.
+        core.state.awayWindows[WindowID(7)]?.nativeSpace = 9
+        #expect(core.swapRefusal(.window(WindowID(7))) == .yoursFullScreen)
+        core.state.awayWindows[WindowID(7)]?.nativeSpace = 4
         // Row and press agree on every row, a tracked one included,
         // which keeps the verb's own verdict.
         let tiled = ManagedWindow(

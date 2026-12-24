@@ -74,8 +74,12 @@ struct GatherTests {
     func nothingRefuses() {
         let core = makeCore()
         window(core, 1, in: "1")
+        var logs: [String] = []
+        core.onLog = { logs.append($0) }
         let response = core.execute("gather", args: [.string(bundle)])
         #expect(!response.isSuccess)
+        let cue = WindowActionRefusal.nothingToGather(app: "").logReason
+        #expect(logs.contains { $0.contains(cue) })
     }
 
     @Test("the first gathered window takes the focus")

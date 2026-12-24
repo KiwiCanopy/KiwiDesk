@@ -291,6 +291,15 @@ struct JumpSwapMinimizedTests {
         #expect(!calls.lines.contains("restore 7"))
     }
 
+    @Test("a window minimized as a hand float refuses it")
+    func keptFloatIsRefused() {
+        let core = makeCore(Calls())
+        track(core, 8, in: "2")
+        core.state.setFloating(WindowID(8), true)
+        minimize(core, 8)
+        #expect(core.swapRefusal(.window(WindowID(8))) == .floating)
+    }
+
     @Test("a full-screen window of yours refuses first")
     func fullScreenPartnerIsRefused() {
         let calls = Calls()

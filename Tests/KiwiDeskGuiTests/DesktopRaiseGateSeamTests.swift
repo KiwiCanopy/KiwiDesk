@@ -137,6 +137,21 @@ struct DesktopRaiseGateSeamTests {
         )
     }
 
+    /// Every test core replaces this default, so no suite sees which
+    /// Desktops it judges by: the reading it was handed.
+    @Test("the earlier-reading default judges by the Desktops handed in")
+    func wasShownReadsItsArgument() throws {
+        let source = SourceScan.stripComments(
+            try String(
+                contentsOf: Self.core.appendingPathComponent(
+                    "Profiles/DesktopMemory.swift"
+                ),
+                encoding: .utf8
+            )
+        )
+        #expect(source.contains("isOnShownDesktop(window, in: { spaces })"))
+    }
+
     /// Both reads default LIVE, so every suite built on
     /// `makeTestCore` would ask the host's WindowServer about a
     /// fixture id unless the factory pins them — in both twins.
