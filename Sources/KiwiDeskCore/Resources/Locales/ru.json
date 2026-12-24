@@ -1716,7 +1716,7 @@
   "looks.description.kiwios_09": "Тонкий и плоский, глаз радуется",
   "looks.description.pill": "Скруглённый и плавающий, как %1$@",
   "looks.description.sakura": "Мягкий, с плавающим Dock, как %1$@",
-  "looks.description.tiler": "Плашками, моноширинно, как %1$@",
+  "looks.description.tiler": "Плашки и моношрифт, как %1$@",
   "looks.empty_hint": "Сохрани текущий облик вместе с цветами — и он появится здесь.",
   "looks.export": "Экспортировать…",
   "looks.export.include_wallpaper": "Включить обои (%1$@)",
