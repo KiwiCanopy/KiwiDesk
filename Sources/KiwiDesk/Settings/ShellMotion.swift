@@ -5,16 +5,19 @@ import SwiftUI
 /// slides. A page to a page swaps at once. Plain values: every
 /// reader gates its own animation under Reduce Motion.
 enum ShellMotion {
-    /// The sidebar's entry, and the save pill's shift with it.
+    /// The sidebar's entry, the save pill's shift with it, and an
+    /// arriving item's travel.
     private static let spring = Animation.spring(
         response: 0.7,
         dampingFraction: 0.86
     )
     /// How far a root lifts as it leaves and drops as it arrives.
     static let lift: CGFloat = 14
-    /// An arriving item's fade and its travel.
+    /// An arriving item's fade.
     static let fade = Animation.easeOut(duration: 0.2)
-    static let drop = Animation.timingCurve(0.22, 1, 0.36, 1, duration: 0.6)
+    /// Its travel, which settles after the text can be read (owner,
+    /// 2026-12-24).
+    static let drop = spring
     /// How long before the old root is gone the new one starts, so
     /// no frame is blank.
     static let overlap: Double = 0.06

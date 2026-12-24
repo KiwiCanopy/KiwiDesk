@@ -14373,6 +14373,11 @@ The values are `ShellMotion`'s.
   it lands on. A fresh open is still, one that lands on a page
   too (`ShellMotionTests` ▸ `switchDrops`, `landingFades`,
   `openIsStill`, `landingOpenIsStill`).
+- **The items settle on the sidebar's spring** (owner,
+  2026-12-24, over a calmer curve). On that curve most of the drop
+  was over before the items had faded in, so nobody saw them land.
+  The price is accepted: their text still drifts a little for a
+  moment after it can be read.
 - **A second click turns round.** Both roots go back from where
   they are, as blocks and with no wait, so a changed mind never
   sits through the first pick's motion.
