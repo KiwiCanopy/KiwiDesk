@@ -69,6 +69,10 @@ public struct BarMenuHooks {
     /// menu's key-equivalent column draws (`LayoutKeyGlyph`).
     public var layoutChar: (UInt32) -> String? = { _ in nil }
 
+    /// The lineups an open Settings draft of the live profile holds:
+    /// a kept temporary lineup takes a name free there too (#4234).
+    public var draftLineups: @MainActor () -> [Lineup] = { [] }
+
     public init() {}
 }
 

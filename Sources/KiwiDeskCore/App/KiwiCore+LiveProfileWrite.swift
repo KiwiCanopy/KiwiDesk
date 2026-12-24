@@ -20,12 +20,18 @@ extension KiwiCore {
     /// reaches an open draft through `onLiveProfileWritten`, which
     /// is told whether a file took it: with no profile live, or a
     /// write that failed, the change lasts the session. Live state
-    /// is the caller's. Returns whether a file took it.
+    /// is the caller's: `applying` runs once a file took the edit,
+    /// ahead of the announcement, at which a clean draft re-reads
+    /// live (#4234). Returns whether a file took it.
     @discardableResult
-    func writeThroughLiveProfile(_ edit: LiveProfileEdit) -> Bool {
+    func writeThroughLiveProfile(
+        _ edit: LiveProfileEdit,
+        applying: () -> Void = {}
+    ) -> Bool {
         let persisted =
             profiles.currentName.map { writeStoredProfile($0, edit) }
             ?? false
+        if persisted { applying() }
         onLiveProfileWritten(edit, persisted)
         return persisted
     }

@@ -85,6 +85,8 @@ extension KiwiCore {
             return deleteSpace(args)
         case Self.defineLineupCommand, Self.deleteLineupCommand:
             return lineupCommand(command, args)
+        case Self.newLineupCommand:
+            return newLineup()
         case Self.focusLineupCommand, Self.focusLineupNextCommand,
             Self.focusLineupPreviousCommand, Self.focusLineupLastCommand:
             return lineupFocusCommand(command, args)

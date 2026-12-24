@@ -237,7 +237,7 @@ extension KiwiCore {
         fallbackSpace = config.fallbackSpace.flatMap {
             config.spaces.contains($0) ? $0 : nil
         }
-        lineups.stored = config.lineups
+        installLineups(config.lineups)
         // Forced: this is an explicit settings apply, not an
         // AX-echo-driven refresh. Un-forced, the engine's
         // "already there" tolerance (±2 pt/edge) swallows

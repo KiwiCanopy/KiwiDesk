@@ -313,5 +313,6 @@ extension KiwiCore {
         rekeyHonoredFocus(space: source, to: target)  // #4001
         rekeyStackFlips(source, to: target)  // #2771
         rekeySessionRatios(source, to: target, under: origin.arrangement)
+        lineups.rekeyTemporaryCells(source, to: target)  // #4234
     }
 }

@@ -121,15 +121,15 @@ struct LineupBaselineTests {
     @Test("a lineup added in a deleted one's place is its own")
     func addedIsNotARename() {
         let model = Fix.model([work])
-        model.config.layers = [Self.layer(["w": "Work", "l": "Lineup 1"])]
+        model.config.layers = [Self.layer(["w": "Work", "l": "1"])]
         model.deleteLineup("Work")
         model.addLineup()
-        #expect(Fix.rows(model).map(\.instance) == ["Lineup 1", "Work"])
-        model.revertLineup("Lineup 1")
+        #expect(Fix.rows(model).map(\.instance) == ["1", "Work"])
+        model.revertLineup("1")
         #expect(model.config.lineups.isEmpty)
         model.revertLineup("Work")
         #expect(model.config.lineups == [work])
-        #expect(Self.chords(model) == ["w": "Work", "l": "Lineup 1"])
+        #expect(Self.chords(model) == ["w": "Work", "l": "1"])
     }
 
     /// Live changed under the open draft: the Save keeps both edits,
@@ -150,19 +150,19 @@ struct LineupBaselineTests {
         )
     }
 
-    /// "Lineup 1" renamed frees its name for the next Add Lineup, so
+    /// "1" renamed frees its name for the next Add Lineup, so
     /// the second one's rename is not the first one's.
     @Test("a freed default name keeps two lineups apart")
     func freedNameIsNotTheOld() {
-        let first = Fix.lineup("Lineup 1", [Fix.left: "2"])
+        let first = Fix.lineup("1", [Fix.left: "2"])
         let model = Fix.model([first])
-        model.renameLineup(from: "Lineup 1", to: "Mail")
+        model.renameLineup(from: "1", to: "Mail")
         model.addLineup()
         #expect(Fix.rows(model).map(\.newValue) == ["Mail", nil])
-        model.renameLineup(from: "Lineup 1", to: "Play")
+        model.renameLineup(from: "1", to: "Play")
         let rows = Fix.rows(model)
         #expect(rows.map(\.instance) == ["Mail", "Play"])
-        #expect(rows.map(\.oldValue) == ["Lineup 1", nil])
+        #expect(rows.map(\.oldValue) == ["1", nil])
         model.revertLineup("Play")
         model.revertLineup("Mail")
         #expect(model.config.lineups == [first])
@@ -186,7 +186,7 @@ struct LineupBaselineTests {
         // While another holds the saved name, the rename has no ↺.
         model.renameLineup(from: "Mail", to: "Play")
         model.addLineup()
-        model.renameLineup(from: "Lineup 1", to: "Work")
+        model.renameLineup(from: "1", to: "Work")
         let blocked = try #require(
             Fix.rows(model).first { $0.instance == "Play" }
         )

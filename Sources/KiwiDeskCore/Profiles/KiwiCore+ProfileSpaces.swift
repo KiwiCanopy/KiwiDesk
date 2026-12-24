@@ -187,6 +187,7 @@ extension KiwiCore {
         layoutHistory.history.clear(space)  // #3515
         heldScreenCalls.removeAll { $0.pinnedSpace == space }  // #3631
         forgetHealSeed(space)  // #3807
+        lineups.dropTemporaryCells(of: [space])  // #4234
     }
 
     /// Puts the incoming profile's own windows back in its own

@@ -38,6 +38,8 @@ struct FocusedCommandPolicyTests {
         // Session declarations, moving no window (#3821).
         "define_lineup",
         "delete_lineup",
+        // Makes and shows Spaces (#4234), moving no window.
+        "new_lineup",
         // Show a lineup's Spaces (#3821), focus_spaces' class.
         "focus_lineup",
         "focus_lineup_next",
