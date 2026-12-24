@@ -11718,7 +11718,7 @@ master with both bars'; a rule takes the reach the draft gave it
 (#1393); and a shortcut binding goes back with every changed
 binding of its layer that its saved chord, or the chord it now
 holds, was moved to or from (#2412, owner 2026-10-20) — the
-recorder's steal writes both in one gesture, so the ↺ on either
+recorder's Replace writes both in one gesture, so the ↺ on either
 row undoes the move and both rows leave. The set is read from who
 holds each chord at revert time, never from a stored history, so a
 later edit still counts; it never crosses a layer or takes an
@@ -16299,6 +16299,16 @@ it below a Desktop drawer in the same card, by audience size;
 #2655 below supersedes that ranking, and the Track drawer is the
 card's only one.
 
+:::unreleased
+*Amended (#4233, owner, and #4152 ▸ lane 5b):* the Desktop moves are
+no longer an offer. A move draws only while that exact command has a
+key — in the draft or saved, in any layer, so a row cleared in the
+draft stays until Save — and the drawer and its search entry only
+while it has a row. The list no longer depends on what this macOS
+can do; a bound move the Mac cannot make stays, dimmed. The Track
+drawer below keeps the offer rule.
+:::
+
 **A drawer of settings opens when asked** (#3261). *Config
 presence expands the surface* protects what a user *made*; a value
 a user *chose* — the Hyper key, the ✦ base, the sides switch — is
@@ -16546,7 +16556,7 @@ conflict surface.
 
 **Duplicates hard-block; system shortcuts soft-warn.** Recording a
 combo another KiwiDesk row already holds is rejected inline with
-*Steal* (rebind here) and *Go to* (jump to the holder) — silent
+*Replace* (rebind here) and *Go to* (jump to the holder) — silent
 duplicates were the #34 bug class. A collision compares parsed
 physical shortcuts, so aliases such as `alt+j` and `option+j`
 cannot evade the block. A macOS system-shortcut collision instead
@@ -16763,7 +16773,7 @@ permission — it is pure Carbon (un)registration. The "Assigned
 to…" row carries a colour-independent ⚠ glyph so the conflict does
 not read by colour alone. The larger pending-candidate model
 (candidate-only "Not assigned" state, Replace/Change transactions)
-is scoped in #213 pending a design round — the *Steal*/*Go to*
+is scoped in #213 pending a design round — the *Replace*/*Go to*
 hard-block is the conflict UX until then.
 
 **The recorder stages like every control; only its suspend is
@@ -20031,6 +20041,12 @@ Personal. The mouse and trackpad are a page of their own (*Mouse &
 Trackpad is a page*, below). Where an entry below calls Mouse &
 Trackpad a part or segment, read that page; its layer strip leads
 the page, and Pointer follows focus is a behaviour card there.
+
+*Amended (#4152 ▸ lane 5b, `ui-designer`):* the segmented control
+leads its line instead of standing centred, and the page's filter
+ends that line (*The Shortcuts page filters by name or keys*,
+below). The centring kept the control apart from the chips, and the
+filter now does.
 :::
 
 - **Built-in** opens first and alone keeps chips, Show & hide
@@ -21012,6 +21028,46 @@ style*), the thumb's shadow being the settings' sign for
 at the leading inset, where the pane's headers start and where
 the eye returns after each line; a centred wrapped row reads as
 a tag cloud, and centred segments mean tabs on macOS.
+
+:::unreleased
+**The Shortcuts page filters by name or keys** (#4152 ▸ lane 5b,
+`ui-designer`, 2026-12-24). The chips show what groups exist; they
+cannot find one row among some eighty, nor say what a chord does,
+which the keyboard map used to. So the line over the page ends in a
+filter that reads a row's name and its shortcut.
+
+- **Modifiers match as a set.** "⌃⇧" finds ⌃⌥⇧H although the two
+  glyphs do not touch, and "ctrl alt h" finds what "⌃⌥H" finds. A
+  text search of the drawn glyphs was refused: it misses both.
+  Beside a modifier, a key's name means that key, so "ctrl alt
+  space" does not list every row naming a Space.
+- **A row never leaves while it is being worked on.** Matches are
+  worked out when the text, the layer or the part changes; until
+  then a row may join and none may leave. Without that, recording a
+  new shortcut under "⌃⌥H" would take the row away as the key lands.
+- **A title keeps its rows.** A card's, sub-heading's or drawer's
+  matching title keeps every row under it, since a user typing
+  "KiwiHub" wants the group.
+- **A landing clears it.** A search result, a cross-reference or a
+  Go to names one row; that row standing among results it does not
+  match would read as a match. Changing part or layer keeps the
+  text, and one link counts the matches in the other part. Counts on
+  the segments were refused, as the control would change width while
+  the user types.
+- **It never takes focus on arrival**, and wears the filter symbol
+  rather than the magnifier, so it does not read as a second
+  Settings search. ⌘F reaches it.
+
+**The chips are regular-size and carry no caption** (#4152 ▸ lane
+5b, `ui-designer`, amending *The row says what it is*, below, and
+amendments 2 and 3 of #1520). The caption cost a pinned line in a
+window that may be 480 pt tall, over chips that already wear a
+button's edge; "Jump to" stays as the row's VoiceOver name. At 10 pt
+of side padding the chips stand on two lines at the narrowest
+column in every language. One "Jump to" pop-up beside the filter was
+refused, since it hides the map the chips exist to be, and a
+sideways strip as well, since half the languages would scroll it.
+:::
 
 **The row says what it is.** A "Jump to" caption sits on a line
 of its own above the chips: the row's VoiceOver name, drawn, and

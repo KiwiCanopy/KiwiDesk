@@ -167,7 +167,7 @@ struct ShortcutsCensusRenderTests {
         )
         #expect(
             rows.contains(
-                "ForEach(ShortcutsRowOrder.showHideKiwiDesk,"
+                "ForEach(filter.shown(ShortcutsRowOrder.showHideKiwiDesk),"
                     + "id:\\.id)"
             )
         )

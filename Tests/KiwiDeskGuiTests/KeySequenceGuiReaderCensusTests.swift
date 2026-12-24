@@ -46,7 +46,9 @@ struct KeySequenceGuiReaderCensusTests {
             + "SequenceNodeRow+Recorder.swift":
             (1, "the card's own rows: a leader judged by its chord"),
         "Settings/Components/Keybindings/ShortcutsFamilyRows+Draft.swift":
-            (1, "Desktops and lenses the rows offer; a leader runs neither"),
+            (2, "Desktops, lenses, bound moves; a leader runs none of them"),
+        "Settings/Components/Keybindings/ShortcutReachSlot.swift":
+            (1, "each row's reach, a leader's among them, for one width"),
         "Settings/Components/Keybindings/ShortcutsGates.swift":
             (1, "the Lua drawer lists .custom rows; a sequence is none"),
         "Settings/Components/KiwiVision/KiwiVisionLensHeader.swift":
@@ -69,6 +71,8 @@ struct KeySequenceGuiReaderCensusTests {
             (2, "a delete counts the layer's own rows whole"),
         "Settings/SettingsModel+LiveWrite.swift":
             (4, "a written chord takes a leader's chord as a row's"),
+        "Settings/DesktopCapability.swift":
+            (1, "bound Desktop moves by exact Lua; a leader is none"),
         "Settings/SettingsModel+Reset.swift":
             (5, "reset keeps a sequence unless the seed takes its leader"),
         "Settings/SettingsModel+ShortcutRestoreReach.swift":

@@ -48,8 +48,15 @@ enum ShortcutsJumpGroup: CaseIterable, Hashable, Sendable {
     /// The chips drawn: a drawer or section not drawn has nowhere
     /// to jump, so its chip is left out rather than greyed (#2544,
     /// #2655).
-    static func shown(desktopsDrawn: Bool) -> [ShortcutsJumpGroup] {
-        allCases.filter { $0 != .macosDesktops || desktopsDrawn }
+    /// So is a chip whose card the filter emptied (#4152).
+    static func shown(
+        desktopsDrawn: Bool,
+        filter: ShortcutsFilter = .off
+    ) -> [ShortcutsJumpGroup] {
+        allCases.filter {
+            ($0 != .macosDesktops || desktopsDrawn)
+                && filter.shows(ShortcutsPagePart($0))
+        }
     }
 }
 

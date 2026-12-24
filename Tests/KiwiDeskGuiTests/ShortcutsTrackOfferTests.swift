@@ -134,7 +134,7 @@ struct ShortcutsTrackOfferTests {
         )
         #expect(source.occurrences(of: "SettingsDisclosure(") == 1)
         #expect(
-            source.contains(".onAppear{ifbound{expanded=true}}")
+            source.contains("isExpanded:$expanded,atRest:bound)")
         )
         let mark = source.range(of: "varbody:someView")
         var cursor =

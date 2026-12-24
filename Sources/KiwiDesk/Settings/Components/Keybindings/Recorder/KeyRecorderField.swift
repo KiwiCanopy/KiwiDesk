@@ -97,7 +97,7 @@ struct KeyRecorderField: View {
             preview = ""
         }
         // The drawn offer is the re-checked one: its holder and its
-        // Steal follow the bindings, and nil ends it (#34).
+        // Replace follow the bindings, and nil ends it (#34).
         .onChange(of: liveRejection) { _, _ in
             rejection = liveRejection
         }
@@ -133,27 +133,6 @@ struct KeyRecorderField: View {
                 )
             }
         }
-    }
-
-    /// The record button's well, its width included; the footprint
-    /// draws it hidden, so a setting row lines up (#3160). The tint
-    /// and chrome a caller adds paint and leave the width alone.
-    /// `width` fixes the whole well, its label cut at the tail.
-    static func recordWell(
-        _ label: String,
-        width: CGFloat? = nil,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            Text(verbatim: label)
-                .lineLimit(width == nil ? nil : 1)
-                .frame(minWidth: width == nil ? labelMinWidth : 0)
-                .frame(maxWidth: width == nil ? nil : .infinity)
-                .monospaced()
-        }
-        .buttonStyle(.bordered)
-        .controlSize(.regular)
-        .frame(width: width)
     }
 
     private var recordButton: some View {

@@ -645,8 +645,8 @@ Built-in is the one — pins a row of chips over its scroll, one per
 group, in page order, each labelled by its group's own title. A chip is
 content-sized and wears its own edge over the chip rest fill —
 never the passive capsule's hairline — lifting on hover and
-deepening while pressed, at the large-control height with the
-label at the size of the header it jumps to, with no count and
+deepening while pressed, at the regular control height with 10 pt
+of side padding, with no count and
 never a truncation: the row wraps instead of scrolling, every
 line starting at the leading inset. The chip for the group
 under the bar is marked with a soft accent fill and a semibold
@@ -656,19 +656,26 @@ lift and its press sit on a layer of their own beneath that, so
 pointing at or pressing the marked chip never unmarks it, and
 the edge stays the same neutral line in every state. It takes no
 shadow. A chip is a button, the marked one
-announced as selected, and the row is one container named
-and captioned "Jump to", the caption on a line of its own above
-the chips. A click puts the group's header under the bar, and
+announced as selected, and the row is one container whose
+VoiceOver name is "Jump to", drawn nowhere (#4152). The chips and
+the cards below share one width. A click puts the group's header under the bar, and
 arrives without travelling under Reduce Motion. The bar sits on
 the page ground and grows its lower hairline only once content
-slides under it. The
-caption line carries a readout at its trailing end, wrapping
-under the caption where both do not fit; a name inside the
-readout is shortened before the sentence ever is. Chips jump
+slides under it. Chips jump
 within one view; a segmented control picks between whole views
 shown one at a time — the Shortcuts page's two parts, the
-update window — and sits centred above the chips, which lead, so
-the two never read as one control (#3184).
+update window. Over the Shortcuts page it leads its line and the
+page's filter ends it, which keeps it apart from the chips (#4152).
+
+**A page's filter is the search field with a filter's symbol**
+(#4152). Shortcuts is the one page with it: `SettingsSearchField`
+under another `Purpose`, `line.3.horizontal.decrease` in place of
+the magnifier, at most 280 pt wide at the trailing end of the
+pinned line. ⌘F focuses it, Escape clears it and then leaves it,
+and it never takes focus on arrival. What it leaves is drawn as it
+stood; a card, a sub-heading or a chip with no row left is not
+drawn, and a drawer holding a match opens and goes back once the
+text clears.
 
 **An "Automatic" color well shows adaptivity as a shape, not
 an absence** (#429). Almost every color setting stores a

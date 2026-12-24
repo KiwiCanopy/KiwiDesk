@@ -1343,6 +1343,12 @@ A combo can also be a modifier tapped alone, `cmd+cmd` or `rcmd`
   [`focus_or_spawn`](lua-reference.md#focus_or_spawn). Add the
   same app twice to bind one shortcut per behaviour.
 
+:::unreleased
+A move to a macOS Desktop has a row in the list only while it has a
+shortcut, on every macOS version. Bind a new one in `init.lua` with
+[`move_to_desktop`](lua-reference.md#move_to_desktop).
+:::
+
 A floating window's resize and move shortcuts run under a bar on
 the bottom or a side to the screen's edge; only a bar on the top
 edge stops them.

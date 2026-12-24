@@ -10,16 +10,14 @@ extension ApplicationsGroup {
     ) -> some View {
         let lua = binding.wrappedValue.lua
         let bundleID = KeybindingCatalog.appBundleID(from: lua)
-        let current =
-            KeybindingCatalog.appShortcutAction(from: lua)
-            ?? .openOrFocus
+        let current = Self.action(binding.wrappedValue)
         HStack(spacing: 4) {
             Menu {
                 ForEach(
                     AppShortcutAction.allCases,
                     id: \.self
                 ) { action in
-                    Button(actionLabel(action)) {
+                    Button(Self.actionLabel(action)) {
                         setAction(binding, action)
                     }
                     .disabled(
@@ -32,7 +30,7 @@ extension ApplicationsGroup {
                     )
                 }
             } label: {
-                actionLabelView(actionLabel(current))
+                actionLabelView(Self.actionLabel(current))
             }
             .menuStyle(.borderlessButton)
             .neutralMenuLabel()
@@ -41,7 +39,7 @@ extension ApplicationsGroup {
             .accessibilityLabel(
                 L("shortcuts.app_behavior", "Action")
             )
-            .accessibilityValue(actionLabel(current))
+            .accessibilityValue(Self.actionLabel(current))
             HelpButton(
                 explanation: actionHelp,
                 subject: L("shortcuts.app_behavior", "Action")
@@ -49,7 +47,12 @@ extension ApplicationsGroup {
         }
     }
 
-    func actionLabel(_ action: AppShortcutAction) -> String {
+    static func action(_ binding: KeyBinding) -> AppShortcutAction {
+        KeybindingCatalog.appShortcutAction(from: binding.lua)
+            ?? .openOrFocus
+    }
+
+    static func actionLabel(_ action: AppShortcutAction) -> String {
         switch action {
         case .openOrFocus:
             return L(

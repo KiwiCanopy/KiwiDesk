@@ -5,7 +5,7 @@ import Testing
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// A refused chord's Steal / Go to line is drawn under the row and
+/// A refused chord's Replace / Go to line is drawn under the row and
 /// across it, while the title keeps its place beside the well (#3258
 /// ▸ owner ruling). The row is seeded: a menu tracked in a test ends
 /// the test process, so the Sides pick itself is a device check.
@@ -70,7 +70,7 @@ struct ShortcutKeyRowLayoutTests {
                     combo: combo,
                     holder: "Row A",
                     holderRowID: "a",
-                    steal: {}
+                    replace: {}
                 )
             },
             onRecord: { _ in },
@@ -142,7 +142,7 @@ struct ShortcutKeyRowLayoutTests {
         return lineButtons(below: line, in: host).count == count
     }
 
-    /// The conflict line's buttons: Steal, Go to, dismiss.
+    /// The conflict line's buttons: Replace, Go to, dismiss.
     private func lineButtons(below line: CGRect, in host: NSView)
         -> [CGRect]
     {
@@ -168,7 +168,7 @@ struct ShortcutKeyRowLayoutTests {
             combo: "rcmd+h",
             holder: "Row A",
             holderRowID: "a",
-            steal: {}
+            replace: {}
         )
     }
 
@@ -187,7 +187,7 @@ struct ShortcutKeyRowLayoutTests {
         drain()
         let line = try wellLine(in: host)
         let buttons = lineButtons(below: line, in: host)
-        // Steal, Go to and the dismissal, once: the field draws no
+        // Replace, Go to and the dismissal, once: the field draws no
         // second row in its own column.
         #expect(buttons.count == 3)
         let mids = buttons.map(\.midY)
@@ -227,7 +227,7 @@ struct ShortcutKeyRowLayoutTests {
             combo: "rcmd+h",
             holder: "Show or hide the Space Bar on every screen",
             holderRowID: "a",
-            steal: {}
+            replace: {}
         )
         let (window, host) = host(
             ShortcutKeyRow(seeded: long) {

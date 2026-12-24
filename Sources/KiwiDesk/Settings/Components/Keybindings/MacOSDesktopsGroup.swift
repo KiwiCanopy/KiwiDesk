@@ -3,8 +3,8 @@ import SwiftUI
 
 /// The macOS Desktops section (#2655): every Desktop verb in one
 /// place, after Move windows. The switch cue leads; Go to Desktop,
-/// seeded on every install, sits at rest; the moves wait behind
-/// the section's drawer, which opens on arrival once one is bound.
+/// seeded on every install, sits at rest; the moves that have a key
+/// stand in the section's drawer, open on arrival (#4233).
 ///
 /// The section is removed, never greyed, where the families
 /// expand to nothing — no way to switch, no reachable Desktop —
@@ -16,6 +16,7 @@ struct MacOSDesktopsGroup: View {
     @Binding var bindings: [KeyBinding]
     let expander: ShortcutsFamilyRows
     @State private var movesExpanded = false
+    @Environment(\.shortcutsFilter) private var filter
 
     /// Whether the section draws at all: a card over no rows is
     /// worse than none. The jump bar asks the same question.
@@ -40,14 +41,6 @@ struct MacOSDesktopsGroup: View {
         keys.contains { !expander.renderedRows(for: $0).isEmpty }
     }
 
-    /// The drawer's hold-open, asked of the resolver. It seeds the
-    /// drawer OPEN and never swaps the container: branching here
-    /// would tear the subtree down at the instant the user records
-    /// their first move, with the recorder focused (#1125).
-    var movesBound: Bool {
-        ShortcutsGates(config: model.config).desktopMovesBound
-    }
-
     @ViewBuilder var body: some View {
         if Self.hasRows(expander) {
             SettingsSection(
@@ -56,13 +49,17 @@ struct MacOSDesktopsGroup: View {
             ) {
                 // `ShortcutsRowOrder.macosDesktopsList`, drawn by
                 // its own view.
-                if model.canDriveDesktops {
+                if model.canDriveDesktops,
+                    filter.shows(.shortcuts(.desktopCue))
+                {
                     DesktopCueRow(model: model)
                 }
                 ForEach(ShortcutsRowOrder.macosDesktopsAtRest, id: \.id) {
                     family($0)
                 }
-                if Self.movesHaveRows(expander) {
+                if Self.movesHaveRows(expander),
+                    filter.shows(anyOf: ShortcutsRowOrder.macosDesktopsMore)
+                {
                     moves
                 }
             }
@@ -82,9 +79,13 @@ struct MacOSDesktopsGroup: View {
             }
             .padding(.top, 8)
         }
-        // Open on arrival once bound — never forced shut, so a
-        // collapse the user chose survives the visit.
-        .onAppear { if movesBound { movesExpanded = true } }
+        // Open on arrival — never forced shut, so a collapse the
+        // user chose survives the visit.
+        .filteredDrawer(
+            SettingsCatalog.shortcuts.desktopMoves.control.id,
+            isExpanded: $movesExpanded,
+            atRest: true
+        )
     }
 
     /// The one explanation of a Desktop against a Space (#1114,

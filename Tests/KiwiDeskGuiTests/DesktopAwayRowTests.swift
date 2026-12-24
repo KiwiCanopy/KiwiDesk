@@ -38,7 +38,10 @@ struct DesktopAwayRowTests {
             icons: [:],
             desktops: KeybindingCatalog.DesktopOffer(
                 desktops: [1, 2, 5],
-                absent: [5]
+                absent: [5],
+                boundMoves: Set(
+                    KeybindingCatalog.moveToDesktop([1, 2, 5]).map(\.lua)
+                )
             ),
             resizeStep: 42,
             layerNames: [KeyLayer.defaultName],

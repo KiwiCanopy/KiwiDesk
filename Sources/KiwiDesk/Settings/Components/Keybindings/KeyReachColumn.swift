@@ -2,9 +2,10 @@ import KiwiDeskCore
 import SwiftUI
 
 /// A shortcut row's "Applies to" column (#1393): the App Rules
-/// checklist, keyed by the row's layer and action — a key sequence's
-/// by its leader, on the leader's row (#3124). Drawn only for a
-/// bound action or a recorded leader, where there is a rule to reach.
+/// checklist behind the small profile button, keyed by the row's
+/// layer and action — a key sequence's by its leader, on the leader's
+/// row (#3124). Drawn only for a bound action or a recorded leader,
+/// where there is a rule to reach.
 ///
 /// It reads what it draws at init, in its parent's render, and
 /// observes nothing, so a row that skips its render skips this
@@ -42,6 +43,10 @@ struct KeyReachColumn: View, Equatable {
     }
 
     var body: some View {
+        ShortcutReachSlot { control }
+    }
+
+    @ViewBuilder private var control: some View {
         if let reading {
             RuleReachControl(
                 model: model,
@@ -51,7 +56,8 @@ struct KeyReachColumn: View, Equatable {
                 reading: reading,
                 value: binding.combo.isEmpty
                     ? L("app_rules.dash", "—")
-                    : ShortcutsReferenceBuilder.glyphs(binding.combo)
+                    : ShortcutsReferenceBuilder.glyphs(binding.combo),
+                compact: true
             )
         }
     }

@@ -156,6 +156,8 @@ struct NavRow: View, Equatable {
             Spacer()
             if let reach = drawn.reach {
                 reach
+            } else {
+                ShortcutReachSlot { EmptyView() }
             }
             KeyRecorderField(
                 name: drawn.title,

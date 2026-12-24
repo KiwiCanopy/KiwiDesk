@@ -21,7 +21,7 @@ struct ShortcutsLayerStripTests {
         #expect(
             section.contains(
                 "VStack(spacing:0){ShortcutsLayerStrip(model:model)"
-                    + "segmentControl(proxy)"
+                    + "topLine(proxy)"
             )
         )
         let mouse = try squashed("Sections/MouseTrackpadSection.swift")

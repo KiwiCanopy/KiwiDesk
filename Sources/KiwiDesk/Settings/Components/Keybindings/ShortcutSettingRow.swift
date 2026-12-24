@@ -74,8 +74,12 @@ struct ShortcutSettingRow<Reach: View, Control: View>: View {
                 .accessibilityHidden(true)
             titled
             Spacer()
-            reach
-            KeyRecorderField.footprint.overlay { control }
+            ShortcutReachSlot { reach }
+            // A checkbox's title runs across the key column, which
+            // its row has no use for (#4152 ▸ lane 5b).
+            if checkbox == nil {
+                KeyRecorderField.footprint.overlay { control }
+            }
             if reservesTrashSlot {
                 AppRuleDeleteButton.slot
             }
@@ -147,8 +151,7 @@ extension ShortcutSettingRow where Reach == EmptyView {
 
 extension ShortcutSettingRow where Control == EmptyView {
     /// An on/off setting: a leading checkbox carrying the title,
-    /// greyed with `grey` as its reason, and an empty footprint so
-    /// the reach column still lines up (#2439, #3089).
+    /// greyed with `grey` as its reason (#2439, #3089).
     init(
         title: String,
         help: String?,

@@ -12,29 +12,38 @@ struct ShowHideGroup: View {
     @ObservedObject var model: SettingsModel
     @Binding var bindings: [KeyBinding]
     let expander: ShortcutsFamilyRows
+    @Environment(\.shortcutsFilter) private var filter
 
     var body: some View {
         SettingsSection(SettingsCatalog.shortcuts.showHideKeys) {
-            KiwiHubKeyRows(
-                model: model,
-                bindings: $bindings,
-                expander: expander
-            )
-            KiwiDeskKeyRows(
-                model: model,
-                bindings: $bindings,
-                expander: expander
-            )
-            KiwiShelfKeyRows(
-                model: model,
-                bindings: $bindings,
-                expander: expander
-            )
-            KiwiVisionKeyRows(
-                model: model,
-                bindings: $bindings,
-                expander: expander
-            )
+            if filter.shows(anyOf: ShortcutsRowOrder.kiwiHubAtRest) {
+                KiwiHubKeyRows(
+                    model: model,
+                    bindings: $bindings,
+                    expander: expander
+                )
+            }
+            if filter.shows(anyOf: ShortcutsRowOrder.showHideKiwiDesk) {
+                KiwiDeskKeyRows(
+                    model: model,
+                    bindings: $bindings,
+                    expander: expander
+                )
+            }
+            if filter.shows(anyOf: ShortcutsRowOrder.kiwishelfAtRest) {
+                KiwiShelfKeyRows(
+                    model: model,
+                    bindings: $bindings,
+                    expander: expander
+                )
+            }
+            if filter.shows(anyOf: ShortcutsRowOrder.kiwiVisionAtRest) {
+                KiwiVisionKeyRows(
+                    model: model,
+                    bindings: $bindings,
+                    expander: expander
+                )
+            }
         }
     }
 }

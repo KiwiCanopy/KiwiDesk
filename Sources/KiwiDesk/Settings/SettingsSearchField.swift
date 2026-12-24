@@ -27,10 +27,29 @@ struct SettingsSearchField: View {
     let onTab: (() -> Void)?
     /// Whether to display ⌘K shortcut hint when empty and unfocused.
     let shortcutHint: Bool
+    /// What the field is for: the window's search, or a page's
+    /// filter (#4152).
+    var purpose = Purpose.search
+
+    struct Purpose {
+        let symbol: String
+        let prompt: String
+        let clear: String
+        /// The unfocused field's edge.
+        var edge = Color.clear
+
+        @MainActor static var search: Purpose {
+            Purpose(
+                symbol: "magnifyingglass",
+                prompt: L("search.placeholder", "Search"),
+                clear: L("search.clear", "Clear search")
+            )
+        }
+    }
 
     var body: some View {
         HStack(spacing: 6) {
-            Image(systemName: "magnifyingglass")
+            Image(systemName: purpose.symbol)
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(SettingsTheme.ink3)
             field
@@ -52,10 +71,8 @@ struct SettingsSearchField: View {
         TextField(
             "",
             text: $text,
-            prompt: Text(
-                L("search.placeholder", "Search")
-            )
-            .foregroundStyle(SettingsTheme.ink3)
+            prompt: Text(purpose.prompt)
+                .foregroundStyle(SettingsTheme.ink3)
         )
         .textFieldStyle(.plain)
         .font(.body)
@@ -101,9 +118,7 @@ struct SettingsSearchField: View {
             }
         }
         .onSubmit(onCommit)
-        .accessibilityLabel(
-            L("search.placeholder", "Search")
-        )
+        .accessibilityLabel(purpose.prompt)
     }
 
     /// Clear text button affordance.
@@ -116,9 +131,7 @@ struct SettingsSearchField: View {
                 .foregroundStyle(SettingsTheme.ink2)
         }
         .buttonStyle(.plain)
-        .iconButtonAffordance(
-            L("search.clear", "Clear search")
-        )
+        .iconButtonAffordance(purpose.clear)
     }
 
     /// Header chip-shaped background and custom focus ring (#1069).
@@ -134,8 +147,8 @@ struct SettingsSearchField: View {
                     .strokeBorder(
                         focus.wrappedValue
                             ? SettingsTheme.accent
-                            : Color.clear,
-                        lineWidth: 3
+                            : purpose.edge,
+                        lineWidth: focus.wrappedValue ? 3 : 1
                     )
             }
             .shadow(

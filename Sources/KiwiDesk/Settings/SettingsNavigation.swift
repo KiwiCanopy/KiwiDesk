@@ -60,6 +60,10 @@ struct SettingsNavigation {
     /// `shortcutsSegmentSelection`.
     var shortcutsSegment: ShortcutsSegment?
 
+    /// The Shortcuts page's filter text (#4152): kept across its two
+    /// parts and layers, cleared by any landing on a named row.
+    var shortcutsFilter = ""
+
     /// The part shown, coalesced once: Built-in on a first visit.
     var shortcutsSegmentSelection: ShortcutsSegment {
         shortcutsSegment ?? .builtIn
@@ -123,6 +127,7 @@ struct SettingsNavigation {
         barsScope = nil
         shortcutsLayer = nil
         shortcutsSegment = nil
+        shortcutsFilter = ""
         kiwiVisionLens = nil
         kiwiVisionAddRequested = false
         spaceOverridesFocus = nil

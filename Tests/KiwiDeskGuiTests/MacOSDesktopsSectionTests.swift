@@ -32,22 +32,28 @@ struct MacOSDesktopsSectionTests {
     @Test("the section draws its branches")
     func sectionBranchesAreDrawn() throws {
         let source = try squashed(Self.group)
-        // The hold-open is the resolver's, never counted here.
+        // Drawn only over a bound move, so open on arrival (#4233).
         #expect(
             source.contains(
-                "ShortcutsGates(config:model.config)"
-                    + ".desktopMovesBound"
+                ".filteredDrawer(SettingsCatalog.shortcuts.desktopMoves"
+                    + ".control.id,isExpanded:$movesExpanded,atRest:true)"
             )
         )
         // Removed, not greyed, over no rows; the drawer likewise.
         #expect(source.contains("ifSelf.hasRows(expander){"))
-        #expect(source.contains("ifSelf.movesHaveRows(expander){moves}"))
+        #expect(
+            source.contains(
+                "ifSelf.movesHaveRows(expander),filter.shows(anyOf:"
+                    + "ShortcutsRowOrder.macosDesktopsMore){moves}"
+            )
+        )
         // The section is the search anchor and carries the help;
         // the switch cue leads it (#2142).
         let section = [
             "SettingsSection(SettingsCatalog.shortcuts",
             ".desktopsSection,help:helpText)",
-            "{ifmodel.canDriveDesktops",
+            "{ifmodel.canDriveDesktops,",
+            "filter.shows(.shortcuts(.desktopCue))",
             "{DesktopCueRow(model:model)}",
             "ForEach(ShortcutsRowOrder.macosDesktopsAtRest,",
             "id:\\.id){family($0)}",
@@ -65,13 +71,8 @@ struct MacOSDesktopsSectionTests {
                     + ".macosDesktopsMore,id:\\.id){family($0)}}"
             )
         )
-        #expect(
-            source.contains(
-                ".onAppear{ifmovesBound{movesExpanded=true}}"
-            )
-        )
-        // Its declaration and the hold-open are the only writes.
-        #expect(source.occurrences(of: "movesExpanded=") == 2)
+        // Its declaration is the only write here.
+        #expect(source.occurrences(of: "movesExpanded=") == 1)
         // `family` DRAWS the key: a body reduced to an empty
         // view satisfied every needle above while shipping every
         // Desktop row invisible (guard-prover, 2026-09-04).

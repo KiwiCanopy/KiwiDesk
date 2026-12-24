@@ -53,6 +53,9 @@ public struct KeyCombo: Hashable, Sendable {
         return (kind, kind.plain.union(.side(side, of: kind)))
     }
 
+    /// The unsided modifier spellings `parse` reads.
+    public static var modifierWords: [String: ModifierKind] { plainKinds }
+
     static let plainKinds: [String: ModifierKind] = [
         "cmd": .command, "command": .command,
         "alt": .option, "opt": .option, "option": .option,

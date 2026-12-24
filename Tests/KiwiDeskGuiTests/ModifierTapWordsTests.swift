@@ -106,7 +106,7 @@ struct ModifierTapWordsTests {
     }
 
     /// The field's own commit keeps the note; any other value — a
-    /// steal, a reload, a Sides pick, a clear — ends it (#3257).
+    /// Replace, a reload, a Sides pick, a clear — ends it (#3257).
     @Test("only the field's own commit keeps the caption")
     func tapOnceNoteKeeps() throws {
         let tap = try combo("rcmd")

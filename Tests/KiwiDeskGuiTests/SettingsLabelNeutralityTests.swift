@@ -21,7 +21,7 @@ import Testing
 /// accent on purpose** — a link that looks like a link is not
 /// the defect this suite names, and its sites are text by
 /// definition (`PaletteShelf`'s "Pair with Glow",
-/// `KeyRecorderRejectionRow`'s "Steal" / "Go to"). Recorded
+/// `KeyRecorderRejectionRow`'s "Replace" / "Go to"). Recorded
 /// because an unlisted style reads as an unconsidered one, which
 /// is exactly how the bordered half came to ship green.
 ///

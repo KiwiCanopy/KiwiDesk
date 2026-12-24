@@ -18,6 +18,7 @@ struct KeybindingFamilyRows: View {
     private var layerName
     @Environment(\.systemShortcutState)
     private var systemShortcutState
+    @Environment(\.shortcutsFilter) private var filter
 
     var body: some View {
         let commands = renderedRows
@@ -85,7 +86,7 @@ struct KeybindingFamilyRows: View {
     }
 
     private var renderedRows: [NavCommand] {
-        expander.renderedRows(for: key)
+        expander.renderedRows(for: key).filter { filter.shows($0.lua) }
     }
 }
 
@@ -110,10 +111,11 @@ struct FocusGroup: View {
     @ObservedObject var model: SettingsModel
     @Binding var bindings: [KeyBinding]
     let expander: ShortcutsFamilyRows
+    @Environment(\.shortcutsFilter) private var filter
 
     var body: some View {
         SettingsSection(SettingsCatalog.shortcuts.focusKeys) {
-            ForEach(ShortcutsRowOrder.focusAtRest, id: \.id) {
+            ForEach(filter.shown(ShortcutsRowOrder.focusAtRest), id: \.id) {
                 key in
                 if key == .shortcuts(.spaceHistory) {
                     SpaceHistoryRow(model: model)
@@ -136,13 +138,14 @@ struct MoveWindowsGroup: View {
     @ObservedObject var model: SettingsModel
     @Binding var bindings: [KeyBinding]
     let expander: ShortcutsFamilyRows
+    @Environment(\.shortcutsFilter) private var filter
 
     var body: some View {
         SettingsSection(
             SettingsCatalog.shortcuts.moveWindows
         ) {
             ForEach(
-                ShortcutsRowOrder.moveWindowsAtRest,
+                filter.shown(ShortcutsRowOrder.moveWindowsAtRest),
                 id: \.id
             ) { key in
                 KeybindingFamilyRows(
@@ -152,14 +155,18 @@ struct MoveWindowsGroup: View {
                     expander: expander
                 )
             }
-            TrackShortcutsOffer(
-                model: model,
-                bindings: $bindings,
-                keys: ShortcutsRowOrder.moveWindowsTrackFamilies,
-                drawer: SettingsCatalog.shortcuts
-                    .moveWindowsTracks,
-                expander: expander
-            )
+            if filter.shows(
+                anyOf: ShortcutsRowOrder.moveWindowsTrackFamilies
+            ) {
+                TrackShortcutsOffer(
+                    model: model,
+                    bindings: $bindings,
+                    keys: ShortcutsRowOrder.moveWindowsTrackFamilies,
+                    drawer: SettingsCatalog.shortcuts
+                        .moveWindowsTracks,
+                    expander: expander
+                )
+            }
         }
     }
 }
@@ -170,13 +177,21 @@ struct LayoutGroup: View {
     @ObservedObject var model: SettingsModel
     @Binding var bindings: [KeyBinding]
     let expander: ShortcutsFamilyRows
+    @Environment(\.shortcutsFilter) private var filter
 
     var body: some View {
         SettingsSection(SettingsCatalog.shortcuts.layoutKeys) {
             // `ShortcutsRowOrder.layoutList`, drawn by its own views.
-            LayoutCycleRow(model: model)
-            LayoutCueRow(model: model)
-            ForEach(ShortcutsRowOrder.layoutAtRest, id: \.id) {
+            if filter.shows(.shortcuts(.modeCycle)) {
+                LayoutCycleRow(model: model)
+            }
+            if filter.shows(.shortcuts(.modeCue)) {
+                LayoutCueRow(model: model)
+            }
+            ForEach(
+                filter.shown(ShortcutsRowOrder.layoutAtRest),
+                id: \.id
+            ) {
                 key in
                 KeybindingFamilyRows(
                     model: model,
@@ -194,18 +209,27 @@ struct SizeFloatGroup: View {
     @ObservedObject var model: SettingsModel
     @Binding var bindings: [KeyBinding]
     let expander: ShortcutsFamilyRows
+    @Environment(\.shortcutsFilter) private var filter
 
     var body: some View {
         SettingsSection(
             SettingsCatalog.shortcuts.sizeFloat
         ) {
             ForEach(
-                ShortcutsRowOrder.sizeAndFloatAtRest,
+                ShortcutsRowOrder.sizeAndFloatAtRest.filter(showsSizeFloat),
                 id: \.id
             ) { key in
                 sizeFloatRow(key)
             }
         }
+    }
+
+    /// The Tiling off block draws at its key's place while any of
+    /// its rows is left.
+    private func showsSizeFloat(_ key: SettingKey) -> Bool {
+        key == .shortcuts(.toggleTiling)
+            ? filter.shows(anyOf: TilingOffBlock.keys)
+            : filter.shows(key)
     }
 
     /// A row of the card; a directional Maximize row is anchored
@@ -249,6 +273,7 @@ struct KiwiDeskKeyRows: View {
     @ObservedObject var model: SettingsModel
     @Binding var bindings: [KeyBinding]
     let expander: ShortcutsFamilyRows
+    @Environment(\.shortcutsFilter) private var filter
 
     var body: some View {
         // The in-card heading idiom, heading trait included.
@@ -257,7 +282,7 @@ struct KiwiDeskKeyRows: View {
             followsGroup: true
         )
         ForEach(
-            ShortcutsRowOrder.showHideKiwiDesk,
+            filter.shown(ShortcutsRowOrder.showHideKiwiDesk),
             id: \.id
         ) { key in
             anchored(key) {

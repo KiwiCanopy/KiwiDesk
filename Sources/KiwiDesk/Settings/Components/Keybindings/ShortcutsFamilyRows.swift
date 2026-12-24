@@ -84,19 +84,9 @@ struct ShortcutsFamilyRows {
                 landings: desktops.landings
             )
         case .moveToDesktop:
-            return KeybindingCatalog.moveToDesktopRows(
-                desktops.moveDesktops,
-                absent: desktops.absent,
-                landings: desktops.landings,
-                movable: desktops.canMove
-            )
+            return offeredMoves(KeybindingCatalog.moveToDesktopRows)
         case .moveToDesktopFollow:
-            return KeybindingCatalog.moveToDesktopFollowRows(
-                desktops.moveDesktops,
-                absent: desktops.absent,
-                landings: desktops.landings,
-                movable: desktops.canMove
-            )
+            return offeredMoves(KeybindingCatalog.moveToDesktopFollowRows)
         case .layoutCycle:
             return KeybindingCatalog.layoutCycleRows
         case .viewPicker:
@@ -175,6 +165,19 @@ struct ShortcutsFamilyRows {
         }
     }
 
+    /// The offered moves of one verb, whose commands `make` builds.
+    private func offeredMoves(
+        _ make: ([Int], Set<Int>, [Int: ScreenLabel], Bool) -> [NavCommand]
+    ) -> [NavCommand] {
+        let all = make(
+            desktops.desktops,
+            desktops.absent,
+            desktops.landings,
+            desktops.canMove
+        )
+        return all.filter { desktops.boundMoves.contains($0.lua) }
+    }
+
     /// A per-Space family over the profile's Spaces, then the
     /// live-only ones wearing their chip.
     private func perSpace(
@@ -215,9 +218,14 @@ struct ShortcutsFamilyRows {
                 startingAt: key
             )
         else { return rows(for: key) ?? [] }
+        // The moves draw per bound command, so their columns differ
+        // in length (#4233).
+        if key == .shortcuts(.moveToDesktop) {
+            return KeybindingCatalog.offeredMoves(desktops)
+        }
         let columns = run.map { rows(for: $0) ?? [] }
-        // Ragged columns cannot happen — every family in a run
-        // expands over the same instance list — but truncating to
+        // Ragged columns cannot happen — every other run's families
+        // expand over the same instance list — but truncating to
         // the shortest beats trapping on a subscript if one does.
         let depth = columns.map(\.count).min() ?? 0
         return (0..<depth).flatMap { row in

@@ -209,7 +209,7 @@ struct SettingsSidebar: View {
     /// path touches AX, the session or the filesystem (#805).
     var searchContext: SettingsSearchContext {
         SettingsSearchContext(
-            reach: model.desktopCapability,
+            reach: model.searchReach,
             editingStoredProfile: model.editingStoredProfile,
             spaces: model.config.spaces.map(\.raw),
             profiles: model.profiles.summaries.map(\.name),
