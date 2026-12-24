@@ -9,9 +9,10 @@ extension ApplicationsGroup {
         _ binding: Binding<KeyBinding>
     ) -> some View {
         ShortcutKeyRow {
-            HStack(spacing: 6) {
-                identity(binding.wrappedValue)
+            VStack(alignment: .leading, spacing: 4) {
+                identity(binding.wrappedValue).shortcutLineTitle()
                 actionMenu(binding)
+                    .padding(.leading, SettingsMetrics.appRuleIdentityInset)
             }
             Spacer()
             if drawsReach {
@@ -73,7 +74,8 @@ extension ApplicationsGroup {
     private func identity(_ binding: KeyBinding) -> some View {
         AppRuleIdentity(
             app: KeybindingCatalog.appBundleID(from: binding.lua) ?? "",
-            name: Self.appName(binding)
+            name: Self.appName(binding),
+            wraps: true
         )
     }
 

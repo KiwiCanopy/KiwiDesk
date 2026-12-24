@@ -10,6 +10,9 @@ struct AppRuleIdentity: View {
     /// the bundle lookup does. An empty `app` holds a blank icon
     /// slot and needs `name`.
     var name: String?
+    /// A Shortcuts row's name wraps in whatever width its key leaves
+    /// (#4152), in place of the App Rules column.
+    var wraps = false
 
     var body: some View {
         let shown =
@@ -19,16 +22,22 @@ struct AppRuleIdentity: View {
             )
         HStack(spacing: 6) {
             icon
-            Text(shown)
-                .fontWeight(.medium)
-                .lineLimit(1)
-                // A column wide, so both lists' values line up.
-                .frame(
-                    width: SettingsMetrics.appRuleNameColumn,
-                    alignment: .leading
-                )
-                // The column truncates a long name.
-                .help(shown)
+            if wraps {
+                Text(shown)
+                    .fontWeight(.medium)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text(shown)
+                    .fontWeight(.medium)
+                    .lineLimit(1)
+                    // A column wide, so both lists' values line up.
+                    .frame(
+                        width: SettingsMetrics.appRuleNameColumn,
+                        alignment: .leading
+                    )
+                    // The column truncates a long name.
+                    .help(shown)
+            }
         }
     }
 

@@ -54,6 +54,11 @@ struct SequenceEditing {
 /// What the card calls a node wherever it names one.
 @MainActor
 enum SequenceNames {
+    /// An action control's name, an app row's too.
+    static func actionFor(_ subject: String) -> String {
+        L("shortcuts.sequence.action_ax", "Action for %1$@", subject)
+    }
+
     static func name(
         of node: KeyBinding,
         catalog: SequenceActionCatalog,

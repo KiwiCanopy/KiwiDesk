@@ -2629,7 +2629,6 @@
   "shortcuts.advanced.actions_link": "der Aktionsliste",
   "shortcuts.advanced.caption": "Das ist die Notlösung für Power-User — die Gruppen oben decken die integrierten Aktionen ab.",
   "shortcuts.advanced.title": "Lua-Tastenkürzel",
-  "shortcuts.app_behavior": "Aktion",
   "shortcuts.app_behavior.gather": "Fenster sammeln",
   "shortcuts.app_behavior.help": "**%1$@** bringt dich zum bestehenden Fenster der App, wo immer es gerade ist, oder startet die App, falls sie nicht läuft. Erneutes Drücken, während dieses Fenster fokussiert ist, wechselt der Reihe nach durch die übrigen Fenster der App. Hat die App nichts auf dem Bildschirm, holt das Tastenkürzel das zuletzt abgelegte Fenster zurück; andernfalls bleiben abgelegte Fenster im Dock.\n\n**%2$@** startet immer eine neue Instanz, auch wenn die App bereits geöffnet ist.\n\n**%3$@** holt alle Fenster der App in den Space, in dem du gerade bist, auch von anderen Schreibtischen. Die App wird dabei nie gestartet.",
   "shortcuts.app_behavior.open_new": "Neu öffnen",

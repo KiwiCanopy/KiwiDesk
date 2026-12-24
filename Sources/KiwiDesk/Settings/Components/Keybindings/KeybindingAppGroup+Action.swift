@@ -4,47 +4,40 @@ import SwiftUI
 /// action picker menu for application shortcuts
 /// (`AppShortcutAction`, #334).
 extension ApplicationsGroup {
-    @ViewBuilder
     func actionMenu(
         _ binding: Binding<KeyBinding>
     ) -> some View {
         let lua = binding.wrappedValue.lua
         let bundleID = KeybindingCatalog.appBundleID(from: lua)
         let current = Self.action(binding.wrappedValue)
-        HStack(spacing: 4) {
-            Menu {
-                ForEach(
-                    AppShortcutAction.allCases,
-                    id: \.self
-                ) { action in
-                    Button(Self.actionLabel(action)) {
-                        setAction(binding, action)
-                    }
-                    .disabled(
-                        action != current
-                            && actionTaken(
-                                action,
-                                bundleID: bundleID,
-                                excluding: binding.wrappedValue.id
-                            )
-                    )
+        return Menu {
+            ForEach(
+                AppShortcutAction.allCases,
+                id: \.self
+            ) { action in
+                Button(Self.actionLabel(action)) {
+                    setAction(binding, action)
                 }
-            } label: {
-                actionLabelView(Self.actionLabel(current))
+                .disabled(
+                    action != current
+                        && actionTaken(
+                            action,
+                            bundleID: bundleID,
+                            excluding: binding.wrappedValue.id
+                        )
+                )
             }
-            .menuStyle(.borderlessButton)
-            .neutralMenuLabel()
-            .fixedSize()
-            .menuTriggerHover()
-            .accessibilityLabel(
-                L("shortcuts.app_behavior", "Action")
-            )
-            .accessibilityValue(Self.actionLabel(current))
-            HelpButton(
-                explanation: actionHelp,
-                subject: L("shortcuts.app_behavior", "Action")
-            )
+        } label: {
+            actionLabelView(Self.actionLabel(current))
         }
+        .menuStyle(.borderlessButton)
+        .neutralMenuLabel()
+        .fixedSize()
+        .menuTriggerHover()
+        .accessibilityLabel(
+            SequenceNames.actionFor(Self.appName(binding.wrappedValue))
+        )
+        .accessibilityValue(Self.actionLabel(current))
     }
 
     static func action(_ binding: KeyBinding) -> AppShortcutAction {
@@ -66,8 +59,8 @@ extension ApplicationsGroup {
         }
     }
 
-    /// Help explanation text for action options (#673).
-    private var actionHelp: String {
+    /// The three actions, in the card title's `?` (#673, #4152).
+    static var actionHelp: String {
         L(
             "shortcuts.app_behavior.help",
             "**%1$@** takes you to the app's existing window, "

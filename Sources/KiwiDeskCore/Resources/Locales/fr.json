@@ -2629,7 +2629,6 @@
   "shortcuts.advanced.actions_link": "la liste des actions",
   "shortcuts.advanced.caption": "C'est l'échappatoire pour utilisateurs avancés — les groupes ci-dessus couvrent les actions intégrées.",
   "shortcuts.advanced.title": "Raccourcis Lua",
-  "shortcuts.app_behavior": "Action",
   "shortcuts.app_behavior.gather": "Rassembler les fenêtres",
   "shortcuts.app_behavior.help": "**%1$@** vous amène à la fenêtre existante de l'app, où qu'elle soit, ou lance l'app si elle n'est pas ouverte. Appuyer à nouveau pendant que cette fenêtre a le focus fait défiler une à une les autres fenêtres de l'app. Si l'app n'a rien à l'écran, le raccourci restaure la dernière fenêtre réduite ; sinon, les fenêtres réduites restent dans le Dock.\n\n**%2$@** lance toujours une nouvelle instance, même si l'app est déjà ouverte.\n\n**%3$@** amène toutes les fenêtres de l'app dans l'espace où vous êtes, y compris depuis d'autres Bureaux. Il ne lance jamais l'app.",
   "shortcuts.app_behavior.open_new": "Ouvrir nouveau",

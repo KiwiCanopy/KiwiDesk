@@ -196,6 +196,7 @@ struct ShortcutsSection: View {
             .shortcutsJumpSlot(.content)
             .environment(\.keybindingLayerName, selected)
             .environment(\.shortcutsSegment, segment)
+            .environment(\.recorderMarksOnDemand, segment == .personal)
             .environment(\.shortcutsFilter, filter)
             .environment(
                 \.shortcutsDrawerMemory,

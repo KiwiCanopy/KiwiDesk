@@ -45,8 +45,10 @@ struct PocketAppRows: View {
         return ShortcutKeyRow {
             AppRuleIdentity(
                 app: PocketAppLuaArg.bundleID(of: current.lua) ?? "",
-                name: name
+                name: name,
+                wraps: true
             )
+            .shortcutLineTitle()
             Spacer()
             KeyReachColumn(model: model, layer: layerName, binding: current)
             KeyRecorderField(

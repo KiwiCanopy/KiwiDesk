@@ -39,7 +39,8 @@ struct ApplicationsGroup: View {
     var body: some View {
         SettingsSection(
             SettingsCatalog.shortcuts.openApplications,
-            caption: caption
+            caption: caption,
+            help: Self.actionHelp
         ) {
             if orderedAppIDs.isEmpty {
                 // Worded FROM `shortcuts.app_behavior.help` (#678

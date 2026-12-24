@@ -2629,7 +2629,6 @@
   "shortcuts.advanced.actions_link": "lista de ações",
   "shortcuts.advanced.caption": "Esta é a saída para usuários avançados — os grupos acima cobrem as ações integradas.",
   "shortcuts.advanced.title": "Atalhos Lua",
-  "shortcuts.app_behavior": "Ação",
   "shortcuts.app_behavior.gather": "Reunir janelas",
   "shortcuts.app_behavior.help": "**%1$@** leva você à janela existente do app, onde quer que ela esteja, ou inicia o app se ele não estiver em execução. Pressionar de novo com essa janela em foco alterna, em ordem, entre as outras janelas do app. Se o app não tiver nada na tela, o atalho restaura a última janela que foi minimizada; caso contrário, as janelas minimizadas continuam no Dock.\n\n**%2$@** sempre inicia uma nova instância, mesmo com o app já aberto.\n\n**%3$@** traz todas as janelas do app para o espaço em que você está, inclusive de outras Mesas. Nunca inicia o app.",
   "shortcuts.app_behavior.open_new": "Abrir nova",
