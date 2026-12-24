@@ -22,15 +22,8 @@ extension JumpRowText {
             L("jump.place.swap_block.unfiled", "In no Space")
         case .hiddenApp:
             L("jump.status.hidden", "Hidden")
-        case .otherDesktop(let number?):
-            desktopName(number)
-        case .otherDesktop(nil):
-            L("jump.place.swap_block.other_desktop", "Another Desktop")
-        case .otherScreen:
-            L(
-                "jump.place.swap_block.other_screen",
-                "Its Space isn't on its Desktop's screen"
-            )
+        case .otherDesktop(let number):
+            otherDesktop(number)
         case .yours:
             L("jump.place.swap_block.yours", "Your window")
         case .yoursFloating:
@@ -55,7 +48,13 @@ extension JumpRowText {
         switch block {
         case .fullScreen: L("jump.status.fullscreen", "Full Screen")
         case .sticky: L("jump.place.swap_block.sticky", "Sticky")
+        case .otherDesktop(let number): otherDesktop(number)
         }
+    }
+
+    private static func otherDesktop(_ number: Int?) -> String {
+        number.map(desktopName)
+            ?? L("jump.place.swap_block.other_desktop", "Another Desktop")
     }
 
     /// What VoiceOver hears for a refused press (Ruling 8): a label
@@ -67,7 +66,7 @@ extension JumpRowText {
         case .floating, .yoursFloating:
             refusal(block)
         case .fullScreen, .sticky, .pocketed, .unfiled, .hiddenApp,
-            .otherDesktop, .otherScreen, .yours, .yoursFullScreen,
+            .otherDesktop, .yours, .yoursFullScreen,
             .yoursSticky, .nothingHere:
             L("jump.ax.swap_refused", "Can't swap: %1$@", refusal(block))
         }

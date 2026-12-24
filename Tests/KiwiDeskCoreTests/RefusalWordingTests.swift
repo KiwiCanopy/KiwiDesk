@@ -250,6 +250,10 @@ struct RefusalWordingTests {
                 .cannotMoveHereFullScreen,
                 "A full-screen window can't be moved here"
             ),
+            (
+                .cannotMoveHereOtherDesktop,
+                "A window on another Desktop can't be moved here"
+            ),
             (.cannotSwapPocketed, "A pocketed window can't be swapped"),
             (.cannotSwapUnfiled, "A window in no Space can't be swapped"),
             (.cannotSwapHiddenApp, "A hidden app's window can't be swapped"),

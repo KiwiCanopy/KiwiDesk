@@ -112,15 +112,10 @@ extension JumpPanelController {
         switch action {
         case .moveWindowHere(let id):
             return core.moveHereRefusal(.window(id), on: hub)
-                .map(JumpRowText.refusal) ?? desktopRefusal(id)
+                .map(Self.words)
         case .swapWindowHere(let id):
-            let block = core.swapRefusal(.window(id), on: hub)
-            // Full screen first, as a move names it; then the Desktop,
-            // which no change to yours lifts.
-            let fullScreen =
-                block == .fullScreen || block == .yoursFullScreen
-            return (fullScreen ? nil : desktopRefusal(id))
-                ?? block.map(JumpRowText.refusal)
+            return core.swapRefusal(.window(id), on: hub)
+                .map(Self.words)
         case .moveYours(let target, let follow):
             return overview.yours.flatMap {
                 core.overviewMoveRefusal(
@@ -156,10 +151,20 @@ extension JumpPanelController {
         return Failure(id: first, reason: reason)
     }
 
-    /// Neither pick brings a window off its own Desktop (#4233).
-    private func desktopRefusal(_ id: WindowID) -> String? {
-        core.isOnAnotherDesktop(id)
-            ? DesktopsText.moveRefusal(.onAnotherDesktop) : nil
+    /// The footer says why in a sentence where a row has room for the
+    /// Desktop's name alone (#4233).
+    private static func words(_ block: JumpMoveBlock) -> String {
+        guard case .otherDesktop = block else {
+            return JumpRowText.refusal(block)
+        }
+        return DesktopsText.moveRefusal(.onAnotherDesktop)
+    }
+
+    private static func words(_ block: JumpSwapBlock) -> String {
+        guard case .otherDesktop = block else {
+            return JumpRowText.refusal(block)
+        }
+        return DesktopsText.moveRefusal(.onAnotherDesktop)
     }
 
     /// The app a pick leaves in front, where it names a window.

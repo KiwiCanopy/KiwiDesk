@@ -17,6 +17,7 @@ func pinDesktopReads(_ core: KiwiCore) {
     core.desktopMemory.readWindowSpace = { _ in .unavailable }
     core.desktopMemory.readWindowOwners = { [:] }
     core.desktopMemory.readOffShown = { _ in false }
+    core.desktopMemory.readWasShown = { _, _ in nil }
     core.desktopMemory.liveSpaceIsUser = { _ in true }
     // A raise sequence's AX raises and stacking read (#3826): every
     // element reads own, so nothing is drained off the main actor.

@@ -24,20 +24,10 @@ final class PendingSpaceAssignment {
     static let drainWindow: TimeInterval =
         FollowFocusIntent.drainWindow
 
-    /// A KiwiHub swap's half of the record (#2884): the departing
-    /// window takes `slot`, the away window's whole departure
-    /// record from `space`, and hands its own record to `partner`,
-    /// which returns into its slot.
-    struct Trade: Equatable {
-        let slot: StateCoordinator.DepartedSlot?
-        let partner: WindowID
-    }
-
     private struct Entry {
         let space: SpaceID
         let crossingFrom: CGRect?
         let at: Date
-        var trade: Trade?
     }
 
     private var pending: [WindowID: Entry] = [:]
@@ -47,38 +37,17 @@ final class PendingSpaceAssignment {
     /// Names the Space `id` joins when it departs. `crossingFrom` is
     /// the frame to carry onto that Space's screen, where the Space
     /// lies off the window's screen on shared Desktops (#3048).
-    /// Returns the trade a name recorded before carried, which the
-    /// caller retires (#2884).
-    @discardableResult
     func record(
         _ id: WindowID,
         space: SpaceID,
         crossingFrom: CGRect? = nil,
         at now: Date = Date()
-    ) -> Trade? {
-        let displaced = pending[id]?.trade
+    ) {
         pending[id] = Entry(
             space: space,
             crossingFrom: crossingFrom,
             at: now
         )
-        return displaced
-    }
-
-    /// Attaches a KiwiHub swap's trade to `id`'s recorded name
-    /// (#2884), paid whole at its departure. False where no name is
-    /// recorded — a Desktop already shown files at once and departs
-    /// nothing.
-    @discardableResult
-    func carry(_ trade: Trade, to id: WindowID) -> Bool {
-        guard pending[id] != nil else { return false }
-        pending[id]?.trade = trade
-        return true
-    }
-
-    /// The trade carried for `id`, read ahead of the claim.
-    func trade(of id: WindowID) -> Trade? {
-        pending[id]?.trade
     }
 
     /// The frame recorded to carry across, read ahead of the claim.

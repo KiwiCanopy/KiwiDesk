@@ -1081,8 +1081,7 @@ It also takes `open_space`, `leave_space`, `pick_up` and
 `follow`, the Desktop overview's own keys.
 
 `gather` (Launch) takes an app bundle id and moves every window of
-that app into the Space you are on, from other macOS Desktops too
-where the Desktop bridge is present; it never launches the app, and
+that app into the Space you are on; it never launches the app, and
 an app with nothing to move answers with an error. See
 [gather](lua-reference.md#gather).
 
@@ -1091,6 +1090,11 @@ of window title, and moves that app's most recently focused window
 not yet here into the Space you are on and focuses it — a
 minimized one only once no open one is left; an app with no window
 is opened. See [move_here](lua-reference.md#move_here).
+
+:::unreleased
+Both leave a window on a macOS Desktop no screen shows where it is,
+and answer with an error when no other window is left to move.
+:::
 
 `run_shortcut` (Launch) takes the name of one of your Apple
 Shortcuts and runs it, as `shortcuts run` does, without waiting

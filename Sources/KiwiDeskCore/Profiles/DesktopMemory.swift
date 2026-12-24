@@ -178,10 +178,6 @@ final class DesktopMemory {
     /// ask again.
     var shortcutTopUpDeclined = 0
 
-    /// The apps a `gather` moved windows of from other Desktops,
-    /// drained by its one reap (#1510).
-    var gatherReapPIDs: Set<pid_t> = []
-
     /// Away windows WindowServer reported destroyed, awaiting the
     /// compositor's per-window check (#2660).
     var awayDestroyed: Set<WindowID> = []
@@ -235,6 +231,16 @@ final class DesktopMemory {
     lazy var readOffShown: @MainActor ([WindowID]) -> Bool = {
         [unowned self] in
         NativeSpaces.anyOffShownDesktop($0, reading: topology)
+    }
+
+    /// Whether a window is on a Desktop some screen showed in an
+    /// EARLIER reading, any of its Desktops counting: a hidden app's
+    /// Move here, whose unhide may switch Desktops (#4233). Pinned to
+    /// nil by `makeTestCore`.
+    var readWasShown: @MainActor (WindowID, [NativeSpace]) -> Bool? = {
+        window,
+        spaces in
+        NativeSpaces.isOnShownDesktop(window, in: { spaces })
     }
 
     /// Whether a screen no Desktop reading filed shows a user

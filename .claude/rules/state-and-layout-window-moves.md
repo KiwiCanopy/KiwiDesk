@@ -15,7 +15,7 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopSwitch.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+SpaceMemory.swift"
-  - "Sources/KiwiDeskCore/State/StateCoordinator+TradedRecord.swift"
+  - "Sources/KiwiDeskCore/State/StateCoordinator+DepartureRedirect.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+GoneReason.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+CloseReturn.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+DesktopOverviewMoves.swift"
@@ -53,8 +53,7 @@ family's shared rules and its index.
   claims it and re-files the departure the fold just recorded
   (`StateCoordinator.redirectDeparture`, which also drops the
   #1207 slot rank, meaningful only in the Space it was taken
-  in, unless a KiwiHub swap trades the two windows' records,
-  #2884), and the arrival's remembered-space rule pays it; a
+  in), and the arrival's remembered-space rule pays it; a
   Desktop its screen ALREADY shows files NOW through
   `addFocusedToSpace`, on the same `isCurrent` gate the #1010
   re-home splits on, and the explicit name outranks that
@@ -75,9 +74,7 @@ family's shared rules and its index.
   (#3048). A tracked window writes at its departure, its frame carried
   on `PendingSpaceAssignment`; an away window writes ahead of its move,
   which waits on the write, so a second Desktop move of it refuses
-  until the first lands and its command answers from the parse; a
-  Move here's hop inside that wait is the residue the landing's
-  re-checks do not see. A new crossing
+  until the first lands and its command answers from the parse. A new crossing
   route writes through `writeCrossingFrame` and `FrameApplier.writeAway`
   rather than a write of its own, which is review's, and a read-back
   asks `readWindowBounds`, never `screenHolding`, whose fallback passes

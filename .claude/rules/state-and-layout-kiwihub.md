@@ -7,8 +7,10 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+MoveHere.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Gather.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+KiwiHub.swift"
-  - "Sources/KiwiDeskCore/State/StateCoordinator+TradedRecord.swift"
+  - "Sources/KiwiDeskCore/State/StateCoordinator+DepartureRedirect.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+FocusRecency.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+WindowAway.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+PocketAway.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+LayoutPicker.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+LaunchFollow.swift"
 ---
@@ -20,12 +22,12 @@ family's shared rules and its index.
 
 - **The window switcher's Move here owes a plain ARRIVAL focus, never a
   follow (#1875).** `JumpState` records it only where a move was
-  DISPATCHED for that window — a hop the bridge accepted, an
-  un-minimize — so the arrival is certain; the `.windowCreated`
+  DISPATCHED for that window — a Desktop move followed onto a shown
+  Desktop, an un-minimize — so the arrival is certain; the `.windowCreated`
   arm pays it with a bare focus while the Space it was owed for
   is still active. **Its two debts are paid apart (#2883)**: the
   filing — a Move here that landed elsewhere filed there through
-  `fileMembership` (a hidden Space parks it), a hopped float
+  `fileMembership` (a hidden Space parks it), a followed move's float
   placed through `reanchorFloat`, both only while that Space
   exists and the sticky gate passes — is the move the user asked
   for and is paid at the arrival whatever was pressed, focused
@@ -33,19 +35,7 @@ family's shared rules and its index.
   come; only the focus stands down off that Space or after a
   press or a commanded focus since. Past
   `FollowFocusIntent.drainWindow` neither is paid
-  (`JumpFocusTests`, `JumpMoveHereCrossScreenTests` ▸
-  `pressStillFiles`). KiwiHub's swap with a window on a hidden
-  Desktop (#2884) pays both of its halves through these same
-  doors, never a payer beside them. The hop goes first, so no
-  refusal leaves yours on another Desktop. The two windows trade
-  their departure records whole, rank and break provenance as one
-  value: the away window's record is taken unpromoted
-  (`takeDepartureRecord`) and rides your pending name
-  (`carry(_:to:)`), and `redirectDeparture` hands your own record
-  to the hop while it is still away, so its arrival fold returns
-  it into your slot; an arrival ahead of your departure is seated
-  through `Space.seat` on that debt (`JumpState.SwapSlot`)
-  (`JumpSwapAwayTests`, `PendingSpaceSeamTests`). Its swap with a
+  (`JumpFocusTests`). KiwiHub's swap with a
   minimized window rides Move here's un-minimize the same way and
   writes nothing to yours before the arrival; at the arrival, after
   the focus payment and off the handler (`JumpState.afterArrival`),
@@ -59,8 +49,7 @@ family's shared rules and its index.
   pays as a Space switch and, while it stands, holds the #1207
   return and the #1564 sticky return down — the follow's
   register therefore names no Jump site
-  (`JumpActionsTests` ▸ `moveHereAwayPaysAtArrival`;
-  `JumpFocusTests` holds each stand-down arm). **KiwiHub's "here"
+  (`JumpFocusTests` holds the payment and each stand-down arm). **KiwiHub's "here"
   is the Space the area under the pointer shows, read through the
   one `moveHereSpace(in:)` over the `PlacementID` `jumpArea()`
   answers** (#3572) by its list's rows, its Move here and its
@@ -73,16 +62,12 @@ family's shared rules and its index.
   `enterMoveHereSpace` only once its move is dispatched, so a
   refusal switches nothing and the arrival pays in the active
   Space (#2791, `JumpMoveHereScreenTests`); the `move_here` verb
-  has no panel and keeps the focused Space. Move here's hop
-  (`hopAwayWindows`' `only:`) may take a window from any screen's
-  Desktop while `gather`'s keeps its own screen's, and the hop owes
-  its focus with `relocates`, since a landing on another screen —
-  or under one shared Desktop set — is not certain (#2770,
-  `JumpMoveHereCrossScreenTests`). A hop that lands where it was
-  filed owes no filing, so its payment places a float through
+  has no panel and keeps the focused Space. A move followed onto a
+  shown Desktop owes no filing where it lands in its Space, so its
+  payment places a float through
   `reanchorFloat` itself — a ruled exception beside the #492
   drop-commit, since macOS moved the window with no write of ours
-  and an app may report its pre-move frame — and only for a hop,
+  and an app may report its pre-move frame — and only for such a move,
   never a plain Jump's un-minimize (`JumpMoveHereTargetWiringTests`).
   A Move here on a
   HIDDEN app owes its second debt, `JumpState.owedApp`, to the
@@ -93,6 +78,23 @@ family's shared rules and its index.
   otherwise switch away to it; the handler, not the payer, decides
   whether that report retiles (`JumpHiddenAppTests` ▸
   `reportWiring`, `onePass`).
+- **A door that brings a window here asks `windowIsAway` first, and
+  leaves an away one where it is (owner, #4233).** `gather`,
+  `move_here`, Move here and Swap here cross no macOS Desktop: only a
+  verb that names a Desktop does. `windowIsAway` takes the compositor's
+  answer over the ledger's, so a slow app's window still tracked after
+  the switch, or minimized on another Desktop, is refused too; never
+  read `awayWindows` alone for it. Refuse through
+  `awayMoveBlock`, ahead of the pocket, sticky and un-minimize arms,
+  each of which would open the window on its own Desktop, and cue
+  `cannotMoveHereOtherDesktop` on the focused window. A KiwiHub list
+  row asks no compositor read per tracked window; the press does.
+  `move_here` never falls through to `launch` while the app has a
+  window elsewhere, since that reach switches Desktop. A hidden app's
+  window is judged at its report against the Spaces shown at the press
+  (`JumpState.OwedApp.shown`), never the ones shown then, since the
+  unhide may have switched (`WindowStaysOnDesktopTests`,
+  `JumpHiddenAppTests` ▸ `otherDesktopStandsDown`).
 - **An app's recency is stamped only by `noteAppActivation`, on
   the shared `focusTick`, and ended only by the app's exit through
   `forgetRecency` (#3135).** KiwiHub's app strip reads it through

@@ -115,7 +115,7 @@ struct JumpSwapMinimizedTests {
         #expect(calls.lines.contains("restore 7"))
         #expect(calls.lines.contains("activate \(pid)"))
         #expect(
-            core.jump.owed?.slot == .minimizes(holder: WindowID(2))
+            core.jump.owed?.minimizes == WindowID(2)
         )
         // Nothing of yours is touched before the arrival.
         #expect(calls.minimizes.isEmpty)
@@ -291,6 +291,15 @@ struct JumpSwapMinimizedTests {
         #expect(!calls.lines.contains("restore 7"))
     }
 
+    @Test("a window minimized as a hand float refuses it")
+    func keptFloatIsRefused() {
+        let core = makeCore(Calls())
+        track(core, 8, in: "2")
+        core.state.setFloating(WindowID(8), true)
+        minimize(core, 8)
+        #expect(core.swapRefusal(.window(WindowID(8))) == .floating)
+    }
+
     @Test("a full-screen window of yours refuses first")
     func fullScreenPartnerIsRefused() {
         let calls = Calls()
@@ -328,7 +337,7 @@ struct JumpSwapMinimizedTests {
         core.swapHere(.window(WindowID(7)))
         core.jump.rekey(old: WindowID(2), new: WindowID(12))
         #expect(
-            core.jump.owed?.slot == .minimizes(holder: WindowID(12))
+            core.jump.owed?.minimizes == WindowID(12)
         )
         #expect(core.jump.owed?.window == WindowID(7))
     }
