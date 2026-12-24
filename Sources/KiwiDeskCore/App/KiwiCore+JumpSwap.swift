@@ -31,6 +31,10 @@ extension KiwiCore {
                 return
             }
             let here = moveHereSpace(in: area)
+            guard jumpSwapPartner(in: here) != nil else {
+                cueWindowAction(.nothingHereToSwap, on: id)
+                return
+            }
             // `swap_here`'s implied window is the active Space's
             // focus (#292), so another screen's is named instead,
             // and the switch to it follows the trade.
@@ -57,9 +61,14 @@ extension KiwiCore {
     }
 
     /// The window a Swap here from `here`'s screen trades with: its
-    /// Space's focus, else the global one.
+    /// Space's focus, else the global one. Nil too where that one is
+    /// on a hidden Desktop, which a slow app's is for a beat after a
+    /// Desktop switch (#4262).
     func jumpSwapPartner(in here: SpaceID?) -> WindowID? {
-        jumpHereFocus(in: here) ?? focusedWindowID
+        guard let yours = jumpHereFocus(in: here) ?? focusedWindowID,
+            awayMoveBlock(yours) == nil
+        else { return nil }
+        return yours
     }
 
     /// A row no verb can see — a hidden app, a window on a hidden
