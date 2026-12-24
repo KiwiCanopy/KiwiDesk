@@ -18619,7 +18619,8 @@ stands and when it goes are two orders.
 *Amended (#4267): a hint whose key a shortcut of the current layer
 answers stays unlit.* The shortcut runs ahead of the panel (#3761),
 so with the keys of ⌃⌥O still held ⌘→ goes to the next Space and
-its Lineups hint must not promise a step.
+its Lineups hint must not promise a step. A hint naming several
+keys lights only where each of them acts.
 
 :::
 

@@ -105,7 +105,7 @@ extension JumpFooter {
     /// The lit Windows opener: its entry where the held keys press
     /// its chord, with or without a selection (#3667).
     var windowsOpenerLit: Set<Int> {
-        guard openerLit(now) else { return [] }
+        guard openerActs else { return [] }
         let slots = windowsSlots(held: modifiers)
         return Set(slots.indices.filter { slots[$0].role == .opener })
     }
@@ -114,8 +114,10 @@ extension JumpFooter {
     /// would refuse it (#2885) or a shortcut takes its key (#4267).
     var windowsLeading: Int? {
         let pick = windowsPick(modifiers)
-        let key = pick == .digits ? Self.digitKey : JumpKey.returnKey
-        guard !isTaken(key) else { return nil }
+        // Letting go picks without a key (#3964).
+        let letsGo = pick == .jump && release != nil
+        let keys = pick == .digits ? Self.digitKeys() : [JumpKey.returnKey]
+        guard letsGo || !isTaken(keys) else { return nil }
         switch pick {
         case .moveHere:
             return selectionMoves ? WindowsHint.moveHere.rawValue : nil

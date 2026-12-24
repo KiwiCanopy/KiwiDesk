@@ -109,7 +109,8 @@ extension KeybindingManager {
 
     /// The chords the current layer answers on both sides, as rows or
     /// leaders, their sides forgotten: a sided one does so only while
-    /// sides are off; on, it wins its side alone.
+    /// sides are off; on, it wins its side alone. As declared, whether
+    /// or not macOS granted them.
     public var layerChords: Set<KeyCombo> {
         let combos =
             Array(bindings(for: currentLayer).keys)

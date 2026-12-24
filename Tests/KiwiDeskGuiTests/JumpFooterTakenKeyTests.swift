@@ -44,6 +44,11 @@ struct JumpFooterTakenKeyTests {
             (try chords("ctrl+opt+cmd+right"), [4, 5]),
             (try chords("ctrl+opt+cmd+down"), [3, 5]),
             (try chords("ctrl+opt+cmd+1"), [3, 4]),
+            // A hint naming several keys needs every one of them.
+            (try chords("ctrl+opt+cmd+left"), [4, 5]),
+            (try chords("ctrl+opt+cmd+3"), [3, 4]),
+            // Three lineups: the hint names no 4.
+            (try chords("ctrl+opt+cmd+4"), [3, 4, 5]),
             // Another chord on the same key takes nothing.
             (try chords("cmd+right", "ctrl+opt+right"), [3, 4, 5]),
         ]
@@ -108,15 +113,54 @@ struct JumpFooterTakenKeyTests {
         }
     }
 
-    @Test("the opener's own binding keeps its hint lit")
-    func openerStaysLit() throws {
-        func tab(_ taken: Set<KeyCombo>) -> Bool? {
-            var line = footer(.windows, .command, stale: [], taken: taken)
-            line.acts = JumpFooterActs()
-            line.lastAppCombo = KeyCombo.parse("cmd+tab")
-            return line.commandLine?.last?.lit
+    @Test("the opener stays lit on its own binding, its back form asks")
+    func opener() throws {
+        func lit(_ fresh: NSEvent.ModifierFlags, _ taken: Set<KeyCombo>)
+            -> Bool
+        {
+            var line = footer(.windows, fresh, stale: .option, taken: taken)
+            line.lastAppCombo = KeyCombo.parse("opt+tab")
+            return !line.windowsOpenerLit.isEmpty
         }
-        #expect(tab(try chords("cmd+tab")) == true)
+        #expect(lit([], try chords("opt+tab")))
+        #expect(lit(.shift, try chords("opt+tab")))
+        #expect(!lit(.shift, try chords("opt+shift+tab")))
+        // The ⌘ line's ⇥.
+        var line = footer(
+            .windows,
+            .command,
+            stale: [],
+            taken: try chords("cmd+tab")
+        )
+        line.acts = JumpFooterActs()
+        line.lastAppCombo = KeyCombo.parse("cmd+tab")
+        #expect(line.commandLine?.last?.lit == true)
+    }
+
+    @Test("the let-go hint stays lit: letting go presses no key")
+    func letGo() throws {
+        let enter = try chords("opt+return")
+        var line = footer(.windows, [], stale: .option, taken: enter)
+        #expect(!line.lit.contains(WindowsHint.jump.rawValue))
+        line.release = JumpRelease(KeyCombo.parse("opt+tab"))
+        #expect(line.release != nil)
+        #expect(line.lit.contains(WindowsHint.jump.rawValue))
+    }
+
+    @Test("⌘Q, ⌘H and ⌘W ask it by the key the layout puts them on")
+    func acts() throws {
+        func lit(_ taken: Set<KeyCombo>, key: UInt32?) -> [JumpAct] {
+            var line = footer(.windows, .command, stale: [], taken: taken)
+            line.acts = JumpFooterActs(live: Set(JumpAct.allCases))
+            line.letterKey = { $0 == "h" ? key : nil }
+            return (line.commandLine ?? []).filter(\.lit).compactMap(\.act)
+        }
+        let bound = try chords("cmd+h")
+        let code = try #require(bound.first?.keyCode)
+        #expect(lit([], key: code) == JumpAct.allCases)
+        #expect(lit(bound, key: code) == [.quit, .close])
+        #expect(lit(bound, key: code + 1) == JumpAct.allCases)
+        #expect(lit(try chords("ctrl+cmd+h"), key: code) == JumpAct.allCases)
     }
 
     @Test("a Hyper row answers the bare key only while Hyper is held")
@@ -142,13 +186,13 @@ struct JumpFooterTakenKeyTests {
             )
             .split(whereSeparator: \.isWhitespace).joined()
         }
-        let needle = "model.layerChords=core.keys.layerChords"
-        for file in [
-            "JumpPanelController.swift",
-            "JumpPanelController+Shortcuts.swift",
-        ] {
-            #expect(try read(file).contains(needle), "\(file)")
-        }
+        let reads = "readLayer(into:model)"
+        #expect(try read("JumpPanelController.swift").contains(reads))
+        let shortcuts = try read("JumpPanelController+Shortcuts.swift")
+        #expect(shortcuts.contains(reads))
+        #expect(
+            shortcuts.contains("model.layerChords=core.keys.layerChords")
+        )
         #expect(
             try read("JumpPanelView+Footer.swift")
                 .contains("layerChords:model.layerChords")

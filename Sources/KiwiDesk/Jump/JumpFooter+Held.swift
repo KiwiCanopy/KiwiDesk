@@ -19,8 +19,31 @@ extension JumpFooter {
         return read(key, now)
     }
 
-    /// The digit a ⌘1–9 hint is read by.
-    static let digitKey = UInt16(JumpKey.digitRows[0])
+    /// The keys a "⌘1–`count`" hint names.
+    static func digitKeys(_ count: Int = 9) -> [UInt16] {
+        JumpKey.digitRows.prefix(max(count, 1)).map { UInt16($0) }
+    }
+
+    /// Whether a shortcut takes any of `keys`: a hint that names
+    /// several lights only where each of them acts.
+    func isTaken(_ keys: [UInt16]) -> Bool { keys.contains(where: isTaken) }
+
+    /// Whether a shortcut takes ⌘ with the letter of `act`, which the
+    /// layout places (#3951).
+    func isTaken(_ act: JumpAct) -> Bool {
+        let bound = layerChords.filter { $0.modifiers == .command }
+        guard !bound.isEmpty, let key = letterKey(act.letter)
+        else { return false }
+        return bound.contains { $0.keyCode == key }
+    }
+
+    /// Whether the opener or its back form lights; the layer takes
+    /// only the back key, the opener being a shortcut itself.
+    var openerActs: Bool {
+        guard openerLit(now) else { return false }
+        guard let back = pressedBack(now) else { return true }
+        return !isTaken(UInt16(back.keyCode))
+    }
 
     /// Whether a shortcut of the current layer answers `key` under
     /// the keys held now: it runs ahead of the panel (#3761), so the

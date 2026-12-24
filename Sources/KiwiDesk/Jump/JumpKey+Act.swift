@@ -1,6 +1,17 @@
 import AppKit
 import KiwiDeskCore
 
+extension JumpAct {
+    /// The letter ⌘ joins.
+    var letter: String {
+        switch self {
+        case .quit: "q"
+        case .hide: "h"
+        case .close: "w"
+        }
+    }
+}
+
 /// ⌘Q, ⌘H and ⌘W on Windows and Desktops (#3951).
 extension JumpKey {
     /// What ⌘ with `letter` does to the selection, nil for any other
@@ -18,11 +29,8 @@ extension JumpKey {
         guard held == .command, !naming,
             scope == .windows || scope == .desktops
         else { return nil }
-        switch letter {
-        case "q": return .act(.quit)
-        case "h": return .act(.hide)
-        case "w": return .act(.close)
-        default: return nil
+        return JumpAct.allCases.first { $0.letter == letter }.map {
+            .act($0)
         }
     }
 

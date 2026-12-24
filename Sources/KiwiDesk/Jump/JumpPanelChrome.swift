@@ -48,6 +48,8 @@ struct JumpFooter: View {
     var lastAppCombo: KeyCombo?
     /// The current layer's chords, which win over a hint (#4267).
     var layerChords: Set<KeyCombo> = []
+    /// The key code that types a letter on the active layout.
+    var letterKey: (String) -> UInt32? = LayoutKeyGlyph.keyCode(typing:)
     /// The keys whose letting go picks, which the first hint then
     /// names in ↩'s place (#3964).
     var release: JumpRelease?
@@ -198,14 +200,14 @@ extension JumpFooter {
     /// The View side's pick: ↩ Apply, else its ⌘ digits.
     private var viewPick: Int? {
         let held = modifiers
-        let one = Self.digitKey
+        let one = UInt16(JumpKey.digitRows[0])
         if case .quick(_, let moveHere) = JumpKey.of(
             keyCode: one,
             modifiers: held,
             scope: scope,
             naming: naming
         ) {
-            return moveHere || isTaken(one) ? nil : 1
+            return moveHere || isTaken(Self.digitKeys(quickCount)) ? nil : 1
         }
         // View: ↩ Apply.
         switch JumpKey.of(
