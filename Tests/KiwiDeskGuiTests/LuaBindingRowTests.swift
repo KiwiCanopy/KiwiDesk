@@ -91,7 +91,7 @@ struct LuaBindingRowTests {
         #expect(
             picker.contains(
                 "IconPicker(icon:$symbol,preview:.chip,"
-                    + "symbolsOnly:true,placeholder:placeholder)"
+                    + "symbolsOnly:true,placeholder:placeholder,compact:true)"
             )
         )
         #expect(
@@ -164,9 +164,13 @@ struct LuaBindingRowTests {
     @Test("the symbol picker offers symbols alone")
     func symbolsOnly() throws {
         let picker = try Self.source("Icons/IconPicker.swift")
-        #expect(picker.contains("ifsearch.trimmed.isEmpty&&symbolsOnly{"))
+        #expect(picker.contains("ifsearch.trimmed.isEmpty,!symbolsOnly{"))
         #expect(picker.contains("if!symbolsOnly{gridSection("))
-        #expect(picker.contains("ifquery.count==1,!symbolsOnly{"))
+        #expect(
+            picker.contains("ifSelf.takesText(query,symbolsOnly:symbolsOnly){")
+        )
+        #expect(!IconPicker.takesText("A", symbolsOnly: true))
+        #expect(IconPicker.takesText("A", symbolsOnly: false))
         #expect(
             picker.contains(".filter{!symbolsOnly||isSymbolName($0)}")
         )

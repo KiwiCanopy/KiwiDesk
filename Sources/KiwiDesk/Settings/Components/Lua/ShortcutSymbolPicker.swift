@@ -19,7 +19,8 @@ struct ShortcutSymbolPicker: View {
             icon: $symbol,
             preview: .chip,
             symbolsOnly: true,
-            placeholder: placeholder
+            placeholder: placeholder,
+            compact: true
         )
         .accessibilityLabel(
             L("shortcuts.lua.symbol_ax", "Symbol for %1$@", name)

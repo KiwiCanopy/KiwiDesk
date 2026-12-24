@@ -31,11 +31,12 @@ extension IconPicker {
 
     enum IconPreview {
         case menuBar
+        /// None: the row the icon sits in is beside the popover.
         case chip
     }
 
-    /// The selection at its destination size — for the menu
-    /// bar, a light and a dark swatch side by side.
+    /// For the menu bar, the selection at its destination size, a
+    /// light and a dark swatch side by side.
     @ViewBuilder var previewHeader: some View {
         switch preview {
         case .menuBar:
@@ -53,19 +54,7 @@ extension IconPicker {
                 Spacer()
             }
         case .chip:
-            HStack(spacing: 8) {
-                IconGlyphLabel(icon: icon)
-                    .font(.caption)
-                Text(
-                    L(
-                        "icon_picker.preview.row",
-                        "Row preview"
-                    )
-                )
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                Spacer()
-            }
+            EmptyView()
         }
     }
 
