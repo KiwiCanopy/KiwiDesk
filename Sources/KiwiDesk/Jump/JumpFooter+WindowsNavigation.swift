@@ -57,7 +57,7 @@ extension JumpFooter {
         guard
             let back = JumpKey.back(
                 of: lastAppCombo,
-                hyperHeld: hyperHeld
+                hyperHeld: layer.hyperHeld
             ),
             let code = UInt16(exactly: back.keyCode),
             JumpKey.isBack(
@@ -80,7 +80,7 @@ extension JumpFooter {
             keyCode: code,
             modifiers: held,
             opener: opener,
-            hyperHeld: hyperHeld
+            hyperHeld: layer.hyperHeld
         )
     }
 

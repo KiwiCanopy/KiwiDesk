@@ -31,7 +31,7 @@ extension JumpFooter {
     /// Whether a shortcut takes ⌘ with the letter of `act`, which the
     /// layout places (#3951).
     func isTaken(_ act: JumpAct) -> Bool {
-        guard !layerChords.isEmpty, let code = letterKey(act.letter),
+        guard !layer.chords.isEmpty, let code = letterKey(act.letter),
             let key = UInt16(exactly: code)
         else { return false }
         return isTaken(key)
@@ -48,8 +48,7 @@ extension JumpFooter {
     /// Whether a shortcut of the current layer answers `key` under
     /// the keys held now, so its hint stays unlit (#4267).
     func isTaken(_ key: UInt16) -> Bool {
-        JumpLayerKeys(chords: layerChords, hyperHeld: hyperHeld)
-            .take(key, under: now)
+        layer.take(key, under: now)
     }
 
     /// Whether the side switch lights: Tab steps a side.

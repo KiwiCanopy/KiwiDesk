@@ -18643,9 +18643,9 @@ its Lineups hint must not promise a step. A hint naming several
 keys lights only where each of them acts.
 
 *Amended (#4269): a ⌘ number a shortcut takes is hidden, each on its
-own.* A number on a lineup, a row or a View item says what ⌘ does
-there now, so without a press there is no number. The others keep
-theirs, and nothing is renumbered.
+own.* A number on a lineup, a row or a View item promises that ⌘ and
+the digit pick it, and there the shortcut runs instead. The others
+keep theirs, and nothing is renumbered.
 
 :::
 

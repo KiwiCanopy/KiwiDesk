@@ -92,6 +92,14 @@ struct JumpPanelInputTrackingTests {
         #expect(!Self.invalidated(model) { _ = panel.body })
     }
 
+    /// Handed on by the Desktops and View bodies, which no case here
+    /// evaluates (#4269).
+    @Test("the layer's keys track no input")
+    func layerKeysTrackNone() {
+        let model = Self.model()
+        #expect(!Self.invalidated(model) { _ = model.layerKeys })
+    }
+
     @Test("the scope switch, which draws ⌘'s chords, does track it")
     func controlTracksCommand() {
         let model = Self.model()

@@ -7,7 +7,7 @@ import Testing
 /// A ⌘ number whose digit a shortcut of the current layer answers
 /// under the keys held now stays hidden, each number on its own
 /// (#4269): that shortcut runs ahead of the panel (#3761).
-@Suite("KiwiHub hides a ⌘ number a shortcut takes (#4269)")
+@Suite("KiwiHub hides a ⌘ number a shortcut takes (#4269)", .tags(.census))
 @MainActor
 struct JumpTakenNumberTests {
     private static let opener: NSEvent.ModifierFlags = [.control, .option]
@@ -117,37 +117,58 @@ struct JumpTakenNumberTests {
         #expect(try drawn(2).digit == "⇧⌘3")
         model.hold.hyperHeld = true
         #expect(try drawn(2).digit == nil)
+        // Window 3 floats: ⌥⌘ says why it cannot swap.
+        model.hold.hyperHeld = false
+        model.noteModifiers([.command, .option])
+        #expect(try drawn(2).digit == "⌥⌘3")
+        #expect(try drawn(2).refusal != nil)
+        model.layerChords = try layer("cmd+opt+3").chords
+        #expect(try drawn(2).digit == nil)
+        #expect(try drawn(2).refusal == nil)
     }
 
     private struct NotAWindow: Error {}
 
+    /// Every mount of a number, in a file added later too.
+    @Test("no number is drawn without asking the layer")
+    func everyNumberAsks() throws {
+        let root = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDesk")
+        var mounts = 0
+        var readers: [String] = []
+        for file in try SourceScan.censusSources(under: root) {
+            let name = file.lastPathComponent
+            let text = try SourceScan.strippedSource(at: file)
+                .split(whereSeparator: \.isWhitespace).joined()
+            for tail in text.components(separatedBy: "showsNumber:")
+                .dropFirst() where !tail.hasPrefix("Bool")
+            {
+                mounts += 1
+                #expect(tail.hasPrefix("showsNumber("), "\(name)")
+            }
+            if text.contains("JumpList.number(ofRow:") {
+                readers.append(name)
+                #expect(
+                    text.occurrences(of: "JumpList.number(ofRow:")
+                        == text.occurrences(
+                            of: "layerKeys.shown(JumpList.number(ofRow:"
+                        ),
+                    "\(name)"
+                )
+            }
+        }
+        #expect(mounts >= 3)
+        #expect(readers == ["JumpModel+DrawnRows.swift"])
+    }
+
     @Test("the panel hands both sides the model's reading")
     func wiring() throws {
-        func read(_ name: String) throws -> String {
-            try SourceScan.strippedSource(
-                at: SourceScan.repoRoot(from: #filePath)
-                    .appendingPathComponent("Sources/KiwiDesk/Jump")
-                    .appendingPathComponent(name)
-            )
-            .split(whereSeparator: \.isWhitespace).joined()
-        }
-        #expect(
-            try read("JumpPanelView.swift")
-                .occurrences(of: "layer:model.layerKeys") == 2
+        let panel = try SourceScan.strippedSource(
+            at: SourceScan.repoRoot(from: #filePath)
+                .appendingPathComponent("Sources/KiwiDesk/Jump")
+                .appendingPathComponent("JumpPanelView.swift")
         )
-        #expect(
-            try read("DesktopsSideView.swift").contains("layer:layer,")
-        )
-        #expect(
-            try read("LineupStripView.swift")
-                .contains("showsNumber:showsNumber(number)")
-        )
-        let view = try read("JumpViewSide.swift")
-        #expect(view.contains("showsNumber:showsNumber(.layout,index)"))
-        #expect(view.contains("showsNumber:showsNumber(line,index)"))
-        // The window rows and the Applications rows.
-        let rows = try read("JumpModel+DrawnRows.swift")
-        #expect(rows.contains("number:number(ofRow:index)"))
-        #expect(rows.contains("?number(ofRow:index).map{"))
+        .split(whereSeparator: \.isWhitespace).joined()
+        #expect(panel.occurrences(of: "layer:model.layerKeys") == 2)
     }
 }
