@@ -117,8 +117,17 @@ struct ShellMotionWiringTests {
                 "letdelay=wait+ShellMotion.stepDelay(index)"
             )
         )
-        #expect(column.contains(".delay(delay)){$0.rootLift(dropping)}"))
-        #expect(column.contains(".delay(delay)){$0.rootFade(dropping)}"))
+        // Each scope with its own curve.
+        #expect(
+            column.contains(
+                "ShellMotion.drop.delay(delay)){$0.rootLift(dropping)}"
+            )
+        )
+        #expect(
+            column.contains(
+                "ShellMotion.fade.delay(delay)){$0.rootFade(dropping)}"
+            )
+        )
         #expect(column.contains("child.arrivalStep(index)"))
     }
 
