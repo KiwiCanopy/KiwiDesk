@@ -171,7 +171,7 @@ enum ShortcutBaseWords {
         )
     }
 
-    /// `combo` as the board draws it.
+    /// `combo` as a key well draws it.
     static func chord(_ combo: String) -> String {
         guard let parsed = KeyCombo.parse(combo) else { return combo }
         return ChordGlyphs.render(parsed, layoutChar: LayoutKeyGlyph.char)

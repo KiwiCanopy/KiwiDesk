@@ -36,10 +36,6 @@ struct KeySequenceGuiReaderCensusTests {
             ),
         "Settings/Components/Keybindings/KeybindingCatalog+Lenses.swift":
             (2, "a lens's chord is a press row; rewrites take mappingActions"),
-        "Settings/Components/Keybindings/KeyboardCensus.swift":
-            (3, "the board draws chords: a leader holds its key"),
-        "Settings/Components/Keybindings/KeyboardHoverReading.swift":
-            (1, "conflicts judge a leader's chord as a row's"),
         "Settings/Components/Keybindings/SystemShortcutState.swift":
             (
                 2,

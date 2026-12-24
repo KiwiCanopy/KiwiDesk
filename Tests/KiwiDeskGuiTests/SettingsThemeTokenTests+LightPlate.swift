@@ -40,8 +40,5 @@ extension SettingsThemeTokenTests {
             0x4F_7A_2B,
             SettingsTheme.lightAccent
         ),
-        // A bound key's glyph on the accent fill, fixed whatever
-        // plate the board takes.
-        Pin("keyGlyph", 0x12_25_1A, 0x12_25_1A, SettingsTheme.keyGlyph),
     ]
 }

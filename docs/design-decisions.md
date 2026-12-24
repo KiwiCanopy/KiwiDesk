@@ -11273,7 +11273,7 @@ the page's black and keeps its line, since a full-width band of
 green read as more saturated than the neutral controls on it, and
 those controls stay neutral. A mark the accent
 paints on a picture follows the accent, since it names the same
-state as the controls beside the board.
+state as the controls beside the picture.
 
 The site takes the same black, surfaces and lines but keeps its
 hero glow, card gradient and brown pill, because a marketing page
@@ -11403,8 +11403,8 @@ an unlabelled native representation announced a percentage of
 range for a 6 pt gap, because a row's label and readout are
 SIBLINGS and a sibling `Text` names nothing, and it held no
 keyboard focus either. A picture read per mark is the same
-failure at a larger size: the keyboard board was a bare glyph
-per key, every state living in a fill or a ring.
+failure at a larger size: the keyboard map (gone since #4152) was
+a bare glyph per key, every state living in a fill or a ring.
 
 The rule that comes out is one sentence: **a control that is
 named is valued in the same change, and a picture speaks as one
@@ -11416,11 +11416,9 @@ scans every `Picker`/`Menu` chain that carries a label for the
 value beside it, with an exact census of who is labelled so the
 scan cannot go quiet. The label a row draws beside a
 self-naming control is hidden, or the words arrive twice. And a
-picture — a schematic, the keyboard board — is ONE element whose
-label is its meaning, read from the same predicates the drawing
-reads (`KeyboardBoardSpoken` reads `KeyboardCensus.state` and
-`overwrittenReserved`, exactly as the caps do), never one
-element per mark: a stop per key is the picture's pixels
+picture — a schematic, for one — is ONE element whose label is
+its meaning, read from the same predicates the drawing reads,
+never one element per mark: a stop per mark is the picture's pixels
 transcribed, not its sense.
 
 Two rulings ride along. **The save pill announces once, as it
@@ -16660,8 +16658,7 @@ it. Posted presses never fire Carbon, so a Carbon row was measured
 by hand; that reading is the #3504 amendment below. An open sequence
 now passes ⌃Space and closes, as it does ⌃⌥Space. No seed binds
 ⌃Space, so an existing install gains no conflict shout; a user's own
-row on the chord gains its caption, and the keyboard board marks
-Space as macOS's under a ⌃ layer (`InputSourcePreviousTextTests`,
+row on the chord gains its caption (`InputSourcePreviousTextTests`,
 `InputSourcePreviousInstallTests`, `PressPathConflictTests`,
 `ConflictSeverityTests`).
 
@@ -16944,6 +16941,9 @@ to canonicalise a captured keypad press back to its digit. The
 cost is accepted — ten keys a power user might have wanted bound
 separately are gone for good, and "the keypad works like the
 number row" is worth more than they are.
+
+*The next paragraph and the "taken" tally below argued the
+keyboard map, which #4152 removed ▸ The keyboard map is gone.*
 
 **The keypad is deliberately NOT drawn on the Settings board
 (#1074).** `KeyboardMatrix.PhysicalType` distinguishes ANSI, ISO
@@ -27867,8 +27867,8 @@ shortcut is the harm `.claude/rules/localization.md` names by
 title, and it was not theoretical on the row that produced this
 ruling: ja and ko are verb-final, so no catalog edit could have
 made that row grammatical. `SentenceFrame` is the split,
-`SentenceFrameTests` holds it, the keyboard preview's layout line
-draws through it, and any surface that wants a sentence inherits
+`SentenceFrameTests` holds it, KiwiHub's window rows draw through
+it, and any surface that wants a sentence inherits
 both.
 
 **A rule whose effect you cannot read off the rule gets a live
@@ -28592,6 +28592,30 @@ version appears.
   and a live-rewrite of already-bound rows are deliberately out of
   scope for now; the reserved slot is additive, so their later
   arrival won't re-layout the section.
+
+:::unreleased
+**The keyboard map is gone, and recording a shortcut answers for
+it** (#4152, the pick left to `ui-designer` by the owner,
+2026-12-24). The map drew every key and which of them were taken,
+beside the Shortcuts lists. With one page column it had no place
+left, and it answered a question at the wrong moment: recording a
+shortcut already says whether the key is taken, by what, and lets
+the user take it over, while they are deciding. What is taken
+stays readable in the rows of the picked layer, in KiwiHub's
+shortcuts panel and through the page's filter, which matches a
+row's shortcut as well as its name. A floating map at readable
+size, opened from the page, was weighed and refused: a second
+window with its own modifier picker, legend and position is much
+for an occasional overview, and it would cover the page wherever
+Settings is tiled wide. The stated loss is the overview itself —
+nothing shows every free key at one glance any more. Four entries
+below argued the map's drawing and are superseded: one modifier
+at a time, one layer at a time, hovering a key, and the two
+channels. *A bound reserved combo is conflict-class* stands, told
+by the row's mark and the conflict banner instead of a ring, and
+*Measure colour with `ColorVision`* stands whole.
+:::
+
 - **The keyboard preview shows one modifier at a time** (#678
   pass 5). The board opens on **All** — every key the shown
   layer's bindings claim, lit in one colour — and a chip narrows

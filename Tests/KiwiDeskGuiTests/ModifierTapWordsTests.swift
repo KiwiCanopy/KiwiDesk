@@ -215,18 +215,4 @@ struct ModifierTapWordsTests {
         #expect(hint("ropt+ropt") == nil)
         #expect(hint("rcmd+h") != nil)
     }
-
-    @Test("the keyboard board leaves taps out")
-    func boardSkipsTaps() {
-        let layer = KeyLayer(
-            name: "default",
-            bindings: [
-                KeyBinding(combo: "cmd+cmd", lua: "print(1)"),
-                KeyBinding(combo: "cmd+h", lua: "print(2)"),
-            ]
-        )
-        #expect(
-            KeyboardCensus.combos(in: [layer]) == [KeyCombo.parse("cmd+h")]
-        )
-    }
 }

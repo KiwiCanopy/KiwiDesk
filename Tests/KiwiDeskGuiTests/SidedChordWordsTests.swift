@@ -79,61 +79,6 @@ struct SidedChordWordsTests {
         }
     }
 
-    @Test("a chip holds its own side's cap, and either-side holds both")
-    func boardHoldsTheCaps() throws {
-        let sided = KeyboardCensus.Scope.one(
-            KeyboardCensus.ModifierLayer(
-                modifiers: try #require(KeyCombo.parse("rcmd+h")).modifiers
-            )
-        )
-        #expect(
-            KeyboardCensus.holds(.rightCommand, scope: sided, hyper: nil)
-        )
-        #expect(
-            !KeyboardCensus.holds(.leftCommand, scope: sided, hyper: nil)
-        )
-        #expect(!KeyboardCensus.holds(.leftOption, scope: sided, hyper: nil))
-        #expect(KeyboardCensus.heldSides(scope: sided) == [.rightCommand])
-        let plain = KeyboardCensus.Scope.one(
-            KeyboardCensus.ModifierLayer(modifiers: .command)
-        )
-        #expect(KeyboardCensus.holds(.leftCommand, scope: plain, hyper: nil))
-        #expect(
-            !KeyboardCensus.holds(
-                .rightCommand,
-                scope: plain,
-                hyper: .rightCommand
-            )
-        )
-        #expect(KeyboardCensus.heldSides(scope: plain).isEmpty)
-        #expect(!KeyboardCensus.holds(.leftCommand, scope: .all, hyper: nil))
-    }
-
-    @Test("a sided chip meets the either-side reservation")
-    func sidedLayerSeesReservations() throws {
-        let sided = KeyboardCensus.Scope.one(
-            KeyboardCensus.ModifierLayer(
-                modifiers: try #require(KeyCombo.parse("rcmd+space"))
-                    .modifiers
-            )
-        )
-        #expect(KeyboardCensus.reservedKeys(scope: sided).contains(49))
-    }
-
-    @Test("the board speaks the caps it holds")
-    func boardSpeaksHolding() {
-        LocalizationManager.shared.select("en")
-        let sentence = KeyboardBoardSpoken.sentence(
-            buckets: .init(),
-            scopeLabel: "Right ⌘",
-            layerLabel: nil,
-            hyperName: nil,
-            holding: ["Right ⌘"],
-            conflictDetail: []
-        )
-        #expect(sentence.contains("Holding Right ⌘."))
-    }
-
     @Test("every drawn sided chord is wired to its words")
     func surfacesSpeakTheSide() throws {
         let root = SourceScan.repoRoot(from: #filePath)
@@ -172,11 +117,6 @@ struct SidedChordWordsTests {
         #expect(
             try read(keys + "KeybindingNavRow.swift").contains(
                 ".accessibilityLabel(drawn.alsoSpoken ?? also)"
-            )
-        )
-        #expect(
-            try read(keys + "KeyboardChrome.swift").contains(
-                ".accessibilityLabel(SidedChordWords.label(label))"
             )
         )
         #expect(
@@ -234,11 +174,6 @@ struct SidedChordWordsTests {
                 .contains("rendered(combo:combo).map(SidedChordWords.label)")
         )
         #expect(
-            try read(keys + "KeyboardPreviewPanel+Slot.swift").contains(
-                "read($0).lines.map(SidedChordWords.label)"
-            )
-        )
-        #expect(
             try read("Shortcuts/ShortcutsBands.swift").contains(
                 ".help(row.spokenHelp)"
             )
@@ -248,20 +183,5 @@ struct SidedChordWordsTests {
                 "spokenCombo ?? SidedChordWords.help(combo)"
             )
         )
-        #expect(
-            try read(keys + "KeyboardChrome.swift").contains(
-                ".help(SidedChordWords.help(label))"
-            )
-        )
-        let board = try read(keys + "KeyboardBoardSpoken.swift")
-        #expect(board.contains("KeyboardCensus.heldSides(scope: scope)"))
-        #expect(
-            board.contains(
-                "return SidedChordWords.label(\n"
-                    + "                KeyboardKeyLabel.chipLabel(for: layer)"
-            )
-        )
-        let caps = try read(keys + "KeyboardBoard.swift")
-        #expect(caps.contains("held: KeyboardCensus.holds("))
     }
 }

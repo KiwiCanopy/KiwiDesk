@@ -255,8 +255,7 @@ family's shared rules and its index.
   `HyperRowRecheckTests`).
 - **A chord's admissibility is `SystemShortcuts.map`'s to state,
   never prose's (#1075).** That map is the one derivation the
-  conflict ring and the Settings keyboard board already share
-  (`KeyboardCensus.reservedKeys`), so a modifier base newly
+  recorder, the row badge and the conflict banner share, so a modifier base newly
   opened to bindings adds that base's reserved chords THERE in
   the same change — `⌥⌘` did, when size took it. **Enumerate a
   base by reading `com.apple.symbolichotkeys`, not from

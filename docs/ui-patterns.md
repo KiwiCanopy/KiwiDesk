@@ -845,7 +845,8 @@ preview card, its "Show preview" button and the per-page
 "Changed in this draft" list are gone, with nothing in their
 place; the save pill's list is where the draft is read. The old
 panel previews stay unmounted until each page's lane of #4152
-adopts or deletes its own, and a page that adopts one puts it at
+adopts or deletes its own (Shortcuts' keyboard map was deleted),
+and a page that adopts one puts it at
 the head of its card, at most 96 pt tall.
 :::
 

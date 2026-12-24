@@ -63,12 +63,6 @@ struct SettingsThemeTokenTests {
         ),
         Pin("panel", 0xF4_F6_F1, 0x08_12_0C, SettingsTheme.panel),
         Pin(
-            "lightBoardEdge",
-            0x8E_9A_8E,
-            0x8E_9A_8E,
-            SettingsTheme.lightBoardEdge
-        ),
-        Pin(
             "sunken",
             0xF4_F7_F1,
             0x0F_1B_13,
@@ -121,29 +115,6 @@ struct SettingsThemeTokenTests {
             0x00_00_00,
             0x00_00_00,
             SettingsTheme.visionVeil
-        ),
-        // The keyboard board's own two tokens (#678 pass 5).
-        // Fixed in both modes for `previewPlate`'s reason — the
-        // board is a picture of a keyboard on that same dark
-        // ground. Bound keys and the conflict ring reuse
-        // `accent` and `danger`; only these two are the board's.
-        Pin(
-            "keyFree",
-            0x37_46_3B,
-            0x37_46_3B,
-            SettingsTheme.keyFree
-        ),
-        Pin(
-            "keyConflict",
-            0xB0_3A_2A,
-            0xB0_3A_2A,
-            SettingsTheme.keyConflict
-        ),
-        Pin(
-            "keyReserved",
-            0xE0_A3_4A,
-            0xE0_A3_4A,
-            SettingsTheme.keyReserved
         ),
         Pin(
             "hairline",

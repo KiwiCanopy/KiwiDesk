@@ -174,8 +174,7 @@ public struct KeyCombo: Hashable, Sendable {
 
     /// Name→code map — never read it as a key list: aliases
     /// collapse onto one code, so enumerating physical keys means
-    /// de-duplicating by VALUE. Carries no order, row or width;
-    /// geometry is the caller's (`KeyboardMatrix`).
+    /// de-duplicating by VALUE. Carries no order, row or width.
     public static let keyCodes: [String: UInt32] =
         mainBlockKeyCodes.merging(KeypadKeys.names) { main, _ in
             main
