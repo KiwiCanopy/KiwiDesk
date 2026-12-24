@@ -71,4 +71,40 @@ struct ShortcutsDrawerMemoryTests {
         model.clearShortcutsFilter()
         #expect(drawers.typed("d", isOpen: true, from: "t", to: ""))
     }
+
+    /// A drawer closed by hand must not fold over the row a search or
+    /// a Go to lands on.
+    @Test("a landing with no filter forgets a closed drawer")
+    func landingWithoutFilter() {
+        let model = makeTestModel()
+        let drawers = model.shortcutsPage.drawers
+        func arrive() -> Bool {
+            drawers.arrive("d", isOpen: false, atRest: true, text: "")
+        }
+        drawers.toggled("d", isOpen: false, text: "")
+        #expect(!arrive())
+        model.clearShortcutsFilter()
+        #expect(arrive())
+    }
+
+    /// Clearing a filter folds the drawer in code, which its view
+    /// reports back like a click.
+    @Test("a filter pins no drawer the user never touched")
+    func filterIsNoToggle() {
+        #expect(!arrive(false))
+        #expect(typed(false, from: "", to: "t"))
+        memory.toggled("d", isOpen: true, text: "t")
+        #expect(!typed(true, from: "t", to: ""))
+        memory.toggled("d", isOpen: false, text: "")
+        // What opens it at rest came true since.
+        #expect(arrive(false, atRest: true))
+    }
+
+    @Test("the same text entered again opens it again")
+    func sameTextAgain() {
+        #expect(arrive(false, text: "t"))
+        memory.toggled("d", isOpen: false, text: "t")
+        #expect(!typed(false, from: "t", to: ""))
+        #expect(arrive(false, text: "t"))
+    }
 }

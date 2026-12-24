@@ -169,21 +169,19 @@ struct ShortcutsFamilyRows {
         }
     }
 
-    /// One verb's moves, whose commands `make` builds: every Desktop,
-    /// or where this macOS moves no window the ones with a key. The
-    /// page and KiwiHub draw `KeybindingCatalog.offeredMoves` instead;
-    /// the action pickers read this (#4233).
+    /// Every Desktop's move for one verb, whose commands `make` builds.
+    /// The page and KiwiHub draw `KeybindingCatalog.offeredMoves`; the
+    /// action pickers read this and drop what this macOS cannot run
+    /// (#4233, `ShortcutGap.hidesFromPickers`).
     private func moves(
         _ make: ([Int], Set<Int>, [Int: ScreenLabel], Bool) -> [NavCommand]
     ) -> [NavCommand] {
-        let all = make(
+        make(
             desktops.desktops,
             desktops.absent,
             desktops.landings,
             desktops.canMove
         )
-        guard !desktops.canMove else { return all }
-        return all.filter { desktops.boundMoves.contains($0.lua) }
     }
 
     /// A per-Space family over the profile's Spaces, then the

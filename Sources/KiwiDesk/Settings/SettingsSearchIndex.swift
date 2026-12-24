@@ -153,19 +153,15 @@ enum SettingsSearchIndex {
         return k
     }
 
-    /// Catalog declarations whose SURFACE is bridge-gated
-    /// (#1125): the census path refuses these at `indexes`, and a
-    /// catalog control carries no gate of its own, so the refusal
-    /// is spelled here. Data rather than a condition — a third
-    /// one joins it with its reason, and its entry is what says
-    /// the row would land on a page drawing nothing.
+    /// Catalog declarations whose surface draws only while a Desktop
+    /// move has a key (#1125, #4233): a catalog control carries no
+    /// gate of its own, so the refusal is spelled here.
     ///
-    /// The moves drawer's title is the ONLY search-reachable name
-    /// its families have (the rows are `.dynamic`, #2655), so an
-    /// unfiltered entry is not a stray hit: it is the door to a
-    /// capability, offered on a Mac that has none. A control a
-    /// census row NAMES needs no entry here: `build()` claims it
-    /// for that row whether or not the row is indexed.
+    /// The moves drawer's title is the only search-reachable name its
+    /// families have (the rows are `.dynamic`, #2655), so an entry
+    /// offered with no move bound would land on nothing. A control a
+    /// census row NAMES needs no entry here: `build()` claims it for
+    /// that row whether or not the row is indexed.
     static var moveGatedControls: Set<String> {
         [SettingsCatalog.shortcuts.desktopMoves.control.id]
     }

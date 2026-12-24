@@ -14,20 +14,16 @@ enum ShortcutGap: CaseIterable {
     /// Several identical screens, which read as one area.
     case sameScreens
 
-    init?(_ reason: LineupsGates.InertReason?) {
-        switch reason {
-        case .oneArea?: self = .oneArea
-        case .sameScreens?: self = .sameScreens
-        case .luaOwned?, .noLayoutHere?, nil: return nil
-        }
-    }
+    /// No profile or Standard is live to make a temporary Space in.
+    case noProfile
 
-    /// The live engine's answer, which KiwiHub reads.
+    /// A config load is over before a row is read.
     init?(_ refusal: NewLineupRefusal?) {
         switch refusal {
         case .oneArea?: self = .oneArea
         case .sameScreens?: self = .sameScreens
-        case .configLoading?, .noArrangement?, nil: return nil
+        case .noArrangement?: self = .noProfile
+        case .configLoading?, nil: return nil
         }
     }
 
@@ -36,7 +32,7 @@ enum ShortcutGap: CaseIterable {
     var hidesFromPickers: Bool {
         switch self {
         case .away, .noMoves: return true
-        case .oneArea, .sameScreens: return false
+        case .oneArea, .sameScreens, .noProfile: return false
         }
     }
 
@@ -49,7 +45,7 @@ enum ShortcutGap: CaseIterable {
                 "Not connected right now."
             )
         case .noMoves: return DesktopsText.noDesktopBridge
-        case .oneArea, .sameScreens: return caption
+        case .oneArea, .sameScreens, .noProfile: return caption
         }
     }
 
@@ -71,6 +67,8 @@ enum ShortcutGap: CaseIterable {
             )
         case .sameScreens:
             return LineupsGateHelp.sentence(for: .sameScreens)
+        case .noProfile:
+            return L("bar.menu.new_lineup.no_profile", "Needs a profile")
         }
     }
 

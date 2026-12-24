@@ -212,9 +212,10 @@ whose list a new chord row joins).
 - **A drawer on the page takes `filteredDrawer` for its arrival**,
   never an `onAppear` of its own, which would leave a match folded
   away (`ShortcutsDrawerMemoryTests`).
-- **A landing on a named row clears the filter first**, through
-  `SettingsModel.clearShortcutsFilter()` (`ShortcutsFilterTests` ▸
-  `landingClears`).
+- **A landing on a named row clears the filter and the drawers'
+  memory first**, through `SettingsModel.clearShortcutsFilter()`
+  (`ShortcutsFilterTests` ▸ `landingClears`,
+  `ShortcutsDrawerMemoryTests` ▸ `landingWithoutFilter`).
 
 ## A scroll into the Shortcuts page reaches its row
 

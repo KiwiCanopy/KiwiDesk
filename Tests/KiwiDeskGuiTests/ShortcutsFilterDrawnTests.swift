@@ -140,6 +140,29 @@ struct ShortcutsFilterDrawnTests {
         }
     }
 
+    @Test("a reload bringing the first rows adds none, one added row joins")
+    func firstRows() {
+        LocalizationManager.shared.select("en")
+        for (count, joins) in [(1, 1), (3, 0)] {
+            let model = Self.model()
+            let hold = ShortcutsFilterHold()
+            func ask() -> ShortcutsFilter {
+                Self.filter(
+                    "zzz",
+                    Self.expander(),
+                    hold: hold,
+                    segment: .personal,
+                    model: model
+                )
+            }
+            #expect(ask().ids.isEmpty)
+            model.config.layers[0].bindings = (0..<count).map {
+                KeyBinding(kind: .custom, desc: "Tea \($0)")
+            }
+            #expect(ask().ids.count == joins)
+        }
+    }
+
     @Test("the action pickers offer a move with no key of its own")
     func pickersKeepEveryMove() {
         let expander = Self.expander()

@@ -34,13 +34,11 @@ struct LineupsGates {
         }
         if !guiManaged { return .luaOwned }
         if !placementEditable { return .noLayoutHere }
-        return Self.areaReason(areas: areaCount, screens: screenCount)
-    }
-
-    /// Why the connected screens can show no lineup at all.
-    static func areaReason(areas: Int, screens: Int) -> InertReason? {
-        if areas >= 2 { return nil }
-        return screens < 2 ? .oneArea : .sameScreens
+        switch NewLineupRefusal.over(areas: areaCount, screens: screenCount) {
+        case .oneArea?: return .oneArea
+        case .sameScreens?: return .sameScreens
+        case .configLoading?, .noArrangement?, nil: return nil
+        }
     }
 
     /// Whether a listed lineup's name, icon, place and trash work: a

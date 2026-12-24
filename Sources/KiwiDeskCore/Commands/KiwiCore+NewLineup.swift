@@ -43,9 +43,10 @@ extension KiwiCore {
     public var newLineupRefusal: NewLineupRefusal? {
         if configLoading { return .configLoading }
         if liveHome == nil { return .noArrangement }
-        if newLineupAreas.count >= 2 { return nil }
-        return state.workspaces.allDisplays.count < 2
-            ? .oneArea : .sameScreens
+        return .over(
+            areas: newLineupAreas.count,
+            screens: state.workspaces.allDisplays.count
+        )
     }
 
     /// Makes the Spaces with no retile between them, so nothing

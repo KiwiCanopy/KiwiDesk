@@ -236,5 +236,6 @@ enum ShortcutsPagePart: String, CaseIterable, Identifiable {
 @MainActor
 final class ShortcutsPageState {
     var built: Set<ShortcutsPagePart> = []
+    /// What each drawer returns to; every landing empties it too.
     let drawers = ShortcutsDrawerMemory()
 }

@@ -39,7 +39,7 @@ extension ShortcutsFamilyRows {
                 lineups: lineups.map(\.name),
                 bindings: bindings
             ),
-            newLineupGap: ShortcutGap(model.lineupAreaReason)
+            newLineupGap: ShortcutGap(model.lineupAreaRefusal)
         )
     }
 }

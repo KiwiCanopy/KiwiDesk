@@ -73,13 +73,11 @@ extension SettingsModel {
             + core.lineups.defined.filter { listed.named($0.name) == nil }
     }
 
-    /// Why the connected screens can show no lineup, nil where they
-    /// can. Lighter than `lineupPlaces`, which resolves every Space.
-    var lineupAreaReason: LineupsGates.InertReason? {
-        LineupsGates.areaReason(
-            areas: connectedSlots.count,
-            screens: screenOrder.count
-        )
+    /// Why the connected screens can show no lineup in the draft, nil
+    /// where they can; whether a profile is live is KiwiHub's to say.
+    /// Lighter than `lineupPlaces`, which resolves every Space.
+    var lineupAreaRefusal: NewLineupRefusal? {
+        .over(areas: connectedSlots.count, screens: screenOrder.count)
     }
 
     private var connectedSlots: [ScreenSlotKey] {

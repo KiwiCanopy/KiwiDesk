@@ -40,8 +40,10 @@ final class ShortcutsFilterHold {
         let now = Asked(text: text, layer: layer, segment: segment)
         if now == asked {
             shown.formUnion(matched)
-            if known.isEmpty || !known.isDisjoint(with: ids) {
-                shown.formUnion(ids.subtracting(known))
+            // A first row is one row; more at once is a reload.
+            let fresh = ids.subtracting(known)
+            if known.isEmpty ? fresh.count == 1 : fresh != ids {
+                shown.formUnion(fresh)
             }
             known = ids
         } else {

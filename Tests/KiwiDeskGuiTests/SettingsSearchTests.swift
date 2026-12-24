@@ -28,7 +28,8 @@ struct SettingsSearchTests {
     private func settings(
         _ query: String,
         context: SettingsSearchContext = SettingsSearchContext(
-            reach: .noDesktops
+            reach: .noDesktops,
+            desktopMovesDrawn: false
         )
     ) -> [SettingsSearchResult] {
         SettingsSearch.results(query: query, context: context)
@@ -42,7 +43,10 @@ struct SettingsSearchTests {
         for query in ["", "   ", "\n"] {
             let results = SettingsSearch.results(
                 query: query,
-                context: SettingsSearchContext(reach: .noDesktops)
+                context: SettingsSearchContext(
+                    reach: .noDesktops,
+                    desktopMovesDrawn: false
+                )
             )
             #expect(results.settings.isEmpty)
             #expect(results.places.isEmpty)
@@ -153,6 +157,7 @@ struct SettingsSearchTests {
             "Changes apply at once",
             context: SettingsSearchContext(
                 reach: .noDesktops,
+                desktopMovesDrawn: false,
                 editingStoredProfile: true
             )
         )
@@ -201,7 +206,10 @@ struct SettingsSearchTests {
         defer { reset() }
         let hits = SettingsSearch.results(
             query: SettingsDestination.screens.title,
-            context: SettingsSearchContext(reach: .noDesktops)
+            context: SettingsSearchContext(
+                reach: .noDesktops,
+                desktopMovesDrawn: false
+            )
         )
         #expect(hits.settings.contains(.destination(.screens)))
     }

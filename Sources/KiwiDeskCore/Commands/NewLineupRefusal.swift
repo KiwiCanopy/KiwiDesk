@@ -13,6 +13,13 @@ public enum NewLineupRefusal: Equatable, CustomStringConvertible {
     /// Several screens no area tells apart.
     case sameScreens
 
+    /// Why `screens` screens holding `areas` areas can show no lineup,
+    /// nil where they can: the live engine and Settings' draft ask it.
+    public static func over(areas: Int, screens: Int) -> Self? {
+        if areas >= 2 { return nil }
+        return screens < 2 ? .oneArea : .sameScreens
+    }
+
     public var description: String {
         switch self {
         case .configLoading:

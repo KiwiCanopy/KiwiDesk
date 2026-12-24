@@ -53,10 +53,10 @@ struct NewLineupRowTests {
     @Test("greyed where the screens hold one area")
     func greyedByAreas() {
         LocalizationManager.shared.select("en")
-        typealias Gates = LineupsGates
-        #expect(Gates.areaReason(areas: 2, screens: 1) == nil)
-        #expect(Gates.areaReason(areas: 1, screens: 1) == .oneArea)
-        #expect(Gates.areaReason(areas: 1, screens: 2) == .sameScreens)
+        typealias Refusal = NewLineupRefusal
+        #expect(Refusal.over(areas: 2, screens: 1) == nil)
+        #expect(Refusal.over(areas: 1, screens: 1) == .oneArea)
+        #expect(Refusal.over(areas: 1, screens: 2) == .sameScreens)
         for (split, gap) in [(true, nil), (false, ShortcutGap.oneArea)] {
             let rows = expander(Fix.model(split: split)).rows(
                 for: .shortcuts(.newLineup)
@@ -73,7 +73,7 @@ struct NewLineupRowTests {
 
     @Test("a sequence keeps the action where one area is connected")
     func pickerKeepsIt() {
-        for gap in [nil, ShortcutGap.oneArea, .sameScreens] {
+        for gap in [nil, ShortcutGap.oneArea, .sameScreens, .noProfile] {
             var rows = expander(Fix.model())
             rows.newLineupGap = gap
             let catalog = SequenceActionCatalog(expander: rows)
@@ -96,31 +96,29 @@ struct NewLineupRowTests {
         let idle = reference(gap: .oneArea)
         #expect(idle.controls.isEmpty)
         #expect(idle.unavailable.map(\.gap) == [.oneArea])
-        #expect(ShortcutGap(NewLineupRefusal.oneArea) == .oneArea)
-        #expect(ShortcutGap(NewLineupRefusal.sameScreens) == .sameScreens)
+        #expect(ShortcutGap(.oneArea) == .oneArea)
+        #expect(ShortcutGap(.sameScreens) == .sameScreens)
+        // Nothing is temporary without one, so the key does nothing.
+        #expect(ShortcutGap(.noArrangement) == .noProfile)
+        #expect(ShortcutGap(.configLoading) == nil)
     }
 
-    /// Both take the reason through a default that would hide a
-    /// forgotten call site.
-    @Test("KiwiHub and search hand their live answers in")
-    func callSites() throws {
-        for (file, needle) in [
-            (
-                "Jump/JumpPanelController+Shortcuts.swift",
+    /// The reason has a default, so a forgotten call site compiles.
+    @Test("KiwiHub hands its live answer in")
+    func hubCallSite() throws {
+        let source = try String(
+            contentsOf: SourceScan.repoRoot(from: #filePath)
+                .appendingPathComponent(
+                    "Sources/KiwiDesk/Jump/"
+                        + "JumpPanelController+Shortcuts.swift"
+                ),
+            encoding: .utf8
+        )
+        #expect(
+            SourceScan.stripComments(source).contains(
                 "newLineupGap: ShortcutGap(core.newLineupRefusal)"
-            ),
-            (
-                "Settings/SettingsSidebar.swift",
-                "desktopMovesDrawn: model.desktopMovesDrawn"
-            ),
-        ] {
-            let source = try String(
-                contentsOf: SourceScan.repoRoot(from: #filePath)
-                    .appendingPathComponent("Sources/KiwiDesk/" + file),
-                encoding: .utf8
             )
-            #expect(SourceScan.stripComments(source).contains(needle))
-        }
+        )
     }
 
     @Test("an imported call files as the row")

@@ -6,11 +6,16 @@ import SwiftUI
 /// landing doors reach it. Not observed.
 @MainActor
 final class ShortcutsDrawerMemory {
-    /// The state while no filter is live, as last toggled.
-    private var rest: [String: Bool] = [:]
+    /// What the user made of a drawer while no filter was live; it
+    /// beats `atRest`, which may change under a drawer never touched.
+    private var byHand: [String: Bool] = [:]
+    /// The state a live filter found, until the drawer is back in it.
+    private var found: [String: Bool] = [:]
     /// The state under the live text, so a rebuilt view keeps a
     /// drawer the user closed there.
     private var filtered: [String: Bool] = [:]
+    /// The state last handed out, whose echo is no user's toggle.
+    private var handed: [String: Bool] = [:]
     private var text = ""
 
     /// The state a drawer's view draws as it appears.
@@ -20,12 +25,13 @@ final class ShortcutsDrawerMemory {
         atRest: Bool,
         text: String
     ) -> Bool {
-        guard !text.isEmpty else {
-            return rest[id] ?? (isOpen || atRest)
-        }
         take(text)
-        if rest[id] == nil { rest[id] = isOpen || atRest }
-        return filtered[id] ?? true
+        guard !text.isEmpty else {
+            let was = found.removeValue(forKey: id) ?? isOpen
+            return hand(id, byHand[id] ?? (was || atRest))
+        }
+        if found[id] == nil { found[id] = isOpen || atRest }
+        return hand(id, filtered[id] ?? true)
     }
 
     /// The state after the filter's text changed under the drawer.
@@ -35,15 +41,19 @@ final class ShortcutsDrawerMemory {
         from before: String,
         to now: String
     ) -> Bool {
-        guard !now.isEmpty else { return rest[id] ?? isOpen }
         take(now)
-        if before.isEmpty, rest[id] == nil { rest[id] = isOpen }
-        return true
+        guard !now.isEmpty else {
+            let was = found.removeValue(forKey: id) ?? isOpen
+            return hand(id, byHand[id] ?? was)
+        }
+        if before.isEmpty, found[id] == nil { found[id] = isOpen }
+        return hand(id, true)
     }
 
     func toggled(_ id: String, isOpen: Bool, text: String) {
+        guard handed.removeValue(forKey: id) != isOpen else { return }
         if text.isEmpty {
-            rest[id] = isOpen
+            byHand[id] = isOpen
         } else {
             take(text)
             filtered[id] = isOpen
@@ -53,8 +63,15 @@ final class ShortcutsDrawerMemory {
     /// A landing or the page leaving: a drawer the filter opened then
     /// stays open, since the row landed on may stand in it.
     func forget() {
-        rest = [:]
+        byHand = [:]
+        found = [:]
         filtered = [:]
+        handed = [:]
+    }
+
+    private func hand(_ id: String, _ isOpen: Bool) -> Bool {
+        handed[id] = isOpen
+        return isOpen
     }
 
     private func take(_ now: String) {
