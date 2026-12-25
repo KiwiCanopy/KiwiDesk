@@ -20,7 +20,9 @@ struct ClipboardPasteboard: Sendable {
     }
 
     enum Reading: Sendable {
-        case copy(ClipboardCopy.Content)
+        /// `isRemote` where it was copied on another device, so no app
+        /// on this Mac made it.
+        case copy(ClipboardCopy.Content, isRemote: Bool)
         /// Marked, larger than the limit, or of no kind kept.
         case skipped
         /// The pasteboard moved on, so what was read may mix two
@@ -45,13 +47,17 @@ struct ClipboardPasteboard: Sendable {
         // read beside the items' own.
         let types = (board.types ?? []).map(\.rawValue)
         guard !types.isEmpty else { return .empty }
-        guard !ClipboardSkipRules.isMarked(types),
-            takingRemote || !ClipboardSkipRules.isRemote(types)
+        let isRemote = ClipboardSkipRules.isRemote(types)
+        guard !ClipboardSkipRules.isMarked(types), takingRemote || !isRemote
         else { return .skipped }
         guard let items = board.pasteboardItems else { return .unreadable }
         let itemTypes = items.flatMap { $0.types.map(\.rawValue) }
         guard !ClipboardSkipRules.isMarked(itemTypes) else { return .skipped }
-        let found = Self.content(of: items, limit: limit)
+        let found = Self.content(
+            of: items,
+            limit: limit,
+            isRemote: isRemote
+        )
         guard board.changeCount == count else { return .changed }
         // A marker may arrive after the data, which moves no count.
         let after = (board.types ?? []).map(\.rawValue)
@@ -62,11 +68,13 @@ struct ClipboardPasteboard: Sendable {
     /// text or a file often adds a picture of it.
     private static func content(
         of items: [NSPasteboardItem],
-        limit: Int?
+        limit: Int?,
+        isRemote: Bool
     ) -> Reading {
         if items.contains(where: { $0.types.contains(.fileURL) }) {
             let files = items.compactMap(fileURL)
-            return files.isEmpty ? .unreadable : .copy(.files(files))
+            return files.isEmpty
+                ? .unreadable : .copy(.files(files), isRemote: isRemote)
         }
         var unreadable = false
         if items.contains(where: { $0.types.contains(.string) }) {
@@ -74,7 +82,7 @@ struct ClipboardPasteboard: Sendable {
             let text = texts.joined(separator: "\n")
             if !text.isEmpty {
                 return fits(text.utf8.count, limit)
-                    ? .copy(.text(text)) : .skipped
+                    ? .copy(.text(text), isRemote: isRemote) : .skipped
             }
             unreadable = texts.isEmpty
         }
@@ -90,7 +98,10 @@ struct ClipboardPasteboard: Sendable {
                 else { continue }
                 // As kept: a TIFF is often ten times its PNG.
                 return fits(kept.count, limit)
-                    ? .copy(.image(kept, type: keptType, preview: preview))
+                    ? .copy(
+                        .image(kept, type: keptType, preview: preview),
+                        isRemote: isRemote
+                    )
                     : .skipped
             }
         }

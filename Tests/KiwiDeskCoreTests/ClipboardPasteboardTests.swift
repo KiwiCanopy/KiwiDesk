@@ -83,7 +83,7 @@ struct ClipboardPasteboardTests {
     @Test("Text wins over the picture of it")
     func text() throws {
         put([[.string: Data("kiwi".utf8), .png: try image(.png)]])
-        guard case .copy(.text(let text)) = read() else {
+        guard case .copy(.text(let text), isRemote: false) = read() else {
             Issue.record("no text")
             return
         }
@@ -99,7 +99,7 @@ struct ClipboardPasteboardTests {
                 .string: Data("a b.pdf".utf8),
             ]
         ])
-        guard case .copy(.files(let urls)) = read() else {
+        guard case .copy(.files(let urls), isRemote: false) = read() else {
             Issue.record("no files")
             return
         }
@@ -115,7 +115,8 @@ struct ClipboardPasteboardTests {
                 .png: try image(.png), .tiff: try image(.tiff),
             ]
         ])
-        guard case .copy(.image(let data, let type, let preview)) = read()
+        guard
+            case .copy(.image(let data, let type, let preview), _) = read()
         else {
             Issue.record("no image")
             return
@@ -130,7 +131,7 @@ struct ClipboardPasteboardTests {
         let png = try image(.png)
         let svg = Data("<svg xmlns='http://www.w3.org/2000/svg'/>".utf8)
         put([[.init(UTType.svg.identifier): svg, .png: png]])
-        guard case .copy(.image(png, "public.png", _)) = read() else {
+        guard case .copy(.image(png, "public.png", _), _) = read() else {
             Issue.record("no image")
             return
         }
@@ -171,7 +172,7 @@ struct ClipboardPasteboardTests {
         }
         #expect(owner.asked == 0)
         put([[.string: Data("far".utf8), mark: Data([1])]])
-        guard case .copy(.text("far")) = read() else {
+        guard case .copy(.text("far"), isRemote: true) = read() else {
             Issue.record("a remote copy was not taken")
             return
         }
@@ -283,7 +284,7 @@ struct ClipboardPasteboardTests {
         #expect(count == (subject.changeCount, true))
         #expect(board.data(forType: .png) == png)
         #expect(subject.write(.files([url])) == (subject.changeCount, true))
-        guard case .copy(.files([url])) = read() else {
+        guard case .copy(.files([url]), _) = read() else {
             Issue.record("no file")
             return
         }

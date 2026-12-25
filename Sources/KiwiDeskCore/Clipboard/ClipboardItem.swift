@@ -34,7 +34,8 @@ public struct ClipboardItem: Codable, Equatable, Sendable, Identifiable {
     public let kind: ClipboardKind
     /// When it was last copied.
     public internal(set) var date: Date
-    /// The bundle ID in front at that copy.
+    /// The bundle ID in front at that copy, nil where none was or
+    /// the copy came from another device.
     public internal(set) var sourceApp: String?
     public internal(set) var isFavorite: Bool
     /// A text's one-line preview, nil for the other kinds.

@@ -80,7 +80,10 @@ code owes.
 - **Tell a Universal Clipboard copy by its types before its data is
   asked for**, since asking may fetch it from the other device
   (`ClipboardPasteboardTests` ▸ `remote`);
-  `ClipboardRecorder.recordsRemoteCopies` is the one switch.
+  `ClipboardRecorder.recordsRemoteCopies` is the one switch. File it
+  under no app, since the one in front did not make it
+  (`ClipboardRecorderTests` ▸ `remoteApp`), and never claim the app
+  skip list covers it: only its markers do.
 - **Put a history item on the pasteboard only through
   `ClipboardRecorder.pick`**,
   which notes its own count, or a pick is recorded as a copy

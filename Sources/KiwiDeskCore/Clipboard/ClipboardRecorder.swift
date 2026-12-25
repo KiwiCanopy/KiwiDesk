@@ -227,10 +227,15 @@ final class ClipboardRecorder {
         switch reading {
         case .skipped, .changed, .empty: return
         case .unreadable: noteFailure("a copy could not be read")
-        case .copy(let content):
+        case .copy(let content, let isRemote):
             let run = run
             let outcome = await store.record(
-                ClipboardCopy(content, date: date, sourceApp: change.app),
+                ClipboardCopy(
+                    content,
+                    date: date,
+                    // The app in front did not make a remote copy.
+                    sourceApp: isRemote ? nil : change.app
+                ),
                 settings: settings
             )
             guard run == self.run else { return }
