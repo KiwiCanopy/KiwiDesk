@@ -8,13 +8,17 @@ import SwiftUI
 struct LineupStripView: View {
     let state: DesktopsState
     let pointer: DesktopsPointer
+    let layer: JumpLayerKeys
     let onShow: (String) -> Void
 
     /// ⌘ numbers show while a digit would show a lineup: ⌘ held,
     /// left over from the opener or a step included, and nothing
     /// fresh beside it.
-    private var showsNumbers: Bool {
+    /// A number a shortcut takes stays hidden (#4269).
+    func showsNumber(_ number: Int?) -> Bool {
         let input = pointer.input
+        guard layer.shown(number, under: input.pressedModifiers) != nil
+        else { return false }
         return input.pressedModifiers.contains(.command)
             && input.pressedModifiers
                 .subtracting(input.staleModifiers)
@@ -61,7 +65,7 @@ struct LineupStripView: View {
                 clickable: lineup.block == nil && !state.isCarrying
             ),
             isDimmed: state.isCarrying,
-            showsNumber: showsNumbers,
+            showsNumber: showsNumber(number),
             onActivate: { onShow(lineup.name) },
             onHover: { pointer.onHover(target) },
             onHoverEnd: { pointer.onHoverEnd(target) }

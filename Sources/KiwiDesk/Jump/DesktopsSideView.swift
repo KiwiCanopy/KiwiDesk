@@ -21,6 +21,8 @@ struct DesktopsSideView: View {
     let onSettings: () -> Void
     /// The pointer's lift over a line or an icon (#3209).
     let pointer: DesktopsPointer
+    /// What the strip's ⌘ numbers ask before they show (#4269).
+    let layer: JumpLayerKeys
 
     private var geometry: DesktopsGeometry { state.geometry }
 
@@ -30,6 +32,7 @@ struct DesktopsSideView: View {
                 LineupStripView(
                     state: state,
                     pointer: pointer,
+                    layer: layer,
                     onShow: onLineup
                 )
             }

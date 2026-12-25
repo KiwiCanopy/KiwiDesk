@@ -192,7 +192,8 @@ struct JumpPanelView: View {
                             )
                         },
                         onHoverEnd: { model.endHover($0) }
-                    )
+                    ),
+                    layer: model.layerKeys
                 )
                 .environment(\.desktopsSwell, model.desktops?.swell)
                 .frame(width: model.sideWidth(for: .desktops))
@@ -202,6 +203,7 @@ struct JumpPanelView: View {
                     list: view,
                     settings: model.settings,
                     input: model.input,
+                    layer: model.layerKeys,
                     onApply: { model.clickItem($0) },
                     onHover: {
                         model.hoverItem($0, pointer: model.currentPointer())
