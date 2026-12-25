@@ -1212,6 +1212,7 @@
   "keybinding.previous_layout": "Alternar para o layout anterior",
   "keybinding.redo_layout": "Refazer a alteração do layout",
   "keybinding.reset_sizes": "Redefinir os tamanhos deste espaço",
+  "keybinding.show_clipboard_history": "Mostrar o histórico da área de transferência",
   "keybinding.show_desktop_overview": "Mostrar a visão geral das Mesas",
   "keybinding.show_lineup": "Mostrar a formação %1$@",
   "keybinding.show_look_picker": "Mostrar o seletor de looks",

@@ -1212,6 +1212,7 @@
   "keybinding.previous_layout": "Переключить на предыдущую раскладку",
   "keybinding.redo_layout": "Повторить изменение раскладки",
   "keybinding.reset_sizes": "Сбросить размеры в этом пространстве",
+  "keybinding.show_clipboard_history": "Показать историю буфера обмена",
   "keybinding.show_desktop_overview": "Показать обзор рабочих столов",
   "keybinding.show_lineup": "Показать расстановку «%1$@»",
   "keybinding.show_look_picker": "Показать выбор облика",

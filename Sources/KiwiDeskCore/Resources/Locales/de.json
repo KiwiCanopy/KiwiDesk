@@ -1212,6 +1212,7 @@
   "keybinding.previous_layout": "Zum vorherigen Layout wechseln",
   "keybinding.redo_layout": "Layout-Änderung wiederholen",
   "keybinding.reset_sizes": "Größen in diesem Space zurücksetzen",
+  "keybinding.show_clipboard_history": "Zwischenablageverlauf anzeigen",
   "keybinding.show_desktop_overview": "Schreibtischübersicht anzeigen",
   "keybinding.show_lineup": "Aufstellung %1$@ anzeigen",
   "keybinding.show_look_picker": "Look-Auswahl anzeigen",

@@ -1212,6 +1212,7 @@
   "keybinding.previous_layout": "Cambiar al diseño anterior",
   "keybinding.redo_layout": "Rehacer el cambio de diseño",
   "keybinding.reset_sizes": "Restablecer los tamaños de este espacio",
+  "keybinding.show_clipboard_history": "Mostrar el historial del portapapeles",
   "keybinding.show_desktop_overview": "Mostrar el resumen de Escritorios",
   "keybinding.show_lineup": "Mostrar la formación %1$@",
   "keybinding.show_look_picker": "Mostrar el selector de looks",

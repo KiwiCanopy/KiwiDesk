@@ -1212,6 +1212,7 @@
   "keybinding.previous_layout": "Passer à la disposition précédente",
   "keybinding.redo_layout": "Rétablir la modification de la disposition",
   "keybinding.reset_sizes": "Réinitialiser les tailles de cet espace",
+  "keybinding.show_clipboard_history": "Afficher l’historique du presse-papiers",
   "keybinding.show_desktop_overview": "Afficher l'aperçu des Bureaux",
   "keybinding.show_lineup": "Afficher la composition %1$@",
   "keybinding.show_look_picker": "Afficher le sélecteur de look",

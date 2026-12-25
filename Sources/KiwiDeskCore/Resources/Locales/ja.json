@@ -1212,6 +1212,7 @@
   "keybinding.previous_layout": "前のレイアウトに切り替える",
   "keybinding.redo_layout": "レイアウトの変更をやり直す",
   "keybinding.reset_sizes": "このスペースのサイズをリセット",
+  "keybinding.show_clipboard_history": "クリップボードの履歴を表示",
   "keybinding.show_desktop_overview": "デスクトップ一覧を表示",
   "keybinding.show_lineup": "ラインナップ「%1$@」を表示",
   "keybinding.show_look_picker": "デザインピッカーを表示",

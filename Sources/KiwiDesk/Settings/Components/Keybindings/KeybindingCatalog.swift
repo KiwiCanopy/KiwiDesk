@@ -212,6 +212,7 @@ enum KeybindingCatalog {
         case .shortcuts: showShortcuts
         case .view: showLayoutPicker
         case .desktops: showDesktopOverview
+        case .clipboard: showClipboardHistory
         }
     }
 
