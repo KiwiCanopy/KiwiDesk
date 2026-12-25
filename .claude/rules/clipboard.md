@@ -2,6 +2,7 @@
 paths:
   - "Sources/KiwiDeskCore/Clipboard/**"
   - "Sources/KiwiDesk/Jump/*Clipboard*.swift"
+  - "Sources/KiwiDesk/PanelEntrance*.swift"
   - "Sources/KiwiDeskCore/OS/DesktopKeyPress.swift"
   - "Sources/KiwiDeskCore/OS/PasteKeyPress.swift"
 ---
@@ -138,12 +139,15 @@ code owes.
   (`ClipboardSideModelTests` ▸ `bracket`).
 - **Paste for KiwiHub from `PanelPresence.onOrderOut`**, never from
   the dismiss: until the panel is off the screen it is the window a
-  ⌘V may reach (`ClipboardSideRenderTests` ▸ `wiring`).
+  ⌘V may reach (`ClipboardSideRenderTests` ▸ `wiring`,
+  `PanelOrderOutTests`).
 - **Drop an answer that comes back for another query, list or
-  opening, and hold a pick until the rows for what was typed are
-  there** (`ClipboardSideModelTests` ▸ `pickWaitsForTheQuery`,
-  `newerQueryWins`): the row on screen before is not the one the
-  user means.
+  opening, and let no key act on a row until the rows for what was
+  typed are there** (`ClipboardSideModelTests` ▸
+  `pickWaitsForTheQuery`, `actsRefuseAnOldRow`, `newerQueryWins`): the
+  row on screen before is not the one the user means. Run an act
+  through `JumpModel.askClipboard`, which compares the opening
+  (`ClipboardSideModelTests` ▸ `lateDelete`).
 - **Count an offset into copied text in UTF-8, never in characters**:
   a mark joins the character ahead of it once two parts are put
   together, and an offset past the end stops the app

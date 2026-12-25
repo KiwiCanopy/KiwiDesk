@@ -48,6 +48,21 @@ struct KiwiHubSideReaderTests {
         #expect(found == ["KiwiCore+KiwiHub.swift": 3, "JumpScope.swift": 0])
     }
 
+    /// `rawValue` would let a held-back side through (#4167).
+    @Test("a name becomes a side through init(named:) alone")
+    func names() throws {
+        let raw = ["KiwiHubSide", "JumpScope"].flatMap {
+            ["\($0)(rawValue:", "\($0).init(rawValue:"]
+        }
+        var named = 0
+        for (file, text) in try Self.sources() {
+            for needle in raw { #expect(!text.contains(needle), "\(file)") }
+            named += text.components(separatedBy: "KiwiHubSide(named:").count
+            named -= 1
+        }
+        #expect(named > 0)
+    }
+
     /// The panel's own doors refuse no side; Core's does.
     @Test("only Core's door opens the panel on a side")
     func oneDoor() throws {

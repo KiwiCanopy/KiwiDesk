@@ -27,6 +27,10 @@ final class ClipboardSideRig {
     var closes = 0
     /// Holds each search until `answer` lets it go.
     var holdsSearch = false
+    /// The same for a delete.
+    var holdsDelete = false
+    var holds: [TimeInterval] = []
+    var thumbnailAsks: [UUID] = []
     private var held: [CheckedContinuation<Void, Never>] = []
 
     init(_ items: [ClipboardItem]) {
@@ -55,8 +59,9 @@ final class ClipboardSideRig {
         doors.search = { [weak self] query, _ in
             await self?.find(query)
         }
-        doors.pick = { [weak self] id, press in
+        doors.pick = { [weak self] id, press, hold in
             self?.picked.append((id, press))
+            self?.holds.append(hold)
             return self?.pickAnswer
         }
         doors.setFavorite = { [weak self] id, on in
@@ -65,9 +70,23 @@ final class ClipboardSideRig {
         doors.isPastLimit = {
             Self.now.timeIntervalSince($0.date) > 30 * 86_400
         }
-        doors.delete = { [weak self] in self?.delete($0) ?? false }
+        doors.delete = { [weak self] in
+            await self?.waitToDelete()
+            return self?.delete($0) ?? false
+        }
         doors.undo = { [weak self] in self?.undo() ?? .failed }
-        doors.retry = { [weak self] in self?.calls.append("retry") }
+        // As Core's `start` signals it.
+        doors.retry = { [weak self] in
+            self?.calls.append("retry")
+            for state in [ClipboardRecordingState.stopped, .opening] {
+                self?.recording = state
+                self?.model.clipboardChanged()
+            }
+        }
+        doors.thumbnail = { [weak self] in
+            self?.thumbnailAsks.append($0)
+            return nil
+        }
         model.clipboardDoors = doors
     }
 
@@ -115,9 +134,16 @@ final class ClipboardSideRig {
 
     func answer() async {
         holdsSearch = false
-        held.forEach { $0.resume() }
+        holdsDelete = false
+        // The newest first, so an old answer comes last.
+        held.reversed().forEach { $0.resume() }
         held = []
         await settle()
+    }
+
+    private func waitToDelete() async {
+        guard holdsDelete else { return }
+        await withCheckedContinuation { held.append($0) }
     }
 
     private func find(_ query: String) async -> [ClipboardMatch]? {

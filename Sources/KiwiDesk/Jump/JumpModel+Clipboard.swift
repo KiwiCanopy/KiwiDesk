@@ -6,6 +6,7 @@ import KiwiDeskCore
 /// for a side, a list or a query that has gone is dropped.
 extension JumpModel {
     func enterClipboard() {
+        clipboardTasks.end()
         clipboard = ClipboardSide(
             target: clipboardDoors.enter(),
             recording: clipboardDoors.recording(),
@@ -36,9 +37,13 @@ extension JumpModel {
     func clipboardChanged() {
         guard let side = clipboard, !leaving else { return }
         let recording = clipboardDoors.recording()
-        // Core ended the side with its recording; it takes a new one.
-        if side.recording == .stopped, recording != .stopped {
-            return enterClipboard()
+        // Core ended the side with its recording, and with it what
+        // ⌘Z could bring back; the side enters again at once.
+        if recording == .stopped, side.recording != .stopped {
+            enterClipboard()
+            clipboard?.query = side.query
+            clipboard?.filters = side.filters
+            return
         }
         clipboard?.recording = recording
         clipboard?.pastes = clipboardDoors.pastes()
@@ -58,17 +63,23 @@ extension JumpModel {
             switch reading {
             case .items(let items):
                 nameApps(of: items)
-                let query = clipboard?.query ?? ""
-                let names = clipboard?.appNames ?? [:]
+                var query: String
                 var matches: [ClipboardMatch]?
-                if !query.isBlank {
+                // Typed over while it searched: once more, so these
+                // items are never lost with the old query.
+                repeat {
+                    query = clipboard?.query ?? ""
+                    matches = nil
+                    if query.isBlank { break }
+                    let names = clipboard?.appNames ?? [:]
                     matches = await doors.search(query, names)
-                    guard !Task.isCancelled, clipboard?.query == query
-                    else { return }
-                    // The history closed meanwhile, which is not a
-                    // search that found nothing.
-                    guard matches != nil else { return }
-                }
+                    guard !Task.isCancelled, clipboard != nil else {
+                        return
+                    }
+                } while clipboard?.query != query
+                // The history closed meanwhile, which is not a
+                // search that found nothing.
+                guard query.isBlank || matches != nil else { return }
                 put(items, matches: matches)
                 runWaitingPick()
             // Opening, or closed: the next change reads again.
@@ -104,6 +115,8 @@ extension JumpModel {
         clipboard?.thumbnails = side.thumbnails.filter {
             kept.contains($0.key)
         }
+        // One brought back is asked for again.
+        clipboard?.askedThumbnails.formIntersection(kept)
     }
 
     private func nameApps(of items: [ClipboardItem]) {
@@ -120,6 +133,7 @@ extension JumpModel {
     func setClipboardQuery(_ query: String) {
         guard clipboard != nil else { return }
         clipboardTasks.search?.cancel()
+        endClipboardNotice()
         clipboard?.query = query
         clipboard?.waitingPick = nil
         clipboard?.undoes = false
@@ -164,6 +178,7 @@ extension JumpModel {
         guard var filters = clipboard?.filters else { return }
         change(&filters)
         guard filters != clipboard?.filters else { return }
+        endClipboardNotice()
         clipboard?.filters = filters
         guard var list = clipboard?.list else { return }
         restPointer()
@@ -193,14 +208,31 @@ extension JumpModel {
         )
     }
 
+    /// Runs `act`, and `then` with its answer while the side is
+    /// still in the opening that asked.
+    func askClipboard<Answer>(
+        _ act: @escaping @MainActor (ClipboardDoors) async -> Answer,
+        then: @escaping @MainActor (JumpModel, Answer) -> Void
+    ) {
+        guard let opening = clipboard?.opening else { return }
+        let doors = clipboardDoors
+        Task { [weak self] in
+            let answer = await act(doors)
+            guard let self, clipboard?.opening == opening, !leaving
+            else { return }
+            then(self, answer)
+        }
+    }
+
     /// Reads an image's thumbnail as its row first shows.
     func loadThumbnail(_ id: UUID) {
         guard clipboard?.askedThumbnails.insert(id).inserted == true else {
             return
         }
-        Task { [weak self] in
-            let image = await self?.clipboardDoors.thumbnail(id)
-            self?.clipboard?.thumbnails[id] = image
+        askClipboard {
+            await $0.thumbnail(id)
+        } then: {
+            $0.clipboard?.thumbnails[id] = $1
         }
     }
 }

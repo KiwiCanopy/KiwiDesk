@@ -203,14 +203,15 @@ final class JumpPanelController: NSObject {
 
     /// The one close; false where there is nothing to close. A
     /// close already fading refuses the resign-key it fires, and a
-    /// panel already hidden has no blip to distrust.
+    /// panel already hidden has no blip to distrust. A close that
+    /// waited since its press hands on the `hold` it read there.
     @discardableResult
-    func dismiss(distrusting: Bool) -> Bool {
+    func dismiss(distrusting: Bool, hold: TimeInterval? = nil) -> Bool {
         guard arriving || panel?.isVisible != false, !presence.leaving
         else {
             return false
         }
-        let hold = PanelPresence.clickHoldNow(on: panel)
+        let hold = hold ?? PanelPresence.clickHoldNow(on: panel)
         handBack.release(distrusting: distrusting) { [weak self] in
             self?.fadeOut(holdUnseen: hold)
         }

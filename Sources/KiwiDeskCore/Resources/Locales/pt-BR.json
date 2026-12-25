@@ -387,7 +387,7 @@
   "clipboard.unavailable.newer": "Este histórico é de um KiwiDesk mais recente. Atualize o KiwiDesk para abri-lo.",
   "clipboard.unavailable.settings": "O KiwiDesk não consegue ler os ajustes da área de transferência, então não está guardando o que você copia.",
   "clipboard.warning.accessibility": "O KiwiDesk precisa de Acessibilidade para colar. Enquanto isso, %1$@ apenas copia.",
-  "clipboard.warning.favorites_full": "Seus favoritos ocupam todo o limite do histórico, então o que você copia não é guardado. Remova um favorito ou aumente o limite.",
+  "clipboard.warning.favorites_full": "Seus favoritos ocupam todo o limite do histórico, então o que você copia não é guardado. Remova um item dos favoritos ou aumente o limite.",
   "clipboard.warning.reads_denied": "O macOS não permite que o KiwiDesk leia a área de transferência, então o que você copia não é guardado. Permita em Privacidade e Segurança ▸ Colar de Outros Apps.",
   "color_field.automatic": "Automático",
   "color_field.hex.a11y": "Valor hexadecimal de %1$@",

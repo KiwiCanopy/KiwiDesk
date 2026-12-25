@@ -92,6 +92,14 @@ struct JumpPanelInputTrackingTests {
         #expect(!Self.invalidated(model) { _ = panel.body })
     }
 
+    @Test("the Clipboard side's panel body tracks no input")
+    func clipboardBodyTracksNone() async {
+        let rig = ClipboardSideRig([ClipboardSideRig.item()])
+        await rig.open()
+        let panel = Self.panel(rig.model)
+        #expect(!Self.invalidated(rig.model) { _ = panel.body })
+    }
+
     /// Handed on by the Desktops and View bodies, which no case here
     /// evaluates (#4269).
     @Test("the layer's keys track no input")

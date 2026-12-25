@@ -129,6 +129,7 @@ struct ClipboardList: View {
         let digits = model.commandHeld
         let plain = model.optionHeld
         let hover = model.hover
+        let held = model.pressedModifiers
         FadingColumn(
             selected: list.selectedID,
             ids: list.rows.map(\.id),
@@ -138,7 +139,16 @@ struct ClipboardList: View {
                 ForEach(list.rows) { row in
                     VStack(spacing: 0) {
                         if row.opensGroup { heading(row.group) }
-                        view(row, digits: digits, plain: plain, hover: hover)
+                        view(
+                            row,
+                            number: digits
+                                ? model.layerKeys.shown(
+                                    list.number(of: row.id),
+                                    under: held
+                                ) : nil,
+                            plain: plain,
+                            hover: hover
+                        )
                     }
                 }
             }
@@ -159,7 +169,7 @@ struct ClipboardList: View {
 
     private func view(
         _ row: ClipboardListState.Row,
-        digits: Bool,
+        number: Int?,
         plain: Bool,
         hover: JumpHover?
     ) -> some View {
@@ -167,7 +177,7 @@ struct ClipboardList: View {
         return ClipboardRowView(
             drawn: model.drawn(
                 row,
-                number: digits ? list.number(of: id) : nil,
+                number: number,
                 plain: plain,
                 hover: hover
             ),
@@ -217,7 +227,6 @@ extension JumpModel {
         let title = ClipboardText.title(row)
         let isSelected = clipboard?.list?.selectedID == item.id
         let now = clipboardDoors.now()
-        let shown = layerKeys.shown(number, under: pressedModifiers)
         let known = item.sourceApp.flatMap { clipboard?.appNames[$0] } != nil
         return ClipboardRowDrawn(
             id: item.id,
@@ -231,7 +240,7 @@ extension JumpModel {
             thumbnail: clipboard?.thumbnails[item.id],
             date: ClipboardText.date(row, now: now, calendar: .current),
             fullDate: ClipboardText.fullDate(item.date, calendar: .current),
-            digit: shown.map { (plain ? "⌥⌘" : "⌘") + "\($0)" },
+            digit: number.map { (plain ? "⌥⌘" : "⌘") + "\($0)" },
             isFavorite: item.isFavorite,
             offersPlain: item.hasFormatting,
             isSelected: isSelected,

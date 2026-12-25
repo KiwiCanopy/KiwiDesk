@@ -387,7 +387,7 @@
   "clipboard.unavailable.newer": "Cet historique provient d’un KiwiDesk plus récent. Mettez KiwiDesk à jour pour l’ouvrir.",
   "clipboard.unavailable.settings": "KiwiDesk ne peut pas lire les réglages du presse-papiers : ce que vous copiez n’est donc pas conservé.",
   "clipboard.warning.accessibility": "KiwiDesk a besoin de l’Accessibilité pour coller. En attendant, %1$@ copie seulement.",
-  "clipboard.warning.favorites_full": "Vos favoris remplissent la limite de l’historique : ce que vous copiez n’est donc pas conservé. Retirez un favori ou augmentez la limite.",
+  "clipboard.warning.favorites_full": "Vos favoris remplissent la limite de l’historique : ce que vous copiez n’est donc pas conservé. Retirez un élément des favoris ou augmentez la limite.",
   "clipboard.warning.reads_denied": "macOS n’autorise pas KiwiDesk à lire le presse-papiers : ce que vous copiez n’est donc pas conservé. Autorisez-le dans Confidentialité et sécurité ▸ Coller depuis d’autres apps.",
   "color_field.automatic": "Automatique",
   "color_field.hex.a11y": "Valeur hexadécimale de %1$@",

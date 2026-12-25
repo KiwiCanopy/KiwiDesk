@@ -21,6 +21,8 @@ struct ClipboardSide {
         case expiring
     }
 
+    /// This opening of the side; an answer to another one is late.
+    let opening = UUID()
     var content = Content.loading
     /// The app a paste goes to: the one in front as the side opened.
     let target: ClipboardPasteTarget?
@@ -84,11 +86,14 @@ struct ClipboardDoors {
             -> [ClipboardMatch]? = { _, _ in nil }
     var thumbnail: @MainActor (UUID) async -> NSImage? = { _ in nil }
     var appName: @MainActor (String) -> String? = { _ in nil }
-    /// Writes the item, then closes KiwiHub and pastes; answers only
-    /// what keeps KiwiHub open.
+    /// How long a close keeps the panel for a double click's second
+    /// press (#3209); asked at the press.
+    var clickHold: @MainActor () -> TimeInterval = { 0 }
+    /// Writes the item, then closes KiwiHub, held that long, and
+    /// pastes; answers only what keeps KiwiHub open.
     var pick:
-        @MainActor (UUID, ClipboardPress) async
-            -> ClipboardSide.Notice? = { _, _ in nil }
+        @MainActor (UUID, ClipboardPress, TimeInterval) async
+            -> ClipboardSide.Notice? = { _, _, _ in nil }
     var setFavorite: @MainActor (UUID, Bool) async -> Bool = { _, _ in
         false
     }

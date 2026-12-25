@@ -28,11 +28,16 @@ public struct KiwiHubSides: Equatable, Sendable {
         }
     }
 
-    /// The sides that are on, in order, never empty: a file that
-    /// turns every known side off shows the first one.
+    /// The sides whose on/off is stored here: all but Clipboard.
+    private var stored: [KiwiHubSide] {
+        ordered.filter { $0 != .clipboard }
+    }
+
+    /// Those that are on, in order, never empty: a file that turns
+    /// every known side off shows the first one.
     public var shown: [KiwiHubSide] {
-        let on = ordered.filter { enabled[$0.rawValue] ?? true }
-        return on.isEmpty ? Array(ordered.prefix(1)) : on
+        let on = stored.filter { enabled[$0.rawValue] ?? true }
+        return on.isEmpty ? Array(stored.prefix(1)) : on
     }
 
     /// `shown` with the Clipboard side where it is on: after the
@@ -55,9 +60,10 @@ public struct KiwiHubSides: Equatable, Sendable {
     /// Whether `side` is the one that has to stay.
     public func isLast(_ side: KiwiHubSide) -> Bool { shown == [side] }
 
-    /// Turns `side` on or off; false where it is the last one.
+    /// Turns `side` on or off; false where it is the last one, or
+    /// Clipboard, which the history's own switch turns on.
     public mutating func set(_ side: KiwiHubSide, on: Bool) -> Bool {
-        guard on || !isLast(side) else { return false }
+        guard side != .clipboard, on || !isLast(side) else { return false }
         // The side shown for want of any other is on from here.
         for shown in shown { enabled[shown.rawValue] = nil }
         enabled[side.rawValue] = on ? nil : false

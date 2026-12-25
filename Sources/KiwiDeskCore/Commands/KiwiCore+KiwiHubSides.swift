@@ -10,9 +10,8 @@ extension KiwiCore {
         appWide.kiwiHubSides.shown(clipboardOn: isClipboardOn)
     }
 
-    /// The sides that are on changed, by a setting or by the
-    /// clipboard history's own on/off: the shortcuts of an off side
-    /// go back to macOS (#4166, #4167).
+    /// The clipboard history's own switch moved its side: the
+    /// shortcuts of an off side go back to macOS (#4167).
     func kiwiHubSidesChanged() {
         keys.setKiwiHubSides(on: kiwiHubSides)
         onAppWideChange()

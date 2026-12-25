@@ -52,8 +52,10 @@ extension JumpModel {
                 rows.indices.contains(place)
             else { return }
             pickClipboard(rows[place].id, ClipboardPress(plain: plain))
-        case .delete: deleteClipboard()
-        case .favorite: favoriteClipboard()
+        case .delete, .favorite:
+            // The row on screen is the last query's, not this one's.
+            guard clipboard?.isWaiting == false else { return onDeadKey() }
+            key == .delete ? deleteClipboard() : favoriteClipboard()
         case .undo: undoClipboard()
         case .span: break
         }
@@ -86,13 +88,14 @@ extension JumpModel {
         var press = press
         if !side.pastes { press.copies = true }
         clipboard?.isPicking = true
-        Task { [weak self, press] in
-            let kept = await self?.clipboardDoors.pick(id, press)
-            guard let self, clipboard != nil, !leaving else { return }
-            clipboard?.isPicking = false
+        let hold = clipboardDoors.clickHold()
+        askClipboard { [press] in
+            await $0.pick(id, press, hold)
+        } then: { model, kept in
+            model.clipboard?.isPicking = false
             guard let kept else { return }
-            say(kept)
-            if kept == .gone { readClipboard() }
+            model.say(kept)
+            if kept == .gone { model.readClipboard() }
         }
     }
 
@@ -121,15 +124,14 @@ extension JumpModel {
         else { return }
         endClipboardNotice()
         let favorite = !item.isFavorite
-        Task { [weak self] in
-            guard let doors = self?.clipboardDoors,
-                await doors.setFavorite(id, favorite)
-            else { return }
-            guard let self, clipboard != nil else { return }
-            if !favorite, doors.isPastLimit(item) {
-                say(.expiring)
+        askClipboard {
+            await $0.setFavorite(id, favorite)
+        } then: { model, done in
+            guard done else { return }
+            if !favorite, model.clipboardDoors.isPastLimit(item) {
+                model.say(.expiring)
             } else {
-                onAnnounce(ClipboardText.favored(favorite))
+                model.onAnnounce(ClipboardText.favored(favorite))
             }
         }
     }
@@ -137,29 +139,31 @@ extension JumpModel {
     func deleteClipboard(_ id: UUID? = nil) {
         guard let id = id ?? clipboard?.list?.selectedID else { return }
         endClipboardNotice()
-        Task { [weak self] in
-            guard await self?.clipboardDoors.delete(id) == true,
-                let self, clipboard != nil
-            else { return }
-            clipboard?.undoes = true
-            say(.deleted)
+        let query = clipboard?.query
+        askClipboard {
+            await $0.delete(id)
+        } then: { model, done in
+            // Typed meanwhile: ⌘Z is the field's again.
+            guard done, model.clipboard?.query == query else { return }
+            model.clipboard?.undoes = true
+            model.say(.deleted)
         }
     }
 
     private func undoClipboard() {
-        Task { [weak self] in
-            let outcome = await self?.clipboardDoors.undo()
-            guard let self, clipboard != nil else { return }
+        askClipboard {
+            await $0.undo()
+        } then: { model, outcome in
             switch outcome {
             case .restored(let id):
-                clipboard?.selecting = id
-                readClipboard()
-                onAnnounce(ClipboardText.restored)
+                model.clipboard?.selecting = id
+                model.readClipboard()
+                model.onAnnounce(ClipboardText.restored)
             case .nothingToUndo:
-                clipboard?.undoes = false
-                onDeadKey()
-            case .failed, nil:
-                onDeadKey()
+                model.clipboard?.undoes = false
+                model.onDeadKey()
+            case .failed:
+                model.onDeadKey()
             }
         }
     }
@@ -180,7 +184,7 @@ extension JumpModel {
         onAnnounce(ClipboardText.notice(notice))
     }
 
-    private func endClipboardNotice() {
+    func endClipboardNotice() {
         if clipboard?.notice != nil { clipboard?.notice = nil }
     }
 }

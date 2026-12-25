@@ -387,7 +387,7 @@
   "clipboard.unavailable.newer": "Questa cronologia proviene da un KiwiDesk più recente. Aggiorna KiwiDesk per aprirla.",
   "clipboard.unavailable.settings": "KiwiDesk non riesce a leggere le impostazioni degli appunti, quindi non conserva ciò che copi.",
   "clipboard.warning.accessibility": "KiwiDesk richiede l’Accessibilità per incollare. Nel frattempo %1$@ copia soltanto.",
-  "clipboard.warning.favorites_full": "I tuoi preferiti riempiono il limite della cronologia, quindi ciò che copi non viene conservato. Rimuovi un preferito o aumenta il limite.",
+  "clipboard.warning.favorites_full": "I tuoi preferiti riempiono il limite della cronologia, quindi ciò che copi non viene conservato. Rimuovi un elemento dai preferiti o aumenta il limite.",
   "clipboard.warning.reads_denied": "macOS non consente a KiwiDesk di leggere gli appunti, quindi ciò che copi non viene conservato. Consentilo in Privacy e sicurezza ▸ Incolla da altre app.",
   "color_field.automatic": "Automatico",
   "color_field.hex.a11y": "Valore esadecimale di %1$@",

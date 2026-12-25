@@ -18,8 +18,11 @@ extension JumpPanelController {
             await core.clipboardThumbnail(of: $0).flatMap { NSImage(data: $0) }
         }
         doors.appName = Self.installedName
-        doors.pick = { [weak self, weak model] id, press in
-            await self?.pickClipboard(id, press, model)
+        doors.clickHold = { [weak self] in
+            PanelPresence.clickHoldNow(on: self?.panel)
+        }
+        doors.pick = { [weak self, weak model] id, press, hold in
+            await self?.pickClipboard(id, press, hold, model)
         }
         doors.setFavorite = { [core] in
             await core.setClipboardFavorite($0, $1)
@@ -44,8 +47,10 @@ extension JumpPanelController {
     private func pickClipboard(
         _ id: UUID,
         _ press: ClipboardPress,
+        _ hold: TimeInterval,
         _ model: JumpModel?
     ) async -> ClipboardSide.Notice? {
+        let opening = model?.clipboard?.opening
         let outcome = await core.pickClipboardItem(id, plain: press.plain)
         let write: ClipboardWrite
         switch outcome {
@@ -56,7 +61,7 @@ extension JumpPanelController {
         // Closed, or another opening, while the item was read: it
         // stays on the pasteboard.
         guard let model, currentModel === model, !presence.leaving,
-            let side = model.clipboard
+            let side = model.clipboard, side.opening == opening
         else { return nil }
         let after = presence.onOrderOut
         presence.onOrderOut = { [core] in
@@ -67,10 +72,15 @@ extension JumpPanelController {
                     write,
                     into: side.target
                 )
-                if case .copied = end { Self.announceCopied() }
+                // After another copy, ⌘V would paste that one.
+                if case .copied(let why) = end, why != .clipboardChanged {
+                    Self.announceCopied()
+                }
             }
         }
-        if !dismiss(distrusting: false) { presence.onOrderOut = after }
+        if !dismiss(distrusting: false, hold: hold) {
+            presence.onOrderOut = after
+        }
         return nil
     }
 

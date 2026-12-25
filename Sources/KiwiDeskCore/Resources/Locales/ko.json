@@ -387,7 +387,7 @@
   "clipboard.unavailable.newer": "이 기록은 더 새로운 버전의 KiwiDesk에서 만들어졌습니다. 열려면 KiwiDesk를 업데이트하십시오.",
   "clipboard.unavailable.settings": "KiwiDesk가 클립보드 설정을 읽을 수 없어 새로 복사한 항목을 보관하지 않습니다.",
   "clipboard.warning.accessibility": "붙여넣으려면 KiwiDesk에 손쉬운 사용 권한이 필요합니다. 그전에는 %1$@ 키로 복사만 됩니다.",
-  "clipboard.warning.favorites_full": "즐겨찾기가 기록 한도를 모두 차지하여 새로 복사한 항목이 보관되지 않습니다. 즐겨찾기를 제거하거나 한도를 늘리십시오.",
+  "clipboard.warning.favorites_full": "즐겨찾기가 기록 한도를 모두 차지하여 새로 복사한 항목이 보관되지 않습니다. 항목의 즐겨찾기를 해제하거나 한도를 늘리십시오.",
   "clipboard.warning.reads_denied": "macOS가 KiwiDesk의 클립보드 읽기를 허용하지 않아 새로 복사한 항목이 보관되지 않습니다. 개인정보 보호 및 보안 ▸ 다른 앱에서 붙여넣기에서 허용하십시오.",
   "color_field.automatic": "자동",
   "color_field.hex.a11y": "%1$@의 16진수 값",

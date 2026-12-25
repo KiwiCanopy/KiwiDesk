@@ -128,6 +128,18 @@ struct ClipboardSideKeyTests {
                 for: event(JumpKey.backspace, "\u{7F}", opener.union(.command))
             ) == .clipboard(.delete)
         )
+        // A ⌘ of the opener's counts where the key needs it.
+        let command = self.panel(stale: .command)
+        for (code, typed, act) in [
+            (UInt16(2), "d", ClipboardKey.favorite),
+            (JumpKey.backspace, "\u{7F}", .delete),
+            (18, "1", .quick(0, plain: false)),
+        ] {
+            #expect(
+                command.key(for: event(code, typed, .command))
+                    == .clipboard(act)
+            )
+        }
     }
 
     private func footer(

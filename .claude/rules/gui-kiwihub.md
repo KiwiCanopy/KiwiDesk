@@ -157,8 +157,8 @@ from the opener counts for nothing until it is let go, so ↩ under
 the ⌥ of ⌥⇥ jumps. The built-in ← → take the same read, so they
 step under the opener's ⌥ as ↑ ↓ do (`JumpStaleModifierTests` ▸ `arrowsUnderTheOpener`).
 ⌘Q, ⌘H and ⌘W, the overview's ⌘← ⌘→ and ⌘1–9 (#4229) and the
-Clipboard side's ⌘D and ⌘Z (#4167, `ClipboardSideKeyTests` ▸
-`stale`) are the one exception: read a ⌘ still held from the opener as held, and any other
+Clipboard side's ⌘D, ⌘Z, ⌘⌫ and ⌘1–9 (#4167,
+`ClipboardSideKeyTests` ▸ `stale`) are the one exception: read a ⌘ still held from the opener as held, and any other
 stale modifier as let go (#3951, `JumpActKeyTests` ▸
 `heldFromTheOpener`, `DesktopsLineupKeysTests` ▸
 `stepUnderTheOpener`). A lineup step latches its ⌘, so ↩ under it shows
@@ -230,7 +230,7 @@ through `KiwiCore.showKiwiHub`, never the panel's `toggle`, so a side
 turned off is drawn, named and opened nowhere
 (`KiwiHubSideReaderTests` ▸ `readers`, whose `allowed` map names the
 reads that want every side; `KiwiHubSideDoorTests`). **Turn a name
-into a side through `KiwiHubSide(named:)`, never `rawValue`**, and let
+into a side through `KiwiHubSide(named:)`, never `rawValue`** (`KiwiHubSideReaderTests` ▸ `names`), and let
 the Clipboard side follow the history's own switch through
 `KiwiHubSides.shown(clipboardOn:)`: `allCases` leaves it out until
 Settings can turn it on (#4167, `ClipboardHubSideTests`), so a test
