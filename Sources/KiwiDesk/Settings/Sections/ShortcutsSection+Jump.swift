@@ -7,13 +7,16 @@ import SwiftUI
 extension ShortcutsSection {
     func jumpBar(
         _ proxy: ScrollViewProxy,
-        expander: ShortcutsFamilyRows
+        expander: ShortcutsFamilyRows,
+        filter: ShortcutsFilter
     ) -> some View {
         ShortcutsJumpBar(
             tracker: jumpTracker,
             groups: ShortcutsJumpGroup.shown(
-                desktopsDrawn: MacOSDesktopsGroup.hasRows(expander)
-            )
+                desktopsDrawn: MacOSDesktopsGroup.hasRows(expander),
+                filter: filter
+            ),
+            bound: scrollerBound
         ) { group in
             jump(to: group, proxy: proxy)
         }
@@ -48,6 +51,7 @@ extension ShortcutsSection {
         proxy: ScrollViewProxy,
         expander: ShortcutsFamilyRows
     ) {
+        let unfiltered = model.clearShortcutsFilter()
         let placed = ShortcutsPagePart.placing(
             target,
             expander: expander,
@@ -65,8 +69,8 @@ extension ShortcutsSection {
             && (owner.map(model.shortcutsPage.built.contains) ?? false)
         targetScroll?.cancel()
         targetScroll = Task { @MainActor in
-            if switches {
-                // The other part's stack has to exist first.
+            if switches || unfiltered {
+                // The part's stack has to exist first, whole.
                 try? await Task.sleep(
                     nanoseconds: SettingsReveal.nanoseconds(
                         SettingsReveal.settle

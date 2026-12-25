@@ -16,7 +16,7 @@ struct GestureBindingsRevealTests {
         .appendingPathComponent("Sources/KiwiDesk")
 
     private static let bindings =
-        "SettingsCatalog.shortcuts.gestures.children.gestureBindings"
+        "SettingsCatalog.mouseTrackpad.gestureBindings"
 
     private static func source(_ file: String) throws -> String {
         SourceScan.stripComments(
@@ -33,6 +33,8 @@ struct GestureBindingsRevealTests {
 
     private static let card =
         "Settings/Components/Gestures/GestureListCard.swift"
+    private static let naturalFile =
+        "Settings/Components/Gestures/GestureListCard+Natural.swift"
 
     /// The Mouse card anchors and washes, the Trackpad card washes,
     /// both over the bindings' one declaration: one view carries
@@ -84,28 +86,23 @@ struct GestureBindingsRevealTests {
         let natural = Self.squashed(
             try #require(
                 SourceScan.declarationBody(
-                    after: "private var naturalRow: some View",
-                    in: text
+                    after: "var naturalRow: some View",
+                    in: try Self.source(Self.naturalFile)
                 )
             )
         )
         #expect(!natural.contains(".search"))
     }
 
-    /// The part no longer wraps both cards in one anchor, which
-    /// landed a hit on the Mouse card's Natural row.
+    /// The page does not wrap both cards in one anchor, which
+    /// would land a hit on the Mouse card's Natural row.
     @Test("the cards' wrapper anchors nothing")
     func wrapperAnchorsNothing() throws {
-        let part = try Self.source(
-            "Settings/Components/Gestures/GesturesPart.swift"
+        let page = try Self.source(
+            "Settings/Sections/MouseTrackpadSection.swift"
         )
-        let cards = try #require(
-            SourceScan.declarationBody(
-                after: "var gestureCards: some View",
-                in: part
-            )
-        )
-        #expect(!part.contains("gestureBindings"))
-        #expect(!cards.contains(".search"))
+        #expect(page.contains("GestureListCard("))
+        #expect(!page.contains("gestureBindings"))
+        #expect(!page.contains(".search"))
     }
 }

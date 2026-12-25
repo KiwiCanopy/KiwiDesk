@@ -23,6 +23,8 @@ extension SettingsView {
             ProfilesSection(model: model)
         case .shortcuts:
             ShortcutsSection(model: model)
+        case .mouseTrackpad:
+            MouseTrackpadSection(model: model)
         case .appRules:
             AppRulesSection(model: model)
         case .kiwiVision:

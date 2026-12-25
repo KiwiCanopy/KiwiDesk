@@ -5,14 +5,14 @@ import Testing
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// Shortcuts ▸ Built-in and Mouse & Trackpad draw their key wells in
-/// one column (#3491): a gesture row ends in a trash, so a
-/// trash-less keyboard row holds the slot, and the wells end at one
+/// Shortcuts ▸ Built-in and Personal draw their key wells in one
+/// column (#3491): an app's row ends in a trash, so a trash-less
+/// keyboard row holds the slot, and the wells end at one
 /// x, under a legacy scroller too, whose gutter a page that fits
-/// holds. Measured on the hosted page at the narrowest page column,
+/// holds. Measured on the hosted page at `roomyColumn`,
 /// each well found by its focus ring at the well's own width.
 ///
-/// Main-actor spend: four hosted Shortcuts pages in an offscreen
+/// Main-actor spend: five hosted Shortcuts pages in an offscreen
 /// window, each polled by awaited 50 ms sleeps until its wells have
 /// settled.
 @Suite("Shortcuts key column (#3491)", .serialized)
@@ -22,6 +22,13 @@ struct ShortcutKeyColumnTests {
     /// laid out: a page still building its parts or settling its
     /// layout reads a moving set.
     private static let steadyPolls = 6
+    /// The app rows Personal draws, each with a trash; more than any
+    /// other control the page repeats.
+    private static let apps = 8
+    /// A column every language's rows fit. While these tests wait,
+    /// another suite may change the language, and a row that
+    /// overflows ends its well where its words push it.
+    private static let roomyColumn: CGFloat = 900
 
     /// The wells' trailing edges on `segment`, at least `least`,
     /// once they stop moving, after requiring that the page scrolls
@@ -31,17 +38,23 @@ struct ShortcutKeyColumnTests {
         _ segment: ShortcutsSegment,
         least: Int,
         scrolls: Bool,
-        style: NSScroller.Style? = nil
+        style: NSScroller.Style? = nil,
+        width: CGFloat = Self.roomyColumn
     ) async -> [CGFloat] {
         // Short enough that every segment scrolls, or tall enough
-        // that Mouse & Trackpad fits; a well's x owes the height
+        // that Personal fits; a well's x owes the height
         // nothing else.
         let height: CGFloat = scrolls ? 1200 : 3600
         let model = makeTestModel()
         model.nav.shortcutsSegment = segment
-        // The 600 pt goal's column, where a row that cannot hold its
-        // line pushes its well out first (#4152 ▸ 2b).
-        let width = SettingsShellWidth.goalColumn
+        model.config.layers[0].bindings += (0..<Self.apps).map {
+            KeyBinding(
+                combo: "",
+                lua: KeybindingCatalog.appCommand("com.example.app\($0)"),
+                kind: .application,
+                label: "App \($0)"
+            )
+        }
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: width, height: height),
             styleMask: [.titled],
@@ -107,30 +120,55 @@ struct ShortcutKeyColumnTests {
         for ring in out where ring.width >= floor {
             tally[(ring.width * 2).rounded() / 2, default: 0] += 1
         }
-        guard let well = tally.max(by: { $0.value < $1.value })?.key
+        guard
+            let well = tally.max(by: {
+                // Of two widths as common, the narrower is the well's.
+                ($0.value, -$0.key) < ($1.value, -$1.key)
+            })?.key
         else { return [] }
         return out.filter { abs($0.width - well) < 0.5 }
     }
 
-    /// With Built-in scrolling and Mouse & Trackpad fitting its
+    /// With Built-in scrolling and Personal fitting its
     /// window, the wells share one x under the scroller
     /// this Mac shows: CI's, with no trackpad, is legacy, and a
     /// legacy scroller's gutter is held on the page that fits.
-    @Test("Built-in and Mouse & Trackpad wells end at one x")
+    @Test("Built-in and Personal wells end at one x")
     func oneKeyColumn() async {
         LocalizationManager.shared.select("en")
         let keys = await wellEnds(.builtIn, least: 10, scrolls: true)
-        let gestures = await wellEnds(.mouse, least: 5, scrolls: false)
+        let personal = await wellEnds(
+            .personal,
+            least: Self.apps,
+            scrolls: false
+        )
         #expect(keys.count >= 10, "Built-in drew \(keys.count) wells")
-        #expect(gestures.count >= 5, "Mouse drew \(gestures.count) wells")
-        let all = Set((keys + gestures).map { ($0 * 2).rounded() / 2 })
+        #expect(
+            personal.count >= Self.apps,
+            "Personal drew \(personal.count) wells"
+        )
+        let all = Set((keys + personal).map { ($0 * 2).rounded() / 2 })
         #expect(
             all.count == 1,
             Comment(
                 rawValue: "Built-in wells end at \(Set(keys).sorted()), "
-                    + "Mouse wells at \(Set(gestures).sorted())"
+                    + "Personal wells at \(Set(personal).sorted())"
             )
         )
+    }
+
+    /// The 600 pt goal's column, where a row that cannot hold its
+    /// line pushes its well out first (#4152 ▸ 2b). Personal's app
+    /// rows still pass it; lane 5c fits them.
+    @Test("Built-in's wells stay inside the goal's column")
+    func builtInFitsTheGoal() async {
+        LocalizationManager.shared.select("en")
+        let goal = SettingsShellWidth.goalColumn
+        let keys = Set(
+            await wellEnds(.builtIn, least: 10, scrolls: true, width: goal)
+        )
+        #expect(keys.count == 1, "\(keys.sorted())")
+        #expect(keys.allSatisfy { $0 < goal - SettingsMetrics.paneInset })
     }
 
     /// A page that fits under a legacy scroller lays out at the
@@ -142,10 +180,20 @@ struct ShortcutKeyColumnTests {
     func fittingPageKeepsTheGutter() async {
         LocalizationManager.shared.select("en")
         let overlay = Set(
-            await wellEnds(.mouse, least: 5, scrolls: false, style: .overlay)
+            await wellEnds(
+                .personal,
+                least: Self.apps,
+                scrolls: false,
+                style: .overlay
+            )
         )
         let legacy = Set(
-            await wellEnds(.mouse, least: 5, scrolls: false, style: .legacy)
+            await wellEnds(
+                .personal,
+                least: Self.apps,
+                scrolls: false,
+                style: .legacy
+            )
         )
         #expect(overlay.count == 1 && legacy.count == 1)
         #expect(

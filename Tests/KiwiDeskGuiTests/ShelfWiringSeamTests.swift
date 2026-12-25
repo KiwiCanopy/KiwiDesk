@@ -67,6 +67,13 @@ struct ShelfWiringSeamTests {
                 )
             }
         }
+        let spaceSweep = Self.squash(
+            try Self.body(
+                of: "func syncHoverToPointer(",
+                in: "Bar/SpaceBarOverlay+DragDrop.swift"
+            )
+        )
+        #expect(spaceSweep.contains("lineupView.syncHoverToPointer()"))
         for file in [
             "Bar/ShelfCountView.swift", "Bar/ShelfDividerHandle.swift",
         ] {

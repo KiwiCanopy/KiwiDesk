@@ -38,7 +38,10 @@ struct DesktopAwayRowTests {
             icons: [:],
             desktops: KeybindingCatalog.DesktopOffer(
                 desktops: [1, 2, 5],
-                absent: [5]
+                absent: [5],
+                boundMoves: Set(
+                    KeybindingCatalog.moveToDesktop([1, 2, 5]).map(\.lua)
+                )
             ),
             resizeStep: 42,
             layerNames: [KeyLayer.defaultName],
@@ -166,7 +169,7 @@ struct DesktopAwayRowTests {
         #expect(reference.custom.isEmpty)
         let labels =
             (reference.controls.flatMap(\.rows)
-            + reference.desktopAway).map(\.label)
+            + reference.unavailable).map(\.label)
         #expect(labels.contains("Go to Desktop 2"))
         #expect(labels.contains("Move to Desktop 5 & follow"))
     }
@@ -207,7 +210,7 @@ struct DesktopAwayRowTests {
         )
         let rows =
             reference.controls.flatMap(\.rows)
-            + reference.desktopAway
+            + reference.unavailable
         let away = rows.filter(\.unavailable)
         #expect(away.count == 1)
         #expect(away.first?.label == "Go to Desktop 5")

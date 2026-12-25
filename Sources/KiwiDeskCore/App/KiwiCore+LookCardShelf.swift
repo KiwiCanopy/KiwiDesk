@@ -36,6 +36,7 @@ extension KiwiCore {
             settings: shown,
             mode: shownMode(of: stored.id),
             spaceItems: items,
+            lineup: spaceBarLineup(style: look),
             app: app,
             pocket: false,
             hover: [],

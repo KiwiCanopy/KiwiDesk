@@ -110,7 +110,8 @@ struct JumpPanelView: View {
             .focused($fieldFocused)
             .accessibilityLabel(fieldName)
             .accessibilityHint(namingLine ?? "")
-            JumpScopeSwitch(model: model)
+            // One side has nowhere to switch to (#4166).
+            if model.sides.count > 1 { JumpScopeSwitch(model: model) }
         }
         // The glyph keeps the row icons' leading edge, and the first
         // column's: the selection's inset plus the row's own padding.

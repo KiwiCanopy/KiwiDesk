@@ -14,7 +14,7 @@ extension SettingsValueReadout {
         case .layersIcon:
             return shortcutsIconRows(census, old: old, new: new)
         case .focusDir, .screenLast, .spaceStep, .spaceHistoryStep,
-            .lineupStep, .showLineup,
+            .lineupStep, .showLineup, .newLineup,
             .spaceLast, .goToSpace, .swapDir, .screenMove,
             .moveWindowToTrack, .swapWithTrack, .moveToSpace,
             .moveToSpaceFollow, .focusDesktop, .moveToDesktop,
@@ -33,7 +33,7 @@ extension SettingsValueReadout {
             return []
         // App-wide, written at once, never in the draft (#1741).
         case .modeCue, .desktopCue, .hyperKey,
-            .kiwiHubNavigationKeys, .modifierSides:
+            .kiwiHubNavigationKeys, .kiwiHubSides, .modifierSides:
             return []
         // A layer's profiles are no config field: the checklist's own
         // rows carry them (`layerDiffRows`, #2022).

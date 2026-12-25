@@ -35,7 +35,7 @@ extension KeyRecorderField {
         return tap
     }
 
-    /// An outside change of the value — a reload, a steal — ends the
+    /// An outside change of the value — a reload, a Replace — ends the
     /// note; the field's own commit keeps it.
     func keepTapOnceNote(_ now: String) {
         if !Self.keepsTapOnceNote(tapOnceNote, now: now) {

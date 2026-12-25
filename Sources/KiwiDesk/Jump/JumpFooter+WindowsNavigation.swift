@@ -23,7 +23,7 @@ extension JumpFooter {
         if let opener = openerHint(held) {
             hints.append(slot(opener, .opener))
         }
-        hints.append(slot(sideHint(held), .side))
+        if let side = sideHint(held) { hints.append(slot(side, .side)) }
         return hints
     }
 

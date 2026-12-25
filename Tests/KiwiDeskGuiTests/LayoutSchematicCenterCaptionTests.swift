@@ -198,7 +198,7 @@ struct LayoutSchematicCenterCaptionTests {
 
     /// Lengths the strip has been laid out at: the tile's two,
     /// the panel's vertical, the panel's drawn horizontal
-    /// (`SettingsTheme.panelWidth` less its chrome, host-dependent
+    /// (392 pt less its chrome until #4152, host-dependent
     /// by a few points, so a band around it), and wider panes.
     private let lengths: [CGFloat] = [
         72, 120, 228, 300, 312, 336, 348, 360, 900, 1600,

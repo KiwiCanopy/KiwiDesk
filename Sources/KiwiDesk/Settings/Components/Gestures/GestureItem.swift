@@ -1,16 +1,15 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// The Mouse & Trackpad part's entries in page order (#1726,
+/// The Mouse & Trackpad page's picture entries in page order (#1726,
 /// #3184): each one's sentence, picture, surface and pace, read by
 /// its entry alone.
 enum GestureItem: String, CaseIterable, Identifiable {
-    case hoverFocus, followFocus
     case swap
     case dropOnSpace, spring, glyphClick, glyphPeek, shelfScroll
     case contextMenu, appBarReorder, appBarHover
 
-    /// Where the hand is: the part's groups.
+    /// Where the hand is: the page's last two cards.
     enum Group: CaseIterable {
         case windows, shelf
     }
@@ -22,7 +21,7 @@ enum GestureItem: String, CaseIterable, Identifiable {
 
     var group: Group {
         switch self {
-        case .hoverFocus, .followFocus, .swap: return .windows
+        case .swap: return .windows
         default: return .shelf
         }
     }
@@ -43,8 +42,6 @@ enum GestureItem: String, CaseIterable, Identifiable {
     @MainActor @ViewBuilder
     func picture(t: CGFloat, gestures: ScrollGestureBase) -> some View {
         switch self {
-        case .hoverFocus: GesturePicture.HoverFocus(t: t)
-        case .followFocus: GesturePicture.FollowFocus(t: t)
         case .swap: GesturePicture.Swap(t: t)
         case .dropOnSpace: GesturePicture.DropOnSpace(t: t)
         case .spring: GesturePicture.Spring(t: t)

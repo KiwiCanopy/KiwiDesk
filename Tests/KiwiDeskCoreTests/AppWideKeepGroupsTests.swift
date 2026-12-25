@@ -6,7 +6,8 @@ import Testing
 /// The keep document's `app_wide` root names each value by its
 /// `gui.json` group and key (#1685): every stored member of
 /// `AppWideSettings` reaches its group — one leaf, or one per field
-/// for KiwiHub's keys (#2600) — so a member added without its group
+/// for KiwiHub's keys (#2600) and two for its sides (#4166) — so a
+/// member added without its group
 /// reds the count.
 @Suite("App-wide keep groups")
 struct AppWideKeepGroupsTests {
@@ -22,6 +23,11 @@ struct AppWideKeepGroupsTests {
         for key in KiwiHubKey.allCases {
             settings.kiwiHubKeys[key] = "control+n"
         }
+        // Its sides are one member and two leaves (#4166).
+        settings.kiwiHubSides = KiwiHubSides(
+            order: ["view"],
+            enabled: ["view": false]
+        )
         // KiwiVision's maximize is absent while off (#3064).
         settings.visionMaximize = .full
         // `animationPaceStored` is where the group is, not a value
@@ -31,7 +37,7 @@ struct AppWideKeepGroupsTests {
         #expect(members > 0)
         #expect(
             leaves(settings.groupsJSON).count
-                == members - 1 + KiwiHubKey.allCases.count
+                == members - 2 + KiwiHubKey.allCases.count + 2
         )
     }
 

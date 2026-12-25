@@ -23,13 +23,12 @@ import Testing
 /// an ink on a surface it did not draw on before adds the
 /// pairing here in the same change set** — the list is
 /// hand-kept, and a pairing it misses is measured by nobody
-/// (the board's bound-key glyph shipped unmeasured for a day).
+/// (a bound-key glyph once shipped unmeasured for a day).
 /// `accent` as a control FILL on light surfaces measures ~2.2:1
 /// and is the platform's own convention for tinted controls (a
 /// selected state never rides colour alone here — the font step
 /// carries it too), so fills-on-surface are deliberately not
-/// rows; the board's RING pairs are `ColorVision`-governed in
-/// `KeyboardRingSeparationTests` — one authority per pairing.
+/// rows.
 @MainActor
 @Suite("Settings theme contrast floors")
 struct SettingsThemeContrastTests {
@@ -225,27 +224,6 @@ struct SettingsThemeContrastTests {
             "danger on sunken",
             SettingsTheme.danger,
             on: SettingsTheme.sunken
-        ),
-        // The board's RING pairs are deliberately absent: the
-        // repo's ruled measure for them is `ColorVision`
-        // separation (`KeyboardRingSeparationTests` — conflict
-        // on accent scores 136.6 against a floor of 60 there
-        // while WCAG luminance gives it 2.5, because a red on
-        // a green separates by hue, which luminance cannot
-        // see and a 2 pt solid ring does not need). One
-        // authority per pairing, and theirs is that suite.
-        Pairing(
-            "plateInk glyphs on keyFree",
-            SettingsTheme.plateInk,
-            on: SettingsTheme.keyFree,
-            inkAlpha: 0.75
-        ),
-        // The bound key's glyph — `KeyCap.ink` draws keyGlyph
-        // on the accent fill (#2859).
-        Pairing(
-            "keyGlyph on accent",
-            SettingsTheme.keyGlyph,
-            on: SettingsTheme.accent
         ),
         // A dark plate's picture accent where the shelf's own
         // colour sinks (`HomeCardPlate.darkPalette`, #2862).

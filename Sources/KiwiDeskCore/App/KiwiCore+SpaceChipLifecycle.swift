@@ -34,7 +34,7 @@ extension KiwiCore {
 
     /// `new_lineup` from the bar (#4234), its Spaces given their
     /// ⌃⌥N as New Space's is.
-    private func newLineupRow() -> BarMenuRow {
+    func newLineupRow() -> BarMenuRow {
         let refusal = newLineupRefusal
         return .action(
             L("bar.menu.new_lineup", "New Lineup"),

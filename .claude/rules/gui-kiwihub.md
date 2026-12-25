@@ -212,6 +212,20 @@ keep the line fitting in every shipped language** (#3951,
 `docs/design-decisions.md` ▸ *The footer lights one hint*, as
 amended by #3667, and the opener latch's #3677 amendment.
 
+## A reader of the sides asks for the ones that are on (#4166)
+
+Read `KiwiCore.kiwiHubSides`, or `JumpModel.sides` inside the panel,
+for a list of KiwiHub's sides, never `allCases`, and open a side
+through `KiwiCore.showKiwiHub`, never the panel's `toggle`, so a side
+turned off is drawn, named and opened nowhere
+(`KiwiHubSideReaderTests` ▸ `readers`, whose `allowed` map names the
+reads that want every side; `KiwiHubSideDoorTests`). A piece that
+points at another side — the switch, a ⇥ hint — is left out while one
+side is on (`KiwiHubSidesPanelTests`). A printed opener comes through
+`ShortcutsOpenBinding`, and a list of shortcuts or gestures drops what
+`KiwiCore.opensOffKiwiHubSide` names, since an off side's chord is
+macOS's again (`KiwiHubOffSideListingTests`).
+
 ## The overview's strip takes the selection off the lines (#4229)
 
 **While a lineup is selected, `DesktopsState.place` and `window` are
@@ -224,6 +238,11 @@ write beside them (`DesktopsLineupStripTests` ▸ `noLineIsSelected`,
 current, which Spaces it would show and why it cannot from
 `DesktopOverview.lineups`, which Core builds from `lineupReadings`,
 and ask `overviewLineupBlock` again at the press.
+
+**⌘S adds only a selected temporary lineup, asks
+`lineupScopeRefusal(of:)` at the press and leaves KiwiHub open on the
+name the add gave it** (#4234, `DesktopsTemporaryLineupTests` ▸
+`addsToTheProfile`, `reloadSelectsTheNewName`, `wiring`).
 
 ## KiwiHub's input stays off the panel body (#4016)
 

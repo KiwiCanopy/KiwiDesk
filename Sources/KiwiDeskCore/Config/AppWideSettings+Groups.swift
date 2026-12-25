@@ -129,9 +129,16 @@ extension AppWideSettings {
     }
 
     /// `gui.json`'s `kiwihub` group (#2600) — additive, as
-    /// `desktop`.
+    /// `desktop`; the sides (#4166) joined it with no crossing.
     struct KiwiHub: Codable, Equatable {
         var key: KiwiHubKeys?
+        var sideOrder: [String]?
+        var side: [String: Bool]?
+
+        enum CodingKeys: String, CodingKey {
+            case key, side
+            case sideOrder = "side_order"
+        }
     }
 
     /// `gui.json`'s `modifier` group (#2601) — additive, as
@@ -207,6 +214,10 @@ extension AppWideSettings {
         if let hides = tiling?.offHidesBars { tilingOffHidesBars = hides }
         hyperKey = hyper?.key
         if let keys = kiwihub?.key { kiwiHubKeys = keys }
+        kiwiHubSides = KiwiHubSides(
+            order: kiwihub?.sideOrder ?? [],
+            enabled: kiwihub?.side ?? [:]
+        )
         if let sides = modifier?.sides { modifierSides = sides }
         if let dim = vision?.dim { visionDim = Self.clampedDim(dim) }
         if let blur = vision?.blur { visionBlur = blur }
@@ -280,7 +291,14 @@ extension AppWideSettings {
         )
     }
     var hyper: Hyper { Hyper(key: hyperKey) }
-    var kiwihub: KiwiHub { KiwiHub(key: kiwiHubKeys) }
+    var kiwihub: KiwiHub {
+        let sides = kiwiHubSides
+        return KiwiHub(
+            key: kiwiHubKeys,
+            sideOrder: sides.order.isEmpty ? nil : sides.order,
+            side: sides.enabled.isEmpty ? nil : sides.enabled
+        )
+    }
     var modifier: Modifier { Modifier(sides: modifierSides) }
     var vision: Vision {
         Vision(

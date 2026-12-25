@@ -137,7 +137,9 @@ struct ShortcutsOfferDisclosureTests {
         let modifier = try squashed(
             "Components/Keybindings/ModifierKeysCard.swift"
         )
-        #expect(modifier.contains(".onAppear{iftroubled{expanded=true}}"))
+        #expect(
+            modifier.contains("isExpanded:$expanded,atRest:troubled)")
+        )
         #expect(modifier.contains("Self.opensOnArrival("))
         let summary = try squashed(
             "Components/Keybindings/ModifierKeysCard+Summary.swift"
@@ -215,7 +217,7 @@ struct ShortcutsOfferDisclosureTests {
     func luaPredicateIsShared() throws {
         #expect(
             try squashed("Components/Lua/AdvancedLuaGroup.swift")
-                .contains("ifShortcutsGates.isLuaBinding(binding){")
+                .contains("ifShortcutsGates.isLuaBinding(binding),")
         )
         #expect(
             try squashed("Components/Keybindings/ShortcutsGates.swift")

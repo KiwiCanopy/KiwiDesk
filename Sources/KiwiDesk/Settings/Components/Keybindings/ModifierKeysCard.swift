@@ -16,6 +16,7 @@ struct ModifierKeysCard: View {
     /// once the remap is KiwiDesk's, and the recorder stays drawn.
     @FocusState private var recorderFocused: Bool
     @State private var expanded = false
+    @Environment(\.shortcutsFilter) private var filter
     /// The recorder refused a key that types text (#1870).
     @State private var hyperRefused = false
 
@@ -59,36 +60,46 @@ struct ModifierKeysCard: View {
                 ? LayerScopeWords.everyLayer : nil
         ) {
             VStack(alignment: .leading, spacing: 6) {
-                VStack(alignment: .leading, spacing: 4) {
-                    keyRow
+                if filter.shows(.shortcuts(.hyperKey)) { hyperRows }
+                if filter.shows(.shortcuts(.shortcutBase)) {
+                    ShortcutBaseRow(model: model, reason: offerReason)
                         .searchAnchored(
-                            SettingsCatalog.shortcuts.modifierKeys
-                                .children.hyperKey
+                            SettingsCatalog.shortcuts.modifierKeys.children
+                                .shortcutBase
                         )
-                    if hyperRefused { refusal }
+                        .padding(.top, 6)
                 }
-                // The key is app-wide; "Shortcuts use" below it is
-                // the draft's (#3218).
-                if reason != .appWideLuaOwned {
-                    LiveSettingCaption()
-                        .padding(
-                            .leading,
-                            SettingsMetrics.shortcutTextIndent
-                        )
+                if filter.shows(.shortcuts(.modifierSides)) {
+                    ModifierSidesRow(model: model)
+                        .padding(.top, 6)
                 }
-                captions
-                ShortcutBaseRow(model: model, reason: offerReason)
-                    .searchAnchored(
-                        SettingsCatalog.shortcuts.modifierKeys.children
-                            .shortcutBase
-                    )
-                    .padding(.top, 6)
-                ModifierSidesRow(model: model)
-                    .padding(.top, 6)
             }
         }
         // Shut on arrival, save in trouble; never forced shut.
-        .onAppear { if troubled { expanded = true } }
+        .filteredDrawer(
+            SettingsCatalog.shortcuts.modifierKeys.control.id,
+            isExpanded: $expanded,
+            atRest: troubled
+        )
+    }
+
+    /// The Hyper key's row and what stands under it.
+    @ViewBuilder private var hyperRows: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            keyRow
+                .searchAnchored(
+                    SettingsCatalog.shortcuts.modifierKeys
+                        .children.hyperKey
+                )
+            if hyperRefused { refusal }
+        }
+        // The key is app-wide; "Shortcuts use" below it is
+        // the draft's (#3218).
+        if reason != .appWideLuaOwned {
+            LiveSettingCaption()
+                .padding(.leading, SettingsMetrics.shortcutTextIndent)
+        }
+        captions
     }
 
     /// The recorder in the recorder column, ✦ in the icon slot and

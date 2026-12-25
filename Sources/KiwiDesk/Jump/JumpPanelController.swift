@@ -110,6 +110,7 @@ final class JumpPanelController: NSObject {
             hyperHeld: core.keys.hyperHold.isHeld
         )
         readLayer(into: model)
+        model.sides = core.kiwiHubSides
         model.settings = core.tiler.settings
         let panel = self.panel ?? makePanel()
         self.panel = panel

@@ -54,7 +54,7 @@ struct ShortcutsJumpShownTests {
             jump.contains(
                 "groups:ShortcutsJumpGroup.shown("
                     + "desktopsDrawn:MacOSDesktopsGroup"
-                    + ".hasRows(expander))"
+                    + ".hasRows(expander),filter:filter)"
             )
         )
     }

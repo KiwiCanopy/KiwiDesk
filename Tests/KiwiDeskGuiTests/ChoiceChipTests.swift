@@ -39,7 +39,6 @@ struct ChoiceChipTests {
             "Settings/Components/Common/FractionChips.swift": true,
             "Settings/Sections/ShortcutLayerChip.swift": true,
             "Settings/Sections/LayerStripEditor.swift": false,
-            "Settings/Components/Keybindings/KeyboardChrome.swift": true,
             "Settings/Components/SpaceOverrides/SpacePreviewChipRow.swift":
                 true,
             // Its `+` is glyph-only; its lens chips are edged.

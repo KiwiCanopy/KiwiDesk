@@ -3,7 +3,7 @@
 extension ShortcutsKey {
     var text: SettingRowText {
         switch self {
-        case .kiwiHubNavigationKeys:
+        case .kiwiHubNavigationKeys, .kiwiHubSides:
             return .none
         case .layers, .openApplications, .pocketApps, .advanced,
             .focusDir,
@@ -21,6 +21,11 @@ extension ShortcutsKey {
             return .text("shortcuts.menu_bar_icon")
         case .layersReach:
             return .text("app_rules.reach")
+        case .newLineup:
+            return .text(
+                "keybinding.new_lineup",
+                help: "keybinding.new_lineup.help"
+            )
         case .growWidth:
             return .text("keybinding.grow_width")
         case .shrinkWidth:

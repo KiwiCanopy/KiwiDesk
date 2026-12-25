@@ -90,15 +90,15 @@ struct DesktopAppMoveSeamTests {
         #expect(SkyLight.assignsProcesses)
     }
 
-    @Test("Settings offers the moves where only they are possible")
-    func settingsOffersMoves() {
+    @Test("Settings reads whether this macOS moves windows")
+    func settingsReadsTheMove() {
         let model = makeTestModel()
-        func offer() -> Set<Int>? {
+        func canMove() -> Bool {
             ShortcutsFamilyRows.ofDraft(model, layer: KeyLayer.defaultName)
-                .desktops.boundMoves
+                .desktops.canMove
         }
-        #expect(offer() != nil)
+        #expect(!canMove())
         model.canMoveToDesktops = true
-        #expect(offer() == nil)
+        #expect(canMove())
     }
 }

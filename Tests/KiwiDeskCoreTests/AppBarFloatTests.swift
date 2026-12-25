@@ -93,6 +93,7 @@ struct AppBarFloatTests {
                 settings: core.tiler.settings,
                 mode: app.space.mode,
                 spaceItems: nil,
+                lineup: nil,
                 app: app,
                 pocket: false,
                 hover: [],

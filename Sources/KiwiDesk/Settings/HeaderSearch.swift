@@ -22,7 +22,6 @@ struct HeaderSearch: View {
     /// The one cursor pointer and keys share (`DropdownCursor`).
     @State var cursor = DropdownCursor<String>()
     @FocusState var focused: Bool
-    @State var panelHovered = false
     /// What `SearchPanelWidth` sizes the results panel from.
     @State var panelRoom = SearchPanelRoom()
     /// Where the card's glass stands down, its fallback takes the
@@ -91,7 +90,6 @@ struct HeaderSearch: View {
     func pick(_ result: SettingsSearchResult) {
         query = ""
         focused = false
-        panelHovered = false
         reveal(result.anchor)
     }
 

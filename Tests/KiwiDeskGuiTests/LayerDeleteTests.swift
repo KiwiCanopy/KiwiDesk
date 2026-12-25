@@ -156,7 +156,7 @@ struct LayerDeleteTests {
                 if args.contains("layers:") { withLayers += 1 }
             }
         }
-        #expect(calls == 3)
+        #expect(calls == 4)
         #expect(withLayers == calls)
         // And each hands over the layers it shows, never a stand-in.
         let values = [
@@ -164,6 +164,9 @@ struct LayerDeleteTests {
                 "layers: model.config.layers.map(\\.name)",
             "Settings/Components/Keybindings/OrphanedShortcutsGroup.swift":
                 "layers: layers,",
+            "Settings/Components/Keybindings/Filter/"
+                + "ShortcutsFilterEntry.swift":
+                "layers: expander.layerNames,",
             "Settings/SettingsModel+Reset.swift":
                 "layers: config.layers.map(\\.name)",
             "Shortcuts/ShortcutsReference.swift": "layers: layerNames,",

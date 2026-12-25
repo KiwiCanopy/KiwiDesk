@@ -100,8 +100,8 @@ struct SettingsSearchDrawerAnchorTests {
                 [SettingsCatalog.colors.colorsDrawer]
             ),
             (
-                .shortcuts, "Shortcuts", .gestures,
-                [SettingsCatalog.shortcuts.gestures]
+                .mouseTrackpad, "Mouse & Trackpad", .hoverFocus,
+                [SettingsCatalog.mouseTrackpad.hoverFocusOptions]
             ),
             (
                 .shortcuts, "Shortcuts", .modifierKeys,

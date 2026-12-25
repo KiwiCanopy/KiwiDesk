@@ -71,6 +71,7 @@ enum SettingEffectCoverage {
         .shortcuts(.scrollLongSwipes), .shortcuts(.scrollStepLength),
         .behaviour(.tilingOffHidesBars),
         .behaviour(.tilingOffHidesBorders),
+        .behaviour(.mouseHoverFocusDelay),
         .appRules(.tileRules),
         .layout(.stackOverrideMasterOrientation),
         .layout(.gridOverrideFillEmptyCells),

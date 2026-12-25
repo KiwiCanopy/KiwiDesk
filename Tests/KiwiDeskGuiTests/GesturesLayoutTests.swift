@@ -7,7 +7,7 @@ import Testing
 @testable import KiwiDesk
 
 /// How a Mouse & trackpad entry lays out (#1726), and the Behavior
-/// card's quit-grid readout, split from `GesturesPartTests` for
+/// card's quit-grid readout, split from `MouseTrackpadPageTests` for
 /// size. `@MainActor` for the renderer; a handful of small renders.
 @Suite("Mouse & trackpad layout")
 @MainActor
@@ -137,7 +137,7 @@ struct GesturesLayoutTests {
         let long = String(repeating: "Move the pointer along ", count: 4)
         func entry() -> some View {
             GestureEntry("Short") {
-                GesturePicture.FollowFocus(t: $0)
+                GesturePicture.Swap(t: $0)
             } control: {
                 Toggle(long, isOn: .constant(true))
             }

@@ -1,0 +1,59 @@
+import Foundation
+
+/// Which of KiwiHub's sides are on and the order ⇥ steps them
+/// (`kiwihub.side`, `kiwihub.side_order`, #4166): app-wide, and
+/// empty by default. Names stay strings, so a file that names a
+/// side of a later release still decodes: an unknown name is
+/// skipped and kept. Renaming a side owes a `ConfigMigration` step
+/// for both keys. The Clipboard side's on/off is this Mac's own
+/// (#4167) and never joins `enabled`; only its place does.
+public struct KiwiHubSides: Equatable, Sendable {
+    private(set) var order: [String] = []
+    /// Only what differs from a side's default.
+    private(set) var enabled: [String: Bool] = [:]
+
+    public init() {}
+
+    init(order: [String], enabled: [String: Bool]) {
+        self.order = order
+        self.enabled = enabled
+    }
+
+    /// Every side in the order kept: the first of a repeated name
+    /// counts, and a side the order leaves out follows the rest.
+    public var ordered: [KiwiHubSide] {
+        let named = order.compactMap(KiwiHubSide.init(rawValue:))
+        return (named + KiwiHubSide.allCases).reduce(into: []) {
+            if !$0.contains($1) { $0.append($1) }
+        }
+    }
+
+    /// The sides that are on, in order, never empty: a file that
+    /// turns every known side off shows the first one.
+    public var shown: [KiwiHubSide] {
+        let on = ordered.filter { enabled[$0.rawValue] ?? true }
+        return on.isEmpty ? Array(ordered.prefix(1)) : on
+    }
+
+    /// Whether `side` is the one that has to stay.
+    public func isLast(_ side: KiwiHubSide) -> Bool { shown == [side] }
+
+    /// Turns `side` on or off; false where it is the last one.
+    public mutating func set(_ side: KiwiHubSide, on: Bool) -> Bool {
+        guard on || !isLast(side) else { return false }
+        // The side shown for want of any other is on from here.
+        for shown in shown { enabled[shown.rawValue] = nil }
+        enabled[side.rawValue] = on ? nil : false
+        return true
+    }
+
+    /// Puts `sides` first, in this order; the rest follow in the
+    /// default order, and names no release here knows stay, last.
+    public mutating func reorder(_ sides: [KiwiHubSide]) {
+        let unknown = order.filter { KiwiHubSide(rawValue: $0) == nil }
+        order = sides.map(\.rawValue)
+        let isDefault = ordered == KiwiHubSide.allCases
+        order = isDefault ? [] : ordered.map(\.rawValue)
+        order += unknown
+    }
+}

@@ -12,6 +12,9 @@ enum BarHit: Equatable {
     case glyph([WindowID])
     /// An App Bar item: its window, or a collapsed group's.
     case appItem([WindowID])
+    /// The lineup cell's right-click, and the list its click
+    /// opens (#4230).
+    case lineup, lineupList
     /// A section's overflow count.
     case count
     /// The divider between two bars sharing an edge.

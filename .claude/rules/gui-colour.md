@@ -36,8 +36,7 @@ Every surface, border and ink in the Settings tree comes from
   shipped tokens at the render's own alpha — its pairing list is
   hand-kept, so **a change drawing an ink on a surface it did
   not draw on before adds the pairing there in the same change
-  set** (the board's ring pairs stay `ColorVision`-governed in
-  `KeyboardRingSeparationTests` — one authority per pairing) —
+  set** —
   and `SettingsRawColorTests` bans
   fixed hues, RGB literals and fixed white/black outside its
   reasoned maps, with `SettingsFixedGroundTests` banning both
@@ -247,7 +246,10 @@ Obligations:
   home, and the clip OUTSIDE the availability branch, which the
   first cut got wrong: `glassEffect(_:in:)` draws in a shape
   without clipping to it, so the modifier built to stop the two
-  halves disagreeing shipped them disagreeing.
+  halves disagreeing shipped them disagreeing. Content that draws
+  past the shape takes the glass as a `.background` layer, since the
+  modifier clips what it wraps (#4280, `SearchPanelClickTests` ▸
+  `glassIsAGround`).
 - **A popover wears `settingsPopoverChrome()`**, the one Settings
   popover surface (#2503), or is ruled out with its reason in
   `SettingsPopoverChromeCensusTests`' `exempt` map — the one copy

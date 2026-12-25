@@ -55,8 +55,14 @@ struct StatusMenuProviderWiringTests {
         ).split(whereSeparator: \.isWhitespace).joined()
         #expect(
             squashed.contains(
-                "statusItem.onOpenDesktopOverview={[weakjumpPanel]in"
-                    + "jumpPanel?.toggle(.desktops)}"
+                "statusItem.onOpenDesktopOverview={[weakcore]in"
+                    + "core?.showKiwiHub(.desktops)}"
+            )
+        )
+        #expect(
+            squashed.contains(
+                "statusItem.showsOverviewProvider={[weakcore]in"
+                    + "core?.kiwiHubSides.contains(.desktops)??true}"
             )
         )
         #expect(

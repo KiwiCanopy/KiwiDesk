@@ -10,11 +10,16 @@ extension JumpFooter {
 
     /// The strip's own line, the side switch aside.
     func lineupEntries(_ desktops: DesktopsFooterState) -> [DesktopsHint] {
-        [
-            DesktopsHint(
-                text: DesktopsText.showLineup("↩"),
-                key: JumpKey.returnKey
-            ),
+        let show = DesktopsHint(
+            text: DesktopsText.showLineup("↩"),
+            key: JumpKey.returnKey
+        )
+        let add = DesktopsHint(
+            text: DesktopsText.addToProfile,
+            key: JumpKey.sKey,
+            chord: .command
+        )
+        return (desktops.lineupTemporary ? [show, add] : [show]) + [
             lineupDigits(desktops, DesktopsText.showDirectly),
             stepHint(DesktopsText.stepLineup),
             DesktopsHint(

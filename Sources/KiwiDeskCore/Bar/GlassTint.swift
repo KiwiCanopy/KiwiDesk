@@ -76,9 +76,8 @@ public enum GlassTint {
         drawsGlass: Bool
     ) -> (anchor: NSColor, floor: NSColor)? {
         let hex = fill.hex
-        // The one drawing authority, not a second `#available`
-        // beside it: nothing here touches a macOS 26 API, so the
-        // check is policy rather than the compiler's (#1374).
+        // The door's verdict: the gate's for AppKit, the caller's
+        // for SwiftUI (#1374).
         guard drawsGlass, KiwiShelf.hasColour(hex) else {
             return nil
         }
@@ -139,9 +138,9 @@ public enum GlassTint {
 
     /// The Fill as SwiftUI glass paints it (#2569): the AppKit
     /// painter's capped ends, the Fill's pin, the fade's points in
-    /// SwiftUI's y-down unit space; nil where `apply` paints none.
-    /// Reduce transparency is the caller's environment value, which
-    /// decided its ground too, never a second read of the Mac's.
+    /// SwiftUI's y-down unit space; nil where the Fill has no
+    /// colour, below macOS 26, or under `reduceTransparency`: the
+    /// caller's verdict, never a second read of the Mac's.
     @MainActor
     public static func paint(
         _ fill: GlassFill,

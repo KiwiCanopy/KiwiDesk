@@ -31,7 +31,7 @@ struct SequenceActionCatalog {
                     ) == part
             }
             .flatMap { expander.rows(for: $0) ?? [] }
-            .filter { $0.unavailable == nil }
+            .filter { $0.unavailable?.hidesFromPickers != true }
             return commands.isEmpty
                 ? nil : Group(title: title, commands: commands)
         }

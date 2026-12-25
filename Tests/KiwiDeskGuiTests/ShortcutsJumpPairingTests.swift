@@ -19,13 +19,6 @@ struct ShortcutsJumpPairingTests {
     /// census keys that spelling draws. Each witness's container
     /// is read off the census, never typed here.
     private static var witnesses: [(String, [SettingKey])] {
-        let gestures = SettingsCatalog.shortcuts.gestures.childIDs
-        let gestureRows = SettingKey.allCases.filter {
-            guard case .key(let key) = $0.text.label else {
-                return false
-            }
-            return gestures.contains(key)
-        }
         return [
             (
                 "KiwiHubKeyRows(",
@@ -70,10 +63,6 @@ struct ShortcutsJumpPairingTests {
             (
                 "KiwiDeskKeyRows(",
                 ShortcutsRowOrder.showHideKiwiDesk
-            ),
-            (
-                "SettingsCatalog.shortcuts.gestures.children",
-                gestureRows
             ),
             (
                 "AdvancedLuaGroup(",

@@ -73,7 +73,8 @@ struct SpaceHistoryRow: View {
                 app: RuleReachTable<SpaceHistoryKind>.spaceHistoryKey,
                 subject: SpaceHistoryWords.title,
                 reading: reading,
-                value: SpaceHistoryWords.value(model.config.spaceHistory)
+                value: SpaceHistoryWords.value(model.config.spaceHistory),
+                compact: true
             )
         }
     }

@@ -25,6 +25,7 @@ struct ShortcutSettingRow<Reach: View, Control: View>: View {
     var columns: Columns = .shortcuts
     @Environment(\.keybindingReservesTrashSlot)
     private var reservesTrashSlot
+    @Environment(\.gestureColumns) private var gestureColumns
 
     init(
         title: String,
@@ -73,8 +74,12 @@ struct ShortcutSettingRow<Reach: View, Control: View>: View {
                 .accessibilityHidden(true)
             titled
             Spacer()
-            reach
-            KeyRecorderField.footprint.overlay { control }
+            ShortcutReachSlot { reach }
+            // A checkbox's title runs across the key column, which
+            // its row has no use for (#4152 ▸ lane 5b).
+            if checkbox == nil {
+                KeyRecorderField.footprint.overlay { control }
+            }
             if reservesTrashSlot {
                 AppRuleDeleteButton.slot
             }
@@ -84,7 +89,10 @@ struct ShortcutSettingRow<Reach: View, Control: View>: View {
     /// `GestureListRow`'s columns, spelled from its constants.
     private var gesturesRow: some View {
         HStack(spacing: GestureListRow.rowGap) {
-            HStack(spacing: GestureListRow.columnGap) {
+            HStack(
+                alignment: checkbox == nil ? .center : .firstTextBaseline,
+                spacing: GestureListRow.columnGap
+            ) {
                 Color.clear.frame(
                     width: GestureListRow.disclosureWidth,
                     height: 1
@@ -95,8 +103,13 @@ struct ShortcutSettingRow<Reach: View, Control: View>: View {
                 titled
             }
             Spacer(minLength: GestureListRow.rowGap)
-            reach
-            GestureChordRecorder.footprint.overlay { control }
+            GestureReachColumn { reach }
+            // A checkbox's title takes the empty footprint where no
+            // reach column has to line up past it.
+            if checkbox == nil || gestureColumns.reach > 0 {
+                GestureChordRecorder.footprint
+                    .overlay(alignment: .leading) { control }
+            }
             AppRuleDeleteButton.slot
         }
     }
@@ -138,8 +151,7 @@ extension ShortcutSettingRow where Reach == EmptyView {
 
 extension ShortcutSettingRow where Control == EmptyView {
     /// An on/off setting: a leading checkbox carrying the title,
-    /// greyed with `grey` as its reason, and an empty footprint so
-    /// the reach column still lines up (#2439, #3089).
+    /// greyed with `grey` as its reason (#2439, #3089).
     init(
         title: String,
         help: String?,

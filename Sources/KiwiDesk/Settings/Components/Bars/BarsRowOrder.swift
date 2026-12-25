@@ -97,6 +97,7 @@ enum BarsRowOrder {
         .spaceBar(.spaceBarActiveIndicator),
         .spaceBar(.spaceBarGroupAdjacent),
         .spaceBar(.spaceBarHideEmpty),
+        .spaceBar(.spaceBarShowLineup),
         .spaceBar(.spaceBarShowFrontApp),
     ]
 

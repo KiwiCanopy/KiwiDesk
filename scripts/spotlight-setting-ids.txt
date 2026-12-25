@@ -110,6 +110,7 @@ keybinding.grow_width
 keybinding.maximize
 keybinding.maximize_height
 keybinding.maximize_width
+keybinding.new_lineup
 keybinding.open_settings
 keybinding.pocket
 keybinding.pocket_list
@@ -266,6 +267,7 @@ settings.spaceBarStyle.hideEmpty
 settings.spaceBarStyle.inactiveContent
 settings.spaceBarStyle.itemLabel
 settings.spaceBarStyle.showFrontApp
+settings.spaceBarStyle.showLineup
 settings.spaceBarStyle.springDelay
 settings.spaceBarStyle.visibility
 settings.spaceBarStyle.visibility (master)

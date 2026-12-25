@@ -208,8 +208,8 @@ struct SettingsSearchIndexTests {
                 // #277 ruling (#1517); 19 by #1535, #1689, #1683
                 // and #1725, 13 since #2507: Fine-tuning's four
                 // rows, and Order and Minimum in Style, anchor in
-                // drawers.
-                .bars: 13,
+                // drawers; 14 with #4230's lineup switch.
+                .bars: 14,
                 // 7 since #277: the Animations drawer's five
                 // rows gained anchors; the palette shelf's three
                 // context-menu actions have no rendered row to
@@ -260,7 +260,8 @@ struct SettingsSearchIndexTests {
                 // 16 #2654: in cards. 17 #2675. 18 #2974. 19 #3008.
                 // 22 #3089: the three Tiling off rows, at rest.
                 // 24 #3515: Undo and Redo layout change, at rest.
-                .shortcuts: 24,
+                // 25 #4234: Make a new lineup, at rest.
+                .shortcuts: 25,
                 // 4 since #1022: the one `app_rules.add_rule`
                 // action became two, one picker per rule, because
                 // a row can no longer be a no-op — a new census

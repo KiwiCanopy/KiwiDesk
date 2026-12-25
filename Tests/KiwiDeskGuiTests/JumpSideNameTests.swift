@@ -61,10 +61,11 @@ struct JumpSideNameTests {
         #expect(
             controller.occurrences(of: "readLayer(into: model)") == 1
         )
-        // A layer switch re-reads them on whatever side shows.
+        // A layer switch re-reads them on whatever side shows, and so
+        // does a side turned on or off (#4166).
         let reload = try Self.source("JumpPanelController+Shortcuts.swift")
         #expect(reload.occurrences(of: "model.chords = liveChords()") == 1)
-        #expect(reload.occurrences(of: "        readLayer(into: model)") == 1)
+        #expect(reload.occurrences(of: "        readLayer(into: model)") == 2)
         // The chords' readers live beside the layer switch's reload.
         #expect(
             reload.occurrences(

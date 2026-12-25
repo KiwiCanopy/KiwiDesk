@@ -55,6 +55,10 @@ struct SettingsSearchJoinTests {
             .focusBorder,
         .appRules(.floatAutomatically): SettingsCatalog.appRules
             .automaticList,
+        .behaviour(.mouseHoverFocus): SettingsCatalog.mouseTrackpad
+            .hoverFocus,
+        .behaviour(.mouseFollowsFocus): SettingsCatalog.mouseTrackpad
+            .followsFocus,
     ]
 
     /// A behaviour card's switch takes its card's title as its
@@ -77,6 +81,21 @@ struct SettingsSearchJoinTests {
                 Comment(rawValue: key.id)
             )
         }
+    }
+
+    /// An options row named for its one setting is one result, the
+    /// setting's, which opens the row (#4152 ▸ lane 5a).
+    @Test("an options row named for its one setting is one hit")
+    func echoedDrawerIsOneHit() throws {
+        pinEnglish()
+        let controls = SettingsCatalog.mouseTrackpad
+        let label = controls.hoverFocusOptions.children.hoverFocusDelay
+        #expect(controls.hoverFocusOptions.control.text == label.text)
+        let hits = SettingsSearchIndex.rows(.noDesktops).filter {
+            $0.label == label.text
+        }
+        #expect(hits.count == 1)
+        #expect(try #require(hits.first).anchor.anchor == label.id)
     }
 
     private func pinEnglish() {

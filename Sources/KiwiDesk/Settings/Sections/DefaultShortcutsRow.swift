@@ -28,6 +28,10 @@ struct DefaultShortcutsRow: View {
         ).inertReason(for: .shortcuts(.restoreDefaults))
     }
 
+    static var title: String {
+        L("shortcuts.restore_defaults.row", "Default shortcuts")
+    }
+
     var body: some View {
         let reason = restoreReason
         // A selection is not a mode: off `default` the container
@@ -42,10 +46,7 @@ struct DefaultShortcutsRow: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             SettingsActionRow(
-                title: L(
-                    "shortcuts.restore_defaults.row",
-                    "Default shortcuts"
-                ),
+                title: Self.title,
                 caption: caption(reason),
                 help: restoreExplain,
                 helpSubject: restoreName
@@ -236,7 +237,8 @@ struct DefaultShortcutsRow: View {
         case .matchesDefaults?, .otherLayerPicked?, .onlyDefaultLayer?,
             .trackUnused?,
             .appWideLuaOwned?, .storedProfilePage?, .noBarShows?,
-            .focusBorderOff?, .noPanSwipe?, .longSwipesOff?:
+            .focusBorderOff?, .noPanSwipe?, .longSwipesOff?,
+            .hoverFocusOff?:
             return L(
                 "shortcuts.restore_defaults.at_defaults",
                 "Every default shortcut is in place."

@@ -35,7 +35,7 @@ struct ShortcutsColumnKeysTests {
             ShortcutSubgroup(title: "Move", rows: rows("Move", 8)),
         ],
         inactive: [],
-        desktopAway: [],
+        unavailable: [],
         apps: rows("App", 8),
         custom: []
     )
@@ -129,7 +129,7 @@ struct ShortcutsColumnKeysTests {
                 ShortcutSubgroup(title: "Focus", rows: Self.rows("Focus", 4))
             ],
             inactive: Self.rows("Gone", 4),
-            desktopAway: [],
+            unavailable: [],
             apps: [],
             custom: []
         )
@@ -221,7 +221,7 @@ struct ShortcutsColumnKeysTests {
                 layerName: KeyLayer.defaultName,
                 controls: [],
                 inactive: [],
-                desktopAway: [],
+                unavailable: [],
                 apps: Self.rows("App", 2),
                 custom: []
             )
@@ -239,7 +239,7 @@ struct ShortcutsColumnKeysTests {
     func unavailableCloses() {
         LocalizationManager.shared.select("en")
         var reference = Self.reference
-        reference.desktopAway = Self.rows("Away", 3)
+        reference.unavailable = Self.rows("Away", 3)
         let model = model(cap: 300)
         model.shortcutsDoors.load = { reference }
         model.setScope(.windows)

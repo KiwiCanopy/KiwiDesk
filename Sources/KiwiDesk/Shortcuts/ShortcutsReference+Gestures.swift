@@ -24,9 +24,12 @@ extension ShortcutsReferenceBuilder {
         _ reference: ShortcutsReference,
         bindings: [GestureKey: GestureAction],
         natural: (GestureInput) -> Bool = { _ in true },
+        isOff: (String) -> Bool = { _ in false },
         command: (LuaAction) -> NavCommand?
     ) -> ShortcutsReference {
         var open = reaches(bindings, natural: natural, command: command)
+        // A gesture opening an off side of KiwiHub is refused (#4166).
+        open.removeAll { isOff($0.lua) }
         var out = reference
         func attach(_ rows: inout [ShortcutRow]) {
             for index in rows.indices {

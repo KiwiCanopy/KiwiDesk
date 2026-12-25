@@ -5,18 +5,6 @@ extension GestureItem {
     /// from the draft, in the diff readout's own seconds form.
     @MainActor func sentence(_ settings: TilingSettings) -> String {
         switch self {
-        case .hoverFocus:
-            return L(
-                "shortcuts.gestures.hover_focus",
-                "Rest the pointer on a window to focus it and bring "
-                    + "it to the front."
-            )
-        case .followFocus:
-            return L(
-                "shortcuts.gestures.follow_focus",
-                "Focus moves with a shortcut, a Space switch, "
-                    + "switching apps or a closed window."
-            )
         case .swap:
             return L(
                 "shortcuts.gestures.swap",

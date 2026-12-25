@@ -35,12 +35,25 @@ extension SettingsModel {
     /// no part is known to hold leaves the part shown. A row only
     /// the `default` layer draws selects that layer first (#3260).
     func showShortcutsSegment(holding anchor: String) {
+        clearShortcutsFilter()
         if ShortcutsGates.drawnOnDefaultLayerAlone(anchor) {
             nav.shortcutsLayer = KeyLayer.defaultName
         }
         if let part = shortcutsSegment(holding: anchor) {
             nav.shortcutsSegment = part
         }
+    }
+
+    /// A landing's first step: clears the Shortcuts filter, answering
+    /// whether one was live. The parts it left out are unbuilt, so none
+    /// counts as built. Filter or not, the drawers forget what they
+    /// were, or one closed earlier would fold over the row landed on.
+    @discardableResult func clearShortcutsFilter() -> Bool {
+        shortcutsPage.drawers.forget()
+        guard !nav.shortcutsFilter.isEmpty else { return false }
+        nav.shortcutsFilter = ""
+        shortcutsPage.built = []
+        return true
     }
 
     /// The selected Shortcuts layer's rows, falling back to the first

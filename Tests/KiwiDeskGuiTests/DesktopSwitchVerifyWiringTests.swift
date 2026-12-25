@@ -21,7 +21,7 @@ struct DesktopSwitchVerifyWiringTests {
             try String(contentsOf: file, encoding: .utf8)
         )
         // ONE contiguous needle from the key through the call
-        // (the KeyboardConflictWiringTests idiom): two disjoint
+        // (the ConflictRowTreatmentTests idiom): two disjoint
         // needles pass with the call moved OUT of the closure,
         // which is the exact gap this suite names.
         let needle = """

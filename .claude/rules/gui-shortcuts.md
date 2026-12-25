@@ -10,6 +10,7 @@ paths:
   - "Sources/KiwiDesk/Settings/SettingsView+Reveal*.swift"
   - "Sources/KiwiDesk/Settings/Components/Gestures/**"
   - "Sources/KiwiDesk/Settings/Sections/*Shortcut*.swift"
+  - "Sources/KiwiDesk/Settings/Sections/MouseTrackpad*.swift"
   - "Sources/KiwiDesk/Settings/Components/Simple/SimpleKiwiHub*.swift"
   - "Sources/KiwiDesk/Settings/SettingsValueReadout+Shortcuts*.swift"
   - "Sources/KiwiDesk/Shortcuts/**"
@@ -67,12 +68,19 @@ only with its reason (`ShortcutSettingRowSeamTests` ▸
 it takes `ShortcutSettingRow.Columns.gestures`, the gesture rows'
 columns read from `GestureListRow`'s constants, with text under it
 at `GestureListRow.textIndent` (#3401, `GesturesScrollWiringTests` ▸
-`longSwipesTakesTheRowColumns`). **A setting row
+`longSwipesTakesTheRowColumns`). **Every line of a gesture card
+lays out through `GestureRowLine` on the card's shared
+`GestureRowColumns`, and whatever a row can show joins
+`GestureActionFaces`** (#4152 ▸ lane 5a): the card measures those
+faces to decide, once for all its rows, whether it draws words or
+symbols alone, so a face drawn but not measured overruns the card
+(`GestureRowFitTests` ▸ `measureIsTheDrawing`, `seededCardsFit`).
+**A setting row
 wears the one setting glyph, `ShortcutSettingRow.settingGlyph`, in
 the key rows' ink, never a topic glyph of its own**
 (`ShortcutSettingRowSeamTests` ▸ `settingRowWearsTheGlyph`).
 **A Shortcuts row that mounts a `KeyRecorderField` lays out
-through `ShortcutKeyRow`**, so a refused chord's Steal / Go to
+through `ShortcutKeyRow`**, so a refused chord's Replace / Go to
 sits under the row, across its width, and the title stays beside
 the well; a
 title with lines under it aligns through `.shortcutLineTitle()`,
@@ -184,6 +192,30 @@ menu ships a chord row only for a verb whose seeded chord
 `drawsInMenu`**, since a row that cannot show its key teaches
 nothing (#3485, `StatusMenuHyperChordTests` ▸ `seededChordsDraw`,
 whose list a new chord row joins).
+
+## The Shortcuts page's filter
+
+- **A row drawn on the page asks `\.shortcutsFilter` whether it
+  shows, and `ShortcutsFilterRows` lists it** (#4152). A census key
+  joins the list by its placement; a row with a list of its own — a
+  binding, an add row — owes an entry there and a `filter.shows` at
+  its mount, or it vanishes under every filter
+  (`ShortcutsFilterTests` ▸ `censusIsCovered`, `everyMatchIsDrawn`).
+  A new sub-heading or drawer title joins
+  `ShortcutsFilterRows.titles(over:in:)`, or it keeps none of its
+  rows. A card walks
+  `filter.shown(_:)` over its order list and gates each sub-heading
+  and drawer on `shows(anyOf:)`.
+- **A row under a hand never leaves**: matches go through
+  `ShortcutsFilterHold`, never `ShortcutsFilterEntry.matches`
+  directly (`ShortcutsFilterTests` ▸ `rowsAreHeld`).
+- **A drawer on the page takes `filteredDrawer` for its arrival**,
+  never an `onAppear` of its own, which would leave a match folded
+  away (`ShortcutsDrawerMemoryTests`).
+- **A landing on a named row clears the filter and the drawers'
+  memory first**, through `SettingsModel.clearShortcutsFilter()`
+  (`ShortcutsFilterTests` ▸ `landingClears`,
+  `ShortcutsDrawerMemoryTests` ▸ `landingWithoutFilter`).
 
 ## A scroll into the Shortcuts page reaches its row
 

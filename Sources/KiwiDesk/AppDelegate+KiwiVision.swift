@@ -17,6 +17,7 @@ extension AppDelegate {
         // A verb or a chord may change the values from outside.
         core.onAppWideChange = { [weak self] in
             self?.visionReadersChanged()
+            self?.jumpPanel?.sidesChanged()
         }
         // A profile switch moves which lenses reach it.
         core.vision.onReachChange = { [weak self] in

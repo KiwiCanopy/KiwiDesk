@@ -49,7 +49,7 @@ struct ShortcutRegroupScopeTests {
         LocalizationManager.shared.select("en")
         let lua = try #require(KeybindingCatalog.goToDesktop([5]).first?.lua)
         let built = reference([row("ctrl+alt+5", lua, group: "Mine")])
-        #expect(built.desktopAway.count == 1)
+        #expect(built.unavailable.count == 1)
         #expect(built.groups.isEmpty)
     }
 

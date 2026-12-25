@@ -11,7 +11,7 @@ struct SettingsSidebarOrderTests {
             SettingsSidebarOrder.rows == [
                 .spaces, .layoutDefaults, .screens, .bars,
                 .gapsAndBorders, .looks,
-                .shortcuts, .appRules, .kiwiVision,
+                .shortcuts, .mouseTrackpad, .appRules, .kiwiVision,
                 .profiles, .ai, .general, .macChecklist,
             ]
         )
@@ -26,7 +26,7 @@ struct SettingsSidebarOrderTests {
         let groups = SettingsSidebarOrder.groups
         #expect(groups.map(\.title) == [.thisProfile, .wholeApp])
         #expect(groups[0].clusters.count == 1)
-        #expect(groups[1].clusters.map(\.count) == [1, 2, 4])
+        #expect(groups[1].clusters.map(\.count) == [2, 2, 4])
     }
 
     /// The groups hold the scopes search groups by, and every row
@@ -60,7 +60,7 @@ struct SettingsSidebarOrderTests {
         #expect(rows.contains(.appRules))
         // AI, General and the checklist go; their cluster with
         // Profiles stays for Profiles alone.
-        #expect(offered[1].clusters.map(\.count) == [1, 1, 1])
+        #expect(offered[1].clusters.map(\.count) == [2, 1, 1])
         let live = SettingsSidebarOrder.offered(
             editingStoredProfile: false
         )

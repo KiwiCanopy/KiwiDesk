@@ -26,7 +26,6 @@ enum ShortcutsPagePart: String, CaseIterable, Identifiable {
     case appleShortcuts
     case keySequences
     case luaBindings
-    case gestures
 
     var id: String { "shortcuts.part." + rawValue }
 
@@ -40,7 +39,6 @@ enum ShortcutsPagePart: String, CaseIterable, Identifiable {
         case .layers, .openApplications, .appleShortcuts, .keySequences,
             .luaBindings:
             return [.personal]
-        case .gestures: return [.mouse]
         default: return [.builtIn]
         }
     }
@@ -67,12 +65,29 @@ enum ShortcutsPagePart: String, CaseIterable, Identifiable {
         ShortcutsJumpGroup.allCases.first { Self($0) == self }
     }
 
-    /// Whether the page draws a rule above this part in `segment`:
+    /// The part's drawn title, empty for one without.
+    @MainActor var title: String {
+        let catalog = SettingsCatalog.shortcuts
+        if let group { return group.control.text }
+        switch self {
+        case .modifierKeys: return catalog.modifierKeys.control.text
+        case .layers: return catalog.layersCard.control.text
+        case .defaultShortcuts: return DefaultShortcutsRow.title
+        case .inactive: return catalog.inactiveShortcuts.text
+        case .openApplications: return catalog.openApplications.text
+        case .appleShortcuts: return catalog.appleShortcutsCard.text
+        case .keySequences: return catalog.keySequencesCard.text
+        case .luaBindings: return catalog.luaBindings.control.text
+        default: return ""
+        }
+    }
+
+    /// Whether the page draws a rule above this part of `parts`, the
+    /// ones drawn:
     /// between Built-in's Modifier keys, which apply on every layer,
     /// and the part after it, the layer's own rows (owner
     /// 2026-11-08).
-    func ruledAbove(in segment: ShortcutsSegment) -> Bool {
-        let parts = Self.parts(in: segment)
+    func ruledAbove(among parts: [Self]) -> Bool {
         guard let at = parts.firstIndex(of: self), at > 0 else {
             return false
         }
@@ -84,7 +99,6 @@ enum ShortcutsPagePart: String, CaseIterable, Identifiable {
     init?(_ container: SettingsContainer) {
         switch container {
         case .modifierKeys: self = .modifierKeys
-        case .gestures: self = .gestures
         case .defaultShortcuts: self = .defaultShortcuts
         case .layers: self = .layers
         case .showHide: self = .showHide
@@ -155,7 +169,7 @@ enum ShortcutsPagePart: String, CaseIterable, Identifiable {
     }
 
     /// The part drawing a binding row the recorder names by id.
-    private static func owner(of binding: KeyBinding) -> ShortcutsPagePart {
+    static func owner(of binding: KeyBinding) -> ShortcutsPagePart {
         if PocketAppLuaArg.bundleID(of: binding.lua) != nil { return .pocket }
         if AppleShortcutAction.isRow(binding) { return .appleShortcuts }
         switch binding.kind {
@@ -167,9 +181,8 @@ enum ShortcutsPagePart: String, CaseIterable, Identifiable {
     }
 
     /// Catalog controls no census row labels — the cards' own titles,
-    /// the sub-headings and drawers inside them — and the Mouse &
-    /// Trackpad entries. A control added to the page or moved
-    /// between cards is placed here.
+    /// the sub-headings and drawers inside them. A control added to the
+    /// page or moved between cards is placed here.
     @MainActor private static let catalogOwners: [String: Self] = {
         let catalog = SettingsCatalog.shortcuts
         var owners: [String: Self] = [:]
@@ -177,9 +190,6 @@ enum ShortcutsPagePart: String, CaseIterable, Identifiable {
             owners[group.control.id] = Self(group)
         }
         let more: [(SettingsControl, Self)] = [
-            (catalog.gestures.control, .gestures),
-            (catalog.gesturesOnWindows, .gestures),
-            (catalog.gesturesOnShelf, .gestures),
             (catalog.openApplications, .openApplications),
             (catalog.luaBindings.control, .luaBindings),
             (catalog.modifierKeys.control, .modifierKeys),
@@ -195,7 +205,6 @@ enum ShortcutsPagePart: String, CaseIterable, Identifiable {
             (catalog.inactiveShortcuts, .inactive),
         ]
         for (control, part) in more { owners[control.id] = part }
-        for item in GestureItem.allCases { owners[item.anchor] = .gestures }
         return owners
     }()
 
@@ -227,4 +236,6 @@ enum ShortcutsPagePart: String, CaseIterable, Identifiable {
 @MainActor
 final class ShortcutsPageState {
     var built: Set<ShortcutsPagePart> = []
+    /// What each drawer returns to; every landing empties it too.
+    let drawers = ShortcutsDrawerMemory()
 }

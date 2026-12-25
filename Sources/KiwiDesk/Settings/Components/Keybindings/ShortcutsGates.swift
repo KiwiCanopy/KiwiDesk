@@ -59,6 +59,9 @@ struct ShortcutsGates {
         /// Long swipes is off, so its step length steps nothing
         /// (#3505).
         case longSwipesOff
+        /// Focus follows the pointer is off, so its delay times
+        /// nothing (#2379).
+        case hoverFocusOff
     }
 
     /// Evaluates inert reason for setting key.
@@ -85,6 +88,8 @@ struct ShortcutsGates {
         case .behaviour(.tilingOffHidesBorders):
             return config.settings.borderStyle.enabled
                 ? nil : .focusBorderOff
+        case .behaviour(.mouseHoverFocusDelay):
+            return config.settings.mouse.hoverFocus ? nil : .hoverFocusOff
         case .shortcuts(.restoreDefaults):
             if selectedLayer != KeyLayer.defaultName {
                 return .otherLayerPicked
@@ -138,14 +143,6 @@ struct ShortcutsGates {
             != .onlyDefaultLayer
     }
 
-    /// Whether any layer records a move to a Desktop (#2655): the
-    /// macOS Desktops drawer's hold-open, not a census gate. Go to
-    /// Desktop is seeded, so it never opens the drawer.
-    var desktopMovesBound: Bool {
-        config.layers.flatMap(\.actionBindings)
-            .contains(where: KeybindingCatalog.recordsDesktopMove)
-    }
-
     /// Whether `layer` carries a Lua binding: the Lua bindings
     /// drawer's hold-open, not a census gate (#2654). Per layer,
     /// since the drawer lists the selected layer's rows alone.
@@ -192,6 +189,7 @@ struct ShortcutsGates {
         .shortcuts(.scrollStepLength),
         .behaviour(.tilingOffHidesBars),
         .behaviour(.tilingOffHidesBorders),
+        .behaviour(.mouseHoverFocusDelay),
     ]
 
     /// Gated keys resolved dynamically in view state: Import's

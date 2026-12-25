@@ -14,7 +14,8 @@ enum OnboardingGestures {
     static func families(
         bindings: [GestureKey: GestureAction],
         screens: Int,
-        layer: KeyLayer?
+        layer: KeyLayer?,
+        sides: [KiwiHubSide] = KiwiHubSide.allCases
     ) -> [OnboardingKeyFamily] {
         let keys = bindings.keys.sorted()
         // The ladder (#1873): the Spaces row teaches three fingers,
@@ -74,12 +75,14 @@ enum OnboardingGestures {
                 )
             )
         }
-        if let key = swipe({ action in
-            guard case .lua(let run) = action.step(toward: .up) else {
-                return false
-            }
-            return run.lua == KiwiHubSide.desktops.lua
-        }) {
+        if sides.contains(.desktops),
+            let key = swipe({ action in
+                guard case .lua(let run) = action.step(toward: .up) else {
+                    return false
+                }
+                return run.lua == KiwiHubSide.desktops.lua
+            })
+        {
             rows.append(
                 row(
                     "desktops",
@@ -134,7 +137,7 @@ enum OnboardingGestures {
         }
         rows = Array(rows.prefix(limit))
         // ⌃⌥K alone teaches no gesture: no step then.
-        if !rows.isEmpty, let gateway = gateway(layer) {
+        if !rows.isEmpty, let gateway = gateway(layer, sides) {
             rows.append(gateway)
         }
         return rows
@@ -195,8 +198,11 @@ enum OnboardingGestures {
     }
 
     /// ⌃⌥K: every gesture, set apart as the keys step sets KiwiHub.
-    static func gateway(_ layer: KeyLayer?) -> OnboardingKeyFamily? {
-        guard let layer,
+    static func gateway(
+        _ layer: KeyLayer?,
+        _ sides: [KiwiHubSide]
+    ) -> OnboardingKeyFamily? {
+        guard let layer, sides.contains(.shortcuts),
             let combo = OnboardingKeys.combo(
                 lua: KiwiHubSide.shortcuts.lua,
                 in: layer

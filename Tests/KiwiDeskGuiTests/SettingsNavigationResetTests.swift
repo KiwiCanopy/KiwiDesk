@@ -45,6 +45,7 @@ struct SettingsNavigationResetTests {
         nav.barsScope = "Wide:3440x1440#1"
         nav.shortcutsLayer = "media"
         nav.shortcutsSegment = .personal
+        nav.shortcutsFilter = "space"
         nav.kiwiVisionLens = "Writing"
         nav.kiwiVisionAddRequested = true
         nav.spaceOverridesFocus = SpaceID("code")

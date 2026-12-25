@@ -41,6 +41,8 @@ extension KiwiCore {
             above =
                 spaceChipRows(id) + [.separator]
                 + spaceLifecycleRows(id)
+        case .lineup: above = [newLineupRow()]
+        case .lineupList: return lineupListRows()
         case .disc: above = [glyphSpanRow()]
         case .glyph(let windows):
             above = windowRows(windows, movable: true)

@@ -8,6 +8,8 @@ import SwiftUI
 /// keeps its index, so a lit one stays lit while it is shown.
 struct JumpFooter: View {
     let scope: JumpScope
+    /// The sides ⇥ steps through; one alone has no side hint (#4166).
+    var sides = JumpScope.allCases
     /// The modifiers a pick reads, the opener's still-held ones
     /// left out (#3168): the pick hints light from them.
     var modifiers: NSEvent.ModifierFlags = []
@@ -180,7 +182,7 @@ extension JumpFooter {
     /// What Tab does under `held`, ⌃ counted: step a side, forward
     /// or back, or nothing (nil), as the panel itself reads it.
     func tabStep(_ held: NSEvent.ModifierFlags) -> Bool? {
-        if tabIsOpener(held) { return nil }
+        if sides.count < 2 || tabIsOpener(held) { return nil }
         let key = JumpKey.of(
             keyCode: JumpKey.tab,
             modifiers: held,
@@ -222,19 +224,21 @@ extension JumpFooter {
     }
 
     /// The side switch worded for `held`: ⇥ and the next side, or
-    /// ⇧⇥ and the previous one where ⇧ makes Tab step back.
-    func sideHint(_ held: NSEvent.ModifierFlags) -> String {
+    /// ⇧⇥ and the previous one where ⇧ makes Tab step back; nil
+    /// with one side on.
+    func sideHint(_ held: NSEvent.ModifierFlags) -> String? {
+        guard sides.count > 1 else { return nil }
         let back = tabStep(held) == false
         return L(
             "jump.footer.scope",
             "%1$@ %2$@",
             back ? "⇧⇥" : "⇥",
-            scope.stepped(forward: !back).title
+            scope.stepped(forward: !back, in: sides).title
         )
     }
 
     var hints: [String] {
-        let other = sideHint(now)
+        let other = [sideHint(now)].compactMap { $0 }
         switch scope {
         case .desktops:
             return desktopsHints
@@ -243,13 +247,12 @@ extension JumpFooter {
         case .shortcuts:
             // Edit in Settings… stands beside the hints with its
             // own chord.
-            return [other]
+            return other
         case .view where naming:
             return [
                 L("view_picker.footer.save", "%1$@ Save", "↩"),
                 L("view_picker.footer.back", "%1$@ Back", "Esc"),
-                other,
-            ]
+            ] + other
         case .view:
             let digits = quickCount > 1 ? "⌘1–\(quickCount)" : "⌘1"
             let apply =
@@ -262,9 +265,8 @@ extension JumpFooter {
                 digits
             )
             // Nothing matched: no digit reaches anything.
-            return quickCount > 0
-                ? [apply, quick, ViewPickText.lineHint("↑↓"), other]
-                : [apply, ViewPickText.lineHint("↑↓"), other]
+            let picks = quickCount > 0 ? [apply, quick] : [apply]
+            return picks + [ViewPickText.lineHint("↑↓")] + other
         }
     }
 }
@@ -279,7 +281,7 @@ struct JumpScopeSwitch: View {
     @ObservedObject var model: JumpModel
 
     var body: some View {
-        let sides = JumpScope.allCases
+        let sides = model.sides
         return SegmentedPicker(
             spokenLabel: JumpScope.switchName,
             reservesWeight: true,

@@ -33,7 +33,8 @@ enum JumpKey: Equatable {
     /// ← / → in Layouts and Desktops, and on Windows' app strip,
     /// typed or not: one tile (#2897, #3135).
     case side(Int)
-    /// ⌘S in Layouts: Keep in Profile.
+    /// ⌘S in Layouts: Keep in Profile; on the overview, the
+    /// selected temporary lineup (#4234).
     case keep
     /// ⌘, in Layouts or Shortcuts: that side's Settings page —
     /// Layout Defaults, or Shortcuts.
@@ -67,7 +68,7 @@ enum JumpKey: Equatable {
     static let tab: UInt16 = 48
     static let left: UInt16 = 123
     static let right: UInt16 = 124
-    private static let sKey: UInt16 = 1
+    static let sKey: UInt16 = 1
     private static let comma: UInt16 = 43
 
     /// The number-row codes of 1–9, in order; a keypad digit is
@@ -222,6 +223,8 @@ enum JumpKey: Equatable {
             case .command: return .pickUp
             default: return .dead
             }
+        case sKey:
+            return held == .command ? .keep : nil
         default:
             return nil
         }
@@ -330,11 +333,11 @@ enum JumpPick: Equatable {
 extension JumpKey {
     /// Whether this key reads a ⌘ still held from the opener or a
     /// step, where every other key reads it as let go (#4229): a
-    /// lineup's step, and its number.
+    /// lineup's step, its number and its ⌘S.
     func readsHeldCommand(on scope: JumpScope) -> Bool {
         switch self {
         case .stepLineup: true
-        case .quick: scope == .desktops
+        case .quick, .keep: scope == .desktops
         default: false
         }
     }

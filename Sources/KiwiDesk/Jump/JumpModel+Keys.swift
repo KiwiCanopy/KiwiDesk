@@ -16,7 +16,7 @@ extension JumpModel {
             return
         }
         if case .stepScope(let forward) = key {
-            setScope(scope.stepped(forward: forward))
+            setScope(scope.stepped(forward: forward, in: sides))
             return
         }
         if isNaming {

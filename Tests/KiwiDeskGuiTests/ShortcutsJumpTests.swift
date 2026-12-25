@@ -41,7 +41,7 @@ struct ShortcutsJumpTests {
             // One card above the first chip's card (#1870).
             .modifierKeys,
             // Built-in alone draws chips (#3184).
-            .gestures, .openApplications, .luaBindings,
+            .openApplications, .luaBindings,
         ]
         let chipped = Set(ShortcutsJumpGroup.allCases.map(\.container))
         let rendered = ShortcutsCensusRenderTests.containers(
@@ -270,7 +270,7 @@ struct ShortcutsJumpTests {
     }
 
     /// The row is one named container of buttons, the marked one
-    /// selected, its name drawn once as a caption over it.
+    /// selected, its name spoken and never drawn (#4152).
     @Test("the chips announce as one named row")
     func chipsAnnounce() throws {
         let bar = try Self.source(
@@ -279,7 +279,6 @@ struct ShortcutsJumpTests {
         #expect(bar.contains(".accessibilityElement(children:.contain)"))
         // Squeezed, so the English reads without its space.
         #expect(bar.contains("L(\"shortcuts.jump.label\",\"Jumpto\")"))
-        // Drawn once by the caption (`ShortcutsJumpCaptionTests`).
         #expect(bar.contains(".accessibilityLabel(label)"))
         #expect(bar.contains(".accessibilityAddTraits(marked?.isSelected:[])"))
     }

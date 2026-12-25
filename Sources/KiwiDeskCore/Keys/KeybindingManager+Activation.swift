@@ -123,10 +123,10 @@ extension KeybindingManager {
 }
 
 extension KeybindingManager {
-    /// `layer`'s rows, either-side first, so a pair collapsing onto
+    /// `layer`'s answered rows, either-side first, so a pair collapsing onto
     /// one Carbon chord keeps the same one every launch (#2601).
     func orderedRows(_ layer: String) -> [(key: KeyCombo, value: Int32)] {
-        bindings(for: layer).sorted {
+        answeredBindings(for: layer).sorted {
             ($0.key.modifiers.isSided ? 1 : 0, $0.key.comboString() ?? "")
                 < (
                     $1.key.modifiers.isSided ? 1 : 0,

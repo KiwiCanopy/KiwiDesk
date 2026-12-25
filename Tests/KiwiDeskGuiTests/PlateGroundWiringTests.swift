@@ -21,9 +21,7 @@ struct PlateGroundWiringTests {
             ".deskPlate(settings,in:RoundedRectangle("
             + "cornerRadius:SettingsTheme.panelPlateRadius))",
         "ColorsScene.swift": ".deskPlate(settings,in:plate)",
-        "KeyboardPreviewPanel.swift": ".platePaint(model.config.settings)",
-        "KeyboardBoard.swift": ".fill((palette??.unresolved).base)",
-        "GesturesPart.swift": ".platePaint(settings)",
+        "MouseTrackpadSection.swift": ".platePaint(settings)",
         "GestureEntry.swift": ".background((palette??.unresolved).base)",
         "KiwiVisionPanelPreview.swift":
             ".platePaint(model.config.settings)",
@@ -142,8 +140,9 @@ struct PlateGroundWiringTests {
             }
         }
         #expect(scanned > 50)
-        // 19 since the Home cards left (#4152).
-        #expect(named > 18)
+        // 15 since the Home cards, the pointer pictures and the
+        // keyboard map left (#4152).
+        #expect(named > 14)
     }
 
     @Test("only the resolver names the dark plate or writes paint")

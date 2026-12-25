@@ -1343,6 +1343,14 @@ A combo can also be a modifier tapped alone, `cmd+cmd` or `rcmd`
   [`focus_or_spawn`](lua-reference.md#focus_or_spawn). Add the
   same app twice to bind one shortcut per behaviour.
 
+:::unreleased
+A move to a macOS Desktop has a row under **macOS Desktops** only
+while it has a shortcut, on every macOS version. To bind a new
+one, add a binding under **Shortcuts ▸ Personal ▸ Lua bindings**
+whose Lua is [`KiwiDesk.move_to_desktop(3)`](lua-reference.md#move_to_desktop),
+or `move_to_desktop_and_follow`.
+:::
+
 A floating window's resize and move shortcuts run under a bar on
 the bottom or a side to the screen's edge; only a bar on the top
 edge stops them.
@@ -1392,15 +1400,17 @@ A new layer also carries the `⌃⌥,` Open Settings row.
 
 ### Gestures
 
-Settings ▸ Shortcuts ▸ Mouse & Trackpad lists every gesture, and
+Settings ▸ Mouse & Trackpad lists every gesture, and
 ⌃⌥K lists them beside your shortcuts. Every gesture but a tap
 works only with its keys held; with no keys held, macOS and your
 apps keep the gesture.
 
-Gestures belong to the layer picked above **Built-in | Personal |
-Mouse & Trackpad**, as shortcuts do, and only the active layer's
+:::unreleased
+Gestures belong to the layer picked at the top of Mouse & Trackpad
+or of Shortcuts, one pick for both, and only the active layer's
 fire: a layer that binds no gestures turns them off while it is
 active.
+:::
 
 - **Two-finger swipes** step after a short travel. A swipe that
   moves focus keeps stepping while your fingers move, with

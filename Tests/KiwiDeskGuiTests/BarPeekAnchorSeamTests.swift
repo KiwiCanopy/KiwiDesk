@@ -21,6 +21,7 @@ struct BarPeekAnchorSeamTests {
             "SpaceBarGlyphTarget.swift", "SpaceBarItemView.swift",
         ],
         "AppBarItemView+HoverTitle.swift": ["AppBarItemView.swift"],
+        "SpaceBarLineupView.swift": ["SpaceBarLineupView.swift"],
     ]
 
     @Test("every anchor reports the pointer from the listed files")
@@ -62,7 +63,7 @@ struct BarPeekAnchorSeamTests {
                     in: text
                 ).filter { !$0.contains(":") }
             }
-            let own = String(name.prefix { $0 != "+" }) + ".swift"
+            let own = String(name.prefix { !"+.".contains($0) }) + ".swift"
             var derived: Set<String> = []
             for expression in handed {
                 let resolved = Self.anchorFile(expression, own: own)

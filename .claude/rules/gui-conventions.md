@@ -115,9 +115,9 @@ restated `20...80` satisfies on the day it is written.
 - **A preview a section's selection steers reads that selection
   on `nav`, and machine state at the preview, once per render** —
   never from an environment the section applies, which a view
-  outside the section's subtree cannot see: the keyboard board
-  drew every layer at once for as long as it shipped because the
-  panel could not see `\.keybindingLayerName` (#1127). Give the
+  outside the section's subtree cannot see: one preview
+  drew every layer at once for as long as it shipped, unable to
+  see `\.keybindingLayerName` (#1127). Give the
   selection one coalesced reading on `SettingsNavigation` and
   have every reader take it — a reader spelling the landing
   itself is how the `layoutModeTab` pair came to answer two
@@ -128,10 +128,9 @@ restated `20...80` satisfies on the day it is written.
   would have answered the EMPTY default and narrated a dormant
   chord as dead). A per-render read is not the N+1 #1105 bans:
   that rule forbids one read per ROW, and a preview is one
-  surface. `KeyboardLayerWiringTests` guards the selection half
-  and `KeyboardHoverWiringTests` the live-read half, both keyed
-  on the keyboard preview's use sites; a further preview taking
-  a section-owned value joins whichever it is.
+  surface. `ShortcutsLayerPickTests` guards the layer's one
+  reading; a further preview taking a section-owned value adds
+  its own use sites there, and a guard of its live read.
 - **A picture whose object is NOT the draft goes in a sheet, and
   writes nothing** (#859). Choose the container by whose object the
   picture is — draft → the page's own preview, anything the user
@@ -312,7 +311,7 @@ restated `20...80` satisfies on the day it is written.
   `docs/design-decisions.md` ▸ *A thumbnail that is read rather
   than compared* carries why.
 - **A gesture picture is not a schematic.** A Mouse & Trackpad
-  entry on the Shortcuts page teaches a gesture rather than a rest
+  entry teaches a gesture rather than a rest
   state, so its picture may move while hovered, and never by
   itself: no play on appear, on a click or on a landing (owner,
   #3281). Otherwise it
@@ -321,7 +320,7 @@ restated `20...80` satisfies on the day it is written.
   (`ReduceMotionGateTests`). `GestureAutoplayWiringTests` holds
   hover as the only trigger. An entry's sentence, picture,
   surface and pace live once, on `GestureItem`
-  (`GesturesPartTests` ▸ `entriesAreTheItems`). Whether it
+  (`MouseTrackpadPageTests` ▸ `entriesAreTheItems`). Whether it
   actually moves is a device check, since no headless suite sees
   an animation run (#1726; `docs/design-decisions.md` ▸ Shortcuts
   carries why).

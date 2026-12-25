@@ -82,6 +82,9 @@ public struct AppWideSettings: Equatable, Sendable {
     /// Lua's alternatives to KiwiHub's navigation keys
     /// (`kiwihub.key`, #2600). None by default.
     public var kiwiHubKeys = KiwiHubKeys()
+    /// KiwiHub's sides, on or off and in order (`kiwihub.side`,
+    /// `kiwihub.side_order`, #4166). All on, as listed, by default.
+    public var kiwiHubSides = KiwiHubSides()
     /// Whether shortcuts tell left and right modifiers apart
     /// (`modifier.sides`, #2601). Off by default: no keyboard tap.
     public var modifierSides = false

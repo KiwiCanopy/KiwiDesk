@@ -21,6 +21,7 @@ extension ShortcutsReferenceBuilder {
         layerIcons: [String: String] = [:],
         lenses: [String] = [],
         lineups: [Lineup] = [],
+        newLineupGap: ShortcutGap? = nil,
         rows: ([NavCommand], ShortcutGroup?) -> [ShortcutRow]
     ) -> [ShortcutSubgroup] {
         let focus =
@@ -31,6 +32,7 @@ extension ShortcutsReferenceBuilder {
             + lineups.map {
                 KeybindingCatalog.showLineup($0.name, icon: $0.icon)
             }
+            + [KeybindingCatalog.newLineup(gap: newLineupGap)]
             + KeybindingCatalog.spaceHistoryRows
             + [KeybindingCatalog.spaceLastRow]
             + KeybindingCatalog.goToSpace(spaces, icons: spaceIcons)
@@ -47,12 +49,7 @@ extension ShortcutsReferenceBuilder {
                 spaces,
                 icons: spaceIcons
             )
-            + KeybindingCatalog.moveToDesktop(
-                desktops.moveDesktops,
-                absent: desktops.absent,
-                landings: desktops.landings,
-                movable: desktops.canMove
-            )
+            + KeybindingCatalog.offeredMoves(desktops)
         let switchLayers =
             layerNames
             .filter { $0 != activeLayer }
@@ -250,7 +247,7 @@ extension ShortcutsReferenceBuilder {
         names: [String],
         label: String,
         icon: ShortcutGlyph?,
-        gap: DesktopGap? = nil,
+        gap: ShortcutGap? = nil,
         monospaced: Bool = false
     ) -> ShortcutRow {
         var row = ShortcutRow(

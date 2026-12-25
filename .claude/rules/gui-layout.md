@@ -190,13 +190,11 @@ claim; the obligations a change here takes on:
   control in the shape names itself. The argument is
   `docs/design-decisions.md` ▸ a name replaces the announcement.
 - **A picture speaks as ONE description, read from the
-  drawing's own predicates.** A schematic's `axLabel`, the
-  keyboard board's `KeyboardBoardSpoken` sentence — one element
+  drawing's own predicates.** A schematic's `axLabel` is one element
   whose label is the picture's meaning, never an element per
   mark and never a caption read beside it a second time; the
-  spoken form consumes the same predicates the marks do
-  (`KeyboardCensus.state`, `overwrittenReserved`), so it cannot
-  disagree with them (`KeyboardBoardSpokenTests`).
+  spoken form consumes the same predicates the marks do, so it
+  cannot disagree with them.
 - **A title component carries `.isHeader`.** A reader who
   cannot glance moves card to card by the headings rotor, so a
   new section, group, panel or area title joins the ones that
