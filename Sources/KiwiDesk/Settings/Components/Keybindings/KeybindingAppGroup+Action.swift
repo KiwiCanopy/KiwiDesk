@@ -28,7 +28,8 @@ extension ApplicationsGroup {
                 )
             }
         } label: {
-            actionLabelView(Self.actionLabel(current))
+            // No arrow of its own: the menu style draws one.
+            Text(Self.actionLabel(current))
         }
         .menuStyle(.borderlessButton)
         .neutralMenuLabel()
@@ -124,17 +125,5 @@ extension ApplicationsGroup {
             for: bundleID,
             in: bindings
         )
-    }
-
-    /// Label view with dropdown chevron (`AppRuleMenuLabel`).
-    private func actionLabelView(
-        _ text: String
-    ) -> some View {
-        HStack(spacing: 4) {
-            Text(text)
-            Image(systemName: "chevron.up.chevron.down")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-        }
     }
 }
