@@ -44,7 +44,13 @@ struct SettingsNavigation {
     /// rather than the section's `@State` (#1127), because a landing
     /// and `shortcutsLayerBindings` read it outside the section. Read
     /// it through `shortcutsLayerSelection`.
-    var shortcutsLayer: String?
+    var shortcutsLayer: String? {
+        didSet {
+            if (oldValue ?? KeyLayer.defaultName) != shortcutsLayerSelection {
+                luaWell = nil
+            }
+        }
+    }
 
     /// The selected layer, coalesced ONCE: nothing latches the
     /// field, so a reader spelling the landing itself is how the
@@ -57,7 +63,17 @@ struct SettingsNavigation {
     /// The Shortcuts page's part (#3184), kept for the window's
     /// session; nil before the first visit. Read it through
     /// `shortcutsSegmentSelection`.
-    var shortcutsSegment: ShortcutsSegment?
+    var shortcutsSegment: ShortcutsSegment? {
+        didSet {
+            if (oldValue ?? .builtIn) != shortcutsSegmentSelection {
+                luaWell = nil
+            }
+        }
+    }
+
+    /// The Lua binding whose well is open (#4152), one on the page;
+    /// `SettingsModel+LuaWell` holds its doors.
+    var luaWell: OpenLuaWell?
 
     /// The Shortcuts page's filter text (#4152): kept across its two
     /// parts and layers, cleared by any landing on a named row.
@@ -127,6 +143,7 @@ struct SettingsNavigation {
         shortcutsLayer = nil
         shortcutsSegment = nil
         shortcutsFilter = ""
+        luaWell = nil
         kiwiVisionLens = nil
         kiwiVisionAddRequested = false
         spaceOverridesFocus = nil

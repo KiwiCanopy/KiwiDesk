@@ -33,6 +33,10 @@ extension SettingsModel {
 
     /// Takes `row`'s change back to the baseline.
     func revert(_ row: SettingsDiffRow) {
+        revertingUnderLuaWell { takeBack(row) }
+    }
+
+    private func takeBack(_ row: SettingsDiffRow) {
         switch row.revert {
         case .census:
             SettingsRevertRegister.writers[row.key]?.apply(

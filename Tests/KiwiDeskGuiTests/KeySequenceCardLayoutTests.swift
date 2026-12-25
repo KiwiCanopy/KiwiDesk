@@ -82,7 +82,7 @@ struct KeySequenceCardLayoutTests {
         let field = try Self.flat(Self.recorder + "KeyRecorderField.swift")
         #expect(
             field.contains(
-                "if!marksTrailing{conflictBadgesidesSlot}"
+                "if!marksTrailing{leadingMarks}"
                     + "recordButtonclearButton"
                     + "ifmarksTrailing{trailingMarks}"
             )
@@ -90,8 +90,12 @@ struct KeySequenceCardLayoutTests {
         let sides = try Self.flat(
             Self.recorder + "KeyRecorderField+Sides.swift"
         )
-        #expect(sides.contains("!=nil{sidesSlot}"))
-        #expect(sides.contains("ifconflictSentence!=nil{conflictBadge}"))
+        #expect(
+            sides.contains(
+                "vartrailingMarks:someView{ifdrawsSides{sidesSlot}"
+                    + "ifconflictSentence!=nil{conflictBadge}}"
+            )
+        )
         let row = try Self.flat(
             Self.sequences + "SequenceNodeRow+Recorder.swift"
         )

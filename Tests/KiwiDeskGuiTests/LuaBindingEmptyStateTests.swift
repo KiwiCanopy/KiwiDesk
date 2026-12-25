@@ -38,25 +38,31 @@ struct LuaBindingEmptyStateTests {
             )
         )
         #expect(!editor.contains("if!title.isEmpty"))
+        #expect(editor.contains("HStack{LuaActionsLink()Spacer()"))
+        let well = try Self.source("Components/Lua/LuaWell.swift")
+        #expect(well.contains("HStack{LuaActionsLink()Spacer()"))
+        #expect(well.contains("placeholder:placeholder,"))
+        let box = try Self.source("Components/Lua/LuaBodyBox.swift")
         #expect(
-            editor.contains(".overlay(alignment:.topLeading){placeholderText}")
+            box.contains(".overlay(alignment:.topLeading){placeholderText}")
         )
-        #expect(editor.contains("iftext.isEmpty{Text(placeholder)"))
-        #expect(editor.contains("placeholder:placeholder,takesFocus:true"))
-        #expect(editor.contains("Button(action:ActionsListLink.open)"))
-        #expect(editor.contains("HStack{actionsLinkSpacer()"))
-        #expect(editor.contains("lineWidth:SettingsTheme.containerStroke"))
+        #expect(box.contains("iftext.isEmpty{Text(placeholder)"))
         #expect(
-            editor.contains(
+            box.contains("placeholder:placeholder,takesFocus:takesFocus")
+        )
+        #expect(box.contains("vartakesFocus=true"))
+        #expect(box.contains("Button(action:ActionsListLink.open)"))
+        #expect(box.contains("lineWidth:SettingsTheme.containerStroke"))
+        #expect(
+            box.contains(
                 "{placeholderText}.clipShape(RoundedRectangle("
             )
         )
-        #expect(editor.contains(".strokeBorder(SettingsTheme.hairline,"))
+        #expect(box.contains(".strokeBorder(SettingsTheme.hairline,"))
         let row = try Self.source(
             "Components/Lua/AdvancedLuaGroup+Row.swift"
         )
-        #expect(row.contains("title:Self.editorTitle(binding.wrappedValue),"))
-        #expect(row.contains("placeholder:luaPlaceholder,"))
+        #expect(row.contains("placeholder:luaPlaceholder){"))
         let text = try Self.source("Components/Lua/LuaEditorTab.swift")
         #expect(text.contains("setAccessibilityPlaceholderValue(placeholder)"))
         #expect(
@@ -66,7 +72,7 @@ struct LuaBindingEmptyStateTests {
             )
         )
         #expect(text.contains("textView.textContainerInset=inset"))
-        #expect(editor.contains("takesFocus:true,inset:Self.textInset"))
+        #expect(box.contains("inset:Self.textInset"))
     }
 
     /// The title names the binding, never by its first Lua line,
@@ -109,7 +115,7 @@ struct LuaBindingEmptyStateTests {
             )
         )
         #expect(page.contains("Color.clear.frame(height:1).id(Self.pageEnd)"))
-        #expect(page.contains("onAdd:{luaAdded+=1}"))
+        #expect(page.contains("onAdd:{luaAdded+=1},"))
         #expect(
             page.contains(".onChange(of:luaAdded){_,_inscrollToEnd(proxy)}")
         )
@@ -132,7 +138,8 @@ struct LuaBindingEmptyStateTests {
         )
         #expect(
             group.contains(
-                "bindings.append(KeyBinding(kind:.custom))onAdd()"
+                "bindings.append(fresh)"
+                    + "model.openLuaWell(fresh.id,isNew:true)onAdd()"
             )
         )
         let chrome = try Self.source("SettingsView+Chrome.swift")

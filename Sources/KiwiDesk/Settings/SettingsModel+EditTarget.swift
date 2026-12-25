@@ -31,6 +31,7 @@ extension SettingsModel {
     func selectEditTarget(_ name: String?) {
         let normalized = Self.editTarget(name, loaded: activeProfile)
         guard normalized != target else { return }
+        closeLuaWell()
         target = normalized
         reload()
     }
@@ -91,11 +92,15 @@ extension SettingsModel {
     }
 
     private func apply(_ state: TargetState) {
+        var state = state
+        state.config.layers.keepIDs(of: config.layers)
         if isDirty {
             HomeFirstRunState.retire(preferences)
         }
         suppressDirty = true
         config = state.config
+        shortcutsPage.reloads += 1
+        settleLuaWell()
         luaSource = state.luaSource
         suppressDirty = false
         seedSpaces = state.config.spaces

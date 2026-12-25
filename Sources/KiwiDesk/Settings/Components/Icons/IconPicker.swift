@@ -16,9 +16,13 @@ struct IconPicker: View {
     /// Text an empty icon draws instead — a Space's own identifier,
     /// as the Space Bar draws it (#2737).
     var emptyText: String?
+    /// The icon alone in a 28 pt square, for a row whose title needs
+    /// the width (#4152).
+    var compact = false
 
     @State private var showing = false
     @State private var search = ""
+    @FocusState private var searchFocused: Bool
     @State private var tab: IconTab = .resting
 
     private let columns = Array(
@@ -27,53 +31,74 @@ struct IconPicker: View {
     )
 
     var body: some View {
-        Button {
-            showing = true
-        } label: {
-            HStack(spacing: 4) {
-                // Fixed glyph slot: every picker button is
-                // the same size whether it holds an emoji, a
-                // symbol, or nothing yet.
-                IconGlyphLabel(
-                    icon: icon,
-                    placeholder: placeholder,
-                    emptyText: emptyText
-                )
-                .foregroundStyle(
-                    icon.isEmpty && placeholder != nil
-                        ? AnyShapeStyle(SettingsTheme.ink3)
-                        : AnyShapeStyle(.foreground)
-                )
-                .frame(width: 20)
-                Image(systemName: "chevron.down")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+        trigger
+            // A glyph-only label names nothing (#812).
+            .accessibilityLabel(chooseHelp)
+            .popover(isPresented: $showing) {
+                popover.settingsPopoverChrome()
             }
-        }
-        // A button opening a picker of its own wears the pop-up
-        // trigger's face, as the Font and app pickers do (#2777).
-        .settingsPopUpTrigger()
-        // Large like the menu pickers beside it (the space
-        // row's mode dropdown): the trigger is a chooser
-        // button and must sit level with that family, even
-        // though what it opens is a popover browser, not a
-        // menu.
-        .controlSize(.large)
-        .help(chooseHelp)
-        // A glyph-only label names nothing (#812).
-        .accessibilityLabel(chooseHelp)
-        .popover(isPresented: $showing) {
-            popover.settingsPopoverChrome()
-        }
-        // Every open starts in one resting shape (#1357, #1379):
-        // the search cleared and the tab back on Symbols, on a
-        // choice, the clear button and a dismissal alike.
-        .onChange(of: showing) { _, isShowing in
-            if !isShowing {
-                search = ""
-                tab = .resting
+            // Every open starts in one resting shape (#1357, #1379):
+            // the search cleared and the tab back on Symbols, on a
+            // choice, the clear button and a dismissal alike.
+            .onChange(of: showing) { _, isShowing in
+                if !isShowing {
+                    search = ""
+                    tab = .resting
+                }
             }
+    }
+
+    @ViewBuilder private var trigger: some View {
+        if compact {
+            Button {
+                showing = true
+            } label: {
+                glyph
+                    .frame(width: Self.compactSide, height: Self.compactSide)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .iconButtonAffordance(chooseHelp, padding: 0)
+        } else {
+            Button {
+                showing = true
+            } label: {
+                HStack(spacing: 4) {
+                    // Fixed glyph slot: every picker button is
+                    // the same size whether it holds an emoji, a
+                    // symbol, or nothing yet.
+                    glyph.frame(width: 20)
+                    Image(systemName: "chevron.down")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            // A button opening a picker of its own wears the pop-up
+            // trigger's face, as the Font and app pickers do (#2777).
+            .settingsPopUpTrigger()
+            // Large like the menu pickers beside it (the space
+            // row's mode dropdown): the trigger is a chooser
+            // button and must sit level with that family, even
+            // though what it opens is a popover browser, not a
+            // menu.
+            .controlSize(.large)
+            .help(chooseHelp)
         }
+    }
+
+    nonisolated static let compactSide: CGFloat = 28
+
+    private var glyph: some View {
+        IconGlyphLabel(
+            icon: icon,
+            placeholder: placeholder,
+            emptyText: emptyText
+        )
+        .foregroundStyle(
+            icon.isEmpty && placeholder != nil
+                ? AnyShapeStyle(SettingsTheme.ink3)
+                : AnyShapeStyle(.foreground)
+        )
     }
 
     private var chooseHelp: String {
@@ -85,34 +110,31 @@ struct IconPicker: View {
     private var popover: some View {
         VStack(spacing: 8) {
             previewHeader
-            TextField(
-                L(
-                    "icon_picker.search.placeholder",
-                    "Search icons (or an SF Symbol name)"
-                ),
-                text: $search
-            )
-            .textFieldStyle(.roundedBorder)
-            if search.trimmed.isEmpty && symbolsOnly {
-                HStack {
-                    Spacer()
-                    clearButton
-                }
-            } else if search.trimmed.isEmpty {
-                HStack(spacing: 8) {
-                    SegmentedPicker(
-                        selection: $tab,
-                        options: IconTab.allCases.map {
-                            ($0.title, $0)
-                        }
-                    )
-                    // Named outside the track, as the header's
-                    // mode segment is (#812).
-                    .accessibilityLabel(
-                        L("icon_picker.tabs_ax", "Icon source")
-                    )
-                    clearButton
-                }
+            HStack(spacing: 8) {
+                TextField(
+                    L(
+                        "icon_picker.search.placeholder",
+                        "Search icons"
+                    ),
+                    text: $search
+                )
+                .textFieldStyle(.roundedBorder)
+                .focused($searchFocused)
+                .onSubmit { chooseFirst() }
+                clearButton
+            }
+            if search.trimmed.isEmpty, !symbolsOnly {
+                SegmentedPicker(
+                    selection: $tab,
+                    options: IconTab.allCases.map {
+                        ($0.title, $0)
+                    }
+                )
+                // Named outside the track, as the header's
+                // mode segment is (#812).
+                .accessibilityLabel(
+                    L("icon_picker.tabs_ax", "Icon source")
+                )
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
@@ -121,8 +143,9 @@ struct IconPicker: View {
                             L("icon_picker.recents", "Recents"),
                             choices: recentChoices
                         )
+                        // The tabs name the grid where they draw.
                         gridSection(
-                            nil,
+                            symbolsOnly ? IconTab.symbols.title : nil,
                             choices: symbolsOnly
                                 ? IconCatalog.symbols : tab.choices
                         )
@@ -132,6 +155,7 @@ struct IconPicker: View {
                         // the tab's reason, the tabs stand
                         // back.
                         specialResults
+                        noMatch
                         gridSection(
                             L("icon_picker.symbols", "Symbols"),
                             choices: filtered(
@@ -153,6 +177,7 @@ struct IconPicker: View {
         }
         .padding(12)
         .frame(width: 340, height: 400)
+        .onAppear { searchFocused = true }
     }
 
     // MARK: - Result sections
@@ -163,7 +188,7 @@ struct IconPicker: View {
         let query = search.trimmed
         if !query.isEmpty {
             HStack(spacing: 8) {
-                if query.count == 1, !symbolsOnly {
+                if Self.takesText(query, symbolsOnly: symbolsOnly) {
                     Button {
                         choose(query)
                     } label: {
@@ -179,11 +204,7 @@ struct IconPicker: View {
                     }
                     .settingsActionButton()
                 }
-                if isSymbolName(query),
-                    !IconCatalog.symbols.contains(where: {
-                        $0.glyph == query
-                    })
-                {
+                if Self.isUnlistedSymbol(query) {
                     Button {
                         choose(query)
                     } label: {
@@ -197,6 +218,23 @@ struct IconPicker: View {
             }
             .settingsActionButton()
             .font(.caption)
+        }
+    }
+
+    /// Names the way past the curated list, where that list ends.
+    @ViewBuilder private var noMatch: some View {
+        if Self.firstResult(search, symbolsOnly: symbolsOnly) == nil {
+            Text(
+                L(
+                    "icon_picker.no_match",
+                    "No matching icons. You can also type any "
+                        + "SF Symbol name."
+                )
+            )
+            .font(.callout)
+            .foregroundStyle(SettingsTheme.ink3)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 6)
         }
     }
 
@@ -260,6 +298,7 @@ struct IconPicker: View {
     private var recentChoices: [IconChoice] {
         IconCatalog.recents()
             .filter { !symbolsOnly || isSymbolName($0) }
+            .prefix(IconCatalog.recentsShown)
             .map { IconChoice($0, "") }
     }
 
@@ -273,6 +312,13 @@ struct IconPicker: View {
 
     private func isSymbolName(_ name: String) -> Bool {
         KiwiCore.iconIsSymbol(name)
+    }
+
+    /// Return takes the first result drawn; an empty search has none.
+    private func chooseFirst() {
+        if let first = Self.firstResult(search, symbolsOnly: symbolsOnly) {
+            choose(first)
+        }
     }
 
     private func choose(_ value: String) {

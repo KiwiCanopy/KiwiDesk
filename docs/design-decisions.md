@@ -14896,6 +14896,11 @@ hover, since that promises an immediate delete a trash offering
 "here or everywhere" does not make. A chip-shaped control keeps
 its rest fill, which is its shape rather than a container.
 
+:::unreleased
+A short word standing alone beside text keeps the rest fill too: the
+Lua button on a Lua binding's row (`ui-designer`, 2026-12-25, #4152).
+:::
+
 **The header's size and its indicator are the two things a reader
 sees, and the hit target fixes neither.** (#1021, owner
 2026-08-25: *"in some menus the accordion is way too small"* and,
@@ -15670,6 +15675,12 @@ works via "Use as text". One `IconPicker` serves layer icons,
 space icons and a Lua binding's symbol, the last narrowed to
 symbols (below). (#68 §6.4)
 
+:::unreleased
+A search that finds nothing says that any SF Symbol name works. The
+field's prompt said it before, and was cut off in several languages.
+(#4152)
+:::
+
 **Browsing is tabbed (Symbols first, every caller); search is
 global; every open starts in one resting shape.** The picker's
 popover splits Symbols and Emoji into segmented tabs, and a typed
@@ -15710,6 +15721,11 @@ a glyph-sized placeholder when no icon is set, never a
 ones, so rows wouldn't line up. Clearing is a control, not a
 choice: the remove button sits beside the tabs (disabled when
 nothing is set) instead of posing as a grid cell under Recents.
+
+:::unreleased
+*Amended (#4152 ▸ lane 5c):* the remove button sits beside the
+search field, which takes focus as the picker opens.
+:::
 
 ### Shortcuts
 
@@ -15831,6 +15847,12 @@ through the same duplicate check as a recording, and re-recording
 records what is pressed, forgetting an earlier pick. Refused:
 holding both keys of a modifier (a two-key gesture nobody finds)
 and double-tap-and-hold (it collides with recording ⌘⌘).
+
+:::unreleased
+*Amended (#4152 ▸ lane 5c):* on Shortcuts ▸ Personal the slot is
+held only while the menu draws ▸ *Your own shortcuts are one line
+each, and their Lua opens in place*, below.
+:::
 
 What it unblocks: reading keys needs no Input Monitoring, so
 #1874's "tap Hyper alone for Escape" turns on whether posting the
@@ -21107,6 +21129,52 @@ of side padding the chips stand on two lines at the narrowest
 column in every language. One "Jump to" pop-up beside the filter was
 refused, since it hides the map the chips exist to be, and a
 sideways strip as well, since half the languages would scroll it.
+:::
+
+:::unreleased
+**Your own shortcuts are one line each, and their Lua opens in
+place** (#4152 ▸ Ruling 15 and lane 5c, owner and `ui-designer`,
+2026-12-25). Personal's rows had two lines, an editor in a popover
+and room kept on every row for marks few rows draw, and in the
+508 pt column the 600 pt minimum aims for they ran past the card in
+most languages.
+
+- **A Lua binding is one line**: icon, title, a Lua button, the
+  first line of its Lua in grey, profiles, keys, trash. Where a card
+  is too narrow for both, every row of it drops the grey line, since an
+  untitled row already reads its Lua as its title. Lua typed into
+  the row itself (#2544) is gone: a one-line field that turned into
+  a readout at the second line was two controls for one thing.
+- **The Lua button opens the editor under its row**, not over the
+  page. It is the word, not `</>` (`ui-designer`, amending Ruling
+  15): a row without an icon of its own already draws `</>` as its
+  icon, as KiwiHub does, and two of them read as one thing. The
+  editor holds the shortcut group, the Lua, Cancel and Done. Text
+  goes to the
+  draft as it is typed, so ⌘S and Revert ask nothing, and only
+  Cancel takes it back, to the last Save where there was one.
+- **One editor is open at a time**, and the row clicked keeps its
+  place as another closes above it. Done, the Lua button again, another
+  row, layer, part or profile, folding the drawer and leaving the page
+  close it and keep the text, and a Revert that changes the row
+  closes it. A filter, a scroll or a Save never does.
+- **Done always closes.** Lua with an error keeps its warning on
+  the row. A Done that refuses was refused as a nag.
+- **An app row is one line, its action beside the app's name**
+  (owner, 2026-12-25). Names and actions each start at one edge.
+  Where a card is too narrow for its widest name, action and keys
+  together, every row of it puts the action under the name, so rows
+  of one card never mix. Two lines at every width was the first
+  ruling: it held the narrowest column, and cost every wider one a
+  line per app. The action's explanation moves to the card's title,
+  once.
+- **The conflict mark and the Sides menu take room only while they
+  draw** on Personal; they stand before the well, so the wells still
+  line up. Built-in keeps the held slot of #2614, its titles being
+  short.
+- **A Personal row's icon is a plain square button.** The pop-up
+  face of #2777, with its chevron, cost the title 40 pt and named
+  nothing the icon does not.
 :::
 
 :::unreleased

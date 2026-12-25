@@ -236,7 +236,11 @@ enum IconCatalog {
     // MARK: - Recents (app-wide, shared by both uses)
 
     private static let recentsKey = "IconPicker.recents"
-    private static let recentsLimit = 8
+    /// One row of the picker's grid.
+    static let recentsShown = 7
+    /// Three rows kept, so emoji picked for Spaces leave symbols for
+    /// a picker that offers symbols alone (#4152).
+    static let recentsLimit = 3 * recentsShown
 
     static func recents() -> [String] {
         AppDefaults.store.stringArray(
@@ -246,11 +250,14 @@ enum IconCatalog {
 
     static func noteRecent(_ glyph: String) {
         guard !glyph.isEmpty else { return }
-        var list = recents().filter { $0 != glyph }
-        list.insert(glyph, at: 0)
         AppDefaults.store.set(
-            Array(list.prefix(recentsLimit)),
+            noting(glyph, in: recents()),
             forKey: recentsKey
         )
+    }
+
+    /// `glyph` first, once, in the rows kept.
+    static func noting(_ glyph: String, in list: [String]) -> [String] {
+        Array(([glyph] + list.filter { $0 != glyph }).prefix(recentsLimit))
     }
 }

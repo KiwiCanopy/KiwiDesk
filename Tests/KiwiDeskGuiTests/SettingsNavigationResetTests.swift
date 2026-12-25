@@ -1,3 +1,4 @@
+import Foundation
 import KiwiDeskCore
 import Testing
 
@@ -46,6 +47,8 @@ struct SettingsNavigationResetTests {
         nav.shortcutsLayer = "media"
         nav.shortcutsSegment = .personal
         nav.shortcutsFilter = "space"
+        // After the layer and the part, whose change closes it.
+        nav.luaWell = OpenLuaWell(id: UUID(), lua: "", group: "")
         nav.kiwiVisionLens = "Writing"
         nav.kiwiVisionAddRequested = true
         nav.spaceOverridesFocus = SpaceID("code")

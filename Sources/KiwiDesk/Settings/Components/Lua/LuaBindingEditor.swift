@@ -7,12 +7,13 @@ struct LuaEditRequest: Identifiable, Equatable {
     let id: UUID
 }
 
-/// A Lua binding's body in Settings ▸ Lua's own editor (#2544 ▸
-/// Ruling). The body writes the draft as it is typed, so Done
-/// (⌘Return) and a click away leave the edit and no late write can
-/// land after a Save or a Revert; Cancel (Escape) puts back the body
-/// the row had when the editor opened, unless a Save or a Revert has
-/// moved the draft since the editor last wrote it.
+/// A Lua body in a popover (#2544 ▸ Ruling), for a key sequence's key
+/// and a gesture; a Lua binding's row opens `LuaWell` instead. The
+/// body writes the draft as it is typed, so Done (⌘Return) and a
+/// click away leave the edit and no late write can land after a Save
+/// or a Revert; Cancel (Escape) puts back the body the row had when
+/// the editor opened, unless a Save or a Revert has moved the draft
+/// since the editor last wrote it.
 ///
 /// A key sequence's Lua key (#3162) draws its Icon, Description and
 /// Group above the body as `fields`, and a "Change action…" button
@@ -64,26 +65,14 @@ struct LuaBindingEditor<Fields: View>: View {
                 .truncationMode(.tail)
                 .accessibilityAddTraits(.isHeader)
             fields
-            LuaSourceEditor(
+            LuaBodyBox(
                 text: typed,
                 spokenName: spokenName,
-                placeholder: placeholder,
-                takesFocus: true,
-                inset: Self.textInset
+                placeholder: placeholder
             )
             .frame(minHeight: 150)
-            .overlay(alignment: .topLeading) { placeholderText }
-            // The container's edge, so the box reads as one (#2688).
-            .clipShape(RoundedRectangle(cornerRadius: 6))
-            .overlay(
-                RoundedRectangle(cornerRadius: 6)
-                    .strokeBorder(
-                        SettingsTheme.hairline,
-                        lineWidth: SettingsTheme.containerStroke
-                    )
-            )
             HStack {
-                actionsLink
+                LuaActionsLink()
                 Spacer()
                 if let changeAction {
                     Button(
@@ -107,41 +96,6 @@ struct LuaBindingEditor<Fields: View>: View {
         .frame(width: 460)
     }
 
-    /// The text's room inside the bordered box (#2688).
-    static var textInset: NSSize { NSSize(width: 6, height: 6) }
-
-    @ViewBuilder private var placeholderText: some View {
-        if text.isEmpty {
-            Text(placeholder)
-                .font(
-                    .system(
-                        size: LuaSourceEditor.fontSize,
-                        design: .monospaced
-                    )
-                )
-                .foregroundStyle(SettingsTheme.ink3)
-                .padding(
-                    .leading,
-                    Self.textInset.width + LuaSourceEditor.linePadding
-                )
-                .padding(.top, Self.textInset.height)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-        }
-    }
-
-    /// The drawer's actions page, one click from the body (#2688).
-    private var actionsLink: some View {
-        Button(action: ActionsListLink.open) {
-            Text(L("shortcuts.lua.actions_short", "Actions list"))
-                .underline()
-        }
-        .buttonStyle(.plain)
-        .font(.caption)
-        .foregroundStyle(SettingsTheme.ink2)
-        .linkHover()
-    }
-
     private var typed: Binding<String> {
         Binding(
             get: { text },
@@ -159,7 +113,7 @@ struct LuaBindingEditor<Fields: View>: View {
 }
 
 extension LuaBindingEditor where Fields == EmptyView {
-    /// A Lua binding's body alone, as Settings ▸ Lua draws it.
+    /// A Lua body alone, as a gesture draws it.
     init(
         title: String,
         spokenName: String,
@@ -177,22 +131,11 @@ extension LuaBindingEditor where Fields == EmptyView {
     }
 }
 
-/// How a Lua body reads in its row (#2544): one line edits in the
-/// field; more read as their first line and a count.
+/// How a Lua body reads in its row (#2544): its first line.
 enum LuaBodyShape {
-    static func isMultiline(_ lua: String) -> Bool {
-        lua.trimmingCharacters(in: .newlines).contains("\n")
-    }
-
     static func firstLine(_ lua: String) -> String {
         lua.trimmingCharacters(in: .newlines)
             .split(separator: "\n", omittingEmptySubsequences: false)
             .first.map(String.init) ?? ""
-    }
-
-    static func lineCount(_ lua: String) -> Int {
-        lua.trimmingCharacters(in: .newlines)
-            .split(separator: "\n", omittingEmptySubsequences: false)
-            .count
     }
 }

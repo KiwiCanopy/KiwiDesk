@@ -63,7 +63,9 @@ struct SettingsAnchorIdentityTests {
         "KeybindingNavRow.swift": 1,
         "KeybindingAppGroup+Row.swift": 1,
         "PocketAppRows.swift": 1,
-        "AdvancedLuaGroup+Row.swift": 1,
+        // The second is its line alone, kept in place as its well
+        // opens (#4152).
+        "AdvancedLuaGroup+Row.swift": 2,
         // A key sequence node, keyed by its id for Go to (#1871).
         "SequenceNodeRow.swift": 1,
         // Locale identity: `L()` is not observable state, so a

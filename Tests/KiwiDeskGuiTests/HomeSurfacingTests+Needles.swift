@@ -178,7 +178,7 @@ extension HomeSurfacingTests {
             "value:{[weakmodel]keyin"
                 + "model?.searchValue(for:key)}",
             // A navigation remounts the field (owner, 2026-08-10).
-            "model.nav.pendingReveal=$0},inline:inline,"
+            "model.land(on:$0)},inline:inline,"
                 + "onTab:inline?nil:{listFocused=true})"
                 + ".id(model.destination)",
             // An open shows the selected row, below the fold too.
@@ -279,6 +279,7 @@ extension HomeSurfacingTests {
             // page the target hides (#18).
             "guarddestination.isReachable(editingStoredProfile:"
                 + "editingStoredProfile)else{return}"
+                + "ifdestination!=self.destination{closeLuaWell()}"
                 + "self.destination=destination",
             // A sidebar arrow keeps focus in the list (#4152 2b).
             "navigate(to:destination)nav.navigationMovesFocus=false",

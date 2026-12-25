@@ -6,10 +6,9 @@ import Testing
 @testable import KiwiDesk
 
 /// A Lua binding's Settings row (#2544 ▸ Ruling): its Description,
-/// symbol and shortcut group write the binding, a body of more than
-/// one line reads as a readout rather than a field, the editor writes
-/// the draft as it is typed, and the symbol picker offers symbols
-/// alone. Source scans, off the main actor.
+/// symbol and shortcut group write the binding, its Lua reads as one
+/// line, the popover editor writes the draft as it is typed, and the
+/// symbol picker offers symbols alone. Source scans, off the main actor.
 @Suite("Lua binding row")
 struct LuaBindingRowTests {
     private static func source(_ path: String) throws -> String {
@@ -26,56 +25,33 @@ struct LuaBindingRowTests {
         .joined()
     }
 
-    @Test("one line edits in place; more lines read as their first")
+    @Test("a body reads as its first line")
     func bodyShape() {
-        #expect(!LuaBodyShape.isMultiline("KiwiDesk.reload_config()\n"))
-        let body = "local s = KiwiDesk.get_state()\nKiwiDesk.focus(s)\n"
-        #expect(LuaBodyShape.isMultiline(body))
-        #expect(
-            LuaBodyShape.firstLine(body) == "local s = KiwiDesk.get_state()"
-        )
-        #expect(LuaBodyShape.lineCount(body) == 2)
-        #expect(LuaBodyShape.lineCount("a\n\nb") == 3)
+        #expect(LuaBodyShape.firstLine("\nfirst()\nsecond()\n") == "first()")
+        #expect(LuaBodyShape.firstLine("").isEmpty)
     }
 
-    /// The editor's body reaches its own row by id, wherever the row
-    /// has moved since the editor opened.
-    @Test("the editor's binding writes its own row by id")
-    @MainActor
-    func luaBindingWritesItsRow() {
-        var rows = [
-            KeyBinding(lua: "one"), KeyBinding(lua: "two"),
-            KeyBinding(lua: "three"),
-        ]
-        let array = Binding(get: { rows }, set: { rows = $0 })
-        let second = rows[1].id
-        let body = AdvancedLuaGroup.luaBinding(second, in: array)
-        #expect(body.wrappedValue == "two")
-        rows.swapAt(1, 2)
-        body.wrappedValue = "edited"
-        #expect(rows.map(\.lua) == ["one", "three", "edited"])
-        rows.removeAll { $0.id == second }
-        body.wrappedValue = "gone"
-        #expect(rows.map(\.lua) == ["one", "three"])
-    }
-
-    /// Line 1 leads with the symbol, then the Description; line 2
-    /// leads with the Lua (#2544 ▸ Ruling, amended 2026-11-08).
-    @Test("the symbol leads line 1 and the Lua line 2")
+    /// One line, led by the symbol; the Lua is grey text beside the
+    /// title, dropped where the card is narrow (#4152).
+    @Test("symbol, title, code button, Lua, reach, keys, remove")
     func lineOrder() throws {
         let row = try Self.source("Lua/AdvancedLuaGroup+Row.swift")
-        #expect(
-            row.contains(
-                "VStack(alignment:.leading,spacing:6){ShortcutKeyRow{"
-                    + "ShortcutSymbolPicker.lua(binding.symbol,name:name)"
-                    + "TextField("
+        let start = try #require(
+            row.range(
+                of: "ShortcutKeyRow(textIndent:"
+                    + "SettingsMetrics.iconButtonTextIndent){"
             )
         )
-        #expect(
-            row.contains(
-                "}HStack{luaLine(binding,name:name)ShortcutGroupField("
-            )
-        )
+        var rest = row[start.upperBound...]
+        for part in [
+            "ShortcutSymbolPicker.lua(binding.symbol,name:name)",
+            "TextField(", "codeButton(", "ifshowsLuaLine{luaLine(",
+            "KeyReachColumn(", "recorder(binding,name:name)",
+            "KeyReachTrash(",
+        ] {
+            let found = try #require(rest.range(of: part), "\(part)")
+            rest = rest[found.upperBound...]
+        }
     }
 
     @Test("the fields write the binding's own description, symbol, group")
@@ -91,7 +67,7 @@ struct LuaBindingRowTests {
         #expect(
             picker.contains(
                 "IconPicker(icon:$symbol,preview:.chip,"
-                    + "symbolsOnly:true,placeholder:placeholder)"
+                    + "symbolsOnly:true,placeholder:placeholder,compact:true)"
             )
         )
         #expect(
@@ -109,23 +85,6 @@ struct LuaBindingRowTests {
         #expect(group.contains("row($binding)"))
     }
 
-    /// A field that ignores typing is never drawn: a multi-line body
-    /// is a button opening the editor, a one-line body a field.
-    @Test("a multi-line body is a readout, never a field")
-    func multilineIsAReadout() throws {
-        let row = try Self.source("Lua/AdvancedLuaGroup+Row.swift")
-        #expect(
-            row.contains(
-                "ifLuaBodyShape.isMultiline(lua){Button{"
-                    + "editing=LuaEditRequest(id:id)}"
-            )
-        )
-        #expect(
-            row.contains("}else{TextField(luaPlaceholder,text:binding.lua)")
-        )
-        #expect(row.contains(".popover(item:editBinding(id))"))
-    }
-
     /// One binding to VoiceOver, named as KiwiHub names it.
     @Test("the row speaks as one binding, by its name")
     func rowSpeaksByName() throws {
@@ -136,9 +95,26 @@ struct LuaBindingRowTests {
                     + ".accessibilityLabel(name)"
             )
         )
-        #expect(row.contains("set:{if$0!=nil||editing?.id==id{"))
         #expect(row.contains("KeyRecorderField(name:name,"))
-        #expect(row.contains("rowName:name)"))
+        #expect(
+            try Self.source("Lua/LuaWell.swift").contains("rowName:name,")
+        )
+    }
+
+    /// `</>` is the icon of a row that has none, so the button beside
+    /// it draws something else (#4152).
+    @Test("the Lua button is not the row's default icon")
+    func luaButtonIsAWord() throws {
+        let row = try Self.source("Lua/AdvancedLuaGroup+Row.swift")
+        #expect(
+            row.contains(
+                "toggleWell(id)}label:{"
+                    + "Text(L(\"shortcuts.lua.edit_button\",\"Lua\"))"
+            )
+        )
+        #expect(!row.contains("LuaMark"))
+        let picker = try Self.source("Lua/ShortcutSymbolPicker.swift")
+        #expect(picker.contains("placeholder:LuaMark.symbol,"))
     }
 
     /// The body is the draft's from the first keystroke, so a click
@@ -147,7 +123,7 @@ struct LuaBindingRowTests {
     @Test("the editor writes as typed, Cancel restores")
     func editorWritesLive() throws {
         let editor = try Self.source("Lua/LuaBindingEditor.swift")
-        #expect(editor.contains("LuaSourceEditor(text:typed,"))
+        #expect(editor.contains("LuaBodyBox(text:typed,"))
         #expect(editor.contains("set:{written=$0text=$0}"))
         #expect(!editor.contains("onDisappear"))
         #expect(
@@ -155,8 +131,6 @@ struct LuaBindingRowTests {
                 "privatefunccancel(){iftext==written{text=seed}dismiss()}"
             )
         )
-        let row = try Self.source("Lua/AdvancedLuaGroup+Row.swift")
-        #expect(row.contains("text:luaBinding(id),"))
     }
 
     /// A shortcut's symbol is an SF Symbol name, so nothing else is
@@ -164,9 +138,13 @@ struct LuaBindingRowTests {
     @Test("the symbol picker offers symbols alone")
     func symbolsOnly() throws {
         let picker = try Self.source("Icons/IconPicker.swift")
-        #expect(picker.contains("ifsearch.trimmed.isEmpty&&symbolsOnly{"))
+        #expect(picker.contains("ifsearch.trimmed.isEmpty,!symbolsOnly{"))
         #expect(picker.contains("if!symbolsOnly{gridSection("))
-        #expect(picker.contains("ifquery.count==1,!symbolsOnly{"))
+        #expect(
+            picker.contains("ifSelf.takesText(query,symbolsOnly:symbolsOnly){")
+        )
+        #expect(!IconPicker.takesText("A", symbolsOnly: true))
+        #expect(IconPicker.takesText("A", symbolsOnly: false))
         #expect(
             picker.contains(".filter{!symbolsOnly||isSymbolName($0)}")
         )

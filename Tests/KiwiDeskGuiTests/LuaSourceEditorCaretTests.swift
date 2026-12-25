@@ -91,6 +91,45 @@ struct LuaSourceEditorCaretTests {
         #expect(textView.selectedRange() == NSRange(location: 1, length: 2))
     }
 
+    /// Hosted, so the editor's own set-up is what is read (#4152).
+    @Test("undo takes typing back, and never reaches past an outside write")
+    func undoStopsAtAnOutsideWrite() throws {
+        let draft = Draft("abc")
+        let host = NSHostingView(
+            rootView: LuaSourceEditor(
+                text: Binding(get: { draft.body }, set: { draft.body = $0 })
+            )
+        )
+        host.frame = NSRect(x: 0, y: 0, width: 300, height: 100)
+        host.layoutSubtreeIfNeeded()
+        let textView = try #require(Self.textView(in: host))
+        let coordinator = try #require(
+            textView.delegate as? LuaSourceEditor.Coordinator
+        )
+        let undo = try #require(textView.undoManager)
+        #expect(undo === coordinator.undo)
+        textView.setSelectedRange(NSRange(location: 3, length: 0))
+        textView.insertText("x", replacementRange: textView.selectedRange())
+        #expect(draft.body == "abcx")
+        try #require(undo.canUndo)
+        undo.undo()
+        #expect(textView.string == "abc")
+        #expect(draft.body == "abc")
+        undo.redo()
+        #expect(textView.string == "abcx")
+        #expect(draft.body == "abcx")
+        textView.insertText("y", replacementRange: textView.selectedRange())
+        try #require(undo.canUndo)
+        coordinator.apply("z", to: textView)
+        #expect(textView.string == "z")
+        #expect(!undo.canUndo)
+    }
+
+    private static func textView(in view: NSView) -> NSTextView? {
+        if let found = view as? NSTextView { return found }
+        return view.subviews.lazy.compactMap(textView(in:)).first
+    }
+
     /// The representable routes every SwiftUI value through the
     /// coordinator, never a `string` write of its own.
     @Test("updateNSView writes only through the coordinator")

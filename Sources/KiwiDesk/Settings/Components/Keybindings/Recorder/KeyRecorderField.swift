@@ -38,6 +38,7 @@ struct KeyRecorderField: View {
     @EnvironmentObject var coordinator: RecorderCoordinator
     @Environment(\.hyperKeyIsOff) private var hyperKeyIsOff
     @Environment(\.recorderSides) var recorderSides
+    @Environment(\.recorderMarksOnDemand) var marksOnDemand
     @Environment(\.recorderConflictAnchor) var conflictAnchor
     @Environment(\.shortcutsSegment) var shownSegment
     @State private var fieldID = UUID()
@@ -67,10 +68,7 @@ struct KeyRecorderField: View {
     var body: some View {
         VStack(alignment: .trailing, spacing: 4) {
             HStack(spacing: 6) {
-                if !marksTrailing {
-                    conflictBadge
-                    sidesSlot
-                }
+                if !marksTrailing { leadingMarks }
                 recordButton
                 clearButton
                 if marksTrailing { trailingMarks }

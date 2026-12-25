@@ -24,7 +24,7 @@ struct ShortcutsLayerStrip: View {
     private var selection: Binding<String> {
         Binding(
             get: { model.nav.shortcutsLayerSelection },
-            set: { model.nav.shortcutsLayer = $0 }
+            set: { model.pickShortcutsLayer($0) }
         )
     }
 }

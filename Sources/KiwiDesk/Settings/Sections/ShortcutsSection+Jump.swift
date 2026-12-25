@@ -62,7 +62,7 @@ extension ShortcutsSection {
         if owner == nil { buildsWholePage = true }
         let switches = placed.map { $0.segment != segment } ?? false
         if let placed, switches {
-            model.nav.shortcutsSegment = placed.segment
+            model.pickShortcutsPart(placed.segment)
         }
         let built =
             !switches

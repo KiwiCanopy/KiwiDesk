@@ -203,6 +203,26 @@ struct ShortcutsFilterTests {
         #expect(lua.elsewhere == 0)
     }
 
+    @Test("a key sequence is found by the name its row draws")
+    func sequenceName() {
+        LocalizationManager.shared.select("en")
+        let model = Self.model()
+        let named = KeyBinding(
+            combo: "control+option+w",
+            kind: .sequence,
+            label: "Resize keys",
+            steps: []
+        )
+        model.config.layers[0].bindings.append(named)
+        let filter = Self.ask(
+            ShortcutsFilterHold(),
+            "resize keys",
+            model,
+            segment: .personal
+        )
+        #expect(filter.ids == [named.id.uuidString])
+    }
+
     @Test("off, everything is shown")
     func off() {
         let filter = Self.ask(ShortcutsFilterHold(), "  ", Self.model())

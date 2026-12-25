@@ -49,8 +49,10 @@ struct BindingNameDoorTests {
                 + " spoken chord (#3381)"
         ),
         "ShortcutsFilterEntry.swift": (
-            1,
-            "SettingsCensusLabel.label: a setting row's own title"
+            2,
+            "SettingsCensusLabel.label: a setting row's own title; and"
+                + " a sequence's stored name, which the filter matches"
+                + " as its row draws it (#4152)"
         ),
         "SequencePathWords.swift": (
             1,

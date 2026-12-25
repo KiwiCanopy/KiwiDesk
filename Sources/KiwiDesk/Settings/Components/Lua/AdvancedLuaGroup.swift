@@ -3,21 +3,24 @@ import SwiftUI
 
 /// Custom arbitrary Lua keybinding management group (#68 §3.6.1).
 /// Raw Lua stays monospaced on purpose: arbitrary Lua IS the
-/// capability, not a serialization leak. A row names itself and its
-/// keys on its first line and carries its symbol, Lua and shortcut
-/// group on its second (#2544 ▸ Ruling).
+/// capability, not a serialization leak. A row is one line; its Lua
+/// and shortcut group open under it, one row at a time (#4152).
 struct AdvancedLuaGroup: View {
     @ObservedObject var model: SettingsModel
     @Binding var bindings: [KeyBinding]
     /// Runs after Add binding appends its row, which is last.
     let onAdd: () -> Void
+    /// Asks the page to keep a row's line in place as its well opens.
+    let onScroll: (LuaWellScroll) -> Void
     @Environment(\.systemShortcutState)
     var systemShortcutState
     @Environment(\.keybindingLayerName)
     var layerName
-    @State var editing: LuaEditRequest?
+    @Environment(\.kiwiDeskReduceMotion)
+    private var reduceMotion
     @State var verdicts: [UUID: LuaVerdict] = [:]
-    @FocusState var focusedLua: UUID?
+    @State var showsLuaLine = true
+    @FocusState var focusedCode: UUID?
     @Environment(\.shortcutsFilter) private var filter
 
     static var addLabel: String {
@@ -35,7 +38,9 @@ struct AdvancedLuaGroup: View {
             }
             if filter.shows(ShortcutsFilterEntry.addLua) {
                 Button {
-                    bindings.append(KeyBinding(kind: .custom))
+                    let fresh = KeyBinding(kind: .custom)
+                    bindings.append(fresh)
+                    model.openLuaWell(fresh.id, isNew: true)
                     onAdd()
                 } label: {
                     Label(Self.addLabel, systemImage: "plus")
@@ -43,14 +48,46 @@ struct AdvancedLuaGroup: View {
                 .settingsActionButton()
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // Once for the card, so every row drops its Lua together.
+        .onGeometryChange(for: Bool.self) {
+            $0.size.width >= Self.luaLineMinWidth
+        } action: {
+            showsLuaLine = $0
+        }
         // An edit is judged once committed, never per keystroke
-        // (#2574 ▸ Ruling): its field losing focus, its editor closing.
-        .onChange(of: focusedLua) { left, _ in
-            if let left { judge(left) }
+        // (#2574 ▸ Ruling): its well closing, or a Save moving what
+        // Cancel goes back to.
+        .onChange(of: model.nav.luaWell) { was, _ in
+            if let was { judge(was.id) }
         }
-        .onChange(of: editing) { closed, _ in
-            if let closed { judge(closed.id) }
+    }
+
+    /// Opens or closes a row's well, closing any other, and holds the
+    /// clicked line where it is.
+    func toggleWell(_ id: UUID) {
+        let open = model.nav.luaWell?.id
+        let scroll = model.shortcutsPage.luaPlaces[id]?
+            .anchor(swapping: open != nil)
+        withAnimation(SettingsDisclosureMotion.open(reduceMotion)) {
+            if open == id {
+                model.closeLuaWell()
+            } else {
+                model.openLuaWell(id)
+            }
         }
+        guard open != id, let scroll else { return }
+        onScroll(LuaWellScroll(line: Self.lineID(id), anchor: scroll))
+    }
+
+    /// After Done or Cancel: the caret goes back to the row where the
+    /// platform would have moved it (#991), and Done speaks a dead row.
+    func closed(_ id: UUID, _ how: LuaWell.Close) {
+        if SettingsInputSource.movesFocus { focusedCode = id }
+        guard how == .done, let row = bindings.first(where: { $0.id == id }),
+            let problem = model.core.shortcutLuaProblem(row.lua)
+        else { return }
+        _ = DelayedAnnouncement.schedule(Self.deadText(problem))
     }
 
     func record(
@@ -87,33 +124,9 @@ struct AdvancedLuaGroup: View {
         )
     }
 
-    /// A row's Lua body, found by id at each read and write — the
-    /// editor popover outlives no row, but the array may move.
-    func luaBinding(_ id: UUID) -> Binding<String> {
-        Self.luaBinding(id, in: $bindings)
-    }
-
-    static func luaBinding(
-        _ id: UUID,
-        in bindings: Binding<[KeyBinding]>
-    ) -> Binding<String> {
-        Binding(
-            get: { bindings.wrappedValue.first { $0.id == id }?.lua ?? "" },
-            set: { lua in
-                guard
-                    let index = bindings.wrappedValue.firstIndex(where: {
-                        $0.id == id
-                    })
-                else { return }
-                bindings.wrappedValue[index].lua = lua
-            }
-        )
-    }
-
     /// Removes the row from the draft.
     func remove(_ id: UUID) {
+        if model.nav.luaWell?.id == id { model.nav.luaWell = nil }
         bindings.removeAll { $0.id == id }
     }
-
-    func groupsInUse() -> [String] { model.shortcutGroupsInUse() }
 }

@@ -21,7 +21,7 @@ extension SequenceNodeRow {
                 "Action for the new key"
             )
         }
-        return L("shortcuts.sequence.action_ax", "Action for %1$@", chordWords)
+        return SequenceNames.actionFor(chordWords)
     }
 
     var chordWords: String {

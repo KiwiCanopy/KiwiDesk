@@ -156,9 +156,11 @@ struct AppRuleSpaceRow: View {
             ) {
                 ForEach(temporary) { space in
                     Button(Self.addTemporaryTitle(space.id)) {
-                        model.nav.pendingReveal = SettingsAnchor(
-                            destination: .spaces,
-                            anchor: LiveOnlySpaceRow.anchor(space.id)
+                        model.land(
+                            on: SettingsAnchor(
+                                destination: .spaces,
+                                anchor: LiveOnlySpaceRow.anchor(space.id)
+                            )
                         )
                     }
                     .disabled(!canAdd)

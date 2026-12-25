@@ -183,7 +183,9 @@ struct LuaSourceEditor: NSViewRepresentable {
         guard let textView = scroll.documentView as? NSTextView
         else { return scroll }
         textView.delegate = context.coordinator
+        context.coordinator.textView = textView
         textView.isRichText = false
+        textView.allowsUndo = true
         textView.textContainerInset = inset
         textView.textContainer?.lineFragmentPadding = Self.linePadding
         textView.font = .monospacedSystemFont(
@@ -249,9 +251,35 @@ struct LuaSourceEditor: NSViewRepresentable {
         /// Past this many, the set is a burst no render matched.
         private static let echoLimit = 32
 
+        /// The view's own, so an outside write drops only its steps:
+        /// they name ranges the new text may not have (#4152).
+        let undo = UndoManager()
+
+        func undoManager(for view: NSTextView) -> UndoManager? { undo }
+
         init(text: Binding<String>) {
             self.text = text
             echoes = [text.wrappedValue]
+            super.init()
+            // The view sends no change notice for these two (measured
+            // on macOS 27.3), so the draft would keep the undone text.
+            for name in [
+                Notification.Name.NSUndoManagerDidUndoChange,
+                .NSUndoManagerDidRedoChange,
+            ] {
+                NotificationCenter.default.addObserver(
+                    self,
+                    selector: #selector(undone),
+                    name: name,
+                    object: undo
+                )
+            }
+        }
+
+        weak var textView: NSTextView?
+
+        @objc private func undone() {
+            if let textView { report(textView) }
         }
 
         /// Writes SwiftUI's value into the view unless it is a late
@@ -259,6 +287,7 @@ struct LuaSourceEditor: NSViewRepresentable {
         func apply(_ value: String, to textView: NSTextView) {
             if textView.string == value || !echoes.contains(value) {
                 echoes = [value]
+                if textView.string != value { undo.removeAllActions() }
                 LuaSourceEditor.replace(textView, with: value)
             }
         }
@@ -268,6 +297,10 @@ struct LuaSourceEditor: NSViewRepresentable {
                 let textView = notification.object
                     as? NSTextView
             else { return }
+            report(textView)
+        }
+
+        private func report(_ textView: NSTextView) {
             if echoes.count >= Self.echoLimit { echoes.removeAll() }
             echoes.insert(textView.string)
             text.wrappedValue = textView.string

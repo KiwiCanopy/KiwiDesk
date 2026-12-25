@@ -8,13 +8,15 @@ extension SettingsModel {
         let desktops: BindingEdits
         /// `reachPage` at the Save.
         let page: String?
+        let luaWell: OpenLuaWell?
     }
 
     var heldGlobals: UnsavedGlobals {
         UnsavedGlobals(
             config: config,
             desktops: bindingEdits,
-            page: reachPage
+            page: reachPage,
+            luaWell: nav.luaWell
         )
     }
 
@@ -34,5 +36,6 @@ extension SettingsModel {
         }
         config = page
         restoreBindings(held.desktops)
+        reopenLuaWell(held.luaWell)
     }
 }

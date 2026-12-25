@@ -82,6 +82,8 @@ enum SettingsMetrics {
     /// Where text under a Shortcuts row starts: under the row's
     /// title, past the icon slot (#2670).
     static let shortcutTextIndent: CGFloat = shortcutIconSlot + 8
+    /// The same on a row led by a compact icon button (#4152).
+    static let iconButtonTextIndent: CGFloat = IconPicker.compactSide + 8
 
     /// Trailing readout of a slider row (#406). Sized for proportional
     /// digits with `monospacedDigit()`.
@@ -131,6 +133,11 @@ enum SettingsMetrics {
         appRuleIconColumn + 6
     static let appRuleIdentityColumn: CGFloat =
         appRuleIdentityInset + appRuleNameColumn
+
+    /// What a borderless menu draws before its text: the style's own
+    /// 3 pt (measured, macOS 27.3) and `menuTriggerHover`'s chip.
+    static let menuTextInset: CGFloat = 3 + menuHoverPadding
+    static let menuHoverPadding: CGFloat = 2
 }
 
 private struct SettingsLabelColumnKey: EnvironmentKey {

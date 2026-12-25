@@ -24,7 +24,7 @@ struct ShortcutKeyRowSeamTests {
         ),
         "Settings/Components/Keybindings/KeybindingAppGroup+Row.swift": (
             "Settings/Components/Keybindings/KeybindingAppGroup+Row.swift",
-            "KeyRecorderField("
+            "rightHalf(binding)"
         ),
         "Settings/Components/Keybindings/PocketAppRows.swift": (
             "Settings/Components/Keybindings/PocketAppRows.swift",

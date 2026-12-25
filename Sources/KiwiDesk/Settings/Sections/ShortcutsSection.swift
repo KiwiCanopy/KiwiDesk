@@ -24,6 +24,7 @@ struct ShortcutsSection: View {
     @FocusState var filterFocused: Bool
     /// Bumped by Add binding, whose row lands at the page's end.
     @State var luaAdded = 0
+    @State var luaScroll: LuaWellScroll?
     /// Set once a scroll targets a row no part is known to hold —
     /// the recorder's, or a reveal's through `nav` — and the page then
     /// builds every part, as before #3060.
@@ -42,7 +43,7 @@ struct ShortcutsSection: View {
     var selection: Binding<String> {
         Binding(
             get: { selected },
-            set: { model.nav.shortcutsLayer = $0 }
+            set: { model.pickShortcutsLayer($0) }
         )
     }
 
@@ -84,6 +85,7 @@ struct ShortcutsSection: View {
             .onChange(of: luaAdded) { _, _ in
                 scrollToEnd(proxy)
             }
+            .onChange(of: luaScroll) { _, now in hold(now, proxy) }
         }
         .editsPickedLayer(of: model, with: coordinator)
         .onAppear {
@@ -108,6 +110,7 @@ struct ShortcutsSection: View {
             model.shortcutsPage.built = []
             model.shortcutsPage.drawers.forget()
             model.nav.shortcutsFilter = ""
+            model.nav.luaWell = nil
             filterAnnouncement?.cancel()
         }
     }
@@ -196,6 +199,7 @@ struct ShortcutsSection: View {
             .shortcutsJumpSlot(.content)
             .environment(\.keybindingLayerName, selected)
             .environment(\.shortcutsSegment, segment)
+            .environment(\.recorderMarksOnDemand, segment == .personal)
             .environment(\.shortcutsFilter, filter)
             .environment(
                 \.shortcutsDrawerMemory,
@@ -316,19 +320,23 @@ struct ShortcutsSection: View {
         SettingsCollapsibleSection(
             SettingsCatalog.shortcuts.luaBindings,
             isExpanded: $advancedExpanded,
-            summary: luaSummary
+            summary: luaSummary,
+            onToggle: { if !$0 { model.closeLuaWell() } }
         ) {
             VStack(alignment: .leading, spacing: 8) {
-                Text(advancedDrawerCaption)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
                 ActionsListLink()
                 AdvancedLuaGroup(
                     model: model,
                     bindings: bindingsBinding,
-                    onAdd: { luaAdded += 1 }
+                    onAdd: { luaAdded += 1 },
+                    onScroll: { luaScroll = $0 }
                 )
             }
+        }
+        // A fold not clicked. Too late for a value being typed: a
+        // commit posted in `onChange` arrives after it returns.
+        .onChange(of: advancedExpanded) { _, open in
+            if !open { model.closeLuaWell() }
         }
         .filteredDrawer(
             SettingsCatalog.shortcuts.luaBindings.control.id,

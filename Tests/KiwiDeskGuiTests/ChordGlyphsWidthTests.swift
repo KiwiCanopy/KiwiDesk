@@ -49,4 +49,28 @@ struct ChordGlyphsWidthTests {
             }
         }
     }
+
+    /// Shown while it records: a longer one widens the well and moves
+    /// the row under the pointer (#4152).
+    @Test("the recording prompt fits in every catalog")
+    func promptFits() {
+        defer { LocalizationManager.shared.select("en") }
+        let font = NSFont.monospacedSystemFont(
+            ofSize: NSFont.systemFontSize,
+            weight: .regular
+        )
+        let locales = LocaleCatalog.availableLocales() + ["en"]
+        #expect(locales.count > 1)
+        for locale in locales {
+            LocalizationManager.shared.select(locale)
+            let prompt = L("key_recorder.press_keys", "Press keys…")
+            let width = (prompt as NSString)
+                .size(withAttributes: [.font: font]).width
+            #expect(width > 0)
+            #expect(
+                width <= KeyRecorderField.labelMinWidth,
+                "\(locale): “\(prompt)” is \(width) pt"
+            )
+        }
+    }
 }

@@ -368,9 +368,8 @@ Ruling 13).
 
 A connector (`Advanced: Lua bindings`) is not the fix: it
 restores the tier reading but re-splits the format. Dropping
-the qualifier loses nothing — collapsed by default, boxed, at
-the bottom of the page, and Shortcuts' own caption ("the
-power-user escape hatch") already say it. The bare "Advanced"
+the qualifier loses nothing — collapsed by default, boxed and
+at the bottom of the page already say it. The bare "Advanced"
 (General) is untouched by the rule: no noun, nothing to
 misparse, and it is the only advanced thing on its page.
 
@@ -1380,6 +1379,11 @@ keyboard-focus state, and a recognizable rest treatment or list
 context — `.help()` and hover alone do not make a control
 discoverable.
 
+:::unreleased
+A short word standing alone beside text keeps the rest fill as a
+glyph does: the "Lua" button on a Lua binding's row (#4152).
+:::
+
 The update check's two alerts alone take `UpdateAlertButtonStyle`,
 standing in for both the chip and `kiwiProminentButton()`: a
 full-width capsule with no edge, the plain one on a fill of its
@@ -1424,7 +1428,14 @@ menu itself stays native. A button that opens a pop-up of its
 own — the Font and app pickers' triggers and the profile chip —
 draws as the native pop-up beside it: a capsule on the chip
 ladder with no edge, still lifting under the pointer
-(`settingsPopUpTrigger()`). A searchable dropdown is the exception
+(`settingsPopUpTrigger()`).
+
+:::unreleased
+A shortcut row's icon picker is the exception: a 28 pt icon button
+with no chevron (#4152).
+:::
+
+A searchable dropdown is the exception
 to custom full-row picker entries: its pointer and keys share one
 cursor, moved by real pointer motion only, and the font family
 picker, the app picker and the header search draw it as a solid
@@ -1527,7 +1538,9 @@ label column stacks at every width (`SettingsRowShape`'s
 `alwaysStacks`, the Speed strip). A gesture card yields once for
 all its rows: where its widest action would not fit beside the
 gestures' short words, the card draws the symbols alone
-(`GestureRowFit`). Otherwise only the page header yields,
+(`GestureRowFit`). The Lua bindings card yields the same way: where
+a title and its Lua do not both fit, no row draws its Lua.
+Otherwise only the page header yields,
 in order: the summary wraps, the profile name shortens, the chip
 drops under the summary, the title steps down a size, and last
 the title truncates, its whole text in the tooltip; the Simple |

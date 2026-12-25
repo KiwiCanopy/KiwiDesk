@@ -56,6 +56,9 @@ struct GestureRowReachFitTests {
         let some = RuleReachControl.icon(everywhere: false)
         #expect(every != some)
         #expect(some.hasSuffix(".fill") && !every.hasSuffix(".fill"))
+        // The profile mark the sidebar draws (#4152 ▸ owner).
+        #expect(every == SettingsDestination.profiles.symbol)
+        #expect(some == every + ".fill")
     }
 
     /// The card as the page lays it out: in a window, so its rows

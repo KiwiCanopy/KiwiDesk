@@ -111,7 +111,7 @@ struct SyncSideCard: View {
         }
         rows.append(
             SyncSideRow.Model(
-                glyph: "square.stack.3d.up",
+                glyph: ProfileGlyph.symbol,
                 value: SyncText.profiles(side.profileCount),
                 spoken: SyncText.profiles(side.profileCount)
             )

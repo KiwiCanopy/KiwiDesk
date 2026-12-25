@@ -78,7 +78,7 @@ enum SettingsDestination: String, CaseIterable, Identifiable {
         case .looks: return "paintbrush.fill"
         case .gapsAndBorders: return "square.dashed.inset.filled"
         case .bars: return "menubar.rectangle"
-        case .profiles: return "square.stack.3d.up"
+        case .profiles: return ProfileGlyph.symbol
         case .shortcuts: return "keyboard"
         case .mouseTrackpad: return "computermouse"
         case .appRules: return "app.badge.checkmark"

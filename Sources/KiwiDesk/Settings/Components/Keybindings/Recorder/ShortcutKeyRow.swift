@@ -32,18 +32,62 @@ extension EnvironmentValues {
 /// a refused chord's conflict row as lines of their own under them,
 /// across the row (#3258 ▸ owner ruling). The one door for such a
 /// row (`ShortcutKeyRowSeamTests`).
-struct ShortcutKeyRow<Content: View>: View {
+struct ShortcutKeyRow<Content: View, Under: View>: View {
     let spacing: CGFloat?
+    /// Where the lines under the first start: under its title.
+    let textIndent: CGFloat
     let content: Content
+    /// A control on a line of its own, above the captions, for a row
+    /// whose first line has no width left for it (#4152).
+    let under: Under
     @State private var conflict: RecorderRejection?
     @State private var captions: [RecorderCaption] = []
 
     init(
         spacing: CGFloat? = nil,
-        @ViewBuilder content: () -> Content
+        textIndent: CGFloat = SettingsMetrics.shortcutTextIndent,
+        @ViewBuilder content: () -> Content,
+        @ViewBuilder under: () -> Under
     ) {
         self.spacing = spacing
+        self.textIndent = textIndent
         self.content = content()
+        self.under = under()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .shortcutLine, spacing: spacing) {
+                content
+            }
+            .environment(\.recorderConflictSlot, $conflict)
+            .environment(\.recorderCaptionSlot, $captions)
+            under
+            if !captions.isEmpty {
+                RecorderCaptionLines(captions: captions)
+                    .padding(.leading, textIndent)
+            }
+            if let conflict {
+                RecorderConflictLine(rejection: conflict) {
+                    self.conflict = nil
+                }
+                .padding(.leading, textIndent)
+            }
+        }
+    }
+}
+
+extension ShortcutKeyRow where Under == EmptyView {
+    init(
+        spacing: CGFloat? = nil,
+        textIndent: CGFloat = SettingsMetrics.shortcutTextIndent,
+        @ViewBuilder content: () -> Content
+    ) {
+        self.init(
+            spacing: spacing,
+            textIndent: textIndent,
+            content: content
+        ) { EmptyView() }
     }
 
     #if DEBUG
@@ -58,26 +102,6 @@ struct ShortcutKeyRow<Content: View>: View {
             _conflict = State(initialValue: conflict)
         }
     #endif
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .shortcutLine, spacing: spacing) {
-                content
-            }
-            .environment(\.recorderConflictSlot, $conflict)
-            .environment(\.recorderCaptionSlot, $captions)
-            if !captions.isEmpty {
-                RecorderCaptionLines(captions: captions)
-                    .padding(.leading, SettingsMetrics.shortcutTextIndent)
-            }
-            if let conflict {
-                RecorderConflictLine(rejection: conflict) {
-                    self.conflict = nil
-                }
-                .padding(.leading, SettingsMetrics.shortcutTextIndent)
-            }
-        }
-    }
 }
 
 extension View {

@@ -22,19 +22,32 @@ extension KeyRecorderField {
         }
     }
 
+    /// The badge and the sides menu before the well: slots held on
+    /// every row, or only what draws (`recorderMarksOnDemand`).
+    @ViewBuilder var leadingMarks: some View {
+        if marksOnDemand {
+            if conflictSentence != nil { conflictBadge }
+            if drawsSides { sidesSlot }
+        } else {
+            conflictBadge
+            sidesSlot
+        }
+    }
+
     /// The sides menu and the badge after the well, each only
     /// while it draws something (#3649).
     @ViewBuilder var trailingMarks: some View {
-        if let sides = recorderSides,
-            Self.sidesMenuCombo(
-                combo,
-                recording: recording,
-                hyperKey: sides.hyperKey
-            ) != nil
-        {
-            sidesSlot
-        }
+        if drawsSides { sidesSlot }
         if conflictSentence != nil { conflictBadge }
+    }
+
+    private var drawsSides: Bool {
+        guard let sides = recorderSides else { return false }
+        return Self.sidesMenuCombo(
+            combo,
+            recording: recording,
+            hyperKey: sides.hyperKey
+        ) != nil
     }
 
     /// The combo the slot draws a menu for: nil while recording, and
@@ -156,5 +169,19 @@ extension KeyRecorderField {
 
     @MainActor static var sidesHelp: String {
         L("key_recorder.sides.help", "Choose the side of each modifier")
+    }
+}
+
+private struct RecorderMarksOnDemandKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// Personal's rows give the badge and the sides menu room only
+    /// while they draw, since their names take the width (#4152).
+    /// The marks lead the well, so the wells still share a column.
+    var recorderMarksOnDemand: Bool {
+        get { self[RecorderMarksOnDemandKey.self] }
+        set { self[RecorderMarksOnDemandKey.self] = newValue }
     }
 }

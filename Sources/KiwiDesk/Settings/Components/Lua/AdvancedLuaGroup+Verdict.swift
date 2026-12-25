@@ -28,19 +28,20 @@ extension AdvancedLuaGroup {
         return verdict.problem
     }
 
+    static func deadText(_ problem: String) -> String {
+        L(
+            "shortcuts.lua.dead",
+            "This shortcut does nothing: its Lua has an error. %1$@",
+            problem
+        )
+    }
+
     @ViewBuilder
     func deadWarning(_ binding: KeyBinding) -> some View {
         if let problem = problem(binding) {
             Label {
-                Text(
-                    L(
-                        "shortcuts.lua.dead",
-                        "This shortcut does nothing: its Lua has an "
-                            + "error. %1$@",
-                        problem
-                    )
-                )
-                .fixedSize(horizontal: false, vertical: true)
+                Text(Self.deadText(problem))
+                    .fixedSize(horizontal: false, vertical: true)
             } icon: {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .accessibilityHidden(true)

@@ -35,11 +35,15 @@ struct ApplicationsGroup: View {
     /// could yank a row from under the cursor mid-record. A new
     /// row stays at the bottom this session.
     @State private var displayOrder: [UUID] = []
+    /// A row's width and each row's right half, for `nameColumn`.
+    @State var rowWidth: CGFloat?
+    @State var trailingWidths: [UUID: CGFloat] = [:]
 
     var body: some View {
         SettingsSection(
             SettingsCatalog.shortcuts.openApplications,
-            caption: caption
+            caption: caption,
+            help: Self.actionHelp
         ) {
             if orderedAppIDs.isEmpty {
                 // Worded FROM `shortcuts.app_behavior.help` (#678
@@ -58,12 +62,13 @@ struct ApplicationsGroup: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             }
+            let column = nameColumn
             ForEach(
                 orderedAppIDs.filter { filter.shows($0.uuidString) },
                 id: \.self
             ) { id in
                 if let binding = bindingFor(id) {
-                    row(binding)
+                    row(binding, column: column)
                 }
             }
             if filter.shows(ShortcutsFilterEntry.addApplication) {

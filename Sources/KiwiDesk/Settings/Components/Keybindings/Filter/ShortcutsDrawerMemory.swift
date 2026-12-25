@@ -60,6 +60,9 @@ final class ShortcutsDrawerMemory {
         }
     }
 
+    /// A row opened in the drawer: a filter clearing leaves it open.
+    func keepOpen(_ id: String) { byHand[id] = true }
+
     /// A landing or the page leaving: a drawer the filter opened then
     /// stays open, since the row landed on may stand in it.
     func forget() {

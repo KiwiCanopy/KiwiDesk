@@ -205,7 +205,7 @@ struct ShortcutsOfferDisclosureTests {
             section.contains(
                 "SettingsCollapsibleSection(SettingsCatalog.shortcuts"
                     + ".luaBindings,isExpanded:$advancedExpanded,"
-                    + "summary:luaSummary)"
+                    + "summary:luaSummary,"
             )
         )
         #expect(!section.contains("SettingsDisclosure("))

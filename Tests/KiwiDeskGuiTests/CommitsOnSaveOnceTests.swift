@@ -101,6 +101,29 @@ struct CommitsOnSaveOnceTests {
         #expect(count.commits == 2)
     }
 
+    /// Freed inside the turn, a model leaves its address to another,
+    /// whose first request would read as a repeat (#4152).
+    @Test("a model that committed lives until the turn ends")
+    func identityHeld() {
+        func maker(_ commits: Bool) -> () -> SettingsModel? {
+            let model = makeTestModel()
+            if commits {
+                model.commitFocusedField()
+            } else {
+                // The same post, so the hold is the one difference.
+                NotificationCenter.default.post(
+                    name: .settingsCommitField,
+                    object: model
+                )
+            }
+            return { [weak model] in model }
+        }
+        let idle = maker(false)
+        #expect(idle() == nil, "something else holds the model")
+        let committed = maker(true)
+        #expect(committed() != nil)
+    }
+
     private static func textField(in view: NSView) -> NSTextField? {
         if let field = view as? NSTextField, field.isEditable { return field }
         for sub in view.subviews {

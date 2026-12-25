@@ -59,6 +59,8 @@ struct KeySequenceGuiReaderCensusTests {
             (1, "KiwiHub's chord by Lua: a leader never matches"),
         "Settings/Components/Simple/SimpleShortcutCards.swift":
             (2, "the apps card's rows: a sequence rides whole"),
+        "Settings/KeyLayer+KeepIDs.swift":
+            (4, "ids across a reload: a leader keeps its steps' too"),
         "Settings/Sections/ShortcutsSection.swift":
             (2, "the page's editable rows: a sequence rides whole"),
         "Settings/SettingsModel+AppWide.swift":
@@ -69,6 +71,8 @@ struct KeySequenceGuiReaderCensusTests {
             (1, "sameRows compares a sequence's whole tree"),
         "Settings/SettingsModel+LayerReachEdit.swift":
             (2, "a delete counts the layer's own rows whole"),
+        "Settings/SettingsModel+LuaWell.swift":
+            (3, "one Lua binding's row by its id: never a sequence's"),
         "Settings/SettingsModel+LiveWrite.swift":
             (4, "a written chord takes a leader's chord as a row's"),
         "Settings/DesktopCapability.swift":

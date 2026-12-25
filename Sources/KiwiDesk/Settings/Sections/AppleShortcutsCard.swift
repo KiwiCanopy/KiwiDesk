@@ -96,8 +96,9 @@ struct AppleShortcutsCard: View {
                 HStack(spacing: 6) {
                     AppleShortcutMark(name: name)
                         .frame(width: SettingsMetrics.shortcutIconSlot)
-                    Text(name).lineLimit(1)
+                    Text(name).fixedSize(horizontal: false, vertical: true)
                 }
+                .shortcutLineTitle()
                 Spacer()
                 KeyReachColumn(
                     model: model,

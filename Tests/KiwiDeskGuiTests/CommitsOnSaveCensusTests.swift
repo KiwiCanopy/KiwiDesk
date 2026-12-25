@@ -15,6 +15,7 @@ struct CommitsOnSaveCensusTests {
     private static let exempt: [String: String] = [
         "JumpPanelView.swift": "KiwiHub's search, no draft",
         "FontFamilyPicker.swift": "a searchable picker; Return picks",
+        "IconPicker.swift": "an icon search; Return picks",
         "AppPickerButton.swift": "an app search; Return adds",
         "AppleShortcutPickerButton.swift": "a shortcut search; Return picks",
         "SequenceActionMenu.swift": "an action search; Return picks",

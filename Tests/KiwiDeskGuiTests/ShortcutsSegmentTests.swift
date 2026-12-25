@@ -144,8 +144,8 @@ struct ShortcutsSegmentTests {
         let jump = try Self.source("Sections/ShortcutsSection+Jump.swift")
         #expect(
             jump.contains(
-                "ifletplaced,switches{model.nav.shortcutsSegment="
-                    + "placed.segment}"
+                "ifletplaced,switches{model.pickShortcutsPart("
+                    + "placed.segment)}"
             )
         )
         #expect(jump.contains("!switches&&"))
@@ -165,7 +165,7 @@ struct ShortcutsSegmentTests {
             segment.range(of: "proxy.scrollTo(Self.pageTop,anchor:.top)")
         )
         let write = try #require(
-            segment.range(of: "model.nav.shortcutsSegment=picked")
+            segment.range(of: "model.pickShortcutsPart(picked)")
         )
         #expect(top.lowerBound < write.lowerBound)
         #expect(page.contains(".environment(\\.shortcutsSegment,segment)"))
