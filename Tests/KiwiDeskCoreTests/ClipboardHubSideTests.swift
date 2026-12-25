@@ -68,8 +68,10 @@ struct ClipboardHubSideTests {
     @Test("the sides' own switch never holds Clipboard")
     func switchIsItsOwn() {
         var sides = KiwiHubSides()
-        #expect(!sides.set(.clipboard, on: false))
-        #expect(!sides.set(.clipboard, on: true))
+        for on in [false, true] {
+            let took = sides.set(.clipboard, on: on)
+            #expect(!took)
+        }
         #expect(sides == KiwiHubSides())
         #expect(!sides.shown.contains(.clipboard))
     }
