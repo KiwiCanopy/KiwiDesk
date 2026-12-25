@@ -14896,6 +14896,11 @@ hover, since that promises an immediate delete a trash offering
 "here or everywhere" does not make. A chip-shaped control keeps
 its rest fill, which is its shape rather than a container.
 
+:::unreleased
+A short word standing alone beside text keeps the rest fill too: the
+Lua button on a Lua binding's row (`ui-designer`, 2026-12-25, #4152).
+:::
+
 **The header's size and its indicator are the two things a reader
 sees, and the hit target fixes neither.** (#1021, owner
 2026-08-25: *"in some menus the accordion is way too small"* and,

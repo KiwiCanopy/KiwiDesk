@@ -1355,10 +1355,10 @@ behaviour: their shape already says "control". Ambiguous
 icon-only borderless actions use the shared adaptive chip on
 hover only, resting as the bare glyph in `ink2` at a row's end
 (`iconHoverChip`) — the accent is a control fill's, not a
-glyph's — while a glyph or a short word standing alone beside
-text keeps the chip's rest fill (`resting: true`), nothing else
-marking it as a button, and the `?` rests bare with no inset, its
-own circle being its shape; a chip-shaped control keeps its rest fill,
+glyph's — while a glyph standing alone beside text keeps the
+chip's rest fill (`resting: true`), nothing else marking it as a
+button, and the `?` rests bare with no inset, its own circle
+being its shape; a chip-shaped control keeps its rest fill,
 which is its shape; custom full-row picker entries rest at
 nothing and take the chip's rest fill on hover alone; an
 unselected custom segment lifts by one rest step over its track,
@@ -1378,6 +1378,11 @@ Every such control also needs an explicit accessibility label
 keyboard-focus state, and a recognizable rest treatment or list
 context — `.help()` and hover alone do not make a control
 discoverable.
+
+:::unreleased
+A short word standing alone beside text keeps the rest fill as a
+glyph does: the "Lua" button on a Lua binding's row (#4152).
+:::
 
 The update check's two alerts alone take `UpdateAlertButtonStyle`,
 standing in for both the chip and `kiwiProminentButton()`: a

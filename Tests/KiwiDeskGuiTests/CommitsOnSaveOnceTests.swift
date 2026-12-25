@@ -107,7 +107,15 @@ struct CommitsOnSaveOnceTests {
     func identityHeld() {
         func maker(_ commits: Bool) -> () -> SettingsModel? {
             let model = makeTestModel()
-            if commits { model.commitFocusedField() }
+            if commits {
+                model.commitFocusedField()
+            } else {
+                // The same post, so the hold is the one difference.
+                NotificationCenter.default.post(
+                    name: .settingsCommitField,
+                    object: model
+                )
+            }
             return { [weak model] in model }
         }
         let idle = maker(false)
