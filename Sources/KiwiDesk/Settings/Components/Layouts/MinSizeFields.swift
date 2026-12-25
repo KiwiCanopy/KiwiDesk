@@ -44,6 +44,8 @@ struct MinSizeFields: View {
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
         }
+        // The label gives way, never a letter or the unit (#4152).
+        .fixedSize()
     }
 }
 

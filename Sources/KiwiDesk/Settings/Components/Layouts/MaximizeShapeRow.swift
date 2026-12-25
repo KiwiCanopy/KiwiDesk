@@ -1,57 +1,59 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// One screen shape's row on the Maximize card (#3062): its name,
-/// the connected screens of that shape, and a pop-up per column in
-/// the card's census order.
+/// One screen shape's block on the Maximize card (#3062, #4152 ▸
+/// lane 7): its name with the connected screens of that shape, over a
+/// pop-up per column in the card's census order, then its notes.
 struct MaximizeShapeRow: View {
     @ObservedObject var model: SettingsModel
     let shape: ScreenShape
     let screens: [Display]
-    /// Each column's width, from `MaximizeColumns`.
-    let columns: MaximizeColumns
-
-    /// Between the name and each column.
-    static let spacing: CGFloat = 12
+    /// The From column's measured width, 0 before the first measure.
+    let from: CGFloat
 
     private var maximize: Binding<MaximizeSettings> {
         $model.config.settings.maximize
     }
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: Self.spacing) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(MaximizeShapeText.name(shape))
-                if !screens.isEmpty {
-                    // The size Displays calls "Looks like", which a
-                    // length is measured against (#3460).
-                    Text(
-                        LocalizedList.join(
-                            screens.map {
-                                MaximizeShapeText.screenLine(
-                                    $0,
-                                    named: model.screenLabel($0)
-                                )
-                            }
-                        )
-                    )
+        VStack(alignment: .leading, spacing: MaximizeTable.line) {
+            nameLine
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(
+                alignment: .firstTextBaseline,
+                spacing: MaximizeTable.spacing
+            ) {
+                ForEach(LayoutDefaultsRowOrder.maximizeColumns, id: \.id) {
+                    key in
+                    cell(key)
+                        .measuresFrom(key)
+                        .maximizeColumn(key, from: from)
+                }
+            }
+            ForEach(overflowLines, id: \.self) { line in
+                Text(line)
                     .font(.callout)
                     .foregroundStyle(SettingsTheme.ink3)
-                }
-                ForEach(overflowLines, id: \.self) { line in
-                    Text(line)
-                        .font(.callout)
-                        .foregroundStyle(SettingsTheme.ink3)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            ForEach(LayoutDefaultsRowOrder.maximizeColumns, id: \.id) { key in
-                cell(key)
-                    .measuredColumn(key)
-                    .frame(width: columns.width(of: key), alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+
+    /// The shape, then its screens on the same line, wrapping over
+    /// the card's width. The size is the one Displays calls "Looks
+    /// like", which a length is measured against (#3460).
+    private var nameLine: Text {
+        let name = Text(MaximizeShapeText.name(shape))
+        guard !screens.isEmpty else { return name }
+        let list = LocalizedList.join(
+            screens.map {
+                MaximizeShapeText.screenLine($0, named: model.screenLabel($0))
+            }
+        )
+        let detail = Text(list)
+            .font(.callout)
+            .foregroundStyle(SettingsTheme.ink3)
+        return Text("\(name)  \(detail)")
     }
 
     @ViewBuilder

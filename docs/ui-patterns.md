@@ -271,6 +271,14 @@ converts on the row's screen or clears the field with none
 connected. Under the row, a line names each connected screen a
 stored length is too long for, which a press fills on that axis.
 
+:::unreleased
+Each shape is two lines at every width (#4152): its name with its
+connected screens after it, over its three pop-ups, and any note
+under them. The column headings stand once, above the first shape.
+*From* is as wide as its widest pop-up and the two shares split the
+rest.
+:::
+
 **Layout Defaults picks one layout at a time, and picks it by
 its picture (#204, #678 turn 10).** The layout modes are a
 fixed, small, mutually-exclusive set (`LayoutMode` minus
@@ -530,8 +538,8 @@ A `ChoiceStripRow` never fills it, and its segments are not
 equal-width: each is as wide as its own word. Three or more choices
 sit under the label; two stay on the label column unless some
 catalog cannot fit them there (Order), which then stacks in every
-language. Every strip on Bars & Pocket is one, and so is Animation
-speed (#4152). In *Each bar and Pocket*, with a screen or area picked,
+language. Every strip on Bars & Pocket and in Layout Defaults is
+one, and so is Animation speed (#4152). In *Each bar and Pocket*, with a screen or area picked,
 its label line ends in what the value follows (`FollowStatus`): a
 caption and, where the row holds a value of its own, the ↺ that drops
 it. A layout's App Bar Show takes no ↺, Inherit being that button.
