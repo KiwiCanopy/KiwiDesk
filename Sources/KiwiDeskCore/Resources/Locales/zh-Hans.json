@@ -1249,6 +1249,7 @@
   "kiwihub.name": "KiwiHub",
   "kiwihub.side_off": "已在 %1$@ 中关闭。",
   "kiwihub.sides": "板块",
+  "kiwihub.sides.ax.row": "%1$@，%2$@",
   "kiwihub.sides.caption": "⇥ 按此顺序切换板块。关闭的板块会从 KiwiHub 中移除，其快捷键将归还给 macOS 和其他 App。",
   "kiwihub.sides.last_app_off": "“%1$@”也已关闭。",
   "kiwihub.sides.minimum": "KiwiHub 至少需要一个板块。",

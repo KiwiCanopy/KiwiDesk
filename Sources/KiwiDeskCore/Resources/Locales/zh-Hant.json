@@ -1249,6 +1249,7 @@
   "kiwihub.name": "KiwiHub",
   "kiwihub.side_off": "已在 %1$@ 中關閉。",
   "kiwihub.sides": "區塊",
+  "kiwihub.sides.ax.row": "%1$@，%2$@",
   "kiwihub.sides.caption": "⇥ 會依此順序切換區塊。關閉的區塊會從 KiwiHub 中移除，其快速鍵會歸還給 macOS 和其他 App。",
   "kiwihub.sides.last_app_off": "「%1$@」也已關閉。",
   "kiwihub.sides.minimum": "KiwiHub 至少需要一個區塊。",

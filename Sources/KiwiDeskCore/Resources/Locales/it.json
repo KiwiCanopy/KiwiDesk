@@ -1249,6 +1249,7 @@
   "kiwihub.name": "KiwiHub",
   "kiwihub.side_off": "Questa sezione è disattivata in %1$@.",
   "kiwihub.sides": "Sezioni",
+  "kiwihub.sides.ax.row": "%1$@, %2$@",
   "kiwihub.sides.caption": "⇥ scorre le sezioni in quest'ordine. Una sezione disattivata scompare da KiwiHub e la sua scorciatoia torna a macOS e alle altre app.",
   "kiwihub.sides.last_app_off": "Anche la scorciatoia «%1$@» è disattivata.",
   "kiwihub.sides.minimum": "KiwiHub ha bisogno di almeno una sezione.",

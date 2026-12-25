@@ -1249,6 +1249,7 @@
   "kiwihub.name": "KiwiHub",
   "kiwihub.side_off": "Desativado no %1$@.",
   "kiwihub.sides": "Seções",
+  "kiwihub.sides.ax.row": "%1$@, %2$@",
   "kiwihub.sides.caption": "⇥ percorre as seções nesta ordem. Uma seção desativada sai do KiwiHub, e o atalho dela volta para o macOS e para os outros apps.",
   "kiwihub.sides.last_app_off": "“%1$@” também está desativado.",
   "kiwihub.sides.minimum": "O KiwiHub precisa de pelo menos uma seção.",

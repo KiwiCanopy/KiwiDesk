@@ -1249,6 +1249,7 @@
   "kiwihub.name": "KiwiHub",
   "kiwihub.side_off": "Off in %1$@.",
   "kiwihub.sides": "Sides",
+  "kiwihub.sides.ax.row": "%1$@, %2$@",
   "kiwihub.sides.caption": "⇥ steps through the sides in this order. A side that is off leaves KiwiHub, and its shortcut goes back to macOS and other apps.",
   "kiwihub.sides.last_app_off": "“%1$@” is off too.",
   "kiwihub.sides.minimum": "KiwiHub needs at least one side.",
