@@ -10,9 +10,11 @@ import AppKit
 /// direction `docs/design-decisions.md` ▸ *a focus ring is the
 /// platform's* requires.
 ///
-/// The PREDICATE is shared; the `onChange` that consults it is
-/// spelled at each site on purpose. Folded into a `ViewModifier`
-/// taking the `FocusState` binding it silently never fires —
+/// The PREDICATE is shared; a leaf spells the `onChange` that
+/// consults it at its own site on purpose, and a container with
+/// controls inside hosts `ClickRingRefusal`. Folded into a
+/// `ViewModifier` taking the `FocusState` binding it silently
+/// never fires —
 /// reading `wrappedValue` there establishes no dependency, so
 /// the refusal compiles, reads correctly, and does nothing
 /// (measured 2026-09-01: zero firings, keyboard path included).
