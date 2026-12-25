@@ -57,10 +57,12 @@ extension SettingsModel {
     /// After a click that closed the well nothing keeps focus: the
     /// field with the caret goes, and the page would take its focus
     /// and ring itself, whose own refusal sees no change
-    /// (`ClickBornFocus`).
-    private func dropClickedFocus() {
+    /// (`ClickBornFocus`). The Settings window itself: a ↺ is clicked
+    /// in a popover, which is key then.
+    func dropClickedFocus() {
         guard !SettingsInputSource.movesFocus else { return }
-        NSApp?.keyWindow?.makeFirstResponder(nil)
+        NSApp?.windows.first { $0.delegate is SettingsWindowController }?
+            .makeFirstResponder(nil)
     }
 
     /// After a reload: a row still here holds what is stored now, so
@@ -79,6 +81,7 @@ extension SettingsModel {
         revert()
         guard let well = nav.luaWell, luaRow(well.id) != before else { return }
         nav.luaWell = nil
+        dropClickedFocus()
     }
 
     /// Puts back the well a refused Save's reload closed.

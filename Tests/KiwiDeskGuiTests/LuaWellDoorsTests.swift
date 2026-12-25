@@ -114,9 +114,27 @@ struct LuaWellDoorsTests {
         #expect(
             model.contains(
                 "guard!SettingsInputSource.movesFocuselse{return}"
-                    + "NSApp?.keyWindow?.makeFirstResponder(nil)"
+                    + "NSApp?.windows.first{$0.delegateis"
+                    + "SettingsWindowController}?"
+                    + ".makeFirstResponder(nil)"
             )
         )
+        #expect(
+            model.contains(
+                "!=beforeelse{return}nav.luaWell=nildropClickedFocus()"
+            )
+        )
+        let revert = try Self.squashed("SettingsDiffRowSource+Live")
+        #expect(
+            revert.contains(
+                "lethadWell=nav.luaWell!=nilrevert()"
+                    + "ifhadWell,nav.luaWell==nil{dropClickedFocus()}"
+            )
+        )
+        // The row's part of a close: its caret and its spoken fault.
+        let well = try Self.squashed("Components/Lua/LuaWell")
+        #expect(well.contains("model.closeLuaWell()onClose(.done)"))
+        #expect(well.contains("model.cancelLuaWell()onClose(.cancel)"))
         // Both ways a click closes it, whatever was clicked.
         for door in ["funccloseLuaWell()", "funccancelLuaWell()"] {
             let start = try #require(model.range(of: door)).upperBound

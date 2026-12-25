@@ -142,7 +142,10 @@ extension SettingsModel {
                 core.revertUnsavedLive(leaves.sorted())
             }
         }
+        let hadWell = nav.luaWell != nil
         revert()
+        // Here and not in the reload, which others run too (#4152).
+        if hadWell, nav.luaWell == nil { dropClickedFocus() }
     }
 
     /// Asks Core again — the one writer of `unsavedLive` and
