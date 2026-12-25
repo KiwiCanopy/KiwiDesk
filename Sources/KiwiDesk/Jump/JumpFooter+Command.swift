@@ -48,7 +48,7 @@ extension JumpFooter {
         switch scope {
         case .windows: return windowsCommand + three + tab
         case .desktops: return desktopsCommand + three + tab
-        case .shortcuts, .view: return nil
+        case .shortcuts, .view, .clipboard: return nil
         }
     }
 

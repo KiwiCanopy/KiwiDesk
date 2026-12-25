@@ -22,7 +22,7 @@ extension JumpModel {
                 let window = state.window.flatMap(state.overview.window)
             else { return nil }
             return (.window(window.id, pid: window.pid), window.app)
-        case .shortcuts, .view:
+        case .shortcuts, .view, .clipboard:
             return nil
         }
     }

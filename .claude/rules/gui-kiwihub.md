@@ -156,8 +156,9 @@ through `JumpModel.latchOpener`** (#3168): a modifier still held
 from the opener counts for nothing until it is let go, so ↩ under
 the ⌥ of ⌥⇥ jumps. The built-in ← → take the same read, so they
 step under the opener's ⌥ as ↑ ↓ do (`JumpStaleModifierTests` ▸ `arrowsUnderTheOpener`).
-⌘Q, ⌘H and ⌘W, and the overview's ⌘← ⌘→ and ⌘1–9 (#4229), are the
-one exception: read a ⌘ still held from the opener as held, and any other
+⌘Q, ⌘H and ⌘W, the overview's ⌘← ⌘→ and ⌘1–9 (#4229) and the
+Clipboard side's ⌘D and ⌘Z (#4167, `ClipboardSideKeyTests` ▸
+`stale`) are the one exception: read a ⌘ still held from the opener as held, and any other
 stale modifier as let go (#3951, `JumpActKeyTests` ▸
 `heldFromTheOpener`, `DesktopsLineupKeysTests` ▸
 `stepUnderTheOpener`). A lineup step latches its ⌘, so ↩ under it shows
@@ -228,7 +229,12 @@ for a list of KiwiHub's sides, never `allCases`, and open a side
 through `KiwiCore.showKiwiHub`, never the panel's `toggle`, so a side
 turned off is drawn, named and opened nowhere
 (`KiwiHubSideReaderTests` ▸ `readers`, whose `allowed` map names the
-reads that want every side; `KiwiHubSideDoorTests`). A piece that
+reads that want every side; `KiwiHubSideDoorTests`). **Turn a name
+into a side through `KiwiHubSide(named:)`, never `rawValue`**, and let
+the Clipboard side follow the history's own switch through
+`KiwiHubSides.shown(clipboardOn:)`: `allCases` leaves it out until
+Settings can turn it on (#4167, `ClipboardHubSideTests`), so a test
+over every side adds it by hand. A piece that
 points at another side — the switch, a ⇥ hint — is left out while one
 side is on (`KiwiHubSidesPanelTests`). A printed opener comes through
 `ShortcutsOpenBinding`, and a list of shortcuts or gestures outside

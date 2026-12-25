@@ -41,7 +41,7 @@ struct KiwiHubClickHoldWiringTests {
         #expect(
             presence.contains(
                 "letrest=holdUnseen-delayguardrest>0else{"
-                    + "panel?.orderOut(nil)return}"
+                    + "panel?.orderOut(nil)onOrderOut()return}"
                     + "panel?.ignoresMouseEvents=false"
                     + "panel?.alphaValue=Self.holdAlpha"
             )

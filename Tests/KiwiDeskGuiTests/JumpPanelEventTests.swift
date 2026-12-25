@@ -94,7 +94,7 @@ struct JumpPanelEventTests {
     func controllerPassesTheRepeat() throws {
         let body = try SourceScan.functionBody(
             of: "wire",
-            in: "JumpPanelController.swift",
+            in: "JumpPanelController+Wiring.swift",
             under: "Jump",
             root: "Sources/KiwiDesk"
         )
@@ -257,7 +257,7 @@ struct JumpPanelEventTests {
                 Issue.record("no key code for ⌘\(key)")
                 continue
             }
-            for scope in JumpScope.allCases {
+            for scope in JumpScope.allCases + [.clipboard] {
                 #expect(
                     JumpKey.of(
                         keyCode: code,

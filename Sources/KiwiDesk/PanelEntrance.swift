@@ -20,6 +20,10 @@ final class PanelPresence: ObservableObject {
     /// (#3964).
     @Published private(set) var drawn = true
 
+    /// Runs once this opening's panel is off the screen, never where
+    /// a later opening took the panel over.
+    var onOrderOut: @MainActor () -> Void = {}
+
     /// How long the fade out takes.
     static let leaveDuration: TimeInterval = 0.15
     /// A held panel's alpha: at 0 a window passes clicks through
@@ -74,6 +78,7 @@ final class PanelPresence: ObservableObject {
             let rest = holdUnseen - delay
             guard rest > 0 else {
                 panel?.orderOut(nil)
+                onOrderOut()
                 return
             }
             panel?.ignoresMouseEvents = false
@@ -83,6 +88,7 @@ final class PanelPresence: ObservableObject {
                 guard let self, stillCurrent(self) else { return }
                 panel?.orderOut(nil)
                 panel?.alphaValue = 1
+                onOrderOut()
             }
         }
     }

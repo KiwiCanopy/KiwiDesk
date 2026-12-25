@@ -57,19 +57,21 @@ enum JumpKey: Equatable {
     case follow
     /// ⌘Q, ⌘H or ⌘W on the selection (#3951, `act(letter:…)`).
     case act(JumpAct)
+    /// The Clipboard side's own keys (#4167).
+    case clipboard(ClipboardKey)
 
     static let up: UInt16 = 126
     static let down: UInt16 = 125
     private static let pageUp: UInt16 = 116
     private static let pageDown: UInt16 = 121
     static let returnKey: UInt16 = 36
-    private static let enter: UInt16 = 76
+    static let enter: UInt16 = 76
     static let escapeKey: UInt16 = 53
     static let tab: UInt16 = 48
     static let left: UInt16 = 123
     static let right: UInt16 = 124
     static let sKey: UInt16 = 1
-    private static let comma: UInt16 = 43
+    static let comma: UInt16 = 43
 
     /// The number-row codes of 1–9, in order; a keypad digit is
     /// its row twin (`KeypadKeys`, #1074).
@@ -104,6 +106,9 @@ enum JumpKey: Equatable {
         {
             return key
         }
+        if scope == .clipboard, let key = clipboard(keyCode, held) {
+            return key
+        }
         // The last-app opener's own key with ⇧ steps the strip
         // back, as ⇧⌘⇥ does macOS's switcher; ahead of every key
         // a Lua alternative or ⇥ could shadow it with (#3135).
@@ -119,7 +124,9 @@ enum JumpKey: Equatable {
         {
             return .side(keyCode == left ? -1 : 1)
         }
-        if scope != .windows, keyCode == comma, held == .command {
+        if scope != .windows, scope != .clipboard, keyCode == comma,
+            held == .command
+        {
             return .settings
         }
         switch keyCode {
@@ -194,51 +201,15 @@ enum JumpKey: Equatable {
         }
     }
 
-    /// The Desktops side's own keys (#1229): ← → move as on View,
-    /// ⌘↓ ⌘↑ open and leave a Space, and ↩ reads its modifier —
-    /// ⇧ a window moves and you stay, ⌥ Swap here, ⌃ and follow,
-    /// ⌘ pick up. ⌘← ⌘→ step the lineups while `lineups` says one
-    /// can show, else they stay the field's (#4229).
-    private static func desktops(
-        _ keyCode: UInt16,
-        _ held: NSEvent.ModifierFlags,
-        lineups: Bool
-    ) -> JumpKey? {
-        switch keyCode {
-        case left, right:
-            if held == .command, lineups {
-                return .stepLineup(keyCode == left ? -1 : 1)
-            }
-            guard held.subtracting(.shift).isEmpty else { return nil }
-            return .side(keyCode == left ? -1 : 1)
-        case up, down:
-            guard held == .command else { return nil }
-            return keyCode == down ? .openSpace : .leaveSpace
-        case returnKey, enter:
-            switch held {
-            case []: return .pick(moveHere: false)
-            case .shift: return .pick(moveHere: true)
-            case .option, [.option, .shift]: return .swapHere
-            case .control: return .follow
-            case .command: return .pickUp
-            default: return .dead
-            }
-        case sKey:
-            return held == .command ? .keep : nil
-        default:
-            return nil
-        }
-    }
-
     /// Whether the key is a ↩ chord or a ⌘ digit — a pick, the
-    /// Desktops side's pick-up and follow, or a dead ↩ chord — so it
-    /// reads only the modifiers pressed since the opener (#3168).
+    /// Desktops side's pick-up and follow, a Clipboard key, or a dead
+    /// ↩ chord — so it reads only the modifiers pressed since the
+    /// opener (#3168).
     /// `JumpPanel.key(for:)` also reads the built-in ← → that way.
     var picks: Bool {
         switch self {
         case .pick, .swapHere, .quick, .quickSwap, .dead, .pickUp,
-            .newWindow,
-            .follow:
+            .newWindow, .follow, .clipboard:
             true
         default: false
         }
@@ -246,8 +217,8 @@ enum JumpKey: Equatable {
 
     /// What a Lua alternative does: its built-in key's move. ⇧
     /// previews Move here, so an alternative moves under it too, as
-    /// the arrows do. ← and → move in View, Desktops and Windows'
-    /// strip; on Shortcuts theirs is typing.
+    /// the arrows do. ← and → move on every side but Shortcuts, where
+    /// theirs is typing.
     private static func alternative(
         _ keyCode: UInt16,
         _ held: NSEvent.ModifierFlags,
@@ -280,7 +251,13 @@ enum JumpKey: Equatable {
 
     /// The sides whose ← and → move a selection.
     private static func sideways(_ scope: JumpScope) -> Bool {
-        scope == .view || scope == .desktops || scope == .windows
+        scope != .shortcuts
+    }
+
+    /// The 0-based place a digit key names, 1 first.
+    static func digit(_ keyCode: UInt16) -> Int? {
+        let code = UInt32(keyCode)
+        return digitRows.firstIndex(of: KeypadKeys.digitTwins[code] ?? code)
     }
 
     private static func quick(
@@ -288,12 +265,10 @@ enum JumpKey: Equatable {
         _ held: NSEvent.ModifierFlags,
         scope: JumpScope
     ) -> JumpKey? {
-        guard held.contains(.command) else { return nil }
-        let code = UInt32(keyCode)
-        let row = KeypadKeys.digitTwins[code] ?? code
-        guard let index = digitRows.firstIndex(of: row) else {
-            return nil
-        }
+        // `clipboard(_:_:)` read its own ahead of this.
+        guard scope != .clipboard, held.contains(.command),
+            let index = digit(keyCode)
+        else { return nil }
         // The digits pick as ↩ does, ⌘ never changing them: the one
         // chord table (#3704).
         switch JumpPick.of(held.subtracting(.command)) {

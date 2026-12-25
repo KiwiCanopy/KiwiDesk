@@ -68,6 +68,8 @@ struct SettingsLabelNeutralityTests {
     /// tallied separately only for the vacuity check, so a tree
     /// with no pickers cannot pass the picker half having looked
     /// at nothing.
+    ///
+    /// Blind to a second menu added to a file `panelInk` names.
     @Test("every borderless menu and menu picker neutralises its label")
     func borderlessMenusAndMenuPickersAreNeutral() throws {
         var menus = 0
@@ -89,6 +91,11 @@ struct SettingsLabelNeutralityTests {
             guard styledMenus + styledPickers > 0 else { continue }
             menus += styledMenus
             pickers += styledPickers
+            if let ink = panelInk[file.lastPathComponent] {
+                #expect(source.contains(ink), "\(file.lastPathComponent)")
+                #expect(!source.contains(".neutralMenuLabel()"))
+                continue
+            }
             #expect(
                 source.occurrences(of: ".neutralMenuLabel()")
                     == styledMenus + styledPickers,
@@ -111,6 +118,12 @@ struct SettingsLabelNeutralityTests {
         #expect(menus > 0)
         #expect(pickers > 0)
     }
+
+    /// A menu in KiwiHub states the panel's ink on its label, since
+    /// `neutralMenuLabel()` is the untinted theme's (gui-colour.md).
+    private let panelInk = [
+        "ClipboardChips.swift": "paint.hoverInk.map"
+    ]
 
     /// Direct `.neutralButtonLabel()` uses — on styles OTHER
     /// than `.bordered`, which since #771 only the seal may

@@ -219,16 +219,14 @@ struct JumpPanelShapeTests {
 
     @Test("the controller hands the real shelves and area through")
     func controllerWiresTheArea() throws {
-        let controller = SourceScan.stripComments(
-            try String(
-                contentsOf: SourceScan.repoRoot(from: #filePath)
-                    .appendingPathComponent(
-                        "Sources/KiwiDesk/Jump/JumpPanelController.swift"
-                    ),
-                encoding: .utf8
-            )
-        )
-        .split(whereSeparator: \.isWhitespace).joined()
+        let jump = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDesk/Jump")
+        let controller = try [
+            "JumpPanelController.swift", "JumpPanelController+Wiring.swift",
+        ].map {
+            try SourceScan.strippedSource(at: jump.appendingPathComponent($0))
+        }
+        .joined().split(whereSeparator: \.isWhitespace).joined()
         for needle in [
             "shelves:core.shelfFrames()",
             "letroom=Self.room(visible:visible,area:area)",

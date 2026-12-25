@@ -30,8 +30,10 @@ extension JumpFooter {
 
     /// Whether a shortcut takes ⌘ with the letter of `act`, which the
     /// layout places (#3951).
-    func isTaken(_ act: JumpAct) -> Bool {
-        guard !layer.chords.isEmpty, let code = letterKey(act.letter),
+    func isTaken(_ act: JumpAct) -> Bool { isTaken(letter: act.letter) }
+
+    func isTaken(letter: String) -> Bool {
+        guard !layer.chords.isEmpty, let code = letterKey(letter),
             let key = UInt16(exactly: code)
         else { return false }
         return isTaken(key)

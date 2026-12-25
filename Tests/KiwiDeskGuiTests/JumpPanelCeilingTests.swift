@@ -93,7 +93,7 @@ struct JumpPanelCeilingTests {
     @Test("every side renders inside its own ceiling")
     func everySideFits() {
         LocalizationManager.shared.select("en")
-        for scope in JumpScope.allCases {
+        for scope in JumpScope.allCases + [.clipboard] {
             let height = rendered(scope, sheet: Self.tallSheet).1.height
             // AppKit rounds the drawn height up to a whole point.
             let ceiling = room.height(JumpPanelRoom.fit(of: scope))
@@ -112,7 +112,7 @@ struct JumpPanelCeilingTests {
         let options = JumpPanelController.hostingSizing
         #expect(!options.contains(.minSize))
         #expect(!options.contains(.maxSize))
-        for scope in JumpScope.allCases {
+        for scope in JumpScope.allCases + [.clipboard] {
             let size = rendered(scope, sheet: Self.tallSheet).1
             #expect(size.width >= JumpPanelRoom.fieldWidth, "\(scope)")
             #expect(size.height > JumpPanelView.fieldHeight, "\(scope)")

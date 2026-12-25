@@ -307,7 +307,7 @@ struct DesktopsLineupKeysTests {
             ).split(whereSeparator: \.isWhitespace).joined()
         }
         #expect(
-            try squash("JumpPanelController.swift").contains(
+            try squash("JumpPanelController+Wiring.swift").contains(
                 "panel.lineups={[weakmodel]in"
                     + "model?.desktops?.state.stepsLineups??false}"
             )

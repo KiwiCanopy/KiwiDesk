@@ -293,7 +293,8 @@ struct JumpFooterFitTests {
         )
         #expect(
             footer.occurrences(
-                of: "carriesControls: model.scope != .windows"
+                of: "carriesControls: model.scope == .view\n"
+                    + "                || model.scope == .shortcuts,"
             ) == 1
         )
     }

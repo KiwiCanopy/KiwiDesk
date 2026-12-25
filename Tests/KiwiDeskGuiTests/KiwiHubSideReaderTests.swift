@@ -34,8 +34,9 @@ struct KiwiHubSideReaderTests {
     }
 
     /// `Self.allCases` inside the type's own extensions reads them
-    /// too: `KiwiCore+KiwiHub.swift` finds the side a Lua opens.
-    @Test("the type's own extensions read all of its cases once")
+    /// too: `KiwiCore+KiwiHub.swift` names them, and finds the side a
+    /// name or a Lua opens.
+    @Test("the type's own extensions read all of its cases there alone")
     func selfReads() throws {
         var found: [String: Int] = [:]
         for (file, text) in try Self.sources()
@@ -44,7 +45,7 @@ struct KiwiHubSideReaderTests {
         {
             found[file] = text.components(separatedBy: "allCases").count - 1
         }
-        #expect(found == ["KiwiCore+KiwiHub.swift": 1, "JumpScope.swift": 0])
+        #expect(found == ["KiwiCore+KiwiHub.swift": 3, "JumpScope.swift": 0])
     }
 
     /// The panel's own doors refuse no side; Core's does.

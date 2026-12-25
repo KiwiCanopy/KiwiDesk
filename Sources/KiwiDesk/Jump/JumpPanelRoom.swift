@@ -3,7 +3,7 @@ import KiwiDeskCore
 
 /// Where KiwiHub may stand and how big each side may grow there
 /// (#3570 ▸ Ruling): the field row fixed at 720 pt, centred at
-/// `topFraction`; Windows and View at most 720 × 488; Desktops and
+/// `topFraction`; Windows, View and Clipboard at most 720 × 488; Desktops and
 /// Shortcuts as wide as their content asks, 96 pt clear of each
 /// side, and down to 48 pt above the area's bottom. The panel is
 /// never lifted. Pure, so every caller hands it the rect it fits —
@@ -45,7 +45,7 @@ struct JumpPanelRoom: Equatable {
 
     static func fit(of scope: JumpScope) -> Fit {
         switch scope {
-        case .windows, .view: return .compact
+        case .windows, .view, .clipboard: return .compact
         case .shortcuts, .desktops: return .grows
         }
     }

@@ -28,16 +28,18 @@ struct JumpPanelFooter: View {
                 desktops: model.desktops.map {
                     DesktopsFooterState($0.state, refusal: $0.refusal)
                 },
+                clipboard: model.clipboard.map(ClipboardFooterState.init),
                 stripSteps: model.list.snapshot.apps.count > 1,
                 lastAppCombo: model.lastAppCombo,
                 layer: model.layerKeys,
                 release: model.release,
                 acts: model.footerActs,
                 notice: model.acts.notice.map(JumpActText.notice)
+                    ?? model.clipboard?.notice.map(ClipboardText.notice)
             ),
             // Desktops draws its tray, no button (#1229).
-            carriesControls: model.scope != .windows
-                && model.scope != .desktops,
+            carriesControls: model.scope == .view
+                || model.scope == .shortcuts,
             leading: { footerLeading },
             trailing: { footerTrailing }
         )
@@ -45,7 +47,7 @@ struct JumpPanelFooter: View {
 
     @ViewBuilder private var footerLeading: some View {
         switch model.scope {
-        case .windows:
+        case .windows, .clipboard:
             EmptyView()
         case .desktops:
             if let side = model.desktops, side.state.isCarrying {
@@ -70,7 +72,7 @@ struct JumpPanelFooter: View {
 
     @ViewBuilder private var footerTrailing: some View {
         switch model.scope {
-        case .windows, .desktops:
+        case .windows, .desktops, .clipboard:
             EmptyView()
         case .shortcuts:
             KeyPanelChordButton(

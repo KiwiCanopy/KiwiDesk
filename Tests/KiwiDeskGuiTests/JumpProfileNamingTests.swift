@@ -263,7 +263,7 @@ struct JumpProfileNamingTests {
         )
         #expect(settings.contains("core.profiles.newProfileName(typed:name)"))
         let panel = try squashed(
-            "Sources/KiwiDesk/Jump/JumpPanelController.swift"
+            "Sources/KiwiDesk/Jump/JumpPanelController+Wiring.swift"
         )
         #expect(
             panel.contains(

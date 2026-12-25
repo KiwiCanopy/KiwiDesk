@@ -1,6 +1,7 @@
 ---
 paths:
   - "Sources/KiwiDeskCore/Clipboard/**"
+  - "Sources/KiwiDesk/Jump/*Clipboard*.swift"
   - "Sources/KiwiDeskCore/OS/DesktopKeyPress.swift"
   - "Sources/KiwiDeskCore/OS/PasteKeyPress.swift"
 ---
@@ -97,7 +98,10 @@ code owes.
 - **Ask an unavailable history again only at a launch or an act of
   the user**, never on a timer or a tick: a locked keychain may
   answer each ask with a prompt (`ClipboardRecorderTests` ▸
-  `lockedKey`, `newerHistory`).
+  `lockedKey`, `newerHistory`). KiwiHub's **Try Again**, or ↩ in its
+  place, is that act: call `retryClipboard` from nowhere else
+  (`ClipboardCaptureSeamTests` ▸ `nothingStartsIt`,
+  `ClipboardSideModelTests` ▸ `retry`).
 - **Record a copy from another device only where
   `ClipboardSettings.recordsRemoteCopies` is on.** Judge it by its
   types at every point the markers are, before its data is asked
@@ -129,7 +133,17 @@ code owes.
   belongs to that session and goes with it, whichever way it ends;
   hold none anywhere else (`ClipboardActsTests` ▸ `ends`, `undo`,
   `ClipboardSearchTests` ▸ `overBudget`). An open sweeps the files a
-  crash left (`crash`).
+  crash left (`crash`). The panel's rows go once it is off the
+  screen, through `JumpModel.dropClipboard`
+  (`ClipboardSideModelTests` ▸ `bracket`).
+- **Paste for KiwiHub from `PanelPresence.onOrderOut`**, never from
+  the dismiss: until the panel is off the screen it is the window a
+  ⌘V may reach (`ClipboardSideRenderTests` ▸ `wiring`).
+- **Drop an answer that comes back for another query, list or
+  opening, and hold a pick until the rows for what was typed are
+  there** (`ClipboardSideModelTests` ▸ `pickWaitsForTheQuery`,
+  `newerQueryWins`): the row on screen before is not the one the
+  user means.
 - **Count an offset into copied text in UTF-8, never in characters**:
   a mark joins the character ahead of it once two parts are put
   together, and an offset past the end stops the app
