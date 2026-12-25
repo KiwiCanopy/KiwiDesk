@@ -55,7 +55,10 @@ struct ClickRingRefusalTests {
             }
             .onChange(of: child) { _, now in desk.child = now }
             .onChange(of: field) { _, now in desk.field = now }
-            .onChange(of: desk.inside) { _, now in child = now }
+            .onChange(of: desk.inside) { _, now in
+                // Outward, as a click on the container moves it.
+                if now { child = true } else { container = true }
+            }
             .onChange(of: desk.typing) { _, now in field = now }
             .onChange(of: desk.drops) { container = false }
             .onAppear { container = true }
