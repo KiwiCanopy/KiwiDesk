@@ -88,9 +88,7 @@ struct StackSchematic: View {
         SchematicCanvas(
             width: scale.width,
             height: scale.height,
-            caption: caption,
-            axLabel: axLabel,
-            showsCaption: scale.showsCaption
+            axLabel: axLabel
         ) {
             GeometryReader { geo in
                 zones(in: geo.size)
@@ -230,7 +228,7 @@ struct StackSchematic: View {
         }
     }
 
-    private var caption: String {
+    var caption: String {
         if lone { return loneCaption }
         return L(
             "layout.schematic.stack.caption_scroll",

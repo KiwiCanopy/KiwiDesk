@@ -97,7 +97,7 @@ struct JumpLayoutTile: View {
         )
         .scaleEffect(scale)
         .frame(
-            width: (SchematicScale.tile.width ?? 0) * scale,
+            width: SchematicScale.tile.width * scale,
             height: SchematicScale.tile.height * scale
         )
         .environment(

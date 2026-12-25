@@ -20,8 +20,9 @@ struct ScrollingSchematic: View {
     private var reduceMotion
     @Environment(\.schematicRestage) private var restage
     @Environment(\.schematicTellsStory) var tellsStory
-    /// The along-axis length the strip last laid out at — what the
-    /// words are judged on, since the pane's width is the host's
+    /// The along-axis length the strip last laid out at, which the
+    /// spoken label is judged on. The caption reads `fixedAlong`: the
+    /// page asks for it outside an installed view
     /// (`LayoutSchematicCenterCaptionTests`).
     @State private var drawnAlong: CGFloat?
 
@@ -96,9 +97,7 @@ struct ScrollingSchematic: View {
         SchematicCanvas(
             width: scale.width,
             height: scale.height,
-            caption: caption,
-            axLabel: axLabel,
-            showsCaption: scale.showsCaption
+            axLabel: axLabel
         ) {
             GeometryReader { geo in
                 strip(geo.size)
@@ -292,16 +291,9 @@ struct ScrollingSchematic: View {
     var judgedAlong: CGFloat { drawnAlong ?? fixedAlong }
 
     /// The scale's own along-axis length where it has one — the
-    /// canvas less the inset band on both ends — the panel's
-    /// height standing in for its pane width until it is drawn:
-    /// one frame on which a horizontal panel at a 32% share may
-    /// read the other sentence, re-flowing once on appear — the
-    /// trade for reading no host width here.
+    /// canvas less the inset band on both ends.
     var fixedAlong: CGFloat {
-        let canvas =
-            horizontal
-            ? scale.width ?? SchematicScale.panel.height
-            : scale.height
+        let canvas = horizontal ? scale.width : scale.height
         return canvas - 2 * LayoutSchematic.inset
     }
 

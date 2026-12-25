@@ -141,7 +141,7 @@ struct BarsByBarWiringTests {
         #expect(
             shell.contains(
                 ".onChange(of:model.destination){old,_in"
-                    + "ifold==.bars{model.nav.barsScope=nil}}"
+                    + "ifold==.bars{model.nav.barsScope=nil}"
             )
         )
     }

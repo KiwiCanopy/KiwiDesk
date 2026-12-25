@@ -13766,6 +13766,32 @@ can learn from, and a count the slider's state carries across
 a layout switch is clamped into the layout's own band rather
 than drawn by a schematic that never modelled it.
 
+:::unreleased
+**The layout preview folds, and starts closed.** (#4152 ▸ lane 7,
+owner 2026-12-25; layout by `ui-designer`.) The preview with its
+**Window count** slider stays on Layout Defaults, because it shows
+people how their layout will behave. It leads the picked layout's
+card, above the settings it draws, and is the one picture past the
+96 pt of *One page column, capped at 720 pt*, below: a layout's
+zones and its caption's `+` slot cannot be read at that height. It
+would push the first settings off a normal window, so it sits in a
+fold. The fold is closed the first time (owner), so the page opens
+on its settings, and it then stays as it was left, one choice for
+every layout, kept on this Mac and never in the draft. A search hit on "Live preview" opens it, which no other
+drawer does for its own title: that title names the picture, not a
+group of rows.
+
+*The detail view is two columns*, below, refused a stored collapse
+because the window's width already decided when its preview drew. No
+page draws by the window's width any more, so that refusal has lapsed
+for this one fold.
+
+The drawing keeps a screen's shape at every width, and its words
+stand beside it, never in it. "Spaces using this layout" is
+gone: the tiles already carry the count, and the card's
+foot names only the Spaces a change there does not reach.
+:::
+
 **Where the engine's rule needs a display, the preview stands a
 number in for the display — never a simpler rule.** (#708, #712.)
 Some engine rules are not merely unexported, they are unanswerable
@@ -14801,9 +14827,10 @@ above.
   392 pt on every page that had one, and its "Changed in this
   draft" list was a second list of a draft the save pill already
   lists. A page that shows a picture puts one at the head of its
-  card, at most 96 pt tall. The old panel previews are adopted or
-  deleted page by page, so none is moved into a page whose rework
-  has not decided what that page shows.
+  card, at most 96 pt tall, save the layout preview (*The layout
+  preview folds, and starts closed*, above). The old panel previews
+  are adopted or deleted page by page, so none is moved into a page
+  whose rework has not decided what that page shows.
 - **No width bands.** The bands gave way where the panel, a
   row's label axis and the header's search could not all fit.
   With the panel gone and the column capped,

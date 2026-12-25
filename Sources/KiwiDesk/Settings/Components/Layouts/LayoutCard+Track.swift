@@ -49,6 +49,16 @@ extension LayoutCard {
         )
     }
 
+    /// An auto limit's caption, linking to the size it fits to.
+    static func minSizeReference(prose: String) -> CrossReferenceRow {
+        CrossReferenceRow(
+            prose: prose,
+            linkTitle: SettingsCatalog.layoutDefaults.minWindowSize.text,
+            destination: .layoutDefaults,
+            row: SettingsCatalog.layoutDefaults.minWindowSize
+        )
+    }
+
     /// Track limit inert reason derived from layout gates.
     var trackLimitReason: LayoutDefaultsGates.InertReason? {
         gates.inertReason(for: .layout(.trackLimit))
@@ -60,11 +70,8 @@ extension LayoutCard {
         AutoGatedGroup(
             title: L("track.auto_tracks", "Auto track limit"),
             isOn: track.autoTracks,
-            caption: L(
-                "track.auto_tracks_caption",
-                "Fits as many tracks as the screen allows, using "
-                    + "the minimum window size above — opening and "
-                    + "collapsing them as windows come and go."
+            linkedCaption: Self.minSizeReference(
+                prose: LayoutHelp.trackAutoLimitProse
             ),
             gatedIsInert: trackLimitReason != nil,
             gatedHelp: trackLimitReason.map(

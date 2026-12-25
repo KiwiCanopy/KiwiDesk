@@ -18,7 +18,7 @@ struct OnboardingSpaceRow: View {
         thumbHeight / SchematicScale.tile.height
     }
     private static var thumbWidth: CGFloat {
-        (SchematicScale.tile.width ?? 0) * thumbFactor
+        SchematicScale.tile.width * thumbFactor
     }
 
     var body: some View {

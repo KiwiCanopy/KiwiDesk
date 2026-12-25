@@ -31,6 +31,10 @@ struct SettingsSection<Content: View>: View {
     let trailing: String?
     /// False for a titled group inside another card (#2389).
     let plated: Bool
+    /// True where the page item around the card carries its landing
+    /// (`hoistsNestedRevealAnchors`), so a hit shows what stands above
+    /// the card too: Layout Defaults' strip (#4152 ▸ lane 7).
+    let landsOnItem: Bool
     @ViewBuilder let content: Content
 
     /// Computed-title initializer for unindexed sections
@@ -47,6 +51,7 @@ struct SettingsSection<Content: View>: View {
     ) {
         self.title = title
         self.control = nil
+        self.landsOnItem = false
         self.plated = plated
         self.caption = caption
         self.liveNote = liveNote
@@ -65,10 +70,12 @@ struct SettingsSection<Content: View>: View {
         help: String? = nil,
         trailing: String? = nil,
         plated: Bool = true,
+        landsOnItem: Bool = false,
         @ViewBuilder content: () -> Content
     ) {
         self.title = control.text
         self.control = control
+        self.landsOnItem = landsOnItem
         self.plated = plated
         self.caption = caption
         self.liveNote = liveNote
@@ -79,7 +86,13 @@ struct SettingsSection<Content: View>: View {
     }
 
     var body: some View {
-        if let control {
+        if let control, landsOnItem {
+            core.preference(
+                key: HoistedRevealAnchorsKey.self,
+                value: [control]
+            )
+            .reportsSectionFrame(control)
+        } else if let control {
             core.searchAnchorCard(control)
                 .reportsSectionFrame(control)
         } else {
