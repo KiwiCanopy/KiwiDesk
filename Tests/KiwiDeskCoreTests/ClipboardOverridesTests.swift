@@ -13,6 +13,7 @@ struct ClipboardOverridesTests {
 
     private func overriding() -> ClipboardOverrides {
         ClipboardOverrides(
+            removeAfter: .month,
             historyLimit: 5_000,
             skipLargerThan: 7,
             mergeWithin: 3,
@@ -21,26 +22,36 @@ struct ClipboardOverridesTests {
         )
     }
 
-    @Test("Every setting has an override but two")
+    @Test("Every setting has an override but on and off")
     func parity() {
         let fields = { (value: Any) in
             Set(Mirror(reflecting: value).children.compactMap(\.label))
         }
         #expect(
             fields(ClipboardSettings()).subtracting([
-                "isEnabled", "removeAfter",
+                "isEnabled"
             ])
                 == fields(ClipboardOverrides())
         )
         let held = overriding().over(bench.settings)
         #expect(held.isEnabled)
-        #expect(held.removeAfter == bench.settings.removeAfter)
+        #expect(held.removeAfter == .month)
         #expect(held.historyLimit == 5_000)
         #expect(held.skipLargerThan == 7)
         #expect(held.mergeWithin == 3)
         #expect(held.skipApps == ["com.example.vault"])
         #expect(!held.recordsRemoteCopies)
         #expect(ClipboardOverrides().over(bench.settings) == bench.settings)
+        var dropped = overriding()
+        for change: ClipboardSettingChange in [
+            .removeAfter(.day), .historyLimit(1), .skipLargerThan(1),
+            .mergeWithin(1), .skipApps([]), .recordsRemoteCopies(true),
+        ] {
+            let before = dropped
+            dropped.drop(change)
+            #expect(dropped != before)
+        }
+        #expect(dropped == ClipboardOverrides())
     }
 
     @Test("An override never reaches the file")
@@ -60,7 +71,7 @@ struct ClipboardOverridesTests {
         // The chosen value holds now, the other overrides still do.
         #expect(recorder.settings.historyLimit == 250)
         #expect(recorder.settings.skipLargerThan == 7)
-        _ = try await recorder.turnOff()
+        _ = try await recorder.turnOff().value
         want.isEnabled = false
         #expect(bench.file.read() == .loaded(want))
     }

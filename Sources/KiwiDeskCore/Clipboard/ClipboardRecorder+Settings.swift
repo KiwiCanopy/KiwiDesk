@@ -8,19 +8,40 @@ public enum ClipboardSettingsFailure: Error, Equatable, Sendable {
     case unreadable
     /// Nothing was stored; the disk may be full.
     case notWritten
+    /// The history is off, and off stores no setting.
+    case off
+    /// The history is being deleted.
+    case deleting
     /// An earlier history is still to be deleted, and turning on
     /// would open it again.
     case deleteOwed
 }
 
-/// One row of the Clipboard history card.
+/// One setting the user changes.
 public enum ClipboardSettingChange: Equatable, Sendable {
     case removeAfter(ClipboardSettings.RemoveAfter)
     /// Megabytes, 0 for no limit.
     case historyLimit(Int)
     /// Megabytes, 0 for no limit.
     case skipLargerThan(Int)
+    /// Seconds, 0 for no merging.
+    case mergeWithin(TimeInterval)
+    /// By `AppRef.listKey`; the built-in apps stay skipped.
+    case skipApps([String])
     case recordsRemoteCopies(Bool)
+}
+
+extension ClipboardSettings {
+    mutating func apply(_ change: ClipboardSettingChange) {
+        switch change {
+        case .removeAfter(let value): removeAfter = value
+        case .historyLimit(let value): historyLimit = max(value, 0)
+        case .skipLargerThan(let value): skipLargerThan = max(value, 0)
+        case .mergeWithin(let value): mergeWithin = max(value, 0)
+        case .skipApps(let value): skipApps = value
+        case .recordsRemoteCopies(let value): recordsRemoteCopies = value
+        }
+    }
 }
 
 /// The settings (#4167): `stored` alone is ever written, and
@@ -32,8 +53,14 @@ extension ClipboardRecorder {
 
     /// Stores "on" first, then opens: `start` alone would leave a
     /// history no launch knows of. A history that does not open is a
-    /// state (`status`), never a failure of this.
+    /// state (`status`), never a failure of this. One that is open, or
+    /// opens, is left alone: each opening may be a keychain prompt.
     func turnOn() throws(ClipboardSettingsFailure) {
+        guard !isDeleting else { throw .deleting }
+        switch status {
+        case .opening, .recording, .unavailable(.readsDenied): return
+        case .off, .unavailable: break
+        }
         var next = ClipboardSettings()
         switch file.read() {
         case .newer: throw .newerFormat
@@ -75,7 +102,7 @@ extension ClipboardRecorder {
         _ change: ClipboardSettingChange
     ) throws(ClipboardSettingsFailure) {
         // Off creates nothing.
-        guard isOn else { throw .notWritten }
+        guard isOn else { throw .off }
         var next = stored
         switch file.read() {
         case .newer: throw .newerFormat
@@ -84,22 +111,26 @@ extension ClipboardRecorder {
         case .loaded(let found): next = found
         }
         next.isEnabled = true
-        switch change {
-        case .removeAfter(let value): next.removeAfter = value
-        case .historyLimit(let value): next.historyLimit = max(value, 0)
-        case .skipLargerThan(let value): next.skipLargerThan = max(value, 0)
-        case .recordsRemoteCopies(let value): next.recordsRemoteCopies = value
-        }
+        next.apply(change)
         try write(next)
         changeInForce {
             stored = next
-            switch change {
-            case .removeAfter: break
-            case .historyLimit: loads.drop(\.historyLimit)
-            case .skipLargerThan: loads.drop(\.skipLargerThan)
-            case .recordsRemoteCopies: loads.drop(\.recordsRemoteCopies)
-            }
+            loads.drop(change)
         }
+    }
+
+    /// What storing `change` would delete that the settings in force
+    /// keep. nil where the history cannot be read, which is not zero:
+    /// the items would go once it opens.
+    func preview(_ change: ClipboardSettingChange) async -> ClipboardTally? {
+        var (next, session) = (stored, loads.inForce)
+        next.apply(change)
+        session.drop(change)
+        return try? await store.tally(
+            from: settings,
+            to: session.over(next),
+            now: machine.now()
+        )
     }
 
     /// The one writer of the file. It takes a whole value, so a

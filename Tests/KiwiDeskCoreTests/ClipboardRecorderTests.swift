@@ -218,7 +218,7 @@ struct ClipboardRecorderTests {
         await bench.recorder.resume()
         bench.copy("kiwi")
         await bench.tick()
-        #expect(try await bench.recorder.turnOff())
+        #expect(try await bench.recorder.turnOff().value)
         #expect(bench.timers == 0)
         #expect(!bench.desk.vault.hasHistory)
         #expect(bench.desk.keys.stored == nil)
@@ -232,7 +232,7 @@ struct ClipboardRecorderTests {
         let bench = ClipboardBench()
         await bench.recorder.start(bench.settings)
         bench.desk.keys.failDeletes(errSecInteractionNotAllowed)
-        #expect(try await !bench.recorder.turnOff())
+        #expect(try await !bench.recorder.turnOff().value)
         bench.desk.keys.failDeletes(nil)
         // Said each time it fails.
         bench.desk.keys.failDeletes(errSecInteractionNotAllowed)
@@ -263,7 +263,7 @@ struct ClipboardRecorderTests {
         #expect(bench.recorder.isOn)
         // Turned off, a file that does not read turns nothing on.
         try FileManager.default.removeItem(at: bench.file.url)
-        _ = try await bench.recorder.turnOff()
+        _ = try await bench.recorder.turnOff().value
         try Data(text.utf8).write(to: bench.file.url)
         await bench.recorder.resume()
         #expect(!bench.recorder.isOn)

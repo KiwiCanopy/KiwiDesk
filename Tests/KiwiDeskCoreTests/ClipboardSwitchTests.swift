@@ -92,14 +92,14 @@ struct ClipboardSwitchTests {
         try recorder.turnOn()
         #expect(await opened())
         bench.desk.keys.failDeletes(errSecInteractionNotAllowed)
-        #expect(try await !recorder.turnOff())
+        #expect(try await !recorder.turnOff().value)
         #expect(throws: ClipboardSettingsFailure.deleteOwed) {
             try recorder.turnOn()
         }
         #expect(!recorder.isOn)
         #expect(onFile?.isEnabled == false)
         bench.desk.keys.failDeletes(nil)
-        #expect(try await recorder.turnOff())
+        #expect(try await recorder.turnOff().value)
         try recorder.turnOn()
         #expect(await opened())
     }
@@ -147,13 +147,11 @@ struct ClipboardSwitchTests {
             { try recorder.turnOn() },
             { try recorder.turnOnWithDefaults() },
             { try recorder.change(.historyLimit(250)) },
+            { _ = try recorder.turnOff() },
         ] {
             #expect(throws: ClipboardSettingsFailure.newerFormat) {
                 try act()
             }
-        }
-        await #expect(throws: ClipboardSettingsFailure.newerFormat) {
-            try await recorder.turnOff()
         }
         #expect(bench.desk.files() == before)
     }
@@ -176,16 +174,54 @@ struct ClipboardSwitchTests {
         want.recordsRemoteCopies = false
         try recorder.change(.recordsRemoteCopies(false))
         #expect(onFile == want)
+        want.mergeWithin = 5
+        try recorder.change(.mergeWithin(5))
+        #expect(onFile == want)
+        want.skipApps = ["com.example.vault"]
+        try recorder.change(.skipApps(want.skipApps))
+        #expect(onFile == want)
         #expect(recorder.settings == want)
     }
 
     @Test("Off, a change writes nothing")
     func changeWhileOff() {
         recorder.launch()
-        #expect(throws: ClipboardSettingsFailure.notWritten) {
+        #expect(throws: ClipboardSettingsFailure.off) {
             try recorder.change(.historyLimit(250))
         }
         #expect(bench.desk.files().isEmpty)
+    }
+
+    @Test("Off where it was never on leaves no trace")
+    func offAlready() async throws {
+        recorder.launch()
+        #expect(try await recorder.turnOff().value)
+        #expect(bench.desk.files().isEmpty)
+    }
+
+    @Test("On again asks the keychain once")
+    func onAgain() async throws {
+        recorder.launch()
+        try recorder.turnOn()
+        try recorder.turnOn()
+        #expect(await opened())
+        try recorder.turnOn()
+        #expect(recorder.status == .recording)
+        #expect(bench.desk.keys.reads == 1)
+    }
+
+    @Test("A delete under way is told from one still owed")
+    func deleting() async throws {
+        recorder.launch()
+        try recorder.turnOn()
+        #expect(await opened())
+        let delete = try recorder.turnOff()
+        #expect(recorder.isDeleting)
+        #expect(throws: ClipboardSettingsFailure.deleting) {
+            try recorder.turnOn()
+        }
+        #expect(await delete.value)
+        #expect(!recorder.isDeleting)
     }
 
     @Test("A shorter time deletes at the next tick")

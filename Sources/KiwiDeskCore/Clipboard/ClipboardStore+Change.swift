@@ -7,10 +7,36 @@ extension ClipboardStore {
     /// whether it dropped anything.
     @discardableResult
     func cleanUp(now: Date, settings: ClipboardSettings) throws -> Bool {
-        try change {
-            $0.expire(now: now, after: settings.removeAfter.interval)
-            try evict(&$0, settings: settings)
-        }
+        try change { try trim(&$0, now: now, settings: settings) }
+    }
+
+    /// The one rule for what the settings no longer keep.
+    private func trim(
+        _ index: inout ClipboardIndex,
+        now: Date,
+        settings: ClipboardSettings
+    ) throws {
+        index.expire(now: now, after: settings.removeAfter.interval)
+        try evict(&index, settings: settings)
+    }
+
+    /// What a cleanup by `to` deletes and one by `from` keeps: an
+    /// item already due is no loss of the change.
+    func tally(
+        from: ClipboardSettings,
+        to: ClipboardSettings,
+        now: Date
+    ) throws -> ClipboardTally {
+        guard let opened else { throw NotOpen() }
+        var (before, after) = (opened.index, opened.index)
+        try trim(&before, now: now, settings: from)
+        try trim(&after, now: now, settings: to)
+        let kept = Set(after.items.map(\.id))
+        let lost = before.items.filter { !kept.contains($0.id) }
+        return ClipboardTally(
+            count: lost.count,
+            bytes: lost.reduce(0) { $0 + $1.blobBytes }
+        )
     }
 
     /// Answers whether that changed anything.

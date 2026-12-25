@@ -38,7 +38,8 @@ extension ClipboardRecorder {
             stop()
             isOn = false
             if file.vault.hasHistory {
-                return Task { _ = await deleteHistory() }
+                let deleting = deleteHistory()
+                return Task { _ = await deleting.value }
             }
         }
         return Task {}
@@ -123,25 +124,36 @@ extension ClipboardRecorder {
 
     /// Turns the feature off for good: the settings say so first, so
     /// a delete cut short is finished at the next `resume`. False
-    /// where something is still left to delete.
-    func turnOff() async throws(ClipboardSettingsFailure) -> Bool {
+    /// where something is still left to delete; what cannot be stored
+    /// is thrown before anything stops.
+    func turnOff() throws(ClipboardSettingsFailure) -> Task<Bool, Never> {
+        let found = file.read()
+        // Never turned on: off leaves no file behind.
+        if found == .absent, !isOn, !file.vault.hasHistory {
+            return Task { true }
+        }
         // Never the live settings: they may hold a session's values.
         var off = ClipboardSettings()
-        if case .loaded(let stored) = file.read() { off = stored }
+        if case .loaded(let stored) = found { off = stored }
         off.isEnabled = false
         try write(off)
         stop()
         stored = off
         isOn = false
-        return await deleteHistory()
+        return deleteHistory()
     }
 
-    private func deleteHistory() async -> Bool {
-        // Asked first, so a `start` meanwhile opens after it.
-        let gone = await store.deleteEverything()
-        await closing?.value
+    private func deleteHistory() -> Task<Bool, Never> {
+        deletes += 1
         onChange()
-        if !gone { onLog("clipboard: history not fully deleted") }
-        return gone
+        return Task {
+            // Asked first, so a `start` meanwhile opens after it.
+            let gone = await store.deleteEverything()
+            await closing?.value
+            deletes -= 1
+            onChange()
+            if !gone { onLog("clipboard: history not fully deleted") }
+            return gone
+        }
     }
 }

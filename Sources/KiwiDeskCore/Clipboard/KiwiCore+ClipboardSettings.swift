@@ -7,9 +7,10 @@ extension KiwiCore {
     /// What holds now, this session's values included.
     public var clipboardSettings: ClipboardSettings { clipboard.settings }
 
-    /// What the user chose, without them.
-    public var storedClipboardSettings: ClipboardSettings {
-        clipboard.stored
+    /// What the user chose, without them; nil where the file does not
+    /// say.
+    public var storedClipboardSettings: ClipboardSettings? {
+        clipboardSettingsProblem == nil ? clipboard.stored : nil
     }
 
     /// Why the settings file cannot be changed, nil where it can.
@@ -21,10 +22,13 @@ extension KiwiCore {
         }
     }
 
-    /// Off, with something of the history still to delete:
+    public var isDeletingClipboard: Bool { clipboard.isDeleting }
+
+    /// Off, with something of the history a delete left behind:
     /// `turnOffClipboard` tries again.
     public var owesClipboardDelete: Bool {
-        !clipboard.isOn && clipboard.file.vault.hasHistory
+        !clipboard.isOn && !clipboard.isDeleting
+            && clipboard.file.vault.hasHistory
             && clipboardSettingsProblem == nil
     }
 
@@ -41,12 +45,22 @@ extension KiwiCore {
         try clipboard.turnOnWithDefaults()
     }
 
-    /// Turns it off and deletes the history and its key. False where
-    /// something is still left to delete.
-    public func turnOffClipboard() async throws(ClipboardSettingsFailure)
-        -> Bool
+    /// Turns it off, then deletes the history and its key; the task
+    /// answers false where something is still left to delete.
+    @discardableResult
+    public func turnOffClipboard() throws(ClipboardSettingsFailure)
+        -> Task<Bool, Never>
     {
-        try await clipboard.turnOff()
+        try clipboard.turnOff()
+    }
+
+    /// What a change would delete: ask the user first where it is not
+    /// zero. nil where the history cannot be read; a stricter value
+    /// then deletes once it can.
+    public func previewClipboard(
+        _ change: ClipboardSettingChange
+    ) async -> ClipboardTally? {
+        await clipboard.preview(change)
     }
 
     public func changeClipboard(

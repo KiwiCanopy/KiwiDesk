@@ -201,7 +201,7 @@ struct ClipboardActsTests {
         switch way {
         case 0: recorder.leave()
         case 1: recorder.stop()
-        default: _ = try await recorder.turnOff()
+        default: _ = try await recorder.turnOff().value
         }
         await recorder.closing?.value
         #expect(await recorder.search.heldBytes == 0)

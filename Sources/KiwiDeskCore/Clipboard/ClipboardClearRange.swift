@@ -6,7 +6,7 @@ public enum ClipboardClearRange: Equatable, Sendable {
     case today
     case todayAndYesterday
     case all
-    /// Both ends included, in either order.
+    /// Whole days, both included, in either order.
     case custom(from: Date, to: Date)
 
     /// The dates it covers. Every choice but a custom one is open
@@ -28,7 +28,14 @@ public enum ClipboardClearRange: Equatable, Sendable {
         case .all:
             return Date.distantPast...Date.distantFuture
         case .custom(let from, let to):
-            return min(from, to)...max(from, to)
+            let first = calendar.startOfDay(for: min(from, to))
+            let last = calendar.startOfDay(for: max(from, to))
+            let next =
+                calendar.date(byAdding: .day, value: 1, to: last)
+                ?? max(from, to)
+            // Up to the next midnight, which belongs to that day.
+            let end = next.timeIntervalSinceReferenceDate.nextDown
+            return first...Date(timeIntervalSinceReferenceDate: end)
         }
     }
 }

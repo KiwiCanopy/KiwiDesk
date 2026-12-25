@@ -72,6 +72,9 @@ final class ClipboardRecorder {
     /// What the file holds; `settings` is what is in force.
     var stored = ClipboardSettings()
     var loads = ClipboardOverrideLoads()
+    /// Deletes of the whole history under way.
+    var deletes = 0
+    var isDeleting: Bool { deletes > 0 }
     /// Whether KiwiDesk manages windows, between `launch` and
     /// `shutDown`: nothing opens outside it.
     var isLive = false

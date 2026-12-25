@@ -136,10 +136,12 @@ struct ClipboardIndexTests {
         let from = now.addingTimeInterval(-13 * hour)
         let to = now.addingTimeInterval(-11 * hour)
         #expect(
-            cleared(.custom(from: from, to: to)) == ["morning", "yesterday"]
+            cleared(.custom(from: from, to: to))
+                == ["now", "morning", "yesterday"]
         )
         #expect(
-            cleared(.custom(from: to, to: from)) == ["morning", "yesterday"]
+            cleared(.custom(from: to, to: from))
+                == ["now", "morning", "yesterday"]
         )
     }
 }

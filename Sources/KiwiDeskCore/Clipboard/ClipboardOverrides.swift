@@ -1,10 +1,11 @@
 import Foundation
 
 /// What `init.lua` or the command line set for this session (#4167),
-/// nil where the stored value holds. It never reaches the file: on
-/// and off and *Remove items after* have no entry here
-/// (`ClipboardOverridesTests` ▸ `parity`).
+/// nil where the stored value holds. It never reaches the file; on
+/// and off alone has no entry here (`ClipboardOverridesTests` ▸
+/// `parity`).
 struct ClipboardOverrides: Equatable, Sendable {
+    var removeAfter: ClipboardSettings.RemoveAfter?
     var historyLimit: Int?
     var skipLargerThan: Int?
     var mergeWithin: TimeInterval?
@@ -13,6 +14,7 @@ struct ClipboardOverrides: Equatable, Sendable {
 
     func over(_ stored: ClipboardSettings) -> ClipboardSettings {
         var out = stored
+        if let removeAfter { out.removeAfter = removeAfter }
         if let historyLimit { out.historyLimit = historyLimit }
         if let skipLargerThan { out.skipLargerThan = skipLargerThan }
         if let mergeWithin { out.mergeWithin = mergeWithin }
@@ -21,6 +23,18 @@ struct ClipboardOverrides: Equatable, Sendable {
             out.recordsRemoteCopies = recordsRemoteCopies
         }
         return out
+    }
+
+    /// The user stored `change`, so the session's own value goes.
+    mutating func drop(_ change: ClipboardSettingChange) {
+        switch change {
+        case .removeAfter: removeAfter = nil
+        case .historyLimit: historyLimit = nil
+        case .skipLargerThan: skipLargerThan = nil
+        case .mergeWithin: mergeWithin = nil
+        case .skipApps: skipApps = nil
+        case .recordsRemoteCopies: recordsRemoteCopies = nil
+        }
     }
 }
 
@@ -60,9 +74,7 @@ struct ClipboardOverrideLoads {
     }
 
     /// The user chose a stored value over the one in force.
-    mutating func drop<Value>(
-        _ field: WritableKeyPath<ClipboardOverrides, Value?>
-    ) {
-        inForce[keyPath: field] = nil
+    mutating func drop(_ change: ClipboardSettingChange) {
+        inForce.drop(change)
     }
 }
