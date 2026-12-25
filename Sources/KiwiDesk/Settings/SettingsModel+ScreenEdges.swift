@@ -68,15 +68,16 @@ extension SettingsModel {
 
     /// Whether a bar has screens or areas to tell apart: none while
     /// the profile holds one unsplit screen (#2677, amending #1948)
-    /// — unless that bar's screens already differ, which the
-    /// picker must then reach.
+    /// — unless one of them already holds a value of its own, which
+    /// the picker must then reach, a pin equal to the bar's included.
     func offersScreenEdges<Bar: ScreenEdged>(
         _ bar: KeyPath<TilingSettings, Bar>,
         show: ScreenShowBar? = nil
     ) -> Bool {
         draftScreenNumbers.flatMap { areaKeys(ofNumber: $0) }
             .count > 1
-            || config.settings[keyPath: bar].screensDiffer
+            || config.settings[keyPath: bar].edgeOverride.keys
+                .contains { screenOrder.holds(raw: $0) }
             || show.map { !screenShowKeys($0).isEmpty } == true
     }
 
@@ -115,21 +116,30 @@ extension SettingsModel {
             }
         )
         keys.formUnion(show.map { screenShowKeys($0) } ?? [])
-        return Self.ordered(
-            keys.map { key in
-                let slot = ScreenSlotKey(parsing: key)
-                let number = slot.map { "\($0.number)" } ?? key
-                return ScreenEdgeRow(
-                    id: key,
-                    name: perScreenName(key: key),
-                    present: slot.map { screenOrder.holds($0) } ?? false,
-                    screen: number,
-                    place: slot.flatMap {
-                        areaKeys(ofNumber: $0.number).firstIndex(of: key)
-                    } ?? Int.max
-                )
-            }
+        return Self.ordered(keys.map { scopeRow($0) })
+    }
+
+    private func scopeRow(_ key: String) -> ScreenEdgeRow {
+        let slot = ScreenSlotKey(parsing: key)
+        return ScreenEdgeRow(
+            id: key,
+            name: perScreenName(key: key),
+            present: slot.map { screenOrder.holds($0) } ?? false,
+            screen: slot.map { "\($0.number)" } ?? key,
+            place: slot.flatMap {
+                areaKeys(ofNumber: $0.number).firstIndex(of: key)
+            } ?? Int.max
         )
+    }
+
+    /// The pick a write on it would have unlisted
+    /// (`SettingsNavigation.barsScopeKept`), while the screen count
+    /// is still its own (#3644).
+    private var keptScope: String? {
+        guard nav.barsScopeKept, let scope = nav.barsScope,
+            screenOrder.holds(raw: scope)
+        else { return nil }
+        return scope
     }
 
     /// Connected screens first, then the rest, screens by number
@@ -147,7 +157,7 @@ extension SettingsModel {
     }
 
     /// Every screen or area the Screen or area picker lists
-    /// (#3612): each bar's rows, once.
+    /// (#3612): each bar's rows, once, and a kept pick.
     var screenScopes: [ScreenEdgeRow] {
         var rows: [String: ScreenEdgeRow] = [:]
         for row in screenEdgeRows(\.spaceBarStyle, show: .space)
@@ -156,15 +166,19 @@ extension SettingsModel {
         {
             rows[row.id] = rows[row.id] ?? row
         }
+        if let kept = keptScope, rows[kept] == nil {
+            rows[kept] = scopeRow(kept)
+        }
         return Self.ordered(Array(rows.values))
     }
 
     /// Whether the picker has screens or areas to tell apart: any
-    /// bar's rows are offered (#2677).
+    /// bar's rows are offered (#2677), or a pick is kept.
     var offersScreenScopes: Bool {
         offersScreenEdges(\.spaceBarStyle, show: .space)
             || offersScreenEdges(\.appBarStyle, show: .app)
             || offersScreenEdges(\.kiwishelf.pocketEdges)
+            || keptScope != nil
     }
 
     /// Whether `key` holds a value of its own for any bar: an edge,
@@ -193,8 +207,7 @@ extension SettingsModel {
                         order: self.screenOrder
                     )
                 )
-                guard next != self.config.settings else { return }
-                self.config.settings = next
+                self.storeScoped(next)
             }
         )
     }

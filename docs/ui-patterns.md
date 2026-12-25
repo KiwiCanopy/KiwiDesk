@@ -527,7 +527,10 @@ equal-width: each is as wide as its own word. Three or more choices
 sit under the label; two stay on the label column unless some
 catalog cannot fit them there (Order), which then stacks in every
 language. Every strip on Bars & Pocket is one, and so is Animation
-speed (#4152).
+speed (#4152). In *Each bar and Pocket*, with a screen or area picked,
+its label line ends in what the value follows (`FollowStatus`): a
+caption and, where the row holds a value of its own, the ↺ that drops
+it. A layout's App Bar Show takes no ↺, Inherit being that button.
 :::
 
 One switch takes a neutral pill: `SegmentedPicker(neutral: true)`
@@ -1768,8 +1771,9 @@ The gap masters take that same acknowledging shape over a
 withhold the one gesture that fixes it. The per-edge drawer
 under them pre-expands so the values about to be overwritten
 are in view. A master whose followers disagree acknowledges
-through the resolver's `followersDiffer` and the label's `?`,
-and never takes a census gate.
+through the label's `?`, fed by one comparison (the gaps'
+`followersDiffer`, the KiwiShelf masters' `BarMasterSplit`), and
+never takes a census gate.
 
 Which of the two remote shapes a row takes follows from what is
 dimmed, not only from whether a live label exists (#1310): a

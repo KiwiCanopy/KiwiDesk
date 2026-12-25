@@ -6,7 +6,7 @@ import Testing
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// KiwiShelf ▸ Each bar ▸ a picked area's Show (#3517 rulings 30,
+/// Each bar and Pocket ▸ a picked area's Show (#3517 rulings 30,
 /// 32; #3612):
 /// a split screen takes a row per area, a one-screen profile with a
 /// split screen still offers the rows, each row's Show menu writes
@@ -159,26 +159,27 @@ struct ScreenShowRowsTests {
     }
 
     @Test("an area picked edits both bars' Show")
-    func drawersAreWired() throws {
+    func rowsAreWired() throws {
         let source = try SourceScan.strippedSource(
             at: SourceScan.repoRoot(from: #filePath)
                 .appendingPathComponent(
                     "Sources/KiwiDesk/Settings/Components/Bars/"
-                        + "KiwiShelfCard+Each.swift"
+                        + "ShelfShowRow.swift"
                 )
         )
         let flat = source.filter { !$0.isWhitespace }
-        #expect(flat.contains("areaShow(.spaceBar,"))
-        // One row per App Bar layout under a picked area (#3618).
-        #expect(flat.contains("areaShow(.appBar(.monocle),"))
-        #expect(flat.contains("areaShow(.appBar(.scrolling),"))
-        let rows = try SourceScan.strippedSource(
-            at: SourceScan.repoRoot(from: #filePath)
-                .appendingPathComponent(
-                    "Sources/KiwiDesk/Settings/Components/Bars/"
-                        + "KiwiShelfCard+Placement.swift"
-                )
+        #expect(
+            flat.contains(
+                "ifletscope=model.activeBarsScope{ChoiceStripRow("
+                    + "label:label,spokenLabel:spoken,"
+                    + "selection:model.screenShowBinding(row,on:scope),"
+            )
         )
-        #expect(rows.components(separatedBy: "barShowBinding(").count - 1 == 3)
+        #expect(flat.contains("}else{ChoiceStripRow(label:label,"))
+        #expect(flat.contains("selection:model.barShowBinding(row),"))
+        // One row per App Bar layout under a picked area (#3618).
+        #expect(flat.contains("barRow(.appBar(mode),Self.showIn(mode))"))
+        #expect(flat.contains("layoutRow(.monocle)"))
+        #expect(flat.contains("layoutRow(.scrolling)"))
     }
 }

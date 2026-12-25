@@ -87,6 +87,12 @@ extension ScreenEdged {
         setEdge(shared)
     }
 
+    /// `screen`'s own edge dropped, so it takes the bar's; every other
+    /// entry stays (#4152 ▸ lane 6).
+    public mutating func clearEdge(on screen: String) {
+        edgeOverride[screen] = nil
+    }
+
     /// A look's write: the bar's edge, the entries left exactly as
     /// they are — a screen's own edge is the strongest, and the
     /// tour's Revert (`KiwiCore.unpainted`) restores the edge

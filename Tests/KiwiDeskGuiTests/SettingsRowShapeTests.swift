@@ -221,9 +221,12 @@ struct SettingsRowShapeTests {
             )
             .filter { !$0.isWhitespace }
             let name = file.lastPathComponent
-            let n = source.occurrences(
-                of: "SettingsRowShape(controlTrails:true){"
-            )
+            // The menu row trails unless its caller stacks it.
+            let n = [
+                "SettingsRowShape(controlTrails:true){",
+                "SettingsRowShape(controlTrails:!stacks,"
+                    + "alwaysStacks:stacks){",
+            ].reduce(0) { $0 + source.occurrences(of: $1) }
             if n > 0 { found[name] = n }
         }
         #expect(found == Self.trailing)

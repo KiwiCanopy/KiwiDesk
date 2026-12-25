@@ -210,6 +210,13 @@ and its reason, read through the one
 and joins neither register (`ShortcutBaseSwitchModelTests` ▸
 `leftRowsAreReasoned`, `ShortcutBaseReachTests`).
 
+The KiwiShelf Show and Position masters (#4152 ▸ lane 6) are a
+ruled home of their own: a master there also says where the
+difference is set, so its `?`, the caption under it and that
+caption's link all read the one `BarMasterSplit`, never a second
+comparison, and neither joins the register (`BarMasterSplitTests` ▸
+`helpFollowsTheSplit`).
+
 A Space's own gap masters (#1775) are not a home of their own: they
 are the gap masters again, drawn by the one `GapsMasterRow` and
 reading `GapsBordersGates.outerDiffers` / `innerDiffers` over the

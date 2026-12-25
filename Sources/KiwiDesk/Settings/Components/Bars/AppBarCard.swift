@@ -2,7 +2,7 @@ import KiwiDeskCore
 import SwiftUI
 
 /// Settings card for the App Bar's own look; where it sits and
-/// which layouts show it are the KiwiShelf card's (#1517).
+/// which layouts show it are Each bar and Pocket's (#4152).
 struct AppBarCard: View {
     @ObservedObject var model: SettingsModel
 

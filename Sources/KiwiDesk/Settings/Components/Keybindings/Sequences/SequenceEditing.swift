@@ -81,6 +81,6 @@ enum SequenceNames {
         if !node.lua.isEmpty {
             return KeybindingCatalog.localizedName(of: node, config: config)
         }
-        return L("shortcuts.sequence.new_key", "New key")
+        return L("shortcuts.sequence.new_action", "New action")
     }
 }

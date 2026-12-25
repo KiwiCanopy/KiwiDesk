@@ -14,6 +14,8 @@ paths:
   - "Sources/KiwiDeskCore/Commands/Reference/APIReference+Retired.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Shelf.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ShelfPlan.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+BarScopes*.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+BarMasters*.swift"
 ---
 
 # Edges and what a bar reserves
@@ -90,11 +92,15 @@ and its index.
   `setEdgeKeepingScreens(_:)` for a look, which leaves the
   entries exactly as they are, and `keepScreens(in:)` for a
   forgotten screen setup (#3324), which drops only the entries
-  of screens outside the scope and moves no screen in it — so a verb or Settings write of a
+  of screens outside the scope and moves no screen in it
+  (and `clearEdge(on:)`, the ↺ of an area's own value (#4152), drops
+  that one key's entry) — so a verb or Settings write of a
   screen's edge equal to its bar's stores nothing for that
   screen, an entry a look leaves equal stays a pin, every
-  judgement reads the edges screens draw (`edge(on:)`)
-  (`ScreenEdgeTests` ▸ `judgementsReadDrawnEdges`), and no
+  judgement of where a bar sits reads the edges screens draw
+  (`edge(on:)`) (`ScreenEdgeTests` ▸ `judgementsReadDrawnEdges`),
+  whether an area follows or holds its own reads the stored entry
+  (`FollowStatusTests` ▸ `equalPins`), and no
   caller collapses by hand (`BarEdgeWriteCensusTests` ▸
   `rawWritesAreCensused`); `ScreenEdgeScope` is built only by
   `screenEdgeScope(counts:shares:order:)` (`BarEdgeWriteCensusTests`

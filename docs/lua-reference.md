@@ -4065,10 +4065,10 @@ that edge on that screen alone. The screens are judged and collapse as
 a bar's are; a call without a screen sets every screen and clears
 their own edges, and a look leaves each screen's own untouched. The
 edges are stored per profile under `kiwishelf.pocket_edge_override`,
-keyed by screen number. Settings ▸ Bars & Pocket ▸ KiwiShelf writes them
+keyed by screen number. Settings ▸ Bars & Pocket writes them
 as the Pocket's **Position** in **Each bar and Pocket**: under **All
 screens** for every screen at once, and for one screen once the
-**Screen or area** picker picks it; the card's own **Position**
+**Screen or area** picker picks it; KiwiShelf's **Position**
 sets the pocket's edge with both bars'.
 
 ```lua
@@ -4201,8 +4201,8 @@ there until the pointer has left it.
 [`kiwishelf.set_pocket_drag_reveal`](#kiwishelfset_pocket_drag_reveal)
 turns that drag-time pocket off.
 
-Settings ▸ Bars & Pocket ▸ KiwiShelf writes it as the Pocket's
-**Show** in **Each bar and Pocket**; the card's own **Show** sets it
+Settings ▸ Bars & Pocket writes it as the Pocket's
+**Show**; KiwiShelf's **Show** sets it
 with the bars' visibilities. A look never carries it.
 
 **Example:**
@@ -4224,8 +4224,8 @@ pocket already showing — `"always"`, or held out by its list or a
 window going in or out — still takes a drop. Its keys, its list and
 [`pocket`](#pocket) reach it either way.
 
-Settings ▸ Bars & Pocket ▸ KiwiShelf writes it as **Show the Pocket
-while dragging a window** under the Pocket in **Each bar and Pocket**. A
+Settings ▸ Bars & Pocket writes it as **Show the Pocket
+while dragging a window**. A
 look never carries it.
 
 **Example:**
@@ -4656,7 +4656,7 @@ and the layout's other screens keep its own value. These values
 are stored per profile under `<layout>.app_bar.visibility_override`,
 keyed by screen number or area key. Without a screen, it sets the
 layout's own visibility and clears that layout's screen values.
-Settings ▸ Bars & Pocket ▸ KiwiShelf writes them as **Show in
+Settings ▸ Bars & Pocket writes them as **Show in
 Monocle** and **Show in Scrolling** in **Each bar and Pocket** once
 its **Screen or area** picker picks a screen or area; **Inherit**
 there is no value of its own.
@@ -4833,7 +4833,7 @@ that screen's alone. Naming the bar's own value returns a screen to
 it; a call without a screen sets every screen and clears their own
 values. The values are stored per profile under
 `space_bar.visibility_override`, keyed by screen number. Settings ▸
-Bars & Pocket ▸ KiwiShelf writes them as the Space Bar's **Show** in
+Bars & Pocket writes them as the Space Bar's **Show** in
 **Each bar and Pocket** once its **Screen or area** picker picks a
 screen or area.
 

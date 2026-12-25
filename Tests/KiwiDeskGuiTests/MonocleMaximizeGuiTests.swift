@@ -29,7 +29,7 @@ struct MonocleMaximizeGuiTests {
     @Test("The App Bar in Monocle link line places its link")
     func linkLinePlacesItsLink() {
         #expect(
-            KiwiShelfCard.monocleMaximizesProse.contains(
+            ShelfShowRow.monocleMaximizesProse.contains(
                 CrossReferenceRow.linkSlot
             )
         )

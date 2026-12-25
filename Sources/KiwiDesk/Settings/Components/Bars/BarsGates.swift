@@ -110,6 +110,16 @@ enum BarsGateHelp {
         )
     }
 
+    /// A master's `?`, and the caption under it, while only another
+    /// screen count's stored values differ (#3644, #4152 ▸ lane 6).
+    static var otherSetupDiffers: String {
+        L(
+            "kiwishelf.master.other_setup",
+            "Another screen setup has values of its own. Choosing "
+                + "here clears them."
+        )
+    }
+
     /// The Show master's acknowledgement while the bars and the
     /// Pocket show differently (#761, #2978): the master stays live,
     /// and a pick sets them all.
@@ -122,7 +132,7 @@ enum BarsGateHelp {
     }
 
     /// The Position master's `?` while a screen or area puts a bar
-    /// or the Pocket on an edge of its own (`screenEdgesDiffer`,
+    /// or the Pocket on an edge of its own (`BarMasterSplit`,
     /// #3612): it names the picker.
     static var edgesDifferPerScreen: String {
         L(

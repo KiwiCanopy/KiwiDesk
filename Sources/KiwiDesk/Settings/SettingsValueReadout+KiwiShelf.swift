@@ -64,10 +64,7 @@ extension SettingsValueReadout {
                 census,
                 old.settings.spaceBarStyle.visibilityOverride,
                 new.settings.spaceBarStyle.visibilityOverride,
-                own: (
-                    old.settings.spaceBarStyle.visibility,
-                    new.settings.spaceBarStyle.visibility
-                ),
+                absent: SettingsModel.followsAll,
                 order: order,
                 shares: shares
             )
@@ -76,7 +73,7 @@ extension SettingsValueReadout {
                 census,
                 old.settings.monocle.appBar.visibilityOverride,
                 new.settings.monocle.appBar.visibilityOverride,
-                own: nil,
+                absent: SettingsModel.inheritShow,
                 order: order,
                 shares: shares
             )
@@ -85,7 +82,7 @@ extension SettingsValueReadout {
                 census,
                 old.settings.scrolling.appBar.visibilityOverride,
                 new.settings.scrolling.appBar.visibilityOverride,
-                own: nil,
+                absent: SettingsModel.inheritShow,
                 order: order,
                 shares: shares
             )
@@ -123,8 +120,8 @@ extension SettingsValueReadout {
             return [
                 .change(
                     census,
-                    label: SettingsCatalog.bars.kiwishelfEach.children
-                        .kiwishelfPocketPosition.text,
+                    label: SettingsCatalog.bars.kiwishelfPocketPosition
+                        .text,
                     old: percent(Double(o.pocketPosition) / 100),
                     new: percent(Double(n.pocketPosition) / 100)
                 )

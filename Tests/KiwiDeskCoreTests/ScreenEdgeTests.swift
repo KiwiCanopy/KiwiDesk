@@ -246,6 +246,22 @@ struct ScreenEdgeTests {
         #expect(style.edge(on: Self.laptop) == .bottom)
     }
 
+    /// The ↺ of one area's own value (#4152): a pin equal to the
+    /// bar's edge goes too, and no other entry collapses onto it.
+    @Test("Clearing one screen's edge leaves the others")
+    func clearDropsOneEntry() {
+        var style = SpaceBarStyle()
+        style.setEdge(.top)
+        style.edgeOverride = [
+            Self.studio: .left, Self.laptop: .top, Self.away: .left,
+        ]
+        style.clearEdge(on: Self.laptop)
+        #expect(style.edgeOverride == [Self.studio: .left, Self.away: .left])
+        style.clearEdge(on: Self.studio)
+        #expect(style.edgeOverride == [Self.away: .left])
+        #expect(style.edge == .top)
+    }
+
     /// A write that clears its own entry outside the scope still
     /// judges that screen: it draws the bar's edge, so another
     /// screen's edge never collapses onto it.

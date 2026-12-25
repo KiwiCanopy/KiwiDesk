@@ -105,17 +105,8 @@ struct GreyOutAnchorTests {
         // The Screen or area picker on one screen (#2677, #3612):
         // its pop-up greys, its `?` on the live label.
         (
-            "KiwiShelfCard+Each.swift",
+            "EachBarCard+Scope.swift",
             "help: offered ? Self.scopeHelp : Self.oneScreenHelp",
-            1
-        ),
-        // A Pocket row greyed while an area is picked (#3612): its
-        // `?` beside the greyed rows. This counts the spelling only;
-        // `BarsByBarWiringTests` ▸ `areaRowsEditTheArea` holds it
-        // outside the grey.
-        (
-            "KiwiShelfCard+Each.swift",
-            "HelpButton(explanation: Self.everyScreenHelp)",
             1
         ),
     ]

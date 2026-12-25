@@ -1,8 +1,8 @@
 import KiwiDeskCore
 
 /// Per-layout App Bar census slice (`LayoutAppBar`, Monocle and
-/// Scrolling): how each layout shows its bar (#761) — drawn in the
-/// KiwiShelf card — and its Lua-only overrides of the bar's OWN
+/// Scrolling): how each layout shows its bar (#761) — drawn in
+/// Each bar and Pocket — and its Lua-only overrides of the bar's OWN
 /// fields; the shelf's fields have none (#1517).
 
 enum LayoutAppBarKey: String, CaseIterable, Hashable {
@@ -25,18 +25,15 @@ extension LayoutAppBarKey {
     var placement: SettingPlacement {
         switch self {
         case .monocleAppBarVisibility:
-            // Behind the Show master's Each bar drawer (#761); no
-            // effect at rest while Monocle maximizes (#2976).
+            // No effect at rest while Monocle maximizes (#2976).
             return .row(
                 .bars,
-                .kiwishelf,
-                .showMore,
+                .eachBar,
+                .atRest,
                 gate: .setting(.layout(.monocleMaximizeWindows))
             )
         case .scrollingAppBarVisibility:
-            // Behind the Show master's Each bar drawer (#761),
-            // which has no container gate.
-            return .row(.bars, .kiwishelf, .showMore)
+            return .row(.bars, .eachBar, .atRest)
         case .monocleAppBarActiveIndicator,
             .monocleAppBarTitleCap, .monocleAppBarGroupAdjacentWindows,
             .scrollingAppBarActiveIndicator,

@@ -11,10 +11,6 @@ extension KiwiShelfCard {
             visibilityRows
         case .edge:
             edgeRows
-        case .spaceBarEdge:
-            spaceBarEdgeRow
-        case .appBarEdge:
-            appBarEdgeRow
         case .thickness:
             PtSlider(
                 label: L("kiwishelf.thickness", "Thickness"),
@@ -123,18 +119,18 @@ extension KiwiShelfCard {
             revealStyleRow
         case .menuBarIcon:
             menuBarIconRow
-        // Drawn in Each bar and Pocket (`showRow`).
-        case .pocketVisibility, .pocketDragReveal:
+        // Drawn by `PocketCard` and `EachBarCard`.
+        case .pocketVisibility, .pocketDragReveal, .pocketPosition,
+            .spaceBarEdge, .appBarEdge, .pocketEdge,
+            .spaceBarScreenEdge, .appBarScreenEdge, .pocketScreenEdge,
+            .spaceBarScreenVisibility, .monocleAppBarScreenVisibility,
+            .scrollingAppBarScreenVisibility:
             EmptyView()
         // Drawn in Layout Defaults ▸ Maximize (`MaximizeCard`).
         case .maximizedVisibility:
             EmptyView()
         case .fontSize, .glyphSize, .liquidGlass, .dimFactor, .revealTimeout,
             .fillFade, .tintHubAndPlates, .readingContrast,
-            .spaceBarScreenEdge, .appBarScreenEdge,
-            .spaceBarScreenVisibility, .monocleAppBarScreenVisibility,
-            .scrollingAppBarScreenVisibility, .pocketEdge,
-            .pocketScreenEdge, .pocketPosition,
             .fillColor,
             .borderColor, .itemColor, .activeItemColor, .highlightColor,
             .hoverFillColor, .hoverItemColor, .groupBadgeColor,

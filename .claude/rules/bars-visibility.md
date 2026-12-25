@@ -5,6 +5,7 @@ paths:
   - "Sources/KiwiDesk/Settings/Census/SettingEffectCoverage.swift"
   - "Sources/KiwiDesk/Settings/Components/Bars/BarsGates.swift"
   - "Sources/KiwiDesk/Settings/Components/Bars/KiwiShelfCard+Placement.swift"
+  - "Sources/KiwiDesk/Settings/Components/Bars/ShelfShowRow*.swift"
   - "Sources/KiwiDeskCore/Layouts/KiwiShelf+MaximizedVisibility*.swift"
   - "Sources/KiwiDeskCore/Layouts/ShelfVisibility*.swift"
   - "Sources/KiwiDeskCore/Layouts/ShelfEdge*.swift"

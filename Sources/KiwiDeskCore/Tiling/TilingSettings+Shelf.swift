@@ -229,7 +229,7 @@ extension TilingSettings {
 
     /// The edge both bars' and the pocket's OWN values share, a
     /// screen's or area's set aside, or nil while they differ: what
-    /// holds Settings' Each bar and Pocket open (#3612).
+    /// tells Settings whether its own setup's values differ (#3612).
     public var ownShelfEdge: AppBarEdge? {
         guard let edge = sharedBarEdge, kiwishelf.pocketEdge == edge
         else { return nil }

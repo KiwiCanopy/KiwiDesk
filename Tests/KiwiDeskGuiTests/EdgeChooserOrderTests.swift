@@ -53,6 +53,10 @@ struct EdgeChooserOrderTests {
                 "Settings/Components/Bars/KiwiShelfCard+Edge.swift",
                 "AppBarOptions.edge.map"
             ),
+            (
+                "Settings/Components/Bars/EachBarCard.swift",
+                "AppBarOptions.edge.map"
+            ),
         ]
     )
     func choosersReadTheList(file: String, needle: String) throws {

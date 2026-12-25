@@ -1,18 +1,22 @@
 /// Display order for the Bars settings area (#678, `BarsCensusRenderTests`).
 enum BarsRowOrder {
-    /// KiwiShelf card, its head: the Show and Position masters,
-    /// Position carrying the Each bar and Pocket drawer (#3612).
+    /// KiwiShelf card, its head: the Show and Position masters.
     static let kiwishelfShow: [SettingKey] = [
         .kiwishelf(.visibility),
         .kiwishelf(.edge),
     ]
 
-    /// KiwiShelf card, behind Each bar and Pocket (#3612): the
-    /// per-screen values, which the Screen or area picker heading
-    /// the drawer edits, then each bar's Show and Position, by bar;
-    /// the pocket's place along its edge closes the list (owner,
-    /// 2026-11-18, #3445).
-    static let kiwishelfEach: [SettingKey] = [
+    /// Pocket card (#4152 ▸ lane 6): what holds on every screen.
+    static let pocket: [SettingKey] = [
+        .kiwishelf(.pocketVisibility),
+        .kiwishelf(.pocketDragReveal),
+        .kiwishelf(.pocketPosition),
+    ]
+
+    /// Each bar and Pocket card (#3612): the per-screen values, which
+    /// the Screen or area picker heading the card edits, then each
+    /// bar's Show and Position, by bar.
+    static let eachBar: [SettingKey] = [
         .kiwishelf(.spaceBarScreenEdge),
         .kiwishelf(.spaceBarScreenVisibility),
         .kiwishelf(.appBarScreenEdge),
@@ -24,10 +28,7 @@ enum BarsRowOrder {
         .layoutAppBar(.monocleAppBarVisibility),
         .layoutAppBar(.scrollingAppBarVisibility),
         .kiwishelf(.appBarEdge),
-        .kiwishelf(.pocketVisibility),
-        .kiwishelf(.pocketDragReveal),
         .kiwishelf(.pocketEdge),
-        .kiwishelf(.pocketPosition),
     ]
 
     /// KiwiShelf card, under its "When a bar is out of view"

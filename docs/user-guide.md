@@ -656,7 +656,7 @@ The App Bar renders only in **Monocle** and **Scrolling**, and
 its card has no on/off row.
 
 Its visibility is **Show in Monocle** and **Show in Scrolling**
-under the App Bar in the KiwiShelf card's **Each bar and Pocket**.
+under the App Bar in **Each bar and Pocket**.
 
 Drag an item to reorder the windows.
 

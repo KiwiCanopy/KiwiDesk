@@ -16,18 +16,16 @@ struct ShelfShowLabelTests {
         let monocle = SettingsCensusLabel.label(
             for: .layoutAppBar(.monocleAppBarVisibility)
         )
-        #expect(monocle == "App Bar in Monocle")
+        #expect(monocle == "App Bar: Show in Monocle")
         #expect(
-            SettingsCatalog.bars.kiwishelfEach.children.monocleShowIn.text
-                == monocle
+            SettingsCatalog.bars.monocleShowIn.text == monocle
         )
         let scrolling = SettingsCensusLabel.label(
             for: .layoutAppBar(.scrollingAppBarVisibility)
         )
-        #expect(scrolling == "App Bar in Scrolling")
+        #expect(scrolling == "App Bar: Show in Scrolling")
         #expect(
-            SettingsCatalog.bars.kiwishelfEach.children.scrollingShowIn
-                .text == scrolling
+            SettingsCatalog.bars.scrollingShowIn.text == scrolling
         )
     }
 

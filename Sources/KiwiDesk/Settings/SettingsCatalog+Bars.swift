@@ -9,12 +9,6 @@ struct BarsControls: Sendable {
         "bars.switch.kiwishelf",
         "KiwiShelf"
     )
-    let kiwishelfEach = SettingsDrawer(
-        "kiwishelf.show.each_bar",
-        "Each bar and Pocket",
-        instance: "kiwishelf",
-        children: KiwiShelfEachControls()
-    )
     let kiwishelfStyle = SettingsDrawer(
         "bars.style",
         "Style",
@@ -50,6 +44,85 @@ struct BarsControls: Sendable {
     let kiwishelfRevealStyle = SettingsControl(
         "kiwishelf.reveal_style.label",
         "Reveal"
+    )
+    let barsPocketCard = SettingsControl(
+        "bars.switch.pocket",
+        "Pocket"
+    )
+    // Rows named with their card, which a search or the unsaved
+    // changes show without it (#4152 ▸ lane 6).
+    let pocketShow = SettingsControl(
+        "kiwishelf.show.pocket",
+        "Pocket: Show"
+    )
+    let pocketDragReveal = SettingsControl(
+        "kiwishelf.show.pocket_drag",
+        "Show the Pocket while dragging a window"
+    )
+    let kiwishelfPocketPosition = SettingsControl(
+        "kiwishelf.pocket_position",
+        "Pocket: Position along the edge"
+    )
+    let kiwishelfEach = SettingsControl(
+        "kiwishelf.show.each_bar",
+        "Each bar and Pocket"
+    )
+    let screenOrArea = SettingsControl(
+        "kiwishelf.scope.label",
+        "Screen or area"
+    )
+    // Every per-screen row anchors the Screen or area picker.
+    let spaceBarShow = SettingsControl(
+        "kiwishelf.show.space_bar",
+        "Space Bar: Show"
+    )
+    let kiwishelfSpaceBarEdge = SettingsControl(
+        "kiwishelf.edge.space_bar",
+        "Space Bar: Position"
+    )
+    let kiwishelfSpaceBarScreenEdges = SettingsControl(
+        "kiwishelf.edge.per_screen.space_bar",
+        "Space Bar: Position per screen"
+    )
+    let kiwishelfSpaceBarScreenShows = SettingsControl(
+        "kiwishelf.show.per_screen.space_bar",
+        "Space Bar: Show per screen"
+    )
+    let monocleShowIn = SettingsControl(
+        "kiwishelf.show.monocle",
+        "App Bar: Show in %1$@",
+        naming: .monocle
+    )
+    let scrollingShowIn = SettingsControl(
+        "kiwishelf.show.scrolling",
+        "App Bar: Show in %1$@",
+        naming: .scrolling
+    )
+    let kiwishelfAppBarEdge = SettingsControl(
+        "kiwishelf.edge.app_bar",
+        "App Bar: Position"
+    )
+    let kiwishelfAppBarScreenEdges = SettingsControl(
+        "kiwishelf.edge.per_screen.app_bar",
+        "App Bar: Position per screen"
+    )
+    let kiwishelfMonocleScreenShows = SettingsControl(
+        "kiwishelf.show.per_screen.monocle",
+        "App Bar in %1$@: Show per screen",
+        naming: .monocle
+    )
+    let kiwishelfScrollingScreenShows = SettingsControl(
+        "kiwishelf.show.per_screen.scrolling",
+        "App Bar in %1$@: Show per screen",
+        naming: .scrolling
+    )
+    let kiwishelfPocketEdge = SettingsControl(
+        "kiwishelf.edge.pocket",
+        "Pocket: Position"
+    )
+    let kiwishelfPocketScreenEdges = SettingsControl(
+        "kiwishelf.edge.per_screen.pocket",
+        "Pocket: Position per screen"
     )
     let spaceBarCard = SettingsControl(
         "bars.switch.space_bar",
@@ -167,80 +240,6 @@ struct SpaceBarTuningControls: Sendable {
     let springDelay = SettingsControl(
         "space_bar.spring_delay",
         "Spring delay"
-    )
-}
-
-/// KiwiShelf ▸ Each bar and Pocket rows, grouped by bar (#3612),
-/// in `BarsRowOrder.kiwishelfEach`' order; every per-screen child
-/// anchors the Screen or area picker.
-struct KiwiShelfEachControls: Sendable {
-    let screenOrArea = SettingsControl(
-        "kiwishelf.scope.label",
-        "Screen or area"
-    )
-    let spaceBarShow = SettingsControl(
-        "kiwishelf.show.space_bar",
-        "Space Bar"
-    )
-    let kiwishelfSpaceBarEdge = SettingsControl(
-        "kiwishelf.edge.space_bar",
-        "Space Bar"
-    )
-    let kiwishelfSpaceBarScreenEdges = SettingsControl(
-        "kiwishelf.edge.per_screen.space_bar",
-        "Per screen or area"
-    )
-    let kiwishelfSpaceBarScreenShows = SettingsControl(
-        "kiwishelf.show.per_screen.space_bar",
-        "Space Bar: Show per screen"
-    )
-    let monocleShowIn = SettingsControl(
-        "kiwishelf.show.monocle",
-        "App Bar in %1$@",
-        naming: .monocle
-    )
-    let scrollingShowIn = SettingsControl(
-        "kiwishelf.show.scrolling",
-        "App Bar in %1$@",
-        naming: .scrolling
-    )
-    let kiwishelfAppBarEdge = SettingsControl(
-        "kiwishelf.edge.app_bar",
-        "App Bar"
-    )
-    let kiwishelfAppBarScreenEdges = SettingsControl(
-        "kiwishelf.edge.per_screen.app_bar",
-        "Per screen or area"
-    )
-    let kiwishelfMonocleScreenShows = SettingsControl(
-        "kiwishelf.show.per_screen.monocle",
-        "App Bar in %1$@: Show per screen",
-        naming: .monocle
-    )
-    let kiwishelfScrollingScreenShows = SettingsControl(
-        "kiwishelf.show.per_screen.scrolling",
-        "App Bar in %1$@: Show per screen",
-        naming: .scrolling
-    )
-    let pocketShow = SettingsControl(
-        "kiwishelf.show.pocket",
-        "Pocket"
-    )
-    let pocketDragReveal = SettingsControl(
-        "kiwishelf.show.pocket_drag",
-        "Show the Pocket while dragging a window"
-    )
-    let kiwishelfPocketEdge = SettingsControl(
-        "kiwishelf.edge.pocket",
-        "Pocket"
-    )
-    let kiwishelfPocketScreenEdges = SettingsControl(
-        "kiwishelf.edge.per_screen.pocket",
-        "Per screen or area"
-    )
-    let kiwishelfPocketPosition = SettingsControl(
-        "kiwishelf.pocket_position",
-        "Pocket position"
     )
 }
 

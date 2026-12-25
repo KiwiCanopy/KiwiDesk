@@ -5,25 +5,24 @@ import KiwiDeskCore
 extension SettingsValueReadout {
     /// One row per screen or area whose Show changed, labelled with
     /// the bar's per-screen label and the key's screen, each side
-    /// the value that screen shows: its own, else `own` — the Space
-    /// Bar's own value — or Inherit for a layout's App Bar (#3618).
+    /// the screen's stored value, else `absent`'s words: that it
+    /// follows All screens, or Inherit for a layout's App Bar
+    /// (#3618, #4152 ▸ lane 6).
     static func screenShowRows(
         _ census: SettingKey,
         _ old: [String: ShelfVisibility],
         _ new: [String: ShelfVisibility],
-        own: (old: ShelfVisibility, new: ShelfVisibility)?,
+        absent: String,
         order: ScreenOrder?,
         shares: [String: ScreenShares]
     ) -> [SettingsDiffRow] {
         let base = label(for: census)
         let name: (ShelfVisibility?) -> String = { value in
-            guard let value else { return SettingsModel.inheritShow }
+            guard let value else { return absent }
             return AppBarOptions.visibility.first { $0.0 == value }?.1 ?? ""
         }
-        let before = { (key: String) in old[key] ?? own?.old }
-        let after = { (key: String) in new[key] ?? own?.new }
         return Set(old.keys).union(new.keys)
-            .filter { before($0) != after($0) }
+            .filter { old[$0] != new[$0] }
             .sorted()
             .map { key in
                 .change(
@@ -33,15 +32,15 @@ extension SettingsValueReadout {
                         base,
                         slotWords(key, order, shares)
                     ),
-                    old: name(before(key)),
-                    new: name(after(key))
+                    old: name(old[key]),
+                    new: name(new[key])
                 )
             }
     }
 
     /// One row per screen or area whose own edge changed (#1948,
     /// #3517), under its bar's edge label and its Screen N (#3647),
-    /// each side the edge that screen or area actually gets.
+    /// each side its own edge, else that it follows All screens.
     static func screenEdgeRows<Bar: ScreenEdged>(
         _ census: SettingKey,
         bar: KiwiShelfKey,
@@ -51,14 +50,15 @@ extension SettingsValueReadout {
         shares: [String: ScreenShares]
     ) -> [SettingsDiffRow] {
         let base = label(for: .kiwishelf(bar))
-        let name: (AppBarEdge) -> String = { edge in
-            AppBarOptions.edge.first { $0.0 == edge }?.1 ?? ""
+        let name: (AppBarEdge?) -> String = { edge in
+            guard let edge else { return SettingsModel.followsAll }
+            return AppBarOptions.edge.first { $0.0 == edge }?.1 ?? ""
         }
         let screens = Set(old.edgeOverride.keys)
             .union(new.edgeOverride.keys)
         return
             screens
-            .filter { old.edge(on: $0) != new.edge(on: $0) }
+            .filter { old.edgeOverride[$0] != new.edgeOverride[$0] }
             .sorted()
             .map { screen in
                 .change(
@@ -68,8 +68,8 @@ extension SettingsValueReadout {
                         base,
                         slotWords(screen, order, shares)
                     ),
-                    old: name(old.edge(on: screen)),
-                    new: name(new.edge(on: screen))
+                    old: name(old.edgeOverride[screen]),
+                    new: name(new.edgeOverride[screen])
                 )
             }
     }

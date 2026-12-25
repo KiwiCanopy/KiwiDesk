@@ -20,6 +20,14 @@ enum BarShowRow {
         return .space
     }
 
+    /// The value a screen or area holds for the row.
+    var value: ScopedBarValue {
+        switch self {
+        case .spaceBar: .spaceBarShow
+        case .appBar(let mode): .appBarShow(mode)
+        }
+    }
+
     /// Whether the row is a layout's App Bar's.
     var isAppBar: Bool { bar == .app }
 }
@@ -47,7 +55,7 @@ extension SettingsModel {
     /// The picked area's Show binding: the Space Bar's own value
     /// stores nothing for the area; a layout's App Bar's nil,
     /// Inherit, clears that layout's entry. Reached only under a
-    /// picked area (`KiwiShelfCard.activeScope`).
+    /// picked area (`activeBarsScope`).
     func screenShowBinding(
         _ row: BarShowRow,
         on key: String
@@ -65,8 +73,7 @@ extension SettingsModel {
                     else { return }
                     next[keyPath: path].setVisibility(value, on: key)
                 }
-                guard next != self.config.settings else { return }
-                self.config.settings = next
+                self.storeScoped(next)
             }
         )
     }
@@ -118,19 +125,23 @@ extension SettingsModel {
     }
 
     /// A bar Show row's `?` while some screen or area shows that
-    /// row its own way, which a pick there clears.
+    /// row its own way, which a pick there clears; another setup's
+    /// are only named, since the picker lists none (#3644).
     func screenShowsHelp(_ row: BarShowRow) -> String? {
         let settings = config.settings
-        let own: Bool
+        let own: [String]
         switch row {
         case .spaceBar:
-            own = !settings.spaceBarStyle.visibilityOverride.isEmpty
+            own = Array(settings.spaceBarStyle.visibilityOverride.keys)
         case .appBar(let mode):
             own =
-                settings.appBarHost(for: mode)?.appBar
-                .visibilityOverride.isEmpty == false
+                settings.appBarHost(for: mode)
+                .map { Array($0.appBar.visibilityOverride.keys) } ?? []
         }
-        return own ? BarsGateHelp.screenShowsDiffer : nil
+        guard !own.isEmpty else { return nil }
+        return own.contains { screenOrder.holds(raw: $0) }
+            ? BarsGateHelp.screenShowsDiffer
+            : BarsGateHelp.otherSetupDiffers
     }
 
     /// The Show menu's choices for `row`: a layout's App Bar takes
