@@ -4,8 +4,6 @@ import SwiftUI
 
 /// Visual grammar for layout schematic previews (#123, #125).
 enum LayoutSchematic {
-    static let canvasWidth: CGFloat = 140
-    static let canvasHeight: CGFloat = 96
     static let corner: CGFloat = 3
     static let inset: CGFloat = 6
     static let fill = SettingsTheme.accent.opacity(0.25)
@@ -49,22 +47,17 @@ enum LayoutSchematic {
     static let cascadeOffset: CGFloat = 9
 }
 
-/// Rendering scale for layout schematics
+/// Rendering scale for layout schematics: a tile is compared with its
+/// neighbours, a panel is read alone
 /// (`LayoutSchematicScaleTests`, #678, #753).
 enum SchematicScale: Hashable, CaseIterable {
     case tile
     case panel
 
-    /// Width constraint (fixed for thumbnail tile, flexible for detail panel).
-    var width: CGFloat? {
-        self == .tile ? 132 : nil
-    }
-
-    var height: CGFloat {
-        self == .tile ? 84 : 240
-    }
-
-    var showsCaption: Bool { self == .panel }
+    /// Both are one size at every column width, so a drawing keeps a
+    /// screen's shape; the panel is 16:10 (#4152 ▸ lane 7).
+    var width: CGFloat { self == .tile ? 132 : 256 }
+    var height: CGFloat { self == .tile ? 84 : 160 }
 }
 
 /// Geometry and ratio helpers for schematic layout.

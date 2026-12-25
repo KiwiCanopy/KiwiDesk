@@ -100,7 +100,8 @@ struct CrossReferenceRowSlotTests {
     private static let asserted: Set<String> = [
         "MotionCard.swift:Self.scrollingXrefProse",
         "MotionCard.swift:Self.barsXrefProse",
-        "SpacesUsingLayout.swift:Self.overrideProse(overriding)",
+        "LayoutCard.swift:LayoutCardText.ownValues(own)",
+        "LayoutCard+Track.swift:prose",  // LayoutDefaultsPageTests
         "LayoutCard.swift:appBarProse",
         "SpaceOverrideRows+ModeRows.swift:prose",
         "RoleColorCards.swift:ColorsAndGlassHelp.focusedItemReference",
@@ -194,10 +195,9 @@ struct CrossReferenceRowSlotTests {
     /// enough to cross any threshold worth writing; an arm above
     /// it owes a case here in the same change set.
     @Test(arguments: 0...12)
-    func theSpacesUsingProsePlacesItsLink(_ overriding: Int) {
+    func theOwnValuesProsePlacesItsLink(_ overriding: Int) {
         #expect(
-            SpacesUsingLayout.overrideProse(overriding)
-                .contains(Self.slot)
+            LayoutCardText.ownValues(overriding).contains(Self.slot)
         )
     }
 

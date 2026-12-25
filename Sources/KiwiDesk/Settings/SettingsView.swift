@@ -94,6 +94,10 @@ struct SettingsView: View {
         // Bars reopens on All screens (#3612).
         .onChange(of: model.destination) { old, _ in
             if old == .bars { model.nav.barsScope = nil }
+            if old == .layoutDefaults {
+                model.nav.layoutPreviewWindows =
+                    LayoutSchematic.defaultWindowCount
+            }
         }
         // The Mac Checklist's one read (#1365), at the shell so
         // the Home card and the section count the same snapshot:

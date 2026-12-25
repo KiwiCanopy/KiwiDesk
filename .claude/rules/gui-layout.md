@@ -172,6 +172,10 @@ claim; the obligations a change here takes on:
   control announces a bare value — a percentage, for the window
   count sliders. Name the control and hide the decorative twin,
   rather than leaving one value spoken as three elements.
+  Name a `.combine` row on the combined element, never on a child:
+  a labelled control beside a labelled sibling lost its own label
+  on the device, and a source scan sees both (#4166,
+  `KiwiHubSideRowNameTests` reads the drawn nodes).
   **And a control that is NAMED is VALUED in the same change
   (#812):** `.accessibilityLabel` replaces what SwiftUI derived,
   which for a `Picker` or `Menu` is the selection, so the label

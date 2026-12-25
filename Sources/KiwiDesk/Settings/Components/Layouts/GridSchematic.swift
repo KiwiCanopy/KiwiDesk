@@ -38,9 +38,7 @@ struct GridSchematic: View {
         SchematicCanvas(
             width: scale.width,
             height: scale.height,
-            caption: caption,
-            axLabel: axLabel,
-            showsCaption: scale.showsCaption
+            axLabel: axLabel
         ) {
             frame
                 .padding(6)

@@ -14,8 +14,9 @@ struct SettingsNavigation {
     /// Target anchor ID for scrolling phase of reveal.
     var pendingScroll: String?
     /// Standing target ID from `apply` until the flash ends. One
-    /// writer (`SettingsView.apply`), one clearer (`endFlash`, which
-    /// `SettingsModel.flashReveal` alone calls) —
+    /// writer (`SettingsView.apply`), and cleared by the one reveal
+    /// task: `endFlash`, which `SettingsModel.flashReveal` alone
+    /// calls, or `dropRevealTarget` where its page left first —
     /// the part-1 #326 bug was two observers of one field clearing
     /// in unspecified `onAppear` order.
     private(set) var revealTarget: String?
@@ -24,10 +25,24 @@ struct SettingsNavigation {
         revealTarget = id
     }
 
+    /// Drops a target whose page left before its flash, unless a
+    /// later hit replaced it: left standing, it opens its drawer on
+    /// every later mount (#4152 ▸ lane 7).
+    mutating func dropRevealTarget(_ id: String) {
+        guard revealTarget == id else { return }
+        revealTarget = nil
+    }
+
     /// Active layout mode tab selection in Layout Defaults — on
     /// the model, not view `@State` (#277): outside code must be
     /// able to set and clear it.
     var layoutModeTab: LayoutMode?
+
+    /// The live preview's window count as last set, which each layout
+    /// holds inside its own range when it draws. Here rather than in
+    /// the layout's card, which every pick rebuilds; leaving Layout
+    /// Defaults resets it (#4152 ▸ lane 7).
+    var layoutPreviewWindows = LayoutSchematic.defaultWindowCount
 
     /// The screen or area Bars & Pocket's Each bar and Pocket edits,
     /// nil for All screens (#3612) — on the model so a landing can
@@ -157,6 +172,7 @@ struct SettingsNavigation {
     /// process-lifetime one.
     mutating func resetSurfaces() {
         layoutModeTab = nil
+        layoutPreviewWindows = LayoutSchematic.defaultWindowCount
         barsScope = nil
         shortcutsLayer = nil
         shortcutsSegment = nil

@@ -20,7 +20,7 @@ extension LayoutStrip {
 
     /// Factor from `SchematicScale.tile` down to the strip's size.
     nonisolated static var schematicFactor: CGFloat {
-        schematicWidth / (SchematicScale.tile.width ?? schematicWidth)
+        schematicWidth / SchematicScale.tile.width
     }
 
     nonisolated static var tileWidth: CGFloat {

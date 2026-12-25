@@ -182,10 +182,11 @@ extension SettingsView {
                     SettingsReveal.scroll + SettingsReveal.settle
                 )
             )
-            guard
-                !Task.isCancelled,
-                model.destination == destination
-            else { return }
+            guard !Task.isCancelled else { return }
+            guard model.destination == destination else {
+                model.nav.dropRevealTarget(anchor)
+                return
+            }
             // Re-issue, un-animated: one yield drains main-actor
             // work but does not promise SwiftUI has LAID OUT the
             // new subtree, so the first scrollTo can be a silent

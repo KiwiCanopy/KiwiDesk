@@ -12,6 +12,11 @@ enum KiwiHubSideWords {
         )
     }
 
+    /// A row's spoken name: the side in its place, then its shortcut.
+    static func row(_ placed: String, key: String) -> String {
+        L("kiwihub.sides.ax.row", "%1$@, %2$@", placed, key)
+    }
+
     /// Why the last side's box greys.
     static var minimum: String {
         L("kiwihub.sides.minimum", "KiwiHub needs at least one side.")
