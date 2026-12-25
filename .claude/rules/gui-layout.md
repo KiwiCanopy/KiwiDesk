@@ -57,7 +57,7 @@ here:
   `narrowestColumn`**, and at `SettingsTheme.contentMaxWidth` where
   the widest column matters too — never at a window width or a
   literal (`HeaderProfileNameFitTests` and `MaximizeColumnFitTests`
-  at the goal, `AnimationSpeedRowFitTests` at the shipped column). A
+  at the goal, `ChoiceStripFitTests` for a row of worded segments). A
   check moved to the goal stays there, so the goal loses no row it
   already holds. A segment, a label or a control added
   to a row owes that check in every catalog, since nothing

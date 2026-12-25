@@ -5,8 +5,8 @@ import SwiftUI
 /// bar, both as one run, or each bar on its own edge.
 extension KiwiShelfCard {
     @ViewBuilder var alignmentRow: some View {
-        SegmentedPicker(
-            L("kiwishelf.alignment.label", "Alignment"),
+        ChoiceStripRow(
+            label: L("kiwishelf.alignment.label", "Alignment"),
             selection: shelf.alignment,
             options: AppBarOptions.alignment.map { ($0.1, $0.0) },
             help: L(
@@ -20,8 +20,8 @@ extension KiwiShelfCard {
                 L("app_bar.alignment.end", "End")
             )
         )
-        if let note = alignmentNote {
-            BarNoteRow(text: note)
+        if let text = alignmentNote {
+            note(text)
         }
     }
 

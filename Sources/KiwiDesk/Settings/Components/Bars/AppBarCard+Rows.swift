@@ -24,8 +24,8 @@ extension AppBarCard {
                 )
             )
         case .appBarActiveIndicator:
-            SegmentedPicker(
-                L(
+            ChoiceStripRow(
+                label: L(
                     "app_bar.active_indicator.label",
                     "Active indicator"
                 ),

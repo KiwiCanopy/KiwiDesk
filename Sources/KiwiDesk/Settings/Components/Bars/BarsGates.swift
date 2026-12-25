@@ -213,6 +213,25 @@ enum BarsGateHelp {
         )
     }
 
+    /// The background size's wait (#4152 ▸ lane 6).
+    static var needsPlain: String {
+        L(
+            "kiwishelf.background_fit.needs_plain",
+            "Needs %1$@: %2$@",
+            L("kiwishelf.background_style.label", "Background style"),
+            L("app_bar.background_style.plain", "Plain")
+        )
+    }
+
+    /// Order's and the Space Bar minimum's one wait.
+    static var needsOneEdge: String {
+        L("kiwishelf.bars_split.needs", "Needs both bars on one edge")
+    }
+
+    static var needsFont: String {
+        L("kiwishelf.font_weight.needs_font", "Needs an installed font")
+    }
+
     static func sentence(for reason: BarsGates.InertReason) -> String {
         switch reason {
         case .boxedShelf:

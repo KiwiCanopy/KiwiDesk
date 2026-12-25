@@ -1,3 +1,4 @@
+import KiwiDeskCore
 import SwiftUI
 
 /// The sunken well holding the rows that depend on the row directly
@@ -92,6 +93,11 @@ extension EnvironmentValues {
 /// so one wait is named at a time; nil draws nothing.
 struct NeedsCaption: View {
     let text: String?
+
+    /// The wait on a switch, by the switch's own label.
+    static func on(_ label: String) -> String {
+        L("animations.needs_master", "Needs %1$@", label)
+    }
 
     var body: some View {
         if let text {

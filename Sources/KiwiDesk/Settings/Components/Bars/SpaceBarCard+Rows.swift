@@ -69,8 +69,8 @@ extension SpaceBarCard {
                 )
             )
         case .spaceBarActiveIndicator:
-            SegmentedPicker(
-                L(
+            ChoiceStripRow(
+                label: L(
                     "space_bar.active_indicator.label",
                     "Active indicator"
                 ),
@@ -79,8 +79,8 @@ extension SpaceBarCard {
                     .map { ($0.1, $0.0) }
             )
         case .spaceBarInactiveContent:
-            SegmentedPicker(
-                L(
+            ChoiceStripRow(
+                label: L(
                     "space_bar.inactive_content",
                     "Windows in other Spaces"
                 ),
@@ -90,8 +90,8 @@ extension SpaceBarCard {
                 help: inactiveContentHelp
             )
         case .spaceBarItemLabel:
-            SegmentedPicker(
-                L("space_bar.item_label", "Space label"),
+            ChoiceStripRow(
+                label: L("space_bar.item_label", "Space label"),
                 selection: style.itemLabel,
                 options: AppBarOptions.itemLabel
                     .map { ($0.1, $0.0) },

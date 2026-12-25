@@ -59,7 +59,7 @@ enum CLIPreview {
         let config = desk(look)
         let plate = LookPlate(
             settings: config.settings,
-            spaceLabels: BarsPanelPreview.spaceLabels(of: config),
+            spaceLabels: SpaceLabelList.glyphs(of: config),
             // A look file is never a bundled look.
             pattern: nil,
             size: .gallery

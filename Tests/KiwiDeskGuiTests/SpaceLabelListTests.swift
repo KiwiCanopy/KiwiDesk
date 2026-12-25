@@ -4,14 +4,14 @@ import Testing
 
 @testable import KiwiDesk
 
-/// The Bars panel preview draws each Space's identifier as the
+/// A bar picture draws each Space's identifier as the
 /// bar does — Core's ladder, consumed by the tile (#1538, #702).
 ///
 /// `@MainActor` because `KiwiCore` is, and that is all this suite
 /// spends there: a handful of `NSImage(systemSymbolName:)` lookups.
-@Suite("Bars panel preview space labels")
+@Suite("Space labels in a bar picture")
 @MainActor
-struct BarsPanelPreviewLabelTests {
+struct SpaceLabelListTests {
     private let spaces: [SpaceID] = [
         SpaceID("1"), SpaceID("2"), SpaceID("3"), SpaceID("4"),
         SpaceID("mail"),
@@ -36,7 +36,7 @@ struct BarsPanelPreviewLabelTests {
 
     @Test("Labels are the bar's own ladder: symbol, emoji, digits, monogram")
     func labelsAreTheBarsLadder() {
-        let labels = BarsPanelPreview.spaceLabels(of: config())
+        let labels = SpaceLabelList.glyphs(of: config())
         #expect(
             labels
                 == spaces.map {
@@ -47,7 +47,7 @@ struct BarsPanelPreviewLabelTests {
 
     @Test("A layout label draws each draft Space's own mode (#1535)")
     func layoutLabelReadsTheDraftModes() {
-        let labels = BarsPanelPreview.spaceLabels(of: config(.layout))
+        let labels = SpaceLabelList.glyphs(of: config(.layout))
         let bsp = SpaceGlyph.symbol(LayoutMode.bsp.symbol)
         #expect(
             labels == [

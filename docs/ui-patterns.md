@@ -170,7 +170,7 @@ page column (`SettingsShellWidth.narrowestColumn`, the minimum
 window beside the rail) in all ten locales (#95, #4152), and at
 `goalColumn` where it already fits that 600 pt goal. Measure a
 strip there before adding a segment to it;
-`AnimationSpeedRowFitTests` is the worked check.
+`ChoiceStripFitTests` is the worked check.
 :::
 
 **The per-Space override rows keep menus, not segmented
@@ -520,6 +520,12 @@ setting row, an override column, a table cell — it hugs its labels
 (`hugsLabels`, which keeps the segments equal at the widest label,
 and `.fixedSize()`, since a hugging strip still takes a width
 proposed to it) and sits there as a compact control (#3262).
+
+:::unreleased
+On Bars & Pocket no strip fills it: each segment is as wide as its
+own word (`ChoiceStripRow`), and a strip of three or more choices
+sits under its label (#4152).
+:::
 
 One switch takes a neutral pill: `SegmentedPicker(neutral: true)`
 fills the selection with the chip-hover fill and keeps the rest

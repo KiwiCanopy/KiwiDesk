@@ -136,7 +136,7 @@ extension HomeCardBarsTile {
 
     /// Mock window items at panel scale (owner 2026-08-10).
     func appItems(_ style: AppBarLook) -> [BarItem] {
-        let mocks = ["envelope", "globe", "folder"].prefix(mockApps)
+        let mocks = ["envelope", "globe", "folder"]
         if let appArt {
             return appArt.enumerated().map { index, art in
                 // `appSpec` sets the length once the font is known.

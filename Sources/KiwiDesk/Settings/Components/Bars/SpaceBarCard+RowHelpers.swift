@@ -10,6 +10,7 @@ extension SpaceBarCard {
     /// renamed by #1517). Greys on the toggle alone: vertical
     /// bars announce the name via AX even when not drawn.
     @ViewBuilder var titleCapRow: some View {
+        let off = !style.wrappedValue.showFrontApp
         StepperRow(
             label: L(
                 "space_bar.front_app_title_cap",
@@ -26,7 +27,7 @@ extension SpaceBarCard {
         )
         .modifier(
             GreyOut(
-                active: !style.wrappedValue.showFrontApp,
+                active: off,
                 help: L(
                     "space_bar.title_cap.front_app_only",
                     "Only \u{201C}%1$@\u{201D} draws a title.",
@@ -37,12 +38,22 @@ extension SpaceBarCard {
                 )
             )
         )
+        if off {
+            NeedsCaption(
+                text: NeedsCaption.on(
+                    L("space_bar.show_front_app", "Show front app")
+                )
+            )
+        }
     }
 
     /// The lineup cell's switch (#4230), greyed while there is no
     /// lineup to show: neither this draft's nor a live one, which
     /// `init.lua` or New Lineup may have made.
     @ViewBuilder var showLineupRow: some View {
+        let none =
+            model.config.lineups.isEmpty
+            && model.core.lineups.effective.isEmpty
         ToggleRow(
             label: L("space_bar.show_lineup", "Show current lineup"),
             isOn: style.showLineup,
@@ -53,16 +64,24 @@ extension SpaceBarCard {
                     + "lineup."
             )
         )
-        .modifier(
-            GreyOut(
-                active: model.config.lineups.isEmpty
-                    && model.core.lineups.effective.isEmpty,
-                help: L(
-                    "space_bar.show_lineup.none",
-                    "Add a lineup in %1$@ first.",
-                    L("destination.spaces", "Spaces")
-                )
+        .modifier(GreyOut(active: none))
+        if none {
+            CrossReferenceRow(
+                prose: Self.lineupProse,
+                linkTitle: SettingsDestination.spaces.title,
+                destination: .spaces,
+                row: SettingsCatalog.spaces.lineupsCard
             )
+            .font(.caption)
+        }
+    }
+
+    /// The lineup row's wait, its link at the slot.
+    static var lineupProse: String {
+        L(
+            "space_bar.show_lineup.needs",
+            "Needs a lineup from %1$@.",
+            CrossReferenceRow.linkSlot
         )
     }
 
