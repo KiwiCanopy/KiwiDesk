@@ -149,7 +149,9 @@ conventions a shell change must keep:
   `SystemShortcutState.tapRefused` (#3136; `PressPathSeverityTests` ▸
   `refusedTapIsDead`), ahead of the plist bit, save a ⌘Space row
   the tap can take, which says nothing while Spotlight does not
-  answer it: a row asks `ConflictText.severity`, never `of` alone
+  answer it: a row asks `SettingsModel.conflictReading`
+  (`ConflictRowTreatmentTests` ▸ `oneReading`), whose tier is
+  `ConflictText.severity`'s, never `of` alone
   (`PressPathSeverityTests` ▸ `spotlightOff`) — a step
   key asks it through `ConflictSeverity.ofStep`, never a reading
   of its own (#3239, #3311, #3504; `PressPathSeverityTests` ▸

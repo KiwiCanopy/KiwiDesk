@@ -57,8 +57,8 @@ enum ConflictText {
         }
     }
 
-    /// The tier and its sentence in one value — what every row
-    /// surface takes.
+    /// The tier and its sentence in one value; a row asks for it
+    /// through `SettingsModel.conflictReading`.
     @MainActor
     static func reading(
         for binding: KeyBinding,

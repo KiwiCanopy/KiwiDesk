@@ -52,11 +52,7 @@ extension SettingsModel {
         in bindings: [KeyBinding]
     ) {
         let list = actionableConflicts()
-        if let conflict = KeybindingConflicts.conflict(
-            for: binding,
-            in: bindings,
-            distinguishingSides: appWide.modifierSides
-        ), !standsDown(conflict) {
+        if standingConflict(for: binding, in: bindings) != nil {
             keybindingWarning = formatConflicts(list)
         } else if list.isEmpty {
             keybindingWarning = nil

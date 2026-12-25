@@ -95,11 +95,9 @@ struct NavRow: View, Equatable {
                 model: model,
                 system: system
             ),
-            narrowing: SideNarrowing.of(
-                binding,
-                in: rows,
-                config: model.config,
-                sides: model.appWide.modifierSides
+            narrowing: model.sideNarrowing(
+                for: binding,
+                in: rows
             )
         )
     }
@@ -115,7 +113,7 @@ struct NavRow: View, Equatable {
     }
 
     var body: some View {
-        ShortcutKeyRow {
+        ShortcutKeyRow(unavailable: drawn.unavailable) {
             // Icon slot reserved unconditionally (#264); the
             // panel's glyph (#2670).
             Color.clear
@@ -172,7 +170,6 @@ struct NavRow: View, Equatable {
                 AppRuleDeleteButton.slot
             }
         }
-        .keybindingRowStyle(unavailable: drawn.unavailable)
         .confirmationDialog(
             L(
                 "shortcuts.clear_shared.title",

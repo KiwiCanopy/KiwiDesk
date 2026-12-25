@@ -14,6 +14,7 @@ paths:
   - "Sources/KiwiDesk/Settings/Components/Keybindings/KeybindingGroups*.swift"
   - "Sources/KiwiDesk/Settings/Components/Keybindings/KeybindingNavRow*.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+ConflictMessages*.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+ConflictReading*.swift"
 ---
 
 # GUI: KiwiHub's marks, keys, size and picks
@@ -235,9 +236,10 @@ Settings drops what `KiwiCore.opensOffKiwiHubSide` names, since an off
 side's chord is macOS's again (`KiwiHubOffSideListingTests`). In
 Settings, where a side comes back, keep an off side's rows: dim them,
 keep the chord, link to the KiwiHub page through `KiwiHubSideOffNote`,
-and read a row's conflict through `SettingsModel.conflictReading`,
-which drops the one of a chord macOS holds again
-(`KiwiHubSidesPageTests`; `ConflictRowTreatmentTests` ▸ `oneReading`).
+and read a row's conflict and its narrowing through
+`SettingsModel.conflictReading` and `sideNarrowing`, which answer for
+no chord an off side gave back
+(`KiwiHubOffSideRowTests`; `ConflictRowTreatmentTests` ▸ `oneReading`).
 
 ## The overview's strip takes the selection off the lines (#4229)
 

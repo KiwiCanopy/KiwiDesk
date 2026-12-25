@@ -65,42 +65,18 @@ extension SettingsModel {
         case .split(let split)?: run = direction.flatMap { split.arms[$0] }
         default: run = nil
         }
-        guard let run, core.opensOffKiwiHubSide(run.lua) else {
-            return nil
-        }
-        return ShortcutGap.sideOff.hint
+        return run.flatMap { sideOffHint(lua: $0.lua) }
     }
 
-    /// Whether macOS holds this conflict's chord unopposed: an off
-    /// side gave it back, so there is nothing to fix (#4166). A clash
-    /// with another row stays, since the chord is still reserved.
-    func standsDown(_ conflict: Conflict) -> Bool {
-        guard case .systemShortcut = conflict.target else { return false }
-        return core.opensOffKiwiHubSide(conflict.binding.lua)
+    /// The hint of a row whose `lua` opens an off side.
+    func sideOffHint(lua: String) -> String? {
+        core.opensOffKiwiHubSide(lua) ? ShortcutGap.sideOff.hint : nil
     }
 
-    /// A row's verdict on `binding`, the one read every recorder
-    /// mount takes, so no row keeps the ⚠ of a chord macOS holds
-    /// again (`ConflictRowTreatmentTests` ▸ `oneReading`).
-    func conflictReading(
-        for binding: KeyBinding,
-        in bindings: [KeyBinding],
-        system: SystemShortcutState
-    ) -> ConflictReading? {
-        let sides = appWide.modifierSides
-        if let conflict = LayerConflictMemo.conflict(
-            for: binding,
-            in: bindings,
-            sides: sides
-        ), standsDown(conflict) {
-            return nil
-        }
-        return ConflictText.reading(
-            for: binding,
-            in: bindings,
-            config: config,
-            system: system,
-            sides: sides
-        )
+    /// A Lua row's hint, by the text its open well started from: per
+    /// keystroke the line under the row would move the caret (#2574).
+    func luaRowSideOffHint(_ row: KeyBinding) -> String? {
+        let open = nav.luaWell.flatMap { $0.id == row.id ? $0.lua : nil }
+        return sideOffHint(lua: open ?? row.lua)
     }
 }

@@ -62,11 +62,9 @@ struct PocketAppRows: View {
                     in: bindings,
                     system: systemShortcutState
                 ),
-                narrowing: SideNarrowing.of(
-                    current,
-                    in: bindings,
-                    config: model.config,
-                    sides: model.appWide.modifierSides
+                narrowing: model.sideNarrowing(
+                    for: current,
+                    in: bindings
                 ),
                 preflight: { combo in
                     RecorderPreflight.rejection(

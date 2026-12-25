@@ -141,11 +141,9 @@ struct AppleShortcutsCard: View {
                 in: bindings,
                 system: systemShortcutState
             ),
-            narrowing: SideNarrowing.of(
-                binding,
-                in: bindings,
-                config: model.config,
-                sides: model.appWide.modifierSides
+            narrowing: model.sideNarrowing(
+                for: binding,
+                in: bindings
             ),
             preflight: { combo in
                 RecorderPreflight.rejection(

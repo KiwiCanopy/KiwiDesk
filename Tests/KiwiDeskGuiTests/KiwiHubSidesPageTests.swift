@@ -4,8 +4,8 @@ import Testing
 
 @testable import KiwiDesk
 
-/// The KiwiHub page's edits, and what the other pages say of a side
-/// it turned off (#4166).
+/// The KiwiHub page's edits and its list (#4166);
+/// `KiwiHubOffSideRowTests` owns what the other pages say.
 @Suite("KiwiHub page (#4166)")
 @MainActor
 struct KiwiHubSidesPageTests {
@@ -78,89 +78,6 @@ struct KiwiHubSidesPageTests {
             HomeCardContent.subtitle(for: .kiwiHub, model: model)
                 == "Sides on: 3 of 4"
         )
-    }
-
-    /// The chord macOS answers is no conflict while the side is off,
-    /// and a clash with another row still is.
-    @Test("an off side's chord is macOS's, yet still reserved")
-    func conflicts() {
-        let model = makeModel()
-        // ⌘M minimizes, and no setting switches it off.
-        let opener = KeyBinding(
-            combo: "command+m",
-            lua: KiwiHubSide.view.lua
-        )
-        let other = KeyBinding(
-            combo: "command+m",
-            lua: "KiwiDesk.toggle_floating()"
-        )
-        func reads(_ rows: [KeyBinding]) -> Bool {
-            model.conflictReading(for: opener, in: rows, system: .unread)
-                != nil
-        }
-        func set(_ rows: [KeyBinding]) {
-            model.config.layers = [
-                KeyLayer(name: KeyLayer.defaultName, bindings: rows)
-            ]
-        }
-        set([opener])
-        #expect(model.actionableConflicts().count == 1)
-        #expect(reads([opener]))
-        model.setKiwiHubSide(.view, on: false)
-        #expect(model.actionableConflicts().isEmpty)
-        #expect(!reads([opener]))
-        model.noteRecordedCombo(opener, in: [opener])
-        #expect(model.keybindingWarning == nil)
-        set([opener, other])
-        // Both rows say it, the off side's own among them.
-        #expect(reads([opener, other]))
-        #expect(model.actionableConflicts().count == 2)
-        model.noteRecordedCombo(opener, in: [opener, other])
-        #expect(model.keybindingWarning != nil)
-    }
-
-    @Test("an off side's openers alone are marked, the caption silent")
-    func marking() {
-        let model = makeModel()
-        let rows = [
-            KeybindingCatalog.jumpToWindow, KeybindingCatalog.jumpToLastApp,
-            KeybindingCatalog.showLayoutPicker,
-        ]
-        #expect(
-            model.markingOffSides(rows).allSatisfy { $0.unavailable == nil }
-        )
-        model.setKiwiHubSide(.windows, on: false)
-        #expect(
-            model.markingOffSides(rows).map(\.unavailable)
-                == [.sideOff, .sideOff, nil]
-        )
-        #expect(ShortcutGap.caption(for: [.sideOff]) == nil)
-        #expect(
-            ShortcutGap.caption(for: [.sideOff, .noMoves])
-                == ShortcutGap.noMoves.hint
-        )
-    }
-
-    @Test("a gesture is marked by the action that opens an off side")
-    func gestures() {
-        let model = makeModel()
-        let view = LuaAction(lua: KiwiHubSide.view.lua)
-        let last = LuaAction(lua: KiwiHubSide.lastAppLua)
-        let split = GestureAction.split(GestureSplit(arms: [.left: view]))
-        func hints() -> [String?] {
-            [
-                model.sideOffHint(.run(view)), model.sideOffHint(.run(last)),
-                model.sideOffHint(split, toward: .left),
-                model.sideOffHint(split, toward: .right),
-                model.sideOffHint(split), model.sideOffHint(nil),
-            ]
-        }
-        #expect(hints().allSatisfy { $0 == nil })
-        model.setKiwiHubSide(.view, on: false)
-        let off = ShortcutGap.sideOff.hint
-        #expect(hints() == [off, nil, off, nil, nil, nil])
-        model.setKiwiHubSide(.windows, on: false)
-        #expect(hints() == [off, off, off, nil, nil, nil])
     }
 
     @Test("both links sit where the sentence puts them")
@@ -252,47 +169,5 @@ struct KiwiHubSidesPageTests {
                 "}else{CrossReferenceRow(prose:KiwiHubSideWords.foot,"
             )
         )
-    }
-
-    @Test("a shortcut or gesture of an off side dims and links here")
-    func otherPages() throws {
-        let family = try squashed(
-            "Components/Keybindings/KeybindingGroups.swift",
-            "struct KeybindingFamilyRows: View"
-        )
-        #expect(family.contains("model.markingOffSides(expander."))
-        let lua = try squashed(
-            "Components/Lua/AdvancedLuaGroup+Row.swift",
-            "func row("
-        )
-        #expect(
-            lua.contains(
-                ".keybindingRowStyle(unavailable:opensOff?"
-                    + "ShortcutGap.sideOff.hint:nil)"
-            )
-        )
-        #expect(
-            lua.contains("ifopensOff{KiwiHubSideOffNote(model:model)}")
-        )
-        #expect(family.contains("KiwiHubSideOffNote(model:model)"))
-        for (path, view) in [
-            ("GestureListRow.swift", "struct GestureListRow: View"),
-            (
-                "GestureDirectionRows.swift",
-                "struct GestureDirectionRow: View"
-            ),
-        ] {
-            let row = try squashed("Components/Gestures/" + path, view)
-            #expect(
-                row.contains(".keybindingRowStyle(unavailable:sideOffHint)"),
-                Comment(rawValue: path)
-            )
-            #expect(
-                row.contains(
-                    "ifsideOffHint!=nil{KiwiHubSideOffNote(model:model)"
-                ),
-                Comment(rawValue: path)
-            )
-        }
     }
 }

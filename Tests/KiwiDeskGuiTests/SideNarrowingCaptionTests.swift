@@ -157,12 +157,12 @@ struct SideNarrowingCaptionTests {
             "Lua/AdvancedLuaGroup+Row.swift",
         ] {
             #expect(
-                try read(path).contains("narrowing:SideNarrowing.of("),
+                try read(path).contains("narrowing:model.sideNarrowing("),
                 "\(path)"
             )
         }
         let nav = try read("Keybindings/KeybindingNavRow.swift")
-        #expect(nav.contains("narrowing:SideNarrowing.of("))
+        #expect(nav.contains("narrowing:model.sideNarrowing("))
         #expect(nav.contains("narrowing:drawn.narrowing,"))
         // The one exemption: a sequence's own rows.
         #expect(
