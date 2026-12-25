@@ -320,7 +320,8 @@ struct ShortcutsSection: View {
         SettingsCollapsibleSection(
             SettingsCatalog.shortcuts.luaBindings,
             isExpanded: $advancedExpanded,
-            summary: luaSummary
+            summary: luaSummary,
+            onToggle: { if !$0 { model.closeLuaWell() } }
         ) {
             VStack(alignment: .leading, spacing: 8) {
                 ActionsListLink()
@@ -332,6 +333,8 @@ struct ShortcutsSection: View {
                 )
             }
         }
+        // A fold not clicked. Too late for a value being typed: a
+        // commit posted in `onChange` arrives after it returns.
         .onChange(of: advancedExpanded) { _, open in
             if !open { model.closeLuaWell() }
         }

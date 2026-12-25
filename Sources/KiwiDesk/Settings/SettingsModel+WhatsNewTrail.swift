@@ -11,7 +11,11 @@ extension SettingsModel {
     /// (`WhatsNewTrailWiringTests`). The tour's landing while
     /// Simple shows asks Simple's checklist block instead
     /// (`landFromTour`, #3290).
+    ///
+    /// Commits first: the reveal is applied in an `onChange`, where
+    /// a commit arrives after the page has moved (#4152).
     func land(on anchor: SettingsAnchor) {
+        commitFocusedField()
         nav.pendingReveal = anchor
     }
 

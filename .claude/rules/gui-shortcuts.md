@@ -255,9 +255,12 @@ scrolls away, and Cancel would then put back the wrong text (#4152,
 `LuaWellTests`). A door that moves the page's layer or part goes
 through `pickShortcutsLayer` or `pickShortcutsPart`, and one that
 leaves the page calls `closeLuaWell()` first, so a value still being
-typed lands before the well refuses it. A field in the well writes
-through `writeLuaWell`, which refuses a commit that arrives after
-Cancel. State keyed by a binding's id relies on a reload keeping the
+typed lands before the well refuses it. Close or commit from the
+click itself, never only in an `onChange`: SwiftUI delivers a commit
+posted there after the closure has returned, when the well is gone
+(`LuaWellDoorsTests` ▸ `landingCommitsFirst`, `foldCloses`). A field
+in the well writes through `writeLuaWell`, which refuses a commit
+that arrives after Cancel. State keyed by a binding's id relies on a reload keeping the
 ids of unchanged rows: a new path that replaces `config.layers` with
 a decoded copy calls `keepIDs(of:)` first (`KeepBindingIDsTests`).
 

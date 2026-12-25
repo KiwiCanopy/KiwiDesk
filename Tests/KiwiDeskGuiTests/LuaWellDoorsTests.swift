@@ -76,6 +76,47 @@ struct LuaWellDoorsTests {
         }
     }
 
+    /// The page moves in the view's `onChange`, too late to commit.
+    @Test("a landing lands the group being typed before it is asked")
+    func landingCommitsFirst() throws {
+        let (model, id) = try Self.model()
+        Self.open(model, id)
+        model.nav.pendingReveal = nil
+        var asked: Bool?
+        let token = NotificationCenter.default.addObserver(
+            forName: .settingsCommitField,
+            object: model,
+            queue: nil
+        ) { _ in
+            MainActor.assumeIsolated {
+                model.writeLuaWell(\.group, "Kitchen", of: id)
+                asked = model.nav.pendingReveal != nil
+            }
+        }
+        defer { NotificationCenter.default.removeObserver(token) }
+        model.land(on: SettingsAnchor(destination: .general))
+        #expect(asked == false)
+        #expect(Self.row(model)?.group == "Kitchen")
+        #expect(model.nav.pendingReveal != nil)
+    }
+
+    @Test("a click folding the drawer closes the well before it folds")
+    func foldCloses() throws {
+        let page = try SourceScan.strippedSource(
+            at: SourceScan.repoRoot(from: #filePath)
+                .appendingPathComponent(
+                    "Sources/KiwiDesk/Settings/Sections/"
+                        + "ShortcutsSection.swift"
+                )
+        ).filter { !$0.isWhitespace }
+        #expect(
+            page.contains(
+                "summary:luaSummary,"
+                    + "onToggle:{if!$0{model.closeLuaWell()}})"
+            )
+        )
+    }
+
     @Test("naming the layer, part or page shown keeps the well")
     func sameKeeps() throws {
         let (model, id) = try Self.model()
