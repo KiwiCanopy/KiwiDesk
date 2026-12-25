@@ -212,7 +212,7 @@ extension HomeSurfacingTests {
             // field takes the window's arrival focus, so a panel
             // with rows before a query popped over Home on every
             // open (#1468).
-            "iffocused||panelHovered,searching{resultCard}"
+            "iffocused,searching{resultCard}"
         ],
         "Settings/SettingsSearchField.swift": [
             // Escape on an EMPTY field resigns focus (#1030).
