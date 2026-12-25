@@ -2945,6 +2945,7 @@
   "shortcuts.lua.desc_ax": "Описание для %1$@",
   "shortcuts.lua.desc_placeholder": "Описание",
   "shortcuts.lua.edit_ax": "Изменить Lua для %1$@",
+  "shortcuts.lua.edit_button": "Lua",
   "shortcuts.lua.editor_title": "Привязка Lua",
   "shortcuts.lua.new_binding": "Новая привязка",
   "shortcuts.lua.summary": "Назначь на клавишу любой код на Lua",

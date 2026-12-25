@@ -93,12 +93,15 @@ extension SettingsModel {
             object: self
         )
         // A run-loop block, not a Task or the main queue: both wait
-        // for the job running now to end.
+        // for the job running now to end. It holds the model, so no
+        // other can take its identity while the set names it.
         CFRunLoopPerformBlock(
             CFRunLoopGetMain(),
             CFRunLoopMode.commonModes.rawValue
         ) {
-            MainActor.assumeIsolated { _ = committedThisTurn.remove(id) }
+            MainActor.assumeIsolated {
+                _ = committedThisTurn.remove(ObjectIdentifier(self))
+            }
         }
         CFRunLoopWakeUp(CFRunLoopGetMain())
     }

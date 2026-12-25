@@ -10,10 +10,6 @@ import Testing
 @Suite("Lua well doors (#4152)", .serialized)
 @MainActor
 struct LuaWellDoorsTests {
-    /// Held: a freed model's address, reused in this turn, reads as
-    /// one that has already committed.
-    private static var held: [SettingsModel] = []
-
     private static func model() throws -> (SettingsModel, UUID) {
         let core = makeTestCore()
         core.onLog = { _ in }
@@ -28,7 +24,6 @@ struct LuaWellDoorsTests {
         ]
         try core.guiConfigStore.save(config)
         let model = makeTestModel(core: core)
-        held.append(model)
         model.reload()
         model.pickRoot(.advanced)
         model.navigate(to: .shortcuts)

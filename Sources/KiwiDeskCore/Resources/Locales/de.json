@@ -2945,6 +2945,7 @@
   "shortcuts.lua.desc_ax": "Beschreibung für %1$@",
   "shortcuts.lua.desc_placeholder": "Beschreibung",
   "shortcuts.lua.edit_ax": "Lua für %1$@ bearbeiten",
+  "shortcuts.lua.edit_button": "Lua",
   "shortcuts.lua.editor_title": "Lua-Belegung",
   "shortcuts.lua.new_binding": "Neue Belegung",
   "shortcuts.lua.summary": "Beliebigen Lua-Code einer Taste zuweisen",

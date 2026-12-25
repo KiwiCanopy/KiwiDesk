@@ -2945,6 +2945,7 @@
   "shortcuts.lua.desc_ax": "%1$@的描述",
   "shortcuts.lua.desc_placeholder": "描述",
   "shortcuts.lua.edit_ax": "編輯%1$@的 Lua",
+  "shortcuts.lua.edit_button": "Lua",
   "shortcuts.lua.editor_title": "Lua 綁定",
   "shortcuts.lua.new_binding": "新綁定",
   "shortcuts.lua.summary": "把任意 Lua 綁定到按鍵",

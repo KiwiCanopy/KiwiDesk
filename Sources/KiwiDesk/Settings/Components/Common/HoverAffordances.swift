@@ -63,8 +63,8 @@ extension View {
     /// The hover chip of a glyph-only icon control, its glyph in
     /// `ink2` (#1393; the accent is a control FILL's). At a row's end
     /// it rests at nothing, the row framing it; `resting` keeps the
-    /// rest fill for a glyph standing alone beside text, which
-    /// nothing else marks as a button.
+    /// rest fill for a glyph or a short word standing alone beside
+    /// text, which nothing else marks as a button.
     func iconHoverChip(
         resting: Bool = false,
         cornerRadius: CGFloat = 4,

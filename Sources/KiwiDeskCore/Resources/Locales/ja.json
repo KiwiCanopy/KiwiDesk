@@ -2945,6 +2945,7 @@
   "shortcuts.lua.desc_ax": "%1$@の説明",
   "shortcuts.lua.desc_placeholder": "説明",
   "shortcuts.lua.edit_ax": "%1$@のLuaを編集",
+  "shortcuts.lua.edit_button": "Lua",
   "shortcuts.lua.editor_title": "Luaの割り当て",
   "shortcuts.lua.new_binding": "新しい割り当て",
   "shortcuts.lua.summary": "任意のLuaをキーに割り当てる",

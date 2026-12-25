@@ -114,7 +114,7 @@ extension AdvancedLuaGroup {
         return Button {
             toggleWell(id)
         } label: {
-            Text(verbatim: "Lua")
+            Text(L("shortcuts.lua.edit_button", "Lua"))
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(
                     isOpen ? SettingsTheme.accentInk : SettingsTheme.ink2

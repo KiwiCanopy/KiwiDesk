@@ -154,10 +154,12 @@ struct PaletteShelf: View {
     /// Reveals the Focus-border card where Glow lives.
     private var neonGlowLink: some View {
         Button {
-            model.nav.pendingReveal = SettingsAnchor(
-                destination: .gapsAndBorders,
-                anchor: SettingsCatalog.gapsAndBorders
-                    .focusBorder.id
+            model.land(
+                on: SettingsAnchor(
+                    destination: .gapsAndBorders,
+                    anchor: SettingsCatalog.gapsAndBorders
+                        .focusBorder.id
+                )
             )
         } label: {
             Text(L("palettes.neon_glow_hint", "Pair with Glow"))

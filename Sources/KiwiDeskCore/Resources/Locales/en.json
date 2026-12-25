@@ -2945,6 +2945,7 @@
   "shortcuts.lua.desc_ax": "Description for %1$@",
   "shortcuts.lua.desc_placeholder": "Description",
   "shortcuts.lua.edit_ax": "Edit Lua for %1$@",
+  "shortcuts.lua.edit_button": "Lua",
   "shortcuts.lua.editor_title": "Lua binding",
   "shortcuts.lua.new_binding": "New binding",
   "shortcuts.lua.summary": "Bind any Lua to a key",

@@ -2945,6 +2945,7 @@
   "shortcuts.lua.desc_ax": "%1$@의 설명",
   "shortcuts.lua.desc_placeholder": "설명",
   "shortcuts.lua.edit_ax": "%1$@의 Lua 편집",
+  "shortcuts.lua.edit_button": "Lua",
   "shortcuts.lua.editor_title": "Lua 바인딩",
   "shortcuts.lua.new_binding": "새 바인딩",
   "shortcuts.lua.summary": "임의의 Lua를 키에 할당",

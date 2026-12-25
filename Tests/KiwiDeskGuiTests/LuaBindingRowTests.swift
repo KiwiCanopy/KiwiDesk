@@ -106,7 +106,12 @@ struct LuaBindingRowTests {
     @Test("the Lua button is not the row's default icon")
     func luaButtonIsAWord() throws {
         let row = try Self.source("Lua/AdvancedLuaGroup+Row.swift")
-        #expect(row.contains("toggleWell(id)}label:{Text(verbatim:\"Lua\")"))
+        #expect(
+            row.contains(
+                "toggleWell(id)}label:{"
+                    + "Text(L(\"shortcuts.lua.edit_button\",\"Lua\"))"
+            )
+        )
         #expect(!row.contains("LuaMark"))
         let picker = try Self.source("Lua/ShortcutSymbolPicker.swift")
         #expect(picker.contains("placeholder:LuaMark.symbol,"))

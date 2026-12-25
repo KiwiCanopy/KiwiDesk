@@ -317,9 +317,10 @@ re-checks the screen before it opens (`WhatsNewBrowseTests`).
 **A spotlight row's "Show me" hides What's new WITHOUT answering
 it, and every way out of the trail ends it (#2038).** Settings
 lands on the row's control through `SettingsModel.land(on:)` —
-the one writer of `pendingReveal` in the window controller and
-the model, so a bar menu's row, the tour and an adoption land
-the same way; the tour's landing while Simple shows is the one
+the one door that asks for a `pendingReveal` in Settings, so a
+search result, a page's own link, a bar menu's row, the tour and an
+adoption land the same way (`WhatsNewTrailWiringTests` ▸
+`oneRevealWriter`); the tour's landing while Simple shows is the one
 other door, written by `landFromTour` alone and spent by
 `SimpleScreen` alone (#3290, `SimpleMacChecklistTests`) — and
 carries a

@@ -15664,12 +15664,17 @@ can't enumerate them at runtime, so every symbol picker ships
 its own list. Ours is curated *with search tags* ("mail" finds
 `envelope`), which searches better than a raw dump of ~6,000
 names ever could. The full catalog stays reachable: any valid
-SF Symbol name typed into the search appears as a result, which the
-popover says where a search finds nothing (#4152), and,
+SF Symbol name typed into the search appears as a result, and,
 where the caller takes text, any single character (incl. emoji)
 works via "Use as text". One `IconPicker` serves layer icons,
 space icons and a Lua binding's symbol, the last narrowed to
 symbols (below). (#68 §6.4)
+
+:::unreleased
+A search that finds nothing says that any SF Symbol name works. The
+field's prompt said it before, and was cut off in several languages.
+(#4152)
+:::
 
 **Browsing is tabbed (Symbols first, every caller); search is
 global; every open starts in one resting shape.** The picker's

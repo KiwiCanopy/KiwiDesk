@@ -109,16 +109,13 @@ struct WhatsNewTrailWiringTests {
         )
     }
 
-    /// Every outside landing takes `land(on:)`: across the window
-    /// controller and the model, `pendingReveal =` is written
-    /// once, inside that door.
+    /// Every landing takes `land(on:)`, which commits a field first
+    /// (#4152): across Settings, `pendingReveal` is asked for once,
+    /// inside that door. Clearing it to nil is no landing.
     @Test("land(on:) is the one writer of pendingReveal")
     func oneRevealWriter() throws {
         let settings = Self.gui.appendingPathComponent("Settings")
-        let files = try SourceScan.censusSources(under: settings).filter {
-            $0.lastPathComponent == "SettingsWindowController.swift"
-                || $0.lastPathComponent.hasPrefix("SettingsModel")
-        }
+        let files = try SourceScan.censusSources(under: settings)
         #expect(files.count > 10)
         var writers: [String] = []
         for file in files {
@@ -127,13 +124,14 @@ struct WhatsNewTrailWiringTests {
                     try String(contentsOf: file, encoding: .utf8)
                 )
             )
-            // Writes only: a `==` read is not a writer.
+            // Neither a `==` read nor a clear is a landing.
             func occurrences(_ needle: String) -> Int {
                 source.components(separatedBy: needle).count - 1
             }
             let count =
                 occurrences("pendingReveal=")
                 - occurrences("pendingReveal==")
+                - occurrences("pendingReveal=nil")
             writers += Array(repeating: file.lastPathComponent, count: count)
         }
         #expect(writers == ["SettingsModel+WhatsNewTrail.swift"])

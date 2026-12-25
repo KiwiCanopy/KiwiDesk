@@ -102,10 +102,11 @@ struct IconHoverChipTests {
         #expect(trash.occurrences(of: ".iconButtonAffordance(") == 1)
     }
 
-    /// A glyph standing alone beside text keeps the rest fill; the
-    /// register is the owner-ruled sites (2026-09-25), so a new
-    /// one is a ruling rather than a default.
-    @Test("only the standalone glyphs rest on a fill")
+    /// A mark standing alone beside text keeps the rest fill; the
+    /// register is the ruled sites (owner, 2026-09-25; the Lua
+    /// button, `ui-designer`, #4152), so a new one is a ruling
+    /// rather than a default.
+    @Test("only the standalone marks rest on a fill")
     func restingRegister() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
@@ -119,6 +120,7 @@ struct IconHoverChipTests {
         }
         #expect(
             hits == [
+                "AdvancedLuaGroup+Row.swift": 1,
                 "ProfilesSection+Rename.swift": 1,
                 "ProfilesSection+ScreenSetups.swift": 1,
             ]

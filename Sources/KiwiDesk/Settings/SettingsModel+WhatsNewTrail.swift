@@ -6,8 +6,8 @@ import KiwiDeskCore
 extension SettingsModel {
     /// The one door a landing goes through — the search's result,
     /// a bar menu's row (#1518), a spotlight row (#2038), the
-    /// tour (#326), an adoption's dropped chords — and the one writer
-    /// of `pendingReveal` here (`WhatsNewTrailWiringTests`). The
+    /// tour (#326), an adoption's dropped chords — and the one that
+    /// asks for a `pendingReveal` (`WhatsNewTrailWiringTests`). The
     /// tour's landing while Simple shows asks Simple's checklist
     /// block instead (`landFromTour`, #3290).
     ///

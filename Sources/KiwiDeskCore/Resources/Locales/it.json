@@ -2945,6 +2945,7 @@
   "shortcuts.lua.desc_ax": "Descrizione per %1$@",
   "shortcuts.lua.desc_placeholder": "Descrizione",
   "shortcuts.lua.edit_ax": "Modifica il Lua per %1$@",
+  "shortcuts.lua.edit_button": "Lua",
   "shortcuts.lua.editor_title": "Associazione Lua",
   "shortcuts.lua.new_binding": "Nuova associazione",
   "shortcuts.lua.summary": "Associa qualsiasi codice Lua a un tasto",
