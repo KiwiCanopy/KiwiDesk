@@ -65,7 +65,11 @@ extension ApplicationsGroup {
             // Under the name, across the row: beside it, the longest
             // action fits no language's narrow window (#4152).
             actionMenu(binding)
-                .padding(.leading, SettingsMetrics.appRuleIdentityInset)
+                .padding(
+                    .leading,
+                    SettingsMetrics.appRuleIdentityInset
+                        - SettingsMetrics.menuTextInset
+                )
         }
         .id(binding.wrappedValue.id.uuidString)
     }

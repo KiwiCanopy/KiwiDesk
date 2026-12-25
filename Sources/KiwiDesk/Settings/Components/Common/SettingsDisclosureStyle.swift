@@ -85,8 +85,10 @@ extension SettingsDisclosureStyle where Accessory == EmptyView {
 /// The one pace a drawer or a row's well opens at, and the page's
 /// scroll under it, or the clicked row drifts.
 enum SettingsDisclosureMotion {
+    static let duration = 0.18
+
     static func open(_ reduceMotion: Bool) -> Animation? {
-        reduceMotion ? nil : .easeOut(duration: 0.18)
+        reduceMotion ? nil : .easeOut(duration: duration)
     }
 }
 

@@ -98,19 +98,51 @@ struct LuaWellDoorsTests {
 
     @Test("a click folding the drawer closes the well before it folds")
     func foldCloses() throws {
-        let page = try SourceScan.strippedSource(
-            at: SourceScan.repoRoot(from: #filePath)
-                .appendingPathComponent(
-                    "Sources/KiwiDesk/Settings/Sections/"
-                        + "ShortcutsSection.swift"
-                )
-        ).filter { !$0.isWhitespace }
+        let page = try Self.squashed("Sections/ShortcutsSection")
         #expect(
             page.contains(
                 "summary:luaSummary,"
                     + "onToggle:{if!$0{model.closeLuaWell()}})"
             )
         )
+    }
+
+    /// Focus left to the page rings the whole of it (#4152).
+    @Test("a clicked Done or Cancel leaves the page no focus")
+    func clickLeavesNoFocus() throws {
+        let group = try Self.squashed("Components/Lua/AdvancedLuaGroup")
+        #expect(
+            group.contains(
+                "ifSettingsInputSource.movesFocus{focusedCode=id}"
+                    + "else{NSApp?.keyWindow?.makeFirstResponder(nil)}"
+            )
+        )
+        let well = try Self.squashed("Components/Lua/LuaWell")
+        #expect(well.contains("model.closeLuaWell()onClose(.done)"))
+        #expect(well.contains("model.cancelLuaWell()onClose(.cancel)"))
+    }
+
+    /// A page shorter than the window scrolls only once the well has
+    /// grown it, so the scroll is asked for twice (#4152).
+    @Test("an opening well is scrolled to again once it stands")
+    func scrollsTwice() throws {
+        let page = try Self.squashed("Sections/ShortcutsSection+Draft")
+        #expect(
+            page.contains(
+                "go()targetScroll?.cancel()targetScroll=Task{@MainActorin"
+                    + "try?awaitTask.sleep("
+            )
+        )
+        #expect(page.contains("model.nav.luaWell!=nilelse{return}go()}"))
+    }
+
+    private static func squashed(_ file: String) throws -> String {
+        try SourceScan.strippedSource(
+            at: SourceScan.repoRoot(from: #filePath)
+                .appendingPathComponent(
+                    "Sources/KiwiDesk/Settings/\(file).swift"
+                )
+        ).filter { !$0.isWhitespace }
     }
 
     @Test("naming the layer, part or page shown keeps the well")

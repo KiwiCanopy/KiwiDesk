@@ -1,3 +1,4 @@
+import AppKit
 import KiwiDeskCore
 import SwiftUI
 
@@ -82,8 +83,15 @@ struct AdvancedLuaGroup: View {
 
     /// After Done or Cancel: the caret goes back to the row where the
     /// platform would have moved it (#991), and Done speaks a dead row.
+    /// After a click nothing keeps focus: the clicked button goes with
+    /// the field that had the caret, and the page would take it, whose
+    /// own refusal sees no change (`ClickBornFocus`).
     func closed(_ id: UUID, _ how: LuaWell.Close) {
-        if SettingsInputSource.movesFocus { focusedCode = id }
+        if SettingsInputSource.movesFocus {
+            focusedCode = id
+        } else {
+            NSApp?.keyWindow?.makeFirstResponder(nil)
+        }
         guard how == .done, let row = bindings.first(where: { $0.id == id }),
             let problem = model.core.shortcutLuaProblem(row.lua)
         else { return }

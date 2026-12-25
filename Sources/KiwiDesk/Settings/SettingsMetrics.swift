@@ -133,6 +133,10 @@ enum SettingsMetrics {
         appRuleIconColumn + 6
     static let appRuleIdentityColumn: CGFloat =
         appRuleIdentityInset + appRuleNameColumn
+
+    /// What a borderless menu draws before its text: the style's own
+    /// 3 pt (measured, macOS 27.3) and `menuTriggerHover`'s 2.
+    static let menuTextInset: CGFloat = 5
 }
 
 private struct SettingsLabelColumnKey: EnvironmentKey {
