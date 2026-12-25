@@ -1,11 +1,7 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// The Maximize table's columns (#3255, #4152 ▸ lane 7): From is as
-/// wide as its widest pop-up in any row and ends at the card's edge,
-/// and the two shares split the rest. The headings and every block
-/// frame their cells through `maximizeColumn`, so they line up. A
-/// menu pop-up draws at its widest item whatever frame it gets.
+/// The widest From pop-up drawn in any block.
 struct MaximizeFromWidth: PreferenceKey {
     static let defaultValue: CGFloat = 0
 
@@ -14,7 +10,11 @@ struct MaximizeFromWidth: PreferenceKey {
     }
 }
 
-/// The widths and gaps both the headings and the blocks draw with.
+/// The Maximize table (#3255, #4152 ▸ lane 7): From is as wide as its
+/// widest pop-up in any block and ends at the card's edge, and the two
+/// shares split the rest. The headings and every block frame their
+/// cells through `maximizeColumn`, so they line up. A menu pop-up
+/// draws at its widest item whatever frame it gets.
 enum MaximizeTable {
     /// Between two columns.
     static let spacing: CGFloat = 12

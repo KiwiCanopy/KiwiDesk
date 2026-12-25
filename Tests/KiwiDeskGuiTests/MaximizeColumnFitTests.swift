@@ -43,6 +43,24 @@ struct MaximizeColumnFitTests {
         }
     }
 
+    /// A heading wraps between words, so its widest one has to fit; a
+    /// script without spaces wraps anywhere.
+    private static func widestWord(
+        ofHeading key: SettingKey,
+        _ code: String
+    ) -> CGFloat {
+        let text =
+            key == anchor
+            ? L("layout_defaults.maximize.from", "From")
+            : MaximizeCard.control(key)?.text ?? ""
+        let perCharacter = code == "ja" || code.hasPrefix("zh")
+        let words =
+            perCharacter
+            ? text.map(String.init)
+            : text.split(separator: " ").map(String.init)
+        return words.map { width(Text($0).font(.callout)) }.max() ?? 0
+    }
+
     @Test("every catalog's cells fit the card and its drawer")
     func cellsFit() {
         defer { LocalizationManager.shared.select("en") }
@@ -50,6 +68,7 @@ struct MaximizeColumnFitTests {
         #expect(codes.count >= 11, "the catalogs did not list")
         let card =
             SettingsShellWidth.goalColumn
+            - LegacyScrollerGutter.width
             - SettingsMetrics.paneInset * 2
             - SettingsMetrics.sectionPlateInset * 2
         let wide = MaximizeRegion(
@@ -70,6 +89,13 @@ struct MaximizeColumnFitTests {
             )
             let from = Self.width(row.cell(Self.anchor))
             #expect(from > 40, "\(code) From measured nothing")
+            let column = (card - from - 2 * MaximizeTable.spacing) / 2
+            for key in LayoutDefaultsRowOrder.maximizeColumns {
+                let room = key == Self.anchor ? from : column
+                let word = Self.widestWord(ofHeading: key, code)
+                #expect(word > 10, "\(code) a heading measured nothing")
+                #expect(word <= room, "\(code) \(key.id) breaks a word")
+            }
             for (place, interior, region) in places {
                 let room = (interior - from - 2 * MaximizeTable.spacing) / 2
                 for share in Self.shares(on: region) {

@@ -21,7 +21,9 @@ family's shared rules and its index.
 **Build a strip on Bars & Pocket or in Layout Defaults as a
 `ChoiceStripRow`**, which stacks from three choices on, and pass
 `stacks` for a pair any catalog cannot fit on the label column
-(`ChoiceStripFitTests`, `LayoutStripFitTests`).
+(`ChoiceStripFitTests`, `LayoutStripFitTests`). The *Custom…*
+popover's unit strip has no label row and stays a
+`SegmentedPicker`.
 
 **A row that says what its value follows passes a `FollowStatus` and
 never draws a caption or a ↺ of its own**: it keeps the line's height

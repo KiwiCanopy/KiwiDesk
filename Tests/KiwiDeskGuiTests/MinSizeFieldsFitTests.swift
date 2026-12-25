@@ -37,7 +37,7 @@ struct MinSizeFieldsFitTests {
         #expect(offered.width >= natural - 0.5)
     }
 
-    @Test("every row fits the narrowest card in every catalog")
+    @Test("every per-layout row fits its card in every catalog")
     func rowsFit() {
         defer { LocalizationManager.shared.select("en") }
         let codes = LocaleCatalog.availableLocales() + ["en"]
@@ -45,6 +45,7 @@ struct MinSizeFieldsFitTests {
         // The Per layout drawer's, narrower than the master's.
         let interior =
             SettingsShellWidth.goalColumn
+            - LegacyScrollerGutter.width
             - SettingsMetrics.paneInset * 2
             - SettingsMetrics.sectionPlateInset * 2
             - SettingsMetrics.dependentWellInset * 2
@@ -52,9 +53,9 @@ struct MinSizeFieldsFitTests {
             LocalizationManager.shared.select(code)
             let fields = Self.natural(Self.fields())
             for layout in MinSizeText.layouts {
-                // The row's own icon, gaps and leading rule.
                 let label =
-                    Self.natural(Text(layout.mode.displayName)) + 24 + 6 + 12
+                    Self.natural(MinWindowSizeRows.layoutLabel(layout.mode))
+                    + MinWindowSizeRows.layoutInset
                 #expect(label > 50, "\(code) \(layout) measured nothing")
                 #expect(
                     label + fields + 8 <= interior,

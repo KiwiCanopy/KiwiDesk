@@ -22,7 +22,8 @@ struct OverrideMinSizeRow: View {
                 inheritsName: followedName
             ) {
                 SettingsRowShape(controlTrails: true) {
-                    Text(Self.label).lineLimit(1)
+                    Text(Self.label)
+                        .fixedSize(horizontal: false, vertical: true)
                 } control: {
                     MinSizeFields(
                         name: Self.axisName,

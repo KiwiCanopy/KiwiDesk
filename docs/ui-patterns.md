@@ -247,10 +247,10 @@ argument is in
 [design decisions](design-decisions.md#a-repeating-slot-is-offered-as-a-count-a-split-as-a-share).
 
 The Maximize card is a ruled exception (owner, 2026-11-08, #3062):
-its shares sit in a table, one row per screen shape, and each cell
-is a pop-up of ¼ ⅓ ½ ⅔ ¾ rather than a slider. A value stored
-outside the five shows as an extra checked item above a separator,
-kept until a fraction replaces it. Each share pop-up ends in a
+each screen shape has its own cells under shared column headings,
+and each cell is a pop-up of ¼ ⅓ ½ ⅔ ¾ rather than a slider. A
+value stored outside the five shows as an extra checked item above a
+separator, kept until a fraction replaces it. Each share pop-up ends in a
 separator and *Custom…*, which opens a popover anchored to the
 pop-up: one percent field with arrows, 10–100 in steps of 5, that
 Return or a click outside commits and Escape cancels, with no
@@ -268,15 +268,16 @@ stored length shows as stored, never as a screen clamps it.
 *Custom…* gains a `% | pt` switch: % snaps as above, pt takes
 whole points from 200 in steps of 10 and never snaps, and a flip
 converts on the row's screen or clears the field with none
-connected. Under the row, a line names each connected screen a
-stored length is too long for, which a press fills on that axis.
+connected. Under the shape's pop-ups, a line names each connected
+screen a stored length is too long for, which a press fills on that
+axis.
 
 :::unreleased
-Each shape is two lines at every width (#4152): its name with its
-connected screens after it, over its three pop-ups, and any note
-under them. The column headings stand once, above the first shape.
-*From* is as wide as its widest pop-up and the two shares split the
-rest.
+Each shape stacks the same way at every width (#4152): its name
+with its connected screens after it, over its three pop-ups, and
+any note under them. The column headings stand once, above the
+first shape. *From* is as wide as its widest pop-up and the two
+shares split the rest.
 :::
 
 **Layout Defaults picks one layout at a time, and picks it by
@@ -539,10 +540,12 @@ equal-width: each is as wide as its own word. Three or more choices
 sit under the label; two stay on the label column unless some
 catalog cannot fit them there (Order), which then stacks in every
 language. Every strip on Bars & Pocket and in Layout Defaults is
-one, and so is Animation speed (#4152). In *Each bar and Pocket*, with a screen or area picked,
-its label line ends in what the value follows (`FollowStatus`): a
-caption and, where the row holds a value of its own, the ↺ that drops
-it. A layout's App Bar Show takes no ↺, Inherit being that button.
+one, the *Custom…* popover's `% | pt` switch aside, and so is
+Animation speed (#4152). In *Each bar and Pocket*, with a screen
+or area picked, its label line ends in what the value follows
+(`FollowStatus`): a caption and, where the row holds a value of its
+own, the ↺ that drops it. A layout's App Bar Show takes no ↺,
+Inherit being that button.
 :::
 
 One switch takes a neutral pill: `SegmentedPicker(neutral: true)`

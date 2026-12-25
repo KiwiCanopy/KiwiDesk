@@ -15,23 +15,23 @@ import Testing
 @MainActor
 struct LayoutStripFitTests {
     private struct Strip {
-        let name: String
+        let key: LayoutKey
         let width: CGFloat
         let stacked: Bool
         /// Drawn in its parent's well.
-        var inWell = false
+        var inWell: Bool {
+            SettingKey.layout(key).placement.wellParent != nil
+        }
     }
 
     private static func strip<Value: Hashable>(
-        _ name: String,
-        _ row: ChoiceStripRow<Value>,
-        inWell: Bool = false
+        _ key: LayoutKey,
+        _ row: ChoiceStripRow<Value>
     ) -> Strip {
         Strip(
-            name: name,
+            key: key,
             width: NSHostingView(rootView: row.strip).fittingSize.width,
-            stacked: row.isStacked,
-            inWell: inWell
+            stacked: row.isStacked
         )
     }
 
@@ -39,22 +39,18 @@ struct LayoutStripFitTests {
         let model = makeTestModel()
         let card = LayoutCard(model: model, mode: .bsp)
         var out = [
-            strip("splitStrategy", card.bspStrategyRow),
+            strip(.bspStrategy, card.bspStrategyRow),
+            strip(.stackMasterOrientation, card.masterOrientationRow),
+            strip(.stackStackPosition, card.stackPositionRow),
+            strip(.monocleOrientation, card.monocleOrientationRow),
+            strip(.monocleHideStyle, card.monocleHideStyleRow),
+            strip(.scrollingOrientation, card.scrollOrientationRow),
+            strip(.gridType, card.gridTypeRow),
+            strip(.gridSplitDirection, card.gridArrangeRow),
+            strip(.trackAxis, card.trackArrangeRow),
+            strip(.trackNewWindow, card.trackNewWindowRow),
             strip(
-                "masterOrientation",
-                card.masterOrientationRow,
-                inWell: true
-            ),
-            strip("stackPosition", card.stackPositionRow),
-            strip("focusOrientation", card.monocleOrientationRow),
-            strip("hiddenWindows", card.monocleHideStyleRow),
-            strip("scrollOrientation", card.scrollOrientationRow),
-            strip("gridType", card.gridTypeRow),
-            strip("gridArrange", card.gridArrangeRow),
-            strip("trackArrange", card.trackArrangeRow),
-            strip("trackNewWindow", card.trackNewWindowRow),
-            strip(
-                "sizeUnit",
+                .scrollingSlotSizeUnit,
                 SlotSizeRows(
                     model: model,
                     size: .constant(.auto),
@@ -67,7 +63,7 @@ struct LayoutStripFitTests {
         // Its words follow the scroll orientation.
         for orientation in ScrollingParams.Orientation.allCases {
             model.config.settings.scrolling.orientation = orientation
-            out.append(strip("focusAnchor", card.scrollAnchorRow))
+            out.append(strip(.scrollingAnchor, card.scrollAnchorRow))
         }
         return out
     }
@@ -79,6 +75,7 @@ struct LayoutStripFitTests {
         #expect(codes.count >= 11)
         let interior =
             SettingsShellWidth.goalColumn
+            - LegacyScrollerGutter.width
             - SettingsMetrics.paneInset * 2
             - SettingsMetrics.sectionPlateInset * 2
         for code in codes {
@@ -90,10 +87,10 @@ struct LayoutStripFitTests {
                 let room =
                     interior - inset
                     - (strip.stacked ? 0 : SettingsMetrics.labelColumn + 8)
-                #expect(strip.width > 60, "\(strip.name) measured nothing")
+                #expect(strip.width > 60, "\(strip.key) measured nothing")
                 #expect(
                     strip.width <= room,
-                    "\(code) \(strip.name): \(strip.width) in \(room)"
+                    "\(code) \(strip.key): \(strip.width) in \(room)"
                 )
             }
         }
@@ -104,8 +101,10 @@ struct LayoutStripFitTests {
     @Test("only the three short pairs share their label's line")
     func stacking() {
         LocalizationManager.shared.select("en")
-        let beside = Self.strips().filter { !$0.stacked }.map(\.name)
-        #expect(Set(beside) == ["sizeUnit", "gridType", "trackArrange"])
+        let beside = Self.strips().filter { !$0.stacked }.map(\.key)
+        #expect(
+            Set(beside) == [.scrollingSlotSizeUnit, .gridType, .trackAxis]
+        )
     }
 
     /// A strip built past the row gets an equal share of the column,
@@ -127,7 +126,7 @@ struct LayoutStripFitTests {
             )
             rows += source.occurrences(of: "ChoiceStripRow(")
         }
-        #expect(rows == Set(Self.strips().map(\.name)).count - 1)
+        #expect(rows == Set(Self.strips().map(\.key)).count - 1)
         let slot = try SourceScan.strippedSource(
             at: settings.appendingPathComponent(
                 "Components/Common/SlotSizeRows.swift"
