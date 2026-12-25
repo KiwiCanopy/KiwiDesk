@@ -1185,7 +1185,7 @@
   "kiwihub.name": "KiwiHub",
   "kiwihub.side_off": "Désactivé dans %1$@.",
   "kiwihub.sides": "Sections",
-  "kiwihub.sides.caption": "⇥ parcourt les sections dans cet ordre. Une section désactivée disparaît de KiwiHub et son raccourci revient à macOS et aux autres apps.",
+  "kiwihub.sides.caption": "⇥ parcourt les sections dans cet ordre. Une section désactivée disparaît de KiwiHub et son raccourci est rendu à macOS et aux autres apps.",
   "kiwihub.sides.last_app_off": "« %1$@ » est aussi désactivé.",
   "kiwihub.sides.minimum": "KiwiHub a besoin d'au moins une section.",
   "kiwihub.sides.shortcuts": "Modifiez ces raccourcis dans %1$@.",

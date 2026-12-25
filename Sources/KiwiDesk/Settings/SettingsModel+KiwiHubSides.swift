@@ -10,7 +10,7 @@ extension SettingsModel {
     }
 
     func isKiwiHubSideOn(_ side: KiwiHubSide) -> Bool {
-        appWide.kiwiHubSides.shown.contains(side)
+        core.kiwiHubSides.contains(side)
     }
 
     /// Turns `side` on or off; the last one stays on.
@@ -40,6 +40,35 @@ extension SettingsModel {
     private func writeKiwiHubSides(_ sides: KiwiHubSides) {
         guard kiwiHubSidesReason == nil else { return }
         setAppWide { $0.kiwiHubSides = sides }
+    }
+
+    /// `rows` with each opener of an off side marked, its shortcut
+    /// kept.
+    func markingOffSides(_ rows: [NavCommand]) -> [NavCommand] {
+        rows.map { row in
+            guard core.opensOffKiwiHubSide(row.lua) else { return row }
+            var off = row
+            off.unavailable = .sideOff
+            return off
+        }
+    }
+
+    /// The hint of a gesture that opens an off side: its one action,
+    /// or the one `direction` runs.
+    func sideOffHint(
+        _ action: GestureAction?,
+        toward direction: GestureDirection? = nil
+    ) -> String? {
+        let run: LuaAction?
+        switch action {
+        case .run(let whole)? where direction == nil: run = whole
+        case .split(let split)?: run = direction.flatMap { split.arms[$0] }
+        default: run = nil
+        }
+        guard let run, core.opensOffKiwiHubSide(run.lua) else {
+            return nil
+        }
+        return ShortcutGap.sideOff.hint
     }
 
     /// Whether macOS holds this conflict's chord unopposed: an off

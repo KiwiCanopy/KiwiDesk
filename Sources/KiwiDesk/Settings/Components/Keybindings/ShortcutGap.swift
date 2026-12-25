@@ -38,6 +38,16 @@ enum ShortcutGap: CaseIterable {
         }
     }
 
+    /// Whether a linked note under the rows says it instead of the
+    /// caption over them (`KiwiHubSideOffNote`).
+    var drawsLinkedNote: Bool {
+        switch self {
+        case .sideOff: return true
+        case .away, .noMoves, .oneArea, .sameScreens, .noProfile:
+            return false
+        }
+    }
+
     /// VoiceOver's hint on the row.
     var hint: String {
         switch self {
@@ -81,10 +91,12 @@ enum ShortcutGap: CaseIterable {
         }
     }
 
-    /// One line per reason among `gaps`, in Settings and the
-    /// Shortcuts sheet alike; nil with none.
+    /// One line per reason among `gaps` that draws no note of its
+    /// own, in Settings and the Shortcuts sheet alike; nil with none.
     static func caption(for gaps: [ShortcutGap]) -> String? {
-        let lines = allCases.filter(gaps.contains).map(\.caption)
+        let lines = allCases.filter {
+            gaps.contains($0) && !$0.drawsLinkedNote
+        }.map(\.caption)
         return lines.isEmpty ? nil : lines.joined(separator: "\n")
     }
 }

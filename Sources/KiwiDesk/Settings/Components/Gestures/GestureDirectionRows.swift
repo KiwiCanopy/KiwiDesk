@@ -126,12 +126,7 @@ struct GestureDirectionRow: View {
 
     /// Spoken while the arm opens a KiwiHub side that is off (#4166).
     private var sideOffHint: String? {
-        guard let action,
-            case .split(let split) = action,
-            let arm = split.arms[direction],
-            model.core.opensOffKiwiHubSide(arm.lua)
-        else { return nil }
-        return ShortcutGap.sideOff.hint
+        model.sideOffHint(action, toward: direction)
     }
 
     private var line: some View {

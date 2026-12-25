@@ -1185,7 +1185,7 @@
   "kiwihub.name": "KiwiHub",
   "kiwihub.side_off": "%1$@에서 꺼져 있습니다.",
   "kiwihub.sides": "섹션",
-  "kiwihub.sides.caption": "⇥은 이 순서대로 섹션을 이동합니다. 끈 섹션은 KiwiHub에서 사라지고, 그 단축키는 다시 macOS와 다른 앱에서 쓸 수 있습니다.",
+  "kiwihub.sides.caption": "⇥을 누르면 이 순서대로 섹션이 전환됩니다. 끈 섹션은 KiwiHub에서 사라지고, 그 단축키는 다시 macOS와 다른 앱에서 쓸 수 있습니다.",
   "kiwihub.sides.last_app_off": "‘%1$@’도 꺼져 있습니다.",
   "kiwihub.sides.minimum": "KiwiHub에는 섹션이 하나 이상 필요합니다.",
   "kiwihub.sides.shortcuts": "이 단축키는 %1$@에서 변경할 수 있습니다.",

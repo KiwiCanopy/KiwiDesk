@@ -106,7 +106,54 @@ struct KiwiHubSidesPageTests {
         model.noteRecordedCombo(opener, in: [opener])
         #expect(model.keybindingWarning == nil)
         set([opener, other])
-        #expect(!model.actionableConflicts().isEmpty)
+        // Both rows say it, the off side's own among them.
+        #expect(model.actionableConflicts().count == 2)
+        model.noteRecordedCombo(opener, in: [opener, other])
+        #expect(model.keybindingWarning != nil)
+    }
+
+    @Test("an off side's openers alone are marked, the caption silent")
+    func marking() {
+        let model = makeModel()
+        let rows = [
+            KeybindingCatalog.jumpToWindow, KeybindingCatalog.jumpToLastApp,
+            KeybindingCatalog.showLayoutPicker,
+        ]
+        #expect(
+            model.markingOffSides(rows).allSatisfy { $0.unavailable == nil }
+        )
+        model.setKiwiHubSide(.windows, on: false)
+        #expect(
+            model.markingOffSides(rows).map(\.unavailable)
+                == [.sideOff, .sideOff, nil]
+        )
+        #expect(ShortcutGap.caption(for: [.sideOff]) == nil)
+        #expect(
+            ShortcutGap.caption(for: [.sideOff, .noMoves])
+                == ShortcutGap.noMoves.hint
+        )
+    }
+
+    @Test("a gesture is marked by the action that opens an off side")
+    func gestures() {
+        let model = makeModel()
+        let view = LuaAction(lua: KiwiHubSide.view.lua)
+        let last = LuaAction(lua: KiwiHubSide.lastAppLua)
+        let split = GestureAction.split(GestureSplit(arms: [.left: view]))
+        func hints() -> [String?] {
+            [
+                model.sideOffHint(.run(view)), model.sideOffHint(.run(last)),
+                model.sideOffHint(split, toward: .left),
+                model.sideOffHint(split, toward: .right),
+                model.sideOffHint(split), model.sideOffHint(nil),
+            ]
+        }
+        #expect(hints().allSatisfy { $0 == nil })
+        model.setKiwiHubSide(.view, on: false)
+        let off = ShortcutGap.sideOff.hint
+        #expect(hints() == [off, nil, off, nil, nil, nil])
+        model.setKiwiHubSide(.windows, on: false)
+        #expect(hints() == [off, off, off, nil, nil, nil])
     }
 
     @Test("both links sit where the sentence puts them")
@@ -156,7 +203,12 @@ struct KiwiHubSidesPageTests {
             "ifheld(side){note(KiwiHubSideWords.minimum)}",
             "ifside==.windows,!model.isKiwiHubSideOn(side){"
                 + "note(KiwiHubSideWords.lastAppOff)}",
-            "set:{model.setKiwiHubSide(side,on:$0)}",
+            "set:{tick(side,on:$0)}",
+            "guardisEnabledelse{return}tick(side,on:!on)",
+            "model.setKiwiHubSide(",
+            // A drag cut off by another app still lands (#299).
+            ".onChange(of:activeState){_,nowinifnow!=.key,"
+                + "dragged!=nil{endDrag()}}",
             // The box alone greys, never the name beside it.
             "{EmptyView()}.toggleStyle(.checkbox).labelsHidden()"
                 + ".accessibilityLabel(label(side)).modifier(GreyOut("
@@ -201,7 +253,7 @@ struct KiwiHubSidesPageTests {
             "Components/Keybindings/KeybindingGroups.swift",
             "struct KeybindingFamilyRows: View"
         )
-        #expect(family.contains("off.unavailable=.sideOff"))
+        #expect(family.contains("model.markingOffSides(expander."))
         let nav = try squashed(
             "Components/Keybindings/KeybindingNavRow.swift",
             "struct NavRow: View, Equatable"

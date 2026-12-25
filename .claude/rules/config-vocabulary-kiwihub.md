@@ -1,5 +1,8 @@
 ---
 paths:
+  - "Sources/KiwiDesk/Settings/Components/KiwiHub/**"
+  - "Sources/KiwiDesk/Settings/Sections/KiwiHubSection*.swift"
+  - "Sources/KiwiDesk/Settings/SettingsCatalog+KiwiHub*.swift"
   - "Sources/KiwiDeskCore/Config/KiwiHubKeys*.swift"
   - "Sources/KiwiDeskCore/Config/KiwiHubSides*.swift"
   - "Sources/KiwiDeskCore/Config/KeyLayer*.swift"
@@ -68,7 +71,8 @@ names for it.
   name it appears verbatim in every catalog —
   `scripts/localization_guards.py`'s `PRODUCT_NAMES` is the
   register — and a string naming the panel takes the
-  `kiwihub.name` key rather than a second key spelling it.
+  `kiwihub.name` key rather than a second key spelling it, save the
+  Settings page, titled `destination.kiwihub` as every page is (#4166).
   Retired as its name in a label, a catalog value or a user doc:
   *key panel*, which `docs/design-decisions.md` may still argue in.
 - **shortcuts panel** — the key panel's Shortcuts side, the

@@ -16,6 +16,7 @@ struct KiwiHubSideList: View {
     @Environment(\.kiwiDeskReduceMotion) private var reduceMotion
     /// False while `init.lua` owns the config.
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.controlActiveState) private var activeState
 
     private static let listSpace = "kiwiHubSideList"
     private static let handleWidth: CGFloat = 20
@@ -27,6 +28,11 @@ struct KiwiHubSideList: View {
         }
         .coordinateSpace(name: Self.listSpace)
         .onPreferenceChange(ItemFrames.self) { rowFrames = $0 }
+        .onChange(of: activeState) { _, now in
+            // Deactivating mid-drag skips onEnded, so commit here
+            // (#299).
+            if now != .key, dragged != nil { endDrag() }
+        }
         .onChange(of: focused) { _, now in
             // A click focuses a greyed row; it does not ring it.
             guard now != nil else { return }
@@ -101,7 +107,7 @@ struct KiwiHubSideList: View {
             Toggle(
                 isOn: Binding(
                     get: { model.isKiwiHubSideOn(side) },
-                    set: { model.setKiwiHubSide(side, on: $0) }
+                    set: { tick(side, on: $0) }
                 )
             ) { EmptyView() }
             .toggleStyle(.checkbox)
@@ -131,9 +137,14 @@ struct KiwiHubSideList: View {
         .contentShape(Rectangle())
         .onTapGesture {
             guard isEnabled else { return }
-            model.setKiwiHubSide(side, on: !on)
+            tick(side, on: !on)
         }
         .accessibilityHidden(true)
+    }
+
+    /// The box and its name write through here alone.
+    private func tick(_ side: KiwiHubSide, on: Bool) {
+        model.setKiwiHubSide(side, on: on)
     }
 
     private func label(_ side: KiwiHubSide) -> String {

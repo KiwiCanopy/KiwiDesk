@@ -14248,7 +14248,7 @@ on any screen count — stands for Advanced.) A `Simple | Advanced`
 segment at the header's trailing edge switches between two
 roots. Advanced is the Settings described everywhere else in
 this file, unchanged. Simple is one centred page: KiwiHub's
-three keys, the Look line, a card per Space and Open
+keys, the Look line, a card per Space and Open
 applications.
 
 #2654 refused this on two grounds, and both are answered by
@@ -19555,6 +19555,8 @@ they are the Mac's own chords, and a quit is never a pick.
   `init.lua` or adopted into `gui.json`, gets a Config Issues entry,
   since its key would otherwise stop working without a word.
 
+:::unreleased
+
 **A side can be turned off, and the stored list is additive
 (#4166, 2026-12-25).** [Trade-off] Which of KiwiHub's sides are on
 and their order are the Mac's, in two keys of `gui.json`'s `kiwihub`
@@ -19575,17 +19577,21 @@ return with the side. A gesture and a key sequence stay KiwiDesk's and
 are refused: neither is a chord another app is waiting for, and a
 sequence's leader opens its other keys as well.
 
-*The page (ui-designer, #4166).* The sides are set on a KiwiHub
-page of their own in Settings, one card in the form of the layout
-cycle's list: a drag handle, a checkbox, the name, and the shortcut
-that opens the side. A side turned off keeps its place in the list and
-only dims, since a row that jumped to the end would lose the order the
-user gave it. The shortcut is shown and not edited, because Shortcuts
-is where keys are set, and a second recorder for one key would leave
-two places to look for a conflict. Under Shortcuts and Mouse &
-Trackpad an off side's row dims, stays editable and says where to turn
-the side on, and it reports no macOS conflict, since macOS has the key
-back. Simple shows the first three sides that are on.
+*The page (ui-designer, #4166).* The sides have a Settings page of
+their own, built like the list of layouts to cycle, so ordering and
+ticking work one way in both places. A side turned off keeps its place
+and only dims: a row that jumped to the end would lose the order the
+user gave it. The page shows each side's shortcut and never edits it,
+since a second recorder for one key would leave two places to look for
+a conflict. A change applies at once and belongs to no profile, so the
+page is hidden while a stored profile is edited, where a change would
+look like part of that profile, and it has no reset. An off side's
+rows in Shortcuts and Mouse & Trackpad stay editable, dim, and link to
+the page: a row that vanished would hide a key that returns with the
+side. They report no macOS conflict, since macOS has the key back and
+there is nothing to fix. Simple shows only the first three sides that
+are on, in the user's order, so its keys stay one row.
+:::
 
 **A query never brings the strip in (#3704, owner ruling
 2026-11-27, amending #3168).** [Trade-off] A strip shown on All by

@@ -6,8 +6,8 @@ enum KiwiHubSideWords {
     static var caption: String {
         L(
             "kiwihub.sides.caption",
-            "The order here is the order ⇥ steps through. A side that "
-                + "is off leaves KiwiHub, and its shortcut goes back to "
+            "⇥ steps through the sides in this order. A side that is "
+                + "off leaves KiwiHub, and its shortcut goes back to "
                 + "macOS and other apps."
         )
     }
