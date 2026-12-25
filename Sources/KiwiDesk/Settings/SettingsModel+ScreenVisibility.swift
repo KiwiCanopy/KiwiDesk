@@ -73,8 +73,7 @@ extension SettingsModel {
                     else { return }
                     next[keyPath: path].setVisibility(value, on: key)
                 }
-                guard next != self.config.settings else { return }
-                self.config.settings = next
+                self.storeScoped(next)
             }
         )
     }

@@ -6,9 +6,10 @@ import KiwiDeskCore
 enum BarMasterSplit: Equatable {
     /// A screen or area this setup lists has a value of its own.
     case perScreen
-    /// The bars' own values differ.
+    /// The bars' own values differ; for Position the Pocket's edge
+    /// too, which the same card sets.
     case bars
-    /// Only the Pocket's own value differs.
+    /// Only the Pocket's own Show differs.
     case pocket
     /// Only another screen count's stored values differ, which this
     /// page cannot show (#3644).

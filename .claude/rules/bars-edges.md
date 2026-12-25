@@ -100,7 +100,7 @@ and its index.
   judgement of where a bar sits reads the edges screens draw
   (`edge(on:)`) (`ScreenEdgeTests` ▸ `judgementsReadDrawnEdges`),
   whether an area follows or holds its own reads the stored entry
-  (`FollowStatusTests`), and no
+  (`FollowStatusTests` ▸ `equalPins`), and no
   caller collapses by hand (`BarEdgeWriteCensusTests` ▸
   `rawWritesAreCensused`); `ScreenEdgeScope` is built only by
   `screenEdgeScope(counts:shares:order:)` (`BarEdgeWriteCensusTests`

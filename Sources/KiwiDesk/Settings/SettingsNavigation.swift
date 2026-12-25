@@ -39,10 +39,10 @@ struct SettingsNavigation {
     }
 
     /// Whether the pick stays listed though nothing lists it any
-    /// more: its ↺ dropped the last value that did, and a pick that
-    /// left with the press would turn the focused row into the one
+    /// more: a write on it dropped the last value that did, and a
+    /// pick that left with the press would turn the focused row into the one
     /// for every screen (#4152 ▸ lane 6). Any write of `barsScope`
-    /// ends it.
+    /// ends it, and so does a new draft (`SettingsModel.reload`).
     var barsScopeKept = false
 
     /// Whether Screens ▸ Adjust… types in percent (#3517 ruling

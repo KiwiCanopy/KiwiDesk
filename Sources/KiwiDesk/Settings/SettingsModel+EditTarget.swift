@@ -76,6 +76,8 @@ extension SettingsModel {
             ruleReachStored == nil
             ? nil : (editingProfile ?? core.profiles.currentName)
         apply(stored ?? liveState())
+        // The new draft may be another profile's, without that area.
+        nav.barsScopeKept = false
         suppressDirty = true
         reachEdits = RuleReachEdits()
         resetLookReach()

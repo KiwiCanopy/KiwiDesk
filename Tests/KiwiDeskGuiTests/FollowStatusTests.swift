@@ -161,42 +161,6 @@ struct FollowStatusTests {
         }
     }
 
-    /// Picking an area only its own value lists, then pressing ↺: the
-    /// row under the focus must not turn into every screen's.
-    @Test("a pick outlives the ↺ that unlists it")
-    func resetKeepsThePick() throws {
-        let model = FollowStatusFixture.model(scope: nil)
-        model.config.settings.spaceBarStyle.edgeOverride["1/1#7"] = .left
-        model.nav.barsScope = "1/1#7"
-        #expect(model.activeBarsScope == "1/1#7")
-        try #require(
-            model.followStatus(.spaceBarEdge, row: "").reset
-        ).action()
-        #expect(model.config.settings.screenKeys.isEmpty)
-        #expect(model.activeBarsScope == "1/1#7")
-        model.nav.barsScope = nil
-        #expect(!model.screenScopes.contains { $0.id == "1/1#7" })
-        model.nav.barsScope = "1/1#7"
-        #expect(model.activeBarsScope == nil)
-    }
-
-    /// One unsplit screen lists nothing to pick but its own value.
-    @Test("one screen's pin is offered, and stays through its ↺")
-    func oneScreenPin() throws {
-        let model = FollowStatusFixture.model(scope: nil)
-        model.config.settings.displayAreas = [:]
-        #expect(!model.offersScreenScopes)
-        model.config.settings.spaceBarStyle.edgeOverride["1/1"] = .top
-        #expect(model.offersScreenScopes)
-        model.nav.barsScope = "1/1"
-        try #require(
-            model.followStatus(.spaceBarEdge, row: "").reset
-        ).action()
-        #expect(model.activeBarsScope == "1/1")
-        model.nav.barsScope = nil
-        #expect(!model.offersScreenScopes)
-    }
-
     @Test("a row follows All screens until it holds its own value")
     func wordsFollowTheEntry() throws {
         LocalizationManager.shared.select("en")

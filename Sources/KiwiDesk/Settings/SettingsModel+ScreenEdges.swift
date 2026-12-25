@@ -132,10 +132,14 @@ extension SettingsModel {
         )
     }
 
-    /// The pick its own ↺ would have unlisted
-    /// (`SettingsNavigation.barsScopeKept`).
+    /// The pick a write on it would have unlisted
+    /// (`SettingsNavigation.barsScopeKept`), while the screen count
+    /// is still its own (#3644).
     private var keptScope: String? {
-        nav.barsScopeKept ? nav.barsScope : nil
+        guard nav.barsScopeKept, let scope = nav.barsScope,
+            screenOrder.holds(raw: scope)
+        else { return nil }
+        return scope
     }
 
     /// Connected screens first, then the rest, screens by number
@@ -203,8 +207,7 @@ extension SettingsModel {
                         order: self.screenOrder
                     )
                 )
-                guard next != self.config.settings else { return }
-                self.config.settings = next
+                self.storeScoped(next)
             }
         )
     }

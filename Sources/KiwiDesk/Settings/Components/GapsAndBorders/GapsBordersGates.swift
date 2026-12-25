@@ -57,11 +57,6 @@ struct GapsBordersGates {
     static let acknowledged: Set<SettingKey> = [
         .gaps(.outer),
         .gaps(.inner),
-        // The KiwiShelf Position master (#1731) takes the same
-        // acknowledging shape, so it answers here too.
-        .kiwishelf(.edge),
-        // The Show master (#761), the same shape again.
-        .kiwishelf(.visibility),
     ]
 
     /// Gated rows answered by this resolver (`everyGatedRowIsResolved`).
@@ -88,10 +83,6 @@ struct GapsBordersGates {
             return outerGapsDiffer
         case .gaps(.inner):
             return innerGapsDiffer
-        case .kiwishelf(.edge):
-            return settings.uniformShelfEdge == nil
-        case .kiwishelf(.visibility):
-            return settings.uniformBarVisibility == nil
         default:
             return false
         }

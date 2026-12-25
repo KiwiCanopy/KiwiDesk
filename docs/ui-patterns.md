@@ -1771,8 +1771,9 @@ The gap masters take that same acknowledging shape over a
 withhold the one gesture that fixes it. The per-edge drawer
 under them pre-expands so the values about to be overwritten
 are in view. A master whose followers disagree acknowledges
-through the resolver's `followersDiffer` and the label's `?`,
-and never takes a census gate.
+through the label's `?`, fed by one comparison (the gaps'
+`followersDiffer`, the KiwiShelf masters' `BarMasterSplit`), and
+never takes a census gate.
 
 Which of the two remote shapes a row takes follows from what is
 dimmed, not only from whether a live label exists (#1310): a

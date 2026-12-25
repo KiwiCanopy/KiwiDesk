@@ -86,7 +86,7 @@ extension KiwiShelfKey {
         switch self {
         case .edge, .visibility:
             // A master acknowledges divergence through its `?`
-            // and carries no gate (`GapsBordersGates.acknowledged`).
+            // and carries no gate (`BarMasterSplit`).
             return .row(.bars, .kiwishelf, .atRest)
         case .thickness, .alignment:
             return .row(.bars, .kiwishelf, .atRest)

@@ -53,6 +53,14 @@ struct BarMasterSplitTests {
         #expect(model.edgeMasterSplit == .bars)
     }
 
+    /// A master stays live over a difference (gui-census.md).
+    @Test("neither master takes a census gate")
+    func mastersTakeNoGate() {
+        for key in [SettingKey.kiwishelf(.edge), .kiwishelf(.visibility)] {
+            #expect(key.placement.gate == nil, "\(key.id)")
+        }
+    }
+
     @Test("a master's ? says what its split says")
     func helpFollowsTheSplit() {
         LocalizationManager.shared.select("en")

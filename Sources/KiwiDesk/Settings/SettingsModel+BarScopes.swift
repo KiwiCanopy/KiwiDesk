@@ -21,7 +21,7 @@ enum ScopedBarValue: Hashable {
     }
 
     /// Every value, the App Bar's Show once per hosting layout
-    /// (`FollowStatusTests` holds them to Core's `screenKeys`).
+    /// (`FollowStatusTests` holds them to the census).
     static var all: [ScopedBarValue] {
         [.spaceBarShow, .spaceBarEdge]
             + LayoutMode.allCases
@@ -61,8 +61,7 @@ extension SettingsModel {
     }
 
     /// Drops `key`'s own `value`, so it follows All screens again;
-    /// no other entry moves. The pick stays on `key`, listed or not
-    /// (`SettingsNavigation.barsScopeKept`).
+    /// no other entry moves.
     func clearOwn(_ value: ScopedBarValue, on key: String) {
         var next = config.settings
         switch value {
@@ -82,8 +81,16 @@ extension SettingsModel {
         case .pocketEdge:
             next.kiwishelf.pocketEdges.clearEdge(on: key)
         }
+        storeScoped(next)
+    }
+
+    /// Every write of a picked screen's or area's value. One that
+    /// drops the last entry listing the pick keeps it
+    /// (`SettingsNavigation.barsScopeKept`).
+    func storeScoped(_ next: TilingSettings) {
         guard next != config.settings else { return }
-        if activeBarsScope == key { nav.barsScopeKept = true }
+        let scope = activeBarsScope
         config.settings = next
+        if scope != nil, activeBarsScope == nil { nav.barsScopeKept = true }
     }
 }

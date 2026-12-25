@@ -24916,9 +24916,9 @@ value still says it is its own. The App Bar's two Show rows are the
 exception: they keep *Inherit* (#3618) and take no ↺, since Inherit is
 that button already. While Inherit is picked the row says what it
 comes to, *"All screens": Auto*; with a value of its own it carries no
-words. A pick whose last own value the ↺ dropped stays listed until
-another is made, so the focused row never turns into the one for every
-screen.
+words. When a ↺, Inherit or a pick of the bar's own value drops the
+last value an area was listed for, the area stays picked until another
+is, so the focused row never turns into the one for every screen.
 :::
 
 **Choices stay open; numbers go in one drawer per bar card (#2507,

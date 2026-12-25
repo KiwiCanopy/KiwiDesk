@@ -23,14 +23,12 @@ struct BarVisibilityMasterTests {
         let model = split()
         #expect(model.barVisibilityMaster.wrappedValue == nil)
         #expect(
-            GapsBordersGates(settings: model.config.settings)
-                .followersDiffer(for: .kiwishelf(.visibility))
+            model.showMasterSplit != nil
         )
         model.config.settings.scrolling.appBar.visibility = .always
         #expect(model.barVisibilityMaster.wrappedValue == .always)
         #expect(
-            !GapsBordersGates(settings: model.config.settings)
-                .followersDiffer(for: .kiwishelf(.visibility))
+            model.showMasterSplit == nil
         )
     }
 

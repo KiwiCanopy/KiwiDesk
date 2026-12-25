@@ -26,8 +26,7 @@ struct BarEdgeMasterTests {
         let model = split()
         #expect(model.barEdgeMaster.wrappedValue == nil)
         #expect(
-            GapsBordersGates(settings: model.config.settings)
-                .followersDiffer(for: .kiwishelf(.edge))
+            model.edgeMasterSplit != nil
         )
         model.config.settings.appBarStyle.edge = .top
         // The pocket must share it too (#3401).
@@ -35,8 +34,7 @@ struct BarEdgeMasterTests {
         model.config.settings.kiwishelf.pocketEdges.setEdge(.top)
         #expect(model.barEdgeMaster.wrappedValue == .top)
         #expect(
-            !GapsBordersGates(settings: model.config.settings)
-                .followersDiffer(for: .kiwishelf(.edge))
+            model.edgeMasterSplit == nil
         )
     }
 
@@ -61,8 +59,7 @@ struct BarEdgeMasterTests {
         model.barEdge(\.kiwishelf.pocketEdges).wrappedValue = .left
         #expect(model.barEdgeMaster.wrappedValue == nil)
         #expect(
-            GapsBordersGates(settings: model.config.settings)
-                .followersDiffer(for: .kiwishelf(.edge))
+            model.edgeMasterSplit != nil
         )
         // A pick re-fuses all three, clearing the pocket's screens.
         model.config.settings.kiwishelf.pocketEdgeOverride = ["S:1x1": .right]
