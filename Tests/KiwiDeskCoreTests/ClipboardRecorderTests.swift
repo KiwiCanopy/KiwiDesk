@@ -25,26 +25,6 @@ struct ClipboardRecorderTests {
         #expect(items.first?.date == bench.now)
     }
 
-    @Test("A copy from another device is kept under no app")
-    func remoteApp() async throws {
-        let bench = ClipboardBench()
-        await bench.recorder.start(bench.settings)
-        bench.copy("kiwi")
-        await bench.tick()
-        #expect(try await bench.items().first?.sourceApp == bench.app)
-        // The same text again, so the item's own app gives way too.
-        bench.copy("kiwi")
-        bench.board.setData(
-            Data([1]),
-            forType: .init("com.apple.is-remote-clipboard")
-        )
-        bench.now += 60
-        await bench.tick()
-        let items = try await bench.items()
-        #expect(items.map(\.date) == [bench.now])
-        #expect(items.map(\.sourceApp) == [nil])
-    }
-
     @Test("A pick changes neither date, app nor place")
     func pick() async throws {
         let bench = ClipboardBench()

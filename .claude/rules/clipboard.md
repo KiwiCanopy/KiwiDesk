@@ -93,13 +93,16 @@ code owes.
   the user**, never on a timer or a tick: a locked keychain may
   answer each ask with a prompt (`ClipboardRecorderTests` ▸
   `lockedKey`, `newerHistory`).
-- **Tell a Universal Clipboard copy by its types before its data is
-  asked for**, since asking may fetch it from the other device
-  (`ClipboardPasteboardTests` ▸ `remote`);
-  `ClipboardRecorder.recordsRemoteCopies` is the one switch. File it
-  under no app, since the one in front did not make it
-  (`ClipboardRecorderTests` ▸ `remoteApp`), and never claim the app
-  skip list covers it: only its markers do.
+- **Record a copy from another device only where
+  `ClipboardSettings.recordsRemoteCopies` is on.** Judge it by its
+  types at every point the markers are, before its data is asked
+  for, since asking may fetch it from the other device, and once
+  more before it is kept (`ClipboardPasteboardTests` ▸ `remote`,
+  `remoteAnywhere`, `ClipboardRemoteCopyTests`). File it under no
+  app, since the one in front did not make it. The app skip list
+  does not cover it, only its own markers do: say so wherever the
+  setting is described, since a password copied on an iPhone may
+  carry none.
 - **Put a history item on the pasteboard only through
   `ClipboardRecorder.pick`**,
   which notes its own count, or a pick is recorded as a copy

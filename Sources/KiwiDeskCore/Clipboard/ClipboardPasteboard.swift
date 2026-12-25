@@ -37,45 +37,55 @@ struct ClipboardPasteboard: Sendable {
 
     /// Reads the copy at `count`. Blocks on the app that copied,
     /// which may make its data only now, so it runs off the main
-    /// actor through `BlockingCall`. The markers are judged on the
-    /// very items read, between two looks at the count; a remote copy
-    /// is told by its types alone, before its data is asked for, since
-    /// that may fetch it from the other device.
+    /// actor through `BlockingCall`. The markers, and the type of a
+    /// copy from another device, are judged on the very items read,
+    /// between two looks at the count, and before any data is asked
+    /// for, since that may fetch it from the other device.
     func read(at count: Int, limit: Int?, takingRemote: Bool) -> Reading {
         let board = board
+        var isRemote = false
+        func refuses(_ types: [String]) -> Bool {
+            isRemote = isRemote || ClipboardSkipRules.isRemote(types)
+            return ClipboardSkipRules.isMarked(types)
+                || isRemote && !takingRemote
+        }
         guard board.changeCount == count else { return .changed }
         // An item renames an old-style type, so the board's list is
         // read beside the items' own.
         let types = (board.types ?? []).map(\.rawValue)
         guard !types.isEmpty else { return .empty }
-        let isRemote = ClipboardSkipRules.isRemote(types)
-        guard !ClipboardSkipRules.isMarked(types), takingRemote || !isRemote
-        else { return .skipped }
+        guard !refuses(types) else { return .skipped }
         guard let items = board.pasteboardItems else { return .unreadable }
-        let itemTypes = items.flatMap { $0.types.map(\.rawValue) }
-        guard !ClipboardSkipRules.isMarked(itemTypes) else { return .skipped }
-        let found = Self.content(
-            of: items,
-            limit: limit,
-            isRemote: isRemote
-        )
+        guard !refuses(items.flatMap { $0.types.map(\.rawValue) })
+        else { return .skipped }
+        let found = Self.content(of: items, limit: limit)
         guard board.changeCount == count else { return .changed }
         // A marker may arrive after the data, which moves no count.
-        let after = (board.types ?? []).map(\.rawValue)
-        return ClipboardSkipRules.isMarked(after) ? .skipped : found
+        guard !refuses((board.types ?? []).map(\.rawValue))
+        else { return .skipped }
+        switch found {
+        case .content(let content): return .copy(content, isRemote: isRemote)
+        case .skipped: return .skipped
+        case .unreadable: return .unreadable
+        }
+    }
+
+    private enum Found {
+        case content(ClipboardCopy.Content)
+        case skipped
+        case unreadable
     }
 
     /// Files first, then text, then an image: an app that copies
     /// text or a file often adds a picture of it.
     private static func content(
         of items: [NSPasteboardItem],
-        limit: Int?,
-        isRemote: Bool
-    ) -> Reading {
+        limit: Int?
+    ) -> Found {
         if items.contains(where: { $0.types.contains(.fileURL) }) {
             let files = items.compactMap(fileURL)
             return files.isEmpty
-                ? .unreadable : .copy(.files(files), isRemote: isRemote)
+                ? .unreadable : .content(.files(files))
         }
         var unreadable = false
         let offers = items.filter { $0.types.contains(.string) }
@@ -92,10 +102,7 @@ struct ClipboardPasteboard: Sendable {
                         of: offers[0],
                         limit: limit.map { $0 - size }
                     ) : []
-                return .copy(
-                    .text(text, formatting: formatting),
-                    isRemote: isRemote
-                )
+                return .content(.text(text, formatting: formatting))
             }
             unreadable = texts.isEmpty
         }
@@ -111,10 +118,7 @@ struct ClipboardPasteboard: Sendable {
                 else { continue }
                 // As kept: a TIFF is often ten times its PNG.
                 return fits(kept.count, limit)
-                    ? .copy(
-                        .image(kept, type: keptType, preview: preview),
-                        isRemote: isRemote
-                    )
+                    ? .content(.image(kept, type: keptType, preview: preview))
                     : .skipped
             }
         }

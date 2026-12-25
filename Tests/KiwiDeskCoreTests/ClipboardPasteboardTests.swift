@@ -178,6 +178,30 @@ struct ClipboardPasteboardTests {
         }
     }
 
+    @Test("A remote mark on an item, or late, is judged as well")
+    func remoteAnywhere() {
+        let mark = NSPasteboard.PasteboardType(
+            "com.apple.is-remote-clipboard"
+        )
+        for takes in [false, true] {
+            put([[.string: Data("a".utf8)], [mark: Data([1])]])
+            expectRemote(read(takingRemote: takes), taken: takes)
+            board.declareTypes([.string], owner: LazyOwner(adding: mark))
+            expectRemote(read(takingRemote: takes), taken: takes)
+        }
+    }
+
+    private func expectRemote(
+        _ reading: ClipboardPasteboard.Reading,
+        taken: Bool
+    ) {
+        switch reading {
+        case .copy(_, isRemote: true) where taken: break
+        case .skipped where !taken: break
+        default: Issue.record("taken \(taken): \(reading)")
+        }
+    }
+
     /// The later checks would drop these too, but only after the app
     /// handed over its data.
     @Test("A marked or replaced copy is not asked for its data")
