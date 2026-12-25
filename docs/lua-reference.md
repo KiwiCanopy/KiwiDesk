@@ -9129,7 +9129,8 @@ KiwiDesk's, so remove that line as well. A gesture that opens the
 side stays KiwiDesk's too and does nothing while the side is off. So
 does such a step of a key sequence, while its other steps still work.
 
-The sides are the Mac's, not a profile's.
+The sides are the Mac's, not a profile's. Settings ▸ KiwiHub turns
+them on and off too.
 
 **Example:**
 
@@ -9144,7 +9145,7 @@ once.
 
 **Does:** sets the order **Tab** steps through KiwiHub's sides. A
 side you leave out follows the ones you name; no side at all
-restores the default order.
+restores the default order. In Settings ▸ KiwiHub you drag them.
 
 **Example:**
 

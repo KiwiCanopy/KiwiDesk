@@ -184,7 +184,8 @@ struct ShortcutsGateTests {
     func everyGatedRowIsResolved() {
         let gated = Set(
             SettingKey.allCases.filter {
-                [.shortcuts, .mouseTrackpad].contains($0.placement.area)
+                [.shortcuts, .mouseTrackpad, .kiwiHub]
+                    .contains($0.placement.area)
                     && $0.placement.gate != nil
             }
         )

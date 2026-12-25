@@ -19575,6 +19575,18 @@ return with the side. A gesture and a key sequence stay KiwiDesk's and
 are refused: neither is a chord another app is waiting for, and a
 sequence's leader opens its other keys as well.
 
+*The page (ui-designer, #4166).* The sides are set on a KiwiHub
+page of their own in Settings, one card in the form of the layout
+cycle's list: a drag handle, a checkbox, the name, and the shortcut
+that opens the side. A side turned off keeps its place in the list and
+only dims, since a row that jumped to the end would lose the order the
+user gave it. The shortcut is shown and not edited, because Shortcuts
+is where keys are set, and a second recorder for one key would leave
+two places to look for a conflict. Under Shortcuts and Mouse &
+Trackpad an off side's row dims, stays editable and says where to turn
+the side on, and it reports no macOS conflict, since macOS has the key
+back. Simple shows the first three sides that are on.
+
 **A query never brings the strip in (#3704, owner ruling
 2026-11-27, amending #3168).** [Trade-off] A strip shown on All by
 a query would answer "which apps hold a match" with its dimmed

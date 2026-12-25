@@ -7,6 +7,7 @@ paths:
   - "Sources/KiwiDesk/Settings/OpenShortcutRow*.swift"
   - "Sources/KiwiDesk/Settings/Sections/KeySequencesCard*.swift"
   - "Sources/KiwiDesk/Settings/KeyLayer+KeepIDs*.swift"
+  - "Sources/KiwiDesk/Settings/Components/KiwiHub/**"
   - "Sources/KiwiDesk/Settings/Components/Icons/IconGlyphLabel*.swift"
   - "Sources/KiwiDesk/Settings/Components/Common/FocusBorderPreview*.swift"
   - "Sources/KiwiDesk/Settings/Components/Looks/PaletteSceneThumbnail*.swift"

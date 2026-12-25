@@ -15,9 +15,9 @@ family's shared rules and its index.
 tier, gate and text keys, and the redesigned GUI renders from
 it. **Bars, Looks & Animations, Shortcuts,
 Layout Defaults, App Rules, General, Gaps & Borders, Spaces &
-Layouts, Profiles, Screens, Behaviour, the Mac Checklist, AI and
-KiwiVision render from it now** (#678 Phases 2-3; #1365; #1685;
-#2103 — every KiwiVision card walks its list, save the lens
+Layouts, Profiles, Screens, Behaviour, the Mac Checklist, AI,
+KiwiVision and KiwiHub render from it now** (#678 Phases 2-3;
+#1365; #1685; #4166; #2103 — every KiwiVision card walks its list, save the lens
 strip, one bespoke key drawing a page per live lens as Profiles
 does, a landing into KiwiVision naming no lens and a lens page's
 cards anchoring nothing (`KiwiVisionLensWiringTests`),
@@ -49,7 +49,9 @@ a row reds — and another going bespoke has to edit that set;
 check it before assuming an edit will show up. AI's setup card
 is bespoke the same way (`AIRowOrder.bespokeContainers`, its
 mount needled by `AICensusRenderTests`); its ready-made prompts
-walk their list. Layout Defaults' Maximize card walks two lists: its
+walk their list. KiwiHub's Sides card is too
+(`KiwiHubRowOrder.bespokeContainers`): one key draws a row per
+side, in the order the user keeps (`KiwiHubCensusRenderTests`). Layout Defaults' Maximize card walks two lists: its
 table walks `LayoutDefaultsRowOrder.maximizeColumns`, and a row
 outside the table joins `LayoutDefaultsRowOrder.maximize` after
 those columns, which the card walks below the table

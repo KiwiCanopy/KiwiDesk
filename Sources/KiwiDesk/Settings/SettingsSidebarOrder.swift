@@ -23,7 +23,7 @@ enum SettingsSidebarOrder {
         Group(
             title: .wholeApp,
             clusters: [
-                [.shortcuts, .mouseTrackpad],
+                [.shortcuts, .mouseTrackpad, .kiwiHub],
                 [.appRules, .kiwiVision],
                 [.profiles, .ai, .general, .macChecklist],
             ]

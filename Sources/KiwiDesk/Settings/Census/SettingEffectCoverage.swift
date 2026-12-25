@@ -46,6 +46,7 @@ enum SettingEffectCoverage {
         .shortcuts(.layersIcon), .shortcuts(.layersReach),
         .shortcuts(.switchToLayer), .shortcuts(.hyperKey),
         .shortcuts(.modifierSides), .shortcuts(.shortcutBase),
+        .shortcuts(.kiwiHubSides),
         .shortcuts(.restoreDefaults), .shortcuts(.`import`),
         .general(.startAtLogin),
         .general(.installUpdatesAutomatically),

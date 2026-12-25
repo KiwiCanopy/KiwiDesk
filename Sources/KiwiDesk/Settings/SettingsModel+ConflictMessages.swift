@@ -14,6 +14,7 @@ extension SettingsModel {
             disabledSystemShortcuts: disabledSystemShortcuts(),
             distinguishingSides: appWide.modifierSides
         )
+        .filter { !standsDown($0) }
     }
 
     /// The per-shortcut half of the verdict (#1105): which
@@ -51,11 +52,11 @@ extension SettingsModel {
         in bindings: [KeyBinding]
     ) {
         let list = actionableConflicts()
-        if KeybindingConflicts.conflict(
+        if let conflict = KeybindingConflicts.conflict(
             for: binding,
             in: bindings,
             distinguishingSides: appWide.modifierSides
-        ) != nil {
+        ), !standsDown(conflict) {
             keybindingWarning = formatConflicts(list)
         } else if list.isEmpty {
             keybindingWarning = nil

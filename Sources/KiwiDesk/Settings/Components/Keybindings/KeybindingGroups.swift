@@ -33,6 +33,7 @@ struct KeybindingFamilyRows: View {
             }
             if let note = ShortcutGap.caption(
                 for: commands.compactMap(\.unavailable)
+                    .filter { $0 != .sideOff }
             ) {
                 Text(note)
                     .font(.caption)
@@ -49,6 +50,10 @@ struct KeybindingFamilyRows: View {
                 .equatable()
             }
             liveOnlyNotes(commands)
+            if commands.contains(where: { $0.unavailable == .sideOff }) {
+                KiwiHubSideOffNote(model: model)
+                    .padding(.leading, SettingsMetrics.shortcutTextIndent)
+            }
         }
     }
 
@@ -87,6 +92,14 @@ struct KeybindingFamilyRows: View {
 
     private var renderedRows: [NavCommand] {
         expander.renderedRows(for: key).filter { filter.shows($0.lua) }
+            .map { command in
+                guard model.core.opensOffKiwiHubSide(command.lua) else {
+                    return command
+                }
+                var off = command
+                off.unavailable = .sideOff
+                return off
+            }
     }
 }
 

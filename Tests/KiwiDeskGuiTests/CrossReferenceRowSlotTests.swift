@@ -130,6 +130,8 @@ struct CrossReferenceRowSlotTests {
         "KiwiVisionMaximizeSummary.swift:prose",  // #3161
         // KiwiVisionCensusRenderTests ▸ pointerPlacesItsLink.
         "KiwiVisionSection.swift:Self.prose(chord:chord)",
+        "KiwiHubSidesCard.swift:KiwiHubSideWords.foot",
+        "KiwiHubSidesCard.swift:KiwiHubSideWords.offLink",  // `linksSit`
         "SimpleLookCard.swift:Self.hintProse",  // SimpleSectionsTests
         "SimpleSpacesCard.swift:Self.hintProse",  // SimpleSectionsTests
         "MaximizeCard.swift:prose",  // MaximizeCaptionSlotTests (#3062)
@@ -267,10 +269,8 @@ struct CrossReferenceRowSlotTests {
     /// without a slot.
     @Test func everyRowIsAsserted() throws {
         let found = try Self.proseExpressions()
-        // A scan that finds no call site (a missing root throws,
-        // a moved file does not) would pass a set comparison
-        // by matching nothing on either side. This repo has
-        // shipped a source scan that read zero files and passed.
+        // A scan that finds no call site (a missing root throws, a
+        // moved file does not) would match nothing on either side.
         #expect(!found.isEmpty, "no CrossReferenceRow call sites")
         #expect(found == Self.asserted)
     }

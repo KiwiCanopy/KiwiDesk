@@ -143,3 +143,13 @@ extension GestureListRow {
         return reading
     }
 }
+
+extension GestureListRow {
+    /// Spoken while the row opens a KiwiHub side that is off (#4166).
+    var sideOffHint: String? {
+        guard case .run(let run)? = action,
+            model.core.opensOffKiwiHubSide(run.lua)
+        else { return nil }
+        return ShortcutGap.sideOff.hint
+    }
+}

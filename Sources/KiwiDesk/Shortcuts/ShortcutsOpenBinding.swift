@@ -38,6 +38,24 @@ enum ShortcutsOpenBinding {
             ? nil : combo(core: core) { $0.lua == verb }
     }
 
+    /// The chord of `side`'s opener, on or off: the KiwiHub page shows
+    /// the one an off side takes back (#4166).
+    @MainActor static func openerChord(
+        core: KiwiCore,
+        of side: KiwiHubSide
+    ) -> RenderedChord? {
+        combo(core: core) { $0.lua == side.lua }.map {
+            let drawn = ChordGlyphs.render(
+                $0,
+                layoutChar: LayoutKeyGlyph.char
+            )
+            return RenderedChord(
+                drawn: drawn,
+                spoken: SidedChordWords.label(drawn)
+            )
+        }
+    }
+
     /// A bound action's chord, drawn and spoken (#2601, #2941).
     @MainActor static func rendered(
         core: KiwiCore,

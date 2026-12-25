@@ -16,6 +16,8 @@ enum ShortcutGap: CaseIterable {
 
     /// No profile or Standard is live to make a temporary Space in.
     case noProfile
+    /// The KiwiHub side it opens is off (#4166).
+    case sideOff
 
     /// A config load is over before a row is read.
     init?(_ refusal: NewLineupRefusal?) {
@@ -32,7 +34,7 @@ enum ShortcutGap: CaseIterable {
     var hidesFromPickers: Bool {
         switch self {
         case .away, .noMoves: return true
-        case .oneArea, .sameScreens, .noProfile: return false
+        case .oneArea, .sameScreens, .noProfile, .sideOff: return false
         }
     }
 
@@ -45,7 +47,7 @@ enum ShortcutGap: CaseIterable {
                 "Not connected right now."
             )
         case .noMoves: return DesktopsText.noDesktopBridge
-        case .oneArea, .sameScreens, .noProfile: return caption
+        case .oneArea, .sameScreens, .noProfile, .sideOff: return caption
         }
     }
 
@@ -71,6 +73,10 @@ enum ShortcutGap: CaseIterable {
             return L(
                 "keybinding.new_lineup.no_profile",
                 "A new lineup needs a profile."
+            )
+        case .sideOff:
+            return KiwiHubSideWords.offIn(
+                SettingsDestination.kiwiHub.title
             )
         }
     }

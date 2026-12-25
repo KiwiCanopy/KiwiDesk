@@ -205,6 +205,16 @@ enum KeybindingCatalog {
         }
     )
 
+    /// The row that opens `side`.
+    static func opener(of side: KiwiHubSide) -> NavCommand {
+        switch side {
+        case .windows: jumpToWindow
+        case .shortcuts: showShortcuts
+        case .view: showLayoutPicker
+        case .desktops: showDesktopOverview
+        }
+    }
+
     /// The Lua of every key that opens KiwiHub — each side's and the
     /// switcher's last-app opener (#3135) — which the Shortcuts side
     /// leaves out (#2246).

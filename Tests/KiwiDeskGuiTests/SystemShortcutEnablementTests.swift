@@ -292,6 +292,7 @@ struct ConflictAccessorRoutingTests {
         funcactionableConflicts()->[Conflict]{\
         KeybindingConflicts.actionable(in:config.layers,\
         disabledSystemShortcuts:disabledSystemShortcuts(),\
-        distinguishingSides:appWide.modifierSides)}
+        distinguishingSides:appWide.modifierSides)\
+        .filter{!standsDown($0)}}
         """
 }
