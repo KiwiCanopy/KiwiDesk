@@ -257,7 +257,9 @@ down)
     DIR="$(cd "${2:?state dir}" && pwd -P)" || exit 1
     get() { sed -n "s/^$1=//p" "$DIR/state"; }
     MINE="$(get mine)"; PREV="$(get prev)"
-    stop "$MINE"
+    # Still running, it holds the fixture's config and machine folder:
+    # put nothing back under it, and run down again once it is gone.
+    stop "$MINE" || exit 1
     # Only what `up` started from the state dir: the subjects and the
     # desk's own VS Code instance (#4203).
     reap "$DIR"; left=$?
