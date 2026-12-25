@@ -53,9 +53,11 @@ struct KeySequenceReaderCensusTests {
             (2, "the dedupe: it groups navigation rows alone"),
         "KiwiDeskCore/Config/RuleReach+KeySequences.swift":
             (
-                3,
+                5,
                 "the key table names a sequence by its leader and"
-                    + " writes its tree whole (RuleReachSequenceKeyTests)"
+                    + " writes its tree whole (RuleReachSequenceKeyTests);"
+                    + " a page's tree takes the stored spelling whole"
+                    + " (FiledSequenceStaysCleanTests)"
             ),
         "KiwiDeskCore/Config/RuleReach+Keys.swift":
             (
