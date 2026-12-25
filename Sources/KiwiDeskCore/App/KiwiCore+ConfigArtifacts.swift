@@ -142,7 +142,7 @@ extension KiwiCore {
         ClipboardVault(machineDirectory: machineDirectory)
     }
 
-    var clipboardSettings: ClipboardSettingsFile {
+    var clipboardSettingsFile: ClipboardSettingsFile {
         ClipboardSettingsFile(
             vault: clipboardVault,
             backups: migrationBackups
@@ -158,7 +158,7 @@ extension KiwiCore {
                 keys: ClipboardKeychain(machineDirectory: machineDirectory),
                 device: ClipboardDevice.identifier
             ),
-            file: clipboardSettings,
+            file: clipboardSettingsFile,
             machine: ClipboardMachine(
                 frontApp: { [unowned self] in
                     eventLoop.processIdentity.frontmostApp()?.ref

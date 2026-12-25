@@ -89,6 +89,11 @@ final class ClipboardBench {
         )
     }
 
+    /// Other stored settings, as a change of the user's leaves them.
+    func apply(_ settings: ClipboardSettings) {
+        recorder.changeInForce { recorder.stored = settings }
+    }
+
     func copy(_ text: String) {
         board.clearContents()
         board.setString(text, forType: .string)

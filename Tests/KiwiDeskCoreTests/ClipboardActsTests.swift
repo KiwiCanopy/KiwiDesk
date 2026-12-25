@@ -80,13 +80,15 @@ struct ClipboardActsTests {
         let ids = try await bench.items().map(\.id)
         _ = await bench.recorder.setFavorite(ids[0], true)
         let recorder = bench.recorder
+        var roomier = bench.settings
+        roomier.historyLimit = 5_000
         let acts: [(cleared: Bool, () async -> Void)] = [
             (false, { _ = await recorder.setFavorite(UUID(), false) }),
             (true, { _ = await recorder.setFavorite(ids[0], false) }),
             (false, { _ = await recorder.setFavorite(ids[0], true) }),
             (false, { _ = await recorder.delete(ids[1]) }),
             (true, { _ = await recorder.delete(ids[0]) }),
-            (true, { recorder.apply(bench.settings) }),
+            (true, { bench.apply(roomier) }),
         ]
         for (cleared, act) in acts {
             recorder.refusal = .favoritesFillLimit

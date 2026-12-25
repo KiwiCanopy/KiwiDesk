@@ -83,6 +83,35 @@ extension ClipboardRecorder {
         }
     }
 
+    /// What clearing `scope` would remove, nil where the history
+    /// cannot be read, never a count of zero.
+    func tally(
+        _ scope: ClipboardClearScope,
+        includingFavorites: Bool
+    ) async -> ClipboardTally? {
+        try? await store.tally(
+            scope.dates,
+            includingFavorites: includingFavorites
+        )
+    }
+
+    /// False where the history is closed or the change was not
+    /// written.
+    func clear(
+        _ scope: ClipboardClearScope,
+        includingFavorites: Bool
+    ) async -> Bool {
+        let store = store
+        let done = await change({
+            try await store.clear(
+                scope.dates,
+                includingFavorites: includingFavorites
+            )
+        }) { $0 }
+        if done == true, includingFavorites { judgeRoomAgain() }
+        return done != nil
+    }
+
     /// Whether `item` is older than the user keeps items, so that a
     /// cleanup takes it once it is no favorite.
     func isPastLimit(_ item: ClipboardItem) -> Bool {

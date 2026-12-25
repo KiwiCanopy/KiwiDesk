@@ -67,7 +67,7 @@ struct ClipboardRemoteCopyTests {
         let owner = CountingOwner()
         bench.board.declareTypes([.string, mark], owner: owner)
         bench.whileSettling = { [bench, off = off] in
-            await bench.recorder.apply(off)
+            await bench.apply(off)
         }
         await bench.tick()
         #expect(owner.asked == 0)
@@ -82,7 +82,7 @@ struct ClipboardRemoteCopyTests {
         bench.board.declareTypes([.string, mark], owner: owner)
         bench.fire()
         #expect(await pollUntil { owner.isAsked })
-        bench.recorder.apply(off)
+        bench.apply(off)
         gate.signal()
         await bench.settle()
         #expect(try await bench.items().isEmpty)

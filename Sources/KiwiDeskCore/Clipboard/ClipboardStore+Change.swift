@@ -84,11 +84,13 @@ extension ClipboardStore {
         )
     }
 
+    /// False where nothing was in those dates.
+    @discardableResult
     func clear(
         _ dates: ClosedRange<Date>,
         includingFavorites: Bool
-    ) throws {
-        try change {
+    ) throws -> Bool {
+        let cleared = try change {
             let found = $0.matching(
                 dates,
                 includingFavorites: includingFavorites
@@ -97,6 +99,7 @@ extension ClipboardStore {
         }
         // Nobody clears a history to keep what they just deleted.
         forgetDeleted()
+        return cleared
     }
 
     @discardableResult

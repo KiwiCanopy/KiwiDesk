@@ -81,6 +81,7 @@ extension KiwiCore {
         desktopMemory.keyPress.payOwed()
         let config = signposter.beginInterval("loadConfig")
         loadConfig()
+        clipboard.launch()  // init.lua's limits hold by now (#4167)
         // A launch is no wear: a look's picture is set from here on.
         lookWallpaperSeams.armed = true
         sweepWallpapers()

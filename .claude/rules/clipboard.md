@@ -101,8 +101,11 @@ code owes.
   answer each ask with a prompt (`ClipboardRecorderTests` ▸
   `lockedKey`, `newerHistory`). KiwiHub's **Try Again**, or ↩ in its
   place, is that act: call `retryClipboard` from nowhere else
-  (`ClipboardCaptureSeamTests` ▸ `nothingStartsIt`,
-  `ClipboardSideModelTests` ▸ `retry`).
+  (`ClipboardCaptureSeamTests` ▸ `startDoors`,
+  `ClipboardSideModelTests` ▸ `retry`). A config reload never opens
+  the history, save the first clean one after a launch whose
+  `init.lua` failed (`ClipboardOverridesTests` ▸ `reloads`,
+  `failedLaunch`).
 - **Record a copy from another device only where
   `ClipboardSettings.recordsRemoteCopies` is on.** Judge it by its
   types at every point the markers are, before its data is asked
@@ -157,6 +160,18 @@ code owes.
   Only one that reads as off finishes a delete, and turning off
   stores that first (`unreadableSettings`, `turnOff`). A changed
   shape bumps `ClipboardSettingsFile.format` and owes a crossing.
+- **Write `ClipboardRecorder.stored`, never `settings`.** `settings`
+  has this session's values over it, and one of those in the file
+  outlives the `init.lua` line that set it (`ClipboardOverridesTests`
+  ▸ `neverStored`). A new setting takes an override or a named
+  exemption there (`parity`).
+- **A failed `init.lua` keeps the overrides it found**, and at a
+  launch, where there are none to keep, nothing opens until a load
+  runs clean (`loads`, `failedLaunch`). Falling back to the stored
+  limit deletes what a higher one kept, and records from an app the
+  user listed.
+- **Never turn on over a history whose delete is owed**: it would
+  come back (`ClipboardSwitchTests` ▸ `deleteOwed`).
 - **`KiwiCore.stop()` stops the recording too**, a lost
   Accessibility grant included; the history stays.
 - **A machine folder names its own key**, so a test desk never

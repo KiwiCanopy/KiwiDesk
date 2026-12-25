@@ -2,10 +2,26 @@ import Foundation
 
 /// The history turned on, off, stopped and tried again (#4167).
 extension ClipboardRecorder {
-    /// Follows the stored settings, once per launch, after `init.lua`
-    /// has run; a config reload calls `apply`, or this would start
-    /// over. Only a file that reads as off finishes a delete cut short.
-    func resume() async {
+    /// KiwiDesk begins to manage windows, `init.lua` run. A config
+    /// reload never comes here, or each would ask the keychain.
+    func launch() {
+        isLive = true
+        follow()
+    }
+
+    /// KiwiDesk's window management ends.
+    func shutDown() {
+        isLive = false
+        stop()
+    }
+
+    func resume() async { await follow().value }
+
+    /// Follows the stored settings. Only a file that reads as off
+    /// finishes a delete cut short. All but the opening and the delete
+    /// is done as it returns, so a `stop` right after it holds.
+    @discardableResult
+    func follow() -> Task<Void, Never> {
         switch file.read() {
         case .absent:
             stop()
@@ -17,12 +33,15 @@ extension ClipboardRecorder {
             isOn = file.vault.hasHistory
             status = .unavailable(.settings)
         case .loaded(let settings) where settings.isEnabled:
-            await start(settings)
+            return open(settings)
         case .loaded:
             stop()
             isOn = false
-            if file.vault.hasHistory { _ = await deleteHistory() }
+            if file.vault.hasHistory {
+                return Task { _ = await deleteHistory() }
+            }
         }
+        return Task {}
     }
 
     /// Opens the history and records from the next copy on. A repeat
@@ -31,11 +50,27 @@ extension ClipboardRecorder {
     /// keychain may put up a prompt each time. So a caller is a
     /// launch or an act of the user.
     func start(_ settings: ClipboardSettings) async {
+        await open(settings).value
+    }
+
+    /// `start`, its opening left to the task.
+    @discardableResult
+    func open(_ settings: ClipboardSettings) -> Task<Void, Never> {
         halt()
-        self.settings = settings
+        stored = settings
         isOn = true
+        guard !loads.isUnknown else {
+            status = .unavailable(.config)
+            return Task {}
+        }
         status = .opening
         let run = run
+        return Task { await openStore(run) }
+    }
+
+    private func openStore(_ run: Int) async {
+        // Stopped before this ran: the keychain is not asked.
+        guard run == self.run else { return }
         do {
             let fresh = try await store.open()
             guard run == self.run else { return }
@@ -60,9 +95,11 @@ extension ClipboardRecorder {
     /// stays as it is.
     func retry() async {
         switch status {
-        case .unavailable(.store): await start(settings)
+        case .unavailable(.store): await start(stored)
         case .unavailable(.settings): await resume()
-        case .off, .opening, .recording, .unavailable(.readsDenied): break
+        case .off, .opening, .recording, .unavailable(.readsDenied),
+            .unavailable(.config):
+            break
         }
     }
 
@@ -87,13 +124,14 @@ extension ClipboardRecorder {
     /// Turns the feature off for good: the settings say so first, so
     /// a delete cut short is finished at the next `resume`. False
     /// where something is still left to delete.
-    func turnOff() async throws -> Bool {
+    func turnOff() async throws(ClipboardSettingsFailure) -> Bool {
         // Never the live settings: they may hold a session's values.
         var off = ClipboardSettings()
         if case .loaded(let stored) = file.read() { off = stored }
         off.isEnabled = false
-        try file.write(off)
+        try write(off)
         stop()
+        stored = off
         isOn = false
         return await deleteHistory()
     }
@@ -105,13 +143,5 @@ extension ClipboardRecorder {
         onChange()
         if !gone { onLog("clipboard: history not fully deleted") }
         return gone
-    }
-
-    /// Settings changed while recording; the next copy follows them.
-    func apply(_ settings: ClipboardSettings) {
-        self.settings = settings
-        ticksToSweep = 0
-        // The next copy is judged by the new limits.
-        refusal = nil
     }
 }

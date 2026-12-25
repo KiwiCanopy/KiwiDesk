@@ -33,6 +33,12 @@ public enum ClipboardClearRange: Equatable, Sendable {
     }
 }
 
+/// A range with its dates settled once, so the sheet counts the very
+/// items its Clear removes, midnight between the two or not.
+public struct ClipboardClearScope: Equatable, Sendable {
+    let dates: ClosedRange<Date>
+}
+
 /// What a clear would remove: the count and size its sheet names.
 public struct ClipboardTally: Equatable, Sendable {
     public let count: Int
