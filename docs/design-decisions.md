@@ -21160,10 +21160,14 @@ most languages.
   closes it. A filter, a scroll or a Save never does.
 - **Done always closes.** Lua with an error keeps its warning on
   the row. A Done that refuses was refused as a nag.
-- **An app row's action stands under the app's name.** Beside it,
-  the longest action fits no language in that column, and one
-  layout for every width beats a card that rearranges. The action's
-  explanation moves to the card's title, once.
+- **An app row is one line, its action beside the app's name**
+  (owner, 2026-12-25). Names and actions each start at one edge.
+  Where a card is too narrow for its widest name, action and keys
+  together, every row of it puts the action under the name, so rows
+  of one card never mix. Two lines at every width was the first
+  ruling: it held the narrowest column, and cost every wider one a
+  line per app. The action's explanation moves to the card's title,
+  once.
 - **The conflict mark and the Sides menu take room only while they
   draw** on Personal; they stand before the well, so the wells still
   line up. Built-in keeps the held slot of #2614, its titles being

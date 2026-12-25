@@ -288,7 +288,7 @@ struct AppShortcutAddOnSelectTests {
         )
         let body = try declarationBody("funcrow(", in: row)
         #expect(
-            body.contains("identity(binding.wrappedValue)"),
+            body.contains("identity(binding.wrappedValue,"),
             Comment(rawValue: "the row no longer draws its app")
         )
         #expect(

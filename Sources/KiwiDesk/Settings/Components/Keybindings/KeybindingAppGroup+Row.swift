@@ -5,12 +5,47 @@ import SwiftUI
 extension ApplicationsGroup {
     /// The app is fixed once added, as on an App Rules row
     /// (#2708): another app is a new row from the add picker.
+    /// `column` is the card's `nameColumn`.
     func row(
+        _ binding: Binding<KeyBinding>,
+        column: CGFloat?
+    ) -> some View {
+        ShortcutKeyRow(spacing: AppRowFit.gap) {
+            identity(binding.wrappedValue, column: column)
+                .shortcutLineTitle()
+                // Ahead of the spacer, which would halve its room.
+                .layoutPriority(1)
+            if column != nil { actionMenu(binding) }
+            Spacer(minLength: 0)
+            rightHalf(binding)
+                .onGeometryChange(for: CGFloat.self) {
+                    $0.size.width
+                } action: {
+                    trailingWidths[binding.wrappedValue.id] = $0
+                }
+        } under: {
+            // Too narrow for one line: under the name (#4152).
+            if column == nil {
+                actionMenu(binding)
+                    .padding(
+                        .leading,
+                        SettingsMetrics.appRuleIdentityInset
+                            - SettingsMetrics.menuTextInset
+                    )
+            }
+        }
+        .onGeometryChange(for: CGFloat.self) {
+            $0.size.width
+        } action: {
+            rowWidth = $0
+        }
+        .id(binding.wrappedValue.id.uuidString)
+    }
+
+    private func rightHalf(
         _ binding: Binding<KeyBinding>
     ) -> some View {
-        ShortcutKeyRow {
-            identity(binding.wrappedValue).shortcutLineTitle()
-            Spacer()
+        HStack(alignment: .shortcutLine, spacing: AppRowFit.gap) {
             if drawsReach {
                 KeyReachColumn(
                     model: model,
@@ -61,26 +96,20 @@ extension ApplicationsGroup {
                 layer: layerName,
                 binding: binding.wrappedValue
             ) { remove(binding.wrappedValue.id) }
-        } under: {
-            // Under the name, across the row: beside it, the longest
-            // action fits no language's narrow window (#4152).
-            actionMenu(binding)
-                .padding(
-                    .leading,
-                    SettingsMetrics.appRuleIdentityInset
-                        - SettingsMetrics.menuTextInset
-                )
         }
-        .id(binding.wrappedValue.id.uuidString)
     }
 
     /// The App Rules icon and name; a binding whose Lua names
     /// no bundle keeps the icon slot, so its menu still lines up.
-    private func identity(_ binding: KeyBinding) -> some View {
+    private func identity(
+        _ binding: KeyBinding,
+        column: CGFloat?
+    ) -> some View {
         AppRuleIdentity(
             app: KeybindingCatalog.appBundleID(from: binding.lua) ?? "",
             name: Self.appName(binding),
-            wraps: true
+            wraps: column == nil,
+            column: column
         )
     }
 

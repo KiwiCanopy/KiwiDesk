@@ -7,8 +7,9 @@ import Testing
 
 /// Personal's app and Apple Shortcut rows, and the Pocket card's app
 /// row, fit the 600 pt goal's column in every catalog (#4152 ▸ lane
-/// 5c): the action stands under the app's name, a name wraps, and the
-/// marks take room only while they draw.
+/// 5c): an app card that is too narrow puts its actions under the
+/// names, a name wraps, and the marks take room only while they draw.
+/// `AppRowOneLineTests` owns the one line at the ordinary width.
 ///
 /// Main-actor spend: four cards laid out twice per catalog, with no
 /// wait in between.
@@ -183,8 +184,23 @@ struct PersonalRowFitTests {
         .recorderKeys(model)
         .environmentObject(RecorderCoordinator())
         .environmentObject(LocalizationManager.shared)
-        return NSHostingController(rootView: view)
-            .sizeThatFits(in: CGSize(width: column, height: 8000))
+        let proposal = CGSize(width: column, height: 8000)
+        guard part == .openApplications else {
+            return NSHostingController(rootView: view)
+                .sizeThatFits(in: proposal)
+        }
+        // The card reads its width before it settles on two lines;
+        // unsettled, its names give way and any width fits.
+        let host = NSHostingController(rootView: view.frame(width: column))
+        let window = NSWindow(contentViewController: host)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        for _ in 0..<3 {
+            host.view.layoutSubtreeIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+        }
+        host.rootView = view.frame(width: nil)
+        return host.sizeThatFits(in: proposal)
     }
 
     private static func twoProfileModel() throws -> SettingsModel {
