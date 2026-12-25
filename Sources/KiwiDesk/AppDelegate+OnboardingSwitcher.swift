@@ -7,7 +7,7 @@ extension AppDelegate {
         let switcher = onboardingModel.switcher
         switcher.owed = { SwitcherQuestion.isOwed() }
         switcher.offered = { [weak self] in
-            self?.core.switcherChord != nil
+            self?.offersSwitcher == true
         }
         switcher.answer = { [weak self] chord in
             self?.core.moveSwitcher(to: chord) ?? .unavailable
@@ -19,7 +19,13 @@ extension AppDelegate {
     var tourResumeStep: OnboardingModel.Step {
         OnboardingEntry.resumeStep(
             asksSwitcher: SwitcherQuestion.isOwed()
-                && core.switcherChord != nil
+                && offersSwitcher
         )
+    }
+
+    /// The chord opens KiwiHub's Windows side, so with that side off
+    /// there is nothing to ask (#4166).
+    private var offersSwitcher: Bool {
+        core.switcherChord != nil && core.kiwiHubSides.contains(.windows)
     }
 }

@@ -49,6 +49,7 @@ private let notAreaKeyed: [String: String] = [
     "look.style": "a setting path to its value; a look carries no "
         + "per-screen path (`LookKeys.leftOut`)",
     "gesture.maps": "keyed by keybinding layer name (#3535)",
+    "appWide.kiwiHubSides.enabled": "keyed by KiwiHub side (#4166)",
 ]
 
 /// A config whose every area-keyed field names `vanished` by

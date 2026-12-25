@@ -7,7 +7,8 @@ import KiwiDeskCore
 enum OnboardingKeys {
     static func families(
         layer: KeyLayer,
-        spaces: [SpaceID]
+        spaces: [SpaceID],
+        sides: [KiwiHubSide] = KiwiHubSide.allCases
     ) -> [OnboardingKeyFamily] {
         var families: [OnboardingKeyFamily] = []
         if let focus = directional(
@@ -96,7 +97,7 @@ enum OnboardingKeys {
             tilingOffFamily(layer: layer),
             pocketFamily(layer: layer),
             kiwiVisionFamily(layer: layer),
-            kiwiHubFamily(layer: layer),
+            kiwiHubFamily(layer: layer, sides: sides),
         ].compactMap { $0 }
         return families
     }

@@ -1086,6 +1086,17 @@ See [kiwihub.set_key](lua-reference.md#kiwihubset_key).
 It also takes `open_space`, `leave_space`, `pick_up` and
 `follow`, the Desktop overview's own keys.
 
+:::unreleased
+`kiwihub.set_side` takes a side and `true` or `false`, and turns
+that side of KiwiHub on or off. See
+[kiwihub.set_side](lua-reference.md#kiwihubset_side).
+
+`kiwihub.set_side_order` takes KiwiHub's sides in the order **Tab**
+steps through them: `kiwidesk kiwihub.set_side_order desktops
+windows`. See
+[kiwihub.set_side_order](lua-reference.md#kiwihubset_side_order).
+:::
+
 `gather` (Launch) takes an app bundle id and moves every window of
 that app into the Space you are on; it never launches the app, and
 an app with nothing to move answers with an error. See

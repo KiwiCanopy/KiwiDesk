@@ -84,7 +84,7 @@ struct BindingPressStampTests {
             [layer: [hyperH: 1]],
             icons: [:],
             preferredLayer: layer,
-            kiwiHubSideRefs: []
+            kiwiHubDoors: [:]
         )
         keys.hyperEnabled = true
         registrar.press(HyperSourceKey.triggerKeyCode)

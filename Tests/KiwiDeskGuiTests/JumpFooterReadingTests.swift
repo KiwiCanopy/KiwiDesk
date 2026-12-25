@@ -250,7 +250,8 @@ struct JumpFooterReadingTests {
                 let head = call.prefix(120)
                 #expect(
                     head.contains(
-                        "modifiers:model.heldModifiers,"
+                        "sides:model.sides,"
+                            + "modifiers:model.heldModifiers,"
                             + "heldNow:model.input.pressedModifiers,"
                     ),
                     "\(file)"

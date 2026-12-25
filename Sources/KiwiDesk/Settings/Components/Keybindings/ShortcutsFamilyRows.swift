@@ -164,7 +164,8 @@ struct ShortcutsFamilyRows {
             .scrollStepLength, .scrollNaturalTrackpad,
             .scrollNaturalMouse, .gestureBindings, .spaceHistory,
             .focusWrap, .modeCycle, .modeCue, .desktopCue, .hyperKey,
-            .shortcutBase, .kiwiHubNavigationKeys, .modifierSides:
+            .shortcutBase, .kiwiHubNavigationKeys, .kiwiHubSides,
+            .modifierSides:
             return nil
         }
     }

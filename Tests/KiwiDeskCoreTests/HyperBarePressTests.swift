@@ -64,7 +64,7 @@ struct HyperBarePressTests {
             [KeybindingManager.defaultLayer: layer],
             icons: [:],
             preferredLayer: KeybindingManager.defaultLayer,
-            kiwiHubSideRefs: []
+            kiwiHubDoors: [:]
         )
         keys.hyperEnabled = true
         return keys
@@ -116,14 +116,14 @@ struct HyperBarePressTests {
             [layer: [hyperH: 1]],
             icons: [:],
             preferredLayer: layer,
-            kiwiHubSideRefs: []
+            kiwiHubDoors: [:]
         )
         #expect(flips == 1)
         keys.replaceLayers(
             [layer: [hyperH: 1]],
             icons: [:],
             preferredLayer: layer,
-            kiwiHubSideRefs: []
+            kiwiHubDoors: [:]
         )
         #expect(flips == 1)
         keys.reset()

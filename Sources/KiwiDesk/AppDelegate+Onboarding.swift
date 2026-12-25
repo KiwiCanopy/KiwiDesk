@@ -191,7 +191,8 @@ extension AppDelegate {
             layer: layer,
             spaces: SpaceID.deduplicated(
                 core.state.workspaces.allSpaces.map(\.id)
-            )
+            ),
+            sides: core.kiwiHubSides
         )
     }
 
@@ -200,7 +201,8 @@ extension AppDelegate {
         OnboardingGestures.families(
             bindings: core.mouse.gestures.resolved,
             screens: NSScreen.screens.count,
-            layer: core.loadGuiConfig().layers.first(where: \.isDefault)
+            layer: core.loadGuiConfig().layers.first(where: \.isDefault),
+            sides: core.kiwiHubSides
         )
     }
 
@@ -208,7 +210,8 @@ extension AppDelegate {
     private func onboardingMouseGestureFamilies() -> [OnboardingKeyFamily] {
         OnboardingGestures.mouseFamilies(
             bindings: core.mouse.gestures.resolved,
-            layer: core.loadGuiConfig().layers.first(where: \.isDefault)
+            layer: core.loadGuiConfig().layers.first(where: \.isDefault),
+            sides: core.kiwiHubSides
         )
     }
 }

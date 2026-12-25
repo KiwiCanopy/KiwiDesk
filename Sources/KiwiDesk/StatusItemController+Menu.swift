@@ -104,7 +104,7 @@ extension StatusItemController {
                 layoutChar: LayoutKeyGlyph.char
             )
         }
-        menu.addItem(overview)
+        if showsOverviewProvider() { menu.addItem(overview) }
         if !tilingIdle, !warning, let tiling = makeTilingItem() {
             menu.addItem(tiling)
         }

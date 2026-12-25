@@ -77,6 +77,17 @@ struct QuickMenuHubRowTests {
         )
     }
 
+    @Test("the row leaves with KiwiHub's Desktops side (#4166)")
+    func hubRowLeaves() {
+        reset()
+        let controller = controller()
+        controller.showsOverviewProvider = { false }
+        #expect(
+            titles(controller).filter { !$0.isEmpty }
+                == ["Settings…", "Quit KiwiDesk"]
+        )
+    }
+
     /// Only the bound chord's own keyDown is Carbon's twin; Return
     /// on an arrow-picked row is the row's one firing (#2869).
     @Test("a click or Return opens the overview; the twin does not")

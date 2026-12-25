@@ -41,6 +41,7 @@ extension KiwiCore {
         }
         // #3175; the manager ignores an unchanged value.
         keys.sequenceScrollKeys = new.kiwiHubKeys.sequenceScroll
+        keys.setKiwiHubSides(on: kiwiHubSides)  // #4166
         refillVision()  // #3064
         onAppWideChange()
     }

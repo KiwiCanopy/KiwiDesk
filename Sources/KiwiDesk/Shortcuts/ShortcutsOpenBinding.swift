@@ -33,7 +33,9 @@ enum ShortcutsOpenBinding {
         core: KiwiCore,
         lua verb: String
     ) -> KeyCombo? {
-        combo(core: core) { $0.lua == verb }
+        // An off side's chord is macOS's again (#4166).
+        core.opensOffKiwiHubSide(verb)
+            ? nil : combo(core: core) { $0.lua == verb }
     }
 
     /// A bound action's chord, drawn and spoken (#2601, #2941).

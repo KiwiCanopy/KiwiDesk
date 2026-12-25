@@ -1,14 +1,17 @@
 import Foundation
 import KiwiDeskCore
 
-/// The keys step's last row introduces KiwiHub (#2515): its bound
-/// sides in J K L O order, the chord collapsed over them, and the
-/// gateway treatment — the way to every shortcut the step leaves
-/// out.
+/// The keys step's last row introduces KiwiHub (#2515): the bound
+/// sides that are on, in their order (#4166), the chord collapsed
+/// over them, and the gateway treatment — the way to every shortcut
+/// the step leaves out.
 @MainActor
 extension OnboardingKeys {
-    static func kiwiHubFamily(layer: KeyLayer) -> OnboardingKeyFamily? {
-        let bound = KiwiHubSide.allCases.compactMap { side in
+    static func kiwiHubFamily(
+        layer: KeyLayer,
+        sides: [KiwiHubSide]
+    ) -> OnboardingKeyFamily? {
+        let bound = sides.compactMap { side in
             combo(lua: side.lua, in: layer).map { (side, $0) }
         }
         guard !bound.isEmpty else { return nil }

@@ -69,7 +69,10 @@ struct OnboardingKeysHubTests {
             resizeStep: 50,
             base: .standard
         )
-        let row = OnboardingKeys.kiwiHubFamily(layer: seeded)
+        let row = OnboardingKeys.kiwiHubFamily(
+            layer: seeded,
+            sides: KiwiHubSide.allCases
+        )
         #expect(
             row?.chord == .shared([.control, .option], keys: "J K L O")
         )
@@ -82,17 +85,28 @@ struct OnboardingKeysHubTests {
             tap.combo = "cmd+cmd"
             return tap
         }
-        let tapped = OnboardingKeys.kiwiHubFamily(layer: seeded)
+        let tapped = OnboardingKeys.kiwiHubFamily(
+            layer: seeded,
+            sides: KiwiHubSide.allCases
+        )
         #expect(tapped?.chord == .mixed(["⌃⌥ J K L", "⌘⌘"]))
     }
 
     @Test("an unbound side is left out, and no side means no row")
     func hubRowShrinks() {
         LocalizationManager.shared.select("en")
-        let one = OnboardingKeys.kiwiHubFamily(layer: layer([hub[1]]))
+        let one = OnboardingKeys.kiwiHubFamily(
+            layer: layer([hub[1]]),
+            sides: KiwiHubSide.allCases
+        )
         #expect(one?.label == "KiwiHub: Shortcuts")
         #expect(one?.chord == .shared([.control, .option], keys: "K"))
-        #expect(OnboardingKeys.kiwiHubFamily(layer: layer([])) == nil)
+        #expect(
+            OnboardingKeys.kiwiHubFamily(
+                layer: layer([]),
+                sides: KiwiHubSide.allCases
+            ) == nil
+        )
     }
 
     @Test("a bound KiwiVision is taught, an unbound one is not")

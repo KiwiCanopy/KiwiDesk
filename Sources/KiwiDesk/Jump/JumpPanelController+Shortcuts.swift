@@ -23,6 +23,23 @@ extension JumpPanelController {
         if model.scope == .shortcuts { model.reloadShortcuts() }
     }
 
+    /// The sides changed while the panel is up (#4166): it shows
+    /// the ones that are on, and leaves one that went off. `isUp`,
+    /// since a change can land before the turn the panel opens in.
+    func sidesChanged() {
+        guard isUp, let model = currentModel,
+            model.sides != core.kiwiHubSides
+        else { return }
+        model.sides = core.kiwiHubSides
+        // An off side's chord is no longer KiwiDesk's.
+        readLayer(into: model)
+        if let first = model.sides.first, !model.sides.contains(model.scope) {
+            model.setScope(first)
+        } else if model.scope == .shortcuts {
+            model.reloadShortcuts()
+        }
+    }
+
     /// Builds the shortcuts reference for the active key layer
     /// (`ShortcutsReferenceBuilder`, #820).
     func buildReference() -> ShortcutsReference? {
@@ -82,7 +99,9 @@ extension JumpPanelController {
                 layers.first { $0.name == activeLayer }
                     ?? layers.first
                     ?? KeyLayer.defaultLayer
-            )
+            )?
+            // Nothing that opens an off side is listed (#4166).
+            .mappingActions({ core.opensOffKiwiHubSide($0.lua) ? nil : $0 })
         else { return nil }
         // Two-source read: layers supply bindings; config supplies
         // spaces/icons/step for candidate rows. A transient
@@ -125,6 +144,7 @@ extension JumpPanelController {
                 reference,
                 bindings: core.mouse.gestures.resolved,
                 natural: { core.mouse.scroll.isNatural(for: $0) },
+                isOff: core.opensOffKiwiHubSide,
                 command: { run in named.first { $0.runs(run.lua) } }
             )
         }

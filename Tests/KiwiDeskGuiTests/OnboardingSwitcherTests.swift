@@ -153,10 +153,11 @@ struct OnboardingSwitcherTests {
         for (file, needles) in [
             "AppDelegate+OnboardingSwitcher.swift": [
                 "switcher.owed={SwitcherQuestion.isOwed()}",
-                "self?.core.switcherChord!=nil",
+                "self?.offersSwitcher==true",
+                "core.switcherChord!=nil",
                 "core.moveSwitcher(to:chord)",
                 "resumeStep(asksSwitcher:SwitcherQuestion.isOwed()"
-                    + "&&core.switcherChord!=nil)",
+                    + "&&offersSwitcher)",
                 "switcher.onAnswered={SwitcherQuestion.settle()}",
             ],
             "AppDelegate+Onboarding.swift": [

@@ -119,7 +119,7 @@ struct KiwiHubSideSymbolsTests {
             .split(whereSeparator: \.isWhitespace).joined()
         // One list of sides feeds both, so a filtered switch (#4166)
         // cannot leave a segment without its glyph.
-        #expect(squashed.contains("letsides=JumpScope.allCases"))
+        #expect(squashed.contains("letsides=model.sides"))
         #expect(
             squashed.contains(
                 "symbols:Dictionary(uniqueKeysWithValues:sides.map{"

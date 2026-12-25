@@ -96,7 +96,7 @@ extension KeybindingManager {
     /// instead, with the same gesture term.
     public var hyperHasShortcuts: Bool {
         hyper.gestureBound
-            || bindings(for: currentLayer).keys.contains {
+            || answeredBindings(for: currentLayer).keys.contains {
                 $0.modifiers.contains(.hyper)
             }
     }

@@ -63,7 +63,8 @@ extension JumpFooter {
     var desktopsEntries: [DesktopsHint] {
         guard let desktops else { return [] }
         let enter = JumpKey.returnKey
-        let next = DesktopsHint(text: sideHint(now))
+        let next = [sideHint(now)].compactMap { $0 }
+            .map { DesktopsHint(text: $0) }
         let pick = DesktopsHint(
             text: desktops.selectionPicked
                 ? DesktopsText.putBack : DesktopsText.pickUp,
@@ -89,10 +90,10 @@ extension JumpFooter {
                     key: JumpKey.escapeKey
                 ),
             ]
-            if desktops.isInside { return carry + [pick, back, next] }
-            return carry + [next]
+            if desktops.isInside { return carry + [pick, back] + next }
+            return carry + next
         }
-        if desktops.onStrip { return lineupEntries(desktops) + [next] }
+        if desktops.onStrip { return lineupEntries(desktops) + next }
         let jump = DesktopsHint(text: DesktopsText.jump, key: enter)
         if desktops.isInside {
             let swaps = modifiers.contains(.option)
@@ -101,7 +102,7 @@ extension JumpFooter {
                 key: enter,
                 chord: swaps ? .option : .shift
             )
-            return [jump, second, pick, back, next]
+            return [jump, second, pick, back] + next
         }
         let open = DesktopsHint(
             text: DesktopsText.openSpace,
@@ -122,13 +123,13 @@ extension JumpFooter {
             keycap: followFolded
         )
         guard desktops.lineups > 0 else {
-            return [jump, there, follow, open, next]
+            return [jump, there, follow, open] + next
         }
         let digits = lineupDigits(desktops, DesktopsText.showLineup)
         return [
             jump, there, follow, stepHint(DesktopsText.toLineups), open,
-            digits, next,
-        ]
+            digits,
+        ] + next
     }
 
     /// ⌃↩ Move window & follow folded to its key (#3769).
