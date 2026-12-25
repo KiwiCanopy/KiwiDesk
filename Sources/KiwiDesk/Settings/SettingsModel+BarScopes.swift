@@ -12,7 +12,7 @@ enum ScopedBarValue: Hashable {
     case pocketEdge
 
     /// Every value, the App Bar's Show once per hosting layout
-    /// (`ScopedBarValueTests` holds them to Core's `screenKeys`).
+    /// (`FollowStatusTests` holds them to Core's `screenKeys`).
     static var all: [ScopedBarValue] {
         [.spaceBarShow, .spaceBarEdge]
             + LayoutMode.allCases
