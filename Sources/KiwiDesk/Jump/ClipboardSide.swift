@@ -31,6 +31,7 @@ struct ClipboardSide {
     var pastes: Bool
     var query = ""
     var filters = ClipboardFilters()
+    /// No row on screen is this query's yet.
     var isSearching = false
     /// ↩ pressed ahead of the rows it was meant for.
     var waitingPick: ClipboardPress?
@@ -82,8 +83,10 @@ struct ClipboardDoors {
     var recording: @MainActor () -> ClipboardRecordingState = { .off }
     var pastes: @MainActor () -> Bool = { true }
     var search:
-        @MainActor (String, [String: String]) async
-            -> [ClipboardMatch]? = { _, _ in nil }
+        @MainActor (
+            String, [String: String],
+            @escaping @MainActor @Sendable ([ClipboardMatch]) -> Void
+        ) async -> [ClipboardMatch]? = { _, _, _ in nil }
     var thumbnail: @MainActor (UUID) async -> NSImage? = { _ in nil }
     var appName: @MainActor (String) -> String? = { _ in nil }
     /// How long a close keeps the panel for a double click's second

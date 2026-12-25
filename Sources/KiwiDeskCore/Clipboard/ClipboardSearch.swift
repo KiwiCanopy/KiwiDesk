@@ -25,8 +25,12 @@ public struct ClipboardMatch: Equatable, Sendable {
 actor ClipboardSearch {
     /// Bytes of text kept open; any more is opened for each search.
     let budget: Int
+    /// How long a search runs before it hands over a part, and
+    /// between two.
+    let partsAfter: Duration
     /// Bytes asked of the store at once, so a copy waits no longer.
     private static let batch = 4_000_000
+    private static let batchItems = 256
 
     private var texts: [UUID: String] = [:]
     private var held = 0
@@ -34,7 +38,13 @@ actor ClipboardSearch {
     /// gets here, keeps nothing.
     private var ended = 0
 
-    init(budget: Int = 64_000_000) { self.budget = budget }
+    init(
+        budget: Int = 64_000_000,
+        partsAfter: Duration = .milliseconds(200)
+    ) {
+        self.budget = budget
+        self.partsAfter = partsAfter
+    }
 
     var heldBytes: Int { held }
 
@@ -45,48 +55,80 @@ actor ClipboardSearch {
         ended = max(ended, session)
     }
 
-    /// The items `query` finds, in their order. `appNames` are by
-    /// bundle ID, as the user reads them; a blank query finds
-    /// nothing. Throws where it was cancelled or the store closed.
+    /// The items `query` finds, as the list draws them: favorites
+    /// first, newest first in each. `appNames` are by bundle ID, as
+    /// the user reads them; a blank query finds nothing. Where it
+    /// takes longer than `partsAfter`, `onPart` gets what is found so
+    /// far, the start of the answer. Throws where it was cancelled or
+    /// the store closed.
     func matches(
         _ query: String,
         in items: [ClipboardItem],
         appNames: [String: String],
         store: ClipboardStore,
-        session: Int
+        session: Int,
+        onPart: @Sendable ([ClipboardMatch]) async -> Void = { _ in }
     ) async throws -> [ClipboardMatch] {
         guard query.contains(where: { !$0.isWhitespace }) else { return [] }
-        var found: [UUID: ClipboardMatch] = [:]
-        var unread: [UUID] = []
         forget(allBut: items)
-        for item in items {
+        let ordered =
+            items.filter(\.isFavorite) + items.filter { !$0.isFavorite }
+        let finder = ClipboardTextSearch(query)
+        let clock = ContinuousClock()
+        var told = clock.now
+        var isNew = false
+        var found: [ClipboardMatch] = []
+        // Opened for the items just ahead, some not to be held.
+        var ahead: [UUID: String?] = [:]
+        for (place, item) in ordered.enumerated() {
             // A letter typed since makes this search worthless.
             try Task.checkCancellation()
-            if let match = Self.quickMatch(query, item) {
-                found[item.id] = match
-            } else if item.kind == .text {
-                if let text = texts[item.id] {
-                    found[item.id] = Self.textMatch(query, item.id, text)
-                } else {
-                    unread.append(item.id)
+            var match = Self.quickMatch(query, item)
+            if match == nil, item.kind == .text {
+                if texts[item.id] == nil, ahead[item.id] == nil {
+                    ahead = try await open(
+                        from: ordered[place...],
+                        past: query,
+                        store: store,
+                        session: session
+                    )
+                }
+                if let text = texts[item.id] ?? ahead[item.id] ?? nil {
+                    match = try Self.textMatch(finder, item.id, text)
                 }
             }
-        }
-        var rest = unread[...]
-        while !rest.isEmpty {
-            try Task.checkCancellation()
-            let opened = try await store.texts(of: rest, upTo: Self.batch)
-            for (id, text) in zip(rest, opened) {
-                guard let text else { continue }
-                found[id] = Self.textMatch(query, id, text)
-                if session > ended { hold(text, of: id) }
+            if let match = match ?? Self.appMatch(query, item, appNames) {
+                found.append(match)
+                isNew = true
             }
-            rest = rest.dropFirst(opened.count)
+            if isNew, clock.now - told >= partsAfter {
+                await onPart(found)
+                (told, isNew) = (clock.now, false)
+            }
         }
         try Task.checkCancellation()
-        return items.compactMap {
-            found[$0.id] ?? Self.appMatch(query, $0, appNames)
+        return found
+    }
+
+    /// The next texts to search, one batch: those not held whose list
+    /// line does not match already.
+    private func open(
+        from items: ArraySlice<ClipboardItem>,
+        past query: String,
+        store: ClipboardStore,
+        session: Int
+    ) async throws -> [UUID: String?] {
+        // No batch is longer, and the quick look at each is not free.
+        let ids = items.lazy.filter {
+            $0.kind == .text && self.texts[$0.id] == nil
+                && Self.quickMatch(query, $0) == nil
+        }.prefix(Self.batchItems).map(\.id)
+        let wanted = Array(ids)
+        let opened = try await store.texts(of: wanted[...], upTo: Self.batch)
+        for (id, text) in zip(wanted, opened) {
+            if let text, session > ended { hold(text, of: id) }
         }
+        return Dictionary(zip(wanted, opened)) { first, _ in first }
     }
 
     private func hold(_ text: String, of id: UUID) {
@@ -151,11 +193,11 @@ actor ClipboardSearch {
     }
 
     private static func textMatch(
-        _ query: String,
+        _ finder: ClipboardTextSearch,
         _ id: UUID,
         _ text: String
-    ) -> ClipboardMatch? {
-        guard let range = range(of: query, in: text) else { return nil }
+    ) throws -> ClipboardMatch? {
+        guard let range = try finder.firstMatch(in: text) else { return nil }
         let excerpt = excerpt(of: text, around: range)
         return ClipboardMatch(
             id: id,

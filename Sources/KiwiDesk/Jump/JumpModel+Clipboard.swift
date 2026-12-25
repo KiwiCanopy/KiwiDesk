@@ -72,7 +72,7 @@ extension JumpModel {
                     matches = nil
                     if query.isBlank { break }
                     let names = clipboard?.appNames ?? [:]
-                    matches = await doors.search(query, names)
+                    matches = await doors.search(query, names) { _ in }
                     guard !Task.isCancelled, clipboard != nil else {
                         return
                     }
@@ -146,15 +146,50 @@ extension JumpModel {
         clipboard?.isSearching = true
         let names = clipboard?.appNames ?? [:]
         clipboardTasks.search = Task { [weak self] in
-            let found = await self?.clipboardDoors.search(query, names)
+            let found = await self?.clipboardDoors.search(query, names) {
+                [weak self] in
+                self?.showClipboard(part: $0, of: query)
+            }
             guard !Task.isCancelled, let self, clipboard != nil else {
                 return
             }
+            let hadPart = clipboard?.isSearching == false
             clipboard?.isSearching = false
             guard let found else { return readClipboard() }
-            showClipboard(matches: found)
+            if hadPart {
+                extendClipboard(matches: found)
+                onAnnounce(clipboardSpoken)
+            } else {
+                showClipboard(matches: found)
+            }
             runWaitingPick()
         }
+    }
+
+    /// The start of a long search's answer. The rest only adds rows
+    /// below, so these take a pick at once, and a selection moved
+    /// meanwhile stays.
+    private func showClipboard(part: [ClipboardMatch], of query: String) {
+        guard !Task.isCancelled, !leaving,
+            let side = clipboard, side.query == query,
+            var list = side.list
+        else { return }
+        guard side.isSearching else { return extendClipboard(matches: part) }
+        list.show(matches: part, filters: side.filters)
+        // The chips may hide all of it: that is no empty answer.
+        guard !list.rows.isEmpty else { return }
+        restPointer()
+        clipboard?.isSearching = false
+        clipboard?.list = list
+        onResultsChange()
+        runWaitingPick()
+    }
+
+    private func extendClipboard(matches: [ClipboardMatch]) {
+        guard var list = clipboard?.list else { return }
+        list.refresh(items: list.items, matches: matches, now: list.now)
+        clipboard?.list = list
+        onResultsChange()
     }
 
     private func runWaitingPick() {

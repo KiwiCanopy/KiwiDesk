@@ -34,6 +34,7 @@ final class ClipboardSideRig {
     var holds: [TimeInterval] = []
     var thumbnailAsks: [UUID] = []
     private var held: [CheckedContinuation<Void, Never>] = []
+    private var onPart: (([ClipboardMatch]) -> Void)?
 
     init(_ items: [ClipboardItem]) {
         reading = .items(items)
@@ -58,8 +59,9 @@ final class ClipboardSideRig {
             self?.reading ?? .unavailable(.notOpen)
         }
         doors.recording = { [weak self] in self?.recording ?? .off }
-        doors.search = { [weak self] query, _ in
-            await self?.find(query)
+        doors.search = { [weak self] query, _, onPart in
+            self?.onPart = onPart
+            return await self?.find(query)
         }
         doors.clickHold = { [weak self] in self?.hold ?? 0 }
         doors.pick = { [weak self] id, press, hold in
@@ -150,10 +152,19 @@ final class ClipboardSideRig {
         await withCheckedContinuation { held.append($0) }
     }
 
+    /// The first `count` of what `query` finds, ahead of the answer.
+    func answer(part count: Int, of query: String) {
+        onPart?(Array((matches(of: query) ?? []).prefix(count)))
+    }
+
     private func find(_ query: String) async -> [ClipboardMatch]? {
         if holdsSearch {
             await withCheckedContinuation { held.append($0) }
         }
+        return matches(of: query)
+    }
+
+    private func matches(of query: String) -> [ClipboardMatch]? {
         guard case .items(let items) = reading else { return nil }
         return items.compactMap { item in
             guard let text = item.preview,
