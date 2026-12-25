@@ -26,7 +26,7 @@ extension ShortcutsSection {
             }
         }
         go()
-        let well = model.nav.luaWell?.id
+        let row = model.nav.openRow?.id
         targetScroll?.cancel()
         targetScroll = Task { @MainActor in
             try? await Task.sleep(
@@ -34,8 +34,8 @@ extension ShortcutsSection {
                     SettingsDisclosureMotion.duration + SettingsReveal.settle
                 )
             )
-            guard !Task.isCancelled, let well,
-                model.nav.luaWell?.id == well
+            guard !Task.isCancelled, let row,
+                model.nav.openRow?.id == row
             else { return }
             go()
         }

@@ -102,7 +102,7 @@ struct LuaWellDoorsTests {
         #expect(
             page.contains(
                 "summary:luaSummary,"
-                    + "onToggle:{if!$0{model.closeLuaWell()}})"
+                    + "onToggle:{if!$0{model.closeLuaBindingWell()}})"
             )
         )
     }
@@ -120,15 +120,17 @@ struct LuaWellDoorsTests {
             )
         )
         #expect(
-            model.contains(
-                "!=beforeelse{return}nav.luaWell=nildropClickedFocus()"
+            try Self.squashed("SettingsModel+OpenRow").contains(
+                "!=before{nav.luaWell=nil}else{return}dropClickedFocus()"
             )
         )
         let revert = try Self.squashed("SettingsDiffRowSource+Live")
         #expect(
             revert.contains(
-                "lethadWell=nav.luaWell!=nilrevert()"
-                    + "ifhadWell,nav.luaWell==nil{dropClickedFocus()}"
+                "letwas=nav.openRowrevert()"
+                    + "ifwas?.id!=nav.openRow?.id"
+                    + "||was?.well?.id!=nav.luaWell?.id{"
+                    + "dropClickedFocus()}"
             )
         )
         // The row's part of a close: its caret and its spoken fault.
@@ -155,13 +157,13 @@ struct LuaWellDoorsTests {
         let page = try Self.squashed("Sections/ShortcutsSection+Draft")
         #expect(
             page.contains(
-                "go()letwell=model.nav.luaWell?.id"
+                "go()letrow=model.nav.openRow?.id"
                     + "targetScroll?.cancel()"
                     + "targetScroll=Task{@MainActorin"
                     + "try?awaitTask.sleep("
             )
         )
-        #expect(page.contains("model.nav.luaWell?.id==wellelse{return}go()}"))
+        #expect(page.contains("model.nav.openRow?.id==rowelse{return}go()}"))
     }
 
     private static func squashed(_ file: String) throws -> String {
@@ -224,7 +226,7 @@ struct LuaWellDoorsTests {
         model.cancelLuaWell()
         #expect(Self.row(model)?.lua == "old()")
         // A row that is not on the page brings no well.
-        model.reopenLuaWell(OpenLuaWell(id: UUID(), lua: "", group: ""))
+        model.reopenRow(.sequence(UUID(), key: nil))
         #expect(model.nav.luaWell == nil)
     }
 

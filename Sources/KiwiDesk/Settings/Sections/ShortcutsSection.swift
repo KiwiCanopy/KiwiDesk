@@ -110,7 +110,7 @@ struct ShortcutsSection: View {
             model.shortcutsPage.built = []
             model.shortcutsPage.drawers.forget()
             model.nav.shortcutsFilter = ""
-            model.nav.luaWell = nil
+            model.nav.openRow = nil
             filterAnnouncement?.cancel()
         }
     }
@@ -321,7 +321,7 @@ struct ShortcutsSection: View {
             SettingsCatalog.shortcuts.luaBindings,
             isExpanded: $advancedExpanded,
             summary: luaSummary,
-            onToggle: { if !$0 { model.closeLuaWell() } }
+            onToggle: { if !$0 { model.closeLuaBindingWell() } }
         ) {
             VStack(alignment: .leading, spacing: 8) {
                 ActionsListLink()
@@ -336,7 +336,7 @@ struct ShortcutsSection: View {
         // A fold not clicked. Too late for a value being typed: a
         // commit posted in `onChange` arrives after it returns.
         .onChange(of: advancedExpanded) { _, open in
-            if !open { model.closeLuaWell() }
+            if !open { model.closeLuaBindingWell() }
         }
         .filteredDrawer(
             SettingsCatalog.shortcuts.luaBindings.control.id,

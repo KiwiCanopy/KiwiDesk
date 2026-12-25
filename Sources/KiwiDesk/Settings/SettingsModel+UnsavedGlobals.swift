@@ -8,7 +8,7 @@ extension SettingsModel {
         let desktops: BindingEdits
         /// `reachPage` at the Save.
         let page: String?
-        let luaWell: OpenLuaWell?
+        let openRow: OpenShortcutRow?
     }
 
     var heldGlobals: UnsavedGlobals {
@@ -16,7 +16,7 @@ extension SettingsModel {
             config: config,
             desktops: bindingEdits,
             page: reachPage,
-            luaWell: nav.luaWell
+            openRow: nav.openRow
         )
     }
 
@@ -36,6 +36,6 @@ extension SettingsModel {
         }
         config = page
         restoreBindings(held.desktops)
-        reopenLuaWell(held.luaWell)
+        reopenRow(held.openRow)
     }
 }
