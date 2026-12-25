@@ -170,7 +170,8 @@ struct SettingsSearchDrawerAnchorTests {
     func filledRegisterIsComplete() {
         let registered = Set(
             filledDrawers.flatMap { $0.3 }.map(\.control.id)
-        )
+            // Its one child is no census row: a picture's slider (#4152).
+        ).union(["layout_defaults.live_preview"])
         let declared = declaredFilledDrawers
         #expect(!declared.isEmpty)
         #expect(

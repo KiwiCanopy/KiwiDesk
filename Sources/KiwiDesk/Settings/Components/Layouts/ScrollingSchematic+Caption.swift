@@ -3,7 +3,9 @@ import SwiftUI
 
 /// Caption and accessibility text for Scrolling schematic preview (#753).
 extension ScrollingSchematic {
-    var caption: String { caption(along: judgedAlong) }
+    /// The words beside the picture, which stand outside the drawing
+    /// and so read its scale's own length.
+    var caption: String { caption(along: fixedAlong) }
 
     /// The caption for the frame drawn at `along`.
     func caption(along: CGFloat) -> String {

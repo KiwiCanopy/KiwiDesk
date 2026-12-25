@@ -147,10 +147,8 @@ extension LayoutCard {
         AutoGatedGroup(
             title: L("scroll_grid.auto_size", "Auto-size grid"),
             isOn: grid.autoSize,
-            caption: L(
-                "scroll_grid.auto_size_caption",
-                "Fits as many columns and rows as the screen "
-                    + "allows, using the minimum window size above."
+            linkedCaption: Self.minSizeReference(
+                prose: LayoutHelp.gridAutoSizeProse
             ),
             gatedIsInert: gridDimensionsReason != nil,
             gatedHelp: gridDimensionsReason.map(

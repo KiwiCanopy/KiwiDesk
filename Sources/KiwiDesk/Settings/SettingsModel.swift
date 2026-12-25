@@ -73,6 +73,10 @@ final class SettingsModel: ObservableObject {
         didSet { onWindowTitle?(SettingsWindowTitle.of(titledPage)) }
     }
 
+    /// Whether Layout Defaults' live preview stands open; written by
+    /// `setLayoutPreviewOpen` alone, which also stores it.
+    @Published var layoutPreviewOpen = LayoutPreviewPreference.firstOpen
+
     /// How the root shown last arrived (#4152 ▸ Ruling 7). It
     /// outlives a surface reset: a target change resets those while
     /// the switch that caused it still plays.
@@ -325,6 +329,9 @@ final class SettingsModel: ObservableObject {
         self.macChecklistTicks = Self.storedTicks(in: preferences)
         self.appearance = AppearancePreference.read(from: preferences)
         self.settingsRoot = SettingsRootPreference.read(from: preferences)
+        self.layoutPreviewOpen = LayoutPreviewPreference.read(
+            from: preferences
+        )
         reload()
     }
 

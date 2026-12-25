@@ -108,7 +108,9 @@ restated `20...80` satisfies on the day it is written.
 - **The live preview leads** its editor. The detail panel and
   its floating card retired with nothing in their place (#4152 ▸
   Ruling 5, 2b), so a page that shows a picture puts one of at
-  most 96 pt at the head of its card; the old panel previews stay
+  most 96 pt at the head of its card. Draw none larger, save
+  Layout Defaults' live preview, and keep that one inside its fold
+  (owner, 2026-12-25; `LayoutPreviewFoldTests`). The old panel previews stay
   compiled and unmounted until their page's lane of #4152 adopts
   or deletes each, and a lane that adopts one mounts it in the
   page's own column, never in a second one beside it.

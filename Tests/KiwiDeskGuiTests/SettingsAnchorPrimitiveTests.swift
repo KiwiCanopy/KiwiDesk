@@ -228,7 +228,10 @@ struct SettingsAnchorPrimitiveTests {
     /// `containerHalvesAreConfined`, since the marker's own mount is
     /// legitimately in the section shape. Naming the key, not each
     /// modifier, keeps this robust to how the calls wrap.
+    /// `SettingsSection(landsOnItem:)` publishes it too: its card
+    /// hands the anchor to the page item around it (#4152).
     private let hoistKeyFiles: Set<String> = [
+        "SettingsSection.swift",
         "SettingsReveal.swift",
         "SettingsDisclosure.swift",
         "SettingsCardAnchoring.swift",
@@ -298,5 +301,25 @@ struct SettingsAnchorPrimitiveTests {
                     + "colours, App Bar overrides): " + describe(hits)
             )
         )
+    }
+
+    /// A section landing on its page item gives up its own anchor, so
+    /// a hit on it scrolls nowhere unless an ancestor collects it: each
+    /// adopter is named with the file that does.
+    private let landsOnItem = [
+        "LayoutCard.swift": "LayoutDefaultsSection.swift"
+    ]
+
+    @Test("a card landing on its page item has one that collects it")
+    func itemLandingsAreCollected() throws {
+        let cards = try occurrences(of: "landsOnItem: true", excluding: [])
+        #expect(Set(cards.map(\.name)) == Set(landsOnItem.keys))
+        let hoists = Set(
+            try occurrences(
+                of: ".hoistsNestedRevealAnchors()",
+                excluding: []
+            ).map(\.name)
+        )
+        #expect(hoists.isSuperset(of: landsOnItem.values))
     }
 }

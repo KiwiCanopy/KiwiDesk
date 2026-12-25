@@ -218,9 +218,11 @@ its label key, and a `.searchAnchored` at its render site — or
 its search hit lands with the drawer shut and the row
 unrendered (#1250).** A census hit resolves to the catalog
 control carrying its label key (`SettingsSearchIndex.row(for:)`),
-and the drawer expands only for its own `childIDs`; an
-anchor-less row lands on the destination root, which for a
-drawer's interior is a page showing nothing it named. A drawer
+and the drawer expands only for its own `childIDs`, save one that
+declares `opensOnOwnTitle` (`LayoutPreviewFoldTests` ▸
+`opensOnItsOwnTitle` holds that to the live preview); an
+anchor-less row lands on the destination root (under `.layoutMode`,
+on that layout's card), which for a drawer's interior is a page showing nothing it named. A drawer
 declared WITH children joins the register in
 `SettingsSearchDrawerAnchorTests` — whose
 `drawerHitsOpenTheirDrawer` reads each registered container's
@@ -230,8 +232,9 @@ drawer declared CHILDLESS joins `SettingsCatalogDrawerTests`'
 register with the reason it carries none; each register is
 pinned against the catalog by reflection
 (`filledRegisterIsComplete`, `childlessDrawersArePinned`), so
-a drawer in neither reds. Those suites read the CATALOG and
-never the view: the `.searchAnchored` half is
+a drawer in neither reds. Name a drawer whose children carry no
+census row in `filledRegisterIsComplete`'s union, with the reason.
+Those suites read the CATALOG and never the view: the `.searchAnchored` half is
 `SettingsCatalogSiteTests`' (a declaration no view references)
 and `SettingsCatalogArgumentTests`' (a mount counted once), and
 neither register sees a mount deleted while its declaration

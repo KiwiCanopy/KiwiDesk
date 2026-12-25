@@ -90,7 +90,8 @@ extension LayoutKey {
                 gate: .anyOf([
                     .layout(.stackMasterCount),
                     .layout(.stackOverrideMasterCount),
-                ])
+                ]),
+                wellParent: .layout(.stackMasterCount)
             )
         case .scrollingOrientation, .scrollingAnchor, .scrollingSlotSizeUnit,
             .scrollingSlotSizeValue, .scrollingSlotSizeCount,
@@ -112,7 +113,8 @@ extension LayoutKey {
                 gate: .anyOf([
                     .layout(.gridType),
                     .layout(.gridOverrideType),
-                ])
+                ]),
+                wellParent: .layout(.gridType)
             )
         case .gridColumns, .gridRows:
             return .row(

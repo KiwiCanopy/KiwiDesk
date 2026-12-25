@@ -84,14 +84,13 @@ struct LayoutSchematicCenterCaptionTests {
         let tileH = scrolling(scale: .tile)
         let tileV = scrolling(orientation: .vertical, scale: .tile)
         let inset = 2 * LayoutSchematic.inset
-        let tileWidth = try #require(SchematicScale.tile.width)
-        #expect(tileH.fixedAlong == tileWidth - inset)
+        #expect(tileH.fixedAlong == SchematicScale.tile.width - inset)
         #expect(tileV.fixedAlong == SchematicScale.tile.height - inset)
         let panelV = scrolling(orientation: .vertical)
         #expect(panelV.fixedAlong == SchematicScale.panel.height - inset)
-        // A horizontal panel has no fixed width: the height stands
-        // in until the strip has drawn.
-        #expect(scrolling().fixedAlong == panelV.fixedAlong)
+        #expect(
+            scrolling().fixedAlong == SchematicScale.panel.width - inset
+        )
         #expect(tileH.judgedAlong == tileH.fixedAlong)
         #expect(tileH.caption == tileH.caption(along: tileH.fixedAlong))
         #expect(tileH.axLabel == tileH.axLabel(along: tileH.fixedAlong))
@@ -109,9 +108,8 @@ struct LayoutSchematicCenterCaptionTests {
         #expect(source.occurrences(of: "drawnAlong = along") == 1)
         #expect(source.occurrences(of: "drawnAlong = now") == 1)
         #expect(source.occurrences(of: "drawnAlong ?? fixedAlong") == 1)
-        // And the canvas reads the words at that length, both
-        // channels — a fixture never draws, so only a needle sees
-        // the read.
+        // The canvas speaks the drawn length; the words beside it
+        // stand outside the drawing and read the scale's own.
         let words = try SourceScan.stripComments(
             String(
                 contentsOf: SourceScan.repoRoot(from: #filePath)
@@ -122,7 +120,7 @@ struct LayoutSchematicCenterCaptionTests {
                 encoding: .utf8
             )
         )
-        #expect(words.occurrences(of: "caption(along: judgedAlong)") == 1)
+        #expect(words.occurrences(of: "caption(along: fixedAlong)") == 1)
         #expect(words.occurrences(of: "axLabel(along: judgedAlong)") == 1)
     }
 
@@ -197,11 +195,9 @@ struct LayoutSchematicCenterCaptionTests {
     ]
 
     /// Lengths the strip has been laid out at: the tile's two,
-    /// the panel's vertical, the panel's drawn horizontal
-    /// (392 pt less its chrome until #4152, host-dependent
-    /// by a few points, so a band around it), and wider panes.
+    /// the panel's two, and wider canvases than either draws.
     private let lengths: [CGFloat] = [
-        72, 120, 228, 300, 312, 336, 348, 360, 900, 1600,
+        72, 120, 148, 228, 244, 300, 312, 336, 360, 900, 1600,
     ]
 
     private func scrolling(
