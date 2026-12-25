@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import KiwiDeskCore
 
 /// The Lua binding open in its row's well (#4152): one on the page,
@@ -36,6 +36,7 @@ extension SettingsModel {
         guard nav.luaWell != nil else { return }
         commitFocusedField()
         nav.luaWell = nil
+        dropClickedFocus()
     }
 
     /// Closes first: the group field commits as it leaves, which
@@ -50,6 +51,16 @@ extension SettingsModel {
                 rows.remove(at: index)
             }
         }
+        dropClickedFocus()
+    }
+
+    /// After a click that closed the well nothing keeps focus: the
+    /// field with the caret goes, and the page would take its focus
+    /// and ring itself, whose own refusal sees no change
+    /// (`ClickBornFocus`).
+    private func dropClickedFocus() {
+        guard !SettingsInputSource.movesFocus else { return }
+        NSApp?.keyWindow?.makeFirstResponder(nil)
     }
 
     /// After a reload: a row still here holds what is stored now, so

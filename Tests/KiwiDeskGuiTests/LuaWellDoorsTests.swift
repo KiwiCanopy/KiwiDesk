@@ -108,18 +108,26 @@ struct LuaWellDoorsTests {
     }
 
     /// Focus left to the page rings the whole of it (#4152).
-    @Test("a clicked Done or Cancel leaves the page no focus")
+    @Test("a click that closes the well leaves the page no focus")
     func clickLeavesNoFocus() throws {
-        let group = try Self.squashed("Components/Lua/AdvancedLuaGroup")
+        let model = try Self.squashed("SettingsModel+LuaWell")
         #expect(
-            group.contains(
-                "ifSettingsInputSource.movesFocus{focusedCode=id}"
-                    + "else{NSApp?.keyWindow?.makeFirstResponder(nil)}"
+            model.contains(
+                "guard!SettingsInputSource.movesFocuselse{return}"
+                    + "NSApp?.keyWindow?.makeFirstResponder(nil)"
             )
         )
-        let well = try Self.squashed("Components/Lua/LuaWell")
-        #expect(well.contains("model.closeLuaWell()onClose(.done)"))
-        #expect(well.contains("model.cancelLuaWell()onClose(.cancel)"))
+        // Both ways a click closes it, whatever was clicked.
+        for door in ["funccloseLuaWell()", "funccancelLuaWell()"] {
+            let start = try #require(model.range(of: door)).upperBound
+            let end = try #require(
+                model.range(
+                    of: "dropClickedFocus()}",
+                    range: start..<model.endIndex
+                )
+            )
+            #expect(!model[start..<end.lowerBound].contains("func"))
+        }
     }
 
     /// A page shorter than the window scrolls only once the well has
