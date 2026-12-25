@@ -3029,7 +3029,7 @@
   "shortcuts.sequence.actions_ax": "Действия для %1$@",
   "shortcuts.sequence.actions_count": "Действия: %1$d",
   "shortcuts.sequence.add": "Добавить последовательность",
-  "shortcuts.sequence.add_key": "Добавить клавишу",
+  "shortcuts.sequence.add_action": "Добавить действие",
   "shortcuts.sequence.also": "Также %1$@",
   "shortcuts.sequence.app": "Приложение…",
   "shortcuts.sequence.apple_shortcut": "Быстрая команда Apple…",

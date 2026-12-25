@@ -3029,7 +3029,7 @@
   "shortcuts.sequence.actions_ax": "%1$@의 동작",
   "shortcuts.sequence.actions_count": "동작: %1$d",
   "shortcuts.sequence.add": "시퀀스 추가",
-  "shortcuts.sequence.add_key": "키 추가",
+  "shortcuts.sequence.add_action": "동작 추가",
   "shortcuts.sequence.also": "또한 %1$@",
   "shortcuts.sequence.app": "앱…",
   "shortcuts.sequence.apple_shortcut": "Apple 단축어…",

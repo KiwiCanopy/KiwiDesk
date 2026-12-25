@@ -3029,7 +3029,7 @@
   "shortcuts.sequence.actions_ax": "Aktionen für %1$@",
   "shortcuts.sequence.actions_count": "Aktionen: %1$d",
   "shortcuts.sequence.add": "Tastenfolge hinzufügen",
-  "shortcuts.sequence.add_key": "Taste hinzufügen",
+  "shortcuts.sequence.add_action": "Aktion hinzufügen",
   "shortcuts.sequence.also": "Auch %1$@",
   "shortcuts.sequence.app": "App…",
   "shortcuts.sequence.apple_shortcut": "Apple-Kurzbefehl…",

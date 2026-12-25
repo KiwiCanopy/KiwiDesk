@@ -3029,7 +3029,7 @@
   "shortcuts.sequence.actions_ax": "%1$@のアクション",
   "shortcuts.sequence.actions_count": "アクション: %1$d",
   "shortcuts.sequence.add": "シーケンスを追加",
-  "shortcuts.sequence.add_key": "キーを追加",
+  "shortcuts.sequence.add_action": "アクションを追加",
   "shortcuts.sequence.also": "ほかに %1$@",
   "shortcuts.sequence.app": "アプリ…",
   "shortcuts.sequence.apple_shortcut": "ショートカットアプリのショートカット…",

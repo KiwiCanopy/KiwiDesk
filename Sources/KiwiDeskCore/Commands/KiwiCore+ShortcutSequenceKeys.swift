@@ -1,7 +1,7 @@
 import Foundation
 
 /// The key-at-a-time sequence verbs (#3174 ▸ Ruling), mirroring
-/// Settings' Add Key: `set_sequence_key` writes one end key, making
+/// Settings' Add Action: `set_sequence_key` writes one end key, making
 /// the leader and any missing branch on the way; `name_sequence_key`
 /// names a leader or branch and sets its icon; `remove_sequence_key`
 /// removes one key with everything under it. An end key runs a

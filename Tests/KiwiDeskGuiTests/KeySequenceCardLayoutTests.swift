@@ -104,7 +104,7 @@ struct KeySequenceCardLayoutTests {
         #expect(row.contains("marksTrailing:!isLeader"))
     }
 
-    /// Add Sequence at the card's edge, Add Key in the column of the
+    /// Add Sequence at the card's edge, Add Action in the column of the
     /// recorders it adds to (#4152 ▸ lane 5c).
     @Test("neither Add button is set in from its column")
     func addButtonsAtTheirColumn() throws {

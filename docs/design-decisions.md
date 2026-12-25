@@ -21191,7 +21191,7 @@ most languages.
 - **Each level steps 24 pt behind a thin line**, a branch's fold in
   that step, so the keys of one level start at one edge whether they
   branch or not. No plate: a Lua editor inside it would be a well in
-  a well. "Add Sequence" stands at the card's edge, "Add Key" in the
+  a well. "Add Sequence" stands at the card's edge, "Add Action" in the
   column of the keys it adds to.
 - **One row is open on Personal**, a sequence or a Lua binding.
   Inside a sequence one Lua key may be open as well, and closing it

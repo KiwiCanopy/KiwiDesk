@@ -3029,7 +3029,7 @@
   "shortcuts.sequence.actions_ax": "Ações para %1$@",
   "shortcuts.sequence.actions_count": "Ações: %1$d",
   "shortcuts.sequence.add": "Adicionar sequência",
-  "shortcuts.sequence.add_key": "Adicionar tecla",
+  "shortcuts.sequence.add_action": "Adicionar ação",
   "shortcuts.sequence.also": "Também %1$@",
   "shortcuts.sequence.app": "App…",
   "shortcuts.sequence.apple_shortcut": "Atalho do app Atalhos…",

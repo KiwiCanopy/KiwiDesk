@@ -3029,7 +3029,7 @@
   "shortcuts.sequence.actions_ax": "%1$@的操作",
   "shortcuts.sequence.actions_count": "操作：%1$d",
   "shortcuts.sequence.add": "添加序列",
-  "shortcuts.sequence.add_key": "添加按键",
+  "shortcuts.sequence.add_action": "添加操作",
   "shortcuts.sequence.also": "另可用 %1$@",
   "shortcuts.sequence.app": "App…",
   "shortcuts.sequence.apple_shortcut": "Apple 快捷指令…",
