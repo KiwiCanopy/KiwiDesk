@@ -17,6 +17,7 @@ extension ClipboardStore {
                 $0.role == .formatting || twin.blob($0.role) != nil
             }
             && (copy.formatting.isEmpty
-                || (try? formatting(of: twin.id)) == copy.formatting)
+                || twin.formattingBlobs.count == copy.formatting.count
+                    && (try? formatting(of: twin.id)) == copy.formatting)
     }
 }

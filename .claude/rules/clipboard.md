@@ -51,7 +51,8 @@ code owes.
 - **Formatting never costs the text**: too large, refused, not
   written, not handed over or damaged, it goes alone
   (`ClipboardFormattingPasteboardTests`,
-  `ClipboardFormattingStoreTests`). Text and
+  `ClipboardFormattingStoreTests`; no test covers the failed
+  write, since no seam fails one file alone). Text and
   formatting are one read, so an app that hangs over its formatting,
   or is still making it when the user copies again, costs that copy
   whole: accepted, since two reads would need two brackets.

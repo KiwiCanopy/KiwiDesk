@@ -301,6 +301,9 @@ struct ClipboardFormattingStoreTests {
         // included.
         _ = await store.record(copy([], at: 99), settings: settings)
         #expect(try await only(store).item.blobs == item.blobs)
+        // One with formatting replaces the set, the damaged file too.
+        _ = await store.record(copy([html], at: 150), settings: settings)
+        #expect(try await only(store).item.formattingBlobs.count == 1)
         _ = await store.record(copy([rtf, html], at: 200), settings: settings)
         #expect(try await only(store).formatting == [rtf, html])
     }
