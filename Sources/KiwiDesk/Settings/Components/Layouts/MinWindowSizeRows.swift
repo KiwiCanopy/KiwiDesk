@@ -141,7 +141,7 @@ struct MinWindowSizeRows: View {
     }
 
     /// A layout row's room for its leading rule.
-    static let layoutInset: CGFloat = 12
+    static let layoutInset: CGFloat = 10
 
     static func layoutLabel(_ mode: LayoutMode) -> some View {
         HStack(spacing: 6) {
