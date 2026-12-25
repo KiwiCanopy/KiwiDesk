@@ -111,11 +111,15 @@ struct ClipboardTextTests {
         let date = ClipboardSideRig.now
         LocalizationManager.shared.select("en")
         let english = ClipboardText.fullDate(date, calendar: german)
-        #expect(english.contains("January"))
-        #expect(english.contains("15:00"))
+        #expect(english == "January 19, 2026 at 15:00")
+        let kept = try row(
+            ClipboardSideRig.item(ago: 9 * 86_400, favorite: true)
+        )
+        let day = ClipboardText.date(kept, now: date, calendar: german)
+        #expect(day == "Jan 10")
         LocalizationManager.shared.select("de")
         let words = ClipboardText.fullDate(date, calendar: german)
-        #expect(words.contains("Januar 2026"))
+        #expect(words.contains("19. Januar 2026"))
         LocalizationManager.shared.select("en")
     }
 

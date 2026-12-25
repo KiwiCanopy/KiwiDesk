@@ -126,15 +126,12 @@ extension ClipboardText {
 
     private static func formatter(_ calendar: Calendar) -> DateFormatter {
         let formatter = DateFormatter()
-        // The language KiwiDesk speaks, on the user's own clock.
-        let system = calendar.locale ?? .current
-        let spoken = Locale.Language.Components(
+        // KiwiDesk's language words and orders the date; the Mac
+        // says only whether its clock counts to 12 or 24.
+        var parts = Locale.Components(
             identifier: LocalizationManager.shared.effectiveLocale ?? "en"
         )
-        var parts = Locale.Components(locale: system)
-        parts.languageComponents.languageCode = spoken.languageCode
-        parts.languageComponents.script = spoken.script
-        parts.hourCycle = system.hourCycle
+        parts.hourCycle = (calendar.locale ?? .current).hourCycle
         formatter.locale = Locale(components: parts)
         formatter.calendar = calendar
         formatter.timeZone = calendar.timeZone
