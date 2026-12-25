@@ -10,6 +10,10 @@ struct LayoutStrip: View {
     @Binding var selection: LayoutMode
     @State private var hovered: LayoutMode?
     @FocusState private var focused: LayoutMode?
+    /// The tile the strip last had to show: a pick, a landing or a Tab
+    /// onto one, whichever came last (#4152 ▸ lane 7).
+    @State private var followed: StripFollow<LayoutMode>?
+    @Environment(\.settingsRevealTarget) private var revealTarget
     @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
@@ -21,14 +25,25 @@ struct LayoutStrip: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(chooseTitle)
+        .onChange(of: selection, initial: true) { _, mode in follow(mode) }
+        .onChange(of: focused) { _, mode in
+            if let mode { follow(mode) }
+        }
+        // A hit on the layout already picked changes no pick.
+        .onChange(of: revealTarget) { _, target in
+            if target != nil { follow(selection) }
+        }
     }
 
-    /// The Tab-focused tile, which the strip scrolls clear of the fade.
-    private var followed: StripFollow<LayoutMode>? {
-        guard let focused,
-            let index = LayoutMode.placementTabs.firstIndex(of: focused)
-        else { return nil }
-        return StripFollow(id: focused, index: index)
+    /// Brings `mode`'s tile clear of the fade; keyboard focus stays.
+    private func follow(_ mode: LayoutMode) {
+        guard let index = LayoutMode.placementTabs.firstIndex(of: mode)
+        else { return }
+        followed = StripFollow(
+            id: mode,
+            index: index,
+            request: (followed?.request ?? 0) + 1
+        )
     }
 
     private var row: some View {
@@ -47,7 +62,7 @@ struct LayoutStrip: View {
     }
 
     private var chooseTitle: String {
-        L("layout_defaults.choose", "Choose a layout")
+        L("layout_defaults.edit_for", "Edit defaults for")
     }
 
     private func tile(_ mode: LayoutMode) -> some View {

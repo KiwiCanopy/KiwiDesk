@@ -21,7 +21,7 @@ struct SettingsDisclosure<Content: View, Accessory: View>: View {
     }
 
     private let control: SettingsControl
-    private let childIDs: Set<String>
+    private let drawer: any AnySettingsDrawer
     private let chrome: Chrome
     /// Hoists scroll anchor to enclosing section top (#610).
     private let scrollHoisted: Bool
@@ -48,7 +48,7 @@ struct SettingsDisclosure<Content: View, Accessory: View>: View {
     ) {
         self.locked = locked
         self.control = drawer.control
-        self.childIDs = drawer.childIDs
+        self.drawer = drawer
         self.chrome = chrome
         self.scrollHoisted = scrollHoisted
         self.summary = summary
@@ -172,7 +172,7 @@ struct SettingsDisclosure<Content: View, Accessory: View>: View {
     }
 
     private func expand(revealing target: String?) {
-        guard childIDs.contains(target ?? "") else { return }
+        guard drawer.shouldExpand(revealing: target) else { return }
         expansion.wrappedValue = true
     }
 }

@@ -99,13 +99,34 @@ struct SidewaysStripTests {
                 ".onChange(of:followed){_,iteminfollow(item,with:proxy)}"
             )
         )
-        #expect(strip.contains("withAnimation(reduceMotion?nil:"))
+        #expect(
+            strip.contains("withAnimation(reduceMotion||!animated?nil:")
+        )
+        // Arrival waits for a measured strip and never animates.
+        #expect(
+            strip.contains(
+                ".onChange(of:canFollow,initial:true){_,readyin"
+                    + "guardreadyelse{return}"
+                    + "follow(followed,with:proxy,animated:false)}"
+            )
+        )
+        #expect(strip.contains("scroll.viewport>0&&run.isMeasured"))
         #expect(
             strip.contains(
                 "run.followAnchor(index:item.index,scroll:scroll)"
             )
         )
         #expect(strip.contains("proxy.scrollTo(item.id,anchor:anchor)"))
+    }
+
+    @Test("a run is measured once every item has drawn")
+    func measured() {
+        func run(_ lengths: [CGFloat]) -> StripRun {
+            StripRun(lengths: lengths, gap: 10, depth: 60)
+        }
+        #expect(run([100, 40]).isMeasured)
+        #expect(!run([100, 0]).isMeasured)
+        #expect(!run([]).isMeasured)
     }
 
     @Test("the run counts its gaps and end room and answers Core's fades")

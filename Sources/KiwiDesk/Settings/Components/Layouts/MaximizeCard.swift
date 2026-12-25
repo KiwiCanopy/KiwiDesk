@@ -78,6 +78,9 @@ struct MaximizeCard: View {
                     }
                 }
             }
+            ForEach(Self.rowsBelowTable, id: \.id) { key in
+                row(key)
+            }
             VStack(alignment: .leading, spacing: 4) {
                 MaximizeChordCaption(
                     model: model,
@@ -89,9 +92,6 @@ struct MaximizeCard: View {
                     command: KeybindingCatalog.maximizeWidth,
                     row: SettingsCatalog.shortcuts.maximizeWidthBinding
                 )
-            }
-            ForEach(Self.rowsBelowTable, id: \.id) { key in
-                row(key)
             }
         }
         .onPreferenceChange(MaximizeColumns.Drawn.self) {

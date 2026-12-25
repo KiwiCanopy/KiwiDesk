@@ -14,6 +14,8 @@ struct SettingWellCensusTests {
     private static let orders: [[SettingKey]] = [
         ColorsRowOrder.glassRows,
         MouseTrackpadRowOrder.trackpad,
+        LayoutDefaultsRowOrder.rows(for: .stack),
+        LayoutDefaultsRowOrder.rows(for: .grid),
     ]
 
     /// Well sites that draw without the census, each with its

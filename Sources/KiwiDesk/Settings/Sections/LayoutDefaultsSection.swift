@@ -18,13 +18,9 @@ struct LayoutDefaultsSection: View {
     var body: some View {
         ScrollView {
             SettingsPageColumn {
-                minSizeSection
+                pickedLayout
+                everyLayout
                 MaximizeCard(model: model)
-                LayoutStrip(model: model, selection: selected)
-                LayoutCard(
-                    model: model,
-                    mode: selected.wrappedValue
-                )
             }
             .frame(maxWidth: scrollerBound ?? .infinity, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -48,6 +44,33 @@ struct LayoutDefaultsSection: View {
     private var initialMode: LayoutMode {
         LayoutUsage.mostUsed(in: model.config)
     }
+
+    /// The strip over the card of the layout it picks: one page item,
+    /// so a search hit on the layout shows both (#4152 ▸ lane 7). The
+    /// strip's own scroller room is the gap between them.
+    private var pickedLayout: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            LayoutStrip(model: model, selection: selected)
+            LayoutCard(model: model, mode: selected.wrappedValue)
+                .id(selected.wrappedValue)
+        }
+        .hoistsNestedRevealAnchors()
+    }
+
+    /// The page's second half, its heading over the first of the two
+    /// cards that hold for every layout.
+    private var everyLayout: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SettingsGroupHeader(
+                L("layout_defaults.every_layout", "Every layout")
+            )
+            minSizeSection
+        }
+        .padding(.top, Self.halfGap)
+    }
+
+    /// Added to the column's own spacing between the two halves.
+    private static let halfGap: CGFloat = 12
 
     /// Global minimum window size setting section.
     private var minSizeSection: some View {

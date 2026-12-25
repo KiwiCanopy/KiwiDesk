@@ -134,7 +134,7 @@ struct LayoutSchematicCapacityTests {
         // a fixture that reasons from geometry pins it
         // (`.claude/rules/tests.md`).
         let size = CGSize(
-            width: 600,
+            width: SchematicScale.panel.width - 12,
             height: SchematicScale.panel.height - 12
         )
         let cells = schematic.gridCells(
@@ -223,7 +223,7 @@ struct LayoutSchematicCapacityTests {
                 windows: 12
             )
             return schematic.gridCells(
-                CGSize(width: 600, height: 228),
+                CGSize(width: 244, height: 148),
                 cols: schematic.dims.columns,
                 rows: schematic.dims.rows,
                 ids: schematic.ids
@@ -264,7 +264,7 @@ struct LayoutSchematicCapacityTests {
             placement: .last,
             windows: 12
         )
-        let size = CGSize(width: 600, height: 228)
+        let size = CGSize(width: 244, height: 148)
         let cells = schematic.gridCells(
             size,
             cols: schematic.dims.columns,

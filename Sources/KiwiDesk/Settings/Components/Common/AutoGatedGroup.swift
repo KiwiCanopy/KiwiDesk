@@ -8,6 +8,9 @@ struct AutoGatedGroup<Gated: View>: View {
     @Binding var isOn: Bool
     /// Optional caption explaining automatic source when gated control cannot.
     var caption: String? = nil
+    /// The caption where it names a setting on another card, in
+    /// place of `caption`.
+    var linkedCaption: CrossReferenceRow? = nil
     /// Whether gated controls are inert; defaults to `isOn` (#520, #527).
     var gatedIsInert: Bool? = nil
     /// Reason string explaining why controls are disabled.
@@ -22,6 +25,7 @@ struct AutoGatedGroup<Gated: View>: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            linkedCaption?.font(.caption)
             DependentWell(
                 greyed: gatedIsInert ?? isOn,
                 help: gatedHelp

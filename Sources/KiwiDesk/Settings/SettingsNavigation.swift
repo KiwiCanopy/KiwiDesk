@@ -29,6 +29,12 @@ struct SettingsNavigation {
     /// able to set and clear it.
     var layoutModeTab: LayoutMode?
 
+    /// The live preview's window count as last set, which each layout
+    /// holds inside its own range when it draws. Here rather than in
+    /// the layout's card, which every pick rebuilds; leaving Layout
+    /// Defaults resets it (#4152 ▸ lane 7).
+    var layoutPreviewWindows = LayoutSchematic.defaultWindowCount
+
     /// The screen or area Bars & Pocket's Each bar and Pocket edits,
     /// nil for All screens (#3612) — on the model so a landing can
     /// clear it: an area pick swaps out the bar-level rows a hit
@@ -157,6 +163,7 @@ struct SettingsNavigation {
     /// process-lifetime one.
     mutating func resetSurfaces() {
         layoutModeTab = nil
+        layoutPreviewWindows = LayoutSchematic.defaultWindowCount
         barsScope = nil
         shortcutsLayer = nil
         shortcutsSegment = nil

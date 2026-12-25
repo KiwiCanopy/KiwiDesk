@@ -39,9 +39,9 @@ enum LayoutDefaultsRowOrder {
 
     static let stack: [SettingKey] = [
         .layout(.stackMasterCount),
+        .layout(.stackMasterOrientation),
         .layout(.stackMasterRatio),
         .layout(.stackFillWhenAlone),
-        .layout(.stackMasterOrientation),
         .layout(.stackStackPosition),
         .layout(.stackNewWindowPlacement),
     ]
@@ -60,8 +60,8 @@ enum LayoutDefaultsRowOrder {
 
     static let grid: [SettingKey] = [
         .layout(.gridType),
-        .layout(.gridSplitDirection),
         .layout(.gridFillEmptyCells),
+        .layout(.gridSplitDirection),
         .layout(.gridAutoSize),
         .layout(.gridColumns),
         .layout(.gridRows),

@@ -145,11 +145,34 @@ struct LayoutStripTests {
         #expect(strip.contains(".id(mode)"))
         #expect(
             strip.contains(
-                "letindex=LayoutMode.placementTabs.firstIndex(of:focused)"
+                "letindex=LayoutMode.placementTabs.firstIndex(of:mode)"
             )
         )
         #expect(
-            strip.contains("returnStripFollow(id:focused,index:index)")
+            strip.contains(
+                "followed=StripFollow(id:mode,index:index,"
+                    + "request:(followed?.request??0)+1)"
+            )
+        )
+        // The three that ask: a pick or an arrival, a Tab, and a hit
+        // on the layout already picked (#4152 ▸ lane 7).
+        #expect(
+            strip.contains(
+                ".onChange(of:selection,initial:true){_,modein"
+                    + "follow(mode)}"
+            )
+        )
+        #expect(
+            strip.contains(
+                ".onChange(of:focused){_,modeiniflet"
+                    + "mode{follow(mode)}}"
+            )
+        )
+        #expect(
+            strip.contains(
+                ".onChange(of:revealTarget){_,targetiniftarget!=nil"
+                    + "{follow(selection)}}"
+            )
         )
         #expect(
             strip.contains("schematic(mode).padding(Self.platePadding)")

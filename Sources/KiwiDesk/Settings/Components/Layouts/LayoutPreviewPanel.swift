@@ -1,34 +1,67 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// Live interactive preview panel for layout mode defaults (#678).
+/// The picked layout drawn live from the draft, with a slider for its
+/// window count (#678): a drawer at the head of the layout's card,
+/// open until the user shuts it (owner, 2026-12-25, #4152 ▸ lane 7).
+/// The drawing keeps a screen's shape at every width; the words beside
+/// it take the rest.
 struct LayoutPreviewPanel: View {
     @ObservedObject var model: SettingsModel
     let mode: LayoutMode
-    @State private var windows = LayoutSchematic.defaultWindowCount
+
+    /// Around the drawing on its plate, and between plate and words.
+    static let platePadding: CGFloat = 6
+    static let gap: CGFloat = 12
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            SettingsSection(
-                SettingsCatalog.layoutDefaults.livePreview
-            ) {
-                LayoutSchematicView(
-                    mode: mode,
-                    settings: model.config.settings,
-                    windows: shownWindows,
-                    scale: .panel
-                )
-                .padding(10)
-                .deskPlate(
-                    model.config.settings,
-                    in: RoundedRectangle(
-                        cornerRadius: SettingsTheme.panelPlateRadius
-                    )
-                )
-                countRow
+        SettingsDisclosure(
+            SettingsCatalog.layoutDefaults.livePreview,
+            chrome: .attached,
+            isExpanded: Binding(
+                get: { model.layoutPreviewOpen },
+                set: { model.setLayoutPreviewOpen($0) }
+            ),
+            scrollHoisted: true
+        ) {
+            HStack(alignment: .top, spacing: Self.gap) {
+                picture
+                VStack(alignment: .leading, spacing: 6) {
+                    countControl
+                    Text(drawing.caption)
+                        .font(.caption)
+                        .foregroundStyle(SettingsTheme.ink3)
+                        .fixedSize(horizontal: false, vertical: true)
+                        // The drawing's label says it (#812).
+                        .accessibilityHidden(true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            SpacesUsingLayout(model: model, mode: mode)
         }
+    }
+
+    private var drawing: LayoutSchematicView {
+        LayoutSchematicView(
+            mode: mode,
+            settings: model.config.settings,
+            windows: shownWindows,
+            scale: .panel
+        )
+    }
+
+    private var picture: some View {
+        drawing
+            .frame(
+                width: SchematicScale.panel.width,
+                height: SchematicScale.panel.height
+            )
+            .padding(Self.platePadding)
+            .deskPlate(
+                model.config.settings,
+                in: RoundedRectangle(
+                    cornerRadius: SettingsTheme.panelPlateRadius
+                )
+            )
     }
 
     /// Hoisted slider range (`LayoutSchematic.windowCountRange`, `gui.md`).
@@ -38,48 +71,44 @@ struct LayoutPreviewPanel: View {
     }
 
     /// The count inside this mode's band (#1389).
-    private var shownWindows: Int {
-        LayoutSchematic.windowCount(windows, for: mode)
+    var shownWindows: Int {
+        LayoutSchematic.windowCount(
+            model.nav.layoutPreviewWindows,
+            for: mode
+        )
     }
 
-    private var countRow: some View {
-        HStack(spacing: 10) {
-            Text(
-                L(
-                    "layout_defaults.preview_windows",
-                    "Window count"
+    /// The label stands over its slider: beside the drawing neither
+    /// has the label column's width.
+    private var countControl: some View {
+        let control =
+            SettingsCatalog.layoutDefaults.livePreview.children.windowCount
+        return VStack(alignment: .leading, spacing: 2) {
+            // Drawn, not spoken: the slider carries the name.
+            Text(control.text)
+                .accessibilityHidden(true)
+            HStack(spacing: 8) {
+                SettingsSlider(
+                    value: Binding(
+                        get: { Double(shownWindows) },
+                        set: {
+                            model.nav.layoutPreviewWindows =
+                                Int($0.rounded())
+                        }
+                    ),
+                    range: countRange,
+                    step: 1,
+                    label: control.text,
+                    spokenValue: "\(shownWindows)"
                 )
-            )
-            .fixedSize()
-            // Drawn, not spoken: it names the slider below, and
-            // the slider says the name itself (code review
-            // 2026-08-11 — the ruling `SettingsRowLabel` applies
-            // at its seam).
-            .accessibilityHidden(true)
-            SettingsSlider(
-                value: Binding(
-                    get: { Double(shownWindows) },
-                    set: { windows = Int($0.rounded()) }
-                ),
-                range: countRange,
-                step: 1,
-                // A sibling `Text` names nothing for VoiceOver,
-                // so the slider announced a bare percentage
-                // (#678 turn 20a rule 2). Naming and valuing the
-                // control puts both on the thing adjusted — the
-                // seam every slider takes (#812).
-                label: L(
-                    "layout_defaults.preview_windows",
-                    "Window count"
-                ),
-                spokenValue: "\(shownWindows)"
-            )
-            .frame(maxWidth: .infinity)
-            Text("\(shownWindows)")
-                .frame(minWidth: 24, alignment: .trailing)
-                .foregroundStyle(SettingsTheme.ink2)
-                .font(.body.monospacedDigit())
-                .settingsReadout()
+                .frame(maxWidth: .infinity)
+                Text("\(shownWindows)")
+                    .frame(minWidth: 20, alignment: .trailing)
+                    .foregroundStyle(SettingsTheme.ink2)
+                    .font(.body.monospacedDigit())
+                    .settingsReadout()
+            }
         }
+        .searchAnchored(control)
     }
 }

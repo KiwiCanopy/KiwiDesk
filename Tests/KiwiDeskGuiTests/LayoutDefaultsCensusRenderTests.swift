@@ -52,7 +52,7 @@ struct LayoutDefaultsCensusRenderTests {
         }
     }
 
-    /// The row above the strip — shared by all seven layouts, so
+    /// The row under "Every layout" — shared by all seven layouts, so
     /// it sits in its own container and not inside one of them.
     @Test("the shared row is the general container's census row")
     func generalRow() {
@@ -161,6 +161,20 @@ struct LayoutDefaultsCensusRenderTests {
                 #expect(
                     source.contains(
                         "SettingsCatalog.layoutDefaults.maximizeOtherShapes"
+                    )
+                )
+                continue
+            }
+            // The third: the live preview, which holds a picture and
+            // no census row (owner, 2026-12-25, #4152 ▸ lane 7).
+            if file.lastPathComponent == "LayoutPreviewPanel.swift" {
+                #expect(
+                    source.components(separatedBy: "SettingsDisclosure(")
+                        .count == 2
+                )
+                #expect(
+                    source.contains(
+                        "SettingsCatalog.layoutDefaults.livePreview"
                     )
                 )
                 continue

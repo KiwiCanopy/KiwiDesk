@@ -84,12 +84,17 @@ struct SettingsControl: Hashable, Sendable {
 struct SettingsDrawer<Children> {
     let control: SettingsControl
     let children: Children
+    /// Whether a hit on its own title opens it too: only for a drawer
+    /// whose title names its one content, not a group of rows
+    /// (`SettingsCatalogTests`).
+    let opensOnOwnTitle: Bool
 
     init(
         _ key: String,
         _ english: String,
         surface: SettingsSurface = .main,
         instance: String? = nil,
+        opensOnOwnTitle: Bool = false,
         children: Children
     ) {
         self.control = SettingsControl(
@@ -99,6 +104,7 @@ struct SettingsDrawer<Children> {
             instance: instance
         )
         self.children = children
+        self.opensOnOwnTitle = opensOnOwnTitle
     }
 }
 
@@ -128,6 +134,7 @@ extension SettingsDrawer where Children == SettingsNoChildren {
 protocol AnySettingsDrawer {
     var control: SettingsControl { get }
     var childContainer: Any { get }
+    var opensOnOwnTitle: Bool { get }
 }
 
 extension SettingsDrawer: AnySettingsDrawer {
@@ -146,9 +153,11 @@ extension AnySettingsDrawer {
     /// Whether the drawer must expand to reveal `target`. True
     /// only for an INTERIOR control — a direct hit on the drawer's
     /// own label deliberately does not expand it (part-1 design
-    /// call, do not relitigate).
+    /// call, do not relitigate), save where the drawer declares
+    /// `opensOnOwnTitle` (#4152 ▸ lane 7).
     func shouldExpand(revealing target: String?) -> Bool {
         guard let target else { return false }
+        if opensOnOwnTitle, target == control.id { return true }
         return childIDs.contains(target)
     }
 }
