@@ -51,8 +51,7 @@ import Testing
 /// case-marking language whose accusative differs from the
 /// citation form — reds correctly rather than falsely, and takes
 /// an `allowed` entry naming the form the opener carries, which
-/// is then checked in the citation form's place. Every shipped
-/// catalog today keeps the citation form, so the map is empty.
+/// is then checked in the citation form's place.
 ///
 /// An empty value does NOT pass vacuously: `contains("")` is
 /// false in Swift, so an untranslated-empty merge reds.
@@ -99,6 +98,12 @@ struct ShortcutsPanelNounTests {
             opener: "keybinding.show_desktop_overview",
             translated: true
         ),
+        // KiwiHub's Clipboard side (#4167).
+        Pair(
+            panelName: "clipboard.panel.ax_label",
+            opener: "keybinding.show_clipboard_history",
+            translated: true
+        ),
         // The look picker, KiwiDesk's own panel beside KiwiHub
         // (#3038).
         Pair(
@@ -129,8 +134,12 @@ struct ShortcutsPanelNounTests {
     /// The value is checked, not decoration: an entry narrows
     /// the comparison to that form rather than dropping the
     /// locale out of it, so an exemption still holds the pairing
-    /// it was granted for. EMPTY: nothing shipped inflects it.
-    static let allowed: [String: [String: String]] = [:]
+    /// it was granted for.
+    static let allowed: [String: [String: String]] = [
+        "clipboard.panel.ax_label": [
+            "ru": "историю буфера обмена"
+        ]
+    ]
 
     @Test("every awaiting panel name is a pair's")
     func awaitingNamesAPair() {
