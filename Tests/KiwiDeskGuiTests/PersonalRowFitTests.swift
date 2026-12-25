@@ -198,7 +198,12 @@ struct PersonalRowFitTests {
         }
         // The card reads its width before it settles on two lines;
         // unsettled, its names give way and any width fits.
-        let host = NSHostingController(rootView: view.frame(width: room))
+        func own(_ width: CGFloat?) -> some View {
+            // Its own height: the card fills any height offered.
+            view.frame(width: width)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        let host = NSHostingController(rootView: own(room))
         let window = NSWindow(contentViewController: host)
         window.isReleasedWhenClosed = false
         defer { window.close() }
@@ -206,7 +211,7 @@ struct PersonalRowFitTests {
             host.view.layoutSubtreeIfNeeded()
             RunLoop.main.run(until: Date().addingTimeInterval(0.01))
         }
-        host.rootView = view.frame(width: nil)
+        host.rootView = own(nil)
         return host.sizeThatFits(in: proposal)
     }
 

@@ -187,6 +187,8 @@ struct AppRowOneLineTests {
     ) -> CGFloat {
         let view = dressed(group(model, reach: reach), model, reach: reach)
             .frame(width: width)
+            // Its own height: the card fills any height offered.
+            .fixedSize(horizontal: false, vertical: true)
         let host = NSHostingController(rootView: view)
         let window = NSWindow(contentViewController: host)
         window.isReleasedWhenClosed = false
