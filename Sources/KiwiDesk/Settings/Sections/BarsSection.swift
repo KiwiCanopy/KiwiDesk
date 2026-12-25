@@ -1,8 +1,9 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// Profile Bars settings section: the KiwiShelf card, then the
-/// Space Bar and App Bar cards (#293, #678, #1517). No colours
+/// Profile Bars settings section: what the bars and the Pocket share,
+/// the Pocket, each one's own place, then each bar's look (#293,
+/// #678, #1517, #4152 ▸ lane 6). No colours
 /// here: a colour renders in ONE area — Colors & glass — which
 /// `SettingsColorSurfaceTests` pins.
 struct BarsSection: View {
@@ -13,6 +14,8 @@ struct BarsSection: View {
             SettingsPageColumn {
                 SharedLookPointer(model: model)
                 KiwiShelfCard(model: model)
+                PocketCard(model: model)
+                EachBarCard(model: model)
                 SpaceBarCard(model: model)
                 AppBarCard(model: model)
             }

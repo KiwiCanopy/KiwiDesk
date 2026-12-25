@@ -104,6 +104,52 @@ struct ChoiceStripFitTests {
         }
     }
 
+    /// A row's status shares its label's line (#4152 ▸ lane 6), so the
+    /// two must fit it unwrapped with the `?` and the ↺'s slot.
+    @Test("every label line fits with its longest status")
+    func statusLinesFit() {
+        defer { LocalizationManager.shared.select("en") }
+        let interior =
+            SettingsShellWidth.goalColumn
+            - SettingsMetrics.paneInset * 2
+            - SettingsMetrics.sectionPlateInset * 2
+        for code in LocaleCatalog.availableLocales() + ["en"] {
+            LocalizationManager.shared.select(code)
+            let model = FollowStatusFixture.model()
+            model.config.settings.setAppBarVisibility(.hidden, in: .scrolling)
+            let rows: [(String, ScopedBarValue)] = [
+                (ShelfShowRow.showLabel, .spaceBarShow),
+                (ShelfShowRow.showIn(.monocle), .appBarShow(.monocle)),
+                (ShelfShowRow.showIn(.scrolling), .appBarShow(.scrolling)),
+                (L("kiwishelf.edge.label", "Position"), .pocketEdge),
+            ]
+            for own in [false, true] {
+                if own {
+                    model.screenEdge(\.kiwishelf.pocketEdges, on: "1/1")
+                        .wrappedValue = .left
+                    model.screenShowBinding(.spaceBar, on: "1/1")
+                        .wrappedValue = .hidden
+                }
+                for (label, value) in rows {
+                    let row = ChoiceStripRow(
+                        label: label,
+                        selection: .constant(0),
+                        options: [("", 0)],
+                        help: "?",
+                        status: model.followStatus(value, row: label)
+                    )
+                    let width = NSHostingView(rootView: row.labelLine)
+                        .fittingSize.width
+                    #expect(width > 80, "\(label) measured nothing")
+                    #expect(
+                        width <= interior,
+                        "\(code) \(label): \(width) in \(interior)"
+                    )
+                }
+            }
+        }
+    }
+
     @Test("every bar option table is measured or a pop-up's")
     func everyTableIsMeasured() throws {
         let source = try Self.flat("Components/Bars/AppBarOptions.swift")
@@ -152,7 +198,16 @@ struct ChoiceStripFitTests {
         #expect(
             source.contains("SettingsRowShape(alwaysStacks:isStacked){")
         )
-        #expect(source.contains("}control:{strip}"))
+        #expect(source.contains("}control:{strip."))
+        #expect(
+            ChoiceStripRow(
+                label: "",
+                selection: .constant(0),
+                options: [("0", 0), ("1", 1)],
+                stacks: false,
+                status: FollowStatus(words: "")
+            ).isStacked
+        )
         #expect(source.contains("reservesWeight:true,"))
         #expect(source.contains(".fixedSize()"))
         let shape = try Self.flat("Components/Common/SettingsRowShape.swift")

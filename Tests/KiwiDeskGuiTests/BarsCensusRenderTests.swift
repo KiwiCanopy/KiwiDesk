@@ -35,12 +35,23 @@ struct BarsCensusRenderTests {
     @Test("KiwiShelf drawer rows are the census's show-more set")
     func kiwishelfDrawers() {
         let rendered =
-            BarsRowOrder.kiwishelfEach
-            + BarsRowOrder.kiwishelfDurations
+            BarsRowOrder.kiwishelfDurations
             + BarsRowOrder.kiwishelfStyle
             + BarsRowOrder.kiwishelfMargins
         #expect(Set(rendered) == censusRows(.kiwishelf, .showMore))
         #expect(rendered.count == Set(rendered).count)
+    }
+
+    @Test("the Pocket's and Each bar's cards draw every row open")
+    func openCards() {
+        for (order, container) in [
+            (BarsRowOrder.pocket, SettingsContainer.pocket),
+            (BarsRowOrder.eachBar, .eachBar),
+        ] {
+            #expect(Set(order) == censusRows(container, .atRest))
+            #expect(censusRows(container, .showMore).isEmpty)
+            #expect(order.count == Set(order).count)
+        }
     }
 
     /// A bar card draws its choices open and its numbers in one
@@ -71,17 +82,21 @@ struct BarsCensusRenderTests {
         #expect(drawer.isEmpty || drawer.count > 1)
     }
 
-    /// The area's render knows exactly three containers; a
-    /// fourth would mount nowhere, so it must fail loud here
+    /// The area's render knows exactly five containers; a
+    /// sixth would mount nowhere, so it must fail loud here
     /// rather than ship an unreachable row.
-    @Test("the Bars area holds the shelf and the two bar cards")
-    func onlyThreeContainers() {
+    @Test("the Bars area holds the shelf, Pocket and bar cards")
+    func onlyTheDrawnContainers() {
         let containers = Set(
             SettingKey.allCases
                 .filter { $0.placement.area == .bars }
                 .compactMap { $0.placement.container }
         )
-        #expect(containers == [.kiwishelf, .spaceBar, .appBar])
+        #expect(
+            containers == [
+                .kiwishelf, .pocket, .eachBar, .spaceBar, .appBar,
+            ]
+        )
     }
 
     /// A hidden bar's shortcut still shows it, so no bar
@@ -94,7 +109,10 @@ struct BarsCensusRenderTests {
         settings.spaceBarStyle.visibility = .hidden
         settings.monocle.appBar.visibility = .hidden
         settings.scrolling.appBar.visibility = .hidden
-        for container in [SettingsContainer.kiwishelf, .spaceBar, .appBar] {
+        for container in [
+            SettingsContainer.kiwishelf, .pocket, .eachBar, .spaceBar,
+            .appBar,
+        ] {
             #expect(container.gate == nil)
         }
         let exempt = Set(
@@ -107,15 +125,15 @@ struct BarsCensusRenderTests {
     }
 
     /// Core's `appBarHost(for:)` is "the one place that decides
-    /// which layouts host an App Bar"; the Show group draws one
+    /// which layouts host an App Bar"; Each bar draws one
     /// visibility row per such layout. Pin the two together,
     /// derived from Core: a third hosting layout added in Core reds
-    /// here until the Show group learns it — otherwise no row could
+    /// here until Each bar learns it — otherwise no row could
     /// set that layout's App Bar (#527's failure).
-    @Test("the Show group's App Bar rows are Core's hosting set")
+    @Test("Each bar's App Bar rows are Core's hosting set")
     func appBarRowsMatchCoreHosting() {
         let rows = Set(
-            BarsRowOrder.kiwishelfEach
+            BarsRowOrder.eachBar
                 .filter {
                     if case .layoutAppBar = $0 { return true }
                     return false

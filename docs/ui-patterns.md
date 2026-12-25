@@ -527,7 +527,9 @@ equal-width: each is as wide as its own word. Three or more choices
 sit under the label; two stay on the label column unless some
 catalog cannot fit them there (Order), which then stacks in every
 language. Every strip on Bars & Pocket is one, and so is Animation
-speed (#4152).
+speed (#4152). In *Each bar and Pocket* its label line ends in what
+the value follows (`FollowStatus`): a caption, and the ↺ that drops
+the area's own value.
 :::
 
 One switch takes a neutral pill: `SegmentedPicker(neutral: true)`

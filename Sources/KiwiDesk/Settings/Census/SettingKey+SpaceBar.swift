@@ -28,10 +28,9 @@ extension SpaceBarKey {
     var placement: SettingPlacement {
         switch self {
         case .spaceBarVisibility:
-            // Behind the Show master's Each bar drawer (#761); a
-            // hidden bar's shortcut still shows it, so it gates
-            // nothing.
-            return .row(.bars, .kiwishelf, .showMore)
+            // A hidden bar's shortcut still shows it, so it gates
+            // nothing (#761).
+            return .row(.bars, .eachBar, .atRest)
         case .spaceBarHideEmpty, .spaceBarShowFrontApp,
             .spaceBarGroupAdjacent, .spaceBarActiveIndicator,
             .spaceBarInactiveContent, .spaceBarItemLabel:

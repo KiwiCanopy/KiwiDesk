@@ -12,13 +12,16 @@ struct DropdownRow<P: View, T: View>: View {
     let spokenValue: String
     /// Optional help popover text (#94).
     var help: String? = nil
+    /// Puts the pop-up under its label, where its choices are names
+    /// the user gave or long ones (#4152 ▸ lane 6).
+    var stacks = false
     @ViewBuilder let picker: P
     /// A control beside the pop-up, sharing its row (#2324's
     /// Compare and Copy…).
     @ViewBuilder var trailing: T
 
     var body: some View {
-        SettingsRowShape(controlTrails: true) {
+        SettingsRowShape(controlTrails: !stacks, alwaysStacks: stacks) {
             SettingsRowLabel(label: label, help: help)
         } control: {
             HStack {
@@ -44,12 +47,14 @@ extension DropdownRow where T == EmptyView {
         label: String,
         spokenValue: String,
         help: String? = nil,
+        stacks: Bool = false,
         @ViewBuilder picker: () -> P
     ) {
         self.init(
             label: label,
             spokenValue: spokenValue,
             help: help,
+            stacks: stacks,
             picker: picker,
             trailing: { EmptyView() }
         )

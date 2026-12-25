@@ -113,9 +113,9 @@ extension InterpolatedLabelTests {
         "kiwishelf.show.differ_per_screen.help": 2,  // #3517
         "kiwishelf.show.screens_differ.help": 1,  // #3612
         "kiwishelf.edge.screen.absent_name": 1,  // #3612
-        "kiwishelf.scope.help": 3,  // #3612
-        "kiwishelf.scope.every_screen": 1,  // #3612
-        "kiwishelf.show.screen.app_bar.inherit.help": 1,  // #3618
+        "kiwishelf.scope.help": 2,  // #3612
+        "bars.pocket.color_xref_link": 2,  // #4152
+        "bars.pocket.keys_xref_link": 1,  // #4152
         "kiwishelf.needs_fill_color": 1,  // the Fill (#4152)
         // #3471: the Off pointer names its page; the scan does not
         // read the catalog row it also names.

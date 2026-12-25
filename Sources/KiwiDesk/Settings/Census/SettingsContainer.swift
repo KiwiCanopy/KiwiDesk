@@ -26,6 +26,8 @@ enum SettingsContainer: CaseIterable, Hashable {
     case bsp
     case defaultShortcuts
     case dragAndDrop
+    /// Bars & Pocket's Each bar and Pocket card (#4152 ▸ lane 6).
+    case eachBar
     case essentialSettings
     case focus
     case floatRules
@@ -80,8 +82,8 @@ enum SettingsContainer: CaseIterable, Hashable {
     case optionalSettings
     case palettes
     case perSpaceOverrides
-    /// Shortcuts' Pocket card (#2680): its keys and where the
-    /// brief pocket appears.
+    /// The Pocket cards: its keys on Shortcuts (#2680), its
+    /// settings on Bars & Pocket (#4152 ▸ lane 6).
     case pocket
     case pinnedToDisconnectedScreens
     case profilesPerMacOSSpace
@@ -128,7 +130,7 @@ enum SettingsContainer: CaseIterable, Hashable {
             .kiwiVisionAppearance, .kiwiVisionClear, .kiwiVisionMaximize,
             .kiwiVisionNeverDimmed, .kiwiVisionLenses,
             .borders, .bsp,
-            .defaultShortcuts, .dragAndDrop, .essentialSettings,
+            .defaultShortcuts, .dragAndDrop, .eachBar, .essentialSettings,
             .focus, .gaps, .general, .maximize, .grid, .showHide,
             .habits, .kiwishelf, .appliesImmediately, .layers,
             .layout,

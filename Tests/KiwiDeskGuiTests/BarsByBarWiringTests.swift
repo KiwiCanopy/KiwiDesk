@@ -3,14 +3,11 @@ import Testing
 
 @testable import KiwiDesk
 
-/// Settings ▸ Bars & Pocket grouped by bar (#3612, owner rulings
-/// 2026-11-24): one Each bar and Pocket drawer, a Screen or area
-/// picker heading its bar blocks, its spelled-out rows following
-/// `BarsRowOrder.kiwishelfEach`, a picked area's rows editing that
-/// area while the Pocket's every-screen rows grey, and the rows
-/// after the container under one heading. Source scans, off the
-/// main actor. The per-screen needles are the picker's anchors,
-/// read in the order they are chained.
+/// Settings ▸ Bars & Pocket's cards (#3612, #4152 ▸ lane 6): their
+/// order, Each bar and Pocket's Screen or area picker heading its bar
+/// blocks, whose rows follow `BarsRowOrder.eachBar`, and the rows
+/// after KiwiShelf's masters under one heading. Source scans, off the
+/// main actor.
 @Suite("Bars by bar wiring (#3612)")
 struct BarsByBarWiringTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
@@ -25,22 +22,12 @@ struct BarsByBarWiringTests {
         return text
     }
 
-    /// The needle that draws `key` inside the drawer.
-    private func needle(_ key: SettingKey) -> String? {
+    /// The needle that draws `key`: a row, or the anchor a per-screen
+    /// value lands its search on.
+    private func needle(_ key: SettingKey) -> String {
         switch key {
-        case .spaceBar(.spaceBarVisibility):
-            "showRow(.spaceBar(.spaceBarVisibility))"
-        case .layoutAppBar(.monocleAppBarVisibility):
-            "showRow(.layoutAppBar(.monocleAppBarVisibility))"
-        case .layoutAppBar(.scrollingAppBarVisibility):
-            "showRow(.layoutAppBar(.scrollingAppBarVisibility))"
-        case .kiwishelf(.pocketVisibility):
-            "showRow(.kiwishelf(.pocketVisibility))"
-        case .kiwishelf(.pocketDragReveal):
-            "showRow(.kiwishelf(.pocketDragReveal))"
-        case .kiwishelf(.spaceBarEdge): "spaceBarEdgeRow"
-        case .kiwishelf(.appBarEdge): "appBarEdgeRow"
-        case .kiwishelf(.pocketEdge): "pocketEdgeRow"
+        case .spaceBar(let k): "row(for:.spaceBar(.\(k)))"
+        case .layoutAppBar(let k): "row(for:.layoutAppBar(.\(k)))"
         case .kiwishelf(.spaceBarScreenEdge): ".kiwishelfSpaceBarScreenEdges)"
         case .kiwishelf(.spaceBarScreenVisibility):
             ".kiwishelfSpaceBarScreenShows)"
@@ -50,121 +37,62 @@ struct BarsByBarWiringTests {
         case .kiwishelf(.scrollingAppBarScreenVisibility):
             ".kiwishelfScrollingScreenShows)"
         case .kiwishelf(.pocketScreenEdge): ".kiwishelfPocketScreenEdges)"
-        case .kiwishelf(.pocketPosition): "pocketPositionRows"
-        default: nil
+        case .kiwishelf(let k): "row(for:.kiwishelf(.\(k)))"
+        default: key.id
         }
     }
 
-    @Test("the drawer draws its rows in the census order, by bar")
-    func drawerFollowsTheOrder() throws {
-        let each = try squashed("KiwiShelfCard+Each.swift")
-        let start = try #require(
-            each.range(of: "SettingsCatalog.bars.kiwishelfEach,")
-        )
-        let end = try #require(
-            each.range(
-                of: "privatefuncbarGroup",
-                range: start.upperBound..<each.endIndex
-            )
-        )
-        let drawer = each[start.upperBound..<end.lowerBound]
-        // The blocks draw in the order the drawer calls them.
-        #expect(
-            drawer.contains(
-                "scopeRows(own)spaceBarBlockappBarBlockpocketBlock}"
-            )
-        )
-        var cursor = drawer.startIndex
-        for key in BarsRowOrder.kiwishelfEach {
-            let text = try #require(needle(key), "\(key.id)")
+    @Test("the card draws its rows in the census order, by bar")
+    func cardFollowsTheOrder() throws {
+        // The picker's anchors, then the card's blocks, as drawn.
+        let card = try squashed("EachBarCard.swift")
+        let drawn = try squashed("EachBarCard+Scope.swift") + card
+        #expect(card.contains("){scopeHeadblock(.spaceBar){"))
+        var cursor = drawn.startIndex
+        for key in BarsRowOrder.eachBar {
             let hit = try #require(
-                drawer.range(of: text, range: cursor..<drawer.endIndex),
+                drawn.range(of: needle(key), range: cursor..<drawn.endIndex),
                 "\(key.id) out of order or missing"
             )
             cursor = hit.upperBound
         }
-        // One heading per bar.
-        #expect(drawer.components(separatedBy: "barGroup(").count - 1 == 3)
+        for bar in ["spaceBar", "appBar", "pocket"] {
+            #expect(card.contains("block(.\(bar)){"))
+        }
     }
 
-    @Test("a picked area's rows edit it; the Pocket's others grey")
-    func areaRowsEditTheArea() throws {
-        let each = try squashed("KiwiShelfCard+Each.swift")
-        // The App Bar's Show takes one row per layout (#3618).
-        let shows = [
-            "spaceBar": "areaShow(.spaceBar,Self.showLabel,on:key,"
-                + "bar:.spaceBar)",
-            "appBar": ["monocle", "scrolling"].map {
-                "areaShow(.appBar(.\($0)),Self.showIn(.\($0)),on:key,"
-                    + "bar:.appBar)"
-            }.joined(),
-        ]
-        for (edged, block) in [
-            ("spaceBarStyle", "spaceBar"), ("appBarStyle", "appBar"),
-        ] {
-            #expect(
-                each.contains(
-                    "ifletkey=activeScope{"
-                        + (shows[block] ?? "")
-                        + "areaEdge(\\.\(edged),on:key,bar:.\(block))"
-                        + "}else{"
-                )
+    @Test("the page draws its cards in the ruled order")
+    func cardsInOrder() throws {
+        let section = try SourceScan.strippedSource(
+            at: Self.root.appendingPathComponent(
+                "Sources/KiwiDesk/Settings/Sections/BarsSection.swift"
             )
-        }
-        for row in [
-            "showRow(.kiwishelf(.pocketVisibility))",
-            "showRow(.kiwishelf(.pocketDragReveal))",
-            "pocketPositionRows",
-        ] {
-            #expect(each.contains("everyScreen(scoped){\(row)}"))
-        }
+        ).filter { !$0.isWhitespace }
         #expect(
-            each.contains(
-                "ifscoped{HStack(alignment:.top,spacing:6){"
-                    + "VStack(alignment:.leading,spacing:8){row()}"
-                    + ".modifier(GreyOut(active:true,"
-                    + "help:Self.everyScreenHelp))"
-                    + "HelpButton(explanation:Self.everyScreenHelp)}"
-            )
-        )
-        // A pick the list no longer holds reads as All screens.
-        #expect(
-            each.contains(
-                "guardletscope=model.nav.barsScope,model.offersScreenScopes,"
-                    + "model.screenScopes.contains(where:{$0.id==scope})"
-                    + "else{returnnil}"
+            section.contains(
+                "KiwiShelfCard(model:model)PocketCard(model:model)"
+                    + "EachBarCard(model:model)SpaceBarCard(model:model)"
+                    + "AppBarCard(model:model)"
             )
         )
     }
 
     @Test("the picker greys on one screen and anchors every hit")
     func pickerIsWired() throws {
-        let each = try squashed("KiwiShelfCard+Each.swift")
+        let head = try squashed("EachBarCard+Scope.swift")
         #expect(
-            each.contains(
-                "help:offered?Self.scopeHelp:Self.oneScreenHelp"
-            )
+            head.contains("help:offered?Self.scopeHelp:Self.oneScreenHelp")
         )
-        #expect(each.contains("}.modifier(GreyOut(active:!offered))}"))
-        #expect(each.contains("letoffered=model.offersScreenScopes"))
-        for child in [
-            "kiwishelfSpaceBarScreenEdges", "kiwishelfSpaceBarScreenShows",
-            "kiwishelfAppBarScreenEdges", "kiwishelfMonocleScreenShows",
-            "kiwishelfScrollingScreenShows",
-            "kiwishelfPocketScreenEdges", "screenOrArea",
-        ] {
-            #expect(
-                each.contains(
-                    ".searchAnchored(SettingsCatalog.bars.kiwishelfEach"
-                        + ".children.\(child))"
-                )
-            )
-        }
-        // The caption under All screens, and the shut summary.
+        #expect(head.contains("}.modifier(GreyOut(active:!offered))}"))
+        #expect(head.contains("letoffered=model.offersScreenScopes"))
         #expect(
-            each.contains("ifactiveScope==nil,!own.isEmpty{note(")
+            head.contains(".searchAnchored(SettingsCatalog.bars.screenOrArea)")
         )
-        #expect(each.contains("summary:own.isEmpty?nil:L("))
+        // The caption under All screens.
+        #expect(head.contains("ifscope==nil,!own.isEmpty{BarNote("))
+        #expect(head.contains("Picker(label,selection:scopeBinding)"))
+        #expect(head.contains("get:{scope}"))
+        #expect(head.contains("picked:scope,"))
     }
 
     @Test("the rows after the container sit under one heading")
@@ -216,8 +144,5 @@ struct BarsByBarWiringTests {
                     + "ifold==.bars{model.nav.barsScope=nil}}"
             )
         )
-        let each = try squashed("KiwiShelfCard+Each.swift")
-        #expect(each.contains("Picker(label,selection:scopeBinding)"))
-        #expect(each.contains("get:{activeScope}"))
     }
 }

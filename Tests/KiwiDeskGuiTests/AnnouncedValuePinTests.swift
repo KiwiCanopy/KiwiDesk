@@ -173,7 +173,7 @@ import Testing
         "SimpleMacChecklist.swift": 1,
         // Each bar's name over its rows in Each bar and Pocket
         // (#3612), one site.
-        "KiwiShelfCard+Each.swift": 1,
+        "EachBarCard.swift": 1,
     ]
 
     @Test("title components are rotor headings")

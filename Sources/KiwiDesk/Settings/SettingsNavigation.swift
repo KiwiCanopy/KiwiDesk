@@ -33,7 +33,7 @@ struct SettingsNavigation {
     /// nil for All screens (#3612) — on the model so a landing can
     /// clear it: an area pick swaps out the bar-level rows a hit
     /// names. Leaving Bars clears it too. Read it through
-    /// `KiwiShelfCard.activeScope`.
+    /// `SettingsModel.activeBarsScope`.
     var barsScope: String?
 
     /// Whether Screens ▸ Adjust… types in percent (#3517 ruling

@@ -8053,7 +8053,7 @@ only whether it shows, which is the question KiwiShelf's Show
 already asks of each bar. So the pocket takes the bars' three values
 (`kiwishelf.pocket_visibility`, stored beside them and left out of a
 look, as their Show is), and Show's master sets it with the bars,
-the Pocket's own row in *Each bar and Pocket*; a master writing
+the Pocket's own row on its card (#4152); a master writing
 per-profile values
 cannot also write an app-wide one without one press reaching every
 profile. **Hidden is really hidden**: nothing at rest
@@ -23205,7 +23205,7 @@ was refused for the reason the reserve refuses one: the bars may
 sit on different edges. That refuses a stored, linked value, not a
 Settings row: the Show master writes each bar's own value, as the
 Position master writes each bar's own edge, selects nothing while
-they differ, and links nothing — most setups give every bar one
+they differ, and links no values — most setups give every bar one
 answer, so the master is the one decision a new user meets, and
 Each bar holds the rest.
 
@@ -23942,8 +23942,9 @@ map names this Mac's screens, which a look shared to another Mac
 cannot know, and a screen's own edge is the most specific choice
 the user made, so it stays the strongest.
 
-In Settings each bar row under Each bar and Pocket gets a Per
-screen drawer,
+In Settings each bar row under Each bar and Pocket got a Per
+screen drawer (superseded by #3612's picker, ▸ *The bar cards share
+one canonical row order*),
 one picker per screen of the profile's own monitor set.
 A screen with no row of its own (one plugged in after the save)
 follows its bar, so leaving it out loses nothing. The rows list the
@@ -24891,6 +24892,30 @@ to keep. Menu bar icon, Handle thickness, Reveal and Durations follow
 under the heading *When a bar is out of view* — not "hidden", which
 is a Show choice — then Alignment, Thickness, Style and Margins as
 before.
+
+*Amended (#4152 ▸ lane 6, ui-designer 2026-12-25), overturning the
+drawer:* the page is one card per topic — KiwiShelf, Pocket, Each bar
+and Pocket, Space Bar, App Bar. The drawer hid the page's one job per
+screen behind a disclosure and mixed two scopes, so half its rows
+greyed on every pick. *Pocket* now holds what is one value for every
+screen (its Show, its drag reveal, its position along the edge), and
+*Each bar and Pocket*, a card always open, holds only what an area may
+have of its own, so nothing on it greys on a pick. A master with
+nothing selected says so under it and links to the card that sets what
+differs; it names no link where only another screen setup's values
+differ, since no card here can show them. The Pocket's position names
+its edge and links to it, because the slider reads along that edge.
+
+A small picture of the connected screens, cut into their areas, stands
+over the picker and marks the pick. It only orients: it takes no click
+and is hidden from VoiceOver, the pop-up being the control. Under a
+pick, each row says *Follows "All screens"* or *Own value*, the latter
+with a ↺ that drops the area's entry. "Own" is the stored entry and
+never a comparison of values, so a row pinned to All screens' present
+value still says it is its own. The App Bar's two Show rows keep
+*Inherit* (#3618) and take no ↺, since Inherit is that button already;
+while it is picked the row says what it comes to, *"All screens":
+Auto*, rather than repeating that it follows.
 
 **Choices stay open; numbers go in one drawer per bar card (#2507,
 owner ruling 2026-10-21).** Nothing hides rows by experience

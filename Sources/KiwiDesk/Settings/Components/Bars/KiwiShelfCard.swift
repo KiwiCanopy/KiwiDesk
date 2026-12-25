@@ -1,15 +1,13 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// Settings card for the shelf the bars sit on (#1517): how the
-/// bars show and where each hangs (#1731), grouped by bar (#3612),
-/// what plays while one is out of view, how the two share an edge,
-/// and the look they share. No container gate: a hidden
-/// bar's shortcut still shows it, so its look always matters
-/// (#761).
+/// Settings card for the shelf the bars sit on (#1517): the Show and
+/// Position masters (#761, #1731), what plays while a bar is out of
+/// view, how the two share an edge, and the look they share. No
+/// container gate: a hidden bar's shortcut still shows it, so its
+/// look always matters (#761).
 struct KiwiShelfCard: View {
     @ObservedObject var model: SettingsModel
-    @State var eachExpanded = false
     @State var durationsExpanded = false
     @State private var styleExpanded = false
     @State private var marginsExpanded = false
@@ -55,8 +53,6 @@ struct KiwiShelfCard: View {
         switch key {
         case .kiwishelf(let k):
             kiwishelfRow(k)
-        case .spaceBar(.spaceBarVisibility), .layoutAppBar:
-            showRow(key)
         case .colours(.animationsOnReveal),
             .colours(.animationsOnExpand):
             durationRow(key)
@@ -118,8 +114,8 @@ struct KiwiShelfCard: View {
     private var cardCaption: String {
         L(
             "bars.kiwishelf.caption",
-            "What both bars share — when they show, where they sit, "
-                + "and how they look."
+            "What the bars and the Pocket share: when they show, "
+                + "where they sit, and how they look."
         )
     }
 

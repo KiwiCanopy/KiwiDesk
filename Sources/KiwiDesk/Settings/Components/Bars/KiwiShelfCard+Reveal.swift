@@ -21,7 +21,7 @@ extension KiwiShelfCard {
         .modifier(GreyOut(active: reason != nil || animationsOff))
         .searchAnchored(SettingsCatalog.bars.kiwishelfRevealStyle)
         if reason == nil, gates.growPlaysAsUnfold {
-            note(BarsGateHelp.growPlaysAsUnfold)
+            BarNote(text: BarsGateHelp.growPlaysAsUnfold)
         }
         SettingsDisclosure(
             SettingsCatalog.bars.kiwishelfDurations,
@@ -85,15 +85,7 @@ extension KiwiShelfCard {
 
     /// A reason sentence under what it greys, outside the grey.
     func caption(_ reason: BarsGates.InertReason) -> some View {
-        note(BarsGateHelp.sentence(for: reason))
-    }
-
-    /// A caption-weight line under a row.
-    func note(_ text: String) -> some View {
-        Text(text)
-            .font(.caption)
-            .foregroundStyle(SettingsTheme.ink3)
-            .fixedSize(horizontal: false, vertical: true)
+        BarNote(text: BarsGateHelp.sentence(for: reason))
     }
 
     /// The reveal's and the expand's switches (owner rulings

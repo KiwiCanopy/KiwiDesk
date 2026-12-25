@@ -41,7 +41,7 @@ struct PocketPositionEndsTests {
         let file = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Components/Bars/"
-                    + "KiwiShelfCard+Pocket.swift"
+                    + "PocketCard.swift"
             )
         let source = SourceScan.stripComments(
             try String(contentsOf: file, encoding: .utf8)
@@ -51,13 +51,16 @@ struct PocketPositionEndsTests {
         #expect(
             source.contains(
                 "spokenValue:PocketGroup.spokenPosition(readout,"
-                    + "edge:shelf.wrappedValue.pocketEdge)"
+                    + "edge:edge)"
             )
         )
         #expect(
             source.contains(
-                "ends:PocketGroup.ends(shelf.wrappedValue.pocketEdge)"
+                "ends:PocketGroup.ends(edge)"
             )
+        )
+        #expect(
+            source.contains("letedge=shelf.wrappedValue.pocketEdge")
         )
     }
 }

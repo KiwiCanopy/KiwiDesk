@@ -21,7 +21,7 @@ extension KiwiShelfCard {
             )
         )
         if let text = alignmentNote {
-            note(text)
+            BarNote(text: text)
         }
     }
 

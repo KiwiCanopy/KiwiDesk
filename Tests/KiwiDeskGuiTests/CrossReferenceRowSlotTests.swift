@@ -60,14 +60,10 @@ import Testing
 /// concurrent suites already fight over, and `.serialized`
 /// orders tests only within one suite.
 ///
-/// Out of scope by the same authority: a CATALOG value that
-/// drops its `%N$@` restores the identical dangling render for
-/// that one locale.
-/// `@MainActor` because the prose producers are: they are
-/// members of SwiftUI views and of a type beside them, and
-/// reading one off the main actor does not fail an expectation —
-/// it refuses to compile, which is the good version of the trap
-/// this repo has hit at runtime.
+/// Out of scope by the same authority: a CATALOG value that drops
+/// its `%N$@` restores the dangling render for that one locale.
+/// `@MainActor` because the prose producers are, being members of
+/// SwiftUI views and of a type beside them.
 @MainActor
 @Suite("Cross-reference link position", .tags(.census))
 struct CrossReferenceRowSlotTests {
@@ -76,10 +72,9 @@ struct CrossReferenceRowSlotTests {
     /// Every rendered cross-reference, as `file:expression` with
     /// ALL whitespace stripped.
     ///
-    /// Hand-listed on the ONE side that has to be: this is the
-    /// set the value assertions below cover, so a row added
-    /// without a matching assertion reds instead of being
-    /// silently exempt. The other side is derived from source.
+    /// Hand-listed on the ONE side that has to be: this is the set
+    /// the value assertions below cover, so a row added without a
+    /// matching assertion reds. The other side is derived from source.
     ///
     /// Keyed by FILE, not by expression alone. Two of these
     /// are `Self.`-scoped, which names a different type in every
@@ -136,7 +131,11 @@ struct CrossReferenceRowSlotTests {
         "SimpleSpacesCard.swift:Self.hintProse",  // SimpleSectionsTests
         "MaximizeCard.swift:prose",  // MaximizeCaptionSlotTests (#3062)
         "MaximizeShareCaption.swift:Self.prose(axis:axis)",
-        "KiwiShelfCard+Placement.swift:Self.monocleMaximizesProse",  // #2976
+        "ShelfShowRow.swift:Self.monocleMaximizesProse",  // #2976
+        "BarMasterNote.swift:Self.differProse",  // FollowStatusTests
+        "PocketCard.swift:Self.edgeProse(edgeWords)",  // and the next two
+        "PocketCard.swift:Self.colorProse",
+        "PocketCard.swift:Self.keysProse",
         "LayoutCard+Rows.swift:LayoutHelp.monocleMaximizeBarsProse",
         "MaximizeCard.swift:LayoutDefaultsGateHelp.sentence(for:reason)",
         "KiwiShelfCard+Reveal.swift:BarsGateHelp.animationsOffProse",

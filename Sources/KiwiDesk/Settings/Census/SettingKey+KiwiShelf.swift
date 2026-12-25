@@ -13,8 +13,8 @@ enum KiwiShelfKey: String, CaseIterable, Hashable {
     case edge = "settings.spaceBarStyle.edge (master)"
     case spaceBarEdge = "settings.spaceBarStyle.edge"
     case appBarEdge = "settings.appBarStyle.edge"
-    /// Each bar's per-screen edges (#1948): a row per screen in
-    /// that bar's Per screen drawer.
+    /// Each bar's per-screen edges (#1948): the Position rows
+    /// under a picked screen or area.
     case spaceBarScreenEdge = "settings.spaceBarStyle.edgeOverride[screen]"
     case appBarScreenEdge = "settings.appBarStyle.edgeOverride[screen]"
     /// Each bar's per-screen and per-area Show (#3517), the App
@@ -56,14 +56,14 @@ enum KiwiShelfKey: String, CaseIterable, Hashable {
     case readingContrast = "settings.kiwishelf.readingContrast"
     case revealStyle = "settings.kiwishelf.revealStyle"
     case pocketEdge = "settings.kiwishelf.pocketEdge"
-    /// The pocket's per-screen edges (#3376): a row per screen in
-    /// the Pocket's Per screen drawer.
+    /// The pocket's per-screen edges (#3376): the Pocket's Position
+    /// under a picked screen or area.
     case pocketScreenEdge = "settings.kiwishelf.pocketEdgeOverride[screen]"
     case pocketPosition = "settings.kiwishelf.pocketPosition"
-    /// The pocket's Show (#2978), behind the Show master's drawer.
+    /// The pocket's Show (#2978), in its card.
     case pocketVisibility = "settings.kiwishelf.pocketVisibility"
     /// Whether a window drag brings the pocket out (#3522), under
-    /// the pocket's Show in its drawer.
+    /// the pocket's Show.
     case pocketDragReveal = "settings.kiwishelf.pocketDragReveal"
     case maximizedVisibility = "settings.kiwishelf.maximizedVisibility"
     /// What the menu bar item shows (#3532), under Show.
@@ -94,9 +94,10 @@ extension KiwiShelfKey {
             .appBarScreenEdge, .spaceBarScreenVisibility,
             .monocleAppBarScreenVisibility,
             .scrollingAppBarScreenVisibility, .pocketEdge,
-            .pocketScreenEdge,
-            .pocketPosition, .pocketVisibility:
-            return .row(.bars, .kiwishelf, .showMore)
+            .pocketScreenEdge:
+            return .row(.bars, .eachBar, .atRest)
+        case .pocketPosition, .pocketVisibility:
+            return .row(.bars, .pocket, .atRest)
         case .background, .cornerRoundness, .border, .highlightWidth,
             .itemGap, .glyphSizeAuto, .fontSizeAuto, .fontFamily,
             .outerMargin, .innerMargin, .iconSource, .order, .minimum:
@@ -104,9 +105,9 @@ extension KiwiShelfKey {
         case .pocketDragReveal:
             // Never greyed: an Always pocket rests as its handle
             // over a maximized window (#3522, #3523).
-            return .row(.bars, .kiwishelf, .showMore)
+            return .row(.bars, .pocket, .atRest)
         case .menuBarIcon:
-            // Under the Show master and its drawer; never greyed,
+            // Under the Show master; never greyed,
             // since no choice but Auto reads the Show (#3532 ▸ 9).
             return .row(.bars, .kiwishelf, .atRest)
         case .maximizedVisibility:
@@ -118,7 +119,7 @@ extension KiwiShelfKey {
                 gate: .runtime(.nothingRevealsMaximized)
             )
         case .handleThickness:
-            // In the Show group under Each bar, greyed while nothing
+            // In the Show group, greyed while nothing
             // rests as a handle (#3451).
             return .row(
                 .bars,

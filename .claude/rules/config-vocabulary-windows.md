@@ -39,6 +39,7 @@ paths:
   - "Sources/KiwiDesk/Settings/Components/Bars/BarsGates*.swift"
   - "Sources/KiwiDesk/Settings/Components/Colors/**"
   - "Sources/KiwiDesk/Settings/Components/Bars/KiwiShelfCard*.swift"
+  - "Sources/KiwiDesk/Settings/Components/Bars/PocketCard*.swift"
   - "Sources/KiwiDesk/Settings/Components/Looks/MotionCard*.swift"
   - "site/src/i18n/**"
   - "docs/user-guide*"

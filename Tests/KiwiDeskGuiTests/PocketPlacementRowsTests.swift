@@ -3,14 +3,10 @@ import Testing
 
 @testable import KiwiDesk
 
-/// The Pocket's rows on KiwiShelf's card (#3401): its edge and its
-/// position close the Pocket's block in Each bar and Pocket
-/// (#3612), the edge on the doors a bar's take — a picked area's
-/// through `areaEdge` — and the position under them (#3445), and
-/// the Pocket position row shows its rule under itself while
-/// the pocket shares a bar's edge, in its `?` otherwise. Source
-/// needles, whitespace stripped; off the main actor, two file
-/// reads.
+/// The Pocket's own card (#4152 ▸ lane 6): the rows that hold on
+/// every screen, in the census order, the position's rule shown under
+/// it while the Pocket shares a bar's edge and in its `?` otherwise
+/// (#3401). Source needles, whitespace stripped; off the main actor.
 @Suite("Pocket placement rows (#3401)")
 struct PocketPlacementRowsTests {
     private static let bars = "Sources/KiwiDesk/Settings/Components/Bars/"
@@ -35,60 +31,39 @@ struct PocketPlacementRowsTests {
         return String(text[open.lowerBound..<close.upperBound])
     }
 
-    @Test("the drawer draws the Pocket's edge, screens and position")
-    func drawerHoldsThePocket() throws {
-        let edge = try source("KiwiShelfCard+Edge.swift")
-        let each = try source("KiwiShelfCard+Each.swift")
-        let block = span(each, from: "varpocketBlock", to: "privatefunc")
+    @Test("the card draws its rows in the census order")
+    func cardFollowsTheOrder() throws {
+        let card = try source("PocketCard.swift")
         #expect(
-            block.contains(
-                "areaEdge(\\.kiwishelf.pocketEdges,on:key,bar:.pocket)"
-                    + "}else{pocketEdgeRow}"
-                    + "everyScreen(scoped){pocketPositionRows}"
+            card.contains(
+                "ForEach(BarsRowOrder.pocket,id:\\.id){row(for:$0)}"
             )
         )
-        let row = span(
-            edge,
-            from: "varpocketEdgeRow",
-            to: ".kiwishelfPocketEdge"
-        )
-        #expect(row.contains("model.barEdge(\\.kiwishelf.pocketEdges)"))
-        #expect(
-            row.contains(
-                "help:screensDifferHelp(\\.kiwishelf.pocketEdges,"
-                    + "BarsGateHelp.pocketScreensDiffer)"
-            )
-        )
+        for key in ["pocketVisibility", "pocketDragReveal", "pocketPosition"] {
+            #expect(card.contains("case.kiwishelf(.\(key)):"))
+        }
+        // Its edge is Each bar and Pocket's, which the caption names.
+        #expect(!card.contains("barEdge("))
+        #expect(!card.contains("screenEdge("))
+        #expect(card.contains("positionRowedgeReferenceifnoteShown{"))
     }
 
     @Test("the rule shows under the row only while it applies")
     func noteFollowsTheVerdict() throws {
-        let pocket = try source("KiwiShelfCard+Pocket.swift")
+        let card = try source("PocketCard.swift")
         #expect(
-            pocket.contains(
-                "varpocketNoteShown:Bool{"
+            card.contains(
+                "varnoteShown:Bool{"
                     + "model.config.settings.pocketSharesABarEdge}"
             )
         )
-        #expect(
-            pocket.contains(
-                "ifpocketNoteShown{"
-                    + "BarNoteRow(text:Self.pocketPositionNote)}"
-            )
-        )
-        #expect(
-            pocket.contains(
-                "help:pocketNoteShown||activeScope!=nil"
-                    + "?nil:Self.pocketPositionNote"
-            )
-        )
-        let rows = try source("KiwiShelfCard+Rows.swift")
-        #expect(!rows.contains("pocketPositionRows"))
+        #expect(card.contains("ifnoteShown{BarNote(text:Self.positionNote)}"))
+        #expect(card.contains("help:noteShown?nil:Self.positionNote"))
     }
 
     @Test("the position slider marks no middle")
     func sliderHasNoOrigin() throws {
-        let pocket = try source("KiwiShelfCard+Pocket.swift")
+        let pocket = try source("PocketCard.swift")
         let slider = span(pocket, from: "SettingsSlider(", to: "ends:")
         #expect(!slider.isEmpty)
         #expect(!slider.contains("origin:"))

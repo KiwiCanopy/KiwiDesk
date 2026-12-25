@@ -48,22 +48,15 @@ struct BarsGateWiringTests {
             // An auto bar beside an always one (#761) and an Auto
             // Pocket a shown bar keeps up (#2978) are noted under
             // each Show row from Core's one setter verdict (#3066).
-            "Components/Bars/KiwiShelfCard+Placement.swift": [
-                ".spaceBarShow)effectNote(key)"
+            "Components/Bars/ShelfShowRow.swift": [
+                ".spaceBarShow)effectNote"
                     + "case.layoutAppBar(.monocleAppBarVisibility):",
-                "monocleMaximizesNote}else{effectNote(key)}",
-                ".scrollingShowIn)effectNote(key)"
+                "monocleMaximizesNote}else{effectNote}",
+                ".scrollingShowIn)effectNote"
                     + "case.kiwishelf(.pocketVisibility):",
-                ".pocketShow)effectNote(key)"
-                    + "case.kiwishelf(.pocketDragReveal):",
+                ".pocketShow)effectNotedefault:",
                 "SettingEffectCoverage.effect(of:key,"
                     + "in:model.config.settings)",
-            ],
-            // Each bar and Pocket hangs under Position unruled
-            // (#761, #3612).
-            "Components/Bars/KiwiShelfCard+Each.swift": [
-                "SettingsCatalog.bars.kiwishelfEach,"
-                    + "chrome:.attached,"
             ],
             // The Reveal row's grey while no bar hides (owner
             // ruling, 2026-10-21), the grey it drives, and its
@@ -78,7 +71,7 @@ struct BarsGateWiringTests {
                 "BarsGateHelp.sentence(for:reason)",
                 // Grow's Unfold note on a Boxed shelf (#2556).
                 "ifreason==nil,gates.growPlaysAsUnfold{"
-                    + "note(BarsGateHelp.growPlaysAsUnfold)",
+                    + "BarNote(text:BarsGateHelp.growPlaysAsUnfold)",
                 ".inertReason(for:.colours(.animationsOnReveal))",
                 // Both Durations rows grey under KiwiDesk's Off,
                 // their reason outside the grey (#3471). Each grey is

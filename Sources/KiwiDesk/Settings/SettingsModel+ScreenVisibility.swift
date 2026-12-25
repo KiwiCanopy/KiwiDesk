@@ -47,7 +47,7 @@ extension SettingsModel {
     /// The picked area's Show binding: the Space Bar's own value
     /// stores nothing for the area; a layout's App Bar's nil,
     /// Inherit, clears that layout's entry. Reached only under a
-    /// picked area (`KiwiShelfCard.activeScope`).
+    /// picked area (`activeBarsScope`).
     func screenShowBinding(
         _ row: BarShowRow,
         on key: String

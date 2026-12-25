@@ -54,7 +54,11 @@ here:
   `SettingsRowShape`'s `alwaysStacks`, at every width. Build a
   strip on Bars & Pocket as a `ChoiceStripRow`, which stacks from
   three choices on, and pass `stacks` for a pair any catalog cannot
-  fit on the label column (`ChoiceStripFitTests`).
+  fit on the label column (`ChoiceStripFitTests`). A row that says
+  what its value follows passes a `FollowStatus` and never draws a
+  caption or a ↺ of its own: it keeps the line's height whatever it
+  says, and its "own" is the stored entry, never a comparison of
+  values (`FollowStatusTests`; ▸ `statusLinesFit` for the words).
 - **A fit check measures at `SettingsShellWidth.goalColumn`, the
   600 pt goal's, where the row fits there, else at
   `narrowestColumn`**, and at `SettingsTheme.contentMaxWidth` where
