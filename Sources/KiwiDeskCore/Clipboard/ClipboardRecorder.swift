@@ -55,10 +55,6 @@ final class ClipboardRecorder {
     /// Looks at a copy that shows no types yet.
     static let looks = 5
 
-    /// Whether a copy made on another device (Universal Clipboard)
-    /// is recorded: the one switch for it.
-    nonisolated static let recordsRemoteCopies = true
-
     init(
         store: ClipboardStore,
         file: ClipboardSettingsFile,
@@ -198,12 +194,14 @@ final class ClipboardRecorder {
                 // its markers, and only the clear moves the count.
                 await settle()
                 // Off reads no pasteboard, so a stop ends the looks.
-                guard self?.turn.counts(read.id) == true else { break }
+                guard let self, self.turn.counts(read.id) else { break }
+                // As set now: the user may have said no meanwhile.
+                let takingRemote = self.settings.recordsRemoteCopies
                 reading = await BlockingCall.run(qos: .utility) {
                     pasteboard.read(
                         at: read.change.count,
                         limit: limit,
-                        takingRemote: Self.recordsRemoteCopies
+                        takingRemote: takingRemote
                     )
                 }
                 guard case .empty = reading else { break }
@@ -227,10 +225,17 @@ final class ClipboardRecorder {
         switch reading {
         case .skipped, .changed, .empty: return
         case .unreadable: noteFailure("a copy could not be read")
-        case .copy(let content):
+        case .copy(let content, let isRemote):
+            // Switched off while it was read.
+            guard !isRemote || settings.recordsRemoteCopies else { return }
             let run = run
             let outcome = await store.record(
-                ClipboardCopy(content, date: date, sourceApp: change.app),
+                ClipboardCopy(
+                    content,
+                    date: date,
+                    // The app in front did not make a remote copy.
+                    sourceApp: isRemote ? nil : change.app
+                ),
                 settings: settings
             )
             guard run == self.run else { return }

@@ -24,6 +24,7 @@ struct ClipboardSettingsFileTests {
         out.skipLargerThan = 0
         out.mergeWithin = 5
         out.skipApps = ["com.example.secret"]
+        out.recordsRemoteCopies = false
         return out
     }
 
@@ -41,6 +42,7 @@ struct ClipboardSettingsFileTests {
         #expect(settings.skipLargerThanBytes == 50_000_000)
         #expect(settings.mergeWithin == 30)
         #expect(settings.skipApps.isEmpty)
+        #expect(settings.recordsRemoteCopies)
     }
 
     @Test("Every setting comes back, and no history folder with it")
@@ -64,7 +66,8 @@ struct ClipboardSettingsFileTests {
             """
             {"format": 1, "enabled": true, "remove_after": "year",
              "history_limit": 250, "skip_larger_than": 0,
-             "merge_within": 5, "skip_apps": ["com.example.secret"]}
+             "merge_within": 5, "skip_apps": ["com.example.secret"],
+             "record_remote_copies": false}
             """
         )
         #expect(file.read() == .loaded(changed))

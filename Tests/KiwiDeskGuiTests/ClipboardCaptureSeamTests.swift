@@ -56,6 +56,32 @@ struct ClipboardCaptureSeamTests {
         )
     }
 
+    /// Stored formatting stays bytes: AppKit's HTML reader may load
+    /// what a copy links to, and so tell its server it was looked at.
+    /// The needles are the labels and names AppKit's readers take,
+    /// whole where a call wraps. Blind to a reader reached through a
+    /// framework of another name.
+    @Test("Nothing draws or parses stored formatting")
+    func formattingIsOpaque() throws {
+        let readers = [
+            "documentAttributes", "documentType", "DocumentType",
+            "loadFromHTML", "WebKit",
+        ]
+        let trees = SourceScan.targetTrees(
+            under: Self.root.appendingPathComponent("Sources")
+        )
+        try #require(!trees.isEmpty)
+        for needle in readers {
+            for tree in trees {
+                let sites = try SourceScan.identifierSites(
+                    of: needle,
+                    under: tree
+                )
+                #expect(sites.isEmpty, "\(sites.map(\.site))")
+            }
+        }
+    }
+
     /// Until the Settings card exists nobody can turn the history
     /// off again, so nothing may turn it on: the card's change
     /// replaces this test with the boot door it adds.

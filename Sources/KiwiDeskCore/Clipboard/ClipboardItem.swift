@@ -13,6 +13,8 @@ struct ClipboardBlob: Codable, Equatable, Sendable {
     enum Role: String, Codable, Sendable {
         case original
         case preview
+        /// A text's formatting, one per type (`ClipboardFormatting`).
+        case formatting
     }
 
     /// The file's name: random, never derived from the content.
@@ -34,14 +36,16 @@ public struct ClipboardItem: Codable, Equatable, Sendable, Identifiable {
     public let kind: ClipboardKind
     /// When it was last copied.
     public internal(set) var date: Date
-    /// The bundle ID in front at that copy.
+    /// The bundle ID in front at that copy, nil where none was or
+    /// the copy came from another device.
     public internal(set) var sourceApp: String?
     public internal(set) var isFavorite: Bool
     /// A text's one-line preview, nil for the other kinds.
     public let preview: String?
     /// The copied files' locations, empty for the other kinds.
     public let files: [URL]
-    /// The content's SHA-256: identical copies share it.
+    /// The content's SHA-256, a text's formatting left out:
+    /// identical copies share it.
     let digest: Data
     var blobs: [ClipboardBlob]
 
@@ -57,8 +61,14 @@ public struct ClipboardItem: Codable, Equatable, Sendable, Identifiable {
         case blobs
     }
 
+    /// The one file of `role`; formatting has several, so it is
+    /// asked for through `formattingBlobs`.
     func blob(_ role: ClipboardBlob.Role) -> ClipboardBlob? {
         blobs.first { $0.role == role }
+    }
+
+    var formattingBlobs: [ClipboardBlob] {
+        blobs.filter { $0.role == .formatting }
     }
 
     /// The bytes of its files on disk.

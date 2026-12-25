@@ -46,6 +46,53 @@ struct ClipboardFormatTests {
         )
     }
 
+    @Test("A formatted text's files keep their stored names")
+    func formatting() throws {
+        let stored = """
+            {"items":[{"blobs":[{"bytes":42,"name":"N","role":"original",\
+            "type":"public.utf8-plain-text"},{"bytes":43,"name":"R",\
+            "role":"formatting","type":"public.rtf"},{"bytes":44,\
+            "name":"H","role":"formatting","type":"public.html"}],\
+            "date":1000,"digest":"AQI=","favorite":false,"files":[],\
+            "id":"E621E1F8-C36C-495A-93FC-0C247A3E6E5F","kind":"text",\
+            "preview":"line"}]}
+            """
+        let index = try JSONDecoder().decode(
+            ClipboardIndex.self,
+            from: Data(stored.utf8)
+        )
+        let item = try #require(index.items.first)
+        #expect(item.blob(.original)?.name == "N")
+        #expect(item.formattingBlobs.map(\.name) == ["R", "H"])
+        #expect(
+            item.formattingBlobs.map(\.type) == ClipboardCopy.formattingTypes
+        )
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        #expect(
+            String(decoding: try encoder.encode(index), as: UTF8.self)
+                == stored
+        )
+    }
+
+    /// `printf 'textkiwi' | shasum -a 256`: another digest and no
+    /// stored text is found again.
+    @Test("A text's stored digest is fixed, whatever its formatting")
+    func digest() {
+        let html = ClipboardFormatting(
+            type: "public.html",
+            data: Data("<b>kiwi</b>".utf8)
+        )
+        for formatting in [[], [html]] {
+            let digest = clipboardText("kiwi").formatted(formatting).digest
+            #expect(
+                digest.map { String(format: "%02x", $0) }.joined()
+                    == "cc81d5c4863cc3bd9c0e23ef2646838c"
+                    + "6b849cf585288e67947ee762797dc250"
+            )
+        }
+    }
+
     /// Computed outside this suite (RFC 5869 over the same inputs),
     /// so the derivation and its labels are pinned, not restated.
     @Test("The key check a secret and a Mac derive is fixed")

@@ -39,8 +39,27 @@ code owes.
   and a crossing.** An index that does not decode is dropped, so a
   renamed key wipes every user's history. `ClipboardFormatTests`
   pins format 1's content and the key derivation as literals; never
-  edit one to clear a red. A newer format latches the store
-  (`newerIndex`).
+  edit one to clear a red. A new `ClipboardKind` or
+  `ClipboardBlob.Role` value is a changed shape too: an older build
+  reads it as damage and drops the history. A newer format latches
+  the store (`newerIndex`).
+- **Treat a text's formatting as opaque bytes.** Never parse,
+  draw, convert or search it; it goes back to a pasteboard as it
+  came. AppKit's HTML reader may load what a copy links to
+  (`ClipboardCaptureSeamTests` ▸ `formattingIsOpaque`). Search and
+  any view read the plain text.
+- **Formatting never costs the text**: too large, refused, not
+  written, not handed over or damaged, it goes alone
+  (`ClipboardFormattingPasteboardTests`,
+  `ClipboardFormattingStoreTests`; no test covers the failed
+  write, since no seam fails one file alone). Text and
+  formatting are one read, so an app that hangs over its formatting,
+  or is still making it when the user copies again, costs that copy
+  whole: accepted, since two reads would need two brackets.
+- **Find a text again by its plain text alone.** A copy of it with
+  formatting replaces the stored set whole, never one type of it; a
+  copy without any keeps the set. Either keeps the item's id
+  (`ClipboardFormattingStoreTests` ▸ `replaced`, `keeps`).
 - **A delete takes the key first, then the contents, then the
   folder**, and a folder still there means the delete is owed
   (`deleteIsOwed`). Delete directly, never through the Trash.
@@ -77,10 +96,17 @@ code owes.
   the user**, never on a timer or a tick: a locked keychain may
   answer each ask with a prompt (`ClipboardRecorderTests` ▸
   `lockedKey`, `newerHistory`).
-- **Tell a Universal Clipboard copy by its types before its data is
-  asked for**, since asking may fetch it from the other device
-  (`ClipboardPasteboardTests` ▸ `remote`);
-  `ClipboardRecorder.recordsRemoteCopies` is the one switch.
+- **Record a copy from another device only where
+  `ClipboardSettings.recordsRemoteCopies` is on.** Judge it by its
+  types at every point the markers are, before its data is asked
+  for, since asking may fetch it from the other device, and once
+  more before it is kept (`ClipboardPasteboardTests` ▸ `remote`,
+  `remoteAnywhere`, `ClipboardRemoteCopyTests`). File it under no
+  app, since the one in front did not make it. The app skip list
+  cannot see the app on the other device, though a skipped app in
+  front here still skips the copy; only its own markers tell a
+  password. Say so in the setting's help and in the docs, since one
+  copied on an iPhone may carry none.
 - **Put a history item on the pasteboard only through
   `ClipboardRecorder.pick`**,
   which notes its own count, or a pick is recorded as a copy

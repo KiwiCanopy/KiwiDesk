@@ -73,6 +73,7 @@ struct ClipboardSettingsFile: Sendable {
         let skipLargerThan: Int
         let mergeWithin: TimeInterval
         let skipApps: [String]
+        let recordRemoteCopies: Bool
 
         enum CodingKeys: String, CodingKey {
             case format
@@ -82,6 +83,7 @@ struct ClipboardSettingsFile: Sendable {
             case skipLargerThan = "skip_larger_than"
             case mergeWithin = "merge_within"
             case skipApps = "skip_apps"
+            case recordRemoteCopies = "record_remote_copies"
         }
 
         init(_ settings: ClipboardSettings) {
@@ -92,6 +94,7 @@ struct ClipboardSettingsFile: Sendable {
             skipLargerThan = settings.skipLargerThan
             mergeWithin = settings.mergeWithin
             skipApps = settings.skipApps
+            recordRemoteCopies = settings.recordsRemoteCopies
         }
 
         var settings: ClipboardSettings {
@@ -102,6 +105,7 @@ struct ClipboardSettingsFile: Sendable {
             out.skipLargerThan = skipLargerThan
             out.mergeWithin = mergeWithin
             out.skipApps = skipApps
+            out.recordsRemoteCopies = recordRemoteCopies
             return out
         }
     }

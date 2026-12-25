@@ -68,7 +68,8 @@ struct ClipboardIndex: Codable, Equatable, Sendable {
     }
 
     /// Matches the list to the files `present`: an item goes whose
-    /// original is missing, and only the entry of a missing preview.
+    /// original is missing, and only the entry of a missing preview
+    /// or formatting.
     mutating func settle(present: Set<String>) {
         items = items.compactMap { item in
             var item = item

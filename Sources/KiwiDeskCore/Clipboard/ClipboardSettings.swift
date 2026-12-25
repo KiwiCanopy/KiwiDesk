@@ -36,6 +36,11 @@ public struct ClipboardSettings: Equatable, Sendable {
     /// Apps whose copies are not recorded, by `AppRef.listKey`,
     /// beside the built-in ones (`ClipboardSkipRules`).
     public var skipApps: [String] = []
+    /// Whether a copy made on another device (Universal Clipboard) is
+    /// recorded. Off, it is on the pasteboard alone, and its data is
+    /// never asked for. On, a password copied on an iPhone may land in
+    /// the history: only a marker on the copy tells it.
+    public var recordsRemoteCopies = true
 
     public init() {}
 

@@ -1,7 +1,7 @@
 import Foundation
 
 /// The size limit, which counts every stored byte: originals,
-/// previews and the index itself (#4167 ▸ Settings).
+/// previews, formatting and the index itself (#4167 ▸ Settings).
 extension ClipboardIndex {
     /// Why a new item cannot be kept. Nothing was evicted for it.
     enum Refusal: Error, Equatable {
