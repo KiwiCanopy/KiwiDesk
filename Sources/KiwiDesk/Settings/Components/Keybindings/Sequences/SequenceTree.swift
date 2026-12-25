@@ -16,6 +16,11 @@ enum SequenceTree {
         return nil
     }
 
+    /// Every key under `root`, branches included.
+    static func keyCount(_ root: KeyBinding) -> Int {
+        (root.steps ?? []).reduce(0) { $0 + 1 + keyCount($1) }
+    }
+
     /// `root` with the node `id` names passed through `edit`.
     static func updating(
         _ id: UUID,

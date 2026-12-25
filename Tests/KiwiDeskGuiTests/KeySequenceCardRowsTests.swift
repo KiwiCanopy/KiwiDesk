@@ -6,7 +6,7 @@ import Testing
 @testable import KiwiDeskCore
 
 /// The Key sequences card's one-line rows (#3162 ▸ Ruling and its
-/// amendment): one container per key, told apart by its face; App…
+/// amendment): one action pop-up per key; App…
 /// writes the Apps section's binding; a branch carries a symbol the
 /// hint panel draws, `folder` by default.
 @Suite("Key sequence card rows (#3162)", .tags(.census))
@@ -87,7 +87,9 @@ struct KeySequenceCardRowsTests {
         #expect(SequenceActionMenu.appLabel == "App…")
     }
 
-    @Test("Each kind of key wears its container's face")
+    /// The dashed face is a gesture's alone: a sequence hands the
+    /// menu no Lua door, so its Lua key keeps the pop-up (#4152).
+    @Test("Every key wears the pop-up, a gesture's Lua the dashes")
     func faces() throws {
         let menu = Self.flat(try Self.source("SequenceActionMenu.swift"))
         let trigger = Self.flat(
@@ -121,38 +123,37 @@ struct KeySequenceCardRowsTests {
         #expect(menu.contains("pinned(.app,Self.appLabel"))
         #expect(menu.contains("pinned(.lua,Self.luaLabel"))
         // An end key pins Extend Sequence above its catalogue.
-        let node = Self.flat(try Self.source("SequenceNodeRow.swift"))
+        let node = Self.flat(try Self.source("SequenceNodeRow+Action.swift"))
         #expect(
             node.contains(
                 "SequencePickPin(id:\"branch\","
                     + "title:SequenceActionMenu.branchLabel"
             )
         )
-        let row = Self.flat(try Self.source("SequenceNodeRow+Popovers.swift"))
-        #expect(row.contains("SequenceContainerFace(face:.tinted){"))
-        // The container is one button; the fold is its own, outside
-        // it (amendment; #3241, `KeySequenceRowMarksTests`).
-        #expect(
-            row.contains(
-                "SequenceContainerFace(face:.tinted){Button{"
-                    + "editingBranch=SequenceBranchRequest(id:node.id)"
-            )
-        )
     }
 
-    /// The popovers take the Lua rows' own pieces, never copies.
-    @Test("The popovers share the Lua rows' views")
+    /// The rows take the Lua bindings' own pieces, never copies.
+    @Test("The rows share the Lua rows' views")
     func sharedViews() throws {
-        let popovers = try Self.source("SequenceNodeRow+Popovers.swift")
-        #expect(popovers.contains("ShortcutSymbolPicker.lua("))
-        #expect(popovers.contains("ShortcutSymbolPicker.branch("))
-        #expect(popovers.contains("ShortcutGroupField("))
-        #expect(popovers.contains("LuaBindingEditor("))
-        #expect(popovers.contains("model.shortcutGroupsInUse()"))
+        let row = try Self.source("SequenceNodeRow.swift")
+        #expect(row.contains("ShortcutSymbolPicker.branch("))
+        let action = try Self.source("SequenceNodeRow+Action.swift")
+        for piece in ["LuaEditButton(", "LuaWell(", "LuaDeadWarning("] {
+            #expect(action.contains(piece), "\(piece)")
+        }
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent(Self.dir)
         for url in try SourceScan.censusSources(under: root) {
             let text = try SourceScan.strippedSource(at: url)
+            // Everything edits in place; the action picker alone is a
+            // popover (#4152 ▸ lane 5c).
+            let popovers = text.occurrences(of: ".popover(")
+            #expect(
+                popovers
+                    == (url.lastPathComponent == "SequenceActionMenu.swift"
+                        ? 1 : 0),
+                "\(url.lastPathComponent)"
+            )
             #expect(
                 !text.contains("IconPicker("),
                 "\(url.lastPathComponent) draws its own icon picker"

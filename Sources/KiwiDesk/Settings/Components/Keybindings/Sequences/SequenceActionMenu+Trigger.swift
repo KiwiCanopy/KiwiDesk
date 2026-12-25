@@ -7,19 +7,7 @@ extension SequenceActionMenu {
         if face.kind == .custom, let onEditLua {
             // Opens the Lua editor, not a menu (#3241).
             Button(action: onEditLua) {
-                HStack(spacing: 4) {
-                    if marksKind {
-                        Image(systemName: Self.luaSymbol)
-                            .accessibilityHidden(true)
-                    }
-                    titleText
-                    if marksKind {
-                        Image(systemName: "arrow.up.left.and.arrow.down.right")
-                            .font(.caption2)
-                            .foregroundStyle(SettingsTheme.ink2)
-                            .accessibilityHidden(true)
-                    }
-                }
+                titleText
             }
             .buttonStyle(SequenceDashedStyle())
             .help(title)
@@ -76,9 +64,17 @@ extension SequenceActionMenu {
         }
     }
 
-    /// An action's catalogue glyph, as its Shortcuts row draws it.
+    /// An action's catalogue glyph, as its Shortcuts row draws it, or
+    /// a Lua key's icon, Lua's mark without one.
     @ViewBuilder var commandGlyph: some View {
-        if marksKind, bundleID == nil, shortcutName == nil,
+        if marksKind, face.kind == .custom {
+            if let symbol = face.symbol {
+                ShortcutGlyphView(glyph: .symbol(symbol))
+            } else {
+                Image(systemName: Self.luaSymbol)
+                    .accessibilityHidden(true)
+            }
+        } else if marksKind, bundleID == nil, shortcutName == nil,
             let command = catalog.command(running: face.lua),
             let glyph = ShortcutsReferenceBuilder.icon(for: command)
         {

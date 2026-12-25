@@ -66,8 +66,9 @@ struct SettingsAnchorIdentityTests {
         // The second is its line alone, kept in place as its well
         // opens (#4152).
         "AdvancedLuaGroup+Row.swift": 2,
-        // A key sequence node, keyed by its id for Go to (#1871).
-        "SequenceNodeRow.swift": 1,
+        // A key sequence node, keyed by its id for Go to (#1871), and
+        // its line alone, as a Lua binding's.
+        "SequenceNodeRow.swift": 2,
         // Locale identity: `L()` is not observable state, so a
         // language change rebuilds the whole hosting root by
         // keying it on the locale. Deliberately the coarsest

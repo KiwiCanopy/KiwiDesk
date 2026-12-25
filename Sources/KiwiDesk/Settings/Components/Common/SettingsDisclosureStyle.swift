@@ -92,6 +92,16 @@ enum SettingsDisclosureMotion {
     }
 }
 
+/// What VoiceOver says of a control that opens something in place.
+@MainActor
+enum SettingsDisclosureState {
+    static func spoken(_ isOpen: Bool) -> String {
+        isOpen
+            ? L("settings.disclosure.ax_expanded", "expanded")
+            : L("settings.disclosure.ax_collapsed", "collapsed")
+    }
+}
+
 /// The one header button every collapsible container draws — the
 /// drawer style and `SettingsCollapsibleSection` (#1741): chevron,
 /// full-row `.plain` button, hover, header trait, expanded value and
@@ -138,9 +148,7 @@ struct SettingsDisclosureButton<Label: View>: View {
                 : ""
         )
         .accessibilityValue(
-            isExpanded || locked
-                ? L("settings.disclosure.ax_expanded", "expanded")
-                : L("settings.disclosure.ax_collapsed", "collapsed")
+            SettingsDisclosureState.spoken(isExpanded || locked)
         )
     }
 

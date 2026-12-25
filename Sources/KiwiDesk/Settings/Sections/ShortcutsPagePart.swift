@@ -240,8 +240,8 @@ final class ShortcutsPageState {
     let drawers = ShortcutsDrawerMemory()
     /// Bumped as a reload replaces the draft, for the filter's hold.
     var reloads = 0
-    /// Where each Lua row's line stands, for its well's opening.
-    var luaPlaces: [UUID: LuaRowPlace] = [:]
+    /// Where each Personal row's line stands, for its opening.
+    var rowPlaces: [UUID: ShortcutRowPlace] = [:]
     /// The well whose body takes the caret as it is built, once.
     var wellFocus: UUID?
 }

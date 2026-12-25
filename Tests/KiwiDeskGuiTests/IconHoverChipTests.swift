@@ -103,9 +103,9 @@ struct IconHoverChipTests {
     }
 
     /// A mark standing alone beside text keeps the rest fill; the
-    /// register is the ruled sites (owner, 2026-09-25; the Lua
-    /// button, `ui-designer`, #4152), so a new one is a ruling
-    /// rather than a default.
+    /// register is the ruled sites (owner, 2026-09-25; the Lua button
+    /// and a sequence's count, `ui-designer`, #4152), so a new one is
+    /// a ruling rather than a default.
     @Test("only the standalone marks rest on a fill")
     func restingRegister() throws {
         let root = SourceScan.repoRoot(from: #filePath)
@@ -120,9 +120,10 @@ struct IconHoverChipTests {
         }
         #expect(
             hits == [
-                "AdvancedLuaGroup+Row.swift": 1,
+                "LuaEditButton.swift": 1,
                 "ProfilesSection+Rename.swift": 1,
                 "ProfilesSection+ScreenSetups.swift": 1,
+                "SequenceActionsToggle.swift": 1,
             ]
         )
     }

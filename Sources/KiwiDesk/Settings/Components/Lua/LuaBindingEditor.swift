@@ -7,17 +7,15 @@ struct LuaEditRequest: Identifiable, Equatable {
     let id: UUID
 }
 
-/// A Lua body in a popover (#2544 ▸ Ruling), for a key sequence's key
-/// and a gesture; a Lua binding's row opens `LuaWell` instead. The
-/// body writes the draft as it is typed, so Done (⌘Return) and a
-/// click away leave the edit and no late write can land after a Save
-/// or a Revert; Cancel (Escape) puts back the body the row had when
-/// the editor opened, unless a Save or a Revert has moved the draft
-/// since the editor last wrote it.
+/// A gesture's Lua body in a popover (#2544 ▸ Ruling); a shortcut's
+/// opens in `LuaWell` instead. The body writes the draft as it is
+/// typed, so Done (⌘Return) and a click away leave the edit and no
+/// late write can land after a Save or a Revert; Cancel (Escape) puts
+/// back the body the row had when the editor opened, unless a Save or
+/// a Revert has moved the draft since the editor last wrote it.
 ///
-/// A key sequence's Lua key (#3162) draws its Icon, Description and
-/// Group above the body as `fields`, and a "Change action…" button
-/// that turns it back into a normal key.
+/// The gesture draws its Description above the body as `fields`, and
+/// a "Change action…" button that picks another action.
 struct LuaBindingEditor<Fields: View>: View {
     /// Always drawn, so an empty binding's editor still names what
     /// it edits (#2688).

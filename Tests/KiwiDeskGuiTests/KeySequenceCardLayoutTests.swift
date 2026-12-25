@@ -8,8 +8,8 @@ import Testing
 /// empty card says so in one sentence and draws no row stack; a
 /// sequence recorder carries its badge and sides menu after the
 /// well, drawn only when used, so no blank column sits between
-/// the fold and the well; and both Add buttons stand in the well
-/// column of the level they add to. Source needles, whitespace
+/// the fold and the well; and each Add button stands at the edge of
+/// the column it adds to. Source needles, whitespace
 /// stripped, since a SwiftUI layout leaves nothing a headless
 /// test can read.
 @Suite("Key sequence card layout (#3649)")
@@ -99,23 +99,33 @@ struct KeySequenceCardLayoutTests {
         let row = try Self.flat(
             Self.sequences + "SequenceNodeRow+Recorder.swift"
         )
-        #expect(row.contains("marksTrailing:true"))
+        // A sequence's own row keeps them before the well, as every
+        // Personal row does.
+        #expect(row.contains("marksTrailing:!isLeader"))
     }
 
-    @Test("both Add buttons stand in their level's well column")
-    func addButtonsInWellColumn() throws {
-        // The well sits one fold slot and the row's spacing in.
+    /// Add Sequence at the card's edge, Add Key in the column of the
+    /// recorders it adds to (#4152 ▸ lane 5c).
+    @Test("neither Add button is set in from its column")
+    func addButtonsAtTheirColumn() throws {
+        let keys = try Self.flat(Self.sequences + "SequenceNodeRow+Keys.swift")
         #expect(
-            SettingsMetrics.shortcutTextIndent
-                == SequenceNodeRow.foldSlot + 8
+            keys.contains(".settingsActionButton().help(name)")
         )
-        let row = try Self.flat(Self.sequences + "SequenceNodeRow.swift")
-        #expect(row.contains("ShortcutKeyRow(spacing:8)"))
-        let chipThenIndent =
-            ".settingsActionButton()"
-            + ".padding(.leading,SettingsMetrics.shortcutTextIndent)"
-        #expect(row.contains(chipThenIndent + ".accessibilityHint(name)"))
         let card = try Self.flat(Self.card)
-        #expect(card.contains(chipThenIndent))
+        #expect(card.contains(".settingsActionButton()}}"))
+        #expect(!card.contains("shortcutTextIndent"))
+    }
+
+    @Test("a new sequence opens with its recorder armed")
+    func addOpens() throws {
+        let card = try Self.flat(Self.card)
+        #expect(
+            card.contains(
+                "bindings.append(leader)fresh=leader.id"
+                    + "letcloses=model.nav.openRow!=nil"
+                    + "model.openSequence(leader.id)"
+            )
+        )
     }
 }

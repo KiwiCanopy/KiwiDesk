@@ -9,7 +9,7 @@ extension ShortcutsSection {
             model.nav.shortcutsFilter,
             layer: selected,
             segment: segment,
-            open: model.nav.luaWell?.id.uuidString,
+            open: model.nav.openRow?.id.uuidString,
             reloads: model.shortcutsPage.reloads,
             words: .current,
             entries: ShortcutsFilterRows.of(

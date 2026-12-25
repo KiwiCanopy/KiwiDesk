@@ -34,6 +34,11 @@ enum SettingsMetrics {
     /// The floating save pill's gap above the pane's bottom edge.
     static let savePillLift: CGFloat = 22
 
+    /// The width from which a Personal card's rows have room for what
+    /// they drop in a narrow one: a binding's Lua beside its title, a
+    /// sequence's word beside its count (#4152).
+    static let wideRowMinWidth: CGFloat = 540
+
     /// Room a page ends with while the save pill floats, so its
     /// last row can scroll clear of the pill (#2688): the lift, the
     /// pill's height (content-sized; 44 pt is its height as drawn

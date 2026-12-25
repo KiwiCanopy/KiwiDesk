@@ -13,7 +13,7 @@ extension SettingsModel {
                 editingStoredProfile: editingStoredProfile
             )
         else { return }
-        if destination != self.destination { closeLuaWell() }
+        if destination != self.destination { closeOpenRow() }
         self.destination = destination
         show(.advanced, arrival: .fades)
     }

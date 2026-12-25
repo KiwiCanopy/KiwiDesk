@@ -1539,7 +1539,9 @@ label column stacks at every width (`SettingsRowShape`'s
 all its rows: where its widest action would not fit beside the
 gestures' short words, the card draws the symbols alone
 (`GestureRowFit`). The Lua bindings card yields the same way: where
-a title and its Lua do not both fit, no row draws its Lua.
+a title and its Lua do not both fit, no row draws its Lua, and a
+key sequences card that narrow shows its action count as the number
+alone.
 Otherwise only the page header yields,
 in order: the summary wraps, the profile name shortens, the chip
 drops under the summary, the title steps down a size, and last
