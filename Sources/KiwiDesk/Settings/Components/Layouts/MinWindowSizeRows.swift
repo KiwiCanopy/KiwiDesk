@@ -96,7 +96,7 @@ struct MinWindowSizeRows: View {
             locked: model.minSizesDiffer
         ) {
             VStack(alignment: .leading, spacing: 8) {
-                ForEach(MinWindowSizes.Layout.allCases, id: \.self) {
+                ForEach(MinSizeText.layouts, id: \.self) {
                     layoutRow($0, fit: fits[$0])
                 }
             }

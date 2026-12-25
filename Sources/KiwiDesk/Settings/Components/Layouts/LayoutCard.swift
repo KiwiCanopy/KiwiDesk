@@ -13,10 +13,13 @@ struct LayoutCard: View {
     var body: some View {
         SettingsSection(
             SettingsCatalog.layoutMode(mode),
-            caption: LayoutCardText.blurb(mode)
+            caption: LayoutCardText.blurb(mode),
+            landsOnItem: true
         ) {
+            LayoutPreviewPanel(model: model, mode: mode)
             rows(LayoutDefaultsRowOrder.rows(for: mode))
             appBarCrossReference
+            ownValuesCrossReference
         }
     }
 
@@ -44,19 +47,44 @@ struct LayoutCard: View {
         }
     }
 
+    /// Points at the Spaces a change here does not reach.
+    @ViewBuilder private var ownValuesCrossReference: some View {
+        let own = LayoutUsage.overriding(mode, in: model.config).count
+        if own > 0 {
+            CrossReferenceRow(
+                prose: LayoutCardText.ownValues(own),
+                linkTitle: SettingsDestination.spaces.title,
+                destination: .spaces
+            )
+            .font(.caption)
+        }
+    }
+
     private func rows(_ keys: [SettingKey]) -> some View {
-        ForEach(keys, id: \.id) { key in
-            let reason = gates.inertReason(for: key)
-            row(for: key)
+        ForEach(SettingWells.groups(keys), id: \.head.id) { group in
+            row(for: group.head)
                 .modifier(
                     GreyOut(
-                        active: reason != nil,
-                        help: reason.map(
-                            LayoutDefaultsGateHelp.sentence
-                        ) ?? ""
+                        active: gates.inertReason(for: group.head) != nil,
+                        help: help(for: group.head)
                     )
                 )
+            if let first = group.well.first {
+                // Greyed by the dependent row's own gate: a Space
+                // with values of its own keeps it live.
+                DependentWell(
+                    greyed: gates.inertReason(for: first) != nil,
+                    help: help(for: first)
+                ) {
+                    ForEach(group.well, id: \.id) { row(for: $0) }
+                }
+            }
         }
+    }
+
+    private func help(for key: SettingKey) -> String {
+        gates.inertReason(for: key)
+            .map(LayoutDefaultsGateHelp.sentence) ?? ""
     }
 
     @ViewBuilder func row(for key: SettingKey) -> some View {
@@ -120,6 +148,25 @@ enum LayoutCardText {
         case .floating:
             return nil
         }
+    }
+
+    /// How many Spaces on this layout hold values of their own, and
+    /// where they are (`CrossReferenceRowSlotTests`).
+    static func ownValues(_ count: Int) -> String {
+        count == 1
+            ? L(
+                "layout_defaults.own_values.one",
+                "1 Space has its own values for this layout. Change "
+                    + "them in %1$@.",
+                CrossReferenceRow.linkSlot
+            )
+            : L(
+                "layout_defaults.own_values.many",
+                "%1$d Spaces have their own values for this layout. "
+                    + "Change them in %2$@.",
+                count,
+                CrossReferenceRow.linkSlot
+            )
     }
 
     /// App Bar cross-reference prose (`CrossReferenceRowSlotTests`).

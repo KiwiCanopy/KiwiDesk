@@ -4,9 +4,10 @@ import SwiftUI
 /// Layout Defaults' Maximize card (#3062, amendment 2026-11-08): for
 /// each shape of screen, the share each directional Maximize takes
 /// of its other axis and where it grows from. The shapes of the
-/// connected screens show; the rest wait in a drawer. Last, whether a
-/// new Maximize follows focus (#3280). Nothing greys: the verb reads
-/// every row from Lua and the CLI too.
+/// connected screens show; the rest wait in a drawer. Under them,
+/// whether a new Maximize follows focus (#3280) and what it shows at
+/// the screen's edge, then the two shortcuts. The table and the
+/// focus row never grey: the verb reads them from Lua and the CLI too.
 struct MaximizeCard: View {
     @ObservedObject var model: SettingsModel
     @State private var columns = MaximizeColumns()
@@ -78,6 +79,9 @@ struct MaximizeCard: View {
                     }
                 }
             }
+            ForEach(Self.rowsBelowTable, id: \.id) { key in
+                row(key)
+            }
             VStack(alignment: .leading, spacing: 4) {
                 MaximizeChordCaption(
                     model: model,
@@ -89,9 +93,6 @@ struct MaximizeCard: View {
                     command: KeybindingCatalog.maximizeWidth,
                     row: SettingsCatalog.shortcuts.maximizeWidthBinding
                 )
-            }
-            ForEach(Self.rowsBelowTable, id: \.id) { key in
-                row(key)
             }
         }
         .onPreferenceChange(MaximizeColumns.Drawn.self) {

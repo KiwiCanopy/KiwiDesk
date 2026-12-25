@@ -12,7 +12,7 @@ struct SettingsAnchor: Hashable {
     /// Local view surface required before revealing target.
     var surface: SettingsSurface = .main
     /// `SettingsControl.id` to reveal and flash, or nil for destination root
-    /// (#326).
+    /// (#326), and under `.layoutMode` for that layout's card.
     var anchor: String?
 
     /// Resolves navigation decision against reachability and surface support

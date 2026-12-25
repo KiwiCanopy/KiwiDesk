@@ -1,8 +1,8 @@
 import KiwiDeskCore
 
 /// Layout usage queries across configured spaces — ONE answer for
-/// the page's three surfaces (strip counts, spaces-using card,
-/// landing layout), which disagreed on the unrecorded-space
+/// the page's three surfaces (strip counts, the card's own-values
+/// caption, landing layout), which disagreed on the unrecorded-space
 /// default while they were three copies.
 enum LayoutUsage {
     /// Returns profile spaces using mode, defaulting unrecorded spaces
@@ -13,6 +13,18 @@ enum LayoutUsage {
     ) -> [SpaceID] {
         config.spaces.filter {
             (config.spaceModes[$0] ?? .bsp) == mode
+        }
+    }
+
+    /// The Spaces on `mode` that hold values of their own for it. A
+    /// value kept for a layout the Space is not on waits, so it does
+    /// not count.
+    static func overriding(
+        _ mode: LayoutMode,
+        in config: GuiConfig
+    ) -> [SpaceID] {
+        spaces(on: mode, in: config).filter {
+            config.settings.overrideFieldCount(mode, for: $0) > 0
         }
     }
 

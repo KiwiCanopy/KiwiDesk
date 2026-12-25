@@ -240,7 +240,7 @@ extension LayoutCard {
                 linkTitle: L(
                     "monocle.maximize_windows.bars_link_title",
                     "%1$@ ▸ %2$@",
-                    SettingsDestination.layoutDefaults.title,
+                    SettingsCatalog.layoutDefaults.maximizeCard.text,
                     SettingsCatalog.layoutDefaults.maximizeShowBars.text
                 ),
                 destination: .layoutDefaults,

@@ -31,8 +31,8 @@ struct MaximizeFollowFocusRowTests {
         #expect(source.contains(needle))
     }
 
-    /// The card's body walks its order list right after the chord
-    /// captions, in the section's own content and under no `if`, and
+    /// The card's body walks its order list between the table and the
+    /// chord captions, in the section's own content under no `if`, and
     /// `row(_:)`'s follow-focus arm binds the draft's
     /// `maximize.followFocus`, the leaf the Lua verb writes, and
     /// anchors the catalog control. Scoped to the two bodies, since
@@ -57,14 +57,14 @@ struct MaximizeFollowFocusRowTests {
         #expect(Self.squeezed(row).contains(Self.toggleArm))
     }
 
-    /// The walk, glued to the chord caption before it and to the
-    /// section's closing brace and its first modifier after it, in a
-    /// body that opens on the section: the glue keeps the walk out
-    /// of any wrapper, and is no value pin.
+    /// The walk, glued to the four braces that close the other
+    /// shapes' drawer and its `if` before it, and to the chord
+    /// captions' stack after it: the glue keeps the walk out of any
+    /// wrapper, and is no value pin.
     private static let walk = [
-        "row:SettingsCatalog.shortcuts.maximizeWidthBinding)}",
-        "ForEach(Self.rowsBelowTable,id:\\.id){keyinrow(key)}}",
-        ".onPreferenceChange(MaximizeColumns.Drawn.self)",
+        "columns:columns)}}}}",
+        "ForEach(Self.rowsBelowTable,id:\\.id){keyinrow(key)}",
+        "VStack(alignment:.leading,spacing:4){MaximizeChordCaption(",
     ].joined()
 
     /// The follow-focus arm, spaces and newlines stripped.

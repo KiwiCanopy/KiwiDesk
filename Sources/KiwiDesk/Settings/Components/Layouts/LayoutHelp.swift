@@ -147,6 +147,28 @@ enum LayoutHelp {
         )
     }
 
+    /// The Auto-size grid caption, its link at
+    /// `CrossReferenceRow.linkSlot` (#4152 ▸ lane 7).
+    @MainActor static var gridAutoSizeProse: String {
+        L(
+            "scroll_grid.auto_size_caption_linked",
+            "Fits as many columns and rows as the screen allows, "
+                + "down to the size set in %1$@.",
+            CrossReferenceRow.linkSlot
+        )
+    }
+
+    /// The Auto track limit caption, its link at the same slot.
+    @MainActor static var trackAutoLimitProse: String {
+        L(
+            "track.auto_tracks_caption_linked",
+            "Fits as many tracks as the screen allows, down to the "
+                + "size set in %1$@. Tracks open and collapse as "
+                + "windows come and go.",
+            CrossReferenceRow.linkSlot
+        )
+    }
+
     /// Default new window placement help text (`PlacementPicker`,
     /// §5 type-checker budget).
     @MainActor static var newWindowPlacement: String {

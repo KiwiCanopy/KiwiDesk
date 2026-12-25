@@ -49,9 +49,7 @@ struct MonocleSchematic: View {
         SchematicCanvas(
             width: scale.width,
             height: scale.height,
-            caption: caption,
-            axLabel: axLabel,
-            showsCaption: scale.showsCaption
+            axLabel: axLabel
         ) {
             ZStack(alignment: .bottomTrailing) {
                 cards

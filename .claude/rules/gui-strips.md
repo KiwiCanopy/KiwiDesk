@@ -31,8 +31,9 @@ comparison of values (`FollowStatusTests` ▸ `equalPins`;
 ## A sideways strip fades, follows and keeps its scroller (#2901)
 
 **A Settings strip that scrolls sideways is a `SidewaysStrip` handed
-a `StripRun`, and one that takes keyboard focus hands it the focused
-item as a `StripFollow`** — the bars' own arithmetic, never a fade or
+a `StripRun`, and one that takes keyboard focus or shows a pick hands
+it the item to keep in view as a `StripFollow`**, which it also stands
+on when it first draws (`LayoutStripArrivalTests`) — the bars' own arithmetic, never a fade or
 a follow of its own (#2987, `SidewaysStripTests`, whose `allowed` map
 is the one copy of who may hold a sideways scroll view). A bare
 `scrollTo` stops the item at the viewport's edge, which is where the

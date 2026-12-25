@@ -10,7 +10,21 @@ struct LayoutStrip: View {
     @Binding var selection: LayoutMode
     @State private var hovered: LayoutMode?
     @FocusState private var focused: LayoutMode?
+    /// The tile the strip last had to show: a pick, a landing or a Tab
+    /// onto one, whichever came last (#4152 ▸ lane 7).
+    @State private var followed: StripFollow<LayoutMode>?
+    @Environment(\.settingsRevealTarget) private var revealTarget
     @Environment(\.isEnabled) private var isEnabled
+
+    init(model: SettingsModel, selection: Binding<LayoutMode>) {
+        self.model = model
+        _selection = selection
+        // Set before the first draw, so the strip opens on the pick
+        // through its unanimated arrival.
+        _followed = State(
+            initialValue: Self.target(selection.wrappedValue)
+        )
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -21,14 +35,34 @@ struct LayoutStrip: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(chooseTitle)
+        .onChange(of: selection) { _, mode in follow(mode) }
+        .onChange(of: focused) { _, mode in
+            if let mode { follow(mode) }
+        }
+        // A hit on the layout already picked changes no pick.
+        .onChange(of: revealTarget) { _, target in
+            if target != nil { follow(selection) }
+        }
     }
 
-    /// The Tab-focused tile, which the strip scrolls clear of the fade.
-    private var followed: StripFollow<LayoutMode>? {
-        guard let focused,
-            let index = LayoutMode.placementTabs.firstIndex(of: focused)
-        else { return nil }
-        return StripFollow(id: focused, index: index)
+    /// Brings `mode`'s tile clear of the fade; keyboard focus stays.
+    private func follow(_ mode: LayoutMode) {
+        guard
+            let target = Self.target(
+                mode,
+                request: (followed?.request ?? 0) + 1
+            )
+        else { return }
+        followed = target
+    }
+
+    private static func target(
+        _ mode: LayoutMode,
+        request: Int = 0
+    ) -> StripFollow<LayoutMode>? {
+        LayoutMode.placementTabs.firstIndex(of: mode).map {
+            StripFollow(id: mode, index: $0, request: request)
+        }
     }
 
     private var row: some View {
@@ -47,7 +81,7 @@ struct LayoutStrip: View {
     }
 
     private var chooseTitle: String {
-        L("layout_defaults.choose", "Choose a layout")
+        L("layout_defaults.edit_for", "Edit defaults for")
     }
 
     private func tile(_ mode: LayoutMode) -> some View {

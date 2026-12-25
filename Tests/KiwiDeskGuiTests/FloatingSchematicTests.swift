@@ -5,7 +5,7 @@ import Testing
 
 /// Floating's schematic (#828), which drew an `EmptyView` until
 /// this change — a blank tile in the tour's space rows and in
-/// Settings' own "Choose a layout" strip.
+/// Settings' own "Edit defaults for" strip.
 ///
 /// Split from `LayoutSchematicCountTests`, which was at the §2.1
 /// ceiling: the count sweep there holds that every schematic

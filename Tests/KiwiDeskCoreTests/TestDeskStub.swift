@@ -92,13 +92,18 @@ struct TestDeskStub {
     }
 
     /// Starts bundle `name` on `home` through the fake `open`, as a
-    /// mid-run swap does; returns its pid.
-    func launch(_ name: String, home: String) throws -> pid_t {
+    /// mid-run swap does; returns its pid. A `holdsQuit` one ignores
+    /// TERM, as a KiwiDesk whose quit was cancelled does.
+    func launch(
+        _ name: String,
+        home: String,
+        holdsQuit: Bool = false
+    ) throws -> pid_t {
         let before = opened.count
         let run = try spawn(
             bin.appendingPathComponent("open").path,
             ["--env", "KIWIDESK_HOME=\(home)", bundle(name).path],
-            environment: environment("run")
+            environment: environment(holdsQuit ? "held" : "run")
         )
         guard run.status == 0, opened.count == before + 1 else {
             throw CocoaError(.executableLoad)
@@ -255,6 +260,11 @@ struct TestDeskStub {
         lines("opened").compactMap { pid_t($0) }
     }
 
+    /// The earlier ones still running when `open` last ran.
+    var runningAtLastOpen: [pid_t] {
+        lines("running").compactMap { pid_t($0) }
+    }
+
     /// The KIWIDESK_HOME each `open` call saw in its environment.
     var openHomes: [String] { lines("homes") }
 
@@ -288,6 +298,13 @@ struct TestDeskStub {
     private static let fakeOpen = #"""
         #!/bin/bash
         echo "${KIWIDESK_HOME-}" >> "$STUB_DIR/homes"
+        : > "$STUB_DIR/running"
+        for pid in $(cat "$STUB_DIR/opened" 2> /dev/null); do
+            # One killed but not yet reaped still answers `kill -0`.
+            case "$(/bin/ps -o command= -p "$pid")" in
+            "$STUB_DIR"/*) echo "$pid" >> "$STUB_DIR/running" ;;
+            esac
+        done
         envs=(); app=""; args=()
         while [ "$#" -gt 0 ]; do
             case "$1" in
@@ -300,7 +317,11 @@ struct TestDeskStub {
         done
         exe="$app/Contents/MacOS/$(basename "$app" .app)"
         life=\#(stubLife)
-        case "$STUB_OPEN" in none) exit 0 ;; brief) life=0.6 ;; esac
+        case "$STUB_OPEN" in
+        none) exit 0 ;;
+        brief) life=0.6 ;;
+        held) trap '' TERM ;; # an ignored signal survives the exec
+        esac
         sleep "$life" < /dev/null 2> /dev/null \
             | env "${envs[@]}" "$exe" "${args[@]}" > /dev/null 2>&1 &
         echo "$!" >> "$STUB_DIR/opened"

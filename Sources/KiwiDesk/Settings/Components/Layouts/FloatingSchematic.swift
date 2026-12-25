@@ -34,9 +34,7 @@ struct FloatingSchematic: View {
         SchematicCanvas(
             width: scale.width,
             height: scale.height,
-            caption: caption,
-            axLabel: axLabel,
-            showsCaption: scale.showsCaption
+            axLabel: axLabel
         ) {
             GeometryReader { geo in
                 ZStack(alignment: .topLeading) {
@@ -130,7 +128,7 @@ struct FloatingSchematic: View {
             )
     }
 
-    private var caption: String {
+    var caption: String {
         L(
             "layout.schematic.floating.caption",
             "Windows stay where you put them, and overlap. Your "
