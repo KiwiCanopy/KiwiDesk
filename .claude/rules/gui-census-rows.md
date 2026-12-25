@@ -221,9 +221,8 @@ control carrying its label key (`SettingsSearchIndex.row(for:)`),
 and the drawer expands only for its own `childIDs`, save one that
 declares `opensOnOwnTitle` (`LayoutPreviewFoldTests` ▸
 `opensOnItsOwnTitle` holds that to the live preview); an
-anchor-less row lands on the destination root, or under
-`.layoutMode` on that layout's card, which for a
-drawer's interior is a page showing nothing it named. A drawer
+anchor-less row lands on the destination root (under `.layoutMode`,
+on that layout's card), which for a drawer's interior is a page showing nothing it named. A drawer
 declared WITH children joins the register in
 `SettingsSearchDrawerAnchorTests` — whose
 `drawerHitsOpenTheirDrawer` reads each registered container's
