@@ -68,7 +68,7 @@ struct ClipboardPreviewTests {
     @Test("A session's value counts as the one in force")
     func session() async throws {
         try await fill(600_000)
-        recorder.override { $0.historyLimit = 2 }
+        recorder.override(.historyLimit(2))
         // Stored as 1 GB, yet a pick of 2 changes nothing in force.
         #expect(await recorder.preview(.historyLimit(2))?.count == 0)
         #expect(await recorder.preview(.historyLimit(1))?.count == 2)

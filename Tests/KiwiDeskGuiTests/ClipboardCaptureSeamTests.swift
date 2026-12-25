@@ -87,18 +87,9 @@ struct ClipboardCaptureSeamTests {
     /// held under another name.
     @Test("The list changes, and ⌘V is pressed, through the recorder")
     func oneDoor() throws {
-        // `clipboard.stored` is the settings. Blind to a line that
-        // names both.
-        let core = Self.root.appendingPathComponent(Self.core)
-        let sites = { try SourceScan.identifierSites(of: $0, under: core) }
-        let settings = Set(try sites("clipboard.stored").map(\.site))
-        #expect(!settings.isEmpty)
         #expect(
-            Set(
-                try sites("clipboard.store")
-                    .filter { !settings.contains($0.site) }
-                    .map { $0.file.lastPathComponent }
-            ) == ["KiwiCore+Clipboard.swift"]
+            try files(naming: "clipboard.store", in: Self.core)
+                == ["KiwiCore+Clipboard.swift"]
         )
         let changes = [
             "setFavorite(", "delete(", "undoDelete(", "forgetDeleted(",
@@ -140,6 +131,16 @@ struct ClipboardCaptureSeamTests {
             try files(naming: "clipboard.launch(", in: Self.core)
                 == ["KiwiCore+Boot.swift"]
         )
+        // Not before `init.lua` has run: its limits and skipped apps
+        // hold by the first cleanup and the first copy.
+        let boot = try SourceScan.strippedSource(
+            at: Self.root.appendingPathComponent(
+                Self.core + "/App/KiwiCore+Boot.swift"
+            )
+        )
+        let load = try #require(boot.range(of: "        loadConfig()"))
+        let launch = try #require(boot.range(of: "clipboard.launch("))
+        #expect(load.upperBound < launch.lowerBound)
         for call in ["turnOn(", "turnOnWithDefaults(", "turnOff("] {
             #expect(
                 try files(naming: "clipboard." + call, in: Self.core)

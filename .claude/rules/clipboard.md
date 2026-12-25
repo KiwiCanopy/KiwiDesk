@@ -171,7 +171,11 @@ code owes.
   limit deletes what a higher one kept, and records from an app the
   user listed.
 - **Never turn on over a history whose delete is owed**: it would
-  come back (`ClipboardSwitchTests` ▸ `deleteOwed`).
+  come back (`ClipboardSwitchTests` ▸ `deleteOwed`). Ask
+  `ClipboardRecorder.owesDelete`, which reads the file: `isOn` is
+  false before the launch too, and Settings may be open by then
+  (`ClipboardStoredTests` ▸ `beforeLaunch`). A history without its
+  file is unreadable, not owed (`fileGone`).
 - **`KiwiCore.stop()` stops the recording too**, a lost
   Accessibility grant included; the history stays.
 - **A machine folder names its own key**, so a test desk never

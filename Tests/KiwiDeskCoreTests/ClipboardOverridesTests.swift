@@ -3,7 +3,7 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// What `init.lua` or the command line sets for a session (#4167): it
+/// What `init.lua` sets for a session (#4167): it
 /// holds over the stored value, and never reaches the file.
 @Suite("Clipboard overrides (#4167)")
 @MainActor
@@ -11,53 +11,54 @@ struct ClipboardOverridesTests {
     private let bench = ClipboardBench()
     private var recorder: ClipboardRecorder { bench.recorder }
 
+    /// One of each, none a default.
+    private static let changes: [ClipboardSettingChange] = [
+        .removeAfter(.month), .historyLimit(5_000), .skipLargerThan(7),
+        .mergeWithin(3), .skipApps(["com.example.vault"]),
+        .recordsRemoteCopies(false),
+    ]
+
     private func overriding() -> ClipboardOverrides {
-        ClipboardOverrides(
-            removeAfter: .month,
-            historyLimit: 5_000,
-            skipLargerThan: 7,
-            mergeWithin: 3,
-            skipApps: ["com.example.vault"],
-            recordsRemoteCopies: false
+        var out = ClipboardOverrides()
+        for change in Self.changes { out.set(change) }
+        return out
+    }
+
+    /// A field's name and value, a nil one as "nil".
+    private func fields(_ value: Any) -> [String: String] {
+        Dictionary(
+            uniqueKeysWithValues: Mirror(reflecting: value).children.map {
+                ($0.label ?? "", String(describing: $0.value))
+            }
         )
     }
 
     @Test("Every setting has an override but on and off")
     func parity() {
-        let fields = { (value: Any) in
-            Set(Mirror(reflecting: value).children.compactMap(\.label))
-        }
-        #expect(
-            fields(ClipboardSettings()).subtracting([
-                "isEnabled"
-            ])
-                == fields(ClipboardOverrides())
-        )
-        let held = overriding().over(bench.settings)
-        #expect(held.isEnabled)
-        #expect(held.removeAfter == .month)
-        #expect(held.historyLimit == 5_000)
-        #expect(held.skipLargerThan == 7)
-        #expect(held.mergeWithin == 3)
-        #expect(held.skipApps == ["com.example.vault"])
-        #expect(!held.recordsRemoteCopies)
+        let stored = fields(bench.settings)
+        let names = Set(stored.keys).subtracting(["isEnabled"])
+        let overrides = fields(overriding())
+        #expect(Set(overrides.keys) == names)
+        #expect(!overrides.values.contains("nil"))
+        #expect(Self.changes.count == names.count)
+        // Each one reaches what is in force, and leaves again.
+        let held = fields(overriding().over(bench.settings))
+        for name in names { #expect(held[name] != stored[name], "\(name)") }
+        #expect(held["isEnabled"] == stored["isEnabled"])
         #expect(ClipboardOverrides().over(bench.settings) == bench.settings)
         var dropped = overriding()
-        for change: ClipboardSettingChange in [
-            .removeAfter(.day), .historyLimit(1), .skipLargerThan(1),
-            .mergeWithin(1), .skipApps([]), .recordsRemoteCopies(true),
-        ] {
-            let before = dropped
-            dropped.drop(change)
-            #expect(dropped != before)
-        }
+        for change in Self.changes { dropped.drop(change) }
         #expect(dropped == ClipboardOverrides())
+        // The same bounds as on a stored value.
+        var low = ClipboardOverrides()
+        low.set(.historyLimit(-1))
+        #expect(low.historyLimit == 0)
     }
 
     @Test("An override never reaches the file")
     func neverStored() async throws {
         recorder.launch()
-        recorder.override { $0 = overriding() }
+        for change in Self.changes { recorder.override(change) }
         // Off, it is kept in memory alone.
         #expect(bench.desk.files().isEmpty)
         try recorder.turnOn()
@@ -68,9 +69,14 @@ struct ClipboardOverridesTests {
         want.historyLimit = 250
         try recorder.change(.historyLimit(250))
         #expect(bench.file.read() == .loaded(want))
+        // Picked as it already holds: still a change of whose it is.
+        let changes = bench.changes
+        want.skipLargerThan = 7
+        try recorder.change(.skipLargerThan(7))
+        #expect(bench.changes > changes)
         // The chosen value holds now, the other overrides still do.
         #expect(recorder.settings.historyLimit == 250)
-        #expect(recorder.settings.skipLargerThan == 7)
+        #expect(recorder.settings.mergeWithin == 3)
         _ = try await recorder.turnOff().value
         want.isEnabled = false
         #expect(bench.file.read() == .loaded(want))
@@ -79,13 +85,13 @@ struct ClipboardOverridesTests {
     @Test("A clean load replaces them whole, a failed one changes none")
     func loads() {
         recorder.beginConfigLoad()
-        recorder.override { $0 = overriding() }
+        for change in Self.changes { recorder.override(change) }
         // Nothing holds before the whole of init.lua has run.
         #expect(recorder.settings.historyLimit == 1_000)
         recorder.finishConfigLoad()
         #expect(recorder.settings.historyLimit == 5_000)
         recorder.beginConfigLoad()
-        recorder.override { $0.historyLimit = 1 }
+        recorder.override(.historyLimit(1))
         recorder.abandonConfigLoad()
         recorder.finishConfigLoad()
         #expect(recorder.settings.historyLimit == 5_000)
@@ -130,7 +136,7 @@ struct ClipboardOverridesTests {
     @Test("The config load brackets them, a failed init.lua too")
     func wiring() throws {
         let core = makeTestCore()
-        core.clipboard.override { $0.historyLimit = 5_000 }
+        core.clipboard.override(.historyLimit(5_000))
         try Data("error(\"kiwi\")".utf8).write(to: core.configURL)
         core.loadConfig()
         #expect(core.clipboardSettings.historyLimit == 5_000)

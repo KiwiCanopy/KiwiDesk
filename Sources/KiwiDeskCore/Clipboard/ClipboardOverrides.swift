@@ -1,7 +1,7 @@
 import Foundation
 
-/// What `init.lua` or the command line set for this session (#4167),
-/// nil where the stored value holds. It never reaches the file; on
+/// What `init.lua` set for this session (#4167), nil where the
+/// stored value holds. It never reaches the file; on
 /// and off alone has no entry here (`ClipboardOverridesTests` ▸
 /// `parity`).
 struct ClipboardOverrides: Equatable, Sendable {
@@ -23,6 +23,17 @@ struct ClipboardOverrides: Equatable, Sendable {
             out.recordsRemoteCopies = recordsRemoteCopies
         }
         return out
+    }
+
+    mutating func set(_ change: ClipboardSettingChange) {
+        switch change.clamped {
+        case .removeAfter(let value): removeAfter = value
+        case .historyLimit(let value): historyLimit = value
+        case .skipLargerThan(let value): skipLargerThan = value
+        case .mergeWithin(let value): mergeWithin = value
+        case .skipApps(let value): skipApps = value
+        case .recordsRemoteCopies(let value): recordsRemoteCopies = value
+        }
     }
 
     /// The user stored `change`, so the session's own value goes.
@@ -66,11 +77,11 @@ struct ClipboardOverrideLoads {
         isUnknown = false
     }
 
-    /// Sets one, for the load that runs or at once.
-    mutating func set(_ edit: (inout ClipboardOverrides) -> Void) {
-        guard var next = loading else { return edit(&inForce) }
-        edit(&next)
-        loading = next
+    /// Sets one for the load that runs, or at once: a callback that
+    /// `init.lua` left may run after `finish`.
+    mutating func set(_ change: ClipboardSettingChange) {
+        guard loading != nil else { return inForce.set(change) }
+        loading?.set(change)
     }
 
     /// The user chose a stored value over the one in force.

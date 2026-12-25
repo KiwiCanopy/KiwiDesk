@@ -72,6 +72,14 @@ struct ClipboardSwitchTests {
         #expect(bench.desk.keys.reads == 0)
         recorder.launch()
         #expect(await opened())
+        // The same after a stop, as a lost Accessibility grant is.
+        #expect(try await recorder.turnOff().value)
+        recorder.shutDown()
+        let reads = bench.desk.keys.reads
+        try recorder.turnOn()
+        #expect(recorder.isOn)
+        #expect(recorder.status == .off)
+        #expect(bench.desk.keys.reads == reads)
     }
 
     @Test("A stop right after the launch opens nothing")
@@ -102,28 +110,6 @@ struct ClipboardSwitchTests {
         #expect(try await recorder.turnOff().value)
         try recorder.turnOn()
         #expect(await opened())
-    }
-
-    @Test("Unreadable settings keep the history, under the defaults")
-    func defaults() async throws {
-        recorder.launch()
-        try recorder.turnOn()
-        #expect(await opened())
-        bench.copy("kiwi")
-        await bench.tick()
-        try Data("{".utf8).write(to: bench.file.url)
-        await recorder.resume()
-        #expect(recorder.status == .unavailable(.settings))
-        #expect(throws: ClipboardSettingsFailure.unreadable) {
-            try recorder.turnOn()
-        }
-        #expect(throws: ClipboardSettingsFailure.unreadable) {
-            try recorder.change(.historyLimit(250))
-        }
-        try recorder.turnOnWithDefaults()
-        #expect(await opened())
-        #expect(onFile == bench.settings)
-        #expect(try await bench.items().map(\.preview) == ["kiwi"])
     }
 
     @Test("Unreadable settings with no history to lose turn on")
@@ -203,9 +189,13 @@ struct ClipboardSwitchTests {
     func onAgain() async throws {
         recorder.launch()
         try recorder.turnOn()
+        // Another run would queue a second opening, and its prompt.
+        let run = recorder.run
         try recorder.turnOn()
+        #expect(recorder.run == run)
         #expect(await opened())
         try recorder.turnOn()
+        #expect(recorder.run == run)
         #expect(recorder.status == .recording)
         #expect(bench.desk.keys.reads == 1)
     }

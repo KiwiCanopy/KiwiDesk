@@ -22,27 +22,54 @@ extension ClipboardRecorder {
     /// is done as it returns, so a `stop` right after it holds.
     @discardableResult
     func follow() -> Task<Void, Never> {
-        switch file.read() {
+        let found = file.readBesideHistory()
+        switch found {
         case .absent:
             stop()
-            isOn = false
+            adopt(found)
         case .corrupt, .newer:
             // An open side stays, to try again from.
             halt()
-            // Turned off, the file stays and the history does not.
-            isOn = file.vault.hasHistory
+            adopt(found)
             status = .unavailable(.settings)
         case .loaded(let settings) where settings.isEnabled:
             return open(settings)
         case .loaded:
             stop()
-            isOn = false
-            if file.vault.hasHistory {
+            adopt(found)
+            if owesDelete {
                 let deleting = deleteHistory()
                 return Task { _ = await deleting.value }
             }
         }
         return Task {}
+    }
+
+    /// Takes up what the file says and opens nothing: Settings may
+    /// show it before KiwiDesk manages any window (`launch`).
+    func adoptStored() { adopt(file.readBesideHistory()) }
+
+    private func adopt(_ found: ClipboardSettingsFile.Stored) {
+        switch found {
+        case .absent:
+            stored = ClipboardSettings()
+            isOn = false
+        case .loaded(let settings):
+            stored = settings
+            isOn = settings.isEnabled
+        // Turned off, the file stays and the history does not.
+        case .corrupt, .newer: isOn = file.vault.hasHistory
+        }
+    }
+
+    /// Whether the user turned the history off and some of it is
+    /// still there. Only the file says so: `isOn` is false before
+    /// `launch` as well.
+    var owesDelete: Bool {
+        guard !isDeleting, file.vault.hasHistory,
+            case .loaded(let settings) = file.read()
+        else { return false }
+        return !settings.isEnabled
     }
 
     /// Opens the history and records from the next copy on. A repeat
@@ -127,7 +154,7 @@ extension ClipboardRecorder {
     /// where something is still left to delete; what cannot be stored
     /// is thrown before anything stops.
     func turnOff() throws(ClipboardSettingsFailure) -> Task<Bool, Never> {
-        let found = file.read()
+        let found = file.readBesideHistory()
         // Never turned on: off leaves no file behind.
         if found == .absent, !isOn, !file.vault.hasHistory {
             return Task { true }

@@ -8,6 +8,8 @@ public enum ClipboardSettingsFailure: Error, Equatable, Sendable {
     case unreadable
     /// Nothing was stored; the disk may be full.
     case notWritten
+    /// The settings read, so no default replaces them.
+    case readable
     /// The history is off, and off stores no setting.
     case off
     /// The history is being deleted.
@@ -31,13 +33,25 @@ public enum ClipboardSettingChange: Equatable, Sendable {
     case recordsRemoteCopies(Bool)
 }
 
+extension ClipboardSettingChange {
+    /// No number below 0, whichever door it comes through.
+    var clamped: Self {
+        switch self {
+        case .historyLimit(let value): .historyLimit(max(value, 0))
+        case .skipLargerThan(let value): .skipLargerThan(max(value, 0))
+        case .mergeWithin(let value): .mergeWithin(max(value, 0))
+        case .removeAfter, .skipApps, .recordsRemoteCopies: self
+        }
+    }
+}
+
 extension ClipboardSettings {
     mutating func apply(_ change: ClipboardSettingChange) {
-        switch change {
+        switch change.clamped {
         case .removeAfter(let value): removeAfter = value
-        case .historyLimit(let value): historyLimit = max(value, 0)
-        case .skipLargerThan(let value): skipLargerThan = max(value, 0)
-        case .mergeWithin(let value): mergeWithin = max(value, 0)
+        case .historyLimit(let value): historyLimit = value
+        case .skipLargerThan(let value): skipLargerThan = value
+        case .mergeWithin(let value): mergeWithin = value
         case .skipApps(let value): skipApps = value
         case .recordsRemoteCopies(let value): recordsRemoteCopies = value
         }
@@ -61,22 +75,35 @@ extension ClipboardRecorder {
         case .opening, .recording, .unavailable(.readsDenied): return
         case .off, .unavailable: break
         }
-        var next = ClipboardSettings()
-        switch file.read() {
+        guard !owesDelete else { throw .deleteOwed }
+        var next = isOn ? stored : ClipboardSettings()
+        switch file.readBesideHistory() {
         case .newer: throw .newerFormat
         case .corrupt where file.vault.hasHistory: throw .unreadable
         case .absent, .corrupt: break
-        case .loaded(let stored): next = stored
+        case .loaded(let found): next = found
         }
-        guard isOn || !file.vault.hasHistory else { throw .deleteOwed }
         next.isEnabled = true
         try switchOn(next)
     }
 
     /// The way out where the settings do not read and the history is
-    /// still there: it stays, under the default settings.
+    /// still there: it stays, under the default settings. One that is
+    /// open keeps the settings it was opened with instead, and the
+    /// keychain is not asked again.
     func turnOnWithDefaults() throws(ClipboardSettingsFailure) {
-        guard case .corrupt = file.read() else { return try turnOn() }
+        guard !isDeleting else { throw .deleting }
+        switch file.readBesideHistory() {
+        case .newer: throw .newerFormat
+        case .absent, .loaded: throw .readable
+        case .corrupt: break
+        }
+        switch status {
+        case .opening, .recording, .unavailable(.readsDenied):
+            try write(stored)
+            return onChange()
+        case .off, .unavailable: break
+        }
         var next = ClipboardSettings()
         next.isEnabled = true
         try switchOn(next)
@@ -103,15 +130,7 @@ extension ClipboardRecorder {
     ) throws(ClipboardSettingsFailure) {
         // Off creates nothing.
         guard isOn else { throw .off }
-        var next = stored
-        switch file.read() {
-        case .newer: throw .newerFormat
-        case .corrupt: throw .unreadable
-        case .absent: break
-        case .loaded(let found): next = found
-        }
-        next.isEnabled = true
-        next.apply(change)
+        let next = try applying(change)
         try write(next)
         changeInForce {
             stored = next
@@ -119,12 +138,30 @@ extension ClipboardRecorder {
         }
     }
 
+    /// What the file holds with `change` made in it. The count and
+    /// the change both start from here, so they never part.
+    private func applying(
+        _ change: ClipboardSettingChange
+    ) throws(ClipboardSettingsFailure) -> ClipboardSettings {
+        var next = stored
+        switch file.readBesideHistory() {
+        case .newer: throw .newerFormat
+        case .corrupt: throw .unreadable
+        case .absent: break
+        case .loaded(let found): next = found
+        }
+        next.isEnabled = true
+        next.apply(change)
+        return next
+    }
+
     /// What storing `change` would delete that the settings in force
     /// keep. nil where the history cannot be read, which is not zero:
-    /// the items would go once it opens.
+    /// the items would go once it opens. nil too where `change` would
+    /// refuse the file.
     func preview(_ change: ClipboardSettingChange) async -> ClipboardTally? {
-        var (next, session) = (stored, loads.inForce)
-        next.apply(change)
+        guard let next = try? applying(change) else { return nil }
+        var session = loads.inForce
         session.drop(change)
         return try? await store.tally(
             from: settings,
@@ -149,10 +186,11 @@ extension ClipboardRecorder {
 
     // MARK: This session's values
 
-    /// Sets a value for this session. While the feature is off it is
-    /// kept in memory alone, for when it is turned on.
-    func override(_ edit: (inout ClipboardOverrides) -> Void) {
-        changeInForce { loads.set(edit) }
+    /// Sets a value for this session, as `init.lua` does. While the
+    /// feature is off it is kept in memory alone, for when it is
+    /// turned on.
+    func override(_ change: ClipboardSettingChange) {
+        changeInForce { loads.set(change) }
     }
 
     func beginConfigLoad() { loads.begin() }
@@ -168,13 +206,16 @@ extension ClipboardRecorder {
     }
 
     /// Runs `edit`; where it changes what holds, the next tick cleans
-    /// up by it and the next copy is judged by it.
+    /// up by it and the next copy is judged by it. Where it only moves
+    /// a value between the file and the session, that is said too.
     func changeInForce(_ edit: () -> Void) {
-        let before = settings
+        let before = (settings, stored, loads.inForce)
         edit()
-        guard settings != before else { return }
-        ticksToSweep = 0
-        refusal = nil
+        if settings != before.0 {
+            ticksToSweep = 0
+            refusal = nil
+        }
+        guard (settings, stored, loads.inForce) != before else { return }
         onChange()
     }
 }

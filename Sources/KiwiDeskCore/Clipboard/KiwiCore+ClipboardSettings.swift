@@ -7,15 +7,9 @@ extension KiwiCore {
     /// What holds now, this session's values included.
     public var clipboardSettings: ClipboardSettings { clipboard.settings }
 
-    /// What the user chose, without them; nil where the file does not
-    /// say.
-    public var storedClipboardSettings: ClipboardSettings? {
-        clipboardSettingsProblem == nil ? clipboard.stored : nil
-    }
-
     /// Why the settings file cannot be changed, nil where it can.
     public var clipboardSettingsProblem: ClipboardSettingsFailure? {
-        switch clipboard.file.read() {
+        switch clipboard.file.readBesideHistory() {
         case .absent, .loaded: nil
         case .corrupt: .unreadable
         case .newer: .newerFormat
@@ -26,11 +20,7 @@ extension KiwiCore {
 
     /// Off, with something of the history a delete left behind:
     /// `turnOffClipboard` tries again.
-    public var owesClipboardDelete: Bool {
-        !clipboard.isOn && !clipboard.isDeleting
-            && clipboard.file.vault.hasHistory
-            && clipboardSettingsProblem == nil
-    }
+    public var owesClipboardDelete: Bool { clipboard.owesDelete }
 
     /// Turns the history on, from the next copy on.
     public func turnOnClipboard() throws(ClipboardSettingsFailure) {

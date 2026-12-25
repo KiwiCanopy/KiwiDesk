@@ -89,6 +89,15 @@ final class ClipboardBench {
         )
     }
 
+    /// A recorder over the same folder, as the next launch makes.
+    func relaunched() -> ClipboardRecorder {
+        ClipboardRecorder(
+            store: desk.store(),
+            file: file,
+            machine: recorder.machine
+        )
+    }
+
     /// Other stored settings, as a change of the user's leaves them.
     func apply(_ settings: ClipboardSettings) {
         recorder.changeInForce { recorder.stored = settings }

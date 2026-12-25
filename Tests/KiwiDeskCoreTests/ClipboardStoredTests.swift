@@ -1,0 +1,106 @@
+import Foundation
+import Testing
+
+@testable import KiwiDeskCore
+
+/// What the settings file says beside a history that is there
+/// (#4167): before a launch, across one, and where it does not read.
+@Suite("Clipboard stored settings (#4167)")
+@MainActor
+struct ClipboardStoredTests {
+    private let bench = ClipboardBench()
+    private var recorder: ClipboardRecorder { bench.recorder }
+
+    /// What the file holds, nil where it does not read as settings.
+    private var onFile: ClipboardSettings? {
+        guard case .loaded(let found) = bench.file.read() else { return nil }
+        return found
+    }
+
+    private func opened() async -> Bool {
+        await pollUntil { recorder.status == .recording }
+    }
+
+    @Test("Unreadable settings keep the history, under the defaults")
+    func defaults() async throws {
+        recorder.launch()
+        try recorder.turnOn()
+        #expect(await opened())
+        bench.copy("kiwi")
+        await bench.tick()
+        try Data("{".utf8).write(to: bench.file.url)
+        await recorder.resume()
+        #expect(recorder.status == .unavailable(.settings))
+        #expect(throws: ClipboardSettingsFailure.unreadable) {
+            try recorder.turnOn()
+        }
+        #expect(throws: ClipboardSettingsFailure.unreadable) {
+            try recorder.change(.historyLimit(250))
+        }
+        #expect(await recorder.preview(.historyLimit(1)) == nil)
+        try recorder.turnOnWithDefaults()
+        #expect(await opened())
+        #expect(onFile == bench.settings)
+        #expect(try await bench.items().map(\.preview) == ["kiwi"])
+        // Settings that read are never replaced.
+        #expect(throws: ClipboardSettingsFailure.readable) {
+            try recorder.turnOnWithDefaults()
+        }
+    }
+
+    @Test("A file damaged while recording is written back as it was")
+    func damagedWhileOpen() async throws {
+        recorder.launch()
+        try recorder.turnOn()
+        #expect(await opened())
+        try recorder.change(.historyLimit(5_000))
+        try Data("{".utf8).write(to: bench.file.url)
+        try recorder.turnOnWithDefaults()
+        #expect(onFile?.historyLimit == 5_000)
+        #expect(recorder.settings.historyLimit == 5_000)
+        #expect(bench.desk.keys.reads == 1)
+    }
+
+    /// Nobody turned it off, so it is neither deleted nor opened
+    /// under limits the user may have raised.
+    @Test("A history whose settings file is gone is kept")
+    func fileGone() async throws {
+        recorder.launch()
+        try recorder.turnOn()
+        #expect(await opened())
+        recorder.shutDown()
+        try FileManager.default.removeItem(at: bench.file.url)
+        let next = bench.relaunched()
+        next.adoptStored()
+        #expect(next.isOn)
+        #expect(!next.owesDelete)
+        next.launch()
+        #expect(next.status == .unavailable(.settings))
+        #expect(throws: ClipboardSettingsFailure.unreadable) {
+            try next.turnOn()
+        }
+        #expect(bench.desk.vault.hasHistory)
+    }
+
+    @Test("Before the launch, what the file says holds already")
+    func beforeLaunch() async throws {
+        recorder.launch()
+        try recorder.turnOn()
+        #expect(await opened())
+        try recorder.change(.historyLimit(250))
+        recorder.shutDown()
+        let next = bench.relaunched()
+        next.adoptStored()
+        #expect(next.isOn)
+        #expect(next.settings.historyLimit == 250)
+        #expect(!next.owesDelete)
+        try next.turnOn()
+        #expect(bench.desk.vault.hasHistory)
+        // Off, its own limits are still the user's.
+        #expect(try await next.turnOff().value)
+        let off = bench.relaunched()
+        off.launch()
+        #expect(!off.isOn)
+        #expect(off.settings.historyLimit == 250)
+    }
+}
