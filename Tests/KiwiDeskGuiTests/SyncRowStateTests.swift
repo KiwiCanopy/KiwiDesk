@@ -23,12 +23,15 @@ struct SyncRowStateTests {
         return url
     }
 
+    /// Leading, and wider than the row: its long folder name
+    /// overflows a narrower frame, and a centered row then loses the
+    /// checkbox off the left edge (#4276).
     private func hosted(_ model: SettingsModel) -> NSView {
         let view = NSHostingView(
             rootView: SyncAcrossMacsRow(model: model)
-                .frame(width: 600, height: 160, alignment: .top)
+                .frame(width: 1200, height: 160, alignment: .topLeading)
         )
-        view.frame = NSRect(x: 0, y: 0, width: 600, height: 160)
+        view.frame = NSRect(x: 0, y: 0, width: 1200, height: 160)
         return view
     }
 
@@ -51,6 +54,7 @@ struct SyncRowStateTests {
     /// has to look like.
     @Test("Reset All Settings switches the open row's follow off")
     func resetReachesTheOpenRow() throws {
+        LocalizationManager.shared.select("en")
         let model = makeTestModel()
         SyncFolderLocation.store(try emptyFolder(), in: model.preferences)
         model.syncFollows = true
