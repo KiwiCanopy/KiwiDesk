@@ -8,6 +8,7 @@ struct KiwiShelfKeyRows: View {
     @ObservedObject var model: SettingsModel
     @Binding var bindings: [KeyBinding]
     let expander: ShortcutsFamilyRows
+    @Environment(\.shortcutsFilter) private var filter
 
     var body: some View {
         SettingsGroupHeading(
@@ -15,7 +16,10 @@ struct KiwiShelfKeyRows: View {
             followsGroup: true
         )
         .searchAnchored(SettingsCatalog.shortcuts.kiwishelfKeys)
-        ForEach(ShortcutsRowOrder.kiwishelfAtRest, id: \.id) { key in
+        ForEach(
+            filter.shown(ShortcutsRowOrder.kiwishelfAtRest),
+            id: \.id
+        ) { key in
             row(key)
         }
     }

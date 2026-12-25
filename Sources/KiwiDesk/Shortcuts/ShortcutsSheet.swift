@@ -37,7 +37,7 @@ struct ShortcutsSheet {
     var matchCount: Int {
         guard let shown else { return 0 }
         return shown.controls.reduce(0) { $0 + $1.rows.count }
-            + shown.inactive.count + shown.desktopAway.count
+            + shown.inactive.count + shown.unavailable.count
             + shown.apps.count + shown.custom.count
             + shown.groups.reduce(0) { $0 + $1.rows.count }
     }
@@ -72,7 +72,7 @@ struct ShortcutsSheet {
         out.inactive = reference.inactive.compactMap {
             matched($0, by: needle)
         }
-        out.desktopAway = reference.desktopAway.compactMap {
+        out.unavailable = reference.unavailable.compactMap {
             matched($0, by: needle)
         }
         out.apps = reference.apps.compactMap { matched($0, by: needle) }

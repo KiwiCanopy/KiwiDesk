@@ -37,7 +37,7 @@ struct KeySequenceHintGestureTests {
     private func rows(_ reference: ShortcutsReference) -> [ShortcutRow] {
         reference.controls.flatMap(\.rows) + reference.groups.flatMap(\.rows)
             + reference.apps + reference.custom + reference.inactive
-            + reference.desktopAway
+            + reference.unavailable
     }
 
     @Test("a step's hint reference carries no gesture")

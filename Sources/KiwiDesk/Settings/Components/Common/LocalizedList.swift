@@ -5,7 +5,7 @@ import KiwiDeskCore
 /// `ListFormatter`'s class method joins in `Locale.current`, which
 /// put a German "und" inside an English sentence on a German Mac
 /// — so this tree spells `ListFormatter` here alone
-/// (`KeyboardBoardSpokenTests` ▸ `localeSeamsAreWired`).
+/// (`LocalizedListTests` ▸ `oneFormatterInTheTree`).
 enum LocalizedList {
     @MainActor
     static func join(_ names: [String]) -> String {

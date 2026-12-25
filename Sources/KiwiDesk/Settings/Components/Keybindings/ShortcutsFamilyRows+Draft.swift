@@ -12,6 +12,8 @@ extension ShortcutsFamilyRows {
         layer: String
     ) -> ShortcutsFamilyRows {
         let bindings = model.config.layers.flatMap(\.bindings)
+        // A row cleared in the draft stays until Save (#4233).
+        let saved = model.cleanConfig.layers.flatMap(\.bindings)
         let lineups = model.shortcutLineups
         return ShortcutsFamilyRows(
             spaces: model.config.spaces,
@@ -19,7 +21,7 @@ extension ShortcutsFamilyRows {
             liveOnly: model.liveOnlyShortcutSpaces,
             desktops: KeybindingCatalog.desktopOffer(
                 live: model.desktops.bindable,
-                bindings: bindings,
+                bindings: bindings + saved,
                 landings: model.desktops.landings,
                 movable: model.canMoveToDesktops
             ),
@@ -36,7 +38,8 @@ extension ShortcutsFamilyRows {
             lineupSteps: KeybindingCatalog.offersLineupSteps(
                 lineups: lineups.map(\.name),
                 bindings: bindings
-            )
+            ),
+            newLineupGap: ShortcutGap(model.lineupAreaRefusal)
         )
     }
 }

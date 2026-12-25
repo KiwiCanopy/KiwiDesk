@@ -710,10 +710,10 @@ bite large test PRs:
   `accessory:` closure).
 
   **A value swept up by a CONTIGUOUS needle is not a value
-  pin** — `KeyboardConflictWiringTests` runs one needle from
-  `if isConflicted || isOverwritten {` through the stroke,
-  because a cut ending at the `{` passed on a branch that kept
-  its condition and stopped drawing. The geometry inside it is
+  pin** — the keyboard map's conflict suite, deleted with the map
+  in #4152, ran one needle from `if isConflicted || isOverwritten {`
+  through the stroke, because a cut ending at the `{` passed on a
+  branch that kept its condition and stopped drawing. The geometry inside it is
   glue holding the needle contiguous, not an assertion; say so
   in the needle's own comment, and do not split it out.
 

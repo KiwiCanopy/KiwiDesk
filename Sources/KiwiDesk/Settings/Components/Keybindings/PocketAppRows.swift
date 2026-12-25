@@ -15,14 +15,18 @@ struct PocketAppRows: View {
     /// The app the last pick named that already has a key: WHICH
     /// app, never the sentence, which `takenNotice` derives live.
     @State private var refusal: String?
+    @Environment(\.shortcutsFilter) private var filter
 
     var body: some View {
-        ForEach(rowIDs, id: \.self) { id in
+        ForEach(
+            rowIDs.filter { filter.shows($0.uuidString) },
+            id: \.self
+        ) { id in
             if let binding = binding(id) {
                 row(binding)
             }
         }
-        addRow
+        if filter.shows(ShortcutsFilterEntry.addPocketApp) { addRow }
     }
 
     /// Binding order: a new row lands at the bottom, as Open

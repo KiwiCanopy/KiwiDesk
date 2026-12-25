@@ -2,22 +2,26 @@ import KiwiDeskCore
 import SwiftUI
 
 /// The pinned jump bar over Shortcuts ▸ Built-in (#1520, #3184): a
-/// "Jump to" caption over one chip per group, wrapping rather than
-/// scrolling; the layer strip above the switcher names the edited
-/// layer (#3535). It sits on the page ground, and draws its lower
-/// hairline once content slides under it.
+/// chip per group, wrapping rather than scrolling; the layer strip
+/// above the switcher names the edited layer (#3535). It sits on the
+/// page ground, and draws its lower hairline once content slides
+/// under it.
 struct ShortcutsJumpBar: View {
     /// The one reader of `tracker.reading` (#1520).
     let tracker: ShortcutsJumpTracker
     /// The chips drawn, in page order.
     let groups: [ShortcutsJumpGroup]
+    /// The cards' width under a legacy scroller, so no chip passes
+    /// a card's edge (#3491).
+    var bound: CGFloat?
     let jump: (ShortcutsJumpGroup) -> Void
 
     /// Gaps between chips and between wrapped lines.
     static let spacing: CGFloat = 6
 
     var body: some View {
-        content
+        chips
+            .frame(maxWidth: chipRoom, alignment: .leading)
             // Full width in every arrangement, so the ground and
             // the hairline span the pane.
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -31,12 +35,9 @@ struct ShortcutsJumpBar: View {
             }
     }
 
-    /// The caption over the chips.
-    private var content: some View {
-        VStack(alignment: .leading, spacing: Self.spacing) {
-            caption
-            chips
-        }
+    /// `bound` holds the pane's insets, which this bar pads with.
+    private var chipRoom: CGFloat {
+        bound.map { $0 - 2 * SettingsMetrics.paneInset } ?? .infinity
     }
 
     private var chips: some View {
@@ -49,19 +50,9 @@ struct ShortcutsJumpBar: View {
         .accessibilityLabel(label)
     }
 
-    /// The row's name: spoken by the container, drawn by the
-    /// caption (#1520 amendment 6).
+    /// The row's name, spoken alone: the chips need no caption
+    /// (#4152, amending #1520 amendment 6).
     private var label: String { L("shortcuts.jump.label", "Jump to") }
-
-    /// Hidden from VoiceOver: the container already speaks it.
-    private var caption: some View {
-        Text(label)
-            .font(.callout)
-            .foregroundStyle(SettingsTheme.ink2)
-            .lineLimit(1)
-            .fixedSize()
-            .accessibilityHidden(true)
-    }
 
     private func chip(_ group: ShortcutsJumpGroup) -> some View {
         ShortcutsJumpChip(
@@ -73,11 +64,10 @@ struct ShortcutsJumpBar: View {
     }
 }
 
-/// A content-sized capsule at the large-control height, its label
-/// at the size of the header it jumps to (owner amendments 2 and
-/// 3, #1520). Marked: a soft accent fill and a semibold label in
-/// neutral ink, its width reserved so the marking never reflows
-/// the row.
+/// A content-sized capsule at the regular control height (#4152,
+/// amending #1520's large one). Marked: a soft accent fill and a
+/// semibold label in neutral ink, its width reserved so the marking
+/// never reflows the row.
 struct ShortcutsJumpChip: View {
     let title: String
     let marked: Bool
@@ -86,12 +76,14 @@ struct ShortcutsJumpChip: View {
     var body: some View {
         Button(action: action) {
             label
-                .padding(.horizontal, 14)
-                .padding(.vertical, 6)
+                .padding(.horizontal, Self.side)
+                .padding(.vertical, 3)
         }
         .buttonStyle(ShortcutsJumpChipStyle(marked: marked))
         .accessibilityAddTraits(marked ? .isSelected : [])
     }
+
+    static let side: CGFloat = 10
 
     /// The semibold width is reserved under either weight.
     private var label: some View {

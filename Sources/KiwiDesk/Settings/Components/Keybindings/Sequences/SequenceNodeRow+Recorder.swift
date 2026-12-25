@@ -141,7 +141,7 @@ extension SequenceNodeRow {
             combo: combo,
             holder: holderName(holder),
             holderRowID: holder.id.uuidString,
-            steal: { [editing, armed = $fresh, id = node.id] in
+            replace: { [editing, armed = $fresh, id = node.id] in
                 armed.wrappedValue = nil
                 editing.update(holder.id) { $0.combo = "" }
                 editing.update(id) { $0.combo = combo }

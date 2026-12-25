@@ -184,7 +184,7 @@ struct JumpFieldRowTests {
                     )
                 },
                 inactive: [],
-                desktopAway: [],
+                unavailable: [],
                 apps: [],
                 custom: []
             )

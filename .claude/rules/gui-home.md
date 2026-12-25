@@ -171,19 +171,17 @@ conventions a shell change must keep:
   commit tears down the control they committed with — and it
   opens on arrival from the resolver's verdict, never forced
   shut. The concept may be wider than the rows (the Track
-  drawer's is the layout in play, #1440); what it may not be is
-  a neighbour's rows, such as a seeded Go-to row opening the move
-  offer. The macOS Desktops section's moves drawer
-  (`MacOSDesktopsSectionTests`, `MacOSDesktopsPredicateTests`)
-  and the Track drawer in Move windows (#1440,
-  `ShortcutsTrackOfferTests`) are the instances; where a
-  container's `.immediate` tier holds an offer (the Track
-  drawer), its order list is the census rows carrying exactly the
-  gate its `bound` consults (`ShortcutsCensusRenderTests ▸
-  moveWindowsTier`), and a family joining that drawer takes that
-  gate. A drawer over a `.showMore` tier carries no census gate,
-  and its hold-open is a resolver reading of its own verbs
-  (`ShortcutsGates.desktopMovesBound`).
+  drawer's is the layout in play, #1440). The Track drawer in
+  Move windows (`ShortcutsTrackOfferTests`) is the instance; where
+  a container's `.immediate` tier holds an offer, its order list
+  is the census rows carrying exactly the gate its `bound`
+  consults (`ShortcutsCensusRenderTests` ▸ `moveWindowsTier`), and
+  a family joining that drawer takes that gate.
+- **The macOS Desktops moves drawer is no offer** (#4233): a move
+  row, the drawer and its search entry exist only while that exact
+  command has a key, saved or drafted, in any layer
+  (`MacOSDesktopsPredicateTests` ▸ `movesFollowTheExactCommand`,
+  `clearedRowStays`).
 - **A new surfacing branch or one-line wiring decision in the
   shell joins `HomeSurfacingTests` in the same change**, keyed
   on its use site — the Monitors lesson, which this shell

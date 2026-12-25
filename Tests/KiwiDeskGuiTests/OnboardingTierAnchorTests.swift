@@ -229,8 +229,7 @@ struct OnboardingTierAnchorTests {
     ///
     /// Bare-key bindings are a modelled case, not a hypothetical:
     /// `KeyCombo.parse("left")` succeeds with an empty modifier
-    /// set, and `KeyboardCensus.ModifierLayer.label` documents
-    /// the empty layer. Every other clause waves it through — an
+    /// set. Every other clause waves it through — an
     /// empty set contains no shift, and `[] ∪ ⇧ == [⇧]` — so
     /// emptiness is its own question.
     ///

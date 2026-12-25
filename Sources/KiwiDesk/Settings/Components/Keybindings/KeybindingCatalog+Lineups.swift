@@ -1,8 +1,9 @@
 import KiwiDeskCore
 
 /// The lineup rows (#3821): one per lineup, and the steps between
-/// them. No default chords; drawn only while there is a lineup, or a
-/// chord left to see and remove.
+/// them, drawn only while there is a lineup or a chord left to see and
+/// remove; and the row making one, always drawn (#4234). No default
+/// chords.
 extension KeybindingCatalog {
     /// The row showing the lineup `name`, wearing its icon.
     static func showLineup(
@@ -43,6 +44,27 @@ extension KeybindingCatalog {
         ),
         spaceOrLineupLastRow,
     ]
+
+    /// Greyed with `gap` where the screens can show no lineup; its key
+    /// can still be recorded.
+    static func newLineup(gap: ShortcutGap? = nil) -> NavCommand {
+        NavCommand(
+            label: "Make a new lineup",
+            lua: "KiwiDesk.new_lineup()",
+            displayLabel: {
+                L("keybinding.new_lineup", "Make a new lineup")
+            },
+            help: {
+                L(
+                    "keybinding.new_lineup.help",
+                    "Makes one new temporary Space in each area and "
+                        + "shows them together. The lineup goes when "
+                        + "its Spaces do."
+                )
+            },
+            unavailable: gap
+        )
+    }
 
     static let spaceOrLineupLastRow = NavCommand(
         label: "Show last Space or lineup",

@@ -80,11 +80,6 @@ enum SettingsTheme {
     /// picks the plate, the token never repaints.
     static let lightPlate = token(light: 0xDF_E6_DC, dark: 0xDF_E6_DC)
     static let lightEdge = token(light: 0xC6_CF_C4, dark: 0xC6_CF_C4)
-    /// The keyboard board's edge on the light plate (#3040).
-    static let lightBoardEdge = token(
-        light: 0x8E_9A_8E,
-        dark: 0x8E_9A_8E
-    )
     static let lightWell = token(light: 0xEC_F0_EA, dark: 0xEC_F0_EA)
     static let lightWindow = token(light: 0xF8_FA_F6, dark: 0xF8_FA_F6)
     static let lightOutline = token(light: 0xBC_C5_BA, dark: 0xBC_C5_BA)
@@ -97,31 +92,6 @@ enum SettingsTheme {
     static let lightInk = token(light: 0x2B_3B_31, dark: 0x2B_3B_31)
     /// The brand's marks on the light plate, 3:1 or more on it.
     static let lightAccent = token(light: 0x4F_7A_2B, dark: 0x4F_7A_2B)
-
-    // MARK: - Keyboard preview (#678)
-
-    /// Unbound key fill on keyboard preview.
-    static let keyFree = token(
-        light: 0x37_46_3B,
-        dark: 0x37_46_3B
-    )
-
-    /// A bound key's glyph on the accent fill, fixed whatever
-    /// plate the board takes (#2859).
-    static let keyGlyph = token(light: 0x12_25_1A, dark: 0x12_25_1A)
-
-    /// Dashed warning ring on free key macOS owns under shown modifier
-    /// (`KeyboardRingSeparationTests`).
-    static let keyReserved = token(
-        light: 0xE0_A3_4A,
-        dark: 0xE0_A3_4A
-    )
-
-    /// Solid ring on key in conflict with user binding or macOS reservation.
-    static let keyConflict = token(
-        light: 0xB0_3A_2A,
-        dark: 0xB0_3A_2A
-    )
 
     // MARK: - Borders
 

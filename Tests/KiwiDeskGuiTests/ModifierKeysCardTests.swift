@@ -119,64 +119,15 @@ struct ModifierKeysCardTests {
         #expect(HyperKeyWords.trouble(.on) == nil)
     }
 
-    @Test("the cap and the spoken board read one predicate")
-    func boardMarksTheHyperKey() {
-        let rows = KeyboardMatrix.rows(for: .ansi).flatMap { $0 }
-        let caps = rows.first { $0.source == .capsLock }!
-        #expect(KeyboardMatrix.legend(of: caps, hyper: .capsLock) == "✦")
-        #expect(KeyboardMatrix.legend(of: caps, hyper: nil) == "⇪")
-        #expect(
-            KeyboardMatrix.legend(of: caps, hyper: .rightCommand) == "⇪"
-        )
-        #expect(KeyboardMatrix.draws(.rightCommand, on: .ansi))
-        #expect(!KeyboardMatrix.draws(.f13, on: .ansi))
-        #expect(!KeyboardMatrix.draws(nil, on: .ansi))
-    }
-
-    @Test("the board can mark every modifier and Caps Lock")
-    func boardCarriesSources() {
-        for type in [KeyboardMatrix.PhysicalType.ansi, .iso] {
-            let sources = KeyboardMatrix.rows(for: type)
-                .flatMap { $0 }.compactMap(\.source)
-            #expect(Set(sources).count == sources.count)
-            // Every key the board draws a cap for: Caps Lock and
-            // the modifiers, less Right ⌃, which Mac boards lack.
-            let drawable = Set(
-                HyperSourceKey.allCases.filter {
-                    switch $0.kind {
-                    case .capsLock, .modifier: return true
-                    case .systemKey, .spare: return false
-                    }
-                }
-            ).subtracting([.rightControl])
-            #expect(Set(sources) == drawable)
-            // Only legend caps carry a source: a bindable key's
-            // code stays the board's.
-            #expect(
-                KeyboardMatrix.rows(for: type).flatMap { $0 }
-                    .allSatisfy { $0.source == nil || $0.code == nil }
-            )
-        }
-    }
-
     /// The surfacing branches a source scan is the only net for
-    /// (gui.md): the board takes the shared legend, and the row
-    /// narrates a chosen key the core has not applied.
-    @Test("the board and the row are wired to their predicates")
+    /// (gui.md): the row narrates a chosen key the core has not
+    /// applied.
+    @Test("the row is wired to its predicate")
     func wiring() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Components/Keybindings"
             )
-        let board = SourceScan.stripComments(
-            try String(
-                contentsOf: root.appendingPathComponent(
-                    "KeyboardBoard.swift"
-                ),
-                encoding: .utf8
-            )
-        )
-        #expect(board.contains("KeyboardMatrix.legend(of: key, hyper:"))
         let row = SourceScan.stripComments(
             try String(
                 contentsOf: root.appendingPathComponent(

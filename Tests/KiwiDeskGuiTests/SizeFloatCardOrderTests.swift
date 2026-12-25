@@ -28,6 +28,7 @@ struct SizeFloatCardOrderTests {
             rows.firstIndex(of: .shortcuts(.toggleFloating))
         )
         #expect(rows[float + 1] == .shortcuts(.toggleSticky))
+        #expect(Array(rows.suffix(4)) == TilingOffBlock.keys)
         #expect(
             Array(rows.suffix(4)) == [
                 .shortcuts(.toggleTiling),
@@ -52,11 +53,13 @@ struct SizeFloatCardOrderTests {
             SourceScan.declarationBody(after: "varbody:someView", in: rows)
         )
         let rule = try #require(body.range(of: "SettingsTheme.hairlineSubtle"))
-        let title = try #require(body.range(of: "Text(TilingOffWords.title)"))
-        let key = try #require(body.range(of: ".isHeader)key"))
+        let title = try #require(
+            body.range(of: "SettingsGroupHeading(title:TilingOffWords.title)")
+        )
+        let key = try #require(body.range(of: "TilingOffWords.title)key"))
         let start = try #require(body.range(of: "startRow"))
         #expect(rule.upperBound <= title.lowerBound)
-        #expect(title.upperBound <= key.lowerBound)
+        #expect(title.lowerBound < key.lowerBound)
         #expect(key.upperBound <= start.lowerBound)
     }
 }

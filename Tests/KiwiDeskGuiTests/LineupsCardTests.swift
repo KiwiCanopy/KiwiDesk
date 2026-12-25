@@ -41,9 +41,9 @@ struct LineupsCardTests {
         )
         #expect(gates(areas: 2, screens: 2).inertReason(for: key) == nil)
         #expect(LineupsGates.resolved == SpacesGates.resolvedElsewhere)
-        let sentences = LineupsGates.InertReason.allCases.map(
-            LineupsGateHelp.sentence
-        )
+        let sentences = LineupsGates.InertReason.allCases.map {
+            LineupsGateHelp.sentence(for: $0)
+        }
         #expect(
             Set(sentences).count == LineupsGates.InertReason.allCases.count
         )

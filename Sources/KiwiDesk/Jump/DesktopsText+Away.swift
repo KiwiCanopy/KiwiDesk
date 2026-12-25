@@ -37,7 +37,7 @@ extension DesktopsText {
     }
 
     /// Settings and the Shortcuts sheet say it
-    /// (`DesktopGap.noMoves`).
+    /// (`ShortcutGap.noMoves`).
     static var noDesktopBridge: String {
         L(
             "desktop_overview.refusal.no_bridge",

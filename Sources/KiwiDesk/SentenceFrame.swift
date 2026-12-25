@@ -11,9 +11,7 @@ import Foundation
 /// reorder and which this app's four verb-final locales cannot
 /// render grammatically.
 ///
-/// The keyboard preview's layout line and Jump to window (#1875)
-/// both split frames through it, so it sits at the GUI root
-/// rather than inside either one's tree.
+/// Jump to window (#1875) splits its frames through it.
 struct SentenceFrame {
     /// Literal text chunk or argument position.
     enum Slot: Hashable {

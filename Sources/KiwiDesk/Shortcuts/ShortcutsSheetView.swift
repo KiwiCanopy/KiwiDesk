@@ -158,9 +158,9 @@ struct ShortcutsSheetView: View {
                     "shortcuts.section.unavailable",
                     "Unavailable shortcuts"
                 ),
-                rows: reference.desktopAway,
-                caption: DesktopGap.caption(
-                    for: reference.desktopAway.compactMap(\.gap)
+                rows: reference.unavailable,
+                caption: ShortcutGap.caption(
+                    for: reference.unavailable.compactMap(\.gap)
                 ),
                 closes: true
             )

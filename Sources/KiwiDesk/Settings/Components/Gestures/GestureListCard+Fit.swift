@@ -51,10 +51,6 @@ extension GestureListCard {
         let readings =
             keys.map { model.gestureReach(model.gestureReachKey($0)) }
             + scrollFields(on: device).map { model.scrollReach($0.rawValue) }
-        let warned = readings.contains {
-            $0.flatMap(RuleReachWords.differing) != nil
-        }
-        return warned
-            ? GestureRowColumns.reachWarned : GestureRowColumns.reachIcon
+        return GestureRowColumns.reach(readings)
     }
 }

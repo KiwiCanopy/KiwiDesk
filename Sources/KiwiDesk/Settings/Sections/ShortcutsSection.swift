@@ -18,6 +18,10 @@ struct ShortcutsSection: View {
     /// `@State`, never an observed object: the body must not
     /// subscribe to the reading only the bar draws (#1520).
     @State var jumpTracker = ShortcutsJumpTracker()
+    /// The rows a live filter holds (#4152); not observed either.
+    @State var filterHold = ShortcutsFilterHold()
+    @State var filterAnnouncement: DispatchWorkItem?
+    @FocusState var filterFocused: Bool
     /// Bumped by Add binding, whose row lands at the page's end.
     @State var luaAdded = 0
     /// Set once a scroll targets a row no part is known to hold —
@@ -32,8 +36,8 @@ struct ShortcutsSection: View {
         RecorderCoordinator(scrollsInPlace: true)
 
     /// The selected layer lives on `nav` rather than here
-    /// (#1127): the live preview panel is this section's
-    /// sibling, so it can only learn the layer from the model.
+    /// (#1127): a landing and `shortcutsLayerBindings` read it from
+    /// the model.
     /// Cleared per visit by `SettingsNavigation.resetSurfaces()`.
     var selection: Binding<String> {
         Binding(
@@ -54,14 +58,15 @@ struct ShortcutsSection: View {
     var body: some View {
         // Once per pass: every group reads it (#3060).
         let expander = self.expander
+        let filter = self.filter(expander)
         ScrollViewReader { proxy in
             VStack(spacing: 0) {
                 ShortcutsLayerStrip(model: model)
-                segmentControl(proxy)
+                topLine(proxy)
                 if segment == .builtIn {
-                    jumpBar(proxy, expander: expander)
+                    jumpBar(proxy, expander: expander, filter: filter)
                 }
-                page(expander)
+                page(expander, filter: filter, proxy: proxy)
             }
             // One block: the lazy list builds its parts as they
             // scroll in, and those never move (#4152 ▸ Ruling 7).
@@ -98,7 +103,13 @@ struct ShortcutsSection: View {
         .onChange(of: model.nav.shortcutsWholePage) { _, _ in
             takeWholePageRequest()
         }
-        .onDisappear { model.shortcutsPage.built = [] }
+        .onChange(of: filter) { _, now in announce(now) }
+        .onDisappear {
+            model.shortcutsPage.built = []
+            model.shortcutsPage.drawers.forget()
+            model.nav.shortcutsFilter = ""
+            filterAnnouncement?.cancel()
+        }
     }
 
     /// The page's bottom edge, padding included.
@@ -148,13 +159,19 @@ struct ShortcutsSection: View {
     /// shown, so a visit builds the parts on screen rather than
     /// every row (#3060, #3184). Rows appear as a list's rows do,
     /// with no motion of their own (owner ruling on #3060).
-    func page(_ expander: ShortcutsFamilyRows) -> some View {
+    func page(
+        _ expander: ShortcutsFamilyRows,
+        filter: ShortcutsFilter,
+        proxy: ScrollViewProxy
+    ) -> some View {
         let segment = self.segment
+        let parts = ShortcutsPagePart.parts(in: segment)
+            .filter(filter.shows)
         return ScrollView {
             stack {
-                ForEach(ShortcutsPagePart.parts(in: segment)) { part in
+                ForEach(parts) { part in
                     // `ShortcutsPageState` states the set's contract.
-                    ruled(part, in: segment) {
+                    ruled(part, among: parts) {
                         self.part(part, expander: expander)
                     }
                     .onAppear {
@@ -164,6 +181,7 @@ struct ShortcutsSection: View {
                         model.shortcutsPage.built.remove(part)
                     }
                 }
+                if filter.isLive { filterFooter(filter, proxy: proxy) }
             }
             .padding(.horizontal, SettingsMetrics.paneInset)
             .frame(maxWidth: scrollerBound ?? .infinity, alignment: .leading)
@@ -178,10 +196,19 @@ struct ShortcutsSection: View {
             .shortcutsJumpSlot(.content)
             .environment(\.keybindingLayerName, selected)
             .environment(\.shortcutsSegment, segment)
+            .environment(\.shortcutsFilter, filter)
+            .environment(
+                \.shortcutsDrawerMemory,
+                model.shortcutsPage.drawers
+            )
             // Every key well on the page stands left of the trash
             // column, a row with no trash holding its slot, so the
             // segments share one key column (#3491).
             .environment(\.keybindingReservesTrashSlot, true)
+            .environment(
+                \.shortcutReachWidth,
+                model.shortcutReachWidth(layer: selected)
+            )
             // One live read per section render (#1105), so
             // every row narrates the same verdict (#1126).
             .environment(
@@ -205,14 +232,14 @@ struct ShortcutsSection: View {
         }
     }
 
-    /// The part, under the page's rule where `ruledAbove(in:)` asks
+    /// The part, under the page's rule where `ruledAbove(among:)` asks
     /// for one.
     @ViewBuilder private func ruled(
         _ part: ShortcutsPagePart,
-        in segment: ShortcutsSegment,
+        among parts: [ShortcutsPagePart],
         @ViewBuilder _ content: () -> some View
     ) -> some View {
-        if part.ruledAbove(in: segment) {
+        if part.ruledAbove(among: parts) {
             VStack(alignment: .leading, spacing: 16) {
                 SettingsTheme.hairlineSubtle
                     .frame(height: 1)
@@ -303,5 +330,10 @@ struct ShortcutsSection: View {
                 )
             }
         }
+        .filteredDrawer(
+            SettingsCatalog.shortcuts.luaBindings.control.id,
+            isExpanded: $advancedExpanded,
+            atRest: false
+        )
     }
 }

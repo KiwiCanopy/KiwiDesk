@@ -12,8 +12,13 @@ struct KeySequencesCard: View {
     let expander: ShortcutsFamilyRows
     @State private var collapsed: Set<UUID> = []
     @State private var fresh: UUID?
+    @Environment(\.shortcutsFilter) private var filter
 
     private var sequences: [KeyBinding] { bindings.filter(\.isSequence) }
+
+    static var addLabel: String {
+        L("shortcuts.sequence.add", "Add Sequence")
+    }
 
     var body: some View {
         let catalog = SequenceActionCatalog(expander: expander)
@@ -38,15 +43,14 @@ struct KeySequencesCard: View {
         } else {
             sequenceRows(catalog)
         }
-        Button(action: add) {
-            Label(
-                L("shortcuts.sequence.add", "Add Sequence"),
-                systemImage: "plus"
-            )
+        if filter.shows(ShortcutsFilterEntry.addSequence) {
+            Button(action: add) {
+                Label(Self.addLabel, systemImage: "plus")
+            }
+            .settingsActionButton()
+            // In the leaders' well column (#3649).
+            .padding(.leading, SettingsMetrics.shortcutTextIndent)
         }
-        .settingsActionButton()
-        // In the leaders' well column (#3649).
-        .padding(.leading, SettingsMetrics.shortcutTextIndent)
     }
 
     /// A rule between two sequences, none above Add Sequence
@@ -54,8 +58,9 @@ struct KeySequencesCard: View {
     private func sequenceRows(
         _ catalog: SequenceActionCatalog
     ) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(sequences.enumerated()), id: \.element.id) {
+        let shown = sequences.filter { filter.shows($0.id.uuidString) }
+        return VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(shown.enumerated()), id: \.element.id) {
                 index,
                 sequence in
                 if index > 0 {

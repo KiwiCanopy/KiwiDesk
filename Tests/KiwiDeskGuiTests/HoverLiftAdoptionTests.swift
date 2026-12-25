@@ -92,14 +92,13 @@ struct HoverLiftAdoptionTests {
         #expect(!label.contains(".padding("))
     }
 
-    /// The scope and Space chips hand their selection to the one
+    /// The Space chips hand their selection to the one
     /// choice-chip surface, which owns the hover
     /// (`ChoiceChipTests` holds the surface and the sites).
-    @Test("the scope and Space chips hand the surface their choice")
+    @Test("the Space chips hand the surface their choice")
     func choiceChipsTakeTheSurface() throws {
         for path in [
-            "Settings/Components/Keybindings/KeyboardChrome.swift",
-            "Settings/Components/SpaceOverrides/SpacePreviewChipRow.swift",
+            "Settings/Components/SpaceOverrides/SpacePreviewChipRow.swift"
         ] {
             #expect(
                 try squashed(path).occurrences(

@@ -73,13 +73,13 @@ extension ApplicationsGroup {
     private func identity(_ binding: KeyBinding) -> some View {
         AppRuleIdentity(
             app: KeybindingCatalog.appBundleID(from: binding.lua) ?? "",
-            name: appName(binding)
+            name: Self.appName(binding)
         )
     }
 
     /// The one name the row both draws and speaks: the stored
     /// label, else the bundle's.
-    private func appName(_ binding: KeyBinding) -> String {
+    static func appName(_ binding: KeyBinding) -> String {
         if !binding.label.isEmpty { return binding.label }
         return KeybindingCatalog.appBundleID(from: binding.lua).map {
             KeybindingCatalog.displayName(forBundleID: $0)
@@ -89,14 +89,11 @@ extension ApplicationsGroup {
     /// The recorder is the row's one control naming what it binds,
     /// and an app may hold a row per action.
     private func recorderName(_ binding: KeyBinding) -> String {
-        let action =
-            KeybindingCatalog.appShortcutAction(from: binding.lua)
-            ?? .openOrFocus
-        return L(
+        L(
             "shortcuts.apps.recorder_name",
             "%1$@, %2$@",
-            appName(binding),
-            actionLabel(action)
+            Self.appName(binding),
+            Self.actionLabel(Self.action(binding))
         )
     }
 

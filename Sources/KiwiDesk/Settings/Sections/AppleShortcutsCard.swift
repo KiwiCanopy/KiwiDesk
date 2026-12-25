@@ -17,6 +17,11 @@ struct AppleShortcutsCard: View {
     /// Alphabetical order snapshotted on arrival, as the app rows'
     /// (#333): a live re-sort could move a row mid-record.
     @State private var displayOrder: [UUID] = []
+    @Environment(\.shortcutsFilter) private var filter
+
+    static var addLabel: String {
+        L("shortcuts.apple_shortcut.add", "Add Apple Shortcut")
+    }
 
     private var shortcuts: [KeyBinding] {
         bindings.filter(AppleShortcutAction.isRow)
@@ -34,20 +39,14 @@ struct AppleShortcutsCard: View {
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                ForEach(ordered) { binding in
+                ForEach(
+                    ordered.filter { filter.shows($0.id.uuidString) }
+                ) { binding in
                     row(binding)
                 }
-                AppleShortcutPickerButton(
-                    core: model.core,
-                    selection: nil,
-                    onPick: {
-                        bindings.append(AppleShortcutAction.binding($0))
-                    }
-                )
-                .fixedSize()
-                .accessibilityLabel(
-                    L("shortcuts.apple_shortcut.add", "Add Apple Shortcut")
-                )
+                if filter.shows(ShortcutsFilterEntry.addAppleShortcut) {
+                    addButton
+                }
             }
         }
         .onAppear { recomputeOrder() }
@@ -57,6 +56,16 @@ struct AppleShortcutsCard: View {
                 await library.reload(from: model.core)
             }
         }
+    }
+
+    private var addButton: some View {
+        AppleShortcutPickerButton(
+            core: model.core,
+            selection: nil,
+            onPick: { bindings.append(AppleShortcutAction.binding($0)) }
+        )
+        .fixedSize()
+        .accessibilityLabel(Self.addLabel)
     }
 
     /// Snapshot order, new rows after it.

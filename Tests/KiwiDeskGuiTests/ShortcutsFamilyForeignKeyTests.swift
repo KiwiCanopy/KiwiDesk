@@ -30,7 +30,12 @@ struct ShortcutsFamilyForeignKeyTests {
         ShortcutsFamilyRows(
             spaces: ["1", "2", "mail"],
             icons: [:],
-            desktops: KeybindingCatalog.DesktopOffer(desktops: [1, 2]),
+            desktops: KeybindingCatalog.DesktopOffer(
+                desktops: [1, 2],
+                boundMoves: Set(
+                    KeybindingCatalog.moveToDesktop([1, 2]).map(\.lua)
+                )
+            ),
             resizeStep: 42,
             layerNames: [KeyLayer.defaultName, "resize"],
             currentLayer: KeyLayer.defaultName,

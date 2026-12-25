@@ -42,7 +42,11 @@ struct TrackShortcutsOffer: View {
             )
         }
         // Open on arrival once in play — never forced shut.
-        .onAppear { if bound { expanded = true } }
+        .filteredDrawer(
+            drawer.control.id,
+            isExpanded: $expanded,
+            atRest: bound
+        )
     }
 
     /// What previous and next mean in a track — the one fact the

@@ -94,10 +94,6 @@ public enum SystemShortcuts {
         combo == MacOSChords.switcherBack ? .appSwitcher : map[combo]
     }
 
-    /// Every chord `holding` answers.
-    public static let heldChords: Set<KeyCombo> =
-        Set(map.keys).union([MacOSChords.switcherBack])
-
     /// Known system shortcuts keyed by parsed key combination.
     public static let map: [KeyCombo: SystemShortcut] = build(
         [

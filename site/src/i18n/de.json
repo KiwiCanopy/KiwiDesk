@@ -354,7 +354,7 @@
   "guide_keys_try_2": "<strong>Belege sie, dann öffne die App einmal</strong> und schau, ob sich irgendetwas anders verhält.",
   "guide_keys_try_3": "<strong>Wenn ja, komm zurück und ändere sie.</strong> Nichts hier ist endgültig, und du kannst jederzeit die Standards wiederherstellen.",
   "guide_keys_try_sub": "Eine neue Tastenkombination ausprobieren",
-  "guide_keys_warning": "KiwiDesk sagt dir, wenn macOS selbst eine Tastenkombination schon belegt, und zeigt sie dir in der Tastatur-Vorschau. Was deine anderen Apps belegen, sieht es allerdings nicht — dafür ist Schritt 2 da.",
+  "guide_keys_warning": "KiwiDesk sagt dir, wenn macOS selbst eine Tastenkombination schon belegt. Was deine anderen Apps belegen, sieht es allerdings nicht — dafür ist Schritt 2 da.",
   "guide_layout_bsp": "Fenster teilen den Bildschirm in saubere Bereiche, wobei jedes neue Fenster den Bereich halbiert, in dem es landet. Ausgewogen, Kante an Kante.",
   "guide_layout_floating": "Der normale macOS-Weg: Fenster schweben frei, genau dort, wo du sie hinziehst. KiwiDesk rührt diese Fenster nicht an.",
   "guide_layout_grid": "Alles in gleichmäßigen Zeilen und Spalten, jedes Fenster in seinem eigenen gleich großen Bereich — öffnest du mehr, als hineinpasst, scrollt die letzte Zeile oder Spalte den Rest.",

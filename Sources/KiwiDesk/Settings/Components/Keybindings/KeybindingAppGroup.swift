@@ -23,6 +23,7 @@ struct ApplicationsGroup: View {
     /// about. Never the sentence, which `allBoundNotice` derives
     /// live (#1235).
     @State var refusal: InstalledApps.App?
+    @Environment(\.shortcutsFilter) private var filter
 
     /// The pending announcement, cancelled by the next pick so a
     /// post cannot land after its sentence stopped being true —
@@ -57,12 +58,17 @@ struct ApplicationsGroup: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             }
-            ForEach(orderedAppIDs, id: \.self) { id in
+            ForEach(
+                orderedAppIDs.filter { filter.shows($0.uuidString) },
+                id: \.self
+            ) { id in
                 if let binding = bindingFor(id) {
                     row(binding)
                 }
             }
-            addRow
+            if filter.shows(ShortcutsFilterEntry.addApplication) {
+                addRow
+            }
         }
         .onAppear(perform: recomputeOrder)
         // The section view is reused across modes (no per-mode

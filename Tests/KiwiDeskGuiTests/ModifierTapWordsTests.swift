@@ -106,7 +106,7 @@ struct ModifierTapWordsTests {
     }
 
     /// The field's own commit keeps the note; any other value — a
-    /// steal, a reload, a Sides pick, a clear — ends it (#3257).
+    /// Replace, a reload, a Sides pick, a clear — ends it (#3257).
     @Test("only the field's own commit keeps the caption")
     func tapOnceNoteKeeps() throws {
         let tap = try combo("rcmd")
@@ -214,19 +214,5 @@ struct ModifierTapWordsTests {
         #expect(hint("rcmd") == nil)
         #expect(hint("ropt+ropt") == nil)
         #expect(hint("rcmd+h") != nil)
-    }
-
-    @Test("the keyboard board leaves taps out")
-    func boardSkipsTaps() {
-        let layer = KeyLayer(
-            name: "default",
-            bindings: [
-                KeyBinding(combo: "cmd+cmd", lua: "print(1)"),
-                KeyBinding(combo: "cmd+h", lua: "print(2)"),
-            ]
-        )
-        #expect(
-            KeyboardCensus.combos(in: [layer]) == [KeyCombo.parse("cmd+h")]
-        )
     }
 }

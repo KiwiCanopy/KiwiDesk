@@ -4,6 +4,13 @@ import SwiftUI
 /// The recorder's hover help: how recording works, with sides kept
 /// or not, taps included (#1872).
 extension KeyRecorderField {
+    /// How recording works, then what the conflict check cannot see:
+    /// a chord the Shortcuts app holds (#3526).
+    var recordHelp: String {
+        let how = recorderSides == nil ? Self.recordHelp : Self.recordSidesHelp
+        return how + "\n" + AppleShortcutAction.conflictBlindSpot
+    }
+
     /// The help with sides kept: one frame, so no translation has
     /// to join two sentences (localization.md).
     @MainActor static var recordSidesHelp: String {

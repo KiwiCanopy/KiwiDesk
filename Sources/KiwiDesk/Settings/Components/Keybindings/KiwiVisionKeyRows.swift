@@ -8,6 +8,7 @@ struct KiwiVisionKeyRows: View {
     @ObservedObject var model: SettingsModel
     @Binding var bindings: [KeyBinding]
     let expander: ShortcutsFamilyRows
+    @Environment(\.shortcutsFilter) private var filter
 
     var body: some View {
         SettingsGroupHeading(
@@ -15,7 +16,10 @@ struct KiwiVisionKeyRows: View {
             followsGroup: true
         )
         .searchAnchored(SettingsCatalog.shortcuts.kiwiVisionKeys)
-        ForEach(ShortcutsRowOrder.kiwiVisionAtRest, id: \.id) { key in
+        ForEach(
+            filter.shown(ShortcutsRowOrder.kiwiVisionAtRest),
+            id: \.id
+        ) { key in
             KeybindingFamilyRows(
                 model: model,
                 bindings: $bindings,
