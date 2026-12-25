@@ -8,8 +8,9 @@ public enum ClipboardSettingsFailure: Error, Equatable, Sendable {
     case unreadable
     /// Nothing was stored; the disk may be full.
     case notWritten
-    /// The settings read, so no default replaces them.
-    case readable
+    /// The settings read, or no history is there to keep: turning it
+    /// on is all there is to do.
+    case notNeeded
     /// The history is off, and off stores no setting.
     case off
     /// The history is being deleted.
@@ -79,8 +80,8 @@ extension ClipboardRecorder {
         var next = isOn ? stored : ClipboardSettings()
         switch file.readBesideHistory() {
         case .newer: throw .newerFormat
-        case .corrupt where file.vault.hasHistory: throw .unreadable
-        case .absent, .corrupt: break
+        case .corrupt: throw .unreadable
+        case .absent: break
         case .loaded(let found): next = found
         }
         next.isEnabled = true
@@ -88,24 +89,25 @@ extension ClipboardRecorder {
     }
 
     /// The way out where the settings do not read and the history is
-    /// still there: it stays, under the default settings. One that is
-    /// open keeps the settings it was opened with instead, and the
-    /// keychain is not asked again.
+    /// still there: it stays, under the last settings that did read
+    /// in this run, else the defaults, so a question asked first
+    /// names the defaults. One that is open is not opened again: the
+    /// keychain may ask.
     func turnOnWithDefaults() throws(ClipboardSettingsFailure) {
         guard !isDeleting else { throw .deleting }
         switch file.readBesideHistory() {
         case .newer: throw .newerFormat
-        case .absent, .loaded: throw .readable
+        case .absent, .loaded: throw .notNeeded
         case .corrupt: break
         }
+        var next = stored
+        next.isEnabled = true
         switch status {
         case .opening, .recording, .unavailable(.readsDenied):
-            try write(stored)
+            try write(next)
             return onChange()
         case .off, .unavailable: break
         }
-        var next = ClipboardSettings()
-        next.isEnabled = true
         try switchOn(next)
     }
 

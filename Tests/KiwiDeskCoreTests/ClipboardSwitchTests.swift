@@ -117,6 +117,12 @@ struct ClipboardSwitchTests {
         try bench.file.write(ClipboardSettings())
         try Data("{".utf8).write(to: bench.file.url)
         recorder.launch()
+        #expect(recorder.status == .off)
+        // Nothing to keep, so this never turns it on by itself.
+        #expect(throws: ClipboardSettingsFailure.notNeeded) {
+            try recorder.turnOnWithDefaults()
+        }
+        #expect(!recorder.isOn)
         try recorder.turnOn()
         #expect(await opened())
         #expect(onFile == bench.settings)

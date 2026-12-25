@@ -6,6 +6,9 @@ extension ClipboardRecorder {
     /// reload never comes here, or each would ask the keychain.
     func launch() {
         isLive = true
+        // Whether it is on is known since `adoptStored`, before
+        // anything listened.
+        onSwitch()
         follow()
     }
 
@@ -57,16 +60,16 @@ extension ClipboardRecorder {
         case .loaded(let settings):
             stored = settings
             isOn = settings.isEnabled
-        // Turned off, the file stays and the history does not.
+        // Turned off, no history is there.
         case .corrupt, .newer: isOn = file.vault.hasHistory
         }
     }
 
     /// Whether the user turned the history off and some of it is
-    /// still there. Only the file says so: `isOn` is false before
-    /// `launch` as well.
+    /// still there. The file has to say so, never `isOn` alone, which
+    /// is false for a file that does not read as well.
     var owesDelete: Bool {
-        guard !isDeleting, file.vault.hasHistory,
+        guard !isOn, !isDeleting, file.vault.hasHistory,
             case .loaded(let settings) = file.read()
         else { return false }
         return !settings.isEnabled

@@ -28,7 +28,7 @@ extension KiwiCore {
     }
 
     /// Turns it on and keeps the history where the settings do not
-    /// read. Items past the default limits go, so ask first.
+    /// read. Items past the default limits may go, so ask first.
     public func turnOnClipboardWithDefaults()
         throws(ClipboardSettingsFailure)
     {

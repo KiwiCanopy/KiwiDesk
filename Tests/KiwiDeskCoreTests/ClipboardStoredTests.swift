@@ -43,7 +43,7 @@ struct ClipboardStoredTests {
         #expect(onFile == bench.settings)
         #expect(try await bench.items().map(\.preview) == ["kiwi"])
         // Settings that read are never replaced.
-        #expect(throws: ClipboardSettingsFailure.readable) {
+        #expect(throws: ClipboardSettingsFailure.notNeeded) {
             try recorder.turnOnWithDefaults()
         }
     }
@@ -59,6 +59,43 @@ struct ClipboardStoredTests {
         #expect(onFile?.historyLimit == 5_000)
         #expect(recorder.settings.historyLimit == 5_000)
         #expect(bench.desk.keys.reads == 1)
+    }
+
+    @Test("A file damaged behind a locked key keeps its limits too")
+    func damagedWhileLocked() async throws {
+        recorder.launch()
+        try recorder.turnOn()
+        #expect(await opened())
+        try recorder.change(.historyLimit(5_000))
+        recorder.shutDown()
+        let next = bench.relaunched()
+        next.adoptStored()
+        try Data("{".utf8).write(to: bench.file.url)
+        try next.turnOnWithDefaults()
+        #expect(onFile?.historyLimit == 5_000)
+        #expect(next.settings.historyLimit == 5_000)
+    }
+
+    /// Settings opens on a paused boot too, where nothing launches.
+    @Test("A core knows from the start whether the history is on")
+    func coreFromTheStart() throws {
+        let directory = testTemporaryDirectory.appendingPathComponent(
+            "kiwi-test-\(UUID().uuidString)"
+        )
+        #expect(!makeTestCore(configDirectory: directory).isClipboardOn)
+        var settings = bench.settings
+        settings.historyLimit = 250
+        try ClipboardSettingsFile(
+            vault: ClipboardVault(
+                machineDirectory: directory.appendingPathComponent(
+                    ".machine"
+                )
+            ),
+            backups: nil
+        ).write(settings)
+        let core = makeTestCore(configDirectory: directory)
+        #expect(core.isClipboardOn)
+        #expect(core.clipboardSettings.historyLimit == 250)
     }
 
     /// Nobody turned it off, so it is neither deleted nor opened
@@ -93,6 +130,12 @@ struct ClipboardStoredTests {
         next.adoptStored()
         #expect(next.isOn)
         #expect(next.settings.historyLimit == 250)
+        // KiwiHub's shortcuts listen from after that on.
+        var switches = 0
+        next.onSwitch = { switches += 1 }
+        next.launch()
+        #expect(switches == 1)
+        next.shutDown()
         #expect(!next.owesDelete)
         try next.turnOn()
         #expect(bench.desk.vault.hasHistory)
