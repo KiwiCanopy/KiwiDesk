@@ -2,13 +2,13 @@ import KiwiDeskCore
 import SwiftUI
 
 /// A Lua binding's editor, open under its row (#4152): the shortcut
-/// group, the body, then Cancel and Done. Both fields write the draft
-/// as they are typed.
+/// group, the body, then Cancel and Done. Every field writes the draft
+/// as it is typed. A sequence key's line has no room for its icon and
+/// title, so they lead here.
 struct LuaWell: View {
     @ObservedObject var model: SettingsModel
     let binding: KeyBinding
     let name: String
-    let placeholder: String
     /// Cancel or Done closed it, so the row can take focus back.
     let onClose: (Close) -> Void
 
@@ -19,9 +19,12 @@ struct LuaWell: View {
     /// The room the opened well needs under its row, the gap above it
     /// included.
     nonisolated static let room: CGFloat = 250
+    /// What `face` adds to it.
+    nonisolated static let faceRoom: CGFloat = 36
 
     var body: some View {
         DependentWell(greyed: false) {
+            if model.nav.luaWell?.key != nil { face }
             HStack(spacing: 8) {
                 Text(L("shortcuts.sequence.group", "Shortcut group"))
                     .foregroundStyle(SettingsTheme.ink2)
@@ -36,7 +39,10 @@ struct LuaWell: View {
             LuaBodyBox(
                 text: field(\.lua),
                 spokenName: L("shortcuts.lua.body_ax", "Lua for %1$@", name),
-                placeholder: placeholder,
+                placeholder: L(
+                    "shortcuts.lua_placeholder",
+                    "Lua, e.g. KiwiDesk.reload_config()"
+                ),
                 takesFocus: model.shortcutsPage.wellFocus == binding.id
             )
             .frame(height: Self.bodyHeight)
@@ -55,6 +61,20 @@ struct LuaWell: View {
                 .kiwiProminentButton()
                 .keyboardShortcut(.return, modifiers: .command)
             }
+        }
+    }
+
+    private var face: some View {
+        HStack(spacing: 8) {
+            ShortcutSymbolPicker.lua(field(\.symbol), name: name)
+            TextField(
+                L("shortcuts.lua.desc_placeholder", "Description"),
+                text: field(\.desc)
+            )
+            .textFieldStyle(.roundedBorder)
+            .accessibilityLabel(
+                L("shortcuts.lua.desc_ax", "Description for %1$@", name)
+            )
         }
     }
 

@@ -22,6 +22,10 @@ struct LayerRowWriterCensusTests {
 
     /// File → (writes, why it holds the rule).
     private static let writers: [String: (Int, String)] = [
+        "KiwiDesk/Settings/SettingsModel+LuaWell.swift":
+            (1, "Cancel on a new Lua binding removes it (#4152)"),
+        "KiwiDesk/Settings/SettingsModel+OpenRow.swift":
+            (1, "one open row, by id: a Lua well's fields (#4152)"),
         "KiwiDeskCore/Config/NavigationChords.swift":
             (1, "the dedupe itself"),
         "KiwiDeskCore/Config/KeyBinding+Sequence.swift":
@@ -176,8 +180,6 @@ struct LayerRowWriterCensusTests {
         "KiwiDesk/Settings/Components/Keybindings/Recorder/"
             + "RecorderCoordinator.swift":
             (1, "the recorder's Replace: removes a combo from its holder"),
-        "KiwiDesk/Settings/SettingsModel+LuaWell.swift":
-            (1, "one open Lua row, by id: its Lua and group (#4152)"),
         "KiwiDesk/Settings/Components/Lua/AdvancedLuaGroup.swift":
             (
                 1,

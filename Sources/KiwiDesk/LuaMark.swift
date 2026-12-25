@@ -10,8 +10,8 @@ enum LuaMark {
 }
 
 /// What a key that opens more keys wears without a symbol of its
-/// own (#3162 ▸ Ruling amendment): the Key sequences card's pills
-/// and popover, and the hint panel's branch rows and breadcrumb.
+/// own (#3162 ▸ Ruling amendment): the Key sequences card's rows,
+/// and the hint panel's branch rows and breadcrumb.
 enum BranchMark {
     static let symbol = "folder"
 

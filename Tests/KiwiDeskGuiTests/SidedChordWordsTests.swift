@@ -104,7 +104,7 @@ struct SidedChordWordsTests {
         )
         // A deep branch's path caption speaks it (#3425).
         #expect(
-            try read(keys + "Sequences/SequenceNodeRow.swift").contains(
+            try read(keys + "Sequences/SequenceNodeRow+Keys.swift").contains(
                 ".accessibilityLabel(SequencePathWords.spoken(path))"
             )
         )

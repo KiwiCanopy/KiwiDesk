@@ -21,7 +21,7 @@ extension SettingsModel {
     /// landing the screen shows Advanced while Simple is stored.
     func pickRoot(_ root: SettingsRoot) {
         let apply = { [self] in
-            if root != settingsRoot { closeLuaWell() }
+            if root != settingsRoot { closeOpenRow() }
             show(root, arrival: .drops)
             SettingsRootPreference.write(root, to: preferences)
         }

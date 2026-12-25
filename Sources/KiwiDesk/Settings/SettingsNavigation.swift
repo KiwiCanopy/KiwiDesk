@@ -1,3 +1,4 @@
+import Foundation
 import KiwiDeskCore
 
 /// Transient navigation and search reveal state for settings window (#277).
@@ -47,7 +48,7 @@ struct SettingsNavigation {
     var shortcutsLayer: String? {
         didSet {
             if (oldValue ?? KeyLayer.defaultName) != shortcutsLayerSelection {
-                luaWell = nil
+                openRow = nil
             }
         }
     }
@@ -66,14 +67,22 @@ struct SettingsNavigation {
     var shortcutsSegment: ShortcutsSegment? {
         didSet {
             if (oldValue ?? .builtIn) != shortcutsSegmentSelection {
-                luaWell = nil
+                openRow = nil
             }
         }
     }
 
-    /// The Lua binding whose well is open (#4152), one on the page;
-    /// `SettingsModel+LuaWell` holds its doors.
-    var luaWell: OpenLuaWell?
+    /// Personal's open row (#4152), one on the page;
+    /// `SettingsModel+OpenRow` and `+LuaWell` hold its doors.
+    var openRow: OpenShortcutRow? {
+        didSet {
+            if openRow?.id != oldValue?.id { foldedBranches = [] }
+        }
+    }
+
+    /// The open sequence's branches folded by hand: every one starts
+    /// open, each time the sequence opens.
+    var foldedBranches: Set<UUID> = []
 
     /// The Shortcuts page's filter text (#4152): kept across its two
     /// parts and layers, cleared by any landing on a named row.
@@ -143,7 +152,8 @@ struct SettingsNavigation {
         shortcutsLayer = nil
         shortcutsSegment = nil
         shortcutsFilter = ""
-        luaWell = nil
+        openRow = nil
+        foldedBranches = []
         kiwiVisionLens = nil
         kiwiVisionAddRequested = false
         spaceOverridesFocus = nil

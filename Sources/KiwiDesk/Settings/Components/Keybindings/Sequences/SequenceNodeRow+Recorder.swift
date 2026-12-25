@@ -39,8 +39,8 @@ extension SequenceNodeRow {
             preflight: preflight,
             onRecord: record,
             onClear: { editing.update(node.id) { $0.combo = "" } },
-            armsOnAppear: fresh == node.id,
-            marksTrailing: true
+            armsOnAppear: tree.fresh == node.id,
+            marksTrailing: !isLeader
         )
     }
 
@@ -141,7 +141,7 @@ extension SequenceNodeRow {
             combo: combo,
             holder: holderName(holder),
             holderRowID: holder.id.uuidString,
-            replace: { [editing, armed = $fresh, id = node.id] in
+            replace: { [editing, armed = tree.$fresh, id = node.id] in
                 armed.wrappedValue = nil
                 editing.update(holder.id) { $0.combo = "" }
                 editing.update(id) { $0.combo = combo }
@@ -151,7 +151,11 @@ extension SequenceNodeRow {
     }
 
     func holderName(_ holder: KeyBinding) -> String {
-        SequenceNames.name(of: holder, catalog: catalog, config: model.config)
+        SequenceNames.name(
+            of: holder,
+            catalog: tree.catalog,
+            config: model.config
+        )
     }
 
     func record(_ combo: String) {
@@ -163,7 +167,7 @@ extension SequenceNodeRow {
             )
         }
         editing.update(node.id) { $0.combo = combo }
-        if fresh == node.id { fresh = nil }
+        if tree.fresh == node.id { tree.fresh = nil }
         if isLeader, let root = editing.root {
             model.noteRecordedCombo(root, in: editing.rows)
         }

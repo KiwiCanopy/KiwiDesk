@@ -21175,6 +21175,27 @@ most languages.
 - **A Personal row's icon is a plain square button.** The pop-up
   face of #2777, with its chevron, cost the title 40 pt and named
   nothing the icon does not.
+- **A key sequence is one line too, its keys folded until asked
+  for.** "Actions: 4" counts them, branches included, and opens them
+  under the row. The word is the owner's: every key runs an action,
+  and opening the next level is one too. Nothing a user made is folded away on arrival, and
+  this keeps to it: the sequence and its count always show. Drawn
+  open, as before, a few sequences filled the page before the first
+  Lua binding.
+- **The tree edits in place.** A branch's icon and name stand on its
+  line, and a Lua key opens the same editor a Lua binding does, its
+  icon and title inside. Gone are the tinted pill, its popover and
+  the Lua popover (#3162, #3241): each hid a name field behind a
+  click. A Lua key keeps the action pop-up every key has, so "Change
+  action…" goes as well.
+- **Each level steps 24 pt behind a thin line**, a branch's fold in
+  that step, so the keys of one level start at one edge whether they
+  branch or not. No plate: a Lua editor inside it would be a well in
+  a well. "Add Sequence" stands at the card's edge, "Add Key" in the
+  column of the keys it adds to.
+- **One row is open on Personal**, a sequence or a Lua binding.
+  Inside a sequence one Lua key may be open as well, and closing it
+  leaves the sequence open. Escape takes the innermost first.
 :::
 
 :::unreleased

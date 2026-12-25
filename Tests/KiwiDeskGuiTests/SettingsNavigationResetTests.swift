@@ -48,7 +48,8 @@ struct SettingsNavigationResetTests {
         nav.shortcutsSegment = .personal
         nav.shortcutsFilter = "space"
         // After the layer and the part, whose change closes it.
-        nav.luaWell = OpenLuaWell(id: UUID(), lua: "", group: "")
+        nav.openRow = .sequence(UUID(), key: nil)
+        nav.foldedBranches = [UUID()]
         nav.kiwiVisionLens = "Writing"
         nav.kiwiVisionAddRequested = true
         nav.spaceOverridesFocus = SpaceID("code")

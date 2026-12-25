@@ -33,7 +33,7 @@ extension SettingsModel {
 
     /// Takes `row`'s change back to the baseline.
     func revert(_ row: SettingsDiffRow) {
-        revertingUnderLuaWell { takeBack(row) }
+        revertingUnderOpenRow { takeBack(row) }
     }
 
     private func takeBack(_ row: SettingsDiffRow) {

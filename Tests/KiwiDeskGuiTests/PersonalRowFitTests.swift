@@ -78,7 +78,7 @@ struct PersonalRowFitTests {
                 .width
             #expect(width > 200, "\(code) drew nothing")
             #expect(
-                width <= AdvancedLuaGroup.luaLineMinWidth,
+                width <= SettingsMetrics.wideRowMinWidth,
                 "\(code): \(width)"
             )
         }

@@ -31,7 +31,7 @@ extension SettingsModel {
     func selectEditTarget(_ name: String?) {
         let normalized = Self.editTarget(name, loaded: activeProfile)
         guard normalized != target else { return }
-        closeLuaWell()
+        closeOpenRow()
         target = normalized
         reload()
     }
@@ -93,14 +93,18 @@ extension SettingsModel {
 
     private func apply(_ state: TargetState) {
         var state = state
-        state.config.layers.keepIDs(of: config.layers)
+        // Classified as the loaded side is, or a Save that files a
+        // key's Lua under an action loses its whole sequence's ids.
+        var drafted = config
+        KeybindingImportClassifier.classify(&drafted)
+        state.config.layers.keepIDs(of: drafted.layers)
         if isDirty {
             HomeFirstRunState.retire(preferences)
         }
         suppressDirty = true
         config = state.config
         shortcutsPage.reloads += 1
-        settleLuaWell()
+        settleOpenRow()
         luaSource = state.luaSource
         suppressDirty = false
         seedSpaces = state.config.spaces
