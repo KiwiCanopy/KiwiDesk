@@ -36,6 +36,37 @@ struct ExecTestsTestDeskDown {
         )
     }
 
+    /// Left running, the desk's instance would tile the owner's
+    /// windows. One on another home stays, though it runs the same bundle.
+    @Test("an instance that does not quit is ended before the reopen")
+    func heldQuitIsEnded() throws {
+        let desk = try TestDeskStub()
+        defer { desk.remove() }
+        let held = try ["mine", "swapped"].map {
+            try desk.launch($0, home: desk.deskRoot, holdsQuit: true)
+        }
+        let other = try desk.launch(
+            "mine",
+            home: desk.deskRoot + "-other",
+            holdsQuit: true
+        )
+        for pid in held + [other] {
+            let alive = try desk.runs(pid)
+            try #require(alive)
+        }
+        let run = try desk.down()
+        #expect(run.status == 0, "\(run.stderr)")
+        for pid in held {
+            #expect(ends(pid), "the held instance still runs")
+            #expect(run.stdout.contains("\(pid) did not quit"))
+        }
+        #expect(kill(other, 0) == 0, "down ended another KiwiDesk")
+        #expect(desk.runningAtLastOpen == [other])
+        let owner = try #require(desk.opened.last)
+        #expect(owner != other)
+        #expect(kill(owner, 0) == 0)
+    }
+
     /// `open` returns 0 beside a running instance and starts nothing,
     /// and a second instance quits on the machine-wide lock: neither
     /// is the owner's KiwiDesk back.
@@ -64,8 +95,9 @@ struct ExecTestsTestDeskDown {
     }
 
     /// Stopping by the desk's whole root, never by the bundle's name
-    /// (the owner's KiwiDesk has the same one) or a root it begins,
-    /// spaces included.
+    /// (the owner's KiwiDesk has the same one), the bundle `up` opened
+    /// (the owner's may be that one) or a root it begins, spaces
+    /// included.
     @Test("a KiwiDesk on another home is left running")
     func otherHomeIsLeft() throws {
         let desk = try TestDeskStub()
@@ -73,6 +105,7 @@ struct ExecTestsTestDeskDown {
         let others = [
             try desk.launch("other", home: desk.deskRoot + "-other"),
             try desk.launch("other", home: desk.deskRoot + " x"),
+            try desk.launch("mine", home: desk.deskRoot + "-other"),
         ]
         for pid in others {
             let alive = try desk.runs(pid)

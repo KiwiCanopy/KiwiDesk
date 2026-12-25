@@ -80,6 +80,26 @@ stop() {  # TERM what `$1 $2` lists and wait for it to go
     die "what $1 lists at $2 did not exit (a modal sheet?)"
 }
 
+end_on_root() {  # TERM every KiwiDesk on root $1, then KILL one that
+    local pid        # does not go. By its home alone, never its path:
+                     # the owner's may run from the same bundle.
+    for pid in $(on_root "$1"); do kill -TERM "$pid"; done
+    for _ in $(seq 50); do
+        [ -z "$(on_root "$1")" ] && return 0
+        sleep 0.2
+    done
+    for pid in $(on_root "$1"); do
+        echo "test-desk: $pid did not quit; ending it"
+        kill -KILL "$pid"
+    done
+    for _ in $(seq 25); do
+        [ -z "$(on_root "$1")" ] && return 0
+        sleep 0.2
+    done
+    die "$(on_root "$1" | tr '\n' ' ')still on the test desk;" \
+        "the owner's KiwiDesk was not reopened"
+}
+
 desk_bundle() {  # the bundle running on the desk, else the one `up` opened
     local pid
     pid=$(on_root "$(root_dir)" | head -1)
@@ -211,10 +231,9 @@ cli)
 down)
     ROOT="$(root_dir)"
     [ -n "$ROOT" ] || die "no test desk is up"
-    stop pids_of "$(get mine)"
     # A bundle swapped in mid-run is not `mine`, and would keep the
     # owner's from opening (#4029).
-    stop on_root "$ROOT"
+    end_on_root "$ROOT"
     # Every subject started from the root, even one a `windows` that
     # died halfway never recorded (#4203); nothing else.
     reap_subjects "$ROOT"; left=$?
