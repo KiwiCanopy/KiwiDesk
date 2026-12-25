@@ -179,11 +179,22 @@ public struct KeyBinding: Codable, Equatable, Sendable,
     /// and that must never read as divergence from the base, or an
     /// unchanged edit session persists spurious overrides. A
     /// sequence is one unit and compares whole, its name included
-    /// (#1871).
+    /// (#1871), but how a step is filed is no divergence there
+    /// either (#4294).
     public func sameAction(as other: KeyBinding) -> Bool {
-        if kind == .sequence || other.kind == .sequence {
-            return self == other
+        guard let steps, let others = other.steps else {
+            return combo == other.combo && lua == other.lua
+                && isSequence == other.isSequence
         }
-        return combo == other.combo && lua == other.lua
+        return combo == other.combo && label == other.label
+            && meta == other.meta && steps.count == others.count
+            && zip(steps, others).allSatisfy { $0.sameStep(as: $1) }
+    }
+
+    /// `sameAction` for a sequence's step, whose own words count: a
+    /// label two kinds spell apart is the classifier's.
+    private func sameStep(as other: KeyBinding) -> Bool {
+        sameAction(as: other) && meta == other.meta
+            && (kind != other.kind || label == other.label)
     }
 }
