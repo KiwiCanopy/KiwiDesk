@@ -41,21 +41,22 @@ struct PanelOrderOutTests {
     }
 
     @Test("a later opening that took the panel hears nothing")
-    func takenOver() async {
+    func takenOver() async throws {
         // Taken over ahead of the order-out, then during the hold.
         for asks in [1, 2] {
             let panel = panel()
             let presence = PanelPresence(reduceMotion: true)
             presence.onOrderOut = { panel.log.append("told") }
             var asked = 0
-            await withCheckedContinuation { over in
-                presence.fadeOut(panel, holdUnseen: 0.02) { _ in
-                    asked += 1
-                    guard asked == asks else { return true }
-                    over.resume()
-                    return false
-                }
+            presence.fadeOut(panel, holdUnseen: 0.02) { _ in
+                asked += 1
+                return asked != asks
             }
+            // Bounded, so a fade that never asks reds, not hangs.
+            for _ in 0..<200 where asked < asks && panel.log.isEmpty {
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            #expect(asked == asks)
             #expect(panel.log.isEmpty)
         }
     }

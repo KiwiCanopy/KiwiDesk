@@ -145,7 +145,8 @@ code owes.
   opening, and let no key act on a row until the rows for what was
   typed are there** (`ClipboardSideModelTests` ▸
   `pickWaitsForTheQuery`, `actsRefuseAnOldRow`, `newerQueryWins`): the
-  row on screen before is not the one the user means. Run an act
+  row on screen before is not the one the user means. ⌘1–9 alone act
+  at once, each drawn on the row it names. Run an act
   through `JumpModel.askClipboard`, which compares the opening
   (`ClipboardSideModelTests` ▸ `lateDelete`).
 - **Count an offset into copied text in UTF-8, never in characters**:
