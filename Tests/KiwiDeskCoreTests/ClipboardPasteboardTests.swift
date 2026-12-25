@@ -83,7 +83,7 @@ struct ClipboardPasteboardTests {
     @Test("Text wins over the picture of it")
     func text() throws {
         put([[.string: Data("kiwi".utf8), .png: try image(.png)]])
-        guard case .copy(.text(let text), isRemote: false) = read() else {
+        guard case .copy(.text(let text, _), isRemote: false) = read() else {
             Issue.record("no text")
             return
         }
@@ -172,7 +172,7 @@ struct ClipboardPasteboardTests {
         }
         #expect(owner.asked == 0)
         put([[.string: Data("far".utf8), mark: Data([1])]])
-        guard case .copy(.text("far"), isRemote: true) = read() else {
+        guard case .copy(.text("far", _), isRemote: true) = read() else {
             Issue.record("a remote copy was not taken")
             return
         }

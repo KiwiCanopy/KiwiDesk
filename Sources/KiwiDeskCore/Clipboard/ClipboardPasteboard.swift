@@ -23,7 +23,8 @@ struct ClipboardPasteboard: Sendable {
         /// `isRemote` where it was copied on another device, so no app
         /// on this Mac made it.
         case copy(ClipboardCopy.Content, isRemote: Bool)
-        /// Marked, larger than the limit, or of no kind kept.
+        /// Marked, larger than the limit, or of no kind kept;
+        /// formatting alone, without a text, is none.
         case skipped
         /// The pasteboard moved on, so what was read may mix two
         /// copies.
@@ -77,12 +78,24 @@ struct ClipboardPasteboard: Sendable {
                 ? .unreadable : .copy(.files(files), isRemote: isRemote)
         }
         var unreadable = false
-        if items.contains(where: { $0.types.contains(.string) }) {
-            let texts = items.compactMap { $0.string(forType: .string) }
+        let offers = items.filter { $0.types.contains(.string) }
+        if !offers.isEmpty {
+            let texts = offers.compactMap { $0.string(forType: .string) }
             let text = texts.joined(separator: "\n")
             if !text.isEmpty {
-                return fits(text.utf8.count, limit)
-                    ? .copy(.text(text), isRemote: isRemote) : .skipped
+                let size = text.utf8.count
+                guard fits(size, limit) else { return .skipped }
+                // Joined texts have no one formatting.
+                let formatting =
+                    offers.count == 1
+                    ? Self.formatting(
+                        of: offers[0],
+                        limit: limit.map { $0 - size }
+                    ) : []
+                return .copy(
+                    .text(text, formatting: formatting),
+                    isRemote: isRemote
+                )
             }
             unreadable = texts.isEmpty
         }
@@ -108,6 +121,24 @@ struct ClipboardPasteboard: Sendable {
         return unreadable ? .unreadable : .skipped
     }
 
+    /// The formatting handed over and no larger than `limit` in all.
+    /// What is missing or too large never costs the text.
+    private static func formatting(
+        of item: NSPasteboardItem,
+        limit: Int?
+    ) -> [ClipboardFormatting] {
+        var size = 0
+        return ClipboardCopy.formattingTypes.compactMap { type in
+            let name = NSPasteboard.PasteboardType(type)
+            guard item.types.contains(name),
+                let data = item.data(forType: name), !data.isEmpty,
+                fits(size + data.count, limit)
+            else { return nil }
+            size += data.count
+            return ClipboardFormatting(type: type, data: data)
+        }
+    }
+
     private static func fits(_ bytes: Int, _ limit: Int?) -> Bool {
         limit.map { bytes <= $0 } ?? true
     }
@@ -131,8 +162,15 @@ struct ClipboardPasteboard: Sendable {
         let count = board.clearContents()
         let wrote: Bool
         switch content {
-        case .text(let text):
-            wrote = board.setString(text, forType: .string)
+        case .text(let text, let formatting):
+            // One item, handed over whole: data added later moves no
+            // count, so a reader could take the text without it.
+            let item = NSPasteboardItem()
+            for part in formatting {
+                item.setData(part.data, forType: .init(part.type))
+            }
+            item.setString(text, forType: .string)
+            wrote = board.writeObjects([item])
         case .image(let data, let type, _):
             wrote = board.setData(data, forType: .init(type))
         case .files(let urls):

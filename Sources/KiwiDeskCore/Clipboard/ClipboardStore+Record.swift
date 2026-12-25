@@ -13,8 +13,22 @@ extension ClipboardStore {
 
     /// Keeps `copy`, evicting what the size limit asks. Call it only
     /// with the user's settings in force: what it evicts is gone.
+    /// Formatting never costs the text: where the limit refuses a
+    /// copy, it is tried again with less.
     func record(_ copy: ClipboardCopy, settings: ClipboardSettings) -> Outcome
     {
+        var outcome = Outcome.closed
+        for version in versions(of: copy) {
+            outcome = keep(version, settings: settings)
+            guard case .refused = outcome else { break }
+        }
+        return outcome
+    }
+
+    private func keep(
+        _ copy: ClipboardCopy,
+        settings: ClipboardSettings
+    ) -> Outcome {
         guard let (seal, index) = opened else { return .closed }
         var next = index
         let twin = index.identical(kind: copy.kind, digest: copy.digest)
@@ -39,8 +53,10 @@ extension ClipboardStore {
                 try commit(next)
                 return .recorded
             }
-            // A twin that lost a file gives way to this copy.
-            var item = Self.item(for: copy)
+            // A twin that lost a file, or is formatted another way,
+            // gives way to this copy and hands it its place in the
+            // list, so a selection or a pick on its way still finds it.
+            var item = Self.item(for: copy, id: twin?.id ?? UUID())
             if let twin {
                 item.isFavorite = twin.isFavorite
                 next.remove([twin.id])
@@ -63,23 +79,13 @@ extension ClipboardStore {
         }
     }
 
-    /// Whether `twin` still holds what `copy` brings: every part of
-    /// it, and an original that opens.
-    private func isWhole(
-        _ twin: ClipboardItem,
-        beside copy: ClipboardCopy
-    ) -> Bool {
-        copy.parts.allSatisfy { twin.blob($0.role) != nil }
-            && (copy.parts.isEmpty || (try? data(of: twin.id)) != nil)
-    }
-
     /// The newest item, where `copy` only extends or trims it.
     private func replaced(
         by copy: ClipboardCopy,
         in index: ClipboardIndex,
         settings: ClipboardSettings
     ) -> ClipboardItem? {
-        guard case .text(let new) = copy.content,
+        guard case .text(let new, _) = copy.content,
             let newest = index.mergeable(
                 at: copy.date,
                 within: settings.mergeWithin
@@ -90,9 +96,12 @@ extension ClipboardStore {
         return newest
     }
 
-    private static func item(for copy: ClipboardCopy) -> ClipboardItem {
+    private static func item(
+        for copy: ClipboardCopy,
+        id: UUID
+    ) -> ClipboardItem {
         ClipboardItem(
-            id: UUID(),
+            id: id,
             kind: copy.kind,
             date: copy.date,
             sourceApp: copy.sourceApp,

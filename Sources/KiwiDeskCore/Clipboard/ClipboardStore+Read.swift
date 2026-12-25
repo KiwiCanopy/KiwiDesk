@@ -21,9 +21,11 @@ extension ClipboardStore {
         _ role: ClipboardBlob.Role = .original
     ) throws -> Data? {
         guard let (seal, index) = opened else { throw NotOpen() }
-        guard let blob = index[id]?.blob(role),
-            let file = try? vault.readBlob(blob.name)
-        else { return nil }
+        return index[id]?.blob(role).flatMap { data(in: $0, seal: seal) }
+    }
+
+    private func data(in blob: ClipboardBlob, seal: ClipboardSeal) -> Data? {
+        guard let file = try? vault.readBlob(blob.name) else { return nil }
         return try? seal.open(
             file,
             name: blob.name,
@@ -38,13 +40,24 @@ extension ClipboardStore {
         return try data(of: id).map { String(decoding: $0, as: UTF8.self) }
     }
 
+    /// A text item's formatting, less what does not open.
+    func formatting(of id: UUID) throws -> [ClipboardFormatting] {
+        guard let opened else { throw NotOpen() }
+        return (opened.index[id]?.formattingBlobs ?? []).compactMap { blob in
+            data(in: blob, seal: opened.seal)
+                .map { ClipboardFormatting(type: blob.type, data: $0) }
+        }
+    }
+
     /// What a pick puts back on the pasteboard, nil where the item
     /// or its bytes are gone.
     func content(of id: UUID) throws -> ClipboardCopy.Content? {
         guard let opened else { throw NotOpen() }
         guard let item = opened.index[id] else { return nil }
         switch item.kind {
-        case .text: return try text(of: id).map { .text($0) }
+        case .text:
+            let formatting = try formatting(of: id)
+            return try text(of: id).map { .text($0, formatting: formatting) }
         case .files: return .files(item.files)
         case .image:
             guard let blob = item.blob(.original), let data = try data(of: id)
