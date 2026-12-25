@@ -82,6 +82,9 @@ struct ClipboardFormattingPasteboardTests {
         #expect(text == "kiwi")
         #expect(formatting.isEmpty)
         #expect(owner.asked == types)
+        // Handed over empty.
+        put([[ClipboardFormatting(type: html.type, data: Data()), rtf]])
+        #expect(try #require(read()).1 == [rtf])
     }
 
     @Test("A mark that arrives with the formatting skips the copy")
@@ -219,6 +222,9 @@ struct ClipboardFormattingStoreTests {
         #expect(item.id == before.id)
         #expect(item.isFavorite == isFavorite)
         #expect(item.date == clipboardNoon.addingTimeInterval(99))
+        // As many files, but other bytes.
+        _ = await store.record(copy([rtf], at: 150), settings: settings)
+        #expect(try await only(store).formatting == [rtf])
     }
 
     @Test("The same words without formatting, or with the same, keep it")
