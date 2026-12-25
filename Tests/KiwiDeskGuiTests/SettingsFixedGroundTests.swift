@@ -31,7 +31,7 @@ import Testing
 /// when its GROUND is fixed-dark, and a file that merely draws a
 /// fixed-dark plate as one element on a mode-varying ground is
 /// outside it — the tour's two plate panels and
-/// `BarsPanelPreview` are the shipped cases. Widening the stems
+/// `SpacesPanelPreview` are the shipped cases. Widening the stems
 /// to reach them would ban an ambient ink across whole files
 /// whose ground does move with the appearance, which the
 /// argument above does not support. The ink those three put on

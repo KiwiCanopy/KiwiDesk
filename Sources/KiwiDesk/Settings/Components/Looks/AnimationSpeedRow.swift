@@ -22,13 +22,13 @@ struct AnimationSpeedRow: View {
                     .disabled(!model.guiManaged)
                 }
             }
-            // Five speeds outgrow the label column's row in several
-            // catalogs, so the strip sits under its label (#3254).
-            SettingsRowShape(alwaysStacks: true) {
-                SettingsRowLabel(label: Self.label, help: Self.help)
-            } control: {
-                Self.strip(spoken: spoken, selection: selection)
-            }
+            ChoiceStripRow(
+                label: Self.label,
+                spokenValue: spoken,
+                selection: selection,
+                options: Self.options,
+                help: Self.help
+            )
             .disabled(systemReduced || !model.guiManaged)
             .searchAnchored(SettingsCatalog.colors.animationSpeed)
             if shown == nil {
@@ -48,23 +48,8 @@ struct AnimationSpeedRow: View {
         }
     }
 
-    /// The strip at its natural width, each segment its own label's
-    /// (#2246's line): an equal share of a narrow column cut the
-    /// longest speed (#4152 ▸ 2b, ui-designer).
-    static func strip(
-        spoken: String?,
-        selection: Binding<AnimationPacePreset?>
-    ) -> some View {
-        SegmentedPicker(
-            spokenLabel: label,
-            spokenValue: spoken,
-            reservesWeight: true,
-            selection: selection,
-            options: AnimationPacePreset.allCases.map {
-                (title(of: $0), Optional($0))
-            }
-        )
-        .fixedSize()
+    static var options: [(title: String, value: AnimationPacePreset?)] {
+        AnimationPacePreset.allCases.map { (title(of: $0), Optional($0)) }
     }
 
     /// The segment the lengths read as; macOS Reduce Motion shows

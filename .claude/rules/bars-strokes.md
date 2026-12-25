@@ -102,7 +102,7 @@ mark the current Space or focused window reads it.
   `HighlightWidthTests` builds both bars' item views and the
   drop ring and holds their strokes to the width.
 - **A preview of the bar draws the draft's width**, scaled from
-  those two readings: the Settings Bars preview carries them on
+  those two readings: the Settings bar picture (`HomeCardBarsTile`) carries them on
   its `BarSpec` (`HighlightWidthPreviewTests` holds the spec).
   That the strip then strokes with the spec's widths rather
   than a literal is review's — no clause renders it. A new
@@ -152,7 +152,7 @@ Boxed.
   hold the stroke, its place in the order, and its absence while
   off, and a new rimmed surface owes one of them a clause.
 - **A preview of the shelf draws the draft's border**: the
-  Settings Bars preview through `PreviewPlateEdge` on every
+  Settings bar picture through `PreviewPlateEdge` on every
   plate and box, from its `BarSpec` (`ShelfBorderPreviewTests` ▸
   `edgeStrokesTheBorder` and `ShelfBorderPreviewTests` ▸
   `stripsTakeTheEdge`), and the palette scene only while the

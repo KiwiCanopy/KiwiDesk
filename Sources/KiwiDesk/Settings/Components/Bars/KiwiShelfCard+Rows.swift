@@ -180,8 +180,8 @@ extension KiwiShelfCard {
     }
 
     private var backgroundStyleRow: some View {
-        SegmentedPicker(
-            L(
+        ChoiceStripRow(
+            label: L(
                 "kiwishelf.background_style.label",
                 "Background style"
             ),
@@ -203,9 +203,9 @@ extension KiwiShelfCard {
         )
     }
 
-    private var backgroundFitRow: some View {
-        SegmentedPicker(
-            L(
+    @ViewBuilder private var backgroundFitRow: some View {
+        ChoiceStripRow(
+            label: L(
                 "kiwishelf.background_fit.label",
                 "Background size"
             ),
@@ -232,6 +232,9 @@ extension KiwiShelfCard {
             SettingsCatalog.bars.kiwishelfStyle.children
                 .kiwishelfStyleBackgroundFit
         )
+        if gates.boxedShelf {
+            NeedsCaption(text: BarsGateHelp.needs(for: .boxedShelf))
+        }
     }
 
     private var fontSizeGroup: some View {

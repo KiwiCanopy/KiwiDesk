@@ -14,7 +14,7 @@ extension AppDelegate {
         }
         onboardingModel.spaceLabels = { [weak self] in
             guard let self else { return [] }
-            return BarsPanelPreview.spaceLabels(
+            return SpaceLabelList.glyphs(
                 of: core.loadGuiConfig()
             )
         }

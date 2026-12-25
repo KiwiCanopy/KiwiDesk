@@ -92,10 +92,10 @@ extension LookPickerController {
     }
 
     /// `space`'s place among the Space Bar labels `config` draws,
-    /// the list `BarsPanelPreview.spaceLabels` builds; -1 for a
+    /// the list `SpaceLabelList.glyphs` builds; -1 for a
     /// Space it draws no label for, such as a temporary one.
     static func labelIndex(of space: SpaceID?, in config: GuiConfig) -> Int {
-        let labelled = BarsPanelPreview.labelledSpaces(of: config)
+        let labelled = SpaceLabelList.spaces(of: config)
         return space.flatMap { id in
             labelled.firstIndex { $0.id == id }
         } ?? -1

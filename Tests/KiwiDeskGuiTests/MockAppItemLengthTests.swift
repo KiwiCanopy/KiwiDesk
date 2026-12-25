@@ -8,7 +8,7 @@ import Testing
 /// A mock App Bar item measures what the strip draws (#2781): above
 /// scale 1 it draws its icon alone, so its length — which
 /// `ShelfStripPreview.need` sums — is that glyph and its padding,
-/// and a 1.8× panel frame draws as many as its strip holds whole.
+/// and a strip draws as many as it holds whole.
 @Suite("Mock App Bar item length")
 @MainActor
 struct MockAppItemLengthTests {
@@ -81,55 +81,13 @@ struct MockAppItemLengthTests {
         #expect(first.length == 20)
     }
 
-    /// The shortest panel frame's strip: its schematic screen fitted
-    /// to the frame's height less its pads, less the screen's inset
-    /// (`BarsPanelPreview.framed`, `HomeCardBarsTile.body`).
-    private static let panelStrip: CGFloat =
-        (BarsPanelPreview.shortFrame - 2 * BarsPanelPreview.framePad)
-        * HomeCardBarsTile.screenAspect
-        - 2 * HomeCardBarsTile.screenInset
+    /// A strip short enough that a thick bar overflows it.
+    private static let shortStrip: CGFloat = 190
 
-    /// The panel's Spaces and mock items fit its strip whole,
-    /// Plain and Boxed, so neither bar fades (owner, #2781).
-    @Test("A panel frame's bars fit its strip", arguments: [false, true])
-    func panelBarsFit(boxed: Bool) throws {
-        let scale: CGFloat = 1.8
-        var settings = TilingSettings()
-        if boxed { settings.kiwishelf.backgroundStyle = .boxed }
-        let tile = HomeCardBarsTile(
-            settings: settings,
-            pocketStands: false,
-            spaceCount: BarsPanelPreview.spaces,
-            scale: scale,
-            mockApps: BarsPanelPreview.mockApps
-        )
-        let space = tile.spaceSpec(tile.settings.spaceBarLook, vertical: false)
-        let app = tile.appSpec(
-            tile.settings.appBarLook(for: tile.settings.appBarHosts[0]),
-            vertical: false
-        )
-        #expect(app.items.count == BarsPanelPreview.mockApps)
-        let strip = ShelfStripPreview(
-            shelf: tile.settings.kiwishelf,
-            space: space,
-            app: app,
-            edge: .top,
-            vertical: false,
-            scale: scale,
-            pocket: false,
-            pocketSection: true
-        )
-        let placed = strip.arrangement(length: Self.panelStrip)
-        let appSlot = try #require(placed.app)
-        let spaceSlot = try #require(placed.space)
-        #expect(appSlot.length >= strip.need(app) - 0.5)
-        #expect(spaceSlot.length >= strip.need(space) - 0.5)
-    }
-
-    /// On a thick bar even two mock items overflow the panel's
-    /// strip, so the strip drops them from the end until the rest
+    /// On a thick bar the mock items overflow a short strip, so
+    /// the strip drops them from the end until the rest
     /// fit whole, never cutting the Space Bar's (#2781).
-    @Test("A thick panel strip drops mock items it cannot fit")
+    @Test("A thick strip drops mock items it cannot fit")
     func thickStripDropsMocks() throws {
         let scale: CGFloat = 1.8
         var settings = TilingSettings()
@@ -138,9 +96,8 @@ struct MockAppItemLengthTests {
         let tile = HomeCardBarsTile(
             settings: settings,
             pocketStands: false,
-            spaceCount: BarsPanelPreview.spaces,
-            scale: scale,
-            mockApps: BarsPanelPreview.mockApps
+            spaceCount: 3,
+            scale: scale
         )
         let space = tile.spaceSpec(tile.settings.spaceBarLook, vertical: false)
         let app = tile.appSpec(
@@ -158,16 +115,16 @@ struct MockAppItemLengthTests {
             pocketSection: true
         )
         let whole = try #require(
-            strip.arrangement(length: Self.panelStrip).app
+            strip.arrangement(length: Self.shortStrip).app
         )
         #expect(strip.overflows(app, whole), "fixture must overflow")
-        let fitted = strip.fitted(length: Self.panelStrip)
+        let fitted = strip.fitted(length: Self.shortStrip)
         let kept = try #require(fitted.app)
         #expect(kept.items.count >= 1)
         #expect(kept.items.count < app.items.count)
         #expect(fitted.space?.items.count == space.items.count)
         let slot = try #require(
-            fitted.arrangement(length: Self.panelStrip).app
+            fitted.arrangement(length: Self.shortStrip).app
         )
         #expect(!fitted.overflows(kept, slot))
     }

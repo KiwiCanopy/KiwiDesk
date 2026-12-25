@@ -213,6 +213,29 @@ enum BarsGateHelp {
         )
     }
 
+    /// What a row greyed for `reason` waits on, in a caption beside
+    /// it (#4152 ▸ lane 6); nil where the row already says it.
+    static func needs(for reason: BarsGates.InertReason) -> String? {
+        switch reason {
+        case .boxedShelf:
+            return L(
+                "kiwishelf.background_fit.needs_plain",
+                "Needs %1$@: %2$@",
+                L("kiwishelf.background_style.label", "Background style"),
+                L("app_bar.background_style.plain", "Plain")
+            )
+        case .barsSplit:
+            return L(
+                "kiwishelf.bars_split.needs",
+                "Needs both bars on one edge"
+            )
+        // The font row above warns; the reveal and the handle carry
+        // their sentence as a note.
+        case .fontMissing, .noBarHides, .noHandle:
+            return nil
+        }
+    }
+
     static func sentence(for reason: BarsGates.InertReason) -> String {
         switch reason {
         case .boxedShelf:

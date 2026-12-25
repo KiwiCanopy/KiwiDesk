@@ -21,7 +21,7 @@ struct SimpleSpacePicture: View {
                     && !settings.maximizesWindows(in: mode),
                 spaceCount: model.config.spaces.count,
                 scale: Self.barScale(forWidth: geo.size.width),
-                spaceLabels: BarsPanelPreview.spaceLabels(of: model.config),
+                spaceLabels: SpaceLabelList.glyphs(of: model.config),
                 activeSpace: model.config.spaces.firstIndex(of: space) ?? 0,
                 showsAppBar: shown.app?.showsUnprompted == true,
                 wellContent: AnyView(schematic(settings, mode: mode)),

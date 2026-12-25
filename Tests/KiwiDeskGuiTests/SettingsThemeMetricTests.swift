@@ -31,7 +31,7 @@ struct SettingsThemeMetricTests {
     private let wired: [String: String] = [
         "cardRadius": "WhatsNewTrailBanner.swift",
         "sectionRadius": "SettingsSection.swift",
-        "panelPlateRadius": "BarsPanelPreview.swift",
+        "panelPlateRadius": "ColorsScene.swift",
         "disclosureRadius": "SettingsDisclosure.swift",
         "chipRadius": "Chips.swift",
         "screenCardStroke": "ScreenCardFrame.swift",

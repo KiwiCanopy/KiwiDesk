@@ -11142,6 +11142,17 @@ OVERRIDE column (`overrideStateColumn`) is the one trailing
 checkbox: it answers whether this Space deviates, not the
 setting's own on/off.
 
+:::unreleased
+*Amended on Bars & Pocket* (#4152 ▸ lane 6, `ui-designer`): a strip
+there is as wide as its words, each segment its own word's width,
+because an equal share of the 508 pt column cut the longest one.
+Three or more choices sit under their label. Two stay on the label
+column, except a pair some language cannot fit there (Order), which
+stacks in every language, so the layout never changes with the
+language. Refused: stacking Position alone, which mixes row shapes
+in one block.
+:::
+
 Two alternatives were weighed. Moving everything trailing, as
 System Settings does, changed every row type, gave segmented
 controls and sliders a width rule of their own, and turned every
@@ -11330,6 +11341,15 @@ listed, because a hand-kept register of who owes a sentence is
 one more thing to forget: `GateReasonPlacement` answers it, and
 it reproduces every site that already drew one, which is what
 makes it checkable.
+
+:::unreleased
+*Amended on Bars & Pocket* (#4152 ▸ lane 6, `ui-designer`): an idle
+row there names its wait in a caption although the cause sits close
+by, since a hover string reaches only a pointer user who already
+suspects there is an answer: Border width, Background size, Order
+with Space Bar minimum, and the front app's title length. Show
+current lineup waits on another page, so its caption links there.
+:::
 
 Channel 3 has two shapes (#1310, owner ruling 2026-09-14 on the
 device), and which one a row takes follows from what is dimmed,
@@ -21191,7 +21211,7 @@ most languages.
 - **Each level steps 24 pt behind a thin line**, a branch's fold in
   that step, so the keys of one level start at one edge whether they
   branch or not. No plate: a Lua editor inside it would be a well in
-  a well. "Add Sequence" stands at the card's edge, "Add Key" in the
+  a well. "Add Sequence" stands at the card's edge, "Add Action" in the
   column of the keys it adds to.
 - **One row is open on Personal**, a sequence or a Lua binding.
   Inside a sequence one Lua key may be open as well, and closing it
@@ -24051,7 +24071,7 @@ the window side now being the outer gap alone where it was the
 outer gap plus the inner — and the strip spans the whole edge
 rather than stopping at the side gaps. A user who wants the old
 look sets the shelf's outer margin to the outer gap, which
-restores both. The Bars preview does not model the margins: at a
+restores both. A Settings bar picture does not model the margins: at a
 thumbnail's scale a few points draw as nothing, and a caption that
 names a fact the frame does not draw is the schematic rule's own
 defect (`LayoutSchematicCaptionTests`).

@@ -232,8 +232,8 @@ extension KiwiShelfCard {
         on key: String,
         bar: ShelfBlock
     ) -> some View {
-        SegmentedPicker(
-            label,
+        ChoiceStripRow(
+            label: label,
             spokenLabel: bar.spoken(label),
             selection: model.screenShowBinding(row, on: key),
             options: SettingsModel.screenShowOptions(row)
@@ -264,8 +264,8 @@ extension KiwiShelfCard {
         bar: ShelfBlock
     ) -> some View {
         let label = L("kiwishelf.edge.label", "Position")
-        return SegmentedPicker(
-            label,
+        return ChoiceStripRow(
+            label: label,
             spokenLabel: bar.spoken(label),
             selection: model.screenEdge(edged, on: key),
             options: edgeOptions

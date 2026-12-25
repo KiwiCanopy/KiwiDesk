@@ -12,14 +12,12 @@ extension KiwiShelfCard {
             guiManaged: model.guiManaged
         )
         let reason = gates.inertReason(for: .kiwishelf(.revealStyle))
-        // Four styles outgrow the label column's row in German, so
-        // the strip sits under its label, as the speed strip does
-        // (#4152 ▸ 2b, #3254).
-        SettingsRowShape(alwaysStacks: true) {
-            SettingsRowLabel(label: Self.revealLabel, help: Self.revealHelp)
-        } control: {
-            Self.revealStrip(selection: shelf.revealStyle)
-        }
+        ChoiceStripRow(
+            label: Self.revealLabel,
+            selection: shelf.revealStyle,
+            options: AppBarOptions.revealStyle.map { ($0.1, $0.0) },
+            help: Self.revealHelp
+        )
         .modifier(GreyOut(active: reason != nil || animationsOff))
         .searchAnchored(SettingsCatalog.bars.kiwishelfRevealStyle)
         if reason == nil, gates.growPlaysAsUnfold {
@@ -139,19 +137,6 @@ extension KiwiShelfCard {
             let _ = assertionFailure("not a Durations row: \(key.id)")
             EmptyView()
         }
-    }
-
-    /// The strip at its natural width, each style its own label's.
-    static func revealStrip(
-        selection: Binding<KiwiShelf.RevealStyle>
-    ) -> some View {
-        SegmentedPicker(
-            spokenLabel: revealLabel,
-            reservesWeight: true,
-            selection: selection,
-            options: AppBarOptions.revealStyle.map { ($0.1, $0.0) }
-        )
-        .fixedSize()
     }
 
     static var revealLabel: String {

@@ -170,7 +170,7 @@ final class LookPickerController: NSObject {
             cards: entries,
             worn: worn,
             settings: settings,
-            spaceLabels: BarsPanelPreview.spaceLabels(of: config),
+            spaceLabels: SpaceLabelList.glyphs(of: config),
             activeSpace: Self.labelIndex(
                 of: core.activeSpace?.id,
                 in: config
