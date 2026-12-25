@@ -22,15 +22,21 @@ extension SpaceBarOverlay {
         syncItemViewCount(items.count)
         let horizontal = style.edge.isHorizontal
         let depth = horizontal ? strip.height : strip.width
-        let axis = horizontal ? strip.width : strip.height
+        let whole = horizontal ? strip.width : strip.height
         let gap = style.itemGap
+        let lineup = state.lineup
+        let room = LineupRoom(lineup, depth: depth, gap: gap)
+        runLead = room.lead
         let leadsWithLayer = Self.leadsWithLayer(items)
         let lengths = Self.itemLengths(
             items,
             depth: depth,
             look: style,
-            frontFollows: frontApp != nil
+            frontFollows: frontApp != nil,
+            lineup: lineup
         )
+        // The run's own axis: the lineup cell keeps the rest (#4230).
+        let axis = max(whole - room.total, 0)
         let front = frontExtent(
             frontApp,
             depth: depth,
@@ -66,8 +72,10 @@ extension SpaceBarOverlay {
         // entries (#1517).
         let overflows = scrolledTotal > spacesAxis - pads
         let inset =
-            overflows
-            ? Self.overflowLead(gap: gap, alignment: style.alignment) : 0
+            room.lead
+            + (overflows
+                ? Self.overflowLead(gap: gap, alignment: style.alignment)
+                : 0)
         let viewport = max(overflows ? spacesAxis - pads : spacesAxis, 0)
         scrollOffset = Self.scrollOffset(
             current: scrollOffset,
@@ -131,8 +139,8 @@ extension SpaceBarOverlay {
             )
             : BarPlate.frame(
                 strip: strip,
-                runStart: runStart,
-                runTotal: total,
+                runStart: runStart - room.lead,
+                runTotal: total + room.total,
                 gap: gap,
                 horizontal: horizontal,
                 fit: style.backgroundFit
@@ -140,15 +148,16 @@ extension SpaceBarOverlay {
         self.plateFrame = plateFrame
         contentFrame = BarPlate.content(
             strip: strip,
-            runStart: pinFront ? 0 : runStart,
-            runTotal: pinFront ? axis : total,
+            runStart: pinFront ? 0 : runStart - room.lead,
+            runTotal: pinFront ? whole : total + room.total,
             insets: pinFront
                 ? .zero
                 : Self.contentInsets(
                     items: items,
                     depth: depth,
                     look: style,
-                    frontFollows: frontApp != nil
+                    frontFollows: frontApp != nil,
+                    lineup: lineup
                 ),
             horizontal: horizontal
         )
@@ -220,14 +229,28 @@ extension SpaceBarOverlay {
             let place = Self.runPlace(
                 index: index,
                 count: items.count,
-                frontFollows: frontApp != nil
+                frontFollows: frontApp != nil,
+                lineup: lineup
             )
             view.isFirstInRun = place.first
             view.isLastInRun = place.last
         }
+        // Beside the run where it fits, else at its viewport's ends.
+        let runEnd = runStart + total
+        placeLineup(
+            lineup,
+            beside: overflows || pinFront
+                ? inset...(inset + viewport)
+                : runStart...max(runEnd, runStart),
+            depth: depth,
+            horizontal: horizontal,
+            style: style,
+            glides: glides
+        )
         let placement = FrontPlacement(
-            after: pinFront ? spacesAxis + gap : metrics.frontStart,
-            pinnedBound: pinFront ? axis : nil,
+            after: pinFront
+                ? room.lead + spacesAxis + gap : metrics.frontStart,
+            pinnedBound: pinFront ? room.lead + axis : nil,
             viewport: viewport
         )
         frontPlacement = placement

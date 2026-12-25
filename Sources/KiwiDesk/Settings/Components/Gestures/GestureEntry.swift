@@ -15,10 +15,6 @@ struct GestureEntry<Picture: View, Control: View>: View {
     /// The gesture is off (a cleared chord): picture and sentence
     /// grey.
     let off: Bool
-    /// The `?` after the sentence, which names the entry's control
-    /// (#94), and what it is about for VoiceOver.
-    let help: String?
-    let helpSubject: String?
     @ViewBuilder let picture: (CGFloat) -> Picture
     @ViewBuilder let control: () -> Control
     @Environment(\.kiwiDeskReduceMotion) private var reduceMotion
@@ -29,13 +25,9 @@ struct GestureEntry<Picture: View, Control: View>: View {
         _ text: String,
         pace: GesturePace = .quick,
         off: Bool = false,
-        help: String? = nil,
-        helpSubject: String? = nil,
         @ViewBuilder picture: @escaping (CGFloat) -> Picture,
         @ViewBuilder control: @escaping () -> Control
     ) {
-        self.help = help
-        self.helpSubject = helpSubject
         self.text = text
         self.pace = pace
         self.off = off
@@ -68,17 +60,10 @@ struct GestureEntry<Picture: View, Control: View>: View {
         GreyOut(active: off)
     }
 
-    /// The sentence, and its `?` outside the grey: help stays
-    /// readable whatever the gesture says.
     private var sentence: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Text(text)
-                .fixedSize(horizontal: false, vertical: true)
-                .modifier(dim)
-            if let help {
-                HelpButton(explanation: help, subject: helpSubject)
-            }
-        }
+        Text(text)
+            .fixedSize(horizontal: false, vertical: true)
+            .modifier(dim)
     }
 
     /// Restarts the gesture from its first frame, then loops it:
@@ -138,7 +123,7 @@ enum GesturePace {
 }
 
 /// The ground every gesture picture sits on, the Home cards'
-/// plate in the paint `GesturesPart` resolves (#2859), sized
+/// plate in the paint `MouseTrackpadSection` resolves (#2859), sized
 /// once.
 struct GesturePlate<Content: View>: View {
     nonisolated static var size: CGSize {

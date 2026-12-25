@@ -17,7 +17,7 @@ in the translation's order (`SentenceFrame`,
 `SentenceFrameTests` ▸ `verbFinalOrderSurvives`) — a row
 assembled from `"opens in"` and `"and"` keys placed by an
 `HStack` cannot be reordered by any catalog, and this app ships
-four verb-final locales. The keyboard preview's layout sentence
+four verb-final locales. KiwiHub's row title (`JumpTitle`)
 is the worked case; the argument is in
 `docs/design-decisions.md` ▸ App rules.
 

@@ -13,6 +13,8 @@ extension SpaceBarOverlay {
         let horizontal: Bool
         let step: CGFloat
         let maxOffset: CGFloat
+        /// Where the run's part starts, past a lineup cell (#4230).
+        let leadingAxis: CGFloat
         /// Trailing edge bound along axis (#409).
         let trailingAxis: CGFloat
     }
@@ -101,6 +103,7 @@ extension SpaceBarOverlay {
             horizontal: horizontal,
             step: Self.scrollStep(lengths: lengths, gap: gap),
             maxOffset: max(total - viewport, 0),
+            leadingAxis: runLead,
             trailingAxis: axisEnd
         )
     }
@@ -144,6 +147,7 @@ extension SpaceBarOverlay {
             at: local,
             strip: geom.strip,
             fades: geom.fades,
+            leadingAxis: geom.leadingAxis,
             trailingAxis: geom.trailingAxis,
             horizontal: geom.horizontal
         )

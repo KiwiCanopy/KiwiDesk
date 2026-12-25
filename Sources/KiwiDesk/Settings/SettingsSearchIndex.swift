@@ -31,6 +31,7 @@ enum SettingsSearchIndex {
     private struct CacheKey: Hashable {
         let locale: String
         let reach: DesktopCapability
+        let desktopMovesDrawn: Bool
     }
 
     /// The index, per locale and reach.
@@ -50,14 +51,18 @@ enum SettingsSearchIndex {
         }
     #endif
 
-    static func rows(_ reach: DesktopCapability) -> [SettingsSearchIndexRow] {
+    static func rows(
+        _ reach: DesktopCapability,
+        desktopMovesDrawn: Bool = false
+    ) -> [SettingsSearchIndexRow] {
         let key = CacheKey(
             locale: LocalizationManager.shared.effectiveLocale
                 ?? "system",
-            reach: reach
+            reach: reach,
+            desktopMovesDrawn: desktopMovesDrawn
         )
         if let built = cache[key] { return built }
-        let built = build(reach)
+        let built = build(reach, desktopMovesDrawn: desktopMovesDrawn)
         cache[key] = built
         return built
     }
@@ -106,7 +111,8 @@ enum SettingsSearchIndex {
     /// row of the area, never the indexed subset, or the refusal
     /// resurfaces the control as an extra for a row nothing draws.
     private static func build(
-        _ reach: DesktopCapability
+        _ reach: DesktopCapability,
+        desktopMovesDrawn: Bool
     ) -> [SettingsSearchIndexRow] {
         let all = SettingKey.allCases.filter {
             indexes($0, reach: reach)
@@ -130,6 +136,7 @@ enum SettingsSearchIndex {
                     in: destination,
                     entries,
                     reach: reach,
+                    desktopMovesDrawn: desktopMovesDrawn,
                     claimed: Set(
                         entries.filter {
                             $0.control.key.map(labelled.contains)
@@ -146,19 +153,15 @@ enum SettingsSearchIndex {
         return k
     }
 
-    /// Catalog declarations whose SURFACE is bridge-gated
-    /// (#1125): the census path refuses these at `indexes`, and a
-    /// catalog control carries no gate of its own, so the refusal
-    /// is spelled here. Data rather than a condition — a third
-    /// one joins it with its reason, and its entry is what says
-    /// the row would land on a page drawing nothing.
+    /// Catalog declarations whose surface draws only while a Desktop
+    /// move has a key (#1125, #4233): a catalog control carries no
+    /// gate of its own, so the refusal is spelled here.
     ///
-    /// The moves drawer's title is the ONLY search-reachable name
-    /// its families have (the rows are `.dynamic`, #2655), so an
-    /// unfiltered entry is not a stray hit: it is the door to a
-    /// capability, offered on a Mac that has none. A control a
-    /// census row NAMES needs no entry here: `build()` claims it
-    /// for that row whether or not the row is indexed.
+    /// The moves drawer's title is the only search-reachable name its
+    /// families have (the rows are `.dynamic`, #2655), so an entry
+    /// offered with no move bound would land on nothing. A control a
+    /// census row NAMES needs no entry here: `build()` claims it for
+    /// that row whether or not the row is indexed.
     static var moveGatedControls: Set<String> {
         [SettingsCatalog.shortcuts.desktopMoves.control.id]
     }
@@ -170,10 +173,14 @@ enum SettingsSearchIndex {
         [SettingsCatalog.shortcuts.desktopsSection.id]
     }
 
-    /// Whether this Mac draws the catalog control `id`.
-    private static func offers(_ id: String, reach: DesktopCapability) -> Bool
-    {
-        if moveGatedControls.contains(id) { return reach.move }
+    /// Whether the catalog control `id` is drawn. The moves drawer
+    /// stands while a move has a key, whatever this Mac can do (#4233).
+    private static func offers(
+        _ id: String,
+        reach: DesktopCapability,
+        desktopMovesDrawn: Bool
+    ) -> Bool {
+        if moveGatedControls.contains(id) { return desktopMovesDrawn }
         if switchGatedControls.contains(id) { return reach.switch }
         return true
     }
@@ -185,37 +192,54 @@ enum SettingsSearchIndex {
         in destination: SettingsDestination,
         _ entries: [SettingsIndexEntry],
         reach: DesktopCapability,
+        desktopMovesDrawn: Bool,
         claimed: Set<String>
     ) -> [SettingsSearchIndexRow] {
-        entries.filter { !claimed.contains($0.control.id) }
-            .filter { offers($0.control.id, reach: reach) }
-            .map { entry in
-                var path = [destination.title]
-                if let surface =
-                    entry.control.surface.displayName,
-                    surface != entry.control.text
-                {
-                    path.append(surface)
-                }
-                if let parent = entry.parent {
-                    path.append(parent.text)
-                }
-                return SettingsSearchIndexRow(
-                    key: nil,
-                    label: entry.control.text,
-                    synonyms: SettingsSearchSynonyms.catalogTerms(
-                        for: entry.control.id
-                    ),
-                    destination: destination,
-                    anchor: SettingsAnchor(
-                        destination: destination,
-                        surface: entry.control.surface,
-                        anchor: entry.control.id
-                    ),
-                    path: path,
-                    tier: .atRest
-                )
+        // An options row named for its one setting is that setting
+        // (#4152 ▸ lane 5a): the child's hit opens it, so its own would
+        // read as the same result twice.
+        let echoed = Set(
+            entries.filter { $0.parent?.text == $0.control.text }
+                .compactMap { $0.parent?.id }
+        )
+        return entries.filter {
+            !claimed.contains($0.control.id)
+                && !echoed.contains($0.control.id)
+        }
+        .filter {
+            offers(
+                $0.control.id,
+                reach: reach,
+                desktopMovesDrawn: desktopMovesDrawn
+            )
+        }
+        .map { entry in
+            var path = [destination.title]
+            if let surface =
+                entry.control.surface.displayName,
+                surface != entry.control.text
+            {
+                path.append(surface)
             }
+            if let parent = entry.parent {
+                path.append(parent.text)
+            }
+            return SettingsSearchIndexRow(
+                key: nil,
+                label: entry.control.text,
+                synonyms: SettingsSearchSynonyms.catalogTerms(
+                    for: entry.control.id
+                ),
+                destination: destination,
+                anchor: SettingsAnchor(
+                    destination: destination,
+                    surface: entry.control.surface,
+                    anchor: entry.control.id
+                ),
+                path: path,
+                tier: .atRest
+            )
+        }
     }
 
     private static func row(

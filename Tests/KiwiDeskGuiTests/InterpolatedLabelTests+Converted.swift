@@ -94,8 +94,6 @@ extension InterpolatedLabelTests {
         // records (re-review, 2026-08-16).
         "scroll_grid.auto_size.gates": 1,
         "track.auto_tracks.gates": 1,
-        "keyboard.layout.value": 1,
-        "panel.caption.with_hover_hint": 1,
         "layout.schematic.grid.ax": 2,
         "track.new_window_position.help": 4,
         // Monocle's hide-style popover (#881): both option names
@@ -258,7 +256,7 @@ extension InterpolatedLabelTests {
         "shortcuts.tiling_off.bars_link": 2, "space_override.inherits_page": 1,
         "kiwishelf.show.space_bar.beside_always": 1,
         "kiwishelf.show.app_bar.beside_always": 1,
-        "space_bar.show_front_app.caption": 1,  // #3359
+        "space_bar.show_front_app.caption": 1, "space_bar.show_lineup.none": 1,
         "kiwishelf.show.pocket.beside_always": 2,  // #2978
         "kiwishelf.show.monocle.maximizes_link": 1,  // #2976
         "layout_defaults.maximize.show_bars.help": 2,

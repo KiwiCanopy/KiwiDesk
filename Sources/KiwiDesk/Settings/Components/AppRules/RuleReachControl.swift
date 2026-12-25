@@ -42,7 +42,7 @@ struct RuleReachControl: View {
             }
         }
         .buttonStyle(.borderless)
-        .menuTriggerHover()
+        .modifier(ReachHover(compact: compact))
         .foregroundStyle(RuleReachWords.ink(reading))
         .frame(
             minWidth: compact ? nil : SettingsMetrics.ruleReachColumn,
@@ -69,6 +69,20 @@ extension RuleReachControl {
     /// every profile, so the state never rides colour alone.
     static func icon(everywhere: Bool) -> String {
         everywhere ? "person.2" : "person.2.fill"
+    }
+}
+
+/// The profile button is an icon and takes the icon chip; the words
+/// are a pop-up trigger.
+private struct ReachHover: ViewModifier {
+    let compact: Bool
+
+    func body(content: Content) -> some View {
+        if compact {
+            content.iconHoverChip()
+        } else {
+            content.menuTriggerHover()
+        }
     }
 }
 

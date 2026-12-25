@@ -14,9 +14,9 @@ struct GestureListEntry: Identifiable, Equatable {
     }
 }
 
-/// A gesture list row (#3199 ▸ Ruling): disclosure, the gesture's icon,
-/// its pop-up and its action, then the keys and the trash on the
-/// right, every key on the page in one column. A row with
+/// A gesture list row (#3199 ▸ Ruling; one line, #4152 ▸ lane 5):
+/// disclosure, the gesture's pop-up, its action, then the profile
+/// button, the keys and the trash, on the card's shared columns. A row with
 /// directions opens to a rail of direction sub-rows
 /// (`GestureDirectionRows`). Every edit writes the draft's map
 /// through `GestureListEdits`.
@@ -30,6 +30,7 @@ struct GestureListRow: View {
     @Binding var open: Set<UUID>
     /// No Hyper key is set: the recorder mount's one reading (#3407).
     @Environment(\.hyperKeyIsOff) var hyperOff
+    @Environment(\.gestureColumns) var columns
     var armsOnAppear = false
     /// The row now binds nothing the map holds: it stays as pending.
     let onUnbound: () -> Void
@@ -52,12 +53,7 @@ struct GestureListRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            VStack(alignment: .leading, spacing: Self.lineGap) {
-                gestureLine
-                // The action under the gesture, whole at every width
-                // (#4152 ▸ 2b, ui-designer).
-                actionContainer.padding(.leading, Self.textIndent)
-            }
+            gestureLine
             if hint != nil || !keyCaptions.isEmpty {
                 // What the row is, then what the last press left.
                 VStack(alignment: .leading, spacing: 4) {
@@ -83,31 +79,26 @@ struct GestureListRow: View {
     }
 
     /// Where a caption under the row starts: past the disclosure
-    /// and the icon, on the pop-up's edge.
+    /// and the icon, on the short word's edge.
     static let textIndent: CGFloat =
         disclosureWidth + GestureIcon.width + 2 * columnGap
-    static let disclosureWidth: CGFloat = 14
+    nonisolated static let disclosureWidth: CGFloat = 14
     /// The gap between a row's columns, which its direction sub-rows
     /// share so they line up by construction (ui-designer).
-    static let columnGap: CGFloat = 6
+    nonisolated static let columnGap: CGFloat = 6
     /// The gap between the row's leading block and its trailing
     /// controls, which a setting row on these columns shares.
-    static let rowGap: CGFloat = 8
-    /// Between a row's gesture line and its action line, tighter
-    /// than `rowGap` so the two read as one item.
-    static let lineGap: CGFloat = 4
+    nonisolated static let rowGap: CGFloat = 8
 
-    /// The row's first line: the gesture, then its keys and the
-    /// trash at the trailing edge.
     private var gestureLine: some View {
-        HStack(spacing: Self.rowGap) {
-            HStack(spacing: Self.columnGap) {
-                disclosureSlot
-                GestureIcon(input: key.input)
-                gesturePicker
-            }
-            Spacer(minLength: Self.rowGap)
-            reachColumn
+        GestureRowLine {
+            disclosureSlot
+        } lead: {
+            gesturePicker
+        } action: {
+            actionContainer
+        } trailing: {
+            GestureReachColumn { reachColumn }
             GestureChordRecorder(
                 name: recorderName,
                 chord: key.chord,
@@ -178,7 +169,7 @@ struct GestureListRow: View {
             "shortcuts.gestures.recorder_name",
             "Keys for %1$@, %2$@",
             GestureListWords.input(key.input),
-            actionTitle
+            faces.rowTitle
         )
     }
 

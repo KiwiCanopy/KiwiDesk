@@ -188,7 +188,7 @@ extension AdvancedLuaGroup {
                     },
                     bindings: $bindings,
                     config: model.config,
-                    // Id-based: Steal mutates the array (removing
+                    // Id-based: Replace mutates the array (removing
                     // a navigation holder shifts indices) before
                     // committing — an element binding captured by
                     // the ForEach would write the wrong row (#68

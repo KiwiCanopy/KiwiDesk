@@ -98,8 +98,8 @@ struct KeySequenceIndentTests {
                     + ".truncationMode(.tail)}"
             )
         )
-        #expect(trigger.occurrences(of: "titleText") == 3)
-        #expect(trigger.occurrences(of: ".help(title)") == 2)
+        #expect(trigger.occurrences(of: "titleText") == 4)
+        #expect(trigger.occurrences(of: ".help(title)") == 3)
         #expect(!trigger.contains(".fixedSize(horizontal:true"))
         let branch = try Self.flat(
             Self.dir + "SequenceNodeRow+Popovers.swift"

@@ -41,8 +41,6 @@ struct SettingsCatalogArgumentTests {
         "SettingsCollapsibleSection.swift: control",
         // One branch per segment; the collapsible one is counted.
         "LayersCard.swift: SettingsCatalog.shortcuts.layersCard.control",
-        // No card titles the Mouse & Trackpad part (#3184).
-        "GesturesPart.swift: SettingsCatalog.shortcuts.gestures.control",
         // The self-anchoring control hands its descriptor to a
         // private row helper, so the argument at the
         // `.searchAnchored` site is the parameter, not a dotted
@@ -238,7 +236,8 @@ struct SettingsCatalogArgumentTests {
         // Edge, Position), 153 #2678, 154 #2941, 155 #2971, 161
         // #3062 (Maximize card and rows), 162 its drawer, 164 #2447,
         // 165 #3088, 166 #1871, 167 #3064, 170 #3184, 166 #3199, 163 #3294,
-        #expect(direct.values.reduce(0, +) == 191)  // 191 #4152 lane 4
+        // 191 #4152 lane 4, 189 its Mouse & Trackpad page.
+        #expect(direct.values.reduce(0, +) == 189)
         // One parameterized layout-mode mount, not six literal
         // ones: turn 10's strip mounts the SELECTED layout's card
         // and nothing else, so the six anchor ids come from

@@ -16,6 +16,9 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+SpaceBarItems.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+SpaceBarRun.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+SpaceBarClick.swift"
+  - "Sources/KiwiDeskCore/Bar/SpaceBarLineup*.swift"
+  - "Sources/KiwiDeskCore/Bar/SpaceBarOverlay+Lineup.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+SpaceBarLineup.swift"
 ---
 
 # Space Bar items: glyphs, strips and markers
@@ -136,3 +139,25 @@ and `layout` list every screen. **Its Layout glyph goes through the
 one `KiwiCore.spaceBarLabel(identifier:mode:label:)`**, never a
 mapping of its own, and the spoken layout follows the same `label`
 (`StatusSpaceMarkChoiceTests`).
+
+## The lineup cell stands beside the run, never in it (#4230)
+
+`SpaceBarLineup` is no `Item`: the items scroll, and their first
+may be the layer. Obligations:
+
+- **Its length comes from the shelf's depth alone**, through
+  `SpaceBarLineup.cellLength`, never from what it shows, so a
+  lineup switch moves nothing (`SpaceBarLineupCellTests` ▸
+  `constantLength`).
+- **The plan places it and the draw reads `ShelfPlan.lineup`**,
+  both taking its room from `SpaceBarLineup.extent`, so the length
+  the shelf keeps is the one the bar draws (▸
+  `needMatchesTheDraw`). A new reader of
+  the run's axis starts past the cell, at `ScrollGeom.leadingAxis`
+  (▸ `overflow`).
+- **A change to the lineups that no Space switch follows repaints
+  through `repaintLineupCell()`** (`SpaceBarLineupDriverTests` ▸
+  `repaints`); a settled current lineup owes none, since the switch
+  that showed it drew the bars (▸ `alikeLineups`).
+- **It draws only where its list has a row**, so a click never
+  opens nothing (`SpaceBarLineupTests` ▸ `temporaryElsewhere`).

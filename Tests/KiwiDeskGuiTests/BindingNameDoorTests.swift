@@ -48,6 +48,10 @@ struct BindingNameDoorTests {
                 + " and SidedChordWords.label, an unnamed crumb's"
                 + " spoken chord (#3381)"
         ),
+        "ShortcutsFilterEntry.swift": (
+            1,
+            "SettingsCensusLabel.label: a setting row's own title"
+        ),
         "SequencePathWords.swift": (
             1,
             "SidedChordWords.label, a chord's spoken words — no "

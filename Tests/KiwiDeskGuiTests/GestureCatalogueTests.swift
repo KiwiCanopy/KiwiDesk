@@ -94,7 +94,7 @@ struct GestureCatalogueTests {
         }
         #expect(
             builders.sorted()
-                == ["GesturesPart.swift", "KeySequencesCard.swift"]
+                == ["KeySequencesCard.swift", "MouseTrackpadSection.swift"]
         )
     }
 }

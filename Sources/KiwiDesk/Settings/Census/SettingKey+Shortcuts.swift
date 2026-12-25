@@ -17,6 +17,8 @@ enum ShortcutsKey: String, CaseIterable, Hashable {
     case lineupStep =
         "keybinding.lineup_{previous,next,last,or_space_last}"
     case showLineup = "keybinding.show_lineup (x N lineups)"
+    /// Always drawn, greyed with fewer than two areas (#4234).
+    case newLineup = "keybinding.new_lineup"
     /// Back / forward through the Space history (#1655).
     case spaceHistoryStep = "keybinding.space_{back,forward}"
     /// Which history the history verbs walk (#1655, #3206).
@@ -136,7 +138,7 @@ extension ShortcutsKey {
                 gate: .runtime(.layersExist)
             )
         case .focusWrap, .focusDir, .screenLast, .spaceStep,
-            .lineupStep, .showLineup,
+            .lineupStep, .showLineup, .newLineup,
             .spaceHistoryStep, .spaceHistory, .spaceLast, .goToSpace:
             return .row(.shortcuts, .focus, .atRest)
         // One card for what shows and hides: KiwiHub's sides
@@ -227,24 +229,27 @@ extension ShortcutsKey {
             // Long swipes' dependent slider (#3505): greyed while
             // Long swipes is off or greyed.
             return .row(
-                .shortcuts,
-                .gestures,
-                .showMore,
-                gate: .setting(.shortcuts(.scrollLongSwipes))
+                .mouseTrackpad,
+                .trackpadGestures,
+                .atRest,
+                gate: .setting(.shortcuts(.scrollLongSwipes)),
+                wellParent: .shortcuts(.scrollLongSwipes)
             )
         case .scrollLongSwipes:
             // The Trackpad card's foot (#3369): greyed while no
             // two-finger swipe runs the pan.
             return .row(
-                .shortcuts,
-                .gestures,
-                .showMore,
+                .mouseTrackpad,
+                .trackpadGestures,
+                .atRest,
                 gate: .runtime(.noPanSwipe)
             )
-        case .scrollNaturalTrackpad, .scrollNaturalMouse,
-            .gestureBindings:
-            // The Mouse & trackpad drawer's first group (#1656).
-            return .row(.shortcuts, .gestures, .showMore)
+        case .scrollNaturalTrackpad:
+            return .row(.mouseTrackpad, .trackpadGestures, .atRest)
+        case .scrollNaturalMouse, .gestureBindings:
+            // The bindings span both cards; a hit lands on the Mouse
+            // card's (#3301).
+            return .row(.mouseTrackpad, .mouseGestures, .atRest)
         case .restoreDefaults:
             // Drawn on `default` alone (#3260); greys at the defaults.
             return .row(

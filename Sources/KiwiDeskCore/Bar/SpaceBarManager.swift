@@ -10,6 +10,8 @@ public final class SpaceBarManager {
         /// The physical screen the area is part of.
         public var display: DisplayID { placement.display }
         public let items: [SpaceBarOverlay.Item]
+        /// The lineup cell beside them (#4230).
+        let lineup: SpaceBarLineup?
         /// Trailing front-app segment app data.
         let frontApp: SpaceBarItemView.App?
         /// Window ID associated with the front-app segment
@@ -23,6 +25,7 @@ public final class SpaceBarManager {
         init(
             placement: PlacementID,
             items: [SpaceBarOverlay.Item],
+            lineup: SpaceBarLineup? = nil,
             frontApp: SpaceBarItemView.App? = nil,
             frontWindow: WindowID? = nil,
             strip: CGRect,
@@ -31,6 +34,7 @@ public final class SpaceBarManager {
         ) {
             self.placement = placement
             self.items = items
+            self.lineup = lineup
             self.frontApp = frontApp
             self.frontWindow = frontWindow
             self.strip = strip
@@ -291,6 +295,7 @@ extension SpaceBarOverlay {
     func show(_ bar: SpaceBarManager.Bar) {
         show(
             items: bar.items,
+            lineup: bar.lineup,
             frontApp: bar.frontApp,
             strip: bar.strip,
             style: bar.style,

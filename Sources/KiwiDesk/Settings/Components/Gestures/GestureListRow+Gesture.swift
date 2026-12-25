@@ -2,31 +2,36 @@ import KiwiDeskCore
 import SwiftUI
 
 extension GestureListRow {
-    /// The gesture pop-up (#3281, owner ruling B): a text-only face
-    /// with the pop-up's chevrons, the row's icon column carrying the
-    /// glyph, over a menu whose items wear their glyphs under
-    /// headings. VoiceOver names it and speaks its value, which a
-    /// custom label would otherwise drop (gui-layout.md ▸ a name replaces
-    /// the announcement).
+    /// The gesture pop-up (#3281; #4152 ▸ lane 5): the symbol and
+    /// one short word, or the symbol alone where the card draws no
+    /// words, over a menu whose items wear their glyphs and full
+    /// names. The hover and VoiceOver give the full name, which a
+    /// custom label would otherwise drop (gui-layout.md ▸ a name
+    /// replaces the announcement).
     var gesturePicker: some View {
         Menu {
             gestureItems
         } label: {
-            HStack(spacing: 6) {
-                // As wide as its own name, giving way at its tail
-                // where the keys need the line (#4152 ▸ 2b, #3425).
-                Text(GestureListWords.input(key.input))
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.caption.weight(.semibold))
-                    .accessibilityHidden(true)
+            HStack(spacing: GestureListRow.columnGap) {
+                GestureIcon(input: key.input)
+                if columns.word != nil {
+                    Text(GestureListWords.short(key.input))
+                        .lineLimit(1)
+                }
             }
+            .padding(
+                .trailing,
+                GestureRowColumns.chevronGap + GestureRowColumns.chevrons
+            )
+            .overlay(alignment: .trailing) { GesturePopUpChevrons() }
+            .contentShape(Rectangle())
         }
         .menuStyle(.button)
+        .buttonStyle(.plain)
         .neutralMenuLabel()
         .menuIndicator(.hidden)
-        .fixedSize(horizontal: false, vertical: true)
+        .fixedSize()
+        .gesturePopUpHover()
         .help(GestureListWords.input(key.input))
         .accessibilityLabel(GestureListWords.gesture)
         .accessibilityValue(GestureListWords.input(key.input))

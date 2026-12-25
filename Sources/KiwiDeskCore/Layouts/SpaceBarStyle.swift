@@ -47,6 +47,8 @@ public struct SpaceBarStyle: Sendable, Equatable {
         BarAccent.activeUnfocusedAlpha
     /// Trailing front-app segment; off by default (ui-designer verdict 6).
     public var showFrontApp = false
+    /// The current lineup's cell beside the Spaces (#4230).
+    public var showLineup = true
     /// Front-app segment title length in characters, before
     /// tail-truncation — keeps the bar from shifting (#1517
     /// renamed it from `title_cap`).

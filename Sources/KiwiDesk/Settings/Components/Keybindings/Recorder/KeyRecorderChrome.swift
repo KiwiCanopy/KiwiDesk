@@ -5,8 +5,7 @@ import SwiftUI
 
 /// Recording well chrome displaying accent halo when armed
 /// (`SettingsTheme.accent`); a DEAD chord (#1126) wears a
-/// `danger` outline on the rest shape — the board's solid red
-/// ring, one vocabulary.
+/// `danger` outline on the rest shape.
 struct RecorderButtonChrome: ViewModifier {
     let recording: Bool
     var dead = false

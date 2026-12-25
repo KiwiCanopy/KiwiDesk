@@ -23,6 +23,22 @@ extension SequenceActionMenu {
             }
             .buttonStyle(SequenceDashedStyle())
             .help(title)
+        } else if let plainInk {
+            Button {
+                request = SequencePickRequest(id: face.id)
+            } label: {
+                HStack(spacing: GestureRowColumns.chevronGap) {
+                    shortcutGlyph
+                    appIcon
+                    titleText
+                    GesturePopUpChevrons()
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(plainInk)
+            .gesturePopUpHover()
+            .help(title)
         } else {
             Button {
                 request = SequencePickRequest(id: face.id)
@@ -78,34 +94,42 @@ extension SequenceActionMenu {
         }
     }
 
+    var shortcutName: String? { face.shortcutName }
+
+    var bundleID: String? { face.bundleID }
+
+    var title: String { face.title(in: catalog) }
+}
+
+extension SequencePickFace {
     /// The Apple Shortcut a key runs; nil for every other key.
     var shortcutName: String? {
-        guard face.kind == .application else { return nil }
-        return AppleShortcutAction.name(from: face.lua)
+        guard kind == .application else { return nil }
+        return AppleShortcutAction.name(from: lua)
     }
 
     /// The app an app key opens; nil for every other key.
     var bundleID: String? {
-        guard face.kind == .application else { return nil }
-        return KeybindingCatalog.appBundleID(from: face.lua)
+        guard kind == .application else { return nil }
+        return KeybindingCatalog.appBundleID(from: lua)
     }
 
     /// The action's name, "Lua…" for the user's own, the app's name
     /// for an app key, the face's own words for a family, "Choose…"
     /// for none yet.
-    var title: String {
-        if let title = face.title { return title }
-        if face.kind == .custom {
-            return face.desc.trimmed.isEmpty ? Self.luaLabel : face.desc
+    @MainActor func title(in catalog: SequenceActionCatalog) -> String {
+        if let title { return title }
+        if kind == .custom {
+            return desc.trimmed.isEmpty ? SequenceActionMenu.luaLabel : desc
         }
         if let bundleID {
             return KeybindingCatalog.displayName(forBundleID: bundleID)
         }
         if let shortcutName { return shortcutName }
-        if let command = catalog.command(running: face.lua) {
+        if let command = catalog.command(running: lua) {
             return command.resolvedLabel
         }
-        return face.lua.isEmpty
-            ? L("shortcuts.sequence.choose", "Choose…") : face.lua
+        return lua.isEmpty
+            ? L("shortcuts.sequence.choose", "Choose…") : lua
     }
 }

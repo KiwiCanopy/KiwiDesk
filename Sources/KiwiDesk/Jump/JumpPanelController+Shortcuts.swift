@@ -19,8 +19,7 @@ extension JumpPanelController {
     /// sheet where it shows.
     func reloadShortcutsIfShown() {
         guard isOpen, let model = currentModel else { return }
-        model.chords = liveChords()
-        model.lastAppCombo = lastAppCombo(model)
+        readLayer(into: model)
         if model.scope == .shortcuts { model.reloadShortcuts() }
     }
 
@@ -109,6 +108,7 @@ extension JumpPanelController {
             layerIcons: KeyLayer.icons(of: layers),
             lenses: core.kiwiVisionLensChoices.map(\.name),
             lineups: core.lineups.effective,
+            newLineupGap: ShortcutGap(core.newLineupRefusal),
             unread: unread,
             dropsOpeners: dropsOpeners
         )
@@ -169,6 +169,14 @@ extension JumpPanelController {
 
 /// The chords KiwiHub names, read from the live bindings.
 extension JumpPanelController {
+    /// Hands `model` what it shows of the current layer, once its
+    /// `hold` is set.
+    func readLayer(into model: JumpModel) {
+        model.chords = liveChords()
+        model.lastAppCombo = lastAppCombo(model)
+        model.layerChords = core.keys.layerChords
+    }
+
     /// The last-app opener: the chord that opened `model`, which may
     /// be one of several (#3964), else the live binding's (#3159,
     /// #3667).

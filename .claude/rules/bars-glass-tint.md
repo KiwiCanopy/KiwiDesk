@@ -25,6 +25,7 @@ paths:
   - "Sources/KiwiDeskCore/Borders/StickyMarkPlate+Glass.swift"
   - "Sources/KiwiDeskCore/Borders/OverflowMarkView.swift"
   - "Sources/KiwiDeskCore/Animation/SpaceSlideOverlay+Plates.swift"
+  - "Sources/KiwiDeskCore/Bar/SpaceBarLineup*.swift"
 ---
 
 # A Fill's colour on glass

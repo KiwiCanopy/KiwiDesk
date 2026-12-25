@@ -110,7 +110,7 @@ extension KeybindingCatalog {
         _ number: Int,
         absent: Set<Int>,
         movable: Bool
-    ) -> DesktopGap? {
+    ) -> ShortcutGap? {
         guard movable else { return .noMoves }
         return absent.contains(number) ? .away : nil
     }
@@ -141,18 +141,26 @@ extension KeybindingCatalog {
         var absent: Set<Int> = []
         /// Where each number lands now, with more than one screen.
         var landings: [Int: ScreenLabel] = [:]
-        /// The numbers a move is bound to, where KiwiDesk switches
-        /// Desktops but moves no window between them (#3931); nil
-        /// where it does both.
-        var boundMoves: Set<Int>?
-
-        var canMove: Bool { boundMoves == nil }
-
-        /// The Desktops the move rows draw: every one, else those
-        /// with a bound move, each dimmed with its reason.
-        var moveDesktops: [Int] { boundMoves?.sorted() ?? desktops }
+        /// The exact move commands that have a key, by their Lua: a
+        /// move row draws only for one of these (#4233).
+        var boundMoves: Set<String> = []
+        /// Whether this macOS lets KiwiDesk move a window to another
+        /// Desktop (#3931); a bound row is dimmed where it does not.
+        var canMove = true
 
         static let none = DesktopOffer()
+    }
+
+    /// The move rows `offer` draws, by Desktop number: a plain move
+    /// and its "& follow" each only where it has a key (#4233).
+    static func offeredMoves(_ offer: DesktopOffer) -> [NavCommand] {
+        moveToDesktop(
+            offer.desktops,
+            absent: offer.absent,
+            landings: offer.landings,
+            movable: offer.canMove
+        )
+        .filter { offer.boundMoves.contains($0.lua) }
     }
 
     /// Whether a binding RECORDS a Desktop verb (#1125), the one
@@ -192,12 +200,10 @@ extension KeybindingCatalog {
             desktops: liveSet.union(bound).sorted(),
             absent: bound.subtracting(liveSet),
             landings: landings,
-            boundMoves: movable
-                ? nil
-                : Set(
-                    bindings.filter(recordsDesktopMove)
-                        .compactMap { desktopNumber(from: $0.lua) }
-                )
+            boundMoves: Set(
+                bindings.filter(recordsDesktopMove).map(\.lua)
+            ),
+            canMove: movable
         )
     }
 

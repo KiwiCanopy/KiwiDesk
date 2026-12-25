@@ -8,7 +8,7 @@ import Testing
 
 /// A row's conflict line acts on the field's re-checked offer (#34,
 /// #3258): when the chord's holder changes while the line stands,
-/// Steal takes it from the new holder, never the one named at the
+/// Replace takes it from the new holder, never the one named at the
 /// refusal.
 ///
 /// Main-actor spend: one hosted row in an offscreen window and short
@@ -16,10 +16,10 @@ import Testing
 @Suite("Shortcut key row re-checked offer (#3258)", .serialized)
 @MainActor
 struct ShortcutKeyRowOfferTests {
-    /// Who holds Right ⌘H, and whose chord a Steal took.
+    /// Who holds Right ⌘H, and whose chord a Replace took.
     private final class Holder: ObservableObject {
         @Published var name = "Row A"
-        var stolenFrom: [String] = []
+        var replacedFrom: [String] = []
     }
 
     private struct Row: View {
@@ -53,7 +53,7 @@ struct ShortcutKeyRowOfferTests {
                         combo: combo,
                         holder: name,
                         holderRowID: name,
-                        steal: { holder.stolenFrom.append(name) }
+                        replace: { holder.replacedFrom.append(name) }
                     )
                 },
                 onRecord: { _ in },
@@ -93,7 +93,7 @@ struct ShortcutKeyRowOfferTests {
         return nil
     }
 
-    @Test("Steal takes the chord from its holder now")
+    @Test("Replace takes the chord from its holder now")
     func stealFollowsTheHolder() throws {
         LocalizationManager.shared.select("en")
         let holder = Holder()
@@ -119,18 +119,18 @@ struct ShortcutKeyRowOfferTests {
         spin()
         holder.name = "Row C"
         spin()
-        // Steal is the leftmost action on the line under the well.
+        // Replace is the leftmost action on the line under the well.
         let well = try #require(ring(in: host))
         let frame = { (button: NSButton) in
             button.convert(button.bounds, to: host)
         }
-        let steal = try #require(
+        let replace = try #require(
             buttons(in: host)
                 .filter { frame($0).minY >= well.maxY }
                 .min { frame($0).minX < frame($1).minX }
         )
-        steal.performClick(nil)
+        replace.performClick(nil)
         spin()
-        #expect(holder.stolenFrom == ["Row C"])
+        #expect(holder.replacedFrom == ["Row C"])
     }
 }

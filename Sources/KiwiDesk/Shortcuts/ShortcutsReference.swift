@@ -19,6 +19,7 @@ enum ShortcutsReferenceBuilder {
         layerIcons: [String: String] = [:],
         lenses: [String] = [],
         lineups: [Lineup] = [],
+        newLineupGap: ShortcutGap? = nil,
         unread: [UnreadChord] = [],
         dropsOpeners: Bool = true
     ) -> ShortcutsReference {
@@ -169,6 +170,7 @@ enum ShortcutsReferenceBuilder {
             layerIcons: layerIcons,
             lenses: lenses,
             lineups: lineups,
+            newLineupGap: newLineupGap,
             rows: { rows($0, band: $1, regroups: true) }
         )
         filingPocketApps(
@@ -210,7 +212,7 @@ enum ShortcutsReferenceBuilder {
 
         // A key that does nothing on this Mac right now leaves
         // its group, so the groups list only keys that work.
-        let desktopAway = filed.controls.flatMap(\.rows)
+        let unavailable = filed.controls.flatMap(\.rows)
             .filter(\.unavailable)
         let working = filed.controls.compactMap { group -> ShortcutSubgroup? in
             var group = group
@@ -222,7 +224,7 @@ enum ShortcutsReferenceBuilder {
             layerName: layer.name,
             controls: working,
             inactive: inactive,
-            desktopAway: desktopAway,
+            unavailable: unavailable,
             apps: filed.apps,
             groups: filed.groups,
             custom: filed.custom

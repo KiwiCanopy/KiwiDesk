@@ -149,7 +149,7 @@ struct HyperRemapSeamTests {
                 "KiwiCore+Bootstrap.swift": 1,
                 "SettingsModel+AppWide.swift": 1,
                 "SettingsModel+SaveAction.swift": 1,
-                "ShortcutsSection.swift": 1,
+                "ShortcutsLayerStrip.swift": 1,
             ],
             "\(callers)"
         )
@@ -174,7 +174,7 @@ struct HyperRemapSeamTests {
             ).contains("recheckHyperKey()")
         )
         let section = try Self.source(
-            "Sources/KiwiDesk/Settings/Sections/ShortcutsSection.swift"
+            "Sources/KiwiDesk/Settings/Sections/ShortcutsLayerStrip.swift"
         )
         #expect(
             try Self.body(

@@ -15,6 +15,7 @@ extension SettingsDestination {
         case .bars: return .bars
         case .profiles: return .profiles
         case .shortcuts: return .shortcuts
+        case .mouseTrackpad: return .mouseTrackpad
         case .appRules: return .appRules
         case .kiwiVision: return .kiwiVision
         case .ai: return .ai
@@ -35,6 +36,7 @@ extension SettingsDestination {
         case .bars: self = .bars
         case .profiles: self = .profiles
         case .shortcuts: self = .shortcuts
+        case .mouseTrackpad: self = .mouseTrackpad
         case .appRules: self = .appRules
         case .kiwiVision: self = .kiwiVision
         case .ai: self = .ai

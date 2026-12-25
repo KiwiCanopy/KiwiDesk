@@ -22,7 +22,7 @@ struct ShortcutsReferenceParityTests {
         let names = Mirror(reflecting: reference).children.compactMap(\.label)
         #expect(
             names == [
-                "layerName", "controls", "inactive", "desktopAway",
+                "layerName", "controls", "inactive", "unavailable",
                 "apps", "groups", "custom",
             ],
             Comment(

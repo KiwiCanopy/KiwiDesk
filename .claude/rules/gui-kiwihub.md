@@ -193,6 +193,9 @@ the key is in `JumpKey.picks`, is Esc or is a built-in ← →, the footer's
 `now`, ⌃ counted, otherwise; both sets come from one
 `noteModifiers` call, and every footer mount passes both
 (`JumpFooterReadingTests` ▸ `readsAsThePanel`, `mountsPassBoth`).
+**A new lit hint asks `JumpFooter.isTaken` for every key it names**, since a
+shortcut of the current layer runs ahead of the panel (#4267,
+`JumpFooterTakenKeyTests`).
 **The side switch is the last hint on every side**, lit wherever
 `JumpKey` reads Tab as a side step, so a hint added after it takes
 its light. A line fits on every state in
@@ -219,6 +222,11 @@ write beside them (`DesktopsLineupStripTests` ▸ `noLineIsSelected`,
 current, which Spaces it would show and why it cannot from
 `DesktopOverview.lineups`, which Core builds from `lineupReadings`,
 and ask `overviewLineupBlock` again at the press.
+
+**⌘S adds only a selected temporary lineup, asks
+`lineupScopeRefusal(of:)` at the press and leaves KiwiHub open on the
+name the add gave it** (#4234, `DesktopsTemporaryLineupTests` ▸
+`addsToTheProfile`, `reloadSelectsTheNewName`, `wiring`).
 
 ## KiwiHub's input stays off the panel body (#4016)
 

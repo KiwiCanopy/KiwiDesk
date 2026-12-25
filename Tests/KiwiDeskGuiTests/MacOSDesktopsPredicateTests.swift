@@ -19,32 +19,16 @@ import Testing
 @Suite("macOS Desktops section predicates")
 struct MacOSDesktopsPredicateTests {
     private func expander(
-        desktops: [Int]
+        desktops: [Int],
+        moves: Set<String> = []
     ) -> ShortcutsFamilyRows {
         ShortcutsFamilyRows(
             spaces: [],
             icons: [:],
-            desktops: .init(desktops: desktops),
+            desktops: .init(desktops: desktops, boundMoves: moves),
             resizeStep: 40,
             layerNames: [KeyLayer.defaultName],
             currentLayer: KeyLayer.defaultName
-        )
-    }
-
-    private func group(
-        bindings: [KeyBinding] = []
-    ) -> MacOSDesktopsGroup {
-        let model = makeTestModel()
-        model.config.layers = [
-            KeyLayer(
-                name: KeyLayer.defaultName,
-                bindings: bindings
-            )
-        ]
-        return MacOSDesktopsGroup(
-            model: model,
-            bindings: .constant(bindings),
-            expander: expander(desktops: [1, 2])
         )
     }
 
@@ -55,9 +39,16 @@ struct MacOSDesktopsPredicateTests {
     @Test("the section draws over rows, and is removed over none")
     func hasRowsFollowsTheFamilies() {
         #expect(MacOSDesktopsGroup.hasRows(expander(desktops: [1, 2])))
+        // The drawer only over a move that has a key (#4233).
+        #expect(
+            !MacOSDesktopsGroup.movesHaveRows(expander(desktops: [1, 2]))
+        )
         #expect(
             MacOSDesktopsGroup.movesHaveRows(
-                expander(desktops: [1, 2])
+                expander(
+                    desktops: [1, 2],
+                    moves: ["KiwiDesk.move_to_desktop(2)"]
+                )
             )
         )
         // No bridge and nothing bound: the families expand to
@@ -68,49 +59,64 @@ struct MacOSDesktopsPredicateTests {
         )
     }
 
-    /// Go to Desktop is seeded on every install, so it must not
-    /// open the drawer; only a move does.
-    @Test("the drawer opens on a bound move, never on Go to")
-    func movesBoundFollowsAMove() {
-        #expect(!group().movesBound)
-        #expect(
-            !group(bindings: [binding("KiwiDesk.focus_desktop(1)")])
-                .movesBound
+    /// The draft's list and search's, for one model.
+    private func drawn(
+        _ draft: [KeyBinding],
+        saved: [KeyBinding] = [],
+        movable: Bool = true
+    ) -> (rows: [String], searched: Bool) {
+        let model = makeTestModel()
+        model.canMoveToDesktops = movable
+        model.config.layers = [
+            KeyLayer(name: KeyLayer.defaultName),
+            KeyLayer(name: "media", bindings: draft),
+        ]
+        model.cleanConfig.layers = [
+            KeyLayer(name: KeyLayer.defaultName, bindings: saved)
+        ]
+        let expander = ShortcutsFamilyRows.ofDraft(
+            model,
+            layer: KeyLayer.defaultName
         )
+        let rows = expander.renderedRows(for: .shortcuts(.moveToDesktop))
         #expect(
-            group(bindings: [binding("KiwiDesk.move_to_desktop(2)")])
-                .movesBound
+            MacOSDesktopsGroup.movesHaveRows(expander) == !rows.isEmpty
         )
-        #expect(
-            group(bindings: [
-                binding("KiwiDesk.move_to_desktop_and_follow(3)")
-            ])
-            .movesBound
-        )
-        // A Space verb is not a Desktop verb.
-        #expect(
-            !group(bindings: [binding("KiwiDesk.move_to_space('1')")])
-                .movesBound
-        )
-        // An UNRECORDED row is not a binding.
-        var blank = binding("KiwiDesk.move_to_desktop(2)")
-        blank.combo = ""
-        #expect(!group(bindings: [blank]).movesBound)
+        return (rows.map(\.lua), model.desktopMovesDrawn)
     }
 
-    /// The hold-open is the area's, not the layer's: a move bound
-    /// in another layer opens the drawer while this one is edited.
-    @Test("a move bound in any layer opens the drawer")
-    func movesBoundCountsAcrossLayers() {
-        var config = GuiConfig()
-        config.layers = [
-            KeyLayer(name: KeyLayer.defaultName),
-            KeyLayer(
-                name: "media",
-                bindings: [binding("KiwiDesk.move_to_desktop(3)")]
-            ),
-        ]
-        #expect(ShortcutsGates(config: config).desktopMovesBound)
+    /// Exactly the commands with a key, in any layer, ordered by
+    /// Desktop, on every macOS alike (#4233). Go to Desktop is seeded
+    /// on every install, so it draws no move.
+    @Test("a move row draws only for a command that has a key")
+    func movesFollowTheExactCommand() {
+        let go = binding("KiwiDesk.focus_desktop(1)")
+        let follow = binding("KiwiDesk.move_to_desktop_and_follow(3)")
+        let plain = binding("KiwiDesk.move_to_desktop(4)")
+        for movable in [true, false] {
+            let none = drawn([go], movable: movable)
+            #expect(none.rows.isEmpty && !none.searched)
+            // The follow of a lower Desktop leads, and no unbound
+            // twin joins it.
+            let two = drawn([plain, follow], movable: movable)
+            #expect(two.rows == [follow.lua, plain.lua])
+            #expect(two.searched)
+        }
+        // An unrecorded row is not a binding.
+        var blank = plain
+        blank.combo = ""
+        #expect(drawn([blank]).rows.isEmpty)
+    }
+
+    /// Clearing the key deletes the draft's binding; the row and the
+    /// drawer stay until Save, or the recorder would leave under the
+    /// user's hand.
+    @Test("a row cleared in the draft stays until Save")
+    func clearedRowStays() {
+        let plain = binding("KiwiDesk.move_to_desktop(2)")
+        let cleared = drawn([], saved: [plain])
+        #expect(cleared.rows == [plain.lua])
+        #expect(cleared.searched)
     }
 }
 
@@ -135,16 +141,18 @@ struct MacOSDesktopsSearchTests {
     }
 
     private func indexedDoors(
-        move: Bool,
+        moves: Bool,
         switch switches: Bool
     ) -> Set<String> {
         let reach = DesktopCapability(
             drive: false,
-            move: move,
+            // What this Mac can move decides nothing here (#4233).
+            move: !moves,
             switch: switches
         )
         return Set(
-            SettingsSearchIndex.rows(reach).compactMap(\.anchor.anchor)
+            SettingsSearchIndex.rows(reach, desktopMovesDrawn: moves)
+                .compactMap(\.anchor.anchor)
         )
         .intersection(doorIDs())
     }
@@ -152,19 +160,19 @@ struct MacOSDesktopsSearchTests {
     @Test("the section is offered only where it leads somewhere")
     func doorsFollowTheCapability() {
         LocalizationManager.shared.select("en")
-        // No bridge: the moves drawer follows the move alone (#3943).
+        // The moves drawer follows its own rows.
         #expect(
-            indexedDoors(move: true, switch: true) == doorIDs(),
-            "both names are search rows where a window can move"
+            indexedDoors(moves: true, switch: true) == doorIDs(),
+            "both names are search rows where a move has a key"
         )
         // Switching by key alone (#3931) draws the section and no
         // moves drawer.
         #expect(
-            indexedDoors(move: false, switch: true)
+            indexedDoors(moves: false, switch: true)
                 == [SettingsCatalog.shortcuts.desktopsSection.id]
         )
         #expect(
-            indexedDoors(move: false, switch: false).isEmpty,
+            indexedDoors(moves: false, switch: false).isEmpty,
             Comment(
                 rawValue: "a name indexed on a Mac that draws "
                     + "no section lands on nothing"

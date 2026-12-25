@@ -173,7 +173,7 @@ struct LayerRowWriterCensusTests {
             ),
         "KiwiDesk/Settings/Components/Keybindings/Recorder/"
             + "RecorderCoordinator.swift":
-            (1, "the recorder's steal: removes a combo from its holder"),
+            (1, "the recorder's Replace: removes a combo from its holder"),
         "KiwiDesk/Settings/Components/Lua/AdvancedLuaGroup.swift":
             (
                 2,

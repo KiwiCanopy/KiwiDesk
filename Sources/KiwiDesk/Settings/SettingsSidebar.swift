@@ -210,6 +210,7 @@ struct SettingsSidebar: View {
     var searchContext: SettingsSearchContext {
         SettingsSearchContext(
             reach: model.desktopCapability,
+            desktopMovesDrawn: model.desktopMovesDrawn,
             editingStoredProfile: model.editingStoredProfile,
             spaces: model.config.spaces.map(\.raw),
             profiles: model.profiles.summaries.map(\.name),

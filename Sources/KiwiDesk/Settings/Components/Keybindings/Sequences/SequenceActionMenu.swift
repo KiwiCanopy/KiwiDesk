@@ -31,6 +31,9 @@ struct SequenceActionMenu: View {
     /// glyph. A key sequence row's alone: #3241 rules that card, and
     /// the gesture rows keep their faces.
     var marksKind = false
+    /// Set, the trigger is a gesture row's plain pop-up in this ink:
+    /// no box, the hover plate alone (#4152 ▸ lane 5).
+    var plainInk: Color?
     let onPick: (NavCommand) -> Void
     /// App… and Lua… are offered only where the caller takes them,
     /// and a Lua action wears the dashed container only where it

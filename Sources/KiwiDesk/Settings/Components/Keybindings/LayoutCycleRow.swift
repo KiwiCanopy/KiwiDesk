@@ -15,9 +15,9 @@ struct LayoutCycleRow: View {
             help: LayoutCycleWords.help,
             reach: { reach },
             control: {
-                // The recorder's own button width, inside its slots.
+                // From the recorder's leading edge to its well's end.
                 summary.padding(
-                    .horizontal,
+                    .trailing,
                     KeyRecorderField.iconSlotWidth + 6
                 )
             }
@@ -53,7 +53,8 @@ struct LayoutCycleRow: View {
                 app: RuleReachTable<[LayoutMode]>.modeCycleKey,
                 subject: LayoutCycleWords.title,
                 reading: reading,
-                value: LayoutCycleWords.readout(model.config.modeCycle)
+                value: LayoutCycleWords.readout(model.config.modeCycle),
+                compact: true
             )
         }
     }

@@ -27,7 +27,7 @@ struct GestureLongSwipesRow: View {
                 reach: { reach }
             )
             .searchAnchored(
-                SettingsCatalog.shortcuts.gestures.children.longSwipes
+                SettingsCatalog.mouseTrackpad.longSwipes
             )
             if greyed {
                 Text(Self.caption)

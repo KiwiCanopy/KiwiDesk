@@ -296,7 +296,7 @@ struct JumpFooterLitTests {
         let needle = "model.lastAppCombo=lastAppCombo(model)"
         #expect(
             try read("JumpPanelController.swift")
-                .contains("model.lastAppCombo=lastAppCombo(model)")
+                .contains("readLayer(into:model)")
         )
         #expect(
             try read("JumpPanelController+Shortcuts.swift").contains(needle)

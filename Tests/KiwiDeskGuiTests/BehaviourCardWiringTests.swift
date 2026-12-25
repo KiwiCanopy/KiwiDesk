@@ -76,17 +76,15 @@ struct BehaviourCardWiringTests {
             "SettingsDisclosure(row.drawer,chrome:.behaviour,",
             "isExpanded:row.isExpanded,",
             "summary:Self.rowSummary(row.summary,",
-            "isOn:isOn||row.holdsNothing))",
+            "isOn:isOn||row.holdsNothing)){options()}",
         ].joined()
         #expect(Self.count(row, in: card) == 1)
         // The `?` reads the one function, ungated at the site.
         let help: String = [
-            "privatevarrowHelp:String?{Self.rowHelp(help:row.help,",
-            "offReason:row.offReason)}",
+            "{ifletrowHelp=Self.rowHelp(help:row.help,",
+            "offReason:row.offReason){HelpButton(explanation:rowHelp",
         ].joined()
         #expect(card.contains(help))
-        let site = "{ifletrowHelp{HelpButton(explanation:rowHelp"
-        #expect(card.contains(site))
         // The `.behaviour` chrome is the card's alone.
         let hits = try SourceScan.censusSources(under: Self.settings)
             .filter {

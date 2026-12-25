@@ -50,8 +50,7 @@ struct SettingsFixedGroundTests {
     }
 
     private let fixedGroundStems = [
-        "SettingsFooter", "HomeCardPlate", "KeyboardBoard",
-        "KeyboardChrome",
+        "SettingsFooter", "HomeCardPlate",
         // The Mouse & trackpad pictures, drawn wholly on the
         // plate (#1726); `GestureEntry`'s sentence is not.
         "GestureInk", "GesturePictures",

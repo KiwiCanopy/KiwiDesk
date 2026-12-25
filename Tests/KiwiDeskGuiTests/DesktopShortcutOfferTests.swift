@@ -86,22 +86,13 @@ struct DesktopShortcutOfferTests {
         #expect(live.absent.isEmpty)
     }
 
-    /// **A binding keeps the WHOLE Desktop's rows, not just its
-    /// own.**
+    /// A Desktop stays in the list for as long as any shortcut names
+    /// it, whichever verb that is.
     ///
-    /// One rule the user can state: a Desktop stays in the list
-    /// for as long as any shortcut names it. The alternative —
-    /// each family widened only by bindings for its own verb —
-    /// was built and withdrawn: it makes the three rows for one
-    /// Desktop appear and vanish independently, so binding
-    /// "move & follow" drops the plain move row from under it
-    /// (owner, on device, 2026-08-26).
-    ///
-    /// Asserted from EACH of the three verbs, because the rule
-    /// is only worth anything if it holds whichever one the
-    /// binding happens to be.
-    @Test("any one binding keeps the whole Desktop's rows")
-    func aBindingKeepsTheWholeDesktop() {
+    /// Asserted from EACH of the three verbs. A move row draws only
+    /// for its own command (#4233), so Go to is what stays.
+    @Test("any one binding keeps the Desktop's Go to row")
+    func aBindingKeepsTheDesktop() {
         for lua in [
             "KiwiDesk.focus_desktop(5)",
             "KiwiDesk.move_to_desktop(5)",
@@ -123,7 +114,6 @@ struct DesktopShortcutOfferTests {
                 Comment(rawValue: "\(lua) dropped a row")
             )
             #expect(offer.absent == [5])
-            // And every family draws it, not just the bound one.
             let expander = ShortcutsFamilyRows(
                 spaces: ["1"],
                 icons: [:],
@@ -132,57 +122,15 @@ struct DesktopShortcutOfferTests {
                 layerNames: [KeyLayer.defaultName],
                 currentLayer: KeyLayer.defaultName
             )
-            for key in Self.desktopFamilies {
-                #expect(expander.rows(for: key)?.count == 3)
-            }
-        }
-    }
-
-    /// The move PAIR shares one list, whichever half is bound.
-    ///
-    /// `renderedRows` zips the plain and follow columns and
-    /// truncates to the shorter, so a Desktop offered to one and
-    /// not the other silently drops rows off the end of BOTH —
-    /// including rows for Desktops that are perfectly fine.
-    @Test("the move pair always offers the same Desktops")
-    func theMovePairStaysInStep() {
-        for lua in [
-            "KiwiDesk.move_to_desktop(5)",
-            "KiwiDesk.move_to_desktop_and_follow(5)",
-        ] {
-            let offer = KeybindingCatalog.desktopOffer(
-                live: [1, 2],
-                bindings: [
-                    KeyBinding(
-                        combo: "ctrl+alt+cmd+5",
-                        lua: lua,
-                        kind: .navigation
-                    )
-                ],
-                movable: true
-            )
-            let expander = ShortcutsFamilyRows(
-                spaces: ["1"],
-                icons: [:],
-                desktops: offer,
-                resizeStep: 42,
-                layerNames: [KeyLayer.defaultName],
-                currentLayer: KeyLayer.defaultName
-            )
-            let plain =
-                expander.rows(for: .shortcuts(.moveToDesktop))
-                ?? []
-            let follow =
-                expander.rows(
-                    for: .shortcuts(.moveToDesktopFollow)
-                ) ?? []
-            #expect(plain.count == follow.count)
-            #expect(plain.count == 3)
-            // And the interleave keeps every one of them.
             #expect(
-                expander.renderedRows(
-                    for: .shortcuts(.moveToDesktop)
-                ).count == 6
+                expander.rows(for: .shortcuts(.focusDesktop))?.count == 3
+            )
+            let moves = expander.renderedRows(
+                for: .shortcuts(.moveToDesktop)
+            )
+            #expect(
+                moves.map(\.lua)
+                    == (lua.contains("move") ? [lua] : [])
             )
         }
     }
@@ -216,18 +164,16 @@ struct DesktopShortcutOfferTests {
                 layerNames: [KeyLayer.defaultName],
                 currentLayer: KeyLayer.defaultName
             )
-            return (expander.rows(for: key) ?? []).map(\.lua)
+            return expander.renderedRows(for: key).map(\.lua)
         }
         let plain = offer(["KiwiDesk.focus_desktop(1)"])
         #expect(rows(plain, .shortcuts(.focusDesktop)).count == 2)
         #expect(rows(plain, .shortcuts(.moveToDesktop)).isEmpty)
-        #expect(rows(plain, .shortcuts(.moveToDesktopFollow)).isEmpty)
         let bound = offer(["KiwiDesk.move_to_desktop(2)"])
         #expect(
             rows(bound, .shortcuts(.moveToDesktop))
                 == ["KiwiDesk.move_to_desktop(2)"]
         )
-        #expect(rows(bound, .shortcuts(.moveToDesktopFollow)).count == 1)
         #expect(bound.absent.isEmpty)
     }
 
@@ -241,25 +187,31 @@ struct DesktopShortcutOfferTests {
             lua: "KiwiDesk.move_to_desktop(2)",
             kind: .navigation
         )
+        let follow = KeyBinding(
+            combo: "ctrl+alt+cmd+3",
+            lua: "KiwiDesk.move_to_desktop_and_follow(2)",
+            kind: .navigation
+        )
         let expander = ShortcutsFamilyRows(
             spaces: ["1"],
             icons: [:],
             desktops: KeybindingCatalog.desktopOffer(
                 live: [1, 2],
-                bindings: [binding],
+                bindings: [binding, follow],
                 movable: false
             ),
             resizeStep: 42,
             layerNames: [KeyLayer.defaultName],
             currentLayer: KeyLayer.defaultName
         )
-        for key in [
-            SettingKey.shortcuts(.moveToDesktop),
-            .shortcuts(.moveToDesktopFollow),
-        ] {
-            let rows = try #require(expander.rows(for: key))
-            #expect(rows.map(\.unavailable) == [.noMoves])
-        }
+        #expect(
+            expander.renderedRows(for: .shortcuts(.moveToDesktop))
+                .map(\.unavailable) == [.noMoves, .noMoves]
+        )
+        #expect(
+            SequenceActionCatalog(expander: expander)
+                .command(running: binding.lua) == nil
+        )
         let reference = ShortcutsReferenceBuilder.build(
             layer: KeyLayer(name: KeyLayer.defaultName, bindings: [binding]),
             spaces: ["1"],
@@ -269,11 +221,11 @@ struct DesktopShortcutOfferTests {
             resizeStep: 50,
             layerNames: [KeyLayer.defaultName]
         )
-        #expect(reference.desktopAway.map(\.gap) == [.noMoves])
-        let caption = try #require(DesktopGap.caption(for: [.noMoves]))
-        #expect(caption == DesktopGap.noMoves.hint)
-        #expect(caption != DesktopGap.caption(for: [.away]))
-        #expect(DesktopGap.caption(for: []) == nil)
+        #expect(reference.unavailable.map(\.gap) == [.noMoves])
+        let caption = try #require(ShortcutGap.caption(for: [.noMoves]))
+        #expect(caption == ShortcutGap.noMoves.hint)
+        #expect(caption != ShortcutGap.caption(for: [.away]))
+        #expect(ShortcutGap.caption(for: []) == nil)
     }
 
     /// The builder defaults to a Mac that moves windows, so its one

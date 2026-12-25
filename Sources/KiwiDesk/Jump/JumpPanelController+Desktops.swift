@@ -41,8 +41,19 @@ extension JumpPanelController {
     ) {
         if let refusal = refusal(of: action, in: overview) {
             // The strip offered one that changed since (#4229).
-            if case .showLineup = action { model.refreshDesktops() }
+            if action.namesLineup { model.refreshDesktops() }
             model.refuseDesktops(refusal)
+            return
+        }
+        if case .addLineup(let name) = action {
+            // KiwiHub stays open on the lineup under its new name.
+            switch core.addLineupToProfile(name) {
+            case .success(let kept):
+                model.reloadDesktops(selecting: kept)
+                model.onAnnounce(model.desktopsSpoken)
+            case .failure(let refusal):
+                model.refuseDesktops(DesktopsText.addRefusal(refusal))
+            }
             return
         }
         if case .drop(let ids, let target, let follow) = action,
@@ -136,6 +147,9 @@ extension JumpPanelController {
         case .showLineup(let name):
             return core.overviewLineupBlock(name)
                 .map(DesktopsText.lineupReason)
+        case .addLineup(let name):
+            return core.lineupScopeRefusal(of: name)
+                .map(DesktopsText.addRefusal)
         case .jump, .jumpWindow:
             return nil
         }
@@ -187,7 +201,7 @@ extension JumpPanelController {
             return ids.first.flatMap(overview.window)?.pid
         case .showLineup(let name):
             return core.overviewLandingPid(lineup: name)
-        case .drop(_, _, follow: false), .moveYours:
+        case .drop(_, _, follow: false), .moveYours, .addLineup:
             return nil
         }
     }
@@ -215,6 +229,9 @@ extension JumpPanelController {
             return move([yours], to: target, follow: follow)
         case .showLineup(let name):
             core.overviewShow(lineup: name)
+        // `perform` ran it, with the panel open.
+        case .addLineup:
+            break
         case .jumpWindow(let id):
             core.jump(to: .window(id))
         case .moveWindowHere(let id):

@@ -12,15 +12,14 @@ struct SettingWellCensusTests {
     /// The ordered lists a page folds into wells. A lane that
     /// declares a `wellParent` registers its list here.
     private static let orders: [[SettingKey]] = [
-        ColorsRowOrder.glassRows
+        ColorsRowOrder.glassRows,
+        MouseTrackpadRowOrder.trackpad,
     ]
 
     /// Well sites that draw without the census, each with its
     /// reason or the lane that converts it.
     private static let handDrawn: [String: String] = [
         "AutoGatedGroup.swift": "generic container; lane 6 rows",
-        "GesturesPart.swift": "lane 5",
-        "GestureStepLengthRow.swift": "lane 5",
         "KiwiVisionLensOtherAppsCard.swift":
             "a lens draft, one census row for the page",
         "FocusBorderEditor.swift": "a combination, no single parent",

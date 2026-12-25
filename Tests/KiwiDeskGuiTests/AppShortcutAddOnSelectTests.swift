@@ -310,7 +310,7 @@ struct AppShortcutAddOnSelectTests {
         let chain = try pickerChain()
         #expect(
             chain.contains(
-                squashed(".accessibilityLabel(L(\"shortcuts.add_application\"")
+                squashed(".accessibilityLabel(Self.addLabel)")
             ),
             Comment(
                 rawValue:

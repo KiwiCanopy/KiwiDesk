@@ -102,16 +102,22 @@ extension KeybindingManager {
         activate(currentLayer)
     }
 
-    /// Whether the current layer answers `chord` on both sides, as a
-    /// row or a leader: a sided one does so only while sides are
-    /// off; on, it wins its side alone.
+    /// Whether the current layer answers `chord` on both sides.
     func layerBinds(_ chord: KeyCombo) -> Bool {
+        layerChords.contains(chord.unsided)
+    }
+
+    /// The chords the current layer answers on both sides, as rows or
+    /// leaders, their sides forgotten: a sided one does so only while
+    /// sides are off; on, it wins its side alone. As declared, whether
+    /// or not macOS granted them.
+    public var layerChords: Set<KeyCombo> {
         let combos =
             Array(bindings(for: currentLayer).keys)
             + sequences(for: currentLayer).map(\.leader)
-        return combos.contains {
-            $0.unsided == chord.unsided
-                && (!modifierSides || !$0.modifiers.isSided)
-        }
+        return Set(
+            combos.filter { !modifierSides || !$0.modifiers.isSided }
+                .map(\.unsided)
+        )
     }
 }

@@ -67,6 +67,7 @@ struct ShelfLandingTests {
             settings: settings,
             mode: content.space.mode,
             spaceItems: items(),
+            lineup: nil,
             app: content,
             pocket: pocket,
             hover: hover,

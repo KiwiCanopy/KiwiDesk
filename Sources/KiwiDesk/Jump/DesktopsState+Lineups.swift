@@ -80,6 +80,9 @@ extension DesktopsState {
             return .moved
         case .pick(moveHere: false):
             return .act(.showLineup(strip.lineup))
+        case .keep:
+            guard selectedLineup?.isTemporary == true else { return .dead }
+            return .act(.addLineup(strip.lineup))
         default:
             return .dead
         }

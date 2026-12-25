@@ -17,6 +17,7 @@ struct OrphanedShortcutsGroup: View {
     private var layerName
     @Environment(\.systemShortcutState)
     private var systemShortcutState
+    @Environment(\.shortcutsFilter) private var filter
 
     var body: some View {
         let commands = OrphanedShortcuts.commands(
@@ -26,6 +27,7 @@ struct OrphanedShortcutsGroup: View {
             lineups: lineups,
             icons: model.config.settings.spaceIcons
         )
+        .filter { filter.shows($0.lua) }
         let captions = OrphanedShortcuts.captions(for: commands)
         if !commands.isEmpty {
             SettingsSection(

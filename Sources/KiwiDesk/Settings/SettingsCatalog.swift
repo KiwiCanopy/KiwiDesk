@@ -3,7 +3,8 @@ import KiwiDeskCore
 /// Settings control catalog and search index definitions (#277).
 ///
 /// Declarations are grouped in the `SettingsCatalog+*.swift`
-/// slices — `+ThisProfile`, `+Bars`, `+WholeApp`, `+MacChecklist`
+/// slices — `+ThisProfile`, `+Bars`, `+WholeApp`, `+MacChecklist`,
+/// `+MouseTrackpad`
 /// — which `SourceScan+CatalogFiles.swift` names for the guards.
 /// Property names are the tokens the site guards scan for
 /// (`SettingsCatalogSiteTests`): unique
@@ -20,6 +21,7 @@ enum SettingsCatalog {
     static let bars = BarsControls()
     static let profiles = ProfilesControls()
     static let shortcuts = ShortcutsControls()
+    static let mouseTrackpad = MouseTrackpadControls()
     static let appRules = AppRulesControls()
     static let kiwiVision = KiwiVisionControls()
     static let ai = AIControls()
@@ -44,6 +46,7 @@ enum SettingsCatalog {
         case .bars: return bars
         case .profiles: return profiles
         case .shortcuts: return shortcuts
+        case .mouseTrackpad: return mouseTrackpad
         case .appRules: return appRules
         case .kiwiVision: return kiwiVision
         case .ai: return ai

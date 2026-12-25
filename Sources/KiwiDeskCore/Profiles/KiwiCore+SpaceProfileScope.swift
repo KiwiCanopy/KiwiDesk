@@ -7,7 +7,8 @@ import Foundation
 extension KiwiCore {
     /// Why a Space cannot move into or out of the profile. English:
     /// the CLI's machine contract; the GUI greys by `canAddToProfile`.
-    enum ProfileScopeRefusal: Equatable, Error, CustomStringConvertible {
+    public enum ProfileScopeRefusal: Equatable, Error, CustomStringConvertible
+    {
         case noProfile
         case declaredElsewhere(String)
         case held
@@ -21,7 +22,7 @@ extension KiwiCore {
         /// Each of the lineup's Spaces lies off its stored pin.
         case movedSpaces
 
-        var description: String {
+        public var description: String {
             switch self {
             case .noProfile:
                 return "no profile is live; save this setup as a profile first"

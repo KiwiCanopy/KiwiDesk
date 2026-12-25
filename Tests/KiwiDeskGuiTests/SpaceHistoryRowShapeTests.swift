@@ -46,7 +46,9 @@ struct SpaceHistoryRowShapeTests {
                         + "ShortcutSettingRow.swift"
                 )
         )
-        let reach = try #require(shape.range(of: "            reach\n"))
+        let reach = try #require(
+            shape.range(of: "ShortcutReachSlot { reach }")
+        )
         let footprint = try #require(
             shape.range(of: "KeyRecorderField.footprint.overlay { control }")
         )

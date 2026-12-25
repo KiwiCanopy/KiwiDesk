@@ -18,6 +18,7 @@ struct ContentRedrawCensusTests {
     /// `Shown`'s fields → how the content path treats each.
     private let shown: [String: String] = [
         "items": "per item, below",
+        "lineup": "compared",
         "frontApp": "content; its extent and presence compared",
         "strip": "compared",
         "style": "compared",

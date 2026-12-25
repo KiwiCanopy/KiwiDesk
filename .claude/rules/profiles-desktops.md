@@ -145,7 +145,7 @@ them against one two-screen arrangement where they differ, and
 `KiwiCore.bindableDesktops(in:)` is where the list meets the
 capability, which is the SWITCH's: a surface offering a move also
 asks `canMoveToDesktops` and draws a bound move it cannot make
-`DesktopGap.noMoves` (#3931, `DesktopShortcutOfferTests` ▸
+`ShortcutGap.noMoves` (#3931, `DesktopShortcutOfferTests` ▸
 `movesUnavailableSaysWhy`).
 
 **A Desktop has ONE number, and a label and a verb read it

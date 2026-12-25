@@ -122,22 +122,23 @@ struct DependentWellWiringTests {
     @Test("Long swipes and Keep focus hold their rows in wells")
     func pageWells() throws {
         let step = try Self.squashed(
-            "Components/Gestures/GestureStepLengthRow.swift"
+            "Components/Gestures/GestureTrackpadFoot.swift"
         )
         // The well holds the control alone and is placed at the
         // gesture text edge, its row inside carrying no indent of its
         // own (#4214).
         #expect(
             step.contains(
-                "DependentWell(greyed:reason!=nil,help:help){control}"
+                "DependentWell(greyed:reason!=nil,help:help(reason)){"
+                    + "ForEach(group.well,id:\\.id){row($0)}}"
                     + ".padding(.leading,GestureListRow.textIndent)"
             )
         )
-        // Once: an indent inside `control` would pay it twice.
-        #expect(
-            step.components(separatedBy: "GestureListRow.textIndent").count
-                == 2
+        // An indent inside the row would pay it twice.
+        let row = try Self.squashed(
+            "Components/Gestures/GestureStepLengthRow.swift"
         )
+        #expect(!row.contains("GestureListRow.textIndent"))
         let lens = try Self.squashed(
             "Components/KiwiVision/KiwiVisionLensOtherAppsCard.swift"
         )

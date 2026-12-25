@@ -169,7 +169,8 @@ struct RecorderMacOSChordTests {
         let settings = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk/Settings")
         for page in [
-            "Sections/ShortcutsSection.swift",
+            // Shortcuts and Mouse & Trackpad both take its modifier.
+            "Sections/ShortcutsLayerStrip.swift",
             "Components/Simple/SimpleShortcutCards.swift",
             "Components/KiwiVision/KiwiVisionLensPage.swift",
         ] {

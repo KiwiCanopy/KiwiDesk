@@ -214,6 +214,12 @@ extension KiwiCore {
         id: SpaceID,
         icon: String?
     ) -> SpaceGlyph {
+        identifierGlyph(name: id.raw, icon: icon)
+    }
+
+    /// The ladder over a plain name, which a lineup's takes too
+    /// (#4230): a `SpaceID` would normalize its number.
+    static func identifierGlyph(name: String, icon: String?) -> SpaceGlyph {
         if let icon, !icon.isEmpty {
             return iconGlyph(icon)
         }
@@ -221,10 +227,10 @@ extension KiwiCore {
         // the `N.square` symbol read as a box-in-a-box under the
         // boxed background and stops at 50. Three digits fit the
         // square cell; longer ids truncate like the monogram.
-        if Int(id.raw) != nil {
-            return textGlyph(String(id.raw.prefix(3)))
+        if Int(name) != nil {
+            return textGlyph(String(name.prefix(3)))
         }
-        return monogram(id.raw)
+        return monogram(name)
     }
 
     /// The two-character uppercase cut a named Space and an

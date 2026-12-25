@@ -102,8 +102,7 @@ struct OpenApplicationsTrashSlotTests {
         .split(whereSeparator: \.isWhitespace).joined()
         #expect(
             section.contains(
-                ".environment(\\.shortcutsSegment,segment)"
-                    + ".environment(\\.keybindingReservesTrashSlot,true)"
+                ".environment(\\.keybindingReservesTrashSlot,true)"
             )
         )
         var writers: [String] = []

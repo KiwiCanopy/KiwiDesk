@@ -93,46 +93,15 @@ struct SentenceFrameTests {
         #expect(positions == [1, 4])
     }
 
-    /// The shipped frame of the one surface that still draws
-    /// through this carries exactly the argument it interpolates,
-    /// once — a frame that lost it would draw the keyboard
-    /// preview's sentence with no layout name in it at all.
-    ///
-    /// Read from the VIEW's source, not restated here. An earlier
-    /// cut of this clause — then aimed at the App Rules row —
-    /// passed its own copy of the format string to `L()`, which
-    /// on an English host returns the caller's literal unchanged,
-    /// so the test parsed its own argument and asserted about
-    /// that. Editing the real frame in both the call site and
-    /// `en.json` left it green (guard-prover): the number-pin
-    /// failure, applied to a string.
-    @Test("the shipped frame carries its argument once")
-    func shippedFrameIsComplete() throws {
-        let source = SourceScan.stripComments(
-            try String(
-                contentsOf: SourceScan.repoRoot(from: #filePath)
-                    .appendingPathComponent(
-                        "Sources/KiwiDesk/Settings/Components/"
-                            + "Keybindings/KeyboardPreviewPanel"
-                            + ".swift"
-                    ),
-                encoding: .utf8
-            )
-        )
-        let shipped = try #require(
-            SourceScan.firstMatch(
-                in: source,
-                pattern:
-                    #""keyboard\.layout\.sentence",\s*\n?\s*"([^"]+)""#
-            ),
-            Comment(
-                rawValue:
-                    "the keyboard preview no longer authors "
-                    + "keyboard.layout.sentence"
-            )
-        )
+    /// The shipped frame carries exactly the arguments its view draws.
+    /// Read from the catalog, not restated: a test parsing its own
+    /// copy asserts about that copy.
+    @Test("the shipped frame carries each argument once")
+    @MainActor func shippedFrameIsComplete() {
+        LocalizationManager.shared.select("en")
+        let shipped = JumpRowText.titleFrame
         #expect(
-            SentenceFrame(shipped).argumentPositions == [1],
+            SentenceFrame(shipped).argumentPositions == [1, 2],
             Comment(rawValue: "shipped frame: \(shipped)")
         )
     }

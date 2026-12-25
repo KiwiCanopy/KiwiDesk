@@ -4,8 +4,8 @@ import Testing
 
 @testable import KiwiDesk
 
-/// The page-wide layer pick (#3535 ▸ Ruling 3): a strip above the
-/// segment switcher, drawn once a layer exists, whose pick the
+/// The page-wide layer pick (#3535 ▸ Ruling 3): a strip leading
+/// Shortcuts and Mouse & Trackpad, drawn once a layer exists, whose pick the
 /// gesture cards edit too; Restore Defaults on `default` alone; a
 /// layer's rename and delete carry its gestures.
 @Suite("Shortcuts layer strip (#3535)")
@@ -13,21 +13,66 @@ import Testing
 struct ShortcutsLayerStripTests {
     private let swipe = GestureKey(.swipe3, [.control, .option])
 
-    @Test("the strip leads the page, above the switcher, once a layer exists")
-    func stripLeadsThePage() throws {
+    /// One strip on both pages the layer scopes (#4152 ▸ lane 5a):
+    /// the pick lives on `nav`, so it follows from page to page.
+    @Test("the strip leads both pages, once a layer exists")
+    func stripLeadsThePages() throws {
         let section = try squashed("Sections/ShortcutsSection.swift")
         #expect(
             section.contains(
-                "VStack(spacing:0){layerStripsegmentControl(proxy)"
+                "VStack(spacing:0){ShortcutsLayerStrip(model:model)"
+                    + "topLine(proxy)"
             )
         )
-        let segment = try squashed("Sections/ShortcutsSection+Segment.swift")
+        let mouse = try squashed("Sections/MouseTrackpadSection.swift")
         #expect(
-            segment.contains(
+            mouse.contains(
+                "VStack(spacing:0){ShortcutsLayerStrip(model:model)"
+                    + ".arrivalStep(0)ScrollView{"
+            )
+        )
+        let strip = try squashed("Sections/ShortcutsLayerStrip.swift")
+        #expect(
+            strip.contains(
                 "ifShortcutsGates(config:model.config).layersExist"
                     + "{LayerStripEditor(model:model,selected:selection)"
             )
         )
+        // One lifecycle for both, so neither loses a step alone.
+        for page in [section, mouse] {
+            #expect(
+                page.occurrences(
+                    of: ".editsPickedLayer(of:model,with:coordinator)"
+                ) == 1
+            )
+            #expect(!page.contains("dropMissingShortcutsLayer("))
+        }
+        for step in [
+            ".onAppear{model.dropMissingShortcutsLayer()"
+                + "model.core.recheckHyperKey()"
+                + "coordinator.holdHotkeys(of:model)}",
+            ".onChange(of:model.config.layers.map(\\.name)){_,_in"
+                + "model.dropMissingShortcutsLayer()}",
+            ".onChange(of:model.target){_,_in"
+                + "model.dropMissingShortcutsLayer()"
+                + "coordinator.invalidate()}",
+            ".onChange(of:model.nav.shortcutsLayerSelection){_,_in"
+                + "coordinator.invalidate()}",
+        ] {
+            #expect(strip.contains(step), Comment(rawValue: step))
+        }
+    }
+
+    @Test("a layer that left falls back to the default pick")
+    func missingLayerDrops() {
+        let model = makeTestModel()
+        model.config.layers.append(KeyLayer(name: "Coding"))
+        model.nav.shortcutsLayer = "Coding"
+        model.dropMissingShortcutsLayer()
+        #expect(model.nav.shortcutsLayer == "Coding")
+        model.config.layers.removeLast()
+        model.dropMissingShortcutsLayer()
+        #expect(model.nav.shortcutsLayer == nil)
     }
 
     @Test("Restore Defaults is drawn on default alone")
@@ -43,7 +88,7 @@ struct ShortcutsLayerStripTests {
 
     @Test("an empty layer says the gestures are off")
     func emptyLayerSays() throws {
-        let part = try squashed("Components/Gestures/GesturesPart.swift")
+        let part = try squashed("Sections/MouseTrackpadSection.swift")
         #expect(
             part.contains(
                 "ifletempty=emptyLayer{Text(LayerScopeWords"
@@ -52,12 +97,14 @@ struct ShortcutsLayerStripTests {
         )
         let coding = GestureSeedScope(shortcutBase: .standard, layer: "x")
         let off = GestureMap([swipe: .unbound])
-        #expect(GesturesPart.emptyLayer(GestureMap(), scope: coding) == "x")
-        #expect(GesturesPart.emptyLayer(off, scope: coding) == "x")
-        let bound = GestureMap([swipe: .bound(.family(.space))])
-        #expect(GesturesPart.emptyLayer(bound, scope: coding) == nil)
         #expect(
-            GesturesPart.emptyLayer(
+            MouseTrackpadSection.emptyLayer(GestureMap(), scope: coding) == "x"
+        )
+        #expect(MouseTrackpadSection.emptyLayer(off, scope: coding) == "x")
+        let bound = GestureMap([swipe: .bound(.family(.space))])
+        #expect(MouseTrackpadSection.emptyLayer(bound, scope: coding) == nil)
+        #expect(
+            MouseTrackpadSection.emptyLayer(
                 GestureMap(),
                 scope: .defaultLayer(on: .standard)
             ) == nil
@@ -66,7 +113,9 @@ struct ShortcutsLayerStripTests {
 
     @Test("what no layer owns says so, once a layer exists")
     func everyLayerNotes() throws {
-        let card = try squashed("Components/Gestures/GestureListCard.swift")
+        let card = try squashed(
+            "Components/Gestures/GestureListCard+Natural.swift"
+        )
         #expect(
             card.contains(
                 "ifShortcutsGates(config:model.config).layersExist"

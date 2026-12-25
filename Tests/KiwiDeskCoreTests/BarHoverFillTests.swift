@@ -184,6 +184,37 @@ struct BarHoverFillTests {
     }
 }
 
+// The Space Bar's lineup cell (#4230) follows the same door.
+extension BarHoverFillTests {
+    @Test("The lineup cell's hover fades with the Fill on glass")
+    func lineupCellHover() throws {
+        for glass in [true, false] {
+            let view = SpaceBarLineupView()
+            view.frame = CGRect(x: 0, y: 0, width: 44, height: 40)
+            view.configure(
+                SpaceBarLineup(name: "1", glyph: .text("1", tinted: true)),
+                horizontal: true,
+                style: SpaceBarLook(
+                    shelf: Self.shelf(glass: glass),
+                    bar: SpaceBarStyle(),
+                    sheen: 0
+                )
+            )
+            #expect(view.hoverFill.isHidden)
+            view.setHovered(true)
+            #expect(view.hoverFill.isHidden != glass)
+            let flat = view.layer?.backgroundColor?.alpha ?? 0
+            #expect(abs(flat - (glass ? 0 : 0.5)) < 0.01)
+            if glass {
+                let alphas = try ends(view.hoverFill)
+                let far = 0.5 * GlassTint.farShare(fade: 100)
+                #expect(abs(alphas[0] - 0.5) < 0.01)
+                #expect(abs(alphas[1] - far) < 0.01)
+            }
+        }
+    }
+}
+
 // The overflow count's hover chip follows the same door.
 extension BarHoverFillTests {
     private func count(_ shelf: KiwiShelf) -> ShelfCountView {

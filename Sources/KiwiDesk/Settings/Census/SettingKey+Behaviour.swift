@@ -117,11 +117,18 @@ extension BehaviourKey {
                 .atRest,
                 gate: .runtime(.noBarShows)
             )
-        case .mouseFollowsFocus, .mouseHoverFocus,
-            .mouseHoverFocusDelay:
-            // Moved from Behavior with #1726: the Mouse &
-            // trackpad drawer explains the gestures they tune.
-            return .row(.shortcuts, .gestures, .showMore)
+        case .mouseHoverFocus:
+            return .row(.mouseTrackpad, .hoverFocus, .atRest)
+        case .mouseHoverFocusDelay:
+            // Behind the card's options row (#4152 ▸ Ruling 9).
+            return .row(
+                .mouseTrackpad,
+                .hoverFocus,
+                .showMore,
+                gate: .setting(.behaviour(.mouseHoverFocus))
+            )
+        case .mouseFollowsFocus:
+            return .row(.mouseTrackpad, .pointerFollowsFocus, .atRest)
         }
     }
 }

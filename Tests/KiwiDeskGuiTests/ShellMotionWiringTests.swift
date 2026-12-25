@@ -62,7 +62,10 @@ struct ShellMotionWiringTests {
         )
         #expect(
             try source("Sections/ShortcutsSection.swift")
-                .contains("page(expander)}.arrivalStep(0)")
+                .contains(
+                    "page(expander,filter:filter,proxy:proxy)}"
+                        + ".arrivalStep(0)"
+                )
         )
     }
 

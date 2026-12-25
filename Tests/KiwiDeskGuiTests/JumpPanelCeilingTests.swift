@@ -59,7 +59,7 @@ struct JumpPanelCeilingTests {
             )
         },
         inactive: [],
-        desktopAway: [],
+        unavailable: [],
         apps: [],
         custom: []
     )

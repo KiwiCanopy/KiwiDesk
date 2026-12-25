@@ -5087,6 +5087,25 @@ It is also hidden while an App Bar on that screen is set to
 space_bar.set_show_front_app(false)
 ```
 
+:::unreleased
+
+### space_bar.set_show_lineup
+
+**Expects:** boolean (default `true`).
+
+**Does:** shows the current lineup in a cell beside the Spaces, on
+every bar: its icon, else its name shortened as a Space's is. The
+cell is there only while a lineup for the connected screens, or a
+temporary one, exists. Click it to pick another lineup.
+
+**Example:**
+
+```lua
+space_bar.set_show_lineup(false)
+```
+
+:::
+
 ### space_bar.set_front_app_title_cap
 
 **Expects:** a character count, 8–80 (default `10`). Values
@@ -6058,8 +6077,7 @@ A Space switch onto another screen moves the pointer even with
 the setting off ([`focus_space`](#focus_space)); the setting
 governs focus changes within a screen.
 
-Also togglable in the Settings app under **Shortcuts ▸
-Mouse & Trackpad**.
+Also togglable in the Settings app under **Mouse & Trackpad**.
 
 **Example:**
 
@@ -6089,8 +6107,7 @@ beside [`mouse.set_follows_focus`](#mouseset_follows_focus).
 A click made before those 200 ms run out cancels the rest: the
 pointer has to move again before hover focus fires.
 
-Also togglable in the Settings app under **Shortcuts ▸
-Mouse & Trackpad**.
+Also togglable in the Settings app under **Mouse & Trackpad**.
 
 **Example:**
 
@@ -6107,7 +6124,7 @@ mouse.set_hover_focus(true)
 [`mouse.set_hover_focus`](#mouseset_hover_focus) focuses the
 window under it. `0` focuses as soon as the pointer stops moving;
 a longer delay keeps a window you cross on the way to another from
-taking the focus. Settings offers it under Shortcuts ▸
+taking the focus. Settings offers it under
 Mouse & Trackpad, up to 2000 ms.
 
 **Example:**
@@ -6126,7 +6143,7 @@ be exactly the ones bound: ⌃⌥⌘ + scroll is not ⌃⌥ + scroll.
 [`gesture.bind`](#gesturebind) and
 [`gesture.unbind`](#gestureunbind) write the bindings. In the
 Settings app they are the rows of the **Mouse** and **Trackpad**
-cards under **Shortcuts ▸ Mouse & Trackpad**, where an input that
+cards under **Mouse & Trackpad**, where an input that
 does nothing yet ([Gesture inputs](#gesture-inputs)) has no row.
 Each row's **Applies to** picks the profiles it reaches, as a
 [shortcut row's](user-guide.md#shortcut-layers) does; each pick is
@@ -6337,7 +6354,7 @@ written.
 
 ### Scroll focus and Space step
 
-Hold **⌃⌥** (the default; **Shortcuts ▸ Mouse & Trackpad** or
+Hold **⌃⌥** (the default; **Mouse & Trackpad** or
 [`gesture.bind`](#gesturebind) changes it) and scroll — a
 two-finger swipe on a trackpad or the mouse wheel, along either
 axis — and focus moves one window on the Space shown on the
@@ -6398,7 +6415,7 @@ bound, the trackpad reports no size, or the swipe is on a Magic
 Mouse — the first window comes
 after 24 pt of scroll and every 6 pt after it counts as 1 mm.
 
-Hold **⌃⌥⌘** (the default; **Shortcuts ▸ Mouse & Trackpad** or
+Hold **⌃⌥⌘** (the default; **Mouse & Trackpad** or
 [`gesture.bind`](#gesturebind) changes it) and scroll to switch to
 the next or previous Space on the screen under the pointer, in
 that screen's Space order — the Space Bar's, empty Spaces
@@ -6520,7 +6537,7 @@ The other scroll settings are stored in `gui.json` as the
 sparse `scroll_gesture` object overrides field by field, save
 `step_length`, which is `gui.json`'s alone; a `step_length`
 outside 3–60 is clamped to the range. In the
-Settings app the first two are under **Shortcuts ▸ Mouse &
+Settings app the first two are under **Mouse &
 Trackpad**, where each row's **Applies to** checklist writes the
 base or chosen profiles' overrides; `step_length` is the
 **Step length** slider below Long swipes, which spans 3–20 mm. A
@@ -6556,7 +6573,7 @@ input other than a swipe or holding anything but a family name.
 replacement in `init.lua` makes the setup Lua-owned
 ([What coexists](#what-coexists-with-the-settings-app-and-what-doesnt));
 to keep it in the Settings app, bind the gesture under
-**Shortcuts ▸ Mouse & Trackpad** instead.
+**Mouse & Trackpad** instead.
 
 **Example:**
 
@@ -8902,6 +8919,9 @@ your screens there is no strip.
 - Let go of the **⌃⌥** of **⌃⌥O** first. With the default shortcuts
   **⌃⌥⌘→** goes to the next Space, and **⌃⌥⌘1** moves your window to
   Space 1 and follows it.
+- **⌘S** adds a selected temporary lineup, one with an hourglass, to
+  the profile with its Spaces. KiwiHub stays open on it under its new
+  name.
 - **↑** from a screen's top Space selects the strip too. There **←**
   and **→** step, **↓** and **↑** go back to the Spaces, and
   **Escape** returns to where you were. Typing leaves the strip and

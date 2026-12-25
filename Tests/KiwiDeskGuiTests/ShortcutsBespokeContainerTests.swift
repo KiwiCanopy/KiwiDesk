@@ -107,11 +107,6 @@ struct ShortcutsBespokeContainerTests {
                 "defaultShortcutsAtRest", .defaultShortcuts,
                 ShortcutsRowOrder.defaultShortcutsAtRest
             ),
-            // The Mouse & trackpad drawer's two settings (#1726).
-            (
-                "gesturesMore", .gestures,
-                ShortcutsRowOrder.gesturesMore
-            ),
             // The Modifier keys card's rows (#1870, #2601).
             (
                 "modifierKeysList", .modifierKeys,

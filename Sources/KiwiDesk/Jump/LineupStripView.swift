@@ -77,6 +77,7 @@ extension ViewChip.Face {
             name: lineup.name,
             isCurrent: lineup.isCurrent,
             isApplicable: lineup.block == nil,
+            isTemporary: lineup.isTemporary,
             refusal: lineup.block.map(DesktopsText.lineupReason),
             spoken: DesktopsText.spoken(lineup),
             hint: number.map { LayoutPickText.chordHint("⌘\($0)") } ?? ""

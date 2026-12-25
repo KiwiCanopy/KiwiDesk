@@ -46,6 +46,10 @@ struct JumpFooter: View {
     /// leaves its hint out (#3159). Its ⇧ form steps the strip back
     /// (#3135).
     var lastAppCombo: KeyCombo?
+    /// The current layer's chords, which win over a hint (#4267).
+    var layerChords: Set<KeyCombo> = []
+    /// The key code that types a letter on the active layout.
+    var letterKey: (String) -> UInt32? = LayoutKeyGlyph.keyCode(typing:)
     /// The keys whose letting go picks, which the first hint then
     /// names in ↩'s place (#3964).
     var release: JumpRelease?
@@ -170,7 +174,7 @@ extension JumpFooter {
             lit.formUnion(windowsNewWindowLit)
         }
         let count = hints.count
-        if count > 0, tabSteps(now) { lit.insert(count - 1) }
+        if count > 0, tabLit { lit.insert(count - 1) }
         return lit
     }
 
@@ -203,7 +207,7 @@ extension JumpFooter {
             scope: scope,
             naming: naming
         ) {
-            return moveHere ? nil : 1
+            return moveHere || isTaken(Self.digitKeys(quickCount)) ? nil : 1
         }
         // View: ↩ Apply.
         switch JumpKey.of(
@@ -212,7 +216,8 @@ extension JumpFooter {
             scope: scope,
             naming: naming
         ) {
-        case .pick(let moveHere): return moveHere ? nil : 0
+        case .pick(let moveHere):
+            return moveHere || isTaken(JumpKey.returnKey) ? nil : 0
         default: return nil
         }
     }

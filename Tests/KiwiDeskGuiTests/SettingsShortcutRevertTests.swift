@@ -57,7 +57,7 @@ struct SettingsShortcutRevertTests {
         SettingsDiffRowSource.rows(for: model)
     }
 
-    /// The recorder's steal, by hand: swap left takes H.
+    /// The recorder's Replace, by hand: swap left takes H.
     private func moveH(_ model: SettingsModel) {
         model.config.layers[0].bindings.removeAll { $0.lua == left }
         model.config.layers[0].bindings[0].combo = "ctrl+alt+h"

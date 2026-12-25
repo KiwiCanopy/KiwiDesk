@@ -1,6 +1,20 @@
 import KiwiDeskCore
 import SwiftUI
 
+/// The block's rows, which close `sizeAndFloatAtRest` (#3160).
+enum TilingOffBlock {
+    static let keys: [SettingKey] = [
+        .shortcuts(.toggleTiling),
+        .behaviour(.tilingStart),
+        .behaviour(.tilingOffHidesBorders),
+        .behaviour(.tilingOffHidesBars),
+    ]
+    /// The card's rows over the block.
+    static let above = ShortcutsRowOrder.sizeAndFloatAtRest.filter {
+        !keys.contains($0)
+    }
+}
+
 /// Size & float ▸ Tiling off (#3089, #3160): the block closing the
 /// card behind a divider — a sub-header, the tiling toggle's key
 /// row, then its three options, each in the shared setting row's
@@ -12,6 +26,7 @@ struct TilingOffRows<Key: View>: View {
     @ObservedObject var model: SettingsModel
     /// The ⌃⌥T key row, drawn first under the sub-header.
     let key: Key
+    @Environment(\.shortcutsFilter) private var filter
 
     init(model: SettingsModel, @ViewBuilder key: () -> Key) {
         self.model = model
@@ -22,29 +37,33 @@ struct TilingOffRows<Key: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            // A rule between a card's groups (gui-colour.md ▸ Colour).
-            SettingsTheme.hairlineSubtle
-                .frame(height: 1)
-                .padding(.vertical, 4)
-                .accessibilityHidden(true)
-            Text(TilingOffWords.title)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .accessibilityAddTraits(.isHeader)
+            // A rule between a card's groups (gui-colour.md ▸ Colour),
+            // so none where the filter leaves this one alone.
+            if filter.shows(anyOf: TilingOffBlock.above) {
+                SettingsTheme.hairlineSubtle
+                    .frame(height: 1)
+                    .padding(.vertical, 4)
+                    .accessibilityHidden(true)
+            }
+            SettingsGroupHeading(title: TilingOffWords.title)
             key
-            startRow
-            hideRow(
-                .behaviour(.tilingOffHidesBorders),
-                key: Table.offHidesBordersKey,
-                title: TilingOffWords.hideBorders,
-                path: \.offHidesBorders
-            )
-            hideRow(
-                .behaviour(.tilingOffHidesBars),
-                key: Table.offHidesBarsKey,
-                title: TilingOffWords.hideBars,
-                path: \.offHidesBars
-            )
+            if filter.shows(.behaviour(.tilingStart)) { startRow }
+            if filter.shows(.behaviour(.tilingOffHidesBorders)) {
+                hideRow(
+                    .behaviour(.tilingOffHidesBorders),
+                    key: Table.offHidesBordersKey,
+                    title: TilingOffWords.hideBorders,
+                    path: \.offHidesBorders
+                )
+            }
+            if filter.shows(.behaviour(.tilingOffHidesBars)) {
+                hideRow(
+                    .behaviour(.tilingOffHidesBars),
+                    key: Table.offHidesBarsKey,
+                    title: TilingOffWords.hideBars,
+                    path: \.offHidesBars
+                )
+            }
         }
     }
 
@@ -122,7 +141,8 @@ struct TilingOffRows<Key: View>: View {
                 app: key,
                 subject: subject,
                 reading: reading,
-                value: TilingOffWords.onOff(on)
+                value: TilingOffWords.onOff(on),
+                compact: true
             )
         }
     }
@@ -212,7 +232,7 @@ extension TilingOffWords {
             )
         case .onlyDefaultLayer, .trackUnused, .appWideLuaOwned,
             .storedProfilePage, .otherLayerPicked, .matchesDefaults,
-            .noPanSwipe, .longSwipesOff:
+            .noPanSwipe, .longSwipesOff, .hoverFocusOff:
             nil
         }
     }

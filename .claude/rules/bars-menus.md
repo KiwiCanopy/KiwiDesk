@@ -12,6 +12,8 @@ paths:
   - "Sources/KiwiDeskCore/Bar/SpaceBarItemView+Targets.swift"
   - "Sources/KiwiDeskCore/Bar/AppBarItemView.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ShelfPill.swift"
+  - "Sources/KiwiDeskCore/Bar/SpaceBarLineup*.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+SpaceBarLineup.swift"
 ---
 
 # A bar's right-click menu

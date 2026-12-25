@@ -34,7 +34,7 @@ struct ShortcutRow: Identifiable {
     /// Inactive band's case: an inactive Space shortcut still
     /// fires and recreates its Space; only Mission Control makes
     /// a Desktop (`NavCommand.unavailable`).
-    var gap: DesktopGap? = nil
+    var gap: ShortcutGap? = nil
     var unavailable: Bool { gap != nil }
     /// Where the row acts right now, drawn after its name
     /// (`NavCommand.detail`, #2792).
@@ -92,7 +92,7 @@ struct ShortcutsReference {
     /// Rows that cannot run on this Mac now (`ShortcutRow.gap`),
     /// lifted out of their groups to the column's end; Settings
     /// dims the same rows in place, where they stay rebindable.
-    var desktopAway: [ShortcutRow] = []
+    var unavailable: [ShortcutRow] = []
     var apps: [ShortcutRow]
     /// The groups bindings make of their own (#2544), after the
     /// built-in ones and before Custom, in first-named order.
@@ -101,7 +101,7 @@ struct ShortcutsReference {
 
     /// Whether the reference contains no listable shortcuts.
     var isEmpty: Bool {
-        controls.isEmpty && inactive.isEmpty && desktopAway.isEmpty
+        controls.isEmpty && inactive.isEmpty && unavailable.isEmpty
             && apps.isEmpty && groups.isEmpty && custom.isEmpty
     }
 }

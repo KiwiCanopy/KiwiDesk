@@ -68,6 +68,8 @@ extension SpaceBarOverlay {
         itemContainer.addSubview(itemRun)
         itemRun.addSubview(layerDivider)
         root.addSubview(itemContainer)
+        root.addSubview(lineupDivider)
+        root.addSubview(lineupView)
         root.addSubview(backCount)
         root.addSubview(forwardCount)
         // A scroll closes the peek first (#1946); one resting

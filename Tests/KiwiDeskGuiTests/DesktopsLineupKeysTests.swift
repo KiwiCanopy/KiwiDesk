@@ -10,9 +10,9 @@ import Testing
 @Suite("Desktop overview lineup keys (#4229)")
 @MainActor
 struct DesktopsLineupKeysTests {
-    private final class Box { var actions: [DesktopsAction] = [] }
+    final class Box { var actions: [DesktopsAction] = [] }
 
-    private func model(
+    func model(
         _ box: Box = Box(),
         lineups: [DesktopOverview.Lineup] =
             DesktopsLineupStripTests
@@ -34,7 +34,7 @@ struct DesktopsLineupKeysTests {
     }
 
     /// A panel wired to `model` as the controller wires it.
-    private func panel(_ model: JumpModel) -> JumpPanel {
+    func panel(_ model: JumpModel) -> JumpPanel {
         let panel = JumpPanel(
             contentRect: NSRect(x: 0, y: 0, width: 200, height: 100),
             styleMask: [.borderless],
@@ -48,7 +48,7 @@ struct DesktopsLineupKeysTests {
         return panel
     }
 
-    private func press(
+    func press(
         _ panel: JumpPanel,
         _ model: JumpModel,
         _ code: UInt16,
@@ -205,7 +205,7 @@ struct DesktopsLineupKeysTests {
         #expect(model.actTarget == nil && model.hasSelection)
     }
 
-    private func footer(
+    func footer(
         _ state: DesktopsState,
         _ held: NSEvent.ModifierFlags = []
     ) -> JumpFooter {
@@ -334,7 +334,7 @@ struct DesktopsLineupKeysTests {
         )
         #expect(
             desktops.contains(
-                "ifcase.showLineup=action{model.refreshDesktops()}"
+                "ifaction.namesLineup{model.refreshDesktops()}"
                     + "model.refuseDesktops(refusal)"
             )
         )

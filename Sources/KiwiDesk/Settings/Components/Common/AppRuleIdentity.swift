@@ -65,7 +65,7 @@ struct AppRuleDeleteButton: View {
     /// takes its width from AppKit in a live window, so a hidden
     /// item-less menu standing in for it drew narrower than the
     /// trash beside it (#3062 lane, owner 2026-11-08).
-    static let columnWidth: CGFloat = 25
+    nonisolated static let columnWidth: CGFloat = 25
 
     var body: some View {
         face.frame(width: Self.columnWidth)

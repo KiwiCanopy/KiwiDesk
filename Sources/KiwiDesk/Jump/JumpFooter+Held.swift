@@ -19,6 +19,52 @@ extension JumpFooter {
         return read(key, now)
     }
 
+    /// The keys a "⌘1–`count`" hint names.
+    static func digitKeys(_ count: Int = 9) -> [UInt16] {
+        JumpKey.digitRows.prefix(max(count, 1)).map { UInt16($0) }
+    }
+
+    /// Whether a shortcut takes any of `keys`: a hint that names
+    /// several lights only where each of them acts.
+    func isTaken(_ keys: [UInt16]) -> Bool { keys.contains(where: isTaken) }
+
+    /// Whether a shortcut takes ⌘ with the letter of `act`, which the
+    /// layout places (#3951).
+    func isTaken(_ act: JumpAct) -> Bool {
+        guard !layerChords.isEmpty, let code = letterKey(act.letter),
+            let key = UInt16(exactly: code)
+        else { return false }
+        return isTaken(key)
+    }
+
+    /// Whether the opener or its back form lights; the layer takes
+    /// only the back key, the opener being a shortcut itself.
+    var openerActs: Bool {
+        guard openerLit(now) else { return false }
+        guard let back = pressedBack(now) else { return true }
+        return !isTaken(UInt16(back.keyCode))
+    }
+
+    /// Whether a shortcut of the current layer answers `key` under
+    /// the keys held now: it runs ahead of the panel (#3761), so the
+    /// key's hint stays unlit (#4267). A shortcut told apart by its
+    /// side takes one side's press alone and unlights nothing.
+    func isTaken(_ key: UInt16) -> Bool {
+        let press = KeyCombo(keyCode: key, flags: now)
+        if layerChords.contains(press) { return true }
+        // Under Hyper its rows answer the bare key.
+        return hyperHeld
+            && layerChords.contains(
+                KeyCombo(
+                    keyCode: press.keyCode,
+                    modifiers: press.modifiers.union(.hyper)
+                )
+            )
+    }
+
+    /// Whether the side switch lights: Tab steps a side.
+    var tabLit: Bool { tabSteps(now) && !isTaken(JumpKey.tab) }
+
     private func read(
         _ key: UInt16,
         _ held: NSEvent.ModifierFlags
