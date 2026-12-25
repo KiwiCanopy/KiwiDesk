@@ -1,3 +1,4 @@
+import Foundation
 import KiwiDeskCore
 
 /// Transient navigation and search reveal state for settings window (#277).

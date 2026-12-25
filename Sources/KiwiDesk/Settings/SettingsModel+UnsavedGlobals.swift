@@ -1,3 +1,4 @@
+import Foundation
 import KiwiDeskCore
 
 /// The global edits a Save did not write, put back over the page it
@@ -9,6 +10,7 @@ extension SettingsModel {
         /// `reachPage` at the Save.
         let page: String?
         let openRow: OpenShortcutRow?
+        let foldedBranches: Set<UUID>
     }
 
     var heldGlobals: UnsavedGlobals {
@@ -16,7 +18,8 @@ extension SettingsModel {
             config: config,
             desktops: bindingEdits,
             page: reachPage,
-            openRow: nav.openRow
+            openRow: nav.openRow,
+            foldedBranches: nav.foldedBranches
         )
     }
 
@@ -36,6 +39,6 @@ extension SettingsModel {
         }
         config = page
         restoreBindings(held.desktops)
-        reopenRow(held.openRow)
+        reopenRow(held.openRow, folded: held.foldedBranches)
     }
 }

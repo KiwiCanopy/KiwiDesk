@@ -33,6 +33,7 @@ extension SequenceNodeRow {
             .accessibilityLabel(actionLabel)
         } else {
             actionMenu
+                .focused(tree.focus, equals: .action(node.id))
         }
     }
 
@@ -128,7 +129,9 @@ extension SequenceNodeRow {
 
     private func closed(_ how: LuaWell.Close) {
         if SettingsInputSource.movesFocus {
-            tree.focus.wrappedValue = .lua(node.id)
+            // Cancel may have brought back an action without Lua.
+            let isLua = editing.stored(node.id)?.kind == .custom
+            tree.focus.wrappedValue = isLua ? .lua(node.id) : .action(node.id)
         }
         guard how == .done, let lua = editing.stored(node.id)?.lua,
             let problem = model.core.shortcutLuaProblem(lua)

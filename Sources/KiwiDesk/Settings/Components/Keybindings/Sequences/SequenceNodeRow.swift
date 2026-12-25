@@ -18,6 +18,7 @@ struct SequenceTreeContext {
 enum SequenceFocus: Hashable {
     case toggle(UUID)
     case lua(UUID)
+    case action(UUID)
     case remove(UUID)
 }
 

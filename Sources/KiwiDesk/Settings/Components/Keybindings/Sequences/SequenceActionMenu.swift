@@ -26,8 +26,9 @@ struct SequenceActionMenu: View {
     /// Whether the catalogue, App… and Lua… are offered at all.
     var showsCatalogue = true
     /// Whether the trigger leads with its kind's symbol: an action's
-    /// catalogue glyph or Lua's mark. A key sequence row's alone:
-    /// #3241 rules that card, and the gesture rows keep their faces.
+    /// catalogue glyph, or a Lua key's icon, Lua's mark without one.
+    /// A key sequence row's alone: #3241 rules that card, and the
+    /// gesture rows keep their faces.
     var marksKind = false
     /// Set, the trigger is a gesture row's plain pop-up in this ink:
     /// no box, the hover plate alone (#4152 ▸ lane 5).

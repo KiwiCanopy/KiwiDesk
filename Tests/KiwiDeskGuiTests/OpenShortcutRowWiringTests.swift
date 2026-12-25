@@ -57,6 +57,23 @@ struct OpenShortcutRowWiringTests {
         #expect(action.components(separatedBy: "rewrite{").count == 5)
     }
 
+    @Test("a closed well hands focus to a control its line still has")
+    func focusBack() throws {
+        let action = try Self.source("Components/" + Self.node + "+Action")
+            .filter { !$0.isWhitespace }
+        #expect(
+            action.contains(
+                "actionMenu.focused(tree.focus,equals:.action(node.id))"
+            )
+        )
+        #expect(
+            action.contains(
+                "kind==.customtree.focus.wrappedValue="
+                    + "isLua?.lua(node.id):.action(node.id)"
+            )
+        )
+    }
+
     @Test("a fold closes the Lua of a key it hides")
     func foldDoor() throws {
         let fold = try Self.body(
@@ -95,6 +112,8 @@ struct OpenShortcutRowWiringTests {
             add.contains(
                 "letcloses=model.nav.openRow!=nil"
                     + "model.openSequence(leader.id)ifcloses{onScroll("
+                    + "ShortcutRowScroll(line:ShortcutRowLine"
+                    + ".target(leader.id),anchor:.center))}"
             )
         )
     }

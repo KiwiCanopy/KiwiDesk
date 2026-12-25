@@ -105,9 +105,11 @@ extension SettingsModel {
     }
 
     /// Puts back the row a refused Save's reload closed.
-    func reopenRow(_ held: OpenShortcutRow?) {
+    func reopenRow(_ held: OpenShortcutRow?, folded: Set<UUID> = []) {
         guard let left = held.flatMap(standing) else { return }
         nav.openRow = left
+        // After the row, whose opening unfolds them all.
+        nav.foldedBranches = folded
     }
 
     /// The page's layer and part move through these two, so a value

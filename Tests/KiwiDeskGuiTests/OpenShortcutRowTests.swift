@@ -216,10 +216,13 @@ struct OpenShortcutRowTests {
         #expect(model.nav.openRow == .sequence(page.sequence, key: nil))
         model.openLuaWell(page.key)
         model.writeLuaWell(\.lua, "typed()", of: page.key)
+        model.nav.foldedBranches = [page.other]
         let held = model.heldGlobals
         model.reload()
         #expect(model.nav.openRow == nil)
+        #expect(model.nav.foldedBranches.isEmpty)
         model.restoreGlobals(held)
+        #expect(model.nav.foldedBranches == [page.other])
         #expect(model.nav.openRow?.id == page.sequence)
         #expect(model.nav.luaWell?.id == page.key)
         model.cancelLuaWell()
