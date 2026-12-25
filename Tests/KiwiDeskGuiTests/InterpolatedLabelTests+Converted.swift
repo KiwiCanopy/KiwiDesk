@@ -30,10 +30,10 @@ extension InterpolatedLabelTests {
     /// and the exemption is gone: `SourceScan
     /// .destinationTitleKeys` resolves
     /// `SettingsDestination.<case>.title` out of the switch, so
-    /// those seven frames
-    /// are discovered and floored like any other. What remains
-    /// invisible is a label reached through a LOCAL alias — which
-    /// is why `ColorsAndGlassHelp` no longer has one.
+    /// those seven frames are discovered and floored like any
+    /// other. What remains invisible is a label reached through a
+    /// LOCAL alias — which is why `ColorsAndGlassHelp` no longer
+    /// has one.
     /// The four below `track.…` were never #818 conversions —
     /// they already interpolated a label, and the scan found
     /// them. They are listed anyway, because the floor's job is
@@ -261,7 +261,6 @@ extension InterpolatedLabelTests {
         "kiwishelf.show.monocle.maximizes_link": 1,  // #2976
         "layout_defaults.maximize.show_bars.help": 2,
         "layout_defaults.maximize.show_bars.nothing_shows": 2,
-        "monocle.maximize_windows.bars_link_title": 1,  // #3346
         "keybinding.toggle_app_bar.inert_link": 4,
         // 5. #1241, #1609. The ladder lives in the Which profile
         //    loads card's one `?`, where it names the card

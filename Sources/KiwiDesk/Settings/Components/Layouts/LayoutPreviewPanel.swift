@@ -109,6 +109,8 @@ struct LayoutPreviewPanel: View {
                     .settingsReadout()
             }
         }
-        .searchAnchored(control)
+        .searchAnchored(
+            SettingsCatalog.layoutDefaults.livePreview.children.windowCount
+        )
     }
 }

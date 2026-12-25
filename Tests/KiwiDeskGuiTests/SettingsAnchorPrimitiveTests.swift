@@ -228,7 +228,10 @@ struct SettingsAnchorPrimitiveTests {
     /// `containerHalvesAreConfined`, since the marker's own mount is
     /// legitimately in the section shape. Naming the key, not each
     /// modifier, keeps this robust to how the calls wrap.
+    /// `SettingsSection(landsOnItem:)` publishes it too: its card
+    /// hands the anchor to the page item around it (#4152).
     private let hoistKeyFiles: Set<String> = [
+        "SettingsSection.swift",
         "SettingsReveal.swift",
         "SettingsDisclosure.swift",
         "SettingsCardAnchoring.swift",
