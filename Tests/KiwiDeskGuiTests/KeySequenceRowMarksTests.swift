@@ -2,33 +2,25 @@ import Foundation
 import Testing
 
 @testable import KiwiDesk
+@testable import KiwiDeskCore
 
-/// A key sequence row's marks (#3241): the fold sits before a
-/// branch's key and outside its container, other keys keep its slot,
-/// a branch leads with the layer symbol and ends with a pencil inside
-/// its one button, an action leads with its catalogue glyph, and a
-/// Lua key leads with Lua's mark and ends with the expand glyph.
+/// What a key sequence's lines draw (#3241, #4152 ▸ lane 5c): a
+/// branch's fold in the gutter and its icon and name in place, a Lua
+/// key's pop-up with its Lua button beside it, and the count on the
+/// sequence's own row.
 @Suite("Key sequence row marks (#3241)")
+@MainActor
 struct KeySequenceRowMarksTests {
-    private static let dir =
-        "Sources/KiwiDesk/Settings/Components/"
-        + "Keybindings/Sequences/"
-
-    private static func flat(_ name: String) throws -> String {
-        try SourceScan.strippedSource(
-            at: SourceScan.repoRoot(from: #filePath)
-                .appendingPathComponent(dir + name)
-        )
-        .filter { !$0.isWhitespace }
-    }
-
     private static func body(
         _ declaration: String,
         in name: String
     ) throws -> String {
         let raw = try SourceScan.strippedSource(
             at: SourceScan.repoRoot(from: #filePath)
-                .appendingPathComponent(dir + name)
+                .appendingPathComponent(
+                    "Sources/KiwiDesk/Settings/Components/"
+                        + "Keybindings/Sequences/" + name
+                )
         )
         let body = try #require(
             SourceScan.declarationBody(after: declaration, in: raw)
@@ -36,119 +28,62 @@ struct KeySequenceRowMarksTests {
         return body.filter { !$0.isWhitespace }
     }
 
-    @Test("The fold leads a branch's key line, a slot leads the rest")
-    func foldLeadsTheKey() throws {
-        let line = try Self.body(
-            "@ViewBuilder private var keyLine:",
-            in: "SequenceNodeRow.swift"
-        )
-        #expect(!line.isEmpty)
+    @Test("a branch's fold hangs in the gutter, before its recorder")
+    func foldInGutter() throws {
+        let line = try Self.body("var keyLine:", in: "SequenceNodeRow.swift")
+        #expect(line.hasPrefix("recorder.fixedSize().layoutPriority(1)"))
         #expect(
-            line.hasPrefix(
-                "ifnode.isSequence{disclosure(width:Self.foldSlot)"
+            line.contains(
+                "horizontal:.leading,vertical:.shortcutLine)){"
+                    + "ifnode.isSequence{fold.offset(x:-Self.step)}}"
             )
         )
+        let fold = try Self.body("var fold:", in: "SequenceNodeRow+Keys.swift")
+        // The line stops at the chevron instead of crossing it.
         #expect(
-            line.contains("}else{Color.clear.frame(width:Self.foldSlot,")
-        )
-        let fold = try #require(line.range(of: "disclosure("))
-        let key = try #require(line.range(of: "recorder.fixedSize()"))
-        #expect(fold.lowerBound < key.lowerBound)
-        let branch = try Self.body(
-            "var branchContainer:",
-            in: "SequenceNodeRow+Popovers.swift"
-        )
-        #expect(!branch.contains("disclosure("))
-    }
-
-    @Test("A branch's one button leads with its symbol and ends in a pencil")
-    func branchMarks() throws {
-        let branch = try Self.body(
-            "var branchContainer:",
-            in: "SequenceNodeRow+Popovers.swift"
-        )
-        #expect(
-            branch.contains(
-                "Button{editingBranch=SequenceBranchRequest(id:node.id)"
-                    + "}label:{HStack(spacing:4){"
-                    + "Image(systemName:BranchMark.symbol(of:node))"
-            )
-        )
-        // The pencil follows the name inside the button's label.
-        #expect(
-            branch.contains(
-                "branchTitle.lineLimit(1).truncationMode(.tail)"
-                    + "Image(systemName:\"pencil\")"
-            )
-        )
-        // One button: the pencil sits inside the label it opens.
-        #expect(branch.components(separatedBy: "Button{").count == 2)
-        // The marks are decorative; the button keeps its name.
-        #expect(
-            branch.contains(
-                "Image(systemName:BranchMark.symbol(of:node))"
-                    + ".accessibilityHidden(true)"
-            )
-        )
-        #expect(
-            branch.contains(
-                "Image(systemName:\"pencil\")"
-                    + ".foregroundStyle(SettingsTheme.ink2)"
-                    + ".accessibilityHidden(true)"
-            )
-        )
-        #expect(
-            branch.contains(
-                ".buttonStyle(.plain).help(node.label)"
-                    + ".accessibilityLabel(nameLabel)"
-                    + ".accessibilityValue(node.label)"
+            fold.contains(
+                ".background(SettingsTheme.card.frame(width:14,height:30))"
             )
         )
     }
 
-    @Test("A trigger leads with its kind's mark; Lua ends in expand")
-    func triggerMarks() throws {
-        let trigger = try Self.body(
-            "@ViewBuilder var trigger:",
-            in: "SequenceActionMenu+Trigger.swift"
-        )
+    @Test("a branch is named in place, a Lua key edits from its line")
+    func lineParts() throws {
+        let line = try Self.body("var keyLine:", in: "SequenceNodeRow.swift")
         #expect(
-            trigger.contains(
-                "ifmarksKind{Image(systemName:Self.luaSymbol)"
+            line.contains(
+                "ifnode.isSequence{branchFace}else{action"
+                    + "ifnode.kind==.custom{luaButton}"
             )
         )
-        let name = try #require(trigger.range(of: "titleText"))
-        let expand = try #require(
-            trigger.range(
-                of: "Image(systemName:\"arrow.up.left.and.arrow.down.right\")"
-            )
+        let menu = try Self.body(
+            "var actionMenu:",
+            in: "SequenceNodeRow+Action.swift"
         )
-        #expect(name.lowerBound < expand.lowerBound)
-        #expect(trigger.contains("appIconcommandGlyphtitleText"))
-        #expect(
-            trigger.contains(
-                "Image(systemName:Self.luaSymbol).accessibilityHidden(true)"
-            )
-        )
-        #expect(
-            trigger.contains(
-                "arrow.down.right\").font(.caption2)"
-                    + ".foregroundStyle(SettingsTheme.ink2)"
-                    + ".accessibilityHidden(true)"
-            )
-        )
+        #expect(!menu.contains("onEditLua"))
+        #expect(menu.contains("marksKind:true,"))
         let glyph = try Self.body(
             "@ViewBuilder var commandGlyph:",
             in: "SequenceActionMenu+Trigger.swift"
         )
         #expect(
-            glyph.contains("ifmarksKind,bundleID==nil,")
-                && glyph.contains(
-                    "ShortcutsReferenceBuilder.icon(for:command)"
-                )
-                && glyph.contains("ShortcutGlyphView(glyph:glyph)")
+            glyph.hasPrefix(
+                "ifmarksKind,face.kind==.custom{"
+                    + "Image(systemName:Self.luaSymbol)"
+            )
         )
-        let row = try Self.flat("SequenceNodeRow.swift")
-        #expect(row.contains("marksKind:true,"))
+        #expect(
+            glyph.contains("ShortcutsReferenceBuilder.icon(for:command)")
+        )
+    }
+
+    @Test("the count is every key of the tree, branches included")
+    func count() {
+        let end = KeyBinding(combo: "h", lua: "KiwiDesk.x()")
+        let branch = KeyBinding.sequence(combo: "w", steps: [end, end])
+        let root = KeyBinding.sequence(combo: "ctrl+k", steps: [branch, end])
+        #expect(SequenceTree.keyCount(root) == 4)
+        #expect(SequenceTree.keyCount(.sequence(combo: "ctrl+k")) == 0)
+        #expect(SequenceTree.keyCount(end) == 0)
     }
 }

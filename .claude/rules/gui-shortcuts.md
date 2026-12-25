@@ -3,6 +3,9 @@ paths:
   - "Sources/KiwiDesk/Settings/Components/Keybindings/**"
   - "Sources/KiwiDesk/Settings/Components/Lua/**"
   - "Sources/KiwiDesk/Settings/SettingsModel+LuaWell*.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+OpenRow*.swift"
+  - "Sources/KiwiDesk/Settings/OpenShortcutRow*.swift"
+  - "Sources/KiwiDesk/Settings/Sections/KeySequencesCard*.swift"
   - "Sources/KiwiDesk/Settings/KeyLayer+KeepIDs*.swift"
   - "Sources/KiwiDesk/Settings/Components/Icons/IconGlyphLabel*.swift"
   - "Sources/KiwiDesk/Settings/Components/Common/FocusBorderPreview*.swift"
@@ -100,11 +103,11 @@ and a row mounting a `GestureChordRecorder` sets the slot and
 draws the lines at `GestureListRow.textIndent`
 (`RecorderCaptionSlotTests` ▸ `recordersPublish`, `hostsDraw`,
 `gestureMountsAreHosts`). In a key
-sequence line the pill's title is the one part that gives way: it
-truncates at its tail with the full name on hover, while the
-chord, the icons, the reach column and the remove keep their size;
-a new container on that line joins `KeySequenceIndentTests` ▸
-`titleGivesWay` (#3425).
+sequence line the name field or the action's title is the one part
+that gives way, the title truncating at its tail with the full name
+on hover, while the chord, the icons, the reach column and the
+remove keep their size; a new control on that line joins
+`KeySequenceIndentTests` ▸ `titleGivesWay` (#3425).
 Its action picker takes the opposite line: a
 row's name wraps in the fixed popover, never truncates, drawn
 through `SequenceActionRowLabel` (#3856,
@@ -248,13 +251,17 @@ whose list a new chord row joins).
   `censusContainersArePartsOfThePage`). Rows come into view with
   no motion of their own (owner ruling on #3060).
 
-**Open and write a Lua binding's well through
-`SettingsModel+LuaWell`, and keep which one is open there, on `nav`,
-never in a row's own `@State`**: the lazy page drops a row that
-scrolls away, and Cancel would then put back the wrong text (#4152,
-`LuaWellTests`). A door that moves the page's layer or part goes
-through `pickShortcutsLayer` or `pickShortcutsPart`, and one that
-leaves the page calls `closeLuaWell()` first, so a value still being
+**Open a Personal row in place through `SettingsModel+OpenRow` and
+write a Lua well through `SettingsModel+LuaWell`, and keep which one
+is open on `nav`, never in a row's own `@State`**: the lazy page
+drops a row that scrolls away, and Cancel would then put back the
+wrong text (#4152, `LuaWellTests`). A new kind of row that opens is
+a case of `OpenShortcutRow`, so opening it closes the others, and an
+edit that can take away the row or its Lua ends in `closeStaleRow`
+(`OpenShortcutRowTests` ▸ `oneRow`, `stale`). A door that moves the
+page's layer or part goes through `pickShortcutsLayer` or
+`pickShortcutsPart`, and one that leaves the page calls
+`closeOpenRow()` first, so a value still being
 typed lands before the well refuses it. Close or commit from the
 click itself, never only in an `onChange`: SwiftUI delivers a commit
 posted there after the closure has returned, when the well is gone

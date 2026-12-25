@@ -14,9 +14,8 @@ struct SequencePickRequest: Identifiable, Equatable {
 /// offers no catalogue (a gesture's families, a drag's grabs). ↑/↓
 /// and real pointer motion move one cursor
 /// (`SequenceActionMenu+Cursor`); Return picks it. The trigger is the
-/// row's one container: a command or an app on the plain pop-up face,
-/// a Lua action's description dashed, which opens the Lua popover
-/// instead (`onEditLua`).
+/// row's one container on the plain pop-up face; a gesture's Lua action
+/// is dashed and opens the Lua popover instead (`onEditLua`).
 struct SequenceActionMenu: View {
     let face: SequencePickFace
     let catalog: SequenceActionCatalog
@@ -27,9 +26,8 @@ struct SequenceActionMenu: View {
     /// Whether the catalogue, App… and Lua… are offered at all.
     var showsCatalogue = true
     /// Whether the trigger leads with its kind's symbol: an action's
-    /// catalogue glyph, Lua's mark, and a Lua key ends in the expand
-    /// glyph. A key sequence row's alone: #3241 rules that card, and
-    /// the gesture rows keep their faces.
+    /// catalogue glyph or Lua's mark. A key sequence row's alone:
+    /// #3241 rules that card, and the gesture rows keep their faces.
     var marksKind = false
     /// Set, the trigger is a gesture row's plain pop-up in this ink:
     /// no box, the hover plate alone (#4152 ▸ lane 5).
@@ -108,7 +106,12 @@ struct SequenceActionMenu: View {
                 )
             }
             if onLua != nil {
-                pinned(.lua, Self.luaLabel, symbol: Self.luaSymbol)
+                pinned(
+                    .lua,
+                    Self.luaLabel,
+                    symbol: Self.luaSymbol,
+                    picked: marksKind && face.kind == .custom
+                )
             }
         }
         .padding(Self.inset)

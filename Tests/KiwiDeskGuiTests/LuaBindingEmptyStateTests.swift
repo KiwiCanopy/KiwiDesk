@@ -41,7 +41,7 @@ struct LuaBindingEmptyStateTests {
         #expect(editor.contains("HStack{LuaActionsLink()Spacer()"))
         let well = try Self.source("Components/Lua/LuaWell.swift")
         #expect(well.contains("HStack{LuaActionsLink()Spacer()"))
-        #expect(well.contains("placeholder:placeholder,"))
+        #expect(well.contains("placeholder:L(\"shortcuts.lua_placeholder\","))
         let box = try Self.source("Components/Lua/LuaBodyBox.swift")
         #expect(
             box.contains(".overlay(alignment:.topLeading){placeholderText}")
@@ -59,10 +59,6 @@ struct LuaBindingEmptyStateTests {
             )
         )
         #expect(box.contains(".strokeBorder(SettingsTheme.hairline,"))
-        let row = try Self.source(
-            "Components/Lua/AdvancedLuaGroup+Row.swift"
-        )
-        #expect(row.contains("placeholder:luaPlaceholder){"))
         let text = try Self.source("Components/Lua/LuaEditorTab.swift")
         #expect(text.contains("setAccessibilityPlaceholderValue(placeholder)"))
         #expect(
@@ -73,20 +69,6 @@ struct LuaBindingEmptyStateTests {
         )
         #expect(text.contains("textView.textContainerInset=inset"))
         #expect(box.contains("inset:Self.textInset"))
-    }
-
-    /// The title names the binding, never by its first Lua line,
-    /// which the editor draws right below it.
-    @MainActor
-    @Test("the editor title is the description or what the row is")
-    func editorTitleNeverQuotesLua() {
-        LocalizationManager.shared.select("en")
-        var binding = KeyBinding(kind: .custom)
-        #expect(AdvancedLuaGroup.editorTitle(binding) == "New binding")
-        binding.lua = "KiwiDesk.reload_config()"
-        #expect(AdvancedLuaGroup.editorTitle(binding) == "Lua binding")
-        binding.desc = "Reload"
-        #expect(AdvancedLuaGroup.editorTitle(binding) == "Reload")
     }
 
     /// A group being named reads as a name to type, never as

@@ -13,6 +13,11 @@ struct SequenceEditing {
 
     var root: KeyBinding? { rows.first { $0.id == rootID } }
 
+    /// The node `id` names as the draft holds it now.
+    func stored(_ id: UUID) -> KeyBinding? {
+        root.flatMap { SequenceTree.node(id, in: $0) }
+    }
+
     /// Rewrites the sequence through `edit`.
     func edit(_ edit: (KeyBinding) -> KeyBinding) {
         guard let at = rows.firstIndex(where: { $0.id == rootID }) else {
@@ -43,8 +48,7 @@ struct SequenceEditing {
     ) -> Binding<String> {
         Binding(
             get: {
-                root.flatMap { SequenceTree.node(id, in: $0) }?[keyPath: path]
-                    ?? ""
+                stored(id)?[keyPath: path] ?? ""
             },
             set: { value in update(id) { $0[keyPath: path] = value } }
         )

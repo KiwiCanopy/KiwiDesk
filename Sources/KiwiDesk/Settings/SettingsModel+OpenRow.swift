@@ -11,12 +11,63 @@ extension SettingsModel {
         nav.openRow = .sequence(id, key: nil)
     }
 
+    /// Opens or closes what stands under a row, or a sequence key's
+    /// Lua, from the button on its line. Answers the scroll that keeps
+    /// that line where it was clicked.
+    func toggleShortcutRow(
+        _ id: UUID,
+        _ reduceMotion: Bool
+    ) -> LuaWellScroll? {
+        let isKey = shortcutRoot(of: id)?.id != id
+        let open = isKey ? nav.luaWell?.id : nav.openRow?.id
+        let anchor = shortcutsPage.luaPlaces[id]?.anchor(
+            swapping: open != nil,
+            room: LuaWell.room + (isKey ? LuaWell.faceRoom : 0)
+                + SettingsMetrics.savePillClearance
+        )
+        withAnimation(SettingsDisclosureMotion.open(reduceMotion)) {
+            if open == id {
+                isKey ? closeLuaWell() : closeOpenRow()
+            } else if shortcutRow(id)?.isSequence == true {
+                openSequence(id)
+            } else {
+                openLuaWell(id)
+            }
+        }
+        guard open != id, let anchor else { return nil }
+        return LuaWellScroll(line: ShortcutRowLine.target(id), anchor: anchor)
+    }
+
     /// Closes the row and any well inside it.
     func closeOpenRow() {
         guard nav.openRow != nil else { return }
         commitFocusedField()
         nav.openRow = nil
         dropClickedFocus()
+    }
+
+    /// After an edit that may have taken the open row away, or the
+    /// Lua its well stood over.
+    func closeStaleRow() {
+        guard let open = nav.openRow else { return }
+        if shortcutRow(open.id) == nil {
+            nav.openRow = nil
+        } else if let well = open.well,
+            shortcutRow(well.id)?.kind != .custom
+        {
+            nav.luaWell = nil
+        } else {
+            return
+        }
+        dropClickedFocus()
+    }
+
+    /// Closes the well of a key a folding branch takes out of sight.
+    func closeFoldedWell(under branch: KeyBinding) {
+        guard let well = nav.luaWell,
+            SequenceTree.node(well.id, in: branch) != nil
+        else { return }
+        closeLuaWell()
     }
 
     /// After a reload: a well still here holds what is stored now, so

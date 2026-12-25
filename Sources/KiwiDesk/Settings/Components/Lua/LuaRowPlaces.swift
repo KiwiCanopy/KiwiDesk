@@ -22,6 +22,14 @@ struct LuaRowPlace: Equatable {
     }
 }
 
+/// The scroll target of a Personal row's line, which keeps its height
+/// as the row opens; the row's own id spans what opened too.
+enum ShortcutRowLine {
+    static func target(_ row: UUID) -> String {
+        "shortcut.line.\(row.uuidString)"
+    }
+}
+
 /// One scroll asked of the page for an opening well; a fresh `token`
 /// each time, so the same row can ask twice.
 struct LuaWellScroll: Equatable {

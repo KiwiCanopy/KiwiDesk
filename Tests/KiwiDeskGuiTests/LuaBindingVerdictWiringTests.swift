@@ -69,6 +69,25 @@ struct LuaBindingVerdictWiringTests {
         #expect(verdict.occurrences(of: "verdicts[id]=LuaVerdict(") == 1)
     }
 
+    /// On the line's own stack: a modifier on the editor goes with it.
+    @Test("a sequence's Lua key is judged at the same points")
+    func sequenceKeyJudged() throws {
+        let row = try SourceScan.strippedSource(
+            at: Self.root.appendingPathComponent(
+                "Sources/KiwiDesk/Settings/Components/Keybindings/"
+                    + "Sequences/SequenceNodeRow.swift"
+            )
+        ).filter { !$0.isWhitespace }
+        #expect(
+            row.contains(
+                ".id(node.id.uuidString).onAppear{judge()}"
+                    + ".onChange(of:model.nav.luaWell){was,_in"
+                    + "ifwas?.id==node.id{judge()}}"
+            )
+        )
+        #expect(row.occurrences(of: "judge()") == 2)
+    }
+
     /// The call sites above plus the declaration.
     private let expectedJudges = [
         "AdvancedLuaGroup.swift": 1,

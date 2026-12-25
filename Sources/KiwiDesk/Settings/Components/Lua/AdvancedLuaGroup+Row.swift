@@ -18,18 +18,15 @@ extension AdvancedLuaGroup {
         let name = Self.rowName(value)
         return VStack(alignment: .leading, spacing: 6) {
             line(binding, name: name)
-                .id(Self.lineID(value.id))
+                .id(ShortcutRowLine.target(value.id))
                 .readsLuaPlace {
                     model.shortcutsPage.luaPlaces[value.id] = $0
                 }
             deadWarning(value)
             if model.nav.luaWell?.id == value.id {
-                LuaWell(
-                    model: model,
-                    binding: value,
-                    name: name,
-                    placeholder: luaPlaceholder
-                ) { closed(value.id, $0) }
+                LuaWell(model: model, binding: value, name: name) {
+                    closed(value.id, $0)
+                }
             }
         }
         .accessibilityElement(children: .contain)
@@ -57,7 +54,11 @@ extension AdvancedLuaGroup {
             .accessibilityLabel(
                 L("shortcuts.lua.desc_ax", "Description for %1$@", name)
             )
-            codeButton(id: binding.wrappedValue.id, name: name)
+            LuaEditButton(
+                isOpen: model.nav.luaWell?.id == binding.wrappedValue.id,
+                name: name
+            ) { toggleWell(binding.wrappedValue.id) }
+            .focused($focusedCode, equals: binding.wrappedValue.id)
             if showsLuaLine { luaLine(binding.wrappedValue) }
             KeyReachColumn(
                 model: model,
@@ -73,10 +74,6 @@ extension AdvancedLuaGroup {
         }
     }
 
-    /// The scroll target of a row's line, which keeps its height as
-    /// the well opens; the row's own id spans the well too.
-    static func lineID(_ id: UUID) -> String { "lua.line.\(id.uuidString)" }
-
     /// The name KiwiHub lists the row under: its description, else
     /// its Lua; a row with neither is a new binding.
     static func rowName(_ binding: KeyBinding) -> String {
@@ -85,57 +82,10 @@ extension AdvancedLuaGroup {
         return L("shortcuts.lua.new_binding", "New binding")
     }
 
-    /// A popover editor's title: its description, else what the row
-    /// is. Never the first Lua line, which the editor draws below it.
-    static func editorTitle(_ binding: KeyBinding) -> String {
-        if !binding.desc.trimmed.isEmpty { return binding.desc }
-        if binding.lua.isEmpty {
-            return L("shortcuts.lua.new_binding", "New binding")
-        }
-        return L("shortcuts.lua.editor_title", "Lua binding")
-    }
-
     private func descPlaceholder(_ binding: KeyBinding) -> String {
         binding.lua.isEmpty
             ? L("shortcuts.lua.desc_placeholder", "Description")
             : LuaBodyShape.firstLine(binding.lua)
-    }
-
-    private var luaPlaceholder: String {
-        L("shortcuts.lua_placeholder", "Lua, e.g. KiwiDesk.reload_config()")
-    }
-
-    /// Opens and closes the well; the accent fills it while the well
-    /// is open. A word, since `</>` is the row's icon while it has
-    /// none of its own, as in KiwiHub.
-    private func codeButton(id: UUID, name: String) -> some View {
-        let isOpen = model.nav.luaWell?.id == id
-        let help = L("shortcuts.lua.edit_ax", "Edit Lua for %1$@", name)
-        return Button {
-            toggleWell(id)
-        } label: {
-            Text(L("shortcuts.lua.edit_button", "Lua"))
-                .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(
-                    isOpen ? SettingsTheme.accentInk : SettingsTheme.ink2
-                )
-                .padding(4)
-                .background(
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(isOpen ? SettingsTheme.accent : .clear)
-                )
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.borderless)
-        .iconHoverChip(resting: true, padding: 0)
-        .focused($focusedCode, equals: id)
-        .help(help)
-        .accessibilityLabel(help)
-        .accessibilityValue(
-            isOpen
-                ? L("settings.disclosure.ax_expanded", "expanded")
-                : L("settings.disclosure.ax_collapsed", "collapsed")
-        )
     }
 
     /// The Lua's first line, a second way to open the well. A row

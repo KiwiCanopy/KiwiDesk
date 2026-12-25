@@ -45,7 +45,7 @@ struct LuaBindingRowTests {
         var rest = row[start.upperBound...]
         for part in [
             "ShortcutSymbolPicker.lua(binding.symbol,name:name)",
-            "TextField(", "codeButton(", "ifshowsLuaLine{luaLine(",
+            "TextField(", "LuaEditButton(", "ifshowsLuaLine{luaLine(",
             "KeyReachColumn(", "recorder(binding,name:name)",
             "KeyReachTrash(",
         ] {
@@ -105,14 +105,14 @@ struct LuaBindingRowTests {
     /// it draws something else (#4152).
     @Test("the Lua button is not the row's default icon")
     func luaButtonIsAWord() throws {
-        let row = try Self.source("Lua/AdvancedLuaGroup+Row.swift")
+        let button = try Self.source("Lua/LuaEditButton.swift")
         #expect(
-            row.contains(
-                "toggleWell(id)}label:{"
+            button.contains(
+                "Button(action:action){"
                     + "Text(L(\"shortcuts.lua.edit_button\",\"Lua\"))"
             )
         )
-        #expect(!row.contains("LuaMark"))
+        #expect(!button.contains("LuaMark"))
         let picker = try Self.source("Lua/ShortcutSymbolPicker.swift")
         #expect(picker.contains("placeholder:LuaMark.symbol,"))
     }

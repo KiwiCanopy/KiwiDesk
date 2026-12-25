@@ -66,18 +66,9 @@ struct AdvancedLuaGroup: View {
     /// Opens or closes a row's well, closing any other, and holds the
     /// clicked line where it is.
     func toggleWell(_ id: UUID) {
-        let open = model.nav.luaWell?.id
-        let scroll = model.shortcutsPage.luaPlaces[id]?
-            .anchor(swapping: open != nil)
-        withAnimation(SettingsDisclosureMotion.open(reduceMotion)) {
-            if open == id {
-                model.closeLuaWell()
-            } else {
-                model.openLuaWell(id)
-            }
+        if let scroll = model.toggleShortcutRow(id, reduceMotion) {
+            onScroll(scroll)
         }
-        guard open != id, let scroll else { return }
-        onScroll(LuaWellScroll(line: Self.lineID(id), anchor: scroll))
     }
 
     /// After Done or Cancel: the caret goes back to the row where the
@@ -87,7 +78,7 @@ struct AdvancedLuaGroup: View {
         guard how == .done, let row = bindings.first(where: { $0.id == id }),
             let problem = model.core.shortcutLuaProblem(row.lua)
         else { return }
-        _ = DelayedAnnouncement.schedule(Self.deadText(problem))
+        _ = DelayedAnnouncement.schedule(LuaDeadWarning.text(problem))
     }
 
     func record(
@@ -126,7 +117,7 @@ struct AdvancedLuaGroup: View {
 
     /// Removes the row from the draft.
     func remove(_ id: UUID) {
-        if model.nav.luaWell?.id == id { model.nav.luaWell = nil }
         bindings.removeAll { $0.id == id }
+        model.closeStaleRow()
     }
 }

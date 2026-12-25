@@ -166,4 +166,70 @@ struct OpenShortcutRowTests {
         model.cancelLuaWell()
         #expect(page.stored?.lua == "old()")
     }
+
+    @Test("a row's button opens it, then closes it")
+    func toggles() throws {
+        let page = try Self.page()
+        let model = page.model
+        _ = model.toggleShortcutRow(page.sequence, true)
+        #expect(model.nav.openRow == .sequence(page.sequence, key: nil))
+        _ = model.toggleShortcutRow(page.key, true)
+        #expect(model.nav.luaWell?.id == page.key)
+        _ = model.toggleShortcutRow(page.key, true)
+        #expect(model.nav.openRow == .sequence(page.sequence, key: nil))
+        _ = model.toggleShortcutRow(page.sequence, true)
+        #expect(model.nav.openRow == nil)
+        _ = model.toggleShortcutRow(page.lua, true)
+        #expect(model.nav.openRow?.id == page.lua)
+        _ = model.toggleShortcutRow(page.lua, true)
+        #expect(model.nav.openRow == nil)
+    }
+
+    /// A row swapped open asks for its line back; a closing one does
+    /// not move the page.
+    @Test("only an opening row asks the page to hold its line")
+    func scrolls() throws {
+        let page = try Self.page()
+        let model = page.model
+        let place = LuaRowPlace(top: 40, height: 28, viewport: 900)
+        model.shortcutsPage.luaPlaces[page.sequence] = place
+        #expect(model.toggleShortcutRow(page.sequence, true) == nil)
+        model.openLuaWell(page.lua)
+        let scroll = model.toggleShortcutRow(page.sequence, true)
+        #expect(scroll?.line == ShortcutRowLine.target(page.sequence))
+        #expect(model.toggleShortcutRow(page.sequence, true) == nil)
+    }
+
+    @Test("an edit that takes the row or its Lua closes what stood there")
+    func stale() throws {
+        let page = try Self.page()
+        let model = page.model
+        model.openLuaWell(page.key)
+        model.closeStaleRow()
+        #expect(model.nav.luaWell?.id == page.key)
+        model.editShortcutRow(page.key) {
+            $0 = SequenceTree.shortcutKey($0, name: "Tea")
+        }
+        model.closeStaleRow()
+        #expect(model.nav.openRow == .sequence(page.sequence, key: nil))
+        model.config.layers[0].bindings.removeAll { $0.id == page.sequence }
+        model.closeStaleRow()
+        #expect(model.nav.openRow == nil)
+    }
+
+    @Test("folding a branch closes the Lua of a key inside it")
+    func folds() throws {
+        let page = try Self.page()
+        let model = page.model
+        model.openLuaWell(page.key)
+        model.closeFoldedWell(
+            under: try #require(model.shortcutRow(page.other))
+        )
+        #expect(model.nav.luaWell?.id == page.key)
+        let branch = try #require(
+            model.shortcutRow(page.sequence)?.steps?.first
+        )
+        model.closeFoldedWell(under: branch)
+        #expect(model.nav.openRow == .sequence(page.sequence, key: nil))
+    }
 }

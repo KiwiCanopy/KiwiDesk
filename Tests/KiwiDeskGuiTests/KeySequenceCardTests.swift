@@ -171,24 +171,19 @@ struct KeySequenceCardTests {
         #expect(
             leader.contains(
                 "KeyReachColumn(model:model,layer:layerName,binding:node)"
-                    + ".layoutPriority(1)"
+                    + "recorder"
                     + "KeyReachTrash(model:model,layer:layerName,"
                     + "binding:node){requestDelete()}"
             )
         )
-        // The leader in the step keys' order (#3381 ▸ c2, #3425): its
-        // fold, its chord, its pill, then reach; no name field and
-        // no key count. The Spacer is glue holding the run contiguous,
-        // not a value under guard.
+        // A Personal row's order (#4152 ▸ lane 5c): icon and name,
+        // the keys' toggle, then reach.
+        #expect(leader.hasPrefix("branchFaceSequenceKeysToggle("))
         #expect(
             leader.contains(
-                "disclosure(width:Self.foldSlot)"
-                    + "recorder.fixedSize().layoutPriority(1)"
-                    + "branchContainerSpacer(minLength:8)KeyReachColumn("
+                ".focused(tree.focus,equals:.toggle(node.id))KeyReachColumn("
             )
         )
-        #expect(!leader.contains("TextField("))
-        #expect(!row.contains("key_count"))
         let key = try #require(
             SourceScan.declarationBody(after: "private var keyLine", in: row)
         )

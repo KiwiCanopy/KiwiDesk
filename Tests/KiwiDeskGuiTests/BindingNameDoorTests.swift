@@ -64,6 +64,11 @@ struct BindingNameDoorTests {
             "SidedChordWords.label, a chord's spoken words — no "
                 + "binding's label is read"
         ),
+        "SequenceNodeRow.swift": (
+            1,
+            "a sequence's or a branch's own name, typed in its field"
+                + " (#4152)"
+        ),
         "SequenceTree.swift": (
             1,
             "a catalogue pick stores its command's English label, as"

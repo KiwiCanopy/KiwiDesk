@@ -291,7 +291,8 @@ struct ShortcutsSection: View {
             KeySequencesCard(
                 model: model,
                 bindings: bindingsBinding,
-                expander: expander
+                expander: expander,
+                onScroll: { luaScroll = $0 }
             )
         case .defaultShortcuts:
             DefaultShortcutsRow(model: model, selected: selection)

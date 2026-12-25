@@ -4,14 +4,18 @@ import SwiftUI
 /// The edited layer's key sequences (#1871 ▸ Settings), an open
 /// card on Personal, which draws its offers open
 /// (`docs/design-decisions.md` ▸ One page, three parts): each
-/// sequence an outline from its leader, recorded with the shortcut
-/// recorder.
+/// sequence one row, its keys opening under it, one row at a time
+/// (#4152 ▸ lane 5c).
 struct KeySequencesCard: View {
     @ObservedObject var model: SettingsModel
     @Binding var bindings: [KeyBinding]
     let expander: ShortcutsFamilyRows
+    /// Asks the page to keep a row's line in place as it opens.
+    let onScroll: (LuaWellScroll) -> Void
     @State private var collapsed: Set<UUID> = []
     @State private var fresh: UUID?
+    @State private var wideCount = true
+    @FocusState private var focus: SequenceFocus?
     @Environment(\.shortcutsFilter) private var filter
 
     private var sequences: [KeyBinding] { bindings.filter(\.isSequence) }
@@ -28,6 +32,13 @@ struct KeySequencesCard: View {
         ) {
             VStack(alignment: .leading, spacing: 12) {
                 rows(catalog)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // Once for the card, so every row drops the word together.
+            .onGeometryChange(for: Bool.self) {
+                $0.size.width >= AdvancedLuaGroup.luaLineMinWidth
+            } action: {
+                wideCount = $0
             }
         }
     }
@@ -48,8 +59,6 @@ struct KeySequencesCard: View {
                 Label(Self.addLabel, systemImage: "plus")
             }
             .settingsActionButton()
-            // In the leaders' well column (#3649).
-            .padding(.leading, SettingsMetrics.shortcutTextIndent)
         }
     }
 
@@ -77,9 +86,14 @@ struct KeySequencesCard: View {
                     ),
                     node: sequence,
                     path: [sequence.combo],
-                    catalog: catalog,
-                    collapsed: $collapsed,
-                    fresh: $fresh
+                    tree: SequenceTreeContext(
+                        catalog: catalog,
+                        collapsed: $collapsed,
+                        fresh: $fresh,
+                        focus: $focus,
+                        wideCount: wideCount,
+                        onScroll: onScroll
+                    )
                 )
             }
         }
@@ -108,5 +122,6 @@ struct KeySequencesCard: View {
         let leader = KeyBinding.sequence(combo: "")
         bindings.append(leader)
         fresh = leader.id
+        model.openSequence(leader.id)
     }
 }
