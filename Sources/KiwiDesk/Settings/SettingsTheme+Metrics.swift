@@ -7,10 +7,6 @@ extension SettingsTheme {
     /// A card's corner radius: banners and floating cards.
     static let cardRadius: CGFloat = 14
 
-    /// The retired detail panel's width, still the keyboard board's
-    /// cap until the Shortcuts lane of #4152 retires it.
-    static let panelWidth: CGFloat = 392
-
     /// The page column's cap, centred in the room beside the sidebar
     /// (#4152 ▸ Ruling 5).
     static let contentMaxWidth: CGFloat = 720

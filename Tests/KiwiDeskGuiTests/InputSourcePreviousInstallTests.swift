@@ -56,22 +56,16 @@ struct InputSourcePreviousInstallTests {
         #expect(count([row], disabled: [.inputSourcePrevious]) == 0)
     }
 
-    @Test("the board marks Space as macOS's under ⌃ alone")
-    func boardMarksSpace() {
-        let control = KeyboardCensus.Scope.one(
-            KeyboardCensus.ModifierLayer(modifiers: .control)
-        )
-        #expect(KeyboardCensus.reservedKeys(scope: control).contains(49))
-        #expect(
-            KeyboardCensus.reservedOwner(of: 49, scope: control)
-                == .inputSourcePrevious
-        )
-        let both = KeyboardCensus.Scope.one(
-            KeyboardCensus.ModifierLayer(modifiers: [.control, .option])
-        )
-        #expect(
-            KeyboardCensus.reservedOwner(of: 49, scope: both)
-                == .inputSourceNext
-        )
+    @Test("macOS holds Space under ⌃, and under ⌃⌥ for the next source")
+    func macOSHoldsSpace() throws {
+        #expect(SystemShortcuts.holding(ctrlSpace) == .inputSourcePrevious)
+        let both = try #require(KeyCombo.parse("control+option+space"))
+        #expect(SystemShortcuts.holding(both) == .inputSourceNext)
+    }
+
+    @Test("macOS holds the app switcher's backward step")
+    func backwardStepIsHeld() throws {
+        let back = try #require(KeyCombo.parse("command+shift+tab"))
+        #expect(SystemShortcuts.holding(back) == .appSwitcher)
     }
 }

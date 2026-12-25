@@ -73,6 +73,20 @@ extension SettingsModel {
             + core.lineups.defined.filter { listed.named($0.name) == nil }
     }
 
+    /// Why the connected screens can show no lineup in the draft, nil
+    /// where they can; whether a profile is live is KiwiHub's to say.
+    /// Lighter than `lineupPlaces`, which resolves every Space.
+    var lineupAreaRefusal: NewLineupRefusal? {
+        .over(areas: connectedSlots.count, screens: screenOrder.count)
+    }
+
+    private var connectedSlots: [ScreenSlotKey] {
+        let order = screenOrder
+        return areaKeys.compactMap {
+            order.slot(of: ScreenAreaKey(parsing: $0))
+        }
+    }
+
     var lineupPlaces: LineupPlaces {
         let order = screenOrder
         let main = mainDisplay.flatMap { display in
@@ -94,9 +108,7 @@ extension SettingsModel {
         }
         return LineupPlaces(
             count: order.count,
-            slots: areaKeys.compactMap {
-                order.slot(of: ScreenAreaKey(parsing: $0))
-            },
+            slots: connectedSlots,
             slotOf: slotOf,
             knownCounts: lineupProfileCounts
         )

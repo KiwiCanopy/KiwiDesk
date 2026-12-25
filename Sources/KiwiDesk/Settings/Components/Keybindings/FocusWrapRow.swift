@@ -40,7 +40,8 @@ struct FocusWrapRow: View {
                 app: RuleReachTable<FocusWrap>.focusWrapKey,
                 subject: FocusWrapWords.title,
                 reading: reading,
-                value: FocusWrapWords.value(model.config.focusWrap)
+                value: FocusWrapWords.value(model.config.focusWrap),
+                compact: true
             )
         }
     }

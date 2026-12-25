@@ -38,6 +38,7 @@ enum ShortcutsRowOrder {
         .shortcuts(.spaceStep),
         .shortcuts(.lineupStep),
         .shortcuts(.showLineup),
+        .shortcuts(.newLineup),
         .shortcuts(.spaceHistory),
         .shortcuts(.spaceHistoryStep),
         .shortcuts(.spaceLast),

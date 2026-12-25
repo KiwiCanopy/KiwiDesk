@@ -18,24 +18,30 @@ struct AdvancedLuaGroup: View {
     @State var editing: LuaEditRequest?
     @State var verdicts: [UUID: LuaVerdict] = [:]
     @FocusState var focusedLua: UUID?
+    @Environment(\.shortcutsFilter) private var filter
+
+    static var addLabel: String {
+        L("shortcuts.add_binding", "Add binding")
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach($bindings) { $binding in
-                if ShortcutsGates.isLuaBinding(binding) {
+                if ShortcutsGates.isLuaBinding(binding),
+                    filter.shows(binding.id.uuidString)
+                {
                     row($binding)
                 }
             }
-            Button {
-                bindings.append(KeyBinding(kind: .custom))
-                onAdd()
-            } label: {
-                Label(
-                    L("shortcuts.add_binding", "Add binding"),
-                    systemImage: "plus"
-                )
+            if filter.shows(ShortcutsFilterEntry.addLua) {
+                Button {
+                    bindings.append(KeyBinding(kind: .custom))
+                    onAdd()
+                } label: {
+                    Label(Self.addLabel, systemImage: "plus")
+                }
+                .settingsActionButton()
             }
-            .settingsActionButton()
         }
         // An edit is judged once committed, never per keystroke
         // (#2574 ▸ Ruling): its field losing focus, its editor closing.

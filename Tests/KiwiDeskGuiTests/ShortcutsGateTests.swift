@@ -105,17 +105,10 @@ struct ShortcutsGateTests {
     /// nil, so a further `InertReason` cannot silently stop the
     /// preview caption naming its layer, or shut the Track offer,
     /// for an unrelated cause (architect re-review 2026-09-04).
-    /// The Desktop drawer's hold-open (#2655) is no census gate,
-    /// but it answers beside them and must not be answered by
-    /// them.
     @Test("each named reading answers its own question")
     func namedReadingsAreCaseWise() {
         var layered = config(layers: [KeyLayer.defaultName, "resize"])
         #expect(ShortcutsGates(config: layered).layersExist)
-        #expect(
-            !ShortcutsGates(config: layered).desktopMovesBound,
-            "a layer is not a Desktop binding"
-        )
         var desktop = config(layers: [KeyLayer.defaultName])
         desktop.layers[0].bindings = [
             KeyBinding(
@@ -124,14 +117,12 @@ struct ShortcutsGateTests {
                 kind: .navigation
             )
         ]
-        #expect(ShortcutsGates(config: desktop).desktopMovesBound)
         #expect(
             !ShortcutsGates(config: desktop).layersExist,
             "a Desktop binding is not a layer"
         )
         layered.layers[0].bindings = desktop.layers[0].bindings
         #expect(ShortcutsGates(config: layered).layersExist)
-        #expect(ShortcutsGates(config: layered).desktopMovesBound)
         // The third reading (#1440) answers neither of the
         // other two questions, and they do not answer it.
         #expect(
@@ -143,7 +134,6 @@ struct ShortcutsGateTests {
         track.spaceModes = ["1": .track]
         #expect(ShortcutsGates(config: track).trackInUse)
         #expect(!ShortcutsGates(config: track).layersExist)
-        #expect(!ShortcutsGates(config: track).desktopMovesBound)
         // All cases are spoken for above, the greying reasons
         // (#2144, #2460, #3074) answering none of the readings; a
         // SEVENTH reds here — check what each named

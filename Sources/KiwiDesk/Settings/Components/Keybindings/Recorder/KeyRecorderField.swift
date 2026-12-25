@@ -97,7 +97,7 @@ struct KeyRecorderField: View {
             preview = ""
         }
         // The drawn offer is the re-checked one: its holder and its
-        // Steal follow the bindings, and nil ends it (#34).
+        // Replace follow the bindings, and nil ends it (#34).
         .onChange(of: liveRejection) { _, _ in
             rejection = liveRejection
         }
@@ -154,7 +154,17 @@ struct KeyRecorderField: View {
         .buttonStyle(.bordered)
         .controlSize(.regular)
         .frame(width: width)
+        // A tight row squeezes the name, never the well, or the keys
+        // leave their column (#4152); only a chord that did not
+        // parse, shown raw, may be too long for that.
+        .fixedSize(
+            horizontal: width == nil && label.count <= rawLength,
+            vertical: false
+        )
     }
+
+    /// Longer than any drawn chord or prompt.
+    private static let rawLength = 24
 
     private var recordButton: some View {
         Self.recordWell(label, action: toggle)
@@ -208,13 +218,6 @@ struct KeyRecorderField: View {
             return nil
         }
         return ModifierTapWords.spoken(parsed)
-    }
-
-    /// How recording works, then what the conflict check cannot see:
-    /// a chord the Shortcuts app holds (#3526).
-    private var recordHelp: String {
-        let how = recorderSides == nil ? Self.recordHelp : Self.recordSidesHelp
-        return how + "\n" + AppleShortcutAction.conflictBlindSpot
     }
 
     /// A Hyper chord while no Hyper key is set: it cannot fire.

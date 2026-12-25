@@ -30,10 +30,9 @@ extension SettingsThemeContrastTests {
             on: SettingsTheme.lightWindow,
             floor: 3.0
         ),
-        // The brand's marks on the plate (`accentMark`,
-        // `boundKeyEdge`): the tour's menu-bar icon ring and a
-        // bound key's edge on the board — the accent fill itself
-        // measures ~1.9:1 here.
+        // The brand's marks on the plate (`accentMark`): the tour's
+        // menu-bar icon ring. The accent fill itself measures
+        // ~1.9:1 here.
         Pairing(
             "lightAccent marks on lightPlate",
             SettingsTheme.lightAccent,

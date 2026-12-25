@@ -3,6 +3,10 @@ import SwiftUI
 
 /// Add-row view and application binding creation for ApplicationsGroup (#334).
 extension ApplicationsGroup {
+    static var addLabel: String {
+        L("shortcuts.add_application", "Add application")
+    }
+
     /// The picker IS the add: picking commits, exactly as the app
     /// rules row does (#1235). There is no confirm step because a
     /// confirm that can only ever be pressed once after a
@@ -51,9 +55,7 @@ extension ApplicationsGroup {
         // (#812). It shows the placeholder permanently,
         // which is right for an add VERB: its result appears
         // as a new row above.
-        .accessibilityLabel(
-            L("shortcuts.add_application", "Add application")
-        )
+        .accessibilityLabel(Self.addLabel)
         .accessibilityValue(
             L("shortcuts.choose_app", "Choose app…")
         )

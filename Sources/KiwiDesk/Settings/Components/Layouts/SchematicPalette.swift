@@ -46,9 +46,6 @@ struct SchematicPalette: Equatable {
     /// Whether a host may drop the bars tile's outer frame: the
     /// light plate only (#3040).
     var frameIsOptional: Bool { light }
-    /// The keyboard board's edge and its width (#3040).
-    var boardEdge: Color { light ? SettingsTheme.lightBoardEdge : edge }
-    var boardEdgeWidth: CGFloat { light ? 1.5 : 1 }
     /// The plate's inset edge; `planeRing` stays the dark seam.
     var edge: Color {
         light ? SettingsTheme.lightEdge : SettingsTheme.planeRing
@@ -69,8 +66,6 @@ struct SchematicPalette: Equatable {
     var accentMark: Color {
         light ? SettingsTheme.lightAccent : SettingsTheme.accent
     }
-    /// A bound key's edge against the board; none on the dark one.
-    var boundKeyEdge: Color { light ? SettingsTheme.lightAccent : .clear }
 }
 
 /// Which plate a picture draws on (#2859, #3041): the dark plate,

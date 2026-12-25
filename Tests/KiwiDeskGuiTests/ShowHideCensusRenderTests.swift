@@ -111,7 +111,8 @@ struct ShowHideCensusRenderTests {
                     "SettingsGroupHeading(title:\(catalog).text"
                         + "\(follows))",
                     ".searchAnchored(\(catalog))",
-                    "ForEach(ShortcutsRowOrder.\(list),id:\\.id)",
+                    "ForEach(filter.shown(ShortcutsRowOrder.\(list)),"
+                        + "id:\\.id)",
                 ],
                 in: body,
                 rows

@@ -65,12 +65,29 @@ enum ShortcutsPagePart: String, CaseIterable, Identifiable {
         ShortcutsJumpGroup.allCases.first { Self($0) == self }
     }
 
-    /// Whether the page draws a rule above this part in `segment`:
+    /// The part's drawn title, empty for one without.
+    @MainActor var title: String {
+        let catalog = SettingsCatalog.shortcuts
+        if let group { return group.control.text }
+        switch self {
+        case .modifierKeys: return catalog.modifierKeys.control.text
+        case .layers: return catalog.layersCard.control.text
+        case .defaultShortcuts: return DefaultShortcutsRow.title
+        case .inactive: return catalog.inactiveShortcuts.text
+        case .openApplications: return catalog.openApplications.text
+        case .appleShortcuts: return catalog.appleShortcutsCard.text
+        case .keySequences: return catalog.keySequencesCard.text
+        case .luaBindings: return catalog.luaBindings.control.text
+        default: return ""
+        }
+    }
+
+    /// Whether the page draws a rule above this part of `parts`, the
+    /// ones drawn:
     /// between Built-in's Modifier keys, which apply on every layer,
     /// and the part after it, the layer's own rows (owner
     /// 2026-11-08).
-    func ruledAbove(in segment: ShortcutsSegment) -> Bool {
-        let parts = Self.parts(in: segment)
+    func ruledAbove(among parts: [Self]) -> Bool {
         guard let at = parts.firstIndex(of: self), at > 0 else {
             return false
         }
@@ -152,7 +169,7 @@ enum ShortcutsPagePart: String, CaseIterable, Identifiable {
     }
 
     /// The part drawing a binding row the recorder names by id.
-    private static func owner(of binding: KeyBinding) -> ShortcutsPagePart {
+    static func owner(of binding: KeyBinding) -> ShortcutsPagePart {
         if PocketAppLuaArg.bundleID(of: binding.lua) != nil { return .pocket }
         if AppleShortcutAction.isRow(binding) { return .appleShortcuts }
         switch binding.kind {
@@ -219,4 +236,6 @@ enum ShortcutsPagePart: String, CaseIterable, Identifiable {
 @MainActor
 final class ShortcutsPageState {
     var built: Set<ShortcutsPagePart> = []
+    /// What each drawer returns to; every landing empties it too.
+    let drawers = ShortcutsDrawerMemory()
 }

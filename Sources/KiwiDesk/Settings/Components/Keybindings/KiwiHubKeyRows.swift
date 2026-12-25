@@ -7,6 +7,7 @@ struct KiwiHubKeyRows: View {
     @ObservedObject var model: SettingsModel
     @Binding var bindings: [KeyBinding]
     let expander: ShortcutsFamilyRows
+    @Environment(\.shortcutsFilter) private var filter
 
     var body: some View {
         // The in-card heading idiom, heading trait included.
@@ -14,7 +15,10 @@ struct KiwiHubKeyRows: View {
             title: SettingsCatalog.shortcuts.kiwiHubKeys.text
         )
         .searchAnchored(SettingsCatalog.shortcuts.kiwiHubKeys)
-        ForEach(ShortcutsRowOrder.kiwiHubAtRest, id: \.id) { key in
+        ForEach(
+            filter.shown(ShortcutsRowOrder.kiwiHubAtRest),
+            id: \.id
+        ) { key in
             anchored(key) {
                 KeybindingFamilyRows(
                     model: model,

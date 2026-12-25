@@ -7,7 +7,7 @@ import Testing
 /// `danger`, a worded caption under the row, the
 /// badge in `danger`, and the record button's VoiceOver value
 /// carrying the cost. Wires pinned at their use sites — the
-/// `KeyboardConflictWiringTests` shape — contiguous through the
+/// shape — contiguous through the
 /// gate AND the stroke, so a branch that keeps its condition and
 /// stops drawing reds too. Off the main actor; three file reads.
 @Suite("Conflict row treatment (#1126)")

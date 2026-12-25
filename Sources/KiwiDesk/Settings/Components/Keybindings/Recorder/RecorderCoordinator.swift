@@ -93,13 +93,13 @@ struct RecorderRejection {
     let combo: String
     let holder: String
     let holderRowID: String
-    let steal: () -> Void
+    let replace: () -> Void
     /// The holder is another key of the same key sequence step
     /// (#1871), where the collision is scoped "in this step".
     var inStep = false
 }
 
-/// What an offer says, `steal` aside: a changed holder is a new
+/// What an offer says, `replace` aside: a changed holder is a new
 /// offer (#3258). A new field the line draws joins the comparison.
 extension RecorderRejection: Equatable {
     static func == (a: Self, b: Self) -> Bool {
@@ -119,7 +119,7 @@ enum RecorderPreflight {
     /// runs from chord previews and render passes, so it must
     /// never mutate the bindings (#181 review H2 — a preview
     /// keystroke deleted a row). `commit` must look its row up at
-    /// write time, because Steal mutates the array first.
+    /// write time, because Replace mutates the array first.
     @MainActor static func rejection(
         combo: String,
         excluding isOwn: @escaping (KeyBinding) -> Bool,
@@ -142,7 +142,7 @@ enum RecorderPreflight {
             combo: combo,
             holder: label,
             holderRowID: rowID(holder),
-            steal: {
+            replace: {
                 var rows = bindings.wrappedValue
                 if let index = rows.firstIndex(where: {
                     $0.id == holder.id

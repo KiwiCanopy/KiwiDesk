@@ -17,7 +17,7 @@ struct NavCommand: Identifiable, Hashable {
     var help: (@MainActor () -> String)? = nil
     /// Why the action cannot run on this Mac right now
     /// (`keybindingRowStyle`).
-    var unavailable: DesktopGap? = nil
+    var unavailable: ShortcutGap? = nil
     /// A line under the title saying where the row acts right now
     /// (#2792: the screen a Desktop number lands on).
     var detail: (@MainActor () -> String)? = nil

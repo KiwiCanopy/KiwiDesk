@@ -1,10 +1,10 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// Inline conflict row showing Steal / Go to actions (#34).
+/// Inline conflict row showing Replace / Go to actions (#34).
 struct KeyRecorderRejectionRow: View {
     let rejection: RecorderRejection
-    let onSteal: () -> Void
+    let onReplace: () -> Void
     let onGoTo: () -> Void
     let onDismiss: () -> Void
 
@@ -41,9 +41,11 @@ struct KeyRecorderRejectionRow: View {
     }
 
     @ViewBuilder private var actions: some View {
-        Button(L("key_recorder.steal", "Steal"), action: onSteal)
+        Button(L("key_recorder.replace", "Replace"), action: onReplace)
             .buttonStyle(.link)
             .pointingHandCursor()
+            .help(replaceHelp)
+            .accessibilityHint(replaceHelp)
         Button(L("key_recorder.go_to", "Go to"), action: onGoTo)
             .buttonStyle(.link)
             .pointingHandCursor()
@@ -61,7 +63,7 @@ struct KeyRecorderRejectionRow: View {
     }
 
     /// The row with its actions, each of which ends the offer
-    /// through `clear` first: Steal, Go to and the dismissal.
+    /// through `clear` first: Replace, Go to and the dismissal.
     static func wired(
         _ rejection: RecorderRejection,
         coordinator: RecorderCoordinator,
@@ -69,15 +71,24 @@ struct KeyRecorderRejectionRow: View {
     ) -> Self {
         KeyRecorderRejectionRow(
             rejection: rejection,
-            onSteal: {
+            onReplace: {
                 clear()
-                rejection.steal()
+                rejection.replace()
             },
             onGoTo: {
                 clear()
                 coordinator.scrollTarget = rejection.holderRowID
             },
             onDismiss: clear
+        )
+    }
+
+    private var replaceHelp: String {
+        L(
+            "key_recorder.replace.help",
+            "Moves the shortcut here and leaves \u{201C}%1$@\u{201D} "
+                + "without one.",
+            rejection.holder
         )
     }
 

@@ -30,7 +30,10 @@ struct SettingsSearchAnchorTests {
     ) -> [SettingsSearchIndexRow] {
         SettingsSearch.results(
             query: query,
-            context: SettingsSearchContext(reach: .noDesktops)
+            context: SettingsSearchContext(
+                reach: .noDesktops,
+                desktopMovesDrawn: false
+            )
         )
         .settings
         .compactMap {
@@ -138,7 +141,10 @@ struct SettingsSearchAnchorTests {
         defer { reset() }
         let results = SettingsSearch.results(
             query: "Looks & Animations",
-            context: SettingsSearchContext(reach: .noDesktops)
+            context: SettingsSearchContext(
+                reach: .noDesktops,
+                desktopMovesDrawn: false
+            )
         ).settings
         guard
             case .destination(let destination) = results.first

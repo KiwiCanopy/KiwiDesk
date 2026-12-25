@@ -35,7 +35,13 @@ struct ShortcutRowSymbolTests {
             activeLayer: KeyLayer.defaultName,
             spaces: ["1", "2", "web"],
             spaceIcons: ["web": "globe"],
-            desktops: .init(desktops: [1, 2, 3], absent: [3]),
+            desktops: .init(
+                desktops: [1, 2, 3],
+                absent: [3],
+                boundMoves: Set(
+                    KeybindingCatalog.moveToDesktop([1, 2, 3]).map(\.lua)
+                )
+            ),
             resizeStep: 50,
             layerNames: [KeyLayer.defaultName, "Mouse"],
             lenses: ["Reading"],
@@ -90,7 +96,12 @@ struct ShortcutRowSymbolTests {
         let expander = ShortcutsFamilyRows(
             spaces: ["1", "2", "mail"],
             icons: [:],
-            desktops: KeybindingCatalog.DesktopOffer(desktops: [1, 2]),
+            desktops: KeybindingCatalog.DesktopOffer(
+                desktops: [1, 2],
+                boundMoves: Set(
+                    KeybindingCatalog.moveToDesktop([1, 2]).map(\.lua)
+                )
+            ),
             resizeStep: 42,
             layerNames: [KeyLayer.defaultName, "Mouse"],
             currentLayer: KeyLayer.defaultName,

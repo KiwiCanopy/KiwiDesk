@@ -1,3 +1,4 @@
+import Foundation
 import KiwiDeskCore
 
 /// The one layer pass (#2022): the draft's deletes, renames and
@@ -291,4 +292,7 @@ struct EncodedReachCache {
     /// The value's shortcut rivals, built at the first row's ask
     /// (`encodedKeyRivals`, #2783).
     var rivals: KeyRivals?
+    /// The Shortcuts page's profile column by layer
+    /// (`shortcutReachWidth(layer:)`), asked on every page pass.
+    var shortcutWidths: [String: CGFloat] = [:]
 }

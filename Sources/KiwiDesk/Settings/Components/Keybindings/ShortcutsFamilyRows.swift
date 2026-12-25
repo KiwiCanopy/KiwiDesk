@@ -35,6 +35,8 @@ struct ShortcutsFamilyRows {
     var lineupIcons: [String: String] = [:]
     /// `KeybindingCatalog.offersLineupSteps`.
     var lineupSteps = false
+    /// Why the screens can show no new lineup now (#4234).
+    var newLineupGap: ShortcutGap? = nil
 
     func rows(for key: SettingKey) -> [NavCommand]? {
         guard case .shortcuts(let family) = key else {
@@ -59,6 +61,8 @@ struct ShortcutsFamilyRows {
             return lineups.map {
                 KeybindingCatalog.showLineup($0, icon: lineupIcons[$0])
             }
+        case .newLineup:
+            return [KeybindingCatalog.newLineup(gap: newLineupGap)]
         case .spaceHistoryStep:
             return KeybindingCatalog.spaceHistoryRows
         case .spaceLast:
@@ -84,19 +88,9 @@ struct ShortcutsFamilyRows {
                 landings: desktops.landings
             )
         case .moveToDesktop:
-            return KeybindingCatalog.moveToDesktopRows(
-                desktops.moveDesktops,
-                absent: desktops.absent,
-                landings: desktops.landings,
-                movable: desktops.canMove
-            )
+            return moves(KeybindingCatalog.moveToDesktopRows)
         case .moveToDesktopFollow:
-            return KeybindingCatalog.moveToDesktopFollowRows(
-                desktops.moveDesktops,
-                absent: desktops.absent,
-                landings: desktops.landings,
-                movable: desktops.canMove
-            )
+            return moves(KeybindingCatalog.moveToDesktopFollowRows)
         case .layoutCycle:
             return KeybindingCatalog.layoutCycleRows
         case .viewPicker:
@@ -175,6 +169,21 @@ struct ShortcutsFamilyRows {
         }
     }
 
+    /// Every Desktop's move for one verb, whose commands `make` builds.
+    /// The page and KiwiHub draw `KeybindingCatalog.offeredMoves`; the
+    /// action pickers read this and drop what this macOS cannot run
+    /// (#4233, `ShortcutGap.hidesFromPickers`).
+    private func moves(
+        _ make: ([Int], Set<Int>, [Int: ScreenLabel], Bool) -> [NavCommand]
+    ) -> [NavCommand] {
+        make(
+            desktops.desktops,
+            desktops.absent,
+            desktops.landings,
+            desktops.canMove
+        )
+    }
+
     /// A per-Space family over the profile's Spaces, then the
     /// live-only ones wearing their chip.
     private func perSpace(
@@ -215,9 +224,14 @@ struct ShortcutsFamilyRows {
                 startingAt: key
             )
         else { return rows(for: key) ?? [] }
+        // The moves draw per bound command, so their columns differ
+        // in length (#4233).
+        if key == .shortcuts(.moveToDesktop) {
+            return KeybindingCatalog.offeredMoves(desktops)
+        }
         let columns = run.map { rows(for: $0) ?? [] }
-        // Ragged columns cannot happen — every family in a run
-        // expands over the same instance list — but truncating to
+        // Ragged columns cannot happen — every other run's families
+        // expand over the same instance list — but truncating to
         // the shortest beats trapping on a subscript if one does.
         let depth = columns.map(\.count).min() ?? 0
         return (0..<depth).flatMap { row in

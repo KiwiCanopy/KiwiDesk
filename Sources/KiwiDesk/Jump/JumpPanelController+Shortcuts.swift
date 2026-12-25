@@ -108,6 +108,7 @@ extension JumpPanelController {
             layerIcons: KeyLayer.icons(of: layers),
             lenses: core.kiwiVisionLensChoices.map(\.name),
             lineups: core.lineups.effective,
+            newLineupGap: ShortcutGap(core.newLineupRefusal),
             unread: unread,
             dropsOpeners: dropsOpeners
         )

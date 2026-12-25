@@ -11273,7 +11273,7 @@ the page's black and keeps its line, since a full-width band of
 green read as more saturated than the neutral controls on it, and
 those controls stay neutral. A mark the accent
 paints on a picture follows the accent, since it names the same
-state as the controls beside the board.
+state as the controls beside the picture.
 
 The site takes the same black, surfaces and lines but keeps its
 hero glow, card gradient and brown pill, because a marketing page
@@ -11403,8 +11403,8 @@ an unlabelled native representation announced a percentage of
 range for a 6 pt gap, because a row's label and readout are
 SIBLINGS and a sibling `Text` names nothing, and it held no
 keyboard focus either. A picture read per mark is the same
-failure at a larger size: the keyboard board was a bare glyph
-per key, every state living in a fill or a ring.
+failure at a larger size: the keyboard map was
+a bare glyph per key, every state living in a fill or a ring.
 
 The rule that comes out is one sentence: **a control that is
 named is valued in the same change, and a picture speaks as one
@@ -11416,11 +11416,9 @@ scans every `Picker`/`Menu` chain that carries a label for the
 value beside it, with an exact census of who is labelled so the
 scan cannot go quiet. The label a row draws beside a
 self-naming control is hidden, or the words arrive twice. And a
-picture — a schematic, the keyboard board — is ONE element whose
-label is its meaning, read from the same predicates the drawing
-reads (`KeyboardBoardSpoken` reads `KeyboardCensus.state` and
-`overwrittenReserved`, exactly as the caps do), never one
-element per mark: a stop per key is the picture's pixels
+picture — a schematic, for one — is ONE element whose label is
+its meaning, read from the same predicates the drawing reads,
+never one element per mark: a stop per mark is the picture's pixels
 transcribed, not its sense.
 
 Two rulings ride along. **The save pill announces once, as it
@@ -11720,7 +11718,7 @@ master with both bars'; a rule takes the reach the draft gave it
 (#1393); and a shortcut binding goes back with every changed
 binding of its layer that its saved chord, or the chord it now
 holds, was moved to or from (#2412, owner 2026-10-20) — the
-recorder's steal writes both in one gesture, so the ↺ on either
+recorder's Replace writes both in one gesture, so the ↺ on either
 row undoes the move and both rows leave. The set is read from who
 holds each chord at revert time, never from a stored history, so a
 later edit still counts; it never crosses a layer or takes an
@@ -16301,6 +16299,16 @@ it below a Desktop drawer in the same card, by audience size;
 #2655 below supersedes that ranking, and the Track drawer is the
 card's only one.
 
+:::unreleased
+*Amended (#4233, owner, and #4152 ▸ lane 5b):* the Desktop moves are
+no longer an offer. A move draws only while that exact command has a
+key — in the draft or saved, in any layer, so a row cleared in the
+draft stays until Save — and the drawer and its search entry only
+while it has a row. The list no longer depends on what this macOS
+can do; a bound move the Mac cannot make stays, dimmed. The Track
+drawer keeps the offer rule.
+:::
+
 **A drawer of settings opens when asked** (#3261). *Config
 presence expands the surface* protects what a user *made*; a value
 a user *chose* — the Hyper key, the ✦ base, the sides switch — is
@@ -16375,6 +16383,13 @@ working since it replaces the motion, and a look is per profile
 while the cue is app-wide. Profiles ▸ Desktops, left with the
 bindings alone, stays collapsed while nothing is bound
 (2026-09-24).
+
+:::unreleased
+*Amended (#4233, owner, and #4152 ▸ lane 5b):* the section's drawer
+holds only the moves that have a key, and is absent with none.
+Search offers its name on that fact, not on whether this Mac can
+move a window.
+:::
 
 **Overrides always resolve; no display setting changes what
 runs.** There is no stored flag deciding whether a
@@ -16548,7 +16563,7 @@ conflict surface.
 
 **Duplicates hard-block; system shortcuts soft-warn.** Recording a
 combo another KiwiDesk row already holds is rejected inline with
-*Steal* (rebind here) and *Go to* (jump to the holder) — silent
+*Replace* (rebind here) and *Go to* (jump to the holder) — silent
 duplicates were the #34 bug class. A collision compares parsed
 physical shortcuts, so aliases such as `alt+j` and `option+j`
 cannot evade the block. A macOS system-shortcut collision instead
@@ -16660,8 +16675,7 @@ it. Posted presses never fire Carbon, so a Carbon row was measured
 by hand; that reading is the #3504 amendment below. An open sequence
 now passes ⌃Space and closes, as it does ⌃⌥Space. No seed binds
 ⌃Space, so an existing install gains no conflict shout; a user's own
-row on the chord gains its caption, and the keyboard board marks
-Space as macOS's under a ⌃ layer (`InputSourcePreviousTextTests`,
+row on the chord gains its caption (`InputSourcePreviousTextTests`,
 `InputSourcePreviousInstallTests`, `PressPathConflictTests`,
 `ConflictSeverityTests`).
 
@@ -16766,7 +16780,7 @@ permission — it is pure Carbon (un)registration. The "Assigned
 to…" row carries a colour-independent ⚠ glyph so the conflict does
 not read by colour alone. The larger pending-candidate model
 (candidate-only "Not assigned" state, Replace/Change transactions)
-is scoped in #213 pending a design round — the *Steal*/*Go to*
+is scoped in #213 pending a design round — the *Replace*/*Go to*
 hard-block is the conflict UX until then.
 
 **The recorder stages like every control; only its suspend is
@@ -16944,6 +16958,11 @@ to canonicalise a captured keypad press back to its digit. The
 cost is accepted — ten keys a power user might have wanted bound
 separately are gone for good, and "the keypad works like the
 number row" is worth more than they are.
+
+:::unreleased
+*The next paragraph and the "taken" tally below argued the
+keyboard map, which #4152 removed ▸ The keyboard map is gone.*
+:::
 
 **The keypad is deliberately NOT drawn on the Settings board
 (#1074).** `KeyboardMatrix.PhysicalType` distinguishes ANSI, ISO
@@ -17266,7 +17285,7 @@ AX menu-bar tree of twelve running apps (2026-09-15, macOS
 26.6.2 — the same sweep #1176 below describes), comma sat only
 on `⌘,` and `⇧⌘,`. The row binds the key CODE (43, the ANSI
 comma position), so it is reachable on every board; where that
-key prints another character the board shows that character,
+key prints another character the recorder shows that character,
 the trade every lettered default already makes. Which
 population has it follows the seed's own rule below: a new
 setup, or an existing one through Shortcuts ▸ Built-in ▸
@@ -20031,6 +20050,12 @@ Personal. The mouse and trackpad are a page of their own (*Mouse &
 Trackpad is a page*, below). Where an entry below calls Mouse &
 Trackpad a part or segment, read that page; its layer strip leads
 the page, and Pointer follows focus is a behaviour card there.
+
+*Amended (#4152 ▸ lane 5b, `ui-designer`):* the segmented control
+leads its line instead of standing centred, and the page's filter
+ends that line (*The Shortcuts page filters by name or keys*,
+below). The centring kept the control apart from the chips, and the
+filter now does.
 :::
 
 - **Built-in** opens first and alone keeps chips, Show & hide
@@ -20933,6 +20958,12 @@ layer's name instead, in words, at the trailing end of the
 caption line over the chips, and that line is the first thing a
 narrowing window drops since it is header chrome.
 
+:::unreleased
+*Superseded (#4152 ▸ lane 5b):* the bar has no caption line and
+names no layer; the layer strip above the part switch does
+(#3535).
+:::
+
 **Fewer groups, chosen by what a header tells apart.** The
 General drawer — two rows, Show shortcuts panel and Open
 Settings — was dissolved, a two-row drawer being a disclosure
@@ -21012,6 +21043,51 @@ style*), the thumb's shadow being the settings' sign for
 at the leading inset, where the pane's headers start and where
 the eye returns after each line; a centred wrapped row reads as
 a tag cloud, and centred segments mean tabs on macOS.
+
+:::unreleased
+**The Shortcuts page filters by name or keys** (#4152 ▸ lane 5b,
+`ui-designer`, 2026-12-24). The chips show what groups exist; they
+cannot find one row among some eighty, nor say what a chord does,
+which the keyboard map used to. So the line over the page ends in a
+filter that reads a row's name and its shortcut.
+
+- **Modifiers match as a set.** "⌃⇧" finds ⌃⌥⇧H although the two
+  glyphs do not touch, and "ctrl alt h" finds what "⌃⌥H" finds. A
+  text search of the drawn glyphs was refused: it misses both.
+  Beside a modifier, a key's name means that key, so "ctrl alt
+  space" does not list every row naming a Space.
+- **A row never leaves while it is being worked on.** Matches are
+  worked out when the text, the layer or the part changes; until
+  then a row may join and none may leave. Without that, recording a
+  new shortcut under "⌃⌥H" would take the row away as the key lands.
+- **A title keeps its rows.** A card's, sub-heading's or drawer's
+  matching title keeps every row under it, since a user typing
+  "KiwiHub" wants the group.
+- **A landing clears it.** A search result, a cross-reference or a
+  Go to names one row; that row standing among results it does not
+  match would read as a match. Changing part or layer keeps the
+  text, and one link counts the matches in the other part. Counts on
+  the segments were refused, as the control would change width while
+  the user types.
+- **It never takes focus on arrival**, and wears the filter symbol
+  rather than the magnifier, so it does not read as a second
+  Settings search. ⌘F reaches it.
+
+**The chips are regular-size and carry no caption** (#4152 ▸ lane
+5b, `ui-designer`, amending *The row says what it is*, below, and
+amendments 2 and 3 of #1520). The caption cost a pinned line in a
+window that may be 480 pt tall, over chips that already wear a
+button's edge; "Jump to" stays as the row's VoiceOver name. At 10 pt
+of side padding the chips stand on two lines at the narrowest
+column in every language. One "Jump to" pop-up beside the filter was
+refused, since it hides the map the chips exist to be, and a
+sideways strip as well, since half the languages would scroll it.
+:::
+
+:::unreleased
+*Superseded (#4152 ▸ lane 5b):* the chips carry no drawn caption ▸
+*The chips are regular-size and carry no caption*, above.
+:::
 
 **The row says what it is.** A "Jump to" caption sits on a line
 of its own above the chips: the row's VoiceOver name, drawn, and
@@ -27551,6 +27627,13 @@ A lineup kept in the profile drops "Temp", which would mislead, and
 takes the next free number, as one added in Settings does (#4230). A
 number is what a Space has by default too, and the Space Bar shortens
 "Lineup 1" and "Lineup 2" to the same two letters.
+
+Its Shortcuts row, **Make a new lineup**, is drawn with one area too,
+greyed under the Lineups card's own reason (#4152 ▸ lane 5b,
+`ui-designer`). The other lineup rows wait for a lineup; this one makes
+the first, so hiding it would hide the way in. It still takes a key,
+and a key sequence still offers it, since the reason names the screens
+connected now and not the ones the key is for.
 :::
 
 **App Rules target profile Spaces only.** A rule is config, and a
@@ -27881,8 +27964,8 @@ shortcut is the harm `.claude/rules/localization.md` names by
 title, and it was not theoretical on the row that produced this
 ruling: ja and ko are verb-final, so no catalog edit could have
 made that row grammatical. `SentenceFrame` is the split,
-`SentenceFrameTests` holds it, the keyboard preview's layout line
-draws through it, and any surface that wants a sentence inherits
+`SentenceFrameTests` holds it, KiwiHub's window rows draw through
+it, and any surface that wants a sentence inherits
 both.
 
 **A rule whose effect you cannot read off the rule gets a live
@@ -28606,6 +28689,30 @@ version appears.
   and a live-rewrite of already-bound rows are deliberately out of
   scope for now; the reserved slot is additive, so their later
   arrival won't re-layout the section.
+
+:::unreleased
+**The keyboard map is gone, and recording a shortcut answers for
+it** (#4152, the pick left to `ui-designer` by the owner,
+2026-12-24). The map drew every key and which of them were taken,
+beside the Shortcuts lists. With one page column it had no place
+left, and it answered a question at the wrong moment: recording a
+shortcut already says whether the key is taken, by what, and lets
+the user take it over, while they are deciding. What is taken
+stays readable in the rows of the picked layer, in KiwiHub's
+shortcuts panel and through the page's filter, which matches a
+row's shortcut as well as its name. A floating map at readable
+size, opened from the page, was weighed and refused: a second
+window with its own modifier picker, legend and position is much
+for an occasional overview, and it would cover the page wherever
+Settings is tiled wide. The stated loss is the overview itself —
+nothing shows every free key at one glance any more. Four entries
+below argued the map's drawing and are superseded: one modifier
+at a time, one layer at a time, hovering a key, and the two
+channels. *A bound reserved combo is conflict-class* stands, told
+by the row's mark and the conflict banner instead of a ring, and
+*Measure colour with `ColorVision`* stands whole.
+:::
+
 - **The keyboard preview shows one modifier at a time** (#678
   pass 5). The board opens on **All** — every key the shown
   layer's bindings claim, lit in one colour — and a chip narrows

@@ -8,10 +8,14 @@ struct PocketGroup: View {
     @ObservedObject var model: SettingsModel
     @Binding var bindings: [KeyBinding]
     let expander: ShortcutsFamilyRows
+    @Environment(\.shortcutsFilter) private var filter
 
     var body: some View {
         SettingsSection(SettingsCatalog.shortcuts.pocketCard) {
-            ForEach(ShortcutsRowOrder.pocketAtRest, id: \.id) { key in
+            ForEach(
+                filter.shown(ShortcutsRowOrder.pocketAtRest),
+                id: \.id
+            ) { key in
                 KeybindingFamilyRows(
                     model: model,
                     bindings: $bindings,

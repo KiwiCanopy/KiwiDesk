@@ -192,9 +192,8 @@ struct ShortcutsPagePartTests {
     @Test("the page rule sits under Built-in's Modifier keys")
     func pageRuleSplitsTheLayer() throws {
         for segment in ShortcutsSegment.allCases {
-            let ruled = ShortcutsPagePart.parts(in: segment).filter {
-                $0.ruledAbove(in: segment)
-            }
+            let parts = ShortcutsPagePart.parts(in: segment)
+            let ruled = parts.filter { $0.ruledAbove(among: parts) }
             #expect(
                 ruled == (segment == .builtIn ? [.defaultShortcuts] : [])
             )
@@ -203,7 +202,7 @@ struct ShortcutsPagePartTests {
         let page = try Self.source("Sections/ShortcutsSection.swift")
         #expect(
             page.contains(
-                "ifpart.ruledAbove(in:segment){VStack(alignment:.leading,"
+                "ifpart.ruledAbove(among:parts){VStack(alignment:.leading,"
                     + "spacing:16){SettingsTheme.hairlineSubtle"
                     + ".frame(height:1)"
             )
@@ -218,8 +217,13 @@ struct ShortcutsPagePartTests {
         let parts = try Self.source("Sections/ShortcutsSection.swift")
         #expect(
             parts.contains(
-                "ForEach(ShortcutsPagePart.parts(in:segment)){partin"
-                    + "ruled(part,in:segment){"
+                "letparts=ShortcutsPagePart.parts(in:segment)"
+                    + ".filter(filter.shows)"
+            )
+        )
+        #expect(
+            parts.contains(
+                "ForEach(parts){partinruled(part,among:parts){"
                     + "self.part(part,expander:expander)}.onAppear{"
             )
         )

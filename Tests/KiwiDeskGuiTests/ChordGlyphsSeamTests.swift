@@ -8,7 +8,10 @@ import Testing
 @Suite("Chord glyphs have one door (#2601)", .tags(.census))
 struct ChordGlyphsSeamTests {
     private static let allowed: [String: (count: Int, why: String)] = [
-        "ChordGlyphs.swift": (4, "the door itself")
+        "ChordGlyphs.swift": (4, "the door itself"),
+        "ShortcutQuery.swift": (
+            1, "a key's name for the filter to compare, never drawn"
+        ),
     ]
 
     @Test("ComboSymbols is drawn only through ChordGlyphs")

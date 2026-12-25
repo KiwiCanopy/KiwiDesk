@@ -143,14 +143,6 @@ struct ShortcutsGates {
             != .onlyDefaultLayer
     }
 
-    /// Whether any layer records a move to a Desktop (#2655): the
-    /// macOS Desktops drawer's hold-open, not a census gate. Go to
-    /// Desktop is seeded, so it never opens the drawer.
-    var desktopMovesBound: Bool {
-        config.layers.flatMap(\.actionBindings)
-            .contains(where: KeybindingCatalog.recordsDesktopMove)
-    }
-
     /// Whether `layer` carries a Lua binding: the Lua bindings
     /// drawer's hold-open, not a census gate (#2654). Per layer,
     /// since the drawer lists the selected layer's rows alone.

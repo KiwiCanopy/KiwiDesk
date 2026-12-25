@@ -31,7 +31,7 @@ struct ShortcutsSheetEstimateTests {
                     ShortcutSubgroup(title: "Focus", rows: Self.rows(controls))
                 ],
             inactive: inactive == 0 ? [] : Self.rows(inactive),
-            desktopAway: [],
+            unavailable: [],
             apps: [],
             custom: []
         )

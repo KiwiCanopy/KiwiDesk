@@ -37,7 +37,6 @@ struct SettingsThemeWiringTests {
         "headerGround": "SettingsShellHeader.swift",
         "hoverEdge": "ScreenCardFrame.swift",
         "hoverRiseShadow": "HoverRise.swift",
-        "lightBoardEdge": "SchematicPalette.swift",
         "sunken": "Chips.swift",
         "previewPlate": "HomeCardPlate+Ground.swift",
         "plateInk": "HomeCardPlate+Ground.swift",
@@ -55,7 +54,6 @@ struct SettingsThemeWiringTests {
         "lightFrame": "SchematicPalette.swift",
         "lightMark": "SchematicPalette.swift",
         "lightAccent": "SchematicPalette.swift",
-        "keyGlyph": "KeyboardBoard.swift",
         "visionVeil": "KiwiVisionScene.swift",
         "lookGround": "LookCardScene.swift",
         "lookWindow": "LookPlate+Desk.swift",
@@ -63,9 +61,6 @@ struct SettingsThemeWiringTests {
         "dropEdge": "LookPickerDropView+Paint.swift",
         "dropDeep": "LookPickerDropView+Paint.swift",
         "lookWindowLine": "LookPlate+Desk.swift",
-        "keyFree": "KeyboardBoard.swift",
-        "keyReserved": "KeyboardBoard.swift",
-        "keyConflict": "KeyboardBoard.swift",
         "hairline": "SettingsSidebar.swift",
         "hairlineSubtle": "GestureEntry.swift",
         "planeRing": "SettingsFooter.swift",
@@ -145,11 +140,8 @@ struct SettingsThemeWiringTests {
 
     /// Identifier-boundary match, the metric suite's
     /// `namesExactly` adopted here after guard-prover
-    /// (2026-08-10) proved the bare `contains` inert for
-    /// `panel`: "SettingsTheme.panel" is a strict prefix of
-    /// "SettingsTheme.panelWidth", which lives in the SAME
-    /// claimed file — the first token/metric prefix pair to
-    /// collide across the two declaration files. The name must
+    /// (2026-08-10) proved the bare `contains` inert for `panel`, a
+    /// strict prefix of a metric in the same file. The name must
     /// be followed by something that cannot continue an
     /// identifier.
     private func namesExactly(
