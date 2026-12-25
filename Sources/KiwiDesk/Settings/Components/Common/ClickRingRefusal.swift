@@ -6,7 +6,9 @@ import SwiftUI
 /// own `.focused($x)` is already true with focus on something inside
 /// it and so never changes when a click moves that focus outward.
 struct ClickRingRefusal: View {
-    /// Whether the focus change now landing came from a click.
+    /// Whether the focus change now landing came from a click. The
+    /// text-editing exemption stays under `isFocused`'s own answer:
+    /// a wrong refusal takes the caret from a clicked field (#1279).
     var isClick: @MainActor () -> Bool = {
         ClickBornFocus.isClickBorn(focusMayBeADescendant: true)
     }

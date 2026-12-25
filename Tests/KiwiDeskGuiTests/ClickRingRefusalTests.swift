@@ -7,7 +7,7 @@ import Testing
 /// A click that moves focus from a control to the container around it
 /// leaves no ring on the container (#4152). Hosted, since the claim is
 /// what SwiftUI's own focus reports: the container's `.focused($x)`
-/// stays true across that move.
+/// stays true across that move, and turns true for a field inside.
 ///
 /// Main-actor spend: three small offscreen windows, polled by awaited
 /// 20 ms sleeps.
@@ -15,12 +15,16 @@ import Testing
 @MainActor
 struct ClickRingRefusalTests {
     private final class Desk: ObservableObject {
-        /// Which control inside holds the focus; nil leaves it to the
-        /// container.
+        /// Whether the button inside holds the focus.
         @Published var inside = false
+        /// Whether the text field inside holds it.
+        @Published var typing = false
+        /// Counts the asks to drop the container's own focus.
+        @Published var drops = 0
         var clicking = false
         var container: Bool?
         var child = false
+        var field = false
         var refusals = 0
     }
 
@@ -28,25 +32,32 @@ struct ClickRingRefusalTests {
         @ObservedObject var desk: Desk
         @FocusState private var container: Bool
         @FocusState private var child: Bool
+        @FocusState private var field: Bool
+        @State private var text = "text"
 
         var body: some View {
-            Button("inside") {}
-                .focused($child)
-                .frame(width: 200, height: 200)
-                .background {
-                    ClickRingRefusal(isClick: { desk.clicking }) {
-                        desk.refusals += 1
-                        container = false
-                    }
+            VStack {
+                Button("inside") {}.focused($child)
+                TextField("field", text: $text).focused($field)
+            }
+            .frame(width: 200, height: 200)
+            .background {
+                ClickRingRefusal(isClick: { desk.clicking }) {
+                    desk.refusals += 1
+                    container = false
                 }
-                .focusable()
-                .focused($container)
-                .onChange(of: container, initial: true) { _, now in
-                    desk.container = now
-                }
-                .onChange(of: child) { _, now in desk.child = now }
-                .onChange(of: desk.inside) { _, now in child = now }
-                .onAppear { container = true }
+            }
+            .focusable()
+            .focused($container)
+            .onChange(of: container, initial: true) { _, now in
+                desk.container = now
+            }
+            .onChange(of: child) { _, now in desk.child = now }
+            .onChange(of: field) { _, now in desk.field = now }
+            .onChange(of: desk.inside) { _, now in child = now }
+            .onChange(of: desk.typing) { _, now in field = now }
+            .onChange(of: desk.drops) { container = false }
+            .onAppear { container = true }
         }
     }
 
@@ -104,29 +115,39 @@ struct ClickRingRefusalTests {
         #expect(desk.refusals == 0)
     }
 
-    /// Focus on something inside is never the container's own, so a
-    /// click into it is left alone.
-    @Test("a click onto a control inside is left alone")
+    /// From no focus at all, where the container's own binding turns
+    /// true with the field: a refusal read there takes the caret from
+    /// the field the click aimed at (#1279, #1309).
+    @Test("a click into a field inside keeps its caret")
     func clickInward() async {
         let desk = Desk()
         let window = host(desk)
         defer { window.orderOut(nil) }
         #expect(await settles { desk.container == true })
+        desk.drops += 1
+        #expect(await settles { desk.container == false })
         desk.clicking = true
-        desk.inside = true
-        #expect(await settles { desk.child })
+        desk.typing = true
+        #expect(await settles { desk.field })
+        #expect(await settles { desk.container == true })
         try? await Task.sleep(for: .milliseconds(100))
-        #expect(desk.child)
+        #expect(desk.field)
         #expect(desk.refusals == 0)
     }
 
-    @Test("both containers host it inside their focus")
+    @Test("every container hosts it inside its focus")
     func wiring() throws {
         for (file, chain) in [
             (
                 "SettingsView+Detail.swift",
+                // Above the focus shape, which it must not widen.
                 ".background{ClickRingRefusal{contentFocused=false}}"
-                    + ".focusable().focused($contentFocused)"
+                    + ".contentShape(.focusEffect,"
+            ),
+            (
+                "Components/Screens/SpaceAssignmentChip.swift",
+                ".background{ClickRingRefusal{focused=false}}"
+                    + ".focusable().focused($focused)"
             ),
             (
                 "Components/Screens/ScreenAreaPane.swift",

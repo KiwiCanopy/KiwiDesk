@@ -121,13 +121,12 @@ struct IconMenuInkTests {
             let source = try SourceScan.strippedSource(at: file)
                 .filter { !$0.isWhitespace }
             icons += source.occurrences(of: ".neutralIconMenuLabel()")
-            for chain in source.components(separatedBy: ".neutralMenuLabel()")
-                .dropFirst()
-            {
-                let rest = chain.prefix { $0 != "{" && $0 != "}" }
+            // A chain runs between two braces, in either order.
+            for chain in source.split(whereSeparator: { "{}".contains($0) })
+            where chain.contains(".neutralMenuLabel()") {
                 #expect(
-                    !rest.contains(".iconHoverChip(")
-                        && !rest.contains(".iconButtonAffordance("),
+                    !chain.contains(".iconHoverChip(")
+                        && !chain.contains(".iconButtonAffordance("),
                     "\(file.lastPathComponent)"
                 )
             }

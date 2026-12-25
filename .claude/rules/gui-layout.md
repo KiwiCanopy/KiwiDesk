@@ -339,5 +339,6 @@ claim; the obligations a change here takes on:
   through a `ClickRingRefusal` in it, never through an `onChange`
   on its own focus binding.** With focus on a control inside, that
   binding is already true, so a click that hands the container the
-  focus changes nothing and its ring stays (`ClickRingRefusalTests`,
-  which pins the content pane and an area pane).
+  focus changes nothing and its ring stays (`ClickRingRefusalTests`;
+  `ClickBornFocusTests` ▸ `everyConsumerStatesTheChoice` lets no
+  other file answer for a container).

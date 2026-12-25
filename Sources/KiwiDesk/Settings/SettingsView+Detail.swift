@@ -86,6 +86,10 @@ extension SettingsView {
                             maxWidth: .infinity,
                             alignment: .center
                         )
+                        // A click must not ring the pane.
+                        .background {
+                            ClickRingRefusal { contentFocused = false }
+                        }
                         // AFTER the frames, never before: drawn
                         // round the pre-layout content, the ring
                         // loses its leading edge to the centring
@@ -104,10 +108,6 @@ extension SettingsView {
                                 style: .continuous
                             )
                         )
-                        // A click must not ring the pane.
-                        .background {
-                            ClickRingRefusal { contentFocused = false }
-                        }
                         .focusable()
                         .focused($contentFocused)
                         // LAST, so the ring sits inside it. Pad
