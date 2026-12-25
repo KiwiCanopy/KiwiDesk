@@ -280,11 +280,15 @@ strip of **live schematic thumbnails**, not a segmented strip
 of words: the layout names are ones only a tiler user knows,
 so the drawing is the label — each tile also carrying the
 count of spaces using it. The strip lands on the profile's
-most-used layout. The minimum window size is pinned *above* the
-strip because its master and drawer set every layout's at once
-(and it decides when windows stop fitting). The rows come from the
+most-used layout. The rows come from the
 settings census and one `LayoutCard` renders whichever layout
 is selected.
+
+:::unreleased
+The strip and the picked card lead the page. What holds for every
+layout, the minimum window size and Maximize, follows under the
+heading "Every layout" (#4152 ▸ lane 7).
+:::
 
 :::unreleased
 **A feature you switch on is a behaviour card** (#4152 ▸
@@ -867,7 +871,10 @@ place; the save pill's list is where the draft is read. The old
 panel previews stay unmounted until each page's lane of #4152
 adopts or deletes its own (Shortcuts' keyboard map and Bars &
 Pocket's frames were deleted), and a page that adopts one puts it at
-the head of its card, at most 96 pt tall.
+the head of its card, at most 96 pt tall. Layout Defaults' preview
+is the one larger picture, and it folds away ([design
+decisions](design-decisions.md) ▸ *The layout preview folds, and
+opens first*).
 :::
 
 **A picture of something that is not the draft goes in a
@@ -958,12 +965,12 @@ one column per screen, and plays them again (#3294).
 
 One schematic serves several surfaces at two scales
 (`SchematicScale`, whose own doc comment is the authority on what
-each scale is *for*): a thumbnail in the "Choose a layout" strip
-and in the preset preview sheet (#859), and the full-width
-drawing in the Live preview card — the one that carries the
-caption, `showsCaption` answering true for `panel` alone.
+each scale is *for*): a thumbnail in the Layout Defaults strip
+and in the preset preview sheet (#859), and the larger drawing
+under **Live preview** in the picked layout's card. A drawing
+holds no words: the card sets its caption beside it.
 Inside Layout Defaults both mounts take a **window count** the
-reader drives from that card's slider, so the drawing simulates
+reader drives from the slider beside it, so the drawing simulates
 the layout at a count rather than illustrating it at a baked-in
 one; a mount with no slider beside it passes
 `LayoutSchematic.defaultWindowCount` instead, a stand-in and
@@ -1587,7 +1594,8 @@ row is both the scroll unit and the wash, so it lands at the top
 edge without the heading above it — the gap edges and General ▸
 Files & Reset's rows land this way. Where such a row sits behind a
 `SettingsDisclosure`, the drawer opens first — it expands only
-for its own catalog children — and the result's breadcrumb
+for its own catalog children, save the live preview, which a hit
+on its title opens too — and the result's breadcrumb
 names the drawer (#277, #1250).
 
 Three things this must not become. **Not a ring or halo** — that

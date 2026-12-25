@@ -218,7 +218,9 @@ its label key, and a `.searchAnchored` at its render site — or
 its search hit lands with the drawer shut and the row
 unrendered (#1250).** A census hit resolves to the catalog
 control carrying its label key (`SettingsSearchIndex.row(for:)`),
-and the drawer expands only for its own `childIDs`; an
+and the drawer expands only for its own `childIDs`, save one that
+declares `opensOnOwnTitle` (`LayoutPreviewFoldTests` ▸
+`opensOnItsOwnTitle` holds that to the live preview); an
 anchor-less row lands on the destination root, which for a
 drawer's interior is a page showing nothing it named. A drawer
 declared WITH children joins the register in
