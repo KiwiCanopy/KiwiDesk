@@ -25,7 +25,7 @@ struct JumpFooterReleaseTests {
             lastAppCombo: opener
         )
         footer.release = JumpRelease(opener)
-        footer.hyperHeld = footer.release?.hyper == true
+        footer.layer.hyperHeld = footer.release?.hyper == true
         return footer
     }
 
@@ -63,13 +63,13 @@ struct JumpFooterReleaseTests {
         stays.release = nil
         #expect(stays.openerLit([]) && stays.tabStep([]) == nil)
         var up = stays
-        up.hyperHeld = false
+        up.layer.hyperHeld = false
         #expect(!up.openerLit([]) && up.tabStep([]) == true)
         #expect(up.openerHint(.shift) == "✦⇥ Next app")
         // Another key of Hyper's leaves ⇥ to the sides.
         #expect(footer("hyper+j").tabStep([]) == true)
         var other = footer("option+tab")
-        other.hyperHeld = true
+        other.layer.hyperHeld = true
         #expect(other.tabStep([]) == true)
     }
 

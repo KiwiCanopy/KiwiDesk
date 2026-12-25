@@ -289,7 +289,8 @@ struct DesktopsLineupKeysTests {
             onDrop: { _, _ in },
             onLineup: { _ in },
             onSettings: {},
-            pointer: DesktopsPointer(input: JumpInput())
+            pointer: DesktopsPointer(input: JumpInput()),
+            layer: JumpLayerKeys()
         ).frame(width: 600)
         let size = NSHostingView(rootView: side).fittingSize
         #expect(size.width == 600)

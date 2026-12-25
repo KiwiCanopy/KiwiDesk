@@ -52,7 +52,7 @@ extension JumpModel {
             isLifted: lifts(index),
             ownsShift: index == acted,
             ownsOption: index == acted,
-            number: JumpList.number(ofRow: index),
+            number: number(ofRow: index),
             commandHeld: commandHeld,
             namesNewWindow: index == acted && namesNewWindow(entry.pid),
             shiftHeld: shiftHeld,
@@ -78,7 +78,7 @@ extension JumpModel {
             isSelected: index == list.selection,
             isLifted: lifts(index),
             digit: commandHeld
-                ? JumpList.number(ofRow: index).map {
+                ? number(ofRow: index).map {
                     JumpRowView.digitChord($0, false, false)
                 } : nil,
             namesNewWindow: index == acted && namesNewWindow(nil),
@@ -88,6 +88,15 @@ extension JumpModel {
             pulsing: refusedRow == index,
             stays: acts.stuck(on: .app(app.app.bundleID))
                 .map(JumpActText.stays)
+        )
+    }
+
+    /// The row's ⌘ number, nil where a shortcut takes it (#4269):
+    /// its digit, its route and its reason go together.
+    private func number(ofRow index: Int) -> Int? {
+        layerKeys.shown(
+            JumpList.number(ofRow: index),
+            under: pressedModifiers
         )
     }
 

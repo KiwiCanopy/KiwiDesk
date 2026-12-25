@@ -32,7 +32,7 @@ struct JumpFooterTakenKeyTests {
             desktops: scope == .desktops
                 ? DesktopsFooterState(DesktopsLineupStripTests.state())
                 : nil,
-            layerChords: taken
+            layer: JumpLayerKeys(chords: taken)
         )
     }
 
@@ -152,7 +152,7 @@ struct JumpFooterTakenKeyTests {
             hyper: Bool = false
         ) -> [JumpAct] {
             var line = footer(.windows, .command, stale: [], taken: taken)
-            line.hyperHeld = hyper
+            line.layer.hyperHeld = hyper
             line.acts = JumpFooterActs(live: Set(JumpAct.allCases))
             line.letterKey = { $0 == "h" ? key : nil }
             return (line.commandLine ?? []).filter(\.lit).compactMap(\.act)
@@ -177,7 +177,7 @@ struct JumpFooterTakenKeyTests {
             taken: try chords("hyper+return")
         )
         #expect(held.lit.contains(WindowsHint.jump.rawValue))
-        held.hyperHeld = true
+        held.layer.hyperHeld = true
         #expect(!held.lit.contains(WindowsHint.jump.rawValue))
     }
 
@@ -200,7 +200,7 @@ struct JumpFooterTakenKeyTests {
         )
         #expect(
             try read("JumpPanelView+Footer.swift")
-                .contains("layerChords:model.layerChords")
+                .contains("layer:model.layerKeys,")
         )
     }
 }

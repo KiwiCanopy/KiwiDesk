@@ -48,15 +48,14 @@ struct JumpFooter: View {
     /// leaves its hint out (#3159). Its ⇧ form steps the strip back
     /// (#3135).
     var lastAppCombo: KeyCombo?
-    /// The current layer's chords, which win over a hint (#4267).
-    var layerChords: Set<KeyCombo> = []
+    /// The keys the current layer takes from a hint (#4267), and
+    /// whether Hyper is held, so its chords are the bare keys.
+    var layer = JumpLayerKeys()
     /// The key code that types a letter on the active layout.
     var letterKey: (String) -> UInt32? = LayoutKeyGlyph.keyCode(typing:)
     /// The keys whose letting go picks, which the first hint then
     /// names in ↩'s place (#3964).
     var release: JumpRelease?
-    /// Whether Hyper is held, so its chords are the bare keys.
-    var hyperHeld = false
     /// Whether the Desktops overview draws ⌃↩'s hint as its keycap
     /// where the line runs short (#3769).
     var followFolded = false
