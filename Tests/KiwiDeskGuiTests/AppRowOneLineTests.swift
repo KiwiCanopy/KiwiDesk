@@ -49,6 +49,10 @@ struct AppRowOneLineTests {
                 let wide = Self.height(2000, model, reach: reach)
                 let got = Self.height(Self.ordinary, model, reach: reach)
                 #expect(wide > 60, "\(code) drew nothing")
+                // One line is also the unmeasured state, so each pass
+                // shows that the card does read its width.
+                let two = Self.height(Self.narrow, model, reach: reach)
+                #expect(two > wide, "\(code), reach \(reach): not read")
                 #expect(got == wide, "\(code), reach \(reach): two lines")
             }
         }
@@ -85,6 +89,38 @@ struct AppRowOneLineTests {
                     actions: ["Gather Windows"]
                 )
         )
+    }
+
+    /// Short of the drawn row, the card would keep one line and cut
+    /// its widest name.
+    @Test("the counted row covers the drawn one")
+    func needCoversTheRow() throws {
+        LocalizationManager.shared.select("en")
+        let model = try Self.model()
+        let group = Self.group(model, reach: true)
+        func ideal(_ view: some View) -> CGFloat {
+            NSHostingController(
+                rootView: Self.dressed(view.fixedSize(), model, reach: true)
+            )
+            .sizeThatFits(in: CGSize(width: 2000, height: 400)).width
+        }
+        for binding in Self.bindings {
+            let fit = AppRowFit(
+                names: [ApplicationsGroup.appName(binding)],
+                actions: [
+                    ApplicationsGroup.actionLabel(
+                        ApplicationsGroup.action(binding)
+                    )
+                ]
+            )
+            let row = ideal(
+                group.row(.constant(binding), column: fit.name)
+            )
+            let right = ideal(group.rightHalf(.constant(binding)))
+            let need = fit.need(trailing: right)
+            #expect(right > 100, "the right half drew nothing")
+            #expect(row <= need && need - row < 8, "\(row) in \(need)")
+        }
     }
 
     /// The menu's own width, or the last row would run past the card.
@@ -126,13 +162,12 @@ struct AppRowOneLineTests {
         )
     }
 
-    /// The card's height once it has read its width.
-    private static func height(
-        _ width: CGFloat,
+    private static func dressed(
+        _ view: some View,
         _ model: SettingsModel,
         reach: Bool
-    ) -> CGFloat {
-        let view = group(model, reach: reach)
+    ) -> some View {
+        view
             .environment(\.keybindingLayerName, layer)
             .environment(\.recorderMarksOnDemand, true)
             .environment(
@@ -142,19 +177,28 @@ struct AppRowOneLineTests {
             .recorderKeys(model)
             .environmentObject(RecorderCoordinator())
             .environmentObject(LocalizationManager.shared)
+    }
+
+    /// The card's height once it has read its width.
+    private static func height(
+        _ width: CGFloat,
+        _ model: SettingsModel,
+        reach: Bool
+    ) -> CGFloat {
+        let view = dressed(group(model, reach: reach), model, reach: reach)
             .frame(width: width)
         let host = NSHostingController(rootView: view)
         let window = NSWindow(contentViewController: host)
         window.isReleasedWhenClosed = false
         defer { window.close() }
         var last: CGFloat = -1
-        for _ in 0..<20 {
+        for pass in 0..<20 {
             host.view.layoutSubtreeIfNeeded()
             RunLoop.main.run(until: Date().addingTimeInterval(0.01))
             let now = host.sizeThatFits(
                 in: CGSize(width: width, height: 8000)
             ).height
-            if now == last { break }
+            if now == last, pass >= 4 { break }
             last = now
         }
         return last

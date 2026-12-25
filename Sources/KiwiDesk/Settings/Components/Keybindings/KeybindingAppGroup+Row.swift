@@ -42,7 +42,8 @@ extension ApplicationsGroup {
         .id(binding.wrappedValue.id.uuidString)
     }
 
-    private func rightHalf(
+    /// Profiles, keys and trash, whose width the card counts.
+    func rightHalf(
         _ binding: Binding<KeyBinding>
     ) -> some View {
         HStack(alignment: .shortcutLine, spacing: AppRowFit.gap) {

@@ -23,8 +23,9 @@ struct AppRowFit: Equatable {
     }
 
     func need(trailing: CGFloat) -> CGFloat {
-        SettingsMetrics.appRuleIdentityInset + name + Self.gap + action
-            + Self.gap + trailing
+        // Three gaps: the row's spacer stands between two of its own.
+        SettingsMetrics.appRuleIdentityInset + name + action + trailing
+            + 3 * Self.gap
     }
 }
 

@@ -11,8 +11,8 @@ import Testing
 /// names, a name wraps, and the marks take room only while they draw.
 /// `AppRowOneLineTests` owns the one line at the ordinary width.
 ///
-/// Main-actor spend: four cards laid out twice per catalog, with no
-/// wait in between.
+/// Main-actor spend: four cards laid out twice per catalog, the app
+/// card mounted and settled by a short run-loop spin.
 @Suite("Personal rows fit the goal's column (#4152)", .serialized)
 @MainActor
 struct PersonalRowFitTests {
@@ -102,6 +102,12 @@ struct PersonalRowFitTests {
                 for part in Self.parts {
                     let width = Self.size(of: part, model).width
                     #expect(width > 200, "\(code) \(part) drew nothing")
+                    if part == .openApplications {
+                        let tall = Self.size(of: part, model).height
+                        let flat = Self.size(of: part, model, room: 2000)
+                            .height
+                        #expect(tall > flat, "\(code): never settled")
+                    }
                     #expect(
                         width <= Self.column,
                         "\(code) \(part), sides \(sides): \(width)"
@@ -148,7 +154,8 @@ struct PersonalRowFitTests {
     private static func size(
         of part: ShortcutsPagePart,
         _ model: SettingsModel,
-        luaLine: Bool = false
+        luaLine: Bool = false,
+        room: CGFloat = column
     ) -> CGSize {
         let section = ShortcutsSection(model: model)
         let list = Binding(
@@ -184,18 +191,18 @@ struct PersonalRowFitTests {
         .recorderKeys(model)
         .environmentObject(RecorderCoordinator())
         .environmentObject(LocalizationManager.shared)
-        let proposal = CGSize(width: column, height: 8000)
+        let proposal = CGSize(width: room, height: 8000)
         guard part == .openApplications else {
             return NSHostingController(rootView: view)
                 .sizeThatFits(in: proposal)
         }
         // The card reads its width before it settles on two lines;
         // unsettled, its names give way and any width fits.
-        let host = NSHostingController(rootView: view.frame(width: column))
+        let host = NSHostingController(rootView: view.frame(width: room))
         let window = NSWindow(contentViewController: host)
         window.isReleasedWhenClosed = false
         defer { window.close() }
-        for _ in 0..<3 {
+        for _ in 0..<5 {
             host.view.layoutSubtreeIfNeeded()
             RunLoop.main.run(until: Date().addingTimeInterval(0.01))
         }
