@@ -129,7 +129,9 @@ struct LuaWellDoorsTests {
         let page = try Self.squashed("Sections/ShortcutsSection+Draft")
         #expect(
             page.contains(
-                "go()targetScroll?.cancel()targetScroll=Task{@MainActorin"
+                "go()letwell=model.nav.luaWell?.id"
+                    + "targetScroll?.cancel()"
+                    + "targetScroll=Task{@MainActorin"
                     + "try?awaitTask.sleep("
             )
         )
