@@ -143,7 +143,7 @@ extension ClipboardStore {
         }
     }
 
-    private func evict(
+    func evict(
         _ index: inout ClipboardIndex,
         settings: ClipboardSettings,
         adding new: UUID? = nil
@@ -158,67 +158,17 @@ extension ClipboardStore {
     /// Stores `next` as the list, then deletes the files it no
     /// longer names; a list that fails to land leaves both as they
     /// were.
-    private func commit(_ next: ClipboardIndex) throws {
+    /// Answers whether anything changed.
+    @discardableResult
+    func commit(_ next: ClipboardIndex) throws -> Bool {
         guard let (seal, index) = opened else { throw NotOpen() }
-        guard next != index else { return }
+        guard next != index else { return false }
         try write(next, seal: seal)
         opened = (seal, next)
-        vault.deleteBlobs(index.blobNames.subtracting(next.blobNames))
-    }
-
-    // MARK: Changing
-
-    /// Drops what the settings no longer keep. Call it only with
-    /// the user's settings in force: what it drops is gone.
-    func cleanUp(now: Date, settings: ClipboardSettings) throws {
-        try change {
-            $0.expire(now: now, after: settings.removeAfter.interval)
-            try evict(&$0, settings: settings)
-        }
-    }
-
-    func setFavorite(_ id: UUID, _ isFavorite: Bool) throws {
-        try change { $0.setFavorite(id, isFavorite) }
-    }
-
-    func delete(_ id: UUID) throws {
-        try change { $0.remove([id]) }
-    }
-
-    /// What `clear` would remove, for its sheet to name.
-    func tally(
-        _ dates: ClosedRange<Date>,
-        includingFavorites: Bool
-    ) throws -> ClipboardTally {
-        guard let opened else { throw NotOpen() }
-        let found = opened.index.matching(
-            dates,
-            includingFavorites: includingFavorites
+        vault.deleteBlobs(
+            index.blobNames.subtracting(next.blobNames)
+                .subtracting(ClipboardIndex(items: deleted).blobNames)
         )
-        return ClipboardTally(
-            count: found.count,
-            bytes: found.reduce(0) { $0 + $1.blobBytes }
-        )
-    }
-
-    func clear(
-        _ dates: ClosedRange<Date>,
-        includingFavorites: Bool
-    ) throws {
-        try change {
-            let found = $0.matching(
-                dates,
-                includingFavorites: includingFavorites
-            )
-            $0.remove(Set(found.map(\.id)))
-        }
-    }
-
-    private func change(
-        _ edit: (inout ClipboardIndex) throws -> Void
-    ) throws {
-        guard var next = opened?.index else { throw NotOpen() }
-        try edit(&next)
-        try commit(next)
+        return true
     }
 }

@@ -40,6 +40,25 @@ extension ClipboardStore {
         return try data(of: id).map { String(decoding: $0, as: UTF8.self) }
     }
 
+    /// The texts of `ids` from the first on, as many as fit `bytes`
+    /// and never fewer than one, so a search asks again for the rest
+    /// and a copy is recorded in between. nil is one that does not
+    /// open.
+    func texts(of ids: ArraySlice<UUID>, upTo bytes: Int) throws
+        -> [String?]
+    {
+        guard opened != nil else { throw NotOpen() }
+        var out: [String?] = []
+        var size = 0
+        for id in ids {
+            guard out.isEmpty || size < bytes else { break }
+            let text = try text(of: id)
+            size += text?.utf8.count ?? 0
+            out.append(text)
+        }
+        return out
+    }
+
     /// A text item's formatting, less what does not open.
     func formatting(of id: UUID) throws -> [ClipboardFormatting] {
         guard let opened else { throw NotOpen() }

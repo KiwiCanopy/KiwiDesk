@@ -25,6 +25,10 @@ actor ClipboardStore {
 
     /// nil while closed or unavailable.
     var opened: (seal: ClipboardSeal, index: ClipboardIndex)?
+    /// Items deleted and still to be had back, newest last. Their
+    /// files stay until `forgetDeleted`; a crash leaves them to the
+    /// next open, which sweeps every file the list does not name.
+    var deleted: [ClipboardItem] = []
 
     init(
         vault: ClipboardVault,
@@ -58,6 +62,7 @@ actor ClipboardStore {
     @discardableResult
     func open() throws(Unavailable) -> FreshStart? {
         opened = nil
+        deleted = []
         if let newer = vault.newerFormat() {
             throw .newerFormat(newer.format)
         }

@@ -37,7 +37,11 @@ struct ClipboardRecorderTests {
         bench.now += 60
         bench.app = "com.example.other"
         await bench.tick()
-        #expect(try await bench.recorder.pick(before[1].id))
+        guard case .written = await bench.recorder.pick(before[1].id)
+        else {
+            Issue.record("the pick was not written")
+            return
+        }
         #expect(bench.board.string(forType: .string) == "first")
         await bench.tick()
         #expect(try await bench.items() == before)
@@ -256,6 +260,13 @@ struct ClipboardRecorderTests {
         #expect(bench.recorder.status == .unavailable(.settings))
         #expect(bench.timers == 0)
         #expect(bench.desk.files() == before)
+        #expect(bench.recorder.isOn)
+        // Turned off, a file that does not read turns nothing on.
+        try FileManager.default.removeItem(at: bench.file.url)
+        _ = try await bench.recorder.turnOff()
+        try Data(text.utf8).write(to: bench.file.url)
+        await bench.recorder.resume()
+        #expect(!bench.recorder.isOn)
     }
 
     @Test("With no settings file, a resume leaves no trace")
