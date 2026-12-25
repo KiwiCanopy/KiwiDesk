@@ -1,7 +1,7 @@
 import Foundation
 
 /// The `shortcut.*` sequence verbs' edits on one stored tree (#3174
-/// ▸ Ruling), one key at a time as Settings' Add Key makes them. A
+/// ▸ Ruling), one key at a time as Settings' Add Action makes them. A
 /// path is the step keys under the leader, as stored; a key is found
 /// at its step through Core's one sibling rule
 /// (`KeyBinding.stepKey`), and admitted through the router's own

@@ -140,11 +140,11 @@ struct CrossReferenceRowSlotTests {
         "LayoutCard+Rows.swift:LayoutHelp.monocleMaximizeBarsProse",
         "MaximizeCard.swift:LayoutDefaultsGateHelp.sentence(for:reason)",
         "KiwiShelfCard+Reveal.swift:BarsGateHelp.animationsOffProse",
+        "SpaceBarCard+RowHelpers.swift:Self.lineupProse",  // BarsNeedsTests
     ]
 
     // MARK: - The values
 
-    /// The Spaces card's pointer to every Space's shortcuts (#1827).
     @Test func theSpacesShortcutsProsePlacesItsLink() {
         #expect(SpacesSection.shortcutsProse.contains(Self.slot))
     }

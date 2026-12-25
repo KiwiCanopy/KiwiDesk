@@ -154,6 +154,6 @@ struct LookTile: View {
     }
 
     private var spaceLabels: [SpaceGlyph] {
-        BarsPanelPreview.spaceLabels(of: model.config)
+        SpaceLabelList.glyphs(of: model.config)
     }
 }

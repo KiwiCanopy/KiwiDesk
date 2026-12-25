@@ -27,8 +27,6 @@ struct HomeCardBarsTile: View {
     /// Whether this frame draws the App Bar — false for the
     /// layouts that host none, where the Space Bar is alone.
     var showsAppBar = true
-    /// How many mock App Bar items the frame draws.
-    var mockApps = 3
     /// Drawn inside the desktop's well, so it sits clear of the
     /// shelf on any edge and scales with the frame (a look card's
     /// focused window, #1739).

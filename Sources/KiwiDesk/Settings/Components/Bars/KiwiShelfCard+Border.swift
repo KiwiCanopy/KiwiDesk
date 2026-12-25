@@ -26,7 +26,8 @@ extension KiwiShelfCard {
         )
     }
 
-    var borderWidthRow: some View {
+    @ViewBuilder var borderWidthRow: some View {
+        let off = !shelf.wrappedValue.border
         PtSlider(
             label: L("kiwishelf.border_width", "Border width"),
             value: shelf.borderWidth,
@@ -34,7 +35,7 @@ extension KiwiShelfCard {
         )
         .modifier(
             GreyOut(
-                active: !shelf.wrappedValue.border,
+                active: off,
                 help: L(
                     "kiwishelf.border_width.border_off",
                     "Turn on \u{201C}%1$@\u{201D} to set its width.",
@@ -46,5 +47,10 @@ extension KiwiShelfCard {
             SettingsCatalog.bars.kiwishelfStyle.children
                 .kiwishelfStyleBorderWidth
         )
+        if off {
+            NeedsCaption(
+                text: NeedsCaption.on(L("kiwishelf.border", "Border"))
+            )
+        }
     }
 }

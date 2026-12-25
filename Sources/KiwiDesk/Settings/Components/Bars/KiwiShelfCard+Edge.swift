@@ -27,8 +27,8 @@ extension KiwiShelfCard {
     }
 
     @ViewBuilder var edgeRows: some View {
-        SegmentedPicker(
-            L("kiwishelf.edge.label", "Position"),
+        ChoiceStripRow(
+            label: L("kiwishelf.edge.label", "Position"),
             selection: model.barEdgeMaster,
             options: edgeOptions,
             help: edgeMasterHelp
@@ -37,8 +37,8 @@ extension KiwiShelfCard {
     }
 
     var spaceBarEdgeRow: some View {
-        SegmentedPicker(
-            L("kiwishelf.edge.label", "Position"),
+        ChoiceStripRow(
+            label: L("kiwishelf.edge.label", "Position"),
             spokenLabel: ShelfBlock.spaceBar.spoken(
                 L("kiwishelf.edge.label", "Position")
             ),
@@ -56,8 +56,8 @@ extension KiwiShelfCard {
     }
 
     var appBarEdgeRow: some View {
-        SegmentedPicker(
-            L("kiwishelf.edge.label", "Position"),
+        ChoiceStripRow(
+            label: L("kiwishelf.edge.label", "Position"),
             spokenLabel: ShelfBlock.appBar.spoken(
                 L("kiwishelf.edge.label", "Position")
             ),
@@ -75,8 +75,8 @@ extension KiwiShelfCard {
     }
 
     var pocketEdgeRow: some View {
-        SegmentedPicker(
-            L("kiwishelf.edge.label", "Position"),
+        ChoiceStripRow(
+            label: L("kiwishelf.edge.label", "Position"),
             spokenLabel: ShelfBlock.pocket.spoken(
                 L("kiwishelf.edge.label", "Position")
             ),

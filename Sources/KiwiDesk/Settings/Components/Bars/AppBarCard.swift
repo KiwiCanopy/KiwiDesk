@@ -18,7 +18,6 @@ struct AppBarCard: View {
             SettingsCatalog.bars.appBarCard,
             caption: cardCaption
         ) {
-            // The bar preview is unmounted until #4152's Bars lane.
             rows(BarsRowOrder.appBar)
         }
     }

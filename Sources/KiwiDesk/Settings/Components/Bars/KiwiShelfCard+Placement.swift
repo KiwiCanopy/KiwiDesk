@@ -49,8 +49,8 @@ extension KiwiShelfCard {
 
     /// The Show master; Each bar and Pocket hangs under Position.
     var visibilityRows: some View {
-        SegmentedPicker(
-            L("kiwishelf.show.label", "Show"),
+        ChoiceStripRow(
+            label: L("kiwishelf.show.label", "Show"),
             selection: model.barVisibilityMaster,
             options: AppBarOptions.visibility.map { ($0.1, $0.0) },
             help: visibilityMasterHelp
@@ -178,7 +178,7 @@ extension KiwiShelfCard {
             of: key,
             in: model.config.settings
         ), let text = Self.showNote(effect.reason, key) {
-            BarNoteRow(text: text)
+            note(text)
         }
     }
 
@@ -216,8 +216,7 @@ extension KiwiShelfCard {
         }
     }
 
-    /// One bar's Always · Auto · Hidden strip, on the shared label
-    /// axis like every labelled picker (#2439), spoken with its
+    /// One bar's Always · Auto · Hidden strip, spoken with its
     /// block's name (#3612).
     private func visibilityRow(
         _ title: String,
@@ -226,8 +225,8 @@ extension KiwiShelfCard {
         options: [(ShelfVisibility, String)] = AppBarOptions.visibility,
         help: String? = nil
     ) -> some View {
-        SegmentedPicker(
-            title,
+        ChoiceStripRow(
+            label: title,
             spokenLabel: block.spoken(title),
             selection: selection,
             options: options.map { ($0.1, $0.0) },
@@ -235,16 +234,21 @@ extension KiwiShelfCard {
         )
     }
 
+    /// Two choices, whose words outgrow the label column's row in
+    /// some catalogs (`ChoiceStripFitTests`).
+    static let orderStacks = true
+
     var orderRow: some View {
-        SegmentedPicker(
-            L("kiwishelf.order.label", "Order"),
+        ChoiceStripRow(
+            label: L("kiwishelf.order.label", "Order"),
             selection: shelf.order,
             options: AppBarOptions.order.map { ($0.1, $0.0) },
             help: L(
                 "kiwishelf.order.label.help",
                 "While both bars show, they join into one run in "
                     + "this order."
-            )
+            ),
+            stacks: Self.orderStacks
         )
         .modifier(
             GreyOut(
@@ -259,11 +263,10 @@ extension KiwiShelfCard {
         )
     }
 
-    /// The share row is a split row: the same slider, readout and
-    /// ¼…¾ chips, over the stored percent read as a fraction.
     /// The Space Bar's floor once the shelf is full (#1517): a
-    /// minimum, not a split, so a slider and no quick picks.
-    var minimumRow: some View {
+    /// minimum, not a split, so a slider and no quick picks. Its
+    /// caption speaks for Order above it too.
+    @ViewBuilder var minimumRow: some View {
         PtSlider(
             label: L("kiwishelf.minimum", "Space Bar minimum"),
             value: shelf.minimum,
@@ -287,6 +290,9 @@ extension KiwiShelfCard {
         .searchAnchored(
             SettingsCatalog.bars.kiwishelfStyle.children
                 .kiwishelfStyleMinimum
+        )
+        NeedsCaption(
+            text: gates.bothBarsReason.flatMap(BarsGateHelp.needs)
         )
     }
 }

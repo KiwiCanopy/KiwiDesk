@@ -2,7 +2,7 @@ import KiwiDeskCore
 import SwiftUI
 
 /// The keys under a sequence or a branch (#4152 ▸ lane 5c): one step
-/// in, a rail in that step, "Add Key" last. Past `indentCap` they
+/// in, a rail in that step, "Add Action" last. Past `indentCap` they
 /// list flat under a caption naming the path (#3425).
 extension SequenceNodeRow {
     /// What each level steps in by, and the gutter its folds stand in.
@@ -38,7 +38,7 @@ extension SequenceNodeRow {
                         tree: tree
                     )
                 }
-                addKey
+                addAction
             }
         }
         .background { if isLeader { escapeRoute } }
@@ -46,7 +46,7 @@ extension SequenceNodeRow {
         .accessibilityLabel(name)
     }
 
-    private var addKey: some View {
+    private var addAction: some View {
         Button {
             let key = SequenceTree.newEndKey()
             editing.edit {
@@ -55,7 +55,7 @@ extension SequenceNodeRow {
             tree.fresh = key.id
         } label: {
             Label(
-                L("shortcuts.sequence.add_key", "Add Key"),
+                L("shortcuts.sequence.add_action", "Add Action"),
                 systemImage: "plus"
             )
         }

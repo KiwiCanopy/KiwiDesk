@@ -58,11 +58,7 @@ struct AnimationsGates {
         // The preset above the rows reads Off.
         case .speedOff: nil
         case .masterOff:
-            L(
-                "animations.needs_master",
-                "Needs %1$@",
-                MotionCard.masterLabel
-            )
+            NeedsCaption.on(MotionCard.masterLabel)
         }
     }
 }

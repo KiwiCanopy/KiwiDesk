@@ -1,3 +1,4 @@
+import KiwiDeskCore
 import SwiftUI
 
 /// The sunken well holding the rows that depend on the row directly
@@ -85,13 +86,18 @@ extension EnvironmentValues {
     }
 }
 
-/// The caption under a row in a well that waits on a second setting
-/// besides the well's parent (#4152 ▸ Ruling 11): the caption face
-/// in tertiary ink. It is the row's sibling inside the well, shown
-/// only while the well is live and that setting leaves the row idle,
-/// so one wait is named at a time; nil draws nothing.
+/// The caption naming what an idle row waits on (#4152 ▸ Ruling 11,
+/// lane 6), in tertiary ink: the second setting of a row in a well,
+/// shown only while the well is live, or the one setting of a row
+/// that stands in no well. It is the row's sibling and names one
+/// wait at a time; nil draws nothing.
 struct NeedsCaption: View {
     let text: String?
+
+    /// The wait on a switch, by the switch's own label.
+    static func on(_ label: String) -> String {
+        L("needs.switch_on", "Needs %1$@", label)
+    }
 
     var body: some View {
         if let text {

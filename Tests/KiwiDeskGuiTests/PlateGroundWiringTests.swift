@@ -17,9 +17,6 @@ struct PlateGroundWiringTests {
     /// Surface file → the squashed consult it must carry.
     private let surfaces: [String: String] = [
         "SimpleSpacePicture.swift": ".deskPlate(settings,in:shape)",
-        "BarsPanelPreview.swift":
-            ".deskPlate(settings,in:RoundedRectangle("
-            + "cornerRadius:SettingsTheme.panelPlateRadius))",
         "ColorsScene.swift": ".deskPlate(settings,in:plate)",
         "MouseTrackpadSection.swift": ".platePaint(settings)",
         "GestureEntry.swift": ".background((palette??.unresolved).base)",

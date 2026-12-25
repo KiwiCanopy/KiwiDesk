@@ -56,7 +56,7 @@ restated `20...80` satisfies on the day it is written.
   write that column only relative to what you inherit; never draw
   a plate inside a well or a disclosure's content, where a
   `DependentWell` draws none (`isInsideDependentWell`); name a
-  second wait in a `NeedsCaption`. A dependent row with a census key
+  second wait, or that of a row in no well, in a `NeedsCaption`. A dependent row with a census key
   that takes a well declares its parent as `wellParent`, directly
   after it in its order list, never on a row inside a drawer, whose
   content is one well already; a card drawing from that list groups
