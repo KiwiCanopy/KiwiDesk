@@ -13,16 +13,17 @@ extension ClipboardStore {
 
     /// Keeps `copy`, evicting what the size limit asks. Call it only
     /// with the user's settings in force: what it evicts is gone.
-    /// Formatting never costs the text: where the limit refuses a
-    /// copy, it is tried again with less.
+    /// Formatting never costs the text: a copy that finds no room or
+    /// cannot be written is tried again without it.
     func record(_ copy: ClipboardCopy, settings: ClipboardSettings) -> Outcome
     {
-        var outcome = Outcome.closed
-        for version in versions(of: copy) {
-            outcome = keep(version, settings: settings)
-            guard case .refused = outcome else { break }
+        let outcome = keep(copy, settings: settings)
+        switch outcome {
+        case .refused, .failed:
+            guard !copy.formatting.isEmpty else { return outcome }
+            return keep(copy.formatted([]), settings: settings)
+        case .recorded, .closed: return outcome
         }
-        return outcome
     }
 
     private func keep(
@@ -54,8 +55,8 @@ extension ClipboardStore {
                 return .recorded
             }
             // A twin that lost a file, or is formatted another way,
-            // gives way to this copy and hands it its place in the
-            // list, so a selection or a pick on its way still finds it.
+            // gives way to this copy and hands it its id, so a
+            // selection or a pick on its way still finds it.
             var item = Self.item(for: copy, id: twin?.id ?? UUID())
             if let twin {
                 item.isFavorite = twin.isFavorite

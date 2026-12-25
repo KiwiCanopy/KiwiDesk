@@ -58,12 +58,14 @@ struct ClipboardCaptureSeamTests {
 
     /// Stored formatting stays bytes: AppKit's HTML reader may load
     /// what a copy links to, and so tell its server it was looked at.
-    /// Blind to a reader reached through a helper of another name.
+    /// The needles are the labels and names AppKit's readers take,
+    /// whole where a call wraps. Blind to a reader reached through a
+    /// framework of another name.
     @Test("Nothing draws or parses stored formatting")
     func formattingIsOpaque() throws {
         let readers = [
-            "documentType", "DocumentType", "WebKit",
-            "NSAttributedString(html", "NSAttributedString(rtf",
+            "documentAttributes", "documentType", "DocumentType",
+            "loadFromHTML", "WebKit",
         ]
         let trees = SourceScan.targetTrees(
             under: Self.root.appendingPathComponent("Sources")

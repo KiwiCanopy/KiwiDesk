@@ -49,10 +49,12 @@ code owes.
   (`ClipboardCaptureSeamTests` ▸ `formattingIsOpaque`). Search and
   any view read the plain text.
 - **Formatting never costs the text**: too large, refused, not
-  handed over or damaged, it goes alone
+  written, not handed over or damaged, it goes alone
   (`ClipboardFormattingPasteboardTests`,
-  `ClipboardFormattingStoreTests`). The one gap is an app that hangs
-  while it makes its formatting, which loses that read whole.
+  `ClipboardFormattingStoreTests`). Text and
+  formatting are one read, so an app that hangs over its formatting,
+  or is still making it when the user copies again, costs that copy
+  whole: accepted, since two reads would need two brackets.
 - **Find a text again by its plain text alone.** A copy of it with
   formatting replaces the stored set whole, never one type of it; a
   copy without any keeps the set. Either keeps the item's id
@@ -100,9 +102,10 @@ code owes.
   more before it is kept (`ClipboardPasteboardTests` ▸ `remote`,
   `remoteAnywhere`, `ClipboardRemoteCopyTests`). File it under no
   app, since the one in front did not make it. The app skip list
-  does not cover it, only its own markers do: say so wherever the
-  setting is described, since a password copied on an iPhone may
-  carry none.
+  cannot see the app on the other device, though a skipped app in
+  front here still skips the copy; only its own markers tell a
+  password. Say so in the setting's help and in the docs, since one
+  copied on an iPhone may carry none.
 - **Put a history item on the pasteboard only through
   `ClipboardRecorder.pick`**,
   which notes its own count, or a pick is recorded as a copy

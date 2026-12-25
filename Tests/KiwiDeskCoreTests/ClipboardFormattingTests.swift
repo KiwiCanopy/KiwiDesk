@@ -297,8 +297,10 @@ struct ClipboardFormattingStoreTests {
             name: item.formattingBlobs[0].name
         )
         #expect(try await only(store).formatting == [html])
+        // A plain copy strips nothing, a file that fails to read once
+        // included.
         _ = await store.record(copy([], at: 99), settings: settings)
-        #expect(try await only(store).item.formattingBlobs.count == 1)
+        #expect(try await only(store).item.blobs == item.blobs)
         _ = await store.record(copy([rtf, html], at: 200), settings: settings)
         #expect(try await only(store).formatting == [rtf, html])
     }
