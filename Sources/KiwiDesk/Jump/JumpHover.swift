@@ -14,6 +14,9 @@ enum JumpHover: Equatable {
     case window(WindowID)
     /// A lineup on the overview's strip (#4229).
     case lineup(String)
+    /// The Clipboard side (#4167): an item's row, a chip.
+    case clip(UUID)
+    case clipChip(ClipboardChip)
 
     /// Whether `target` draws the lift: the item under the pointer,
     /// never the selected one, whose accent wins (#1173), and never

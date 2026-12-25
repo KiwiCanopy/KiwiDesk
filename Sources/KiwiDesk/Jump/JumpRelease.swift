@@ -112,7 +112,7 @@ extension JumpKey {
     /// switch and a refusal say so at their own doors.
     var keepsOpen: Bool {
         switch self {
-        case .act, .keep, .openSpace, .leaveSpace, .pickUp: true
+        case .act, .keep, .openSpace, .leaveSpace, .pickUp, .clipboard: true
         case .step, .page, .side, .pick, .swapHere, .quick, .quickSwap,
             .dead, .escape, .stepScope, .settings, .swallow, .newWindow,
             .follow, .stepLineup:

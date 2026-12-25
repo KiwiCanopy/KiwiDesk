@@ -5,9 +5,9 @@ import SwiftUI
 /// KiwiHub's sides (#2229, #2246, #2265, #2309, #1229): the window
 /// switcher's list, the shortcuts sheet and the view picker's
 /// lines in the order of their keys J K L, then the Desktop
-/// overview, one field above all of them. ⇥ steps forward and ⇧⇥
-/// back, wrapping, and each side's own shortcut reaches it while
-/// the panel is up. One enum with
+/// overview and the clipboard history (#4167), one field above all
+/// of them. ⇥ steps forward and ⇧⇥ back, wrapping, and each side's
+/// own shortcut reaches it while the panel is up. One enum with
 /// Core's, so the panel and `kiwihub.show` cannot map a side two
 /// ways.
 typealias JumpScope = KiwiHubSide
@@ -37,6 +37,7 @@ extension KiwiHubSide {
             return L("jump.scope.shortcuts", "Shortcuts")
         case .view: return L("jump.scope.view", "View")
         case .desktops: return L("jump.scope.desktops", "Desktops")
+        case .clipboard: return L("jump.scope.clipboard", "Clipboard")
         }
     }
 
@@ -57,6 +58,8 @@ extension KiwiHubSide {
             return L("view_picker.panel.ax_label", "View picker")
         case .desktops:
             return L("desktop_overview.panel.ax_label", "Desktop overview")
+        case .clipboard:
+            return L("clipboard.panel.ax_label", "Clipboard history")
         }
     }
 
@@ -73,6 +76,8 @@ extension KiwiHubSide {
             )
         case .desktops:
             return L("desktop_overview.field.label", "Search windows")
+        case .clipboard:
+            return L("clipboard.field.label", "Search clipboard")
         }
     }
 }

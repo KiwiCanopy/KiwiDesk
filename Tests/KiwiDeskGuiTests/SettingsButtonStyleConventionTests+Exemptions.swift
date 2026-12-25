@@ -199,6 +199,11 @@ extension SettingsButtonStyleConventionTests {
                     + "seam-fed menu buttons, which live in the "
                     + "call sites' builder files (#845)"
             ),
+            "ClipboardChips.swift": (
+                1, ".menuStyle(.button)",
+                "The date chip's Menu taking plain style, so its "
+                    + "face is the drawn chip (#4167)"
+            ),
             "LookWallpaperBadge.swift": (
                 1, ".buttonStyle(.plain)",
                 "The wallpaper badge's Menu taking plain style, so "

@@ -246,7 +246,9 @@ struct JumpStripShownTests {
                 at: root.appendingPathComponent(file)
             ).split(whereSeparator: \.isWhitespace).joined()
         }
-        let controller = try squash("JumpPanelController.swift")
+        let controller =
+            try squash("JumpPanelController.swift")
+            + squash("JumpPanelController+Wiring.swift")
         // Each opening builds a fresh model, which resets the
         // strip's latch (#3483).
         #expect(

@@ -61,6 +61,9 @@ extension KiwiCore {
         bus.onLog = log
         sleepWake.onLog = log
         clipboard.onLog = log
+        clipboard.onSwitch = { [weak self] in
+            self?.kiwiHubSidesChanged()
+        }
         // Both force-settle nets report through this one (#611)
         // — an unobservable rescue is how a loud failure becomes
         // a quiet one.

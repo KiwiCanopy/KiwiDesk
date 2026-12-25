@@ -55,6 +55,7 @@ extension JumpModel {
         case .windows: return list.selection != nil
         case .shortcuts: return false
         case .view: return view?.selected?.isApplicable == true
+        case .clipboard: return clipboard?.list?.selectedID != nil
         case .desktops:
             return desktops.map {
                 $0.state.place != nil || $0.state.strip != nil

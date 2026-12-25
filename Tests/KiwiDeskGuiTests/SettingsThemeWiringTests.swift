@@ -92,6 +92,10 @@ struct SettingsThemeWiringTests {
         "panel": "SyncSideCard.swift",
         "savePill": "SettingsFooter.swift",
         "savePillInk": "SettingsFooter.swift",
+        "sliceRind": "KiwiSliceMark.swift",
+        "sliceFlesh": "KiwiSliceMark.swift",
+        "sliceCore": "KiwiSliceMark.swift",
+        "sliceSeeds": "KiwiSliceMark.swift",
     ]
 
     /// Token → why nothing draws it yet. Each ships with the

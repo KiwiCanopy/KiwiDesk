@@ -94,8 +94,22 @@ struct KiwiHubSidesPageTests {
                 == [.windows, .shortcuts, .view]
         )
         #expect(SimpleKiwiHubKeys.sides(on: [.desktops]) == [.desktops])
-        for side in KiwiHubSide.allCases {
+        for side in KiwiHubSide.allCases + [.clipboard] {
             #expect(KeybindingCatalog.opener(of: side).lua == side.lua)
+        }
+    }
+
+    @Test("A shortcut row opens a side once it is offered, not before")
+    func rowsFollowTheSides() {
+        let listed = Set(
+            KeybindingCatalog.navigationGroups(spaces: [])
+                .flatMap(\.commands).map(\.lua)
+        )
+        for side in KiwiHubSide.allCases + [.clipboard] {
+            #expect(
+                listed.contains(side.lua)
+                    == KiwiHubSide.allCases.contains(side)
+            )
         }
     }
 

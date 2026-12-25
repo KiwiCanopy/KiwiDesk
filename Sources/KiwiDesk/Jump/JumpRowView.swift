@@ -223,9 +223,9 @@ private struct MoveHereAction: ViewModifier {
 }
 
 /// One named VoiceOver action, present only where `offered`.
-private struct NamedAction: ViewModifier {
+struct NamedAction: ViewModifier {
     let name: String
-    let offered: Bool
+    var offered = true
     let run: () -> Void
 
     @ViewBuilder

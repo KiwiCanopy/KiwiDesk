@@ -31,6 +31,8 @@ final class JumpPanel: NSPanel {
     var back: () -> KeyCombo? = { nil }
     /// Whether ⌘← and ⌘→ step the overview's lineups (#4229).
     var lineups: () -> Bool = { false }
+    /// Whether ⌘Z brings a deleted clipboard item back (#4167).
+    var undoes: () -> Bool = { false }
     /// The modifiers a pick reads: those held, less any still held
     /// from the opener (`JumpModel.pickModifiers`, #3168).
     var pickModifiers: (NSEvent.ModifierFlags) -> NSEvent.ModifierFlags = {
@@ -162,6 +164,20 @@ extension JumpPanel {
             naming: naming()
         ) {
             return act
+        }
+        if scope() == .clipboard,
+            let key = JumpKey.clipboard(
+                letter: JumpKey.letter(
+                    of: event,
+                    commandOnly: commandLetter
+                ),
+                modifiers: pickModifiers(flags).union(
+                    flags.intersection(.command)
+                ),
+                undoes: undoes()
+            )
+        {
+            return key
         }
         // As for ⌘Q: ⌘ still held steps on, another stale one is let
         // go (#4229).

@@ -34,6 +34,9 @@ extension JumpModel {
         case .desktops:
             handleDesktops(key, repeated: repeated)
             return
+        case .clipboard:
+            handleClipboard(key, repeated: repeated)
+            return
         }
         switch key {
         case .step(let delta):
@@ -65,7 +68,8 @@ extension JumpModel {
         case .newWindow:
             pickNewWindow()
         case .stepScope, .keep, .settings, .swallow, .openSpace,
-            .leaveSpace, .pickUp, .follow, .act, .stepLineup:
+            .leaveSpace, .pickUp, .follow, .act, .stepLineup,
+            .clipboard:
             break
         }
     }

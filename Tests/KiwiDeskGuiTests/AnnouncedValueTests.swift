@@ -91,6 +91,8 @@ import Testing
         // #3644: a Space chip's Screen pull-down in the New Screen
         // Setup window, named for its Space.
         "NewScreenSetupSpaceChip.swift": 1,
+        // KiwiHub's Clipboard side: its date chip (#4167).
+        "ClipboardChips.swift": 1,
     ]
 
     @Test("a named picker or menu gives its value back")

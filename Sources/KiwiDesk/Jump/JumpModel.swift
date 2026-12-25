@@ -19,6 +19,10 @@ final class JumpModel: ObservableObject {
     /// The Desktops side while it is open, read fresh (#1229).
     @Published var desktops: DesktopsSide?
     var desktopsDoors = DesktopsDoors()
+    /// The Clipboard side while it is open (#4167).
+    @Published var clipboard: ClipboardSide?
+    var clipboardDoors = ClipboardDoors()
+    var clipboardTasks = ClipboardTasks()
     /// The held modifiers and the pointer's lift, which only the
     /// bodies that draw them read (#4016).
     let input = JumpInput()
@@ -42,7 +46,10 @@ final class JumpModel: ObservableObject {
     /// Set when a close starts its fade; keys stop counting.
     @Published private(set) var leaving = false
 
-    func leave() { leaving = true }
+    func leave() {
+        leaving = true
+        closeClipboard()
+    }
     /// Where the pointer last moved, so a row sliding under a
     /// still pointer lifts nothing (#2229).
     private var lastPointer: CGPoint
@@ -208,6 +215,7 @@ final class JumpModel: ObservableObject {
             case .shortcuts: return shortcuts?.sheet.query ?? ""
             case .view: return naming?.text ?? view?.query ?? ""
             case .desktops: return desktops?.state.query ?? ""
+            case .clipboard: return clipboard?.query ?? ""
             }
         }
         set {
@@ -229,6 +237,9 @@ final class JumpModel: ObservableObject {
                 return
             case .desktops:
                 setDesktopsQuery(newValue)
+                return
+            case .clipboard:
+                setClipboardQuery(newValue)
                 return
             }
             let stripWas = list.stripShown
@@ -255,6 +266,8 @@ final class JumpModel: ObservableObject {
         // ⇥ or a side switch discards a carry (#1229).
         desktops = nil
         if scope == .desktops { enterDesktops() }
+        leaveClipboard()
+        if scope == .clipboard { enterClipboard() }
         // Every side switch lands Windows as a fresh open (#3769).
         list.rest()
         view?.setQuery("")
