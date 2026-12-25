@@ -81,7 +81,7 @@ extension RefusalCueSeamTests {
         )
         let hub = try Self.file(
             Self.root.appendingPathComponent(
-                "Sources/KiwiDesk/Jump/JumpPanelController.swift"
+                "Sources/KiwiDesk/Jump/JumpPanelController+Wiring.swift"
             )
         )
         let picker = try Self.file(

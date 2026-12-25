@@ -21,7 +21,7 @@ struct KiwiHubClickHoldWiringTests {
         let controller = try Self.squash("Jump/JumpPanelController.swift")
         #expect(
             controller.contains(
-                "lethold=PanelPresence.clickHoldNow(on:panel)"
+                "lethold=hold??PanelPresence.clickHoldNow(on:panel)"
                     + "handBack.release(distrusting:distrusting){"
                     + "[weakself]inself?.fadeOut(holdUnseen:hold)}"
             )
@@ -32,6 +32,18 @@ struct KiwiHubClickHoldWiringTests {
             )
         )
         #expect(controller.contains("panel.alphaValue=1"))
+        // A Clipboard pick closes after a wait (#4167);
+        // `ClipboardSideModelTests` holds that it asks at the press.
+        let clipboard = try Self.squash(
+            "Jump/JumpPanelController+Clipboard.swift"
+        )
+        #expect(
+            clipboard.contains(
+                "doors.clickHold={[weakself]in"
+                    + "PanelPresence.clickHoldNow(on:self?.panel)}"
+            )
+        )
+        #expect(clipboard.contains("!dismiss(distrusting:false,hold:hold)"))
     }
 
     @Test("the fade holds the panel unseen past its own length")
@@ -41,7 +53,7 @@ struct KiwiHubClickHoldWiringTests {
         #expect(
             presence.contains(
                 "letrest=holdUnseen-delayguardrest>0else{"
-                    + "panel?.orderOut(nil)return}"
+                    + "panel?.orderOut(nil)onOrderOut()return}"
                     + "panel?.ignoresMouseEvents=false"
                     + "panel?.alphaValue=Self.holdAlpha"
             )

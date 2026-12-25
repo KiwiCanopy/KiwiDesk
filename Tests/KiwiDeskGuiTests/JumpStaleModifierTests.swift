@@ -247,7 +247,9 @@ struct JumpStaleModifierTests {
             ).split(whereSeparator: \.isWhitespace).joined()
         }
         let latch = "currentModel?.latchOpener(NSEvent.modifierFlags)"
-        let controller = try squash("JumpPanelController.swift")
+        let controller =
+            try squash("JumpPanelController.swift")
+            + squash("JumpPanelController+Wiring.swift")
         #expect(
             controller.contains("model.latchOpener(NSEvent.modifierFlags)")
         )

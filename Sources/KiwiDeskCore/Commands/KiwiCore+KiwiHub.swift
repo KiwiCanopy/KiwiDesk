@@ -2,13 +2,29 @@ import Foundation
 
 /// KiwiHub's sides: the window switcher, the shortcuts panel and
 /// the view picker in the order of their keys J K L (#2246, #2265,
-/// #2309), then the Desktop overview (#1229). The order is the
-/// switch's and ⇥'s.
+/// #2309), then the Desktop overview (#1229) and the clipboard
+/// history (#4167). The order is the switch's and ⇥'s.
 public enum KiwiHubSide: String, Sendable, CaseIterable, Equatable {
     case windows
     case shortcuts
     case view
     case desktops
+    case clipboard
+
+    /// The sides a user can meet. Clipboard joins with the Settings
+    /// card that turns it on (#4167); until then no verb, file or
+    /// list names it.
+    public static let allCases: [KiwiHubSide] = [
+        .windows, .shortcuts, .view, .desktops,
+    ]
+
+    /// The side a verb or a stored file names, nil for one that is
+    /// held back: the one way from a name to a side.
+    init?(named name: String) {
+        guard let side = Self.allCases.first(where: { $0.rawValue == name })
+        else { return nil }
+        self = side
+    }
 
     /// The Lua a binding runs to open this side — the one spelling
     /// the seed, the Settings rows and the panel's chord labels
@@ -79,7 +95,7 @@ extension KiwiCore {
         switch command {
         case "kiwihub.show":
             guard let raw = args.first?.stringValue,
-                let side = KiwiHubSide(rawValue: raw)
+                let side = KiwiHubSide(named: raw)
             else { return CommandResponse.expected(KiwiHubSide.self) }
             return showKiwiHub(side)
         case "kiwihub.show_last_app":

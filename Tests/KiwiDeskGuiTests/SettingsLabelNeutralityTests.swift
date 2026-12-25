@@ -89,6 +89,15 @@ struct SettingsLabelNeutralityTests {
             guard styledMenus + styledPickers > 0 else { continue }
             menus += styledMenus
             pickers += styledPickers
+            if let ink = panelInk[file.lastPathComponent] {
+                #expect(styledMenus + styledPickers == ink.count)
+                #expect(
+                    source.occurrences(of: ink.needle) == ink.count,
+                    "\(file.lastPathComponent)"
+                )
+                #expect(!source.contains(".neutralMenuLabel()"))
+                continue
+            }
             #expect(
                 source.occurrences(of: ".neutralMenuLabel()")
                     == styledMenus + styledPickers,
@@ -111,6 +120,12 @@ struct SettingsLabelNeutralityTests {
         #expect(menus > 0)
         #expect(pickers > 0)
     }
+
+    /// A menu in KiwiHub states the panel's ink on its label, since
+    /// `neutralMenuLabel()` is the untinted theme's (gui-colour.md).
+    private let panelInk = [
+        "ClipboardChips.swift": (count: 1, needle: "paint.hoverInk.map")
+    ]
 
     /// Direct `.neutralButtonLabel()` uses — on styles OTHER
     /// than `.bordered`, which since #771 only the seal may

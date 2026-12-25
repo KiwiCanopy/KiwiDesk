@@ -19,7 +19,7 @@ extension JumpModel {
     /// it; a compact side asks for the field row's.
     func contentWidth(for scope: JumpScope) -> CGFloat {
         switch scope {
-        case .windows, .view: return room.fieldWidth
+        case .windows, .view, .clipboard: return room.fieldWidth
         case .shortcuts:
             return ShortcutsColumnPlan.width(
                 columns: shortcuts?.count ?? 1,

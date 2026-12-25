@@ -88,7 +88,7 @@ struct KiwiHubFollowWiringTests {
     @Test("a side switch re-reads the hold")
     func sideSwitchReReads() throws {
         let controller = try source(
-            "Sources/KiwiDesk/Jump/JumpPanelController.swift"
+            "Sources/KiwiDesk/Jump/JumpPanelController+Wiring.swift"
         )
         let closure = try body(
             after: "model.onScopeChange =",

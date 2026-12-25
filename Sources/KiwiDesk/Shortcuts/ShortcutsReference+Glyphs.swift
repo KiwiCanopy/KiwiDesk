@@ -149,6 +149,8 @@ extension ShortcutsReferenceBuilder {
             return sideSymbol(.view)
         case KiwiHubSide.desktops.lua:
             return sideSymbol(.desktops)
+        case KiwiHubSide.clipboard.lua:
+            return sideSymbol(.clipboard)
         // The panel draws KiwiDesk's own icon on this row; a
         // Settings row wears the Settings gear (#2670).
         case KeybindingCatalog.openSettings.lua:
@@ -244,6 +246,7 @@ extension ShortcutsReferenceBuilder {
         case .shortcuts: SettingsDestination.shortcuts.symbol
         case .view: "slider.horizontal.3"
         case .desktops: ComposedSymbol.desktopOverview.name
+        case .clipboard: "clipboard"
         }
     }
 

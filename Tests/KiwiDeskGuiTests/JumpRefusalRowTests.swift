@@ -87,7 +87,7 @@ struct JumpRefusalRowTests {
         let source = try SourceScan.blankedSource(
             at: SourceScan.repoRoot(from: #filePath)
                 .appendingPathComponent(
-                    "Sources/KiwiDesk/Jump/JumpPanelController.swift"
+                    "Sources/KiwiDesk/Jump/JumpPanelController+Wiring.swift"
                 )
         ).split(whereSeparator: \.isWhitespace).joined()
         #expect(source.contains("self?.core.soundPanelRefusal()"))

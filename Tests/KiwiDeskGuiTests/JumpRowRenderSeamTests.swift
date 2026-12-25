@@ -16,7 +16,10 @@ struct JumpRowRenderSeamTests {
 
     @Test("a row observes nothing and reads no model")
     func rowsObserveNothing() throws {
-        for file in ["JumpRowView.swift", "JumpAppRowView.swift"] {
+        for file in [
+            "JumpRowView.swift", "JumpAppRowView.swift",
+            "ClipboardRowView.swift",
+        ] {
             let row = try Self.squashed(file)
             let needles = [
                 "@ObservedObject", "@Bindable", "@EnvironmentObject",

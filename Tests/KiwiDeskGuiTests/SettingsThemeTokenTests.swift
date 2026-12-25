@@ -223,6 +223,31 @@ struct SettingsThemeTokenTests {
             0xEA_F3_EE,
             SettingsTheme.savePillInk
         ),
+        // A favorite's kiwi slice in KiwiHub (#4167).
+        Pin(
+            "sliceRind",
+            0x5A_3A_1E,
+            0x8A_5E_38,
+            SettingsTheme.sliceRind
+        ),
+        Pin(
+            "sliceFlesh",
+            0x8D_B3_54,
+            0x9C_C2_4A,
+            SettingsTheme.sliceFlesh
+        ),
+        Pin(
+            "sliceCore",
+            0xF4_F7_DC,
+            0xF4_F7_DC,
+            SettingsTheme.sliceCore
+        ),
+        Pin(
+            "sliceSeeds",
+            0x12_25_1A,
+            0x12_25_1A,
+            SettingsTheme.sliceSeeds
+        ),
     ]
 
     private var allPins: [Pin] {

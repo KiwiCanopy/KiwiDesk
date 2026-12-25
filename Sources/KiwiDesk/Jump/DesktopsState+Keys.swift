@@ -129,7 +129,7 @@ extension DesktopsState {
             guard !isCarrying, let window else { return .dead }
             return .act(.swapWindowHere(window))
         case .quick, .quickSwap, .dead, .keep, .settings, .swallow, .stepScope,
-            .newWindow, .act, .stepLineup:
+            .newWindow, .act, .stepLineup, .clipboard:
             return .dead
         }
     }

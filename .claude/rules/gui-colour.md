@@ -95,7 +95,9 @@ Every surface, border and ink in the Settings tree comes from
   does not count is one the next OS can turn green, and a
   `Picker` with NO style is the pop-up on macOS and counted
   nowhere, so a pop-up picker names `.pickerStyle(.menu)`
-  explicitly (#1502, `SettingsLabelNeutralityTests`) — and a
+  explicitly (#1502, `SettingsLabelNeutralityTests`; a menu on a
+  tinted panel states the panel's ink instead, listed in its
+  `panelInk`, #4167) — and a
   `.bordered` action button takes `settingsActionButton()`,
   which seals the style to `neutralButtonLabel()` by
   construction (#771) after per-call-site pairing shipped the

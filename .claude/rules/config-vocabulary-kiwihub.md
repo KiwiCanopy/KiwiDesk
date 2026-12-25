@@ -115,6 +115,15 @@ names for it.
   *pasted*, and **Put back** undoes a pick. A key it adds is a
   stored `KiwiHubKey` name, named for the act, so a rename owes a
   `ConfigMigration` step. Never a *map*, *board* or *Exposé*.
+- **Clipboard** — KiwiHub's side over the clipboard history
+  (#4167): **Clipboard** as the side's title, **Clipboard history**
+  as its VoiceOver name, and *the clipboard history* for the stored
+  copies. What it lists is an **item**; one kept past every limit is
+  a **favorite**, marked with a kiwi slice, never *pinned*, *starred*
+  or *saved*. An item copied without its formatting is **plain
+  text**. Say an item was *copied*, or that ⌘V was pressed; never
+  that it *was pasted*, which no app answers. Retired before it
+  shipped: *clipboard manager*, *clips*, *snippets*.
 - **View** — the ⌃⌥L side's name (Lua `kiwihub.show("view")`,
   #2309): one chord reaching the Layout, Profile and KiwiVision
   lines, each a **line** of chips or tiles. Write **View** as the

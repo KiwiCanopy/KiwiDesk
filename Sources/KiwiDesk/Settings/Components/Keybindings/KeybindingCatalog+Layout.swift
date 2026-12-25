@@ -39,6 +39,17 @@ extension KeybindingCatalog {
         }
     )
 
+    /// The clipboard history, KiwiHub's Clipboard side (#4167). No
+    /// Settings row lists it until `KiwiHubSide.allCases` has the
+    /// side.
+    static let showClipboardHistory = NavCommand(
+        label: "Show clipboard history",
+        lua: KiwiHubSide.clipboard.lua,
+        displayLabel: {
+            L("keybinding.show_clipboard_history", "Show clipboard history")
+        }
+    )
+
     /// The layout cycle's rows (#453).
     static let layoutCycleRows: [NavCommand] = [
         nextLayout,

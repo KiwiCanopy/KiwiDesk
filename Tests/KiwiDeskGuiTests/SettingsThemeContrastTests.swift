@@ -80,6 +80,20 @@ struct SettingsThemeContrastTests {
     /// their both-modes check is the same check twice, which is
     /// the point of running both.
     private let pairings: [Pairing] = [
+        // A favorite's slice (#4167): its edge on a row at rest, and
+        // the seeds that carry it on the selected row's accent.
+        Pairing(
+            "slice rind on panel",
+            SettingsTheme.sliceRind,
+            on: SettingsTheme.panel,
+            floor: 3
+        ),
+        Pairing(
+            "slice seeds on accent",
+            SettingsTheme.sliceSeeds,
+            on: SettingsTheme.accent,
+            floor: 3
+        ),
         Pairing(
             "ink on page",
             SettingsTheme.ink,

@@ -198,6 +198,10 @@ struct JumpPanelView: View {
                 .environment(\.desktopsSwell, model.desktops?.swell)
                 .frame(width: model.sideWidth(for: .desktops))
                 .transition(.opacity)
+            } else if model.scope == .clipboard {
+                ClipboardSideView(model: model)
+                    .frame(width: model.sideWidth(for: .clipboard))
+                    .transition(.opacity)
             } else if let view = model.view {
                 JumpViewSide(
                     list: view,

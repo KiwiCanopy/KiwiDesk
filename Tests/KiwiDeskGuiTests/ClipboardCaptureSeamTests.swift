@@ -107,6 +107,7 @@ struct ClipboardCaptureSeamTests {
         #expect(
             doors == [
                 "ClipboardRecorder.swift", "ClipboardRecorder+Acts.swift",
+                "ClipboardRecorder+Switch.swift",
             ]
         )
         #expect(
@@ -129,6 +130,20 @@ struct ClipboardCaptureSeamTests {
             }
         }
         #expect(callers.isEmpty)
+        // A retry only opens a history that is on, and may put up a
+        // keychain prompt: Try Again alone asks for one.
+        #expect(
+            try files(naming: "clipboard.retry(", in: Self.core)
+                == ["KiwiCore+Clipboard.swift"]
+        )
+        #expect(
+            try files(naming: "retryClipboard(", in: "Sources/KiwiDesk")
+                == [
+                    "ClipboardSideView.swift",
+                    "JumpModel+ClipboardKeys.swift",
+                    "JumpPanelController+Clipboard.swift",
+                ]
+        )
         // The needle finds the one call there is.
         #expect(
             try files(naming: "clipboard.stop(", in: Self.core)

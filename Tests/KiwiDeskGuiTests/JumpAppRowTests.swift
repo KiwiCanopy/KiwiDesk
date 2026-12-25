@@ -186,7 +186,9 @@ struct JumpAppRowTests {
                 at: root.appendingPathComponent(file)
             ).split(whereSeparator: \.isWhitespace).joined()
         }
-        let controller = try squash("JumpPanelController.swift")
+        let controller =
+            try squash("JumpPanelController.swift")
+            + squash("JumpPanelController+Wiring.swift")
         #expect(controller.contains("candidates:Self.appCandidates(snapshot)"))
         #expect(controller.contains("wireApps(model)"))
         let apps = try squash("JumpPanelController+Apps.swift")

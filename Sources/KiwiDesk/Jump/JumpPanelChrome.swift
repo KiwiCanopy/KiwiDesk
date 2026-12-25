@@ -41,6 +41,8 @@ struct JumpFooter: View {
     var naming = false
     /// The Desktops side's layer, which picks its hints (#1229).
     var desktops: DesktopsFooterState?
+    /// The Clipboard side's state, which words its hints (#4167).
+    var clipboard: ClipboardFooterState?
     /// Whether the Windows strip has more than one app to step
     /// through (#3159).
     var stripSteps = false
@@ -140,14 +142,15 @@ struct JumpFooter: View {
     }
 
     /// How many leading hints never shed: the Desktops side's ↩
-    /// chords, or its three carry keys (#1229); every other side
-    /// sheds them all.
+    /// chords, or its three carry keys (#1229), and Clipboard's ↩ and
+    /// ⇧↩; every other side sheds them all.
     var keeps: Int {
         switch scope {
         case .desktops:
             let three = desktops?.isCarrying == true || showsFollow
             let floor = three ? 3 : 2
             return min(floor, hints.count)
+        case .clipboard: return clipboardKeeps
         case .windows, .shortcuts, .view:
             return 0
         }
@@ -167,6 +170,7 @@ extension JumpFooter {
             case .desktops: lit = desktopsLit
             case .windows: lit = Set([windowsLeading].compactMap { $0 })
             case .view: lit = Set([viewPick].compactMap { $0 })
+            case .clipboard: lit = clipboardLit
             case .shortcuts: break
             }
         }
@@ -242,6 +246,8 @@ extension JumpFooter {
         switch scope {
         case .desktops:
             return desktopsHints
+        case .clipboard:
+            return clipboardEntries.map(\.text)
         case .windows:
             return windowsSlots(held: modifiers).map(\.text)
         case .shortcuts:

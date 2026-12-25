@@ -73,6 +73,10 @@ extension KiwiCore {
         try? await clipboard.store.data(of: id, .preview)
     }
 
+    /// Asks a history that did not open again. Only for an act of
+    /// the user: macOS may put up a keychain prompt.
+    public func retryClipboard() async { await clipboard.retry() }
+
     // MARK: The side
 
     /// KiwiHub's side opened. Answers the app a paste would go to:
@@ -106,6 +110,10 @@ extension KiwiCore {
     ) async -> ClipboardPickOutcome {
         await clipboard.pick(id, plain: plain)
     }
+
+    /// Whether KiwiDesk may press ⌘V: without the Accessibility grant
+    /// a pick only copies.
+    public var canPasteClipboard: Bool { clipboard.machine.canPressKeys() }
 
     /// Presses ⌘V for a pick, once KiwiHub is off the screen.
     public func pasteClipboardPick(
