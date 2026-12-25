@@ -68,7 +68,7 @@ extension RuleReachControl {
     /// The profile button's icon: filled while the row is not in
     /// every profile, so the state never rides colour alone.
     static func icon(everywhere: Bool) -> String {
-        everywhere ? "person.2" : "person.2.fill"
+        everywhere ? ProfileGlyph.symbol : ProfileGlyph.partial
     }
 }
 

@@ -75,7 +75,7 @@ struct ProfileEditTargetMenu: View {
                 .frame(width: 8, height: 8)
                 .accessibilityHidden(true)
             HStack(spacing: 5) {
-                Image(systemName: "square.stack.3d.up")
+                Image(systemName: ProfileGlyph.symbol)
                 Text(title)
                     .lineLimit(1)
                     .truncationMode(.tail)
