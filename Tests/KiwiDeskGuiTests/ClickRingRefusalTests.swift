@@ -16,7 +16,7 @@ import Testing
 @MainActor
 struct ClickRingRefusalTests {
     private final class Desk: ObservableObject {
-        /// Whether the button inside holds the focus.
+        /// Whether the control inside holds the focus.
         @Published var inside = false
         /// Whether the text field inside holds it.
         @Published var typing = false
@@ -38,7 +38,11 @@ struct ClickRingRefusalTests {
 
         var body: some View {
             VStack {
-                Button("inside") {}.focused($child)
+                // `.edit` takes the focus on every Mac; a button takes
+                // it only with Keyboard navigation on, which is off by
+                // default (System Settings ▸ Keyboard).
+                Text("inside").focusable(interactions: .edit)
+                    .focused($child)
                 TextField("field", text: $text).focused($field)
             }
             .frame(width: 200, height: 200)

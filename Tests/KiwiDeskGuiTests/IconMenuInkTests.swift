@@ -10,6 +10,10 @@ import Testing
 /// stood out from the trash beside it.
 ///
 /// Main-actor spend: three small bitmaps in light and in dark.
+///
+/// The symbol is a solid one: at 1x a menu blends the thin strokes of
+/// the trash with the ground, so its strongest pixel falls short of
+/// the ink (0.585 for 0.625 on CI's display).
 @Suite("Icon menus rest in the icon ink", .tags(.census))
 @MainActor
 struct IconMenuInkTests {
@@ -62,8 +66,10 @@ struct IconMenuInkTests {
         return strongest
     }
 
+    private static let symbol = "square.fill"
+
     private var icon: some View {
-        Label("Remove", systemImage: "trash").labelStyle(.iconOnly)
+        Label("Remove", systemImage: Self.symbol).labelStyle(.iconOnly)
     }
 
     @Test("a menu's icon matches a button's, in both modes")
@@ -72,7 +78,7 @@ struct IconMenuInkTests {
             let button = try ink(
                 Button {
                 } label: {
-                    Image(systemName: "trash")
+                    Image(systemName: Self.symbol)
                 }
                 .buttonStyle(.borderless)
                 .iconHoverChip(),
