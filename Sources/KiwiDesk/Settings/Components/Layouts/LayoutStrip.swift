@@ -16,6 +16,16 @@ struct LayoutStrip: View {
     @Environment(\.settingsRevealTarget) private var revealTarget
     @Environment(\.isEnabled) private var isEnabled
 
+    init(model: SettingsModel, selection: Binding<LayoutMode>) {
+        self.model = model
+        _selection = selection
+        // Set before the first draw, so the strip opens on the pick
+        // through its unanimated arrival.
+        _followed = State(
+            initialValue: Self.target(selection.wrappedValue)
+        )
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             SettingsGroupHeader(chooseTitle)
@@ -25,7 +35,7 @@ struct LayoutStrip: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(chooseTitle)
-        .onChange(of: selection, initial: true) { _, mode in follow(mode) }
+        .onChange(of: selection) { _, mode in follow(mode) }
         .onChange(of: focused) { _, mode in
             if let mode { follow(mode) }
         }
@@ -37,13 +47,22 @@ struct LayoutStrip: View {
 
     /// Brings `mode`'s tile clear of the fade; keyboard focus stays.
     private func follow(_ mode: LayoutMode) {
-        guard let index = LayoutMode.placementTabs.firstIndex(of: mode)
+        guard
+            let target = Self.target(
+                mode,
+                request: (followed?.request ?? 0) + 1
+            )
         else { return }
-        followed = StripFollow(
-            id: mode,
-            index: index,
-            request: (followed?.request ?? 0) + 1
-        )
+        followed = target
+    }
+
+    private static func target(
+        _ mode: LayoutMode,
+        request: Int = 0
+    ) -> StripFollow<LayoutMode>? {
+        LayoutMode.placementTabs.firstIndex(of: mode).map {
+            StripFollow(id: mode, index: $0, request: request)
+        }
     }
 
     private var row: some View {
