@@ -39,6 +39,9 @@ extension SettingsView {
             break
         case .layoutMode(let mode):
             model.nav.layoutModeTab = mode
+            // A row at rest names no anchor: land on the card that
+            // holds it, picked already or not (#4152 ▸ lane 7).
+            scroll = scroll ?? SettingsCatalog.layoutMode(mode).id
         case .space(let space):
             model.nav.spaceOverridesFocus = space
         case .appRule(let app):

@@ -11,6 +11,8 @@ struct StripScroll: Equatable {
 struct StripFollow<ID: Hashable>: Equatable {
     let id: ID
     let index: Int
+    /// Bumped by a host that asks for the same item again.
+    var request = 0
 }
 
 extension StripFollow where ID == String {
@@ -59,6 +61,11 @@ struct StripRun {
             depth: names.compactMap { sizes[$0]?.height }.max() ?? 0,
             endRoom: endRoom
         )
+    }
+
+    /// Whether every item has drawn, so a follow has a place to go.
+    var isMeasured: Bool {
+        !lengths.isEmpty && lengths.allSatisfy { $0 > 0 }
     }
 
     /// Each item's run, the end room riding on the end items.

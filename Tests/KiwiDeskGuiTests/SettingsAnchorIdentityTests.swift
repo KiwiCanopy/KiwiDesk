@@ -149,6 +149,9 @@ struct SettingsAnchorIdentityTests {
         // Scroll identity: the Spaces preview chips' follow, as
         // the layer chips' (#2990).
         "SpacePreviewChipRow.swift": 1,
+        // Pick identity: Layout Defaults' card is a new one per
+        // picked layout (#4152); its search anchor is its own.
+        "LayoutDefaultsSection.swift": 1,
         // Unit identity: Maximize's Custom… field rebuilds on a
         // % | pt flip so its text shows the converted value
         // (#3460). A popover, so nothing there is a reveal target.

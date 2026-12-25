@@ -75,7 +75,7 @@ enum LayoutStoryArrangement {
         // ceiling's, so any canvas shape answers alike.
         let inset = 2 * LayoutSchematic.inset
         let canvas = CGSize(
-            width: (SchematicScale.tile.width ?? 0) - inset,
+            width: SchematicScale.tile.width - inset,
             height: SchematicScale.tile.height - inset
         )
         return stride(from: max(1, ruled), through: 1, by: -1)

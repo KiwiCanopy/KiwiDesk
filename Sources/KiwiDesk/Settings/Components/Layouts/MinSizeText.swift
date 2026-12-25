@@ -70,9 +70,19 @@ enum MinSizeText {
         }
     }
 
+    /// The layouts in the strip's order, then those it has no tile
+    /// for (#4152 ▸ lane 7).
+    static let layouts: [MinWindowSizes.Layout] = {
+        let all = MinWindowSizes.Layout.allCases
+        let picked = LayoutMode.placementTabs.compactMap { mode in
+            all.first { $0.mode == mode }
+        }
+        return picked + all.filter { !picked.contains($0) }
+    }()
+
     /// Every follower, layout by layout.
     static let followers: [BehaviourKey] =
-        MinWindowSizes.Layout.allCases.flatMap { layout in
+        layouts.flatMap { layout in
             MinSizeAxis.allCases.map { key(layout, $0) }
         }
 

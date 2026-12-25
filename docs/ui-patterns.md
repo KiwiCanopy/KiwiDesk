@@ -280,11 +280,15 @@ strip of **live schematic thumbnails**, not a segmented strip
 of words: the layout names are ones only a tiler user knows,
 so the drawing is the label — each tile also carrying the
 count of spaces using it. The strip lands on the profile's
-most-used layout. The minimum window size is pinned *above* the
-strip because its master and drawer set every layout's at once
-(and it decides when windows stop fitting). The rows come from the
+most-used layout. The rows come from the
 settings census and one `LayoutCard` renders whichever layout
 is selected.
+
+:::unreleased
+The strip and the picked card lead the page. What holds for every
+layout, the minimum window size and Maximize, follows under the
+heading "Every layout" (#4152 ▸ lane 7).
+:::
 
 :::unreleased
 **A feature you switch on is a behaviour card** (#4152 ▸
@@ -867,7 +871,10 @@ place; the save pill's list is where the draft is read. The old
 panel previews stay unmounted until each page's lane of #4152
 adopts or deletes its own (Shortcuts' keyboard map and Bars &
 Pocket's frames were deleted), and a page that adopts one puts it at
-the head of its card, at most 96 pt tall.
+the head of its card, at most 96 pt tall. Layout Defaults' preview
+is the one larger picture, and it folds away ([design
+decisions](design-decisions.md) ▸ *The layout preview folds, and
+starts closed*).
 :::
 
 **A picture of something that is not the draft goes in a
@@ -956,23 +963,25 @@ A Back return to the tour's Spaces step rests its rows rather than
 playing them again (#3288). Picking under **Start with** redraws the rows,
 one column per screen, and plays them again (#3294).
 
+:::unreleased
 One schematic serves several surfaces at two scales
 (`SchematicScale`, whose own doc comment is the authority on what
-each scale is *for*): a thumbnail in the "Choose a layout" strip
-and in the preset preview sheet (#859), and the full-width
-drawing in the Live preview card — the one that carries the
-caption, `showsCaption` answering true for `panel` alone.
-Inside Layout Defaults both mounts take a **window count** the
-reader drives from that card's slider, so the drawing simulates
-the layout at a count rather than illustrating it at a baked-in
-one; a mount with no slider beside it passes
-`LayoutSchematic.defaultWindowCount` instead, a stand-in and
-not the reader's own windows either way. Why the count is an
+each scale is *for*): a thumbnail in the Layout Defaults strip
+and in the preset preview sheet (#859), and the larger drawing
+under **Live preview** in the picked layout's card. A drawing
+holds no words: the card sets its caption beside it.
+The drawing under **Live preview** takes a **window count** the
+reader drives from the slider beside it, so it simulates the
+layout at a count rather than illustrating it at a baked-in one;
+a mount with no slider beside it, the strip's tiles among them,
+passes `LayoutSchematic.defaultWindowCount` instead, a stand-in
+and not the reader's own windows either way. Why the count is an
 input, and view state rather than a setting, is ruled in
 `docs/design-decisions.md`; that it does *not* render the
 reader's real windows is in
 [accepted limitations](accepted-limitations.md). Tile counts
 are capped for legibility with a "+N" chip.
+:::
 
 **"+N" means the same thing wherever it appears: there are N
 more, and here is how to see them.** The schematics' legibility
@@ -1589,6 +1598,11 @@ Files & Reset's rows land this way. Where such a row sits behind a
 `SettingsDisclosure`, the drawer opens first — it expands only
 for its own catalog children — and the result's breadcrumb
 names the drawer (#277, #1250).
+
+:::unreleased
+The live preview's drawer is the one exception: a hit on its own
+title opens it too (#4152 ▸ lane 7).
+:::
 
 Three things this must not become. **Not a ring or halo** — that
 is this app's vocabulary for "this input is armed"

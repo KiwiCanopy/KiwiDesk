@@ -21,11 +21,6 @@ struct BspSchematic: View {
         reduceMotion ? nil : restage
     }
 
-    private var frameWidth: CGFloat? { scale.width }
-    private var frameHeight: CGFloat {
-        scale == .tile ? scale.height : 260
-    }
-
     private var base: [WindowID] {
         (1...max(1, windows - 1)).map { WindowID(UInt32($0)) }
     }
@@ -38,11 +33,9 @@ struct BspSchematic: View {
 
     var body: some View {
         SchematicCanvas(
-            width: frameWidth,
-            height: frameHeight,
-            caption: caption,
-            axLabel: axLabel,
-            showsCaption: scale.showsCaption
+            width: scale.width,
+            height: scale.height,
+            axLabel: axLabel
         ) {
             GeometryReader { geo in
                 tiles(in: geo.size)
@@ -118,7 +111,7 @@ struct BspSchematic: View {
         )
     }
 
-    private var caption: String {
+    var caption: String {
         switch strategy {
         case .longestSide:
             return L(

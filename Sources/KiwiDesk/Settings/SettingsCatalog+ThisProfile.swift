@@ -53,13 +53,19 @@ struct LayoutDefaultsControls: Sendable {
         "layout_defaults.maximize.other_shapes",
         "Other screen shapes"
     )
-    let livePreview = SettingsControl(
+    let livePreview = SettingsDrawer(
         "layout_defaults.live_preview",
-        "Live preview"
+        "Live preview",
+        opensOnOwnTitle: true,
+        children: LivePreviewControls()
     )
-    let spacesUsing = SettingsControl(
-        "layout_defaults.spaces_using",
-        "Spaces using this layout"
+}
+
+/// The live preview's one control (#4152 ▸ lane 7).
+struct LivePreviewControls: Sendable {
+    let windowCount = SettingsControl(
+        "layout_defaults.preview_windows",
+        "Window count"
     )
 }
 

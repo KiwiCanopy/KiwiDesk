@@ -19,9 +19,7 @@ struct LayoutStoryCanvas: View {
         SchematicCanvas(
             width: scale.width,
             height: scale.height,
-            caption: "",
-            axLabel: axLabel,
-            showsCaption: false
+            axLabel: axLabel
         ) {
             // Clipped at the screen edge: a parked window hangs
             // past it on a real screen too.
