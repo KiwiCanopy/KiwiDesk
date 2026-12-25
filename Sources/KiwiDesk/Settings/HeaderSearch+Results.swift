@@ -9,7 +9,7 @@ extension HeaderSearch {
     /// over Home on every open, since the field takes the
     /// window's arrival focus (#1468, retired in #1470).
     @ViewBuilder var resultPanel: some View {
-        if focused || panelHovered, searching {
+        if focused, searching {
             resultCard
         }
     }
@@ -59,8 +59,8 @@ extension HeaderSearch {
                         )
                 }
             }
+            .background { ClickKeepsFieldFocus() }
             .offset(y: 40)
-            .onHover { panelHovered = $0 }
     }
 
     var results: SettingsSearchResults {
