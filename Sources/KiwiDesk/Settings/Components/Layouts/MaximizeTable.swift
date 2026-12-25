@@ -17,7 +17,7 @@ struct MaximizeFromWidth: PreferenceKey {
 /// draws at its widest item whatever frame it gets.
 enum MaximizeTable {
     /// Between two columns.
-    static let spacing: CGFloat = 12
+    static let spacing: CGFloat = 8
     /// Between a block's name and its pop-ups.
     static let line: CGFloat = 4
     /// Between two shapes.

@@ -133,8 +133,8 @@ struct MaximizeColumnFitTests {
         let host = NSHostingView(rootView: view)
         host.setFrameSize(host.fittingSize)
         host.layoutSubtreeIfNeeded()
-        #expect(seen.widths[keys[0].id] == 139)
-        #expect(seen.widths[keys[1].id] == 139)
+        #expect(seen.widths[keys[0].id] == 143)
+        #expect(seen.widths[keys[1].id] == 143)
         #expect(seen.widths[keys[2].id] == 150)
     }
 

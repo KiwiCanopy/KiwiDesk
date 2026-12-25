@@ -22,7 +22,7 @@ struct MinSizeFields: View {
     static let step = 10
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 4) {
             MinSizeAxisField(
                 letter: L("layout_defaults.min_size.w", "W"),
                 label: name(.width),
