@@ -302,4 +302,24 @@ struct SettingsAnchorPrimitiveTests {
             )
         )
     }
+
+    /// A section landing on its page item gives up its own anchor, so
+    /// a hit on it scrolls nowhere unless an ancestor collects it: each
+    /// adopter is named with the file that does.
+    private let landsOnItem = [
+        "LayoutCard.swift": "LayoutDefaultsSection.swift"
+    ]
+
+    @Test("a card landing on its page item has one that collects it")
+    func itemLandingsAreCollected() throws {
+        let cards = try occurrences(of: "landsOnItem: true", excluding: [])
+        #expect(Set(cards.map(\.name)) == Set(landsOnItem.keys))
+        let hoists = Set(
+            try occurrences(
+                of: ".hoistsNestedRevealAnchors()",
+                excluding: []
+            ).map(\.name)
+        )
+        #expect(hoists.isSuperset(of: landsOnItem.values))
+    }
 }

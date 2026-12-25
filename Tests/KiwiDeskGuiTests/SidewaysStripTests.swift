@@ -106,7 +106,7 @@ struct SidewaysStripTests {
         #expect(
             strip.contains(
                 ".onChange(of:canFollow,initial:true){_,readyin"
-                    + "guardreadyelse{return}"
+                    + "guardready,!arrivedelse{return}arrived=true"
                     + "follow(followed,with:proxy,animated:false)}"
             )
         )

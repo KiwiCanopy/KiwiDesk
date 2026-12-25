@@ -232,8 +232,9 @@ drawer declared CHILDLESS joins `SettingsCatalogDrawerTests`'
 register with the reason it carries none; each register is
 pinned against the catalog by reflection
 (`filledRegisterIsComplete`, `childlessDrawersArePinned`), so
-a drawer in neither reds. Those suites read the CATALOG and
-never the view: the `.searchAnchored` half is
+a drawer in neither reds. Name a drawer whose children carry no
+census row in `filledRegisterIsComplete`'s union, with the reason.
+Those suites read the CATALOG and never the view: the `.searchAnchored` half is
 `SettingsCatalogSiteTests`' (a declaration no view references)
 and `SettingsCatalogArgumentTests`' (a mount counted once), and
 neither register sees a mount deleted while its declaration

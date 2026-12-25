@@ -70,7 +70,7 @@ struct LayoutStripArrivalTests {
     }
 
     @Test("a pick made off the strip brings its tile in")
-    func laterPick() async {
+    func laterPick() async throws {
         LocalizationManager.shared.select("en")
         let model = makeTestModel()
         model.nav.layoutModeTab = .bsp
@@ -81,7 +81,8 @@ struct LayoutStripArrivalTests {
                 > Self.size.width
         }
         #expect(drawn)
-        #expect(offset(in: window) ?? -1 < 1)
+        let start = try #require(offset(in: window))
+        #expect(start < 1)
         model.nav.layoutModeTab = .track
         let followed = await pollUntil(every: .milliseconds(50)) {
             (offset(in: window) ?? 0) > 200

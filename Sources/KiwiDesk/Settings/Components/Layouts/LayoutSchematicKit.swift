@@ -47,7 +47,8 @@ enum LayoutSchematic {
     static let cascadeOffset: CGFloat = 9
 }
 
-/// Rendering scale for layout schematics
+/// Rendering scale for layout schematics: a tile is compared with its
+/// neighbours, a panel is read alone
 /// (`LayoutSchematicScaleTests`, #678, #753).
 enum SchematicScale: Hashable, CaseIterable {
     case tile

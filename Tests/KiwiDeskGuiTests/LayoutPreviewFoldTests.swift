@@ -56,6 +56,14 @@ struct LayoutPreviewFoldTests {
             )
         )
         #expect(panel.contains("scrollHoisted:true"))
+        // The slider's own landing: its drawer joins no register that
+        // would miss it (`SettingsSearchDrawerAnchorTests`).
+        #expect(
+            panel.contains(
+                ".searchAnchored(SettingsCatalog.layoutDefaults"
+                    + ".livePreview.children.windowCount)"
+            )
+        )
         let card = try Self.squashed("Components/Layouts/LayoutCard.swift")
         #expect(
             card.contains(
@@ -71,14 +79,17 @@ struct LayoutPreviewFoldTests {
     @Test("only the live preview opens on its own title")
     func opensOnItsOwnTitle() {
         var opening: Set<String> = []
-        for destination in SettingsDestination.allCases {
-            let container = SettingsCatalog.container(of: destination)
+        func collect(_ container: Any) {
             for child in Mirror(reflecting: container).children {
                 guard let drawer = child.value as? AnySettingsDrawer
                 else { continue }
                 let id = drawer.control.id
                 if drawer.shouldExpand(revealing: id) { opening.insert(id) }
+                collect(drawer.childContainer)
             }
+        }
+        for destination in SettingsDestination.allCases {
+            collect(SettingsCatalog.container(of: destination))
         }
         let preview = SettingsCatalog.layoutDefaults.livePreview
         #expect(opening == [preview.control.id])

@@ -86,7 +86,7 @@ struct SettingsDrawer<Children> {
     let children: Children
     /// Whether a hit on its own title opens it too: only for a drawer
     /// whose title names its one content, not a group of rows
-    /// (`SettingsCatalogTests`).
+    /// (`LayoutPreviewFoldTests` ▸ `opensOnItsOwnTitle`).
     let opensOnOwnTitle: Bool
 
     init(

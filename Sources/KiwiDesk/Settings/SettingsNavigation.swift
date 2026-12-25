@@ -14,14 +14,23 @@ struct SettingsNavigation {
     /// Target anchor ID for scrolling phase of reveal.
     var pendingScroll: String?
     /// Standing target ID from `apply` until the flash ends. One
-    /// writer (`SettingsView.apply`), one clearer (`endFlash`, which
-    /// `SettingsModel.flashReveal` alone calls) —
+    /// writer (`SettingsView.apply`), and cleared by the one reveal
+    /// task: `endFlash`, which `SettingsModel.flashReveal` alone
+    /// calls, or `dropRevealTarget` where its page left first —
     /// the part-1 #326 bug was two observers of one field clearing
     /// in unspecified `onAppear` order.
     private(set) var revealTarget: String?
 
     mutating func setRevealTarget(_ id: String?) {
         revealTarget = id
+    }
+
+    /// Drops a target whose page left before its flash, unless a
+    /// later hit replaced it: left standing, it opens its drawer on
+    /// every later mount (#4152 ▸ lane 7).
+    mutating func dropRevealTarget(_ id: String) {
+        guard revealTarget == id else { return }
+        revealTarget = nil
     }
 
     /// Active layout mode tab selection in Layout Defaults — on

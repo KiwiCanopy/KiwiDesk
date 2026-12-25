@@ -10,6 +10,7 @@ struct SidewaysStrip<ID: Hashable, Content: View>: View {
     private let followed: StripFollow<ID>?
     private let content: Content
     @State private var scroll = StripScroll()
+    @State private var arrived = false
     @Environment(\.kiwiDeskReduceMotion) private var reduceMotion
 
     init(
@@ -55,9 +56,11 @@ struct SidewaysStrip<ID: Hashable, Content: View>: View {
                 follow(item, with: proxy)
             }
             // Arrival: the first layout that measured both the pane
-            // and the items stands on the followed one, unanimated.
+            // and the items stands on the followed one, unanimated,
+            // and once: a renamed item is unmeasured again.
             .onChange(of: canFollow, initial: true) { _, ready in
-                guard ready else { return }
+                guard ready, !arrived else { return }
+                arrived = true
                 follow(followed, with: proxy, animated: false)
             }
         }

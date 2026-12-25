@@ -20,8 +20,9 @@ struct ScrollingSchematic: View {
     private var reduceMotion
     @Environment(\.schematicRestage) private var restage
     @Environment(\.schematicTellsStory) var tellsStory
-    /// The along-axis length the strip last laid out at — what the
-    /// words are judged on, since the pane's width is the host's
+    /// The along-axis length the strip last laid out at, which the
+    /// spoken label is judged on. The caption reads `fixedAlong`: the
+    /// page asks for it outside an installed view
     /// (`LayoutSchematicCenterCaptionTests`).
     @State private var drawnAlong: CGFloat?
 

@@ -287,9 +287,9 @@ struct SettingsCatalogTests {
     /// The auto-expand decision `SettingsDisclosure` consumes
     /// (#277 part 2): a reveal on an interior child must open
     /// its parent drawer; a direct hit on the drawer's own
-    /// label must NOT (the header is visible and highlighted —
-    /// opening it is one honest click, part-1 design call).
-    @Test("a drawer expands for its children and nothing else")
+    /// label must NOT (opening it is one honest click), save the
+    /// one drawer `LayoutPreviewFoldTests` names.
+    @Test("a drawer of rows expands for its children alone")
     func drawerExpansionDecision() {
         let perEdge = SettingsCatalog.gapsAndBorders.gapsPerEdge
         let edges = perEdge.children

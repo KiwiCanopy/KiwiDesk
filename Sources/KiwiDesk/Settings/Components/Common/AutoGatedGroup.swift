@@ -20,12 +20,13 @@ struct AutoGatedGroup<Gated: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Toggle(title, isOn: $isOn)
-            if let caption {
+            if let linkedCaption {
+                linkedCaption.font(.caption)
+            } else if let caption {
                 Text(caption)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            linkedCaption?.font(.caption)
             DependentWell(
                 greyed: gatedIsInert ?? isOn,
                 help: gatedHelp

@@ -963,23 +963,25 @@ A Back return to the tour's Spaces step rests its rows rather than
 playing them again (#3288). Picking under **Start with** redraws the rows,
 one column per screen, and plays them again (#3294).
 
+:::unreleased
 One schematic serves several surfaces at two scales
 (`SchematicScale`, whose own doc comment is the authority on what
 each scale is *for*): a thumbnail in the Layout Defaults strip
 and in the preset preview sheet (#859), and the larger drawing
 under **Live preview** in the picked layout's card. A drawing
 holds no words: the card sets its caption beside it.
-Inside Layout Defaults both mounts take a **window count** the
-reader drives from the slider beside it, so the drawing simulates
-the layout at a count rather than illustrating it at a baked-in
-one; a mount with no slider beside it passes
-`LayoutSchematic.defaultWindowCount` instead, a stand-in and
-not the reader's own windows either way. Why the count is an
+The drawing under **Live preview** takes a **window count** the
+reader drives from the slider beside it, so it simulates the
+layout at a count rather than illustrating it at a baked-in one;
+a mount with no slider beside it, the strip's tiles among them,
+passes `LayoutSchematic.defaultWindowCount` instead, a stand-in
+and not the reader's own windows either way. Why the count is an
 input, and view state rather than a setting, is ruled in
 `docs/design-decisions.md`; that it does *not* render the
 reader's real windows is in
 [accepted limitations](accepted-limitations.md). Tile counts
 are capped for legibility with a "+N" chip.
+:::
 
 **"+N" means the same thing wherever it appears: there are N
 more, and here is how to see them.** The schematics' legibility
@@ -1594,9 +1596,13 @@ row is both the scroll unit and the wash, so it lands at the top
 edge without the heading above it — the gap edges and General ▸
 Files & Reset's rows land this way. Where such a row sits behind a
 `SettingsDisclosure`, the drawer opens first — it expands only
-for its own catalog children, save the live preview, which a hit
-on its title opens too — and the result's breadcrumb
+for its own catalog children — and the result's breadcrumb
 names the drawer (#277, #1250).
+
+:::unreleased
+The live preview's drawer is the one exception: a hit on its own
+title opens it too (#4152 ▸ lane 7).
+:::
 
 Three things this must not become. **Not a ring or halo** — that
 is this app's vocabulary for "this input is armed"

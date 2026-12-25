@@ -13782,9 +13782,14 @@ draft. A search hit on "Live preview" opens it, which no other
 drawer does for its own title: that title names the picture, not a
 group of rows.
 
+*The detail view is two columns*, below, refused a stored collapse
+because the window's width already decided when its preview drew. No
+page draws by the window's width any more, so that refusal has lapsed
+for this one fold.
+
 The drawing keeps a screen's shape at every width, and its words
-stand beside it, never in it. "Spaces using this layout" left with
-the old column: the tiles already carry the count, and the card's
+stand beside it, never in it. "Spaces using this layout" is
+gone: the tiles already carry the count, and the card's
 foot names only the Spaces a change there does not reach.
 :::
 
