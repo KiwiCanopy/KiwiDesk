@@ -4,13 +4,12 @@ import KiwiDeskCore
 /// ruling ▸ handoff). Every landing goes through the search's own
 /// reveal, so nothing here writes the draft or the profile.
 extension SettingsModel {
-    /// The one door anything outside the search lands Settings
-    /// through — a bar menu's row (#1518), a spotlight row
-    /// (#2038), the tour (#326), an adoption's dropped chords —
-    /// and the one writer of `pendingReveal` here
-    /// (`WhatsNewTrailWiringTests`). The tour's landing while
-    /// Simple shows asks Simple's checklist block instead
-    /// (`landFromTour`, #3290).
+    /// The one door a landing goes through — the search's result,
+    /// a bar menu's row (#1518), a spotlight row (#2038), the
+    /// tour (#326), an adoption's dropped chords — and the one writer
+    /// of `pendingReveal` here (`WhatsNewTrailWiringTests`). The
+    /// tour's landing while Simple shows asks Simple's checklist
+    /// block instead (`landFromTour`, #3290).
     ///
     /// Commits first: the reveal is applied in an `onChange`, where
     /// a commit arrives after the page has moved (#4152).

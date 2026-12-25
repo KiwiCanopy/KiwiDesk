@@ -185,7 +185,7 @@ struct SettingsSidebar: View {
             value: { [weak model] key in model?.searchValue(for: key) },
             reveal: {
                 close($0)
-                model.nav.pendingReveal = $0
+                model.land(on: $0)
             },
             inline: inline,
             onTab: inline ? nil : { listFocused = true }

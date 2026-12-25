@@ -15664,7 +15664,8 @@ can't enumerate them at runtime, so every symbol picker ships
 its own list. Ours is curated *with search tags* ("mail" finds
 `envelope`), which searches better than a raw dump of ~6,000
 names ever could. The full catalog stays reachable: any valid
-SF Symbol name typed into the search appears as a result, and,
+SF Symbol name typed into the search appears as a result, which the
+popover says where a search finds nothing (#4152), and,
 where the caller takes text, any single character (incl. emoji)
 works via "Use as text". One `IconPicker` serves layer icons,
 space icons and a Lua binding's symbol, the last narrowed to
@@ -21128,19 +21129,23 @@ and room kept on every row for marks few rows draw, and in the
 508 pt column the 600 pt minimum aims for they ran past the card in
 most languages.
 
-- **A Lua binding is one line**: icon, title, `</>`, the first line
-  of its Lua in grey, profiles, keys, trash. Where a card is too
-  narrow for both, every row of it drops the grey line, since an
+- **A Lua binding is one line**: icon, title, a Lua button, the
+  first line of its Lua in grey, profiles, keys, trash. Where a card
+  is too narrow for both, every row of it drops the grey line, since an
   untitled row already reads its Lua as its title. Lua typed into
   the row itself (#2544) is gone: a one-line field that turned into
   a readout at the second line was two controls for one thing.
-- **`</>` opens the editor under its row**, not over the page: the
-  shortcut group, the Lua, then Cancel and Done. Text goes to the
+- **The Lua button opens the editor under its row**, not over the
+  page. It is the word, not `</>` (`ui-designer`, amending Ruling
+  15): a row without an icon of its own already draws `</>` as its
+  icon, as KiwiHub does, and two of them read as one thing. The
+  editor holds the shortcut group, the Lua, Cancel and Done. Text
+  goes to the
   draft as it is typed, so ⌘S and Revert ask nothing, and only
   Cancel takes it back, to the last Save where there was one.
 - **One editor is open at a time**, and the row clicked keeps its
-  place as another closes above it. Done, `</>` again, another row,
-  layer, part or profile, folding the drawer and leaving the page
+  place as another closes above it. Done, the Lua button again, another
+  row, layer, part or profile, folding the drawer and leaving the page
   close it and keep the text, and a Revert that changes the row
   closes it. A filter, a scroll or a Save never does.
 - **Done always closes.** Lua with an error keeps its warning on

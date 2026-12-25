@@ -114,7 +114,7 @@ struct IconPicker: View {
                 TextField(
                     L(
                         "icon_picker.search.placeholder",
-                        "Search icons (or an SF Symbol name)"
+                        "Search icons"
                     ),
                     text: $search
                 )
@@ -155,6 +155,7 @@ struct IconPicker: View {
                         // the tab's reason, the tabs stand
                         // back.
                         specialResults
+                        noMatch
                         gridSection(
                             L("icon_picker.symbols", "Symbols"),
                             choices: filtered(
@@ -217,6 +218,23 @@ struct IconPicker: View {
             }
             .settingsActionButton()
             .font(.caption)
+        }
+    }
+
+    /// Names the way past the curated list, where that list ends.
+    @ViewBuilder private var noMatch: some View {
+        if Self.firstResult(search, symbolsOnly: symbolsOnly) == nil {
+            Text(
+                L(
+                    "icon_picker.no_match",
+                    "No matching icons. You can also type any "
+                        + "SF Symbol name."
+                )
+            )
+            .font(.callout)
+            .foregroundStyle(SettingsTheme.ink3)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 6)
         }
     }
 

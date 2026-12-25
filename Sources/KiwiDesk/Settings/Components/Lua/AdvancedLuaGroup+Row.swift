@@ -1,8 +1,8 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// One Lua binding's line (#4152): symbol, Description, `</>`, the
-/// first line of its Lua, reach, keys and remove; its well opens
+/// One Lua binding's line (#4152): icon, Description, the Lua button,
+/// the first line of its Lua, reach, keys and remove; its well opens
 /// under it. VoiceOver reads the row as one binding named as KiwiHub
 /// names it.
 extension AdvancedLuaGroup {
@@ -105,15 +105,16 @@ extension AdvancedLuaGroup {
         L("shortcuts.lua_placeholder", "Lua, e.g. KiwiDesk.reload_config()")
     }
 
-    /// `</>`, which opens and closes the well; the accent fills it
-    /// while the well is open.
+    /// Opens and closes the well; the accent fills it while the well
+    /// is open. A word, since `</>` is the row's icon while it has
+    /// none of its own, as in KiwiHub.
     private func codeButton(id: UUID, name: String) -> some View {
         let isOpen = model.nav.luaWell?.id == id
         let help = L("shortcuts.lua.edit_ax", "Edit Lua for %1$@", name)
         return Button {
             toggleWell(id)
         } label: {
-            Image(systemName: LuaMark.symbol)
+            Text(verbatim: "Lua")
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(
                     isOpen ? SettingsTheme.accentInk : SettingsTheme.ink2
@@ -126,7 +127,7 @@ extension AdvancedLuaGroup {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
-        .iconHoverChip(padding: 0)
+        .iconHoverChip(resting: true, padding: 0)
         .focused($focusedCode, equals: id)
         .help(help)
         .accessibilityLabel(help)

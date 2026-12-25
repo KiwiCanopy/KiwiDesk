@@ -178,7 +178,7 @@ extension HomeSurfacingTests {
             "value:{[weakmodel]keyin"
                 + "model?.searchValue(for:key)}",
             // A navigation remounts the field (owner, 2026-08-10).
-            "model.nav.pendingReveal=$0},inline:inline,"
+            "model.land(on:$0)},inline:inline,"
                 + "onTab:inline?nil:{listFocused=true})"
                 + ".id(model.destination)",
             // An open shows the selected row, below the fold too.
