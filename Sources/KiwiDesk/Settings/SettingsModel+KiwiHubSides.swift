@@ -78,4 +78,29 @@ extension SettingsModel {
         guard case .systemShortcut = conflict.target else { return false }
         return core.opensOffKiwiHubSide(conflict.binding.lua)
     }
+
+    /// A row's verdict on `binding`, the one read every recorder
+    /// mount takes, so no row keeps the ⚠ of a chord macOS holds
+    /// again (`ConflictRowTreatmentTests` ▸ `oneReading`).
+    func conflictReading(
+        for binding: KeyBinding,
+        in bindings: [KeyBinding],
+        system: SystemShortcutState
+    ) -> ConflictReading? {
+        let sides = appWide.modifierSides
+        if let conflict = LayerConflictMemo.conflict(
+            for: binding,
+            in: bindings,
+            sides: sides
+        ), standsDown(conflict) {
+            return nil
+        }
+        return ConflictText.reading(
+            for: binding,
+            in: bindings,
+            config: config,
+            system: system,
+            sides: sides
+        )
+    }
 }

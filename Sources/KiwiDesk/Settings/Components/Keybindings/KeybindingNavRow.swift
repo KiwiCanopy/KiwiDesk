@@ -214,20 +214,10 @@ struct NavRow: View, Equatable {
         system: SystemShortcutState
     ) -> ConflictReading? {
         guard let index else { return nil }
-        // An off side gave its chord back to macOS (#4166).
-        if let conflict = LayerConflictMemo.conflict(
+        return model.conflictReading(
             for: bindings[index],
             in: bindings,
-            sides: model.appWide.modifierSides
-        ), model.standsDown(conflict) {
-            return nil
-        }
-        return ConflictText.reading(
-            for: bindings[index],
-            in: bindings,
-            config: model.config,
-            system: system,
-            sides: model.appWide.modifierSides
+            system: system
         )
     }
 

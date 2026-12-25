@@ -9,8 +9,8 @@ import Testing
 /// carrying the cost. Wires pinned at their use sites — the
 /// shape — contiguous through the
 /// gate AND the stroke, so a branch that keeps its condition and
-/// stops drawing reds too. Off the main actor; three file reads.
-@Suite("Conflict row treatment (#1126)")
+/// stops drawing reds too. Off the main actor; one walk of the GUI tree.
+@Suite("Conflict row treatment (#1126)", .tags(.census))
 struct ConflictRowTreatmentTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent(
@@ -70,16 +70,12 @@ struct ConflictRowTreatmentTests {
         // `system: .unread`, which reads every dormant chord as
         // dead (guard-prover, 2026-09-03).
         "KeybindingNavRow.swift": [
-            "returnConflictText.reading(for:bindings[index],"
-                + "in:bindings,config:model.config,"
-                + "system:system,"
-                + "sides:model.appWide.modifierSides)"
+            "returnmodel.conflictReading(for:bindings[index],"
+                + "in:bindings,system:system)"
         ],
         "KeybindingAppGroup+Row.swift": [
-            "reading:ConflictText.reading(for:binding.wrappedValue,"
-                + "in:bindings,config:model.config,"
-                + "system:systemShortcutState,"
-                + "sides:model.appWide.modifierSides)"
+            "reading:model.conflictReading(for:binding.wrappedValue,"
+                + "in:bindings,system:systemShortcutState)"
         ],
     ]
 
@@ -121,11 +117,29 @@ struct ConflictRowTreatmentTests {
         .replacingOccurrences(of: "\n", with: "")
         #expect(
             source.contains(
-                "reading:ConflictText.reading(for:binding.wrappedValue,"
-                    + "in:bindings,config:model.config,"
-                    + "system:systemShortcutState,"
-                    + "sides:model.appWide.modifierSides)"
+                "reading:model.conflictReading(for:binding.wrappedValue,"
+                    + "in:bindings,system:systemShortcutState)"
             )
         )
+    }
+
+    /// Every recorder mount asks the model, so a row cannot keep the
+    /// ⚠ of a chord an off KiwiHub side gave back to macOS (#4166).
+    @Test("one reader asks for a row's reading")
+    func oneReading() throws {
+        let root = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDesk")
+        var readers: [String] = []
+        var mounts = 0
+        for file in try SourceScan.censusSources(under: root) {
+            let source = try SourceScan.strippedSource(at: file)
+                .filter { !$0.isWhitespace }
+            if source.contains("ConflictText.reading(") {
+                readers.append(file.lastPathComponent)
+            }
+            mounts += source.occurrences(of: "model.conflictReading(for:")
+        }
+        #expect(readers == ["SettingsModel+KiwiHubSides.swift"])
+        #expect(mounts == 6)
     }
 }

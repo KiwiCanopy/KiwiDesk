@@ -49,12 +49,10 @@ extension SequenceNodeRow {
     var reading: ConflictReading? {
         if let refused = refusal { return refused }
         if isLeader {
-            return ConflictText.reading(
+            return model.conflictReading(
                 for: node,
                 in: editing.rows,
-                config: model.config,
-                system: systemShortcutState,
-                sides: model.appWide.modifierSides
+                system: systemShortcutState
             )
         }
         guard let root = editing.root,

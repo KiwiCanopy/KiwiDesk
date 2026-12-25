@@ -235,8 +235,9 @@ Settings drops what `KiwiCore.opensOffKiwiHubSide` names, since an off
 side's chord is macOS's again (`KiwiHubOffSideListingTests`). In
 Settings, where a side comes back, keep an off side's rows: dim them,
 keep the chord, link to the KiwiHub page through `KiwiHubSideOffNote`,
-and drop the macOS conflict of a chord macOS holds again through
-`SettingsModel.standsDown` (`KiwiHubSidesPageTests`).
+and read a row's conflict through `SettingsModel.conflictReading`,
+which drops the one of a chord macOS holds again
+(`KiwiHubSidesPageTests`; `ConflictRowTreatmentTests` ▸ `oneReading`).
 
 ## The overview's strip takes the selection off the lines (#4229)
 

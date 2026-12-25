@@ -94,6 +94,10 @@ struct KiwiHubSidesPageTests {
             combo: "command+m",
             lua: "KiwiDesk.toggle_floating()"
         )
+        func reads(_ rows: [KeyBinding]) -> Bool {
+            model.conflictReading(for: opener, in: rows, system: .unread)
+                != nil
+        }
         func set(_ rows: [KeyBinding]) {
             model.config.layers = [
                 KeyLayer(name: KeyLayer.defaultName, bindings: rows)
@@ -101,12 +105,15 @@ struct KiwiHubSidesPageTests {
         }
         set([opener])
         #expect(model.actionableConflicts().count == 1)
+        #expect(reads([opener]))
         model.setKiwiHubSide(.view, on: false)
         #expect(model.actionableConflicts().isEmpty)
+        #expect(!reads([opener]))
         model.noteRecordedCombo(opener, in: [opener])
         #expect(model.keybindingWarning == nil)
         set([opener, other])
         // Both rows say it, the off side's own among them.
+        #expect(reads([opener, other]))
         #expect(model.actionableConflicts().count == 2)
         model.noteRecordedCombo(opener, in: [opener, other])
         #expect(model.keybindingWarning != nil)
@@ -254,12 +261,19 @@ struct KiwiHubSidesPageTests {
             "struct KeybindingFamilyRows: View"
         )
         #expect(family.contains("model.markingOffSides(expander."))
-        let nav = try squashed(
-            "Components/Keybindings/KeybindingNavRow.swift",
-            "struct NavRow: View, Equatable"
+        let lua = try squashed(
+            "Components/Lua/AdvancedLuaGroup+Row.swift",
+            "func row("
         )
-        // The row's own warning goes with the banner's.
-        #expect(nav.contains("),model.standsDown(conflict){returnnil}"))
+        #expect(
+            lua.contains(
+                ".keybindingRowStyle(unavailable:opensOff?"
+                    + "ShortcutGap.sideOff.hint:nil)"
+            )
+        )
+        #expect(
+            lua.contains("ifopensOff{KiwiHubSideOffNote(model:model)}")
+        )
         #expect(family.contains("KiwiHubSideOffNote(model:model)"))
         for (path, view) in [
             ("GestureListRow.swift", "struct GestureListRow: View"),
