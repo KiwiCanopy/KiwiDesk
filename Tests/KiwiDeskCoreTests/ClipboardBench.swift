@@ -54,37 +54,39 @@ final class ClipboardBench {
                 pressPaste: { false }
             )
         )
-        recorder.onLog = { [unowned self] in log.append($0) }
-        recorder.onChange = { [unowned self] in changes += 1 }
+        // Held strongly: a test that throws early leaves a task of the
+        // recorder running, which still asks the bench.
+        recorder.onLog = { [self] in log.append($0) }
+        recorder.onChange = { [self] in changes += 1 }
         recorder.machine = ClipboardMachine(
             pasteboard: board,
-            deniesReads: { [unowned self] _ in isDenied },
-            frontApp: { [unowned self] in
+            deniesReads: { [self] _ in isDenied },
+            frontApp: { [self] in
                 app.map { AppRef(bundleID: $0, name: "") }
             },
-            isSecureInput: { [unowned self] in isSecure },
-            now: { [unowned self] in now },
-            settle: { [unowned self] in
+            isSecureInput: { [self] in isSecure },
+            now: { [self] in now },
+            settle: { [self] in
                 let act = await MainActor.run { whileSettling }
                 await act?()
             },
-            frontPID: { [unowned self] in frontPID },
-            ownWindowHasKeys: { [unowned self] in ownWindowHasKeys },
-            canPressKeys: { [unowned self] in isTrusted },
-            handOver: { [unowned self] in
+            frontPID: { [self] in frontPID },
+            ownWindowHasKeys: { [self] in ownWindowHasKeys },
+            canPressKeys: { [self] in isTrusted },
+            handOver: { [self] in
                 await MainActor.run {
                     pasteSteps.append("wait")
                     whileHandingOver()
                 }
             },
-            pressPaste: { [unowned self] in
+            pressPaste: { [self] in
                 pasteSteps.append("press")
                 return pressWorks
             },
-            every: { [unowned self] _, fire in
+            every: { [self] _, fire in
                 timers += 1
                 onTick = fire
-                return .init { [unowned self] in timers -= 1 }
+                return .init { [self] in timers -= 1 }
             }
         )
     }
