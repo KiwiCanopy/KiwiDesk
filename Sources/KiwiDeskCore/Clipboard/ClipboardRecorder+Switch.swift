@@ -66,8 +66,8 @@ extension ClipboardRecorder {
     }
 
     /// Whether the user turned the history off and some of it is
-    /// still there. The file has to say so, never `isOn` alone, which
-    /// is false for a file that does not read as well.
+    /// still there. The file has to say so: `isOn` false alone does
+    /// not tell a delete that is owed.
     var owesDelete: Bool {
         guard !isOn, !isDeleting, file.vault.hasHistory,
             case .loaded(let settings) = file.read()

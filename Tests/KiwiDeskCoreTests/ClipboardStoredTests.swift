@@ -68,8 +68,15 @@ struct ClipboardStoredTests {
         #expect(await opened())
         try recorder.change(.historyLimit(5_000))
         recorder.shutDown()
+        bench.desk.keys.failReads(errSecInteractionNotAllowed)
         let next = bench.relaunched()
-        next.adoptStored()
+        next.launch()
+        #expect(
+            await pollUntil {
+                next.status
+                    == .unavailable(.store(.key(errSecInteractionNotAllowed)))
+            }
+        )
         try Data("{".utf8).write(to: bench.file.url)
         try next.turnOnWithDefaults()
         #expect(onFile?.historyLimit == 5_000)
