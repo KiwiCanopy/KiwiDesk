@@ -57,18 +57,14 @@ extension ApplicationsGroup {
             KeyRecorderField(
                 name: recorderName(binding.wrappedValue),
                 combo: binding.wrappedValue.combo,
-                reading: ConflictText.reading(
+                reading: model.conflictReading(
                     for: binding.wrappedValue,
                     in: bindings,
-                    config: model.config,
-                    system: systemShortcutState,
-                    sides: model.appWide.modifierSides
+                    system: systemShortcutState
                 ),
-                narrowing: SideNarrowing.of(
-                    binding.wrappedValue,
-                    in: bindings,
-                    config: model.config,
-                    sides: model.appWide.modifierSides
+                narrowing: model.sideNarrowing(
+                    for: binding.wrappedValue,
+                    in: bindings
                 ),
                 preflight: { combo in
                     RecorderPreflight.rejection(

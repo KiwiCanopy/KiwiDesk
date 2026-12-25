@@ -136,18 +136,14 @@ struct AppleShortcutsCard: View {
         KeyRecorderField(
             name: name,
             combo: binding.combo,
-            reading: ConflictText.reading(
+            reading: model.conflictReading(
                 for: binding,
                 in: bindings,
-                config: model.config,
-                system: systemShortcutState,
-                sides: model.appWide.modifierSides
+                system: systemShortcutState
             ),
-            narrowing: SideNarrowing.of(
-                binding,
-                in: bindings,
-                config: model.config,
-                sides: model.appWide.modifierSides
+            narrowing: model.sideNarrowing(
+                for: binding,
+                in: bindings
             ),
             preflight: { combo in
                 RecorderPreflight.rejection(

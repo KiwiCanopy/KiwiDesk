@@ -95,10 +95,10 @@ struct BindingNameDoorTests {
                 + "binding's label is read (#2737)"
         ),
         "ShortcutsOpenBinding.swift": (
-            2,
-            "SidedChordWords.label, a Pocket key's and an app's "
-                + "Pocket key's spoken chord — no binding's label is "
-                + "read (#2612, #2941)"
+            3,
+            "SidedChordWords.label, the spoken chord of a Pocket key, "
+                + "an app's Pocket key and a KiwiHub side — no "
+                + "binding's label is read (#2612, #2941, #4166)"
         ),
         "KeybindingAppGroup+Row.swift": (
             2,

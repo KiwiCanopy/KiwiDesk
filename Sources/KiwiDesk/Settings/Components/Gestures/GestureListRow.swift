@@ -54,6 +54,11 @@ struct GestureListRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             gestureLine
+                .keybindingRowStyle(unavailable: sideOffHint)
+            if sideOffHint != nil {
+                KiwiHubSideOffNote(model: model)
+                    .padding(.leading, Self.textIndent)
+            }
             if hint != nil || !keyCaptions.isEmpty {
                 // What the row is, then what the last press left.
                 VStack(alignment: .leading, spacing: 4) {

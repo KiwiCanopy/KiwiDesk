@@ -36,6 +36,9 @@ struct ShortcutKeyRow<Content: View, Under: View>: View {
     let spacing: CGFloat?
     /// Where the lines under the first start: under its title.
     let textIndent: CGFloat
+    /// Why the row does nothing: dims its line, never the captions or
+    /// a refused chord, which the user has to read.
+    let unavailable: String?
     let content: Content
     /// A control on a line of its own, above the captions, for a row
     /// whose first line has no width left for it (#4152).
@@ -46,11 +49,13 @@ struct ShortcutKeyRow<Content: View, Under: View>: View {
     init(
         spacing: CGFloat? = nil,
         textIndent: CGFloat = SettingsMetrics.shortcutTextIndent,
+        unavailable: String? = nil,
         @ViewBuilder content: () -> Content,
         @ViewBuilder under: () -> Under
     ) {
         self.spacing = spacing
         self.textIndent = textIndent
+        self.unavailable = unavailable
         self.content = content()
         self.under = under()
     }
@@ -62,6 +67,7 @@ struct ShortcutKeyRow<Content: View, Under: View>: View {
             }
             .environment(\.recorderConflictSlot, $conflict)
             .environment(\.recorderCaptionSlot, $captions)
+            .keybindingRowStyle(unavailable: unavailable)
             under
             if !captions.isEmpty {
                 RecorderCaptionLines(captions: captions)
@@ -81,11 +87,13 @@ extension ShortcutKeyRow where Under == EmptyView {
     init(
         spacing: CGFloat? = nil,
         textIndent: CGFloat = SettingsMetrics.shortcutTextIndent,
+        unavailable: String? = nil,
         @ViewBuilder content: () -> Content
     ) {
         self.init(
             spacing: spacing,
             textIndent: textIndent,
+            unavailable: unavailable,
             content: content
         ) { EmptyView() }
     }

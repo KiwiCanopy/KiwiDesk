@@ -7,6 +7,7 @@ paths:
   - "Sources/KiwiDesk/Settings/OpenShortcutRow*.swift"
   - "Sources/KiwiDesk/Settings/Sections/KeySequencesCard*.swift"
   - "Sources/KiwiDesk/Settings/KeyLayer+KeepIDs*.swift"
+  - "Sources/KiwiDesk/Settings/Components/KiwiHub/**"
   - "Sources/KiwiDesk/Settings/Components/Icons/IconGlyphLabel*.swift"
   - "Sources/KiwiDesk/Settings/Components/Common/FocusBorderPreview*.swift"
   - "Sources/KiwiDesk/Settings/Components/Looks/PaletteSceneThumbnail*.swift"
@@ -94,7 +95,12 @@ and a new mount joins `ShortcutKeyRowSeamTests`' register with
 its host (#3258; `ShortcutKeyRowSeamTests` ▸ `registerIsComplete`,
 `rowsTakeTheDoor`). The line draws the field's re-checked offer
 (#34), never the one stored at the refusal
-(`ShortcutKeyRowOfferTests` ▸ `stealFollowsTheHolder`). **A
+(`ShortcutKeyRowOfferTests` ▸ `stealFollowsTheHolder`). A row that
+does nothing hands its reason to `ShortcutKeyRow`'s `unavailable`,
+which dims the line and never the lines under it, and a mount reads
+its conflict through `SettingsModel.conflictReading` (#4166,
+`KiwiHubOffSideRowTests` ▸ `dimStopsAtTheLine`,
+`ConflictRowTreatmentTests` ▸ `oneReading`). **A
 recorder's lasting captions go to its row through
 `\.recorderCaptionSlot`, never into its trailing column**, where
 a long one widens the column into the row's label (#3553): a new
@@ -183,7 +189,7 @@ surface joins `SidedChordWordsTests` ▸ `surfacesSpeakTheSide` in
 the change that adds it. **Which keys still fire an either-side
 row beside sided rows is Core's `KeybindingConflicts.sideReach`**,
 read through `LayerConflictMemo.reach` and handed to a recorder as
-its `SideNarrowing`, never a sidedness comparison of the GUI's own
+its `SideNarrowing` by `SettingsModel.sideNarrowing`, never a sidedness comparison of the GUI's own
 (#3256, `SideReachTests`, `SideNarrowingCaptionTests`). **The
 recorder takes a side only from the
 `\.recorderSides` environment value**, which each recorder mount

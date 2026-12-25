@@ -78,7 +78,8 @@ struct ShortcutsGates {
             .shortcuts(.swapWithTrack):
             return trackIsUsed ? nil : .trackUnused
         case .shortcuts(.modeCue), .shortcuts(.desktopCue),
-            .shortcuts(.hyperKey), .shortcuts(.modifierSides):
+            .shortcuts(.hyperKey), .shortcuts(.modifierSides),
+            .shortcuts(.kiwiHubSides):
             return guiManaged ? nil : .appWideLuaOwned
         case .shortcuts(.shortcutBase):
             guard guiManaged else { return .appWideLuaOwned }
@@ -183,6 +184,7 @@ struct ShortcutsGates {
         .shortcuts(.desktopCue),
         .shortcuts(.hyperKey),
         .shortcuts(.modifierSides),
+        .shortcuts(.kiwiHubSides),
         .shortcuts(.shortcutBase),
         .shortcuts(.restoreDefaults),
         .shortcuts(.scrollLongSwipes),

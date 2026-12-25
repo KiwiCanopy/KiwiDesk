@@ -44,7 +44,8 @@ struct SystemShortcutState: Equatable {
     /// no input-source shortcut. A row macOS answers beside (#3504)
     /// leaves the chord switching. A row in a layer not active, a Lua
     /// `bind` and a profile's own override row are not told apart:
-    /// the first leaves the clause out, the other two are unseen.
+    /// the first leaves the clause out, the other two are unseen. A
+    /// row of a KiwiHub side that is off (#4166) leaves it out too.
     func inputSourceStillSwitching(
         besides taken: SystemShortcut,
         in config: GuiConfig

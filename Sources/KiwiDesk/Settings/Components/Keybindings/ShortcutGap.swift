@@ -16,6 +16,8 @@ enum ShortcutGap: CaseIterable {
 
     /// No profile or Standard is live to make a temporary Space in.
     case noProfile
+    /// The KiwiHub side it opens is off (#4166).
+    case sideOff
 
     /// A config load is over before a row is read.
     init?(_ refusal: NewLineupRefusal?) {
@@ -32,7 +34,17 @@ enum ShortcutGap: CaseIterable {
     var hidesFromPickers: Bool {
         switch self {
         case .away, .noMoves: return true
-        case .oneArea, .sameScreens, .noProfile: return false
+        case .oneArea, .sameScreens, .noProfile, .sideOff: return false
+        }
+    }
+
+    /// Whether a linked note under the rows says it instead of the
+    /// caption over them (`KiwiHubSideOffNote`).
+    var drawsLinkedNote: Bool {
+        switch self {
+        case .sideOff: return true
+        case .away, .noMoves, .oneArea, .sameScreens, .noProfile:
+            return false
         }
     }
 
@@ -45,7 +57,7 @@ enum ShortcutGap: CaseIterable {
                 "Not connected right now."
             )
         case .noMoves: return DesktopsText.noDesktopBridge
-        case .oneArea, .sameScreens, .noProfile: return caption
+        case .oneArea, .sameScreens, .noProfile, .sideOff: return caption
         }
     }
 
@@ -72,13 +84,19 @@ enum ShortcutGap: CaseIterable {
                 "keybinding.new_lineup.no_profile",
                 "A new lineup needs a profile."
             )
+        case .sideOff:
+            return KiwiHubSideWords.offIn(
+                SettingsDestination.kiwiHub.title
+            )
         }
     }
 
-    /// One line per reason among `gaps`, in Settings and the
-    /// Shortcuts sheet alike; nil with none.
+    /// One line per reason among `gaps` that draws no note of its
+    /// own, in Settings and the Shortcuts sheet alike; nil with none.
     static func caption(for gaps: [ShortcutGap]) -> String? {
-        let lines = allCases.filter(gaps.contains).map(\.caption)
+        let lines = allCases.filter {
+            gaps.contains($0) && !$0.drawsLinkedNote
+        }.map(\.caption)
         return lines.isEmpty ? nil : lines.joined(separator: "\n")
     }
 }

@@ -132,9 +132,7 @@ struct ConflictAccessorRoutingTests {
     @Test("every KeybindingConflicts call is on the allow-list")
     func familyAllowList() throws {
         let allowed: [String: Set<String>] = [
-            "SettingsModel+ConflictMessages.swift": [
-                "actionable", "conflict",
-            ],
+            "SettingsModel+ConflictMessages.swift": ["actionable"],
             // `rowConflicts` is the per-row entry taken for a
             // whole layer at once (#2783); each row still reads its
             // tier through the disabled set.
@@ -292,6 +290,7 @@ struct ConflictAccessorRoutingTests {
         funcactionableConflicts()->[Conflict]{\
         KeybindingConflicts.actionable(in:config.layers,\
         disabledSystemShortcuts:disabledSystemShortcuts(),\
-        distinguishingSides:appWide.modifierSides)}
+        distinguishingSides:appWide.modifierSides)\
+        .filter{!standsDown($0)}}
         """
 }

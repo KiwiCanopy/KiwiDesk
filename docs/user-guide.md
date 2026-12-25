@@ -912,7 +912,7 @@ A profile that knows several screen counts is listed under each.
 
 :::unreleased
 While you edit another profile, the sidebar leaves out the pages
-no profile owns: KiwiVision, AI, General and Mac Checklist.
+no profile owns: KiwiHub, KiwiVision, AI, General and Mac Checklist.
 :::
 
 Saving a profile that isn't loaded leaves the running layout

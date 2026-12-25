@@ -90,6 +90,8 @@ enum HomeCardContent {
                 .joined(separator: " · ")
         case .mouseTrackpad:
             return mouseTrackpadSubtitle(model)
+        case .kiwiHub:
+            return kiwiHubSubtitle(model)
         case .profiles:
             let summaries = model.profiles.summaries
             guard !summaries.isEmpty else {

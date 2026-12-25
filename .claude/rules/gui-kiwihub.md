@@ -6,6 +6,15 @@ paths:
   - "Sources/KiwiDesk/PanelScale*.swift"
   - "Sources/KiwiDesk/PanelEntrance*.swift"
   - "Sources/KiwiDesk/AppDelegate+KiwiHub*.swift"
+  - "Sources/KiwiDesk/Settings/Components/KiwiHub/**"
+  - "Sources/KiwiDesk/Settings/Sections/KiwiHubSection*.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+KiwiHub*.swift"
+  - "Sources/KiwiDesk/Settings/Components/Simple/SimpleKiwiHub*.swift"
+  - "Sources/KiwiDesk/Settings/Components/Gestures/Gesture*Row*.swift"
+  - "Sources/KiwiDesk/Settings/Components/Keybindings/KeybindingGroups*.swift"
+  - "Sources/KiwiDesk/Settings/Components/Keybindings/KeybindingNavRow*.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+ConflictMessages*.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+ConflictReading*.swift"
 ---
 
 # GUI: KiwiHub's marks, keys, size and picks
@@ -222,9 +231,15 @@ turned off is drawn, named and opened nowhere
 reads that want every side; `KiwiHubSideDoorTests`). A piece that
 points at another side — the switch, a ⇥ hint — is left out while one
 side is on (`KiwiHubSidesPanelTests`). A printed opener comes through
-`ShortcutsOpenBinding`, and a list of shortcuts or gestures drops what
-`KiwiCore.opensOffKiwiHubSide` names, since an off side's chord is
-macOS's again (`KiwiHubOffSideListingTests`).
+`ShortcutsOpenBinding`, and a list of shortcuts or gestures outside
+Settings drops what `KiwiCore.opensOffKiwiHubSide` names, since an off
+side's chord is macOS's again (`KiwiHubOffSideListingTests`). In
+Settings, where a side comes back, keep an off side's rows: dim them,
+keep the chord, link to the KiwiHub page through `KiwiHubSideOffNote`,
+and read a row's conflict and its narrowing through
+`SettingsModel.conflictReading` and `sideNarrowing`, which answer for
+no chord an off side gave back
+(`KiwiHubOffSideRowTests`; `ConflictRowTreatmentTests` ▸ `oneReading`).
 
 ## The overview's strip takes the selection off the lines (#4229)
 

@@ -3,8 +3,10 @@
 extension ShortcutsKey {
     var text: SettingRowText {
         switch self {
-        case .kiwiHubNavigationKeys, .kiwiHubSides:
+        case .kiwiHubNavigationKeys:
             return .none
+        case .kiwiHubSides:
+            return .text("kiwihub.sides", caption: "kiwihub.sides.caption")
         case .layers, .openApplications, .pocketApps, .advanced,
             .focusDir,
             .screenLast, .spaceStep, .lineupStep, .showLineup,

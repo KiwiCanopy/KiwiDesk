@@ -75,6 +75,7 @@ UserDefaults.language
 appWide.animationReduceMotion
 appWide.desktopCue
 appWide.hyperKey
+appWide.kiwiHubSides
 appWide.modeCue
 appWide.modifierSides
 appWide.quitGridTargetDepth

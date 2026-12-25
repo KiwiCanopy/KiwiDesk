@@ -82,6 +82,8 @@ enum SettingsSearchSynonyms {
         // learned it still types.
         case .looks: return ["advanced colors", "advanced colours"]
         case .mouseTrackpad: return ["gestures"]
+        // A brand word: what its sides were called before it.
+        case .kiwiHub: return ["window switcher", "overview"]
         // "KiwiShelf" until #3608; the shelf keeps the name inside.
         case .bars: return ["kiwishelf"]
         default: return []

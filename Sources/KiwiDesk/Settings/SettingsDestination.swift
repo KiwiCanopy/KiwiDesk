@@ -14,6 +14,7 @@ enum SettingsDestination: String, CaseIterable, Identifiable {
     case profiles
     case shortcuts
     case mouseTrackpad
+    case kiwiHub
     case appRules
     case kiwiVision
     case ai
@@ -36,7 +37,7 @@ enum SettingsDestination: String, CaseIterable, Identifiable {
     /// lists KiwiDesk's own rows before macOS's (#1365) — the
     /// sidebar orders its rows separately (`SettingsSidebarOrder`).
     static let wholeApp: [SettingsDestination] = [
-        .profiles, .shortcuts, .mouseTrackpad, .appRules,
+        .profiles, .shortcuts, .mouseTrackpad, .kiwiHub, .appRules,
         .kiwiVision, .ai, .general, .macChecklist,
     ]
 
@@ -58,6 +59,8 @@ enum SettingsDestination: String, CaseIterable, Identifiable {
             return L("destination.shortcuts", "Shortcuts")
         case .mouseTrackpad:
             return L("destination.mouse_trackpad", "Mouse & Trackpad")
+        case .kiwiHub:
+            return L("destination.kiwihub", "KiwiHub")
         case .appRules:
             return L("destination.app_rules", "App Rules")
         case .kiwiVision:
@@ -81,6 +84,7 @@ enum SettingsDestination: String, CaseIterable, Identifiable {
         case .profiles: return ProfileGlyph.symbol
         case .shortcuts: return "keyboard"
         case .mouseTrackpad: return "computermouse"
+        case .kiwiHub: return "rectangle.and.text.magnifyingglass"
         case .appRules: return "app.badge.checkmark"
         case .kiwiVision: return "binoculars"
         case .ai: return "sparkles"
@@ -137,6 +141,8 @@ enum SettingsDestination: String, CaseIterable, Identifiable {
             )
         case .mouseTrackpad:
             return Color(red: 0.36, green: 0.45, blue: 0.62)
+        case .kiwiHub:
+            return Color(red: 0.42, green: 0.48, blue: 0.14)
         case .appRules: return .red
         case .kiwiVision:
             return Color(red: 0.19, green: 0.69, blue: 0.78)
@@ -147,8 +153,8 @@ enum SettingsDestination: String, CaseIterable, Identifiable {
     }
 
     /// Whether destination is visible when editing a stored
-    /// profile (#18): General, the Mac Checklist and AI are
-    /// global surfaces a profile edit never writes. App Rules joined
+    /// profile (#18): General, KiwiHub, the Mac Checklist and AI
+    /// are global surfaces a profile edit never writes. App Rules joined
     /// when its Space facet grew a per-profile override (#109) —
     /// the Float facet stays global and renders disabled there.
     var visibleWhileEditingStoredProfile: Bool {
@@ -162,7 +168,7 @@ enum SettingsDestination: String, CaseIterable, Identifiable {
 
     /// Destinations no profile owns (#18, #1365, #1685).
     private static let profileless: Set<SettingsDestination> = [
-        .kiwiVision, .ai, .general, .macChecklist,
+        .kiwiHub, .kiwiVision, .ai, .general, .macChecklist,
     ]
 
     /// Reachability predicate for profile editing mode (#18).

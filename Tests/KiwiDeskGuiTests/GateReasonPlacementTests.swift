@@ -76,8 +76,8 @@ struct GateReasonPlacementTests {
                 // the same shape on the card above the layer header.
                 .shortcuts(.hyperKey),
                 .shortcuts(.shortcutBase),
-                // #2601: the sides switch, on the same card.
-                .shortcuts(.modifierSides),
+                .shortcuts(.modifierSides),  // #2601, the same card
+                .shortcuts(.kiwiHubSides),  // #4166
                 // #3089: the Tiling off hide rows, greyed by the
                 // focus border switch and the bars' Show values,
                 // both on other pages, so each links there.

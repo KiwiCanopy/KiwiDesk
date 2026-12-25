@@ -143,3 +143,10 @@ extension GestureListRow {
         return reading
     }
 }
+
+extension GestureListRow {
+    /// Spoken while the row opens a KiwiHub side that is off (#4166).
+    var sideOffHint: String? {
+        model.sideOffHint(action)
+    }
+}

@@ -26,6 +26,7 @@ struct LiveSettingNoteTests {
         "SpaceSwitchCard+Rows.swift": "SpaceSwitchCard.swift",
         // General's card carries the note as its title.
         "GeneralSection+AppWide.swift": "SettingsCatalog+WholeApp.swift",
+        "SettingsModel+KiwiHubSides.swift": "KiwiHubSidesCard.swift",
     ]
 
     private func sources() throws -> [String: String] {
@@ -97,6 +98,7 @@ struct LiveSettingNoteTests {
             Set(values.keys) == [
                 "LiveSettingNote.text",
                 "spaceTransitionLuaOwned?nil:LiveSettingNote.text",
+                "luaOwned?nil:LiveSettingNote.text",
                 "KiwiVisionLensWords.neverDimmedCaption",
             ],
             Comment(rawValue: "\(values)")

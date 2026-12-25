@@ -46,3 +46,15 @@ extension HomeCardContent {
         )
     }
 }
+
+extension HomeCardContent {
+    /// How many of KiwiHub's sides are on (#4166).
+    static func kiwiHubSubtitle(_ model: SettingsModel) -> String {
+        L(
+            "home.card.kiwihub.subtitle",
+            "Sides on: %1$d of %2$d",
+            model.core.kiwiHubSides.count,
+            model.appWide.kiwiHubSides.ordered.count
+        )
+    }
+}

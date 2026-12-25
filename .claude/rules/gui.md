@@ -26,7 +26,7 @@ row its doors fall under, and add the file to each sibling's
 | [layout](gui-layout.md) | the window's widths, the header's squeeze order and the save pill's one form, a row's shape, a context menu or a focus destination, VoiceOver names, values and headers, a dim's reason, a sideways strip |
 | [colour](gui-colour.md) | a colour, ink or button style in this tree, a fixed ground, a warning, glass, a panel's Fill and inks, Reduce transparency |
 | [shortcuts](gui-shortcuts.md) | a Shortcuts row's glyph, symbol, layout and recorder, the panel's columns, an Apple Shortcut or pocket row, the page's filter, a scroll into the Shortcuts page, a Lua binding's well and binding ids, a sided chord |
-| [kiwihub](gui-kiwihub.md) | a KiwiHub row's fill and a tile's ring, a list's step, its size and place, a key panel's entrance, the strip's back key, a pick, a release, a footer hint, the overview's lineup strip, input off the panel body |
+| [kiwihub](gui-kiwihub.md) | a KiwiHub row's fill and a tile's ring, a list's step, its size and place, a key panel's entrance, the strip's back key, a pick, a release, a footer hint, the overview's lineup strip, input off the panel body, a reader of KiwiHub's sides, an off side's row in Settings |
 | [swiftui](gui-swiftui.md) | a `ViewThatFits`, a field that keeps its typing, hosted AppKit text, an equatable row, ⌘F, the cursor, `body`'s depth, an `NSAlert`, an `NSMenu`, a `Menu` title, a `ForEach`'s modifiers |
 | [cli](gui-cli.md) | a verb the CLI answers without the app, SIGPIPE, `preview`, `look-schema` |
 | [strings](gui-strings.md) | a shortcut row's title, the boot count, a modifier's carve-out, a sentence frame and stitched sentences, catalogs, a connected screen's name |

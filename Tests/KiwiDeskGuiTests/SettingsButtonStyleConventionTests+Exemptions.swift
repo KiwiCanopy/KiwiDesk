@@ -43,6 +43,11 @@ extension SettingsButtonStyleConventionTests {
                 "Returned to the row-menu builder the rowActions "
                     + "seam feeds (#845, #2673)"
             ),
+            "KiwiHubSideList.swift": (
+                2, "rowActions",
+                "Returned to the row-menu builder the rowActions "
+                    + "seam feeds (#845, #4166)"
+            ),
             "LineupRow.swift": (
                 3, "rowActions",
                 "Returned to the row-menu builder the rowActions "

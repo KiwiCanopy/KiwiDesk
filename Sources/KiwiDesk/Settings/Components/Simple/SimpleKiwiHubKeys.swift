@@ -1,12 +1,12 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// KiwiHub's three keys on Simple (#2777 rulings 3–5), shown and
-/// not edited: each side's glyph — the one its Shortcuts row
-/// wears — and name over its chord as keycaps, in three equal
-/// columns, unframed on the section's plate like Look's tiles.
-/// KiwiHub is the way to every other shortcut, so its keys
-/// stay what the tour taught; changing them is Advanced's, which
+/// KiwiHub's keys on Simple (#2777 rulings 3–5), its first three
+/// sides that are on (#4166), shown and not edited: each side's
+/// glyph — the one its Shortcuts row wears — and name over its chord
+/// as keycaps, in equal columns, unframed on the section's plate like
+/// Look's tiles. KiwiHub is the way to every other shortcut, so its
+/// keys stay what the tour taught; changing them is Advanced's, which
 /// the hover names.
 struct SimpleKiwiHubKeys: View {
     @ObservedObject var model: SettingsModel
@@ -16,7 +16,7 @@ struct SimpleKiwiHubKeys: View {
             title: L("kiwihub.name", "KiwiHub"),
             caption: L(
                 "simple.kiwihub.caption",
-                "Three keys to find your way around"
+                "The keys to find your way around"
             )
         ) {
             // A long translation stacks the sides.
@@ -27,36 +27,34 @@ struct SimpleKiwiHubKeys: View {
         }
     }
 
-    private struct Side {
-        let scope: JumpScope
-        let command: NavCommand
+    /// As many as fit one row.
+    static func sides(on: [KiwiHubSide]) -> [KiwiHubSide] {
+        Array(on.prefix(3))
     }
 
-    /// The sides in the order of their keys, J K L
-    /// (`ShortcutsRowOrder.kiwiHubAtRest`).
-    private static let sides = [
-        Side(scope: .windows, command: KeybindingCatalog.jumpToWindow),
-        Side(scope: .shortcuts, command: KeybindingCatalog.showShortcuts),
-        Side(scope: .view, command: KeybindingCatalog.showLayoutPicker),
-    ]
+    /// Where a side has no shortcut.
+    @MainActor static var noKey: String {
+        L("simple.kiwihub.unbound", "No key")
+    }
 
     private var tiles: some View {
-        ForEach(Self.sides, id: \.scope) {
+        ForEach(Self.sides(on: model.core.kiwiHubSides), id: \.self) {
             tile($0).frame(maxWidth: .infinity)
         }
     }
 
-    private func tile(_ side: Side) -> some View {
-        let combo = combo(of: side.command)
+    private func tile(_ side: KiwiHubSide) -> some View {
+        let command = KeybindingCatalog.opener(of: side)
+        let combo = combo(of: command)
         let chord = combo.map(ShortcutsReferenceBuilder.glyphs)
         return VStack(spacing: 8) {
             // The side, by the glyph its Shortcuts row wears and its
             // name, over its keys.
             HStack(spacing: 6) {
-                ShortcutsReferenceBuilder.icon(for: side.command).map {
+                ShortcutsReferenceBuilder.icon(for: command).map {
                     ShortcutGlyphView(glyph: $0)
                 }
-                Text(side.scope.title)
+                Text(side.title)
             }
             .font(.callout)
             .foregroundStyle(SettingsTheme.ink2)
@@ -71,17 +69,17 @@ struct SimpleKiwiHubKeys: View {
                     }
                 }
             } else {
-                Text(L("simple.kiwihub.unbound", "No key"))
+                Text(Self.noKey)
                     .foregroundStyle(SettingsTheme.ink3)
                     .padding(.vertical, 4)
             }
         }
         .fixedSize()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(side.scope.title)
+        .accessibilityLabel(side.title)
         .accessibilityValue(
             chord.map(SidedChordWords.label)
-                ?? L("simple.kiwihub.unbound", "No key")
+                ?? Self.noKey
         )
         .help(
             chord.map { SidedChordWords.help($0) + "\n" + Self.changeHelp }

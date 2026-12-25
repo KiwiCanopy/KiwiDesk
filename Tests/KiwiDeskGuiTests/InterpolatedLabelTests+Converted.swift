@@ -335,6 +335,7 @@ extension InterpolatedLabelTests {
         "colors.front_app_off.help": 2,
         "shortcuts.layer_reach.locked_help": 1,  // Delete layer (#2022)
         "kiwivision.xref_link": 1,  // Shortcuts ▸ Focus (#2103)
+        "kiwihub.sides.shortcuts_link": 1,  // Shortcuts ▸ … (#4166)
         // Maximize's links and its `?` (#3062).
         "layout_defaults.maximize.xref_link": 1,
         "shortcuts.maximize.xref_link": 1,

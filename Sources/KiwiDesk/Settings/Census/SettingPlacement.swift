@@ -6,6 +6,7 @@ enum SettingsArea: CaseIterable, Hashable {
     case layoutDefaults
     case shortcuts
     case mouseTrackpad
+    case kiwiHub
     case coloursAndMotion
     case bars
     case spacesAndLayouts

@@ -115,6 +115,21 @@ struct GestureDirectionRow: View {
     }
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            line.keybindingRowStyle(unavailable: sideOffHint)
+            if sideOffHint != nil {
+                KiwiHubSideOffNote(model: model)
+                    .padding(.leading, GestureListRow.textIndent)
+            }
+        }
+    }
+
+    /// Spoken while the arm opens a KiwiHub side that is off (#4166).
+    private var sideOffHint: String? {
+        model.sideOffHint(action, toward: direction)
+    }
+
+    private var line: some View {
         GestureRowLine {
             EmptyView()
         } lead: {

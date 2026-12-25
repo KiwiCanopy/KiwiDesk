@@ -57,18 +57,14 @@ struct PocketAppRows: View {
                     KeybindingCatalog.pocketApp($0).resolvedLabel
                 } ?? name,
                 combo: current.combo,
-                reading: ConflictText.reading(
+                reading: model.conflictReading(
                     for: current,
                     in: bindings,
-                    config: model.config,
-                    system: systemShortcutState,
-                    sides: model.appWide.modifierSides
+                    system: systemShortcutState
                 ),
-                narrowing: SideNarrowing.of(
-                    current,
-                    in: bindings,
-                    config: model.config,
-                    sides: model.appWide.modifierSides
+                narrowing: model.sideNarrowing(
+                    for: current,
+                    in: bindings
                 ),
                 preflight: { combo in
                     RecorderPreflight.rejection(

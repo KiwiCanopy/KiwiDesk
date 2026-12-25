@@ -13,12 +13,14 @@ extension AdvancedLuaGroup {
     func row(_ binding: Binding<KeyBinding>) -> some View {
         let value = binding.wrappedValue
         let name = Self.rowName(value)
+        let offHint = model.luaRowSideOffHint(value)
         return VStack(alignment: .leading, spacing: 6) {
-            line(binding, name: name)
+            line(binding, name: name, unavailable: offHint)
                 .id(ShortcutRowLine.target(value.id))
                 .readsRowPlace {
                     model.shortcutsPage.rowPlaces[value.id] = $0
                 }
+            if offHint != nil { KiwiHubSideOffNote(model: model) }
             deadWarning(value)
             if model.nav.luaWell?.id == value.id {
                 LuaWell(model: model, binding: value, name: name) {
@@ -34,9 +36,13 @@ extension AdvancedLuaGroup {
 
     private func line(
         _ binding: Binding<KeyBinding>,
-        name: String
+        name: String,
+        unavailable: String?
     ) -> some View {
-        ShortcutKeyRow(textIndent: SettingsMetrics.iconButtonTextIndent) {
+        ShortcutKeyRow(
+            textIndent: SettingsMetrics.iconButtonTextIndent,
+            unavailable: unavailable
+        ) {
             ShortcutSymbolPicker.lua(binding.symbol, name: name)
             TextField(
                 descPlaceholder(binding.wrappedValue),
@@ -109,18 +115,14 @@ extension AdvancedLuaGroup {
         KeyRecorderField(
             name: name,
             combo: binding.wrappedValue.combo,
-            reading: ConflictText.reading(
+            reading: model.conflictReading(
                 for: binding.wrappedValue,
                 in: bindings,
-                config: model.config,
-                system: systemShortcutState,
-                sides: model.appWide.modifierSides
+                system: systemShortcutState
             ),
-            narrowing: SideNarrowing.of(
-                binding.wrappedValue,
-                in: bindings,
-                config: model.config,
-                sides: model.appWide.modifierSides
+            narrowing: model.sideNarrowing(
+                for: binding.wrappedValue,
+                in: bindings
             ),
             preflight: { combo in
                 RecorderPreflight.rejection(

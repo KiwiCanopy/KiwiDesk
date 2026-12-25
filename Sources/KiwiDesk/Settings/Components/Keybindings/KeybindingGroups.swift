@@ -49,6 +49,10 @@ struct KeybindingFamilyRows: View {
                 .equatable()
             }
             liveOnlyNotes(commands)
+            if commands.contains(where: { $0.unavailable == .sideOff }) {
+                KiwiHubSideOffNote(model: model)
+                    .padding(.leading, SettingsMetrics.shortcutTextIndent)
+            }
         }
     }
 
@@ -86,7 +90,9 @@ struct KeybindingFamilyRows: View {
     }
 
     private var renderedRows: [NavCommand] {
-        expander.renderedRows(for: key).filter { filter.shows($0.lua) }
+        model.markingOffSides(
+            expander.renderedRows(for: key).filter { filter.shows($0.lua) }
+        )
     }
 }
 

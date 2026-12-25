@@ -9,8 +9,8 @@ import Testing
 /// carrying the cost. Wires pinned at their use sites — the
 /// shape — contiguous through the
 /// gate AND the stroke, so a branch that keeps its condition and
-/// stops drawing reds too. Off the main actor; three file reads.
-@Suite("Conflict row treatment (#1126)")
+/// stops drawing reds too. Off the main actor; one walk of the GUI tree.
+@Suite("Conflict row treatment (#1126)", .tags(.census))
 struct ConflictRowTreatmentTests {
     private static let root = SourceScan.repoRoot(from: #filePath)
         .appendingPathComponent(
@@ -70,16 +70,12 @@ struct ConflictRowTreatmentTests {
         // `system: .unread`, which reads every dormant chord as
         // dead (guard-prover, 2026-09-03).
         "KeybindingNavRow.swift": [
-            "returnConflictText.reading(for:bindings[index],"
-                + "in:bindings,config:model.config,"
-                + "system:system,"
-                + "sides:model.appWide.modifierSides)"
+            "returnmodel.conflictReading(for:bindings[index],"
+                + "in:bindings,system:system)"
         ],
         "KeybindingAppGroup+Row.swift": [
-            "reading:ConflictText.reading(for:binding.wrappedValue,"
-                + "in:bindings,config:model.config,"
-                + "system:systemShortcutState,"
-                + "sides:model.appWide.modifierSides)"
+            "reading:model.conflictReading(for:binding.wrappedValue,"
+                + "in:bindings,system:systemShortcutState)"
         ],
     ]
 
@@ -121,11 +117,57 @@ struct ConflictRowTreatmentTests {
         .replacingOccurrences(of: "\n", with: "")
         #expect(
             source.contains(
-                "reading:ConflictText.reading(for:binding.wrappedValue,"
-                    + "in:bindings,config:model.config,"
-                    + "system:systemShortcutState,"
-                    + "sides:model.appWide.modifierSides)"
+                "reading:model.conflictReading(for:binding.wrappedValue,"
+                    + "in:bindings,system:systemShortcutState)"
             )
         )
+    }
+
+    /// Every recorder mount asks the model, so a row cannot keep the
+    /// ⚠ of a chord an off KiwiHub side gave back to macOS (#4166),
+    /// and nothing beside it reads a tier, the memo or a narrowing.
+    /// By file: a second mount in one file is not seen.
+    @Test("each recorder mount reads through the model alone")
+    func oneReading() throws {
+        let root = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDesk")
+        let door = "SettingsModel+ConflictReading.swift"
+        let owners: [String: Set<String>] = [
+            "ConflictText.reading(": [door],
+            "ConflictText.severity(": [],
+            "LayerConflictMemo.": [
+                door, "ConflictText.swift", "KeyRecorderField+Narrowing.swift",
+            ],
+            "SideNarrowing.of(": [door],
+        ]
+        var mounts: Set<String> = []
+        var asking: Set<String> = []
+        // `.unread` would read every dormant chord as dead.
+        let live = [
+            "system:systemShortcutState)", "in:bindings,system:system)",
+        ]
+        var found: [String: Set<String>] = [:]
+        for file in try SourceScan.censusSources(under: root) {
+            let name = file.lastPathComponent
+            let source = try SourceScan.strippedSource(at: file)
+                .filter { !$0.isWhitespace }
+            if source.contains("KeyRecorderField(") { mounts.insert(name) }
+            if source.contains("model.conflictReading(for:"),
+                live.contains(where: source.contains)
+            {
+                asking.insert(name)
+            }
+            for needle in owners.keys where source.contains(needle) {
+                found[needle, default: []].insert(name)
+            }
+        }
+        #expect(!mounts.isEmpty)
+        #expect(asking == mounts)
+        for (needle, files) in owners {
+            #expect(
+                found[needle, default: []] == files,
+                Comment(rawValue: needle)
+            )
+        }
     }
 }
