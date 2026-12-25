@@ -64,14 +64,14 @@ struct ClipboardPasteboard: Sendable {
         guard !refuses((board.types ?? []).map(\.rawValue))
         else { return .skipped }
         switch found {
-        case .content(let content): return .copy(content, isRemote: isRemote)
+        case .kept(let content): return .copy(content, isRemote: isRemote)
         case .skipped: return .skipped
         case .unreadable: return .unreadable
         }
     }
 
     private enum Found {
-        case content(ClipboardCopy.Content)
+        case kept(ClipboardCopy.Content)
         case skipped
         case unreadable
     }
@@ -85,7 +85,7 @@ struct ClipboardPasteboard: Sendable {
         if items.contains(where: { $0.types.contains(.fileURL) }) {
             let files = items.compactMap(fileURL)
             return files.isEmpty
-                ? .unreadable : .content(.files(files))
+                ? .unreadable : .kept(.files(files))
         }
         var unreadable = false
         let offers = items.filter { $0.types.contains(.string) }
@@ -102,7 +102,7 @@ struct ClipboardPasteboard: Sendable {
                         of: offers[0],
                         limit: limit.map { $0 - size }
                     ) : []
-                return .content(.text(text, formatting: formatting))
+                return .kept(.text(text, formatting: formatting))
             }
             unreadable = texts.isEmpty
         }
@@ -118,7 +118,7 @@ struct ClipboardPasteboard: Sendable {
                 else { continue }
                 // As kept: a TIFF is often ten times its PNG.
                 return fits(kept.count, limit)
-                    ? .content(.image(kept, type: keptType, preview: preview))
+                    ? .kept(.image(kept, type: keptType, preview: preview))
                     : .skipped
             }
         }
