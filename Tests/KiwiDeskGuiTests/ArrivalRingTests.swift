@@ -153,7 +153,8 @@ struct ArrivalRingTests {
                 ).contains(".focusable(")
             guard optsIn, allowed[name] == nil else { continue }
             #expect(
-                source.contains("ClickBornFocus.isClickBorn"),
+                source.contains("ClickBornFocus.isClickBorn")
+                    || source.contains("ClickRingRefusal{"),
                 Comment(
                     rawValue:
                         "\(name) takes `.focusable(` and never "

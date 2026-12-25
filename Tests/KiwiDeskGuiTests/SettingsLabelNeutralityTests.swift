@@ -100,6 +100,7 @@ struct SettingsLabelNeutralityTests {
             }
             #expect(
                 source.occurrences(of: ".neutralMenuLabel()")
+                    + source.occurrences(of: ".neutralIconMenuLabel()")
                     == styledMenus + styledPickers,
                 Comment(
                     rawValue:

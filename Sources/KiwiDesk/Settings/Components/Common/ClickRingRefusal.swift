@@ -1,0 +1,24 @@
+import SwiftUI
+
+/// Refuses keyboard focus a click gave a focusable CONTAINER itself.
+/// It stands inside the container, before its `.focusable()`: there
+/// `isFocused` answers for the container alone, while the container's
+/// own `.focused($x)` is already true with focus on something inside
+/// it and so never changes when a click moves that focus outward.
+struct ClickRingRefusal: View {
+    /// Whether the focus change now landing came from a click.
+    var isClick: @MainActor () -> Bool = {
+        ClickBornFocus.isClickBorn(focusMayBeADescendant: true)
+    }
+    /// Drops the container's focus.
+    let refuse: () -> Void
+    @Environment(\.isFocused) private var isFocused
+
+    var body: some View {
+        Color.clear
+            .accessibilityHidden(true)
+            .onChange(of: isFocused, initial: true) { _, now in
+                if now, isClick() { refuse() }
+            }
+    }
+}

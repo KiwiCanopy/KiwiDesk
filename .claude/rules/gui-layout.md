@@ -335,3 +335,8 @@ claim; the obligations a change here takes on:
   and reds on a focusable control that rules neither value. A
   leaf passes `false`, which keeps #991's ring reachable for it
   rather than merely likely.
+- **A focusable container refuses a click through a
+  `ClickRingRefusal` inside it, never through an `onChange` on its
+  own focus binding.** With focus on a control inside, that binding
+  is already true, so a click that hands the container the focus
+  changes nothing and its ring stays (`ClickRingRefusalTests`).

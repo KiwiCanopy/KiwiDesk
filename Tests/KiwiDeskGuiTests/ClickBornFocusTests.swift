@@ -140,10 +140,10 @@ struct ClickBornFocusTests {
     @Test("each focusable control rules its own container-ness")
     func everyConsumerStatesTheChoice() throws {
         let ruled = [
-            "SettingsView+Detail.swift": "true",
+            // The content pane and an area pane (#3517), containers
+            // both, through the refusal they host.
+            "ClickRingRefusal.swift": "true",
             "SpaceAssignmentChip.swift": "false",
-            // An area pane holds focusable chips (#3517).
-            "ScreenAreaPane.swift": "true",
             "SettingsSlider.swift": "false",
             "SegmentedPicker.swift": "false",
             // A greyed row of the layout cycle popover (#2673).

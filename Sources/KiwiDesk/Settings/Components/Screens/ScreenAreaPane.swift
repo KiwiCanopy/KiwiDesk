@@ -79,18 +79,13 @@ struct ScreenAreaPane: View {
             onTargeted(inside)
         }
         .onTapGesture { toggleSelection() }
+        // A click must not ring the pane (#996): its chips and the
+        // overflow button are focusable inside it.
+        .background { ClickRingRefusal { focused = false } }
         // A pane is a stop on the keyboard path: Space or Return
         // selects it, as a click does, and its menu takes ⌃. there.
         .focusable()
         .focused($focused)
-        // A click must not ring the pane (#996): its chips and the
-        // overflow button are focusable inside it.
-        .onChange(of: focused) { _, now in
-            guard now,
-                ClickBornFocus.isClickBorn(focusMayBeADescendant: true)
-            else { return }
-            focused = false
-        }
         .onChange(of: focusRequest) { _, request in
             if request == ScreenSelection(display: display.id, area: area) {
                 focused = true
