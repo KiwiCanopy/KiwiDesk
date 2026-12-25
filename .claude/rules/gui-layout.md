@@ -51,13 +51,16 @@ here:
   narrowed; a width environment or a band brought back is a
   ruling to re-argue, not a fix. A row whose control cannot share
   a line with the label column stacks by its own choice,
-  `SettingsRowShape`'s `alwaysStacks`, at every width.
+  `SettingsRowShape`'s `alwaysStacks`, at every width. Build a
+  strip on Bars & Pocket as a `ChoiceStripRow`, which stacks from
+  three choices on, and pass `stacks` for a pair any catalog cannot
+  fit on the label column (`ChoiceStripFitTests`).
 - **A fit check measures at `SettingsShellWidth.goalColumn`, the
   600 pt goal's, where the row fits there, else at
   `narrowestColumn`**, and at `SettingsTheme.contentMaxWidth` where
   the widest column matters too — never at a window width or a
-  literal (`HeaderProfileNameFitTests` and `MaximizeColumnFitTests`
-  at the goal, `ChoiceStripFitTests` for a row of worded segments). A
+  literal (`HeaderProfileNameFitTests`, `MaximizeColumnFitTests` and,
+  for a row of worded segments, `ChoiceStripFitTests`). A
   check moved to the goal stays there, so the goal loses no row it
   already holds. A segment, a label or a control added
   to a row owes that check in every catalog, since nothing
@@ -205,7 +208,9 @@ claim; the obligations a change here takes on:
   withholds it. **Which channel carries the reason is derived,
   not chosen** (#815): `GateReasonPlacement` reads the census —
   a block gate keeps its `?` anchor, a row whose cause is in its
-  own container needs nothing, a row gated from another
+  own container needs nothing, save on Bars & Pocket, where it
+  takes a `NeedsCaption` under the grey's own condition
+  (`BarsNeedsTests`), a row gated from another
   destination owes a LIVE pointer naming that destination, and
   only what falls through all three draws the reason INLINE,
   outside the dimmed subtree, the way `LoginItemCard`

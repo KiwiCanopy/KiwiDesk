@@ -23,9 +23,16 @@ struct BarsNeedsTests {
     func captionsNameTheSetting() {
         LocalizationManager.shared.select("en")
         #expect(NeedsCaption.on("Border") == "Needs Border")
-        #expect(BarsGateHelp.needsPlain == "Needs Background style: Plain")
-        #expect(BarsGateHelp.needsOneEdge == "Needs both bars on one edge")
-        #expect(BarsGateHelp.needsFont == "Needs an installed font")
+        #expect(
+            BarsGateHelp.needs(for: .boxedShelf)
+                == "Needs Background style: Plain"
+        )
+        #expect(
+            BarsGateHelp.needs(for: .barsSplit)
+                == "Needs both bars on one edge"
+        )
+        // The row above says it already.
+        #expect(BarsGateHelp.needs(for: .fontMissing(family: "X")) == nil)
         #expect(
             SpaceBarCard.lineupProse
                 == "Needs a lineup from \(CrossReferenceRow.linkSlot)."
@@ -53,18 +60,14 @@ struct BarsNeedsTests {
         Wait(
             file: "KiwiShelfCard+Rows.swift",
             grey: "active:gates.boxedShelf,",
-            caption: "ifgates.boxedShelf{\(needs("needsPlain"))}"
+            caption: "ifgates.boxedShelf{NeedsCaption(text:"
+                + "BarsGateHelp.needs(for:.boxedShelf))}"
         ),
         Wait(
             file: "KiwiShelfCard+Placement.swift",
             grey: "active:gates.bothBarsReason!=nil,",
-            caption: "ifgates.bothBarsReason!=nil{"
-                + needs("needsOneEdge") + "}"
-        ),
-        Wait(
-            file: "KiwiShelfCard+Font.swift",
-            grey: "active:reason!=nil,",
-            caption: "ifreason!=nil{\(needs("needsFont"))}"
+            caption: "NeedsCaption(text:gates.bothBarsReason"
+                + ".flatMap(BarsGateHelp.needs))"
         ),
         Wait(
             file: "SpaceBarCard+RowHelpers.swift",
@@ -77,10 +80,6 @@ struct BarsNeedsTests {
             caption: "ifnone{CrossReferenceRow(prose:Self.lineupProse,"
         ),
     ]
-
-    private static func needs(_ name: String) -> String {
-        "NeedsCaption(text:BarsGateHelp.\(name))"
-    }
 
     @Test("each caption shows while its row greys")
     func captionsFollowTheGrey() throws {

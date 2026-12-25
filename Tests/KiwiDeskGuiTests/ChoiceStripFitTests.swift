@@ -8,8 +8,9 @@ import Testing
 /// Every `ChoiceStripRow` fits the narrowest card interior in every
 /// shipped catalog (#3254 ▸ Ruling amendment 2026-11-13, #4152 ▸
 /// lane 6): a stacked strip in the whole interior, one on the label
-/// column in what that column leaves. It cannot see a padding added
-/// beside the two insets read here, nor Simple's own card widths.
+/// column in what that column leaves, a bar's less a drawer's inset.
+/// It cannot see a padding added beside the insets read here, nor
+/// Simple's own card widths.
 ///
 /// Main-actor spend: one hosted strip per table and catalog.
 @Suite("Choice strips fit (#3254, #4152)", .tags(.census))
@@ -84,10 +85,16 @@ struct ChoiceStripFitTests {
                 Self.table("area", SettingsModel.screenShowOptions($0))
             }
             for table in own + area + Self.barTables() {
+                // A bar strip may sit in a drawer, whose inset the
+                // label column pays on the leading side.
+                let inset =
+                    table.name == "speed"
+                    ? 0 : SettingsMetrics.dependentWellInset
                 // `HStackLayout`'s own spacing in `SettingsRowShape`.
                 let room =
                     table.stacked
-                    ? interior : interior - SettingsMetrics.labelColumn - 8
+                    ? interior - 2 * inset
+                    : interior - inset - SettingsMetrics.labelColumn - 8
                 #expect(table.width > 60, "\(table.name) measured nothing")
                 #expect(
                     table.width <= room,
@@ -122,6 +129,10 @@ struct ChoiceStripFitTests {
             rows += source.occurrences(of: "ChoiceStripRow(")
         }
         #expect(rows > 10)
+        // The speed strip was cut the same way (#3254).
+        let speed = try Self.flat("Components/Looks/AnimationSpeedRow.swift")
+        #expect(speed.occurrences(of: "ChoiceStripRow(") == 1)
+        #expect(!speed.contains("SegmentedPicker("))
     }
 
     @Test("the row stacks from three choices on, and hugs its words")

@@ -291,8 +291,8 @@ extension KiwiShelfCard {
             SettingsCatalog.bars.kiwishelfStyle.children
                 .kiwishelfStyleMinimum
         )
-        if gates.bothBarsReason != nil {
-            NeedsCaption(text: BarsGateHelp.needsOneEdge)
-        }
+        NeedsCaption(
+            text: gates.bothBarsReason.flatMap(BarsGateHelp.needs)
+        )
     }
 }

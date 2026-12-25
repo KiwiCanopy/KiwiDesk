@@ -233,7 +233,7 @@ extension KiwiShelfCard {
                 .kiwishelfStyleBackgroundFit
         )
         if gates.boxedShelf {
-            NeedsCaption(text: BarsGateHelp.needsPlain)
+            NeedsCaption(text: BarsGateHelp.needs(for: .boxedShelf))
         }
     }
 

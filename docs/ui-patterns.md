@@ -149,8 +149,8 @@ A speed scale read in order is a second carve-out, beside the
 navigation strip, from five or more choices taking a menu:
 **Animation speed**'s five segments stay a segmented strip (#3254).
 Its control sits stacked under its label at every width
-(`SettingsRowShape(alwaysStacks:)`), because five equal segments
-outgrow the label column's row in several catalogs.
+(`SettingsRowShape(alwaysStacks:)`), because five speeds outgrow
+the label column's row in several catalogs.
 
 The Highlights tab's spotlight rows (#2038) are the one place a
 link is dropped rather than greyed: "Show me ›" trails a row only
@@ -522,9 +522,12 @@ and `.fixedSize()`, since a hugging strip still takes a width
 proposed to it) and sits there as a compact control (#3262).
 
 :::unreleased
-On Bars & Pocket no strip fills it: each segment is as wide as its
-own word (`ChoiceStripRow`), and a strip of three or more choices
-sits under its label (#4152).
+A `ChoiceStripRow` never fills it, and its segments are not
+equal-width: each is as wide as its own word. Three or more choices
+sit under the label; two stay on the label column unless some
+catalog cannot fit them there (Order), which then stacks in every
+language. Every strip on Bars & Pocket is one, and so is Animation
+speed (#4152).
 :::
 
 One switch takes a neutral pill: `SegmentedPicker(neutral: true)`
@@ -859,8 +862,8 @@ preview card, its "Show preview" button and the per-page
 "Changed in this draft" list are gone, with nothing in their
 place; the save pill's list is where the draft is read. The old
 panel previews stay unmounted until each page's lane of #4152
-adopts or deletes its own (Shortcuts' keyboard map was deleted),
-and a page that adopts one puts it at
+adopts or deletes its own (Shortcuts' keyboard map and Bars &
+Pocket's frames were deleted), and a page that adopts one puts it at
 the head of its card, at most 96 pt tall.
 :::
 
@@ -1746,6 +1749,12 @@ Greying applied across a whole editor (#520, #527):
   Per-control `?`s inside a gated block stay visible-but-dimmed
   like every other row member; the anchor covers the meantime.
   Guarded by `GreyOutAnchorTests`.
+
+:::unreleased
+On Bars & Pocket adjacency is not left to answer by itself: an idle
+row also names its wait in a `NeedsCaption`, or in a
+`CrossReferenceRow` where the wait is on another page (#4152).
+:::
 
 **An auto toggle greys with the slider it governs** (#1377).
 Where an `AutoGatedGroup`'s slider carries a row gate, the

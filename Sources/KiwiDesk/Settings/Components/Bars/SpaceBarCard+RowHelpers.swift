@@ -38,6 +38,10 @@ extension SpaceBarCard {
                 )
             )
         )
+        .searchAnchored(
+            SettingsCatalog.bars.spaceBarTuning.children
+                .frontAppTitleCap
+        )
         if off {
             NeedsCaption(
                 text: NeedsCaption.on(

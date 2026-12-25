@@ -13,9 +13,9 @@ extension KiwiShelfCard {
             )
     }
 
-    @ViewBuilder var fontWeightRow: some View {
+    var fontWeightRow: some View {
         let reason = gates.fontWeightReason
-        FontWeightRow(
+        return FontWeightRow(
             weight: shelf.fontWeight,
             family: shelf.fontFamily.wrappedValue
         )
@@ -29,9 +29,6 @@ extension KiwiShelfCard {
             SettingsCatalog.bars.kiwishelfStyle.children
                 .kiwishelfStyleFontWeight
         )
-        if reason != nil {
-            NeedsCaption(text: BarsGateHelp.needsFont)
-        }
     }
 }
 

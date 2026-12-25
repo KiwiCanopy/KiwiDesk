@@ -120,10 +120,6 @@ extension SpaceBarCard {
             )
         case .spaceBarFrontAppTitleCap:
             titleCapRow
-                .searchAnchored(
-                    SettingsCatalog.bars.spaceBarTuning.children
-                        .frontAppTitleCap
-                )
         case .spaceBarSpringDelay:
             SecondsRow(
                 label: L("space_bar.spring_delay", "Spring delay"),
