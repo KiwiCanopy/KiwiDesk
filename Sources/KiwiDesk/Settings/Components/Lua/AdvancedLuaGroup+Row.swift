@@ -6,9 +6,6 @@ import SwiftUI
 /// under it. VoiceOver reads the row as one binding named as KiwiHub
 /// names it.
 extension AdvancedLuaGroup {
-    /// The card's width from which its rows have room to show their
-    /// Lua beside the title, both marks drawn.
-    nonisolated static let luaLineMinWidth: CGFloat = 540
     /// What a title keeps: beside its Lua, and alone in a card too
     /// narrow for both.
     static let titleMinWidths: (beside: CGFloat, alone: CGFloat) = (120, 60)
@@ -19,8 +16,8 @@ extension AdvancedLuaGroup {
         return VStack(alignment: .leading, spacing: 6) {
             line(binding, name: name)
                 .id(ShortcutRowLine.target(value.id))
-                .readsLuaPlace {
-                    model.shortcutsPage.luaPlaces[value.id] = $0
+                .readsRowPlace {
+                    model.shortcutsPage.rowPlaces[value.id] = $0
                 }
             deadWarning(value)
             if model.nav.luaWell?.id == value.id {

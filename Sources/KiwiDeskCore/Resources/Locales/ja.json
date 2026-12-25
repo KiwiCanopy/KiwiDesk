@@ -3037,7 +3037,7 @@
   "shortcuts.sequence.delete_confirm": "削除",
   "shortcuts.sequence.delete_title": "「%1$@」とその下のすべてのキーを削除しますか？",
   "shortcuts.sequence.empty": "まだ何もしません",
-  "shortcuts.sequence.group": "グループ",
+  "shortcuts.sequence.group": "ショートカットグループ",
   "shortcuts.sequence.keys_ax": "%1$@のキー",
   "shortcuts.sequence.keys_count": "キー: %1$d",
   "shortcuts.sequence.lua": "Lua…",

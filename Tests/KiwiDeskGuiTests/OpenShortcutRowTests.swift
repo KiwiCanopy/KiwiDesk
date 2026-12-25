@@ -119,6 +119,65 @@ struct OpenShortcutRowTests {
         #expect(page.stored?.combo == "j")
     }
 
+    /// "Lua…" opens the well over the key as it was, then empties it.
+    @Test("Cancel after Lua… brings back the action the key had")
+    func cancelKeepsAction() throws {
+        let page = try Self.page()
+        let model = page.model
+        let action = KeyBinding(
+            combo: "h",
+            lua: "KiwiDesk.focus(\"left\")",
+            kind: .navigation,
+            label: "Focus left"
+        )
+        model.editShortcutRow(page.key) {
+            var next = action
+            next.id = $0.id
+            $0 = next
+        }
+        model.openLuaWell(page.key)
+        model.editShortcutRow(page.key) { $0 = SequenceTree.luaKey($0) }
+        model.closeStaleRow()
+        #expect(model.nav.luaWell?.id == page.key)
+        #expect(page.stored?.lua == "")
+        model.cancelLuaWell()
+        #expect(page.stored == action)
+        #expect(page.stored?.id == page.key)
+    }
+
+    @Test("folds last while their sequence is open")
+    func folds() throws {
+        let page = try Self.page()
+        let model = page.model
+        model.openSequence(page.sequence)
+        model.nav.foldedBranches = [page.key]
+        model.openLuaWell(page.key)
+        model.closeLuaWell()
+        #expect(model.nav.foldedBranches == [page.key])
+        model.closeOpenRow()
+        #expect(model.nav.foldedBranches.isEmpty)
+        model.openSequence(page.sequence)
+        model.nav.foldedBranches = [page.key]
+        model.openSequence(page.other)
+        #expect(model.nav.foldedBranches.isEmpty)
+    }
+
+    /// A load files known Lua under its action, which changes the row
+    /// the draft holds.
+    @Test("a Save that files a key's Lua keeps its sequence open")
+    func filedKey() throws {
+        let page = try Self.page()
+        let model = page.model
+        model.openLuaWell(page.key)
+        let known = "KiwiDesk.focus(\"left\")"
+        model.writeLuaWell(\.lua, known, of: page.key)
+        try model.core.guiConfigStore.save(model.config)
+        model.reload()
+        #expect(page.stored?.kind == .navigation)
+        #expect(page.stored?.lua == known)
+        #expect(model.nav.openRow == .sequence(page.sequence, key: nil))
+    }
+
     /// A binding's title is edited on its line, beside its open well.
     @Test("a binding's Cancel leaves its title alone")
     func bindingCancel() throws {
@@ -191,8 +250,8 @@ struct OpenShortcutRowTests {
     func scrolls() throws {
         let page = try Self.page()
         let model = page.model
-        let place = LuaRowPlace(top: 40, height: 28, viewport: 900)
-        model.shortcutsPage.luaPlaces[page.sequence] = place
+        let place = ShortcutRowPlace(top: 40, height: 28, viewport: 900)
+        model.shortcutsPage.rowPlaces[page.sequence] = place
         #expect(model.toggleShortcutRow(page.sequence, true) == nil)
         model.openLuaWell(page.lua)
         let scroll = model.toggleShortcutRow(page.sequence, true)
@@ -218,7 +277,7 @@ struct OpenShortcutRowTests {
     }
 
     @Test("folding a branch closes the Lua of a key inside it")
-    func folds() throws {
+    func foldedWell() throws {
         let page = try Self.page()
         let model = page.model
         model.openLuaWell(page.key)

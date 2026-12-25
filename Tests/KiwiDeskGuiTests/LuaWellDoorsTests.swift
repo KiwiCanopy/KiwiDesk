@@ -36,7 +36,9 @@ struct LuaWellDoorsTests {
 
     /// Set by hand: `openLuaWell` would spend the turn's one commit.
     private static func open(_ model: SettingsModel, _ id: UUID) {
-        model.nav.luaWell = OpenLuaWell(id: id, lua: "old()", group: "")
+        model.nav.openRow = .lua(
+            OpenLuaWell(id: id, lua: "old()", group: "")
+        )
     }
 
     private static let doors:
@@ -121,7 +123,8 @@ struct LuaWellDoorsTests {
         )
         #expect(
             try Self.squashed("SettingsModel+OpenRow").contains(
-                "!=before{nav.luaWell=nil}else{return}dropClickedFocus()"
+                "guardleft!=openelse{return}nav.openRow=left"
+                    + "dropClickedFocus()}funcreopenRow("
             )
         )
         let revert = try Self.squashed("SettingsDiffRowSource+Live")

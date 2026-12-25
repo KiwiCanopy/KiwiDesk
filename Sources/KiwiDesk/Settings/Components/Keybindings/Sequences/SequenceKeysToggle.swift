@@ -1,7 +1,7 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// "Keys: 4 ⌄" on a key sequence's row (#4152 ▸ lane 5c): how many
+/// "Keys: 4 ›" on a key sequence's row (#4152 ▸ lane 5c): how many
 /// keys it holds, branches included, and the door to them.
 struct SequenceKeysToggle: View {
     let count: Int
@@ -38,16 +38,12 @@ struct SequenceKeysToggle: View {
         .iconHoverChip(resting: true, padding: 0)
         .help(label)
         .accessibilityLabel(label)
-        .accessibilityValue("\(count), \(Self.state(isOpen))")
+        .accessibilityValue(
+            "\(count), \(SettingsDisclosureState.spoken(isOpen))"
+        )
     }
 
     private var label: String {
         L("shortcuts.sequence.keys_ax", "Keys for %1$@", name)
-    }
-
-    static func state(_ isOpen: Bool) -> String {
-        isOpen
-            ? L("settings.disclosure.ax_expanded", "expanded")
-            : L("settings.disclosure.ax_collapsed", "collapsed")
     }
 }

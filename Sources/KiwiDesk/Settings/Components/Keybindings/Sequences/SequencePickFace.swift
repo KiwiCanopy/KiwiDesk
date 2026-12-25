@@ -35,6 +35,8 @@ struct SequencePickFace: Equatable {
     /// The trigger's words where the face names no command, such as
     /// a family; nil reads the catalogue.
     var title: String?
+    /// A Lua key's own icon; nil draws Lua's mark.
+    var symbol: String?
 
     init(
         id: UUID,
@@ -57,5 +59,6 @@ struct SequencePickFace: Equatable {
             lua: node.lua,
             desc: node.desc
         )
+        symbol = node.meta.usableSymbol
     }
 }

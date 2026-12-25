@@ -3037,7 +3037,7 @@
   "shortcuts.sequence.delete_confirm": "移除",
   "shortcuts.sequence.delete_title": "要移除「%1$@」及其下的所有按鍵嗎？",
   "shortcuts.sequence.empty": "尚未執行任何動作",
-  "shortcuts.sequence.group": "群組",
+  "shortcuts.sequence.group": "快速鍵群組",
   "shortcuts.sequence.keys_ax": "%1$@的按鍵",
   "shortcuts.sequence.keys_count": "按鍵：%1$d",
   "shortcuts.sequence.lua": "Lua…",

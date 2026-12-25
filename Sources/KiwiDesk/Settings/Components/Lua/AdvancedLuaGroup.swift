@@ -11,7 +11,7 @@ struct AdvancedLuaGroup: View {
     /// Runs after Add binding appends its row, which is last.
     let onAdd: () -> Void
     /// Asks the page to keep a row's line in place as its well opens.
-    let onScroll: (LuaWellScroll) -> Void
+    let onScroll: (ShortcutRowScroll) -> Void
     @Environment(\.systemShortcutState)
     var systemShortcutState
     @Environment(\.keybindingLayerName)
@@ -51,7 +51,7 @@ struct AdvancedLuaGroup: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         // Once for the card, so every row drops its Lua together.
         .onGeometryChange(for: Bool.self) {
-            $0.size.width >= Self.luaLineMinWidth
+            $0.size.width >= SettingsMetrics.wideRowMinWidth
         } action: {
             showsLuaLine = $0
         }

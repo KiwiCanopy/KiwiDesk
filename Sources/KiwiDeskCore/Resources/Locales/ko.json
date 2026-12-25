@@ -3037,7 +3037,7 @@
   "shortcuts.sequence.delete_confirm": "제거",
   "shortcuts.sequence.delete_title": "‘%1$@’ 및 그 아래의 모든 키를 제거하시겠습니까?",
   "shortcuts.sequence.empty": "아직 아무 동작도 하지 않습니다",
-  "shortcuts.sequence.group": "그룹",
+  "shortcuts.sequence.group": "단축키 그룹",
   "shortcuts.sequence.keys_ax": "%1$@의 키",
   "shortcuts.sequence.keys_count": "키: %1$d",
   "shortcuts.sequence.lua": "Lua…",

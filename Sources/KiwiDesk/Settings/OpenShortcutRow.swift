@@ -24,6 +24,14 @@ enum OpenShortcutRow: Equatable {
         case .sequence(_, let key): key
         }
     }
+
+    /// The row once its well closes: a sequence stays open.
+    var closingWell: OpenShortcutRow? {
+        switch self {
+        case .lua: nil
+        case .sequence(let id, _): .sequence(id, key: nil)
+        }
+    }
 }
 
 /// The Lua being edited in its well.
@@ -33,28 +41,19 @@ struct OpenLuaWell: Equatable {
     /// last Save left it.
     let lua: String
     let group: String
-    /// A sequence key's title and icon, which stand in its well; a
-    /// binding's stand on its line and are no part of Cancel.
-    var face: Face?
+    /// A sequence's key whole, whose title, icon and earlier action
+    /// Cancel restores too. Nil over a binding, whose title and icon
+    /// stand on its line.
+    var key: KeyBinding?
     /// Made by Add binding and never saved, so Cancel may take it.
     var isNew = false
-
-    struct Face: Equatable {
-        let desc: String
-        let symbol: String
-    }
 }
 
 extension SettingsNavigation {
-    /// The open row's well. Setting it leaves an open sequence open.
-    var luaWell: OpenLuaWell? {
-        get { openRow?.well }
-        set {
-            if case .sequence(let id, _) = openRow {
-                openRow = .sequence(id, key: newValue)
-            } else {
-                openRow = newValue.map(OpenShortcutRow.lua)
-            }
-        }
+    var luaWell: OpenLuaWell? { openRow?.well }
+
+    /// Closes the well alone; a sequence around it stays open.
+    mutating func closeWell() {
+        openRow = openRow?.closingWell
     }
 }

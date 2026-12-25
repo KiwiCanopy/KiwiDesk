@@ -24,7 +24,7 @@ struct ShortcutsSection: View {
     @FocusState var filterFocused: Bool
     /// Bumped by Add binding, whose row lands at the page's end.
     @State var luaAdded = 0
-    @State var luaScroll: LuaWellScroll?
+    @State var rowScroll: ShortcutRowScroll?
     /// Set once a scroll targets a row no part is known to hold —
     /// the recorder's, or a reveal's through `nav` — and the page then
     /// builds every part, as before #3060.
@@ -85,7 +85,7 @@ struct ShortcutsSection: View {
             .onChange(of: luaAdded) { _, _ in
                 scrollToEnd(proxy)
             }
-            .onChange(of: luaScroll) { _, now in hold(now, proxy) }
+            .onChange(of: rowScroll) { _, now in hold(now, proxy) }
         }
         .editsPickedLayer(of: model, with: coordinator)
         .onAppear {
@@ -292,7 +292,7 @@ struct ShortcutsSection: View {
                 model: model,
                 bindings: bindingsBinding,
                 expander: expander,
-                onScroll: { luaScroll = $0 }
+                onScroll: { rowScroll = $0 }
             )
         case .defaultShortcuts:
             DefaultShortcutsRow(model: model, selected: selection)
@@ -330,7 +330,7 @@ struct ShortcutsSection: View {
                     model: model,
                     bindings: bindingsBinding,
                     onAdd: { luaAdded += 1 },
-                    onScroll: { luaScroll = $0 }
+                    onScroll: { rowScroll = $0 }
                 )
             }
         }

@@ -3037,7 +3037,7 @@
   "shortcuts.sequence.delete_confirm": "Rimuovi",
   "shortcuts.sequence.delete_title": "Rimuovere «%1$@» e tutti i tasti sottostanti?",
   "shortcuts.sequence.empty": "Non fa ancora nulla",
-  "shortcuts.sequence.group": "Gruppo",
+  "shortcuts.sequence.group": "Gruppo di scorciatoie",
   "shortcuts.sequence.keys_ax": "Tasti per %1$@",
   "shortcuts.sequence.keys_count": "Tasti: %1$d",
   "shortcuts.sequence.lua": "Lua…",

@@ -69,12 +69,22 @@ struct KeySequenceRowMarksTests {
         #expect(
             glyph.hasPrefix(
                 "ifmarksKind,face.kind==.custom{"
-                    + "Image(systemName:Self.luaSymbol)"
+                    + "ifletsymbol=face.symbol{"
+                    + "ShortcutGlyphView(glyph:.symbol(symbol))}"
+                    + "else{Image(systemName:Self.luaSymbol)"
             )
         )
         #expect(
             glyph.contains("ShortcutsReferenceBuilder.icon(for:command)")
         )
+    }
+
+    @Test("a Lua key's own icon leads its pop-up")
+    func ownIcon() {
+        var key = KeyBinding(combo: "h", lua: "x()", kind: .custom)
+        #expect(SequencePickFace(key).symbol == nil)
+        key.symbol = "flame"
+        #expect(SequencePickFace(key).symbol == "flame")
     }
 
     @Test("the count is every key of the tree, branches included")

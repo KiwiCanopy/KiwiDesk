@@ -110,7 +110,7 @@ struct KeySequenceCardLayoutTests {
     func addButtonsAtTheirColumn() throws {
         let keys = try Self.flat(Self.sequences + "SequenceNodeRow+Keys.swift")
         #expect(
-            keys.contains(".settingsActionButton().accessibilityHint(name)")
+            keys.contains(".settingsActionButton().help(name)")
         )
         let card = try Self.flat(Self.card)
         #expect(card.contains(".settingsActionButton()}}"))

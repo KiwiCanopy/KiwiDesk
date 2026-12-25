@@ -29,10 +29,6 @@ struct LuaEditButton: View {
         .iconHoverChip(resting: true, padding: 0)
         .help(help)
         .accessibilityLabel(help)
-        .accessibilityValue(
-            isOpen
-                ? L("settings.disclosure.ax_expanded", "expanded")
-                : L("settings.disclosure.ax_collapsed", "collapsed")
-        )
+        .accessibilityValue(SettingsDisclosureState.spoken(isOpen))
     }
 }

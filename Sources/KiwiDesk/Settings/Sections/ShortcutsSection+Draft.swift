@@ -18,7 +18,7 @@ extension ShortcutsSection {
     /// Holds an opening well's line in place, or brings the well into
     /// view, at the well's own pace. Asked again once the well stands:
     /// a page shorter than the window has nowhere to scroll until then.
-    func hold(_ scroll: LuaWellScroll?, _ proxy: ScrollViewProxy) {
+    func hold(_ scroll: ShortcutRowScroll?, _ proxy: ScrollViewProxy) {
         guard let scroll else { return }
         let go = {
             withAnimation(SettingsDisclosureMotion.open(reduceMotion)) {

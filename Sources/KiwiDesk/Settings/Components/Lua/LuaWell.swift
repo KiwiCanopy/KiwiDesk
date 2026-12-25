@@ -24,7 +24,7 @@ struct LuaWell: View {
 
     var body: some View {
         DependentWell(greyed: false) {
-            if model.nav.luaWell?.face != nil { face }
+            if model.nav.luaWell?.key != nil { face }
             HStack(spacing: 8) {
                 Text(L("shortcuts.sequence.group", "Shortcut group"))
                     .foregroundStyle(SettingsTheme.ink2)

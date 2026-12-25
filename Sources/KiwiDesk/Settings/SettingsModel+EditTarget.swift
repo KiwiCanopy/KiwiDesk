@@ -93,7 +93,11 @@ extension SettingsModel {
 
     private func apply(_ state: TargetState) {
         var state = state
-        state.config.layers.keepIDs(of: config.layers)
+        // Classified as the loaded side is, or a Save that files a
+        // key's Lua under an action loses its whole sequence's ids.
+        var drafted = config
+        KeybindingImportClassifier.classify(&drafted)
+        state.config.layers.keepIDs(of: drafted.layers)
         if isDirty {
             HomeFirstRunState.retire(preferences)
         }

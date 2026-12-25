@@ -60,7 +60,8 @@ extension SequenceNodeRow {
             )
         }
         .settingsActionButton()
-        .accessibilityHint(name)
+        // Which level it adds to, where two stand close.
+        .help(name)
     }
 
     /// A branch's fold, over the rail of the level it stands in: the
@@ -69,10 +70,10 @@ extension SequenceNodeRow {
         Button {
             withAnimation(SettingsDisclosureMotion.open(reduceMotion)) {
                 if isOpen {
-                    tree.collapsed.insert(node.id)
+                    model.nav.foldedBranches.insert(node.id)
                     model.closeFoldedWell(under: node)
                 } else {
-                    tree.collapsed.remove(node.id)
+                    model.nav.foldedBranches.remove(node.id)
                 }
             }
         } label: {
@@ -87,7 +88,7 @@ extension SequenceNodeRow {
         .buttonStyle(.plain)
         .foregroundStyle(SettingsTheme.ink2)
         .accessibilityLabel(name)
-        .accessibilityValue(SequenceKeysToggle.state(isOpen))
+        .accessibilityValue(SettingsDisclosureState.spoken(isOpen))
         .accessibilitySortPriority(1)
     }
 

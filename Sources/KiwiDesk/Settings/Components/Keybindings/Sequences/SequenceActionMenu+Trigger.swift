@@ -65,11 +65,15 @@ extension SequenceActionMenu {
     }
 
     /// An action's catalogue glyph, as its Shortcuts row draws it, or
-    /// Lua's mark.
+    /// a Lua key's icon, Lua's mark without one.
     @ViewBuilder var commandGlyph: some View {
         if marksKind, face.kind == .custom {
-            Image(systemName: Self.luaSymbol)
-                .accessibilityHidden(true)
+            if let symbol = face.symbol {
+                ShortcutGlyphView(glyph: .symbol(symbol))
+            } else {
+                Image(systemName: Self.luaSymbol)
+                    .accessibilityHidden(true)
+            }
         } else if marksKind, bundleID == nil, shortcutName == nil,
             let command = catalog.command(running: face.lua),
             let glyph = ShortcutsReferenceBuilder.icon(for: command)

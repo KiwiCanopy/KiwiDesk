@@ -73,7 +73,15 @@ struct SettingsNavigation {
 
     /// Personal's open row (#4152), one on the page;
     /// `SettingsModel+OpenRow` and `+LuaWell` hold its doors.
-    var openRow: OpenShortcutRow?
+    var openRow: OpenShortcutRow? {
+        didSet {
+            if openRow?.id != oldValue?.id { foldedBranches = [] }
+        }
+    }
+
+    /// The open sequence's branches folded by hand: every one starts
+    /// open, each time the sequence opens.
+    var foldedBranches: Set<UUID> = []
 
     /// The Shortcuts page's filter text (#4152): kept across its two
     /// parts and layers, cleared by any landing on a named row.
@@ -144,6 +152,7 @@ struct SettingsNavigation {
         shortcutsSegment = nil
         shortcutsFilter = ""
         openRow = nil
+        foldedBranches = []
         kiwiVisionLens = nil
         kiwiVisionAddRequested = false
         spaceOverridesFocus = nil

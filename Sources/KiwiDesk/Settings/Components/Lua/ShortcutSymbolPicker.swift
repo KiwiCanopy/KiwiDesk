@@ -3,8 +3,8 @@ import SwiftUI
 
 /// The symbol a binding wears in KiwiHub (#2544, #3162): the icon
 /// picker over SF Symbols alone, an empty symbol drawn as the
-/// binding's default mark. Shared by the Lua bindings' rows and the
-/// Key sequences card's popovers.
+/// binding's default mark. Shared by the Lua bindings' rows, the
+/// Key sequences card's rows and a sequence key's Lua well.
 struct ShortcutSymbolPicker: View {
     @Binding var symbol: String
     /// The binding's name for VoiceOver.

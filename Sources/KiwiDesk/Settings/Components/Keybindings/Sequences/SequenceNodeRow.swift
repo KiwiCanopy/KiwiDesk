@@ -4,15 +4,13 @@ import SwiftUI
 /// What the Key sequences card hands every line of its trees.
 struct SequenceTreeContext {
     let catalog: SequenceActionCatalog
-    /// The branches folded by hand; every one starts open.
-    @Binding var collapsed: Set<UUID>
     /// The node just added, whose recorder arms on arrival.
     @Binding var fresh: UUID?
     let focus: FocusState<SequenceFocus?>.Binding
     /// Whether the card has room for "Keys: 4", or for the 4 alone.
     let wideCount: Bool
     /// Asks the page to keep a line in place as something opens.
-    let onScroll: (LuaWellScroll) -> Void
+    let onScroll: (ShortcutRowScroll) -> Void
 }
 
 /// Where a key sequence's focus goes back to after a click took its
@@ -51,7 +49,7 @@ struct SequenceNodeRow: View {
     var isOpen: Bool {
         isLeader
             ? model.nav.openRow?.id == node.id
-            : !tree.collapsed.contains(node.id)
+            : !model.nav.foldedBranches.contains(node.id)
     }
     var name: String {
         SequenceNames.name(
@@ -72,7 +70,7 @@ struct SequenceNodeRow: View {
                 if isLeader { leaderLine } else { keyLine }
             }
             .id(ShortcutRowLine.target(node.id))
-            .readsLuaPlace { model.shortcutsPage.luaPlaces[node.id] = $0 }
+            .readsRowPlace { model.shortcutsPage.rowPlaces[node.id] = $0 }
             if node.isSequence, node.steps?.isEmpty ?? true {
                 Text(L("shortcuts.sequence.empty", "Does nothing yet"))
                     .font(.caption)

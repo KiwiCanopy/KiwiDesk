@@ -55,8 +55,10 @@ extension SequenceNodeRow {
             onApp: { choosingApp = true },
             onShortcut: { choosingShortcut = true },
             onLua: {
-                editing.update(node.id) { $0 = SequenceTree.luaKey($0) }
+                // Opened first, so Cancel brings back the action the
+                // key had.
                 if model.nav.luaWell?.id != node.id { toggleLua() }
+                editing.update(node.id) { $0 = SequenceTree.luaKey($0) }
             },
             request: $picking
         )
@@ -69,7 +71,7 @@ extension SequenceNodeRow {
             $0 = SequenceTree.branch($0)
             $0.steps = [key]
         }
-        tree.collapsed.remove(node.id)
+        model.nav.foldedBranches.remove(node.id)
         tree.fresh = key.id
     }
 

@@ -3037,7 +3037,7 @@
   "shortcuts.sequence.delete_confirm": "Удалить",
   "shortcuts.sequence.delete_title": "Удалить «%1$@» и все вложенные клавиши?",
   "shortcuts.sequence.empty": "Пока ничего не делает",
-  "shortcuts.sequence.group": "Группа",
+  "shortcuts.sequence.group": "Группа сочетаний клавиш",
   "shortcuts.sequence.keys_ax": "Клавиши для %1$@",
   "shortcuts.sequence.keys_count": "Клавиши: %1$d",
   "shortcuts.sequence.lua": "Lua…",

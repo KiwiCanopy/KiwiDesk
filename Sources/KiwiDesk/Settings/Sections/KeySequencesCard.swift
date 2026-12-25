@@ -11,8 +11,7 @@ struct KeySequencesCard: View {
     @Binding var bindings: [KeyBinding]
     let expander: ShortcutsFamilyRows
     /// Asks the page to keep a row's line in place as it opens.
-    let onScroll: (LuaWellScroll) -> Void
-    @State private var collapsed: Set<UUID> = []
+    let onScroll: (ShortcutRowScroll) -> Void
     @State private var fresh: UUID?
     @State private var wideCount = true
     @FocusState private var focus: SequenceFocus?
@@ -36,7 +35,7 @@ struct KeySequencesCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             // Once for the card, so every row drops the word together.
             .onGeometryChange(for: Bool.self) {
-                $0.size.width >= AdvancedLuaGroup.luaLineMinWidth
+                $0.size.width >= SettingsMetrics.wideRowMinWidth
             } action: {
                 wideCount = $0
             }
@@ -88,7 +87,6 @@ struct KeySequencesCard: View {
                     path: [sequence.combo],
                     tree: SequenceTreeContext(
                         catalog: catalog,
-                        collapsed: $collapsed,
                         fresh: $fresh,
                         focus: $focus,
                         wideCount: wideCount,
@@ -122,6 +120,16 @@ struct KeySequencesCard: View {
         let leader = KeyBinding.sequence(combo: "")
         bindings.append(leader)
         fresh = leader.id
+        let closes = model.nav.openRow != nil
         model.openSequence(leader.id)
+        // A tall row closing above may take the new one out of sight.
+        if closes {
+            onScroll(
+                ShortcutRowScroll(
+                    line: ShortcutRowLine.target(leader.id),
+                    anchor: .center
+                )
+            )
+        }
     }
 }

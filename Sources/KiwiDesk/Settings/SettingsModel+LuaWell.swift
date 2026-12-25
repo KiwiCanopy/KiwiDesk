@@ -23,7 +23,7 @@ extension SettingsModel {
     func closeLuaWell() {
         guard nav.luaWell != nil else { return }
         commitFocusedField()
-        nav.luaWell = nil
+        nav.closeWell()
         dropClickedFocus()
     }
 
@@ -36,13 +36,15 @@ extension SettingsModel {
     /// `writeLuaWell` then refuses.
     func cancelLuaWell() {
         guard let well = nav.luaWell else { return }
-        nav.luaWell = nil
+        nav.closeWell()
         editShortcutRow(well.id) { row in
-            row.lua = well.lua
-            row.group = well.group
-            if let face = well.face {
-                row.desc = face.desc
-                row.symbol = face.symbol
+            if var key = well.key {
+                // Its recorder stands on the line, outside the well.
+                key.combo = row.combo
+                row = key
+            } else {
+                row.lua = well.lua
+                row.group = well.group
             }
         }
         if well.isNew, shortcutRow(well.id) == KeyBinding(kind: .custom) {
@@ -81,8 +83,7 @@ extension SettingsModel {
                 id: id,
                 lua: $0.lua,
                 group: $0.group,
-                face: shortcutRoot(of: id)?.id == id
-                    ? nil : .init(desc: $0.desc, symbol: $0.symbol)
+                key: shortcutRoot(of: id)?.id == id ? nil : $0
             )
         }
     }

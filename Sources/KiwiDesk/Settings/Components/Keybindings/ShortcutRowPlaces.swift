@@ -1,14 +1,14 @@
 import SwiftUI
 
-/// Where a Lua row's line stands in the page's viewport, read as a
-/// well opens (#4152).
-struct LuaRowPlace: Equatable {
+/// Where a Personal row's line stands in the page's viewport, read as
+/// the row opens (#4152).
+struct ShortcutRowPlace: Equatable {
     var top: CGFloat
     var height: CGFloat
     var viewport: CGFloat
 
-    /// Where the page scrolls the line as its well opens: where it
-    /// was, or as far up as the well needs to show whole, clear of the save
+    /// Where the page scrolls the line as its row opens: where it
+    /// was, or as far up as a well needs to show whole, clear of the save
     /// pill. Nil leaves the page alone.
     func anchor(
         swapping: Bool,
@@ -30,9 +30,9 @@ enum ShortcutRowLine {
     }
 }
 
-/// One scroll asked of the page for an opening well; a fresh `token`
+/// One scroll asked of the page for an opening row; a fresh `token`
 /// each time, so the same row can ask twice.
-struct LuaWellScroll: Equatable {
+struct ShortcutRowScroll: Equatable {
     let line: String
     let anchor: UnitPoint
     private let token = UUID()
@@ -44,12 +44,12 @@ struct LuaWellScroll: Equatable {
 }
 
 extension View {
-    func readsLuaPlace(
-        _ read: @escaping (LuaRowPlace) -> Void
+    func readsRowPlace(
+        _ read: @escaping (ShortcutRowPlace) -> Void
     ) -> some View {
-        onGeometryChange(for: LuaRowPlace?.self) { proxy in
+        onGeometryChange(for: ShortcutRowPlace?.self) { proxy in
             guard let page = proxy.bounds(of: .scrollView) else { return nil }
-            return LuaRowPlace(
+            return ShortcutRowPlace(
                 top: proxy.frame(in: .scrollView).minY,
                 height: proxy.size.height,
                 viewport: page.height

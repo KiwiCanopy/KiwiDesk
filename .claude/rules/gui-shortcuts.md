@@ -258,7 +258,8 @@ drops a row that scrolls away, and Cancel would then put back the
 wrong text (#4152, `LuaWellTests`). A new kind of row that opens is
 a case of `OpenShortcutRow`, so opening it closes the others, and an
 edit that can take away the row or its Lua ends in `closeStaleRow`
-(`OpenShortcutRowTests` ▸ `oneRow`, `stale`). A door that moves the
+(`OpenShortcutRowTests` ▸ `oneRow`, `stale`;
+`OpenShortcutRowWiringTests` holds the call sites). A door that moves the
 page's layer or part goes through `pickShortcutsLayer` or
 `pickShortcutsPart`, and one that leaves the page calls
 `closeOpenRow()` first, so a value still being
@@ -272,7 +273,8 @@ ids of unchanged rows: a new path that replaces `config.layers` with
 a decoded copy calls `keepIDs(of:)` first (`KeepBindingIDsTests`).
 
 **A Lua, app, Apple Shortcut or Pocket app row that gains a control
-or a longer text goes through `PersonalRowFitTests`**, which lays
+or a longer text goes through `PersonalRowFitTests`, a line of a key
+sequence through `KeySequenceFitTests`**, which lay
 those cards out in every catalog at `SettingsShellWidth.goalColumn`
 with every mark drawn. On Personal the marks take room only while
 they draw (`\.recorderMarksOnDemand`).
