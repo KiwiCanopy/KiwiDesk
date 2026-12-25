@@ -68,6 +68,32 @@ struct KiwiHubOffSideRowTests {
         #expect(model.keybindingWarning != nil)
     }
 
+    /// Recording the chord an off side gave back pops no banner for
+    /// a clash it has no part in.
+    @Test("an off side's chord opens no banner for another clash")
+    func bannerStaysShut() {
+        let model = makeModel()
+        let opener = KeyBinding(
+            combo: "command+m",
+            lua: KiwiHubSide.view.lua
+        )
+        let rows = [
+            opener, KeyBinding(combo: "alt+x", lua: "a()", desc: "A"),
+            KeyBinding(combo: "alt+x", lua: "b()", desc: "B"),
+        ]
+        model.config.layers = [
+            KeyLayer(name: KeyLayer.defaultName, bindings: rows)
+        ]
+        model.setKiwiHubSide(.view, on: false)
+        #expect(!model.actionableConflicts().isEmpty)
+        model.keybindingWarning = nil
+        model.noteRecordedCombo(opener, in: rows)
+        #expect(model.keybindingWarning == nil)
+        model.setKiwiHubSide(.view, on: true)
+        model.noteRecordedCombo(opener, in: rows)
+        #expect(model.keybindingWarning != nil)
+    }
+
     @Test("a Lua row is judged by its text as the well opened")
     func luaRow() throws {
         let model = makeModel()
@@ -79,9 +105,13 @@ struct KiwiHubOffSideRowTests {
         #expect(model.luaRowSideOffHint(row) == nil)
         model.setKiwiHubSide(.view, on: false)
         #expect(model.luaRowSideOffHint(row) == ShortcutGap.sideOff.hint)
-        model.nav.luaWell = OpenLuaWell(id: row.id, lua: "a()", group: "")
+        model.nav.openRow = .lua(
+            OpenLuaWell(id: row.id, lua: "a()", group: "")
+        )
         #expect(model.luaRowSideOffHint(row) == nil)
-        model.nav.luaWell = OpenLuaWell(id: UUID(), lua: "a()", group: "")
+        model.nav.openRow = .lua(
+            OpenLuaWell(id: UUID(), lua: "a()", group: "")
+        )
         #expect(model.luaRowSideOffHint(row) == ShortcutGap.sideOff.hint)
     }
 
@@ -189,7 +219,12 @@ struct KiwiHubOffSideRowTests {
         #expect(
             lua.contains("ifoffHint!=nil{KiwiHubSideOffNote(model:model)}")
         )
-        #expect(family.contains("KiwiHubSideOffNote(model:model)"))
+        #expect(
+            family.contains(
+                "ifcommands.contains(where:{$0.unavailable==.sideOff}){"
+                    + "KiwiHubSideOffNote(model:model)"
+            )
+        )
         for (path, view) in [
             ("GestureListRow.swift", "struct GestureListRow: View"),
             (

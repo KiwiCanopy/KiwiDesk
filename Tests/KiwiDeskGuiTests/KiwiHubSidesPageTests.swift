@@ -121,6 +121,8 @@ struct KiwiHubSidesPageTests {
         )
         for needle in [
             "ForEach(order,id:\\.self){item($0)}",
+            "dragOrder??stored",
+            "varstored:[KiwiHubSide]{model.appWide.kiwiHubSides.ordered}",
             "row(side).focusable(held(side)).focused($focused,equals:side)"
                 + ".accessibilityElement(children:.combine)"
                 + ".rowActions{actions(side)}",
@@ -137,7 +139,7 @@ struct KiwiHubSidesPageTests {
             "{EmptyView()}.toggleStyle(.checkbox).labelsHidden()"
                 + ".accessibilityLabel(label(side)).modifier(GreyOut("
                 + "active:held(side),help:KiwiHubSideWords.minimum))"
-                + "name(side)",
+                + "name(side)}}",
             "isEnabled&&model.appWide.kiwiHubSides.isLast(side)",
             "guardisEnabled,dragged==nilelse{return}",
             ".help(isEnabled?LayoutCycleWords.dragHelp:\"\")",
