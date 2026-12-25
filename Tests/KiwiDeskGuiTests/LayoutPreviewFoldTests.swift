@@ -4,8 +4,8 @@ import Testing
 
 @testable import KiwiDesk
 
-/// The live preview's fold (owner, 2026-12-25, #4152 ▸ lane 7): open
-/// until the user shuts it, one choice for every layout, kept across
+/// The live preview's fold (owner, 2026-12-25, #4152 ▸ lane 7): shut
+/// until the user opens it, one choice for every layout, kept across
 /// launches and never part of the draft; and a search hit on its own
 /// title opens it.
 @Suite("Layout preview fold (#4152)")
@@ -18,28 +18,28 @@ struct LayoutPreviewFoldTests {
         ).filter { !$0.isWhitespace }
     }
 
-    @Test("absent or of another type reads open, and shut is kept")
+    @Test("absent or of another type reads shut, and open is kept")
     func reads() {
         let defaults = makeScratchDefaults().defaults
-        #expect(LayoutPreviewPreference.read(from: defaults))
-        defaults.set("bogus", forKey: LayoutPreviewPreference.key)
-        #expect(LayoutPreviewPreference.read(from: defaults))
-        LayoutPreviewPreference.write(false, to: defaults)
         #expect(!LayoutPreviewPreference.read(from: defaults))
+        defaults.set("bogus", forKey: LayoutPreviewPreference.key)
+        #expect(!LayoutPreviewPreference.read(from: defaults))
+        LayoutPreviewPreference.write(true, to: defaults)
+        #expect(LayoutPreviewPreference.read(from: defaults))
     }
 
     @Test("a fold reaches the next model and leaves the draft clean")
     func survivesAFreshModel() {
         let defaults = makeScratchDefaults().defaults
         let first = makeTestModel(defaults: defaults)
-        #expect(first.layoutPreviewOpen)
-        #expect(!first.isDirty)
-        first.setLayoutPreviewOpen(false)
         #expect(!first.layoutPreviewOpen)
         #expect(!first.isDirty)
-        #expect(!makeTestModel(defaults: defaults).layoutPreviewOpen)
         first.setLayoutPreviewOpen(true)
+        #expect(first.layoutPreviewOpen)
+        #expect(!first.isDirty)
         #expect(makeTestModel(defaults: defaults).layoutPreviewOpen)
+        first.setLayoutPreviewOpen(false)
+        #expect(!makeTestModel(defaults: defaults).layoutPreviewOpen)
     }
 
     /// The writer above is reached: the drawer's binding calls it, and

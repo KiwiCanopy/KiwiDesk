@@ -874,7 +874,7 @@ Pocket's frames were deleted), and a page that adopts one puts it at
 the head of its card, at most 96 pt tall. Layout Defaults' preview
 is the one larger picture, and it folds away ([design
 decisions](design-decisions.md) ▸ *The layout preview folds, and
-opens first*).
+starts closed*).
 :::
 
 **A picture of something that is not the draft goes in a

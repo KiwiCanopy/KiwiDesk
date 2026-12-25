@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The picked layout drawn live from the draft, with a slider for its
 /// window count (#678): a drawer at the head of the layout's card,
-/// open until the user shuts it (owner, 2026-12-25, #4152 ▸ lane 7).
+/// shut until the user opens it (owner, 2026-12-25, #4152 ▸ lane 7).
 /// The drawing keeps a screen's shape at every width; the words beside
 /// it take the rest.
 struct LayoutPreviewPanel: View {

@@ -13767,7 +13767,7 @@ a layout switch is clamped into the layout's own band rather
 than drawn by a schematic that never modelled it.
 
 :::unreleased
-**The layout preview folds, and opens first.** (#4152 ▸ lane 7,
+**The layout preview folds, and starts closed.** (#4152 ▸ lane 7,
 owner 2026-12-25; layout by `ui-designer`.) The preview with its
 **Window count** slider stays on Layout Defaults, because it shows
 people how their layout will behave. It leads the picked layout's
@@ -13775,10 +13775,9 @@ card, above the settings it draws, and is the one picture past the
 96 pt of *One page column, capped at 720 pt*, below: a layout's
 zones and its caption's `+` slot cannot be read at that height. It
 would push the first settings off a normal window, so it sits in a
-fold. The fold is open the first time, since a closed one hides
-what the page most wants seen, and it then stays as it was left,
-one choice for every layout, kept on this Mac and never in the
-draft. A search hit on "Live preview" opens it, which no other
+fold. The fold is closed the first time (owner), so the page opens
+on its settings, and it then stays as it was left, one choice for
+every layout, kept on this Mac and never in the draft. A search hit on "Live preview" opens it, which no other
 drawer does for its own title: that title names the picture, not a
 group of rows.
 
@@ -14829,9 +14828,9 @@ above.
   draft" list was a second list of a draft the save pill already
   lists. A page that shows a picture puts one at the head of its
   card, at most 96 pt tall, save the layout preview (*The layout
-  preview folds, and opens first*, above). The old panel previews are adopted or
-  deleted page by page, so none is moved into a page whose rework
-  has not decided what that page shows.
+  preview folds, and starts closed*, above). The old panel previews
+  are adopted or deleted page by page, so none is moved into a page
+  whose rework has not decided what that page shows.
 - **No width bands.** The bands gave way where the panel, a
   row's label axis and the header's search could not all fit.
   With the panel gone and the column capped,
