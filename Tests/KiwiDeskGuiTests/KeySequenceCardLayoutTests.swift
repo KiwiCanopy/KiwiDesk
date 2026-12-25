@@ -123,6 +123,7 @@ struct KeySequenceCardLayoutTests {
         #expect(
             card.contains(
                 "bindings.append(leader)fresh=leader.id"
+                    + "letcloses=model.nav.openRow!=nil"
                     + "model.openSequence(leader.id)"
             )
         )

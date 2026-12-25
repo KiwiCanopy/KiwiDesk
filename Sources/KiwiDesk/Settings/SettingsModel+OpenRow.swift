@@ -80,12 +80,12 @@ extension SettingsModel {
     /// Cancel goes back to that.
     func settleOpenRow() {
         guard let open = nav.openRow else { return }
-        nav.openRow = standing(open).flatMap { left in
-            switch left {
-            case .lua(let held): well(over: held.id).map { .lua($0) }
-            case .sequence(let id, let key):
-                .sequence(id, key: key.flatMap { well(over: $0.id) })
-            }
+        switch standing(open) {
+        case nil: nav.openRow = nil
+        case .lua(let held):
+            nav.openRow = well(over: held.id).map { .lua($0) }
+        case .sequence(let id, let key):
+            nav.openRow = .sequence(id, key: key.flatMap { well(over: $0.id) })
         }
     }
 
@@ -106,7 +106,7 @@ extension SettingsModel {
 
     /// Puts back the row a refused Save's reload closed.
     func reopenRow(_ held: OpenShortcutRow?, folded: Set<UUID> = []) {
-        guard let left = held.flatMap(standing) else { return }
+        guard let held, let left = standing(held) else { return }
         nav.openRow = left
         // After the row, whose opening unfolds them all.
         nav.foldedBranches = folded

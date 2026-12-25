@@ -52,7 +52,7 @@ struct SequencePickFace: Equatable {
         self.title = title
     }
 
-    init(_ node: KeyBinding) {
+    @MainActor init(_ node: KeyBinding) {
         self.init(
             id: node.id,
             kind: node.kind,

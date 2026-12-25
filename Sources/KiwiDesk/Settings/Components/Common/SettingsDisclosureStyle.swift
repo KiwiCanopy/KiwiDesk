@@ -93,6 +93,7 @@ enum SettingsDisclosureMotion {
 }
 
 /// What VoiceOver says of a control that opens something in place.
+@MainActor
 enum SettingsDisclosureState {
     static func spoken(_ isOpen: Bool) -> String {
         isOpen
