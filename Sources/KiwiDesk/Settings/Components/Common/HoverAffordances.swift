@@ -107,7 +107,7 @@ extension View {
             hover: SettingsTheme.chipHover,
             edge: nil,
             cornerRadius: 5,
-            padding: 2
+            padding: SettingsMetrics.menuHoverPadding
         )
     }
 

@@ -26,14 +26,17 @@ extension ShortcutsSection {
             }
         }
         go()
+        let well = model.nav.luaWell?.id
         targetScroll?.cancel()
         targetScroll = Task { @MainActor in
             try? await Task.sleep(
                 nanoseconds: SettingsReveal.nanoseconds(
-                    SettingsDisclosureMotion.duration
+                    SettingsDisclosureMotion.duration + SettingsReveal.settle
                 )
             )
-            guard !Task.isCancelled, model.nav.luaWell != nil else { return }
+            guard !Task.isCancelled, let well,
+                model.nav.luaWell?.id == well
+            else { return }
             go()
         }
     }

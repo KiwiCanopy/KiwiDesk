@@ -133,7 +133,7 @@ struct LuaWellDoorsTests {
                     + "try?awaitTask.sleep("
             )
         )
-        #expect(page.contains("model.nav.luaWell!=nilelse{return}go()}"))
+        #expect(page.contains("model.nav.luaWell?.id==wellelse{return}go()}"))
     }
 
     private static func squashed(_ file: String) throws -> String {
