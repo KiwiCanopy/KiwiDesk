@@ -1,9 +1,9 @@
 import AppKit
-import KiwiDeskCore
 import SwiftUI
 import Testing
 
 @testable import KiwiDesk
+@testable import KiwiDeskCore
 
 /// Layout Defaults' strips are `ChoiceStripRow`s that fit the
 /// narrowest card in every shipped catalog (#4152 ▸ lane 7), measured

@@ -1,9 +1,9 @@
 import AppKit
-import KiwiDeskCore
 import SwiftUI
 import Testing
 
 @testable import KiwiDesk
+@testable import KiwiDeskCore
 
 /// The minimum window size fields keep their letters and their unit
 /// (#4152 ▸ lane 7): they never shrink, and the narrowest card holds

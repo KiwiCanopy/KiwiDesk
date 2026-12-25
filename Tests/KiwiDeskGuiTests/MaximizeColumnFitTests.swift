@@ -114,8 +114,9 @@ struct MaximizeColumnFitTests {
 
     @Test("From keeps its widest row's pop-up")
     func widestRowWins() {
-        for (first, second) in [(100.0, 150.0), (150.0, 100.0)] {
-            var from: CGFloat = first
+        let pairs: [(CGFloat, CGFloat)] = [(100, 150), (150, 100)]
+        for (first, second) in pairs {
+            var from = first
             MaximizeFromWidth.reduce(value: &from) { second }
             #expect(from == 150)
         }
