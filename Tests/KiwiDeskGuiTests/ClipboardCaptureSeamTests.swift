@@ -82,6 +82,39 @@ struct ClipboardCaptureSeamTests {
         }
     }
 
+    /// The recorder signals every change and asks before every ⌘V, so
+    /// neither is reached around it. Blind to a store or a machine
+    /// held under another name.
+    @Test("The list changes, and ⌘V is pressed, through the recorder")
+    func oneDoor() throws {
+        #expect(
+            try files(naming: "clipboard.store", in: Self.core)
+                == ["KiwiCore+Clipboard.swift"]
+        )
+        let changes = [
+            "setFavorite(", "delete(", "undoDelete(", "forgetDeleted(",
+            "clear(", "cleanUp(", "record(", "deleteEverything(",
+        ]
+        var doors: Set<String> = []
+        for change in changes {
+            doors.formUnion(
+                try files(
+                    naming: "store." + change,
+                    in: Self.core + "/Clipboard"
+                )
+            )
+        }
+        #expect(
+            doors == [
+                "ClipboardRecorder.swift", "ClipboardRecorder+Acts.swift",
+            ]
+        )
+        #expect(
+            try files(naming: "machine.pressPaste(", in: Self.core)
+                == ["ClipboardRecorder+Paste.swift"]
+        )
+    }
+
     /// Until the Settings card exists nobody can turn the history
     /// off again, so nothing may turn it on: the card's change
     /// replaces this test with the boot door it adds.

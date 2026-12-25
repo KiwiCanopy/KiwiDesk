@@ -63,6 +63,14 @@ struct ClipboardIndex: Codable, Equatable, Sendable {
         items[index].isFavorite = isFavorite
     }
 
+    /// Gives a text without formatting `blobs` as its own.
+    mutating func addFormatting(_ blobs: [ClipboardBlob], to id: UUID) {
+        guard let index = items.firstIndex(where: { $0.id == id }),
+            !items[index].hasFormatting
+        else { return }
+        items[index].blobs += blobs
+    }
+
     mutating func remove(_ ids: Set<UUID>) {
         items.removeAll { ids.contains($0.id) }
     }
@@ -81,8 +89,9 @@ struct ClipboardIndex: Codable, Equatable, Sendable {
 
     /// Drops what is older than `interval`, favorites excepted.
     mutating func expire(now: Date, after interval: TimeInterval) {
-        let limit = now.addingTimeInterval(-interval)
-        items.removeAll { !$0.isFavorite && $0.date < limit }
+        items.removeAll {
+            !$0.isFavorite && $0.isExpired(now: now, after: interval)
+        }
     }
 
     /// The items a clear of `dates` takes.

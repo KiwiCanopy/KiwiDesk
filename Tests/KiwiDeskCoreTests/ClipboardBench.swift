@@ -20,6 +20,16 @@ final class ClipboardBench {
     var isDenied = false
     var now = clipboardNoon
     private(set) var log: [String] = []
+    /// How often the recorder said something changed.
+    private(set) var changes = 0
+    var frontPID: pid_t? = 501
+    var ownWindowHasKeys = false
+    var isTrusted = true
+    /// Each wait and ⌘V of a paste, in order.
+    private(set) var pasteSteps: [String] = []
+    /// What happens while a paste waits.
+    var whileHandingOver: () -> Void = {}
+    var pressWorks = true
     /// Live timers, and the newest one's tick.
     private(set) var timers = 0
     private var onTick: () -> Void = {}
@@ -38,10 +48,14 @@ final class ClipboardBench {
             machine: ClipboardMachine(
                 pasteboard: board,
                 frontApp: { nil },
-                now: { clipboardNoon }
+                now: { clipboardNoon },
+                frontPID: { nil },
+                ownWindowHasKeys: { false },
+                pressPaste: { false }
             )
         )
         recorder.onLog = { [unowned self] in log.append($0) }
+        recorder.onChange = { [unowned self] in changes += 1 }
         recorder.machine = ClipboardMachine(
             pasteboard: board,
             deniesReads: { [unowned self] _ in isDenied },
@@ -53,6 +67,19 @@ final class ClipboardBench {
             settle: { [unowned self] in
                 let act = await MainActor.run { whileSettling }
                 await act?()
+            },
+            frontPID: { [unowned self] in frontPID },
+            ownWindowHasKeys: { [unowned self] in ownWindowHasKeys },
+            canPressKeys: { [unowned self] in isTrusted },
+            handOver: { [unowned self] in
+                await MainActor.run {
+                    pasteSteps.append("wait")
+                    whileHandingOver()
+                }
+            },
+            pressPaste: { [unowned self] in
+                pasteSteps.append("press")
+                return pressWorks
             },
             every: { [unowned self] _, fire in
                 timers += 1
