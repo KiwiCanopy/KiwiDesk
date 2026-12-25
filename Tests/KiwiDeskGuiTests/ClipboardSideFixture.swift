@@ -29,6 +29,8 @@ final class ClipboardSideRig {
     var holdsSearch = false
     /// The same for a delete.
     var holdsDelete = false
+    /// What a click's hold reads now, and what each pick was given.
+    var hold: TimeInterval = 0
     var holds: [TimeInterval] = []
     var thumbnailAsks: [UUID] = []
     private var held: [CheckedContinuation<Void, Never>] = []
@@ -59,6 +61,7 @@ final class ClipboardSideRig {
         doors.search = { [weak self] query, _ in
             await self?.find(query)
         }
+        doors.clickHold = { [weak self] in self?.hold ?? 0 }
         doors.pick = { [weak self] id, press, hold in
             self?.picked.append((id, press))
             self?.holds.append(hold)
@@ -135,10 +138,11 @@ final class ClipboardSideRig {
     func answer() async {
         holdsSearch = false
         holdsDelete = false
-        // The newest first, so an old answer comes last.
-        held.reversed().forEach { $0.resume() }
-        held = []
-        await settle()
+        // The newest first, each to its end, so an old answer is last.
+        while let next = held.popLast() {
+            next.resume()
+            await settle()
+        }
     }
 
     private func waitToDelete() async {

@@ -305,10 +305,9 @@ struct ClipboardSideModelTests {
     func holdFromThePress() async {
         let rig = rig("a")
         await rig.open()
-        var hold = 0.4
-        rig.model.clipboardDoors.clickHold = { hold }
+        rig.hold = 0.4
         rig.model.pickClipboard(ClipboardPress())
-        hold = 0
+        rig.hold = 0
         await rig.settle()
         #expect(rig.holds == [0.4])
     }
