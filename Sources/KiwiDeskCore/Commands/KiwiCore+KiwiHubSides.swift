@@ -6,7 +6,17 @@ extension KiwiCore {
     /// The sides that are on, in order: what a reader of KiwiHub's
     /// sides asks, never `KiwiHubSide.allCases`
     /// (`KiwiHubSideReaderTests`).
-    public var kiwiHubSides: [KiwiHubSide] { appWide.kiwiHubSides.shown }
+    public var kiwiHubSides: [KiwiHubSide] {
+        appWide.kiwiHubSides.shown(clipboardOn: isClipboardOn)
+    }
+
+    /// The sides that are on changed, by a setting or by the
+    /// clipboard history's own on/off: the shortcuts of an off side
+    /// go back to macOS (#4166, #4167).
+    func kiwiHubSidesChanged() {
+        keys.setKiwiHubSides(on: kiwiHubSides)
+        onAppWideChange()
+    }
 
     /// Whether `lua` opens a side that is off, so its chord is not
     /// KiwiDesk's now and nothing prints it.
@@ -43,7 +53,7 @@ extension KiwiCore {
     /// `kiwihub.set_side(side, enabled)`.
     func setKiwiHubSide(_ args: [JSONValue]) -> CommandResponse {
         guard let raw = args.first?.stringValue,
-            let side = KiwiHubSide(rawValue: raw)
+            let side = KiwiHubSide(named: raw)
         else { return .expected(KiwiHubSide.self) }
         guard let on = args.dropFirst().first?.boolValue else {
             return .fail("expected boolean")
@@ -67,7 +77,7 @@ extension KiwiCore {
             items = args
         }
         let named = items.compactMap(\.stringValue)
-            .compactMap(KiwiHubSide.init(rawValue:))
+            .compactMap(KiwiHubSide.init(named:))
         guard named.count == items.count else {
             return .expected(KiwiHubSide.self)
         }
