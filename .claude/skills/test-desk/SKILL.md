@@ -57,10 +57,14 @@ off, which only one instance owns at a time.
    owner's socket.
 5. `scripts/test-desk down` quits every KiwiDesk on the root and
    every subject started from it, a `windows` that failed halfway
-   included, and nothing else (#4203). It deletes the root and the
-   defaults suite, then reopens the KiwiDesk that was running. When that one does not
-   stay up it exits non-zero with "open it by hand": open the owner's
-   bundle yourself before going on (#4029).
+   included, and nothing else (#4203). An instance that does not quit
+   within 10 s is ended by its process id, which gathers no parked
+   window: one more reason for the empty Desktop. `down` then deletes
+   the root and the defaults suite and reopens the KiwiDesk that was
+   running. When that one does not stay up it exits non-zero with
+   "open it by hand": open the owner's bundle yourself before going on
+   (#4029). When it says "still on the test desk", nothing was
+   deleted or reopened: stay on the test Desktop and run it again.
 
 To swap a rebuilt bundle in mid-run, quit the desk's instance and
 run `open --env KIWIDESK_HOME=<root> <bundle>`, with `<root>`
