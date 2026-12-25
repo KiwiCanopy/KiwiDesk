@@ -92,7 +92,7 @@ struct SequenceNodeRow: View {
         .confirmationDialog(
             L(
                 "shortcuts.sequence.delete_title",
-                "Remove \u{201C}%1$@\u{201D} and every key under it?",
+                "Remove \u{201C}%1$@\u{201D} and every action under it?",
                 name
             ),
             isPresented: $confirmingDelete
@@ -145,7 +145,7 @@ struct SequenceNodeRow: View {
             Spacer(minLength: 0)
         }
         AppRuleDeleteButton(
-            help: L("shortcuts.sequence.remove", "Remove key"),
+            help: L("shortcuts.sequence.remove", "Remove action"),
             sharedFrom: nil
         ) { _ in requestDelete() }
         .focused(tree.focus, equals: .remove(node.id))
