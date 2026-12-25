@@ -97,8 +97,9 @@ struct HoverFocusWiringTests {
         let warp = try NSRegularExpression(
             pattern: #"CGWarpMouseCursorPosition\s*\("#
         )
-        // The one event KiwiDesk posts is a key, macOS's own Desktop
-        // shortcut (#3931, `DesktopKeyPressSeamTests`).
+        // KiwiDesk posts keys alone: macOS's own Desktop shortcut
+        // (#3931) and a clipboard pick's ⌘V (#4167), both held by
+        // `DesktopKeyPressSeamTests`.
         let mouse = try NSRegularExpression(
             pattern: #"mouseEventSource|CGEventType\s*\.mouse"#
         )
@@ -124,7 +125,9 @@ struct HoverFocusWiringTests {
         }
         #expect(mice.isEmpty, "a synthesized mouse event: \(mice)")
         #expect(
-            posts == ["DesktopKeyPress.swift"],
+            posts.sorted() == [
+                "DesktopKeyPress.swift", "PasteKeyPress.swift",
+            ],
             "a posted event: \(posts)"
         )
         #expect(warps == 1, "the warp is one call, found \(warps)")

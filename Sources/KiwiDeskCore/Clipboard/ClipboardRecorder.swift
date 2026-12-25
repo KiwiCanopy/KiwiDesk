@@ -24,21 +24,43 @@ final class ClipboardRecorder {
         case settings
     }
 
+    /// Whether the user has the feature on. `status` cannot say it:
+    /// a lost Accessibility grant stops a feature that is on.
+    private(set) var isOn = false {
+        didSet { if isOn != oldValue { onChange() } }
+    }
     private(set) var status = Status.off {
-        didSet { if status != oldValue { logStatus() } }
+        didSet {
+            guard status != oldValue else { return }
+            logStatus()
+            onChange()
+        }
     }
     /// Why the newest copy was not kept, for the side to say; nil
     /// once one is kept again.
-    private(set) var refusal: ClipboardIndex.Refusal?
+    var refusal: ClipboardIndex.Refusal? {
+        didSet { if refusal != oldValue { onChange() } }
+    }
 
     /// `var` for `makeTestCore`, whose key store is in memory.
     var store: ClipboardStore
     let file: ClipboardSettingsFile
     var machine: ClipboardMachine
     var onLog: @MainActor (String) -> Void = CoreLog.write
+    /// The list, `status` or `refusal` changed. It says no more, so
+    /// nothing copied travels with it; a reader asks again. The GUI's
+    /// one slot (`onClipboardChange`): Core takes no part in it.
+    var onChange: @MainActor () -> Void = {}
+    let search = ClipboardSearch()
+    /// KiwiHub's side while it is open (`enter`, `leave`), numbered
+    /// so that nothing asked for by an earlier one keeps a text.
+    var session: Int?
+    var sessions = 0
+    /// The last side's cleaning up.
+    var closing: Task<Void, Never>?
 
-    private var settings = ClipboardSettings()
-    private var watch = ClipboardWatch()
+    private(set) var settings = ClipboardSettings()
+    var watch = ClipboardWatch()
     private var timer: ClipboardMachine.Timer?
     private var turn = ClipboardReadTurn()
     /// The read that counts, for a test to await.
@@ -72,14 +94,20 @@ final class ClipboardRecorder {
     /// over. Only a file that reads as off finishes a delete cut short.
     func resume() async {
         switch file.read() {
-        case .absent: stop()
-        case .corrupt, .newer:
+        case .absent:
             stop()
+            isOn = false
+        case .corrupt, .newer:
+            // An open side stays, to try again from.
+            halt()
+            // Turned off, the file stays and the history does not.
+            isOn = file.vault.hasHistory
             status = .unavailable(.settings)
         case .loaded(let settings) where settings.isEnabled:
             await start(settings)
         case .loaded:
             stop()
+            isOn = false
             if file.vault.hasHistory { _ = await deleteHistory() }
         }
     }
@@ -90,8 +118,9 @@ final class ClipboardRecorder {
     /// keychain may put up a prompt each time. So a caller is a
     /// launch or an act of the user.
     func start(_ settings: ClipboardSettings) async {
-        stop()
+        halt()
         self.settings = settings
+        isOn = true
         status = .opening
         let run = run
         do {
@@ -113,8 +142,14 @@ final class ClipboardRecorder {
         }
     }
 
-    /// Stops recording and keeps the history.
+    /// Stops recording and keeps the history. KiwiHub's side, if
+    /// open, is over: nothing else might say so.
     func stop() {
+        leave()
+        halt()
+    }
+
+    private func halt() {
         run += 1
         timer?.cancel()
         timer = nil
@@ -135,11 +170,15 @@ final class ClipboardRecorder {
         off.isEnabled = false
         try file.write(off)
         stop()
+        isOn = false
         return await deleteHistory()
     }
 
     private func deleteHistory() async -> Bool {
+        // Asked first, so a `start` meanwhile opens after it.
         let gone = await store.deleteEverything()
+        await closing?.value
+        onChange()
         if !gone { onLog("clipboard: history not fully deleted") }
         return gone
     }
@@ -148,6 +187,8 @@ final class ClipboardRecorder {
     func apply(_ settings: ClipboardSettings) {
         self.settings = settings
         ticksToSweep = 0
+        // The next copy is judged by the new limits.
+        refusal = nil
     }
 
     // MARK: Recording
@@ -240,7 +281,9 @@ final class ClipboardRecorder {
             )
             guard run == self.run else { return }
             switch outcome {
-            case .recorded: refusal = nil
+            case .recorded:
+                refusal = nil
+                onChange()
             case .refused(let why): refusal = why
             case .failed: noteFailure("a copy could not be written")
             case .closed: break
@@ -256,7 +299,11 @@ final class ClipboardRecorder {
         let run = run
         sweep = Task { [weak self] in
             do {
-                try await store.cleanUp(now: now, settings: settings)
+                let dropped = try await store.cleanUp(
+                    now: now,
+                    settings: settings
+                )
+                if dropped { self?.onChange() }
             } catch is ClipboardStore.NotOpen {
             } catch {
                 guard let self, run == self.run else { return }
@@ -265,22 +312,9 @@ final class ClipboardRecorder {
         }
     }
 
-    // MARK: Picking
-
-    /// Puts an item on the pasteboard, which changes nothing in the
-    /// history: the write is noted, so the next tick passes over it.
-    /// False where its content is gone or the write failed.
-    func pick(_ id: UUID) async throws -> Bool {
-        guard let content = try await store.content(of: id)
-        else { return false }
-        let (count, wrote) = machine.pasteboard.write(content)
-        watch.noteOwnWrite(count)
-        return wrote
-    }
-
     // MARK: Logging
 
-    private func noteFailure(_ what: String) {
+    func noteFailure(_ what: String) {
         guard !hasFailed else { return }
         hasFailed = true
         onLog("clipboard: \(what)")

@@ -67,8 +67,15 @@ public struct ClipboardItem: Codable, Equatable, Sendable, Identifiable {
         blobs.first { $0.role == role }
     }
 
+    /// Whether a text has formatting, so a plain paste differs.
+    public var hasFormatting: Bool { !formattingBlobs.isEmpty }
+
     var formattingBlobs: [ClipboardBlob] {
         blobs.filter { $0.role == .formatting }
+    }
+
+    func isExpired(now: Date, after interval: TimeInterval) -> Bool {
+        date < now.addingTimeInterval(-interval)
     }
 
     /// The bytes of its files on disk.

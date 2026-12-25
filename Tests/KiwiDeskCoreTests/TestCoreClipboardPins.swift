@@ -23,6 +23,11 @@ func pinClipboard(_ core: KiwiCore) {
         isSecureInput: { false },
         now: { Date(timeIntervalSince1970: 1_800_000_000) },
         settle: {},
+        frontPID: { nil },
+        ownWindowHasKeys: { false },
+        canPressKeys: { false },
+        handOver: {},
+        pressPaste: { false },
         every: { _, _ in ClipboardMachine.Timer(cancel: {}) }
     )
 }

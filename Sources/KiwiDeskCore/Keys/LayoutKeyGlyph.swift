@@ -19,14 +19,37 @@ public enum LayoutKeyGlyph {
     /// shortcuts on while a Cyrillic or Greek source is active
     /// (#3599); nil where no key types it.
     public static func keyCode(typing letter: String) -> UInt32? {
-        let current = currentSource().flatMap {
-            isASCIICapable($0) ? $0 : nil
+        shortcutSource().flatMap { keyCode(typing: letter, on: $0) }
+    }
+
+    /// The key that makes `letter` while ⌘ is held: "Dvorak – QWERTY
+    /// ⌘" changes the letters with it (#4167).
+    static func commandKeyCode(for letter: String) -> UInt32? {
+        shortcutSource().flatMap { commandKeyCode(for: letter, on: $0) }
+    }
+
+    static func commandKeyCode(
+        for letter: String,
+        on source: TISInputSource
+    ) -> UInt32? {
+        keyCode(typing: letter, on: source, modifiers: UInt32(cmdKey >> 8))
+            ?? keyCode(typing: letter, on: source)
+    }
+
+    private static func keyCode(
+        typing letter: String,
+        on source: TISInputSource,
+        modifiers: UInt32 = 0
+    ) -> UInt32? {
+        mainBlockCodes.first {
+            translate(keyCode: $0, source: source, modifiers: modifiers)?
+                .lowercased() == letter
         }
-        guard let source = current ?? asciiSource() else { return nil }
-        return mainBlockCodes.first {
-            translate(keyCode: $0, source: source)?.lowercased()
-                == letter
-        }
+    }
+
+    private static func shortcutSource() -> TISInputSource? {
+        currentSource().flatMap { isASCIICapable($0) ? $0 : nil }
+            ?? asciiSource()
     }
 
     /// The main block's key codes, ascending; the keypad, arrows
@@ -59,7 +82,8 @@ public enum LayoutKeyGlyph {
 
     private static func translate(
         keyCode: UInt32,
-        source: TISInputSource
+        source: TISInputSource,
+        modifiers: UInt32 = 0
     ) -> String? {
         guard
             let pointer = TISGetInputSourceProperty(
@@ -86,7 +110,7 @@ public enum LayoutKeyGlyph {
                 keyLayout,
                 UInt16(keyCode),
                 UInt16(kUCKeyActionDisplay),
-                0,  // no modifiers → the key's base glyph
+                modifiers,  // 0 is the key's base glyph
                 UInt32(LMGetKbdType()),
                 OptionBits(kUCKeyTranslateNoDeadKeysBit),
                 &deadKeys,

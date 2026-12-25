@@ -13,6 +13,18 @@ struct ClipboardMachine {
     var settle: @Sendable () async -> Void = {
         try? await Task.sleep(for: .milliseconds(100))
     }
+    // What a paste asks and does (`ClipboardRecorder+Paste`).
+    var frontPID: () -> pid_t?
+    /// A window of KiwiDesk's own would take the ⌘V.
+    var ownWindowHasKeys: () -> Bool
+    var canPressKeys: () -> Bool = { AXHelper.isTrusted() }
+    /// The wait after KiwiHub is off the screen (macOS 27.3,
+    /// 2026-12-22: ⌘V reached three apps after 0.15 s).
+    var handOver: @Sendable () async -> Void = {
+        try? await Task.sleep(for: .milliseconds(150))
+    }
+    /// Presses ⌘V; false where macOS makes no event.
+    var pressPaste: () -> Bool
     var every: (TimeInterval, @escaping @MainActor () -> Void) -> Timer =
         Timer.live
 

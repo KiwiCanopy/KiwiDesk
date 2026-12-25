@@ -163,7 +163,14 @@ extension KiwiCore {
                 frontApp: { [unowned self] in
                     eventLoop.processIdentity.frontmostApp()?.ref
                 },
-                now: { [unowned self] in wallClock() }
+                now: { [unowned self] in wallClock() },
+                frontPID: { [unowned self] in
+                    eventLoop.processIdentity.frontmostApp()?.pid
+                },
+                ownWindowHasKeys: { [unowned self] in
+                    eventLoop.ownKeyWindow() != nil
+                },
+                pressPaste: { PasteKeyPress.press() }
             )
         )
     }

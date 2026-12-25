@@ -45,8 +45,8 @@ struct DesktopKeyPressSeamTests {
         #expect(setters == ["DesktopKeyPress.swift"])
     }
 
-    /// The one file `HoverFocusWiringTests` lets post an event: it
-    /// posts once, and only an event built from a key it never
+    /// The files `HoverFocusWiringTests` lets post an event: each
+    /// posts once, and only an event built here from a key it never
     /// retypes.
     @Test("the one posted event is a key")
     func postsOnlyAKey() throws {
@@ -67,5 +67,28 @@ struct DesktopKeyPressSeamTests {
             try count(#"CGEvent\s*\(\s*keyboardEventSource\s*:"#) == 1
         )
         #expect(try count(#"\.type\s*=[^=]"#) == 0)
+    }
+
+    /// A paste (#4167) builds no event of its own, and is pressed
+    /// from the one seam `makeTestCore` pins.
+    @Test("a paste posts the same key event, from one caller")
+    func pasteReusesTheKey() throws {
+        let paste = try SourceScan.strippedSource(
+            at: Self.core.appendingPathComponent("OS/PasteKeyPress.swift")
+        )
+        #expect(paste.components(separatedBy: ".post(").count == 2)
+        #expect(paste.contains("DesktopKeyPress.events(for:"))
+        // The test layout has one V, so only the source can say this.
+        #expect(paste.contains("= LayoutKeyGlyph.commandKeyCode(for:)"))
+        #expect(!paste.contains("CGEvent("))
+        #expect(!paste.contains(".type"))
+        var callers: [String] = []
+        for file in try SourceScan.censusSources(under: Self.core)
+        where try SourceScan.strippedSource(at: file)
+            .contains("PasteKeyPress.press(")
+        {
+            callers.append(file.lastPathComponent)
+        }
+        #expect(callers == ["KiwiCore+ConfigArtifacts.swift"])
     }
 }

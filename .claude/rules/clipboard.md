@@ -1,6 +1,8 @@
 ---
 paths:
   - "Sources/KiwiDeskCore/Clipboard/**"
+  - "Sources/KiwiDeskCore/OS/DesktopKeyPress.swift"
+  - "Sources/KiwiDeskCore/OS/PasteKeyPress.swift"
 ---
 
 # Clipboard history
@@ -111,6 +113,27 @@ code owes.
   `ClipboardRecorder.pick`**,
   which notes its own count, or a pick is recorded as a copy
   (`ClipboardRecorderTests` ▸ `pick`).
+- **Change the list through `ClipboardRecorder` alone**, never the
+  store (`ClipboardCaptureSeamTests` ▸ `oneDoor`), so `onChange`
+  tells every reader. It fires for a real change only and carries no
+  content (`ClipboardActsTests` ▸ `signal`, `noChange`).
+- **Press ⌘V only from `ClipboardRecorder.paste`** (`oneDoor`), **and
+  ask every condition after its wait** (`ClipboardPasteTests` ▸
+  `stops`): a press one window off pastes a copied text into the
+  wrong app. Any doubt presses nothing and leaves the item on the
+  pasteboard. Say that ⌘V was pressed, never that something was
+  pasted: no app answers. The key event is `DesktopKeyPress.events`,
+  so a change to its source, flags or tag is a change to the paste.
+- **Bracket KiwiHub's side with `enter` and `leave`.** Every text a
+  search opened, and every deleted item's file kept for the undo,
+  belongs to that session and goes with it, whichever way it ends;
+  hold none anywhere else (`ClipboardActsTests` ▸ `ends`, `undo`,
+  `ClipboardSearchTests` ▸ `overBudget`). An open sweeps the files a
+  crash left (`crash`).
+- **Count an offset into copied text in UTF-8, never in characters**:
+  a mark joins the character ahead of it once two parts are put
+  together, and an offset past the end stops the app
+  (`ClipboardSearchTests` ▸ `joined`).
 - **A settings file that does not read is unavailable, never off.**
   Only one that reads as off finishes a delete, and turning off
   stores that first (`unreadableSettings`, `turnOff`). A changed
