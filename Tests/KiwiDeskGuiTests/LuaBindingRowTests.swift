@@ -39,7 +39,8 @@ struct LuaBindingRowTests {
         let start = try #require(
             row.range(
                 of: "ShortcutKeyRow(textIndent:"
-                    + "SettingsMetrics.iconButtonTextIndent){"
+                    + "SettingsMetrics.iconButtonTextIndent,"
+                    + "unavailable:unavailable){"
             )
         )
         var rest = row[start.upperBound...]
