@@ -44,6 +44,7 @@ struct SettingsNavigationResetTests {
         _ = nav.startFlash("anchor")
         nav.layoutModeTab = .stack
         nav.barsScope = "Wide:3440x1440#1"
+        nav.barsScopeKept = true
         nav.shortcutsLayer = "media"
         nav.shortcutsSegment = .personal
         nav.shortcutsFilter = "space"

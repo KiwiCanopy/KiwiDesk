@@ -16,45 +16,42 @@ extension KiwiShelfCard {
         }
     }
 
-    var visibilitySplit: Bool {
-        GapsBordersGates(settings: model.config.settings)
-            .followersDiffer(for: .kiwishelf(.visibility))
-    }
-
     var visibilityMasterHelp: String {
-        model.showMasterSplit == .otherSetup
-            ? BarsGateHelp.otherSetupDiffers
-            : model.config.settings.hasScreenVisibilities
-                ? BarsGateHelp.visibilityDiffersPerScreen
-                : visibilitySplit
-                    ? BarsGateHelp.visibilityDiffers
-                    : L(
-                        "kiwishelf.show.visibility.help",
-                        "Sets the bars and the Pocket together. Always "
-                            + "keeps them on screen. Auto hides each to its "
-                            + "handle until the pointer rests on it. "
-                            + "Hidden shows a bar only through its "
-                            + "shortcut, over your windows, and the Pocket "
-                            + "only while a window goes in or out, while "
-                            + "you drag one, or when its list's shortcut "
-                            + "opens it. Only %1$@ and %2$@ can carry an "
-                            + "App Bar. With \u{201C}%3$@\u{201D} left at its "
-                            + "default, the menu bar shows the Space each "
-                            + "screen is on wherever the Space Bar is hidden.",
-                        L("layout.monocle.name", "Monocle"),
-                        L("layout.scrolling.name", "Scrolling"),
-                        L("kiwishelf.menu_bar_icon", "Menu bar icon")
-                    )
+        switch model.showMasterSplit {
+        case .perScreen: BarsGateHelp.visibilityDiffersPerScreen
+        case .bars, .pocket: BarsGateHelp.visibilityDiffers
+        case .otherSetup: BarsGateHelp.otherSetupDiffers
+        case nil:
+            L(
+                "kiwishelf.show.visibility.help",
+                "Sets the bars and the Pocket together. Always "
+                    + "keeps them on screen. Auto hides each to its "
+                    + "handle until the pointer rests on it. "
+                    + "Hidden shows a bar only through its "
+                    + "shortcut, over your windows, and the Pocket "
+                    + "only while a window goes in or out, while "
+                    + "you drag one, or when its list's shortcut "
+                    + "opens it. Only %1$@ and %2$@ can carry an "
+                    + "App Bar. With \u{201C}%3$@\u{201D} left at its "
+                    + "default, the menu bar shows the Space each "
+                    + "screen is on wherever the Space Bar is hidden.",
+                L("layout.monocle.name", "Monocle"),
+                L("layout.scrolling.name", "Scrolling"),
+                L("kiwishelf.menu_bar_icon", "Menu bar icon")
+            )
+        }
     }
 
-    @ViewBuilder var visibilityRows: some View {
-        ChoiceStripRow(
-            label: L("kiwishelf.show.label", "Show"),
-            selection: model.barVisibilityMaster,
-            options: AppBarOptions.visibility.map { ($0.1, $0.0) },
-            help: visibilityMasterHelp
-        )
-        BarMasterNote(split: model.showMasterSplit)
+    var visibilityRows: some View {
+        VStack(alignment: .leading, spacing: BarNote.gap) {
+            ChoiceStripRow(
+                label: L("kiwishelf.show.label", "Show"),
+                selection: model.barVisibilityMaster,
+                options: AppBarOptions.visibility.map { ($0.1, $0.0) },
+                help: visibilityMasterHelp
+            )
+            BarMasterNote(split: model.showMasterSplit)
+        }
     }
 
     /// Two choices, whose words outgrow the label column's row in

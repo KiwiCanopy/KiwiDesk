@@ -132,7 +132,7 @@ enum BarsGateHelp {
     }
 
     /// The Position master's `?` while a screen or area puts a bar
-    /// or the Pocket on an edge of its own (`screenEdgesDiffer`,
+    /// or the Pocket on an edge of its own (`BarMasterSplit`,
     /// #3612): it names the picker.
     static var edgesDifferPerScreen: String {
         L(

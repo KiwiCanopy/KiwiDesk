@@ -1311,6 +1311,7 @@
   "kiwishelf.margins.summary": "外边距和内边距",
   "kiwishelf.master.differ": "目前各项不同。请在%1$@中分别设置。",
   "kiwishelf.master.other_setup": "另一个屏幕组合有自己的值。在此处选择会清除这些值。",
+  "kiwishelf.master.pocket_differs": "目前只有 Pocket 不同。请在%1$@中设置。",
   "kiwishelf.menu_bar_icon": "菜单栏图标",
   "kiwishelf.menu_bar_icon.auto": "自动",
   "kiwishelf.menu_bar_icon.help": "KiwiDesk 在菜单栏中的图标显示什么。%1$@ — Space Bar 在屏幕上时显示 KiwiDesk 标志，在隐藏了 Space Bar 的屏幕上则改为显示空间。%2$@ — 始终显示 KiwiDesk 标志。%3$@ — 显示每个屏幕所在的空间：有图标时显示图标，没有图标时显示名称。%4$@ — 显示这些空间各自所用布局的符号。有多个屏幕时，按屏幕的排列顺序列出每个屏幕的空间，中间以细线分隔：空间 2 和 5 显示为“2 | 5”，%4$@ 也以同样方式显示这两个空间的布局符号。关闭了平铺的空间会加上暂停标记。当前层不是“default”时，其图标排在最前面。",

@@ -10,9 +10,13 @@ struct ShelfShowRow: View {
     let key: SettingKey
 
     var body: some View {
+        VStack(alignment: .leading, spacing: BarNote.gap) { rows }
+    }
+
+    @ViewBuilder private var rows: some View {
         switch key {
         case .spaceBar(.spaceBarVisibility):
-            barRow(.spaceBar, Self.showLabel, .spaceBar, .spaceBarShow)
+            barRow(.spaceBar, Self.showLabel)
                 .searchAnchored(SettingsCatalog.bars.spaceBarShow)
             effectNote
         case .layoutAppBar(.monocleAppBarVisibility):
@@ -57,17 +61,15 @@ struct ShelfShowRow: View {
     }
 
     private func layoutRow(_ mode: LayoutMode) -> some View {
-        barRow(.appBar(mode), Self.showIn(mode), .appBar, .appBarShow(mode))
+        barRow(.appBar(mode), Self.showIn(mode))
     }
 
     @ViewBuilder private func barRow(
         _ row: BarShowRow,
-        _ label: String,
-        _ bar: ShelfBlock,
-        _ value: ScopedBarValue
+        _ label: String
     ) -> some View {
-        let spoken = bar.spoken(label)
-        let status = model.followStatus(value, row: spoken)
+        let spoken = row.value.block.spoken(label)
+        let status = model.followStatus(row.value, row: spoken)
         if let scope = model.activeBarsScope {
             ChoiceStripRow(
                 label: label,

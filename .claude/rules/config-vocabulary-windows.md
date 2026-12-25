@@ -21,6 +21,8 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+SizeLimitPill*.swift"
   - "Sources/KiwiDesk/Settings/Components/GapsAndBorders/**"
   - "Sources/KiwiDesk/Settings/Components/Layouts/**"
+  - "Sources/KiwiDesk/Settings/Components/Bars/EachBarCard*.swift"
+  - "Sources/KiwiDesk/Settings/Components/Bars/ShelfShowRow*.swift"
   - "Sources/KiwiDesk/Settings/Sections/GapsAndBordersSection*.swift"
   - "Sources/KiwiDesk/Settings/Chips*.swift"
   - "Sources/KiwiDesk/Settings/SettingsFooter*.swift"

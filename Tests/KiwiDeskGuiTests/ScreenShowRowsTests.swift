@@ -178,7 +178,7 @@ struct ScreenShowRowsTests {
         #expect(flat.contains("}else{ChoiceStripRow(label:label,"))
         #expect(flat.contains("selection:model.barShowBinding(row),"))
         // One row per App Bar layout under a picked area (#3618).
-        #expect(flat.contains("barRow(.appBar(mode),Self.showIn(mode),"))
+        #expect(flat.contains("barRow(.appBar(mode),Self.showIn(mode))"))
         #expect(flat.contains("layoutRow(.monocle)"))
         #expect(flat.contains("layoutRow(.scrolling)"))
     }

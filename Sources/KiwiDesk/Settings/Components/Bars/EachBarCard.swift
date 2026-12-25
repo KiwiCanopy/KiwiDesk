@@ -45,7 +45,6 @@ struct EachBarCard: View {
             edgeRow(
                 \.spaceBarStyle,
                 .spaceBarEdge,
-                .spaceBar,
                 differ: BarsGateHelp.screensDiffer
             )
             .searchAnchored(SettingsCatalog.bars.kiwishelfSpaceBarEdge)
@@ -53,7 +52,6 @@ struct EachBarCard: View {
             edgeRow(
                 \.appBarStyle,
                 .appBarEdge,
-                .appBar,
                 differ: BarsGateHelp.screensDiffer
             )
             .searchAnchored(SettingsCatalog.bars.kiwishelfAppBarEdge)
@@ -61,7 +59,6 @@ struct EachBarCard: View {
             edgeRow(
                 \.kiwishelf.pocketEdges,
                 .pocketEdge,
-                .pocket,
                 differ: BarsGateHelp.pocketScreensDiffer
             )
             .searchAnchored(SettingsCatalog.bars.kiwishelfPocketEdge)
@@ -77,34 +74,35 @@ struct EachBarCard: View {
     private func edgeRow<Bar: ScreenEdged>(
         _ edged: WritableKeyPath<TilingSettings, Bar>,
         _ value: ScopedBarValue,
-        _ bar: ShelfBlock,
         differ: String
     ) -> some View {
         let label = L("kiwishelf.edge.label", "Position")
-        let differs = model.config.settings[keyPath: edged].screensDiffer
+        let spoken = value.block.spoken(label)
         return ChoiceStripRow(
             label: label,
-            spokenLabel: bar.spoken(label),
+            spokenLabel: spoken,
             selection: scope.map { Binding(model.screenEdge(edged, on: $0)) }
                 ?? model.barEdge(edged),
             options: AppBarOptions.edge.map { ($0.1, $0.0) },
-            help: scope == nil && differs ? differ : nil,
-            status: model.followStatus(value, row: bar.spoken(label))
+            help: scope == nil
+                ? model.screenEdgesHelp(
+                    model.config.settings[keyPath: edged],
+                    differ: differ
+                ) : nil,
+            status: model.followStatus(value, row: spoken)
         )
     }
 
-    /// One bar's block: its name as a heading, then its rows.
+    /// One bar's block: a rule, its name as the group's heading, then
+    /// its rows.
     private func block<Rows: View>(
         _ bar: ShelfBlock,
         @ViewBuilder _ rows: () -> Rows
     ) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(bar.name)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(SettingsTheme.ink)
-                .accessibilityAddTraits(.isHeader)
+            Divider()
+            SettingsGroupHeading(title: bar.name)
             rows()
         }
-        .padding(.top, 8)
     }
 }

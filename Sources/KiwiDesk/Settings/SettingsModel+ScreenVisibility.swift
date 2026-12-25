@@ -20,6 +20,14 @@ enum BarShowRow {
         return .space
     }
 
+    /// The value a screen or area holds for the row.
+    var value: ScopedBarValue {
+        switch self {
+        case .spaceBar: .spaceBarShow
+        case .appBar(let mode): .appBarShow(mode)
+        }
+    }
+
     /// Whether the row is a layout's App Bar's.
     var isAppBar: Bool { bar == .app }
 }
@@ -118,19 +126,23 @@ extension SettingsModel {
     }
 
     /// A bar Show row's `?` while some screen or area shows that
-    /// row its own way, which a pick there clears.
+    /// row its own way, which a pick there clears; another setup's
+    /// are only named, since the picker lists none (#3644).
     func screenShowsHelp(_ row: BarShowRow) -> String? {
         let settings = config.settings
-        let own: Bool
+        let own: [String]
         switch row {
         case .spaceBar:
-            own = !settings.spaceBarStyle.visibilityOverride.isEmpty
+            own = Array(settings.spaceBarStyle.visibilityOverride.keys)
         case .appBar(let mode):
             own =
-                settings.appBarHost(for: mode)?.appBar
-                .visibilityOverride.isEmpty == false
+                settings.appBarHost(for: mode)
+                .map { Array($0.appBar.visibilityOverride.keys) } ?? []
         }
-        return own ? BarsGateHelp.screenShowsDiffer : nil
+        guard !own.isEmpty else { return nil }
+        return own.contains { screenOrder.holds(raw: $0) }
+            ? BarsGateHelp.screenShowsDiffer
+            : BarsGateHelp.otherSetupDiffers
     }
 
     /// The Show menu's choices for `row`: a layout's App Bar takes

@@ -104,9 +104,15 @@ struct PocketCard: View {
                     ),
                     ends: PocketGroup.ends(edge)
                 )
+                // A fixed column, or the track moves under the knob.
                 Text(readout)
-                    .monospacedDigit()
-                    .accessibilityHidden(true)
+                    .settingsReadout()
+                    .frame(
+                        width: SettingsMetrics.readoutColumn,
+                        alignment: .trailing
+                    )
+                    .foregroundStyle(.secondary)
+                    .font(.body.monospacedDigit())
             }
         }
         .searchAnchored(SettingsCatalog.bars.kiwishelfPocketPosition)
@@ -123,9 +129,9 @@ struct PocketCard: View {
         .font(.caption)
     }
 
-    private var edgeWords: String {
+    var edgeWords: String {
         let edges = model.config.settings.kiwishelf.pocketEdges
-        return edges.screensDiffer
+        return model.listsOwnEdge(edges)
             ? L(
                 "kiwishelf.pocket_position.edge_differs",
                 "differs by screen"

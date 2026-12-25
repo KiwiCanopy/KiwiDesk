@@ -97,9 +97,27 @@ struct BarsScopeLocatorTests {
         let left = try #require(panes.first).rect
         let right = try #require(panes.last).rect
         #expect(right.minX - left.maxX == BarsScopeLocator.gap)
-        #expect(left.minX == 0)
-        #expect(right.maxX == result.size.width)
+        #expect(left.minX == BarsScopeLocator.gap)
+        #expect(right.maxX == result.size.width - BarsScopeLocator.gap)
         #expect(result.outlined.isEmpty)
+    }
+
+    /// A cut through one screen and two screens side by side must not
+    /// look alike.
+    @Test("two screens stand farther apart than two areas")
+    func screensStandApart() throws {
+        let two = [
+            Self.display(900_721, "A", x: 0),
+            Self.display(900_722, "B", x: 1920),
+        ]
+        let rects = layout(
+            two,
+            shares: ["2/1": Self.halves()],
+            scopes: ["2/1", "2/1#1", "2/2"],
+            picked: nil
+        ).panes.map(\.rect).sorted { $0.minX < $1.minX }
+        try #require(rects.count == 3)
+        #expect(rects[2].minX - rects[1].maxX > rects[1].minX - rects[0].maxX)
     }
 
     /// The page edits an area too small to draw, so it shows it.

@@ -36,7 +36,7 @@ struct ScreenEdgesWiringTests {
         #expect(
             card.contains(
                 "case.kiwishelf(.\(bar)Edge):edgeRow(\\.\(owner),"
-                    + ".\(bar)Edge,.\(bar),"
+                    + ".\(bar)Edge,"
                     + "differ:BarsGateHelp.\(sentence))"
                     + ".searchAnchored(SettingsCatalog.bars"
                     + ".kiwishelf\(anchor)Edge)"
@@ -56,14 +56,17 @@ struct ScreenEdgesWiringTests {
         // The `?` only under All screens, and only while they differ.
         #expect(
             card.contains(
-                "letdiffers=model.config.settings[keyPath:edged]"
-                    + ".screensDiffer"
+                "help:scope==nil?model.screenEdgesHelp("
+                    + "model.config.settings[keyPath:edged],"
+                    + "differ:differ):nil,"
             )
         )
-        #expect(card.contains("help:scope==nil&&differs?differ:nil,"))
+        #expect(
+            card.contains("letspoken=value.block.spoken(label)")
+        )
         #expect(
             card.contains(
-                "status:model.followStatus(value,row:bar.spoken(label))"
+                "status:model.followStatus(value,row:spoken)"
             )
         )
     }

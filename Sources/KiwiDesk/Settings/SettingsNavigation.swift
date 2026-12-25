@@ -34,7 +34,16 @@ struct SettingsNavigation {
     /// clear it: an area pick swaps out the bar-level rows a hit
     /// names. Leaving Bars clears it too. Read it through
     /// `SettingsModel.activeBarsScope`.
-    var barsScope: String?
+    var barsScope: String? {
+        didSet { barsScopeKept = false }
+    }
+
+    /// Whether the pick stays listed though nothing lists it any
+    /// more: its ↺ dropped the last value that did, and a pick that
+    /// left with the press would turn the focused row into the one
+    /// for every screen (#4152 ▸ lane 6). Any write of `barsScope`
+    /// ends it.
+    var barsScopeKept = false
 
     /// Whether Screens ▸ Adjust… types in percent (#3517 ruling
     /// 26): it lasts while Settings stays open, across pages, and is

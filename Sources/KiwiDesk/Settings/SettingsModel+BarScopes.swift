@@ -11,6 +11,15 @@ enum ScopedBarValue: Hashable {
     case appBarEdge
     case pocketEdge
 
+    /// The block its row stands in.
+    var block: ShelfBlock {
+        switch self {
+        case .spaceBarShow, .spaceBarEdge: .spaceBar
+        case .appBarShow, .appBarEdge: .appBar
+        case .pocketEdge: .pocket
+        }
+    }
+
     /// Every value, the App Bar's Show once per hosting layout
     /// (`FollowStatusTests` holds them to Core's `screenKeys`).
     static var all: [ScopedBarValue] {
@@ -52,7 +61,8 @@ extension SettingsModel {
     }
 
     /// Drops `key`'s own `value`, so it follows All screens again;
-    /// no other entry moves.
+    /// no other entry moves. The pick stays on `key`, listed or not
+    /// (`SettingsNavigation.barsScopeKept`).
     func clearOwn(_ value: ScopedBarValue, on key: String) {
         var next = config.settings
         switch value {
@@ -73,6 +83,7 @@ extension SettingsModel {
             next.kiwishelf.pocketEdges.clearEdge(on: key)
         }
         guard next != config.settings else { return }
+        if activeBarsScope == key { nav.barsScopeKept = true }
         config.settings = next
     }
 }

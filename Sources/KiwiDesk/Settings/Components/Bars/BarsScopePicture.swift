@@ -32,7 +32,7 @@ struct BarsScopePicture: View {
                 height: layout.size.height,
                 alignment: .topLeading
             )
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .frame(height: Self.canvas.height)
             .allowsHitTesting(false)
             .accessibilityHidden(true)

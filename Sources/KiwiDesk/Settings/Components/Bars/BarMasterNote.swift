@@ -12,18 +12,24 @@ struct BarMasterNote: View {
         switch split {
         case nil:
             EmptyView()
-        case .eachBar:
-            link(to: SettingsCatalog.bars.kiwishelfEach)
+        case .perScreen, .bars:
+            link(Self.differProse, to: SettingsCatalog.bars.kiwishelfEach)
         case .pocket:
-            link(to: SettingsCatalog.bars.barsPocketCard)
+            link(
+                Self.pocketDiffersProse,
+                to: SettingsCatalog.bars.barsPocketCard
+            )
         case .otherSetup:
             BarNote(text: BarsGateHelp.otherSetupDiffers)
         }
     }
 
-    private func link(to card: SettingsControl) -> some View {
+    private func link(
+        _ prose: String,
+        to card: SettingsControl
+    ) -> some View {
         CrossReferenceRow(
-            prose: Self.differProse,
+            prose: prose,
             linkTitle: card.text,
             destination: .bars,
             row: card
@@ -35,6 +41,16 @@ struct BarMasterNote: View {
         L(
             "kiwishelf.master.differ",
             "They differ right now. Set each one in %1$@.",
+            CrossReferenceRow.linkSlot
+        )
+    }
+
+    /// The link goes to the Pocket's card, which sets the Pocket
+    /// alone.
+    static var pocketDiffersProse: String {
+        L(
+            "kiwishelf.master.pocket_differs",
+            "The Pocket differs right now. Set it in %1$@.",
             CrossReferenceRow.linkSlot
         )
     }

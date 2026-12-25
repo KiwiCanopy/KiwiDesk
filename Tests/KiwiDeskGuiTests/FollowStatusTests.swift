@@ -103,10 +103,11 @@ struct FollowStatusTests {
         }
     }
 
-    /// Core's `screenKeys` gathers every per-screen map; a value it
-    /// learns and this list does not would show no status.
-    @Test("the values are every per-screen entry Core holds")
-    func valuesMatchCore() {
+    /// Each clear drops the entry `screenKeys` reads, and the list has
+    /// one value per `[screen]` key of the census. A map Core learns
+    /// with no census key passes here; the census suites hold that.
+    @Test("the values are the census's per-screen keys")
+    func valuesMatchTheCensus() {
         for value in ScopedBarValue.all {
             let model = FollowStatusFixture.model()
             give(value, to: "1/1", in: model)
@@ -122,6 +123,78 @@ struct FollowStatusTests {
                 }
             ).count == ScopedBarValue.all.count
         )
+    }
+
+    /// A look leaves such pins (`setEdgeKeepingScreens`): "own" is
+    /// the entry, so an equal one still says so and can be dropped.
+    @Test("a pin equal to All screens' value is still its own")
+    func equalPins() throws {
+        LocalizationManager.shared.select("en")
+        for value in ScopedBarValue.all {
+            let model = FollowStatusFixture.model()
+            switch value {
+            case .spaceBarShow:
+                model.config.settings.spaceBarStyle
+                    .visibilityOverride["1/1"] = .always
+            case .appBarShow(let mode):
+                let path = try #require(TilingSettings.appBarPath(for: mode))
+                model.config.settings[keyPath: path]
+                    .visibilityOverride["1/1"] = .always
+            case .spaceBarEdge:
+                model.config.settings.spaceBarStyle.edgeOverride["1/1"] = .top
+            case .appBarEdge:
+                model.config.settings.appBarStyle.edgeOverride["1/1"] = .top
+            case .pocketEdge:
+                model.config.settings.kiwishelf.pocketEdges
+                    .edgeOverride["1/1"] = .top
+            }
+            #expect(model.hasOwn(value, on: "1/1"), "\(value)")
+            let status = model.followStatus(value, row: "")
+            if case .appBarShow = value {
+                #expect(status.words.isEmpty)
+                #expect(status.reset == nil)
+                continue
+            }
+            #expect(status.words == "Own value", "\(value)")
+            try #require(status.reset).action()
+            #expect(!model.hasOwn(value, on: "1/1"), "\(value)")
+        }
+    }
+
+    /// Picking an area only its own value lists, then pressing ↺: the
+    /// row under the focus must not turn into every screen's.
+    @Test("a pick outlives the ↺ that unlists it")
+    func resetKeepsThePick() throws {
+        let model = FollowStatusFixture.model(scope: nil)
+        model.config.settings.spaceBarStyle.edgeOverride["1/1#7"] = .left
+        model.nav.barsScope = "1/1#7"
+        #expect(model.activeBarsScope == "1/1#7")
+        try #require(
+            model.followStatus(.spaceBarEdge, row: "").reset
+        ).action()
+        #expect(model.config.settings.screenKeys.isEmpty)
+        #expect(model.activeBarsScope == "1/1#7")
+        model.nav.barsScope = nil
+        #expect(!model.screenScopes.contains { $0.id == "1/1#7" })
+        model.nav.barsScope = "1/1#7"
+        #expect(model.activeBarsScope == nil)
+    }
+
+    /// One unsplit screen lists nothing to pick but its own value.
+    @Test("one screen's pin is offered, and stays through its ↺")
+    func oneScreenPin() throws {
+        let model = FollowStatusFixture.model(scope: nil)
+        model.config.settings.displayAreas = [:]
+        #expect(!model.offersScreenScopes)
+        model.config.settings.spaceBarStyle.edgeOverride["1/1"] = .top
+        #expect(model.offersScreenScopes)
+        model.nav.barsScope = "1/1"
+        try #require(
+            model.followStatus(.spaceBarEdge, row: "").reset
+        ).action()
+        #expect(model.activeBarsScope == "1/1")
+        model.nav.barsScope = nil
+        #expect(!model.offersScreenScopes)
     }
 
     @Test("a row follows All screens until it holds its own value")
@@ -167,39 +240,6 @@ struct FollowStatusTests {
         #expect(FollowStatusFixture.model().activeBarsScope == "1/1")
     }
 
-    @Test("a master links to the card that sets what differs")
-    func masterSplits() {
-        let model = FollowStatusFixture.model()
-        #expect(model.showMasterSplit == nil)
-        #expect(model.edgeMasterSplit == nil)
-        model.config.settings.kiwishelf.pocketVisibility = .auto
-        #expect(model.showMasterSplit == .pocket)
-        give(.spaceBarShow, to: "1/1", in: model)
-        #expect(model.showMasterSplit == .eachBar)
-        model.barVisibilityMaster.wrappedValue = .always
-        model.config.settings.spaceBarStyle.visibility = .hidden
-        #expect(model.showMasterSplit == .eachBar)
-        give(.pocketEdge, to: "1/1", in: model)
-        #expect(model.edgeMasterSplit == .eachBar)
-        model.barEdgeMaster.wrappedValue = .top
-        model.barEdge(\.kiwishelf.pocketEdges).wrappedValue = .left
-        #expect(model.edgeMasterSplit == .eachBar)
-    }
-
-    /// Values stored for two screens, read on one: no card here can
-    /// show them, so the note names no link (#3644).
-    @Test("another setup's values are named as such")
-    func otherSetupSplits() {
-        let model = FollowStatusFixture.model()
-        model.config.settings.spaceBarStyle.setVisibility(
-            .hidden,
-            on: "2/2"
-        )
-        model.config.settings.appBarStyle.edgeOverride["2/1"] = .left
-        #expect(model.showMasterSplit == .otherSetup)
-        #expect(model.edgeMasterSplit == .otherSetup)
-    }
-
     @Test("the unsaved changes say what a screen went back to")
     func diffNamesTheFollow() throws {
         LocalizationManager.shared.select("en")
@@ -243,7 +283,8 @@ struct FollowStatusTests {
         for code in LocaleCatalog.availableLocales() + ["en"] {
             LocalizationManager.shared.select(code)
             for prose in [
-                BarMasterNote.differProse, PocketCard.edgeProse("Left"),
+                BarMasterNote.differProse, BarMasterNote.pocketDiffersProse,
+                PocketCard.edgeProse("Left"),
                 PocketCard.colorProse, PocketCard.keysProse,
             ] {
                 #expect(

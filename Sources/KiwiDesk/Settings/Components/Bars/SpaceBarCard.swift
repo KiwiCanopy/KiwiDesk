@@ -2,7 +2,7 @@ import KiwiDeskCore
 import SwiftUI
 
 /// Settings card for the Space Bar's own look (#678); where it
-/// sits and whether it shows are the KiwiShelf card's (#1517).
+/// sits and whether it shows are Each bar and Pocket's (#4152).
 struct SpaceBarCard: View {
     @ObservedObject var model: SettingsModel
     @State private var tuningExpanded = false

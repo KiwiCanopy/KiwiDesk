@@ -198,7 +198,21 @@ struct ChoiceStripFitTests {
         #expect(
             source.contains("SettingsRowShape(alwaysStacks:isStacked){")
         )
-        #expect(source.contains("}control:{strip."))
+        // The ↺ leaves with its press, so the strip takes the focus.
+        #expect(
+            source.contains(
+                "}control:{strip.focused($stripFocused)"
+                    + ".accessibilityFocused($stripSpoken)}"
+            )
+        )
+        #expect(
+            source.contains(
+                "FollowStatusLabel(status:status)"
+                    + "{stripFocused=truestripSpoken=true}"
+            )
+        )
+        let label = try Self.flat("Components/Common/FollowStatus.swift")
+        #expect(label.contains("Button{reset.action()onReset()}"))
         #expect(
             ChoiceStripRow(
                 label: "",

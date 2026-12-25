@@ -4,24 +4,26 @@ import SwiftUI
 /// Where the bars sit along the edge (#1517): alignment for a lone
 /// bar, both as one run, or each bar on its own edge.
 extension KiwiShelfCard {
-    @ViewBuilder var alignmentRow: some View {
-        ChoiceStripRow(
-            label: L("kiwishelf.alignment.label", "Alignment"),
-            selection: shelf.alignment,
-            options: AppBarOptions.alignment.map { ($0.1, $0.0) },
-            help: L(
-                "kiwishelf.alignment.label.help",
-                "Where the bars sit along the edge — a lone bar, "
-                    + "both as one run, or each bar on its own edge. "
-                    + "\u{201C}%1$@\u{201D} and \u{201C}%2$@\u{201D} "
-                    + "follow the edge, so on a left edge the start "
-                    + "is the top.",
-                L("app_bar.alignment.start", "Start"),
-                L("app_bar.alignment.end", "End")
+    var alignmentRow: some View {
+        VStack(alignment: .leading, spacing: BarNote.gap) {
+            ChoiceStripRow(
+                label: L("kiwishelf.alignment.label", "Alignment"),
+                selection: shelf.alignment,
+                options: AppBarOptions.alignment.map { ($0.1, $0.0) },
+                help: L(
+                    "kiwishelf.alignment.label.help",
+                    "Where the bars sit along the edge — a lone bar, "
+                        + "both as one run, or each bar on its own edge. "
+                        + "\u{201C}%1$@\u{201D} and \u{201C}%2$@\u{201D} "
+                        + "follow the edge, so on a left edge the start "
+                        + "is the top.",
+                    L("app_bar.alignment.start", "Start"),
+                    L("app_bar.alignment.end", "End")
+                )
             )
-        )
-        if let text = alignmentNote {
-            BarNote(text: text)
+            if let text = alignmentNote {
+                BarNote(text: text)
+            }
         }
     }
 

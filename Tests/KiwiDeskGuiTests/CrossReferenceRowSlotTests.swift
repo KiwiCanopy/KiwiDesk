@@ -132,7 +132,7 @@ struct CrossReferenceRowSlotTests {
         "MaximizeCard.swift:prose",  // MaximizeCaptionSlotTests (#3062)
         "MaximizeShareCaption.swift:Self.prose(axis:axis)",
         "ShelfShowRow.swift:Self.monocleMaximizesProse",  // #2976
-        "BarMasterNote.swift:Self.differProse",  // FollowStatusTests
+        "BarMasterNote.swift:prose",  // FollowStatusTests
         "PocketCard.swift:Self.edgeProse(edgeWords)",  // and the next two
         "PocketCard.swift:Self.colorProse",
         "PocketCard.swift:Self.keysProse",

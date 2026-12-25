@@ -19,7 +19,8 @@ enum BarsScopeLocator {
         var size: CGSize = .zero
     }
 
-    /// The room between two panes of one screen.
+    /// The room between two panes of one screen, and round each
+    /// screen, so two that touch stand twice as far apart.
     static let gap: CGFloat = 2
 
     /// Empty while `scopes` holds nothing to tell apart. `picked` nil
@@ -53,19 +54,20 @@ enum BarsScopeLocator {
                     order.holds($0)
                         && order.numbers(of: fingerprint).contains($0.number)
                 } ?? false
+            let face = screen.rect.insetBy(dx: gap, dy: gap)
             let areas = ScreenArrangement.unitAreas(of: splits[fingerprint])
             for area in areas {
                 result.panes.append(
                     Pane(
                         id: "\(screen.id)#\(area.id)",
-                        rect: pane(area.rect, on: screen.rect),
+                        rect: pane(area.rect, on: face),
                         picked: picked == nil
                             || holdsPick && slot?.areaID == area.id
                     )
                 )
             }
             if holdsPick, !areas.contains(where: { $0.id == slot?.areaID }) {
-                result.outlined.append(screen.rect)
+                result.outlined.append(face)
             }
         }
         return result
