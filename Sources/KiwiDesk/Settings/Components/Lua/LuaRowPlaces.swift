@@ -8,9 +8,12 @@ struct LuaRowPlace: Equatable {
     var viewport: CGFloat
 
     /// Where the page scrolls the line as its well opens: where it
-    /// was, or as far up as the well needs to show whole. Nil leaves
-    /// the page alone.
-    func anchor(swapping: Bool, room: CGFloat = LuaWell.room) -> UnitPoint? {
+    /// was, or as far up as the well needs to show whole, clear of the save
+    /// pill. Nil leaves the page alone.
+    func anchor(
+        swapping: Bool,
+        room: CGFloat = LuaWell.room + SettingsMetrics.savePillClearance
+    ) -> UnitPoint? {
         let free = viewport - height
         guard free > 0 else { return nil }
         let target = max(0, min(top, free - room))

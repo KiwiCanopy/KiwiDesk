@@ -184,6 +184,7 @@ struct LuaSourceEditor: NSViewRepresentable {
         else { return scroll }
         textView.delegate = context.coordinator
         textView.isRichText = false
+        textView.allowsUndo = true
         textView.textContainerInset = inset
         textView.textContainer?.lineFragmentPadding = Self.linePadding
         textView.font = .monospacedSystemFont(
@@ -249,6 +250,12 @@ struct LuaSourceEditor: NSViewRepresentable {
         /// Past this many, the set is a burst no render matched.
         private static let echoLimit = 32
 
+        /// The view's own, so an outside write drops only its steps:
+        /// they name ranges the new text may not have (#4152).
+        let undo = UndoManager()
+
+        func undoManager(for view: NSTextView) -> UndoManager? { undo }
+
         init(text: Binding<String>) {
             self.text = text
             echoes = [text.wrappedValue]
@@ -259,6 +266,7 @@ struct LuaSourceEditor: NSViewRepresentable {
         func apply(_ value: String, to textView: NSTextView) {
             if textView.string == value || !echoes.contains(value) {
                 echoes = [value]
+                if textView.string != value { undo.removeAllActions() }
                 LuaSourceEditor.replace(textView, with: value)
             }
         }

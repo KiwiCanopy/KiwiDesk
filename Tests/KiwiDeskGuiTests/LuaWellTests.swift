@@ -197,6 +197,14 @@ struct LuaWellTests {
         let low = LuaRowPlace(top: 580, height: 30, viewport: 630)
         let raised = try #require(low.anchor(swapping: false, room: 250))
         #expect(abs(raised.y * 600 - 350) < 0.001)
+        // By default the well also clears the save pill.
+        let clear = try #require(low.anchor(swapping: false))
+        #expect(
+            abs(
+                clear.y * 600
+                    - (600 - LuaWell.room - SettingsMetrics.savePillClearance)
+            ) < 0.001
+        )
         // No room for the whole well: the line goes to the top.
         let small = LuaRowPlace(top: 90, height: 30, viewport: 200)
         #expect(small.anchor(swapping: false, room: 250)?.y == 0)
