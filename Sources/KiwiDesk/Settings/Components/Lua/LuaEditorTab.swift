@@ -183,6 +183,7 @@ struct LuaSourceEditor: NSViewRepresentable {
         guard let textView = scroll.documentView as? NSTextView
         else { return scroll }
         textView.delegate = context.coordinator
+        context.coordinator.textView = textView
         textView.isRichText = false
         textView.allowsUndo = true
         textView.textContainerInset = inset
@@ -259,6 +260,26 @@ struct LuaSourceEditor: NSViewRepresentable {
         init(text: Binding<String>) {
             self.text = text
             echoes = [text.wrappedValue]
+            super.init()
+            // The view sends no change notice for these two (measured
+            // on macOS 27.3), so the draft would keep the undone text.
+            for name in [
+                Notification.Name.NSUndoManagerDidUndoChange,
+                .NSUndoManagerDidRedoChange,
+            ] {
+                NotificationCenter.default.addObserver(
+                    self,
+                    selector: #selector(undone),
+                    name: name,
+                    object: undo
+                )
+            }
+        }
+
+        weak var textView: NSTextView?
+
+        @objc private func undone() {
+            if let textView { report(textView) }
         }
 
         /// Writes SwiftUI's value into the view unless it is a late
@@ -276,6 +297,10 @@ struct LuaSourceEditor: NSViewRepresentable {
                 let textView = notification.object
                     as? NSTextView
             else { return }
+            report(textView)
+        }
+
+        private func report(_ textView: NSTextView) {
             if echoes.count >= Self.echoLimit { echoes.removeAll() }
             echoes.insert(textView.string)
             text.wrappedValue = textView.string
