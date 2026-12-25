@@ -150,6 +150,13 @@ extension SettingsButtonStyleConventionTests {
                 "Invisible zero-size shortcut sink — Escape, "
                     + "focus-independently"
             ),
+            // And on an open key sequence, where a click leaves no
+            // focus to take Escape from (#4152).
+            "SequenceNodeRow+Keys.swift": (
+                1, "escapeRoute",
+                "Invisible zero-size shortcut sink — Escape, "
+                    + "focus-independently"
+            ),
             // The empty-folder alert's verbs, built in a property
             // the `.alert` places (#2324).
             "SyncAcrossMacsRow.swift": (
