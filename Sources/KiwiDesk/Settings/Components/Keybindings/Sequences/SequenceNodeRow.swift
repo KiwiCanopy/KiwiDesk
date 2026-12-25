@@ -7,7 +7,7 @@ struct SequenceTreeContext {
     /// The node just added, whose recorder arms on arrival.
     @Binding var fresh: UUID?
     let focus: FocusState<SequenceFocus?>.Binding
-    /// Whether the card has room for "Keys: 4", or for the 4 alone.
+    /// Whether the card has room for "Actions: 4", or for the 4 alone.
     let wideCount: Bool
     /// Asks the page to keep a line in place as something opens.
     let onScroll: (ShortcutRowScroll) -> Void
@@ -110,7 +110,7 @@ struct SequenceNodeRow: View {
     /// then reach, recorder and trash as every shortcut row's.
     @ViewBuilder private var leaderLine: some View {
         branchFace
-        SequenceKeysToggle(
+        SequenceActionsToggle(
             count: SequenceTree.keyCount(node),
             wide: tree.wideCount,
             isOpen: isOpen,

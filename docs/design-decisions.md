@@ -21176,8 +21176,9 @@ most languages.
   face of #2777, with its chevron, cost the title 40 pt and named
   nothing the icon does not.
 - **A key sequence is one line too, its keys folded until asked
-  for.** "Keys: 4" counts them, branches included, and opens them
-  under the row. Nothing a user made is folded away on arrival, and
+  for.** "Actions: 4" counts them, branches included, and opens them
+  under the row. The word is the owner's: every key runs an action,
+  and opening the next level is one too. Nothing a user made is folded away on arrival, and
   this keeps to it: the sequence and its count always show. Drawn
   open, as before, a few sequences filled the page before the first
   Lua binding.

@@ -1,9 +1,10 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// "Keys: 4 ›" on a key sequence's row (#4152 ▸ lane 5c): how many
-/// keys it holds, branches included, and the door to them.
-struct SequenceKeysToggle: View {
+/// "Actions: 4 ›" on a key sequence's row (#4152 ▸ lane 5c): its keys,
+/// branches included, since opening the next level is an action too,
+/// and the door to them.
+struct SequenceActionsToggle: View {
     let count: Int
     /// Whether the word is drawn; the number alone in a narrow card.
     let wide: Bool
@@ -18,8 +19,8 @@ struct SequenceKeysToggle: View {
                 Text(
                     wide
                         ? L(
-                            "shortcuts.sequence.keys_count",
-                            "Keys: %1$d",
+                            "shortcuts.sequence.actions_count",
+                            "Actions: %1$d",
                             count
                         )
                         : String(count)
@@ -44,6 +45,6 @@ struct SequenceKeysToggle: View {
     }
 
     private var label: String {
-        L("shortcuts.sequence.keys_ax", "Keys for %1$@", name)
+        L("shortcuts.sequence.actions_ax", "Actions for %1$@", name)
     }
 }

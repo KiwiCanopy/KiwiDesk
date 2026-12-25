@@ -74,6 +74,26 @@ struct KeySequenceFitTests {
         }
     }
 
+    /// "Actions: 4" comes in at this width, beside the drawn marks.
+    @Test("a sequence's row fits its word at the width that brings it in")
+    func wordFits() throws {
+        defer { LocalizationManager.shared.select("en") }
+        LocalizationManager.shared.select("en")
+        let model = try Self.model()
+        model.setAppWide { $0.modifierSides = true }
+        let card =
+            SettingsMetrics.wideRowMinWidth
+            + SettingsMetrics.sectionPlateInset * 2
+        let page =
+            card + LegacyScrollerGutter.width
+            + SettingsMetrics.paneInset * 2
+        for code in LocaleCatalog.availableLocales() + ["en"] {
+            LocalizationManager.shared.select(code)
+            let width = Self.size(model, page).width
+            #expect(width <= card, "\(code): \(width)")
+        }
+    }
+
     /// The card's own least width once it has read `page`'s column.
     private static func size(
         _ model: SettingsModel,

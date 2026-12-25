@@ -178,7 +178,7 @@ struct KeySequenceCardTests {
         )
         // A Personal row's order (#4152 ▸ lane 5c): icon and name,
         // the keys' toggle, then reach.
-        #expect(leader.hasPrefix("branchFaceSequenceKeysToggle("))
+        #expect(leader.hasPrefix("branchFaceSequenceActionsToggle("))
         #expect(
             leader.contains(
                 ".focused(tree.focus,equals:.toggle(node.id))KeyReachColumn("

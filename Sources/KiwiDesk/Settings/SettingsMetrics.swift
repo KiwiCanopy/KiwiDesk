@@ -36,7 +36,7 @@ enum SettingsMetrics {
 
     /// The width from which a Personal card's rows have room for what
     /// they drop in a narrow one: a binding's Lua beside its title, a
-    /// sequence's word before its count (#4152).
+    /// sequence's word beside its count (#4152).
     static let wideRowMinWidth: CGFloat = 540
 
     /// Room a page ends with while the save pill floats, so its
