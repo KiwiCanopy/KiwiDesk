@@ -29,6 +29,21 @@ struct ClipboardHistoryLineTests {
         #expect(Set(names).count == names.count)
     }
 
+    @Test("a size is in the app's language, not the Mac's")
+    func sizes() {
+        defer { LocalizationManager.shared.select("en") }
+        // French has its own unit, so no Mac's language passes both.
+        for (locale, small, limit) in [
+            ("en", "103 bytes", "1 GB"), ("fr", "103 octets", "1 Go"),
+        ] {
+            LocalizationManager.shared.select(locale)
+            let written = [
+                ClipboardSizes.bytes(103), ClipboardSizes.megabytes(1_000),
+            ].map { $0.replacing(/\s/, with: " ") }
+            #expect(written == [small, limit])
+        }
+    }
+
     @Test("only a shorter time or a smaller limit is stricter")
     func stricter() {
         var held = ClipboardSettings()

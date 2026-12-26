@@ -209,22 +209,34 @@ enum ClipboardSizes {
 
     @MainActor static func megabytes(_ value: Int) -> String {
         guard value > 0 else { return ClipboardHistoryWords.noLimit }
-        let formatter = ByteCountFormatter()
-        // Exact: a value in between never rounds to a step's name.
-        formatter.allowedUnits =
-            value.isMultiple(of: 1_000) ? .useGB : .useMB
         let (bytes, overflow) = value.multipliedReportingOverflow(
             by: 1_000_000
         )
-        return formatter.string(
-            fromByteCount: Int64(overflow ? Int.max : bytes)
+        // Exact: a value in between never rounds to a step's name.
+        return written(
+            overflow ? Int.max : bytes,
+            in: value.isMultiple(of: 1_000) ? .gb : .mb
         )
     }
 
-    static func bytes(_ count: Int) -> String {
-        ByteCountFormatter.string(
-            fromByteCount: Int64(count),
-            countStyle: .file
+    @MainActor static func bytes(_ count: Int) -> String {
+        written(count, in: .all)
+    }
+
+    /// In the app's language, never the Mac's, as `LocalizedList` is.
+    @MainActor private static func written(
+        _ bytes: Int,
+        in units: ByteCountFormatStyle.Units
+    ) -> String {
+        Int64(bytes).formatted(
+            ByteCountFormatStyle(
+                style: .file,
+                allowedUnits: units,
+                locale: Locale(
+                    identifier:
+                        LocalizationManager.shared.effectiveLocale ?? "en"
+                )
+            )
         )
     }
 }
