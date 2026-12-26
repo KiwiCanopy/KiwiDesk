@@ -270,6 +270,10 @@ struct StartTilingGateTests {
 private final class FakeStatusItem: StatusItemHandle {
     let button: NSStatusBarButton? = NSStatusBarButton()
     var menu: NSMenu?
+    var onPress: () -> Void = {}
+    var onPressEnded: () -> Void = {}
+    var pressRuns: Bool { false }
+    func setPopupShown(_ shown: Bool) {}
 }
 
 @MainActor

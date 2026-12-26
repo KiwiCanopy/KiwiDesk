@@ -13,6 +13,9 @@ struct UpdatePopupDoor {
             _,
             _ in
         }
+    /// Whether the menu bar holds the icon highlighted, and so tells
+    /// it of no further left press (`StatusItemHandle.pressRuns`).
+    var pressRuns: @MainActor () -> Bool = { false }
     var onOpen: @MainActor () -> Void = {}
     var onClose: @MainActor () -> Void = {}
 }

@@ -22,6 +22,7 @@ struct UpdatePopupDoorsTests {
         var closes = 0
         var anchor: NSRect? = NSRect(x: 600, y: 700, width: 24, height: 24)
         var press: (NSPoint) -> Void = { _ in }
+        var plain = true
         func outside() { press(.zero) }
         var replies: [SPUUserUpdateChoice] = []
     }
@@ -42,7 +43,8 @@ struct UpdatePopupDoorsTests {
             record ?? UpdateShownRecord(makeScratchDefaults().defaults)
         driver.seenRecord = WhatsNewRecord(makeScratchDefaults().defaults)
         driver.popupHost.addOutsideMonitors = {
-            log.press = $0
+            let live = $0
+            log.press = { live($0, log.plain) }
             return []
         }
         driver.popupDoor = UpdatePopupDoor(

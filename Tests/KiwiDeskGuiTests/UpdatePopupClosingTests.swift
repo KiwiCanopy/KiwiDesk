@@ -20,6 +20,8 @@ struct UpdatePopupClosingTests {
         var closes = 0
         var anchor: NSRect? = NSRect(x: 600, y: 700, width: 24, height: 24)
         var press: (NSPoint) -> Void = { _ in }
+        var plain = true
+        var pressRuns = false
         func outside() { press(.zero) }
         var replies: [SPUUserUpdateChoice] = []
     }
@@ -40,11 +42,13 @@ struct UpdatePopupClosingTests {
             record ?? UpdateShownRecord(makeScratchDefaults().defaults)
         driver.seenRecord = WhatsNewRecord(makeScratchDefaults().defaults)
         driver.popupHost.addOutsideMonitors = {
-            log.press = $0
+            let live = $0
+            log.press = { live($0, log.plain) }
             return []
         }
         driver.popupDoor = UpdatePopupDoor(
             anchor: { log.anchor },
+            pressRuns: { log.pressRuns },
             onOpen: { log.opens += 1 },
             onClose: { log.closes += 1 }
         )
@@ -163,6 +167,24 @@ struct UpdatePopupClosingTests {
         #expect(!driver.offerOpen)
     }
 
+    /// macOS 27 tells a highlighted icon of no further left press.
+    @Test("a plain press on the highlighted icon closes the popup")
+    func highlightedIconCloses() throws {
+        let (driver, log) = driver()
+        try find(driver, log)
+        driver.openFromIcon()
+        let icon = NSPoint(x: 612, y: 712)
+        log.press(icon)
+        #expect(driver.offerOpen, "its own press closes it")
+        log.pressRuns = true
+        log.plain = false
+        log.press(icon)
+        #expect(driver.offerOpen, "a right press has its action")
+        log.plain = true
+        log.press(icon)
+        #expect(!driver.offerOpen && log.replies == [.dismiss])
+    }
+
     @Test("a popup whose screen is gone closes")
     func screenGone() throws {
         let (driver, log) = driver()
@@ -209,7 +231,7 @@ struct UpdatePopupClosingTests {
         for (name, kind) in [("global", "Global"), ("local", "Local")] {
             let arm =
                 "let \(name) = NSEvent\\.add\(kind)MonitorForEvents\\("
-                + "\\s*matching:\\s*presses[\\s\\S]{0,120}?press\\("
+                + "\\s*matching:\\s*presses[\\s\\S]{0,200}?press\\("
             #expect(
                 body.range(of: arm, options: .regularExpression) != nil,
                 "no \(name) press monitor"

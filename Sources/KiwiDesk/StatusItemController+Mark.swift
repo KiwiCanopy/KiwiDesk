@@ -121,4 +121,14 @@ extension StatusItemController {
     @objc func showSyncStatus(_ sender: NSMenuItem) {
         onShowSyncStatus()
     }
+
+    /// The mark, on both channels and in ONE place (#1013).
+    func applyMark(to button: NSStatusBarButton) {
+        guard let mark = markNarration else { return }
+        if let image = button.image {
+            button.image = Self.badged(image)
+        }
+        button.setAccessibilityLabel(mark.label)
+        button.toolTip = mark.tooltip
+    }
 }

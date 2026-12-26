@@ -7,7 +7,13 @@ import Testing
 @MainActor
 private final class FakeStatusItem: StatusItemHandle {
     let button: NSStatusBarButton? = NSStatusBarButton()
-    var menu: NSMenu?
+    var menu: NSMenu? { didSet { log.append(menu == nil ? "own" : "menu") } }
+    var onPress: () -> Void = {}
+    var onPressEnded: () -> Void = {}
+    var pressRuns = false
+    func setPopupShown(_ shown: Bool) { log.append(shown ? "lit" : "unlit") }
+    /// Who has the click, and how the icon is drawn, in order.
+    var log: [String] = []
 }
 
 @MainActor
@@ -16,7 +22,11 @@ private final class Channel: UpdatePopupChannel {
     var closed = 0
     var popupOwed = false
     var popupDoor = UpdatePopupDoor()
-    func openFromIcon() { opened += 1 }
+    var onOpenFromIcon: () -> Void = {}
+    func openFromIcon() {
+        opened += 1
+        onOpenFromIcon()
+    }
     func closeFromIcon() { closed += 1 }
 }
 
@@ -61,12 +71,11 @@ struct UpdatePopupClickTests {
     }
 
     @Test("the owed click opens the popup, the next one the menu")
-    func onceThenTheMenu() throws {
+    func onceThenTheMenu() {
         let (controller, item, updater) = controller()
         defer { withExtendedLifetime(controller) {} }
         #expect(item.menu == nil)
-        let button = try #require(item.button)
-        #expect(button.sendAction(button.action, to: button.target))
+        item.onPress()
         #expect(updater.channel.opened == 1)
         updater.channel.popupOwed = false
         updater.updatePending = false
@@ -74,19 +83,76 @@ struct UpdatePopupClickTests {
     }
 
     @Test("a press on the icon of an open popup only closes it")
-    func openPopupTakesThePress() throws {
+    func openPopupTakesThePress() {
         let (controller, item, updater) = controller()
         defer { withExtendedLifetime(controller) {} }
         updater.channel.popupDoor.onOpen()
         updater.channel.popupOwed = false
         updater.updatePending = false
         #expect(item.menu == nil)
-        let button = try #require(item.button)
-        #expect(button.sendAction(button.action, to: button.target))
+        item.onPress()
         #expect(updater.channel.closed == 1 && updater.channel.opened == 0)
         #expect(item.menu == nil)
         updater.channel.popupDoor.onClose()
         #expect(item.menu != nil)
+    }
+
+    /// The offer counts as seen before its popup is up, and a menu
+    /// handed over then would take the icon from under its press.
+    @Test("a press hands the click over once, after its answer")
+    func pressSettlesOnce() {
+        let (controller, item, updater) = controller()
+        defer { withExtendedLifetime(controller) {} }
+        updater.channel.onOpenFromIcon = {
+            updater.channel.popupOwed = false
+            updater.updatePending = false
+            updater.channel.popupDoor.onOpen()
+        }
+        item.log = []
+        item.onPress()
+        #expect(item.log == ["lit", "own"])
+    }
+
+    @Test("an update that opened in its window leaves the icon unlit")
+    func windowInstead() {
+        let (controller, item, updater) = controller()
+        defer { withExtendedLifetime(controller) {} }
+        updater.channel.onOpenFromIcon = {
+            updater.channel.popupOwed = false
+        }
+        item.log = []
+        item.onPress()
+        #expect(item.log == ["unlit", "menu"])
+    }
+
+    @Test("a closing popup unlights the icon, then returns the menu")
+    func closeOrder() {
+        let (controller, item, updater) = controller(owed: false)
+        defer { withExtendedLifetime(controller) {} }
+        updater.channel.popupDoor.onOpen()
+        item.log = []
+        updater.channel.popupDoor.onClose()
+        #expect(item.log == ["unlit", "menu"])
+    }
+
+    @Test("a highlight the system ends closes an open popup only")
+    func endedHighlight() {
+        let (controller, item, updater) = controller()
+        defer { withExtendedLifetime(controller) {} }
+        item.onPressEnded()
+        #expect(updater.channel.closed == 0)
+        updater.channel.popupDoor.onOpen()
+        item.onPressEnded()
+        #expect(updater.channel.closed == 1)
+    }
+
+    @Test("the host hears whether the icon is highlighted")
+    func pressRunsReachesTheDoor() {
+        let (controller, item, updater) = controller()
+        defer { withExtendedLifetime(controller) {} }
+        #expect(!updater.channel.popupDoor.pressRuns())
+        item.pressRuns = true
+        #expect(updater.channel.popupDoor.pressRuns())
     }
 
     @Test("a dot that owes no popup keeps the menu")

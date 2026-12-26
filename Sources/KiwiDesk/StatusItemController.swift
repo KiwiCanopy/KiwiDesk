@@ -87,12 +87,15 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
     /// Injected menu-bar slot so tests never register a real
     /// system item (`StatusItemHandle`, the #565-class seam).
-    private let item: StatusItemHandle
-    private let menu = NSMenu()
+    let item: StatusItemHandle
+    let menu = NSMenu()
     /// The menu is up, so its item keeps it until it closes.
     var menuIsOpen = false
     /// The update popup hangs from the icon (#4305).
     var popupIsOpen = false
+    /// The icon's press is being answered: its click changes hands
+    /// once, afterwards.
+    var handlingPress = false
     /// `private(set)`: only `setWarning` may mutate — every write
     /// goes through `render()`.
     private(set) var warning = false
@@ -121,7 +124,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         super.init()
         menu.delegate = self
         self.item.menu = menu
-        wirePopupClick()
+        wirePress()
         render()
     }
 
@@ -171,13 +174,6 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
     /// Menu bar button anchor for coach marks (#678).
     var anchorButton: NSStatusBarButton? { item.button }
-
-    /// Hands the click to the popup while it is owed or open, else
-    /// to the menu, which AppKit opens only while the item carries it.
-    func syncClick() {
-        guard !menuIsOpen else { return }
-        item.menu = clickOpensPopup || popupIsOpen ? nil : menu
-    }
 
     private func render() {
         syncClick()
@@ -261,40 +257,91 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         // the glyph AND the name (#1013).
         applyMark(to: button)
     }
-
-    /// The mark, on both channels and in ONE place (#1013).
-    private func applyMark(to button: NSStatusBarButton) {
-        guard let mark = markNarration else { return }
-        if let image = button.image {
-            button.image = Self.badged(image)
-        }
-        button.setAccessibilityLabel(mark.label)
-        button.toolTip = mark.tooltip
-    }
-
-    func symbol(_ name: String) -> NSImage? {
-        let image = SymbolImage.named(name)
-        image?.isTemplate = true
-        return image
-    }
 }
 
 /// Live system NSStatusItem wrapper (`StatusItemSeamGuardTests`).
+/// On macOS 27 the menu bar draws an open icon highlighted only for
+/// an expanded-interface session, so a left press comes from there;
+/// a right one, and every press before 27, from the button's action
+/// (#4305).
 @MainActor
-private final class SystemStatusItem: StatusItemHandle {
+private final class SystemStatusItem: NSObject, StatusItemHandle {
     private let item: NSStatusItem
+    var onPress: () -> Void = {}
+    var onPressEnded: () -> Void = {}
+    /// Our own cancel ends the session before it returns.
+    private var cancelling = false
+    private var popupShown = false
 
-    init() {
+    override init() {
         // Variable: the #1413 composite is as wide as it needs.
         item = NSStatusBar.system.statusItem(
             withLength: NSStatusItem.variableLength
         )
+        super.init()
+        item.button?.target = self
+        item.button?.action = #selector(pressed)
+        if #available(macOS 27, *) {
+            item.button?.sendAction(on: .rightMouseDown)
+        } else {
+            item.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
+        }
     }
 
     var button: NSStatusBarButton? { item.button }
 
     var menu: NSMenu? {
         get { item.menu }
-        set { item.menu = newValue }
+        set {
+            // Every render asks again, a running session's too.
+            guard newValue !== item.menu else { return }
+            // The delegate outranks a menu, so it goes with one.
+            if #available(macOS 27, *) {
+                item.expandedInterfaceDelegate = newValue == nil ? self : nil
+            }
+            item.menu = newValue
+        }
+    }
+
+    @objc private func pressed() { onPress() }
+
+    var pressRuns: Bool {
+        guard #available(macOS 27, *) else { return false }
+        return item.expandedInterfaceSession != nil
+    }
+
+    func setPopupShown(_ shown: Bool) {
+        popupShown = shown
+        if #available(macOS 27, *) {
+            guard !shown else { return }
+            cancelling = true
+            item.expandedInterfaceSession?.cancel()
+            cancelling = false
+        } else if shown {
+            // After the press's own tracking, which ends unhighlighted.
+            DispatchQueue.main.async { [weak self] in
+                guard let self, popupShown else { return }
+                button?.highlight(true)
+            }
+        } else {
+            button?.highlight(false)
+        }
+    }
+}
+
+@available(macOS 27, *)
+extension SystemStatusItem: @MainActor NSStatusItemExpandedInterfaceDelegate {
+    func statusItem(
+        _ statusItem: NSStatusItem,
+        didBegin session: NSStatusItemExpandedInterfaceSession
+    ) {
+        onPress()
+    }
+
+    func statusItemDidEndExpandedInterfaceSession(
+        _ statusItem: NSStatusItem,
+        animated: Bool
+    ) {
+        if !cancelling { onPressEnded() }
     }
 }

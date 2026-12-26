@@ -65,22 +65,33 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
     /// Seam for the frames of the screens attached.
     var screens: () -> [NSRect] = { NSScreen.screens.map(\.frame) }
     /// Seam for the live press monitors; a test drives the press
-    /// instead, in screen points. Two, since a global one never sees
-    /// a press on KiwiDesk's own bars (#953).
-    var addOutsideMonitors: (@escaping @MainActor (NSPoint) -> Void) -> [Any] =
-        { press in
+    /// instead, in screen points, and whether it was a plain left
+    /// one. Two, since a global one never sees a press on KiwiDesk's
+    /// own bars (#953).
+    var addOutsideMonitors:
+        (@escaping @MainActor (NSPoint, Bool) -> Void) -> [Any] = { press in
+            let isPlain: (NSEvent) -> Bool = {
+                $0.type == .leftMouseDown
+                    && !$0.modifierFlags.contains(.control)
+            }
             let presses: NSEvent.EventTypeMask = [
                 .leftMouseDown, .rightMouseDown,
             ]
             let global = NSEvent.addGlobalMonitorForEvents(
                 matching: presses
-            ) { _ in
-                MainActor.assumeIsolated { press(NSEvent.mouseLocation) }
+            ) { event in
+                let plain = isPlain(event)
+                MainActor.assumeIsolated {
+                    press(NSEvent.mouseLocation, plain)
+                }
             }
             let local = NSEvent.addLocalMonitorForEvents(
                 matching: presses
             ) { event in
-                MainActor.assumeIsolated { press(NSEvent.mouseLocation) }
+                let plain = isPlain(event)
+                MainActor.assumeIsolated {
+                    press(NSEvent.mouseLocation, plain)
+                }
                 return event
             }
             return [global, local].compactMap(\.self)
@@ -178,15 +189,16 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
     }
 
     private func watchOutside() {
-        outside = addOutsideMonitors { [weak self] press in
+        outside = addOutsideMonitors { [weak self] press, isPlain in
             guard let self, let panel,
                 !NSMouseInRect(press, panel.frame, false)
             else { return }
-            // The icon's own press closes it through its action, so
-            // that press opens nothing else.
+            // The icon's own press closes it through `onPress`, so that
+            // press opens nothing else. A highlighted icon gets no
+            // left press, so that one closes it here.
             place = currentPlace() ?? place
             if let icon = place?.icon, NSMouseInRect(press, icon, false) {
-                return
+                guard isPlain, door.pressRuns() else { return }
             }
             dismiss()
         }

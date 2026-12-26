@@ -10,16 +10,23 @@ extension StatusItemController {
         popupOwed && !warning && !tilingIdle && !starting && !configError
     }
 
-    /// The button's own action, which fires only while the item
-    /// carries no menu; a press through accessibility reaches it too.
-    func wirePopupClick() {
-        guard let button = anchorButton else { return }
-        button.target = self
-        button.action = #selector(iconPressed(_:))
-        button.sendAction(on: [.leftMouseDown, .rightMouseDown])
+    /// Hands the click to the popup while it is owed or open, else
+    /// to the menu, which AppKit opens only while the item carries it.
+    func syncClick() {
+        guard !menuIsOpen, !handlingPress else { return }
+        item.menu = clickOpensPopup || popupIsOpen ? nil : menu
     }
 
-    @objc func iconPressed(_ sender: Any?) {
+    func wirePress() {
+        item.onPress = { [weak self] in self?.iconPressed() }
+        item.onPressEnded = { [weak self] in
+            guard let self, popupIsOpen else { return }
+            updater.popup?.closeFromIcon()
+        }
+    }
+
+    private func iconPressed() {
+        handlingPress = true
         // An icon that opened something closes it, and does nothing
         // else with that press.
         if popupIsOpen {
@@ -27,6 +34,10 @@ extension StatusItemController {
         } else {
             updater.popup?.openFromIcon()
         }
+        handlingPress = false
+        // The offer went to its window instead.
+        if !popupIsOpen { item.setPopupShown(false) }
+        syncClick()
     }
 
     /// The popup counts as the menu for Core's reveal return
@@ -35,6 +46,7 @@ extension StatusItemController {
         UpdatePopupDoor(
             anchor: { [weak self] in self?.iconFrame },
             present: { [weak self] in self?.presentPopup($0, $1) },
+            pressRuns: { [weak self] in self?.item.pressRuns ?? false },
             onOpen: { [weak self] in self?.popupOpened() },
             onClose: { [weak self] in self?.popupClosed() }
         )
@@ -43,17 +55,14 @@ extension StatusItemController {
     private func popupOpened() {
         popupIsOpen = true
         syncClick()
+        item.setPopupShown(true)
         onMenuOpen()
-        // After the press's own tracking, which ends unhighlighted.
-        DispatchQueue.main.async { [weak self] in
-            guard let self, popupIsOpen else { return }
-            anchorButton?.highlight(true)
-        }
     }
 
     private func popupClosed() {
         popupIsOpen = false
-        anchorButton?.highlight(false)
+        // Before the menu takes the click back.
+        item.setPopupShown(false)
         syncClick()
         onMenuClose()
     }
