@@ -166,10 +166,13 @@ struct ClipboardCommandTests {
     func switchOff() async {
         await start("kiwi")
         #expect(core.clipboardVault.hasHistory)
+        run("clear_history", .string("last_hour"))
+        #expect(await pollUntil { current["last_clear"] == .string("done") })
         let off = run("switch_history", .bool(false))
         #expect(object(off)["state"] == .string("deleting"))
         #expect(await pollUntil { !core.isDeletingClipboard })
         #expect(current["state"] == .string("off"))
+        #expect(current["last_clear"] == .null)
         #expect(!core.clipboardVault.hasHistory)
         #expect(!run("switch_history").isSuccess)
     }
@@ -283,6 +286,17 @@ struct ClipboardCommandTests {
         #expect(run("use_default_settings").isSuccess)
         // The last ones read in this run, not the defaults.
         #expect(file?.removeAfter == .month)
+    }
+
+    @Test("settings that were never read are null, not the defaults")
+    func neverRead() async throws {
+        await start("kiwi")
+        #expect(current["settings"] != .null)
+        try Data("{".utf8).write(to: core.clipboard.file.url)
+        core.clipboard.knowsStored = false
+        #expect(current["settings"] == .null)
+        let refused = run("set_history_limit", .number(1)).error
+        #expect(refused?.contains("retry") == true)
     }
 
     @Test("a number is whole and not negative", arguments: [-1, 1.5])
