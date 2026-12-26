@@ -138,8 +138,10 @@ struct KiwiHubSidesPageTests {
             "dragOrder??stored",
             "varstored:[KiwiHubSide]{model.appWide.kiwiHubSides.ordered}",
             "row(side).focusable(held(side)).focused($focused,equals:side)"
+                + ".environment(\\.isEnabled,isEnabled)"
                 + ".accessibilityElement(children:.combine)"
                 + ".accessibilityLabel(spoken(side))"
+                + ".disabled(held(side))"
                 + ".rowActions{actions(side)}",
             "ifheld(side){note(KiwiHubSideWords.minimum)}",
             "ifside==.windows,!model.isKiwiHubSideOn(side){"

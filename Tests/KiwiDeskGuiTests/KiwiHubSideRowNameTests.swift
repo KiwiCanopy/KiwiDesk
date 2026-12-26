@@ -19,6 +19,8 @@ struct KiwiHubSideRowNameTests {
         let name: String?
         let isOn: Bool?
         let help: String?
+        let isEnabled: Bool?
+        let actions: [String]
     }
 
     /// Bounds a hang; a passing run leaves on the first look.
@@ -58,7 +60,10 @@ struct KiwiHubSideRowNameTests {
                 name: ask($0, "accessibilityLabel") as? String,
                 isOn: (ask($0, "accessibilityValue") as? NSNumber)?
                     .boolValue,
-                help: ask($0, "accessibilityHelp") as? String
+                help: ask($0, "accessibilityHelp") as? String,
+                isEnabled: enabled($0),
+                actions: (ask($0, "accessibilityCustomActions")
+                    as? [NSAccessibilityCustomAction] ?? []).map(\.name)
             )
         }
     }
@@ -68,6 +73,12 @@ struct KiwiHubSideRowNameTests {
     private func ask(_ node: NSObject, _ getter: String) -> Any? {
         node.responds(to: NSSelectorFromString(getter))
             ? node.value(forKey: getter) : nil
+    }
+
+    /// Its getter is spelled `isAccessibilityEnabled`.
+    private func enabled(_ node: NSObject) -> Bool? {
+        node.responds(to: NSSelectorFromString("isAccessibilityEnabled"))
+            ? node.value(forKey: "accessibilityEnabled") as? Bool : nil
     }
 
     private func nodes(under node: NSObject) -> [NSObject] {
@@ -127,7 +138,7 @@ struct KiwiHubSideRowNameTests {
     }
 
     /// The greyed last side is the one a reader most needs named.
-    @Test("the last side on says why it is held and keeps its name")
+    @Test("the last side on reads dimmed, says why and keeps its name")
     func heldRow() throws {
         let model = try makeModel()
         for side in [KiwiHubSide.shortcuts, .view, .desktops] {
@@ -137,6 +148,11 @@ struct KiwiHubSideRowNameTests {
         #expect(
             drawn.map { $0.help == KiwiHubSideWords.minimum }
                 == [true, false, false, false]
+        )
+        #expect(drawn.map(\.isEnabled) == [false, true, true, true])
+        // Dimmed, it still moves in the ⇥ order.
+        #expect(
+            drawn.first?.actions.contains(LayoutCycleWords.moveDown) == true
         )
         #expect(drawn.first?.isOn == true)
         #expect(drawn.first?.name?.hasPrefix("Windows, Position: 1") == true)
