@@ -7,6 +7,8 @@ import SwiftUI
 /// never cancels a download.
 struct UpdateWindowFooter: View {
     @ObservedObject var session: UpdateSession
+    /// The popup's width (#4305): the status over the buttons.
+    var stacked = false
     /// The pressed button leaves with its phase; VoiceOver moves
     /// to the one that replaces it.
     @AccessibilityFocusState private var answerFocused: Bool
@@ -15,17 +17,39 @@ struct UpdateWindowFooter: View {
     @FocusState private var primaryFocused: Bool
 
     var body: some View {
-        HStack(spacing: 12) {
-            status
-                .frame(maxWidth: .infinity, alignment: .leading)
-            buttons
+        layout
+            .updateFooterBar()
+            .onChange(of: session.phase.step) { answerFocused = true }
+            .onAppear { primaryFocused = true }
+    }
+
+    @ViewBuilder private var layout: some View {
+        if stacked {
+            VStack(alignment: .leading, spacing: 10) {
+                if hasStatus { status }
+                HStack(spacing: 12) {
+                    Spacer(minLength: 0)
+                    buttons
+                }
+            }
+        } else {
+            HStack(spacing: 12) {
+                status
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                buttons
+            }
         }
-        .updateFooterBar()
-        .onChange(of: session.phase.step) { answerFocused = true }
-        .onAppear { primaryFocused = true }
     }
 
     // MARK: - Status
+
+    private var hasStatus: Bool {
+        switch session.phase {
+        case .found: return false
+        case .ready: return session.installsAtQuit
+        default: return true
+        }
+    }
 
     @ViewBuilder private var status: some View {
         switch session.phase {

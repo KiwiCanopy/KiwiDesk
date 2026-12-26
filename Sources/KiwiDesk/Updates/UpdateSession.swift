@@ -49,6 +49,10 @@ final class UpdateSession: ObservableObject {
     /// the ready prompt after it is already answered.
     private(set) var installsAtQuit: Bool
     private var installPressed = false
+    /// Whether Download reads the feed again first: a parked offer
+    /// is as old as its scheduled check, and a held one stops the
+    /// later checks (#3139, #4305).
+    var rechecksAtDownload = false
     /// Cancel was pressed while the retried check runs: Sparkle's
     /// next word ends the session whatever it is, since its own
     /// cancellation may be still to come or past working (#4305).
@@ -242,7 +246,12 @@ final class UpdateSession: ObservableObject {
     func download() {
         guard phase == .found else { return }
         phase = .downloading(received: 0, expected: nil)
-        answer(.install)
+        guard rechecksAtDownload else { return answer(.install) }
+        // Try Again's road: the same build downloads unasked, a
+        // newer one is offered instead.
+        rechecksAtDownload = false
+        retry = .acknowledging
+        answer(.dismiss)
     }
 
     /// Install and Relaunch, the second press.

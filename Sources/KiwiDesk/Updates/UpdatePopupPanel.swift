@@ -1,0 +1,162 @@
+import AppKit
+import KiwiDeskCore
+import SwiftUI
+
+/// The popup's own key panel (#4305): it takes the keyboard without
+/// activating KiwiDesk, since an activation raises an open Settings
+/// window (#1875). ⌘ chords go by gui-windows.md's rule for a
+/// non-activating key panel.
+final class UpdatePopupPanel: NSPanel {
+    var onCancel: () -> Void = {}
+
+    override var canBecomeKey: Bool { true }
+
+    override func cancelOperation(_ sender: Any?) { onCancel() }
+
+    override func performClose(_ sender: Any?) { onCancel() }
+
+    override func validateUserInterfaceItem(
+        _ item: any NSValidatedUserInterfaceItem
+    ) -> Bool {
+        if item.action == #selector(NSWindow.performClose(_:)) {
+            return true
+        }
+        return super.validateUserInterfaceItem(item)
+    }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        guard isKeyWindow, event.type == .keyDown,
+            event.modifierFlags.contains(.command)
+        else { return super.performKeyEquivalent(with: event) }
+        return super.performKeyEquivalent(with: event)
+            || MainMenu.performPanelChord(event)
+            || MainMenu.holdsChord(event)
+    }
+}
+
+/// The one popup panel, drawn by whichever update state owns it
+/// (#4305): the check, then its offer, in place. A press elsewhere,
+/// Escape and ⌘W ask the owner, which alone closes it: an update
+/// being installed stays.
+@MainActor
+final class UpdatePopupHost: NSObject, NSWindowDelegate {
+    var door = UpdatePopupDoor()
+    private(set) var panel: UpdatePopupPanel?
+    private weak var owner: AnyObject?
+    private var dismiss: () -> Void = {}
+    private var outside: Any?
+    /// Seam for the live monitor of presses in other apps; a test
+    /// drives the press instead.
+    var addOutsideMonitor: (@escaping @MainActor () -> Void) -> Any? = {
+        press in
+        NSEvent.addGlobalMonitorForEvents(
+            matching: [.leftMouseDown, .rightMouseDown]
+        ) { _ in
+            MainActor.assumeIsolated(press)
+        }
+    }
+
+    func isOpen(for owner: AnyObject) -> Bool {
+        self.owner === owner && panel != nil
+    }
+
+    func window(for owner: AnyObject) -> NSWindow? {
+        self.owner === owner ? panel : nil
+    }
+
+    /// Draws `root` for `owner`, taking the panel over from the
+    /// state before it.
+    func show<Root: View>(
+        _ root: Root,
+        height: CGFloat,
+        for owner: AnyObject,
+        dismiss: @escaping () -> Void
+    ) {
+        let isNew = panel == nil
+        let panel = self.panel ?? makePanel()
+        self.panel = panel
+        self.owner = owner
+        self.dismiss = dismiss
+        let hosting = NSHostingView(
+            rootView: LocaleScopedRoot { root }
+                .environmentObject(LocalizationManager.shared)
+        )
+        hosting.sizingOptions = []
+        panel.contentView = hosting
+        resize(to: height, for: owner)
+        door.present(panel) { [weak self, weak panel] in
+            panel != nil && self?.panel === panel
+        }
+        guard isNew else { return }
+        watchOutside()
+        door.onOpen()
+    }
+
+    /// Grows or shrinks downwards, the icon's end staying put.
+    func resize(to height: CGFloat, for owner: AnyObject) {
+        guard self.owner === owner, let panel, let anchor = door.anchor(),
+            let screen = UpdatePopupFrame.screen(
+                of: anchor,
+                among: NSScreen.screens.map(\.frame)
+            )
+        else { return }
+        panel.setFrame(
+            UpdatePopupFrame.frame(
+                under: anchor,
+                height: height,
+                screen: screen
+            ),
+            display: true
+        )
+    }
+
+    /// Takes the panel down for `owner`; no answer leaves with it,
+    /// and a state that no longer owns it takes nothing down.
+    func close(for owner: AnyObject) {
+        guard self.owner === owner, let panel else { return }
+        self.owner = nil
+        self.panel = nil
+        dismiss = {}
+        if let outside { NSEvent.removeMonitor(outside) }
+        outside = nil
+        panel.delegate = nil
+        panel.orderOut(nil)
+        door.onClose()
+    }
+
+    private func watchOutside() {
+        outside = addOutsideMonitor { [weak self] in self?.dismiss() }
+    }
+
+    /// Internal so a test takes the production panel.
+    func makePanel() -> UpdatePopupPanel {
+        let panel = UpdatePopupPanel(
+            contentRect: NSRect(
+                x: 0,
+                y: 0,
+                width: UpdatePopupFrame.width,
+                height: UpdatePopupFrame.maxHeight
+            ),
+            styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered,
+            defer: true
+        )
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+        panel.hasShadow = true
+        // Over the bars, where a menu would be.
+        panel.level = .popUpMenu
+        panel.isReleasedWhenClosed = false
+        panel.hidesOnDeactivate = false
+        panel.animationBehavior = .utilityWindow
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        panel.title = L("update.window.window_title", "KiwiDesk Update")
+        panel.delegate = self
+        panel.onCancel = { [weak self] in self?.dismiss() }
+        return panel
+    }
+
+    func windowDidResignKey(_ notification: Notification) {
+        dismiss()
+    }
+}

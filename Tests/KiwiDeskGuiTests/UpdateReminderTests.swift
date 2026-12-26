@@ -23,6 +23,7 @@ private final class FakeUpdater: AppUpdating {
     private(set) var checks = 0
     var updatePending = false { didSet { onUpdatePendingChanged() } }
     var onUpdatePendingChanged: () -> Void = {}
+    var popup: (any UpdatePopupChannel)?
     var updateStep: UpdateMenuStep?
     var onUpdateStepChanged: () -> Void = {}
     var onWillRelaunch: () -> Void = {}
@@ -79,7 +80,7 @@ struct UpdateReminderTests {
         #expect(item.target === controller)
         #expect(
             item.action
-                == #selector(StatusItemController.checkForUpdates(_:))
+                == #selector(StatusItemController.openUpdate(_:))
         )
         // No longer pending, nothing found: no row at all (#1536).
         updater.updatePending = false

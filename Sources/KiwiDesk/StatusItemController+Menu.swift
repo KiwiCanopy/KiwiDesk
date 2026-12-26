@@ -4,10 +4,13 @@ import KiwiDeskCore
 /// Status bar quick menu builder (#68 §3.10, #802).
 extension StatusItemController {
     func menuWillOpen(_ menu: NSMenu) {
+        menuIsOpen = true
         onMenuOpen()
     }
 
     func menuDidClose(_ menu: NSMenu) {
+        menuIsOpen = false
+        syncClick()
         onMenuClose()
     }
 

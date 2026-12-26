@@ -52,12 +52,16 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             updater.whatsNew?.onWaitingChanged = { [weak self] in
                 self?.render()
             }
+            updater.popup?.popupDoor = makePopupDoor()
             render()
         }
     }
     /// A scheduled update waiting behind the gentle reminder
     /// (#1013), read from the updater at every render.
     var updatePending: Bool { updater.updatePending }
+    /// Whether the next click is the update popup's (#4305), read
+    /// the same way.
+    var popupOwed: Bool { updater.popup?.popupOwed ?? false }
     /// The held offer's step (#4305), read the same way.
     var updateStep: UpdateMenuStep? { updater.updateStep }
     /// "What's new" left waiting by a launch that did not open it
@@ -72,6 +76,12 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     /// The Sync Paused… row's action: Settings on the Sync across
     /// Macs row (#3088).
     var onShowSyncStatus: () -> Void = {}
+    /// Keys the update popup: `PanelHandBack.present` (#4305).
+    var presentPopup:
+        @MainActor (NSWindow, @escaping @MainActor () -> Bool) -> Void = {
+            _,
+            _ in
+        }
     /// The Start Tiling row's action (#2050).
     var onStartTiling: () -> Void = {}
 
@@ -79,6 +89,8 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     /// system item (`StatusItemHandle`, the #565-class seam).
     private let item: StatusItemHandle
     private let menu = NSMenu()
+    /// The menu is up, so its item keeps it until it closes.
+    var menuIsOpen = false
     /// `private(set)`: only `setWarning` may mutate — every write
     /// goes through `render()`.
     private(set) var warning = false
@@ -107,6 +119,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         super.init()
         menu.delegate = self
         self.item.menu = menu
+        wirePopupClick()
         render()
     }
 
@@ -157,7 +170,15 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     /// Menu bar button anchor for coach marks (#678).
     var anchorButton: NSStatusBarButton? { item.button }
 
+    /// Hands the click to the popup while it is owed, else to the
+    /// menu, which AppKit opens only while the item carries it.
+    func syncClick() {
+        guard !menuIsOpen else { return }
+        item.menu = clickOpensPopup ? nil : menu
+    }
+
     private func render() {
+        syncClick()
         guard let button = item.button else { return }
         button.appearsDisabled = starting || tilingIdle
         if warning {

@@ -280,6 +280,7 @@ private final class FakeUpdater: AppUpdating {
     var canCheckForUpdates = true
     var updatePending = false { didSet { onUpdatePendingChanged() } }
     var onUpdatePendingChanged: () -> Void = {}
+    var popup: (any UpdatePopupChannel)?
     var updateStep: UpdateMenuStep?
     var onUpdateStepChanged: () -> Void = {}
     var onWillRelaunch: () -> Void = {}

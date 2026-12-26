@@ -27,6 +27,8 @@ final class HeldUpdateOffer {
     let session: UpdateSession
     private(set) var surface: any UpdateOfferSurface
     var onSeen: () -> Void = {}
+    /// Whether the user has seen it since it arrived.
+    var wasSeen = false
 
     var isOpen: Bool { surface.isOpen }
     var isInSight: Bool { surface.isInSight }

@@ -118,6 +118,7 @@ struct UpdateParkedOfferTests {
         let (driver, log) = driver()
         try park(driver, log)
         let session = try #require(driver.held?.session)
+        session.rechecksAtDownload = false
         session.download()
         #expect(!driver.dropParkedOffer())
         #expect(log.replies == [.install])

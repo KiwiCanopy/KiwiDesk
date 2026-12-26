@@ -62,11 +62,17 @@ extension StatusItemController {
         default:
             return (
                 L("menu.status.update.a11y", "KiwiDesk (update available)"),
-                L(
-                    "menu.status.update.tooltip",
-                    "A KiwiDesk update is available — open the menu to "
-                        + "download it."
-                )
+                clickOpensPopup
+                    ? L(
+                        "menu.status.update_click.tooltip",
+                        "A KiwiDesk update is available — click to see "
+                            + "what's new."
+                    )
+                    : L(
+                        "menu.status.update.tooltip",
+                        "A KiwiDesk update is available — open the menu to "
+                            + "download it."
+                    )
             )
         }
     }

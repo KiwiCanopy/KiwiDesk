@@ -36,6 +36,13 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
     /// Where the window's own Install records its notes as read;
     /// nil keeps a test's driver off the real defaults.
     var seenRecord: WhatsNewRecord?
+    /// Which offers this Mac has shown (#4305); nil keeps a test's
+    /// driver off the real defaults.
+    var shownRecord: UpdateShownRecord?
+    /// The popup's one panel, and the icon it hangs from.
+    let popupHost = UpdatePopupHost()
+    /// The next check's window is the popup; one-shot.
+    var checksFromIcon = false
     /// Fetches "Next on my list" while an offer is open, so the
     /// relaunch carries it (#1813). `SparkleUpdater` wires it; nil
     /// keeps a test's driver offline.

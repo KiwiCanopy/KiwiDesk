@@ -24,19 +24,24 @@ extension UpdatePromptDriver {
             // window was closed meanwhile (#4305).
             shows = isOpen(held)
         }
-        let held = makeOffer(for: item, stage: stage, reply: reply)
-        shows = prompts.offerArrived(userInitiated: shows)
+        let session = UpdateSession(reply: reply, stage: stage)
+        // The feed a parked offer came from may be days old (#3139).
+        session.rechecksAtDownload = !userInitiated
+        let held = makeOffer(for: item, session: session)
+        shows = prompts.offerArrived(
+            userInitiated: shows,
+            shown: !session.phase.needsUser
+                && shownRecord?.holds(item.versionString) == true
+        )
         replace(with: .offer(held), presenting: shows)
-        if shows { prompts.offerGotAttention() }
+        if shows { offerSeen(held) }
         fetchOfferedNext(into: held.session)
     }
 
     func makeOffer(
         for item: SUAppcastItem,
-        stage: SPUUserUpdateStage,
-        reply: @escaping (SPUUserUpdateChoice) -> Void
+        session: UpdateSession
     ) -> HeldUpdateOffer {
-        let session = UpdateSession(reply: reply, stage: stage)
         let offer = UpdateOffer.make(
             item: item,
             loaded: loadedItems,
@@ -45,7 +50,9 @@ extension UpdatePromptDriver {
         let held = HeldUpdateOffer(
             offer: offer,
             session: session,
-            surface: UpdateWindowController(offer: offer, session: session)
+            surface: takesPopup(current?.isPopup ?? false)
+                ? makePopup(offer, session)
+                : UpdateWindowController(offer: offer, session: session)
         )
         session.startCheck = { [weak self] in self?.startCheck() }
         session.hide = { [weak held] in held?.hide() }
@@ -59,8 +66,9 @@ extension UpdatePromptDriver {
             guard let held else { return }
             self?.stepChanged(of: held)
         }
-        held.onSeen = { [weak self] in
-            self?.prompts.offerGotAttention()
+        held.onSeen = { [weak self, weak held] in
+            guard let held else { return }
+            self?.offerSeen(held)
         }
         session.onInstalling = { [weak self, record = seenRecord] in
             record?.markSeen(item.versionString)
@@ -89,8 +97,7 @@ extension UpdatePromptDriver {
     /// open past `.found`. Every
     /// stage it drops must end Sparkle's cycle, or the flag waits.
     func dropParkedOffer() -> Bool {
-        guard prompts.updatePending, let held,
-            held.session.phase == .found
+        guard let held, !held.wasSeen, held.session.phase == .found
         else { return false }
         checksAtCycleEnd = true
         held.session.later()
@@ -99,8 +106,18 @@ extension UpdatePromptDriver {
 
     /// Shows the offer: it got the user's attention.
     func presentWindow() {
+        guard let held else { return }
+        offerSeen(held)
+        presents(.offer(held))
+    }
+
+    /// The offer is on screen: its dot goes, and this Mac has shown
+    /// this version. The record comes first, since the policy's
+    /// nudge re-renders from it.
+    func offerSeen(_ held: HeldUpdateOffer) {
+        held.wasSeen = true
+        shownRecord?.mark(held.offer.build)
         prompts.offerGotAttention()
-        if let held { presents(.offer(held)) }
     }
 
     /// Whether an offer is on screen, which outranks What's new; one

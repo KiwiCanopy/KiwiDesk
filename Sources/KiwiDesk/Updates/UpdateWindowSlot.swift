@@ -7,7 +7,7 @@ import Sparkle
 /// `UpdatePromptDriver.replace(with:presenting:)`.
 @MainActor
 enum UpdateWindowSlot {
-    case checking(UpdateCheckingWindowController)
+    case checking(any UpdateCheckSurface)
     case offer(HeldUpdateOffer)
     case upToDate(UpToDateWindowController)
     case checkFailed(UpdateCheckFailedWindowController)
@@ -35,6 +35,16 @@ enum UpdateWindowSlot {
     var isOffer: Bool {
         if case .offer = self { return true }
         return false
+    }
+
+    /// Whether the popup draws it (#4305), so the answer to its
+    /// check follows there.
+    var isPopup: Bool {
+        switch self {
+        case .checking(let surface): return surface is UpdatePopupCheck
+        case .offer(let held): return held.surface is UpdatePopupOffer
+        case .upToDate, .checkFailed: return false
+        }
     }
 
     /// The up-to-date answer, which Home narrates while it is open.
@@ -67,7 +77,7 @@ extension UpdatePromptDriver {
         return nil
     }
 
-    var checking: UpdateCheckingWindowController? {
+    var checking: (any UpdateCheckSurface)? {
         if case .checking(let window) = current { return window }
         return nil
     }
@@ -103,21 +113,31 @@ extension UpdatePromptDriver {
         }
     }
 
-    /// Brings the open update window forward. Sparkle asks only
-    /// while it shows an update, so the click asks here first.
+    /// Brings the open update window forward, a held offer into it.
+    /// Sparkle asks only while it shows an update, so the click
+    /// asks here first.
     @discardableResult
     func focusOpenWindow() -> Bool {
         guard let current else { return false }
-        if case .offer = current { prompts.offerGotAttention() }
-        presents(current)
+        if held != nil {
+            presentInWindow()
+        } else {
+            presents(current)
+        }
         return true
     }
 
     func showChecking(cancellation: @escaping () -> Void) {
-        let window = UpdateCheckingWindowController { [weak self] in
-            self?.cancelCheck(cancellation)
+        let cancel = { [weak self] in
+            guard let self else { return }
+            cancelCheck(cancellation)
         }
-        replace(with: .checking(window))
+        let surface: any UpdateCheckSurface =
+            takesPopup(checksFromIcon)
+            ? UpdatePopupCheck(host: popupHost, cancel: cancel)
+            : UpdateCheckingWindowController(cancel: cancel)
+        checksFromIcon = false
+        replace(with: .checking(surface))
     }
 
     /// Cancel on the checking window. Once Sparkle has answered
