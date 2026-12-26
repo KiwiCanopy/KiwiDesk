@@ -19,17 +19,21 @@ struct ScreenShiftChecklistRow: View {
                 spacing: MacSettingRow.rowSpacing
             ) {
                 chip(kept: kept)
-                ScreenShiftSentences(offer: offer, state: state)
-                    .accessibilityValue(spoken(kept: kept))
+                // The button goes under the sentences at every width
+                // (#4152), the shape of Screens' own rows.
+                VStack(alignment: .leading, spacing: 8) {
+                    ScreenShiftSentences(offer: offer, state: state)
+                        .accessibilityValue(spoken(kept: kept))
+                    Button(ScreenShiftText.button(offer)) {
+                        model.askScreenShift(offer)
+                    }
+                    .settingsActionButton()
+                }
                 Spacer(minLength: 0)
                 HelpButton(
                     explanation: ScreenShiftText.help,
                     subject: ScreenShiftText.helpSubject
                 )
-                Button(ScreenShiftText.button(offer)) {
-                    model.askScreenShift(offer)
-                }
-                .settingsActionButton()
             }
             .searchAnchored(SettingsCatalog.macChecklist.parkCorners)
         }

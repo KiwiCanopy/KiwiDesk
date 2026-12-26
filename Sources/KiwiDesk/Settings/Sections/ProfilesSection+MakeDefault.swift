@@ -32,6 +32,8 @@ extension ProfilesSection {
         } label: {
             Text(makeDefaultTitle(count))
                 .underline()
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .buttonStyle(.plain)
         .font(.caption)

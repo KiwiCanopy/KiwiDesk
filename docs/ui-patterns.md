@@ -541,8 +541,8 @@ sit under the label; two stay on the label column unless some
 catalog cannot fit them there (Order), which then stacks in every
 language. Every strip on Bars & Pocket and in Layout Defaults is
 one, the *Custom…* popover's `% | pt` switch aside, and so are
-Animation speed, Gaps & Borders' Corners and KiwiVision's Maximize
-(#4152). In *Each bar and Pocket*, with a screen
+Animation speed, Gaps & Borders' Corners, KiwiVision's Maximize and
+General's Appearance (#4152). In *Each bar and Pocket*, with a screen
 or area picked, its label line ends in what the value follows
 (`FollowStatus`): a caption and, where the row holds a value of its
 own, the ↺ that drops it. A layout's App Bar Show takes no ↺,
@@ -831,6 +831,9 @@ separates geometry controls from the behavior dropdowns
 
 An **action row** (`SettingsActionRow`) is a title, a caption
 and a `?`, with short trailing buttons ("Export…", "Reset…").
+A row whose controls leave the caption no room beside them, as
+the log row's time range and button do, puts them under the text
+at every width (`stacks`, #4152).
 Each button is named for VoiceOver and anchored for search by
 its full action name from the destination's catalog, so the
 short word never stands alone. Groups of action rows inside one
@@ -1572,7 +1575,8 @@ gestures' short words, the card draws the symbols alone
 (`GestureRowFit`). The Lua bindings card yields the same way: where
 a title and its Lua do not both fit, no row draws its Lua, and a
 key sequences card that narrow shows its action count as the number
-alone.
+alone. An App Rules card puts every rule under its app's name where
+its widest rule does not fit beside it (`AppRuleRowFit`).
 Otherwise only the page header yields,
 in order: the summary wraps, the profile name shortens, the chip
 drops under the summary, the title steps down a size, and last

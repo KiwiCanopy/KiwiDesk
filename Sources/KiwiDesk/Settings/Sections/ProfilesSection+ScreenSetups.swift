@@ -14,25 +14,35 @@ extension ProfilesSection {
     /// Past this many setups the row collapses to one counted chip.
     static let inlineLimit = 2
 
-    func screenSetupsLine(_ summary: ProfileSummary) -> some View {
-        HStack(spacing: 4) {
-            if summary.isDormant {
+    /// The chips wrap where the row is narrow (#4152); the caption is
+    /// prose, which a flow would lay out at its whole length.
+    @ViewBuilder func screenSetupsLine(
+        _ summary: ProfileSummary
+    ) -> some View {
+        if summary.isDormant {
+            HStack(spacing: 4) {
                 Text(dormantCaption(summary))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-            } else if summary.sets.count > Self.inlineLimit {
-                collapsedSetups(summary)
-            } else {
-                let labels = model.setupLabels(summary.sets)
-                ForEach(summary.sets.indices, id: \.self) { index in
-                    setupChip(
-                        summary.sets[index],
-                        label: labels[index]
-                    )
-                }
+                addSetupMenu(summary)
             }
-            addSetupMenu(summary)
+        } else {
+            // The `+` is lower than a chip.
+            FlowLayout(spacing: 4, centersLines: true) {
+                if summary.sets.count > Self.inlineLimit {
+                    collapsedSetups(summary)
+                } else {
+                    let labels = model.setupLabels(summary.sets)
+                    ForEach(summary.sets.indices, id: \.self) { index in
+                        setupChip(
+                            summary.sets[index],
+                            label: labels[index]
+                        )
+                    }
+                }
+                addSetupMenu(summary)
+            }
         }
     }
 
@@ -56,7 +66,6 @@ extension ProfilesSection {
         }
         .font(.caption2)
         .frame(maxWidth: 180, alignment: .leading)
-        .fixedSize(horizontal: true, vertical: false)
         .chipSurface()
         .help(label)
         .accessibilityElement(children: .ignore)

@@ -116,12 +116,14 @@ struct ProfilesSection: View {
             VStack(alignment: .leading, spacing: 3) {
                 rowTitle(summary)
                 screenSetupsLine(summary)
+                // Neither it nor the badges shorten, so they never
+                // share a line (#4152, `ListPagesFitTests`).
+                makeDefaultControl(summary)
             }
             // Setup chips wider than the title make the column rigid:
             // without this the row offers it an equal share, not what
             // is left, and the title breaks with room to spare (#4088).
             .frame(maxWidth: .infinity, alignment: .leading)
-            makeDefaultControl(summary)
             loadButton(summary)
             deleteButton(summary.name)
         }

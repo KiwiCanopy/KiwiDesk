@@ -235,7 +235,7 @@ the whole file. When both Macs changed the configuration while
 the folder could not be reached, nothing is copied until you
 choose a side with Compare and Copy. KiwiDesk never reads a
 conflict copy a sync app leaves beside the files (`gui 2.json`, a
-"conflicted copy"); the line under the switch names it. Reset All
+"conflicted copy"); the sync status line names it. Reset All
 Settings turns the switch off, so the folder keeps the
 configuration the other Macs use; turning it back on, or restoring
 a backup while it is on, asks which configuration to keep with
@@ -1010,8 +1010,8 @@ ignore rule also opts a misbehaving tabbed app out.
 
 ### Per-Profile Space Assignments
 
-An App Rules row's **Applies to** menu picks the profiles its
-rule reaches: **All profiles** keeps the rule in `gui.json`, and
+An App Rules row's **Applies to** picks the profiles its rule
+reaches: **All profiles** keeps the rule in `gui.json`, and
 otherwise a ticked profile whose value differs from the shared
 one stores it in its own JSON. A new value reaches only the
 ticked profiles; the others keep theirs, and the trash removes a

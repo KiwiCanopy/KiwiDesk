@@ -43,7 +43,7 @@ struct ToggleRowShapeTests {
         #expect(squashed.occurrences(of: ".disabled(") == 1)
     }
 
-    /// No `Toggle(` in a `DropdownRow`'s trailing closure, across
+    /// No `Toggle(` in a `DropdownRow`'s closure, across
     /// the whole GUI tree.
     @Test("no toggle sits inside a dropdown row")
     func noToggleInADropdownRow() throws {
