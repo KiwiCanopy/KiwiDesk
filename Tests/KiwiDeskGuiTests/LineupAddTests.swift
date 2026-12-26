@@ -77,7 +77,7 @@ struct LineupAddTests {
         let core = model.core
         let set = [MonitorSet(monitors: core.liveFingerprints)]
         let write = { (name: String, sets: [MonitorSet]) in
-            try core.profiles.write(
+            _ = try core.profiles.write(
                 Profile(
                     name: name,
                     monitorSets: sets,
