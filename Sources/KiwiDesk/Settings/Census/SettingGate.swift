@@ -76,6 +76,12 @@ enum SettingRuntimeGate: Hashable {
     /// being edited: that Save has no sidecar to file a Desktop
     /// binding in, or one nothing reads (#1392).
     case noBindingStore
+    /// The clipboard history is off, and off stores no setting
+    /// (#4167).
+    case clipboardOff
+    /// The clipboard settings do not read, so none can be changed
+    /// (#4167).
+    case clipboardSettingsUnreadable
     /// The window-management bridge is absent on this macOS
     /// (#1145) — the row HIDES, per `canDriveDesktops`' ruling:
     /// no setting or mode reaches the capability, so a grey

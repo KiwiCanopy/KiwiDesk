@@ -120,6 +120,11 @@ setting is:
   [`kiwihub.set_key`](#kiwihubset_key), … — plus
   `border.fit_gaps`.
 
+:::unreleased
+The `clipboard.set_*` verbs are the exception: they are this Mac's own
+and leave the seed and the owner as they are.
+:::
+
 [The user guide](user-guide.md#how-the-app-and-initlua-coexist)
 says how a setting in `init.lua` behaves beside a `gui.json`.
 To keep the GUI in charge, put settings and rules in the Settings
@@ -8680,6 +8685,10 @@ end)
 
 `"desktops"` opens the Desktop overview.
 
+:::unreleased
+`"clipboard"` opens the clipboard history.
+:::
+
 **Does:** opens **KiwiHub** on that side, switches to it from
 another side, or closes KiwiHub when it already shows that side.
 Over the CLI it is `kiwidesk kiwihub.show windows`; any other side
@@ -8993,6 +9002,11 @@ while they ride along searches again until the next pick-up, and
 
 **Tab** reaches it from View, and **⇧Tab** from Windows.
 
+:::unreleased
+While the clipboard history is on, **⇧Tab** from Windows reaches the
+clipboard history instead, unless you changed the order.
+:::
+
 On every side:
 
 - **Tab** steps to the next side and **⇧Tab** to the one before —
@@ -9023,6 +9037,15 @@ KiwiDesk.bind("alt+space", function()
     kiwihub.show("windows")
 end)
 ```
+
+:::unreleased
+The `"clipboard"` side is your **clipboard history**: what you copied,
+newest first, encrypted on this Mac. It is off until you turn it on in
+Settings ▸ KiwiHub or with
+[`clipboard.switch_history`](#clipboardswitch_history), and refused
+while it is off. The side is seeded on
+**⌃⌥B**, which goes to macOS and other apps while the history is off.
+:::
 
 ### kiwihub.show_last_app
 
@@ -9085,6 +9108,11 @@ Refused, naming the reason: a combo it cannot read; one without
 hides with them; a config that sets one gets a Config Issues entry
 naming the key.
 
+:::unreleased
+So are **cmd+D** and **cmd+Delete**, which act on a copied item on the
+Clipboard side.
+:::
+
 The combos for `"up"`, `"down"`, `"page_up"` and `"page_down"`
 also scroll an open [key sequence](#define_sequence)'s panel, as
 the arrows and page keys do, unless a step key takes the combo.
@@ -9114,13 +9142,17 @@ kiwihub.set_key("page_up", "ctrl+u")
 ### kiwihub.set_side
 
 **Expects:** a side — `"windows"`, `"shortcuts"`, `"view"` or
-`"desktops"` — and `true` or `false`.
+`"desktops"` — and `true` or `false`. `"clipboard"` is refused: turn
+the clipboard history on or off with
+[`clipboard.switch_history`](#clipboardswitch_history) or in
+Settings ▸ KiwiHub.
 
 **Does:** turns that side of KiwiHub on or off. A side that is off
 leaves KiwiHub, and [`kiwihub.show`](#kiwihubshow) refuses it. With
 `"windows"` off,
 [`kiwihub.show_last_app`](#kiwihubshow_last_app) is refused too. At
-least one side stays on, so turning off the last one is refused.
+least one side besides `"clipboard"` stays on, so turning off the last
+of those is refused.
 
 The shortcut of a side that is off goes back to macOS and other
 apps, **⌘⇥** included, and returns when you turn the side on. A
@@ -9145,13 +9177,15 @@ once.
 
 **Does:** sets the order **Tab** steps through KiwiHub's sides. A
 side you leave out follows the ones you name; no side at all
-restores the default order. In Settings ▸ KiwiHub you drag them.
+restores the default order. `"clipboard"` takes a place here too, on
+or off. In Settings ▸ KiwiHub you drag them.
 
 **Example:**
 
 ```lua
 kiwihub.set_side_order({ "desktops", "windows" })
 ```
+
 :::
 
 ### Retired panel verbs
@@ -9247,6 +9281,212 @@ KiwiDesk.bind("ctrl+alt+shift+u", function()
     KiwiDesk.check_for_updates()
 end)
 ```
+:::
+
+:::unreleased
+## Clipboard History
+
+The commands of KiwiHub's clipboard history: everything Settings ▸
+KiwiHub does with it. None of them asks before it deletes.
+
+The settings are this Mac's own, never a profile's. Set from the
+command line, a shortcut or a gesture, a value is saved at once; that is
+refused while the history is off. A value that a line of `init.lua` sets
+is not saved, and may be set while the history is off. It holds
+until you choose another value, and comes back at the next load. It
+applies on every Mac that shares the file, and **deletes there without
+asking**.
+
+### clipboard.switch_history
+
+**Expects:** `true` or `false`.
+
+**Does:** turns the clipboard history on or off, as Settings ▸ KiwiHub
+does. **Off deletes the whole history, favorites included, and its
+key.** This cannot be undone. An off that could not delete everything
+is tried again by a second one and at the next launch; turning the
+history on is refused until then.
+
+It answers at once with what
+[`clipboard.current`](#clipboardcurrent) reports, while the history
+still opens or is still being deleted.
+
+This, [`clear_history`](#clipboardclear_history),
+[`use_default_settings`](#clipboarduse_default_settings) and
+[`retry`](#clipboardretry) run only when you ask for them: from a
+shortcut, a gesture, the command line or Settings. A line of `init.lua`
+is refused, and so is a callback of `KiwiDesk.on` or `KiwiDesk.exec`,
+which may not change the settings either. The file runs at every start
+and every reload, on every Mac that shares it, and many events come with
+each start: such a line would delete the history each time or start
+recording on another Mac. A `kiwidesk` command started with
+`KiwiDesk.exec` counts as the command line and is not refused.
+
+**Example:**
+
+```lua
+KiwiDesk.bind("ctrl+alt+shift+b", function()
+    clipboard.switch_history(true)
+end)
+```
+
+### clipboard.clear_history
+
+**Expects:** a range — `"last_hour"`, `"today"`,
+`"today_and_yesterday"`, `"all"` or `"custom"` — and optionally whether
+favorites go too (`false` by default). `"custom"` also needs the first
+and the last day as `"YYYY-MM-DD"`, both whole and in this Mac's time
+zone.
+
+**Does:** **deletes every item copied in that range**. This cannot be
+undone. Favorites stay unless you include them. It answers before the
+items are gone; `last_clear` in
+[`clipboard.current`](#clipboardcurrent) says how it went. It is
+refused while the history is off or not open.
+
+**Example:**
+
+```lua
+clipboard.clear_history("custom", false, "2026-12-01", "2026-12-07")
+```
+
+### clipboard.set_remove_after
+
+**Expects:** `"hour"`, `"day"`, `"week"` (the default), `"month"` (30
+days) or `"year"`.
+
+**Does:** sets how long an item is kept. **A shorter time deletes the
+older items** within about a minute. Favorites stay. Where `init.lua`
+sets a time too, that one returns at the next load and deletes what it
+does not keep, a longer time you chose meanwhile or not.
+
+**Example:**
+
+```lua
+clipboard.set_remove_after("month")
+```
+
+### clipboard.set_history_limit
+
+**Expects:** whole megabytes, `0` for no limit. The default is `1000`.
+
+**Does:** sets how large the history may grow. **A smaller limit
+deletes the oldest items** within about a minute. Favorites stay, and
+once they alone fill the limit no new copy is kept. A limit in
+`init.lua` returns at the next load and deletes down to it.
+
+**Example:**
+
+```lua
+clipboard.set_history_limit(5000)
+```
+
+### clipboard.set_skip_larger_than
+
+**Expects:** whole megabytes, `0` for any size. The default is `50`.
+
+**Does:** leaves a larger copy out of the history. It still pastes as
+usual, and nothing already kept is deleted.
+
+**Example:**
+
+```lua
+clipboard.set_skip_larger_than(200)
+```
+
+### clipboard.set_merge_within
+
+**Expects:** whole seconds, `0` to never merge. The default is `30`.
+
+**Does:** when you copy a text again with a bit more or less of it
+within this time, the new copy replaces the newest item instead of
+adding one. A favorite is never replaced.
+
+**Example:**
+
+```lua
+clipboard.set_merge_within(0)
+```
+
+### clipboard.set_skip_apps
+
+**Expects:** apps, as a table or one per argument: bundle ids, or the
+process name of an app without one. None clears the list.
+
+**Does:** replaces the list of apps whose copies are never kept.
+1Password, Bitwarden, Keychain Access and Passwords are always left
+out and are not on the list. To add an app, name the ones
+[`clipboard.current`](#clipboardcurrent) lists too.
+
+KiwiDesk goes by the app in front when a copy is made, so it cannot
+leave out a copy made in the background or on another device.
+
+**Example:**
+
+```lua
+clipboard.set_skip_apps({ "org.keepassxc.keepassxc" })
+```
+
+### clipboard.set_record_remote_copies
+
+**Expects:** `true` (the default) or `false`.
+
+**Does:** keeps what you copy on your iPhone, iPad or another Mac, or
+leaves it out. A password copied there is left out only where the copy
+is marked as one.
+
+**Example:**
+
+```lua
+clipboard.set_record_remote_copies(false)
+```
+
+### clipboard.use_default_settings
+
+**Expects:** nothing.
+
+**Does:** replaces clipboard settings that can't be read, keeps the
+history and turns it on. It writes the last settings KiwiDesk read since
+it started. If it read none, it writes the defaults, and **their one
+week and 1000 MB may delete older items**. It is refused while the
+settings can be read, where there is no history to keep, and where a
+newer KiwiDesk wrote them.
+
+### clipboard.retry
+
+**Expects:** nothing.
+
+**Does:** tries again to open a history that did not open, as **Try
+Again** does. macOS may ask for your keychain password. It is refused
+while the history is off, and does not help where the reason is
+`"config"` (fix `init.lua` and reload) or `"reads_denied"` (allow
+KiwiDesk to read the clipboard).
+
+### clipboard.current
+
+**Expects:** nothing.
+
+**Does:** returns four fields:
+
+- `state`: `"off"`, `"opening"`, `"recording"`, `"unavailable"` (new
+  copies are not kept), `"stopped"` (KiwiDesk manages no windows),
+  `"deleting"` or `"delete_owed"` (off, but part of the history could
+  not be deleted).
+- `reason`: why it is unavailable — `"key"` (the keychain is locked or
+  refused), `"files"`, `"settings"` (they can't be read, or a newer
+  KiwiDesk wrote them), `"newer_format"` (a newer KiwiDesk wrote the
+  history), `"config"` (`init.lua` failed) or `"reads_denied"` (macOS
+  does not let KiwiDesk read the clipboard) — or
+  `"favorites_fill_limit"` while it records and the favorites leave no
+  room. While it records, `"settings"` means that the settings broke
+  since and can't be changed. Null otherwise.
+- `last_clear`: `"running"`, `"done"` or `"failed"`, null before the
+  first clear since KiwiDesk started or the history was deleted.
+- `settings`: the values in force under the setters' names,
+  `remove_after` to `record_remote_copies`. Null where they were never
+  read.
+
+It never says what was copied, how much or when.
 :::
 
 ## Keybindings

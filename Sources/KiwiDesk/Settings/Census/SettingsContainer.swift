@@ -70,6 +70,8 @@ enum SettingsContainer: CaseIterable, Hashable {
     case hoverFocus
     /// KiwiHub's Sides card (#4166).
     case kiwiHubSides
+    /// KiwiHub's Clipboard history card (#4167).
+    case clipboardHistory
     case pointerFollowsFocus
     /// The Modifier keys card, above the layer header: the Hyper
     /// key (#1870), the base (#2460) and the sides switch (#2601).
@@ -137,6 +139,7 @@ enum SettingsContainer: CaseIterable, Hashable {
             .lineups, .looks, .luaBindings,
             .screenFingerprints, .newScreens, .monocle, .mouseGestures,
             .trackpadGestures, .hoverFocus, .kiwiHubSides,
+            .clipboardHistory,
             .pointerFollowsFocus,
             .modifierKeys,
             .moveWindows, .macosDesktops, .openApplications,

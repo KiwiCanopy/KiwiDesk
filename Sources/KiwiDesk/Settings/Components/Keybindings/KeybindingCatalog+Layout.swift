@@ -39,9 +39,8 @@ extension KeybindingCatalog {
         }
     )
 
-    /// The clipboard history, KiwiHub's Clipboard side (#4167). No
-    /// Settings row lists it until `KiwiHubSide.allCases` has the
-    /// side.
+    /// The clipboard history, KiwiHub's Clipboard side, seeded on
+    /// ⌃⌥B (#4167).
     static let showClipboardHistory = NavCommand(
         label: "Show clipboard history",
         lua: KiwiHubSide.clipboard.lua,

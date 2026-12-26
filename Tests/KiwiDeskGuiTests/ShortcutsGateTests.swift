@@ -188,7 +188,7 @@ struct ShortcutsGateTests {
                     .contains($0.placement.area)
                     && $0.placement.gate != nil
             }
-        )
+        ).subtracting(ClipboardHistoryGates.resolved)
         #expect(!gated.isEmpty)
         #expect(
             gated

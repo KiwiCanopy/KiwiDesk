@@ -22,6 +22,23 @@ struct ClipboardCaptureSeamTests {
         )
     }
 
+    /// A Lua door that names itself wrongly lets an event delete the
+    /// history at every start (#4167).
+    @Test("only a press runs Lua as the user, only a load as the body")
+    func luaOrigins() throws {
+        #expect(
+            try files(naming: "as: .userAct", in: "Sources")
+                == [
+                    "KeybindingManager+Firing.swift",
+                    "KiwiCore+GestureRunner.swift",
+                ]
+        )
+        #expect(
+            try files(naming: "as: .body", in: "Sources")
+                == ["KiwiCore+Config.swift"]
+        )
+    }
+
     @Test("Core touches a pasteboard from one file")
     func oneFile() throws {
         #expect(
@@ -147,14 +164,15 @@ struct ClipboardCaptureSeamTests {
                     == ["KiwiCore+ClipboardSettings.swift"]
             )
         }
-        // Until the Settings card exists nobody could turn it off
-        // again: its change names the card here.
+        // Settings alone, whose model asks before it deletes.
         for call in [
             "turnOnClipboard(", "turnOnClipboardWithDefaults(",
-            "turnOffClipboard(",
+            "core.turnOffClipboard(", "changeClipboard(",
+            "clearClipboard(",
         ] {
             #expect(
-                try files(naming: call, in: "Sources/KiwiDesk").isEmpty
+                try files(naming: call, in: "Sources/KiwiDesk")
+                    == ["SettingsModel+Clipboard.swift"]
             )
         }
         // One writer, so nothing stores a session's values.
@@ -169,11 +187,20 @@ struct ClipboardCaptureSeamTests {
                 == ["KiwiCore+Clipboard.swift"]
         )
         #expect(
+            try files(naming: "retryClipboard(", in: Self.core)
+                == [
+                    "KiwiCore+Clipboard.swift",
+                    "KiwiCore+ClipboardCommands.swift",
+                ]
+        )
+        #expect(
             try files(naming: "retryClipboard(", in: "Sources/KiwiDesk")
                 == [
+                    "ClipboardHistoryStatus.swift",
                     "ClipboardSideView.swift",
                     "JumpModel+ClipboardKeys.swift",
                     "JumpPanelController+Clipboard.swift",
+                    "SettingsModel+Clipboard.swift",
                 ]
         )
         #expect(

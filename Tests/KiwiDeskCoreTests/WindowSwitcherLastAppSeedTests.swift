@@ -51,6 +51,8 @@ struct WindowSwitcherLastAppSeedTests {
                 .map(ShortcutBase.hyper.rebased)
                 + DefaultKeybindings.rows(ofGeneration: 16)
                 .map(ShortcutBase.hyper.rebased)
+                + DefaultKeybindings.rows(ofGeneration: 17)
+                .map(ShortcutBase.hyper.rebased)
         )
     }
 
@@ -76,6 +78,7 @@ struct WindowSwitcherLastAppSeedTests {
                     base: .standard
                 ) == DefaultKeybindings.rows(ofGeneration: 15)
                     + DefaultKeybindings.rows(ofGeneration: 16)
+                    + DefaultKeybindings.rows(ofGeneration: 17)
             )
         }
     }

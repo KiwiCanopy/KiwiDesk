@@ -78,6 +78,12 @@ struct FocusedCommandPolicyTests {
         // command here would refuse ⌃⌥J/K/L under an ignored panel.
         "kiwihub.show",
         "kiwihub.show_last_app",
+        // The clipboard history, which names no window (#4167).
+        "clipboard.switch_history",
+        "clipboard.clear_history",
+        "clipboard.use_default_settings",
+        "clipboard.retry",
+        "clipboard.current",
         // Opens the Settings window, moving no window (#4184).
         "open_settings",
         // Open What's New or check for updates, moving no window

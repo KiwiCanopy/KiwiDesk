@@ -44,6 +44,10 @@ struct SheetPresentationSeamTests {
         // segmented choice that opens it outlives it, and its
         // answer runs through the closure the row hands it.
         "SharedLookRow.swift": ["$shareRequest"],
+        // Clear History… (#4167) is the card's: the button that
+        // opens it can grey under it, and its one commit runs
+        // through the closures the card hands it.
+        "ClipboardHistoryCard.swift": ["$clearRequest"],
     ]
 
     private var trees: [URL] {

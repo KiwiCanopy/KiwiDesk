@@ -251,6 +251,11 @@ before the command runs. A shortcut verb saves at once, so `run`
 tells the AI app to show you the mapping and ask first. `subscribe` and the Lua-only verbs are
 not offered.
 
+:::unreleased
+A `clipboard.set_*` command saves at once too, and `run` tells the AI
+app to say so.
+:::
+
 The `list_commands` tool also takes `kind` (`action`, `setting` or
 `query`), and each row it returns carries its `kind`.
 
@@ -1074,6 +1079,10 @@ any other side is refused, naming the sides it takes. See
 
 It also takes `desktops`, the Desktop overview.
 
+:::unreleased
+It takes `clipboard` too, while the clipboard history is on.
+:::
+
 `kiwihub.show_last_app` opens the window switcher on the app of
 the window you used last. See
 [kiwihub.show_last_app](lua-reference.md#kiwihubshow_last_app).
@@ -1095,6 +1104,19 @@ that side of KiwiHub on or off. See
 steps through them: `kiwidesk kiwihub.set_side_order desktops
 windows`. See
 [kiwihub.set_side_order](lua-reference.md#kiwihubset_side_order).
+
+`clipboard.switch_history` takes `true` or `false` and turns the
+clipboard history on or off; **off deletes it, favorites and key
+included**.
+`clipboard.clear_history` deletes a range of it: `kiwidesk
+clipboard.clear_history today`, or `kiwidesk clipboard.clear_history
+custom false 2026-12-01 2026-12-07`. Both answer before they are done,
+and `clipboard.current` says how it stands. The `clipboard.set_*`
+settings are saved at once, unlike most others, and
+`clipboard.set_remove_after` and `clipboard.set_history_limit` **delete
+what a shorter time or a smaller limit no longer keeps**, without
+asking. See
+[clipboard.switch_history](lua-reference.md#clipboardswitch_history).
 :::
 
 `gather` (Launch) takes an app bundle id and moves every window of

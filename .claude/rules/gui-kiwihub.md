@@ -232,9 +232,9 @@ turned off is drawn, named and opened nowhere
 reads that want every side; `KiwiHubSideDoorTests`). **Turn a name
 into a side through `KiwiHubSide(named:)`, never `rawValue`** (`KiwiHubSideReaderTests` ▸ `names`), and let
 the Clipboard side follow the history's own switch through
-`KiwiHubSides.shown(clipboardOn:)`: `allCases` leaves it out until
-Settings can turn it on (#4167, `ClipboardHubSideTests`), so a test
-over every side adds it by hand. A piece that
+`KiwiHubSides.shown(clipboardOn:)` (#4167, `ClipboardHubSideTests`):
+a value read before the core's is `KiwiHubSides().shown`, which leaves
+that side out. A piece that
 points at another side — the switch, a ⇥ hint — is left out while one
 side is on (`KiwiHubSidesPanelTests`). A printed opener comes through
 `ShortcutsOpenBinding`, and a list of shortcuts or gestures outside

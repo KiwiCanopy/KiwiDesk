@@ -11,15 +11,8 @@ public enum KiwiHubSide: String, Sendable, CaseIterable, Equatable {
     case desktops
     case clipboard
 
-    /// The sides a user can meet. Clipboard joins with the Settings
-    /// card that turns it on (#4167); until then no verb, file or
-    /// list names it.
-    public static let allCases: [KiwiHubSide] = [
-        .windows, .shortcuts, .view, .desktops,
-    ]
-
-    /// The side a verb or a stored file names, nil for one that is
-    /// held back: the one way from a name to a side.
+    /// The side a verb or a stored file names: the one way from a
+    /// name to a side.
     init?(named name: String) {
         guard let side = Self.allCases.first(where: { $0.rawValue == name })
         else { return nil }

@@ -22,6 +22,26 @@ enum KiwiHubSideWords {
         L("kiwihub.sides.minimum", "KiwiHub needs at least one side.")
     }
 
+    /// The same while the clipboard history is on: it is a side, and
+    /// it never counts as the last one (#4167).
+    static var minimumBesideClipboard: String {
+        L(
+            "kiwihub.sides.minimum_beside_clipboard",
+            "KiwiHub needs at least one side besides %1$@.",
+            KiwiHubSide.clipboard.title
+        )
+    }
+
+    /// The foot where `init.lua` owns every side but Clipboard.
+    static var luaOwned: String {
+        L(
+            "kiwihub.sides.lua_owned",
+            "Your configuration is written in init.lua, so set the order "
+                + "and every side except %1$@ there.",
+            KiwiHubSide.clipboard.title
+        )
+    }
+
     /// The last-app switcher leaves with the Windows side.
     static var lastAppOff: String {
         L(

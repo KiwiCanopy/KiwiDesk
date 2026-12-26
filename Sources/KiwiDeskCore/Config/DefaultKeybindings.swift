@@ -83,6 +83,7 @@ public enum DefaultKeybindings {
         rows.append(jumpToWindowRow())
         rows.append(windowSwitcherLastAppRow())
         rows.append(desktopOverviewRow())
+        rows.append(clipboardHistoryRow())
         rows.append(kiwiVisionRow())
         rows.append(lookPickerRow())
         rows.append(resetSizesRow())

@@ -82,7 +82,7 @@ struct KiwiHubSideDoorTests {
         #expect(run(core, verb, list).isSuccess)
         #expect(core.kiwiHubSides == expected)
         #expect(run(core, verb).isSuccess)
-        #expect(core.kiwiHubSides == KiwiHubSide.allCases)
+        #expect(core.kiwiHubSides == KiwiHubSides().shown)
         #expect(
             run(core, verb, .string("view"), .string("windows")).isSuccess
         )
@@ -120,6 +120,6 @@ struct KiwiHubSideDoorTests {
         #expect(!core.isGuiManaged)
         #expect(core.kiwiHubSides == [.desktops, .windows, .shortcuts])
         try write("-- no sides\n")
-        #expect(core.kiwiHubSides == KiwiHubSide.allCases)
+        #expect(core.kiwiHubSides == KiwiHubSides().shown)
     }
 }

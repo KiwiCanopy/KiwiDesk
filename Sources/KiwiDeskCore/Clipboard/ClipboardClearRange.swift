@@ -46,6 +46,13 @@ public struct ClipboardClearScope: Equatable, Sendable {
     let dates: ClosedRange<Date>
 }
 
+/// How a clear went, as `clipboard.current` says it.
+enum ClipboardClearOutcome: String {
+    case running
+    case done
+    case failed
+}
+
 /// What a clear would remove: the count and size its sheet names.
 public struct ClipboardTally: Equatable, Sendable {
     public let count: Int

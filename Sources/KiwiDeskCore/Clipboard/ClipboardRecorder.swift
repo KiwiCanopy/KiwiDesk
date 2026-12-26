@@ -71,10 +71,21 @@ final class ClipboardRecorder {
 
     /// What the file holds; `settings` is what is in force.
     var stored = ClipboardSettings()
+    /// Whether `stored` came from the file in this run, read or
+    /// written: false, it is only the defaults, and storing it could
+    /// delete what a longer time or a larger limit kept.
+    var knowsStored = false
     var loads = ClipboardOverrideLoads()
+    /// The Lua code that runs a verb right now, nil where none does:
+    /// the command line, an AI app or KiwiDesk itself.
+    var luaOrigin: LuaOrigin?
     /// Deletes of the whole history under way.
     var deletes = 0
     var isDeleting: Bool { deletes > 0 }
+    /// How the newest clear went, nil before one and once the history
+    /// is deleted; `clears` names it.
+    var lastClear: ClipboardClearOutcome?
+    var clears = 0
     /// Whether KiwiDesk manages windows, between `launch` and
     /// `shutDown`: nothing opens outside it.
     var isLive = false
@@ -218,6 +229,14 @@ final class ClipboardRecorder {
                     settings: settings
                 )
                 if dropped { self?.onChange() }
+                let isFull = try await store.favoritesFill(
+                    settings.historyLimitBytes
+                )
+                guard let self, run == self.run, isFull,
+                    self.settings == settings
+                else { return }
+                // Said before a copy is lost to it.
+                self.refusal = .favoritesFillLimit
             } catch is ClipboardStore.NotOpen {
             } catch {
                 guard let self, run == self.run else { return }

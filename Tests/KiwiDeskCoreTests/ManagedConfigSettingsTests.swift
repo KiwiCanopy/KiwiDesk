@@ -42,6 +42,21 @@ struct ManagedConfigSettingsTests {
         )
     }
 
+    /// This Mac's clipboard settings are a file of their own: one of
+    /// them must not take the whole setup from the GUI, nor be
+    /// commented out by an adoption (#4167).
+    @Test("a clipboard setter owns no config")
+    func clipboardSetterOwnsNothing() {
+        let line = "clipboard.set_history_limit(250)"
+        #expect(!ManagedConfig.declaresManagedSettings(line))
+        #expect(!ManagedConfig.lineDeclaresManaged(line))
+        #expect(
+            ManagedConfig.declaresManagedSettings(
+                line + "\nkiwihub.set_key(\"up\", \"ctrl+p\")"
+            )
+        )
+    }
+
     @Test("border.fit_gaps declares settings (non-set_ verb)")
     func fitGapsDeclaresSettings() {
         // The one config-writing verb without a set_ name — it

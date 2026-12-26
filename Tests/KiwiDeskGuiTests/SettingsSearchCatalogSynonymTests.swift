@@ -84,6 +84,10 @@ struct SettingsSearchCatalogSynonymTests {
                 "finish",
                 "the retired title of its Fill and glass rows (#4152)"
             ),
+            SettingsCatalog.kiwiHub.clipboardHistory.id: (
+                "clipboard-history",
+                "the names other apps give the feature (#4167)"
+            ),
             SettingsCatalog.screens.orphanPins.id: (
                 "waiting-pins",
                 "the card's retired title, \"disconnected\" (#3688)"

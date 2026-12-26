@@ -117,9 +117,8 @@ extension KiwiCore {
         clipboard.beginConfigLoad()
         let declaredOrder = recordingSpaceReferences {
             typos = recordingTypoIssues {
-                if case .failure(let error) = fresh.runFile(
-                    configURL
-                ) {
+                let run = fresh.runFile(configURL, as: .body)
+                if case .failure(let error) = run {
                     onLog("init.lua error: \(error)")
                     luaAreaSplits.abandonLoad()
                     clipboard.abandonConfigLoad()

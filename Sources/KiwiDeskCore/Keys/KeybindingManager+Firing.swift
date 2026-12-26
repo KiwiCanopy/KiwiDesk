@@ -12,7 +12,8 @@ extension KeybindingManager {
         let outer = (isFiring, firingCombo)
         (isFiring, firingCombo) = (true, combo)
         defer { (isFiring, firingCombo) = outer }
-        if case .failure(let error) = lua.call(ref: ref) { return error }
+        let result = lua.call(ref: ref, as: .userAct)
+        if case .failure(let error) = result { return error }
         return nil
     }
 

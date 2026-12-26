@@ -4,7 +4,8 @@ import Foundation
 public enum ClipboardSettingsFailure: Error, Equatable, Sendable {
     /// A newer KiwiDesk wrote the file.
     case newerFormat
-    /// The file does not read, and a history is still there.
+    /// The file does not read, or has not in this run, and a history
+    /// is still there.
     case unreadable
     /// Nothing was stored; the disk may be full.
     case notWritten
@@ -35,6 +36,31 @@ public enum ClipboardSettingChange: Equatable, Sendable {
 }
 
 extension ClipboardSettingChange {
+    /// Whether it may delete what `settings` keep.
+    public func isStricter(than settings: ClipboardSettings) -> Bool {
+        switch clamped {
+        case .removeAfter(let value):
+            return value.interval < settings.removeAfter.interval
+        case .historyLimit(let limit):
+            guard limit > 0 else { return false }
+            return settings.historyLimit == 0
+                || limit < settings.historyLimit
+        case .skipLargerThan, .mergeWithin, .skipApps,
+            .recordsRemoteCopies:
+            return false
+        }
+    }
+
+    /// Whether some value of it deletes items.
+    public var mayDelete: Bool {
+        switch self {
+        case .removeAfter, .historyLimit: true
+        case .skipLargerThan, .mergeWithin, .skipApps,
+            .recordsRemoteCopies:
+            false
+        }
+    }
+
     /// No number below 0, whichever door it comes through.
     var clamped: Self {
         switch self {
@@ -125,8 +151,8 @@ extension ClipboardRecorder {
     }
 
     /// Stores one changed value and drops the session's own, so the
-    /// choice holds. The file is read again first: a value set for
-    /// this session is never in what is written.
+    /// choice holds. A value set for this session is never in what is
+    /// written.
     func change(
         _ change: ClipboardSettingChange
     ) throws(ClipboardSettingsFailure) {
@@ -140,18 +166,20 @@ extension ClipboardRecorder {
         }
     }
 
-    /// What the file holds with `change` made in it. The count and
-    /// the change both start from here, so they never part.
+    /// The settings this run knows with `change` made in them. Never
+    /// what the file says by now: edited by hand, it could bring a
+    /// shorter time along unasked. The count and the change both start
+    /// from here, so they never part.
     private func applying(
         _ change: ClipboardSettingChange
     ) throws(ClipboardSettingsFailure) -> ClipboardSettings {
-        var next = stored
         switch file.readBesideHistory() {
         case .newer: throw .newerFormat
         case .corrupt: throw .unreadable
-        case .absent: break
-        case .loaded(let found): next = found
+        case .absent, .loaded: break
         }
+        guard knowsStored else { throw .unreadable }
+        var next = stored
         next.isEnabled = true
         next.apply(change)
         return next
@@ -179,6 +207,7 @@ extension ClipboardRecorder {
     ) throws(ClipboardSettingsFailure) {
         do {
             try file.write(settings)
+            knowsStored = true
         } catch is NewerFormatOnDisk {
             throw .newerFormat
         } catch {
@@ -188,9 +217,9 @@ extension ClipboardRecorder {
 
     // MARK: This session's values
 
-    /// Sets a value for this session, as `init.lua` does. While the
-    /// feature is off it is kept in memory alone, for when it is
-    /// turned on.
+    /// Sets a value for this session, for a line of `init.lua` while
+    /// it runs. While the feature is off it is kept in memory alone,
+    /// for when it is turned on.
     func override(_ change: ClipboardSettingChange) {
         changeInForce { loads.set(change) }
     }
@@ -211,13 +240,15 @@ extension ClipboardRecorder {
     /// up by it and the next copy is judged by it. Where it only moves
     /// a value between the file and the session, that is said too.
     func changeInForce(_ edit: () -> Void) {
-        let before = (settings, stored, loads.inForce)
+        let before = (settings, stored, loads.inForce, loads.declared)
         edit()
         if settings != before.0 {
             ticksToSweep = 0
             refusal = nil
         }
-        guard (settings, stored, loads.inForce) != before else { return }
+        guard
+            (settings, stored, loads.inForce, loads.declared) != before
+        else { return }
         onChange()
     }
 }

@@ -97,6 +97,8 @@ struct ShortcutsFamilyRows {
             return [KeybindingCatalog.showLayoutPicker]
         case .desktopOverview:
             return [KeybindingCatalog.showDesktopOverview]
+        case .clipboardHistory:
+            return [KeybindingCatalog.showClipboardHistory]
         case .jumpToWindow:
             return [KeybindingCatalog.jumpToWindow]
         case .jumpToLastApp:

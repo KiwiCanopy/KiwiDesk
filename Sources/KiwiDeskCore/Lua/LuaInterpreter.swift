@@ -63,6 +63,9 @@ public final class LuaInterpreter {
     /// Budget per VM entry, in seconds.
     public var timeout: TimeInterval = 0.5
 
+    /// Who runs the innermost code, nil while none does.
+    private(set) var origin: LuaOrigin?
+
     private var state: OpaquePointer?
     private var boxes: [FunctionBox] = []
 
@@ -80,7 +83,10 @@ public final class LuaInterpreter {
     }
 
     @discardableResult
-    public func run(_ code: String) -> Result<Void, LuaError> {
+    public func run(
+        _ code: String,
+        as origin: LuaOrigin = .callback
+    ) -> Result<Void, LuaError> {
         guard let state else {
             return .failure(.initializationFailed)
         }
@@ -88,12 +94,13 @@ public final class LuaInterpreter {
         else {
             return .failure(.runtime(popError(state)))
         }
-        return protectedCall(state, argc: 0)
+        return protectedCall(state, argc: 0, as: origin)
     }
 
     @discardableResult
     public func runFile(
-        _ url: URL
+        _ url: URL,
+        as origin: LuaOrigin = .callback
     ) -> Result<Void, LuaError> {
         guard let state else {
             return .failure(.initializationFailed)
@@ -103,7 +110,7 @@ public final class LuaInterpreter {
         else {
             return .failure(.runtime(popError(state)))
         }
-        return protectedCall(state, argc: 0)
+        return protectedCall(state, argc: 0, as: origin)
     }
 
     /// Compiles `body` as a Lua function and returns a registry
@@ -123,7 +130,10 @@ public final class LuaInterpreter {
         // A crafted body can ESCAPE the wrapper
         // (`end, (…)(), function()`) and execute code during this
         // pcall, so it runs under the same watchdog deadline as
-        // every other VM entry.
+        // every other VM entry, and as nobody's act (#4167).
+        let outer = origin
+        origin = .callback
+        defer { origin = outer }
         shim_set_deadline(
             state,
             shim_monotonic_now() + timeout
@@ -162,7 +172,8 @@ public final class LuaInterpreter {
     @discardableResult
     public func call(
         ref: Int32,
-        args: [LuaValue] = []
+        args: [LuaValue] = [],
+        as origin: LuaOrigin = .callback
     ) -> Result<Void, LuaError> {
         guard let state else {
             return .failure(.initializationFailed)
@@ -179,7 +190,7 @@ public final class LuaInterpreter {
         for arg in args {
             LuaBridge.push(arg, on: state)
         }
-        return protectedCall(state, argc: Int32(args.count))
+        return protectedCall(state, argc: Int32(args.count), as: origin)
     }
 
     /// Releases a captured function reference.
@@ -299,8 +310,12 @@ public final class LuaInterpreter {
 
     private func protectedCall(
         _ state: OpaquePointer,
-        argc: Int32
+        argc: Int32,
+        as origin: LuaOrigin
     ) -> Result<Void, LuaError> {
+        let outer = self.origin
+        self.origin = origin
+        defer { self.origin = outer }
         shim_set_deadline(
             state,
             shim_monotonic_now() + timeout

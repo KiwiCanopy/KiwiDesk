@@ -120,7 +120,7 @@ struct KiwiHubSidesPanelTests {
         #expect(!controller.isOpen)
         turn(.windows, on: false, in: controller)
         #expect(model.scope == .windows)
-        #expect(model.sides == JumpScope.allCases)
+        #expect(model.sides == KiwiHubSides().shown)
     }
 
     @Test("the footer names the next side that is on")

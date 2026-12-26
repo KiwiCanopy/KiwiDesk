@@ -9,7 +9,7 @@ import SwiftUI
 struct JumpFooter: View {
     let scope: JumpScope
     /// The sides ⇥ steps through; one alone has no side hint (#4166).
-    var sides = JumpScope.allCases
+    var sides = KiwiHubSides().shown
     /// The modifiers a pick reads, the opener's still-held ones
     /// left out (#3168): the pick hints light from them.
     var modifiers: NSEvent.ModifierFlags = []

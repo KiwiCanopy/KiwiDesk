@@ -26,6 +26,15 @@ extension ClipboardIndex {
         try item.blobBytes + JSONEncoder().encode(item).count + 1
     }
 
+    /// Whether the favorites alone leave no byte under `limit`.
+    func favoritesFill(_ limit: Int?, overhead: Int) throws -> Bool {
+        guard let limit, items.contains(where: \.isFavorite) else {
+            return false
+        }
+        return try ClipboardIndex(items: items.filter(\.isFavorite))
+            .storedBytes(overhead: overhead) >= limit
+    }
+
     /// Drops the oldest items that are no favorites until all fits
     /// `limit`. `new` is the item being added: it is never dropped,
     /// and where even dropping every other would not make room, it
