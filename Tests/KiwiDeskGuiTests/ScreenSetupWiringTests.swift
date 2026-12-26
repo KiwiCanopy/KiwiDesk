@@ -33,11 +33,13 @@ struct ScreenSetupWiringTests {
     func branchesDraw() throws {
         let line = try source("ProfilesSection+ScreenSetups.swift")
         for needle in [
-            "if summary.isDormant {\n                Text(dormantCaption(",
+            "if summary.isDormant {\n            HStack(spacing: 4) {\n"
+                + "                Text(dormantCaption(",
             "summary.sets.count > Self.inlineLimit {\n"
-                + "                collapsedSetups(summary)",
-            "setupChip(\n                        summary.sets[index]",
-            "            addSetupMenu(summary)\n        }",
+                + "                    collapsedSetups(summary)",
+            "setupChip(\n                            summary.sets[index]",
+            "}\n                addSetupMenu(summary)\n            }",
+            "vertical: true)\n                addSetupMenu(summary)",
             "model.claimScreenSetup(",
         ] {
             #expect(

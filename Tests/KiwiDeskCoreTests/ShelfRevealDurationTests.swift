@@ -13,6 +13,9 @@ import Testing
 struct ShelfRevealDurationTests {
     private static let mark = CGRect(x: 100, y: 0, width: 60, height: 8)
     private static let plate = CGRect(x: 20, y: 0, width: 360, height: 40)
+    /// The clock every play is handed, so no real time a slow
+    /// machine spends in the call counts as motion (#4325).
+    private static let now: CFTimeInterval = 1000
 
     private func path(
         _ kind: BarMotion.RevealKind,
@@ -52,19 +55,19 @@ struct ShelfRevealDurationTests {
                     let box = GlassBoxHost(frame: Self.plate)
                     box.wantsLayer = true
                     items.addSubview(box)
-                    let start = CACurrentMediaTime()
                     let reported = BarMotion.playReveal(
                         content,
                         items: items,
                         path: path(kind, length: length),
-                        entering: entering
+                        entering: entering,
+                        now: Self.now
                     )
                     let target =
                         entering
                         ? length : length * AnimationSettings.retractShare
                     let ran = lastEnd(
                         of: [content.layer, items.layer, box.layer],
-                        from: start
+                        from: Self.now
                     )
                     #expect(abs(reported - target) < 1e-9, "\(kind)")
                     // The landing removes the motion at `reported`:

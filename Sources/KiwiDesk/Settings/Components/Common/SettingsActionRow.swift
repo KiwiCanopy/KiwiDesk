@@ -2,9 +2,9 @@ import KiwiDeskCore
 import SwiftUI
 
 /// A titled action row: a title, an optional `?` and caption on
-/// the left, its buttons trailing — the AI page's cards and
-/// General ▸ Files & Reset (owner rulings 2026-10-17, #2439). Each
-/// button names itself for VoiceOver (#812).
+/// the left, its buttons trailing or, with `stacks`, below — the AI
+/// page's cards and General ▸ Files & Reset (owner rulings
+/// 2026-10-17, #2439). Each button names itself for VoiceOver (#812).
 struct SettingsActionRow<Action: View>: View {
     let title: String
     let caption: String?
@@ -15,10 +15,13 @@ struct SettingsActionRow<Action: View>: View {
     /// What the `?` names for VoiceOver where the drawn title is
     /// shorter than the action it explains; the title otherwise.
     var helpSubject: String? = nil
+    /// Puts the buttons under the text, at every width: a set too
+    /// wide to leave the caption room beside it (#4152).
+    var stacks = false
     @ViewBuilder let button: Action
 
     var body: some View {
-        SettingsRowShape(controlTrails: true) {
+        SettingsRowShape(controlTrails: !stacks, alwaysStacks: stacks) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
                     // Drawn, not spoken: the button names itself.

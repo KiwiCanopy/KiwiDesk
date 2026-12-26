@@ -9,13 +9,41 @@ import Testing
 @Suite("Command trailer and failure log (#4003)", .serialized)
 @MainActor
 struct CommandTrailerTests {
+    private nonisolated static let quietCalls: [(String, [JSONValue])] = [
+        ("enable_wake_restore", [.bool(false)]),
+        ("set_wake_restore_delay", [.number(500)]),
+        ("set_fallback_space", [.string("")]),
+        ("set_mouse_resize", [.string("snap_back")]),
+        (
+            "set_new_window_placement_override",
+            [.string("1"), .string("last")]
+        ),
+        ("stack.set_new_window_placement", [.string("last")]),
+        ("bsp.set_new_window_placement", [.string("last")]),
+        ("scroll.set_new_window_placement", [.string("last")]),
+        ("grid.set_new_window_placement", [.string("last")]),
+        ("monocle.set_new_window_placement", [.string("last")]),
+        ("track.set_new_window", [.string("own_track")]),
+        ("track.set_new_window_position", [.string("last")]),
+        ("maximize.set_follow_focus", [.bool(true)]),
+        ("animations.set_on_scrolling", [.bool(false)]),
+        ("animations.set_on_window_resize", [.bool(false)]),
+        ("animations.set_on_window_swap", [.bool(false)]),
+        ("animations.set_on_relayout", [.bool(false)]),
+        ("animations.set_on_state_change", [.bool(false)]),
+        ("animations.set_duration", [.number(200)]),
+        ("animations.set_size_rate", [.number(60)]),
+        ("mouse.set_follows_focus", [.bool(true)]),
+        ("mouse.set_hover_focus", [.bool(true)]),
+        ("mouse.set_hover_focus_delay", [.number(80)]),
+        ("drag.set_liquid_glass", [.bool(false)]),
+        ("drag.set_ghost_enabled", [.bool(true)]),
+        ("drag.set_drop_zone_enabled", [.bool(false)]),
+    ]
+
     @Test(
         "a setter that moves no window runs no pass",
-        arguments: [
-            ("enable_wake_restore", [JSONValue.bool(false)]),
-            ("set_wake_restore_delay", [.number(500)]),
-            ("set_fallback_space", [.string("")]),
-        ]
+        arguments: quietCalls
     )
     func noPass(command: String, args: [JSONValue]) {
         let core = makeTestCore()
@@ -24,6 +52,22 @@ struct CommandTrailerTests {
         #expect(core.execute(command, args: args).isSuccess)
         let counts = meter.snapshot(reset: false).counts
         #expect(counts.retiles + counts.passesHeld == 0)
+    }
+
+    /// The control: `maximize.*` splits between the two doors, so a
+    /// prefix routed whole would drop this setter's pass (#4321).
+    @Test("a setter that moves windows still runs its pass")
+    func placementSetterRunsAPass() {
+        let core = makeTestCore()
+        let meter = WorkMeter(now: { 0 })
+        core.tiler.meter = meter
+        let response = core.execute(
+            "maximize.set_share",
+            args: [.string("width"), .number(0.5)]
+        )
+        #expect(response.isSuccess, "\(response.error ?? "")")
+        let counts = meter.snapshot(reset: false).counts
+        #expect(counts.retiles + counts.passesHeld > 0)
     }
 
     @Test("a named fallback Space runs no pass either")

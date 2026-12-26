@@ -14,7 +14,6 @@ extension KiwiCore {
             guard let on = args.first?.boolValue else {
                 return .fail("expected boolean")
             }
-            // Read when a marker shows, so no retile (#1620).
             tiler.settings.dragLiquidGlass = on
             return .ok()
         case "drag.set_ghost_enabled": visual = \.dragGhost

@@ -14,7 +14,7 @@ extension KiwiCore {
     func setDisplayAreas(_ args: [JSONValue]) -> CommandResponse {
         sendingSpaceChangeIfRearranged {
             let response = storeDisplayAreas(args)
-            if response.isSuccess { retile() }
+            if response.isSuccess { retile(pass: .apply) }
             return response
         }
     }

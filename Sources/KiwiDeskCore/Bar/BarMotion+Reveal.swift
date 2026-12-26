@@ -193,6 +193,7 @@ extension BarMotion {
     /// position, so a resize of the panel's room under it moves
     /// nothing; a slide already playing continues from `from`
     /// (`revealShift`), a fade from where it stands.
+    /// `now` is the media time the motion counts from (#4325).
     @MainActor
     @discardableResult
     static func playReveal(
@@ -202,7 +203,8 @@ extension BarMotion {
         entering: Bool,
         from: CGPoint? = nil,
         held: Bool = false,
-        lead: Bool = false
+        lead: Bool = false,
+        now: CFTimeInterval = CACurrentMediaTime()
     ) -> TimeInterval {
         view.wantsLayer = true
         items.wantsLayer = true
@@ -218,7 +220,7 @@ extension BarMotion {
         let current =
             layer.animationKeys()?.contains(revealKey) == true
             ? layer.presentation() : nil
-        let start = held ? 0 : CACurrentMediaTime() + (lead ? revealLead : 0)
+        let start = held ? 0 : now + (lead ? revealLead : 0)
         // Every style plays inside the user's length: its own
         // timings stretched or squeezed as one.
         let scale = revealScale(motion.length, entering: entering, path.length)

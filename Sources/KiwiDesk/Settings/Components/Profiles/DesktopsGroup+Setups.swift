@@ -26,8 +26,7 @@ extension DesktopsGroup {
             HStack(spacing: 4) {
                 Image(systemName: "display")
                 Text(label)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(

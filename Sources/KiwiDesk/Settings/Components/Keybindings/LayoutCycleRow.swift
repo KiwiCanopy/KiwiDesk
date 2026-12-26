@@ -53,8 +53,7 @@ struct LayoutCycleRow: View {
                 app: RuleReachTable<[LayoutMode]>.modeCycleKey,
                 subject: LayoutCycleWords.title,
                 reading: reading,
-                value: LayoutCycleWords.readout(model.config.modeCycle),
-                compact: true
+                value: LayoutCycleWords.readout(model.config.modeCycle)
             )
         }
     }

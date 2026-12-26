@@ -57,7 +57,6 @@ struct KeyReachColumn: View, Equatable {
                 value: binding.combo.isEmpty
                     ? L("app_rules.dash", "—")
                     : ShortcutsReferenceBuilder.glyphs(binding.combo),
-                compact: true,
                 keyValue: RuleReachTable<String>.value(of: binding)
             )
         }

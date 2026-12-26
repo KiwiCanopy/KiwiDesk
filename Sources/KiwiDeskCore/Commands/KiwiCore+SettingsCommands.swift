@@ -1,8 +1,8 @@
 import AppKit
 import Foundation
 
-/// Global toggles (animation, mouse resize, placement override)
-/// — the fall-through for commands with no layout prefix.
+/// The fall-through for commands with no layout prefix, and the
+/// `animations.*`, `mouse.*` and `quit.*` settings.
 /// Split out of `KiwiCore+LayoutCommands` for file size.
 extension KiwiCore {
     func settingsCommand(
@@ -10,13 +10,6 @@ extension KiwiCore {
         _ args: [JSONValue]
     ) -> CommandResponse {
         switch command {
-        case "set_mouse_resize":
-            guard let raw = args.first?.stringValue,
-                let mode = MouseResizeMode(rawValue: raw)
-            else {
-                return .expected(MouseResizeMode.self)
-            }
-            tiler.settings.mouseResize = mode
         case "set_space_icon":
             // Optional recognition icon per space (#68) — an
             // SF Symbol name, emoji, or single character (the
@@ -29,19 +22,6 @@ extension KiwiCore {
             }
             tiler.settings.spaceIcons[SpaceID(space)] =
                 icon.isEmpty ? nil : icon
-        case "set_new_window_placement_override":
-            guard let space = args.first?.stringValue else {
-                return .fail("expected space id and placement")
-            }
-            guard
-                let placement = parsePlacement(
-                    Array(args.dropFirst())
-                )
-            else {
-                return placementError
-            }
-            tiler.settings.placementOverride[SpaceID(space)] =
-                placement
         case "reset_layout_sizing":
             // An action, not a setter, but it rides this
             // switch's forced-retile trailer like
