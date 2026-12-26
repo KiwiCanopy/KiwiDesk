@@ -62,11 +62,9 @@ struct AppRuleRowFitTests {
             // The float row draws "All windows"; the card counts the
             // wider value too, so the row is counted at its own.
             var float = page.floatFit
-            let all = GestureRowFit.width(
-                AppRuleScopeWords.all,
-                font: MenuTitleFit.font
-            )
-            #expect(float.value >= all, "\(code) counts less than a row")
+            let all = Self.width(AppRuleScopeWords.all)
+            let titled = Self.width(AppRuleFloatRow.restingTitledLabel)
+            #expect(float.value >= max(all, titled), "\(code) undercounts")
             float.value = all
             for (name, fit, row) in [
                 ("space", page.spaceFit, Self.space(page, stacked: false)),
@@ -78,6 +76,10 @@ struct AppRuleRowFitTests {
                 #expect(fit.stacks(in: drawn - 0.5), "\(code) \(name)")
             }
         }
+    }
+
+    private static func width(_ word: String) -> CGFloat {
+        GestureRowFit.width(word, font: MenuTitleFit.font)
     }
 
     /// A stacked card with room to spare cuts no name: the cut takes

@@ -110,7 +110,7 @@ struct AppRuleFloatRow: View {
 
     /// The resting VALUE drops the menu item's ellipsis, which
     /// promises further UI — right on the choice, wrong at rest.
-    private static var restingTitledLabel: String {
+    static var restingTitledLabel: String {
         L("app_rules.float.scope.titled.resting", "Windows titled")
     }
 

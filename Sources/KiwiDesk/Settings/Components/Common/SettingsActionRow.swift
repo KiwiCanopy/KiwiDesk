@@ -2,9 +2,9 @@ import KiwiDeskCore
 import SwiftUI
 
 /// A titled action row: a title, an optional `?` and caption on
-/// the left, its buttons trailing — the AI page's cards and
-/// General ▸ Files & Reset (owner rulings 2026-10-17, #2439). Each
-/// button names itself for VoiceOver (#812).
+/// the left, its buttons trailing or, with `stacks`, below — the AI
+/// page's cards and General ▸ Files & Reset (owner rulings
+/// 2026-10-17, #2439). Each button names itself for VoiceOver (#812).
 struct SettingsActionRow<Action: View>: View {
     let title: String
     let caption: String?

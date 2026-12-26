@@ -4,7 +4,7 @@ import SwiftUI
 /// General ▸ Files & Reset: the log export (#1209) — rung zero of the
 /// recovery ladder, the first thing a user in trouble should do,
 /// because it changes nothing. The action-row shape (#2439): the
-/// range menu, then the button it feeds, trailing.
+/// range menu, then the button it feeds, under the text.
 extension GeneralSection {
     @ViewBuilder var exportLogRows: some View {
         SettingsActionRow(

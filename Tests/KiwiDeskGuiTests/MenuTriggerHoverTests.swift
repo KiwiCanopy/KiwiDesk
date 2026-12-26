@@ -131,7 +131,7 @@ struct MenuTriggerHoverTests {
         for (name, source) in try sources() {
             var cursor = source.startIndex
             while let hit = source.range(
-                of: "AppRuleMenuLabel(text:",
+                of: "AppRuleMenuLabel(",
                 range: cursor..<source.endIndex
             ) {
                 cursor = hit.upperBound
@@ -145,7 +145,8 @@ struct MenuTriggerHoverTests {
         }
         #expect(
             seen.sorted() == [
-                "AppRuleFloatRow.swift", "AppRuleSpaceRow.swift",
+                "AppRuleFloatRow.swift", "AppRuleSpaceRow+Scope.swift",
+                "AppRuleSpaceRow.swift",
                 "KiwiVisionLensHeader.swift", "LayerReachControl.swift",
             ]
         )
