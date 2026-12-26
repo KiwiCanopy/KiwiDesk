@@ -5,7 +5,7 @@ import Testing
 /// copy kept in sync by the nudge passes every render assertion,
 /// so the controller's READ is pinned by spelling — a computed
 /// property over the updater, and no stored copy anywhere in the
-/// file (gui.md).
+/// file (gui-updates.md).
 @Suite("The pending fact is read, never stored (#1013)")
 struct UpdateReminderReadNotStoredTests {
     @Test("the controller reads the updater's fact at render")

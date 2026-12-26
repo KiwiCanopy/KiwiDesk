@@ -22,9 +22,10 @@ public enum WhatsNewAnswer: Equatable, Sendable {
 /// The GUI's answer to `check_for_updates` (#4185); Core words it.
 public enum UpdateCheckAnswer: Equatable, Sendable {
     case started
-    /// The open update window came forward instead.
+    /// The update window came forward instead, reopened if it was
+    /// closed on a held update.
     case fronted
-    /// No check can start and no update window is open.
+    /// No check can start and there is no update window to show.
     case busy
     /// A package manager installs this copy's updates (#2909).
     case managed(by: String)

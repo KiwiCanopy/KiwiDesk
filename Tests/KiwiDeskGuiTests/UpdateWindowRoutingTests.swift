@@ -17,6 +17,8 @@ import Testing
 struct UpdateWindowRoutingTests {
     private final class Log {
         var presented = 0
+        /// Whether the offer's window counts as up.
+        var open = true
         var replies: [SPUUserUpdateChoice] = []
         var sparkleErrors = 0
         var sparklePrompts = 0
@@ -29,6 +31,8 @@ struct UpdateWindowRoutingTests {
             delegate: UpdatePromptPolicy()
         )
         driver.presents = { _ in log.presented += 1 }
+        driver.isOpen = { _ in log.open }
+        driver.isInSight = { _ in log.open }
         driver.seenRecord = WhatsNewRecord(
             makeScratchDefaults().defaults
         )
@@ -117,7 +121,7 @@ struct UpdateWindowRoutingTests {
             stage: .notDownloaded
         ) { log.replies.append($0) }
         let session = try #require(driver.window?.session)
-        session.install()
+        session.download()
         #expect(log.replies == [.install])
         driver.showDownloadInitiated {}
         driver.showDownloadDidReceiveExpectedContentLength(10)
@@ -157,10 +161,10 @@ struct UpdateWindowRoutingTests {
     }
 
     /// Sparkle's own entry points, not the flat overload: the
-    /// download's cancel reaches the window, and the second
-    /// "Install and Relaunch" prompt is answered for the user.
+    /// download's cancel reaches the window, and Sparkle's ready
+    /// prompt waits there for the second press (#4305).
     @Test("the overrides route to the window")
-    func overridesRoute() async throws {
+    func overridesRoute() throws {
         let (driver, log) = driver()
         driver.showUpdateFound(
             try Self.offer("9999.1.0"),
@@ -168,18 +172,24 @@ struct UpdateWindowRoutingTests {
             stage: .notDownloaded
         ) { log.replies.append($0) }
         let session = try #require(driver.window?.session)
-        session.install()
+        session.download()
         driver.showDownloadInitiated {}
         #expect(session.canCancel)
-        #expect(await driver.showReadyToInstallAndRelaunch() == .install)
+        var ready: [SPUUserUpdateChoice] = []
+        driver.showReady { ready.append($0) }
         #expect(log.sparklePrompts == 0)
+        #expect(session.phase == .ready)
+        #expect(ready.isEmpty)
+        session.install()
+        #expect(ready == [.install])
         #expect(session.phase == .installing)
     }
 
-    /// A clicked Install records the offered version as read
+    /// Install and Relaunch records the offered version as read
     /// (#1542) and carries its notes across the relaunch, which
-    /// "What's new" narrates (#1667).
-    @Test("the window's Install records its notes as read")
+    /// "What's new" narrates (#1667); Download records nothing,
+    /// since the install may come at a quit instead (#4305).
+    @Test("only the second press records the notes as read")
     func installRecordsSeen() throws {
         let (driver, log) = driver()
         driver.showUpdateFound(
@@ -188,39 +198,25 @@ struct UpdateWindowRoutingTests {
             stage: .notDownloaded
         ) { log.replies.append($0) }
         #expect(driver.seenRecord?.seen == nil)
-        try #require(driver.window?.session).install()
-        #expect(driver.seenRecord?.seen == "9999.1.0")
-        // The press alone narrates nothing: the download may still
-        // fail or be put off.
+        let session = try #require(driver.window?.session)
+        session.download()
+        driver.showReady { _ in
+            // Written before Sparkle hears it: the quit can win.
+            #expect(driver.seenRecord?.seen == "9999.1.0")
+        }
+        #expect(driver.seenRecord?.seen == nil)
         #expect(driver.seenRecord?.takeRelaunch() == nil)
-        driver.showInstallingUpdate(
-            withApplicationTerminated: false,
-            retryTerminatingApplication: {}
-        )
+        session.install()
+        #expect(driver.seenRecord?.seen == "9999.1.0")
         let relaunch = try #require(driver.seenRecord?.takeRelaunch())
         #expect(relaunch.version == "9999.1.0")
         #expect(relaunch.items.map(\.version).contains("9999.1.0"))
     }
 
-    /// A download Sparkle already fetched: Install goes straight
-    /// to Preparing, through the stage the override hands on.
-    @Test("a resumed stage reaches the window")
-    func resumedStageReachesTheWindow() throws {
-        let (driver, log) = driver()
-        driver.showUpdateFound(
-            try Self.offer("9999.1.0"),
-            userInitiated: true,
-            stage: .downloaded
-        ) { log.replies.append($0) }
-        let session = try #require(driver.window?.session)
-        session.install()
-        #expect(session.phase == .preparing)
-    }
-
     /// Try Again: the retried check shows no Sparkle window, and
-    /// the same version re-found installs; a different one is a
+    /// the same version re-found downloads; a different one is a
     /// new offer the user sees.
-    @Test("a retry installs the same version, re-offers another")
+    @Test("a retry takes the same version, re-offers another")
     func retryChecksTheVersion() throws {
         let (driver, log) = driver()
         driver.startCheck = {}
@@ -230,7 +226,7 @@ struct UpdateWindowRoutingTests {
             stage: .notDownloaded
         ) { log.replies.append($0) }
         let first = try #require(driver.window)
-        first.session.install()
+        first.session.download()
         driver.showUpdaterError(
             NSError(domain: NSURLErrorDomain, code: -1)
         ) {}
@@ -280,7 +276,7 @@ struct UpdateWindowRoutingTests {
             stage: .notDownloaded
         ) { log.replies.append($0) }
         let session = try #require(driver.window?.session)
-        session.install()
+        session.download()
         var acknowledged = 0
         driver.showUpdaterError(
             NSError(domain: NSURLErrorDomain, code: -1)

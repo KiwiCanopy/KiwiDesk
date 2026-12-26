@@ -65,8 +65,8 @@ struct UpdateParkedOfferTests {
     }
 
     /// The fresh check re-finding the same build is a new offer
-    /// the user sees, never Try Again's install-on-refind.
-    @Test("the fresh check offers, never installs")
+    /// the user sees, never Try Again's download-on-refind.
+    @Test("the fresh check offers, never downloads")
     func freshCheckOffers() throws {
         let (driver, log) = driver()
         try park(driver, log)
@@ -111,14 +111,14 @@ struct UpdateParkedOfferTests {
         #expect(log.replies.isEmpty)
     }
 
-    /// An offer past its Install is under way, not parked: its
-    /// Later would cancel the download.
+    /// An offer past its Download is under way, not parked: a
+    /// drop would lose the download.
     @Test("an offer under way is not dropped")
     func underWayIsKept() throws {
         let (driver, log) = driver()
         try park(driver, log)
         let session = try #require(driver.window?.session)
-        session.install()
+        session.download()
         #expect(!driver.dropParkedOffer())
         #expect(log.replies == [.install])
         driver.updateCycleFinished()
