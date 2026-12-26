@@ -131,7 +131,11 @@ struct SyncAcrossMacsRow: View {
             )
         }
         // The whole name where the pop-up shortened it.
-        .help(pick == .chosen ? spokenValue : "")
+        .help(isShortened ? spokenValue : "")
+    }
+
+    private var isShortened: Bool {
+        pick == .chosen && Self.shortened(spokenValue) != spokenValue
     }
 
     private var pick: Pick {

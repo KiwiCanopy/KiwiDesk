@@ -50,8 +50,8 @@ struct AppRuleRowFitTests {
         )
     }
 
-    /// Short of a drawn row, a narrowing card would read the row's own
-    /// width and never stack it.
+    /// Counted short of its drawn width, a row stays on one line and
+    /// widens the page.
     @Test("the counted width covers the drawn row in any catalog")
     func countedCoversTheDrawn() throws {
         defer { LocalizationManager.shared.select("en") }
@@ -95,7 +95,9 @@ struct AppRuleRowFitTests {
 
     /// German's float rule needs two lines at the goal and one at the
     /// cap: a card that never stacks widens the narrow page, one that
-    /// never unstacks leaves the wide page taller than it was.
+    /// never unstacks leaves the wide page taller than it was. A card
+    /// that stacks at every width passes the heights, since a caption
+    /// wraps too, so the reading is pinned in the source.
     @Test("a card stacks as its page narrows and unstacks as it widens")
     func followsThePage() throws {
         LocalizationManager.shared.select("de")
@@ -118,6 +120,20 @@ struct AppRuleRowFitTests {
         #expect(narrow.height > wide.height + 10)
         #expect(narrow.width <= SettingsShellWidth.goalColumn + 0.5)
         #expect(page(900) == wide)
+        let list = try ListPagesFitTests.source(
+            "Sections/AppRulesSection+Lists.swift"
+        )
+        #expect(list.contains("letinterior=cardInterior"))
+        #expect(list.contains("fit.stacks(in:cardInterior)"))
+        let fit = try ListPagesFitTests.source(
+            "Components/AppRules/AppRuleRowFit.swift"
+        )
+        #expect(
+            fit.contains(
+                "varcardInterior:CGFloat?{pageWidth.map{"
+                    + "SettingsShellWidth.cardInterior(page:$0)}}"
+            )
+        )
     }
 
     @Test("a stacked rule fits under its name in any catalog")
