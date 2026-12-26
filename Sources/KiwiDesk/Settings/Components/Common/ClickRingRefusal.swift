@@ -20,7 +20,14 @@ struct ClickRingRefusal: View {
         Color.clear
             .accessibilityHidden(true)
             .onChange(of: isFocused, initial: true) { _, now in
-                if now, isClick() { refuse() }
+                if Self.refuses(focused: now, isClick: isClick) { refuse() }
             }
+    }
+
+    /// Whether the container drops the focus it just reported:
+    /// `focused` is the container's own, false while something inside
+    /// it holds the focus.
+    static func refuses(focused: Bool, isClick: () -> Bool) -> Bool {
+        focused && isClick()
     }
 }
