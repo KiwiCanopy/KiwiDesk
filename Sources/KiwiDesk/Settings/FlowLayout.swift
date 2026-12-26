@@ -66,7 +66,14 @@ struct FlowLayout: Layout {
         var maxRowWidth: CGFloat = 0
 
         for (index, subview) in subviews.enumerated() {
-            let size = subview.sizeThatFits(.unspecified)
+            var size = subview.sizeThatFits(.unspecified)
+            if size.width > maxWidth {
+                // What it takes where it is placed, so a chip that can
+                // shorten never widens the page (#4152).
+                size = subview.sizeThatFits(
+                    ProposedViewSize(width: maxWidth, height: size.height)
+                )
+            }
             if x > 0, x + size.width > maxWidth {
                 current.y = totalHeight
                 current.height = rowHeight

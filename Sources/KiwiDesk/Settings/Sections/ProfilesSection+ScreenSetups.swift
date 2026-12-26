@@ -66,7 +66,6 @@ extension ProfilesSection {
         }
         .font(.caption2)
         .frame(maxWidth: 180, alignment: .leading)
-        .fixedSize(horizontal: true, vertical: false)
         .chipSurface()
         .help(label)
         .accessibilityElement(children: .ignore)
