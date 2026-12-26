@@ -200,8 +200,11 @@ struct KeyOverrideCopyTests {
         #expect(stored.reachProfile == "Home")
         #expect(!stored.isDirty)
         #expect(stored.pendingReach == nil)
-        // A label is all that tells two typed steps apart here.
-        let model = try makeModel([typed], home: [typed])
+        // A label is all that tells two own Lua steps apart.
+        var own = typed
+        own.steps?[0].lua = "print(3)"
+        own.steps?[0].label = "Old"
+        let model = try makeModel([own], home: [own])
         model.config.layers[0].bindings[0].steps?[0].label = "New"
         save(model)
         #expect(try file(model, "Home") == nil)
@@ -230,11 +233,17 @@ struct KeyOverrideCopyTests {
 
     @Test("an unreadable profile with a copy refuses the shared edit alone")
     func unreadableProfile() throws {
-        let model = try makeModel([Self.row], home: [Self.row])
-        let url = try model.core.profiles.fileURL(name: "Home")
-        try Data("not json".utf8).write(to: url)
-        model.config.settings.gapsGlobal.inner.horizontal += 7
-        save(model)
+        func broken() throws -> SettingsModel {
+            let model = try makeModel([Self.row], home: [Self.row])
+            let url = try model.core.profiles.fileURL(name: "Home")
+            try Data("not json".utf8).write(to: url)
+            return model
+        }
+        let other = try broken()
+        other.config.settings.gapsGlobal.inner.horizontal += 7
+        other.updateActiveProfile()
+        #expect(other.profileWarning == nil)
+        let model = try broken()
         model.config.layers[0].bindings[0].combo = "alt+j"
         model.updateActiveProfile()
         #expect(model.profileWarning != nil)
