@@ -1124,7 +1124,11 @@ the owner's apps or AppleScript, and stop processes by their path
 under that root (`TestDeskScriptTests` ▸ `drivesNoOwnerApp`;
 test-desk's stop, `ExecTestsTestDeskWindows` ▸
 `silentSubjectStopped` and `otherRootIsLeft`; fixture-desk's stop is
-checked on the device run only).
+checked on the device run only). A KiwiDesk lies outside that root, so
+force one to end only where its own `KIWIDESK_HOME` is the desk's root,
+never by its path or name, which the owner's may share; the owner's is
+only ever asked to quit (`ExecTestsTestDeskDown` ▸ `heldQuitIsEnded`,
+`otherHomeIsLeft`).
 
 Window geometry can be sampled without any screen-recording
 grant: `CGWindowListCopyWindowInfo` returns frames for every

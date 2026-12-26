@@ -1249,6 +1249,7 @@
   "kiwihub.name": "KiwiHub",
   "kiwihub.side_off": "Выключено в %1$@.",
   "kiwihub.sides": "Вкладки",
+  "kiwihub.sides.ax.row": "%1$@, %2$@",
   "kiwihub.sides.caption": "⇥ переключает вкладки в этом порядке. Выключенная вкладка исчезает из KiwiHub, а её сочетание клавиш снова доступно macOS и другим приложениям.",
   "kiwihub.sides.last_app_off": "Действие «%1$@» тоже выключено.",
   "kiwihub.sides.minimum": "KiwiHub нужна хотя бы одна вкладка.",

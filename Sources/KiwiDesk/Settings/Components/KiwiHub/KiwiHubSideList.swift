@@ -63,8 +63,10 @@ struct KiwiHubSideList: View {
             row(side)
                 .focusable(held(side))
                 .focused($focused, equals: side)
-                // One element, so VoiceOver finds the row menu on it.
+                // One element, so VoiceOver finds the row menu on it,
+                // named here: a label on the box loses to the chord's.
                 .accessibilityElement(children: .combine)
+                .accessibilityLabel(spoken(side))
                 .rowActions { actions(side) }
             if held(side) { note(KiwiHubSideWords.minimum) }
             if side == .windows, !model.isKiwiHubSideOn(side) {
@@ -112,7 +114,6 @@ struct KiwiHubSideList: View {
             ) { EmptyView() }
             .toggleStyle(.checkbox)
             .labelsHidden()
-            .accessibilityLabel(label(side))
             .modifier(
                 GreyOut(active: held(side), help: KiwiHubSideWords.minimum)
             )
@@ -147,30 +148,36 @@ struct KiwiHubSideList: View {
         model.setKiwiHubSide(side, on: on)
     }
 
-    private func label(_ side: KiwiHubSide) -> String {
+    /// The row's name: its side, its place, its shortcut.
+    private func spoken(_ side: KiwiHubSide) -> String {
         let list = stored
-        guard let index = list.firstIndex(of: side) else {
-            return side.title
-        }
-        return LayoutCycleWords.placed(side.title, index, of: list.count)
+        let name =
+            list.firstIndex(of: side).map {
+                LayoutCycleWords.placed(side.title, $0, of: list.count)
+            } ?? side.title
+        return KiwiHubSideWords.row(
+            name,
+            key: opener(side)?.spoken ?? SimpleKiwiHubKeys.noKey
+        )
+    }
+
+    private func opener(_ side: KiwiHubSide) -> RenderedChord? {
+        ShortcutsOpenBinding.openerChord(core: model.core, of: side)
     }
 
     /// The side's shortcut as it runs; an off side's still shows, as
     /// the one that comes back with it.
     @ViewBuilder private func chord(_ side: KiwiHubSide) -> some View {
-        if let chord = ShortcutsOpenBinding.openerChord(
-            core: model.core,
-            of: side
-        ) {
+        if let chord = opener(side) {
             ChordKeycap(
                 text: chord.drawn,
                 dimmed: !model.isKiwiHubSideOn(side)
             )
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(chord.spoken)
+            .accessibilityHidden(true)
         } else {
             Text(SimpleKiwiHubKeys.noKey)
                 .foregroundStyle(SettingsTheme.ink3)
+                .accessibilityHidden(true)
         }
     }
 
