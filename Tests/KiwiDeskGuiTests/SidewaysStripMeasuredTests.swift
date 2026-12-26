@@ -42,9 +42,9 @@ struct SidewaysStripMeasuredTests {
             chip: "layerChip(name)"
         ),
         (
-            path: "Components/SpaceOverrides/SpacePreviewChipRow.swift",
-            key: "candidate.raw", fallback: "shown?.raw",
-            chip: "chip(candidate)"
+            path: "Components/KiwiVision/KiwiVisionLensStrip.swift",
+            key: "name", fallback: "selected",
+            chip: "chip(name)"
         ),
     ]
 

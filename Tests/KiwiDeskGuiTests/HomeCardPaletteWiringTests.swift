@@ -203,7 +203,7 @@ struct HomeCardPaletteWiringTests {
         )
         #expect(
             try squashed(
-                "Components/Common/FocusBorderPreview.swift"
+                "Components/Common/GapsDiagram.swift"
             ).contains("BorderPreviewScale.width(")
         )
     }

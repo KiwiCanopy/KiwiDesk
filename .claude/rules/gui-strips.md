@@ -46,8 +46,8 @@ its run from the sizes they report through `onGeometryChange` into
 the one `StripRun.measured`, which takes a followed run's lengths
 bare and its depth their drawn height (#3263, #2990,
 `SidewaysStripMeasuredTests`, which lists every measured strip) —
-`LayerStripEditor`'s chips and the Spaces preview's
-`SpacePreviewChipRow` are the worked cases. The first-launch tour's
+`LayerStripEditor`'s chips and KiwiVision's
+`KiwiVisionLensStrip` are the worked cases. The first-launch tour's
 rows are outside this paragraph: scroller only, centring the
 applied tile themselves.
 

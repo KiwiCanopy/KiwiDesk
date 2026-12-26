@@ -126,15 +126,17 @@ extension ScreensSection {
     /// the row spoke a bare hex string: hence one combined element
     /// with an explicit spoken label, no visible change.
     private func fingerprintRow(_ display: Display) -> some View {
-        HStack {
+        HStack(alignment: .firstTextBaseline) {
             Image(systemName: "display")
                 .foregroundStyle(.secondary)
-            Text(display.name)
-            Spacer()
-            Text(display.fingerprint)
-                .font(.system(.caption, design: .monospaced))
-                .foregroundStyle(.secondary)
-                .textSelection(.enabled)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(display.name)
+                Text(display.fingerprint)
+                    .font(.system(.caption, design: .monospaced))
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(

@@ -15,6 +15,7 @@ struct KiwiVisionLevelsCard: View {
             SettingsCatalog.kiwiVision.levelsCard,
             liveNote: LiveSettingNote.text
         ) {
+            KiwiVisionPicture(model: model)
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(KiwiVisionRowOrder.levels, id: \.id) { key in
                     row(key).modifier(GreyOut(active: greyed(key)))
@@ -157,6 +158,15 @@ struct KiwiVisionLevelsCard: View {
         }
     }
 
+    static var fadeNeeds: String {
+        L(
+            "needs.either",
+            "Needs %1$@ or %2$@",
+            SettingsCatalog.kiwiVision.dim.text,
+            SettingsCatalog.kiwiVision.blur.text
+        )
+    }
+
     /// The Lua-owned reason under its row, and Reduce
     /// transparency's under Blur — never on the header, which
     /// would claim it for the dim too.
@@ -175,6 +185,8 @@ struct KiwiVisionLevelsCard: View {
                         + "regardless of this setting."
                 )
             )
+        } else if key == .kiwiVision(.fadeCurve), nothingFades {
+            NeedsCaption(text: Self.fadeNeeds)
         }
     }
 }

@@ -41,8 +41,8 @@ and its index.
   the one copy of who hosts glass, so a new host reds until it
   has a gate. The drag ghost and the sticky mark host
   glass the same way and take the same rule where each is
-  rendered — the ghost through `DragMarkerView.render`, which the
-  drag and its Settings picture both take, and `updateStickyMarks`,
+  rendered — the ghost through `DragMarkerView.render` and
+  `updateStickyMarks`,
   which the flip re-runs — handing the gate the stored leaf once
   (`OverlayGlassGateTests` ▸ `overlaysTakeTheGate`,
   `OverlayGlassTests` ▸ `gateStandsDown`). Each stands down to its

@@ -26,10 +26,10 @@ struct FitGapsAction: View {
                             .map(GapsBordersGateHelp.sentence) ?? ""
                     )
                 )
-            if let inertReason, owesInlineReason {
-                Text(GapsBordersGateHelp.sentence(for: inertReason))
-                    .font(.caption)
-                    .foregroundStyle(SettingsTheme.ink2)
+            if inertReason != nil, owesInlineReason {
+                NeedsCaption(
+                    text: NeedsCaption.on(L("border.title", "Focus border"))
+                )
             }
         }
     }

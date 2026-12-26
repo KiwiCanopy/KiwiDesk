@@ -21,9 +21,7 @@ struct HostedEnginePictureTests {
     /// Core views this tree may host that draw glass, each with its
     /// ruling — the one copy of who is exempt from #1295's
     /// untinted rule.
-    private static let glassHosts: [String: String] = [
-        "DragMarkerView": "the drag preview is the drag's marker (#1645)"
-    ]
+    private static let glassHosts: [String: String] = [:]
 
     /// Core views this tree hosts whose glass comes from the live
     /// overlays they nest, each with its ruling.
@@ -137,33 +135,5 @@ struct HostedEnginePictureTests {
         #expect(
             !Self.declares("DragMarker", in: "final class DragMarkerView {}")
         )
-    }
-
-    /// The drag preview draws the marker through Core's view and
-    /// no shape of its own over it — a SwiftUI re-drawing would be
-    /// a second copy of what the engine draws (#702).
-    @Test("the drag preview builds DragMarkerView and draws no marker")
-    func dragPreviewHostsTheEngine() throws {
-        let source = try SourceScan.strippedSource(
-            at: Self.repo.appendingPathComponent(
-                "Sources/KiwiDesk/Settings/Components/Common/"
-                    + "DragVisualPreview.swift"
-            )
-        )
-        let make = try #require(
-            SourceScan.declarationBody(after: "func makeNSView(", in: source)
-        )
-        #expect(String(make).contains("DragMarkerView("))
-        let mock = try #require(
-            SourceScan.declarationBody(after: "var mock:", in: source)
-        )
-        let body = String(mock)
-        #expect(body.contains("DragMarkerHost("))
-        for shape in [
-            "Rectangle(", "RoundedRectangle(", "Capsule(", "Circle(",
-            "Path(", ".stroke", ".strokeBorder", ".fill(", ".border(",
-        ] {
-            #expect(!body.contains(shape), "the mock draws \(shape)")
-        }
     }
 }

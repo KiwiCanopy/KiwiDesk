@@ -1,0 +1,42 @@
+import SwiftUI
+import Testing
+
+@testable import KiwiDesk
+@testable import KiwiDeskCore
+
+/// Gaps & Borders, KiwiVision and Screens fit the 600 pt goal's
+/// column beside an always-visible scroll bar, in every catalog
+/// (#4152 ▸ lane 8c). It sees a row that widens the page; a word cut
+/// inside its row is the parts' tests' below.
+///
+/// Main-actor spend: four pages mounted per catalog, each settled by
+/// a short run-loop spin.
+@Suite("Drawn pages fit the goal's column (#4152)", .serialized)
+@MainActor
+struct DrawnPagesFitTests {
+    private typealias Fixture = DrawnPagesFixture
+
+    @Test("no row widens its page in any catalog")
+    func pagesFit() {
+        defer { LocalizationManager.shared.select("en") }
+        #expect(Fixture.codes.count >= 11)
+        for code in Fixture.codes {
+            LocalizationManager.shared.select(code)
+            let model = Fixture.model()
+            check(code, "gaps", GapsAndBordersSection(model: model))
+            check(code, "vision", KiwiVisionSection(model: model))
+            model.nav.kiwiVisionLens = Fixture.lens
+            check(code, "lens", KiwiVisionSection(model: model))
+            check(code, "screens", ScreensSection(model: model))
+        }
+    }
+
+    private func check(_ code: String, _ name: String, _ page: some View) {
+        let size = Fixture.document(page)
+        #expect(size.height > 400, "\(code) \(name) drew nothing")
+        #expect(
+            size.width <= Fixture.column + 0.5,
+            "\(code) \(name): \(size.width) in \(Fixture.column)"
+        )
+    }
+}

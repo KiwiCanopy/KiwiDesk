@@ -79,7 +79,16 @@ struct ChoiceStripFitTests {
                 Self.table(
                     "speed",
                     AnimationSpeedRow.options.map { ($0.value, $0.title) }
-                )
+                ),
+                Self.table(
+                    "corners",
+                    BordersCard.corners.map { ($0.value, $0.title) }
+                ),
+                Self.table(
+                    "maximize",
+                    KiwiVisionMaximizeRow.options
+                        .map { ($0.value, $0.title) }
+                ),
             ]
             let area = [BarShowRow.spaceBar, .appBar(.monocle)].map {
                 Self.table("area", SettingsModel.screenShowOptions($0))
@@ -88,7 +97,7 @@ struct ChoiceStripFitTests {
                 // A bar strip may sit in a drawer, whose inset the
                 // label column pays on the leading side.
                 let inset =
-                    table.name == "speed"
+                    own.contains { $0.name == table.name }
                     ? 0 : SettingsMetrics.dependentWellInset
                 // `HStackLayout`'s own spacing in `SettingsRowShape`.
                 let room =
@@ -179,6 +188,13 @@ struct ChoiceStripFitTests {
         let speed = try Self.flat("Components/Looks/AnimationSpeedRow.swift")
         #expect(speed.occurrences(of: "ChoiceStripRow(") == 1)
         #expect(!speed.contains("SegmentedPicker("))
+        for card in [
+            "GapsAndBorders/BordersCard", "KiwiVision/KiwiVisionMaximizeCard",
+        ] {
+            let source = try Self.flat("Components/\(card).swift")
+            #expect(source.occurrences(of: "ChoiceStripRow(") == 1)
+            #expect(!source.contains("SegmentedPicker("))
+        }
     }
 
     @Test("the row stacks from three choices on, and hugs its words")

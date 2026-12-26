@@ -14,10 +14,12 @@ enum GapPreviewScale {
     }
 }
 
-/// Visual 2×2 grid diagram demonstrating inner and outer gaps (#68, #812).
+/// Visual 2×2 grid diagram demonstrating inner and outer gaps (#68,
+/// #812), the first window wearing the draft's focus ring.
 struct GapsDiagram: View {
     let outer: Gaps.Outer
     let inner: Gaps.Inner
+    let border: BorderStyle
     @Environment(\.kiwiDeskReduceMotion)
     private var reduceMotion
 
@@ -46,8 +48,8 @@ struct GapsDiagram: View {
                     )
                 )
             }
-            Spacer()
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var miniScreen: some View {
@@ -55,8 +57,8 @@ struct GapsDiagram: View {
             RoundedRectangle(cornerRadius: 4)
                 .strokeBorder(Color.secondary.opacity(0.6))
             VStack(spacing: mini(inner.vertical)) {
-                windowPair
-                windowPair
+                windowPair(focused: true)
+                windowPair(focused: false)
             }
             .padding(.top, mini(outer.top))
             .padding(.bottom, mini(outer.bottom))
@@ -66,12 +68,37 @@ struct GapsDiagram: View {
         .frame(width: 140, height: 96)
         .animation(damping, value: outer)
         .animation(damping, value: inner)
+        .animation(damping, value: border)
     }
 
-    private var windowPair: some View {
+    /// The ring's row draws last, so a wide ring over a narrow gap
+    /// covers its neighbours, as the desktop's does.
+    private func windowPair(focused: Bool) -> some View {
         HStack(spacing: mini(inner.horizontal)) {
             windowRect
+                .overlay { if focused { ring } }
+                .zIndex(focused ? 1 : 0)
             windowRect
+        }
+        .zIndex(focused ? 1 : 0)
+    }
+
+    /// The draft's ring in the gap around its window; nothing while
+    /// the focus border is off.
+    @ViewBuilder private var ring: some View {
+        if border.enabled {
+            let width = BorderPreviewScale.width(
+                border.clampedWidth,
+                to: 1...4
+            )
+            RoundedRectangle(
+                cornerRadius: border.cornerStyle == .square ? 0 : 3 + width
+            )
+            .strokeBorder(
+                SheenPaint.style(border.focusedColor, sheen: border.sheen),
+                lineWidth: width
+            )
+            .padding(-width)
         }
     }
 
@@ -94,10 +121,11 @@ struct GapsDiagram: View {
         _ term: String,
         _ meaning: String
     ) -> some View {
-        HStack(spacing: 4) {
-            Text(term).fontWeight(.semibold)
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Text(term).fontWeight(.semibold).fixedSize()
             Text("— " + meaning)
                 .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .font(.caption)
     }

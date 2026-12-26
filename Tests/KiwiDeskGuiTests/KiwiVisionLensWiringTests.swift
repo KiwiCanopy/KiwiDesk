@@ -31,19 +31,24 @@ struct KiwiVisionLensWiringTests {
         #expect(section.contains("KiwiVisionLensPage(model:model,lens:lens)"))
         #expect(!section.contains("KiwiVisionRowOrder.lenses"))
         let strip = try Self.squashed(Self.dir + "KiwiVisionLensStrip.swift")
-        #expect(strip.contains("ForEach(lenses,id:\\.name)"))
+        #expect(
+            strip.contains(
+                "[Self.defaultKey]+model.draftLenses.map(\\.name)"
+            )
+        )
+        #expect(strip.contains("ForEach(names,id:\\.self)"))
     }
 
     /// The selection parks on `nav`, read through its one coalesced
-    /// reading by the section and the panel, its SIBLING (#1127).
-    @Test("section, strip and panel read the one selection")
+    /// reading by the section, the strip and the picture (#1127).
+    @Test("section, strip and picture read the one selection")
     func selectionIsCoalesced() throws {
         let read = "model.nav.kiwiVisionLensSelection(in:"
-        let panel = try Self.squashed(
-            Self.dir + "KiwiVisionPanelPreview.swift"
+        let picture = try Self.squashed(
+            Self.dir + "KiwiVisionPicture.swift"
         )
         #expect(
-            panel.contains(
+            picture.contains(
                 "lens:model.nav.kiwiVisionLensSelection(in:model.draftLenses)"
             )
         )
@@ -84,8 +89,79 @@ struct KiwiVisionLensWiringTests {
     @Test("the lens page provides a recorder coordinator")
     func pageProvidesTheCoordinator() throws {
         let page = try Self.squashed(Self.dir + "KiwiVisionLensPage.swift")
-        #expect(page.contains(".environmentObject(coordinator)"))
-        #expect(page.contains("coordinator.holdHotkeys(of:model)"))
+        // On the header alone: the page's cards are the column's own
+        // children, and a modifier over them runs once per card.
+        let header = try #require(
+            page.range(of: "privatevarheader:someView{")
+        )
+        let body = page[..<header.lowerBound]
+        for setup in [
+            ".environmentObject(coordinator)",
+            "coordinator.holdHotkeys(of:model)", ".onDisappear{",
+        ] {
+            #expect(page[header.upperBound...].contains(setup), "\(setup)")
+            #expect(!body.contains(setup), "\(setup) runs per card")
+        }
+    }
+
+    /// The page's cards and the overrides' are the page column's own
+    /// children, one arrival step each (#4152): a stack around them
+    /// is one step.
+    @Test("no stack folds the lens page's cards into one step")
+    func cardsAreTheColumnsOwn() throws {
+        for (file, card) in [
+            ("KiwiVisionLensPage.swift", "KiwiVisionLensAppsCard("),
+            ("KiwiVisionLensOverrides.swift", "SettingsSection("),
+        ] {
+            let source = try Self.squashed(Self.dir + file)
+            let body = try #require(
+                SourceScan.declarationBody(
+                    after: "varbody:someView",
+                    in: source
+                )
+            )
+            let first = try #require(body.range(of: card))
+            #expect(!body[..<first.lowerBound].contains("Stack("), "\(file)")
+        }
+    }
+
+    /// The picture heads the Dim and blur card, Default's and a
+    /// lens's, at the height a card's head allows.
+    @Test("the small picture heads both Dim and blur cards")
+    @MainActor func pictureHeadsTheCard() throws {
+        for (file, head) in [
+            (
+                "KiwiVisionLevelsCard.swift",
+                "liveNote:LiveSettingNote.text){"
+            ),
+            (
+                "KiwiVisionLensOverrides.swift",
+                "SettingsSection(SettingsCatalog.kiwiVision.levelsCard"
+                    + ".text){"
+            ),
+        ] {
+            #expect(
+                try Self.squashed(Self.dir + file)
+                    .contains(head + "KiwiVisionPicture(model:model)"),
+                "\(file)"
+            )
+        }
+        #expect(KiwiVisionScene.drawn.height <= 96)
+        #expect(KiwiVisionScene.drawn.height > 90)
+    }
+
+    /// The fade waits for something to fade, and says for what.
+    @Test("Fade curve names its two switches")
+    @MainActor func fadeSaysWhatItNeeds() throws {
+        LocalizationManager.shared.select("en")
+        #expect(KiwiVisionLevelsCard.fadeNeeds == "Needs Dim or Blur")
+        let card = try Self.squashed(Self.dir + "KiwiVisionLevelsCard.swift")
+        #expect(
+            card.contains(
+                "elseifkey==.kiwiVision(.fadeCurve),nothingFades{"
+                    + "NeedsCaption(text:Self.fadeNeeds)}"
+            )
+        )
     }
 
     /// New Lens… is offered where Settings can save a lens.

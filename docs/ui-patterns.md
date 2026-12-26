@@ -758,8 +758,7 @@ bottom:
 
 1. **Preview / schematic** — leads unconditionally, *unless*
    the section has one master on/off toggle whose own state the
-   preview depicts (Focus border's dimmed-when-off preview):
-   then the toggle sits directly above the preview, as a gate
+   preview depicts: then the toggle sits directly above the preview, as a gate
    above the gated.
 2. **Defining / structural fields** the schematic takes as
    params — counts, ratios, axis / arrangement, positions —
@@ -878,11 +877,10 @@ right here beside it," not by copying its page.
 Ruling 5). The 392 pt "Live preview" column, the floating
 preview card, its "Show preview" button and the per-page
 "Changed in this draft" list are gone, with nothing in their
-place; the save pill's list is where the draft is read. The old
-panel previews stay unmounted until each page's lane of #4152
-adopts or deletes its own (Shortcuts' keyboard map and Bars &
-Pocket's frames were deleted), and a page that adopts one puts it at
-the head of its card, at most 96 pt tall. Layout Defaults' preview
+place; the save pill's list is where the draft is read. A page that
+keeps a picture puts it at the head of its card, at most 96 pt tall:
+the gaps drawing on Gaps & Borders and the small desk on KiwiVision's
+Dim and blur card. Layout Defaults' preview
 is the one larger picture, and it folds away ([design
 decisions](design-decisions.md) ▸ *The layout preview folds, and
 starts closed*).
