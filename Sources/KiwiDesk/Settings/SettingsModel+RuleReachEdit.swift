@@ -110,7 +110,8 @@ extension SettingsModel {
         setReach(
             family,
             app,
-            on ? .shared(joining: others) : .listed(row.users)
+            on ? .shared(joining: others) : .listed(row.users),
+            ownKey: row.ownKey ? keyValue : nil
         )
     }
 
@@ -140,7 +141,12 @@ extension SettingsModel {
             let now =
                 on
                 ? joining.union([profile]) : joining.subtracting([profile])
-            if storedDefault(family, app) == .shared(joining: now) {
+            // The default is the shared key's, never a row's of the
+            // profile's own (#4302).
+            let isOwn =
+                family == .key
+                && encodedReach?.promotedKeys.contains(app) == true
+            if !isOwn, storedDefault(family, app) == .shared(joining: now) {
                 reachEdits.reach[family]?[family.key(app)] = nil
             } else {
                 setReach(family, app, .shared(joining: now))
@@ -148,7 +154,12 @@ extension SettingsModel {
         case .listed(let members):
             let users =
                 on ? members.union([profile]) : members.subtracting([profile])
-            setReach(family, app, .listed(users))
+            setReach(
+                family,
+                app,
+                .listed(users),
+                ownKey: row.ownKey ? keyValue : nil
+            )
         }
     }
 
@@ -212,11 +223,12 @@ extension SettingsModel {
         _ app: String,
         _ unreadable: [String],
         picked: RuleReach?,
+        held: V? = nil,
         _ describe: (V) -> String
     ) -> RuleReachReading? {
         guard let editing = reachProfile else { return nil }
         let key = app
-        let value = table.resolved(key, for: editing)
+        let value = held ?? table.resolved(key, for: editing)
         var own: [String: String] = [:]
         var ownIsShared: Set<String> = []
         for profile in table.profiles where profile != editing {
@@ -263,7 +275,8 @@ extension SettingsModel {
         _ app: String,
         row: RuleReachReading
     ) -> RuleReach {
-        if let picked = reachEdits.reach[family]?[family.key(app)] {
+        if !row.ownKey, let picked = reachEdits.reach[family]?[family.key(app)]
+        {
             return picked
         }
         return row.shared ? .shared(joining: []) : .listed(row.users)
@@ -272,8 +285,10 @@ extension SettingsModel {
     func setReach(
         _ family: RuleFamily,
         _ app: String,
-        _ reach: RuleReach
+        _ reach: RuleReach,
+        ownKey: String? = nil
     ) {
+        if let ownKey { noteOwnKeyRow(app, value: ownKey) }
         reachEdits.reach[family, default: [:]][family.key(app)] = reach
     }
 }

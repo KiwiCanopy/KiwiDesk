@@ -65,6 +65,8 @@ struct KeySequenceGuiReaderCensusTests {
             (2, "the page's editable rows: a sequence rides whole"),
         "Settings/SettingsModel+AppWide.swift":
             (1, "sided chords: a leader keeps a side as a row does"),
+        "Settings/SettingsModel+KeyReach.swift":
+            (1, "the row a pick was made on, by its key and value"),
         "Settings/SettingsModel+LayerPass.swift":
             (1, "the base pass keeps rows by chord: a sequence whole"),
         "Settings/SettingsModel+LayerReach.swift":

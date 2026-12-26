@@ -21,15 +21,16 @@ extension SettingsModel {
                 reach.keyLayers,
                 key,
                 reach.unreadable,
-                picked: reachEdits.reach[.key]?[key],
+                picked: isOwn ? nil : reachEdits.reach[.key]?[key],
+                held: isOwn ? value : nil,
                 Self.keyValueWords
             )
         else { return nil }
         if isOwn {
             // The shared one is gone: this row is the profile's alone.
             row.shared = false
-            row.users = [editing]
             row.leftOut = []
+            row.ownKey = true
         }
         let takers = keyTakers(
             key,
@@ -78,21 +79,51 @@ extension SettingsModel {
         layer: String,
         _ removal: RuleRemoval
     ) {
-        guard let key = RuleReachTable<String>.key(of: binding, layer: layer)
+        guard let key = RuleReachTable<String>.key(of: binding, layer: layer),
+            !isFurtherKey(binding, key)
         else { return }
-        let value = RuleReachTable<String>.value(of: binding)
-        let further =
-            reachProfile.flatMap {
-                encodedReach?.keyLayers.extras[$0]?[key]
-            } ?? []
-        if further.contains(value) { return }
-        if encodedReach?.promotedKeys.contains(key) == true {
+        if reachEdits.ownKeyRows.remove(binding.id) != nil {
             reachEdits.reach[.key]?[key] = nil
             return
         }
-        // A pick made for this row is not the further one's.
-        if !further.isEmpty { reachEdits.reach[.key]?[key] = nil }
         recordRemoval(.key, key, removal)
+    }
+
+    /// The checklist a shortcut's trash asks with, nil where it only
+    /// takes the row from this page: nobody shares it, or it is the
+    /// profile's own key beside the shared one, or left by it.
+    func keyRemovalReach(
+        _ binding: KeyBinding,
+        layer: String
+    ) -> RuleReachReading? {
+        guard offersReachColumn,
+            let key = RuleReachTable<String>.key(of: binding, layer: layer),
+            !isFurtherKey(binding, key),
+            !reachEdits.ownKeyRows.contains(binding.id),
+            let row = keyReach(
+                key,
+                value: RuleReachTable<String>.value(of: binding)
+            ), row.users.count > 1
+        else { return nil }
+        return row
+    }
+
+    private func isFurtherKey(_ binding: KeyBinding, _ key: String) -> Bool {
+        guard let editing = reachProfile else { return false }
+        return encodedReach?.keyLayers.extras[editing]?[key]?
+            .contains(RuleReachTable<String>.value(of: binding)) ?? false
+    }
+
+    /// Files the pick about to be made under the page's row at
+    /// `value`, the profile's own.
+    func noteOwnKeyRow(_ key: String, value: String) {
+        let row = config.layers.lazy.flatMap { layer in
+            layer.bindings.filter {
+                RuleReachTable<String>.key(of: $0, layer: layer.name) == key
+                    && RuleReachTable<String>.value(of: $0) == value
+            }
+        }.first
+        if let row { reachEdits.ownKeyRows.insert(row.id) }
     }
 
     /// Who binds this row's chord to another key, per profile, read

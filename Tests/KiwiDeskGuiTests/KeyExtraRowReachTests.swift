@@ -205,4 +205,103 @@ struct KeyExtraRowReachTests {
         let model = try makeModel([Self.shared], work: [worded])
         #expect(model.keyReach(key, value: "alt+j")?.extraKey == false)
     }
+
+    @Test("both keys cleared here: the shared one stays for the others")
+    func bothClearedHere() throws {
+        let model = try opened()
+        try trash(model, "alt+j", .here)
+        let left = try #require(model.config.layers[0].bindings.first)
+        #expect(
+            model.keyRemovalReach(left, layer: KeyLayer.defaultName) == nil
+        )
+        try trash(model, "alt+h")
+        save(model)
+        #expect(shared(model) == ["alt+j"])
+        #expect(try chords(model, "Work").isEmpty)
+        #expect(try chords(model, "Home") == ["alt+j"])
+    }
+
+    @Test("a key taken here alone stays shared beside the picked one")
+    func pickAfterRemovalHere() throws {
+        let model = try opened()
+        try trash(model, "alt+j", .here)
+        model.setProfile(.key, key, "Home", true, keyValue: "alt+h")
+        save(model)
+        #expect(shared(model) == ["alt+j"])
+        #expect(try chords(model, "Work") == ["alt+h"])
+        #expect(try chords(model, "Home") == ["alt+h"])
+    }
+
+    @Test("a profile ticked and unticked leaves All profiles on")
+    func untickKeepsAllProfiles() throws {
+        let model = try opened()
+        try trash(model, "alt+j")
+        model.setAllProfiles(.key, key, true, keyValue: "alt+h")
+        model.setProfile(.key, key, "Home", true, keyValue: "alt+h")
+        model.setProfile(.key, key, "Home", false, keyValue: "alt+h")
+        #expect(model.keyReach(key, value: "alt+h")?.shared == true)
+        save(model)
+        #expect(shared(model) == ["alt+h"])
+    }
+
+    @Test("the trash of a key just picked takes the pick along")
+    func trashOfAPickedKey() throws {
+        let model = try opened()
+        try trash(model, "alt+j")
+        model.setProfile(.key, key, "Home", true, keyValue: "alt+h")
+        let row = try #require(model.config.layers[0].bindings.first)
+        #expect(
+            model.keyRemovalReach(row, layer: KeyLayer.defaultName) == nil
+        )
+        try trash(model, "alt+h")
+        save(model)
+        #expect(shared(model).isEmpty)
+        #expect(try chords(model, "Work").isEmpty)
+        #expect(try chords(model, "Home").isEmpty)
+    }
+
+    @Test("a pick stays with its row when the shared one runs another")
+    func sharedRowChangesItsAction() throws {
+        let model = try opened()
+        model.setAllProfiles(.key, key, false, keyValue: "alt+j")
+        let at = try #require(
+            model.config.layers[0].bindings.firstIndex {
+                $0.combo == "alt+j"
+            }
+        )
+        model.config.layers[0].bindings[at].lua = "print(2)"
+        save(model)
+        #expect(try chords(model, "Work") == ["alt+h"])
+        #expect(try chords(model, "Home").isEmpty)
+    }
+
+    @Test("a key added after the pick takes no reach from it")
+    func addedAfterThePick() throws {
+        let model = try opened()
+        try trash(model, "alt+j")
+        model.setAllProfiles(.key, key, true, keyValue: "alt+h")
+        model.config.layers[0].bindings.append(
+            KeyBinding(combo: "alt+k", lua: Self.row.lua)
+        )
+        #expect(model.keyReach(key, value: "alt+h")?.shared == true)
+        #expect(model.keyReach(key, value: "alt+k")?.extraKey == true)
+        save(model)
+        #expect(try chords(model, "Home") == ["alt+h"])
+    }
+
+    @Test("another profile already on the same key is named")
+    func usersByTheRowsOwnKey() throws {
+        let model = try opened()
+        var home = profile(
+            "Home",
+            KeyLayerOverride(layers: [layer([Self.row])])
+        )
+        home.layers?.removed = [KeyLayer.defaultName: ["alt+j"]]
+        try model.core.profiles.write(home)
+        model.reload()
+        try trash(model, "alt+j")
+        let row = try #require(model.keyReach(key, value: "alt+h"))
+        #expect(row.users == ["Work", "Home"])
+        #expect(row.own.isEmpty)
+    }
 }

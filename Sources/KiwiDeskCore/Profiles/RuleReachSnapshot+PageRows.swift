@@ -5,14 +5,14 @@ import Foundation
 extension RuleReachSnapshot {
     /// Each key's value as `page` holds it, for the encode: the row
     /// the files' own value stands for, never a further one, which
-    /// `extras` lists. Where the shared row is gone and a further one
-    /// has a reach `picked`, the pick is that row's: the shared one
-    /// leaves by its `removal` first, and the row is filed instead.
+    /// `extras` lists. A further row in `picked` was given a reach of
+    /// its own once the shared one was gone: that one leaves by its
+    /// `removal` first, and the further row is filed instead.
     public mutating func readPage(
         _ page: [KeyLayer],
         opened: [UUID: KeyBinding],
         editing: String,
-        picked: Set<String>,
+        picked: Set<UUID>,
         removal: [String: RuleRemoval]
     ) -> [String: String] {
         typealias Table = RuleReachTable<String>
@@ -21,16 +21,21 @@ extension RuleReachSnapshot {
         var filed: [String: String] = [:]
         var further: [String: [String]] = [:]
         for (key, rows) in Table.pageRows(page, opened: opened) {
+            let shared = storedBase[key] ?? []
+            let holdsShared = rows.contains {
+                $0.was.map(shared.contains) ?? false
+            }
+            let mine =
+                holdsShared
+                ? nil
+                : rows.first { $0.id.map(picked.contains) ?? false }
             let split = KeyRowSplit(
-                page: rows,
+                page: rows.filter { mine == nil || $0.id != mine?.id },
                 storedPage: storedPage[key] ?? [],
-                storedBase: storedBase[key] ?? []
+                storedBase: shared
             )
             var own = split.own
-            if let entry = split.entry {
-                filed[key] = entry
-                if let at = own.firstIndex(of: entry) { own.remove(at: at) }
-            } else if picked.contains(key), let first = own.first {
+            if let mine {
                 keyLayers.applyKey(
                     key,
                     value: nil,
@@ -39,8 +44,11 @@ extension RuleReachSnapshot {
                     editing: editing
                 )
                 promotedKeys.insert(key)
-                filed[key] = first
-                own.removeFirst()
+                filed[key] = mine.value
+                own = split.shared + own
+            } else if let entry = split.entry {
+                filed[key] = entry
+                if let at = own.firstIndex(of: entry) { own.remove(at: at) }
             }
             if !own.isEmpty { further[key] = own }
         }

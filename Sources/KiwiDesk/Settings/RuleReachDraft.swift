@@ -1,3 +1,4 @@
+import Foundation
 import KiwiDeskCore
 
 /// The rule families an "Applies to" checklist edits (#1393).
@@ -61,6 +62,10 @@ enum RuleFamily: Hashable {
 struct RuleReachEdits: Equatable {
     var reach: [RuleFamily: [String: RuleReach]] = [:]
     var removal: [RuleFamily: [String: RuleRemoval]] = [:]
+    /// The profile's own shortcut rows whose reach was picked, by row
+    /// id: a pick is filed under its action, which an earlier pick of
+    /// the shared key shares (#4302).
+    var ownKeyRows: Set<UUID> = []
     /// Layer edits (#2022), keyed by the layer's name on the page.
     var layers: [String: LayerEdit] = [:]
     /// Stored layers the draft deleted, and how far.

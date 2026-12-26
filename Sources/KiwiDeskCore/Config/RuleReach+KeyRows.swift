@@ -10,6 +10,8 @@ import Foundation
 struct KeyPageRow: Equatable {
     var value: String
     var was: String?
+    /// The page row's own id, nil once it stands for a stored one.
+    var id: UUID?
 }
 
 /// A page's rows of one action, told apart by the files it was
@@ -83,7 +85,8 @@ extension RuleReachTable where Value == String {
             result[held.key, default: []].append(
                 KeyPageRow(
                     value: value(of: held.row),
-                    was: same ? old?.combo : nil
+                    was: same ? old?.combo : nil,
+                    id: held.row.id
                 )
             )
         }

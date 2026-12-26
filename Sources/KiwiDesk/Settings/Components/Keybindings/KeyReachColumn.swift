@@ -111,21 +111,10 @@ struct KeyReachTrash: View {
     var body: some View {
         AppRuleDeleteButton(
             help: L("shortcuts.remove_binding", "Remove shortcut"),
-            sharedFrom: sharedFrom
+            sharedFrom: model.keyRemovalReach(binding, layer: layer)
         ) { removal in
             model.recordKeyRemoval(binding, layer: layer, removal)
             onRemove()
         }
-    }
-
-    private var sharedFrom: RuleReachReading? {
-        guard model.offersReachColumn,
-            let key = RuleReachTable<String>.key(of: binding, layer: layer),
-            let reading = model.keyReach(
-                key,
-                value: RuleReachTable<String>.value(of: binding)
-            ), reading.users.count > 1
-        else { return nil }
-        return reading
     }
 }

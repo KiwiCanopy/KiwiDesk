@@ -23,6 +23,10 @@ paths:
   - "Sources/KiwiDeskCore/Commands/ShortcutCall.swift"
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDeskCore/App/KiwiCore+StarterSeed.swift"
+  - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+PageRows.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+KeyReach.swift"
+  - "Sources/KiwiDesk/Settings/Components/Keybindings/KeyReachColumn.swift"
+  - "Sources/KiwiDesk/Settings/Components/Keybindings/KeybindingNavRow.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+RestoreReach.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+SwitcherRestore.swift"
 ---
