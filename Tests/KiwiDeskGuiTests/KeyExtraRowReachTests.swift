@@ -244,10 +244,10 @@ struct KeyExtraRowReachTests {
         #expect(shared(model) == ["alt+h"])
     }
 
-    @Test("the trash of a key just picked takes the pick along")
-    func trashOfAPickedKey() throws {
+    @Test("a picked key's trash", arguments: [RuleRemoval.everywhere, .here])
+    func trashOfAPickedKey(_ first: RuleRemoval) throws {
         let model = try opened()
-        try trash(model, "alt+j")
+        try trash(model, "alt+j", first)
         model.setProfile(.key, key, "Home", true, keyValue: "alt+h")
         let row = try #require(model.config.layers[0].bindings.first)
         #expect(
@@ -255,9 +255,10 @@ struct KeyExtraRowReachTests {
         )
         try trash(model, "alt+h")
         save(model)
-        #expect(shared(model).isEmpty)
+        let left = first == .here ? ["alt+j"] : []
+        #expect(shared(model) == left)
         #expect(try chords(model, "Work").isEmpty)
-        #expect(try chords(model, "Home").isEmpty)
+        #expect(try chords(model, "Home") == left)
     }
 
     @Test("a pick stays with its row when the shared one runs another")
