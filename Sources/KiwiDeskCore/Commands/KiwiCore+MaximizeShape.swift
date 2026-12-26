@@ -111,12 +111,6 @@ extension KiwiCore {
             }
             tiler.settings.maximize.anchor.set(anchor, on: shape)
             return .ok()
-        case "maximize.set_follow_focus":
-            guard let follows = args.first?.boolValue else {
-                return .fail("expected boolean")
-            }
-            tiler.settings.maximize.followFocus = follows
-            return .ok()
         case "maximize.set_share_override":
             return setMaximizeShareOverride(args)
         case "maximize.set_anchor_override":

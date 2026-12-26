@@ -2,10 +2,10 @@ import AppKit
 import Foundation
 
 /// Layout sub-API dispatch (stack.* / bsp.* / scroll.* / grid.* /
-/// monocle.*) plus animation, sleep/wake, and drag settings. Each
-/// layout's own setters live in a sibling file
-/// (`KiwiCore+<Layout>Commands`); this routes to them and retiles
-/// on success.
+/// monocle.*) plus the bars and the window looks. Each layout's
+/// own setters live in a sibling file (`KiwiCore+<Layout>Commands`);
+/// this routes to them and retiles on success. A setter that moves
+/// no window goes to `quietSettingCommand` instead (#4321).
 extension KiwiCore {
     func layoutCommand(
         _ command: String,
@@ -36,9 +36,7 @@ extension KiwiCore {
         // layout bounds alone (#1524).
         var barWrite = false
         let response: CommandResponse
-        if command.hasPrefix("animations.") {
-            response = animationsCommand(command, args)
-        } else if command.hasPrefix("stack.") {
+        if command.hasPrefix("stack.") {
             response = stackCommand(command, args)
         } else if command.hasPrefix("bsp.") {
             response = bspCommand(command, args)
@@ -61,8 +59,6 @@ extension KiwiCore {
             // comparison forces the pass where the depth moved.
             barWrite = true
             response = kiwishelfCommand(command, args)
-        } else if command.hasPrefix("drag.") {
-            response = dragCommand(command, args)
         } else if command.hasPrefix("border.") {
             response = borderCommand(command, args)
         } else if command.hasPrefix("sticky.") {
@@ -71,8 +67,6 @@ extension KiwiCore {
             response = floatingCommand(command, args)
         } else if command.hasPrefix("pocket.") {
             response = pocketStyleCommand(command, args)
-        } else if command.hasPrefix("mouse.") {
-            response = mouseCommand(command, args)
         } else if command.hasPrefix("maximize.") {
             response = maximizeSettingsCommand(command, args)
         } else if command.hasPrefix("tiling.") {
