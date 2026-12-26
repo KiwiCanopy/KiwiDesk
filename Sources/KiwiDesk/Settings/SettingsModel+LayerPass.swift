@@ -16,6 +16,16 @@ extension SettingsModel {
         return value
     }
 
+    /// The page's rows as it was opened, by id, on the chords a
+    /// staged base switch gives the shared ones (#4302).
+    var openedKeyRows: [UUID: KeyBinding] {
+        KeyPage.rows(
+            cleanConfig.layers,
+            following: ruleReachStored?.storedKeyBase ?? [],
+            to: layeredReach?.storedKeyBase ?? []
+        )
+    }
+
     /// Every draft input the layer pass reads.
     var layeredReachKey: LayeredReachCache.Key {
         LayeredReachCache.Key(
@@ -272,6 +282,7 @@ struct EncodedReachCache {
         let titledAppRules: [String: SpaceID]
         let floatRules: [String]
         let layers: [KeyLayer]
+        let opened: [KeyLayer]
         let scrollGesture: ScrollGestureBase
         let gesture: LayerGestures
         let spaceHistory: SpaceHistoryKind

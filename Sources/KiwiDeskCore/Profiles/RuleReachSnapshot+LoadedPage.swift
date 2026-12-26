@@ -17,6 +17,27 @@ public struct KeyPage: Equatable, Sendable {
     public static func rows(_ layers: [KeyLayer]) -> [UUID: KeyBinding] {
         layers.flatMap(\.bindings).reduce(into: [:]) { $0[$1.id] = $1 }
     }
+
+    /// `rows(layers)`, each shared row on the chord a base switch
+    /// (#2460) moved it to from `stored` to `now`, whose rows keep
+    /// their ids.
+    public static func rows(
+        _ layers: [KeyLayer],
+        following stored: [KeyLayer],
+        to now: [KeyLayer]
+    ) -> [UUID: KeyBinding] {
+        let now = rows(now)
+        var chords: [String: String] = [:]
+        for (id, old) in rows(stored) {
+            guard let new = now[id], new.combo != old.combo else { continue }
+            chords[old.lua + "\u{1F}" + old.combo] = new.combo
+        }
+        return rows(layers).mapValues { row in
+            var row = row
+            row.combo = chords[row.lua + "\u{1F}" + row.combo] ?? row.combo
+            return row
+        }
+    }
 }
 
 /// The loaded profile's own shortcut write (#4302): the page against

@@ -201,7 +201,7 @@ extension SettingsModel {
     /// the action stay, each in its own words (#4302).
     static func takeShortcuts(
         _ moved: [String: String?],
-        page: [KeyLayer] = [],
+        page: [KeyLayer],
         into layers: inout [KeyLayer]
     ) {
         for (key, combo) in moved.sorted(by: { $0.key < $1.key }) {

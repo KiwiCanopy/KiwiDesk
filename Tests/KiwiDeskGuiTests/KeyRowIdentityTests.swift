@@ -117,6 +117,57 @@ struct KeyRowIdentityTests {
         }
         #expect(shared(model) == ["alt+h"])
         #expect(try chords(model, "Home") == ["alt+h"])
+        #expect(try chords(model, "Work").first == "alt+h")
+    }
+
+    @Test("a cleared own row hides no other unbound row")
+    func clearedRowHidesNoOther() throws {
+        let unbound = KeyBinding(combo: "", lua: "print(3)")
+        let model = try makeModel([Self.shared, unbound], work: [Self.row])
+        let at = try #require(
+            model.config.layers[0].bindings.firstIndex {
+                $0.combo == "alt+h"
+            }
+        )
+        model.config.layers[0].bindings[at].combo = ""
+        save(model)
+        #expect(try chords(model, "Work", unbound.lua) == [""])
+        #expect(base(model).flatMap(\.bindings).count == 2)
+    }
+
+    @Test("the chord of the own key, taken in the Save of a base switch")
+    func baseSwitchInTheSameSave() throws {
+        let stored = KeyBinding(combo: "control+option+j", lua: Self.row.lua)
+        let model = try makeModel([stored], work: [Self.row])
+        ShortcutBaseSwitch.apply(.hyper, to: &model.config)
+        #expect(model.config.layers[0].bindings[0].combo != stored.combo)
+        model.config.layers[0].bindings.remove(at: 1)
+        model.config.layers[0].bindings[0].combo = "alt+h"
+        save(model)
+        #expect(shared(model) == ["alt+h"])
+        #expect(try chords(model, "Home") == ["alt+h"])
+    }
+
+    @Test("both shared rows a profile leaves out keep their words")
+    func leftOutRowsKeepTheirWords() throws {
+        var first = Self.shared
+        first.desc = "a"
+        let second = KeyBinding(combo: "alt+l", lua: Self.row.lua, desc: "b")
+        let model = try makeModel([first, second], work: [])
+        var profile = try model.core.profiles.read(name: "Work")
+        profile.layers = KeyLayerOverride(
+            layers: [],
+            removed: [KeyLayer.defaultName: ["alt+j", "alt+l"]]
+        )
+        try model.core.profiles.write(profile)
+        model.reload()
+        model.config.layers[0].bindings.append(
+            KeyBinding(combo: "alt+x", lua: "print(7)")
+        )
+        save(model)
+        let rows = base(model).flatMap(\.bindings)
+        #expect(rows.prefix(2).map(\.combo) == ["alt+j", "alt+l"])
+        #expect(rows.prefix(2).map(\.desc) == ["a", "b"])
     }
 
     @Test("the shared key goes and the own one changes")
@@ -196,17 +247,19 @@ struct KeyRowIdentityTests {
         var worded = Self.row
         worded.desc = "Mine"
         let more = KeyBinding(combo: "alt+m", lua: Self.row.lua)
-        var layers = [layer([Self.shared, worded, more])]
-        let key = RuleReachTable<String>.keyID(
-            layer: KeyLayer.defaultName,
-            lua: Self.row.lua
+        let model = try makeModel([Self.shared], work: [worded, more])
+        model.config.floatRules.append("com.dirty")
+        #expect(
+            model.core.execute("shortcut.remove", args: [.string("alt+j")])
+                .isSuccess
         )
-        SettingsModel.takeShortcuts(
-            [key: "alt+h"],
-            page: [layer([worded, more])],
-            into: &layers
-        )
-        #expect(layers[0].bindings.map(\.combo) == ["alt+h", "alt+m"])
-        #expect(layers[0].bindings.map(\.desc) == ["Mine", ""])
+        model.adoptRuleKeep()
+        for config in [model.config, model.cleanConfig] {
+            let rows = config.layers[0].bindings
+            #expect(rows.map(\.combo) == ["alt+h", "alt+m"])
+            #expect(rows.map(\.desc) == ["Mine", ""])
+        }
+        save(model)
+        #expect(try chords(model, "Work") == ["alt+h", "alt+m"])
     }
 }

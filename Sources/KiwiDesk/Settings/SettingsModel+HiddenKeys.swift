@@ -17,7 +17,7 @@ extension SettingsModel {
         let drop = stored.droppingHiddenKeys(
             config.layers,
             of: page,
-            opened: KeyPage.rows(cleanConfig.layers),
+            opened: openedKeyRows,
             liveSpaces: Set(config.spaces)
         )
         guard !drop.dropped.isEmpty else { return save(&landed) }

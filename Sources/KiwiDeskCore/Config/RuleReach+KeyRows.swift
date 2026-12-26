@@ -205,4 +205,37 @@ extension Array where Element == KeyLayer {
             return layer
         }
     }
+
+    /// These shared layers with their rows in the stored order: a page
+    /// that hides a shared row has it rebuilt at the end. A new row
+    /// stays behind the one it follows. `moved` as in `wordedAs`.
+    func orderedAs(
+        _ storedBase: [KeyLayer],
+        moved: [String: [String: String]]
+    ) -> [KeyLayer] {
+        typealias Table = RuleReachTable<String>
+        return map { layer in
+            guard let old = storedBase.first(where: { $0.name == layer.name })
+            else { return layer }
+            var places: [String: Int] = [:]
+            for (place, held) in Table.keyedRows(old).enumerated() {
+                let id = held.key + "\u{1F}" + Table.value(of: held.row)
+                if places[id] == nil { places[id] = place }
+            }
+            var last = -1
+            let ranked = layer.bindings.enumerated().map { at, row in
+                if let key = Table.key(of: row, layer: layer.name) {
+                    let value = Table.value(of: row)
+                    let id = key + "\u{1F}" + (moved[key]?[value] ?? value)
+                    last = places[id] ?? last
+                }
+                return (place: last, at: at, row: row)
+            }
+            var layer = layer
+            layer.bindings =
+                ranked.sorted { ($0.place, $0.at) < ($1.place, $1.at) }
+                .map(\.row)
+            return layer
+        }
+    }
 }

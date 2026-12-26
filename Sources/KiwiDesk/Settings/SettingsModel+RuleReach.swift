@@ -28,6 +28,7 @@ extension SettingsModel {
             titledAppRules: config.titledAppRules,
             floatRules: config.floatRules,
             layers: config.layers,
+            opened: cleanConfig.layers,
             scrollGesture: config.scrollGesture,
             gesture: config.gesture,
             spaceHistory: config.spaceHistory,
@@ -93,7 +94,7 @@ extension SettingsModel {
         let page = config.layers.spellingSequences(
             as: snapshot.fileKeyCopies[editing]?.layers ?? []
         ).spellingSequences(as: storedPage)
-        let opened = KeyPage.rows(cleanConfig.layers)
+        let opened = openedKeyRows
         let pageKeys = RuleReachTable<String>.entries(
             page: page,
             opened: opened,

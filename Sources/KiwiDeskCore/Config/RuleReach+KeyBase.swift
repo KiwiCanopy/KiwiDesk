@@ -93,6 +93,6 @@ extension RuleReachTable where Value == String {
             storedBase,
             unlessChangedFrom: storedPage,
             moved: moved
-        )
+        ).orderedAs(storedBase, moved: moved)
     }
 }

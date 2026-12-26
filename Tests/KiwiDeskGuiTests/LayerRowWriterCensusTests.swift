@@ -80,7 +80,7 @@ struct LayerRowWriterCensusTests {
         "KiwiDeskCore/App/KiwiCore+GuiConfigSeed.swift":
             (1, "first-run seed: one row per action by construction"),
         "KiwiDeskCore/Config/RuleReach+KeyRows.swift":
-            (1, "gives shared rows their words, adding no row (#4302)"),
+            (2, "gives shared rows their words and order, adding none"),
         "KiwiDeskCore/Profiles/RuleReachSnapshot+HiddenKeys.swift":
             (1, "takes the dedupe, and only removes rows (#4302)"),
         "KiwiDeskCore/Config/RuleReach+KeySequences.swift":
