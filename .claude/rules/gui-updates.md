@@ -21,9 +21,12 @@ family's shared rules and its index.
 
 ## An update waits where the user can find it
 
-The opposite rule has its own guards (#1013): a SCHEDULED update
-is never Sparkle's to show, whatever focus it proposes —
-`UpdatePromptPolicy` declares gentle reminders and answers
+An unsolicited offer never takes the screen, the opposite of
+[gui-windows.md](gui-windows.md) ▸ *A window that finishes
+something already begun comes forward*, which also holds #1011 and
+where the ready update window stays. The guards (#1013): a
+SCHEDULED update is never Sparkle's to show, whatever focus it
+proposes — `UpdatePromptPolicy` declares gentle reminders and answers
 `false` (`UpdateReminderPolicyTests`, which also resolves every
 reminder selector through the ObjC runtime, since a near-miss on
 an optional requirement compiles and silently stops conforming;

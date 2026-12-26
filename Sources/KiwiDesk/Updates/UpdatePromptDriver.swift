@@ -19,7 +19,7 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
     /// Starts a user-initiated check; Try Again's door.
     var startCheck: () -> Void = {}
     /// Owes the user's check at the cycle's end, one-shot; a setter
-    /// guarantees Sparkle's cycle ends after it (gui.md).
+    /// guarantees Sparkle's cycle ends after it (gui-updates.md).
     var checksAtCycleEnd = false
     /// The one update window on screen (#1849), replaced only
     /// through `replace(with:presenting:)`.
