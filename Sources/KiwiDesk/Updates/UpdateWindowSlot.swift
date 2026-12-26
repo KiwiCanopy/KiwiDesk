@@ -150,7 +150,9 @@ extension UpdatePromptDriver {
     /// closed or cancelled meanwhile, so nobody waits for the
     /// answer (#4305).
     var retryAbandoned: Bool {
-        window.map { $0.session.cancelRequested || !isOpen($0) } ?? false
+        guard let window, window.session.retry == .checking
+        else { return false }
+        return window.session.cancelRequested || !isOpen(window)
     }
 
     /// Fetches the list while the checking window stays up, then
