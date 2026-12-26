@@ -194,7 +194,7 @@ struct ReduceTransparencySeamTests {
         // The knob's rim and shadow only where glass draws (#1527).
         "SettingsSlider.swift": "stands the knob's edge down under glass",
         "KiwiVisionLevelsCard.swift": "greys Blur with its reason",
-        "KiwiVisionPanelPreview.swift": "redraws on a flip (#2103)",
+        "KiwiVisionPicture.swift": "redraws on a flip (#2103)",
         "HeaderSearch.swift": "shadows the search card's fallback (#2399)",
         "LookPickerView.swift": "keeps the wave's rim alone (#3038)",
         "SettingsSidebar.swift": "shadows the sidebar's fallback (#4152)",

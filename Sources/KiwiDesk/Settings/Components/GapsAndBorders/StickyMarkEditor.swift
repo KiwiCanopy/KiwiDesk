@@ -10,18 +10,13 @@ struct StickyMarkEditor: View {
 
     var body: some View {
         SettingsSection(
-            SettingsCatalog.gapsAndBorders.stickyWindows,
-            caption: L(
-                "sticky.caption",
-                "Sticky windows stay visible on every "
-                    + "Space (%1$@, in %2$@).",
-                L(
-                    "keybinding.toggle_sticky",
-                    "Toggle sticky everywhere"
-                ),
-                SettingsDestination.shortcuts.title
-            )
+            SettingsCatalog.gapsAndBorders.stickyWindows
         ) {
+            CrossReferenceRow(
+                prose: Self.shortcutsProse,
+                linkTitle: SettingsDestination.shortcuts.title,
+                destination: .shortcuts
+            )
             ToggleRow(
                 label: L(
                     "sticky.mark",
@@ -39,6 +34,16 @@ struct StickyMarkEditor: View {
                 help: Self.floatingMarkHelp
             )
         }
+    }
+
+    static var shortcutsProse: String {
+        L(
+            "sticky.caption",
+            "Sticky windows stay visible on every "
+                + "Space (%1$@, in %2$@).",
+            L("keybinding.toggle_sticky", "Toggle sticky everywhere"),
+            CrossReferenceRow.linkSlot
+        )
     }
 
     private static var floatingMarkHelp: String {

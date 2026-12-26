@@ -199,6 +199,9 @@ jobs:
       - name: Check the looks rotation
         run: node test-looks-order.mjs
 
+      - name: Check gallery retries with simulated failures
+        run: node test-looks-fetch.mjs
+
       # The unreleased-marker plugin's own subject (#1232). The
       # artifact clauses in the check above go vacuous whenever
       # the corpus carries no marker, which is most of the time —

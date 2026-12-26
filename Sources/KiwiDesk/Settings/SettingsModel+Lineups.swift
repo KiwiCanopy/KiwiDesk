@@ -36,7 +36,7 @@ struct LineupPlaces: Equatable {
         )
     }
 
-    /// What Add Lineup starts from (ruling 8): each area's shown
+    /// What From Current Spaces takes (ruling 8): each area's shown
     /// Space. One the draft moved away gives way to the area's first
     /// Space; an area with none is left out.
     func seed(
@@ -124,7 +124,7 @@ extension SettingsModel {
 
     /// The Space each connected area shows now, under the draft's
     /// name for it.
-    private var shownInAreas: [ScreenSlotKey: SpaceID] {
+    var shownInAreas: [ScreenSlotKey: SpaceID] {
         var shown: [ScreenSlotKey: SpaceID] = [:]
         for display in displays {
             for area in ScreensFamilyRows.areas(of: display, in: draftSplits) {
@@ -147,23 +147,6 @@ extension SettingsModel {
     /// draft of the live profile, none while another is edited.
     var liveDraftLineups: [Lineup] {
         target == .live ? config.lineups : []
-    }
-
-    /// Adds a lineup of what the screens show now, under the first
-    /// free number, `init.lua`'s lineups counted.
-    func addLineup() {
-        let places = lineupPlaces
-        let name = KiwiCore.freeLineupName(
-            among: config.lineups + core.lineups.defined
-        )
-        guard
-            let lineup = Lineup(
-                name: name,
-                count: places.count,
-                cells: places.seed(shown: shownInAreas, of: config.spaces)
-            )
-        else { return }
-        config.lineups.append(lineup)
     }
 
     /// Renames a lineup with its shortcuts and gestures through
@@ -190,28 +173,5 @@ extension SettingsModel {
 
     func deleteLineup(_ name: String) {
         config.lineups.removeAll { $0.name == name }
-    }
-
-    /// The index `name` swaps with `delta` places on among the
-    /// lineups of its screen count, the order Next and Previous walk.
-    private func lineupSwap(_ name: String, by delta: Int) -> (Int, Int)? {
-        let list = config.lineups
-        guard let from = list.firstIndex(where: { $0.name == name }) else {
-            return nil
-        }
-        let peers = list.indices.filter { list[$0].count == list[from].count }
-        guard let at = peers.firstIndex(of: from),
-            peers.indices.contains(at + delta)
-        else { return nil }
-        return (from, peers[at + delta])
-    }
-
-    func canMoveLineup(_ name: String, by delta: Int) -> Bool {
-        lineupSwap(name, by: delta) != nil
-    }
-
-    func moveLineup(_ name: String, by delta: Int) {
-        guard let (from, to) = lineupSwap(name, by: delta) else { return }
-        config.lineups.swapAt(from, to)
     }
 }

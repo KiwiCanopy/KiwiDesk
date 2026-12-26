@@ -7,6 +7,7 @@ import SwiftUI
 /// draft, so every control shows the LIVE value and is greyed.
 struct LiveOnlySpaceRow: View {
     let space: LiveOnlySpace
+    var columns = SpaceRowColumns()
     /// Writes the Space into the live profile at once.
     let onAdd: () -> Void
 
@@ -17,23 +18,27 @@ struct LiveOnlySpaceRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                HStack {
+            HStack(spacing: SpaceRowFit.gap) {
+                HStack(spacing: SpaceRowFit.gap) {
                     Image(systemName: "line.3.horizontal")
                         .foregroundStyle(.secondary)
-                        .frame(width: 20, height: 24)
+                        .frame(
+                            width: ReorderHandle<SpaceID>.width,
+                            height: 24
+                        )
                         .accessibilityHidden(true)
                     IconPicker(
                         icon: .constant(space.icon ?? ""),
-                        preview: .chip
+                        preview: .chip,
+                        compact: columns.compactIcon
                     )
                     Text(space.id.raw)
                         .frame(minWidth: 60, alignment: .leading)
                 }
                 .modifier(GreyOut(active: true, help: lockedHelp))
-                chip
-                Spacer()
-                HStack {
+                if !columns.chipsBelow { chip }
+                Spacer(minLength: 0)
+                HStack(spacing: SpaceRowFit.gap) {
                     modeReadout
                     Divider()
                         .frame(height: 16)
@@ -45,9 +50,10 @@ struct LiveOnlySpaceRow: View {
                 }
                 .modifier(GreyOut(active: true, help: lockedHelp))
             }
+            if columns.chipsBelow { chip.underSpaceName(columns) }
             if case .temporary = space.kind { addButton }
         }
-        .padding(8)
+        .padding(SpaceRowFit.inset)
         .background(
             RoundedRectangle(cornerRadius: 6)
                 .fill(SettingsTheme.sunken)
@@ -86,7 +92,7 @@ struct LiveOnlySpaceRow: View {
         .pickerStyle(.menu)
         .neutralMenuLabel()
         .controlSize(.large)
-        .frame(width: 150)
+        .frame(width: columns.menu)
         .accessibilityLabel(
             L("spaces.mode.help", "Layout mode for this Space")
         )

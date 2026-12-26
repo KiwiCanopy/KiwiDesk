@@ -9,6 +9,7 @@ struct LineupRow: View {
     let lineup: Lineup
     let places: LineupPlaces
     let gates: LineupsGates
+    @ObservedObject var reorder: ListReorder<String>
     @FocusState.Binding var returning: LineupsCard.Landing?
     let onDelete: () -> Void
 
@@ -17,6 +18,9 @@ struct LineupRow: View {
     private var editsCells: Bool {
         gates.editsCells(count: lineup.count, connected: places.count)
     }
+
+    /// The row's scroll anchor.
+    static func anchor(_ name: String) -> String { "lineups.row.\(name)" }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -49,11 +53,22 @@ struct LineupRow: View {
                 .strokeBorder(SettingsTheme.hairline)
         )
         .rowActions { actions }
+        .reorderLift(lineup.name, in: reorder)
+        .rowAnchored(Self.anchor(lineup.name))
     }
 
     /// The focus drops under the name where one line is too narrow.
     private var header: some View {
         HStack(alignment: .top) {
+            ReorderHandle(
+                reorder: reorder,
+                id: lineup.name,
+                order: { model.lineupPeers(of: lineup.name) },
+                write: model.reorderLineups,
+                movable: canMove(-1) || canMove(1)
+            )
+            // Centred on the name field, whatever wraps below it.
+            .padding(.top, 2)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 16) {
                     identity
@@ -71,7 +86,6 @@ struct LineupRow: View {
             .buttonStyle(.borderless)
             .iconButtonAffordance(L("lineups.delete.help", "Delete Lineup"))
             .disabled(!gates.editsList)
-            // Centred on the name field, whatever wraps below it.
             .padding(.top, 4)
         }
     }

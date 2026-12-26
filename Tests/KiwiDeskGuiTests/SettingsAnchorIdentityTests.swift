@@ -146,9 +146,9 @@ struct SettingsAnchorIdentityTests {
         // Scroll identity: the layer chips' follow, as the layout
         // strip's (#3263).
         "LayerStripEditor.swift": 1,
-        // Scroll identity: the Spaces preview chips' follow, as
-        // the layer chips' (#2990).
-        "SpacePreviewChipRow.swift": 1,
+        // Scroll identity: the lens chips' follow, as the layer
+        // chips' (#4152).
+        "KiwiVisionLensStrip.swift": 1,
         // Pick identity: Layout Defaults' card is a new one per
         // picked layout (#4152); its search anchor is its own.
         "LayoutDefaultsSection.swift": 1,

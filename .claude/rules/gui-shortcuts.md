@@ -9,7 +9,6 @@ paths:
   - "Sources/KiwiDesk/Settings/KeyLayer+KeepIDs*.swift"
   - "Sources/KiwiDesk/Settings/Components/KiwiHub/**"
   - "Sources/KiwiDesk/Settings/Components/Icons/IconGlyphLabel*.swift"
-  - "Sources/KiwiDesk/Settings/Components/Common/FocusBorderPreview*.swift"
   - "Sources/KiwiDesk/Settings/Components/Looks/PaletteSceneThumbnail*.swift"
   - "Sources/KiwiDesk/StatusItemController*.swift"
   - "Sources/KiwiDesk/Settings/SettingsNavigation*.swift"

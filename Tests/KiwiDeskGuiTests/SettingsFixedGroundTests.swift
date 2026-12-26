@@ -30,11 +30,11 @@ import Testing
 /// green here is not read as more than it is: a family qualifies
 /// when its GROUND is fixed-dark, and a file that merely draws a
 /// fixed-dark plate as one element on a mode-varying ground is
-/// outside it — the tour's two plate panels and
-/// `SpacesPanelPreview` are the shipped cases. Widening the stems
+/// outside it — the tour's two plate panels are the
+/// shipped cases. Widening the stems
 /// to reach them would ban an ambient ink across whole files
 /// whose ground does move with the appearance, which the
-/// argument above does not support. The ink those three put on
+/// argument above does not support. The ink those two put on
 /// their plates is review's (gui-colour.md states it as the
 /// obligation it is).
 @Suite("Settings fixed-ground inks", .tags(.census))
@@ -57,7 +57,7 @@ struct SettingsFixedGroundTests {
         // Advanced's Layouts sketches, moved onto the plate
         // (#2859): a picture reads the plate's paint, so no ambient
         // ink rides beside it.
-        "LayoutStrip", "LayoutPreviewPanel", "SpacesPanelPreview",
+        "LayoutStrip", "LayoutPreviewPanel",
     ]
 
     @Test("no hierarchical grey on a fixed-dark ground")

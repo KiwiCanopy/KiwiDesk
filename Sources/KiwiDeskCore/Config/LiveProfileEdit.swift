@@ -11,8 +11,8 @@ public enum LiveProfileEdit {
     case addSpace(SpaceID, AddedSpace)
     /// A Space removed from the profile (#1790).
     case removeSpace(SpaceID)
-    /// A temporary lineup added to the profile, with those of its
-    /// Spaces the profile lacks (#4234).
+    /// A lineup added with the Spaces it lacks: a temporary one kept
+    /// in the profile (#4234), or Add Lineup's in the draft (#4152).
     case addLineup(Lineup, spaces: [SpaceAddition])
     /// What `keep_settings` writes (#1685): live leaves and the
     /// layouts of Spaces the profile already declares.

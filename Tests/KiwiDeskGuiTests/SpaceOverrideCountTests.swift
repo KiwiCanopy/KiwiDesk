@@ -4,50 +4,23 @@ import Testing
 
 @testable import KiwiDesk
 
-/// The Spaces panel's caption count (#794).
-///
-/// The panel says how many settings a Space overrides, and the
-/// number is the EDITOR HEADER's own:
-/// `TilingSettings.overrideFieldCount(_:for:)`. It began as a
-/// second derivation — a JSON leaf-diff of the resolved settings
-/// against the globals — which disagreed with the header the
-/// moment a checkbox was ticked, and addressed the encoded tree
-/// by a Swift case name that scrolling does not use. Both were
-/// removed with the mechanism (review round, 2026-08-16).
-///
-/// **Mostly arithmetic, with one needle that says so.** A
-/// caption calling the seam and rendering a constant would pass
-/// any scan, so the counts are read directly over settings built
-/// here. The exception is `captionAgreesWithTheHeader`, which
-/// rests on a source needle over the header's render site.
-@Suite("Spaces panel preview")
-@MainActor
-struct SpacesPanelPreviewTests {
-    private func panel(
-        spaces: [SpaceID],
-        modes: [SpaceID: LayoutMode] = [:],
-        settings: TilingSettings = TilingSettings()
-    ) -> SpacesPanelPreview {
-        let model = makeTestModel()
-        model.config.spaces = spaces
-        model.config.spaceModes = modes
-        model.config.settings = settings
-        return SpacesPanelPreview(model: model)
+/// How many settings a Space overrides, the N of its editor's header
+/// (#794): `TilingSettings.overrideFieldCount(_:for:)`, read directly
+/// over settings built here, and one needle for the header's render.
+@Suite("Space override count")
+struct SpaceOverrideCountTests {
+    private func count(
+        _ mode: LayoutMode,
+        _ settings: TilingSettings = TilingSettings()
+    ) -> Int {
+        settings.overrideFieldCount(mode, for: "1")
     }
 
-    /// A Space with no overrides departs from nothing, whatever
-    /// its layout — the caption's "follows the layout defaults"
-    /// arm has to be reachable, and reachable for every mode
-    /// rather than only the default one.
     @Test("a Space with no overrides counts zero")
     func cleanSpaceCountsZero() {
         for mode in LayoutMode.allCases {
-            let view = panel(
-                spaces: ["1"],
-                modes: ["1": mode]
-            )
             #expect(
-                view.overrideCount(for: "1") == 0,
+                count(mode) == 0,
                 Comment(
                     rawValue:
                         "\(mode) reported an override on a "
@@ -66,21 +39,9 @@ struct SpacesPanelPreviewTests {
         var override = StackOverride()
         override.masterCount = settings.stack.masterCount + 2
         settings.stack.override["1"] = override
-        let onStack = panel(
-            spaces: ["1"],
-            modes: ["1": .stack],
-            settings: settings
-        )
-        #expect(onStack.overrideCount(for: "1") >= 1)
-        // The same settings, with the Space on BSP: the stack
-        // override is stored but not in force, so the picture is
-        // the defaults and the caption must say so.
-        let onBsp = panel(
-            spaces: ["1"],
-            modes: ["1": .bsp],
-            settings: settings
-        )
-        #expect(onBsp.overrideCount(for: "1") == 0)
+        #expect(count(.stack, settings) >= 1)
+        // Stored for Stack, so not in force on a BSP Space.
+        #expect(count(.bsp, settings) == 0)
     }
 
     /// Two set fields count two — the count is per FIELD, not
@@ -93,49 +54,22 @@ struct SpacesPanelPreviewTests {
         override.masterCount = settings.stack.masterCount + 1
         override.masterRatio = settings.stack.masterRatio / 2
         settings.stack.override["1"] = override
-        let view = panel(
-            spaces: ["1"],
-            modes: ["1": .stack],
-            settings: settings
-        )
-        #expect(view.overrideCount(for: "1") == 2)
+        #expect(count(.stack, settings) == 2)
     }
 
-    /// Floating resolves to nothing and draws nothing, so it can
-    /// never report an override — the arm that would otherwise
-    /// caption a picture the panel does not draw.
-    ///
-    /// Double-defended, and inert to either half alone: the view
-    /// guards `mode != .floating` and Core's `layoutOverride`
-    /// returns nil for it, so this reds only on the compound
-    /// mutation (guard-prover, 2026-08-16). Kept rather than
-    /// narrowed — the belt and the braces are in different
-    /// targets, and the honest reading is that this pins the
-    /// OUTCOME while neither half is individually guarded here.
+    /// Floating has no layout overrides to count, whatever is stored
+    /// for another layout.
     @Test("Floating never reports an override")
     func floatingCountsZero() {
         var settings = TilingSettings()
         var override = StackOverride()
         override.masterCount = settings.stack.masterCount + 3
         settings.stack.override["1"] = override
-        let view = panel(
-            spaces: ["1"],
-            modes: ["1": .floating],
-            settings: settings
-        )
-        #expect(view.overrideCount(for: "1") == 0)
+        #expect(count(.floating, settings) == 0)
     }
 
-    /// **Every layout**, not just the convenient ones.
-    ///
-    /// The suite originally sampled Stack and Track, and the one
-    /// case where the Swift name and the wire key diverge —
-    /// Scrolling, which encodes as `scroll` — was the one it did
-    /// not reach. So a Scrolling Space with overrides captioned
-    /// "follows the layout defaults" and every test passed
-    /// (architect review, 2026-08-16). Sweeping `allCases` is
-    /// what makes a name divergence in a seventh layout this
-    /// suite's problem rather than the next reviewer's.
+    /// Sweeps `allCases`: Scrolling encodes as `scroll`, so a count
+    /// that looked its settings up by the case's name missed it alone.
     @Test("every layout's overrides are counted")
     func everyLayoutCounts() {
         for mode in LayoutMode.allCases where mode != .floating {
@@ -148,13 +82,8 @@ struct SpacesPanelPreviewTests {
                     rawValue: "\(mode) fixture set nothing"
                 )
             )
-            let view = panel(
-                spaces: ["1"],
-                modes: ["1": mode],
-                settings: settings
-            )
             #expect(
-                view.overrideCount(for: "1") >= 1,
+                count(mode, settings) >= 1,
                 Comment(
                     rawValue:
                         "\(mode) overrides went uncounted — its "
@@ -204,22 +133,10 @@ struct SpacesPanelPreviewTests {
         }
     }
 
-    /// The caption and the editor's header count the SAME thing.
-    ///
-    /// They are two numbers about one Space on one screen, and
-    /// they disagreed: the header renders
-    /// `overrideFieldCount` (fields SET) while the caption's
-    /// first cut counted leaves that DIFFER. `overrideToggle`
-    /// seeds a newly ticked override with the global value, so
-    /// the first click on any checkbox made the header say
-    /// "1 of 6 set" beside "follows the layout defaults" (code
-    /// review, 2026-08-16).
-    ///
-    /// `overrideCount` delegates to `settings.overrideFieldCount`,
-    /// so the needle below is what binds the two surfaces: the
-    /// header must render the SAME seam.
-    @Test("the caption counts what the header counts")
-    func captionAgreesWithTheHeader() throws {
+    /// The editor's header renders that count, as bound and with no
+    /// arithmetic on it.
+    @Test("the header renders the count")
+    func headerRendersTheCount() throws {
         let url = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Sections/"
@@ -239,16 +156,11 @@ struct SpacesPanelPreviewTests {
             Comment(
                 rawValue:
                     "the editor's header stopped reading "
-                    + "overrideFieldCount — its N and the "
-                    + "panel's caption can now disagree"
+                    + "overrideFieldCount"
             )
         )
-        // The header must not do arithmetic ON that seam either:
-        // a scaled or offset render disagrees with the caption
-        // while still 'reading' it.
-        // …and nothing does arithmetic ON it. Any operator, not
-        // just `*`: a `+ 1` or `/ 2` disagrees with the caption
-        // exactly as loudly.
+        // …and does no arithmetic ON it, by any operator: a scaled
+        // or offset count still 'reads' it.
         // One call, so a second one with arithmetic cannot hide
         // behind a clean first; both neighbours, the left one past
         // the receiver chain, so a factor on either side reds.
@@ -266,8 +178,7 @@ struct SpacesPanelPreviewTests {
                 neighbour.map { !"*+-/".contains($0) } ?? true,
                 Comment(
                     rawValue:
-                        "the header does arithmetic on the count "
-                        + "it shares with the caption"
+                        "the header does arithmetic on the count"
                 )
             )
         }
@@ -288,11 +199,6 @@ struct SpacesPanelPreviewTests {
         // Seeded with the global, the way `overrideToggle` does.
         override.masterCount = settings.stack.masterCount
         settings.stack.override["1"] = override
-        let view = panel(
-            spaces: ["1"],
-            modes: ["1": .stack],
-            settings: settings
-        )
-        #expect(view.overrideCount(for: "1") == 1)
+        #expect(count(.stack, settings) == 1)
     }
 }

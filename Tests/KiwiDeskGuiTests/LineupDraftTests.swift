@@ -28,7 +28,7 @@ struct LineupDraftTests {
     @Test("Add Lineup starts from each area's Space, with no focus")
     func addSeeds() throws {
         let model = Fix.model([Fix.lineup("1")])
-        model.addLineup()
+        model.addLineup(.currentSpaces)
         let added = try #require(model.config.lineups.last)
         #expect(added.name == "2")
         #expect(added.count == 1)
@@ -41,7 +41,7 @@ struct LineupDraftTests {
     func addTakesAFreeNumber() {
         let model = Fix.model([Fix.lineup("1")])
         model.core.lineups.define(Fix.lineup("2"))
-        model.addLineup()
+        model.addLineup(.currentSpaces)
         #expect(model.config.lineups.map(\.name) == ["1", "3"])
         #expect(model.liveDraftLineups.map(\.name) == ["1", "3"])
         model.target = .storedProfile("Two")
@@ -149,7 +149,7 @@ struct LineupDraftTests {
             ("Work", { $0.editLineup("Work") { $0.setFocus(nil) } }),
             ("Play", { $0.renameLineup(from: "Work", to: "Play") }),
             ("Work", { $0.deleteLineup("Work") }),
-            ("1", { $0.addLineup() }),
+            ("1", { $0.addLineup(.currentSpaces) }),
         ]
         for (name, edit) in edits {
             let model = Fix.model([work, mail])

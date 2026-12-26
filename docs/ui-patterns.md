@@ -540,8 +540,9 @@ equal-width: each is as wide as its own word. Three or more choices
 sit under the label; two stay on the label column unless some
 catalog cannot fit them there (Order), which then stacks in every
 language. Every strip on Bars & Pocket and in Layout Defaults is
-one, the *Custom…* popover's `% | pt` switch aside, and so is
-Animation speed (#4152). In *Each bar and Pocket*, with a screen
+one, the *Custom…* popover's `% | pt` switch aside, and so are
+Animation speed, Gaps & Borders' Corners and KiwiVision's Maximize
+(#4152). In *Each bar and Pocket*, with a screen
 or area picked, its label line ends in what the value follows
 (`FollowStatus`): a caption and, where the row holds a value of its
 own, the ↺ that drops it. A layout's App Bar Show takes no ↺,
@@ -758,8 +759,7 @@ bottom:
 
 1. **Preview / schematic** — leads unconditionally, *unless*
    the section has one master on/off toggle whose own state the
-   preview depicts (Focus border's dimmed-when-off preview):
-   then the toggle sits directly above the preview, as a gate
+   preview depicts: then the toggle sits directly above the preview, as a gate
    above the gated.
 2. **Defining / structural fields** the schematic takes as
    params — counts, ratios, axis / arrangement, positions —
@@ -878,11 +878,10 @@ right here beside it," not by copying its page.
 Ruling 5). The 392 pt "Live preview" column, the floating
 preview card, its "Show preview" button and the per-page
 "Changed in this draft" list are gone, with nothing in their
-place; the save pill's list is where the draft is read. The old
-panel previews stay unmounted until each page's lane of #4152
-adopts or deletes its own (Shortcuts' keyboard map and Bars &
-Pocket's frames were deleted), and a page that adopts one puts it at
-the head of its card, at most 96 pt tall. Layout Defaults' preview
+place; the save pill's list is where the draft is read. A page that
+keeps a picture puts it at the head of its card, at most 96 pt tall:
+the gaps drawing on Gaps & Borders, the small desk on KiwiVision's
+Dim and blur card and the scene on Colors & glass. Layout Defaults' preview
 is the one larger picture, and it folds away ([design
 decisions](design-decisions.md) ▸ *The layout preview folds, and
 starts closed*).
@@ -1463,8 +1462,8 @@ ladder with no edge, still lifting under the pointer
 (`settingsPopUpTrigger()`).
 
 :::unreleased
-A shortcut row's icon picker is the exception: a 28 pt icon button
-with no chevron (#4152).
+A shortcut row's icon picker is the exception, and a Space row's on
+a narrow page: a 28 pt icon button with no chevron (#4152).
 :::
 
 A searchable dropdown is the exception

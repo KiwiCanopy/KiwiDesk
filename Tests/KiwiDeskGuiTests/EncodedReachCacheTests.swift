@@ -74,6 +74,17 @@ struct EncodedReachCacheTests {
         #expect(after == model.encodeReach())
     }
 
+    /// The encode tells rows apart by what they were (#4302).
+    @Test("The rows the page was opened with move the memo")
+    func openedRowsMoveTheMemo() throws {
+        let model = try makeModel()
+        _ = model.encodedReach
+        let cached = try #require(model.encodedCache)
+        model.cleanConfig.layers[0].bindings[0].combo = "alt+z"
+        _ = model.encodedReach
+        #expect(model.encodedCache?.key != cached.key)
+    }
+
     @Test("A checklist pick after a read is seen by the next read")
     func pickMovesTheMemo() throws {
         let model = try makeModel()

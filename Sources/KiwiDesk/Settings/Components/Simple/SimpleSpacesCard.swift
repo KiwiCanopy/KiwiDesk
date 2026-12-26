@@ -39,7 +39,7 @@ struct SimpleSpacesCard: View {
                 }
                 addCard
             }
-            .spaceReorderList(reorder)
+            .reorderList(reorder)
             CrossReferenceRow(
                 prose: Self.hintProse,
                 linkTitle: SettingsDestination.spaces.title,
@@ -92,7 +92,10 @@ struct SimpleSpacesCard: View {
 
     /// The add row in a card's place, last in the grid.
     private var addCard: some View {
-        SpaceAddRow(spaces: model.takenSpaceNames) {
+        SpaceAddRow(
+            spaces: model.takenSpaceNames,
+            next: model.nextSpaceNumber
+        ) {
             model.config.spaces.append($0)
         }
         .padding(10)

@@ -102,8 +102,6 @@ import Testing
         "BehaviourCard.swift": 1,
         // The key sequence hint panel's title (#1871).
         "KeySequenceHintView.swift": 1,
-        // Gaps & Borders' preview groups (#2983).
-        "GapsBordersPanelPreview.swift": 1,
         // Every drawer header, through the one style (#1021).
         // Fifteen of them were absent from the headings rotor —
         // the owner's "too small to read as one", on the channel

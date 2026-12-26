@@ -81,10 +81,7 @@ struct CrossReferenceRowSlotTests {
     /// file — so on expression alone a second view declaring an
     /// identically-named producer without a slot matched an
     /// entry already present and was covered by nothing
-    /// (guard-prover, first cut; the colliding pair was
-    /// `StickyMarkEditor`'s `Self.forcedProse`, since retired
-    /// with its coverage guard, but two `Self.`-scoped entries
-    /// remain and the collision is still reachable).
+    /// (guard-prover, first cut).
     ///
     /// Whitespace is stripped, not collapsed: collapsing leaves a space
     /// where a line break was, so `swift format` re-wrapping a call — a
@@ -115,11 +112,12 @@ struct CrossReferenceRowSlotTests {
         "BarColorCards.swift:ColorsAndGlassHelp.shelfBorderReference",
         "KiwiShelfCard.swift:Self.lookReference",  // LookReferenceTests
         "GapsEditor.swift:Self.lookReference",  // LookReferenceTests
+        "StickyMarkEditor.swift:Self.shortcutsProse",
         "SharedLookPointer.swift:follows?Self.sharedProse:Self.ownProse",
         "SpacesSection+LiveOnly.swift:Self.noProfileProse",
         "SpacesSection.swift:Self.shortcutsProse",
         "LineupsCard.swift:Self.shortcutsProse",  // LineupsCardTests
-        "LineupsCard.swift:LineupsGateHelp.sentence(for:.oneArea)",
+        "LineupsCard+Add.swift:LineupsGateHelp.sentence(for:.oneArea)",
         "AILookPointer.swift:Self.prose",
         "KiwiShelfKeyRows.swift:Self.caption(key)",  // #761
         "TilingOffRows.swift:link.prose",  // TilingOffRowsTests
@@ -145,8 +143,9 @@ struct CrossReferenceRowSlotTests {
 
     // MARK: - The values
 
-    @Test func theSpacesShortcutsProsePlacesItsLink() {
+    @Test func theShortcutsProsesPlaceTheirLink() {
         #expect(SpacesSection.shortcutsProse.contains(Self.slot))
+        #expect(StickyMarkEditor.shortcutsProse.contains(Self.slot))
     }
 
     /// The Looks page's pointer to the AI page (#1685).

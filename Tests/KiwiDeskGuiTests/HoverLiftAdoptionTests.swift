@@ -92,23 +92,6 @@ struct HoverLiftAdoptionTests {
         #expect(!label.contains(".padding("))
     }
 
-    /// The Space chips hand their selection to the one
-    /// choice-chip surface, which owns the hover
-    /// (`ChoiceChipTests` holds the surface and the sites).
-    @Test("the Space chips hand the surface their choice")
-    func choiceChipsTakeTheSurface() throws {
-        for path in [
-            "Settings/Components/SpaceOverrides/SpacePreviewChipRow.swift"
-        ] {
-            #expect(
-                try squashed(path).occurrences(
-                    of: ".choiceChip(selected:isOn)"
-                ) == 1,
-                Comment(rawValue: path)
-            )
-        }
-    }
-
     /// Glyph-only buttons take the icon chip; the ⚠ badge drops
     /// the pointing hand, which is a link's alone.
     @Test("the icon buttons take the icon chip")
