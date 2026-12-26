@@ -58,7 +58,7 @@ struct LookPickerSeedTests {
                 existing: [mine],
                 above: 15,
                 base: .standard
-            ).isEmpty
+            ) == DefaultKeybindings.rows(ofGeneration: 17)
         )
     }
 
@@ -74,7 +74,7 @@ struct LookPickerSeedTests {
                 existing: [mine],
                 above: 15,
                 base: .standard
-            ).isEmpty
+            ) == DefaultKeybindings.rows(ofGeneration: 17)
         )
     }
 

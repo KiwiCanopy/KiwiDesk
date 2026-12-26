@@ -285,6 +285,12 @@
           "lua" : "kiwihub.show(\"desktops\")"
         },
         {
+          "combo" : "control+option+b",
+          "kind" : "navigation",
+          "label" : "Show clipboard history",
+          "lua" : "kiwihub.show(\"clipboard\")"
+        },
+        {
           "combo" : "control+option+v",
           "kind" : "navigation",
           "label" : "Toggle KiwiVision",
