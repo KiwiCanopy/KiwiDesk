@@ -114,7 +114,7 @@ struct UpdatePopupView: View {
 }
 
 /// "Before you update" for every version the update passes, never
-/// cut, on the highlights' gold wash.
+/// cut, on the highlights' gold wash and edge.
 private struct UpdatePopupCautions: View {
     let digest: UpdateNotesDigest
 
@@ -124,25 +124,32 @@ private struct UpdatePopupCautions: View {
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(SettingsTheme.ink)
                 .accessibilityAddTraits(.isHeader)
-            ForEach(digest.cautions, id: \.version) { caution in
-                UpdateNotesEntryText(
-                    text: caution.text,
-                    version: digest.spansVersions ? caution.version : nil,
-                    size: 12.5,
-                    bulleted: false
-                )
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(digest.cautions, id: \.version) { caution in
+                    UpdateNotesEntryText(
+                        text: caution.text,
+                        version: digest.spansVersions
+                            ? caution.version : nil,
+                        size: 12.5,
+                        bulleted: false
+                    )
+                }
             }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(
-                    SettingsTheme.highlight.opacity(
-                        SettingsTheme.highlightWashOpacity
-                    )
+            shape.fill(
+                SettingsTheme.highlight.opacity(
+                    SettingsTheme.highlightWashOpacity
                 )
+            )
         )
+        .overlay(shape.strokeBorder(SettingsTheme.highlight, lineWidth: 1))
+    }
+
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: 10, style: .continuous)
     }
 }
 
