@@ -27,4 +27,28 @@ struct KeyRemovalDoorTests {
         }
         #expect(found == Set(Self.allowed.keys))
     }
+
+    /// A trash that asked `keyReach` itself would read a further key
+    /// as the shared one, and record its answer for that.
+    @Test("each trash asks by the row it removes")
+    func asksByTheRow() throws {
+        let root = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDesk/Settings")
+        var records: Set<String> = []
+        var asks: Set<String> = []
+        for file in try SourceScan.censusSources(under: root) {
+            let source = SourceScan.stripComments(
+                try String(contentsOf: file, encoding: .utf8)
+            )
+            let name = file.lastPathComponent
+            if source.contains("model.recordKeyRemoval(") {
+                records.insert(name)
+            }
+            if source.contains("model.keyRemovalReach(") {
+                asks.insert(name)
+            }
+        }
+        #expect(records.contains("KeybindingNavRow.swift"))
+        #expect(records == asks)
+    }
 }

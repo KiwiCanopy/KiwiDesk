@@ -82,7 +82,7 @@ extension SettingsModel {
         guard let key = RuleReachTable<String>.key(of: binding, layer: layer),
             !isFurtherKey(binding, key)
         else { return }
-        if reachEdits.ownKeyRows.remove(binding.id) != nil {
+        if reachEdits.ownKeyRows[key] == binding.id {
             reachEdits.reach[.key]?[key] = nil
             return
         }
@@ -99,7 +99,7 @@ extension SettingsModel {
         guard offersReachColumn,
             let key = RuleReachTable<String>.key(of: binding, layer: layer),
             !isFurtherKey(binding, key),
-            !reachEdits.ownKeyRows.contains(binding.id),
+            reachEdits.ownKeyRows[key] != binding.id,
             let row = keyReach(
                 key,
                 value: RuleReachTable<String>.value(of: binding)
@@ -114,7 +114,7 @@ extension SettingsModel {
             .contains(RuleReachTable<String>.value(of: binding)) ?? false
     }
 
-    /// Files the pick about to be made under the page's row at
+    /// Ties the pick just made for `key` to the page's row at
     /// `value`, the profile's own.
     func noteOwnKeyRow(_ key: String, value: String) {
         let row = config.layers.lazy.flatMap { layer in
@@ -123,7 +123,7 @@ extension SettingsModel {
                     && RuleReachTable<String>.value(of: $0) == value
             }
         }.first
-        if let row { reachEdits.ownKeyRows.insert(row.id) }
+        reachEdits.ownKeyRows[key] = row?.id
     }
 
     /// Who binds this row's chord to another key, per profile, read

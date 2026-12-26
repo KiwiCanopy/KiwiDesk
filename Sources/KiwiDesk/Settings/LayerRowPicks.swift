@@ -32,7 +32,9 @@ enum LayerRowPicks {
                 return result
             }
         }
+        let ownRows = rekey(edits.ownKeyRows) ?? [:]
         edits.reach[.key] = rekey(edits.reach[.key])
+        edits.ownKeyRows = ownRows
         edits.removal[.key] = rekey(edits.removal[.key])
     }
 

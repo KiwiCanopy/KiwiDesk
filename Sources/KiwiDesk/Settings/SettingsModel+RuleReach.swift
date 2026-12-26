@@ -99,7 +99,7 @@ extension SettingsModel {
             page,
             opened: opened,
             editing: editing,
-            picked: reachEdits.ownKeyRows,
+            picked: Set(reachEdits.ownKeyRows.values),
             removal: reachEdits.removal[.key] ?? [:]
         )
         RuleReachTable<String>.collectTemplates(

@@ -304,4 +304,30 @@ struct KeyExtraRowReachTests {
         #expect(row.users == ["Work", "Home"])
         #expect(row.own.isEmpty)
     }
+
+    @Test("a revert takes the pick from the row it brings back")
+    func revertDropsThePick() throws {
+        let model = try opened()
+        try trash(model, "alt+j")
+        model.setProfile(.key, key, "Home", true, keyValue: "alt+h")
+        model.revertBinding(layer: KeyLayer.defaultName, lua: Self.row.lua)
+        #expect(model.config.layers[0].bindings.count == 2)
+        try trash(model, "alt+j", .here)
+        save(model)
+        #expect(shared(model) == ["alt+j"])
+        #expect(try chords(model, "Work") == ["alt+h"])
+        #expect(try chords(model, "Home") == ["alt+j"])
+    }
+
+    @Test("a stored page gives its own key away the same way")
+    func storedPage() throws {
+        let model = try makeModel([Self.shared], home: [Self.row])
+        model.selectEditTarget("Home")
+        try trash(model, "alt+j", .here)
+        model.setProfile(.key, key, "Work", true, keyValue: "alt+h")
+        model.saveEditedProfile()
+        #expect(shared(model) == ["alt+j"])
+        #expect(try chords(model, "Home") == ["alt+h"])
+        #expect(try chords(model, "Work") == ["alt+h"])
+    }
 }

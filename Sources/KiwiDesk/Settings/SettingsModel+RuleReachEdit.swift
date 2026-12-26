@@ -288,7 +288,7 @@ extension SettingsModel {
         _ reach: RuleReach,
         ownKey: String? = nil
     ) {
-        if let ownKey { noteOwnKeyRow(app, value: ownKey) }
         reachEdits.reach[family, default: [:]][family.key(app)] = reach
+        if let ownKey { noteOwnKeyRow(app, value: ownKey) }
     }
 }

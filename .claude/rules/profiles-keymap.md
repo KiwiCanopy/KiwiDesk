@@ -25,6 +25,8 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+StarterSeed.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+PageRows.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+KeyReach.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+RuleReachEdit.swift"
+  - "Sources/KiwiDesk/Settings/RuleReachDraft.swift"
   - "Sources/KiwiDesk/Settings/Components/Keybindings/KeyReachColumn.swift"
   - "Sources/KiwiDesk/Settings/Components/Keybindings/KeybindingNavRow.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+RestoreReach.swift"
@@ -293,9 +295,12 @@ shortcuts from the page (`keyPage`), never from the table
 (`KeyOwnRowPageTests`). A view asking about one row passes its value
 beside the key (`keyReach(_:value:)`), and its trash goes through
 `recordKeyRemoval`, or a further row answers as the shared one
-(`KeyExtraRowReachTests`). A second chord no row draws goes with
-such a write, through `droppingHiddenKeys` (`HiddenSecondKeyTests`),
-never with a copy of the profile, which nobody edited (#4302).
+(`KeyExtraRowReachTests`, `KeyRemovalDoorTests`). A pick made on a
+further row is tied to that row by id (`RuleReachEdits.ownKeyRows`):
+a writer that moves a pick to another key moves the id with it
+(`OwnKeyRowPickTests`). A second chord no row draws goes with such a
+write, through `droppingHiddenKeys` (`HiddenSecondKeyTests`), never
+with a copy of the profile, which nobody edited (#4302).
 A tick where a sequence and a
 row would share a chord is refused, never a takeover
 (`KeySequenceReachSaveTests` ▸ `clashingTickIsRefused`); a writer
