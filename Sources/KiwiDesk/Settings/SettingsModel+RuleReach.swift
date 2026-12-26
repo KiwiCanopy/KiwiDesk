@@ -95,11 +95,12 @@ extension SettingsModel {
             as: snapshot.fileKeyCopies[editing]?.layers ?? []
         ).spellingSequences(as: storedPage)
         let opened = openedKeyRows
-        let pageKeys = RuleReachTable<String>.entries(
-            page: page,
+        let pageKeys = snapshot.readPage(
+            page,
             opened: opened,
-            storedPage: storedPage,
-            storedBase: snapshot.storedKeyBase
+            editing: editing,
+            picked: reachEdits.ownKeyRows,
+            removal: reachEdits.removal[.key] ?? [:]
         )
         RuleReachTable<String>.collectTemplates(
             page,

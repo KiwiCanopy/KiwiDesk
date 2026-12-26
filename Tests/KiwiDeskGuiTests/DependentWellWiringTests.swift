@@ -6,9 +6,9 @@ import Testing
 
 /// Where the dependent-row well is drawn (#4152 ▸ Ruling 11): under
 /// the Fill and the Liquid Glass switch in Colors & glass, under
-/// every `AutoGatedGroup` toggle, under Long swipes and under a
-/// lens's Keep focus; and a disclosure's content counts as a well
-/// already, so none nests inside it.
+/// every `AutoGatedGroup` toggle, under Long swipes, under a lens's
+/// Keep focus and under the sync folder; and a disclosure's content
+/// counts as a well already, so none nests inside it.
 @Suite("Dependent well wiring (#4152)")
 struct DependentWellWiringTests {
     private static let settings = SourceScan.repoRoot(from: #filePath)
@@ -151,6 +151,30 @@ struct DependentWellWiringTests {
             interior.contains(
                 "iflens.keepFocus,lens.clearDelay<=0{NeedsCaption("
                     + "text:KiwiVisionLensWords.needsDelay)}"
+            )
+        )
+    }
+
+    /// The switch and Compare and Copy both need a folder; how the
+    /// folder stands is its own line, outside the grey.
+    @Test("the sync folder's well holds the switch and the button")
+    func syncWell() throws {
+        let row = try Self.squashed(
+            "Components/General/SyncAcrossMacsRow.swift"
+        )
+        let head =
+            "{picker}standingDependentWell(greyed:folder==nil,"
+            + "help:SyncText.noFolderCaption)"
+        let well = try #require(Self.closure(of: head, in: row))
+        #expect(
+            well.hasPrefix(
+                "ToggleRow(label:SyncText.follow,isOn:followsBinding)"
+            )
+        )
+        #expect(
+            well.hasSuffix(
+                "Button(SyncText.compare,action:compare)"
+                    + ".settingsActionButton().disabled(refusal!=nil)"
             )
         )
     }

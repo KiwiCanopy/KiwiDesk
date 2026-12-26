@@ -31,7 +31,8 @@ struct WindowTitleEditor<Preview: View>: View {
             preview("")
             Text(caption)
                 .font(.caption)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(SettingsTheme.ink3)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

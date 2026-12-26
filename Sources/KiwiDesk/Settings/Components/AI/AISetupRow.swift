@@ -37,8 +37,12 @@ struct AISetupRow: View {
                 caption: translocated ? movedCaption : caption,
                 help: help
             ) {
-                AICopyButton(title: copyTitle, text: prompt)
-                    .modifier(GreyOut(active: translocated))
+                AICopyButton(
+                    title: L("ai.prompt.copy", "Copy"),
+                    spokenName: L("ai.setup.copy", "Copy Setup Prompt"),
+                    text: prompt
+                )
+                .modifier(GreyOut(active: translocated))
             }
             .searchAnchored(SettingsCatalog.ai.copySetupPrompt)
         }
@@ -126,10 +130,6 @@ struct AISetupRow: View {
                 + "again, or use %1$@ below.",
             L("ai.setup.copy", "Copy Setup Prompt")
         )
-    }
-
-    private var copyTitle: String {
-        L("ai.setup.copy", "Copy Setup Prompt")
     }
 
     private var caption: String {

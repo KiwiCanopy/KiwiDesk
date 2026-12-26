@@ -1,3 +1,4 @@
+import Foundation
 import KiwiDeskCore
 
 /// The rule families an "Applies to" checklist edits (#1393).
@@ -59,8 +60,19 @@ enum RuleFamily: Hashable {
 /// only who they reach, so a later value edit lands on the same
 /// profiles.
 struct RuleReachEdits: Equatable {
-    var reach: [RuleFamily: [String: RuleReach]] = [:]
+    var reach: [RuleFamily: [String: RuleReach]] = [:] {
+        didSet {
+            guard !ownKeyRows.isEmpty else { return }
+            ownKeyRows = ownKeyRows.filter { reach[.key]?[$0.key] != nil }
+        }
+    }
     var removal: [RuleFamily: [String: RuleRemoval]] = [:]
+    /// The row a shortcut's pick was made on where that is the
+    /// profile's own key, by the pick's key: a pick is filed under
+    /// its action, which the shared key shares (#4302). It goes with
+    /// the pick, whoever drops that, since a revert brings the row
+    /// back under its old id.
+    var ownKeyRows: [String: UUID] = [:]
     /// Layer edits (#2022), keyed by the layer's name on the page.
     var layers: [String: LayerEdit] = [:]
     /// Stored layers the draft deleted, and how far.

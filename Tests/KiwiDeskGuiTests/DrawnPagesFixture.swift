@@ -1,5 +1,4 @@
-import AppKit
-import SwiftUI
+import CoreGraphics
 
 @testable import KiwiDesk
 @testable import KiwiDeskCore
@@ -9,22 +8,6 @@ import SwiftUI
 @MainActor
 enum DrawnPagesFixture {
     static let lens = "Long writing afternoon"
-
-    /// The narrowest page column the goal leaves beside an
-    /// always-visible scroll bar.
-    static var column: CGFloat {
-        SettingsShellWidth.goalColumn - LegacyScrollerGutter.width
-    }
-
-    /// A card's inside at that column.
-    static var interior: CGFloat {
-        column - SettingsMetrics.paneInset * 2
-            - SettingsMetrics.sectionPlateInset * 2
-    }
-
-    static var codes: [String] {
-        LocaleCatalog.availableLocales() + ["en"]
-    }
 
     static let displays = [
         Display(
@@ -85,34 +68,5 @@ enum DrawnPagesFixture {
             $0.overrides.maximize = .full
         }
         return model
-    }
-
-    /// The scroll view's document once `page` has settled in the
-    /// narrowest column: a row too wide for the page widens it.
-    static func document(_ page: some View) -> CGSize {
-        let host = NSHostingController(
-            rootView: page.frame(width: column, height: 900)
-                .environmentObject(LocalizationManager.shared)
-        )
-        let window = NSWindow(contentViewController: host)
-        window.isReleasedWhenClosed = false
-        defer { window.close() }
-        for _ in 0..<5 {
-            host.view.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
-        }
-        return vertical(in: host.view)?.documentView?.frame.size ?? .zero
-    }
-
-    /// The page's own scroll view, never a strip's inside it.
-    private static func vertical(in view: NSView) -> NSScrollView? {
-        if let scroll = view as? NSScrollView { return scroll }
-        return view.subviews.lazy.compactMap(vertical(in:)).first
-    }
-
-    static func natural(_ view: some View) -> CGFloat {
-        NSHostingView(
-            rootView: view.environmentObject(LocalizationManager.shared)
-        ).fittingSize.width
     }
 }
