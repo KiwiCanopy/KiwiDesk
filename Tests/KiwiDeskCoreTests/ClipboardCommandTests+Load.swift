@@ -114,6 +114,21 @@ extension ClipboardCommandTests {
         #expect(!core.luaSetsClipboard(.historyLimit(1)))
     }
 
+    /// The verb runs as the user's act, the event it sends as nobody's.
+    @Test("an event that a shortcut's own verb sends is refused")
+    func verbsEvent() async throws {
+        await start("kiwi")
+        try load(
+            Self.all,
+            "KiwiDesk.on(\"layout_change\", function() sets() acts() end)"
+        )
+        #expect(answers.isEmpty)
+        core.runGestureLua("KiwiDesk.set_mode(\"1\", \"stack\")", "test")
+        #expect(answers.count == 11)
+        #expect(answers.allSatisfy { $0.contains("shortcut") })
+        await expectUntouched()
+    }
+
     /// A crafted body can run code as it compiles, and a shortcut that
     /// loads a profile compiles that profile's.
     @Test("a body that escapes its compile is refused")
