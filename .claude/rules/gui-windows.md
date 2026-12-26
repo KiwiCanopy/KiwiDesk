@@ -77,7 +77,8 @@ key-capable window built without it must validate and perform
 the item itself, routing to the close its keyboard already has,
 or ⌘W beeps at it while closing everything else. Follow
 `JumpPanel`, whose item and verdict `MainMenuTests` holds;
-`UpdatePopupPanel` owes the same. Adding `.closable` instead is the wrong door: it
+`UpdatePopupPanel` owes the same (`UpdatePopupClosingTests` ▸
+`closeVerdict`). Adding `.closable` instead is the wrong door: it
 routes through AppKit's `close()` and past the panel's own close,
 which runs the exit fade.
 

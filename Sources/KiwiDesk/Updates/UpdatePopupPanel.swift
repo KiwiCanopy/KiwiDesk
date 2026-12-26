@@ -58,10 +58,12 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
     private weak var owner: AnyObject?
     private var dismiss: () -> Void = {}
     private var outside: [Any] = []
-    /// The icon the popup was opened under, and its screen: kept
-    /// while it is up, since a menu bar that hides again takes the
-    /// icon off every screen.
+    /// The icon the popup hangs from, and its screen: the last one
+    /// seen while it is up, since a menu bar that hides again takes
+    /// the icon off every screen.
     private var place: (icon: NSRect, screen: NSRect)?
+    /// Seam for the frames of the screens attached.
+    var screens: () -> [NSRect] = { NSScreen.screens.map(\.frame) }
     /// Seam for the live press monitors; a test drives the press
     /// instead, in screen points. Two, since a global one never sees
     /// a press on KiwiDesk's own bars (#953).
@@ -121,6 +123,7 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
         hosting.sizingOptions = []
         panel.contentView = hosting
         resize(to: height, for: owner)
+        guard self.panel === panel else { return }
         door.present(panel) { [weak self, weak panel] in
             panel != nil && self?.panel === panel
         }
@@ -129,9 +132,13 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
         door.onOpen()
     }
 
-    /// Grows or shrinks downwards, the icon's end staying put.
+    /// Grows or shrinks downwards, the icon's end staying put. A
+    /// popup whose screen is gone closes instead.
     func resize(to height: CGFloat, for owner: AnyObject) {
-        guard self.owner === owner, let panel, let place else { return }
+        guard self.owner === owner, let panel else { return }
+        place = currentPlace() ?? place
+        guard let place else { return }
+        guard screens().contains(place.screen) else { return dismiss() }
         panel.setFrame(
             UpdatePopupFrame.frame(
                 under: place.icon,
@@ -164,7 +171,7 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
         guard let icon = door.anchor(),
             let screen = UpdatePopupFrame.screen(
                 of: icon,
-                among: NSScreen.screens.map(\.frame)
+                among: screens()
             )
         else { return nil }
         return (icon, screen)
@@ -177,6 +184,7 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
             else { return }
             // The icon's own press closes it through its action, so
             // that press opens nothing else.
+            place = currentPlace() ?? place
             if let icon = place?.icon, NSMouseInRect(press, icon, false) {
                 return
             }

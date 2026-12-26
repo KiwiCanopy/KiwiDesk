@@ -149,4 +149,79 @@ struct UpdatePopupClosingTests {
         log.press(NSPoint(x: frame.midX, y: frame.minY - 20))
         #expect(!driver.offerOpen && log.replies == [.dismiss])
     }
+
+    /// A changed mark moves the icon while the popup is up.
+    @Test("a press on the icon's new place is still the icon's own")
+    func followsItsIcon() throws {
+        let (driver, log) = driver()
+        try find(driver, log)
+        driver.openFromIcon()
+        log.anchor = NSRect(x: 660, y: 700, width: 24, height: 24)
+        log.press(NSPoint(x: 672, y: 712))
+        #expect(driver.offerOpen && log.replies.isEmpty)
+        log.press(NSPoint(x: 612, y: 712))
+        #expect(!driver.offerOpen)
+    }
+
+    @Test("a popup whose screen is gone closes")
+    func screenGone() throws {
+        let (driver, log) = driver()
+        try find(driver, log)
+        driver.openFromIcon()
+        log.anchor = nil
+        driver.popupHost.screens = { [] }
+        let held = try #require(driver.held)
+        driver.popupHost.resize(to: 200, for: held.surface)
+        #expect(driver.popupHost.panel == nil && log.closes == 1)
+    }
+
+    @Test("the borderless panel validates and answers Close")
+    func closeVerdict() {
+        let panel = UpdatePopupHost().makePanel()
+        #expect(!panel.styleMask.contains(.closable))
+        var closed = 0
+        panel.onCancel = { closed += 1 }
+        let close = NSMenuItem(
+            title: "Close",
+            action: #selector(NSWindow.performClose(_:)),
+            keyEquivalent: "w"
+        )
+        #expect(panel.validateUserInterfaceItem(close))
+        panel.performClose(nil)
+        #expect(closed == 1)
+    }
+
+    /// Every test above drives a fake monitor, so a deleted or
+    /// never removed live one leaves them green.
+    @Test("the live watch hears presses in and out of KiwiDesk")
+    func bothMonitors() throws {
+        let source = try SourceScan.strippedSource(
+            at: SourceScan.repoRoot(from: #filePath)
+                .appendingPathComponent(
+                    "Sources/KiwiDesk/Updates/UpdatePopupPanel.swift"
+                )
+        )
+        let start = try #require(source.range(of: "let presses"))
+        let body = source[start.lowerBound...]
+        let mask = body[..<(try #require(body.range(of: "]")).lowerBound)]
+        #expect(mask.contains(".leftMouseDown"))
+        #expect(mask.contains(".rightMouseDown"))
+        for (name, kind) in [("global", "Global"), ("local", "Local")] {
+            let arm =
+                "let \(name) = NSEvent\\.add\(kind)MonitorForEvents\\("
+                + "\\s*matching:\\s*presses[\\s\\S]{0,120}?press\\("
+            #expect(
+                body.range(of: arm, options: .regularExpression) != nil,
+                "no \(name) press monitor"
+            )
+        }
+        let returned = try #require(
+            body.range(
+                of: #"return\s*\[[^\]]*\]"#,
+                options: .regularExpression
+            )
+        )
+        #expect(body[returned].contains("global"))
+        #expect(body[returned].contains("local"))
+    }
 }
