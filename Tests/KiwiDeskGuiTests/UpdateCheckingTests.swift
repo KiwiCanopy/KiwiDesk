@@ -95,7 +95,9 @@ struct UpdateCheckingTests {
     func cancelCancels() throws {
         let (driver, log) = driver()
         check(driver, log)
-        let window = try #require(driver.checking).makeWindow()
+        let window = try #require(
+            driver.checking as? UpdateCheckingWindowController
+        ).makeWindow()
         window.performClose(nil)
         #expect(log.cancelled == 1)
     }
@@ -165,7 +167,9 @@ struct UpdateCheckingTests {
             acknowledged += 1
         }
         let fetch = try #require(driver.upToDateFetch)
-        let window = try #require(driver.checking).makeWindow()
+        let window = try #require(
+            driver.checking as? UpdateCheckingWindowController
+        ).makeWindow()
         _ = window.delegate?.windowShouldClose?(window)
         await fetch.value
         #expect(answers == 0)
