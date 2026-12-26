@@ -11,8 +11,7 @@ extension StatusItemController {
     /// there is something to say. One row, one action:
     /// `checkForUpdates`, which brings a held offer forward and
     /// re-reads the feed past a parked one not yet downloaded
-    /// (#3139). A held offer past its question needs no check, so
-    /// its row never greys.
+    /// (#3139).
     func makeUpdatesItem() -> NSMenuItem? {
         updatesRow = nil
         guard updatePending || updateFound || updateStep != nil
@@ -37,7 +36,9 @@ extension StatusItemController {
         let step = updateStep ?? .available
         let title = Self.updatesTitle(for: step)
         if row.title != title { row.title = title }
-        row.isEnabled = updater.canCheckForUpdates || step != .available
+        // A held offer only comes forward, and Sparkle still says it
+        // can check nothing while it hands one over.
+        row.isEnabled = updater.canCheckForUpdates || updateStep != nil
     }
 
     static func updatesTitle(for step: UpdateMenuStep) -> String {

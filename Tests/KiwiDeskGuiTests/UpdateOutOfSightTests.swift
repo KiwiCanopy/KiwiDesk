@@ -189,6 +189,25 @@ struct UpdateOutOfSightTests {
         #expect(other.upToDate == nil)
     }
 
+    /// Any other no-update reason is Sparkle's own alert, which an
+    /// abandoned retry must not raise either; a cancelled one stays
+    /// abandoned though its window was opened again.
+    @Test("an abandoned retry raises no alert of Sparkle's")
+    func abandonedRetryStaysQuiet() throws {
+        let (driver, log) = driver()
+        driver.sparkleNotFound = { _, _ in Issue.record("an alert") }
+        try retry(driver, log)
+        try #require(driver.window).session.cancel()
+        #expect(log.open)
+        driver.showUpdateNotFoundWithError(
+            NSError(
+                domain: SUSparkleErrorDomain,
+                code: Int(SUError.noUpdateError.rawValue)
+            )
+        ) { log.acks += 1 }
+        #expect(log.acks == 1)
+    }
+
     /// A retry can land straight on a ready update, with no ready
     /// prompt of Sparkle's to mark it.
     @Test("a retry that finds it installing marks a closed window")

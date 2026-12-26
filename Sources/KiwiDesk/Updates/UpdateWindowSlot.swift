@@ -147,8 +147,11 @@ extension UpdatePromptDriver {
     }
 
     /// Whether the offer whose Try Again is being answered was
-    /// closed meanwhile, so nobody waits for the answer (#4305).
-    var retryAbandoned: Bool { window.map { !isOpen($0) } ?? false }
+    /// closed or cancelled meanwhile, so nobody waits for the
+    /// answer (#4305).
+    var retryAbandoned: Bool {
+        window.map { $0.session.cancelRequested || !isOpen($0) } ?? false
+    }
 
     /// Fetches the list while the checking window stays up, then
     /// answers.

@@ -84,6 +84,7 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
         reply: @escaping (SPUUserUpdateChoice) -> Void
     ) {
         guard !appcastItem.isInformationOnlyUpdate else {
+            guard !retryAbandoned else { return reply(.dismiss) }
             // Sparkle's own alert answers; it is modal, so nothing
             // under it can take the focus back.
             replace(with: nil)
@@ -109,6 +110,7 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
         _ error: any Error,
         acknowledgement: @escaping () -> Void
     ) {
+        guard !retryAbandoned else { return acknowledgement() }
         guard Self.isUpToDate(error) else {
             replace(with: nil)
             if let sparkleNotFound {
@@ -119,7 +121,6 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
                 acknowledgement: acknowledgement
             )
         }
-        guard !retryAbandoned else { return acknowledgement() }
         awaitUpToDate(acknowledgement: acknowledgement)
     }
 

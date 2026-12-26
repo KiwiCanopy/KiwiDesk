@@ -720,8 +720,8 @@ window never comes forward to say an update is ready, since its
 button takes Return and the user may be typing elsewhere. The row
 stays one row and names the step: "Update Available…",
 "Downloading Update… 45%", "Preparing Update…", "Update Ready to
-Install…", "Update Didn't Finish…". Past the offer it opens the
-held window and needs no check, so it never greys there.
+Install…", "Update Didn't Finish…". It opens the held window and
+needs no check for that, so it never greys while an offer is held.
 :::
 
 A user notification was ruled out. KiwiDesk's one notification

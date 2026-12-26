@@ -85,14 +85,16 @@ struct UpdateRowStepTests {
         #expect(row.title == "Update Ready to Install…")
     }
 
-    /// The offer under way only comes forward, so its row opens
-    /// even where the channel can start no check.
-    @Test("a step past the offer never greys")
+    /// A held offer only comes forward, so its row opens even
+    /// where the channel can start no check.
+    @Test("the row of a held offer never greys")
     func stepsStayEnabled() {
         let (controller, updater) = controller()
         updater.canCheckForUpdates = false
-        updater.updateStep = .available
+        updater.updatePending = true
         #expect(controller.makeUpdatesItem()?.isEnabled == false)
+        updater.updateStep = .available
+        #expect(controller.makeUpdatesItem()?.isEnabled == true)
         updater.updateStep = .ready
         #expect(controller.makeUpdatesItem()?.isEnabled == true)
     }
@@ -117,7 +119,7 @@ struct UpdateRowStepTests {
     func openRowFollowsTheEnd() throws {
         let (controller, updater) = controller()
         updater.canCheckForUpdates = false
-        updater.updateStep = .available
+        updater.updatePending = true
         let row = try #require(controller.makeUpdatesItem())
         #expect(!row.isEnabled)
         updater.updateStep = .ready
