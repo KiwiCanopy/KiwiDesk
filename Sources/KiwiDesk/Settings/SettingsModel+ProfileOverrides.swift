@@ -31,6 +31,10 @@ extension SettingsModel {
 
     /// Overwrites stored profile with staged configuration (#18).
     func saveEditedProfile() {
+        droppingHiddenKeys(writeEditedProfile)
+    }
+
+    private func writeEditedProfile(_ keysLanded: inout Bool) {
         guard let name = editingProfile else { return }
         if let latched = writeLatchReason ?? profileLatchReason(name) {
             profileWarning = latched
@@ -67,6 +71,7 @@ extension SettingsModel {
             if rules == .landed { adoptRuleHalf() }
             return
         }
+        keysLanded = true
         let bindings = persistBindingsIfEdited()
         core.withUserMotion {
             core.commitSharedLook(ofProfile: name)

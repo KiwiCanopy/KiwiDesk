@@ -37,6 +37,18 @@ extension RuleReachTable where Value == GestureAction {
         )
     }
 
+    /// This table less every own value equal to the shared one, which
+    /// follows it (#4299).
+    func withoutCopies() -> Self {
+        Self(
+            base: base,
+            entries: entries.mapValues { own in
+                own.filter { $0.value == nil || $0.value != base[$0.key] }
+            },
+            profiles: profiles
+        )
+    }
+
     /// `maps` laid over each layer's seeds on `shortcutBase`, keyed
     /// by `LayerGestureKey` spelling.
     public static func gestureSeedsUnder(

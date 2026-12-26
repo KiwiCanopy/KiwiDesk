@@ -23,6 +23,12 @@ struct GapsEditor: View {
 
     var body: some View {
         SettingsSection(SettingsCatalog.gapsAndBorders.gapsCard) {
+            GapsDiagram(
+                outer: outer,
+                inner: inner,
+                border: model.config.settings.borderStyle
+            )
+            .padding(.bottom, 4)
             // A look writes the gaps and the ring's shape (#1739).
             CrossReferenceRow(
                 prose: Self.lookReference,

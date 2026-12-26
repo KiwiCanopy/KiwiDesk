@@ -49,7 +49,13 @@ extension RuleReachSnapshot {
                         storedKeyLayers(for: profile),
                         old
                     )
-            else { continue }
+            else {
+                // A layer shared from this profile is the base's now.
+                storedKeyOverrides[profile] = original?.withoutCopies(
+                    of: storedKeyBase
+                )
+                continue
+            }
             storedKeyOverrides[profile] = KeyLayerOverride.diff(
                 base: storedKeyBase,
                 edited: old

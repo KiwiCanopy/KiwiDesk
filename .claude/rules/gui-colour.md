@@ -132,10 +132,10 @@ Every surface, border and ink in the Settings tree comes from
 - **A button that opens a pop-up of its own takes the third
   seal, `settingsPopUpTrigger()`** — the Font and app pickers'
   triggers and the profile chip — so from outside it reads as the
-  native pop-up beside it (a shortcut row's compact `IconPicker` is
-  an icon button instead, #4152): a capsule with no edge on the chip
-  fill ladder, still lifting under the pointer (owner ruling
-  2026-10-17). It drops `chipEdge` for these triggers alone; an
+  native pop-up beside it (a compact `IconPicker`, a shortcut row's
+  or a narrow Space row's, is an icon button instead, #4152): a
+  capsule with no edge on the chip fill ladder, still lifting under
+  the pointer (owner ruling 2026-10-17). It drops `chipEdge` for these triggers alone; an
   action button keeps the edge. The seal pairs
   `PopUpTriggerStyle` with `neutralButtonLabel()` by
   construction, and that style is spelled nowhere else
@@ -371,6 +371,6 @@ Obligations:
 - **A hosted Core overlay view is an engine picture, not
   chrome** (#1645): a preview may host one — glass and tint
   included — rather than re-draw it, and the host draws no shape
-  of its own over the marker. Which hosted views may carry glass
+  of its own over the hosted view. Which hosted views may carry glass
   is `HostedEnginePictureTests`' register, keyed by the view's
   name, since the SwiftUI scan above cannot see inside one.

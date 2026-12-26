@@ -94,12 +94,14 @@ extension KiwiCore {
 
     /// The items `query` finds, none for a blank one; nil where the
     /// search was cancelled, the side is not open or the history is
-    /// not. `appNames` are by bundle ID.
+    /// not. `appNames` are by bundle ID. A long search hands over the
+    /// start of its answer through `onPart`.
     public func searchClipboard(
         _ query: String,
-        appNames: [String: String]
+        appNames: [String: String],
+        onPart: @Sendable ([ClipboardMatch]) async -> Void = { _ in }
     ) async -> [ClipboardMatch]? {
-        await clipboard.find(query, appNames: appNames)
+        await clipboard.find(query, appNames: appNames, onPart: onPart)
     }
 
     // MARK: Acts

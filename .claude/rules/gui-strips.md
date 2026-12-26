@@ -18,10 +18,11 @@ family's shared rules and its index.
 
 ## A strip of choices, and the line that says what it follows (#4152)
 
-**Build a strip on Bars & Pocket or in Layout Defaults as a
-`ChoiceStripRow`**, which stacks from three choices on, and pass
+**Build a strip on Bars & Pocket, Gaps & Borders or KiwiVision, or in
+Layout Defaults, as a `ChoiceStripRow`**, which stacks from three choices on, and pass
 `stacks` for a pair any catalog cannot fit on the label column
-(`ChoiceStripFitTests`, `LayoutStripFitTests`). The *Custom…*
+(`ChoiceStripFitTests`, `LayoutStripFitTests`,
+`DrawnPagesFitTests`). The *Custom…*
 popover's unit strip has no label row and stays a
 `SegmentedPicker`.
 
@@ -46,8 +47,8 @@ its run from the sizes they report through `onGeometryChange` into
 the one `StripRun.measured`, which takes a followed run's lengths
 bare and its depth their drawn height (#3263, #2990,
 `SidewaysStripMeasuredTests`, which lists every measured strip) —
-`LayerStripEditor`'s chips and the Spaces preview's
-`SpacePreviewChipRow` are the worked cases. The first-launch tour's
+`LayerStripEditor`'s chips and KiwiVision's
+`KiwiVisionLensStrip` are the worked cases. The first-launch tour's
 rows are outside this paragraph: scroller only, centring the
 applied tile themselves.
 
@@ -76,8 +77,11 @@ vertical `ScrollView` takes `legacyScrollerGutter` and its content
 the bound it writes, so a legacy scroller's width is held on a
 segment that fits and the columns hold still across segments
 (#3491, `ShortcutKeyColumnTests`); the bound follows a resize a
-layout pass late, which is accepted. A page reached only by
-navigation takes none. In Settings and the tour the scroller style
+layout pass late, which is accepted. A page that computes a row's
+fit from its width takes the modifier too and only computes from the
+bound, or its rows overflow beside a legacy scroller (#4152,
+`SpaceRowFitTests` ▸ `rowsLeaveTheGutter`). Any other page reached
+only by navigation takes none. In Settings and the tour the scroller style
 is read only through `ScrollerStyleWatch` (`StripScrollerTests` ▸
 `clearanceHome`).
 

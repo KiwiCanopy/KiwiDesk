@@ -179,6 +179,13 @@ struct ChoiceStripFitTests {
         let speed = try Self.flat("Components/Looks/AnimationSpeedRow.swift")
         #expect(speed.occurrences(of: "ChoiceStripRow(") == 1)
         #expect(!speed.contains("SegmentedPicker("))
+        for card in [
+            "GapsAndBorders/BordersCard", "KiwiVision/KiwiVisionMaximizeCard",
+        ] {
+            let source = try Self.flat("Components/\(card).swift")
+            #expect(source.occurrences(of: "ChoiceStripRow(") == 1)
+            #expect(!source.contains("SegmentedPicker("))
+        }
     }
 
     @Test("the row stacks from three choices on, and hugs its words")

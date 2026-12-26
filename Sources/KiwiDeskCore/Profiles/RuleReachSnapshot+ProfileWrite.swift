@@ -58,8 +58,9 @@ extension RuleReachSnapshot {
         touch.titled = hit(titledAppRules)
         touch.key =
             name != page
-            && (hit(keyLayers)
-                || storedKeyOverrides[name] != fileKeyOverrides[name])
+            && (loadedPage?.profile == name
+                ? loadedPageMoved || keyOverrideRelaid(name)
+                : hit(keyLayers) || keyOverrideMoved(name))
         touch.scroll = hit(scrollGestures)
         touch.gesture =
             hit(gestures) || movedGestureProfiles.contains(name)

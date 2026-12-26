@@ -80,7 +80,7 @@ struct SimpleSpaceCard: View {
         )
         .accessibilityElement(children: .contain)
         .accessibilityLabel(cardLabel)
-        .spaceDragLift(space, in: reorder)
+        .reorderLift(space, in: reorder)
     }
 
     /// The picture over the layout's name: the menu's face, lifted

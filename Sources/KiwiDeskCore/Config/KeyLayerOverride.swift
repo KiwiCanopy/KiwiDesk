@@ -74,8 +74,12 @@ public struct KeyLayerOverride: Sendable, Equatable {
             }
             for row in over?.bindings ?? [] {
                 var replaced = false
+                // Unbound rows share no chord: only the same action's
+                // is this row's (#4302).
                 for at in merged.indices
-                where merged[at].combo == row.combo {
+                where merged[at].combo == row.combo
+                    && (!row.combo.isEmpty || merged[at].lua == row.lua)
+                {
                     merged[at] = row
                     replaced = true
                 }

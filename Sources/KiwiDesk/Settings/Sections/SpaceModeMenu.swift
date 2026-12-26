@@ -8,6 +8,7 @@ import SwiftUI
 struct SpaceModeMenu<Face: View>: View {
     @ObservedObject var model: SettingsModel
     let space: SpaceID
+    private let width: CGFloat
     private let face: (() -> Face)?
 
     init(
@@ -17,6 +18,7 @@ struct SpaceModeMenu<Face: View>: View {
     ) {
         self.model = model
         self.space = space
+        self.width = SpaceRowFit.menuIdeal
         self.face = face
     }
 
@@ -48,7 +50,7 @@ struct SpaceModeMenu<Face: View>: View {
                 .pickerStyle(.menu)
                 .neutralMenuLabel()
                 .controlSize(.large)
-                .frame(width: 150)
+                .frame(width: width)
                 .help(hint)
                 .accessibilityLabel(hint)
                 .accessibilityValue(value)
@@ -77,10 +79,11 @@ struct SpaceModeMenu<Face: View>: View {
 }
 
 extension SpaceModeMenu where Face == EmptyView {
-    /// The Spaces page's pop-up.
-    init(model: SettingsModel, space: SpaceID) {
+    /// The Spaces page's pop-up, `width` its row's column.
+    init(model: SettingsModel, space: SpaceID, width: CGFloat) {
         self.model = model
         self.space = space
+        self.width = width
         self.face = nil
     }
 }

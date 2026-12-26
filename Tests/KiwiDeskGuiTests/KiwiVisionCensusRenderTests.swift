@@ -242,7 +242,7 @@ struct KiwiVisionCensusRenderTests {
     @Test("the picture reads the plate's doors")
     func pictureReadsTheDoors() throws {
         let dir = "Sources/KiwiDesk/Settings/Components/KiwiVision/"
-        let panel = try Self.squashed(dir + "KiwiVisionPanelPreview.swift")
+        let panel = try Self.squashed(dir + "KiwiVisionPicture.swift")
         #expect(
             panel.occurrences(of: "model.core.kiwiVisionDrawsBlur") == 1
         )
@@ -336,7 +336,7 @@ struct KiwiVisionCensusRenderTests {
         #expect(scene.contains("lethazed=!focused&&!clear"))
         let panel = try Self.squashed(
             "Sources/KiwiDesk/Settings/Components/KiwiVision/"
-                + "KiwiVisionPanelPreview.swift"
+                + "KiwiVisionPicture.swift"
         )
         // The picture reads the selected chip's look, the one
         // resolver, and hands its clear-app switch to both readers.

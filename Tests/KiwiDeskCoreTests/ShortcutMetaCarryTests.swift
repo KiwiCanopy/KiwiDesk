@@ -49,6 +49,27 @@ struct ShortcutMetaCarryTests {
         #expect(row.desc == "D" && row.group == "G" && row.symbol == "star")
     }
 
+    /// Each field alone, by reflection: one a new field's author
+    /// forgets keeps the page's words here.
+    @Test("Restoring takes back every word the page did not change")
+    func restoringCoversEveryField() throws {
+        func meta(_ mark: String) throws -> KeyBindingMeta {
+            var object = ["combo": "c", "lua": "l"]
+            for field in fieldNames(KeyBindingMeta()) {
+                object[field] = mark + field
+            }
+            return try JSONDecoder().decode(
+                KeyBinding.self,
+                from: try JSONSerialization.data(withJSONObject: object)
+            ).meta
+        }
+        let (old, seen, typed) = try (meta("o"), meta("s"), meta("t"))
+        let kept = seen.restoring(old, whereUnchangedFrom: seen)
+        #expect(fieldValues(kept) == fieldValues(old))
+        let changed = typed.restoring(old, whereUnchangedFrom: seen)
+        #expect(fieldValues(changed) == fieldValues(typed))
+    }
+
     /// Reflection-driven round trip: every meta field is read from a
     /// Lua option table and decodes onto `KeyBinding` under its own
     /// name, reads back through the getter, survives the setter, the

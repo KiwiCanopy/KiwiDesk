@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+import os
 
 @testable import KiwiDeskCore
 
@@ -194,7 +195,7 @@ struct ClipboardActsTests {
     func ends(_ way: Int) async throws {
         let bench = await bench("kiwi " + String(repeating: "x", count: 500))
         let recorder = bench.recorder
-        #expect(await recorder.find("nowhere", appNames: [:]) == [])
+        #expect(await recorder.find("nowhere", appNames: [:]) { _ in } == [])
         #expect(await recorder.search.heldBytes == 505)
         let id = try #require(try await bench.items().first?.id)
         #expect(await recorder.delete(id))
@@ -206,7 +207,7 @@ struct ClipboardActsTests {
         await recorder.closing?.value
         #expect(await recorder.search.heldBytes == 0)
         #expect(await recorder.store.deleted.isEmpty)
-        #expect(await recorder.find("kiwi", appNames: [:]) == nil)
+        #expect(await recorder.find("kiwi", appNames: [:]) { _ in } == nil)
         #expect(recorder.isOn == (way < 2))
     }
 
@@ -225,10 +226,26 @@ struct ClipboardActsTests {
     @Test("A search still running when its side closes answers nothing")
     func lateAnswer() async {
         let bench = await bench("kiwi")
-        let search = Task { await bench.recorder.find("kiwi", appNames: [:]) }
+        let search = Task {
+            await bench.recorder.find("kiwi", appNames: [:]) { _ in }
+        }
         await Task.yield()
         bench.recorder.leave()
         #expect(await search.value == nil)
+    }
+
+    @Test("A side that closes during a search gets no more of it")
+    func lateParts() async {
+        let bench = await bench("kiwi 1", "kiwi 2", "kiwi 3")
+        bench.recorder.search = ClipboardSearch(partsAfter: .zero)
+        let parts = OSAllocatedUnfairLock(initialState: 0)
+        let recorder = bench.recorder
+        let answer = await recorder.find("kiwi", appNames: [:]) { _ in
+            parts.withLock { $0 += 1 }
+            await recorder.leave()
+        }
+        #expect(parts.withLock { $0 } == 1)
+        #expect(answer == nil)
     }
 
     @Test("Trying again keeps the open side, however it goes")
@@ -240,7 +257,10 @@ struct ClipboardActsTests {
         #expect(bench.recorder.status == .unavailable(.settings))
         try stored?.write(to: bench.file.url)
         await bench.recorder.start(bench.settings)
-        #expect(await bench.recorder.find("kiwi", appNames: [:])?.count == 1)
+        #expect(
+            await bench.recorder.find("kiwi", appNames: [:]) { _ in }?.count
+                == 1
+        )
     }
 
     @Test("Past the limit is what the next cleanup would take")

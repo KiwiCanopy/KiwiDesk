@@ -39,8 +39,6 @@ struct ChoiceChipTests {
             "Settings/Components/Common/FractionChips.swift": true,
             "Settings/Sections/ShortcutLayerChip.swift": true,
             "Settings/Sections/LayerStripEditor.swift": false,
-            "Settings/Components/SpaceOverrides/SpacePreviewChipRow.swift":
-                true,
             // Its `+` is glyph-only; its lens chips are edged.
             "Settings/Components/KiwiVision/KiwiVisionLensStrip.swift":
                 false,

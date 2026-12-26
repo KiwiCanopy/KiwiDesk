@@ -66,3 +66,11 @@ enum LineupFixture {
         return model
     }
 }
+
+extension SettingsModel {
+    /// Picks a choice of the Add Lineup menu, where it is offered.
+    @discardableResult
+    func addLineup(_ start: LineupStart) -> String? {
+        lineupAddition(start).map { addLineup($0) }
+    }
+}
