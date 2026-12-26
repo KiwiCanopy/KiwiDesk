@@ -163,8 +163,9 @@ of that activation's reach.** `.accessory` earns no Dock tile, so
 here, and activating a process deminiaturizes nothing. The
 corollary under "Permanent accessory mode" in
 `docs/design-decisions.md` argues why, and scopes it — an
-unsolicited OFFER is governed by the opposite rule and must not
-take the screen.
+unsolicited OFFER never takes the screen, which is
+[gui-updates.md](gui-updates.md) ▸ *An update waits where the
+user can find it*.
 
 Take the seam that NAMES the moment the window appears; a
 callback that merely fires near it is a race, not a fix. #1011 is
