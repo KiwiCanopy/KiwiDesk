@@ -14311,13 +14311,21 @@ nothing at rest, and a drawer around it is chrome.
 card; the layer pick is a strip above the Shortcuts switcher
 (*One page, three parts*).
 
-Per-Space Customize… is the one offer that left the menu (#2674,
+Per-Space Customize is the one offer that left the menu (#2674,
 owner ruling 2026-10-27, amending this entry): every Space row
 carries a small icon-only Customize button, its badge counting
 that Space's overrides, and the row's right-click menu keeps
 Customize as a second door. A right-click menu as a row's only
 door is invisible at rest — the owner could not find it — while
 title matching is a choice inside a menu the user already sees.
+
+:::unreleased
+*Amended (#4152 ▸ lane 8, ruling 2):* Customize opens the Space's
+settings in place under its row, not in an editor of their own,
+since Settings has no sub-pages. One Space is open at a time and
+Escape closes it; a rename keeps it open, a drag closes it. The
+menu item reads "Hide Overrides" while they show.
+:::
 
 **Screens shows on any screen count** (#2690, owner ruling
 2026-10-27, amending this entry). Hiding its Home card on a

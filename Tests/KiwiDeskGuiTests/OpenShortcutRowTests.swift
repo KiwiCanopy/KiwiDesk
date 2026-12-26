@@ -253,7 +253,7 @@ struct OpenShortcutRowTests {
     func scrolls() throws {
         let page = try Self.page()
         let model = page.model
-        let place = ShortcutRowPlace(top: 40, height: 28, viewport: 900)
+        let place = OpeningRowPlace(top: 40, height: 28, viewport: 900)
         model.shortcutsPage.rowPlaces[page.sequence] = place
         #expect(model.toggleShortcutRow(page.sequence, true) == nil)
         model.openLuaWell(page.lua)

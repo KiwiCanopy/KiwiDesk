@@ -3292,7 +3292,7 @@
   "spaces.caption": "每个空间都有自己的布局。请在此添加空间；它们也会出现在快捷键和 App 规则列表中。拖动行可重新排序。",
   "spaces.context.clear_fallback": "清除回退空间",
   "spaces.context.delete": "删除",
-  "spaces.context.hide_overrides": "隐藏覆盖",
+  "spaces.context.hide_overrides": "隐藏覆盖项",
   "spaces.context.make_fallback": "设为回退空间",
   "spaces.context.move_down": "下移",
   "spaces.context.move_up": "上移",

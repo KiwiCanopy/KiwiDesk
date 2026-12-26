@@ -107,7 +107,6 @@ extension SettingsModel {
         config = state.config
         shortcutsPage.reloads += 1
         settleOpenRow()
-        settleOpenSpace()
         luaSource = state.luaSource
         suppressDirty = false
         seedSpaces = state.config.spaces

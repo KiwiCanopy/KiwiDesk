@@ -67,12 +67,16 @@ struct ListReorderTests {
         #expect(reorder.dragOrder == nil)
         drag(to: 380)
         #expect(reorder.dragOrder == ["b", "a", "c"])
-        // The next drag starts afresh.
-        reorder.dragged = nil
-        reorder.dragOrder = nil
-        reorder.dragged = "a"
-        drag(to: 900)
-        #expect(reorder.dragOrder == ["b", "c", "a"])
+        // The next drag starts afresh, here past b's midpoint, and so
+        // does one after a drag that ended while paused.
+        for paused in [false, true] {
+            if paused { reorder.pause() }
+            reorder.dragged = nil
+            reorder.dragOrder = nil
+            reorder.dragged = "a"
+            drag(to: 80)
+            #expect(reorder.dragOrder == ["b", "a", "c"], "\(paused)")
+        }
     }
 
     @Test("only the dragged group draws the live order")

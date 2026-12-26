@@ -189,7 +189,7 @@ struct KeyboardActionParityTests {
             ),
             Wiring(
                 "SpacesSection+Overrides.swift",
-                "if keyboard { customizeFocus = space }",
+                "if keyboard { customizeFocus = closed }",
                 "and Escape has to name it"
             ),
             Wiring(

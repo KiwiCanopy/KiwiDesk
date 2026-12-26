@@ -27,10 +27,10 @@ extension SpacesSection {
             swapping: model.nav.openSpace != nil,
             room: Self.settingsRoom + SettingsMetrics.savePillClearance
         )
-        model.toggleSpaceSettings(space, reduceMotion)
-        guard opens, let anchor else { return }
-        settingsScroll = ShortcutRowScroll(
-            line: Self.line(space),
+        let named = model.toggleSpaceSettings(space, reduceMotion)
+        guard opens, let named, let anchor else { return }
+        settingsScroll = OpeningRowScroll(
+            line: Self.line(named),
             anchor: anchor
         )
     }
@@ -57,8 +57,8 @@ extension SpacesSection {
         Button(L("footer.cancel", "Cancel")) {
             // Read before the field gives its focus up.
             let keyboard = SettingsInputSource.movesFocus
-            toggleSettings(space)
-            if keyboard { customizeFocus = space }
+            let closed = model.toggleSpaceSettings(space, reduceMotion)
+            if keyboard { customizeFocus = closed }
         }
         .keyboardShortcut(.cancelAction)
         .frame(width: 0, height: 0)
@@ -66,36 +66,31 @@ extension SpacesSection {
         .accessibilityHidden(true)
     }
 
-    /// Scrolls an opening row's line to its place at the row's own
-    /// pace, and again once the settings stand: a page shorter than
-    /// the window has nowhere to scroll until then.
-    func hold(_ scroll: ShortcutRowScroll?, _ proxy: ScrollViewProxy) async {
+    /// Holds an opening row's line in place (`OpeningRowScroll`).
+    func hold(_ scroll: OpeningRowScroll?, _ proxy: ScrollViewProxy) {
         guard let scroll else { return }
-        let go = {
-            withAnimation(SettingsDisclosureMotion.open(reduceMotion)) {
-                proxy.scrollTo(scroll.line, anchor: scroll.anchor)
-            }
+        let space = model.nav.openSpace
+        places.holding?.cancel()
+        places.holding = scroll.hold(proxy, reduceMotion: reduceMotion) {
+            space != nil && model.nav.openSpace == space
         }
-        go()
-        try? await Task.sleep(
-            nanoseconds: SettingsReveal.nanoseconds(
-                SettingsDisclosureMotion.duration + SettingsReveal.settle
-            )
-        )
-        guard !Task.isCancelled else { return }
-        go()
     }
 
     /// A drag closes the open settings, whose height would feed its
     /// midpoints. The rows under them move up beneath the pointer, so
-    /// the drag waits for the page to settle, then counts from there.
+    /// the drag, paused as it lifted (`dragHandle`), waits for the page
+    /// to settle, then counts from there.
     func closeForDrag(
         of space: SpaceID?,
         _ proxy: ScrollViewProxy
     ) async {
-        guard let space, model.nav.openSpace != nil else { return }
+        guard let space else { return }
+        guard model.nav.openSpace != nil else {
+            reorder.resume(shiftedBy: 0)
+            return
+        }
+        places.holding?.cancel()
         let place = places.lines[space]
-        reorder.pause()
         model.closeSpaceSettings()
         if let anchor = place?.anchor(swapping: true, room: 0) {
             proxy.scrollTo(Self.line(space), anchor: anchor)
@@ -111,8 +106,10 @@ extension SpacesSection {
 }
 
 /// Where each row's line stands in the page's viewport, read as a row
-/// opens or a drag closes one.
+/// opens or a drag closes one, and the scroll that holds one.
 @MainActor
 final class SpaceRowPlaces {
-    var lines: [SpaceID: ShortcutRowPlace] = [:]
+    var lines: [SpaceID: OpeningRowPlace] = [:]
+    /// The scroll holding an opening row's line.
+    var holding: Task<Void, Never>?
 }

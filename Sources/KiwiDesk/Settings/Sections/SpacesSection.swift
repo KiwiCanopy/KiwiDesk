@@ -30,7 +30,7 @@ struct SpacesSection: View {
     /// Each row line's place on the page, and the scroll an opening
     /// row asked for.
     @State var places = SpaceRowPlaces()
-    @State var settingsScroll: ShortcutRowScroll?
+    @State var settingsScroll: OpeningRowScroll?
 
     var body: some View {
         spaceList
@@ -67,7 +67,7 @@ struct SpacesSection: View {
             }
             .scrollPageWidth($pageWidth)
             .legacyScrollerGutter($scrollerBound)
-            .task(id: settingsScroll) { await hold(settingsScroll, proxy) }
+            .onChange(of: settingsScroll) { _, now in hold(now, proxy) }
             .task(id: reorder.dragged) {
                 await closeForDrag(of: reorder.dragged, proxy)
             }

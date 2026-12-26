@@ -472,8 +472,8 @@ The editor opens under the row; Escape closes it.
 :::
 
 Changing a space's layout never deletes overrides; each layout
-keeps its own, and a **Saved for _N_ other layouts** card at the
-foot lists them. **Reset All Layout Overrides** there clears
+keeps its own, and **Saved for _N_ other layouts** at the foot
+lists them. **Reset All Layout Overrides** there clears
 every layout's, after a confirmation.
 
 ## Screens

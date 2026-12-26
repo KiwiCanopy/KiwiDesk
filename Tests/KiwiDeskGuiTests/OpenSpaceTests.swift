@@ -33,6 +33,45 @@ struct OpenSpaceTests {
         #expect(model.nav.openSpace == "mail")
     }
 
+    /// A name still in its field lands as the settings open or close,
+    /// under the Space's new name.
+    @Test("a rename the toggle commits keeps its Space")
+    func toggleCommitsARename() {
+        let model = LineupFixture.model()
+        var pending: (from: SpaceID, to: SpaceID)?
+        let field = NotificationCenter.default.addObserver(
+            forName: .settingsCommitField,
+            object: nil,
+            queue: nil
+        ) { _ in
+            MainActor.assumeIsolated {
+                guard let rename = pending else { return }
+                pending = nil
+                model.renameSpace(from: rename.from, to: rename.to)
+            }
+        }
+        defer { NotificationCenter.default.removeObserver(field) }
+        pending = ("1", "mail")
+        #expect(model.toggleSpaceSettings("1", true) == "mail")
+        #expect(model.nav.openSpace == "mail")
+        pending = ("mail", "post")
+        #expect(model.toggleSpaceSettings("mail", true) == "post")
+        #expect(model.nav.openSpace == nil)
+        #expect(model.openSpaceSettings("gone") == nil)
+        #expect(model.nav.openSpace == nil)
+    }
+
+    /// The bar's Delete reaches a draft with unsaved edits, no reload.
+    @Test("a Space deleted outside Settings closes")
+    func outsideDeleteCloses() {
+        let model = LineupFixture.model()
+        model.config.spaces.append("4")
+        model.toggleSpaceSettings("3", true)
+        model.config.apply(.removeSpace("3"))
+        #expect(!model.config.spaces.contains("3"))
+        #expect(model.nav.openSpace == nil)
+    }
+
     /// Left behind, the next Space of that name would open by itself.
     @Test("the revert of an added Space closes it, another's does not")
     func revertCloses() throws {
@@ -92,12 +131,33 @@ struct OpenSpaceTests {
             "closeForDrag"
         )
         let steps = [
-            "reorder.pause()", "model.closeSpaceSettings()",
+            "places.holding?.cancel()", "model.closeSpaceSettings()",
             "Task.sleep(", "reorder.resume(shiftedBy:",
         ]
         let places = steps.compactMap { body.range(of: $0)?.lowerBound }
         #expect(places.count == steps.count)
         #expect(places == places.sorted())
+        let handle = try section(
+            "Sections/SpacesSection+Drag.swift",
+            "dragHandle"
+        )
+        #expect(
+            handle.contains(
+                "onLift:{ifmodel.nav.openSpace!=nil{reorder.pause()}}"
+            )
+        )
+        let gesture = try SourceScan.strippedSource(
+            at: SourceScan.repoRoot(from: #filePath)
+                .appendingPathComponent(
+                    "Sources/KiwiDesk/Settings/Components/Common/"
+                        + "ReorderHandle.swift"
+                )
+        ).filter { !$0.isWhitespace }
+        #expect(
+            gesture.contains(
+                "ifreorder.dragged==nil{onLift()reorder.dragged=id"
+            )
+        )
         let page = try SourceScan.strippedSource(
             at: SourceScan.repoRoot(from: #filePath)
                 .appendingPathComponent(
@@ -122,10 +182,9 @@ struct OpenSpaceTests {
         let body = try section("SettingsView+Reveal.swift", "apply")
         #expect(
             body.contains(
-                "model.nav.openSpace=spacemodel.settleOpenSpace()scroll="
-                    + "model.nav.openSpace==nil"
-                    + "?LiveOnlySpaceRow.anchor(space)"
-                    + ":SpacesSection.anchor(space)"
+                "scroll=model.openSpaceSettings(space)"
+                    + ".map(SpacesSection.anchor)"
+                    + "??LiveOnlySpaceRow.anchor(space)"
             )
         )
     }

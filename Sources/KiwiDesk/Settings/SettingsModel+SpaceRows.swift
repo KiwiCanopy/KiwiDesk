@@ -3,11 +3,9 @@ import SwiftUI
 
 /// The draft writes both Space row lists share (#2737).
 extension SettingsModel {
-    /// Removes `space` from the draft, and closes its settings if
-    /// they were open.
+    /// Removes `space` from the draft.
     func removeSpace(_ space: SpaceID) {
         config.removeSpace(space)
-        settleOpenSpace()
     }
 
     /// Whether `space` can move `delta` places in the list.
