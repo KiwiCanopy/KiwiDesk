@@ -3089,6 +3089,7 @@
   "shortcuts.pocket_app.help": "Rimuovi l'app per far tornare la sua finestra una finestra normale.",
   "shortcuts.pocket_app.row": "Metti %1$@ nella Pocket",
   "shortcuts.pocket_app.taken": "«%1$@» ha già una sua scorciatoia Pocket.",
+  "shortcuts.reach.extra_key": "Questa azione ha un'altra scorciatoia. Per condividere questa scorciatoia, rimuovi prima l'altra.",
   "shortcuts.remove_binding": "Rimuovi scorciatoia",
   "shortcuts.rename_ellipsis": "Rinomina…",
   "shortcuts.restore_defaults": "Ripristina predefiniti…",

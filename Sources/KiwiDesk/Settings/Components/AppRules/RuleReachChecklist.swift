@@ -13,6 +13,8 @@ struct RuleReachChecklist: View {
     /// shortcut's action.
     let subject: String
     let value: String
+    /// Which row of a shortcut's action (`SettingsModel.keyReach`).
+    var keyValue: String?
 
     var body: some View {
         if let reading {
@@ -36,7 +38,7 @@ struct RuleReachChecklist: View {
         case .titledSpace: model.titledSpaceReach(app)
         case .float:
             model.floatReach(app, describe: SettingsModel.floatWords)
-        case .key: model.keyReach(app)
+        case .key: model.keyReach(app, value: keyValue)
         case .scroll: model.scrollReach(app)
         case .gesture: model.gestureReach(app)
         case .history: model.historyReach()
@@ -85,7 +87,14 @@ struct RuleReachChecklist: View {
                 RuleReachWords.allProfiles,
                 isOn: Binding(
                     get: { reading.shared },
-                    set: { model.setAllProfiles(family, app, $0) }
+                    set: {
+                        model.setAllProfiles(
+                            family,
+                            app,
+                            $0,
+                            keyValue: keyValue
+                        )
+                    }
                 )
             )
             .toggleStyle(.checkbox)
@@ -112,7 +121,15 @@ struct RuleReachChecklist: View {
             Toggle(
                 isOn: Binding(
                     get: { reading.users.contains(profile) },
-                    set: { model.setProfile(family, app, profile, $0) }
+                    set: {
+                        model.setProfile(
+                            family,
+                            app,
+                            profile,
+                            $0,
+                            keyValue: keyValue
+                        )
+                    }
                 )
             ) {
                 HStack(spacing: 4) {
@@ -123,7 +140,9 @@ struct RuleReachChecklist: View {
                 }
             }
             .toggleStyle(.checkbox)
-            .disabled(locked || follows || lacking || clashing)
+            .disabled(
+                locked || follows || lacking || clashing || reading.extraKey
+            )
             .help(hint(locked: locked, follows: follows))
             if lacking {
                 caption(

@@ -3089,6 +3089,7 @@
   "shortcuts.pocket_app.help": "Retirez l'app pour refaire de sa fenêtre une fenêtre ordinaire.",
   "shortcuts.pocket_app.row": "Mettre %1$@ dans la Pocket",
   "shortcuts.pocket_app.taken": "« %1$@ » a déjà son propre raccourci Pocket.",
+  "shortcuts.reach.extra_key": "Cette action a un autre raccourci. Pour partager celui-ci, supprimez d'abord l'autre.",
   "shortcuts.remove_binding": "Supprimer le raccourci",
   "shortcuts.rename_ellipsis": "Renommer…",
   "shortcuts.restore_defaults": "Rétablir les valeurs par défaut…",

@@ -3089,6 +3089,7 @@
   "shortcuts.pocket_app.help": "Quita la app para que su ventana vuelva a ser una ventana normal.",
   "shortcuts.pocket_app.row": "Meter %1$@ en el Pocket",
   "shortcuts.pocket_app.taken": "«%1$@» ya tiene su propio atajo de Pocket.",
+  "shortcuts.reach.extra_key": "Esta acción tiene otro atajo. Para compartir este, elimina primero el otro.",
   "shortcuts.remove_binding": "Eliminar atajo",
   "shortcuts.rename_ellipsis": "Renombrar…",
   "shortcuts.restore_defaults": "Restaurar predeterminados…",

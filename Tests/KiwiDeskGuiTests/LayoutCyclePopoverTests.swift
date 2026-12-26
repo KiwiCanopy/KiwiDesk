@@ -95,14 +95,15 @@ struct LayoutCyclePopoverTests {
         )
         // Every row takes the same chain; at two the ticked rows
         // hold focus for the row menu's chord.
-        let row = try #require(
-            list.range(
-                of: "row(mode,in:ticked).focusable(held(mode))"
-                    + ".focused($focused,equals:mode)"
-                    + ".accessibilityElement(children:.combine)"
-                    + ".rowActions{actions(mode)}"
-            )
-        )
+        let chain = [
+            "row(mode,in:ticked).focusable(held(mode))",
+            ".focused($focused,equals:mode)",
+            ".environment(\\.isEnabled,isEnabled)",
+            ".accessibilityElement(children:.combine)",
+            ".disabled(held(mode))",
+            ".rowActions{actions(mode)}",
+        ].joined()
+        let row = try #require(list.range(of: chain))
         // The reason, under the last ticked row while the boxes
         // grey, drawn outside their GreyOut.
         let reason = try #require(

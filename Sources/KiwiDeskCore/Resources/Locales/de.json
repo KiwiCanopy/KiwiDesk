@@ -3089,6 +3089,7 @@
   "shortcuts.pocket_app.help": "Entferne die App, um ihr Fenster wieder zu einem gewöhnlichen Fenster zu machen.",
   "shortcuts.pocket_app.row": "%1$@ in die Pocket stecken",
   "shortcuts.pocket_app.taken": "„%1$@“ hat bereits ein eigenes Pocket-Tastenkürzel.",
+  "shortcuts.reach.extra_key": "Diese Aktion hat noch ein anderes Tastenkürzel. Um dieses zu teilen, entferne zuerst das andere.",
   "shortcuts.remove_binding": "Tastenkürzel entfernen",
   "shortcuts.rename_ellipsis": "Umbenennen…",
   "shortcuts.restore_defaults": "Standards wiederherstellen…",

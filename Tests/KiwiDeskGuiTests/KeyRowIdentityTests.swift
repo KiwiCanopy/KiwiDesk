@@ -253,6 +253,31 @@ struct KeyRowIdentityTests {
         #expect(base(model).flatMap(\.bindings).map(\.desc) == [""])
     }
 
+    /// Its trash takes the key from this page alone, so it must not
+    /// ask about the other holder.
+    @Test("the trash of an own key another profile holds asks nothing")
+    func ownKeyOfTwoProfiles() throws {
+        let model = try makeModel(
+            [Self.shared],
+            work: [Self.row],
+            home: [Self.row]
+        )
+        var home = try model.core.profiles.read(name: "Home")
+        home.layers?.removed = [KeyLayer.defaultName: ["alt+j"]]
+        try model.core.profiles.write(home)
+        model.reload()
+        let layer = KeyLayer.defaultName
+        let rows = model.config.layers[0].bindings
+        let first = try #require(rows.first { $0.combo == "alt+j" })
+        model.recordKeyRemoval(first, layer: layer, .here)
+        model.config.layers[0].bindings.removeAll { $0.id == first.id }
+        let own = try #require(model.config.layers[0].bindings.first)
+        let key = RuleReachTable<String>.keyID(layer: layer, lua: own.lua)
+        let reading = model.keyReach(key, value: own.combo)
+        #expect(reading?.users == ["Work", "Home"])
+        #expect(model.keyRemovalReach(own, layer: layer) == nil)
+    }
+
     @Test("a removal from outside keeps the own rows in a dirty draft")
     func outsideRemoval() throws {
         var worded = Self.row

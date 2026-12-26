@@ -10,6 +10,8 @@ import Foundation
 struct KeyPageRow: Equatable {
     var value: String
     var was: String?
+    /// The page row's own id, nil once it stands for a stored one.
+    var id: UUID?
 }
 
 /// A page's rows of one action, told apart by the files it was
@@ -83,29 +85,10 @@ extension RuleReachTable where Value == String {
             result[held.key, default: []].append(
                 KeyPageRow(
                     value: value(of: held.row),
-                    was: same ? old?.combo : nil
+                    was: same ? old?.combo : nil,
+                    id: held.row.id
                 )
             )
-        }
-    }
-
-    /// Each key's value as `page` holds it, for the encode: the row
-    /// the files' own value stands for, never a further one.
-    public static func entries(
-        page: [KeyLayer],
-        opened: [UUID: KeyBinding],
-        storedPage: [KeyLayer],
-        storedBase: [KeyLayer]
-    ) -> [String: String] {
-        let storedPage = allCombos(storedPage)
-        let storedBase = allCombos(storedBase)
-        return pageRows(page, opened: opened).reduce(into: [:]) {
-            $0[$1.key] =
-                KeyRowSplit(
-                    page: $1.value,
-                    storedPage: storedPage[$1.key] ?? [],
-                    storedBase: storedBase[$1.key] ?? []
-                ).entry
         }
     }
 

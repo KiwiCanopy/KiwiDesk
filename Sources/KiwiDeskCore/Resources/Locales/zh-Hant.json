@@ -3089,6 +3089,7 @@
   "shortcuts.pocket_app.help": "移除該 App，即可將其視窗恢復為一般視窗。",
   "shortcuts.pocket_app.row": "將 %1$@ 放入 Pocket",
   "shortcuts.pocket_app.taken": "「%1$@」已有 Pocket 快速鍵。",
+  "shortcuts.reach.extra_key": "這個動作還有另一個快速鍵。若要共用這個快速鍵，請先移除另一個。",
   "shortcuts.remove_binding": "移除快速鍵",
   "shortcuts.rename_ellipsis": "重新命名…",
   "shortcuts.restore_defaults": "回復預設值…",

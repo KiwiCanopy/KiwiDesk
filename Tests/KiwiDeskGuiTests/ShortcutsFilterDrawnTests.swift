@@ -201,8 +201,12 @@ struct ShortcutsFilterDrawnTests {
                 readings.insert(String(match.1))
             }
         }
-        // A key's own, a layer's strip and a sequence's save.
-        for other in ["keyReach", "layerReach", "carrySequenceReach"] {
+        // A key's own and its trash's, a layer's strip and a
+        // sequence's save.
+        for other in [
+            "keyReach", "keyRemovalReach", "layerReach",
+            "carrySequenceReach",
+        ] {
             #expect(readings.remove(other) != nil, "\(other)")
         }
         #expect(readings.count >= 5)

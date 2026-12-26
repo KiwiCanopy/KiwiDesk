@@ -3089,6 +3089,7 @@
   "shortcuts.pocket_app.help": "Удали приложение, чтобы его окно снова стало обычным.",
   "shortcuts.pocket_app.row": "Убрать %1$@ в Pocket",
   "shortcuts.pocket_app.taken": "У «%1$@» уже есть своё сочетание клавиш Pocket.",
+  "shortcuts.reach.extra_key": "У этого действия есть ещё одно сочетание клавиш. Чтобы сделать это сочетание общим, сначала удали другое.",
   "shortcuts.remove_binding": "Удалить сочетание клавиш",
   "shortcuts.rename_ellipsis": "Переименовать…",
   "shortcuts.restore_defaults": "Вернуть сочетания по умолчанию…",
