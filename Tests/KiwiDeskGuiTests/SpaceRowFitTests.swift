@@ -138,6 +138,40 @@ struct SpaceRowFitTests {
         }
     }
 
+    /// Both styles are forced on a page that fits, so any host runs
+    /// both: the name gives up exactly the legacy scroller's width.
+    @Test("the rows leave a legacy scroller its room")
+    func rowsLeaveTheGutter() throws {
+        let overlay = try #require(Self.nameWidth(.overlay))
+        let legacy = try #require(Self.nameWidth(.legacy))
+        #expect(
+            legacy + LegacyScrollerGutter.width == overlay,
+            "legacy \(legacy), overlay \(overlay)"
+        )
+    }
+
+    /// The first Space's drawn name field, in English.
+    private static func nameWidth(_ style: NSScroller.Style) -> CGFloat? {
+        let host = NSHostingController(
+            rootView: page(model(), width: 508, height: 2600)
+                .environment(\.scrollerStyleForced, style)
+        )
+        let window = NSWindow(contentViewController: host)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        settle(host.view)
+        return nameField(in: host.view)?.frame.width
+    }
+
+    private static func nameField(in view: NSView) -> NSTextField? {
+        if let field = view as? NSTextField, field.isEditable,
+            field.stringValue == "1"
+        {
+            return field
+        }
+        return view.subviews.lazy.compactMap(nameField(in:)).first
+    }
+
     /// The page's drawn content once a window at the widest column
     /// narrowed to the goal's: a row too wide for the page widens the
     /// scroll view's document.
@@ -161,10 +195,11 @@ struct SpaceRowFitTests {
 
     private static func page(
         _ model: SettingsModel,
-        width: CGFloat
+        width: CGFloat,
+        height: CGFloat = 400
     ) -> some View {
         SpacesSection(model: model)
-            .frame(width: width, height: 400)
+            .frame(width: width, height: height)
             .environmentObject(LocalizationManager.shared)
     }
 

@@ -134,8 +134,8 @@ Every surface, border and ink in the Settings tree comes from
   triggers and the profile chip — so from outside it reads as the
   native pop-up beside it (a compact `IconPicker`, a shortcut row's
   or a narrow Space row's, is an icon button instead, #4152): a
-  capsule with no edge on the chip fill ladder, still lifting under the pointer (owner ruling
-  2026-10-17). It drops `chipEdge` for these triggers alone; an
+  capsule with no edge on the chip fill ladder, still lifting under
+  the pointer (owner ruling 2026-10-17). It drops `chipEdge` for these triggers alone; an
   action button keeps the edge. The seal pairs
   `PopUpTriggerStyle` with `neutralButtonLabel()` by
   construction, and that style is spelled nowhere else
