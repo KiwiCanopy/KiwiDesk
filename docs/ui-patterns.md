@@ -831,6 +831,9 @@ separates geometry controls from the behavior dropdowns
 
 An **action row** (`SettingsActionRow`) is a title, a caption
 and a `?`, with short trailing buttons ("Export…", "Reset…").
+A row whose controls leave the caption no room beside them, as
+the log row's time range and button do, puts them under the text
+at every width (`stacks`, #4152).
 Each button is named for VoiceOver and anchored for search by
 its full action name from the destination's catalog, so the
 short word never stands alone. Groups of action rows inside one

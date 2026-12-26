@@ -28,7 +28,8 @@ extension ProfilesSection {
                 addSetupMenu(summary)
             }
         } else {
-            FlowLayout(spacing: 4) {
+            // The `+` is lower than a chip.
+            FlowLayout(spacing: 4, centersLines: true) {
                 if summary.sets.count > Self.inlineLimit {
                     collapsedSetups(summary)
                 } else {

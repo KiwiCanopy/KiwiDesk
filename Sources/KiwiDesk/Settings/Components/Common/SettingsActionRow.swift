@@ -15,10 +15,13 @@ struct SettingsActionRow<Action: View>: View {
     /// What the `?` names for VoiceOver where the drawn title is
     /// shorter than the action it explains; the title otherwise.
     var helpSubject: String? = nil
+    /// Puts the buttons under the text, at every width: a set too
+    /// wide to leave the caption room beside it (#4152).
+    var stacks = false
     @ViewBuilder let button: Action
 
     var body: some View {
-        SettingsRowShape(controlTrails: true) {
+        SettingsRowShape(controlTrails: !stacks, alwaysStacks: stacks) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
                     // Drawn, not spoken: the button names itself.

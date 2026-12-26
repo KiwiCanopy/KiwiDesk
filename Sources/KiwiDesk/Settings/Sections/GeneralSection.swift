@@ -205,6 +205,8 @@ struct GeneralSection: View {
                 )
                 editLuaButton
             }
+            // The path gives way, never a button (#4152).
+            .fixedSize()
         }
         .searchAnchored(
             SettingsCatalog.general.generalAdvanced.children

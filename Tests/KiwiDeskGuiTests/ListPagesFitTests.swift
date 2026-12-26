@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import Testing
 
@@ -121,7 +122,9 @@ struct ListPagesFitTests {
         let setups = try Self.source(
             "Sections/ProfilesSection+ScreenSetups.swift"
         )
-        #expect(setups.contains("}else{FlowLayout(spacing:4){if"))
+        #expect(
+            setups.contains("}else{FlowLayout(spacing:4,centersLines:true){if")
+        )
         let desktops = try Self.source(
             "Components/Profiles/DesktopsGroup+Row.swift"
         )
@@ -133,6 +136,45 @@ struct ListPagesFitTests {
                     + "FlowLayout(spacing:4){ForEach(badges"
             )
         )
+    }
+
+    /// A squeezed button never widens the page, so `pagesFit` sees the
+    /// two rows with more than one control only while they keep their
+    /// own size (#4152).
+    @Test("General's rows of two controls never squeeze a button")
+    func fileButtonsKeepTheirWords() throws {
+        let log = try Self.source("Sections/GeneralSection+LogExport.swift")
+        #expect(log.contains(",stacks:true){HStack(spacing:6){Picker("))
+        #expect(
+            log.contains(
+                ".accessibilityHidden(!model.isExportingLog)}.fixedSize()}"
+            )
+        )
+        let general = try Self.source("Sections/GeneralSection.swift")
+        #expect(general.contains("editLuaButton}.fixedSize()}"))
+    }
+
+    /// Items of unlike height share a line's middle where asked.
+    @Test("a flow line centres its items only where asked")
+    func flowCentres() {
+        for (centres, top) in [(true, CGFloat(10)), (false, 0)] {
+            var frame = CGRect.null
+            let flow = FlowLayout(spacing: 4, centersLines: centres) {
+                Color.clear.frame(width: 20, height: 30)
+                Color.clear.frame(width: 20, height: 10)
+                    .onGeometryChange(for: CGRect.self) {
+                        $0.frame(in: .named("flow"))
+                    } action: {
+                        frame = $0
+                    }
+            }
+            .coordinateSpace(.named("flow"))
+            let host = NSHostingView(rootView: flow)
+            host.frame = CGRect(x: 0, y: 0, width: 100, height: 30)
+            host.layoutSubtreeIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+            #expect(frame.minY == top, "\(centres)")
+        }
     }
 
     /// The offer's button stands under its sentences, whatever their
