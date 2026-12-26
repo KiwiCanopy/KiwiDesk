@@ -26,7 +26,8 @@ struct ClipboardTextSearchTests {
         "ガ", "カ", "ｶﾞ", "が", "パン", "ﾊﾟﾝ",
         "123", "abc", "本語",
         "한", "하", "한글", "\u{1112}\u{1161}\u{11AB}", "ㅎ", "트",
-        "👍", "👍🏽", "👩", "👨‍👩‍👧",
+        // 👍🏻 is in no text: `String` finds it in the other tones.
+        "👍", "👍🏽", "👍🏻", "👩", "👨‍👩‍👧",
         "❤", "❤️", "🇩🇪", "🇪🇸", "🇪",
         "fi", "istanbul", "i", "two", "nothing here",
         "नमस्ते", "हिन्दी", "สวัสดี",
