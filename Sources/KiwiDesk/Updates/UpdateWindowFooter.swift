@@ -15,11 +15,24 @@ struct UpdateWindowFooter: View {
     /// With keyboard navigation on, the window rests on its
     /// answer rather than on the first link in the notes.
     @FocusState private var primaryFocused: Bool
+    @State private var ring = FocusRingWindow.Reader()
 
     var body: some View {
         layout
             .updateFooterBar()
-            .onChange(of: session.phase.step) { answerFocused = true }
+            .background { FocusRingWindow(reader: ring) }
+            // Before the pressed button leaves: a removed button's
+            // focus jumps to the first link (#4305).
+            .onReceive(session.$phase) { next in
+                guard next.step != session.phase.step else { return }
+                if primaryFocused { primaryFocused = false }
+            }
+            .onChange(of: session.phase.step) {
+                answerFocused = true
+                if session.phase.hasPrimary, ring.isFree {
+                    primaryFocused = true
+                }
+            }
             .onAppear { primaryFocused = true }
     }
 

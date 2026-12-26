@@ -37,6 +37,14 @@ enum UpdateWindowPhase: Equatable {
         }
     }
 
+    /// Whether the footer draws a filled button.
+    var hasPrimary: Bool {
+        switch self {
+        case .found, .ready, .failed: return true
+        case .downloading, .preparing, .installing: return false
+        }
+    }
+
     /// How much of the download is in, 0 to 1; nil while the size
     /// is unknown and outside a download.
     var fraction: Double? {
