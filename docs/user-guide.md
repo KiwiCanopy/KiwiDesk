@@ -81,10 +81,13 @@ reloads the config, which ends temporary layouts.
 
 KiwiDesk checks for updates on its own in the background, and a
 found update shows as a dot on the menu-bar icon and an
-**Update Available…** row, never a pop-up.
+**Update Available…** row; nothing opens until you ask.
 
 :::unreleased
-**Download** loads the update, and you can close its window
+The first time you click the icon after the dot reports a new
+version, what's new opens right below it; after that, the menu's
+row opens it.
+**Download** loads the update, and you can close the popup
 meanwhile: the menu's row shows how far it is. KiwiDesk restarts
 only when you press **Install and Relaunch**. An update that is
 ready to install also installs when you quit KiwiDesk, without

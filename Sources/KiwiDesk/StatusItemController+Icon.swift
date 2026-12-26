@@ -109,4 +109,10 @@ extension StatusItemController {
         button.toolTip = tooltip
         button.setAccessibilityLabel(a11y)
     }
+
+    func symbol(_ name: String) -> NSImage? {
+        let image = SymbolImage.named(name)
+        image?.isTemplate = true
+        return image
+    }
 }

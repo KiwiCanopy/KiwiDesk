@@ -106,6 +106,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
         statusItem.onMenuClose = { [weak self] in
             self?.core.statusMenuDidClose()
         }
+        let popupKeys = PanelHandBack(core: core)
+        statusItem.presentPopup = { popupKeys.present($0, while: $1) }
         // Every forceFront is an own front Core honors (#1861).
         NSApplication.ownFrontNote = { [weak core] number in
             core?.noteOwnFront(number: number)

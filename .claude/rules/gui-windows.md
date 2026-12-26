@@ -75,9 +75,10 @@ validation greys that item for a window whose style mask lacks
 `validateUserInterfaceItem` for `performClose(_:)`), so a
 key-capable window built without it must validate and perform
 the item itself, routing to the close its keyboard already has,
-or ⌘W beeps at it while closing everything else. `JumpPanel`
-is the instance, and `MainMenuTests` holds the item and the
-panel's verdict. Adding `.closable` instead is the wrong door: it
+or ⌘W beeps at it while closing everything else. Follow
+`JumpPanel`, whose item and verdict `MainMenuTests` holds;
+`UpdatePopupPanel` owes the same (`UpdatePopupClosingTests` ▸
+`closeVerdict`). Adding `.closable` instead is the wrong door: it
 routes through AppKit's `close()` and past the panel's own close,
 which runs the exit fade.
 

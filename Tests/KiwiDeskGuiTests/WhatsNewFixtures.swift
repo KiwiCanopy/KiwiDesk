@@ -67,6 +67,7 @@ final class WhatsNewFakeUpdater: AppUpdating {
     var canCheckForUpdates = true
     var updatePending = false { didSet { onUpdatePendingChanged() } }
     var onUpdatePendingChanged: () -> Void = {}
+    var popup: (any UpdatePopupChannel)?
     var updateStep: UpdateMenuStep?
     var onUpdateStepChanged: () -> Void = {}
     var onWillRelaunch: () -> Void = {}
@@ -84,6 +85,10 @@ final class WhatsNewFakeUpdater: AppUpdating {
 final class RowFakeStatusItem: StatusItemHandle {
     let button: NSStatusBarButton? = NSStatusBarButton()
     var menu: NSMenu?
+    var onPress: () -> Void = {}
+    var onPressEnded: () -> Void = {}
+    var pressRuns: Bool { false }
+    func setPopupShown(_ shown: Bool) {}
 }
 
 /// Fixtures: a feed from the real generator, and a host bundle

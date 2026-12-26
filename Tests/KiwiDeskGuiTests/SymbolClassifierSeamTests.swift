@@ -27,9 +27,7 @@ struct SymbolClassifierSeamTests {
         "Sources/KiwiDeskCore/App/KiwiCore+SpaceBarItems.swift":
             "the one classifier, `KiwiCore.iconIsSymbol`",
         "Sources/KiwiDesk/StatusItemController+Icon.swift":
-            "builds the status image; ⚠︎ when a fixed name fails",
-        "Sources/KiwiDesk/StatusItemController.swift":
-            "builds a fixed name's template image through the door",
+            "builds the status image and a fixed name's template",
         "Sources/KiwiDesk/StatusItemController+SpaceMark.swift":
             "builds the Space mark's image from a `.symbol` verdict",
         "Sources/KiwiDesk/StatusItemController+Updates.swift":

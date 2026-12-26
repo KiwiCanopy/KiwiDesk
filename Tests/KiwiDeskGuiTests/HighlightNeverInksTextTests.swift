@@ -4,7 +4,7 @@ import Testing
 /// The gold's relaxed floor (#2038): `SettingsTheme.highlight` is
 /// held to colour-vision separation rather than a text contrast
 /// ratio (`HighlightSeparationTests`) ONLY because it marks and
-/// never inks. So the gold is legal only in the two files listed
+/// never inks. So the gold is legal only in the files listed
 /// below, and only as the DIRECT argument of a mark modifier —
 /// `.foregroundStyle(`, `.fill(`, `.stroke(`, `.strokeBorder(` —
 /// whose nearest view constructor is not a `Text(` or a `Label(`.
@@ -24,6 +24,8 @@ struct HighlightNeverInksTextTests {
             "the panel's edge, ★, wash and caution rule",
         "Sources/KiwiDesk/Updates/UpdateSpotlightRows.swift":
             "the spotlight rows' symbols",
+        "Sources/KiwiDesk/Updates/UpdatePopupView.swift":
+            "the popup's caution box, its wash and its edge",
     ]
 
     private static let use = "SettingsTheme.highlight"

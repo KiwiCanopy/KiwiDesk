@@ -270,6 +270,10 @@ struct StartTilingGateTests {
 private final class FakeStatusItem: StatusItemHandle {
     let button: NSStatusBarButton? = NSStatusBarButton()
     var menu: NSMenu?
+    var onPress: () -> Void = {}
+    var onPressEnded: () -> Void = {}
+    var pressRuns: Bool { false }
+    func setPopupShown(_ shown: Bool) {}
 }
 
 @MainActor
@@ -280,6 +284,7 @@ private final class FakeUpdater: AppUpdating {
     var canCheckForUpdates = true
     var updatePending = false { didSet { onUpdatePendingChanged() } }
     var onUpdatePendingChanged: () -> Void = {}
+    var popup: (any UpdatePopupChannel)?
     var updateStep: UpdateMenuStep?
     var onUpdateStepChanged: () -> Void = {}
     var onWillRelaunch: () -> Void = {}

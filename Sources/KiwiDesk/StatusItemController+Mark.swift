@@ -33,7 +33,21 @@ extension StatusItemController {
         )
     }
 
+    /// The tooltip names what the click does, whatever the step.
     private var updateNarration: (label: String, tooltip: String) {
+        let step = updateStepNarration
+        guard clickOpensPopup else { return step }
+        return (
+            step.label,
+            L(
+                "menu.status.update_click.tooltip",
+                "A KiwiDesk update is available — click to see "
+                    + "what's new."
+            )
+        )
+    }
+
+    private var updateStepNarration: (label: String, tooltip: String) {
         switch updateStep {
         case .ready:
             return (
@@ -106,5 +120,15 @@ extension StatusItemController {
 
     @objc func showSyncStatus(_ sender: NSMenuItem) {
         onShowSyncStatus()
+    }
+
+    /// The mark, on both channels and in ONE place (#1013).
+    func applyMark(to button: NSStatusBarButton) {
+        guard let mark = markNarration else { return }
+        if let image = button.image {
+            button.image = Self.badged(image)
+        }
+        button.setAccessibilityLabel(mark.label)
+        button.toolTip = mark.tooltip
     }
 }

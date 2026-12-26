@@ -36,6 +36,13 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
     /// Where the window's own Install records its notes as read;
     /// nil keeps a test's driver off the real defaults.
     var seenRecord: WhatsNewRecord?
+    /// Which offers this Mac has shown (#4305); nil keeps a test's
+    /// driver off the real defaults.
+    var shownRecord: UpdateShownRecord?
+    /// The popup's one panel, and the icon it hangs from.
+    let popupHost = UpdatePopupHost()
+    /// The next check's window is the popup; one-shot.
+    var checksFromIcon = false
     /// Fetches "Next on my list" while an offer is open, so the
     /// relaunch carries it (#1813). `SparkleUpdater` wires it; nil
     /// keeps a test's driver offline.
@@ -51,9 +58,9 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
     var closes: (UpdateWindowSlot) -> Void = { $0.close() }
     /// Whether the offer's window is up (#4305); a test, which
     /// puts none up, answers it.
-    var isOpen: (UpdateWindowController) -> Bool = { $0.isOpen }
+    var isOpen: (HeldUpdateOffer) -> Bool = { $0.isOpen }
     /// Whether the user can see it: up, and not wholly covered.
-    var isInSight: (UpdateWindowController) -> Bool = { $0.isInSight }
+    var isInSight: (HeldUpdateOffer) -> Bool = { $0.isInSight }
     /// Told whenever `menuStep` may have changed, so the quick
     /// menu's open row follows (#4305).
     var onMenuStepChanged: () -> Void = {}
@@ -131,10 +138,10 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
     override func showUserInitiatedUpdateCheck(
         cancellation: @escaping () -> Void
     ) {
-        guard let window, window.session.retry == .checking else {
+        guard let held, held.session.retry == .checking else {
             return showChecking(cancellation: cancellation)
         }
-        window.session.checkStarted(cancellation: cancellation)
+        held.session.checkStarted(cancellation: cancellation)
     }
 
     /// Restores app activation when the download starts (#1011):
@@ -146,8 +153,8 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
     override func showDownloadInitiated(
         cancellation: @escaping () -> Void
     ) {
-        if let window {
-            return window.session.downloadStarted(
+        if let held {
+            return held.session.downloadStarted(
                 cancellation: cancellation
             )
         }
@@ -160,26 +167,26 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
     override func showDownloadDidReceiveExpectedContentLength(
         _ expectedContentLength: UInt64
     ) {
-        guard let window else {
+        guard let held else {
             return super.showDownloadDidReceiveExpectedContentLength(
                 expectedContentLength
             )
         }
-        window.session.downloadExpects(expectedContentLength)
+        held.session.downloadExpects(expectedContentLength)
     }
 
     override func showDownloadDidReceiveData(ofLength length: UInt64) {
-        guard let window else {
+        guard let held else {
             return super.showDownloadDidReceiveData(ofLength: length)
         }
-        window.session.downloadReceived(length)
+        held.session.downloadReceived(length)
     }
 
     override func showDownloadDidStartExtractingUpdate() {
-        guard let window else {
+        guard let held else {
             return super.showDownloadDidStartExtractingUpdate()
         }
-        window.session.preparing()
+        held.session.preparing()
     }
 
     /// Sparkle's cycle ended — the one moment Try Again's check
@@ -189,13 +196,13 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
             checksAtCycleEnd = false
             return startCheck()
         }
-        window?.session.cycleEnded()
+        held?.session.cycleEnded()
     }
 
     /// Preparing draws an indeterminate bar, so the window reads
     /// nothing from the extraction's progress.
     override func showExtractionReceivedProgress(_ progress: Double) {
-        guard window == nil else { return }
+        guard held == nil else { return }
         super.showExtractionReceivedProgress(progress)
     }
 
@@ -209,8 +216,8 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
         toInstallAndRelaunch reply:
             @escaping (SPUUserUpdateChoice) -> Void
     ) {
-        if let window {
-            return window.session.ready(reply: reply)
+        if let held {
+            return held.session.ready(reply: reply)
         }
         if let sparkleReadyToInstall {
             return reply(sparkleReadyToInstall())
@@ -224,13 +231,13 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
         withApplicationTerminated applicationTerminated: Bool,
         retryTerminatingApplication: @escaping () -> Void
     ) {
-        guard let window else {
+        guard let held else {
             return super.showInstallingUpdate(
                 withApplicationTerminated: applicationTerminated,
                 retryTerminatingApplication: retryTerminatingApplication
             )
         }
-        window.session.installing(
+        held.session.installing(
             retryTermination: applicationTerminated
                 ? nil : retryTerminatingApplication
         )
@@ -250,7 +257,7 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
                 acknowledgement: acknowledgement
             )
         }
-        guard let window, window.session.phase != .found else {
+        guard let held, held.session.phase != .found else {
             if let sparkleError {
                 return sparkleError(error, acknowledgement)
             }
@@ -259,9 +266,9 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
                 acknowledgement: acknowledgement
             )
         }
-        window.session.failed(acknowledgement: acknowledgement)
+        held.session.failed(acknowledgement: acknowledgement)
         // A closed window stays closed: the mark says it (#4305).
-        if isOpen(window) { presentWindow() }
+        if isOpen(held) { presentWindow() }
     }
 
     /// Sparkle's session ended: whatever it held ends with it — a
@@ -270,8 +277,8 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
     override func dismissUpdateInstallation() {
         pendingUpToDate?.fetch.cancel()
         pendingUpToDate = nil
-        if let window {
-            if !window.session.dismissed() { replace(with: nil) }
+        if let held {
+            if !held.session.dismissed() { replace(with: nil) }
         } else {
             replace(with: nil)
         }

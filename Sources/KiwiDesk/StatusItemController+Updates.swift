@@ -8,17 +8,15 @@ extension StatusItemController {
     /// channel's own answer (#1536) or an offer KiwiDesk holds —
     /// and names that offer's step (#4305). Asking for a check is
     /// the Settings footer's; the menu says something only when
-    /// there is something to say. One row, one action:
-    /// `checkForUpdates`, which brings a held offer forward and
-    /// re-reads the feed past a parked one not yet downloaded
-    /// (#3139).
+    /// there is something to say. Its action opens the popup under
+    /// the icon (#4305).
     func makeUpdatesItem() -> NSMenuItem? {
         updatesRow = nil
         guard updatePending || updateFound || updateStep != nil
         else { return nil }
         let updates = NSMenuItem(
             title: updatesTitle,
-            action: #selector(checkForUpdates(_:)),
+            action: #selector(openUpdate(_:)),
             keyEquivalent: ""
         )
         updates.target = self
@@ -77,9 +75,10 @@ extension StatusItemController {
         return false
     }
 
-    /// Triggers software update check via Sparkle updater.
-    @objc func checkForUpdates(_ sender: NSMenuItem) {
-        _ = updater.userCheck()
+    /// The held offer, or a fresh check, in the popup (#4305).
+    @objc func openUpdate(_ sender: NSMenuItem) {
+        guard updatesEnabled else { return }
+        updater.popup?.openFromIcon()
     }
 
     /// "What's New in X…" while a login launch left it waiting

@@ -19,6 +19,7 @@ struct UserUpdateCheckTests {
         var canCheckForUpdates = true
         var updatePending = false
         var onUpdatePendingChanged: () -> Void = {}
+        var popup: (any UpdatePopupChannel)?
         var updateStep: UpdateMenuStep?
         var onUpdateStepChanged: () -> Void = {}
         var onWillRelaunch: () -> Void = {}
@@ -114,7 +115,7 @@ struct UserUpdateCheckTests {
         ).split(whereSeparator: \.isWhitespace).joined(separator: " ")
     }
 
-    @Test("The menu's row and the verb's hook take the same check")
+    @Test("The menu's row opens the popup, the verb takes the check")
     func doorsTakeTheCheck() throws {
         let menu = try source(
             "Sources/KiwiDesk/StatusItemController+Updates.swift"
@@ -122,11 +123,13 @@ struct UserUpdateCheckTests {
         // Whole bodies: a contained call could sit behind a branch.
         #expect(
             menu.contains(
-                "func checkForUpdates(_ sender: NSMenuItem) { "
-                    + "_ = updater.userCheck() }"
+                "func openUpdate(_ sender: NSMenuItem) { "
+                    + "guard updatesEnabled else { return } "
+                    + "updater.popup?.openFromIcon() }"
             )
         )
         #expect(!menu.contains("updater.checkForUpdates()"))
+        #expect(!menu.contains("userCheck()"))
         let app = try source("Sources/KiwiDesk/AppDelegate.swift")
         #expect(
             app.contains(
