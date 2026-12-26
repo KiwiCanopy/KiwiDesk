@@ -11197,6 +11197,16 @@ column, except a pair some language cannot fit there (Order), which
 stacks in every language, so the layout never changes with the
 language. Refused: stacking Position alone, which mixes row shapes
 in one block.
+
+*Amended in a Space's own settings* (#4152 ▸ lane 8, `ui-designer`):
+a set row there whose control is a slider, or the two minimum size
+fields, stands under its label at every width, starting on the
+label's edge. In the 508 pt column the OVERRIDE checkbox leaves a
+slider beside its label 23 pt of track, and the size fields leave
+their label 30 pt. The trailing rule is for a control that shares
+its label's line, so nothing trails there; the unchecked readouts
+still do. Refused: dropping the ratio presets, which are the values
+people pick.
 :::
 
 Two alternatives were weighed. Moving everything trailing, as
@@ -14311,13 +14321,21 @@ nothing at rest, and a drawer around it is chrome.
 card; the layer pick is a strip above the Shortcuts switcher
 (*One page, three parts*).
 
-Per-Space Customize… is the one offer that left the menu (#2674,
+Per-Space Customize is the one offer that left the menu (#2674,
 owner ruling 2026-10-27, amending this entry): every Space row
 carries a small icon-only Customize button, its badge counting
 that Space's overrides, and the row's right-click menu keeps
-Customize… as a second door. A right-click menu as a row's only
+Customize as a second door. A right-click menu as a row's only
 door is invisible at rest — the owner could not find it — while
 title matching is a choice inside a menu the user already sees.
+
+:::unreleased
+*Amended (#4152 ▸ lane 8, ruling 2):* Customize opens the Space's
+settings in place under its row, not in an editor of their own,
+since Settings has no sub-pages. One Space is open at a time and
+Escape closes it; a rename keeps it open, a drag closes it. The
+menu item reads "Hide Overrides" while they show.
+:::
 
 **Screens shows on any screen count** (#2690, owner ruling
 2026-10-27, amending this entry). Hiding its Home card on a
@@ -21659,7 +21677,7 @@ the shelf's take no per-layout value (App Bar ▸ one shelf).
 owner sign-off 2026-08-02)
 
 **A per-space override is eligible only when it is
-layout-local.** A field belongs in the Spaces → `Customize…`
+layout-local.** A field belongs in the Spaces → `Customize`
 override tier when three things hold: it belongs to the space's
 **active layout**, it **resolves before** the pure layout
 calculation (so the resolved value can feed layout math over
@@ -21758,7 +21776,7 @@ signal, and dropping it is the one way the data goes invisible.
 (`OverrideCellState`, owner ruling 2026-08-04; #678 8a)
 
 A Floating space's cell never disables: its own minimum window
-size still applies there, so the cell offers **Customize…** with
+size still applies there, so the cell offers **Customize** with
 nothing saved, and counts as **N custom** once that value is set
 (#2422).
 

@@ -190,27 +190,19 @@ struct LuaWellTests {
 
     @Test("the clicked line keeps its place, or rises for its well")
     func lineAnchor() throws {
-        let place = ShortcutRowPlace(top: 100, height: 30, viewport: 630)
+        let place = OpeningRowPlace(top: 100, height: 30, viewport: 630)
         #expect(place.anchor(swapping: false, room: 250) == nil)
         let held = try #require(place.anchor(swapping: true, room: 250))
         #expect(held.y * 600 == 100)
-        let low = ShortcutRowPlace(top: 580, height: 30, viewport: 630)
+        let low = OpeningRowPlace(top: 580, height: 30, viewport: 630)
         let raised = try #require(low.anchor(swapping: false, room: 250))
         #expect(abs(raised.y * 600 - 350) < 0.001)
-        // By default the well also clears the save pill.
-        let clear = try #require(low.anchor(swapping: false))
-        #expect(
-            abs(
-                clear.y * 600
-                    - (600 - LuaWell.room - SettingsMetrics.savePillClearance)
-            ) < 0.001
-        )
         // No room for the whole well: the line goes to the top.
-        let small = ShortcutRowPlace(top: 90, height: 30, viewport: 200)
+        let small = OpeningRowPlace(top: 90, height: 30, viewport: 200)
         #expect(small.anchor(swapping: false, room: 250)?.y == 0)
         #expect(
-            ShortcutRowPlace(top: 0, height: 30, viewport: 20)
-                .anchor(swapping: true) == nil
+            OpeningRowPlace(top: 0, height: 30, viewport: 20)
+                .anchor(swapping: true, room: 250) == nil
         )
     }
 }

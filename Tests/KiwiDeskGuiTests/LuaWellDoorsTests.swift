@@ -130,7 +130,7 @@ struct LuaWellDoorsTests {
         let revert = try Self.squashed("SettingsDiffRowSource+Live")
         #expect(
             revert.contains(
-                "letwas=nav.openRowrevert()"
+                "letwas=nav.openRowrevertingUnderOpenSpace{revert()}"
                     + "ifwas?.id!=nav.openRow?.id"
                     + "||was?.well?.id!=nav.luaWell?.id{"
                     + "dropClickedFocus()}"
@@ -157,16 +157,30 @@ struct LuaWellDoorsTests {
     /// grown it, so the scroll is asked for twice (#4152).
     @Test("an opening well is scrolled to again once it stands")
     func scrollsTwice() throws {
-        let page = try Self.squashed("Sections/ShortcutsSection+Draft")
+        let scroll = try Self.squashed("Components/Common/OpeningRow")
         #expect(
-            page.contains(
-                "go()letrow=model.nav.openRow?.id"
-                    + "targetScroll?.cancel()"
-                    + "targetScroll=Task{@MainActorin"
-                    + "try?awaitTask.sleep("
+            scroll.contains("go()returnTask{@MainActorintry?awaitTask.sleep(")
+        )
+        #expect(
+            scroll.contains(
+                "guard!Task.isCancelled,isOpen()else{return}go()}"
             )
         )
-        #expect(page.contains("model.nav.openRow?.id==rowelse{return}go()}"))
+        for (file, open) in [
+            ("ShortcutsSection+Draft", "row!=nil&&model.nav.openRow?.id==row"),
+            (
+                "SpacesSection+Overrides",
+                "space!=nil&&model.nav.openSpace==space"
+            ),
+        ] {
+            let page = try Self.squashed("Sections/\(file)")
+            #expect(
+                page.contains(
+                    "scroll.hold(proxy,reduceMotion:reduceMotion){\(open)}"
+                ),
+                "\(file)"
+            )
+        }
     }
 
     private static func squashed(_ file: String) throws -> String {

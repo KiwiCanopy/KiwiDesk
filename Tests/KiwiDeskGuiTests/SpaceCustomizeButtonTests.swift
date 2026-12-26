@@ -40,8 +40,10 @@ struct SpaceCustomizeButtonTests {
         #expect(
             cell.contains(
                 "funccustomizeButton(_space:SpaceID)->someView{"
-                    + "SpaceCustomizeButton(model:model,space:space){"
-                    + "model.nav.spaceOverridesFocus=space}}"
+                    + "SpaceCustomizeButton(model:model,space:space,"
+                    + "isOpen:model.nav.openSpace==space)"
+                    + "{toggleSettings(space)}"
+                    + ".focused($customizeFocus,equals:space)}"
             )
         )
         let view = try stripped(button)
@@ -69,17 +71,17 @@ struct SpaceCustomizeButtonTests {
         )
     }
 
-    @Test("the row menu also opens the editor")
+    @Test("the row menu also opens and closes the settings")
     func rowMenuOpensTheEditor() throws {
         let body = try stripped(customize)
-        #expect(
-            body.contains(
-                "funccontextActions(_space:SpaceID)->someView{"
-                    + "Button(L(\"spaces.overrides.customize\","
-                    + "\"Customize…\")){"
-                    + "model.nav.spaceOverridesFocus=space}"
-            )
-        )
+        let item: String = [
+            "funccontextActions(_space:SpaceID)->someView{",
+            "Button(model.nav.openSpace==space",
+            "?L(\"spaces.context.hide_overrides\",\"HideOverrides\")",
+            ":SpaceCustomizeButton.label(space))",
+            "{toggleSettings(space)}",
+        ].joined()
+        #expect(body.contains(item))
     }
 
     /// Named, so valued in the same change (gui-layout.md ▸
@@ -91,18 +93,29 @@ struct SpaceCustomizeButtonTests {
     func buttonIsNamedAndValued() throws {
         let body = try stripped(button)
         let chain: String = [
-            ".buttonStyle(.borderless).iconHoverChip()",
-            ".help(L(\"spaces.overrides.customize\",",
-            "\"Customize…\"))",
-            ".accessibilityLabel(L(\"spaces.customize.a11y\",",
-            "\"CustomizeSpace%1$@\",space.raw))",
+            ".buttonStyle(.borderless)",
+            ".iconHoverChip(resting:isOpen??false)",
+            ".help(Self.label(space))",
+            ".accessibilityLabel(Self.label(space))",
             ".accessibilityValue(",
-            "OverrideCountBadge.spokenValue(state))}",
+            "Self.spokenValue(state,isOpen:isOpen))}",
         ].joined()
         #expect(body.contains(chain))
         #expect(
             body.contains("OverrideCountBadge(state:state)")
         )
+    }
+
+    /// Simple's button opens nothing in place, so it says no state.
+    @Test("the spoken value says whether the settings are open")
+    func spokenValueSaysOpen() {
+        LocalizationManager.shared.select("en")
+        func spoken(_ isOpen: Bool?) -> String {
+            SpaceCustomizeButton.spokenValue(.custom(3), isOpen: isOpen)
+        }
+        #expect(spoken(true) == "3 custom, expanded")
+        #expect(spoken(false) == "3 custom, collapsed")
+        #expect(spoken(nil) == "3 custom")
     }
 
     @Test("the spoken value says what the badge draws")

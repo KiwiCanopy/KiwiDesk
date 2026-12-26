@@ -241,7 +241,7 @@ final class ShortcutsPageState {
     /// Bumped as a reload replaces the draft, for the filter's hold.
     var reloads = 0
     /// Where each Personal row's line stands, for its opening.
-    var rowPlaces: [UUID: ShortcutRowPlace] = [:]
+    var rowPlaces: [UUID: OpeningRowPlace] = [:]
     /// The well whose body takes the caret as it is built, once.
     var wellFocus: UUID?
 }

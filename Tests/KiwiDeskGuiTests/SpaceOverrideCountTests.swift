@@ -139,8 +139,8 @@ struct SpaceOverrideCountTests {
     func headerRendersTheCount() throws {
         let url = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent(
-                "Sources/KiwiDesk/Settings/Sections/"
-                    + "SpacesSection+Overrides.swift"
+                "Sources/KiwiDesk/Settings/Components/SpaceOverrides/"
+                    + "SpaceOverrideRows+Layout.swift"
             )
         let header = SourceScan.stripComments(
             try String(contentsOf: url, encoding: .utf8)
@@ -184,7 +184,7 @@ struct SpaceOverrideCountTests {
         }
         // The result is bound once and rendered as bound, so no
         // arithmetic waits at its use either.
-        #expect(header.contains("letset=model.config.settings." + call))
+        #expect(header.contains("letset=g." + call))
         #expect(header.contains("\"%1$dof%2$dset\",set,capacity)"))
     }
 

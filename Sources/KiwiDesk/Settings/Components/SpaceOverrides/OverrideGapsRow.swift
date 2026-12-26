@@ -13,6 +13,7 @@ struct OverrideGapsRow: View {
         OverrideChrome(
             isOn: overrideToggle($value, global: global),
             inherited: (Self.label, Self.summary(global)),
+            alignment: chromeAlignment,
             inheritsName: SettingsDestination.gapsAndBorders.title
         ) {
             VStack(alignment: .leading, spacing: 6) {
@@ -20,6 +21,7 @@ struct OverrideGapsRow: View {
                     label: L("gaps.outer", "Outer gap"),
                     value: current.outer.top,
                     mixed: GapsBordersGates.outerDiffers(current),
+                    stacks: true,
                     set: { v in
                         update {
                             $0.outer = Gaps.Outer(
@@ -35,6 +37,7 @@ struct OverrideGapsRow: View {
                     label: L("gaps.inner", "Inner gap"),
                     value: current.inner.horizontal,
                     mixed: GapsBordersGates.innerDiffers(current),
+                    stacks: true,
                     set: { v in
                         update {
                             $0.inner = Gaps.Inner(horizontal: v, vertical: v)
@@ -46,6 +49,11 @@ struct OverrideGapsRow: View {
     }
 
     static var label: String { L("gaps.title", "Gaps") }
+
+    /// The checkbox level with the first label of the stacked pair.
+    private var chromeAlignment: VerticalAlignment {
+        value == nil ? .center : .top
+    }
 
     private var current: Gaps { value ?? global }
 

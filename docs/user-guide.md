@@ -464,12 +464,16 @@ Defaults.
 
 Every space row carries a **Customize** button; its badge counts
 that space's overrides, dimmed while a Floating space keeps them
-for when it tiles again. **Customize…** is also on the row's
-right-click menu.
+for when it tiles again. The row's right-click menu
+has it too.
+
+:::unreleased
+The editor opens under the row; Escape closes it.
+:::
 
 Changing a space's layout never deletes overrides; each layout
-keeps its own, and a **Saved for _N_ other layouts** card at the
-foot lists them. **Reset All Layout Overrides** there clears
+keeps its own, and **Saved for _N_ other layouts** at the foot
+lists them. **Reset All Layout Overrides** there clears
 every layout's, after a confirmation.
 
 ## Screens

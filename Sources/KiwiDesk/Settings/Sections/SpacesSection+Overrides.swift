@@ -1,161 +1,116 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// Pushed per-space override editor (#678 8b, #205, #326, #794).
+/// A Space's settings, open in place under its row (#4152): the row's
+/// plate grows, one Space at a time, and Escape closes it.
 extension SpacesSection {
-    @ViewBuilder
-    func overridesEditor(_ space: SpaceID) -> some View {
-        let mode = model.config.spaceModes[space] ?? .bsp
-        let gates = SpacesGates(
-            settings: model.config.settings,
-            space: space,
-            mode: mode
+    /// The row's reveal anchor — a link from Simple lands here.
+    static func anchor(_ id: SpaceID) -> String {
+        "spaces.row.\(id.raw)"
+    }
+
+    /// The scroll target of a row's line, which keeps its height as
+    /// the row opens.
+    static func line(_ id: SpaceID) -> String {
+        "spaces.line.\(id.raw)"
+    }
+
+    /// The room an opened row asks for under its line: its caption
+    /// and first rows.
+    static let settingsRoom: CGFloat = 250
+
+    /// Opens or closes a Space's settings from its row, whose line
+    /// stays where it was, or moves up until the settings show.
+    func toggleSettings(_ space: SpaceID) {
+        let opens = model.nav.openSpace != space
+        let anchor = places.lines[space]?.anchor(
+            swapping: model.nav.openSpace != nil,
+            room: Self.settingsRoom + SettingsMetrics.savePillClearance
         )
+        let named = model.toggleSpaceSettings(space, reduceMotion)
+        guard opens, let named, let anchor else { return }
+        settingsScroll = OpeningRowScroll(
+            line: Self.line(named),
+            anchor: anchor
+        )
+    }
+
+    /// The settings under an open row's line.
+    func spaceSettings(_ space: SpaceID) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            overridesBreadcrumb(space).arrivalStep(0)
-            Divider().arrivalStep(0)
-            ScrollView {
-                SettingsPageColumn(spacing: 16) {
-                    overridesHeader(space, mode: mode, gates: gates)
-                    overridesBody(space, mode: mode, gates: gates)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-    }
-
-    /// Override rows and reset button (owner 2026-08-16, #291, #794).
-    @ViewBuilder
-    private func overridesBody(
-        _ space: SpaceID,
-        mode: LayoutMode,
-        gates: SpacesGates
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 16) {
-                SpaceOverrideRows(
-                    model: model,
-                    space: space,
-                    pendingResetAll: $pendingResetAll
-                )
-                // Bounded at 700, deliberately: the `.menu`
-                // picker exception (#291) is argued from these
-                // rows sitting in a bounded column, and a width
-                // fix has no business retiring a settled control
-                // ruling as a side effect.
-                .frame(maxWidth: 700, alignment: .leading)
-                // Win the width negotiation, or a preview can
-                // overconstrain the HStack and spill over these
-                // rows' trailing checkboxes — which silently
-                // swallowed clicks until a re-render settled.
-                .layoutPriority(1)
-            }
-            resetActiveButton(space, mode: mode, gates: gates)
-        }
-    }
-
-    /// Breadcrumb navigation with back button (#678 Phase 4 turn 20a).
-    private func overridesBreadcrumb(_ space: SpaceID) -> some View {
-        HStack(spacing: 6) {
-            Button {
-                // State the return destination BEFORE the pop —
-                // a focus assigned after the branch swaps has no
-                // view to land on and is dropped (#678 Phase 4
-                // pass 10, turn 20a rule 4).
-                returningRow = space
-                model.nav.spaceOverridesFocus = nil
-            } label: {
-                // Inside the label, so its ink lift outranks the
-                // neutral label's ink below.
-                Label(
-                    SettingsDestination.spaces.title,
-                    systemImage: "chevron.backward"
-                )
-                .linkHover()
-            }
-            .focused($overridesBackFocused)
-            .buttonStyle(.borderless)
-            .neutralButtonLabel()
-            crumbSeparator
-            Text(space.raw)
-                .foregroundStyle(.secondary)
-            crumbSeparator
-            Text(L("spaces.overrides.crumb", "Overrides"))
-                .foregroundStyle(.secondary)
-            Spacer()
-        }
-        .font(.callout)
-        .lineLimit(1)
-        .padding(.horizontal, SettingsMetrics.paneInset)
-        .padding(.vertical, 10)
-        // Entering the sub-view puts focus on the back button —
-        // never inside the rows, which would strand a keyboard
-        // user one Shift-Tab short of the only way out.
-        .onAppear { overridesBackFocused = true }
-    }
-
-    private var crumbSeparator: some View {
-        Text(verbatim: "›").foregroundStyle(.tertiary)
-    }
-
-    /// Header with title and active layout fraction (#678 8b).
-    private func overridesHeader(
-        _ space: SpaceID,
-        mode: LayoutMode,
-        gates: SpacesGates
-    ) -> some View {
-        let capacity = mode.overrideFieldCapacity
-        let set = model.config.settings.overrideFieldCount(
-            mode,
-            for: space
-        )
-        return HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(
-                L(
-                    "space_override.title",
-                    "%1$@ — %2$@ overrides",
-                    space.raw,
-                    mode.displayName
-                )
+            SettingsTheme.hairlineSubtle.frame(height: 1)
+                .padding(.horizontal, SpaceRowFit.inset)
+            SpaceOverrideRows(
+                model: model,
+                space: space,
+                pendingResetAll: $pendingResetAll
             )
-            .font(.title2)
-            .fontWeight(.semibold)
-            if capacity > 0 {
-                Text(
-                    L(
-                        "space_override.fraction",
-                        "%1$d of %2$d set",
-                        set,
-                        capacity
-                    )
-                )
-                .font(.callout)
-                .foregroundStyle(.secondary)
-            }
-            Spacer()
+            .padding(SpaceRowFit.inset)
+        }
+        .background { escapeRoute(space) }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(SpaceCustomizeButton.label(space))
+    }
+
+    /// Escape closes the settings. A button, since `.onExitCommand`
+    /// needs focus a click leaves nowhere.
+    private func escapeRoute(_ space: SpaceID) -> some View {
+        Button(L("footer.cancel", "Cancel")) {
+            // Read before the field gives its focus up.
+            let keyboard = SettingsInputSource.movesFocus
+            let closed = model.toggleSpaceSettings(space, reduceMotion)
+            if keyboard { customizeFocus = closed }
+        }
+        .keyboardShortcut(.cancelAction)
+        .frame(width: 0, height: 0)
+        .opacity(0)
+        .accessibilityHidden(true)
+    }
+
+    /// Holds an opening row's line in place (`OpeningRowScroll`).
+    func hold(_ scroll: OpeningRowScroll?, _ proxy: ScrollViewProxy) {
+        guard let scroll else { return }
+        let space = model.nav.openSpace
+        places.holding?.cancel()
+        places.holding = scroll.hold(proxy, reduceMotion: reduceMotion) {
+            space != nil && model.nav.openSpace == space
         }
     }
 
-    private func resetActiveButton(
-        _ space: SpaceID,
-        mode: LayoutMode,
-        gates: SpacesGates
-    ) -> some View {
-        let reason = gates.inertReason(
-            for: .spaces(.spaceOverrideResetActive)
-        )
-        return Button(
-            L(
-                "space_override.reset_active",
-                "Reset %1$@ Overrides",
-                mode.displayName
-            ),
-            role: .destructive
-        ) {
-            model.config.settings.resetOverride(mode, for: space)
+    /// A drag closes the open settings, whose height would feed its
+    /// midpoints. The rows under them move up beneath the pointer, so
+    /// the drag, paused as it lifted (`dragHandle`), waits for the page
+    /// to settle, then counts from there.
+    func closeForDrag(
+        of space: SpaceID?,
+        _ proxy: ScrollViewProxy
+    ) async {
+        guard let space else { return }
+        guard model.nav.openSpace != nil else {
+            reorder.resume(shiftedBy: 0)
+            return
         }
-        .buttonStyle(.bordered)
-        .disabled(reason != nil)
-        .help(reason.map(SpacesGateHelp.sentence) ?? "")
+        places.holding?.cancel()
+        let place = places.lines[space]
+        model.closeSpaceSettings()
+        if let anchor = place?.anchor(swapping: true, room: 0) {
+            proxy.scrollTo(Self.line(space), anchor: anchor)
+        }
+        try? await Task.sleep(
+            nanoseconds: SettingsReveal.nanoseconds(SettingsReveal.settle)
+        )
+        guard !Task.isCancelled else { return }
+        reorder.resume(
+            shiftedBy: (places.lines[space]?.top ?? 0) - (place?.top ?? 0)
+        )
     }
+}
+
+/// Where each row's line stands in the page's viewport, read as a row
+/// opens or a drag closes one, and the scroll that holds one.
+@MainActor
+final class SpaceRowPlaces {
+    var lines: [SpaceID: OpeningRowPlace] = [:]
+    /// The scroll holding an opening row's line.
+    var holding: Task<Void, Never>?
 }

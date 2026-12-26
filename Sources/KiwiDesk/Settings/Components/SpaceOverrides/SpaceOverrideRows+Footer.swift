@@ -9,14 +9,14 @@ extension SpaceOverrideRows {
         g.dormantOverrides(for: space, active: mode)
     }
 
-    /// Footer card summarizing and resetting dormant overrides for other
-    /// layouts.
+    /// The overrides kept for other layouts, and their reset.
     @ViewBuilder
     var footer: some View {
         let dormant = dormantLayouts
         if !dormant.isEmpty {
+            groupRule
             VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .top, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Image(systemName: "clock.arrow.circlepath")
                         .foregroundStyle(.secondary)
                     Text(dormantSummary(dormant.count))
@@ -26,16 +26,13 @@ extension SpaceOverrideRows {
                             horizontal: false,
                             vertical: true
                         )
-                    Spacer(minLength: 8)
-                    resetAllButton
                 }
                 dormantDisclosure(dormant)
+                // Under the sentence: beside it, a long label leaves
+                // the text no room at the goal's column.
+                resetAllButton
             }
-            .padding(12)
-            .background(
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(SettingsTheme.sunken)
-            )
+            .padding(.horizontal, SettingsMetrics.overrideRowInset)
         }
     }
 
@@ -88,9 +85,7 @@ extension SpaceOverrideRows {
         ) {
             pendingResetAll = space
         }
-        .buttonStyle(.bordered)
-        .controlSize(.small)
-        .fixedSize()
+        .settingsActionButton()
     }
 
     private func dormantLine(

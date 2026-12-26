@@ -112,7 +112,7 @@ struct OpenShortcutRowWiringTests {
             add.contains(
                 "letcloses=model.nav.openRow!=nil"
                     + "model.openSequence(leader.id)ifcloses{onScroll("
-                    + "ShortcutRowScroll(line:ShortcutRowLine"
+                    + "OpeningRowScroll(line:ShortcutRowLine"
                     + ".target(leader.id),anchor:.center))}"
             )
         )

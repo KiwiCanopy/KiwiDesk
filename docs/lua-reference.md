@@ -2775,7 +2775,7 @@ scroll.set_fill_when_alone(false)
   `scroll.set_slot_size`).
 
 **Does:** overrides the global slot size for one space. In the
-GUI: the space's **Customize…** override editor, slot-size
+GUI: the space's **Customize** override editor, slot-size
 **Override** box (unchecked inherits the Layout Defaults value).
 
 **Example:**
@@ -7836,7 +7836,7 @@ share from 0.1 to 1, or `nil` to clear that axis.
 shape. The other axis keeps its screen's row. A binding's own share
 still wins. A window already maximized keeps the shape it was
 pressed with. Settings ▸ Spaces sets it in the Space's
-**Customize…** editor, as **Maximize Height** and **Maximize
+**Customize** editor, as **Maximize Height** and **Maximize
 Width**; [`get_settings`](#get_settings) with the Space folds it in.
 
 **Example:**
@@ -7856,7 +7856,7 @@ clear it.
 **Does:** sets where a Maximize Height or Width grows from in that
 Space, over the row [`maximize.set_anchor`](#maximizeset_anchor)
 stores for its screen shape. A window already maximized keeps the
-shape it was pressed with. The **Customize…** editor's row is
+shape it was pressed with. The **Customize** editor's row is
 **Maximize from**.
 
 **Example:**

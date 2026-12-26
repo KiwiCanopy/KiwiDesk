@@ -162,10 +162,9 @@ struct KeyboardActionParityTests {
     }
 
     /// Turn 20a rule 4: **every shape change states a focus
-    /// destination** — and the per-space override editor is the
-    /// one sub-view in the tree that the shell cannot state one
-    /// for, since the shell only sees `SettingsDestination`
-    /// pushes and this branch is view state inside Spaces.
+    /// destination** — and a row that opens or goes inside a page
+    /// is one the shell cannot state it for, since the shell only
+    /// sees `SettingsDestination` pushes.
     ///
     /// Three wirings, three sites, and every one of them is a
     /// single line that reads as decoration and deletes without
@@ -179,27 +178,25 @@ struct KeyboardActionParityTests {
     /// declaration (the Monitors lesson: a bare property name
     /// matched its own `@FocusState` line and went green with
     /// every attachment deleted).
-    @Test("the override sub-view states its focus destinations")
+    @Test("the open settings and the lists state their destinations")
     func overrideEditorStatesItsFocusDestinations() throws {
         let wirings: [Wiring] = [
             Wiring(
-                "SpacesSection+Overrides.swift",
-                ".focused($overridesBackFocused)",
-                "entering the sub-view focuses its back crumb"
+                "SpacesSection+Customize.swift",
+                ".focused($customizeFocus, equals: space)",
+                "the button that opened the settings is where "
+                    + "Escape returns"
             ),
             Wiring(
                 "SpacesSection+Overrides.swift",
-                "onAppear { overridesBackFocused = true }",
-                "and something has to raise the flag"
+                "if keyboard { customizeFocus = closed }",
+                "and Escape has to name it"
             ),
             Wiring(
                 "SpacesSection.swift",
                 ".focused($returningRow, equals: space)",
                 "the row's ALWAYS-drawn control is the return "
-                    + "destination — the Overrides button that "
-                    + "opens the editor is withheld until an "
-                    + "override exists, so binding there sent "
-                    + "focus to the top of the list"
+                    + "destination after a deletion"
             ),
             Wiring(
                 "SpacesSection+Remove.swift",

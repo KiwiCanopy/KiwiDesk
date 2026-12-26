@@ -135,6 +135,7 @@ struct RatioRow: View {
     var help: String? = nil
     /// The share's legal band — a split's by default.
     var range: ClosedRange<Double> = 0.1...0.9
+    var stacks = false
 
     var body: some View {
         SliderPresetRow(
@@ -144,7 +145,8 @@ struct RatioRow: View {
             range: range,
             step: 0.01,
             readout: readoutText,
-            spokenValue: readoutText
+            spokenValue: readoutText,
+            stacks: stacks
         ) {
             FractionChips(value: $value, label: label)
         }

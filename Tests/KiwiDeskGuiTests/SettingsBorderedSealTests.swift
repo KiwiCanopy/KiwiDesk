@@ -69,15 +69,6 @@ struct SettingsBorderedSealTests {
     /// that is fixed, never an exemption.
     private let borderedExempt:
         [String: (count: Int, needle: String, why: String)] = [
-            "SpacesSection+Overrides.swift": (
-                1, "role: .destructive",
-                "a raw destructive reset not yet moved onto the "
-                    + "seal, as #3630 moved the delete twins"
-            ),
-            "SpaceOverrideRows+Footer.swift": (
-                1, "role: .destructive",
-                "reset-all, the same straggler"
-            ),
             "KeyRecorderField.swift": (
                 1, ".tint(buttonTint)",
                 "resolves its own tint per state: red on a "

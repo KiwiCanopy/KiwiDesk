@@ -9,6 +9,13 @@ extension SpacesSection {
     }
 
     func dragHandle(_ space: SpaceID) -> some View {
-        SpaceDragHandle(model: model, reorder: reorder, space: space)
+        SpaceDragHandle(
+            model: model,
+            reorder: reorder,
+            space: space,
+            // Before the first retarget reads the open row's frame
+            // (`closeForDrag`).
+            onLift: { if model.nav.openSpace != nil { reorder.pause() } }
+        )
     }
 }
