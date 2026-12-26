@@ -81,6 +81,19 @@ later, never at once, or moving the offer into its window answers
 Later for it (`UpdatePopupClosingTests` ▸
 `handOverAnswersNothing`).
 
+**Take the icon's press from `StatusItemHandle.onPress` alone, and
+hand the click between popup and menu only through `syncClick()`,
+once, after the press is answered (#4305,
+`UpdatePopupClickTests` ▸ `pressSettlesOnce` and `closeOrder`).**
+On macOS 27 wire the button's action for right presses only, and
+set the item's expanded-interface delegate exactly while it carries
+no menu: the delegate outranks a menu, and `highlight(true)` draws
+nothing there (measured on macOS 27.3). No test reaches that
+private wrapper, so a change to it owes a device check. A
+highlighted icon reports no further left press, so the popup's
+press watch closes it (`UpdatePopupClosingTests` ▸
+`highlightedIconCloses`).
+
 **Keep every update answer a user can meet KiwiDesk's own — the
 window's, or the icon's popup for a check started there and its
 offer (#1542, #1849, #3903) — and leave the reminder DECISION to

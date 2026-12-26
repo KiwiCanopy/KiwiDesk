@@ -899,10 +899,9 @@ popup is KiwiDesk's own panel, not the system popover: on macOS
 27.3, with the menu bar hidden until the pointer reaches it, a
 popover opened about 200 points below the icon, and the panel
 stayed in place when the bar hid. **What it trades:** the panel
-has no arrow to the icon. Opened with a click on the icon, it keeps
-the icon highlighted instead; on macOS 27 the system gives that
-highlight to such a click only, so a popup opened from the menu row
-or by a right-click has none.
+has no arrow to the icon. On macOS 27 the icon stays highlighted
+instead, but only after a click on it: the system gives no
+highlight to a popup opened from the menu row or by a right-click.
 :::
 
 **There is no Skip This Version.** Skipping is the one choice a
