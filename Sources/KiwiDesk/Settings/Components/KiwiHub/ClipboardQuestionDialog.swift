@@ -203,8 +203,8 @@ enum ClipboardQuestionWords {
             ? L(
                 "clipboard.ask.defaults.goes",
                 "“%1$@” becomes %2$@ and “%3$@” becomes %4$@. Items "
-                    + "past either one are removed. Favorites stay. This can't "
-                    + "be undone.",
+                    + "past either one are removed. Favorites stay. This "
+                    + "can't be undone.",
                 SettingsCatalog.kiwiHub.removeAfter.text,
                 step,
                 SettingsCatalog.kiwiHub.historyLimit.text,
