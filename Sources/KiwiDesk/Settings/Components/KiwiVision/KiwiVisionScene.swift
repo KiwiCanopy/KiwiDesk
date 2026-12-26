@@ -23,10 +23,20 @@ struct KiwiVisionScene: View {
     let darkWindows: Bool
     let settings: TilingSettings
 
-    static let size = CGSize(width: 348, height: 218)
+    /// The size it is laid out at, and the share it is drawn at: the
+    /// head of a card holds at most 96 pt (#4152).
+    private static let size = CGSize(width: 348, height: 218)
+    private static let scale: CGFloat = 0.44
+    static let drawn = CGSize(
+        width: size.width * scale,
+        height: size.height * scale
+    )
     private static let menuBar: CGFloat = 6
+    /// The ring's band before the scale, so it is drawn at the 1–4 pt
+    /// every other picture has (`BorderPreviewScale`).
+    static let ringBand: ClosedRange<CGFloat> = 1 / scale...4 / scale
 
-    /// The plate's paint, `KiwiVisionPanelPreview`'s (#2859); the
+    /// The plate's paint, `KiwiVisionPicture`'s (#2859); the
     /// veil stays black over either plate.
     @Environment(\.schematicPalette) private var resolved
 
@@ -49,8 +59,11 @@ struct KiwiVisionScene: View {
         .frame(width: Self.size.width, height: Self.size.height)
         .clipShape(RoundedRectangle(cornerRadius: 4))
         .overlay(
-            RoundedRectangle(cornerRadius: 4).strokeBorder(palette.frame)
+            RoundedRectangle(cornerRadius: 4)
+                .strokeBorder(palette.frame, lineWidth: 1 / Self.scale)
         )
+        .scaleEffect(Self.scale)
+        .frame(width: Self.drawn.width, height: Self.drawn.height)
     }
 
     /// The 2×2 desk at the user's gaps; one pass draws the hazed
@@ -105,7 +118,7 @@ struct KiwiVisionScene: View {
                         palette.focusMark,
                         lineWidth: BorderPreviewScale.width(
                             settings.borderStyle.clampedWidth,
-                            to: 1...4
+                            to: Self.ringBand
                         )
                     )
                 }

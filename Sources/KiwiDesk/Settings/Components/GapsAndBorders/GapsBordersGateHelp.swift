@@ -30,6 +30,17 @@ enum GapsBordersGateHelp {
         }
     }
 
+    /// What a row greyed for `reason` waits on, in the caption
+    /// under it (#4152 ▸ lane 8).
+    static func needs(for reason: GapsBordersGates.InertReason) -> String {
+        switch reason {
+        case .borderOff, .fitBorderOff:
+            NeedsCaption.on(L("border.title", "Focus border"))
+        case .glowOff:
+            NeedsCaption.on(L("border.glow", "Glow effect"))
+        }
+    }
+
     /// The gap masters' acknowledgement (#1383): the slider stays
     /// live over a "mixed" readout and the first drag converges
     /// every edge, the way an inspector treats a mixed selection.

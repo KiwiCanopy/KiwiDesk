@@ -53,16 +53,16 @@ struct KiwiVisionMaximizeCard: View {
     }
 }
 
-/// Maximize the focused window: four short peers, so a segmented
-/// picker on the Default page; a lens's row keeps the override
+/// Maximize the focused window: four short peers, so a choice strip
+/// under its label on the Default page; a lens's row keeps the override
 /// chrome's menu (`docs/ui-patterns.md`).
 struct KiwiVisionMaximizeRow: View {
     @ObservedObject var model: SettingsModel
     var disabled: Bool
 
     var body: some View {
-        SegmentedPicker(
-            SettingsCatalog.kiwiVision.focusedFill.text,
+        ChoiceStripRow(
+            label: SettingsCatalog.kiwiVision.focusedFill.text,
             selection: Binding(
                 get: { model.appWide.visionMaximize },
                 set: { fill in

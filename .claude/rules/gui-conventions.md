@@ -110,10 +110,8 @@ restated `20...80` satisfies on the day it is written.
   Ruling 5, 2b), so a page that shows a picture puts one of at
   most 96 pt at the head of its card. Draw none larger, save
   Layout Defaults' live preview, and keep that one inside its fold
-  (owner, 2026-12-25; `LayoutPreviewFoldTests`). The old panel previews stay
-  compiled and unmounted until their page's lane of #4152 adopts
-  or deletes each, and a lane that adopts one mounts it in the
-  page's own column, never in a second one beside it.
+  (owner, 2026-12-25; `LayoutPreviewFoldTests`). Mount a picture in
+  the page's own column, never in a second one beside it.
 - **A preview a section's selection steers reads that selection
   on `nav`, and machine state at the preview, once per render** —
   never from an environment the section applies, which a view
@@ -138,7 +136,7 @@ restated `20...80` satisfies on the day it is written.
   picture is — draft → the page's own preview, anything the user
   is not editing → a sheet off the thing that names it, save that
   a page with no draft whose rows write at once previews its own
-  live values (KiwiVision's Focused window chip, #2103 — a lens's
+  live values (KiwiVision's Default chip, #2103 — a lens's
   chip is a draft like any other) — and keep the sheet
   read-only, a sheet that grows a commit being a dialog wearing
   the wrong chrome — save Compare and Copy, whose two Keeps run

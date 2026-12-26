@@ -80,7 +80,6 @@ extension InterpolatedLabelTests {
         // — every locale then hand-mirrored the pane's name, and
         // the drafting round did exactly that (localization
         // audit, 2026-08-16).
-        "spaces.preview.caption_default": 1,
         // The per-Space shortcuts' temporary note names Spaces (#1827).
         "shortcuts.temporary_space.note": 1,
         "scroll_grid.auto_size.xref": 1,
@@ -241,7 +240,7 @@ extension InterpolatedLabelTests {
         // #2797: the card's two rows by their own keys.
         "border.shared.caption": 2,
         "border.fit_gaps.updated_new": 1,
-        "sticky.caption": 2,
+        "sticky.caption": 1,
         "general.login_item.managed_by_service": 1,
         // 4. #1094. The help quoted "Toggle sticky" as literal text
         //    while the label was being reworded, so it would have

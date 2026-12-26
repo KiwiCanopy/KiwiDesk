@@ -99,6 +99,11 @@ struct NeedsCaption: View {
         L("needs.switch_on", "Needs %1$@", label)
     }
 
+    /// The wait on either of two settings, by their labels.
+    static func either(_ first: String, _ second: String) -> String {
+        L("needs.either", "Needs %1$@ or %2$@", first, second)
+    }
+
     var body: some View {
         if let text {
             Text(text)

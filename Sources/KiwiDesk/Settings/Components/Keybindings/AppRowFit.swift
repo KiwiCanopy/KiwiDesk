@@ -32,15 +32,19 @@ struct AppRowFit: Equatable {
 @MainActor
 extension AppRowFit {
     init(names: [String], actions: [String]) {
+        name = Self.nameWidth(names)
+        action =
+            (actions.map { GestureRowFit.width($0) }.max() ?? 0)
+            + Self.menuChrome
+    }
+
+    /// The widest of `names` as `AppPickerRowLabel` draws one.
+    static func nameWidth(_ names: [String]) -> CGFloat {
         let medium = NSFont.systemFont(
             ofSize: NSFont.systemFontSize,
             weight: .medium
         )
-        name =
-            names.map { GestureRowFit.width($0, font: medium) }.max() ?? 0
-        action =
-            (actions.map { GestureRowFit.width($0) }.max() ?? 0)
-            + Self.menuChrome
+        return names.map { GestureRowFit.width($0, font: medium) }.max() ?? 0
     }
 }
 

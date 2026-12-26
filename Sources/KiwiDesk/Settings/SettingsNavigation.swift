@@ -119,7 +119,7 @@ struct SettingsNavigation {
 
     /// The lens chip selected on KiwiVision, nil for Default —
     /// on the model for the same reason as
-    /// `shortcutsLayer`: the side panel follows it (#2103 ruling
+    /// `shortcutsLayer`: the page's picture follows it (#2103 ruling
     /// 29). Read it through `kiwiVisionLensSelection(in:)`.
     var kiwiVisionLens: String?
 

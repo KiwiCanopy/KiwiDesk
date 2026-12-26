@@ -27,9 +27,7 @@ struct FitGapsAction: View {
                     )
                 )
             if let inertReason, owesInlineReason {
-                Text(GapsBordersGateHelp.sentence(for: inertReason))
-                    .font(.caption)
-                    .foregroundStyle(SettingsTheme.ink2)
+                NeedsCaption(text: GapsBordersGateHelp.needs(for: inertReason))
             }
         }
     }

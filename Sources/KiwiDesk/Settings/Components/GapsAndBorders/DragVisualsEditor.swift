@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Drag & drop card: whether each drag marker shows (#231, #2797).
 /// The markers' look is fixed, so the card holds their two
-/// switches alone; the panel preview draws them.
+/// switches alone.
 struct DragVisualsEditor: View {
     @ObservedObject var model: SettingsModel
 

@@ -31,19 +31,17 @@ struct BordersCard: View {
             value: $model.config.settings.borderStyle.width,
             range: 1...20
         )
-        SegmentedPicker(
-            L("border.corner_style", "Corners"),
+        ChoiceStripRow(
+            label: L("border.corner_style", "Corners"),
             selection: $model.config.settings.borderStyle.cornerStyle,
-            options: [
-                (
-                    L("border.corner.rounded", "Rounded"),
-                    BorderStyle.CornerStyle.rounded
-                ),
-                (
-                    L("border.corner.square", "Square"),
-                    BorderStyle.CornerStyle.square
-                ),
-            ]
+            options: Self.corners
         )
+    }
+
+    static var corners: [(title: String, value: BorderStyle.CornerStyle)] {
+        [
+            (L("border.corner.rounded", "Rounded"), .rounded),
+            (L("border.corner.square", "Square"), .square),
+        ]
     }
 }

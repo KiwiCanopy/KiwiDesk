@@ -371,6 +371,6 @@ Obligations:
 - **A hosted Core overlay view is an engine picture, not
   chrome** (#1645): a preview may host one — glass and tint
   included — rather than re-draw it, and the host draws no shape
-  of its own over the marker. Which hosted views may carry glass
+  of its own over the hosted view. Which hosted views may carry glass
   is `HostedEnginePictureTests`' register, keyed by the view's
   name, since the SwiftUI scan above cannot see inside one.

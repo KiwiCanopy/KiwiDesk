@@ -11017,6 +11017,12 @@ page has no draft (a lens's page has one, and the panel
 draws it), on the carve-out argued in [Navigation &
 saving](#navigation--saving) ▸ the panel's object is the DRAFT.
 
+:::unreleased
+*Amended (#4152 ▸ lane 8):* with the side panel gone, the picture
+stands at the head of the Dim and blur card, Default's and each
+lens's, about 153 × 96 pt with its caption beside it.
+:::
+
 *Lenses save with Save.* A lens cannot apply at once: its
 shortcut must not register before Save, the profiles it applies
 to are written to other profiles' files, and a rename rewrites
@@ -14158,7 +14164,7 @@ stand-in ships a preview that teaches what the app does not do —
 the #702 class of defect, at grid scale. So where an editor
 already owns the maths, the card calls it: the layout schematic
 family with its `SchematicPlacement` splice,
-`GapPreviewScale.mini` and `FocusBorderPreview`'s width remap on
+`GapPreviewScale.mini` and `BorderPreviewScale`'s width remap on
 the Gaps & Borders tile, `ScreenArrangement.layout`, `BarsGates`'
 own shown-bar predicate. Where no editor maths exists, the picture
 is a readout of the draft, never a decorative sketch: one pane per
@@ -14876,9 +14882,12 @@ above.
   draft" list was a second list of a draft the save pill already
   lists. A page that shows a picture puts one at the head of its
   card, at most 96 pt tall, save the layout preview (*The layout
-  preview folds, and starts closed*, above). The old panel previews
-  are adopted or deleted page by page, so none is moved into a page
-  whose rework has not decided what that page shows.
+  preview folds, and starts closed*, above). Three pages keep one: the
+  gaps drawing on Gaps & Borders, whose first window wears the draft's
+  focus ring, the small desk on KiwiVision and the scene on Colors &
+  glass. The other panel previews were deleted: the focus ring and the
+  drag markers are on the desk itself, and a layout is drawn on Layout
+  Defaults.
 - **No width bands.** The bands gave way where the panel, a
   row's label axis and the header's search could not all fit.
   With the panel gone and the column capped,
@@ -15204,8 +15213,7 @@ restart takes away (see "The recorder stages like every
 control" below). Everything else
 — sliders, colors, pickers, placement grids — stays staged;
 where a raw value is hard to judge, build an in-window
-preview (the `GapsDiagram` / `DragVisualsEditor`-strip
-pattern), never live-apply. Sweep verdicts: Spaces,
+preview (as `GapsDiagram` does), never live-apply. Sweep verdicts: Spaces,
 App Rules, Shortcuts, and the
 Desktop→profile bindings are plainly staged. Monitors'
 drag-cards and the icon pickers are **self-previewing** (the
@@ -21791,6 +21799,14 @@ top of the range compresses, and per-edge asymmetry renders
 honestly as uneven margins. Deliberately not a "what will my
 layout look like" preview — that would be its own component.
 
+:::unreleased
+Its first window wears the draft's focus ring, in the draft's colour,
+width and corners, because what a gap has to leave room for is the
+ring (#4152 ▸ lane 8). The ring's width goes through
+`BorderPreviewScale`, not the gap curve, so the picture shows that the
+ring sits in the gap, never how many points are left.
+:::
+
 **Colors are just the native well; hex entry rides the system
 panel.** An inline `#RRGGBBAA` field beside every well turns ten
 color rows into a wall of text boxes, and the system color panel
@@ -26003,6 +26019,12 @@ blur the window in hand whenever it crossed its home slot or
 hovered the target, and a flat one covered the bars and the
 pocket's handle. Beneath it, the markers still sit above the
 windows below, and the home slot is empty for the drag.
+
+:::unreleased
+*Retired (#4152 ▸ lane 8):* the drag preview named below left Settings
+with the side panel. The ruling still holds for any hosted engine
+view, such as a look card's shelf.
+:::
 
 **The Settings drag preview hosts Core's marker, glass and
 all.** (#1645.) It draws the engine's own `DragMarkerView`,

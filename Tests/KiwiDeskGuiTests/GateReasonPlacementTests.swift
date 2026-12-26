@@ -331,8 +331,8 @@ struct GateReasonPlacementTests {
         )
         let sentence = try #require(
             source.range(
-                of: "ifletinertReason,owesInlineReason{"
-                    + "Text(GapsBordersGateHelp.sentence("
+                of: "ifletinertReason,owesInlineReason{NeedsCaption("
+                    + "text:GapsBordersGateHelp.needs(for:inertReason)"
             )
         )
         #expect(title.upperBound < dim.lowerBound)
