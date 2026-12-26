@@ -156,6 +156,25 @@ struct SpaceRowFitTests {
         #expect(read == 508)
     }
 
+    /// Read inside the scroll view, the rows still settle on the
+    /// page's width pass by pass, so only the source shows it. The
+    /// needle's brace is the scroll view's own.
+    @Test("the page's width is read outside its scroll view")
+    func readOutside() throws {
+        let file = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDesk/Settings")
+            .appendingPathComponent("Sections/SpacesSection.swift")
+        let source = SourceScan.stripComments(
+            try String(contentsOf: file, encoding: .utf8)
+        )
+        .split(whereSeparator: \.isWhitespace).joined()
+        #expect(
+            source.contains(
+                ".reorderList(reorder)}.scrollPageWidth($pageWidth)"
+            )
+        )
+    }
+
     /// Both styles are forced on a page that fits, so any host runs
     /// both: the name gives up exactly the legacy scroller's width.
     @Test("the rows leave a legacy scroller its room")
