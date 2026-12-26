@@ -4,13 +4,11 @@ import AppKit
 /// the focus border colour with a hairline of it; the ghost the
 /// plate a Space switch slides a window as, without its icon — the
 /// shelf's Fill on clear glass under "Tint KiwiHub and plates", else
-/// untinted glass, else the material. The live drag's panels and the
-/// Settings picture of them host this one view, so the picture calls
-/// the engine rather than re-drawing it (#702, #1645).
+/// untinted glass, else the material.
 @MainActor
-public final class DragMarkerView: NSView {
+final class DragMarkerView: NSView {
     /// Which marker the view draws.
-    public enum Kind: Sendable, Equatable {
+    enum Kind: Sendable, Equatable {
         case dropZone
         case ghost
     }
@@ -18,14 +16,6 @@ public final class DragMarkerView: NSView {
     /// The ghost's plate, made again only when its ground changes,
     /// since a drag draws per pointer move.
     private(set) var plate: SwitchPlateView?
-    private var preview: PreviewInput?
-    private var gateToken: NSObjectProtocol?
-
-    /// What a Settings picture asked to draw, kept for re-draws.
-    private struct PreviewInput {
-        let kind: Kind
-        let look: DragMarkerLook
-    }
 
     /// The drop zone: a flat wash and a hairline of the focus
     /// colour, no glass, so the window a drop swaps with stays sharp
@@ -34,32 +24,18 @@ public final class DragMarkerView: NSView {
     static let edgeAlpha: CGFloat = 0.8
     static let edgeWidth: CGFloat = 1
 
-    public override init(frame: CGRect) {
+    override init(frame: CGRect) {
         super.init(frame: frame)
         wantsLayer = true
     }
 
-    public convenience init() { self.init(frame: .zero) }
+    convenience init() { self.init(frame: .zero) }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
 
-    /// Draws `kind` the way a drag draws it, re-drawn live when
-    /// Reduce transparency flips (#1374).
-    public func showPreview(_ kind: Kind, look: DragMarkerLook) {
-        preview = PreviewInput(kind: kind, look: look)
-        observeGate()
-        redrawPreview()
-    }
-
-    private func redrawPreview() {
-        guard let input = preview else { return }
-        render(input.kind, look: input.look)
-    }
-
     /// Paints `kind` in `look`, the glass leaf resolved through the
-    /// gate here alone; the one door the overlay and the picture
-    /// both take.
+    /// gate here alone.
     func render(_ kind: Kind, look: DragMarkerLook) {
         switch kind {
         case .dropZone:
@@ -70,39 +46,6 @@ public final class DragMarkerView: NSView {
                 glass: LiquidGlassGate.rendered(glass: look.storedGlass)
             )
         }
-    }
-
-    public override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        observeGate()
-    }
-
-    /// A preview in a window hears the gate flip; one out of a
-    /// window lets go. Asked on each show too, since a preview
-    /// set after the view is already in its window never moves
-    /// to one.
-    private func observeGate() {
-        guard preview != nil else { return }
-        if window == nil, let gateToken {
-            NSWorkspace.shared.notificationCenter
-                .removeObserver(gateToken)
-            self.gateToken = nil
-        } else if window != nil, gateToken == nil {
-            gateToken = LiquidGlassGate.observe { [weak self] in
-                self?.redrawPreview()
-            }
-        }
-    }
-
-    public override func layout() {
-        super.layout()
-        redrawPreview()
-    }
-
-    /// A frame-driven host resizes without a layout pass.
-    public override func setFrameSize(_ newSize: NSSize) {
-        super.setFrameSize(newSize)
-        redrawPreview()
     }
 
     /// The focus colour, the system accent where it has none; the

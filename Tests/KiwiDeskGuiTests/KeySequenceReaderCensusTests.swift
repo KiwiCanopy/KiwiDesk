@@ -42,6 +42,12 @@ struct KeySequenceReaderCensusTests {
             (1, "the initializer"),
         "KiwiDeskCore/Config/KeyLayerOverride+Codable.swift":
             (1, "an override's emptiness: a sequence is a row"),
+        "KiwiDeskCore/Config/KeyLayerOverride+Copies.swift":
+            (
+                3,
+                "a repeated row goes by sameAction, which reads a"
+                    + " sequence's whole tree (KeyOverrideCopyTests)"
+            ),
         "KiwiDeskCore/Config/KeyLayerOverride.swift":
             (
                 7,
@@ -51,6 +57,12 @@ struct KeySequenceReaderCensusTests {
             ),
         "KiwiDeskCore/Config/NavigationChords.swift":
             (2, "the dedupe: it groups navigation rows alone"),
+        "KiwiDeskCore/Config/RuleReach+KeyRows.swift":
+            (4, "shared rows take words and order back: a sequence whole"),
+        "KiwiDeskCore/Profiles/RuleReachSnapshot+LoadedPage.swift":
+            (2, "rows by id, and sorted to compare: a sequence rides whole"),
+        "KiwiDeskCore/Profiles/RuleReachSnapshot+HiddenKeys.swift":
+            (1, "drops navigation rows alone, taken from pressBindings"),
         "KiwiDeskCore/Config/RuleReach+KeySequences.swift":
             (
                 5,

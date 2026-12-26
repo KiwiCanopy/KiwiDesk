@@ -80,8 +80,7 @@ struct WhatsNewTrailWiringTests {
         )
         #expect(
             Self.squashed(source).contains(
-                "whatsNew?.updateOfferOpen={[driver]in"
-                    + "driver.current?.isOffer??false}"
+                "whatsNew?.updateOfferOpen={[driver]indriver.offerOpen}"
             )
         )
     }

@@ -21,9 +21,22 @@ struct ClipboardSide {
         case expiring
     }
 
+    /// How far the rows on screen answer the query.
+    enum Answer {
+        /// They are still the last query's.
+        case awaited
+        /// The start of it, while the search goes on.
+        case partial
+        /// All of it, or no query; a change to the history is searched
+        /// again under it.
+        case whole
+    }
+
     /// This opening of the side; an answer to another one is late.
     let opening = UUID()
-    var content = Content.loading
+    var content = Content.loading {
+        didSet { if list == nil { isEmptyKnown = false } }
+    }
     /// The app a paste goes to: the one in front as the side opened.
     let target: ClipboardPasteTarget?
     var recording: ClipboardRecordingState
@@ -31,7 +44,17 @@ struct ClipboardSide {
     var pastes: Bool
     var query = ""
     var filters = ClipboardFilters()
-    var isSearching = false
+    var answer = Answer.whole {
+        didSet {
+            guard answer != .awaited else { return }
+            isEmptyKnown = answer == .whole && list != nil
+        }
+    }
+    /// Whether an empty list may say so: what is on screen, the last
+    /// query's while this one's is awaited, was a whole answer.
+    private(set) var isEmptyKnown = false
+    /// Counts the searches, so a late answer to an older one is told.
+    var searches = 0
     /// ↩ pressed ahead of the rows it was meant for.
     var waitingPick: ClipboardPress?
     /// A pick is being written; a second one would write over it.
@@ -56,10 +79,19 @@ struct ClipboardSide {
         set { if let newValue { content = .list(newValue) } }
     }
 
+    /// Such a query finds nothing and hides nothing.
+    var isQueryBlank: Bool { query.allSatisfy(\.isWhitespace) }
+
     /// The rows for what was typed are still on their way.
     var isWaiting: Bool {
-        if case .loading = content { return true }
-        return isSearching
+        switch answer {
+        case .awaited: return true
+        // The chips hide what is found so far; more may come.
+        case .partial: return list?.rows.isEmpty != false
+        case .whole:
+            if case .loading = content { return true }
+            return false
+        }
     }
 
     /// Whether "Try Again" is offered: the reasons an act of the
@@ -82,8 +114,10 @@ struct ClipboardDoors {
     var recording: @MainActor () -> ClipboardRecordingState = { .off }
     var pastes: @MainActor () -> Bool = { true }
     var search:
-        @MainActor (String, [String: String]) async
-            -> [ClipboardMatch]? = { _, _ in nil }
+        @MainActor (
+            String, [String: String],
+            @escaping @MainActor @Sendable ([ClipboardMatch]) -> Void
+        ) async -> [ClipboardMatch]? = { _, _, _ in nil }
     var thumbnail: @MainActor (UUID) async -> NSImage? = { _ in nil }
     var appName: @MainActor (String) -> String? = { _ in nil }
     /// How long a close keeps the panel for a double click's second
@@ -104,4 +138,6 @@ struct ClipboardDoors {
     }
     var retry: @MainActor () async -> Void = {}
     var now: @MainActor () -> Date = { Date() }
+    /// Whose days the list's headings are.
+    var calendar: @MainActor () -> Calendar = { .current }
 }

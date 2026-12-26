@@ -8,16 +8,7 @@ extension StatusItemController {
     /// stopped sync, then the notes of one already installed
     /// (#1013, #3088, #1542).
     var markNarration: (label: String, tooltip: String)? {
-        if updatePending {
-            return (
-                L("menu.status.update.a11y", "KiwiDesk (update available)"),
-                L(
-                    "menu.status.update.tooltip",
-                    "A KiwiDesk update is available — open the menu to "
-                        + "install it."
-                )
-            )
-        }
+        if updatePending { return updateNarration }
         if syncStopped {
             return (
                 L("menu.status.sync_paused.a11y", "KiwiDesk (sync paused)"),
@@ -40,6 +31,44 @@ extension StatusItemController {
                 "KiwiDesk was updated — open the menu to see what's new."
             )
         )
+    }
+
+    private var updateNarration: (label: String, tooltip: String) {
+        switch updateStep {
+        case .ready:
+            return (
+                L(
+                    "menu.status.update_ready.a11y",
+                    "KiwiDesk (update ready to install)"
+                ),
+                L(
+                    "menu.status.update_ready.tooltip",
+                    "A KiwiDesk update is ready — open the menu to "
+                        + "install it."
+                )
+            )
+        case .failed:
+            return (
+                L(
+                    "menu.status.update_failed.a11y",
+                    "KiwiDesk (update didn't finish)"
+                ),
+                L(
+                    "menu.status.update_failed.tooltip",
+                    "A KiwiDesk update didn't finish — open the menu "
+                        + "to try again."
+                )
+            )
+        default:
+            return (
+                L("menu.status.update.a11y", "KiwiDesk (update available)"),
+                L(
+                    "menu.status.update.tooltip",
+                    "A KiwiDesk update is available — open the menu to "
+                        + "download it."
+                )
+            )
+        }
     }
 
     /// Whether the mark surfaces `status` as a stopped sync — the

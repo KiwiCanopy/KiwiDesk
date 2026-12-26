@@ -87,9 +87,9 @@ extension LayoutCard {
         $model.config.settings.track
     }
 
-    var bspStrategyRow: some View {
-        SegmentedPicker(
-            L("layout_params.split_strategy", "Split strategy"),
+    var bspStrategyRow: ChoiceStripRow<BspParams.Strategy> {
+        ChoiceStripRow(
+            label: L("layout_params.split_strategy", "Split strategy"),
             selection: bsp.strategy,
             options: [
                 (
@@ -104,7 +104,8 @@ extension LayoutCard {
                     .alternating
                 ),
             ],
-            help: LayoutHelp.splitStrategy
+            help: LayoutHelp.splitStrategy,
+            stacks: true
         )
     }
 
@@ -157,9 +158,9 @@ extension LayoutCard {
         )
     }
 
-    var masterOrientationRow: some View {
-        SegmentedPicker(
-            L(
+    var masterOrientationRow: ChoiceStripRow<StackParams.Orientation> {
+        ChoiceStripRow(
+            label: L(
                 "layout_params.master_orientation",
                 "Master orientation"
             ),
@@ -178,22 +179,23 @@ extension LayoutCard {
                     ), .horizontal
                 ),
             ],
-            help: LayoutHelp.masterOrientation
+            help: LayoutHelp.masterOrientation,
+            stacks: true
         )
     }
 
-    var stackPositionRow: some View {
-        SegmentedPicker(
-            L("layout_params.stack_position", "Stack position"),
+    var stackPositionRow: ChoiceStripRow<StackParams.StackPosition> {
+        ChoiceStripRow(
+            label: L("layout_params.stack_position", "Stack position"),
             selection: stack.stackPosition,
             options: StackPositionOptions.all.map { ($0.1, $0.0) },
             help: LayoutHelp.stackPosition
         )
     }
 
-    var monocleOrientationRow: some View {
-        SegmentedPicker(
-            L("monocle.focus_orientation", "Focus orientation"),
+    var monocleOrientationRow: ChoiceStripRow<MonocleParams.Orientation> {
+        ChoiceStripRow(
+            label: L("monocle.focus_orientation", "Focus orientation"),
             selection: monocle.orientation,
             options: [
                 (
@@ -201,13 +203,14 @@ extension LayoutCard {
                     MonocleParams.Orientation.horizontal
                 ),
                 (L("scroll_grid.vertical", "Vertical"), .vertical),
-            ]
+            ],
+            stacks: true
         )
     }
 
-    var monocleHideStyleRow: some View {
-        SegmentedPicker(
-            L("monocle.hide_style", "Hidden windows"),
+    var monocleHideStyleRow: ChoiceStripRow<MonocleParams.HideStyle> {
+        ChoiceStripRow(
+            label: L("monocle.hide_style", "Hidden windows"),
             selection: monocle.hideStyle,
             options: [
                 (
@@ -222,7 +225,8 @@ extension LayoutCard {
                     .park
                 ),
             ],
-            help: LayoutHelp.monocleHideStyle
+            help: LayoutHelp.monocleHideStyle,
+            stacks: true
         )
     }
 

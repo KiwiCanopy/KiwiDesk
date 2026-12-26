@@ -1,0 +1,72 @@
+# Shows on a closed issue whether its fix is released (#4310): the
+# label `fixed-on-main` while it is not, a short comment to an outside
+# reporter once it is. scripts/issue-release-state decides everything;
+# packaging-and-release-issue-state.md holds the rules.
+#
+# No trigger here is a pull request event, so no fork's pull request
+# reaches this token, and the checkout names `main`: on `release` the
+# default would be the tag.
+name: Issue release state
+
+on:
+  issues:
+    types: [closed, reopened]
+  release:
+    types: [published]
+  # Heals a missed event, and an issue read before GitHub recorded
+  # the commit that closed it.
+  schedule:
+    - cron: '37 7 * * *'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: >-
+          Write the changes. Off, the run only prints them.
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+# One group for every run that writes, and no queue: each covers all
+# issues in question, so a pending run that a newer one replaces
+# loses nothing. A dry run does no work, so it must replace none.
+concurrency:
+  group: >-
+    issue-release-state${{ github.event_name == 'workflow_dispatch'
+    && !inputs.apply && '-dry' || '' }}
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    name: Reconcile the closed issues
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # The script asks the tags which release holds a commit.
+      - name: Check out main with its history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+
+      - name: Reconcile
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          APPLY: ${{ github.event_name != 'workflow_dispatch' || inputs.apply }}
+          PUBLISHED: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          ARGS=()
+          if [ "$APPLY" = true ]; then ARGS+=(--apply); fi
+          if [ -n "$PUBLISHED" ]; then
+            ARGS+=(--expect-release "$PUBLISHED")
+          fi
+          scripts/issue-release-state "${ARGS[@]}"

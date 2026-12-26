@@ -65,6 +65,7 @@ extension JumpModel {
         _ move: (inout ClipboardListState) -> Void
     ) {
         guard var list = clipboard?.list else { return }
+        clipboard?.selecting = nil
         let before = list.selectedID
         move(&list)
         guard list.selectedID != before else { return }
@@ -103,6 +104,7 @@ extension JumpModel {
     func clickClipboard(_ id: UUID, modifiers: NSEvent.ModifierFlags) {
         guard clipboard != nil else { return }
         endClipboardNotice()
+        clipboard?.selecting = nil
         clipboard?.list?.select(id)
         guard
             case .clipboard(.pick(let press)) = JumpKey.clipboard(
@@ -151,12 +153,16 @@ extension JumpModel {
     }
 
     private func undoClipboard() {
+        let query = clipboard?.query
         askClipboard {
             await $0.undo()
         } then: { model, outcome in
             switch outcome {
             case .restored(let id):
-                model.clipboard?.selecting = id
+                // Typed meanwhile: the list starts at its first row.
+                if model.clipboard?.query == query {
+                    model.clipboard?.selecting = id
+                }
                 model.readClipboard()
                 model.onAnnounce(ClipboardText.restored)
             case .nothingToUndo:

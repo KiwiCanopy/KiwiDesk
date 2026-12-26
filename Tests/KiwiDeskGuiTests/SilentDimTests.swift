@@ -90,12 +90,6 @@ struct SilentDimTests {
             "the shared slider's own disabled fade, which rides "
             + "`isEnabled` — set by whatever gate disabled it, so "
             + "the reason belongs to that gate and not here",
-        "FocusBorderPreview.swift":
-            "a PICTURE, not a control: the preview fades while "
-            + "the feature is off, and the toggle saying so is "
-            + "the row above it",
-        "DragVisualPreview.swift":
-            "the same, for the drag visuals preview",
         "KeyRecorderField.swift":
             "a Hyper chord while no Hyper key is set (#1870): the "
             + "recorder stays live, since re-recording is a way "

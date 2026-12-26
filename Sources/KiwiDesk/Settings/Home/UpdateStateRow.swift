@@ -62,7 +62,8 @@ struct UpdateStateRow: View {
                     ink: SettingsTheme.ink
                 )
                 Button(
-                    // The menu-bar row's own string (#1013).
+                    // The menu row's first title (#1013); only that
+                    // row follows a held offer's step (#4305).
                     L("menu.update_available", "Update Available…"),
                     action: check
                 )

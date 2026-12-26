@@ -4,8 +4,7 @@ import SwiftUI
 /// The KiwiVision page (#2103 ▸ the Settings area ruling): the
 /// lens strip, then the selected chip's body — Default's
 /// five cards, written at once (#1741), or a lens's page, saved
-/// with Save (ruling 29). Its picture, `KiwiVisionPanelPreview`,
-/// is unmounted until #4152's KiwiVision lane.
+/// with Save (ruling 29).
 struct KiwiVisionSection: View {
     @ObservedObject var model: SettingsModel
 

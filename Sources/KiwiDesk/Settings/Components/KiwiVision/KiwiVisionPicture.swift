@@ -1,10 +1,11 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// KiwiVision's side-panel picture (#2103): the drawn scene at the
-/// running values, its caption, and one VoiceOver element. Redrawn
-/// when macOS switches appearance, which the windows follow.
-struct KiwiVisionPanelPreview: View {
+/// The small picture at the head of the Dim and blur card, Default's
+/// and a lens's (#2103, #4152): the drawn scene at the running values,
+/// its caption beside it, and one VoiceOver element. Redrawn when
+/// macOS switches appearance, which the windows follow.
+struct KiwiVisionPicture: View {
     @ObservedObject var model: SettingsModel
     /// Read so a flip re-renders; the verdict stays Core's door.
     @Environment(\.accessibilityReduceTransparency)
@@ -34,7 +35,7 @@ struct KiwiVisionPanelPreview: View {
             windowsOnly: look.clearWallpaper,
             clearApp: look.clearApp
         )
-        VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 12) {
             KiwiVisionScene(
                 dimPercent: dim,
                 blurs: blurs,
@@ -50,8 +51,11 @@ struct KiwiVisionPanelPreview: View {
                 .font(.caption)
                 .foregroundStyle(SettingsTheme.ink3)
                 .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityHidden(true)
         }
+        // 12 pt to the rows, with the card's own spacing.
+        .padding(.bottom, 4)
         .onAppear(perform: readAppearance)
         .onChange(of: look.appearance) { readAppearance() }
         .onChange(of: model.core.kiwiVisionIsOn) { readAppearance() }
@@ -67,7 +71,7 @@ struct KiwiVisionPanelPreview: View {
     /// A lens's picture names what it keeps clear (ruling 29).
     private func caption(_ effect: KiwiVisionEffect) -> String {
         guard let lens = look.lens else { return effect.caption }
-        return KiwiVisionLensWords.panelCaption(
+        return KiwiVisionLensWords.pictureCaption(
             lens.name,
             apps: lens.apps.map(KeybindingCatalog.displayName(forBundleID:))
         )

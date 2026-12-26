@@ -53,6 +53,9 @@ public struct RuleReachSnapshot: Equatable, Sendable {
     /// what a save compares against to know what it must write.
     public let fileKeyBase: [KeyLayer]
     public let fileKeyOverrides: [String: KeyLayerOverride]
+    /// The files' overrides that also repeat shared rows, whole; both
+    /// stores above hold them `withoutCopies` (#4299).
+    public internal(set) var fileKeyCopies: [String: KeyLayerOverride] = [:]
     /// A row to write for each key, from the stored layers; the
     /// Settings draft adds its own before saving.
     public var keyTemplates: [String: KeyBinding]
@@ -180,30 +183,16 @@ public struct RuleReachSnapshot: Equatable, Sendable {
             || tilingOffHides.touched.values.contains { !$0.isEmpty }
             || tileRules.touched.values.contains { !$0.isEmpty }
             || floatAutomatically.touched.values.contains { !$0.isEmpty }
-            || lensReach != fileLensReach
+            || lensReach != fileLensReach || loadedPageMoved
     }
 
     /// The loaded page's gui.json layers, when the draft is that
     /// page (`keyLayerBase(page:)`) — set by the Settings draft so
     /// the rule write and the globals write read ONE base.
     public var pageKeyBase: [KeyLayer]?
-
-    /// The base layers the key table now holds: the page's shape
-    /// on the loaded page, else the stored base with each touched
-    /// key rebuilt.
-    public var keyBase: [KeyLayer] {
-        pageKeyBase
-            ?? keyLayers.keyLayerBase(
-                original: storedKeyBase,
-                templates: keyTemplates
-            )
-    }
-
-    /// `profile`'s resolved layers as stored.
-    public func storedKeyLayers(for profile: String) -> [KeyLayer] {
-        storedKeyOverrides[profile]?.resolved(onto: storedKeyBase)
-            ?? storedKeyBase
-    }
+    /// The draft's page (#4302), which the loaded profile's file is
+    /// written from whole: the key table files one value per action.
+    public var keyPage: KeyPage?
 }
 
 extension KiwiCore {
@@ -246,6 +235,7 @@ extension KiwiCore {
         var floats: [String: RuleListOverride] = [:]
         var tiles: [String: RuleListOverride] = [:]
         var keys: [String: KeyLayerOverride] = [:]
+        var copies = keys
         var templates: [String: KeyBinding] = [:]
         let keyBase = sidecar.layers
         // The base's own rows first, so a row the save writes takes
@@ -254,7 +244,10 @@ extension KiwiCore {
         for profile in stored {
             floats[profile.name] = profile.floatRules
             tiles[profile.name] = profile.tileRules
-            keys[profile.name] = profile.layers
+            keys[profile.name] = profile.layers?.withoutCopies(of: keyBase)
+            if keys[profile.name] != profile.layers {
+                copies[profile.name] = profile.layers
+            }
             RuleReachTable<String>.collectTemplates(
                 profile.layers?.resolved(onto: keyBase) ?? keyBase,
                 into: &templates
@@ -275,7 +268,7 @@ extension KiwiCore {
             ),
             keyLayers: .keyLayers(
                 base: keyBase,
-                overrides: stored.map { ($0.name, $0.layers) }
+                overrides: stored.map { ($0.name, keys[$0.name]) }
             ),
             scrollGestures: .scrollGestures(
                 base: sidecar.scrollGesture,
@@ -339,6 +332,7 @@ extension KiwiCore {
             )
         )
         snapshot.sources = stored
+        snapshot.fileKeyCopies = copies
         return snapshot
     }
 }

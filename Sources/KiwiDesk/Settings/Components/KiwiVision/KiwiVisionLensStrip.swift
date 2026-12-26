@@ -2,33 +2,41 @@ import KiwiDeskCore
 import SwiftUI
 
 /// The chip strip atop Settings ▸ KiwiVision (#2103 rulings 29,
-/// 48, 50, 54): Default, a thin rule, each lens, and `+`.
-/// The selection parks on `nav`, which the side panel reads.
+/// 48, 50, 54): Default, a thin rule, each lens, and `+`. Past the
+/// card's width the chips scroll and `+` stays (#4152). The selection
+/// parks on `nav`.
 struct KiwiVisionLensStrip: View {
     @ObservedObject var model: SettingsModel
     @State private var adding: NameEditRequest?
+    /// Each chip's drawn size, which the strip's run reads.
+    @State private var chipSizes: [String: CGSize] = [:]
+    @FocusState private var focusedChip: String?
+
+    private static let gap: CGFloat = 6
+    /// Room past the end chips for a focus ring, inside the clip.
+    private static let ringRoom: CGFloat = 4
+    /// Default's key beside the lens names, which are never empty.
+    private static let defaultKey = ""
+
+    private var selected: String {
+        model.nav.kiwiVisionLensSelection(in: model.draftLenses)
+            ?? Self.defaultKey
+    }
 
     var body: some View {
-        let lenses = model.draftLenses
-        let selected = model.nav.kiwiVisionLensSelection(in: lenses)
-        HStack(spacing: 6) {
-            ShortcutLayerChip(
-                name: KiwiVisionLensWords.defaultName,
-                selected: selected == nil
-            ) { model.nav.kiwiVisionLens = nil }
-            Rectangle()
-                .fill(SettingsTheme.hairlineSubtle)
-                .frame(width: 1, height: 16)
-                .padding(.horizontal, 2)
-                .accessibilityHidden(true)
-            ForEach(lenses, id: \.name) { lens in
-                KiwiVisionLensChip(
-                    name: lens.name,
-                    empty: lens.apps.isEmpty,
-                    selected: selected == lens.name
-                ) { model.nav.kiwiVisionLens = lens.name }
+        let names = [Self.defaultKey] + model.draftLenses.map(\.name)
+        // `+` follows the last chip while the chips fit, and pins to
+        // the trailing edge once they scroll, as Shortcuts' layers do.
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: Self.gap) {
+                chipLine(names).padding(.top, SettingsTheme.hoverTopRoom)
+                addChip.padding(.top, SettingsTheme.hoverTopRoom)
             }
-            addChip
+            .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(alignment: .top, spacing: Self.gap) {
+                strip(names)
+                addChip.padding(.top, SettingsTheme.hoverTopRoom)
+            }
         }
         .searchAnchored(SettingsCatalog.kiwiVision.lenses)
         .help(KiwiVisionLensWords.lensesHelp)
@@ -36,6 +44,71 @@ struct KiwiVisionLensStrip: View {
         .onChange(of: model.nav.kiwiVisionAddRequested) {
             takeAddRequest()
         }
+    }
+
+    private func strip(_ names: [String]) -> some View {
+        SidewaysStrip(
+            run: .measured(
+                names,
+                sizes: chipSizes,
+                gap: Self.gap,
+                endRoom: Self.ringRoom
+            ),
+            followed: followed(in: names)
+        ) {
+            chipLine(names)
+        }
+    }
+
+    private func followed(in names: [String]) -> StripFollow<String>? {
+        .named(focused: focusedChip, else: selected, in: names)
+    }
+
+    private func chipLine(_ names: [String]) -> some View {
+        HStack(spacing: Self.gap) {
+            ForEach(names, id: \.self) { name in
+                chip(name).id(name)
+            }
+        }
+    }
+
+    /// One chip, measured whole: Default's carries the rule after it.
+    private func chip(_ name: String) -> some View {
+        HStack(spacing: Self.gap) {
+            if name == Self.defaultKey {
+                defaultChip
+                    .focused($focusedChip, equals: name)
+                Rectangle()
+                    .fill(SettingsTheme.hairlineSubtle)
+                    .frame(width: 1, height: 16)
+                    .padding(.horizontal, 2)
+                    .accessibilityHidden(true)
+            } else {
+                lensChip(name)
+                    .focused($focusedChip, equals: name)
+            }
+        }
+        .onGeometryChange(for: CGSize.self) {
+            $0.size
+        } action: {
+            chipSizes[name] = $0
+        }
+    }
+
+    private var defaultChip: some View {
+        ShortcutLayerChip(
+            name: KiwiVisionLensWords.defaultName,
+            selected: selected == Self.defaultKey
+        ) { model.nav.kiwiVisionLens = nil }
+    }
+
+    private func lensChip(_ name: String) -> some View {
+        KiwiVisionLensChip(
+            name: name,
+            empty: model.draftLenses.first { $0.name == name }?
+                .apps.isEmpty ?? true,
+            selected: selected == name
+        ) { model.nav.kiwiVisionLens = name }
     }
 
     /// KiwiHub's New Lens… lands here asking for the add popover

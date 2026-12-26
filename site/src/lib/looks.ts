@@ -23,6 +23,8 @@ const REPO = "KiwiCanopy/KiwiDesk-Looks";
 const RAW = `https://raw.githubusercontent.com/${REPO}/main/`;
 const INDEX_FORMAT = 1;
 const TIMEOUT_MS = 5000;
+const MAX_ATTEMPTS = 3;
+const RETRY_DELAY_MS = 2000;
 /** The newest look format KiwiDesk reads: `LookDocument.currentFormat`,
  * held equal by `check-site-tokens.py` ▸ `check_look_format`. */
 export const APP_LOOK_FORMAT = 8;
@@ -261,11 +263,32 @@ function toLook(row: any): { look: Look; file: string } | null {
   return { look, file };
 }
 
-async function get(url: string): Promise<any> {
-  const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
+/** The timeout covers the body too, even after headers arrive (#4329). */
+async function fetchWithRetry<T>(
+  url: string,
+  readBody: (res: Response) => Promise<T>,
+): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    const signal = AbortSignal.timeout(TIMEOUT_MS);
+    try {
+      const res = await fetch(url, { signal });
+      if (res.ok) return await readBody(res);
+      const transient = res.status === 429 ||
+        (res.status >= 500 && res.status < 600);
+      if (!transient || attempt === MAX_ATTEMPTS) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      await res.body?.cancel();
+    } catch (error) {
+      const timedOut = signal.aborted ||
+        (error instanceof Error && error.name === "TimeoutError");
+      if (!timedOut || attempt === MAX_ATTEMPTS) throw error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+  }
 }
+
+const get = (url: string) => fetchWithRetry(url, (res) => res.json());
 
 /** A look file's quotable lines, or `null` when it has none. */
 function toExcerpt(doc: any): Excerpt | null {
@@ -374,24 +397,27 @@ async function pngSize(
   return { width, height };
 }
 
+async function imageBytes(res: Response): Promise<Uint8Array> {
+  const type = res.headers.get("content-type") ?? "";
+  if (
+    !/^image\/png\b/i.test(type) && !/^application\/octet-stream/i.test(type)
+  ) {
+    throw new Error(`content-type ${type || "missing"}`);
+  }
+  const declared = Number(res.headers.get("content-length"));
+  if (declared > MAX_IMAGE_BYTES) {
+    throw new Error(`${declared} bytes, over ${MAX_IMAGE_BYTES}`);
+  }
+  return new Uint8Array(await res.arrayBuffer());
+}
+
 /** `look` with its image dropped unless GitHub serves it now as a
  * PNG within the size limits; the kept image carries its size. */
 async function withServedImage(look: Look): Promise<Look> {
   if (!look.image) return look;
   try {
-    const res = await fetch(look.image.src, {
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const type = res.headers.get("content-type") ?? "";
-    if (!/^image\/png\b/i.test(type) && !/^application\/octet-stream/i.test(type)) {
-      throw new Error(`content-type ${type || "missing"}`);
-    }
-    const declared = Number(res.headers.get("content-length"));
-    if (declared > MAX_IMAGE_BYTES) {
-      throw new Error(`${declared} bytes, over ${MAX_IMAGE_BYTES}`);
-    }
-    const size = await pngSize(new Uint8Array(await res.arrayBuffer()));
+    const bytes = await fetchWithRetry(look.image.src, imageBytes);
+    const size = await pngSize(bytes);
     return { ...look, image: { ...look.image, ...size } };
   } catch (error) {
     console.warn(`[looks] image of ${look.id} dropped: ${error}`);

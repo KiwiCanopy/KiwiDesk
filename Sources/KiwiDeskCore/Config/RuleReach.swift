@@ -43,6 +43,9 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
 {
     public var base: [String: Value]
     public var entries: [String: [String: Value?]]
+    /// Values a profile's own rows hold beside its entry — the key
+    /// table's alone (`RuleReach+KeyRows`, #4302).
+    public internal(set) var extras: [String: [String: [Value]]] = [:]
     /// Every profile, in listing order.
     public let profiles: [String]
     /// Keys a change touched — the only ones re-encoded.

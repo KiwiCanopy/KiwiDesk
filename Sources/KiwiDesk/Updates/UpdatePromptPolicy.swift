@@ -10,9 +10,10 @@ import Sparkle
 final class UpdatePromptPolicy: NSObject,
     @MainActor SPUStandardUserDriverDelegate
 {
-    /// A SCHEDULED update waiting behind the gentle reminder
-    /// (#1013): set when Sparkle leaves the showing to KiwiDesk,
-    /// cleared once the update got attention or the session ended.
+    /// An update waiting behind the gentle reminder (#1013): a
+    /// scheduled one Sparkle leaves to KiwiDesk to show, or one
+    /// that became ready or failed out of sight (#4305). Cleared once
+    /// it got attention or the session ended.
     /// The one home of the fact; `onUpdatePendingChanged` nudges
     /// the consumer, which reads it back.
     var updatePending = false {
@@ -60,6 +61,12 @@ final class UpdatePromptPolicy: NSObject,
     func offerArrived(userInitiated: Bool) -> Bool {
         updatePending = !userInitiated
         return userInitiated
+    }
+
+    /// The own window's offer reached a step that waits on the
+    /// user while they could not see it (#4305).
+    func offerNeedsAttention() {
+        updatePending = true
     }
 
     /// The own window's offer is on screen.

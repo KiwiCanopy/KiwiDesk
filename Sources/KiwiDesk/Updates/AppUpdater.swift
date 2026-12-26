@@ -39,6 +39,14 @@ protocol AppUpdating: AnyObject {
     /// `updatePending` changes (#1013). Inert updaters never nudge.
     var onUpdatePendingChanged: () -> Void { get set }
 
+    /// The step of the offer KiwiDesk holds, nil while it holds
+    /// none (#4305); read at render like `updatePending`.
+    var updateStep: UpdateMenuStep? { get }
+
+    /// Set by the consumer; nudged on the main actor whenever
+    /// `updateStep` may have changed, download progress included.
+    var onUpdateStepChanged: () -> Void { get set }
+
     /// What the channel last said (#1536) — an inert updater's
     /// store stays `unavailable`.
     var updates: UpdateStateStore { get }
@@ -100,11 +108,11 @@ final class SparkleUpdater: AppUpdating {
             host: host,
             feedURL: { [updater] in updater.feedURL }
         )
-        whatsNew?.updateOfferOpen = { [driver] in
-            driver.current?.isOffer ?? false
-        }
+        // On screen, not merely held: an update that waits holds no
+        // notes back (#4305).
+        whatsNew?.updateOfferOpen = { [driver] in driver.offerOpen }
         whatsNew?.frontsUpdateOffer = { [driver] in
-            guard driver.current?.isOffer == true else { return false }
+            guard driver.offerOpen else { return false }
             return driver.focusOpenWindow()
         }
         // Sparkle takes the switch only while it checks on its own
@@ -207,6 +215,13 @@ final class SparkleUpdater: AppUpdating {
         set { policy.onUpdatePendingChanged = newValue }
     }
 
+    var updateStep: UpdateMenuStep? { driver.menuStep }
+
+    var onUpdateStepChanged: () -> Void {
+        get { driver.onMenuStepChanged }
+        set { driver.onMenuStepChanged = newValue }
+    }
+
     var onWillRelaunch: () -> Void {
         get { observer.onWillRelaunch }
         set { observer.onWillRelaunch = newValue }
@@ -249,6 +264,8 @@ final class NoUpdater: AppUpdating {
     let updates = UpdateStateStore()
     var whatsNew: WhatsNewCoordinator? { nil }
     let autoInstall = AutoInstallSetting.inert()
+    var updateStep: UpdateMenuStep? { nil }
+    var onUpdateStepChanged: () -> Void = {}
     var onWillRelaunch: () -> Void = {}
 }
 

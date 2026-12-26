@@ -8,6 +8,10 @@ import SwiftUI
 struct KiwiVisionLensAppsCard: View {
     @ObservedObject var model: SettingsModel
     let lens: VisionLens
+    @State private var rowWidth: CGFloat?
+    /// Each row's checkbox and menu as drawn, by app.
+    @State private var controlWidths: [String: CGFloat] = [:]
+    @State private var trashWidth: CGFloat?
 
     var body: some View {
         SettingsSection(
@@ -28,20 +32,28 @@ struct KiwiVisionLensAppsCard: View {
                 }
                 addButton
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .onGeometryChange(for: CGFloat.self) {
+                $0.size.width
+            } action: {
+                rowWidth = $0
+            }
         }
     }
 
     @ViewBuilder private func row(_ app: String) -> some View {
         let titled = lens.titles[app] != nil
-        HStack(spacing: 6) {
-            AppPickerRowLabel(key: app)
-            Spacer(minLength: 0)
-            KiwiVisionLensAutoOpenToggle(lens: lens, app: app) { on in
-                update { $0.setOpensApp(app, on) }
+        if controlsBelow {
+            VStack(alignment: .leading, spacing: 4) {
+                AppPickerRowLabel(key: app)
+                controls(app, titled: titled)
+                    .padding(.leading, LensAppRowFit.nameInset)
             }
-            scopeMenu(app, titled: titled)
-            AppRuleDeleteButton(help: KiwiVisionLensWords.removeApp) { _ in
-                update { $0.removeApp(app) }
+        } else {
+            HStack(spacing: LensAppRowFit.gap) {
+                AppPickerRowLabel(key: app)
+                Spacer(minLength: 0)
+                controls(app, titled: titled)
             }
         }
         if titled {
@@ -53,7 +65,53 @@ struct KiwiVisionLensAppsCard: View {
                     ? KiwiVisionLensWords.titledEmptyCaption
                     : KiwiVisionLensWords.titledCaption
             ) { _ in EmptyView() }
-            .padding(.leading, AppIconCache.side + 6)
+            .padding(.leading, LensAppRowFit.nameInset)
+        }
+    }
+
+    /// One decision for the card's rows (`LensAppRowFit`).
+    private var controlsBelow: Bool {
+        LensAppRowFit(
+            names: lens.apps.map(
+                KeybindingCatalog.displayName(forBundleID:)
+            )
+        )
+        .stacks(
+            in: rowWidth,
+            controls: lens.apps.compactMap { controlWidths[$0] }.max(),
+            trash: trashWidth
+        )
+    }
+
+    /// The row's controls: the trash keeps the trailing edge in both
+    /// places, and the widths are read without the room before it.
+    func controls(_ app: String, titled: Bool) -> some View {
+        HStack(spacing: LensAppRowFit.gap) {
+            HStack(spacing: LensAppRowFit.gap) {
+                KiwiVisionLensAutoOpenToggle(lens: lens, app: app) { on in
+                    update { $0.setOpensApp(app, on) }
+                }
+                scopeMenu(app, titled: titled)
+            }
+            .fixedSize()
+            .onGeometryChange(for: CGFloat.self) {
+                $0.size.width
+            } action: {
+                controlWidths[app] = $0
+            }
+            AppRuleDeleteButton(help: KiwiVisionLensWords.removeApp) { _ in
+                update { $0.removeApp(app) }
+            }
+            .fixedSize()
+            .onGeometryChange(for: CGFloat.self) {
+                $0.size.width
+            } action: {
+                trashWidth = $0
+            }
+            .frame(
+                maxWidth: controlsBelow ? .infinity : nil,
+                alignment: .trailing
+            )
         }
     }
 

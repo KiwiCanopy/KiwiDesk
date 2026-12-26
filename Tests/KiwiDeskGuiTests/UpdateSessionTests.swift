@@ -30,11 +30,11 @@ struct UpdateSessionTests {
         return (session, log)
     }
 
-    @Test("Install answers Sparkle once and starts downloading")
-    func installReplies() {
+    @Test("Download answers Sparkle once and starts downloading")
+    func downloadReplies() {
         let (session, log) = session()
-        session.install()
-        session.install()
+        session.download()
+        session.download()
         #expect(log.replies == [.install])
         #expect(session.phase == .downloading(received: 0, expected: nil))
     }
@@ -63,29 +63,38 @@ struct UpdateSessionTests {
         #expect(!session.canCancel)
     }
 
-    /// While downloading the close means Cancel; once preparing
-    /// nothing can stop it and the close is refused.
-    @Test("the close cancels a download and is refused after")
+    /// The close puts the window away and the work goes on; only
+    /// Cancel stops a download, once (#4305).
+    @Test("the close never cancels, and is refused while installing")
     func closeFollowsThePhase() {
         let (session, log) = session()
         session.downloadStarted { log.cancels += 1 }
         #expect(session.phase.closes)
-        session.later()
+        session.close()
+        #expect(log.cancels == 0)
+        #expect(log.hides == 1)
+        session.cancel()
+        session.cancel()
         #expect(log.cancels == 1)
         session.preparing()
-        #expect(!session.phase.closes)
+        #expect(session.phase.closes)
+        session.close()
+        #expect(log.hides == 2)
         session.installing(retryTermination: nil)
         #expect(!session.phase.closes)
+        session.close()
+        #expect(log.hides == 2)
+        #expect(log.ends == 0)
     }
 
     /// A failed download holds Sparkle's acknowledgement until the
     /// user answers; Try Again acknowledges, keeps the window
     /// through the dismiss that follows, checks again, and
-    /// installs what the check re-finds without asking.
-    @Test("Try Again re-checks and installs without asking")
+    /// downloads what the check re-finds without asking.
+    @Test("Try Again re-checks and downloads without asking")
     func tryAgainAfterDownloadFailure() {
         let (session, log) = session()
-        session.install()
+        session.download()
         session.failed { log.acks += 1 }
         #expect(session.phase == .failed(.download))
         #expect(log.acks == 0)
@@ -101,29 +110,12 @@ struct UpdateSessionTests {
         #expect(log.checks == 1)
         #expect(session.retry == .checking)
         var refound: [SPUUserUpdateChoice] = []
-        session.refound { refound.append($0) }
+        session.refound(stage: .notDownloaded) { refound.append($0) }
         #expect(refound == [.install])
         #expect(session.retry == .none)
+        #expect(session.phase == .downloading(received: 0, expected: nil))
         // Any later dismiss closes the window.
         #expect(!session.dismissed())
-    }
-
-    /// A retried check that never answers can still be closed;
-    /// Install's own gap before Sparkle hands over the cancel is
-    /// not a stall, and closing there would orphan the session.
-    @Test("only a stalled retry closes with nothing to cancel")
-    func stalledRetryCloses() {
-        let (session, log) = session()
-        session.install()
-        #expect(!session.canCancel)
-        session.later()
-        #expect(log.ends == 0)
-        session.failed {}
-        session.tryAgain()
-        #expect(session.dismissed())
-        session.cycleEnded()
-        session.later()
-        #expect(log.ends == 1)
     }
 
     /// VoiceOver hears the phases Sparkle moves to, never the one
@@ -133,35 +125,17 @@ struct UpdateSessionTests {
         let (session, _) = session()
         var spoken: [UpdateWindowPhase] = []
         session.announce = { spoken.append($0) }
-        session.install()
+        session.download()
         session.preparing()
         session.failed {}
         session.tryAgain()
-        #expect(spoken == [.preparing, .failed(.download)])
-    }
-
-    /// A download Sparkle already fetched resumes past it.
-    @Test("Install resumes from the stage Sparkle reached")
-    func installResumes() {
-        let resumed = UpdateSession(
-            reply: { _ in },
-            installsFrom: UpdatePromptDriver.installsFrom(.downloaded)
-        )
-        resumed.install()
-        #expect(resumed.phase == .preparing)
-        #expect(
-            UpdatePromptDriver.installsFrom(.installing) == .installing
-        )
-        #expect(
-            UpdatePromptDriver.installsFrom(.notDownloaded)
-                == .downloading(received: 0, expected: nil)
-        )
+        #expect(spoken == [.preparing, .failed(.install)])
     }
 
     @Test("Later after a failed download acknowledges it")
     func laterAfterFailure() {
         let (session, log) = session()
-        session.install()
+        session.download()
         session.failed { log.acks += 1 }
         session.later()
         #expect(log.acks == 1)

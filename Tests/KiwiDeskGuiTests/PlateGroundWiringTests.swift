@@ -20,7 +20,7 @@ struct PlateGroundWiringTests {
         "ColorsScene.swift": ".deskPlate(settings,in:plate)",
         "MouseTrackpadSection.swift": ".platePaint(settings)",
         "GestureEntry.swift": ".background((palette??.unresolved).base)",
-        "KiwiVisionPanelPreview.swift":
+        "KiwiVisionPicture.swift":
             ".platePaint(model.config.settings)",
         "KiwiVisionScene.swift": "resolved??.unresolved",
         "OnboardingSpaceRow.swift": ".deskPlate(settings,",
@@ -28,9 +28,6 @@ struct PlateGroundWiringTests {
         "LayoutStrip.swift": ".deskPlate(model.config.settings,",
         "LayoutPreviewPanel.swift":
             ".deskPlate(model.config.settings,in:RoundedRectangle("
-            + "cornerRadius:SettingsTheme.panelPlateRadius))",
-        "SpacesPanelPreview.swift":
-            ".deskPlate(settings,in:RoundedRectangle("
             + "cornerRadius:SettingsTheme.panelPlateRadius))",
     ]
 

@@ -83,6 +83,22 @@ struct ClipboardListState: Equatable {
         selectedID = rows.first?.id
     }
 
+    /// The history changed, and the query is not searched again yet:
+    /// what it found so far holds.
+    mutating func refresh(items: [ClipboardItem], now: Date) {
+        refresh(
+            items: items,
+            matches: matches.map { Array($0.values) },
+            now: now
+        )
+    }
+
+    /// More of what the query finds, beside what it found so far.
+    mutating func add(matches more: [ClipboardMatch]) {
+        let all = (matches ?? [:]).merging(Self.byID(more)) { $1 }
+        refresh(items: items, matches: Array(all.values), now: now)
+    }
+
     /// The history changed. The selection stays on its item; where
     /// that one is gone, it goes to the row that took its place, else
     /// to the one above.

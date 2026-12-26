@@ -45,7 +45,7 @@ struct SlotSizeRows: View {
     /// Step size for percentage slider.
     static let percentStep: Double = 1
 
-    private enum SizeUnit: Hashable {
+    enum SizeUnit: Hashable {
         case points, percent
     }
 
@@ -141,15 +141,21 @@ struct SlotSizeRows: View {
         ]
     }
 
+    /// Layout Defaults' unit strip, which `LayoutStripFitTests`
+    /// measures.
+    var unitStrip: ChoiceStripRow<SizeUnit> {
+        ChoiceStripRow(
+            label: L("slot_size.unit", "Size unit"),
+            selection: sizeUnitBinding,
+            options: unitOptions.map { ($0.0, $0.1) }
+        )
+    }
+
     @ViewBuilder
     private var unitPicker: some View {
         switch unitStyle {
         case .segmented:
-            SegmentedPicker(
-                L("slot_size.unit", "Size unit"),
-                selection: sizeUnitBinding,
-                options: unitOptions
-            )
+            unitStrip
         case .menu:
             DropdownRow(
                 label: L("slot_size.unit", "Size unit"),

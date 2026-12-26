@@ -18,9 +18,13 @@ family's shared rules and its index.
 
 ## A strip of choices, and the line that says what it follows (#4152)
 
-**Build a strip on Bars & Pocket as a `ChoiceStripRow`**, which stacks
-from three choices on, and pass `stacks` for a pair any catalog cannot
-fit on the label column (`ChoiceStripFitTests`).
+**Build a strip on Bars & Pocket, Gaps & Borders or KiwiVision, or in
+Layout Defaults, as a `ChoiceStripRow`**, which stacks from three choices on, and pass
+`stacks` for a pair any catalog cannot fit on the label column
+(`ChoiceStripFitTests`, `LayoutStripFitTests`,
+`DrawnPagesFitTests`). The *Custom…*
+popover's unit strip has no label row and stays a
+`SegmentedPicker`.
 
 **A row that says what its value follows passes a `FollowStatus` and
 never draws a caption or a ↺ of its own**: it keeps the line's height
@@ -43,8 +47,8 @@ its run from the sizes they report through `onGeometryChange` into
 the one `StripRun.measured`, which takes a followed run's lengths
 bare and its depth their drawn height (#3263, #2990,
 `SidewaysStripMeasuredTests`, which lists every measured strip) —
-`LayerStripEditor`'s chips and the Spaces preview's
-`SpacePreviewChipRow` are the worked cases. The first-launch tour's
+`LayerStripEditor`'s chips and KiwiVision's
+`KiwiVisionLensStrip` are the worked cases. The first-launch tour's
 rows are outside this paragraph: scroller only, centring the
 applied tile themselves.
 

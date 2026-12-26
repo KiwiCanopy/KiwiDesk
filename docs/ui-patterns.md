@@ -247,10 +247,10 @@ argument is in
 [design decisions](design-decisions.md#a-repeating-slot-is-offered-as-a-count-a-split-as-a-share).
 
 The Maximize card is a ruled exception (owner, 2026-11-08, #3062):
-its shares sit in a table, one row per screen shape, and each cell
-is a pop-up of ¼ ⅓ ½ ⅔ ¾ rather than a slider. A value stored
-outside the five shows as an extra checked item above a separator,
-kept until a fraction replaces it. Each share pop-up ends in a
+each screen shape has its own cells under shared column headings,
+and each cell is a pop-up of ¼ ⅓ ½ ⅔ ¾ rather than a slider. A
+value stored outside the five shows as an extra checked item above a
+separator, kept until a fraction replaces it. Each share pop-up ends in a
 separator and *Custom…*, which opens a popover anchored to the
 pop-up: one percent field with arrows, 10–100 in steps of 5, that
 Return or a click outside commits and Escape cancels, with no
@@ -268,8 +268,17 @@ stored length shows as stored, never as a screen clamps it.
 *Custom…* gains a `% | pt` switch: % snaps as above, pt takes
 whole points from 200 in steps of 10 and never snaps, and a flip
 converts on the row's screen or clears the field with none
-connected. Under the row, a line names each connected screen a
-stored length is too long for, which a press fills on that axis.
+connected. Under the shape's pop-ups, a line names each connected
+screen a stored length is too long for, which a press fills on that
+axis.
+
+:::unreleased
+Each shape stacks the same way at every width (#4152): its name
+with its connected screens after it, over its three pop-ups, and
+any note under them. The column headings stand once, above the
+first shape. *From* is as wide as its widest pop-up and the two
+shares split the rest.
+:::
 
 **Layout Defaults picks one layout at a time, and picks it by
 its picture (#204, #678 turn 10).** The layout modes are a
@@ -530,11 +539,14 @@ A `ChoiceStripRow` never fills it, and its segments are not
 equal-width: each is as wide as its own word. Three or more choices
 sit under the label; two stay on the label column unless some
 catalog cannot fit them there (Order), which then stacks in every
-language. Every strip on Bars & Pocket is one, and so is Animation
-speed (#4152). In *Each bar and Pocket*, with a screen or area picked,
-its label line ends in what the value follows (`FollowStatus`): a
-caption and, where the row holds a value of its own, the ↺ that drops
-it. A layout's App Bar Show takes no ↺, Inherit being that button.
+language. Every strip on Bars & Pocket and in Layout Defaults is
+one, the *Custom…* popover's `% | pt` switch aside, and so are
+Animation speed, Gaps & Borders' Corners and KiwiVision's Maximize
+(#4152). In *Each bar and Pocket*, with a screen
+or area picked, its label line ends in what the value follows
+(`FollowStatus`): a caption and, where the row holds a value of its
+own, the ↺ that drops it. A layout's App Bar Show takes no ↺,
+Inherit being that button.
 :::
 
 One switch takes a neutral pill: `SegmentedPicker(neutral: true)`
@@ -747,8 +759,7 @@ bottom:
 
 1. **Preview / schematic** — leads unconditionally, *unless*
    the section has one master on/off toggle whose own state the
-   preview depicts (Focus border's dimmed-when-off preview):
-   then the toggle sits directly above the preview, as a gate
+   preview depicts: then the toggle sits directly above the preview, as a gate
    above the gated.
 2. **Defining / structural fields** the schematic takes as
    params — counts, ratios, axis / arrangement, positions —
@@ -867,11 +878,10 @@ right here beside it," not by copying its page.
 Ruling 5). The 392 pt "Live preview" column, the floating
 preview card, its "Show preview" button and the per-page
 "Changed in this draft" list are gone, with nothing in their
-place; the save pill's list is where the draft is read. The old
-panel previews stay unmounted until each page's lane of #4152
-adopts or deletes its own (Shortcuts' keyboard map and Bars &
-Pocket's frames were deleted), and a page that adopts one puts it at
-the head of its card, at most 96 pt tall. Layout Defaults' preview
+place; the save pill's list is where the draft is read. A page that
+keeps a picture puts it at the head of its card, at most 96 pt tall:
+the gaps drawing on Gaps & Borders, the small desk on KiwiVision's
+Dim and blur card and the scene on Colors & glass. Layout Defaults' preview
 is the one larger picture, and it folds away ([design
 decisions](design-decisions.md) ▸ *The layout preview folds, and
 starts closed*).

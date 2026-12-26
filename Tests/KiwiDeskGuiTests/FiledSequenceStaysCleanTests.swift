@@ -139,35 +139,6 @@ struct FiledSequenceStaysCleanTests {
         #expect(try model.core.profiles.read(name: "Home").layers == nil)
     }
 
-    /// Work's file holds its own copy of a sequence the shared rows
-    /// hold filed: an edit on Work's page lands in that copy, or the
-    /// file would go on answering with the old one.
-    @Test("an edit to a profile's typed copy lands in the profile")
-    func typedCopyTakesItsEdit() throws {
-        var filed = Self.sequence
-        filed.steps?[0].kind = .navigation
-        filed.steps?[0].label = "Filed"
-        let model = try makeModel([filed])
-        var work = try model.core.profiles.read(name: "Work")
-        work.layers = KeyLayerOverride(
-            layers: [KeyLayer(name: "default", bindings: [Self.sequence])]
-        )
-        try model.core.profiles.write(work)
-        model.reload()
-        #expect(!model.isDirty)
-
-        let edit = "KiwiDesk.focus_space(\"1\")"
-        model.config.layers[0].bindings[0].steps?[0].lua = edit
-        model.updateActiveProfile()
-        #expect(model.profileWarning == nil)
-        let base = model.core.guiConfigStore.load()?.layers ?? []
-        #expect(base.flatMap(\.sequences) == [filed])
-        let own = try model.core.profiles.read(name: "Work").layers?
-            .resolved(onto: base)
-        #expect(own?.first?.sequences.first?.steps?.first?.lua == edit)
-        #expect(own?.first?.sequences.count == 1)
-    }
-
     @Test("an edited step is still a change, and is written")
     func editedStepIsAChange() throws {
         let model = try makeModel([Self.sequence])

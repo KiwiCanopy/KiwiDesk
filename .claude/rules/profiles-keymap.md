@@ -271,7 +271,24 @@ page's layers with the files goes through `spellingSequences(as:)`,
 since a page files a sequence's steps on load where the files hold
 them as typed; whether two sequences are the same is
 `KeyBinding.sameAction`, never the table's text (#4294,
-`FiledSequenceStaysCleanTests`). A tick where a sequence and a
+`FiledSequenceStaysCleanTests`). An override row equal to the shared
+one, words included, is no value of the profile's: a reader of
+stored overrides that a write follows takes them
+`withoutCopies(of:)`, and a writer that moves a shared row goes
+through `saveRuleReach`, which clears the copy; a row in its own
+words is the profile's, and stays (`KeyOverrideCopyTests`,
+`KeyOverrideOwnRowTests`, #4299).
+A profile may hold further rows of an action beside the one value
+the table files. On the edited page `KeyRowSplit` alone decides
+which row stands for a shared one, by what the row was when the page
+opened, never by its value alone; `RuleReachTable.extras` holds the
+other profiles' further rows, as their files have them. Never hand
+one to the shared rows or another profile, and write the loaded
+page's own shortcuts from the page (`keyPage`), never from the table
+(`KeyOwnRowPageTests`). A second chord no row draws goes with such a
+write, through `droppingHiddenKeys` (`HiddenSecondKeyTests`), never
+with a copy of the profile, which nobody edited (#4302).
+A tick where a sequence and a
 row would share a chord is refused, never a takeover
 (`KeySequenceReachSaveTests` ▸ `clashingTickIsRefused`); a writer
 that changes a leader's chord carries its reach through

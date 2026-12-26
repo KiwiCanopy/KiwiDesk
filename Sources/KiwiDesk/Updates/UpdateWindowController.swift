@@ -5,14 +5,23 @@ import SwiftUI
 
 /// Owns the update window for one offer (#1542): titled, not
 /// tiled — it carries no `OwnWindowTiling` mark — not
-/// miniaturizable, closable. The close (button, ⌘W) is the
-/// footer's Later or Cancel, and refused where neither applies.
+/// miniaturizable, closable. The close (button, ⌘W, Escape) never
+/// cancels a download (#4305), and is refused only while KiwiDesk
+/// is about to quit.
 @MainActor
 final class UpdateWindowController: NSObject, NSWindowDelegate {
     let session: UpdateSession
     let offer: UpdateOffer
     private var window: NSWindow?
     private var phaseWatch: AnyCancellable?
+    /// The window came into sight, however the user got to it.
+    var onSeen: () -> Void = {}
+
+    var isOpen: Bool { window?.isVisible ?? false }
+    var isInSight: Bool {
+        guard let window, window.isVisible else { return false }
+        return window.occlusionState.contains(.visible)
+    }
 
     init(offer: UpdateOffer, session: UpdateSession) {
         self.offer = offer
@@ -80,7 +89,11 @@ final class UpdateWindowController: NSObject, NSWindowDelegate {
     // MARK: - NSWindowDelegate
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
-        session.later()
+        session.close()
         return false
+    }
+
+    func windowDidChangeOcclusionState(_ notification: Notification) {
+        if isInSight { onSeen() }
     }
 }

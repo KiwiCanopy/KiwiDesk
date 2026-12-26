@@ -18,8 +18,9 @@ row its doors fall under, and add the file to each sibling's
 
 | File | Read it before you touch |
 |---|---|
-| [conventions](gui-conventions.md) | a Settings control and its grouping, greying and chips, an edge chooser, the panel previews and sheets, a profile failure, a schematic, a layout story or a gesture picture, a bound or length Core owns, a slider edge Core clamps, a caption; where a Settings file goes; the palette and look libraries |
-| [windows](gui-windows.md) | the activation policy, ⌘W on a key panel and its chords, unsaved edits at a quit, the Settings raise, the update and What's new windows and the status item's marks, starting management, a tour page's button, a window's level over the bars |
+| [conventions](gui-conventions.md) | a Settings control and its grouping, greying and chips, an edge chooser, previews and sheets, a profile failure, a schematic, a layout story or a gesture picture, a bound or length Core owns, a slider edge Core clamps, a caption; where a Settings file goes; the palette and look libraries |
+| [windows](gui-windows.md) | the activation policy, ⌘W on a key panel and its chords, unsaved edits at a quit, the Settings raise, a window that comes forward on its own, starting management, a tour page's button, a window's level over the bars |
+| [updates](gui-updates.md) | the update window and its phases, a check for updates, the quick menu's update row, the status item's dot, a stopped sync's mark, the What's new window and its trail, a door into a Settings row, a launch's origin |
 | [census](gui-census.md) | the census's areas, order lists and bespoke containers, a family of rows, a gate resolver, a master's acknowledgement, a surfacing branch, a Settings or status-item action and its verb |
 | [census-rows](gui-census-rows.md) | config presence, a live setting's note, Simple and its coverage, a gated string and a command argument, a window-count preview, a hidden label, an override capability, a search hit in a drawer |
 | [home](gui-home.md) | the sidebar, its order and landing, a page's summary line, a desk picture's plate, a conflict count or tier, an offer drawer, the save pill's rows, hover on a card or tile, a surfacing branch in the shell, a diff row's ↺ and folds |
