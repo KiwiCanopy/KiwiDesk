@@ -1,9 +1,10 @@
 import Foundation
 
 /// The clipboard history's verbs (#4167): what the Settings card
-/// does, from the command line, a shortcut or an event. A setter is
-/// saved there, and holds for the session alone while `init.lua`
-/// loads. No answer names an item, a count, a size or a date.
+/// does, from the command line, a shortcut or a gesture. A setter is
+/// saved there; a line of `init.lua` holds for the session alone, and
+/// a callback may neither act nor set. No answer names an item, a
+/// count, a size or a date.
 extension KiwiCore {
     func clipboardCommand(
         _ command: String,
@@ -69,14 +70,22 @@ extension KiwiCore {
 
     // MARK: Settings
 
-    /// Asked of the whole reload: a callback it sends an event to runs
-    /// after the recorder's own load and would be saved.
+    /// A callback is refused, not held: the next load would drop its
+    /// value, and the cleanup after it delete what that had kept.
     private func setClipboard(
         _ change: ClipboardSettingChange
     ) -> CommandResponse {
-        guard !clipboard.isReloading else {
+        switch clipboard.luaOrigin {
+        case .body:
             clipboard.override(change)
             return .ok()
+        case .callback:
+            return .fail(
+                "an event or callback can't change the clipboard "
+                    + "settings; put the line in init.lua itself, or use "
+                    + "Settings, a shortcut or the command line"
+            )
+        case .userAct, nil: break
         }
         do {
             try changeClipboard(change)
@@ -118,21 +127,23 @@ extension KiwiCore {
 
     // MARK: Acts
 
-    /// Refused while the config loads: `init.lua` runs at every start
-    /// and reload, and a synced one on every Mac, so the act would
-    /// delete, or start recording, again and again.
+    /// Only where the user asks for it now. `init.lua` runs at every
+    /// start and reload, its events come with each, and a synced file
+    /// runs on every Mac: the act would delete, or start recording,
+    /// again and again.
     private func clipboardAct(
         _ command: String,
         _ act: () -> CommandResponse
     ) -> CommandResponse {
-        guard !clipboard.isReloading else {
+        switch clipboard.luaOrigin {
+        case .body, .callback:
             return .fail(
-                "\(command) never runs while the config loads, since "
-                    + "init.lua runs at every start and reload; use "
-                    + "Settings, a shortcut, an event or the command line"
+                "\(command) runs only when you ask for it, never from "
+                    + "init.lua itself, an event or a callback; use "
+                    + "Settings, a shortcut or the command line"
             )
+        case .userAct, nil: return act()
         }
-        return act()
     }
 
     private func answer(
@@ -261,7 +272,7 @@ extension KiwiCore {
         switch failure {
         case .newerFormat:
             "a newer KiwiDesk wrote the clipboard settings; update KiwiDesk"
-        case .unreadable where clipboardRecording == .unavailable:
+        case .unreadable where !knowsClipboardSettings:
             "the clipboard settings can't be read; clipboard.retry reads "
                 + "them again, clipboard.use_default_settings replaces them"
         case .unreadable:

@@ -47,15 +47,16 @@ extension KiwiCore {
 
     /// A failed command for the log, with the values a script's
     /// loop passed, since a refusal does not repeat them (#3033). A
-    /// clipboard verb's are left out: a range has days, a list apps
-    /// (#4167).
+    /// clipboard verb's, mistyped or not, are left out: a range has
+    /// days, a list apps (#4167).
     static func loggedCall(
         _ command: String,
         _ args: [JSONValue]
     ) -> String {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-        guard !args.isEmpty, !command.hasPrefix("clipboard."),
+        guard !args.isEmpty,
+            !command.lowercased().hasPrefix("clipboard"),
             let data = try? encoder.encode(args),
             let text = String(data: data, encoding: .utf8)
         else { return command }

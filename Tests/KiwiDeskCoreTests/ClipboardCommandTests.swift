@@ -147,6 +147,15 @@ struct ClipboardCommandTests {
             .string("2026-12-01")
         )
         run("set_skip_apps", .string("com.example.vault"))
+        // A space for the dot, or a capital.
+        core.execute(
+            "clipboard",
+            args: [.string("set_skip_apps"), .string("com.example.vault")]
+        )
+        core.execute(
+            "Clipboard.set_skip_apps",
+            args: [.string("com.example.vault")]
+        )
         #expect(log.contains("clipboard.clear_history"))
         #expect(log.contains("clipboard.set_skip_apps"))
         #expect(!log.contains("2026"))

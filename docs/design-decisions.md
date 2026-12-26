@@ -19727,9 +19727,11 @@ too, and the ones that delete are marked destructive (owner,
 before it runs one. A setter called from the command line is saved at
 once, unlike most: as a value for the session, a longer keep time would
 end at the next save, and the cleanup after it would delete what it had
-kept. While it loads, `init.lua` may set a value but may not switch,
-clear or open the history, since it runs again at every reload and,
-synced, on every Mac.
+kept. A line of `init.lua` may set a value for the session but may not
+switch, clear or open the history, since it runs again at every reload
+and, synced, on every Mac. An event's callback may do neither: many
+events come with every start, some long after the load, so asking
+whether a load is under way let them through.
 :::
 
 **A query never brings the strip in (#3704, owner ruling

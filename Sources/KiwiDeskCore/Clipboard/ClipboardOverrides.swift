@@ -81,13 +81,8 @@ struct ClipboardOverrideLoads {
         isUnknown = false
     }
 
-    /// Sets one for the load that runs, or at once: a callback that
-    /// `init.lua` left may run after `finish`.
+    /// Sets one for the load that runs, and nothing outside one.
     mutating func set(_ change: ClipboardSettingChange) {
-        guard loading != nil else {
-            declared.set(change)
-            return inForce.set(change)
-        }
         loading?.set(change)
     }
 

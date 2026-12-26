@@ -22,6 +22,23 @@ struct ClipboardCaptureSeamTests {
         )
     }
 
+    /// A Lua door that names itself wrongly lets an event delete the
+    /// history at every start (#4167).
+    @Test("only a press runs Lua as the user, only a load as the body")
+    func luaOrigins() throws {
+        #expect(
+            try files(naming: "as: .userAct", in: "Sources")
+                == [
+                    "KeybindingManager+Firing.swift",
+                    "KiwiCore+GestureRunner.swift",
+                ]
+        )
+        #expect(
+            try files(naming: "as: .body", in: "Sources")
+                == ["KiwiCore+Config.swift"]
+        )
+    }
+
     @Test("Core touches a pasteboard from one file")
     func oneFile() throws {
         #expect(

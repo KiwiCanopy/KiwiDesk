@@ -1,25 +1,76 @@
-import CoreGraphics
 import Foundation
 import Testing
 
 @testable import KiwiDeskCore
 
-/// What `init.lua` may do and what it may not (#4167).
+/// What Lua may do with the history, by who runs it (#4167).
 extension ClipboardCommandTests {
-    /// A callback of a reload's own event runs after the recorder's
-    /// load, and is told apart from a shortcut.
-    @Test("while the config loads a setter holds and is never saved")
-    func whileLoading() async {
-        await start()
-        core.clipboard.whileReloading {
-            for (verb, args) in Self.setters {
-                let answer = core.execute("clipboard." + verb, args: args)
-                #expect(answer.isSuccess, "\(verb)")
+    /// Runs the lines as `init.lua`, in a file of its own.
+    private func load(_ lines: String...) throws {
+        try FileManager.default.createDirectory(
+            at: core.configURL.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
+        try lines.joined(separator: "\n").write(
+            to: core.configURL,
+            atomically: true,
+            encoding: .utf8
+        )
+        core.loadConfig()
+    }
+
+    /// Every verb that changes something, as a global Lua `all()` that
+    /// keeps what each answered in `answers`.
+    private static let all = """
+        answers = ""
+        local function ask(name, ...)
+            local value, refused = clipboard[name](...)
+            answers = answers .. name .. "=" .. tostring(refused) .. "\\n"
+        end
+        function sets()
+            ask("set_remove_after", "month")
+            ask("set_history_limit", 5000)
+            ask("set_skip_larger_than", 7)
+            ask("set_merge_within", 3)
+            ask("set_skip_apps", "com.example.Vault", "Notes")
+            ask("set_record_remote_copies", false)
+        end
+        function acts()
+            ask("retry")
+            ask("use_default_settings")
+            ask("clear_history", "all", true)
+            ask("switch_history", true)
+            ask("switch_history", false)
+        end
+        """
+
+    private var answers: [Substring] {
+        core.lua?.global("answers").stringValue?.split(separator: "\n") ?? []
+    }
+
+    /// Nothing deleted, switched or saved.
+    private func expectUntouched() async {
+        #expect(core.isClipboardOn)
+        #expect(await count() == 1)
+        #expect(current["last_clear"] == .null)
+        var untouched = ClipboardSettings()
+        untouched.isEnabled = true
+        #expect(file == untouched)
+    }
+
+    @Test("a line of init.lua sets for the session, and never acts")
+    func body() async throws {
+        await start("kiwi")
+        try load(Self.all, "sets()", "acts()")
+        #expect(answers.count == 11)
+        #expect(answers.prefix(6).allSatisfy { $0.hasSuffix("=nil") })
+        #expect(
+            answers.dropFirst(6).allSatisfy {
+                $0.contains("only when you ask for it")
             }
-        }
+        )
+        await expectUntouched()
         #expect(core.clipboardSettings == Self.changed)
-        #expect(file?.removeAfter == .week)
-        #expect(file?.historyLimit == 1_000)
         #expect(core.luaSetsClipboard(.historyLimit(0)))
         // Saved over init.lua's: the answer says it will not last.
         #expect(
@@ -30,74 +81,69 @@ extension ClipboardCommandTests {
         #expect(harmless?.contains("init.lua") == true)
         #expect(harmless?.contains("deleted") == false)
         #expect(file?.historyLimit == 9)
-    }
-
-    @Test("init.lua may set, and neither switch, clear nor open")
-    func actsWhileLoading() async {
-        await start("kiwi")
-        let acts: [(String, [JSONValue])] = [
-            ("switch_history", [.bool(false)]),
-            ("switch_history", [.bool(true)]),
-            ("clear_history", [.string("all"), .bool(true)]),
-            ("use_default_settings", []), ("retry", []),
-        ]
-        core.clipboard.whileReloading {
-            for (verb, args) in acts {
-                let error = core.execute("clipboard." + verb, args: args)
-                    .error
-                #expect(error?.contains("init.lua") == true, "\(verb)")
-                #expect(error?.contains("command line") == true, "\(verb)")
-            }
-        }
-        #expect(core.isClipboardOn)
-        #expect(await count() == 1)
-        #expect(current["last_clear"] == .null)
-    }
-
-    private func load(_ lua: String) throws {
-        try FileManager.default.createDirectory(
-            at: core.configURL.deletingLastPathComponent(),
-            withIntermediateDirectories: true
-        )
-        try lua.write(to: core.configURL, atomically: true, encoding: .utf8)
-        core.loadConfig()
-    }
-
-    /// The run itself, and an event the reload sends once it is over.
-    @Test("a real init.lua holds a value and its acts are refused")
-    func realLoad() async throws {
-        await start("kiwi")
-        let frame = CGRect(x: 0, y: 0, width: 100, height: 100)
-        core.state.workspaces.upsertDisplay(
-            Display(
-                id: DisplayID(1),
-                name: "A",
-                frame: frame,
-                visibleFrame: frame
-            )
-        )
-        var events: [Bool] = []
-        _ = core.bus.addSink { [core] event, _ in
-            guard event == .layoutChange else { return }
-            events.append(
-                core.execute("clipboard.switch_history", args: [.bool(false)])
-                    .isSuccess
-            )
-        }
-        let line = "clipboard.set_history_limit(250)\n"
-        try load(line + "KiwiDesk.set_mode(\"1\", \"stack\")\n")
-        try load(
-            line + "KiwiDesk.set_mode(\"1\", \"monocle\")\n"
-                + "clipboard.switch_history(false)\n"
-        )
-        #expect(!events.isEmpty)
-        #expect(!events.contains(true))
-        #expect(core.isClipboardOn)
-        #expect(await count() == 1)
-        #expect(core.clipboardSettings.historyLimit == 250)
-        #expect(file?.historyLimit == 1_000)
-        try load("-- nothing\n")
-        #expect(core.clipboardSettings.historyLimit == 1_000)
+        try load("-- nothing")
+        #expect(core.clipboardSettings.historyLimit == 9)
         #expect(!core.luaSetsClipboard(.historyLimit(1)))
+    }
+
+    /// Whenever it comes: many follow a start or a reload long after
+    /// the load itself is over.
+    @Test("an event's callback is refused, inside a shortcut too")
+    func eventCallback() async throws {
+        await start("kiwi")
+        try load(
+            Self.all,
+            "KiwiDesk.on(\"look_change\", function() sets() acts() end)"
+        )
+        let emit = { [core] in
+            core.bus.emit(.lookChange, data: .null, luaArgs: [])
+        }
+        emit()
+        #expect(answers.count == 11)
+        #expect(answers.allSatisfy { $0.contains("shortcut") })
+        let lua = try #require(core.lua)
+        lua.register("emit") { _ in
+            emit()
+            return .value(.none)
+        }
+        let ref = try lua.makeFunction(body: "KiwiDesk.emit()").get()
+        #expect(core.keys.call(ref: ref) == nil)
+        #expect(answers.count == 22)
+        #expect(answers.allSatisfy { $0.contains("shortcut") })
+        await expectUntouched()
+        #expect(!core.luaSetsClipboard(.historyLimit(1)))
+    }
+
+    @Test("an exec callback that init.lua started is refused")
+    func execCallback() async throws {
+        await start("kiwi")
+        try load(
+            Self.all,
+            "KiwiDesk.exec(\"true\", function() sets() acts() end)"
+        )
+        #expect(await pollUntil { answers.count == 11 })
+        #expect(answers.allSatisfy { $0.contains("shortcut") })
+        await expectUntouched()
+    }
+
+    @Test("a shortcut and a gesture save, and delete", arguments: [0, 1])
+    func userAct(door: Int) async throws {
+        await start("kiwi")
+        try load(Self.all)
+        let ask: (String) throws -> Void = { [core] code in
+            guard door == 0 else { return core.runGestureLua(code, "test") }
+            let ref = try #require(core.lua).makeFunction(body: code).get()
+            #expect(core.keys.call(ref: ref) == nil)
+        }
+        try ask("sets()")
+        #expect(answers.count == 6)
+        #expect(answers.allSatisfy { $0.hasSuffix("=nil") })
+        #expect(file == Self.changed)
+        try ask("clipboard.switch_history(false)")
+        #expect(!core.isClipboardOn)
+        #expect(await pollUntil { !core.clipboardVault.hasHistory })
+        // The next caller is no Lua code.
+        #expect(core.clipboard.luaOrigin == nil)
+        #expect(core.lua?.origin == nil)
     }
 }

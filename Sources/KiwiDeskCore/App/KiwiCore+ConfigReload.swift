@@ -19,23 +19,21 @@ extension KiwiCore {
     /// Spaces no user act chose, so it clears their undo history
     /// rather than recording (#3515).
     public func loadConfig() {
-        clipboard.whileReloading { reload(keeping: [:]) }
+        reload(keeping: [:])
     }
 
     /// `loadConfig` with a caller's input (`ConfigLoadInput`): a
     /// backup restore and a gui adoption overlay, a Settings Save
     /// keeps modes.
     func loadConfig(_ input: ConfigLoadInput) {
-        clipboard.whileReloading {
-            switch input {
-            case .overlaying(let config):
-                holdLayoutSettle()
-                defer { releaseLayoutSettle() }
-                reload(keeping: [:])
-                applyProfileScopedState(from: config)
-            case .keepingModesExcept(let edited):
-                reload(keeping: modesToKeep(except: edited))
-            }
+        switch input {
+        case .overlaying(let config):
+            holdLayoutSettle()
+            defer { releaseLayoutSettle() }
+            reload(keeping: [:])
+            applyProfileScopedState(from: config)
+        case .keepingModesExcept(let edited):
+            reload(keeping: modesToKeep(except: edited))
         }
     }
 

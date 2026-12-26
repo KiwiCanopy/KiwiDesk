@@ -217,17 +217,11 @@ extension ClipboardRecorder {
 
     // MARK: This session's values
 
-    /// Sets a value for this session, as `init.lua` does. While the
-    /// feature is off it is kept in memory alone, for when it is
-    /// turned on.
+    /// Sets a value for this session, for a line of `init.lua` while
+    /// it runs. While the feature is off it is kept in memory alone,
+    /// for when it is turned on.
     func override(_ change: ClipboardSettingChange) {
         changeInForce { loads.set(change) }
-    }
-
-    func whileReloading(_ reload: () -> Void) {
-        reloads += 1
-        defer { reloads -= 1 }
-        reload()
     }
 
     func beginConfigLoad() { loads.begin() }

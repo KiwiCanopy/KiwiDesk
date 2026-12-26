@@ -58,7 +58,9 @@ struct ClipboardOverridesTests {
     @Test("An override never reaches the file")
     func neverStored() async throws {
         recorder.launch()
+        recorder.beginConfigLoad()
         for change in Self.changes { recorder.override(change) }
+        recorder.finishConfigLoad()
         // Off, it is kept in memory alone.
         #expect(bench.desk.files().isEmpty)
         try recorder.turnOn()
@@ -136,11 +138,20 @@ struct ClipboardOverridesTests {
     @Test("The config load brackets them, a failed init.lua too")
     func wiring() throws {
         let core = makeTestCore()
-        core.clipboard.override(.historyLimit(5_000))
-        try Data("error(\"kiwi\")".utf8).write(to: core.configURL)
+        let failing = Data(
+            "clipboard.set_history_limit(9)\nerror(\"kiwi\")".utf8
+        )
+        try failing.write(to: core.configURL)
+        core.loadConfig()
+        #expect(core.clipboard.loads.isUnknown)
+        try Data("clipboard.set_history_limit(5000)".utf8)
+            .write(to: core.configURL)
         core.loadConfig()
         #expect(core.clipboardSettings.historyLimit == 5_000)
-        #expect(core.clipboard.loads.isUnknown)
+        #expect(!core.clipboard.loads.isUnknown)
+        try failing.write(to: core.configURL)
+        core.loadConfig()
+        #expect(core.clipboardSettings.historyLimit == 5_000)
         try Data("-- nothing".utf8).write(to: core.configURL)
         core.loadConfig()
         #expect(core.clipboardSettings.historyLimit == 1_000)

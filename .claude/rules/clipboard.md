@@ -225,11 +225,14 @@ code owes.
   switch for the history.
 - **Give whatever Settings does here a `clipboard.*` verb**, listed in
   `APIReference.destructive` where it can delete
-  (`ClipboardCommandTests` ▸ `marks`). Refuse an act during a reload
-  and hold a setter for the session there: ask
-  `ClipboardRecorder.isReloading`, not `configLoading`, which ends
-  before the reload sends its events (`whileLoading`,
-  `actsWhileLoading`, `realLoad`). Anywhere else a setter saves.
+  (`ClipboardCommandTests` ▸ `marks`). Let an act run only where the user
+  asks for it now, and decide that by who runs the Lua code
+  (`ClipboardRecorder.luaOrigin`), never by whether a load is under
+  way: its events come long after it. A line of `init.lua` sets for the
+  session, a callback neither acts nor sets, and all else saves
+  (`body`, `eventCallback`, `execCallback`, `userAct`). A new door into
+  Lua is a callback until it is a press
+  (`ClipboardCaptureSeamTests` ▸ `luaOrigins`).
 - **Answer a command with a state and the settings alone**: no item,
   count, size or date of a copy, since a count per range tells when the
   user copied (`currentKeys`). Log a refused one without its arguments

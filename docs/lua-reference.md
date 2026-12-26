@@ -9290,9 +9290,9 @@ The commands of KiwiHub's clipboard history: everything Settings ▸
 KiwiHub does with it. None of them asks before it deletes.
 
 The settings are this Mac's own, never a profile's. Set from the
-command line, a shortcut or an event, a value is saved at once; that is
-refused while the history is off. A value that `init.lua` sets while it
-loads is not saved, and may be set while the history is off. It holds
+command line, a shortcut or a gesture, a value is saved at once; that is
+refused while the history is off. A value that a line of `init.lua` sets
+is not saved, and may be set while the history is off. It holds
 until you choose another value, and comes back at the next load. It
 applies on every Mac that shares the file, and **deletes there without
 asking**.
@@ -9311,13 +9311,16 @@ It answers at once with what
 [`clipboard.current`](#clipboardcurrent) reports, while the history
 still opens or is still being deleted.
 
-`init.lua` cannot call this while it loads, and neither
-[`clear_history`](#clipboardclear_history),
-[`use_default_settings`](#clipboarduse_default_settings) nor
-[`retry`](#clipboardretry); nor can a callback for an event that the
-load itself sends. The file runs at every start and every reload, and a synced one on every Mac, so the line would delete the
-history each time or start recording on another Mac. Call them from a
-shortcut, an event or the command line, or use Settings.
+This, [`clear_history`](#clipboardclear_history),
+[`use_default_settings`](#clipboarduse_default_settings) and
+[`retry`](#clipboardretry) run only when you ask for them: from a
+shortcut, a gesture, the command line or Settings. A line of `init.lua`
+is refused, and so is a callback of `KiwiDesk.on` or `KiwiDesk.exec`,
+which may not change the settings either. The file runs at every start
+and every reload, on every Mac that shares it, and many events come with
+each start: such a line would delete the history each time or start
+recording on another Mac. A `kiwidesk` command started with
+`KiwiDesk.exec` counts as the command line and is not refused.
 
 **Example:**
 

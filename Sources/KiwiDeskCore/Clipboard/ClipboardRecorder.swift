@@ -76,10 +76,9 @@ final class ClipboardRecorder {
     /// delete what a longer time or a larger limit kept.
     var knowsStored = false
     var loads = ClipboardOverrideLoads()
-    /// Reloads under way, the events they send included: an act that
-    /// `init.lua` hangs on one would repeat at every reload.
-    var reloads = 0
-    var isReloading: Bool { reloads > 0 }
+    /// The Lua code that runs a verb right now, nil where none does:
+    /// the command line, an AI app or KiwiDesk itself.
+    var luaOrigin: LuaOrigin?
     /// Deletes of the whole history under way.
     var deletes = 0
     var isDeleting: Bool { deletes > 0 }
