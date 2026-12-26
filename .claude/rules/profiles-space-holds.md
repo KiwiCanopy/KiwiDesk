@@ -124,7 +124,8 @@ incoming arrangement does not name*. The obligations:
   it would file a returning window into its new Space, be
   re-declared over or read as a seed
   (`SpaceChipLifecycleRowsTests` ▸ `newSpace`,
-  `HealSeedSaveTests` ▸ `mintSkipsTheLedger`). A new Space in the Settings draft takes its number from
+  `HealSeedSaveTests` ▸ `mintSkipsTheLedger`). A new Space in the
+  Settings draft takes its number from
   `KiwiCore.freeSpaceNumbers`, which adds the draft's names, the
   deleted ones included, and for a live draft the whole mint set;
   only a stored profile's draft passes `live: false` (#4152,
