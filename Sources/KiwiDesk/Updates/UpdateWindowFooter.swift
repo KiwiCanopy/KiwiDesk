@@ -17,9 +17,9 @@ struct UpdateWindowFooter: View {
     @FocusState private var primaryFocused: Bool
     /// Later or Cancel, whichever is drawn.
     @FocusState private var otherFocused: Bool
-    /// The focus was on a button that left: a Space meant for it
-    /// must not press the filled one.
-    @State private var otherLeft = false
+    /// Cancel had the focus when it went: a Space meant for it must
+    /// not press the next filled button.
+    @State private var cancelLeft = false
     @State private var ring = FocusRingWindow.Reader()
 
     var body: some View {
@@ -27,21 +27,20 @@ struct UpdateWindowFooter: View {
             .updateFooterBar()
             .background { FocusRingWindow(reader: ring) }
             // Before the buttons change: a removed button's focus
-            // jumps to the first link (#4305).
+            // jumps to the first link (#4305). Every step removes
+            // one or disables Cancel.
             .onReceive(session.$phase) { next in
-                let phase = session.phase
-                guard next.step != phase.step,
-                    next.hasPrimary || phase.hasPrimary
-                else { return }
-                otherLeft = otherFocused
+                guard next.step != session.phase.step else { return }
                 if primaryFocused { primaryFocused = false }
-                if otherFocused { otherFocused = false }
+                guard otherFocused else { return }
+                cancelLeft = !session.phase.hasPrimary
+                otherFocused = false
             }
             .onChange(of: session.phase.step) {
                 answerFocused = true
-                if session.phase.hasPrimary, ring.isFree, !otherLeft {
-                    primaryFocused = true
-                }
+                guard session.phase.hasPrimary else { return }
+                if ring.isFree, !cancelLeft { primaryFocused = true }
+                cancelLeft = false
             }
             .onAppear { primaryFocused = true }
     }
