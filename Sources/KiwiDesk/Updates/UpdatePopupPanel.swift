@@ -58,6 +58,10 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
     private weak var owner: AnyObject?
     private var dismiss: () -> Void = {}
     private var outside: Any?
+    /// The icon the popup was opened under, and its screen: kept
+    /// while it is up, since a menu bar that hides again takes the
+    /// icon off every screen.
+    private var place: (icon: NSRect, screen: NSRect)?
     /// Seam for the live monitor of presses in other apps; a test
     /// drives the press instead.
     /// The press is in screen points.
@@ -88,14 +92,21 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
         dismiss: @escaping () -> Void
     ) {
         let isNew = panel == nil
+        if isNew { place = currentPlace() }
         let panel = self.panel ?? makePanel()
         self.panel = panel
         self.owner = owner
         self.dismiss = dismiss
         panel.onReturn = onReturn
         let hosting = NSHostingView(
-            rootView: LocaleScopedRoot { root }
-                .environmentObject(LocalizationManager.shared)
+            rootView: LocaleScopedRoot {
+                // KiwiDesk's Reduce Motion, read at the show (#3252).
+                root.environment(
+                    \.kiwiDeskReduceMotion,
+                    ReduceMotion.isOn
+                )
+            }
+            .environmentObject(LocalizationManager.shared)
         )
         hosting.sizingOptions = []
         panel.contentView = hosting
@@ -110,17 +121,12 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
 
     /// Grows or shrinks downwards, the icon's end staying put.
     func resize(to height: CGFloat, for owner: AnyObject) {
-        guard self.owner === owner, let panel, let anchor = door.anchor(),
-            let screen = UpdatePopupFrame.screen(
-                of: anchor,
-                among: NSScreen.screens.map(\.frame)
-            )
-        else { return }
+        guard self.owner === owner, let panel, let place else { return }
         panel.setFrame(
             UpdatePopupFrame.frame(
-                under: anchor,
+                under: place.icon,
                 height: height,
-                screen: screen
+                screen: place.screen
             ),
             display: true
         )
@@ -132,6 +138,7 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
         guard self.owner === owner, let panel else { return }
         self.owner = nil
         self.panel = nil
+        place = nil
         dismiss = {}
         if let outside { NSEvent.removeMonitor(outside) }
         outside = nil
@@ -140,12 +147,25 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
         door.onClose()
     }
 
+    /// Whether a popup can hang from the icon, or does already.
+    var hasPlace: Bool { place != nil || currentPlace() != nil }
+
+    private func currentPlace() -> (icon: NSRect, screen: NSRect)? {
+        guard let icon = door.anchor(),
+            let screen = UpdatePopupFrame.screen(
+                of: icon,
+                among: NSScreen.screens.map(\.frame)
+            )
+        else { return nil }
+        return (icon, screen)
+    }
+
     private func watchOutside() {
         outside = addOutsideMonitor { [weak self] press in
             guard let self else { return }
             // The icon's own press closes it through its action, so
             // that press opens nothing else.
-            if let icon = door.anchor(), NSMouseInRect(press, icon, false) {
+            if let icon = place?.icon, NSMouseInRect(press, icon, false) {
                 return
             }
             dismiss()
@@ -175,7 +195,8 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
         panel.level = .popUpMenu
         panel.isReleasedWhenClosed = false
         panel.hidesOnDeactivate = false
-        panel.animationBehavior = .utilityWindow
+        panel.animationBehavior =
+            ReduceMotion.isOn ? .none : .utilityWindow
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         panel.title = L("update.window.window_title", "KiwiDesk Update")
         panel.delegate = self
@@ -183,7 +204,15 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
         return panel
     }
 
+    /// A turn later: a window the offer moves to takes the keys
+    /// before this panel has closed, and a dismiss then would answer
+    /// Later for the offer in its new place.
     func windowDidResignKey(_ notification: Notification) {
-        dismiss()
+        let left = panel
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let left, panel === left, !left.isKeyWindow
+            else { return }
+            dismiss()
+        }
     }
 }

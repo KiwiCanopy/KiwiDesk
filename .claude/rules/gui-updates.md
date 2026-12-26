@@ -52,7 +52,7 @@ check is the Settings footer's (`UpdateReminderTests`,
 `UpdatesRowTests`). The pending fact also takes a held offer that
 becomes ready or fails out of the user's sight, through
 `UpdatePromptDriver.stepChanged` alone, whoever moved the phase,
-and the window showing that step clears it
+and the window or popup showing that step clears it
 (`UpdateOutOfSightTests`).
 
 **A check `check_for_updates` starts goes through
@@ -63,26 +63,29 @@ its answer comes from the step that acted, through the one
 and calls `checkForUpdates`, and the quick menu's row
 checks through the popup's channel below.
 
-**The icon's popup draws the offer the driver holds, never one of
-its own (#4305).** One `HeldUpdateOffer` moves between the popup
-and the window through `move(to:presenting:)` (`HeldUpdateOfferTests`),
-and a new door names its surface: the icon and its menu row go
-through `UpdatePopupChannel.openFromIcon()`, every other door opens
+**Draw the driver's held offer in the icon's popup, never a second
+one (#4305).** Move it between popup and window only through
+`HeldUpdateOffer.move(to:presenting:)` (`HeldUpdateOfferTests`).
+Open the popup from the icon and its menu row alone, through
+`UpdatePopupChannel.openFromIcon()`, and send every other door to
 the window (`UpdatePopupDoorsTests`). Let the popup take the
 icon's click only through `clickOpensPopup`, so a state that
 outranks the update's dot keeps the menu (`UpdatePopupClickTests`),
 and read the last shown version from `UpdateShownRecord`, never
 from `WhatsNewRecord`: seeing the popup is not reading the notes.
-The panel handles Return itself, since a SwiftUI default button in
-a borderless panel did not take it (measured on macOS 27.3,
-`UpdatePopupDoorsTests` ▸ `returnPressesPrimary`).
+Hand Return to the step's button from the panel itself, since a
+SwiftUI default button in a borderless panel did not take it
+(measured on macOS 27.3, `UpdatePopupDoorsTests` ▸
+`returnPressesPrimary`). Let a lost key close the popup a turn
+later, never at once, or moving the offer into its window answers
+Later for it (`UpdatePopupDoorsTests` ▸ `handOverAnswersNothing`).
 
-**Every update answer a user can meet is KiwiDesk's own window's
-— a user's check, the offer, "up to date" (#1542, #1849), a
-user's check that failed (#3903) — and the reminder DECISION
-stays the policy's.** `UpdatePromptDriver` routes every phase
+**Keep every update answer a user can meet KiwiDesk's own — the
+window's, or the icon's popup for a check started there and its
+offer (#1542, #1849, #3903) — and leave the reminder DECISION to
+the policy.** `UpdatePromptDriver` routes every phase
 after the offer — download, preparing, installing, a failure —
-to that window while one is open, and defers to the standard
+to that surface while one is open, and defers to the standard
 driver otherwise; of the no-update reasons only "on the newest
 version" and "newer than the feed's newest" are the window's. A
 failure while the user's checking window is up is the window's,
@@ -135,8 +138,8 @@ the ending session only re-shows the offer
 `UpdatePromptWiringTests` ▸ the window's hand-offs).
 
 **Closing the update window never cancels, and only the second
-press counts as an install (#4305).** Route Escape, ⌘W and the
-close button through `UpdateSession.close()`, and leave stopping a
+press counts as an install (#4305).** Route Escape, ⌘W, the
+close button and the popup's outside click through `UpdateSession.close()`, and leave stopping a
 download to `cancel()`. Mark the notes read and the relaunch owed
 in `onInstalling`, just before the `.install` that restarts, never
 at Download (`UpdateTwoStepTests`). Ask `offerOpen`, never whether

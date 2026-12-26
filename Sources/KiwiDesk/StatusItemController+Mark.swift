@@ -33,7 +33,21 @@ extension StatusItemController {
         )
     }
 
+    /// The tooltip names what the click does, whatever the step.
     private var updateNarration: (label: String, tooltip: String) {
+        let step = updateStepNarration
+        guard clickOpensPopup else { return step }
+        return (
+            step.label,
+            L(
+                "menu.status.update_click.tooltip",
+                "A KiwiDesk update is available — click to see "
+                    + "what's new."
+            )
+        )
+    }
+
+    private var updateStepNarration: (label: String, tooltip: String) {
         switch updateStep {
         case .ready:
             return (
@@ -62,17 +76,11 @@ extension StatusItemController {
         default:
             return (
                 L("menu.status.update.a11y", "KiwiDesk (update available)"),
-                clickOpensPopup
-                    ? L(
-                        "menu.status.update_click.tooltip",
-                        "A KiwiDesk update is available — click to see "
-                            + "what's new."
-                    )
-                    : L(
-                        "menu.status.update.tooltip",
-                        "A KiwiDesk update is available — open the menu to "
-                            + "download it."
-                    )
+                L(
+                    "menu.status.update.tooltip",
+                    "A KiwiDesk update is available — open the menu to "
+                        + "download it."
+                )
             )
         }
     }

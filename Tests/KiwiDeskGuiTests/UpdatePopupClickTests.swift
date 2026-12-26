@@ -127,6 +127,9 @@ struct UpdatePopupClickTests {
     func tooltip() throws {
         let (_, item, updater) = controller()
         #expect(item.button?.toolTip?.contains("click to see") == true)
+        updater.updateStep = .ready
+        updater.updatePending = true
+        #expect(item.button?.toolTip?.contains("click to see") == true)
         updater.channel.popupOwed = false
         updater.updatePending = true
         #expect(item.button?.toolTip?.contains("open the menu") == true)

@@ -33,8 +33,7 @@ extension UpdatePromptDriver: UpdatePopupChannel {
 
     /// Whether what was `asked` for from the icon can hang there.
     func takesPopup(_ asked: Bool) -> Bool {
-        guard asked, let anchor = popupDoor.anchor() else { return false }
-        return anchor.width > 0
+        asked && popupHost.hasPlace
     }
 
     /// The held offer in the update window: every door but the
