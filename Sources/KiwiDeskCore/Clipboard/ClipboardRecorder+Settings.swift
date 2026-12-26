@@ -187,6 +187,21 @@ extension ClipboardRecorder {
         )
     }
 
+    /// What holds after `change`, nil unless the file reads and says
+    /// something else than `stored`.
+    func fileMoved(with change: ClipboardSettingChange) -> ClipboardSettings? {
+        guard case .loaded(var found) = file.readBesideHistory() else {
+            return nil
+        }
+        found.isEnabled = stored.isEnabled
+        guard found != stored, let next = try? applying(change) else {
+            return nil
+        }
+        var session = loads.inForce
+        session.drop(change)
+        return session.over(next)
+    }
+
     /// The one writer of the file. It takes a whole value, so a
     /// caller passes what was read from it and never `settings`.
     func write(

@@ -324,7 +324,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     func windowWillClose(_ notification: Notification) {
         model.setRecorderArmed(false)
         model.cancelPendingDiscard()
-        model.dropClipboardQuestion()
+        model.closeClipboardPage()
         if model.isDirty { model.revert() }
         ColorPanelController.shared.dismiss()
         model.settingsClosed()

@@ -341,7 +341,7 @@
   "clipboard.ask.count": "Elementi da rimuovere: %1$d (%2$@)",
   "clipboard.ask.defaults.confirm": "Usa impostazioni predefinite",
   "clipboard.ask.defaults.goes": "«%1$@» passa a %2$@ e «%3$@» passa a %4$@. Gli elementi che superano uno dei due limiti vengono rimossi. I preferiti restano. Questa operazione non può essere annullata.",
-  "clipboard.ask.defaults.goes_time": "«%1$@» passa a %2$@. Gli elementi meno recenti vengono rimossi. I preferiti restano. Questa operazione non può essere annullata.",
+  "clipboard.ask.defaults.goes_time": "«%1$@» passa a %2$@. Gli elementi che superano questo limite vengono rimossi. I preferiti restano. Questa operazione non può essere annullata.",
   "clipboard.ask.defaults.keeps": "KiwiDesk conserva di nuovo ciò che copi.",
   "clipboard.ask.defaults.keeps_all": "KiwiDesk conserva di nuovo ciò che copi, anche da altri dispositivi.",
   "clipboard.ask.defaults.title": "Usare le impostazioni predefinite degli appunti?",

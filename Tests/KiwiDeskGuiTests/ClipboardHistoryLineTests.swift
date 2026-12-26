@@ -44,6 +44,21 @@ struct ClipboardHistoryLineTests {
         #expect(strict(.historyLimit(5_000)))
     }
 
+    @Test("a value nobody has read greys, and Clear History stays")
+    func unknownValues() {
+        let gates = ClipboardHistoryGates(
+            isOn: true,
+            problem: nil,
+            knowsSettings: false
+        )
+        for key in KiwiHubRowOrder.clipboard {
+            #expect(
+                (gates.inertReason(for: key) == nil)
+                    == (key == .clipboard(.clear))
+            )
+        }
+    }
+
     // MARK: Lines
 
     @Test("the card's head names the state and the act that may end it")

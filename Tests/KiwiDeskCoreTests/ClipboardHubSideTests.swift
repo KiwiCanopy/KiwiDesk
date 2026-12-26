@@ -57,6 +57,17 @@ struct ClipboardHubSideTests {
         #expect(core.keys.kiwiHubDoors.off == [.clipboard])
     }
 
+    @Test("⌃⌥B opens the side after a launch that finds it on")
+    func chordAtLaunch() async throws {
+        let core = makeTestCore()
+        core.clipboard.store = ClipboardDesk().store()
+        try core.clipboard.write(settings())
+        core.clipboard.adoptStored()
+        core.clipboard.launch()
+        #expect(core.keys.kiwiHubDoors.off.isEmpty)
+        core.clipboard.shutDown()
+    }
+
     @Test("a stored place counts while it is on and shows nothing off")
     func place() {
         let stored = KiwiHubSides(order: ["view", "clipboard"], enabled: [:])

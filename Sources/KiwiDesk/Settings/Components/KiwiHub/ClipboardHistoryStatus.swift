@@ -88,7 +88,9 @@ struct ClipboardHistoryStatus: View {
             return state.reason.map {
                 Line(
                     text: ClipboardText.unavailable($0),
-                    acts: ClipboardText.retries($0) ? [.retry] : []
+                    // The file reads again: only this opens it.
+                    acts: ClipboardText.retries($0) || $0 == .settings
+                        ? [.retry] : []
                 )
             }
         case .readsDenied, .favoritesFillLimit:

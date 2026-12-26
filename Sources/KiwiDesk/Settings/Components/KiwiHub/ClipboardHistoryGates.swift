@@ -7,6 +7,9 @@ struct ClipboardHistoryGates {
     let isOn: Bool
     /// `KiwiCore.clipboardSettingsProblem`.
     let problem: ClipboardSettingsFailure?
+    /// `KiwiCore.knowsClipboardSettings`: no control for a value
+    /// nobody has read.
+    let knowsSettings: Bool
 
     enum InertReason: Hashable, CaseIterable {
         case off
@@ -23,6 +26,6 @@ struct ClipboardHistoryGates {
         guard isOn else { return .off }
         // A clear needs the history alone, not its settings.
         guard key != .clipboard(.clear) else { return nil }
-        return problem == nil ? nil : .settingsUnreadable
+        return problem == nil && knowsSettings ? nil : .settingsUnreadable
     }
 }

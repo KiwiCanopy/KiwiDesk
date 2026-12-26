@@ -50,9 +50,21 @@ struct KiwiHubCensusRenderTests {
             .clipboard(.clear): controls.clearHistory,
         ]
         #expect(Set(drawn.keys) == Set(KiwiHubRowOrder.clipboard))
-        let off = ClipboardHistoryGates(isOn: false, problem: nil)
-        let on = ClipboardHistoryGates(isOn: true, problem: nil)
-        let damaged = ClipboardHistoryGates(isOn: true, problem: .unreadable)
+        let off = ClipboardHistoryGates(
+            isOn: false,
+            problem: nil,
+            knowsSettings: true
+        )
+        let on = ClipboardHistoryGates(
+            isOn: true,
+            problem: nil,
+            knowsSettings: true
+        )
+        let damaged = ClipboardHistoryGates(
+            isOn: true,
+            problem: .unreadable,
+            knowsSettings: true
+        )
         for (key, control) in drawn {
             #expect(key.text.label == control.key.map(SettingLabel.key))
             #expect(off.inertReason(for: key) == .off)

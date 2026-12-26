@@ -1,60 +1,6 @@
 import Foundation
 import KiwiDeskCore
 
-/// What the KiwiHub page holds of the clipboard history (#4167). The
-/// settings themselves are Core's alone, read live.
-struct ClipboardPageState {
-    enum Stored: Equatable {
-        case unknown
-        /// Not zero: the items are still there.
-        case unreadable
-        case holds(ClipboardTally)
-    }
-
-    var stored = Stored.unknown
-    /// Why the settings file cannot be changed, as of the last look:
-    /// the file is read once a change, not once a drawing.
-    var problem: ClipboardSettingsFailure?
-    /// Why the history does not open, nil where it does.
-    var reason: ClipboardReading.Reason?
-    var question: ClipboardQuestion?
-    var failure: ClipboardPageFailure?
-    /// A delete is still owed, as of the last look.
-    var owesDelete = false
-    /// `KiwiCore.knowsClipboardSettings`, as of the last look.
-    var knowsSettings = true
-    /// Whether the page is on screen; hidden, it counts nothing.
-    var isShown = false
-    /// A count is on its way to a question; no second one starts.
-    var isAsking = false
-    /// The newest ask: one the page has left never asks.
-    var ask = 0
-    /// The newest look: an older one still counting is dropped.
-    var look = 0
-}
-
-/// The last act that did not happen, said under its own row.
-enum ClipboardPageFailure: Equatable {
-    case turnOn
-    case turnOff
-    case change
-    case defaults
-}
-
-/// What the page asks before it deletes.
-enum ClipboardQuestion: Equatable {
-    /// `held` is nil where the history cannot be read.
-    case turnOff(held: ClipboardTally?, favorites: Int)
-    /// `going` is nil where the history cannot be read.
-    case change(
-        ClipboardSettingChange,
-        going: ClipboardTally?,
-        favoritesFill: Bool
-    )
-    /// The settings it starts with.
-    case defaults(ClipboardSettings)
-}
-
 /// The history as its page switches, changes and clears it (#4167):
 /// at once, never through the draft, and whoever owns the config.
 extension SettingsModel {
@@ -65,19 +11,31 @@ extension SettingsModel {
     }
 
     func showClipboardPage() {
+        clipboard.isMounted = true
         clipboard.isShown = true
         clipboard.failure = nil
         refreshClipboard()
     }
 
     func hideClipboardPage() {
+        clipboard.isMounted = false
+        closeClipboardPage()
+    }
+
+    /// The window closed over the page, which stays drawn and says
+    /// nothing as it comes back (`reopenClipboardPage`).
+    func closeClipboardPage() {
         clipboard.isShown = false
         dropClipboardQuestion()
     }
 
+    func reopenClipboardPage() {
+        if clipboard.isMounted { showClipboardPage() }
+    }
+
     /// The window or the page closed: a question, counted or still
     /// counting, never greets a later visit.
-    func dropClipboardQuestion() {
+    private func dropClipboardQuestion() {
         clipboard.ask += 1
         clipboard.isAsking = false
         clipboard.question = nil
@@ -162,8 +120,18 @@ extension SettingsModel {
         _ change: ClipboardSettingChange
     ) -> Task<Void, Never>? {
         guard change.isStricter(than: core.clipboardSettings) else {
-            store(change)
-            return nil
+            guard let next = core.clipboardFileMoved(with: change) else {
+                store(change)
+                return nil
+            }
+            return askClipboard {
+                let going = await self.core.previewClipboard(change)
+                guard let going, going.count > 0 else {
+                    self.store(change)
+                    return nil
+                }
+                return .fileMoved(change, next: next, going: going)
+            }
         }
         return askClipboard {
             let going = await self.core.previewClipboard(change)
@@ -235,7 +203,8 @@ extension SettingsModel {
         clipboard.question = nil
         switch question {
         case .turnOff: turnOffClipboard()
-        case .change(let picked, _, _): store(picked)
+        case .change(let picked, _, _), .fileMoved(let picked, _, _):
+            store(picked)
         case .defaults: useStoredClipboardSettings()
         }
     }
@@ -248,7 +217,8 @@ extension SettingsModel {
             try act()
             clipboard.failure = nil
         } catch .notNeeded {
-            // The file reads again: follow it.
+            // The file reads again. This opens a history that waited
+            // for it; one still open follows at its next change.
             clipboard.failure = nil
             retryClipboard()
         } catch {

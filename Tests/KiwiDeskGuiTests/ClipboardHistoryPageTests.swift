@@ -227,8 +227,59 @@ struct ClipboardHistoryPageTests {
         #expect(model.clipboard.look == look)
         await model.pickClipboard(.removeAfter(.hour))?.value
         #expect(model.clipboard.question != nil)
-        model.dropClipboardQuestion()
+        // A closed window keeps the page drawn.
+        model.showClipboardPage()
+        await model.pickClipboard(.removeAfter(.hour))?.value
+        model.closeClipboardPage()
         #expect(model.clipboard.question == nil)
+        #expect(!model.clipboard.isShown)
+        model.reopenClipboardPage()
+        #expect(model.clipboard.isShown)
+        model.hideClipboardPage()
+        model.reopenClipboardPage()
+        #expect(!model.clipboard.isShown)
+    }
+
+    /// The change takes the whole file up, its shorter time too.
+    @Test("a file changed by hand is asked about at any change")
+    func fileMoved() async throws {
+        let model = try await recording([1, 48])
+        var edited = try #require(file(model))
+        edited.removeAfter = .day
+        try model.core.clipboard.file.write(edited)
+        await model.pickClipboard(.skipLargerThan(10))?.value
+        guard
+            case .fileMoved(_, let next, let going) = model.clipboard.question
+        else {
+            Issue.record("no question")
+            return
+        }
+        #expect(next.removeAfter == .day)
+        #expect(next.skipLargerThan == 10)
+        #expect(going.count == 1)
+        #expect(file(model)?.skipLargerThan == 50)
+        #expect(model.core.clipboardSettings.removeAfter == .week)
+        model.answerClipboard(try #require(model.clipboard.question))
+        #expect(file(model)?.skipLargerThan == 10)
+        #expect(model.core.clipboardSettings.removeAfter == .day)
+    }
+
+    /// Repaired between the look and the press.
+    @Test("saving again over a file that reads changes nothing")
+    func readsAgain() async throws {
+        let model = try await recording([1])
+        model.saveClipboardSettingsAgain()
+        #expect(model.clipboard.failure == nil)
+        #expect(model.core.clipboardRecording == .recording)
+        let whole = try Data(contentsOf: model.core.clipboard.file.url)
+        try Data("{".utf8).write(to: model.core.clipboard.file.url)
+        await model.core.clipboard.resume()
+        #expect(model.core.clipboardRecording == .unavailable)
+        try whole.write(to: model.core.clipboard.file.url)
+        model.saveClipboardSettingsAgain()
+        #expect(
+            await pollUntil { model.core.clipboardRecording == .recording }
+        )
     }
 
     @Test("Try Again deletes only what is owed")

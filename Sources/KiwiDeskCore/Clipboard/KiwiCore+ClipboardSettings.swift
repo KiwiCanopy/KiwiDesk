@@ -57,6 +57,15 @@ extension KiwiCore {
         await clipboard.preview(change)
     }
 
+    /// What would hold after `change`, where the file was changed by
+    /// hand since it was read: the change takes the whole file up,
+    /// its time and its limit too. nil where the file is as it was.
+    public func clipboardFileMoved(
+        with change: ClipboardSettingChange
+    ) -> ClipboardSettings? {
+        clipboard.fileMoved(with: change)
+    }
+
     /// Whether the favorites alone would fill a history limit of
     /// `megabytes`, so that no new copy is kept. False where the
     /// history cannot be read.

@@ -33,7 +33,8 @@ struct ClipboardHistoryCard: View {
     private func inert(_ key: SettingKey) -> Bool {
         ClipboardHistoryGates(
             isOn: model.core.isClipboardOn,
-            problem: model.clipboard.problem
+            problem: model.clipboard.problem,
+            knowsSettings: model.clipboard.knowsSettings
         ).inertReason(for: key) != nil
     }
 

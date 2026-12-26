@@ -341,7 +341,7 @@
   "clipboard.ask.count": "Elementos que se eliminarán: %1$d (%2$@)",
   "clipboard.ask.defaults.confirm": "Usar ajustes predeterminados",
   "clipboard.ask.defaults.goes": "«%1$@» pasa a «%2$@» y «%3$@» pasa a «%4$@». Se eliminan los elementos que superen cualquiera de los dos. Los favoritos se conservan. No se puede deshacer.",
-  "clipboard.ask.defaults.goes_time": "«%1$@» pasa a «%2$@». Se eliminan los elementos más antiguos. Los favoritos se conservan. No se puede deshacer.",
+  "clipboard.ask.defaults.goes_time": "«%1$@» pasa a «%2$@». Se eliminan los elementos que superen ese plazo. Los favoritos se conservan. No se puede deshacer.",
   "clipboard.ask.defaults.keeps": "KiwiDesk vuelve a conservar lo que copias.",
   "clipboard.ask.defaults.keeps_all": "KiwiDesk vuelve a conservar lo que copias, también en otros dispositivos.",
   "clipboard.ask.defaults.title": "¿Usar los ajustes predeterminados del portapapeles?",

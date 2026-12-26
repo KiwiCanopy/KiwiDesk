@@ -341,7 +341,7 @@
   "clipboard.ask.count": "Itens a remover: %1$d (%2$@)",
   "clipboard.ask.defaults.confirm": "Usar ajustes padrão",
   "clipboard.ask.defaults.goes": "“%1$@” passa para “%2$@” e “%3$@” passa para “%4$@”. Os itens que ultrapassarem qualquer um dos dois serão removidos. Os favoritos são mantidos. Não é possível desfazer.",
-  "clipboard.ask.defaults.goes_time": "“%1$@” passa para “%2$@”. Os itens mais antigos serão removidos. Os favoritos são mantidos. Não é possível desfazer.",
+  "clipboard.ask.defaults.goes_time": "“%1$@” passa para “%2$@”. Os itens que ultrapassarem esse prazo serão removidos. Os favoritos são mantidos. Não é possível desfazer.",
   "clipboard.ask.defaults.keeps": "O KiwiDesk volta a guardar o que você copia.",
   "clipboard.ask.defaults.keeps_all": "O KiwiDesk volta a guardar o que você copia, inclusive em outros dispositivos.",
   "clipboard.ask.defaults.title": "Usar os ajustes padrão da área de transferência?",
