@@ -4,8 +4,9 @@ import SwiftUI
 
 /// How the Spaces card's rows share a narrow page (#4152 ▸ lane 8):
 /// the chips go under the name, then the layout menu shrinks to its
-/// widest layout, then the name field to `nameFloor`. One decision
-/// per card, so its rows never mix.
+/// widest layout, then the icon picker turns compact, then the name
+/// field shrinks to `nameFloor`. One decision per card, so its rows
+/// never mix.
 struct SpaceRowFit: Equatable {
     /// The widest row's chips, each with the gap before it.
     var chips: CGFloat
@@ -19,9 +20,8 @@ struct SpaceRowFit: Equatable {
     static let nameFloor: CGFloat = 90
     static let menuIdeal: CGFloat = 150
     /// The icon picker (`SpaceRowFitTests` ▸ `partsAsCounted`).
-    static let icon: CGFloat = 58
-    /// Where the name starts, and the chips under it.
-    static let nameInset = ReorderHandle<SpaceID>.width + icon + 2 * gap
+    static let icon: CGFloat = 63
+    static let compactSaves = icon - IconPicker.compactSide
     /// Customize, the rule and the trash, with the gaps before each
     /// and before the menu.
     static let trailing: CGFloat = 100
@@ -31,12 +31,17 @@ struct SpaceRowFit: Equatable {
     func columns(in width: CGFloat?) -> SpaceRowColumns {
         let widest = max(Self.menuIdeal, menu)
         guard let width else { return SpaceRowColumns(menu: widest) }
-        let room = width - 2 * Self.inset - Self.nameInset - Self.trailing
+        let room =
+            width - 2 * Self.inset - SpaceRowColumns().nameInset
+            - Self.trailing
         let below = Self.nameIdeal + widest + chips > room
         let fitted = min(widest, max(menu, room - Self.nameIdeal))
+        let compact = room < Self.nameIdeal + menu
+        let left = room - fitted + (compact ? Self.compactSaves : 0)
         return SpaceRowColumns(
             chipsBelow: below,
-            name: min(Self.nameIdeal, max(Self.nameFloor, room - fitted)),
+            compactIcon: compact,
+            name: min(Self.nameIdeal, max(Self.nameFloor, left)),
             menu: fitted
         )
     }
@@ -45,15 +50,23 @@ struct SpaceRowFit: Equatable {
 /// The Spaces card's shared row columns.
 struct SpaceRowColumns: Equatable {
     var chipsBelow = false
+    var compactIcon = false
     var name = SpaceRowFit.nameIdeal
     var menu = SpaceRowFit.menuIdeal
+
+    /// Where the name starts, and the chips under it.
+    var nameInset: CGFloat {
+        ReorderHandle<SpaceID>.width + SpaceRowFit.icon
+            - (compactIcon ? SpaceRowFit.compactSaves : 0)
+            + 2 * SpaceRowFit.gap
+    }
 }
 
 @MainActor
 extension SpaceRowFit {
     /// What the pop-up draws beside a layout's name: its symbol,
     /// insets and arrows.
-    static let menuChrome: CGFloat = 60
+    static let menuChrome: CGFloat = 78
     /// A `BadgeChip`'s two insets.
     static let chipChrome: CGFloat = 12
 

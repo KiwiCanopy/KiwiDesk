@@ -76,9 +76,7 @@ struct LineupAddTests {
         let model = Fix.model()
         let core = model.core
         let set = [MonitorSet(monitors: core.liveFingerprints)]
-        for (name, sets) in [
-            ("Desk", [MonitorSet(monitors: ["A:100x100"])]), ("Other", set),
-        ] {
+        let write = { (name: String, sets: [MonitorSet]) in
             try core.profiles.write(
                 Profile(
                     name: name,
@@ -89,9 +87,13 @@ struct LineupAddTests {
                 )
             )
         }
-        #expect(model.lineupAddition(.newSpaces) != nil)
+        try write("Desk", set)
         try core.loadProfile(named: "Desk")
         try #require(core.profiles.currentName == "Desk")
+        #expect(model.lineupAddition(.newSpaces) != nil)
+        // A load takes the screens, so they are moved away after it.
+        try write("Desk", [MonitorSet(monitors: ["A:100x100"])])
+        try write("Other", set)
         #expect(model.newSpacesLosePins)
         #expect(model.lineupAddition(.newSpaces) == nil)
         #expect(model.lineupAddition(.currentSpaces) != nil)

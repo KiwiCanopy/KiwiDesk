@@ -14845,7 +14845,8 @@ above.
   widest action would not fit beside them (*Mouse & Trackpad is a
   page*, below), and where the Spaces card is too narrow, its chips
   go under the name, then the layout menu shrinks to its widest
-  layout's name, then the name field shrinks (#4152 ▸ lane 8,
+  layout's name, then the icon picker turns compact, then the name
+  field shrinks (#4152 ▸ lane 8,
   `ui-designer`). A band brought back is this ruling re-argued,
   not a fix.
 - **The save pill floats at every width.** See the amendment to

@@ -12,9 +12,11 @@ struct SpacesSection: View {
     /// Held here, not on the popover, so the dialog outlives the
     /// popover closing (#290).
     @State var pendingResetAll: SpaceID?
-    /// A row plate's width, read off the caption above the rows: a
-    /// row too wide for its page would report its own.
-    @State var rowWidth: CGFloat?
+    /// The page's width, read outside its scroll view: a row too wide
+    /// for the page widens that view and all it holds.
+    @State var pageWidth: CGFloat?
+    /// The width a legacy scroller leaves (`LegacyScrollerGutter`).
+    @State var scrollerBound: CGFloat?
     /// The list's drag-to-reorder, shared with Simple's rows.
     @StateObject var reorder = SpaceReorder(listSpace: "spacesList")
     /// The refusal caption each row's name field reports (#1623).
@@ -74,6 +76,13 @@ struct SpacesSection: View {
                 }
                 .reorderList(reorder)
             }
+            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+            .legacyScrollerGutter($scrollerBound)
+            .onGeometryChange(for: CGFloat.self) {
+                $0.size.width
+            } action: {
+                pageWidth = $0
+            }
         }
         .onChange(of: activeState) { _, now in
             // Deactivating mid-drag abandons the gesture with no
@@ -90,11 +99,6 @@ struct SpacesSection: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .onGeometryChange(for: CGFloat.self) {
-                    $0.size.width
-                } action: {
-                    rowWidth = $0
-                }
             Text(fallbackCaption)
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -132,7 +136,8 @@ struct SpacesSection: View {
                 dragHandle(space)
                 IconPicker(
                     icon: model.spaceIconBinding(space),
-                    preview: .chip
+                    preview: .chip,
+                    compact: columns.compactIcon
                 )
                 SpaceNameField(
                     name: space.raw,
@@ -166,7 +171,7 @@ struct SpacesSection: View {
                 deleteButton(space)
             }
             if columns.chipsBelow, !chipLabels(space).isEmpty {
-                FlowLayout { chips(space) }.underSpaceName()
+                FlowLayout { chips(space) }.underSpaceName(columns)
             }
             // Under the row, not the field: stacked in the HStack
             // it would pull the field off the row's centre line.

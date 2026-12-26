@@ -29,7 +29,8 @@ struct LiveOnlySpaceRow: View {
                         .accessibilityHidden(true)
                     IconPicker(
                         icon: .constant(space.icon ?? ""),
-                        preview: .chip
+                        preview: .chip,
+                        compact: columns.compactIcon
                     )
                     Text(space.id.raw)
                         .frame(minWidth: 60, alignment: .leading)
@@ -49,7 +50,7 @@ struct LiveOnlySpaceRow: View {
                 }
                 .modifier(GreyOut(active: true, help: lockedHelp))
             }
-            if columns.chipsBelow { chip.underSpaceName() }
+            if columns.chipsBelow { chip.underSpaceName(columns) }
             if case .temporary = space.kind { addButton }
         }
         .padding(SpaceRowFit.inset)

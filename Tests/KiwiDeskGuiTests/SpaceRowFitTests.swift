@@ -6,8 +6,7 @@ import Testing
 @testable import KiwiDeskCore
 
 /// A Space row and a lineup row fit the 600 pt goal's column in
-/// every catalog (#4152 ▸ lane 8): the chips go under the name, then
-/// the layout menu shrinks, then the name.
+/// every catalog (#4152 ▸ lane 8).
 ///
 /// Main-actor spend: the page mounted once per catalog and settled by
 /// a short run-loop spin; the rest is measured as text.
@@ -25,13 +24,13 @@ struct SpaceRowFitTests {
         LocaleCatalog.availableLocales() + ["en"]
     }
 
-    @Test("the chips give way first, then the menu, then the name")
+    @Test("chips, menu, icon, then the name give way")
     func theOrder() {
         let fit = SpaceRowFit(chips: 100, menu: 120)
         let whole = SpaceRowColumns()
         #expect(fit.columns(in: nil) == whole)
         let bare =
-            2 * SpaceRowFit.inset + SpaceRowFit.nameInset
+            2 * SpaceRowFit.inset + whole.nameInset
             + SpaceRowFit.trailing + whole.name + whole.menu
         #expect(fit.columns(in: bare + 100) == whole)
         #expect(
@@ -39,21 +38,28 @@ struct SpaceRowFitTests {
                 == SpaceRowColumns(chipsBelow: true)
         )
         #expect(
-            fit.columns(in: bare - 10)
-                == SpaceRowColumns(chipsBelow: true, menu: 140)
+            fit.columns(in: bare - 30)
+                == SpaceRowColumns(chipsBelow: true, menu: 120)
         )
+        // The name is whole again for what the icon gave.
         #expect(
-            fit.columns(in: bare - 50)
-                == SpaceRowColumns(chipsBelow: true, name: 160, menu: 120)
-        )
-        #expect(
-            fit.columns(in: 0)
+            fit.columns(in: bare - 31)
                 == SpaceRowColumns(
                     chipsBelow: true,
-                    name: SpaceRowFit.nameFloor,
+                    compactIcon: true,
                     menu: 120
                 )
         )
+        #expect(
+            fit.columns(in: bare - 40 - SpaceRowFit.compactSaves)
+                == SpaceRowColumns(
+                    chipsBelow: true,
+                    compactIcon: true,
+                    name: 170,
+                    menu: 120
+                )
+        )
+        #expect(fit.columns(in: 0).name == SpaceRowFit.nameFloor)
     }
 
     /// Short of a drawn part, the columns would run past the row.
@@ -72,6 +78,10 @@ struct SpaceRowFitTests {
         let icon = ideal(IconPicker(icon: .constant(""), preview: .chip))
         #expect(icon > 30 && icon <= SpaceRowFit.icon, "\(icon)")
         #expect(SpaceRowFit.icon - icon < 6, "\(icon)")
+        let compact = ideal(
+            IconPicker(icon: .constant(""), preview: .chip, compact: true)
+        )
+        #expect(compact == IconPicker.compactSide, "\(compact)")
         let section = SpacesSection(model: model)
         let trailing =
             ideal(section.customizeButton("1"))
@@ -111,8 +121,9 @@ struct SpaceRowFitTests {
     func pageFits() {
         defer { LocalizationManager.shared.select("en") }
         for code in Self.codes {
-            LocalizationManager.shared.select(code)
+            // The fixture picks English.
             let model = Self.model()
+            LocalizationManager.shared.select(code)
             let size = Self.size(model)
             #expect(size.height > 500, "\(code) drew nothing")
             #expect(size.width <= Self.column, "\(code): \(size.width)")
@@ -127,22 +138,40 @@ struct SpaceRowFitTests {
         }
     }
 
-    /// The page's drawn content once its card has read the column: a
-    /// row too wide for the page widens the scroll view's document.
+    /// The page's drawn content once a window at the widest column
+    /// narrowed to the goal's: a row too wide for the page widens the
+    /// scroll view's document.
     private static func size(_ model: SettingsModel) -> CGSize {
+        // A legacy scroller takes its own gutter from the page.
+        let gutter =
+            NSScroller.preferredScrollerStyle == .legacy
+            ? LegacyScrollerGutter.width : 0
         let host = NSHostingController(
-            rootView: SpacesSection(model: model)
-                .frame(width: column, height: 900)
-                .environmentObject(LocalizationManager.shared)
+            rootView: page(model, width: SettingsTheme.contentMaxWidth)
         )
         let window = NSWindow(contentViewController: host)
         window.isReleasedWhenClosed = false
         defer { window.close() }
+        settle(host.view)
+        host.rootView = page(model, width: column + gutter)
+        settle(host.view)
+        return document(in: host.view)?.frame.size ?? .zero
+    }
+
+    private static func page(
+        _ model: SettingsModel,
+        width: CGFloat
+    ) -> some View {
+        SpacesSection(model: model)
+            .frame(width: width, height: 900)
+            .environmentObject(LocalizationManager.shared)
+    }
+
+    private static func settle(_ view: NSView) {
         for _ in 0..<5 {
-            host.view.layoutSubtreeIfNeeded()
+            view.layoutSubtreeIfNeeded()
             RunLoop.main.run(until: Date().addingTimeInterval(0.01))
         }
-        return document(in: host.view)?.frame.size ?? .zero
     }
 
     private static func document(in view: NSView) -> NSView? {

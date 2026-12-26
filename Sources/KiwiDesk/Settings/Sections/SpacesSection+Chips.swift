@@ -3,6 +3,14 @@ import SwiftUI
 
 /// The Space rows' chips and the columns they leave (`SpaceRowFit`).
 extension SpacesSection {
+    /// A row plate's width on the page.
+    private var rowWidth: CGFloat? {
+        (scrollerBound ?? pageWidth).map {
+            $0 - 2 * SettingsMetrics.paneInset
+                - 2 * SettingsMetrics.sectionPlateInset
+        }
+    }
+
     var rowColumns: SpaceRowColumns {
         let live = model.editingStoredProfile ? [] : model.liveOnlySpaces
         return SpaceRowFit(
@@ -48,7 +56,7 @@ extension SpacesSection {
 
 extension View {
     /// Chips under a Space row's name, where its line holds none.
-    func underSpaceName() -> some View {
-        padding(.leading, SpaceRowFit.nameInset)
+    func underSpaceName(_ columns: SpaceRowColumns) -> some View {
+        padding(.leading, columns.nameInset)
     }
 }
