@@ -3,11 +3,11 @@ import KiwiDeskCore
 import SwiftUI
 
 /// General's last top-level row (#2324 slice 2): the sync folder,
-/// remembered on this Mac, and Compare and Copy beside it. It hosts
-/// the sheet, since the row outlives the menu that opens it, and the
-/// one-way alert an empty folder takes instead (ruling 14). The
-/// switch under it keeps the folder in step on its own (slice 3,
-/// ruling 15), and the line under that says how it stands.
+/// remembered on this Mac, with the line that says how it stands
+/// under it. The well holds what needs a folder: the switch that keeps
+/// it in step on its own (slice 3, ruling 15) and Compare and Copy. It
+/// hosts the sheet, since the row outlives the menu that opens it, and
+/// the one-way alert an empty folder takes instead (ruling 14).
 struct SyncAcrossMacsRow: View {
     @ObservedObject var model: SettingsModel
     @State private var refusal: SyncRefusal?
@@ -34,37 +34,25 @@ struct SyncAcrossMacsRow: View {
                 spokenValue: spokenValue
             ) {
                 picker
-            } trailing: {
-                // Whole at its own width; the label wraps instead.
+            }
+            standing
+            DependentWell(
+                greyed: folder == nil,
+                help: SyncText.noFolderCaption
+            ) {
+                ToggleRow(label: SyncText.follow, isOn: followsBinding)
+                    .alert(
+                        firstCopy.map {
+                            SyncText.firstCopyTitle($0.folderName)
+                        } ?? "",
+                        isPresented: firstCopyBinding,
+                        presenting: firstCopy,
+                        actions: firstCopyActions,
+                        message: { Text(firstCopyMessage($0)) }
+                    )
                 Button(SyncText.compare, action: compare)
                     .settingsActionButton()
-                    .fixedSize()
-                    .disabled(folder == nil || refusal != nil)
-            }
-            ToggleRow(
-                label: SyncText.follow,
-                isOn: followsBinding,
-                disabled: folder == nil
-            )
-            .alert(
-                firstCopy.map { SyncText.firstCopyTitle($0.folderName) }
-                    ?? "",
-                isPresented: firstCopyBinding,
-                presenting: firstCopy,
-                actions: firstCopyActions,
-                message: { Text(firstCopyMessage($0)) }
-            )
-            if folder != nil,
-                refusal != nil || (follows && SyncText.warns(status))
-            {
-                SyncWarning(text: caption)
-            } else {
-                Text(caption)
-                    .font(.caption)
-                    .foregroundStyle(SettingsTheme.ink2)
-                    .lineLimit(2)
-                    .truncationMode(.middle)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .disabled(refusal != nil)
             }
         }
         .searchAnchored(SettingsCatalog.general.syncAcrossMacs)
@@ -87,6 +75,22 @@ struct SyncAcrossMacsRow: View {
         }
     }
 
+    /// How the folder stands, right under it.
+    @ViewBuilder private var standing: some View {
+        if folder != nil,
+            refusal != nil || (follows && SyncText.warns(status))
+        {
+            SyncWarning(text: caption)
+        } else {
+            Text(caption)
+                .font(.caption)
+                .foregroundStyle(SettingsTheme.ink2)
+                .lineLimit(2)
+                .truncationMode(.middle)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     /// The group's heading inside General's card: the feature's name
     /// and its `?` (#2324 ruling 14).
     private var heading: some View {
@@ -101,6 +105,12 @@ struct SyncAcrossMacsRow: View {
         .padding(.top, 6)
     }
 
+    /// A pop-up takes its title's whole width, so a long name is cut
+    /// in its middle to leave the row's label its room (#4277).
+    static func shortened(_ name: String) -> String {
+        MenuTitleFit.middle(name, width: 260)
+    }
+
     /// Each item carries its icon, as a macOS folder picker does.
     private var picker: some View {
         Picker(SyncText.folderLabel, selection: pickBinding) {
@@ -109,14 +119,23 @@ struct SyncAcrossMacsRow: View {
             Label(SyncText.iCloudDrive, systemImage: "icloud").tag(Pick.iCloud)
                 .selectionDisabled(!SyncFolderLocation.iCloudDriveIsOn)
             if let folder, !SyncFolderLocation.isICloudFolder(folder) {
-                Label(folder.lastPathComponent, systemImage: "folder")
-                    .tag(Pick.chosen)
+                Label(
+                    Self.shortened(folder.lastPathComponent),
+                    systemImage: "folder"
+                )
+                .tag(Pick.chosen)
             }
             Divider()
             Label(SyncText.chooseFolder, systemImage: "folder").tag(
                 Pick.choose
             )
         }
+        // The whole name where the pop-up shortened it.
+        .help(isShortened ? spokenValue : "")
+    }
+
+    private var isShortened: Bool {
+        pick == .chosen && Self.shortened(spokenValue) != spokenValue
     }
 
     private var pick: Pick {

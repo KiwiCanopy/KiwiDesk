@@ -36,7 +36,7 @@ struct LensAppRowFitTests {
     func countedNameCoversTheLabel() {
         for app in ["com.apple.TextEdit", "com.apple.ScriptEditor2"] {
             let name = KeybindingCatalog.displayName(forBundleID: app)
-            let drawn = Fixture.natural(AppPickerRowLabel(key: app))
+            let drawn = PageFit.natural(AppPickerRowLabel(key: app))
             let counted =
                 LensAppRowFit.nameInset + LensAppRowFit(names: [name]).name
             #expect(drawn > LensAppRowFit.nameInset + 10)
@@ -52,16 +52,16 @@ struct LensAppRowFitTests {
             model.draftLenses.first { $0.name == Fixture.lens }
         )
         let card = KiwiVisionLensAppsCard(model: model, lens: lens)
-        for code in Fixture.codes {
+        for code in PageFit.codes {
             LocalizationManager.shared.select(code)
             for titled in [false, true] {
-                let width = Fixture.natural(
+                let width = PageFit.natural(
                     card.controls("com.apple.TextEdit", titled: titled)
                 )
                 #expect(width > 100, "\(code) measured nothing")
                 #expect(
-                    LensAppRowFit.nameInset + width <= Fixture.interior,
-                    "\(code): \(width) in \(Fixture.interior)"
+                    LensAppRowFit.nameInset + width <= PageFit.interior,
+                    "\(code): \(width) in \(PageFit.interior)"
                 )
             }
         }

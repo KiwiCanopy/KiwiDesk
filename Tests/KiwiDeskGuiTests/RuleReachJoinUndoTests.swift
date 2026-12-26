@@ -103,4 +103,27 @@ struct RuleReachJoinUndoTests {
         let joined = try #require(model.spaceReach("mail"))
         #expect(!RuleReachWords.notes(joined).contains(note))
     }
+
+    /// With one profile, that profile is every one, so the note would
+    /// ask for a tick on a box the further key greys (#4302).
+    @Test("a profile's further key owes no note about new profiles")
+    func furtherKeyOwesNoNote() {
+        LocalizationManager.shared.select("en")
+        defer { LocalizationManager.shared.select(nil) }
+        var row = RuleReachReading(
+            editing: "Work",
+            loaded: "Work",
+            profiles: ["Work"],
+            unreadable: [],
+            shared: false,
+            hasShared: false,
+            users: ["Work"],
+            own: [:],
+            ownIsShared: [],
+            leftOut: []
+        )
+        #expect(RuleReachWords.notes(row).count == 1)
+        row.extraKey = true
+        #expect(RuleReachWords.notes(row).isEmpty)
+    }
 }

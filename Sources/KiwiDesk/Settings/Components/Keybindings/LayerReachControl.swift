@@ -1,9 +1,8 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// A layer's "Applies to" control (#2022): App Rules' closed label
-/// and ⚠, opening the layer's checklist, where a tick is
-/// membership.
+/// A layer's "Applies to" control (#2022): its reach in words and
+/// ⚠, opening the layer's checklist, where a tick is membership.
 struct LayerReachControl: View {
     @ObservedObject var model: SettingsModel
     let layer: String

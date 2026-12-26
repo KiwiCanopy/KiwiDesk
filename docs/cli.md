@@ -202,7 +202,7 @@ take this entry, and one with its own config format takes the same
 }
 ```
 
-Settings ▸ AI ▸ Other AI apps ▸ **Copy Setup Prompt** puts a short
+Settings ▸ AI ▸ Other AI apps ▸ **Copy** puts a short
 prompt carrying this entry, with the path of the copy you are
 running, on the clipboard: paste it into the AI app, which adds
 the server itself or walks you through it. The same page has

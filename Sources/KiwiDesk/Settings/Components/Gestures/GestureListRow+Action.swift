@@ -124,8 +124,7 @@ extension GestureListRow {
                 app: model.gestureReachKey(key),
                 subject: GestureListWords.rowName(key),
                 reading: reading,
-                value: GestureListWords.value(action, on: key.input),
-                compact: true
+                value: GestureListWords.value(action, on: key.input)
             )
         }
     }
