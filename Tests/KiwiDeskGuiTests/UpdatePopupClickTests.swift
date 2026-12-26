@@ -45,6 +45,8 @@ private final class FakeUpdater: AppUpdating {
 @Suite("Icon click and the update popup (#4305)", .serialized)
 @MainActor
 struct UpdatePopupClickTests {
+    /// The button's target is weak, so each test holds the
+    /// controller to its end.
     private func controller(owed: Bool = true) -> (
         StatusItemController, FakeStatusItem, FakeUpdater
     ) {
@@ -60,7 +62,8 @@ struct UpdatePopupClickTests {
 
     @Test("the owed click opens the popup, the next one the menu")
     func onceThenTheMenu() throws {
-        let (_, item, updater) = controller()
+        let (controller, item, updater) = controller()
+        defer { withExtendedLifetime(controller) {} }
         #expect(item.menu == nil)
         let button = try #require(item.button)
         #expect(button.sendAction(button.action, to: button.target))
@@ -72,7 +75,8 @@ struct UpdatePopupClickTests {
 
     @Test("a press on the icon of an open popup only closes it")
     func openPopupTakesThePress() throws {
-        let (_, item, updater) = controller()
+        let (controller, item, updater) = controller()
+        defer { withExtendedLifetime(controller) {} }
         updater.channel.popupDoor.onOpen()
         updater.channel.popupOwed = false
         updater.updatePending = false
@@ -87,7 +91,8 @@ struct UpdatePopupClickTests {
 
     @Test("a dot that owes no popup keeps the menu")
     func notOwed() {
-        let (_, item, _) = controller(owed: false)
+        let (controller, item, _) = controller(owed: false)
+        defer { withExtendedLifetime(controller) {} }
         #expect(item.menu != nil)
     }
 
@@ -125,7 +130,8 @@ struct UpdatePopupClickTests {
 
     @Test("the tooltip says what the click does")
     func tooltip() throws {
-        let (_, item, updater) = controller()
+        let (controller, item, updater) = controller()
+        defer { withExtendedLifetime(controller) {} }
         #expect(item.button?.toolTip?.contains("click to see") == true)
         updater.updateStep = .ready
         updater.updatePending = true
