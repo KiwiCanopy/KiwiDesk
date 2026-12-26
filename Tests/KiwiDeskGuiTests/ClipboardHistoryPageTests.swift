@@ -240,28 +240,24 @@ struct ClipboardHistoryPageTests {
         #expect(!model.clipboard.isShown)
     }
 
-    /// The change takes the whole file up, its shorter time too.
-    @Test("a file changed by hand is asked about at any change")
-    func fileMoved() async throws {
+    /// An edit made outside may hold a shorter time: a change goes
+    /// over the settings this run knows.
+    @Test(
+        "a file changed by hand brings nothing along",
+        arguments: [
+            ClipboardSettingChange.skipLargerThan(10), .historyLimit(250),
+        ]
+    )
+    func fileMoved(change: ClipboardSettingChange) async throws {
         let model = try await recording([1, 48])
         var edited = try #require(file(model))
         edited.removeAfter = .day
         try model.core.clipboard.file.write(edited)
-        await model.pickClipboard(.skipLargerThan(10))?.value
-        guard
-            case .fileMoved(_, let next, let going) = model.clipboard.question
-        else {
-            Issue.record("no question")
-            return
-        }
-        #expect(next.removeAfter == .day)
-        #expect(next.skipLargerThan == 10)
-        #expect(going.count == 1)
-        #expect(file(model)?.skipLargerThan == 50)
-        #expect(model.core.clipboardSettings.removeAfter == .week)
-        model.answerClipboard(try #require(model.clipboard.question))
-        #expect(file(model)?.skipLargerThan == 10)
-        #expect(model.core.clipboardSettings.removeAfter == .day)
+        await model.pickClipboard(change)?.value
+        #expect(model.clipboard.question == nil)
+        #expect(file(model)?.removeAfter == .week)
+        #expect(file(model) == model.core.clipboardSettings)
+        #expect(file(model) != ClipboardSettings())
     }
 
     /// Repaired between the look and the press.
@@ -277,6 +273,11 @@ struct ClipboardHistoryPageTests {
         #expect(model.core.clipboardRecording == .unavailable)
         try whole.write(to: model.core.clipboard.file.url)
         model.saveClipboardSettingsAgain()
+        #expect(model.clipboard.failure == nil)
+        // Only Try Again takes up what the file says now.
+        #expect(model.core.clipboardRecording == .unavailable)
+        #expect(try Data(contentsOf: model.core.clipboard.file.url) == whole)
+        model.retryClipboard()
         #expect(
             await pollUntil { model.core.clipboardRecording == .recording }
         )

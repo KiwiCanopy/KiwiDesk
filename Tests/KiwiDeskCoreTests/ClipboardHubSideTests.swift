@@ -62,7 +62,12 @@ struct ClipboardHubSideTests {
         let core = makeTestCore()
         core.clipboard.store = ClipboardDesk().store()
         try core.clipboard.write(settings())
+        // As at a start: adopted before anything listens.
+        let onSwitch = core.clipboard.onSwitch
+        core.clipboard.onSwitch = {}
         core.clipboard.adoptStored()
+        core.clipboard.onSwitch = onSwitch
+        #expect(core.keys.kiwiHubDoors.off == [.clipboard])
         core.clipboard.launch()
         #expect(core.keys.kiwiHubDoors.off.isEmpty)
         core.clipboard.shutDown()

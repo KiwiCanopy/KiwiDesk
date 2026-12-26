@@ -53,13 +53,6 @@ enum ClipboardQuestion: Equatable {
         going: ClipboardTally?,
         favoritesFill: Bool
     )
-    /// The file was changed by hand, so any change takes up its
-    /// time and limit, `next`, and those delete.
-    case fileMoved(
-        ClipboardSettingChange,
-        next: ClipboardSettings,
-        going: ClipboardTally
-    )
     /// The settings it starts with.
     case defaults(ClipboardSettings)
 }

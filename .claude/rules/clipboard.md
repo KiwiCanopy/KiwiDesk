@@ -214,8 +214,10 @@ code owes.
   holds meanwhile, never the pick. The Clear sheet is its own question,
   and one scope serves its count and its clear (`clear`). Drop a question,
   counted or still counting, when the page or the window closes
-  (`leaving`). A change takes the whole file up, so where the file
-  was edited by hand ask at any change that would delete (`fileMoved`).
+  (`leaving`). Make a change on the settings this run knows, never
+  on what the file says by then: an edit by hand would bring its shorter
+  time along unasked (`fileMoved`). Only a launch and Try Again take up
+  such a file, as the user left it (`readsAgain`).
 - **Keep the Clipboard switch out of `KiwiHubSides`' stored value and
   live under a Lua-owned config** (`ClipboardHistoryPageTests` ▸
   `turnOn`, `luaOwned`): `gui.json` syncs, and Settings has no other

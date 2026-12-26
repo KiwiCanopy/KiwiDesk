@@ -47,7 +47,7 @@ enum ClipboardQuestionWords {
                 "clipboard.ask.limit.title",
                 "Remove the oldest items?"
             )
-        case .change, .fileMoved:
+        case .change:
             L("clipboard.ask.time.title", "Remove older items?")
         case .defaults:
             L(
@@ -63,7 +63,7 @@ enum ClipboardQuestionWords {
             L("clipboard.ask.turn_off.confirm_empty", "Turn Off")
         case .turnOff:
             L("clipboard.ask.turn_off.confirm", "Turn Off and Delete")
-        case .change, .fileMoved:
+        case .change:
             L("clipboard.ask.change.confirm", "Remove Items")
         case .defaults:
             L("clipboard.ask.defaults.confirm", "Use Default Settings")
@@ -79,8 +79,6 @@ enum ClipboardQuestionWords {
                 stricter(change, fills: fills),
                 count(going) + "\n" + ClipboardClearWords.final
             )
-        case .fileMoved(_, let next, let going):
-            lines(goes(next), removing(going))
         case .defaults(let settings):
             defaults(settings)
         }
@@ -199,13 +197,9 @@ enum ClipboardQuestionWords {
                 "clipboard.ask.defaults.keeps",
                 "KiwiDesk keeps new copies again."
             )
-        return lines(keeps, goes(settings))
-    }
-
-    /// The time and the limit that will hold, and what they delete.
-    private static func goes(_ settings: ClipboardSettings) -> String {
         let step = ClipboardHistoryWords.step(settings.removeAfter)
-        return settings.historyLimit > 0
+        let goes =
+            settings.historyLimit > 0
             ? L(
                 "clipboard.ask.defaults.goes",
                 "“%1$@” becomes %2$@ and “%3$@” becomes %4$@. Items "
@@ -223,5 +217,6 @@ enum ClipboardQuestionWords {
                 SettingsCatalog.kiwiHub.removeAfter.text,
                 step
             )
+        return lines(keeps, goes)
     }
 }

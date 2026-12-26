@@ -4,7 +4,8 @@ import Foundation
 public enum ClipboardSettingsFailure: Error, Equatable, Sendable {
     /// A newer KiwiDesk wrote the file.
     case newerFormat
-    /// The file does not read, and a history is still there.
+    /// The file does not read, or has not in this run, and a history
+    /// is still there.
     case unreadable
     /// Nothing was stored; the disk may be full.
     case notWritten
@@ -140,8 +141,8 @@ extension ClipboardRecorder {
     }
 
     /// Stores one changed value and drops the session's own, so the
-    /// choice holds. The file is read again first: a value set for
-    /// this session is never in what is written.
+    /// choice holds. A value set for this session is never in what is
+    /// written.
     func change(
         _ change: ClipboardSettingChange
     ) throws(ClipboardSettingsFailure) {
@@ -155,18 +156,20 @@ extension ClipboardRecorder {
         }
     }
 
-    /// What the file holds with `change` made in it. The count and
-    /// the change both start from here, so they never part.
+    /// The settings this run knows with `change` made in them. Never
+    /// what the file says by now: edited by hand, it could bring a
+    /// shorter time along unasked. The count and the change both start
+    /// from here, so they never part.
     private func applying(
         _ change: ClipboardSettingChange
     ) throws(ClipboardSettingsFailure) -> ClipboardSettings {
-        var next = stored
         switch file.readBesideHistory() {
         case .newer: throw .newerFormat
         case .corrupt: throw .unreadable
-        case .absent: break
-        case .loaded(let found): next = found
+        case .absent, .loaded: break
         }
+        guard knowsStored else { throw .unreadable }
+        var next = stored
         next.isEnabled = true
         next.apply(change)
         return next
@@ -185,21 +188,6 @@ extension ClipboardRecorder {
             to: session.over(next),
             now: machine.now()
         )
-    }
-
-    /// What holds after `change`, nil unless the file reads and says
-    /// something else than `stored`.
-    func fileMoved(with change: ClipboardSettingChange) -> ClipboardSettings? {
-        guard case .loaded(var found) = file.readBesideHistory() else {
-            return nil
-        }
-        found.isEnabled = stored.isEnabled
-        guard found != stored, let next = try? applying(change) else {
-            return nil
-        }
-        var session = loads.inForce
-        session.drop(change)
-        return session.over(next)
     }
 
     /// The one writer of the file. It takes a whole value, so a

@@ -120,18 +120,8 @@ extension SettingsModel {
         _ change: ClipboardSettingChange
     ) -> Task<Void, Never>? {
         guard change.isStricter(than: core.clipboardSettings) else {
-            guard let next = core.clipboardFileMoved(with: change) else {
-                store(change)
-                return nil
-            }
-            return askClipboard {
-                let going = await self.core.previewClipboard(change)
-                guard let going, going.count > 0 else {
-                    self.store(change)
-                    return nil
-                }
-                return .fileMoved(change, next: next, going: going)
-            }
+            store(change)
+            return nil
         }
         return askClipboard {
             let going = await self.core.previewClipboard(change)
@@ -203,8 +193,7 @@ extension SettingsModel {
         clipboard.question = nil
         switch question {
         case .turnOff: turnOffClipboard()
-        case .change(let picked, _, _), .fileMoved(let picked, _, _):
-            store(picked)
+        case .change(let picked, _, _): store(picked)
         case .defaults: useStoredClipboardSettings()
         }
     }
@@ -217,10 +206,9 @@ extension SettingsModel {
             try act()
             clipboard.failure = nil
         } catch .notNeeded {
-            // The file reads again. This opens a history that waited
-            // for it; one still open follows at its next change.
+            // The file reads again, and what it says now nobody has
+            // confirmed: the card offers Try Again.
             clipboard.failure = nil
-            retryClipboard()
         } catch {
             clipboard.failure = failure
         }
