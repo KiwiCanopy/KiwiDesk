@@ -15301,6 +15301,19 @@ semantics are the storage model's, read aloud:**
   a shared rule written there can change the running layout
   from a page whose header says the profile is not loaded.
 
+:::unreleased
+*Amended (#4152 ▸ lane 8): the row shows the small profile button
+the Shortcuts rows have, at its trailing edge before the trash, in
+place of the worded menu.* The words took a column every row paid
+for, though most read All profiles, and left a narrow window no room
+for the rule itself. "Applies to" stays the button's spoken name and
+its popover's heading, and the reach its tooltip; a profile that
+differs still turns it into a warning, now without the words. Where
+a card is too narrow for its widest rule beside the names, every rule
+of that card goes under its app's name, never one row alone, so the
+columns stay aligned.
+:::
+
 **The ticks are derived, never stored.** They are read from what
 each profile resolves over the shared base and its sparse
 override — or, while a Save is pending, from the draft's own

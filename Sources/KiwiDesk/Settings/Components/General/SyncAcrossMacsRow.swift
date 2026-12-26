@@ -3,11 +3,11 @@ import KiwiDeskCore
 import SwiftUI
 
 /// General's last top-level row (#2324 slice 2): the sync folder,
-/// remembered on this Mac, and Compare and Copy beside it. It hosts
-/// the sheet, since the row outlives the menu that opens it, and the
-/// one-way alert an empty folder takes instead (ruling 14). The
-/// switch under it keeps the folder in step on its own (slice 3,
-/// ruling 15), and the line under that says how it stands.
+/// remembered on this Mac, with the line that says how it stands
+/// under it. The well holds what needs a folder: the switch that keeps
+/// it in step on its own (slice 3, ruling 15) and Compare and Copy. It
+/// hosts the sheet, since the row outlives the menu that opens it, and
+/// the one-way alert an empty folder takes instead (ruling 14).
 struct SyncAcrossMacsRow: View {
     @ObservedObject var model: SettingsModel
     @State private var refusal: SyncRefusal?
@@ -34,37 +34,25 @@ struct SyncAcrossMacsRow: View {
                 spokenValue: spokenValue
             ) {
                 picker
-            } trailing: {
-                // Whole at its own width; the label wraps instead.
+            }
+            standing
+            DependentWell(
+                greyed: folder == nil,
+                help: SyncText.noFolderCaption
+            ) {
+                ToggleRow(label: SyncText.follow, isOn: followsBinding)
+                    .alert(
+                        firstCopy.map {
+                            SyncText.firstCopyTitle($0.folderName)
+                        } ?? "",
+                        isPresented: firstCopyBinding,
+                        presenting: firstCopy,
+                        actions: firstCopyActions,
+                        message: { Text(firstCopyMessage($0)) }
+                    )
                 Button(SyncText.compare, action: compare)
                     .settingsActionButton()
-                    .fixedSize()
-                    .disabled(folder == nil || refusal != nil)
-            }
-            ToggleRow(
-                label: SyncText.follow,
-                isOn: followsBinding,
-                disabled: folder == nil
-            )
-            .alert(
-                firstCopy.map { SyncText.firstCopyTitle($0.folderName) }
-                    ?? "",
-                isPresented: firstCopyBinding,
-                presenting: firstCopy,
-                actions: firstCopyActions,
-                message: { Text(firstCopyMessage($0)) }
-            )
-            if folder != nil,
-                refusal != nil || (follows && SyncText.warns(status))
-            {
-                SyncWarning(text: caption)
-            } else {
-                Text(caption)
-                    .font(.caption)
-                    .foregroundStyle(SettingsTheme.ink2)
-                    .lineLimit(2)
-                    .truncationMode(.middle)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .disabled(refusal != nil)
             }
         }
         .searchAnchored(SettingsCatalog.general.syncAcrossMacs)
@@ -84,6 +72,23 @@ struct SyncAcrossMacsRow: View {
         ) { _ in
         } message: { failure in
             Text(SyncText.sentence(for: failure))
+        }
+    }
+
+    /// How the folder stands, right under it: the path names a folder
+    /// the pop-up shortened.
+    @ViewBuilder private var standing: some View {
+        if folder != nil,
+            refusal != nil || (follows && SyncText.warns(status))
+        {
+            SyncWarning(text: caption)
+        } else {
+            Text(caption)
+                .font(.caption)
+                .foregroundStyle(SettingsTheme.ink2)
+                .lineLimit(2)
+                .truncationMode(.middle)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

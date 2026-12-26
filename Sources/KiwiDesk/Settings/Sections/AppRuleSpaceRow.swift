@@ -16,8 +16,12 @@ struct AppRuleSpaceRow: View {
     let siblings: [String]
     /// The area's census gates, built by the section alone.
     let gates: AppRulesGates
-    /// Whether the section draws the "Applies to" column.
+    /// Whether the section draws the profile buttons.
     let showsReach: Bool
+    /// The card's columns, and whether its rules stand under the
+    /// names (#4152).
+    let fit: AppRuleRowFit
+    let stacked: Bool
     /// The section's one open title popover (#3373).
     @Binding var composing: SpaceComposer?
     let onDelete: (RuleRemoval) -> Void
@@ -27,25 +31,23 @@ struct AppRuleSpaceRow: View {
     @FocusState.Binding var returningRow: String?
 
     var body: some View {
-        HStack(
-            alignment: .firstTextBaseline,
-            spacing: SettingsMetrics.appRuleColumnSpacing
-        ) {
+        AppRuleRowLayout(stacked: stacked) {
             identity
+        } rule: {
             scopeCell
             controls
         }
-        .font(.callout)
         // A row past its group's first names its app for VoiceOver,
         // the name being drawn on the first row alone.
         .modifier(SpaceRowGroupName(name: first ? nil : appName))
     }
 
-    /// The group's first row draws the app; the rest keep its width.
+    /// The group's first row draws the app; the rest keep its width
+    /// beside it, and draw nothing under it.
     @ViewBuilder private var identity: some View {
         if first {
-            AppRuleIdentity(app: row.app)
-        } else {
+            AppRuleIdentity(app: row.app, wraps: stacked)
+        } else if !stacked {
             AppRuleIdentity(app: row.app).hidden()
         }
     }
@@ -53,6 +55,7 @@ struct AppRuleSpaceRow: View {
     @ViewBuilder private var controls: some View {
         spaceMenu
             .focused($returningRow, equals: focusValue(menu: true))
+        Spacer(minLength: SettingsMetrics.appRuleColumnSpacing)
         if showsReach, let reading {
             RuleReachControl(
                 model: model,
@@ -62,8 +65,8 @@ struct AppRuleSpaceRow: View {
                 reading: reading,
                 value: spaceFacetLabel
             )
+            .frame(width: fit.reach, alignment: .leading)
         }
-        Spacer(minLength: SettingsMetrics.appRuleColumnSpacing)
         AppRuleDeleteButton(
             help: removeHelp,
             sharedFrom: sharedFrom,
@@ -117,7 +120,7 @@ struct AppRuleSpaceRow: View {
             }
             temporarySpaces
         } label: {
-            AppRuleMenuLabel(text: spaceFacetLabel, chevron: false)
+            AppRuleMenuLabel(text: drawnSpace, chevron: false)
         }
         .menuStyle(.borderlessButton)
         .neutralMenuLabel()
@@ -126,6 +129,7 @@ struct AppRuleSpaceRow: View {
         .modifier(
             GreyOut(active: !gates.hasSpaces, help: noSpacesHelp)
         )
+        .help(drawnSpace == spaceFacetLabel ? "" : spaceFacetLabel)
         .accessibilityLabel(L("app_rules.space", "Opens in"))
         .accessibilityValue(spaceFacetLabel)
     }
@@ -197,7 +201,17 @@ struct AppRuleSpaceRow: View {
         )
     }
 
-    /// The drawn and spoken value, one expression.
+    /// The Space's name, cut only where a long one meets a row under
+    /// its name (`AppRuleRowFit`).
+    private var drawnSpace: String {
+        guard stacked else { return spaceFacetLabel }
+        return AppRuleScopeFit.middle(
+            spaceFacetLabel,
+            width: fit.stackedValue(in: AppRuleRowFit.goalInterior)
+        )
+    }
+
+    /// The spoken value, and the drawn one while it fits.
     var spaceFacetLabel: String {
         SpaceRuleRows.space(of: row, in: model.config)?.raw ?? ""
     }

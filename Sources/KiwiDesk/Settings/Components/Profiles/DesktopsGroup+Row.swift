@@ -119,9 +119,18 @@ extension DesktopsGroup {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                // Under the name, so a badge never takes the
+                // picker's room (#4152).
+                if hasBadges(row) {
+                    FlowLayout(spacing: 4) { badges(row) }
+                }
             }
-            badges(row)
         }
+    }
+
+    private func hasBadges(_ row: DesktopRow) -> Bool {
+        row.key == model.desktops.currentKey || row.isDormant
+            || !model.desktops.main.contains(row.number)
     }
 
     /// By the DESKTOP, never its number: a dormant record and a

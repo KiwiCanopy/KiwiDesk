@@ -26,6 +26,9 @@ struct AppRulesSection: View {
     @State var newSpaceApp = ""
     @State var newFloatingApp = ""
     @State var newTileApp = ""
+    /// What each list's card leaves its rows (`AppRuleRowFit`).
+    @State var spaceRowWidth: CGFloat?
+    @State var floatRowWidth: CGFloat?
     /// The row an add just made, scrolled to and focused once it is
     /// drawn, since the live sort moves it away from the picker
     /// (#3450).
@@ -104,7 +107,7 @@ struct AppRulesSection: View {
         AppRulesGates(config: model.config)
     }
 
-    /// Whether the rows draw the "Applies to" column (#1393).
+    /// Whether the rows draw their profile buttons (#1393).
     var showsReach: Bool { model.offersReachColumn }
 
     /// With both lists empty the card says what an unruled app

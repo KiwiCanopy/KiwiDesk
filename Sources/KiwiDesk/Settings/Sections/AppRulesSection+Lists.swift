@@ -7,7 +7,9 @@ extension AppRulesSection {
     // MARK: - Open in a Space
 
     var spaceList: some View {
-        SettingsSection(
+        let fit = spaceFit
+        let stacked = fit.stacks(in: spaceRowWidth)
+        return SettingsSection(
             SettingsCatalog.appRules.spaceList,
             caption: Self.spaceCaption,
             help: Self.spaceHelp
@@ -22,6 +24,8 @@ extension AppRulesSection {
                         siblings: titledFragments(of: row.app),
                         gates: gates,
                         showsReach: showsReach,
+                        fit: fit,
+                        stacked: stacked,
                         composing: $composingSpace,
                         onDelete: { deleteSpace(row, $0) },
                         onAdd: {
@@ -29,6 +33,7 @@ extension AppRulesSection {
                         },
                         returningRow: $returningSpaceRow
                     )
+                    .rowWidth($spaceRowWidth)
                     .rowAnchored(Self.anchor(.space, row.key))
                 }
                 Divider()
@@ -113,7 +118,9 @@ extension AppRulesSection {
     // MARK: - Float
 
     var floatList: some View {
-        SettingsSection(
+        let fit = floatFit
+        let stacked = fit.stacks(in: floatRowWidth)
+        return SettingsSection(
             SettingsCatalog.appRules.floatList,
             caption: Self.floatCaption,
             help: floatHelp
@@ -123,10 +130,13 @@ extension AppRulesSection {
                     model: model,
                     app: app,
                     showsReach: showsReach,
+                    fit: fit,
+                    stacked: stacked,
                     composingTitles: $composingTitles,
                     onDelete: { deleteFloat(app, $0) },
                     returningRow: $returningFloatRow
                 )
+                .rowWidth($floatRowWidth)
                 .rowAnchored(Self.anchor(.float, app))
                 Divider()
             }

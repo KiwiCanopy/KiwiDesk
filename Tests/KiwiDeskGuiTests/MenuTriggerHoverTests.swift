@@ -138,15 +138,13 @@ struct MenuTriggerHoverTests {
                 seen += 1
                 let rest = controlChain(in: source, from: hit.upperBound)
                 #expect(
-                    rest.contains(".menuTriggerHover()")
-                        || rest.contains(".modifier(ReachHover("),
+                    rest.contains(".menuTriggerHover()"),
                     Comment(rawValue: "\(name): no trigger lift")
                 )
             }
         }
         #expect(seen > 4)
-        // The one trigger that also draws as an icon (#4152): its
-        // words still take the text tier.
+        // The profile button is an icon alone and lifts as one (#4152).
         let reach = try SourceScan.strippedSource(
             at: SourceScan.repoRoot(from: #filePath)
                 .appendingPathComponent(
@@ -155,10 +153,8 @@ struct MenuTriggerHoverTests {
                 )
         ).filter { !$0.isWhitespace }
         #expect(
-            reach.contains(
-                "ifcompact{content.iconHoverChip()}"
-                    + "else{content.menuTriggerHover()}"
-            )
+            reach.occurrences(of: ".iconHoverChip()") == 1
+                && !reach.contains(".menuTriggerHover()")
         )
     }
 

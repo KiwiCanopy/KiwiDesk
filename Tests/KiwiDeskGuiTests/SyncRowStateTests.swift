@@ -29,9 +29,9 @@ struct SyncRowStateTests {
     private func hosted(_ model: SettingsModel) -> NSView {
         let view = NSHostingView(
             rootView: SyncAcrossMacsRow(model: model)
-                .frame(width: 1200, height: 160, alignment: .topLeading)
+                .frame(width: 1200, height: 320, alignment: .topLeading)
         )
-        view.frame = NSRect(x: 0, y: 0, width: 1200, height: 160)
+        view.frame = NSRect(x: 0, y: 0, width: 1200, height: 320)
         return view
     }
 

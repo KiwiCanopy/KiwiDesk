@@ -37,8 +37,12 @@ struct AISetupRow: View {
                 caption: translocated ? movedCaption : caption,
                 help: help
             ) {
-                AICopyButton(title: copyTitle, text: prompt)
-                    .modifier(GreyOut(active: translocated))
+                AICopyButton(
+                    title: L("ai.prompt.copy", "Copy"),
+                    spokenName: L("ai.setup.copy", "Copy Setup Prompt"),
+                    text: prompt
+                )
+                .modifier(GreyOut(active: translocated))
             }
             .searchAnchored(SettingsCatalog.ai.copySetupPrompt)
         }
@@ -124,12 +128,8 @@ struct AISetupRow: View {
             "ai.setup.claude_desktop.failed",
             "Couldn’t add the extension to Claude Desktop. Try "
                 + "again, or use %1$@ below.",
-            L("ai.setup.copy", "Copy Setup Prompt")
+            SettingsCatalog.ai.copySetupPrompt.text
         )
-    }
-
-    private var copyTitle: String {
-        L("ai.setup.copy", "Copy Setup Prompt")
     }
 
     private var caption: String {

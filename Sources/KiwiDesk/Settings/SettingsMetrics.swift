@@ -120,14 +120,15 @@ enum SettingsMetrics {
     /// The scope cell's one width: its label plus the menu's own
     /// indicator, so every row's Space column starts at one edge;
     /// `AppRuleScopeCellTests` renders the menu against it.
-    static let appRuleScopeColumn: CGFloat = appRuleScopeLabel + 24
+    static let appRuleScopeColumn: CGFloat =
+        appRuleScopeLabel + appRuleScopeChrome
+    static let appRuleScopeChrome: CGFloat = 24
 
     /// The gap between an App Rules row's columns, read by the
     /// rows and by the pattern editor's inset alike.
     static let appRuleColumnSpacing: CGFloat = 8
-    /// The "Applies to" column's least width (#1393): labels
-    /// left-aligned from one start in every list, a longer one (two
-    /// profile names) growing rather than cut.
+    /// The least width of a layer's "Applies to" label (#1393), a
+    /// longer one (two profile names) growing rather than cut.
     static let ruleReachColumn: CGFloat = 150
 
     /// The row's app icon, and the widths the pattern editor is

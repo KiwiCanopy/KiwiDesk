@@ -116,14 +116,16 @@ struct AppRuleScopeCellTests {
         #expect(!menu.contains("Button(AppRuleScopeWords.all)"))
         // The item stays greyed while the app has its bare row.
         #expect(menu.contains(".disabled(hasBare)"))
-        for label in ["var becomesLabel: String", "var scopeLabel: String"] {
-            #expect(
-                try body(of: label).contains(
-                    "AppRuleScopeWords.bare(besideOthers:othersBeside)"
-                ),
-                "\(label) decides its words by its own reading"
+        #expect(
+            try body(of: "var becomesLabel: String").contains(
+                "AppRuleScopeWords.bare(besideOthers:othersBeside)"
             )
-        }
+        )
+        // The card's fit counts the very label the row draws.
+        #expect(
+            try body(of: "var scopeLabel: String")
+                == "Self.scopeLabel(of:row,in:model.config)"
+        )
         #expect(
             try body(of: "private var othersBeside: Bool")
                 .contains("SpaceRuleRows.othersBeside(row,")
@@ -146,7 +148,7 @@ struct AppRuleScopeCellTests {
         }
         #expect(menu.components(separatedBy: ".menuStyle(").count == 2)
         let file = Self.squashed(try raw())
-        let column = "width:SettingsMetrics.appRuleScopeColumn"
+        let column = "width:fit.scopeColumn(stacked:stacked)"
         #expect(file.components(separatedBy: column).count == 2)
     }
 

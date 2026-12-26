@@ -34,8 +34,6 @@ extension ScreensSection {
                             Text($0).tag(String?.some($0))
                         }
                     }
-                } trailing: {
-                    EmptyView()
                 }
             }
         }

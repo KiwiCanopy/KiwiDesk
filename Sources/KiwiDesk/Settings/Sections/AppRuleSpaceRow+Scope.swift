@@ -55,11 +55,11 @@ extension AppRuleSpaceRow {
                 )
                 .settingsPopoverChrome()
             }
-            // One width for every row, so the Space and "Applies to"
-            // columns line up across an app's rows (#3415); outside
+            // One width for every row, so the Space column lines up
+            // across an app's rows (#3415); outside
             // the popover, whose arrow stays on the menu.
             .frame(
-                width: SettingsMetrics.appRuleScopeColumn,
+                width: fit.scopeColumn(stacked: stacked),
                 alignment: .leading
             )
     }
@@ -116,8 +116,17 @@ extension AppRuleSpaceRow {
 
     /// The drawn and spoken scope, one expression.
     var scopeLabel: String {
+        Self.scopeLabel(of: row, in: model.config)
+    }
+
+    static func scopeLabel(
+        of row: SpaceRuleRow,
+        in config: GuiConfig
+    ) -> String {
         guard let fragment = row.fragment else {
-            return AppRuleScopeWords.bare(besideOthers: othersBeside)
+            return AppRuleScopeWords.bare(
+                besideOthers: SpaceRuleRows.othersBeside(row, in: config)
+            )
         }
         return AppRuleScopeWords.titled(fragment)
     }

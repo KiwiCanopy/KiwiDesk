@@ -30,8 +30,7 @@ struct AISetupRowWiringTests {
         // Tied to the button, so a grey on the `?` reds.
         #expect(
             row.occurrences(
-                of: "AICopyButton(title:copyTitle,text:prompt)"
-                    + ".modifier(GreyOut(active:translocated))"
+                of: "text:prompt).modifier(GreyOut(active:translocated))"
             ) == 1
         )
         #expect(

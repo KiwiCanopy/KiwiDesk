@@ -7,8 +7,12 @@ import SwiftUI
 struct AppRuleFloatRow: View {
     @ObservedObject var model: SettingsModel
     let app: String
-    /// Whether the section draws the "Applies to" column (#1393).
+    /// Whether the section draws the profile buttons (#1393).
     let showsReach: Bool
+    /// The card's columns, and whether its rules stand under the
+    /// names (#4152).
+    let fit: AppRuleRowFit
+    let stacked: Bool
     /// The app whose pattern editor is open, owned by the section
     /// so the row survives having no stored rule while it composes
     /// its first pattern (#1022).
@@ -19,14 +23,13 @@ struct AppRuleFloatRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(
-                alignment: .firstTextBaseline,
-                spacing: SettingsMetrics.appRuleColumnSpacing
-            ) {
-                AppRuleIdentity(app: app)
+            AppRuleRowLayout(stacked: stacked) {
+                AppRuleIdentity(app: app, wraps: stacked)
+            } rule: {
                 floatMenu
                     // The row's focus destination (#816).
                     .focused($returningRow, equals: app)
+                Spacer(minLength: SettingsMetrics.appRuleColumnSpacing)
                 if showsReach, let reading {
                     RuleReachControl(
                         model: model,
@@ -38,8 +41,8 @@ struct AppRuleFloatRow: View {
                         reading: reading,
                         value: floatLabel
                     )
+                    .frame(width: fit.reach, alignment: .leading)
                 }
-                Spacer(minLength: SettingsMetrics.appRuleColumnSpacing)
                 AppRuleDeleteButton(
                     help: removeHelp,
                     sharedFrom: sharedFrom,
@@ -47,7 +50,6 @@ struct AppRuleFloatRow: View {
                 )
                 .disabled(scope == .never && !editingTitles)
             }
-            .font(.callout)
             if scope == .titled || editingTitles {
                 WindowTitleEditor(
                     model: model,
@@ -73,8 +75,10 @@ struct AppRuleFloatRow: View {
     /// The pattern editor hangs under the VALUE it qualifies, not
     /// the whole row.
     private var editorInset: CGFloat {
-        SettingsMetrics.appRuleIdentityColumn
-            + SettingsMetrics.appRuleColumnSpacing
+        stacked
+            ? SettingsMetrics.appRuleIdentityInset
+            : SettingsMetrics.appRuleIdentityColumn
+                + SettingsMetrics.appRuleColumnSpacing
     }
 
     /// Two scopes and no "tiles" value: a row in this list floats,
@@ -106,19 +110,25 @@ struct AppRuleFloatRow: View {
 
     /// The resting VALUE drops the menu item's ellipsis, which
     /// promises further UI — right on the choice, wrong at rest.
-    private var restingTitledLabel: String {
+    private static var restingTitledLabel: String {
         L("app_rules.float.scope.titled.resting", "Windows titled")
     }
 
     /// An open pattern editor reads as the titled value whatever
     /// the store holds, because that is the rule being composed.
     var floatLabel: String {
-        if editingTitles { return restingTitledLabel }
+        if editingTitles { return Self.restingTitledLabel }
         switch scope {
         case .never: return L("app_rules.dash", "—")
         case .all: return allLabel
-        case .titled: return restingTitledLabel
+        case .titled: return Self.restingTitledLabel
         }
+    }
+
+    /// The values a row can draw, which the card's fit counts whole,
+    /// so picking the other one never moves the rows.
+    static var values: [String] {
+        [AppRuleScopeWords.all, restingTitledLabel]
     }
 
     /// The SPOKEN value. A dash reads as nothing aloud, so only
