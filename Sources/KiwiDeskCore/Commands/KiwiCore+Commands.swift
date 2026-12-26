@@ -325,8 +325,8 @@ extension KiwiCore {
         // No window moves, only bindings change (#3199).
         case let gesture where gesture.hasPrefix("gesture."):
             return gestureCommand(command, args)
-        case "enable_wake_restore", "set_wake_restore_delay",
-            "set_fallback_space":
+        case let quiet where Self.isQuietSetting(quiet):
+            // No window moves (#4003, #4321).
             return quietSettingCommand(command, args)
         default:
             return layoutCommand(command, args)
