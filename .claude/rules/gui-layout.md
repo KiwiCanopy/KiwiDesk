@@ -326,8 +326,8 @@ claim; the obligations a change here takes on:
   destination that keeps focus where it is, and never sets it;
   `SettingsModel.browse(to:)` and the What's new trail are the
   two that do.
-- **A refusal spelled on a CONTAINER's focus binding says
-  whether its focus can land on a descendant** (#1309). A
+- **A click refusal on a focusable view says whether its focus
+  can land on a descendant** (#1309). A
   container's `.focused($x)` reads "focus is WITHIN me", so a
   click into a `TextField` inside it turns the binding true
   exactly as the container's own ring would — and a refusal that
@@ -339,3 +339,10 @@ claim; the obligations a change here takes on:
   and reds on a focusable control that rules neither value. A
   leaf passes `false`, which keeps #991's ring reachable for it
   rather than merely likely.
+- **A container with focusable controls inside refuses a click
+  through a `ClickRingRefusal` in it, never through an `onChange`
+  on its own focus binding.** With focus on a control inside, that
+  binding is already true, so a click that hands the container the
+  focus changes nothing and its ring stays (`ClickRingRefusalTests`;
+  `ClickBornFocusTests` ▸ `everyConsumerStatesTheChoice` lets no
+  other file answer for a container).

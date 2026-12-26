@@ -51,21 +51,11 @@ struct SpaceAssignmentChip: View {
             )
             .accessibilityLabel(space.raw)
             .accessibilityValue(hint)
+            // A click must not ring the chip (#996 ruling,
+            // owner 2026-09-01), whose badge takes focus itself.
+            .background { ClickRingRefusal { focused = false } }
             .focusable()
             .focused($focused)
-            // A click must not ring the chip (#996 ruling,
-            // owner 2026-09-01). Wired here rather than shared:
-            // a modifier handed the binding never fires.
-            .onChange(of: focused) { _, now in
-                guard now,
-                    ClickBornFocus.isClickBorn(
-                        focusMayBeADescendant: false
-                    )
-                else {
-                    return
-                }
-                focused = false
-            }
             .rowActions { menu }
             .onHover { hovering = $0 }
             .animation(

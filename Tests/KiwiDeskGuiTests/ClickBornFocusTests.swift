@@ -140,10 +140,9 @@ struct ClickBornFocusTests {
     @Test("each focusable control rules its own container-ness")
     func everyConsumerStatesTheChoice() throws {
         let ruled = [
-            "SettingsView+Detail.swift": "true",
-            "SpaceAssignmentChip.swift": "false",
-            // An area pane holds focusable chips (#3517).
-            "ScreenAreaPane.swift": "true",
+            // Every container, through the refusal it hosts: the
+            // one file that may pass true.
+            "ClickRingRefusal.swift": "true",
             "SettingsSlider.swift": "false",
             "SegmentedPicker.swift": "false",
             // A greyed row of the layout cycle popover (#2673).
@@ -176,9 +175,10 @@ struct ClickBornFocusTests {
                 Comment(
                     rawValue:
                         "\(name) consults `ClickBornFocus` and "
-                        + "is not ruled here. Say whether its "
-                        + "focus can land on a DESCENDANT — a "
-                        + "container passes true, a leaf false."
+                        + "is not ruled here. A leaf passes "
+                        + "false; a container with a focusable "
+                        + "control inside hosts "
+                        + "`ClickRingRefusal` instead."
                 )
             )
             #expect(
@@ -193,6 +193,10 @@ struct ClickBornFocusTests {
             )
         }
         #expect(seen.sorted() == ruled.keys.sorted())
+        #expect(
+            ruled.filter { $0.value == "true" }.map(\.key)
+                == ["ClickRingRefusal.swift"]
+        )
     }
 
     /// `isClickBorn`'s body, brace-balanced from its own
