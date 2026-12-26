@@ -56,22 +56,29 @@ extension RuleReachTable where Value == String {
     ) -> Self {
         let shared = combos(base)
         var entries: [String: [String: String?]] = [:]
+        var extras: [String: [String: [String]]] = [:]
         for (profile, override) in overrides {
-            let own = combos(override?.resolved(onto: base) ?? base)
+            let own = allCombos(override?.resolved(onto: base) ?? base)
             var entry: [String: String?] = [:]
-            for (key, combo) in own where shared[key] != combo {
-                entry[key] = combo
+            // A profile holding the shared value follows it, whatever
+            // else it holds (#4302).
+            for (key, held) in own
+            where !held.contains(where: { $0 == shared[key] }) {
+                entry[key] = held[0]
             }
             for key in shared.keys where own[key] == nil {
                 entry.updateValue(nil, forKey: key)
             }
             entries[profile] = entry
+            extras[profile] = Self.extras(of: override, entry: entry)
         }
-        return Self(
+        var table = Self(
             base: shared,
             entries: entries,
             profiles: overrides.map(\.profile)
         )
+        table.extras = extras.filter { !$0.value.isEmpty }
+        return table
     }
 
     /// `apply`, then the takeover: where `key` now holds `value` —
@@ -150,31 +157,21 @@ extension RuleReachTable where Value == String {
         guard !keys.isEmpty else { return original }
         var desired = original?.resolved(onto: newBase) ?? newBase
         for key in keys.sorted() {
-            Self.set(
+            Self.setRows(
                 &desired,
                 key,
-                resolved(key, for: profile),
+                rows(key, for: profile, in: desired, newBase: newBase),
                 templates[key]
             )
         }
         return KeyLayerOverride.diff(base: newBase, edited: desired)
     }
 
-    /// Rewrites `key`'s row in `layers`: removed, then — for a
-    /// combo — added from `template`, taking the combo over from
-    /// any row bound to it.
-    static func set(
-        _ layers: inout [KeyLayer],
-        _ key: String,
-        _ combo: String?,
-        _ template: KeyBinding?
-    ) {
-        setRows(&layers, key, combo.map { [$0] } ?? [], template)
-    }
-
-    /// `key`'s rows in `layers` become exactly `combos`, each taking
-    /// its combo over from any row bound to it. A sequence key's rows
-    /// are its trees, each written whole on its leader.
+    /// `key`'s rows in `layers` become exactly `combos`: a row on one
+    /// of them stays as it is, and a missing one is added from
+    /// `template`, taking its combo over from any row bound to it. A
+    /// sequence key's rows are its trees, each written whole on its
+    /// leader.
     static func setRows(
         _ layers: inout [KeyLayer],
         _ key: String,
@@ -187,17 +184,24 @@ extension RuleReachTable where Value == String {
             setSequences(&layers, at, leader, combos.compactMap(sequenceTree))
             return
         }
+        var missing = combos
         if let at {
-            layers[at].bindings.removeAll { $0.lua == lua && !$0.isSequence }
+            layers[at].bindings.removeAll { row in
+                guard row.lua == lua, !row.isSequence else { return false }
+                guard let kept = missing.firstIndex(of: row.combo)
+                else { return true }
+                missing.remove(at: kept)
+                return false
+            }
         }
-        guard !combos.isEmpty, let template else { return }
+        guard !missing.isEmpty, let template else { return }
         // Which layers exist where is the layer pass's alone (#2022):
         // a row never makes its layer.
         guard let at else {
             assertionFailure("row \(key) written where its layer is not")
             return
         }
-        for combo in combos {
+        for combo in missing {
             var row = template
             row.combo = combo
             row.lua = lua

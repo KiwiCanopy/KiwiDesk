@@ -93,7 +93,11 @@ extension SettingsModel {
         let page = config.layers.spellingSequences(
             as: snapshot.fileKeyCopies[editing]?.layers ?? []
         ).spellingSequences(as: storedPage)
-        let pageKeys = RuleReachTable<String>.combos(page)
+        let pageKeys = RuleReachTable<String>.entries(
+            page: page,
+            storedPage: storedPage,
+            storedBase: snapshot.storedKeyBase
+        )
         RuleReachTable<String>.collectTemplates(
             page,
             into: &pageTemplates
@@ -222,6 +226,7 @@ extension SettingsModel {
         // The loaded page's gui.json layers, derived ONCE so the rule
         // write and the globals write read the same base.
         if reachIsLoaded {
+            snapshot.loadedPage = LoadedKeyPage(profile: editing, layers: page)
             snapshot.pageKeyBase = snapshot.keyLayers.keyLayerBase(
                 page: page,
                 editing: editing,

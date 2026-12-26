@@ -76,7 +76,7 @@ extension RuleReachSnapshot {
 
     /// `withoutCopies`' measure: a copy it would keep beside `other`
     /// has moved, a sequence step's own label included.
-    private static func sameRows(_ layer: KeyLayer, _ other: KeyLayer)
+    static func sameRows(_ layer: KeyLayer, _ other: KeyLayer)
         -> Bool
     {
         layer.name == other.name && layer.icon == other.icon

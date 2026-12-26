@@ -183,13 +183,17 @@ public struct RuleReachSnapshot: Equatable, Sendable {
             || tilingOffHides.touched.values.contains { !$0.isEmpty }
             || tileRules.touched.values.contains { !$0.isEmpty }
             || floatAutomatically.touched.values.contains { !$0.isEmpty }
-            || lensReach != fileLensReach
+            || lensReach != fileLensReach || loadedPageMoved
     }
 
     /// The loaded page's gui.json layers, when the draft is that
     /// page (`keyLayerBase(page:)`) — set by the Settings draft so
     /// the rule write and the globals write read ONE base.
     public var pageKeyBase: [KeyLayer]?
+    /// That page's own layers, which its profile's file is written
+    /// from whole (#4302): the key table files one value per action,
+    /// and a page can show more.
+    public var loadedPage: LoadedKeyPage?
 
     /// The base layers the key table now holds: the page's shape
     /// on the loaded page, else the stored base with each touched
