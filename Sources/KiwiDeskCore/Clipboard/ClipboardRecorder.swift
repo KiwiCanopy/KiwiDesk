@@ -22,6 +22,9 @@ final class ClipboardRecorder {
         case readsDenied
         /// The settings file does not read, or is a newer build's.
         case settings
+        /// `init.lua` failed at the launch, so the limits and the
+        /// skipped apps it sets are not known.
+        case config
     }
 
     /// Whether the user has the feature on. `status` cannot say it:
@@ -51,7 +54,8 @@ final class ClipboardRecorder {
     let file: ClipboardSettingsFile
     var machine: ClipboardMachine
     var onLog: @MainActor (String) -> Void = CoreLog.write
-    /// The list, `status` or `refusal` changed. It says no more, so
+    /// The list, the settings, `status` or `refusal` changed. It says
+    /// no more, so
     /// nothing copied travels with it; a reader asks again. The GUI's
     /// one slot (`onClipboardChange`): Core takes no part in it.
     var onChange: @MainActor () -> Void = {}
@@ -65,7 +69,15 @@ final class ClipboardRecorder {
     /// The last side's cleaning up.
     var closing: Task<Void, Never>?
 
-    var settings = ClipboardSettings()
+    /// What the file holds; `settings` is what is in force.
+    var stored = ClipboardSettings()
+    var loads = ClipboardOverrideLoads()
+    /// Deletes of the whole history under way.
+    var deletes = 0
+    var isDeleting: Bool { deletes > 0 }
+    /// Whether KiwiDesk manages windows, between `launch` and
+    /// `shutDown`: nothing opens outside it.
+    var isLive = false
     var watch = ClipboardWatch()
     var timer: ClipboardMachine.Timer?
     var turn = ClipboardReadTurn()

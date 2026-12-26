@@ -23,8 +23,8 @@
 # Run it on an EMPTY macOS Desktop: the windows open where you are,
 # and the owner's own windows stay on theirs. Measure pairs 2↔3,
 # 3↔4 and 5↔6. `down` stops only the processes `up` started from the
-# state dir, restores the config link and reopens the KiwiDesk that
-# was running. Run `down`
+# state dir. Once the fixture's KiwiDesk has quit, it restores the
+# config link and reopens the KiwiDesk that was running. Run `down`
 # before the next bundle's `up`, so every bundle starts fresh.
 # [extra.lua] is appended to the config, for a setting one release
 # has and an older one lacks — e.g. turning 2.2.0's Space-switch
@@ -257,13 +257,26 @@ down)
     DIR="$(cd "${2:?state dir}" && pwd -P)" || exit 1
     get() { sed -n "s/^$1=//p" "$DIR/state"; }
     MINE="$(get mine)"; PREV="$(get prev)"
-    stop "$MINE"
+    # Still running, it holds the fixture's config and machine folder:
+    # put nothing back under it, and run down again once it is gone.
+    stop "$MINE" || {
+        echo "fixture-desk: the desk is still up, nothing was put" \
+            "back; quit its KiwiDesk, then run down again" >&2
+        exit 1
+    }
     # Only what `up` started from the state dir: the subjects and the
     # desk's own VS Code instance (#4203).
     reap "$DIR"; left=$?
+    # One set aside is the owner's. A live one with none aside is the
+    # fixture's only while the link is: after an earlier `down` it is
+    # the owner's own.
+    fixture=; [ "$LINK" -ef "$DIR/config" ] && fixture=1
     for f in "${SNAPSHOTS[@]}"; do
-        rm -f "$MACHINE/$f"
-        [ -e "$DIR/aside/$f" ] && mv "$DIR/aside/$f" "$MACHINE/"
+        if [ -e "$DIR/aside/$f" ]; then
+            mv -f "$DIR/aside/$f" "$MACHINE/"
+        elif [ -n "$fixture" ]; then
+            rm -f "$MACHINE/$f"
+        fi
     done
     ln -sfn "$(get link)" "$LINK"
     echo "config link: $(readlink "$LINK")"

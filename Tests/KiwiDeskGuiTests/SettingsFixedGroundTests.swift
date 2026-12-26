@@ -108,6 +108,7 @@ struct SettingsFixedGroundTests {
             ".settingsPopUpTrigger()",
             ".neutralButtonLabel()",
             ".neutralMenuLabel()",
+            ".neutralIconMenuLabel()",
         ]
         var matched: [String: Int] = [:]
         for (stem, name, source) in try fixedGroundSources() {

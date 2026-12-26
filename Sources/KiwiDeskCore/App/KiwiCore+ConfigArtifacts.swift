@@ -142,7 +142,7 @@ extension KiwiCore {
         ClipboardVault(machineDirectory: machineDirectory)
     }
 
-    var clipboardSettings: ClipboardSettingsFile {
+    var clipboardSettingsFile: ClipboardSettingsFile {
         ClipboardSettingsFile(
             vault: clipboardVault,
             backups: migrationBackups
@@ -150,15 +150,16 @@ extension KiwiCore {
     }
 
     /// The one place the live history is put together, all of it
-    /// from this core's machine folder. Building it touches nothing.
+    /// from this core's machine folder. Building it reads whether it
+    /// is on, and opens nothing.
     func makeClipboard() -> ClipboardRecorder {
-        ClipboardRecorder(
+        let recorder = ClipboardRecorder(
             store: ClipboardStore(
                 vault: clipboardVault,
                 keys: ClipboardKeychain(machineDirectory: machineDirectory),
                 device: ClipboardDevice.identifier
             ),
-            file: clipboardSettings,
+            file: clipboardSettingsFile,
             machine: ClipboardMachine(
                 frontApp: { [unowned self] in
                     eventLoop.processIdentity.frontmostApp()?.ref
@@ -173,6 +174,8 @@ extension KiwiCore {
                 pressPaste: { PasteKeyPress.press() }
             )
         )
+        recorder.adoptStored()
+        return recorder
     }
 
     /// Where each artifact lives.

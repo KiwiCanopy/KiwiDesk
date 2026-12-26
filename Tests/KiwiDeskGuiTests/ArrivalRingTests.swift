@@ -153,17 +153,20 @@ struct ArrivalRingTests {
                 ).contains(".focusable(")
             guard optsIn, allowed[name] == nil else { continue }
             #expect(
-                source.contains("ClickBornFocus.isClickBorn"),
+                source.contains("ClickBornFocus.isClickBorn")
+                    || source.contains("ClickRingRefusal{"),
                 Comment(
                     rawValue:
                         "\(name) takes `.focusable(` and never "
                         + "refuses click-born focus, so it draws "
                         + "a keyboard ring on every click — the "
                         + "defect #991 removes, re-entering "
-                        + "through a control. Consult "
-                        + "`ClickBornFocus.isClickBorn`, or add "
-                        + "an `allowed` entry saying what makes "
-                        + "this control different."
+                        + "through a control. Host "
+                        + "`ClickRingRefusal` where a control "
+                        + "inside takes focus, consult "
+                        + "`ClickBornFocus.isClickBorn` in a "
+                        + "leaf, or add an `allowed` entry "
+                        + "saying what makes this one different."
                 )
             )
         }
