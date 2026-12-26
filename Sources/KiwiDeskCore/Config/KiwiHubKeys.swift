@@ -164,8 +164,9 @@ public enum KiwiHubKeyRefusal: Equatable, Sendable {
     /// The keys the panel answers itself: ↩ Esc ⇥ and the arrows
     /// and page keys under any modifier, the ⌘ digits, and the ⌘
     /// chords it keeps (⌘S ⌘, ⌘W) or hands to the field's Edit menu;
-    /// ⌘Q, ⌘H, ⌘D and ⌘⌫ under ⌘ alone. Matched by ANSI key code, as
-    /// an alternative is; `KiwiHubKeyParityTests` holds it to the panel.
+    /// ⌘Q, ⌘H, ⌘D and ⌘⌫ under ⌘ alone. Matched by ANSI key code,
+    /// as an alternative is; `KiwiHubKeyParityTests` holds it to the
+    /// panel.
     /// The panel reads ⌘Q ⌘H ⌘W by the typed letter (#3951), so on a
     /// layout that moves those letters the two name different keys.
     static func panelKeeps(_ combo: KeyCombo) -> Bool {
