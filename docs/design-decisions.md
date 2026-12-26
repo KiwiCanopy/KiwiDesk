@@ -722,6 +722,19 @@ stays one row and names the step: "Update Available…",
 "Downloading Update… 45%", "Preparing Update…", "Update Ready to
 Install…", "Update Didn't Finish…". It opens the held window and
 needs no check for that, so it never greys while an offer is held.
+
+*The dot answers a click where it sits (#4305).* While the icon
+shows the update's own dot, a click opens a popup under the icon
+instead of the menu: the version, what to know before updating, at
+most three highlights and the same buttons as the window. A dot
+that opened a menu made the user look for the row that explains it.
+Only the first click is taken: once the popup has shown that
+version, the dot is gone and the icon opens the menu again, whose
+row opens the popup. A missing permission, a config issue, the
+starting phase and Start Tiling keep the menu, because each needs
+an answer before an update does. Which version was shown is stored
+per Mac, apart from what What's New has read, so a relaunch does
+not take the click again for the same offer.
 :::
 
 A user notification was ruled out. KiwiDesk's one notification
@@ -862,6 +875,21 @@ while an update waits for its second press, or a failure for its
 answer, Sparkle's session stays open and no scheduled check runs,
 so a version published meanwhile is found only after the user
 installs, quits or answers.
+
+**The icon's popup is a second surface for the same offer, never a
+second offer (#4305).** The icon and its menu row open the popup;
+Settings, About, `check_for_updates` and the popup's own **See all
+changes** open the window, and the offer moves between them at the
+step it is on. The window also opens where the icon has no place on
+screen, hidden by a menu bar tool for example. Every skipped
+version's caution is shown in the popup, never cut; the highlights
+stop at three, newest first, since the window has the rest. A click
+elsewhere, Escape or ⌘W closes the popup, and like the window's
+close it never stops a download. The popup is KiwiDesk's own panel,
+not the system popover: on macOS 27.3, with the menu bar hidden
+until the pointer reaches it, a popover opened about 200 points
+below the icon, and the panel stayed in place when the bar hid.
+**What it trades:** the panel has no arrow to the icon.
 :::
 
 **There is no Skip This Version.** Skipping is the one choice a
@@ -889,7 +917,9 @@ it.
 Only the second press, Install and Relaunch, counts as reading the
 notes (#4305). Download does not: the update may still install on a
 quit days later. An update waiting behind a closed window does not
-hold What's new back either.
+hold What's new back either. Showing the offer in the icon's popup
+does not count as reading the notes, since it holds only a part of
+them.
 :::
 
 **After the window's own Install and Relaunch, "What's new" narrates the

@@ -55,12 +55,27 @@ becomes ready or fails out of the user's sight, through
 and the window showing that step clears it
 (`UpdateOutOfSightTests`).
 
-**A check the quick menu's row or `check_for_updates` starts goes
-through `AppUpdating.userCheck`, never `checkForUpdates()`, and
+**A check `check_for_updates` starts goes through
+`AppUpdating.userCheck`, never `checkForUpdates()`, and
 its answer comes from the step that acted, through the one
 `UpdateCheckSteps` order Sparkle's own check takes** (#4185,
 `UserUpdateCheckTests`); the Settings footer's row greys instead
-and calls `checkForUpdates`.
+and calls `checkForUpdates`, and the quick menu's row
+checks through the popup's channel below.
+
+**The icon's popup draws the offer the driver holds, never one of
+its own (#4305).** One `HeldUpdateOffer` moves between the popup
+and the window through `move(to:presenting:)` (`HeldUpdateOfferTests`),
+and a new door names its surface: the icon and its menu row go
+through `UpdatePopupChannel.openFromIcon()`, every other door opens
+the window (`UpdatePopupDoorsTests`). Let the popup take the
+icon's click only through `clickOpensPopup`, so a state that
+outranks the update's dot keeps the menu (`UpdatePopupClickTests`),
+and read the last shown version from `UpdateShownRecord`, never
+from `WhatsNewRecord`: seeing the popup is not reading the notes.
+The panel handles Return itself, since a SwiftUI default button in
+a borderless panel did not take it (measured on macOS 27.3,
+`UpdatePopupDoorsTests` ▸ `returnPressesPrimary`).
 
 **Every update answer a user can meet is KiwiDesk's own window's
 — a user's check, the offer, "up to date" (#1542, #1849), a
