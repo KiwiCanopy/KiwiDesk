@@ -72,6 +72,10 @@ struct RetilePassRoutingTests {
         // an explicit apply like the setters it undoes.
         "KiwiDeskCore/Commands/KiwiCore+RevertSettings.swift":
             Site(applies: 1, reissues: 0),
+        // `set_display_areas` (#4322): a divider moved by a point
+        // still moves the windows beside it.
+        "KiwiDeskCore/Commands/KiwiCore+DisplayAreaCommands.swift":
+            Site(applies: 1, reissues: 0),
         "KiwiDeskCore/Commands/KiwiCore+GapCommands.swift":
             Site(applies: 3, reissues: 0),
         "KiwiDeskCore/Commands/KiwiCore+LayoutCommands.swift":
