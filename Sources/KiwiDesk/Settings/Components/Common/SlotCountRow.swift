@@ -13,6 +13,8 @@ struct SlotCountRow: View {
     let isVertical: Bool
     /// ▲'s bound (`KiwiCore.scrollingColumnCap`).
     let cap: Int
+    /// Under its label, where its slider is.
+    var stacks = false
     @State private var text = ""
     /// What the store last seeded into the field; a blur commits
     /// only text that differs from it, so tabbing through writes
@@ -58,7 +60,7 @@ struct SlotCountRow: View {
     var body: some View {
         // On the slider's control axis, not trailing: the count is
         // the Percent slider's own second reading (#1382, #2439).
-        SettingsRowShape {
+        SettingsRowShape(alwaysStacks: stacks) {
             SettingsRowLabel(
                 label: label,
                 help: L(

@@ -22,6 +22,10 @@ struct SlotSizeRows: View {
 
     enum UnitStyle { case segmented, menu }
 
+    /// Under its label in an override row, which leaves the slider no
+    /// track beside it (#4152).
+    private var stacksSlider: Bool { unitStyle == .menu }
+
     enum Part { case unit, control, both }
 
     private var sizeLabel: String {
@@ -178,7 +182,7 @@ struct SlotSizeRows: View {
     private var sizeControl: some View {
         switch sizeUnit {
         case .points:
-            SettingsRowShape {
+            SettingsRowShape(alwaysStacks: stacksSlider) {
                 SettingsRowLabel(label: sizeLabel)
             } control: {
                 HStack {
@@ -197,7 +201,7 @@ struct SlotSizeRows: View {
                 }
             }
         case .percent:
-            SettingsRowShape {
+            SettingsRowShape(alwaysStacks: stacksSlider) {
                 SettingsRowLabel(label: sizeLabel)
             } control: {
                 HStack {
@@ -216,7 +220,8 @@ struct SlotSizeRows: View {
             SlotCountRow(
                 size: $size,
                 isVertical: isVertical,
-                cap: model.scrollingColumnCap(for: space)
+                cap: model.scrollingColumnCap(for: space),
+                stacks: stacksSlider
             )
         }
     }

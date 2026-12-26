@@ -49,6 +49,50 @@ struct SpaceSettingsFitTests {
         }
     }
 
+    /// The chrome swallows a control wider than its column, which then
+    /// draws over the checkbox, so the two widest are measured whole.
+    @Test("the widest set rows leave the checkbox its column")
+    func widestRowsFit() {
+        defer { LocalizationManager.shared.select("en") }
+        let width = SpaceRowFitTests.interior - 2 * SpaceRowFit.inset
+        func ideal(_ view: some View) -> CGFloat {
+            NSHostingController(
+                rootView: view.fixedSize()
+                    .environment(
+                        \.settingsLabelColumn,
+                        SettingsMetrics.labelColumn - SpaceRowFit.inset
+                    )
+                    .environmentObject(LocalizationManager.shared)
+            )
+            .sizeThatFits(in: CGSize(width: 2000, height: 400)).width
+        }
+        for code in SpaceRowFitTests.codes {
+            LocalizationManager.shared.select(code)
+            let ratio = ideal(
+                OverrideFractionRow(
+                    label: "Split ratio",
+                    value: .constant(0.65),
+                    global: 0.5,
+                    help: "?"
+                )
+            )
+            // The slider's ideal is 10 pt; its track needs 100.
+            #expect(ratio > 300 && ratio + 90 <= width, "\(code): \(ratio)")
+            let fields = ideal(
+                OverrideChrome(isOn: .constant(true), help: "?") {
+                    MinSizeFields(
+                        name: { _ in "" },
+                        width: 1200,
+                        height: 1200,
+                        base: { _ in 1200 },
+                        set: { _, _ in }
+                    )
+                }
+            )
+            #expect(fields > 300 && fields <= width, "\(code): \(fields)")
+        }
+    }
+
     /// Every layout's settings on one Space, so its rows are live and
     /// the part kept for other layouts is drawn.
     private static func setAll(

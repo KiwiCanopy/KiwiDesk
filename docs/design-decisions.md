@@ -11197,6 +11197,16 @@ column, except a pair some language cannot fit there (Order), which
 stacks in every language, so the layout never changes with the
 language. Refused: stacking Position alone, which mixes row shapes
 in one block.
+
+*Amended in a Space's own settings* (#4152 ▸ lane 8, `ui-designer`):
+a set row there whose control is a slider, or the two minimum size
+fields, stands under its label at every width, starting on the
+label's edge. In the 508 pt column the OVERRIDE checkbox leaves a
+slider beside its label 23 pt of track, and the size fields leave
+their label 30 pt. The trailing rule is for a control that shares
+its label's line, so nothing trails there; the unchecked readouts
+still do. Refused: dropping the ratio presets, which are the values
+people pick.
 :::
 
 Two alternatives were weighed. Moving everything trailing, as

@@ -833,6 +833,13 @@ the capsule tracks around it. Within a section, a `Divider`
 separates geometry controls from the behavior dropdowns
 (new-window placement).
 
+:::unreleased
+In a Space's own settings, a set slider row and the set minimum
+window size row stand under their label (`alwaysStacks`;
+`SettingsRowShapeTests` ▸ `overrideSlidersStack`), since the
+OVERRIDE column leaves them no room beside it (#4152).
+:::
+
 An **action row** (`SettingsActionRow`) is a title, a caption
 and a `?`, with short trailing buttons ("Export…", "Reset…").
 Each button is named for VoiceOver and anchored for search by

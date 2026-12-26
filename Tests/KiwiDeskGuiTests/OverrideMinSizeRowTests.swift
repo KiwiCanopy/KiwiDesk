@@ -55,9 +55,11 @@ struct OverrideMinSizeRowTests {
         let box = try Self.source("SpaceOverrideRows.swift")
         #expect(
             box.contains(
-                "gapsRowminSizeRowDivider()maximizeRowsDivider()modeRows"
+                "gapsRowminSizeRowgroupRulemaximizeRowsgroupRulelayoutGroup"
             )
         )
+        let layout = try Self.source("SpaceOverrideRows+Layout.swift")
+        #expect(layout.contains("layoutHeadingmodeRowsresetActiveButton"))
         let row = try Self.source("SpaceOverrideRows+MinSize.swift")
         #expect(
             row.contains(

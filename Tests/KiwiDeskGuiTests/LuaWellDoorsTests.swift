@@ -130,7 +130,7 @@ struct LuaWellDoorsTests {
         let revert = try Self.squashed("SettingsDiffRowSource+Live")
         #expect(
             revert.contains(
-                "letwas=nav.openRowrevert()"
+                "letwas=nav.openRowrevertingUnderOpenSpace{revert()}"
                     + "ifwas?.id!=nav.openRow?.id"
                     + "||was?.well?.id!=nav.luaWell?.id{"
                     + "dropClickedFocus()}"

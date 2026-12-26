@@ -11,10 +11,13 @@ struct GapsMasterRow: View {
     let label: String
     let value: CGFloat
     let mixed: Bool
+    /// Under its label: an override row leaves the slider no track
+    /// beside it (#4152).
+    var stacks = false
     let set: (CGFloat) -> Void
 
     var body: some View {
-        SettingsRowShape {
+        SettingsRowShape(alwaysStacks: stacks) {
             SettingsRowLabel(
                 label: label,
                 help: mixed ? GapsBordersGateHelp.edgesDiffer : nil

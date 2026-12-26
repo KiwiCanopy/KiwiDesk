@@ -37,7 +37,7 @@ struct OpenSpaceTests {
     /// under the Space's new name.
     @Test("a rename the toggle commits keeps its Space")
     func toggleCommitsARename() {
-        let model = LineupFixture.model()
+        var model = LineupFixture.model()
         var pending: (from: SpaceID, to: SpaceID)?
         let field = NotificationCenter.default.addObserver(
             forName: .settingsCommitField,
@@ -54,8 +54,11 @@ struct OpenSpaceTests {
         pending = ("1", "mail")
         #expect(model.toggleSpaceSettings("1", true) == "mail")
         #expect(model.nav.openSpace == "mail")
-        pending = ("mail", "post")
-        #expect(model.toggleSpaceSettings("mail", true) == "post")
+        // A model commits once per turn, so the close takes its own.
+        model = LineupFixture.model()
+        model.nav.openSpace = "1"
+        pending = ("1", "post")
+        #expect(model.toggleSpaceSettings("1", true) == "post")
         #expect(model.nav.openSpace == nil)
         #expect(model.openSpaceSettings("gone") == nil)
         #expect(model.nav.openSpace == nil)
@@ -78,13 +81,13 @@ struct OpenSpaceTests {
         let model = LineupFixture.model()
         model.config.spaces += ["4", "5"]
         model.toggleSpaceSettings("4", true)
-        let rows = SettingsValueReadout.rows(
-            for: .spaces(.spaceList),
-            old: model.diffBaseline,
-            new: model.config
-        )
+        let rows = SettingsDiffRowSource.rows(for: model)
         func row(_ space: String) throws -> SettingsDiffRow {
-            try #require(rows.first { $0.instance == space })
+            try #require(
+                rows.first {
+                    $0.key == .spaces(.spaceList) && $0.instance == space
+                }
+            )
         }
         model.revert(try row("5"))
         #expect(!model.config.spaces.contains("5"))
@@ -132,7 +135,7 @@ struct OpenSpaceTests {
         )
         let steps = [
             "places.holding?.cancel()", "model.closeSpaceSettings()",
-            "Task.sleep(", "reorder.resume(shiftedBy:",
+            "Task.sleep(", "reorder.resume(shiftedBy:(places",
         ]
         let places = steps.compactMap { body.range(of: $0)?.lowerBound }
         #expect(places.count == steps.count)

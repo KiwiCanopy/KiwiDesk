@@ -70,7 +70,10 @@ struct OverrideChrome<Content: View>: View {
     /// #251).
     @ViewBuilder private var leadingContent: some View {
         if isOn.wrappedValue {
-            HStack(spacing: SettingsMetrics.overrideRowInset) {
+            HStack(
+                alignment: alignment,
+                spacing: SettingsMetrics.overrideRowInset
+            ) {
                 liveControl
                 helpButton
             }
@@ -256,12 +259,14 @@ struct OverrideFractionRow: View {
         OverrideChrome(
             isOn: overrideToggle($value, global: global),
             inherited: (label, SettingsValueReadout.percent(global)),
+            alignment: value == nil ? .center : .top,
             help: help,
             subject: label
         ) {
             RatioRow(
                 label: label,
-                value: overrideValue($value, global: global)
+                value: overrideValue($value, global: global),
+                stacks: true
             )
         }
     }

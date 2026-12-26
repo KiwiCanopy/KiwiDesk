@@ -17,11 +17,13 @@ struct OverrideMinSizeRow: View {
             OverrideChrome(
                 isOn: overrideToggle($value, global: followed),
                 inherited: (Self.label, size(followed)),
+                alignment: value == nil ? .center : .top,
                 help: Self.help,
                 subject: Self.label,
                 inheritsName: followedName
             ) {
-                SettingsRowShape(controlTrails: true) {
+                // The fields leave the label no room beside them.
+                SettingsRowShape(alwaysStacks: true) {
                     Text(Self.label)
                         .fixedSize(horizontal: false, vertical: true)
                 } control: {

@@ -37,15 +37,16 @@ extension SpacesSection {
 
     /// The settings under an open row's line.
     func spaceSettings(_ space: SpaceID) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 0) {
             SettingsTheme.hairlineSubtle.frame(height: 1)
+                .padding(.horizontal, SpaceRowFit.inset)
             SpaceOverrideRows(
                 model: model,
                 space: space,
                 pendingResetAll: $pendingResetAll
             )
+            .padding(SpaceRowFit.inset)
         }
-        .padding([.horizontal, .bottom], SpaceRowFit.inset)
         .background { escapeRoute(space) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(SpaceCustomizeButton.label(space))
