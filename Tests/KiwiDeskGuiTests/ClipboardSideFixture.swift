@@ -27,7 +27,9 @@ final class ClipboardSideRig {
     var closes = 0
     /// Holds each search until `answer` lets it go.
     var holdsSearch = false
-    /// The same for a delete.
+    /// A history that closes between a read and its search.
+    var losesSearch = false
+    /// The same as `holdsSearch` for a delete.
     var holdsDelete = false
     /// What a click's hold reads now, and what each pick was given.
     var hold: TimeInterval = 0
@@ -172,7 +174,7 @@ final class ClipboardSideRig {
 
     private func find(_ query: String) async -> [ClipboardMatch]? {
         // As the history was when it was asked.
-        let found = matches(of: query)
+        let found = losesSearch ? nil : matches(of: query)
         if holdsSearch {
             await withCheckedContinuation { held.append($0) }
         }

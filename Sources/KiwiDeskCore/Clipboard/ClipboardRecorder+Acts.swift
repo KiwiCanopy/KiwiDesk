@@ -37,7 +37,7 @@ extension ClipboardRecorder {
     func find(
         _ query: String,
         appNames: [String: String],
-        onPart: @Sendable ([ClipboardMatch]) async -> Void = { _ in }
+        onPart: @Sendable ([ClipboardMatch]) async -> Void
     ) async -> [ClipboardMatch]? {
         guard let session else { return nil }
         let found = try? await search.matches(

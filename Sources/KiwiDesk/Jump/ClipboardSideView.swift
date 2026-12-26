@@ -32,8 +32,7 @@ struct ClipboardSideView: View {
         case .unavailable(let reason):
             unavailable(reason, retries: side.retries)
         case .list(let list) where list.rows.isEmpty:
-            // Said once the search is over, never of its start.
-            sentence(side.isWaiting ? "" : ClipboardText.emptyList(list))
+            sentence(side.isEmptyKnown ? ClipboardText.emptyList(list) : "")
                 .frame(minHeight: Self.plainHeight)
         case .list(let list):
             ClipboardList(model: model, list: list)

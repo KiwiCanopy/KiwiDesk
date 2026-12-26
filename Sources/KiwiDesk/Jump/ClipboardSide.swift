@@ -42,7 +42,12 @@ struct ClipboardSide {
     var pastes: Bool
     var query = ""
     var filters = ClipboardFilters()
-    var answer = Answer.whole
+    var answer = Answer.whole {
+        didSet { if answer != .awaited { isEmptyKnown = answer == .whole } }
+    }
+    /// Whether an empty list may say so: what is on screen, the last
+    /// query's while this one's is awaited, was a whole answer.
+    private(set) var isEmptyKnown = false
     /// Counts the searches, so a late answer to an older one is told.
     var searches = 0
     /// ↩ pressed ahead of the rows it was meant for.

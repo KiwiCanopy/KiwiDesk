@@ -34,7 +34,8 @@ struct ClipboardTextSearchTests {
     ]
 
     /// The one difference known is left out: `String` finds a typed
-    /// "ß" in "s한" and a "ﬁ" in "fé", which are no matches.
+    /// "ß" in "s한", a "ﬁ" in "fé" and a "क्ष" in a "क" that has
+    /// more behind it, which are no matches.
     ///
     /// `String`'s own search, as in the names of KiwiHub's other
     /// sides, is what counts; the range too.

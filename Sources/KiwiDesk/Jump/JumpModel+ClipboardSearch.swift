@@ -10,6 +10,7 @@ extension JumpModel {
         endClipboardNotice()
         clipboard?.query = query
         clipboard?.waitingPick = nil
+        clipboard?.selecting = nil
         clipboard?.undoes = false
         guard clipboard?.isQueryBlank == false else {
             searchClipboard()
@@ -68,7 +69,7 @@ extension JumpModel {
             list.add(matches: part)
         }
         clipboard?.list = list
-        selectRestored()
+        selectRestored(isLast: false)
         onResultsChange()
         runWaitingPick()
     }
@@ -85,7 +86,7 @@ extension JumpModel {
             // Searched again after a change, it says nothing new.
             if side.answer == .partial { onAnnounce(clipboardSpoken) }
         }
-        selectRestored()
+        selectRestored(isLast: true)
         runWaitingPick()
     }
 
@@ -100,10 +101,11 @@ extension JumpModel {
     }
 
     /// Selects the item ⌘Z brought back, once a row shows it.
-    func selectRestored() {
+    /// `isLast` where no more rows are to come for it.
+    func selectRestored(isLast: Bool) {
         guard let id = clipboard?.selecting else { return }
         clipboard?.list?.select(id)
-        if clipboard?.list?.selectedID == id || clipboard?.answer == .whole {
+        if isLast || clipboard?.list?.selectedID == id {
             clipboard?.selecting = nil
         }
     }

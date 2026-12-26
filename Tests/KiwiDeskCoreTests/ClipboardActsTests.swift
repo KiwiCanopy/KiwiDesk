@@ -195,7 +195,7 @@ struct ClipboardActsTests {
     func ends(_ way: Int) async throws {
         let bench = await bench("kiwi " + String(repeating: "x", count: 500))
         let recorder = bench.recorder
-        #expect(await recorder.find("nowhere", appNames: [:]) == [])
+        #expect(await recorder.find("nowhere", appNames: [:]) { _ in } == [])
         #expect(await recorder.search.heldBytes == 505)
         let id = try #require(try await bench.items().first?.id)
         #expect(await recorder.delete(id))
@@ -207,7 +207,7 @@ struct ClipboardActsTests {
         await recorder.closing?.value
         #expect(await recorder.search.heldBytes == 0)
         #expect(await recorder.store.deleted.isEmpty)
-        #expect(await recorder.find("kiwi", appNames: [:]) == nil)
+        #expect(await recorder.find("kiwi", appNames: [:]) { _ in } == nil)
         #expect(recorder.isOn == (way < 2))
     }
 
@@ -226,7 +226,9 @@ struct ClipboardActsTests {
     @Test("A search still running when its side closes answers nothing")
     func lateAnswer() async {
         let bench = await bench("kiwi")
-        let search = Task { await bench.recorder.find("kiwi", appNames: [:]) }
+        let search = Task {
+            await bench.recorder.find("kiwi", appNames: [:]) { _ in }
+        }
         await Task.yield()
         bench.recorder.leave()
         #expect(await search.value == nil)
@@ -255,7 +257,10 @@ struct ClipboardActsTests {
         #expect(bench.recorder.status == .unavailable(.settings))
         try stored?.write(to: bench.file.url)
         await bench.recorder.start(bench.settings)
-        #expect(await bench.recorder.find("kiwi", appNames: [:])?.count == 1)
+        #expect(
+            await bench.recorder.find("kiwi", appNames: [:]) { _ in }?.count
+                == 1
+        )
     }
 
     @Test("Past the limit is what the next cleanup would take")

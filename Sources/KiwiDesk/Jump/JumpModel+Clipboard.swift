@@ -70,8 +70,11 @@ extension JumpModel {
                 runWaitingPick()
             // Opening, or closed: the next change reads again.
             case .unavailable(.notOpen):
+                clipboardTasks.search?.cancel()
                 clipboard?.content = .loading
             case .unavailable(let reason):
+                // Its nil would read, and say this, once more.
+                clipboardTasks.search?.cancel()
                 clipboard?.content = .unavailable(reason)
                 onAnnounce(ClipboardText.unavailable(reason))
             }
@@ -83,8 +86,10 @@ extension JumpModel {
         guard let side = clipboard else { return }
         let now = clipboardDoors.now()
         guard var list = side.list else {
+            // Typed ahead of it, the list waits for its first rows.
             clipboard?.list = ClipboardListState(
                 items: items,
+                matches: side.isQueryBlank ? nil : [],
                 filters: side.filters,
                 now: now
             )
@@ -93,7 +98,7 @@ extension JumpModel {
         }
         list.refresh(items: items, now: now)
         clipboard?.list = list
-        selectRestored()
+        selectRestored(isLast: side.isQueryBlank)
         let kept = Set(items.map(\.id))
         clipboard?.thumbnails = side.thumbnails.filter {
             kept.contains($0.key)
@@ -117,6 +122,9 @@ extension JumpModel {
         guard filters != clipboard?.filters else { return }
         endClipboardNotice()
         clipboard?.filters = filters
+        // Both were meant for the list as it was.
+        clipboard?.waitingPick = nil
+        clipboard?.selecting = nil
         guard var list = clipboard?.list else { return }
         restPointer()
         list.show(

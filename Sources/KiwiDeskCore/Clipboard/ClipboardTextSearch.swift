@@ -1,8 +1,9 @@
 import Foundation
 
 /// Finds in a long text what `JumpSearch.nameMatch` finds in a name
-/// (#4167), save for a typed "ß" or "ﬁ", which `String` also finds in
-/// an s or f followed by any character.
+/// (#4167), save for a typed "ß", "ﬁ" or a Hindi conjunct such as
+/// "क्ष", which `String` also finds in its first letter followed by
+/// any character.
 /// `String`'s own search takes about 0.3 s for one megabyte and
 /// `NSString`'s a tenth of that, but `NSString` would also match half
 /// a character. So it proposes places, and `String` decides on the

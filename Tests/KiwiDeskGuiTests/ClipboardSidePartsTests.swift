@@ -87,6 +87,8 @@ struct ClipboardSidePartsTests {
         rig.model.query = "kiwi"
         await rig.settle()
         #expect(rig.side?.isWaiting == true)
+        #expect(rig.rows.isEmpty)
+        #expect(rig.side?.isEmptyKnown == false)
         rig.answer(part: 1, of: "kiwi")
         #expect(rig.rows == ["kiwi 1"])
         await rig.answer()
@@ -105,10 +107,83 @@ struct ClipboardSidePartsTests {
         rig.model.filterClipboard { $0.kinds = [.image] }
         #expect(rig.rows.isEmpty)
         #expect(rig.side?.isWaiting == true)
+        #expect(rig.side?.isEmptyKnown == false)
+        // ↩ was meant for the images, not for what shows next.
         await rig.press(.pick(ClipboardPress()))
+        rig.model.filterClipboard { $0.kinds = [] }
+        #expect(rig.rows == ["kiwi 1"])
         await rig.answer()
-        #expect(rig.side?.isWaiting == false)
         #expect(rig.picked.isEmpty)
+        rig.model.filterClipboard { $0.kinds = [.image] }
+        #expect(rig.side?.isWaiting == false)
+    }
+
+    @Test("the empty sentence stays while a further letter is searched")
+    func emptyStays() async {
+        let rig = rig("apple")
+        await rig.open()
+        rig.model.query = "k"
+        await rig.settle()
+        #expect(rig.side?.isEmptyKnown == true)
+        rig.holdsSearch = true
+        rig.model.query = "ki"
+        await rig.settle()
+        #expect(rig.side?.isWaiting == true)
+        #expect(rig.side?.isEmptyKnown == true)
+        await rig.answer()
+    }
+
+    @Test("a history that loses its search is read once more, no more")
+    func lostSearch() async {
+        let rig = rig("kiwi")
+        await rig.open()
+        rig.losesSearch = true
+        rig.model.query = "kiwi"
+        await rig.settle()
+        #expect(rig.searches == 2)
+        // The next change searches again.
+        rig.losesSearch = false
+        await rig.record(ClipboardSideRig.item("kiwi 0", ago: 1))
+        #expect(rig.rows == ["kiwi 0", "kiwi"])
+        #expect(rig.side?.isWaiting == false)
+    }
+
+    @Test("a history gone during a search says so once")
+    func goneDuringASearch() async {
+        let rig = rig("kiwi")
+        await rig.open()
+        rig.holdsSearch = true
+        rig.losesSearch = true
+        rig.model.query = "kiwi"
+        await rig.settle()
+        rig.spoken = []
+        rig.reading = .unavailable(.key)
+        rig.model.clipboardChanged()
+        await rig.settle()
+        await rig.answer()
+        #expect(rig.spoken == [ClipboardText.unavailable(.key)])
+    }
+
+    @Test("⌘Z under a query selects the item once the search finds it")
+    func undoUnderAQuery() async {
+        let rig = rig("kiwi 1", "kiwi 2", "kiwi 3")
+        await rig.open()
+        rig.model.query = "kiwi"
+        await rig.settle()
+        rig.model.handle(.step(1), repeated: false)
+        await rig.press(.delete)
+        #expect(rig.selected == "kiwi 3")
+        await rig.press(.undo)
+        #expect(rig.selected == "kiwi 2")
+        // Moved on before it is found, the selection stays there.
+        await rig.press(.delete)
+        rig.holdsSearch = true
+        await rig.press(.undo)
+        rig.model.handle(.step(-1), repeated: false)
+        #expect(rig.selected == "kiwi 1")
+        await rig.answer()
+        #expect(rig.rows == ["kiwi 1", "kiwi 2", "kiwi 3"])
+        #expect(rig.selected == "kiwi 1")
     }
 
     /// Core searches in one order and the list groups in its own; a
