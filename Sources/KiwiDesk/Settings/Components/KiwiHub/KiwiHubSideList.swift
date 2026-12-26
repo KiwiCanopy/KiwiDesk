@@ -82,6 +82,13 @@ struct KiwiHubSideList: View {
             ? ClipboardHistoryWords.newer : nil
     }
 
+    /// Why the row or its box greys, empty where both answer.
+    private func rowReason(_ side: KiwiHubSide) -> String {
+        isEnabled && !live(side)
+            ? GeneralGateHelp.sentence(for: .luaOwned)
+            : boxReason(side) ?? ""
+    }
+
     private func item(_ side: KiwiHubSide) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             // A greyed box takes no focus, so the row holds it then
@@ -104,6 +111,9 @@ struct KiwiHubSideList: View {
                         help: GeneralGateHelp.sentence(for: .luaOwned)
                     )
                 )
+                // Outermost, or an idle `GreyOut`'s empty help takes
+                // the box's reason from VoiceOver.
+                .help(rowReason(side))
             if held(side) { note(minimum) }
             if side == .windows, !model.isKiwiHubSideOn(side) {
                 note(KiwiHubSideWords.lastAppOff)
