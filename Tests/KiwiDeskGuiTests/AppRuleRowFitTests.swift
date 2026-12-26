@@ -41,7 +41,7 @@ struct AppRuleRowFitTests {
                 == SettingsMetrics.appRuleScopeColumn
         )
         // The worst row still names a Space, cut or not.
-        #expect(widest.stackedValue(in: Fixture.interior) > 60)
+        #expect(widest.stackedValue(in: PageFit.interior) > 60)
         #expect(
             AppRuleRowFit(scope: nil, value: 80, reach: 0)
                 .stackedValue(in: 300)
@@ -57,13 +57,13 @@ struct AppRuleRowFitTests {
         defer { LocalizationManager.shared.select("en") }
         let model = try Fixture.rules()
         let page = AppRulesSection(model: model)
-        for code in Fixture.codes {
+        for code in PageFit.codes {
             LocalizationManager.shared.select(code)
             for (name, fit, row) in [
                 ("space", page.spaceFit, Self.space(page, stacked: false)),
                 ("float", page.floatFit, Self.float(page, stacked: false)),
             ] {
-                let drawn = Fixture.natural(row)
+                let drawn = PageFit.natural(row)
                 #expect(drawn > 250, "\(code) \(name) drew nothing")
                 #expect(!fit.stacks(in: drawn + 40), "\(code) \(name)")
                 #expect(fit.stacks(in: drawn - 0.5), "\(code) \(name)")
@@ -76,12 +76,12 @@ struct AppRuleRowFitTests {
     @Test("a long Space stacks its card and is whole where it has room")
     func longSpaceStacks() throws {
         let fit = AppRulesSection(model: try Fixture.rules()).spaceFit
-        #expect(fit.stacks(in: Fixture.interior))
+        #expect(fit.stacks(in: PageFit.interior))
         #expect(fit.reach == GestureRowColumns.reachWarned)
         let widest = SettingsShellWidth.cardInterior(page: 2000)
         #expect(fit.stacks(in: widest))
         #expect(fit.stackedValue(in: widest) > fit.value)
-        #expect(fit.stackedValue(in: Fixture.interior) < fit.value)
+        #expect(fit.stackedValue(in: PageFit.interior) < fit.value)
         let row = try ListPagesFitTests.source(
             "Sections/AppRuleSpaceRow.swift"
         )
@@ -110,7 +110,7 @@ struct AppRuleRowFitTests {
         defer { window.close() }
         func page(_ width: CGFloat) -> CGSize {
             window.setContentSize(NSSize(width: width, height: 900))
-            return Fixture.settledDocument(host.view)
+            return PageFit.settledDocument(host.view)
         }
         let wide = page(900)
         let narrow = page(SettingsShellWidth.goalColumn)
@@ -124,17 +124,17 @@ struct AppRuleRowFitTests {
     func stackedRulesFit() throws {
         defer { LocalizationManager.shared.select("en") }
         let page = AppRulesSection(model: try Fixture.rules())
-        for code in Fixture.codes {
+        for code in PageFit.codes {
             LocalizationManager.shared.select(code)
             for row in [
                 Self.space(page, stacked: true),
                 Self.float(page, stacked: true),
             ] {
-                let width = Fixture.natural(row)
+                let width = PageFit.natural(row)
                 #expect(width > 150, "\(code) drew nothing")
                 #expect(
-                    width <= Fixture.interior,
-                    "\(code): \(width) in \(Fixture.interior)"
+                    width <= PageFit.interior,
+                    "\(code): \(width) in \(PageFit.interior)"
                 )
             }
         }
@@ -211,7 +211,7 @@ private struct SpaceRowHost: View {
             gates: page.gates,
             showsReach: page.showsReach,
             fit: page.spaceFit,
-            interior: stacked ? ListPagesFixture.interior : nil,
+            interior: stacked ? PageFit.interior : nil,
             composing: .constant(nil),
             onDelete: { _ in },
             onAdd: { _ in },

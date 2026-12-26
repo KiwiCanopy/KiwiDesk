@@ -137,10 +137,10 @@ struct SyncRowStateTests {
         let name = try #require(model.syncFolder?.lastPathComponent)
         #expect(SyncAcrossMacsRow.shortened(name) != name)
         #expect(SyncAcrossMacsRow.shortened("Dropbox") == "Dropbox")
-        for code in ListPagesFixture.codes {
+        for code in PageFit.codes {
             LocalizationManager.shared.select(code)
             func row(_ title: String) -> CGFloat {
-                ListPagesFixture.natural(
+                PageFit.natural(
                     DropdownRow(
                         label: SyncText.folderLabel,
                         spokenValue: title
@@ -151,7 +151,7 @@ struct SyncRowStateTests {
                     }
                 )
             }
-            let room = ListPagesFixture.interior
+            let room = PageFit.interior
             let cut = row(SyncAcrossMacsRow.shortened(name))
             #expect(cut > 200, "\(code) drew nothing")
             #expect(cut <= room, "\(code): \(cut) in \(room)")

@@ -19,8 +19,8 @@ struct DrawnPagesFitTests {
     @Test("no row widens its page in any catalog")
     func pagesFit() {
         defer { LocalizationManager.shared.select("en") }
-        #expect(Fixture.codes.count >= 11)
-        for code in Fixture.codes {
+        #expect(PageFit.codes.count >= 11)
+        for code in PageFit.codes {
             LocalizationManager.shared.select(code)
             let model = Fixture.model()
             // Off, so both `NeedsCaption`s draw too.
@@ -42,10 +42,10 @@ struct DrawnPagesFitTests {
     func measureSeesAnOverflow() {
         let page = ScrollView {
             SettingsPageColumn(spacing: 16) {
-                Color.clear.frame(width: Fixture.column + 40, height: 20)
+                Color.clear.frame(width: PageFit.column + 40, height: 20)
             }
         }
-        #expect(Fixture.document(page).width > Fixture.column + 20)
+        #expect(PageFit.document(page).width > PageFit.column + 20)
     }
 
     /// The drawer starts shut, so its rows are measured alone.
@@ -53,8 +53,8 @@ struct DrawnPagesFitTests {
     func fingerprintsFit() {
         let section = ScreensSection(model: Fixture.model())
         for display in Fixture.displays {
-            let width = Fixture.natural(section.fingerprintRow(display))
-            #expect(width > 60 && width <= Fixture.interior, "\(width)")
+            let width = PageFit.natural(section.fingerprintRow(display))
+            #expect(width > 60 && width <= PageFit.interior, "\(width)")
         }
     }
 
@@ -64,17 +64,17 @@ struct DrawnPagesFitTests {
         defer { LocalizationManager.shared.select("en") }
         let section = ScreensSection(model: Fixture.model())
         let pin = OrphanPin(space: "mail", fingerprint: "", number: 4)
-        for code in Fixture.codes {
+        for code in PageFit.codes {
             LocalizationManager.shared.select(code)
             let sentence = ScreensSection.orphanSentence(pin)
             // Both on one line: the sentence is the wider by far.
-            let row = Fixture.natural(section.orphanRow(pin))
-            let text = Fixture.natural(Text(sentence).font(.callout))
+            let row = PageFit.natural(section.orphanRow(pin))
+            let text = PageFit.natural(Text(sentence).font(.callout))
             #expect(abs(row - text) < 1, "\(code): \(row), \(text)")
-            let button = Fixture.natural(
+            let button = PageFit.natural(
                 Button(section.followMain) {}.settingsActionButton()
             )
-            #expect(button > 60 && button <= Fixture.interior, "\(code)")
+            #expect(button > 60 && button <= PageFit.interior, "\(code)")
         }
     }
 
@@ -85,11 +85,11 @@ struct DrawnPagesFitTests {
         defer { LocalizationManager.shared.select("en") }
         let inset = SettingsMetrics.overrideRowInset
         let line =
-            Fixture.interior - inset * 3 - SettingsMetrics.overrideStateColumn
-        let help = Fixture.natural(HelpButton(explanation: "", subject: nil))
+            PageFit.interior - inset * 3 - SettingsMetrics.overrideStateColumn
+        let help = PageFit.natural(HelpButton(explanation: "", subject: nil))
         let room = (line - 8) / 2 - help - 4
         #expect(room > 80)
-        for code in Fixture.codes {
+        for code in PageFit.codes {
             LocalizationManager.shared.select(code)
             for row in [
                 SettingsCatalog.kiwiVision.dim,
@@ -107,7 +107,7 @@ struct DrawnPagesFitTests {
                 ) { word, _, _, _ in words += [word].compactMap { $0 } }
                 #expect(!words.isEmpty, "\(code)")
                 for word in words {
-                    let drawn = Fixture.natural(Text(word))
+                    let drawn = PageFit.natural(Text(word))
                     #expect(drawn > 0 && drawn <= room, "\(code): \(word)")
                 }
             }
@@ -131,7 +131,7 @@ struct DrawnPagesFitTests {
     @Test("both choice strips show every word in any catalog")
     func stripsFit() {
         defer { LocalizationManager.shared.select("en") }
-        for code in Fixture.codes {
+        for code in PageFit.codes {
             LocalizationManager.shared.select(code)
             let corners = ChoiceStripRow(
                 label: "",
@@ -146,11 +146,11 @@ struct DrawnPagesFitTests {
             #expect(!corners.isStacked && maximize.isStacked)
             for (width, room) in [
                 (
-                    Fixture.natural(corners.strip),
+                    PageFit.natural(corners.strip),
                     // 8: `HStackLayout`'s spacing in `SettingsRowShape`.
-                    Fixture.interior - SettingsMetrics.labelColumn - 8
+                    PageFit.interior - SettingsMetrics.labelColumn - 8
                 ),
-                (Fixture.natural(maximize.strip), Fixture.interior),
+                (PageFit.natural(maximize.strip), PageFit.interior),
             ] {
                 #expect(width > 60, "\(code) measured nothing")
                 #expect(width <= room, "\(code): \(width) in \(room)")
@@ -159,11 +159,11 @@ struct DrawnPagesFitTests {
     }
 
     private func check(_ code: String, _ name: String, _ page: some View) {
-        let size = Fixture.document(page)
+        let size = PageFit.document(page)
         #expect(size.height > 400, "\(code) \(name) drew nothing")
         #expect(
-            size.width <= Fixture.column + 0.5,
-            "\(code) \(name): \(size.width) in \(Fixture.column)"
+            size.width <= PageFit.column + 0.5,
+            "\(code) \(name): \(size.width) in \(PageFit.column)"
         )
     }
 }

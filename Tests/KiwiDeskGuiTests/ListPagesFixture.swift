@@ -1,5 +1,5 @@
-import AppKit
-import SwiftUI
+import CoreGraphics
+import Foundation
 
 @testable import KiwiDesk
 @testable import KiwiDeskCore
@@ -8,22 +8,6 @@ import SwiftUI
 /// fullest, mounted as Settings mounts them (#4152 ▸ lane 8d).
 @MainActor
 enum ListPagesFixture {
-    /// The narrowest page column the goal leaves beside an
-    /// always-visible scroll bar.
-    static var column: CGFloat {
-        SettingsShellWidth.goalColumn - LegacyScrollerGutter.width
-    }
-
-    static var interior: CGFloat {
-        SettingsShellWidth.cardInterior(
-            page: SettingsShellWidth.goalColumn
-        )
-    }
-
-    static var codes: [String] {
-        LocaleCatalog.availableLocales() + ["en"]
-    }
-
     static let mail = "com.apple.mail"
     static let longSpace = "Communication and planning"
     /// Past the pop-up's room, so it has to be shortened (#4277).
@@ -167,56 +151,5 @@ enum ListPagesFixture {
             ),
         ])
         return model
-    }
-
-    /// The scroll view's document once `page` has settled in a column
-    /// `width` wide: a row too wide for the page widens it.
-    static func document(
-        _ page: some View,
-        width: CGFloat = column
-    ) -> CGSize {
-        mounted(page, width: width) { view in
-            vertical(in: view)?.documentView?.frame.size ?? .zero
-        }
-    }
-
-    /// `page` mounted in a window and settled, handed to `read`.
-    static func mounted<Read>(
-        _ page: some View,
-        width: CGFloat,
-        _ read: (NSView) -> Read
-    ) -> Read {
-        let host = NSHostingController(
-            rootView: page.frame(width: width, height: 900)
-                .environmentObject(LocalizationManager.shared)
-        )
-        let window = NSWindow(contentViewController: host)
-        window.isReleasedWhenClosed = false
-        defer { window.close() }
-        settle(host.view)
-        return read(host.view)
-    }
-
-    static func settle(_ view: NSView) {
-        for _ in 0..<5 {
-            view.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
-        }
-    }
-
-    static func settledDocument(_ view: NSView) -> CGSize {
-        settle(view)
-        return vertical(in: view)?.documentView?.frame.size ?? .zero
-    }
-
-    private static func vertical(in view: NSView) -> NSScrollView? {
-        if let scroll = view as? NSScrollView { return scroll }
-        return view.subviews.lazy.compactMap(vertical(in:)).first
-    }
-
-    static func natural(_ view: some View) -> CGFloat {
-        NSHostingView(
-            rootView: view.environmentObject(LocalizationManager.shared)
-        ).fittingSize.width
     }
 }
