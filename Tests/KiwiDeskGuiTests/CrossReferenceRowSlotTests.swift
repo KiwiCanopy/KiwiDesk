@@ -117,7 +117,7 @@ struct CrossReferenceRowSlotTests {
         "SpacesSection+LiveOnly.swift:Self.noProfileProse",
         "SpacesSection.swift:Self.shortcutsProse",
         "LineupsCard.swift:Self.shortcutsProse",  // LineupsCardTests
-        "LineupsCard.swift:LineupsGateHelp.sentence(for:.oneArea)",
+        "LineupsCard+Add.swift:LineupsGateHelp.sentence(for:.oneArea)",
         "AILookPointer.swift:Self.prose",
         "KiwiShelfKeyRows.swift:Self.caption(key)",  // #761
         "TilingOffRows.swift:link.prose",  // TilingOffRowsTests

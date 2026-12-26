@@ -43,6 +43,29 @@ extension KiwiCore {
         }
     }
 
+    /// Whether a Save of `profile` writes the connected set as its
+    /// own: it holds the set, or no other profile does.
+    func holdsLiveSet(_ profile: Profile) -> Bool {
+        profile.set(matching: liveFingerprints) != nil
+            || !isOwnedElsewhere(liveFingerprints, than: profile.name)
+    }
+
+    /// Whether a Save of `profile` stores the connected setup, pins
+    /// included.
+    func storesLiveSetup(_ profile: Profile) -> Bool {
+        holdsLiveSet(profile)
+            || !profile.knows(count: liveFingerprints.count)
+    }
+
+    /// Whether a Save of the live profile keeps a new Space's pin
+    /// (#4152). Reads the profile files, so never ask it in a body.
+    public var liveSaveStoresPins: Bool {
+        guard let name = profiles.currentName,
+            let profile = try? profiles.read(name: name)
+        else { return true }
+        return storesLiveSetup(profile)
+    }
+
     /// Strips the connected set from every other profile of its
     /// count when `profile` holds it — `saveProfile`'s tail.
     func claimLiveSet(heldBy profile: Profile) throws -> [String] {

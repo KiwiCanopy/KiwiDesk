@@ -1462,8 +1462,8 @@ ladder with no edge, still lifting under the pointer
 (`settingsPopUpTrigger()`).
 
 :::unreleased
-A shortcut row's icon picker is the exception: a 28 pt icon button
-with no chevron (#4152).
+A shortcut row's icon picker is the exception, and a Space row's on
+a narrow page: a 28 pt icon button with no chevron (#4152).
 :::
 
 A searchable dropdown is the exception

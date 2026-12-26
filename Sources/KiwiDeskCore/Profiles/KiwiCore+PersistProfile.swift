@@ -80,10 +80,8 @@ extension KiwiCore {
         // with the arrangement it ran. Its pins are numbered in the
         // order of the set it holds, or of the one it takes now
         // (#3647).
-        let owned =
-            existing.set(matching: live.monitors) != nil
-            || !isOwnedElsewhere(live.monitors, than: name)
-        let storesSetup = owned || !existing.knows(count: count)
+        let owned = holdsLiveSet(existing)
+        let storesSetup = storesLiveSetup(existing)
         if storesSetup {
             if owned {
                 existing.upsert(live, reordering: carried != nil)

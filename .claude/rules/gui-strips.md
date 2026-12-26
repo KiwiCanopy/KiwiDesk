@@ -77,8 +77,11 @@ vertical `ScrollView` takes `legacyScrollerGutter` and its content
 the bound it writes, so a legacy scroller's width is held on a
 segment that fits and the columns hold still across segments
 (#3491, `ShortcutKeyColumnTests`); the bound follows a resize a
-layout pass late, which is accepted. A page reached only by
-navigation takes none. In Settings and the tour the scroller style
+layout pass late, which is accepted. A page that computes a row's
+fit from its width takes the modifier too and only computes from the
+bound, or its rows overflow beside a legacy scroller (#4152,
+`SpaceRowFitTests` ▸ `rowsLeaveTheGutter`). Any other page reached
+only by navigation takes none. In Settings and the tour the scroller style
 is read only through `ScrollerStyleWatch` (`StripScrollerTests` ▸
 `clearanceHome`).
 

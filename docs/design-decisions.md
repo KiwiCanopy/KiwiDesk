@@ -14870,9 +14870,9 @@ what replaced them is *One page column, capped at 720 pt*, below.
 **One page column, capped at 720 pt.** (#4152 ▸ Rulings 5 and 6,
 owner 2026-12-21; 2b, `architect-reviewer` and `ui-designer`.)
 A page lays out in one column, centred and capped at
-`SettingsTheme.contentMaxWidth`, and nothing on it changes with
-the window's width: the window decides only whether the sidebar
-draws as its rail. This supersedes *The detail view is two
+`SettingsTheme.contentMaxWidth`, and the window's width decides
+only whether the sidebar draws as its rail; inside the column, only
+the cards named below give way. This supersedes *The detail view is two
 columns* and the 980 pt cap of *Wide windows cap the content*,
 above.
 
@@ -14895,12 +14895,16 @@ above.
   rail, `SettingsShellWidth.narrowestColumn`; the sidebar returns
   only where it leaves at least that column — and one
   widest, the cap, so a fit check measures two widths rather than
-  one per band, and a row never rearranges under a resize drag.
+  one per band.
   A row may still stack by its own choice, at every width, as the
-  Speed strip does. One card gives way, once for all its rows:
-  a gesture card draws symbols without their words where its
+  Speed strip does. Two cards give way, each once for all its
+  rows: a gesture card draws symbols without their words where its
   widest action would not fit beside them (*Mouse & Trackpad is a
-  page*, below). A band brought back is this ruling re-argued,
+  page*, below), and where the Spaces card is too narrow, its chips
+  go under the name, then the layout menu shrinks to its widest
+  layout's name, then the icon picker turns compact, then the name
+  field shrinks (#4152 ▸ lane 8,
+  `ui-designer`). A band brought back is this ruling re-argued,
   not a fix.
 - **The save pill floats at every width.** See the amendment to
   *One draft, three views* above: the docked bar's reason ended

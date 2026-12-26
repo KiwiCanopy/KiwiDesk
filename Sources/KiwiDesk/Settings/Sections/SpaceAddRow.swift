@@ -7,13 +7,15 @@ import SwiftUI
 /// under the row and spoken when Return meets it.
 struct SpaceAddRow: View {
     let spaces: [SpaceID]
+    /// What an empty field adds (`SettingsModel.nextSpaceNumber`).
+    let next: SpaceID
     let onAdd: (SpaceID) -> Void
 
     @State private var typed = ""
     @State private var announcement: DispatchWorkItem?
 
     private var resolved: SpaceAddName {
-        SpaceAddName.resolve(typed, among: spaces)
+        SpaceAddName.resolve(typed, among: spaces, next: next)
     }
 
     var body: some View {

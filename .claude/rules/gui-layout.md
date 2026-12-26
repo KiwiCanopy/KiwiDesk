@@ -26,14 +26,14 @@ the engine-side obligation this creates — own windows
 discriminate per window, and a new one is chrome by default —
 is in [input-and-animation-pointer.md](input-and-animation-pointer.md), which
 owns the `Events/` lane that enforces it), floatable if they
-say so, and hand-draggable either way. Nothing on a page gives
-way to width: a page lays out at whatever column it is handed,
-and the window's width decides only whether the sidebar draws as
-its rail. "Controls never" is 17a's half that still stands. The
-argument is in `docs/design-decisions.md` ▸ *Narrow windows drop
-the preview before they drop a control* (amended) and ▸ *One page
-column, capped at 720 pt*; the obligations that fall on a change
-here:
+say so, and hand-draggable either way. A page lays out at
+whatever column it is handed, and the window's width decides only
+whether the sidebar draws as its rail; what may give way inside a
+page is the *Nothing sheds by width* bullet's. "Controls never" is
+17a's half that still stands. The argument is in
+`docs/design-decisions.md` ▸ *Narrow windows drop the preview
+before they drop a control* (amended) and ▸ *One page column,
+capped at 720 pt*; the obligations that fall on a change here:
 
 - **`SettingsShellWidth` is the one derivation.** The window's
   minimums, the rail breakpoint, the sidebar's and the rail's
@@ -45,11 +45,14 @@ here:
   below what its layout was checked at. A value derived from
   another is computed from it, never restated
   (`SettingsShellWidthTests`).
-- **Nothing sheds by width** (#4152 ▸ 2b, widths). A row does not
-  stack, a caption does not drop, the search field does not fold
-  to a glyph and no surface changes container because the window
-  narrowed; a width environment or a band brought back is a
-  ruling to re-argue, not a fix. A row whose control cannot share
+- **Nothing sheds by width** (#4152 ▸ 2b, widths). Add no width
+  environment or band, and no new reflow of a row, caption, search
+  field or container, without a ruling. A card a ruling lets give way
+  decides once for all its rows, and never from the window's width:
+  the Spaces rows (#4152 ▸ lane 8, `SpaceRowFitTests` ▸ `theOrder`,
+  `SpaceRowFitTests` ▸ `pageFits`) and the gesture cards
+  ([gui-shortcuts.md](gui-shortcuts.md), `GestureRowFitTests` ▸
+  `seededCardsFit`). A row whose control cannot share
   a line with the label column stacks by its own choice,
   `SettingsRowShape`'s `alwaysStacks`, at every width. A strip
   of choices has its own row ([gui-strips.md](gui-strips.md)).
