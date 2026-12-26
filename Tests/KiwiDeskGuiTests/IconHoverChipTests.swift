@@ -170,8 +170,9 @@ struct IconHoverChipTests {
             "Components/AppRules/RuleReachChecklist.swift"
         )
         #expect(
-            checklist.contains(
-                ".disabled(locked || follows || lacking || clashing)"
+            checklist.filter { !$0.isWhitespace }.contains(
+                ".disabled(locked||follows||lacking||clashing"
+                    + "||reading.extraKey)"
             )
         )
         // The view's `lacking` and `clashing` are the model's, not
