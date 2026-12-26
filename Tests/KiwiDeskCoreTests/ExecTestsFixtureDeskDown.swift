@@ -39,6 +39,9 @@ struct ExecTestsFixtureDeskDown {
         )
         let kept = aside.appendingPathComponent(".state_snapshot")
         try Data("owner".utf8).write(to: kept)
+        // The fixture's own, with no owner's to replace it.
+        let own = machine.appendingPathComponent(".session_snapshot")
+        try Data("fixture".utf8).write(to: own)
         let bundle = home.appendingPathComponent("Scratch/KiwiDesk.app").path
         try "prev=\nmine=\(bundle)\nlink=\(owner)\n".write(
             to: state.appendingPathComponent("state"),
@@ -91,11 +94,16 @@ struct ExecTestsFixtureDeskDown {
         )
         // Left aside, a second `down` still finds it.
         #expect(files.fileExists(atPath: kept.path) == stays)
+        #expect(files.fileExists(atPath: own.path) == stays)
         guard !stays else { return }
         // A `down` too many leaves what the first one put back.
         #expect(try down().status == 0)
         let back = machine.appendingPathComponent(".state_snapshot")
         #expect(try String(contentsOf: back, encoding: .utf8) == "owner")
+        // One still aside goes back wherever the link points.
+        try Data("aside".utf8).write(to: kept)
+        #expect(try down().status == 0)
+        #expect(try String(contentsOf: back, encoding: .utf8) == "aside")
     }
 
     private func commandLine(of pid: pid_t) -> String? {

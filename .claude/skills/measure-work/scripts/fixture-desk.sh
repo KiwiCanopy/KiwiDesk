@@ -267,14 +267,17 @@ down)
     # Only what `up` started from the state dir: the subjects and the
     # desk's own VS Code instance (#4203).
     reap "$DIR"; left=$?
-    # The link back on the owner's config means an earlier `down` put
-    # the snapshots back: they are the owner's now, not the fixture's.
-    if [ "$LINK" -ef "$DIR/config" ]; then
-        for f in "${SNAPSHOTS[@]}"; do
+    # One set aside is the owner's. A live one with none aside is the
+    # fixture's only while the link is: after an earlier `down` it is
+    # the owner's own.
+    fixture=; [ "$LINK" -ef "$DIR/config" ] && fixture=1
+    for f in "${SNAPSHOTS[@]}"; do
+        if [ -e "$DIR/aside/$f" ]; then
+            mv -f "$DIR/aside/$f" "$MACHINE/"
+        elif [ -n "$fixture" ]; then
             rm -f "$MACHINE/$f"
-            [ -e "$DIR/aside/$f" ] && mv "$DIR/aside/$f" "$MACHINE/"
-        done
-    fi
+        fi
+    done
     ln -sfn "$(get link)" "$LINK"
     echo "config link: $(readlink "$LINK")"
     if [ -n "$PREV" ]; then
