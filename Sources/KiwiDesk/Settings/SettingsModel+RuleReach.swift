@@ -89,7 +89,10 @@ extension SettingsModel {
             removal: reachEdits.removal[.float] ?? [:]
         )
         let storedPage = snapshot.storedKeyLayers(for: editing)
-        let page = config.layers.spellingSequences(as: storedPage)
+        // Through the file's own spelling where it repeats a shared one.
+        let page = config.layers.spellingSequences(
+            as: snapshot.fileKeyCopies[editing]?.layers ?? []
+        ).spellingSequences(as: storedPage)
         let pageKeys = RuleReachTable<String>.combos(page)
         RuleReachTable<String>.collectTemplates(
             page,
