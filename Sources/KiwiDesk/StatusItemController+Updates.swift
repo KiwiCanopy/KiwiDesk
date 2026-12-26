@@ -17,9 +17,8 @@ extension StatusItemController {
         updatesRow = nil
         guard updatePending || updateFound || updateStep != nil
         else { return nil }
-        let step = updateStep ?? .available
         let updates = NSMenuItem(
-            title: Self.updatesTitle(for: step),
+            title: "",
             action: #selector(checkForUpdates(_:)),
             keyEquivalent: ""
         )
@@ -28,10 +27,17 @@ extension StatusItemController {
             systemSymbolName: "arrow.down.circle.fill",
             accessibilityDescription: nil
         )
-        updates.isEnabled =
-            updater.canCheckForUpdates || step != .available
+        showStep(on: updates)
         updatesRow = updates
         return updates
+    }
+
+    /// With no offer held, a row still up answers a check.
+    private func showStep(on row: NSMenuItem) {
+        let step = updateStep ?? .available
+        let title = Self.updatesTitle(for: step)
+        if row.title != title { row.title = title }
+        row.isEnabled = updater.canCheckForUpdates || step != .available
     }
 
     static func updatesTitle(for step: UpdateMenuStep) -> String {
@@ -55,12 +61,9 @@ extension StatusItemController {
         }
     }
 
-    /// Retitles the open menu's row in place; the icon re-renders
-    /// off the pending fact's own nudge.
+    /// Follows the step on the open menu's row.
     func updateStepChanged() {
-        guard let updatesRow, let updateStep else { return }
-        let title = Self.updatesTitle(for: updateStep)
-        if updatesRow.title != title { updatesRow.title = title }
+        if let updatesRow { showStep(on: updatesRow) }
     }
 
     private var updateFound: Bool {

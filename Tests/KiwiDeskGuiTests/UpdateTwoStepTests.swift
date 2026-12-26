@@ -182,6 +182,38 @@ struct UpdateTwoStepTests {
         #expect(third.cancels == 1)
     }
 
+    /// Sparkle's cancellation does nothing once its feed has
+    /// loaded, so the press itself must outlive it.
+    @Test("a cancelled retry stays cancelled whatever comes next")
+    func cancelledRetryStaysCancelled() {
+        let (session, log) = session()
+        session.download()
+        session.failed {}
+        session.tryAgain()
+        #expect(session.dismissed())
+        session.cycleEnded()
+        session.checkStarted { log.cancels += 1 }
+        session.cancel()
+        #expect(log.cancels == 1)
+        #expect(log.hides == 1)
+        #expect(session.cancelRequested)
+        session.failed { log.acks += 1 }
+        #expect(log.acks == 1)
+        #expect(!session.phase.needsUser)
+        #expect(!session.dismissed())
+    }
+
+    /// Sparkle can report the installer's exit after its timeout.
+    @Test("a second error keeps the installation's words")
+    func secondErrorKeepsTheStep() {
+        let (session, _) = session()
+        session.download()
+        session.preparing()
+        session.failed {}
+        session.failed {}
+        #expect(session.phase == .failed(.install))
+    }
+
     /// The row's percent is whole, so a chunk that moves none
     /// nudges nothing.
     @Test("a step is told once per whole percent")

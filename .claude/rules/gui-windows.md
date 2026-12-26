@@ -211,8 +211,9 @@ names that offer's step, read from `UpdatePromptDriver.menuStep`
 and never stored (#4305, `UpdateRowStepTests`); asking for a
 check is the Settings footer's (`UpdateReminderTests`,
 `UpdatesRowTests`). The pending fact also takes a held offer that
-is ready or failed out of the user's sight, through the policy's
-`offerNeedsAttention`, and the window showing that step clears it
+becomes ready or fails out of the user's sight, through
+`UpdatePromptDriver.stepChanged` alone, whoever moved the phase,
+and the window showing that step clears it
 (`UpdateOutOfSightTests`).
 
 **A check the quick menu's row or `check_for_updates` starts goes
@@ -261,7 +262,8 @@ Try Again's `retry`, whose re-find installs without asking (#3139,
 `UpdateParkedOfferTests` ▸ `freshCheckOffers`). Bypassing `super` there also
 bypasses the policy's delegate answers, so the own path asks the
 policy through its own doors (`offerArrived`,
-`offerNeedsAttention`, `offerGotAttention`) and never writes `updatePending` itself.
+`offerNeedsAttention`, `offerGotAttention`) and never writes
+`updatePending` itself.
 Three orderings are Sparkle 2.11.0's and a bump re-checks them
 beside #1011's: the ready-to-install prompt is HELD until the
 second press, and a session that fails meanwhile is answered by
@@ -285,7 +287,8 @@ download to `cancel()`. Mark the notes read and the relaunch owed
 in `onInstalling`, just before the `.install` that restarts, never
 at Download (`UpdateTwoStepTests`). Ask `offerOpen`, never whether
 an offer is held, before letting one hold What's new back or
-answer in its place.
+answer in its place (`UpdateOutOfSightTests` ▸
+`onlyAnOpenOfferOutranks`).
 
 **"What's new" is the second pending fact under the same rule
 (#1542).** It has ONE home, `WhatsNewCoordinator.waiting`, reached
@@ -299,7 +302,7 @@ exception, the relaunch after the update window's own Install,
 which Sparkle starts rather than the user: it opens whatever the
 origin, still never over the tour, before boot so it can narrate
 it, and only once the installer took over, since a press whose
-download fails relaunches nothing (#1667,
+preparation or installer fails relaunches nothing (#1667,
 `WhatsNewRelaunchTests`, `UpdatePromptWiringTests` ▸ the launch
 origin). The origin is read from the open-application Apple event at the top of
 `applicationDidFinishLaunching`, where it is current (nil in

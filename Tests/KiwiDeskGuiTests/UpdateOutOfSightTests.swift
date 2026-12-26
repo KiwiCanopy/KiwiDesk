@@ -119,6 +119,25 @@ struct UpdateOutOfSightTests {
         #expect(log.presented == 2)
     }
 
+    /// The quit watch fails the install with no word from Sparkle,
+    /// so the mark cannot hang on one of its callbacks.
+    @Test("a stalled quit out of sight brings the mark back")
+    func stalledQuitMarks() throws {
+        let (driver, log) = driver()
+        let session = try downloading(driver, log)
+        session.armQuitWatch = { _ in }
+        driver.showReady { _ in }
+        session.install()
+        driver.showInstallingUpdate(
+            withApplicationTerminated: false
+        ) {}
+        log.open = false
+        session.quitStalled()
+        #expect(session.phase == .failed(.quit))
+        #expect(driver.prompts.updatePending)
+        #expect(log.presented == 1)
+    }
+
     /// Held for days, a closed offer must not take the place of
     /// the notes "What's new" was asked for.
     @Test("only an offer on screen outranks What's new")
@@ -164,6 +183,27 @@ struct UpdateOutOfSightTests {
         ) { quiet.acks += 1 }
         #expect(quiet.acks == 1)
         #expect(other.pendingUpToDate == nil)
+        // Closed while the list was still loading.
+        other.showUpToDate(next: nil) { quiet.acks += 1 }
+        #expect(quiet.acks == 2)
+        #expect(other.upToDate == nil)
+    }
+
+    /// A retry can land straight on a ready update, with no ready
+    /// prompt of Sparkle's to mark it.
+    @Test("a retry that finds it installing marks a closed window")
+    func refoundReadyMarks() throws {
+        let (driver, log) = driver()
+        try retry(driver, log)
+        log.open = false
+        driver.showUpdateFound(
+            try AppcastItemFixture.item("9999.1.0"),
+            userInitiated: true,
+            stage: .installing
+        ) { _ in }
+        #expect(driver.menuStep == .ready)
+        #expect(driver.prompts.updatePending)
+        #expect(log.presented == 1)
     }
 
     /// The found offer can beat the cancellation Sparkle hands

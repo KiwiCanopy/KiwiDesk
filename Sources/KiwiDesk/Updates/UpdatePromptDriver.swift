@@ -119,9 +119,7 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
                 acknowledgement: acknowledgement
             )
         }
-        // Try Again's answer, its window closed meanwhile: nobody is
-        // waiting for one (#4305).
-        if let window, !isOpen(window) { return acknowledgement() }
+        guard !retryAbandoned else { return acknowledgement() }
         awaitUpToDate(acknowledgement: acknowledgement)
     }
 
@@ -201,9 +199,8 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
     }
 
     /// Our own window holds Sparkle's question until Install and
-    /// Relaunch (#4305). It never comes forward for it: its button
-    /// takes Return, which someone typing elsewhere would press.
-    /// Sparkle's own prompt does come forward (#1011). That
+    /// Relaunch, and stays where it is (#4305, `stepChanged`).
+    /// Sparkle's own prompt comes forward (#1011). That
     /// depends on `UpdatePromptPolicy` refusing the minimize
     /// button — a parked window is the one state activation
     /// cannot recover.
@@ -212,11 +209,7 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
             @escaping (SPUUserUpdateChoice) -> Void
     ) {
         if let window {
-            window.session.ready(reply: reply)
-            if window.session.phase == .ready, !isInSight(window) {
-                prompts.offerNeedsAttention()
-            }
-            return
+            return window.session.ready(reply: reply)
         }
         if let sparkleReadyToInstall {
             return reply(sparkleReadyToInstall())
@@ -267,11 +260,7 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
         }
         window.session.failed(acknowledgement: acknowledgement)
         // A closed window stays closed: the mark says it (#4305).
-        if isOpen(window) {
-            presentWindow()
-        } else {
-            prompts.offerNeedsAttention()
-        }
+        if isOpen(window) { presentWindow() }
     }
 
     /// Sparkle's session ended: whatever it held ends with it — a

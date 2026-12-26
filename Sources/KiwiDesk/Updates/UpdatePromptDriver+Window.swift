@@ -53,8 +53,9 @@ extension UpdatePromptDriver {
             loaded: loadedItems,
             host: Bundle.main
         )
-        session.onStepChanged = { [weak self] in
-            self?.onMenuStepChanged()
+        session.onStepChanged = { [weak self, weak window] in
+            guard let window else { return }
+            self?.stepChanged(of: window)
         }
         window.onSeen = { [weak self] in
             self?.prompts.offerGotAttention()
@@ -107,6 +108,17 @@ extension UpdatePromptDriver {
     /// The held offer's step for the quick menu's row (#4305).
     var menuStep: UpdateMenuStep? {
         window.map { UpdateMenuStep($0.session.phase) }
+    }
+
+    /// The one place a step that waits on the user takes the mark
+    /// while they cannot see it (#4305), whoever moved the phase.
+    /// It never brings a window forward: a ready one's button takes
+    /// Return, which someone typing elsewhere would press.
+    private func stepChanged(of window: UpdateWindowController) {
+        if window.session.phase.needsUser, !isInSight(window) {
+            prompts.offerNeedsAttention()
+        }
+        onMenuStepChanged()
     }
 
     /// Closes the offer, and only the offer.

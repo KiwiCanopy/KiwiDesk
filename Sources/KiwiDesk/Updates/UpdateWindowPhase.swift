@@ -37,6 +37,22 @@ enum UpdateWindowPhase: Equatable {
         }
     }
 
+    /// How much of the download is in, 0 to 1; nil while the size
+    /// is unknown and outside a download.
+    var fraction: Double? {
+        guard case .downloading(let received, let expected?) = self
+        else { return nil }
+        return min(Double(received) / Double(max(expected, 1)), 1)
+    }
+
+    /// Whether nothing goes on until the user answers.
+    var needsUser: Bool {
+        switch self {
+        case .ready, .failed: return true
+        default: return false
+        }
+    }
+
     /// Whether the window's close (Escape, ⌘W, the button) is
     /// honoured. It never cancels: a download goes on (#4305).
     var closes: Bool { self != .installing }
@@ -45,7 +61,8 @@ enum UpdateWindowPhase: Equatable {
     /// download's.
     var pastDownload: Bool {
         switch self {
-        case .preparing, .ready, .installing, .failed(.quit):
+        case .preparing, .ready, .installing, .failed(.install),
+            .failed(.quit):
             return true
         default: return false
         }
@@ -74,11 +91,9 @@ enum UpdateMenuStep: Equatable {
     init(_ phase: UpdateWindowPhase) {
         switch phase {
         case .found: self = .available
-        case .downloading(let received, let expected):
+        case .downloading:
             self = .downloading(
-                percent: expected.map {
-                    Int(min(Double(received) / Double(max($0, 1)), 1) * 100)
-                }
+                percent: phase.fraction.map { Int($0 * 100) }
             )
         case .preparing, .installing: self = .preparing
         case .ready: self = .ready

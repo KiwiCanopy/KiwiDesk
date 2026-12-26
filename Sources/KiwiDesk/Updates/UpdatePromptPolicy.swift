@@ -12,7 +12,7 @@ final class UpdatePromptPolicy: NSObject,
 {
     /// An update waiting behind the gentle reminder (#1013): a
     /// scheduled one Sparkle leaves to KiwiDesk to show, or one
-    /// that is ready or failed out of sight (#4305). Cleared once
+    /// that became ready or failed out of sight (#4305). Cleared once
     /// it got attention or the session ended.
     /// The one home of the fact; `onUpdatePendingChanged` nudges
     /// the consumer, which reads it back.

@@ -686,12 +686,7 @@ itself — whatever focus Sparkle proposes, since the
 [accessory-mode corollary](#permanent-accessory-mode-no-activation-policy-switching)
 forbids an unsolicited offer taking the screen — and the status
 item carries a dot until the update gets attention or the session
-ends. The dot comes back for the same update when it is ready to
-install, or did not finish, while its window is out of sight
-(#4305): closed, on another Desktop or wholly covered. Showing that
-state clears it; opening the menu alone does not. The window never
-comes forward to say an update is ready, since its button takes
-Return and the user may be typing elsewhere. The dot is composited into a fresh image with a knockout
+ends. The dot is composited into a fresh image with a knockout
 ring, the SF Symbols `.badge` idiom, top-trailing and Ø5 at the
 18 pt master, and it is **orange** — the owner ruled colour over
 a monochrome template. What that costs: a template carries no
@@ -704,11 +699,8 @@ still separates the mark for colour-vision deficiency. Nothing
 moves, so Reduce Motion has nothing to gate. It rides only the
 healthy and idle glyphs, because a permission warning, the
 starting phase or a config error outranks anything the mark
-carries. The updates row is one row, retitled as the update moves
-on (#4305) — "Update Available…", "Downloading Update… 45%",
-"Preparing Update…", "Update Ready to Install…", "Update Didn't
-Finish…" — rather than doubled: it opens the held offer at
-whatever step that is, and Sparkle's own door for
+carries. The updates row is retitled in place — "Update
+Available…" — rather than doubled: Sparkle's own door for
 bringing the waiting alert forward is `checkForUpdates`, the row's
 existing action, and `canCheckForUpdates` stays true while the
 update waits — Sparkle 2.9.6 counts the update as shown the moment
@@ -716,6 +708,21 @@ its driver is handed it, before the delegate's answer is read
 (`SPUUIBasedUpdateDriver` ▸ `uiDriverDidShowUpdate`, which is what
 `SPUScheduledUpdateDriver.showingUpdate` answers from), and that
 flag is the one `checkForUpdates` routes on.
+
+:::unreleased
+*The dot and the row follow the update's step (#4305).* The dot
+comes back for the same update when it is ready to install, or did
+not finish, while its window is out of sight: closed, on another
+Desktop or wholly covered. A download or installation that fails
+also brings an open window forward, never a closed one. Showing
+that state clears the dot; opening the menu alone does not. The
+window never comes forward to say an update is ready, since its
+button takes Return and the user may be typing elsewhere. The row
+stays one row and names the step: "Update Available…",
+"Downloading Update… 45%", "Preparing Update…", "Update Ready to
+Install…", "Update Didn't Finish…". Past the offer it opens the
+held window and needs no check, so it never greys there.
+:::
 
 A user notification was ruled out. KiwiDesk's one notification
 is the permission-lost notice (`AppDelegate+Notifications.swift`),
@@ -839,6 +846,7 @@ offer still never takes the screen
 ([the reminder](#scheduled-update-reminders-are-a-mark-not-a-notification-1013)
 is unchanged); the row it leaves opens this window.
 
+:::unreleased
 **An update takes two presses: Download, then Install and Relaunch
 (#4305).** One press used to do both, so KiwiDesk quit and
 re-tiled the screen whenever the download happened to end, minutes
@@ -846,7 +854,7 @@ after the click. Now the restart waits for a press of its own.
 Closing the window, by Escape or its button, never stops a
 download; only Cancel does, because closing says "not in my way",
 not "never mind", and the menu's row opens the window again. An
-update that is downloaded also installs when KiwiDesk quits,
+update that is ready to install also installs when KiwiDesk quits,
 without starting it again. That is Sparkle's behaviour, and the
 window says so beside the button. An update an earlier session
 already downloaded opens at the second step. **What it trades:**
@@ -854,6 +862,7 @@ while an update waits for its second press, or a failure for its
 answer, Sparkle's session stays open and no scheduled check runs,
 so a version published meanwhile is found only after the user
 installs, quits or answers.
+:::
 
 **There is no Skip This Version.** Skipping is the one choice a
 user cannot find again: Sparkle stops offering the version, and
@@ -864,11 +873,8 @@ user does not think to check by hand.
 **"What's new" follows an update whose notes nobody saw.** After
 an automatic install, or the jump from 1.x (which has no window
 of its own), the first launch shows the same layout with one
-Done; after the window's own Install and Relaunch the notes are not
-owed again, having been read there. The first press, Download, does
-not count as reading them (#4305): the update may still install on
-a quit days later. An update waiting behind a closed window does
-not hold What's new back either. It opens only on a launch the user started — a
+Done; after the window's own Install the notes are not owed
+again, having been read there. It opens only on a launch the user started — a
 login launch is not someone at the keyboard, so there the status
 item carries the reminder's mark and the quick menu a row. The
 notes are fetched from the same feed Sparkle reads rather than
@@ -879,7 +885,14 @@ defaults rather than the config folder: it describes this Mac,
 and a backup restored elsewhere must neither replay nor swallow
 it.
 
-**After the window's own Install, "What's new" narrates the
+:::unreleased
+Only the second press, Install and Relaunch, counts as reading the
+notes (#4305). Download does not: the update may still install on a
+quit days later. An update waiting behind a closed window does not
+hold What's new back either.
+:::
+
+**After the window's own Install and Relaunch, "What's new" narrates the
 relaunch (#1667).** The user has read the notes but has not seen
 the relaunch, in which windows move and re-tile with nothing on
 screen saying why. So the relaunched KiwiDesk re-opens the window,
@@ -924,7 +937,7 @@ languages in one box. The strip, the title and the buttons around
 the cards speak the user's language. Keeping
 it current is part of curating each release, because a list is
 only as honest as its last correction. On the relaunch after the
-window's own Install the card is best effort: it shows what the
+window's own Install and Relaunch the card is best effort: it shows what the
 offer fetched before the install began, since that relaunch opens
 before anything could be fetched again.
 
@@ -12244,13 +12257,18 @@ update path read as broken: the exact trust the section
 [above](#no-distribution-channel-without-an-update-path) exists to
 keep. `UpdatePromptDriver` overrides
 `showReady(toInstallAndRelaunch:)` — the one moment neither Sparkle
-delegate protocol reaches — for Sparkle's own prompt; KiwiDesk's own
-window stays where it is and lights the status item's mark instead
-([the reminder](#scheduled-update-reminders-are-a-mark-not-a-notification-1013),
-#4305). Meanwhile `UpdatePromptFocusTests` holds
+delegate protocol reaches — while `UpdatePromptFocusTests` holds
 the activation inside that override and `UpdatePromptWiringTests`
 that Sparkle is shown through that driver rather than a stock one,
 which is the way an override goes dead without anything noticing.
+
+:::unreleased
+That activation is for Sparkle's own prompt. KiwiDesk's own update
+window stays where it is when an update becomes ready, and lights
+the status item's dot instead
+([the reminder](#scheduled-update-reminders-are-a-mark-not-a-notification-1013),
+#4305).
+:::
 
 ### Settings is miniaturizable; modal chrome is not
 
@@ -28842,11 +28860,16 @@ enabled because that failure is retryable. `updatePending`
 (#1013) is a different fact — a scheduled update waiting behind
 the gentle reminder — and stays on the prompt policy. The split that follows is the
 icon's against the row's: the menu-bar DOT is #1013's reminder
-and lights only while an update waits unseen, while the menu
+and lights only while a scheduled offer waits, while the menu
 row, Home and About draw the channel's answer — so after a
 found update is put off with *Later* the dot goes and the row
-stays, and both are true. While KiwiDesk holds an offer the row
-names its step instead (#4305).
+stays, and both are true.
+
+:::unreleased
+The dot also lights for an update that became ready or failed out
+of sight, and while KiwiDesk holds an offer the row names its step
+(#4305).
+:::
 
 **About is a sheet over Settings, hosted by the shell.** A body
 of content that asks no question and writes nothing is what a
@@ -28871,7 +28894,7 @@ nothing *about* KiwiDesk returns to General, and Settings search
 does not reach the sheet either: About is one click from Home,
 not a setting (owner, 2026-09-20). The quick menu's *Check for
 Updates…* row goes the same way: the footer asks, and the menu
-carries an *Update Available…* row only while there is one to
+carries an update row only while there is one to
 install — a menu row that is usually a no-op is noise beside
 Quit. Language,
 appearance and start-at-login are General's, and the reset

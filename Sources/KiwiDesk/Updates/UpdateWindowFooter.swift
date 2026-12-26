@@ -33,9 +33,7 @@ struct UpdateWindowFooter: View {
             Spacer(minLength: 0)
         case .downloading(let received, let expected):
             progress(
-                fraction: expected.map {
-                    min(Double(received) / Double(max($0, 1)), 1)
-                },
+                fraction: session.phase.fraction,
                 text: Self.downloadText(received, expected)
             )
         case .preparing:

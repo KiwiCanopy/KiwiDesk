@@ -97,6 +97,36 @@ struct UpdateRowStepTests {
         #expect(controller.makeUpdatesItem()?.isEnabled == true)
     }
 
+    /// Production's order: the mark goes up before the offer is
+    /// held, so its first render knows no step yet.
+    @Test("a step that arrives after the mark corrects its words")
+    func laterStepCorrectsTheMark() throws {
+        let (controller, updater) = controller()
+        let button = try #require(controller.anchorButton)
+        updater.updatePending = true
+        updater.updateStep = .ready
+        #expect(
+            button.accessibilityLabel()
+                == "KiwiDesk (update ready to install)"
+        )
+    }
+
+    /// The offer can end under an open menu, and a row built greyed
+    /// can move past the step that greyed it.
+    @Test("an open menu's row follows the offer's end and its greying")
+    func openRowFollowsTheEnd() throws {
+        let (controller, updater) = controller()
+        updater.canCheckForUpdates = false
+        updater.updateStep = .available
+        let row = try #require(controller.makeUpdatesItem())
+        #expect(!row.isEnabled)
+        updater.updateStep = .ready
+        #expect(row.isEnabled)
+        updater.updateStep = nil
+        #expect(row.title == "Update Available…")
+        #expect(!row.isEnabled)
+    }
+
     @Test("the mark says what waits")
     func markNamesTheStep() throws {
         let (controller, updater) = controller()

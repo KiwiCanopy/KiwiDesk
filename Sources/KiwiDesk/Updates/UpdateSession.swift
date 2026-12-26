@@ -49,9 +49,9 @@ final class UpdateSession: ObservableObject {
     /// the ready prompt after it is already answered.
     private(set) var installsAtQuit: Bool
     private var installPressed = false
-    /// Cancel was pressed in the gap before Sparkle hands over the
-    /// retried check's cancellation: its first word ends the
-    /// session, so the check cannot come back on screen (#4305).
+    /// Cancel was pressed while the retried check runs: Sparkle's
+    /// next word ends the session whatever it is, since its own
+    /// cancellation may be still to come or past working (#4305).
     private(set) var cancelRequested = false {
         didSet { updateCanCancel() }
     }
@@ -209,6 +209,10 @@ final class UpdateSession: ObservableObject {
     /// still held is dropped, since answering it too would abort
     /// the session twice and tear down Try Again (#4305).
     func failed(acknowledgement: @escaping () -> Void) {
+        guard !cancelRequested else {
+            retry = .none
+            return acknowledgement()
+        }
         self.acknowledgement = acknowledgement
         reply = nil
         installPressed = false
@@ -282,18 +286,17 @@ final class UpdateSession: ObservableObject {
     /// check has reached.
     func cancel() {
         guard case .downloading = phase else { return }
-        if let cancellation {
-            self.cancellation = nil
-            cancellation()
-            return
-        }
-        switch retry {
-        case .none: break
-        case .acknowledging: retry = .none
-        case .waiting: end()
-        case .checking:
+        let cancellation = self.cancellation
+        self.cancellation = nil
+        if retry == .checking {
             cancelRequested = true
             hide()
+        }
+        if let cancellation { return cancellation() }
+        switch retry {
+        case .none, .checking: break
+        case .acknowledging: retry = .none
+        case .waiting: end()
         }
     }
 

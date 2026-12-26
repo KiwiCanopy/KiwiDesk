@@ -43,7 +43,11 @@ final class StatusItemController: NSObject, NSMenuDelegate {
                 self?.render()
             }
             updater.onUpdateStepChanged = { [weak self] in
-                self?.updateStepChanged()
+                guard let self else { return }
+                updateStepChanged()
+                // The pending fact is set before the offer is held,
+                // so its own nudge can render the wrong step (#4305).
+                if updatePending { render() }
             }
             updater.whatsNew?.onWaitingChanged = { [weak self] in
                 self?.render()
