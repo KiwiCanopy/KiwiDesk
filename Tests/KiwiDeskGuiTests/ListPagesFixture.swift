@@ -20,7 +20,9 @@ enum ListPagesFixture {
 
     static let mail = "com.apple.mail"
     static let longSpace = "Communication and planning"
-    static let folderName = "KiwiDesk settings"
+    /// Past the pop-up's room, so it has to be shortened (#4277).
+    static let folderName =
+        "KiwiDesk settings shared between studio, office and family home"
 
     /// Three saved profiles, one differing from a shared rule, so every
     /// rule row offers its profile button and one of them warns.
@@ -118,7 +120,7 @@ enum ListPagesFixture {
         )
     }
 
-    /// The Settings page's own model, following a folder.
+    /// The Settings page's own model, following a long-named folder.
     static func general() throws -> SettingsModel {
         let model = makeTestModel()
         model.guiManaged = true

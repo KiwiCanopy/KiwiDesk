@@ -106,6 +106,16 @@ struct SyncAcrossMacsRow: View {
         .padding(.top, 6)
     }
 
+    /// A pop-up takes its title's whole width, so a long name is cut
+    /// in its middle to leave the row's label its room (#4277).
+    static func shortened(_ name: String) -> String {
+        AppRuleScopeFit.middle(
+            name,
+            width: 260,
+            font: .systemFont(ofSize: NSFont.systemFontSize)
+        )
+    }
+
     /// Each item carries its icon, as a macOS folder picker does.
     private var picker: some View {
         Picker(SyncText.folderLabel, selection: pickBinding) {
@@ -114,8 +124,11 @@ struct SyncAcrossMacsRow: View {
             Label(SyncText.iCloudDrive, systemImage: "icloud").tag(Pick.iCloud)
                 .selectionDisabled(!SyncFolderLocation.iCloudDriveIsOn)
             if let folder, !SyncFolderLocation.isICloudFolder(folder) {
-                Label(folder.lastPathComponent, systemImage: "folder")
-                    .tag(Pick.chosen)
+                Label(
+                    Self.shortened(folder.lastPathComponent),
+                    systemImage: "folder"
+                )
+                .tag(Pick.chosen)
             }
             Divider()
             Label(SyncText.chooseFolder, systemImage: "folder").tag(
