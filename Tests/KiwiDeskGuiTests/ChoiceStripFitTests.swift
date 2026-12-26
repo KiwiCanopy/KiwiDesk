@@ -79,16 +79,7 @@ struct ChoiceStripFitTests {
                 Self.table(
                     "speed",
                     AnimationSpeedRow.options.map { ($0.value, $0.title) }
-                ),
-                Self.table(
-                    "corners",
-                    BordersCard.corners.map { ($0.value, $0.title) }
-                ),
-                Self.table(
-                    "maximize",
-                    KiwiVisionMaximizeRow.options
-                        .map { ($0.value, $0.title) }
-                ),
+                )
             ]
             let area = [BarShowRow.spaceBar, .appBar(.monocle)].map {
                 Self.table("area", SettingsModel.screenShowOptions($0))
@@ -97,7 +88,7 @@ struct ChoiceStripFitTests {
                 // A bar strip may sit in a drawer, whose inset the
                 // label column pays on the leading side.
                 let inset =
-                    own.contains { $0.name == table.name }
+                    table.name == "speed"
                     ? 0 : SettingsMetrics.dependentWellInset
                 // `HStackLayout`'s own spacing in `SettingsRowShape`.
                 let room =

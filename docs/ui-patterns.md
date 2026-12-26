@@ -540,8 +540,9 @@ equal-width: each is as wide as its own word. Three or more choices
 sit under the label; two stay on the label column unless some
 catalog cannot fit them there (Order), which then stacks in every
 language. Every strip on Bars & Pocket and in Layout Defaults is
-one, the *Custom…* popover's `% | pt` switch aside, and so is
-Animation speed (#4152). In *Each bar and Pocket*, with a screen
+one, the *Custom…* popover's `% | pt` switch aside, and so are
+Animation speed, Gaps & Borders' Corners and KiwiVision's Maximize
+(#4152). In *Each bar and Pocket*, with a screen
 or area picked, its label line ends in what the value follows
 (`FollowStatus`): a caption and, where the row holds a value of its
 own, the ↺ that drops it. A layout's App Bar Show takes no ↺,

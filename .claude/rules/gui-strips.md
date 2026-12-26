@@ -18,10 +18,11 @@ family's shared rules and its index.
 
 ## A strip of choices, and the line that says what it follows (#4152)
 
-**Build a strip on Bars & Pocket or in Layout Defaults as a
-`ChoiceStripRow`**, which stacks from three choices on, and pass
+**Build a strip on Bars & Pocket, Gaps & Borders or KiwiVision, or in
+Layout Defaults, as a `ChoiceStripRow`**, which stacks from three choices on, and pass
 `stacks` for a pair any catalog cannot fit on the label column
-(`ChoiceStripFitTests`, `LayoutStripFitTests`). The *Custom…*
+(`ChoiceStripFitTests`, `LayoutStripFitTests`,
+`DrawnPagesFitTests`). The *Custom…*
 popover's unit strip has no label row and stays a
 `SegmentedPicker`.
 

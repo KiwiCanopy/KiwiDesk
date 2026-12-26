@@ -31,6 +31,37 @@ struct DrawnPagesFitTests {
         }
     }
 
+    /// Corners stands on the label column, Maximize under its label.
+    @Test("both choice strips show every word in any catalog")
+    func stripsFit() {
+        defer { LocalizationManager.shared.select("en") }
+        for code in Fixture.codes {
+            LocalizationManager.shared.select(code)
+            let corners = ChoiceStripRow(
+                label: "",
+                selection: .constant(BorderStyle.CornerStyle.rounded),
+                options: BordersCard.corners
+            )
+            let maximize = ChoiceStripRow(
+                label: "",
+                selection: .constant(VisionMaximize.off),
+                options: KiwiVisionMaximizeRow.options
+            )
+            #expect(!corners.isStacked && maximize.isStacked)
+            for (width, room) in [
+                (
+                    Fixture.natural(corners.strip),
+                    // 8: `HStackLayout`'s spacing in `SettingsRowShape`.
+                    Fixture.interior - SettingsMetrics.labelColumn - 8
+                ),
+                (Fixture.natural(maximize.strip), Fixture.interior),
+            ] {
+                #expect(width > 60, "\(code) measured nothing")
+                #expect(width <= room, "\(code): \(width) in \(room)")
+            }
+        }
+    }
+
     private func check(_ code: String, _ name: String, _ page: some View) {
         let size = Fixture.document(page)
         #expect(size.height > 400, "\(code) \(name) drew nothing")
