@@ -87,12 +87,15 @@ extension AppRulesSection {
     /// and the add, never the trash or the reach, which still act
     /// for other profiles.
     @ViewBuilder private var tileExceptions: some View {
+        let reach =
+            showsReach
+            ? GestureRowColumns.reach(tileApps.map(model.tileReach)) : 0
         VStack(alignment: .leading, spacing: 8) {
             ForEach(tileApps, id: \.self) { app in
                 AppRuleTileRow(
                     model: model,
                     app: app,
-                    showsReach: showsReach,
+                    reach: reach,
                     dimmed: !automaticOn,
                     onDelete: { deleteTile(app, $0) },
                     returningRow: $returningTileRow
@@ -157,10 +160,13 @@ extension AppRulesSection {
 struct AppRuleTileRow: View {
     @ObservedObject var model: SettingsModel
     let app: String
-    let showsReach: Bool
+    /// The profile button's column, 0 where the page offers none.
+    let reach: CGFloat
     let dimmed: Bool
     let onDelete: (RuleRemoval) -> Void
     @FocusState.Binding var returningRow: String?
+
+    private var showsReach: Bool { reach > 0 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -172,6 +178,7 @@ struct AppRuleTileRow: View {
                     .modifier(
                         GreyOut(active: dimmed, help: AutoFloatWords.offNote)
                     )
+                Spacer(minLength: SettingsMetrics.appRuleColumnSpacing)
                 if showsReach, let reading = model.tileReach(app) {
                     RuleReachControl(
                         model: model,
@@ -183,8 +190,8 @@ struct AppRuleTileRow: View {
                         reading: reading,
                         value: AutoFloatWords.tiles
                     )
+                    .frame(width: reach, alignment: .leading)
                 }
-                Spacer(minLength: SettingsMetrics.appRuleColumnSpacing)
                 AppRuleDeleteButton(
                     help: AutoFloatWords.removeHelp,
                     sharedFrom: sharedFrom,

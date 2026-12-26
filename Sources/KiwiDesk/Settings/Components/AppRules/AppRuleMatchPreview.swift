@@ -20,7 +20,7 @@ struct AppRuleMatchPreview: View {
                 )
             )
             .font(.caption)
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(SettingsTheme.ink3)
         } else {
             VStack(alignment: .leading, spacing: 3) {
                 Text(

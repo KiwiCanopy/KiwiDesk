@@ -3089,6 +3089,7 @@
   "shortcuts.pocket_app.help": "アプリを削除すると、そのウインドウは通常のウインドウに戻ります。",
   "shortcuts.pocket_app.row": "%1$@ を Pocket に入れる",
   "shortcuts.pocket_app.taken": "「%1$@」にはすでに Pocket のショートカットがあります。",
+  "shortcuts.reach.extra_key": "このアクションには別のショートカットもあります。このショートカットを共有するには、先にもう一方を削除してください。",
   "shortcuts.remove_binding": "ショートカットを削除",
   "shortcuts.rename_ellipsis": "名前を変更…",
   "shortcuts.restore_defaults": "デフォルトに戻す…",

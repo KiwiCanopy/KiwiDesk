@@ -23,6 +23,12 @@ paths:
   - "Sources/KiwiDeskCore/Commands/ShortcutCall.swift"
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDeskCore/App/KiwiCore+StarterSeed.swift"
+  - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+PageRows.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+KeyReach.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+RuleReachEdit.swift"
+  - "Sources/KiwiDesk/Settings/RuleReachDraft.swift"
+  - "Sources/KiwiDesk/Settings/Components/Keybindings/KeyReachColumn.swift"
+  - "Sources/KiwiDesk/Settings/Components/Keybindings/KeybindingNavRow.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+RestoreReach.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+SwitcherRestore.swift"
 ---
@@ -282,10 +288,17 @@ A profile may hold further rows of an action beside the one value
 the table files. On the edited page `KeyRowSplit` alone decides
 which row stands for a shared one, by what the row was when the page
 opened, never by its value alone; `RuleReachTable.extras` holds the
-other profiles' further rows, as their files have them. Never hand
-one to the shared rows or another profile, and write the loaded
-page's own shortcuts from the page (`keyPage`), never from the table
-(`KeyOwnRowPageTests`). A second chord no row draws goes with such a
+further rows: the other profiles' as their files have them, the
+edited one's as its page does (`readPage`). Never hand one to the
+shared rows or another profile, and write the loaded page's own
+shortcuts from the page (`keyPage`), never from the table
+(`KeyOwnRowPageTests`). A view asking about one row passes its value
+beside the key (`keyReach(_:value:)`), and its trash goes through
+`recordKeyRemoval`, or a further row answers as the shared one
+(`KeyExtraRowReachTests`, `KeyRemovalDoorTests`). A pick made on a
+further row is tied to that row by id (`RuleReachEdits.ownKeyRows`):
+a writer that moves a pick to another key moves the id with it
+(`OwnKeyRowPickTests`). A second chord no row draws goes with such a
 write, through `droppingHiddenKeys` (`HiddenSecondKeyTests`), never
 with a copy of the profile, which nobody edited (#4302).
 A tick where a sequence and a

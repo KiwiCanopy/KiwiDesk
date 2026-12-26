@@ -42,7 +42,7 @@ struct KeyPartsReaderCensusTests {
             (1, "a reach row's ↺; a sequence key is guarded out"),
         "KiwiDesk/Settings/SettingsModel+LiveWrite.swift":
             (1, "an outside write; a sequence key lands whole first"),
-        "KiwiDesk/Settings/SettingsModel+RuleReachEdit.swift":
+        "KiwiDesk/Settings/SettingsModel+KeyReach.swift":
             (1, "the layer only"),
         "KiwiDesk/Settings/SettingsModel+RuleReachDiff.swift":
             (1, "keyName's last fallback, after a leader is named"),

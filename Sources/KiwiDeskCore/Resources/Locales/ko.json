@@ -3089,6 +3089,7 @@
   "shortcuts.pocket_app.help": "앱을 제거하면 그 윈도우가 다시 일반 윈도우가 됩니다.",
   "shortcuts.pocket_app.row": "%1$@ Pocket에 넣기",
   "shortcuts.pocket_app.taken": "‘%1$@’에는 이미 Pocket 단축키가 있습니다.",
+  "shortcuts.reach.extra_key": "이 동작에는 다른 단축키도 있습니다. 이 단축키를 공유하려면 먼저 다른 단축키를 제거하십시오.",
   "shortcuts.remove_binding": "단축키 제거",
   "shortcuts.rename_ellipsis": "이름 변경…",
   "shortcuts.restore_defaults": "기본값 복원…",

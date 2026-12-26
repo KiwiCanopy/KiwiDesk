@@ -136,6 +136,24 @@ struct HiddenSecondKeyTests {
         #expect(model.droppedChords.map(\.dropped.combo) == ["alt+j"])
     }
 
+    @Test("a digit that stays takes no reach picked for the shared key")
+    func digitTakesNoPick() throws {
+        let model = try makeModel(
+            [space("alt+j", "1")],
+            work: [space("alt+1", "1"), Self.other]
+        )
+        let lua = space("", "1").lua
+        let key = RuleReachTable<String>.keyID(
+            layer: KeyLayer.defaultName,
+            lua: lua
+        )
+        model.setAllProfiles(.key, key, false, keyValue: "alt+j")
+        try editOwn(model)
+        save(model)
+        #expect(try chords(model, "Work", lua) == ["alt+1"])
+        #expect(try chords(model, "Home", lua) == ["alt+j"])
+    }
+
     @Test("a key held instead of the shared one stays")
     func heldInstead() throws {
         let model = try makeModel([Self.shared], work: [Self.row, Self.other])
