@@ -81,10 +81,12 @@ struct LayerRowWriterCensusTests {
             (1, "first-run seed: one row per action by construction"),
         "KiwiDeskCore/Config/RuleReach+KeySequences.swift":
             (
-                1,
+                2,
                 "key reach: a key sequence's trees become exactly the"
                     + " table's on its leader, adding no action row"
-                    + " (#3124, RuleReachSequenceKeyTests)"
+                    + " (#3124, RuleReachSequenceKeyTests); a page's"
+                    + " tree swaps for the stored one that runs the"
+                    + " same, row for row (#4294)"
             ),
         "KiwiDeskCore/Config/RuleReach+Keys.swift":
             (

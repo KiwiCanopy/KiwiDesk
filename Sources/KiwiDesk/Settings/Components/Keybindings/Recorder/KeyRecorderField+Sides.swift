@@ -103,7 +103,7 @@ extension KeyRecorderField {
             .labelStyle(.iconOnly)
         }
         .menuStyle(.borderlessButton)
-        .neutralMenuLabel()
+        .neutralIconMenuLabel()
         .menuIndicator(.hidden)
         .fixedSize()
         .iconHoverChip()

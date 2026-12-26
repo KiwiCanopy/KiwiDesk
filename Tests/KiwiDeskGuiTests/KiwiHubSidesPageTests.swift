@@ -147,7 +147,10 @@ struct KiwiHubSidesPageTests {
             "dragOrder??stored",
             "varstored:[KiwiHubSide]{model.appWide.kiwiHubSides.ordered}",
             "row(side).focusable(held(side)).focused($focused,equals:side)"
+                + ".environment(\\.isEnabled,isEnabled)"
                 + ".accessibilityElement(children:.combine)"
+                + ".accessibilityLabel(spoken(side))"
+                + ".disabled(held(side))"
                 + ".rowActions{actions(side)}",
             "ifheld(side){note(KiwiHubSideWords.minimum)}",
             "ifside==.windows,!model.isKiwiHubSideOn(side){"
@@ -160,7 +163,7 @@ struct KiwiHubSidesPageTests {
                 + "dragged!=nil{endDrag()}}",
             // The box alone greys, never the name beside it.
             "{EmptyView()}.toggleStyle(.checkbox).labelsHidden()"
-                + ".accessibilityLabel(label(side)).modifier(GreyOut("
+                + ".modifier(GreyOut("
                 + "active:held(side),help:KiwiHubSideWords.minimum))"
                 + "name(side)}}",
             "isEnabled&&model.appWide.kiwiHubSides.isLast(side)",

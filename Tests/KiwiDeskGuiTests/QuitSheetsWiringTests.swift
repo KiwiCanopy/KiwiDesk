@@ -133,6 +133,22 @@ struct QuitSheetsWiringTests {
                 of: "dashboardIfCreated?.dropDraftForQuit()"
             ) == 1
         )
+        // A change Settings still reports never holds it (#4294); the
+        // pass ends with the call, or the user's next Quit asks nothing.
+        expectOnce(
+            [
+                "quitsUnasked = true",
+                "defer { quitsUnasked = false }",
+            ],
+            in: discarding
+        )
+        let should = try body(
+            of: quit,
+            from: "func applicationShouldTerminate(",
+            to: "dashboard.commitFocusedField()"
+        )
+        expectOnce(["if quitsUnasked { return .terminateNow }"], in: should)
+        #expect(quit.occurrences(of: "quitsUnasked = true") == 1)
     }
 
     @Test("a quit with unsaved edits is cancelled and asked again")

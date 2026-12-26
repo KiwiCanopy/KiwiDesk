@@ -88,9 +88,11 @@ extension SettingsModel {
             reach: reachEdits.reach[.float] ?? [:],
             removal: reachEdits.removal[.float] ?? [:]
         )
-        let pageKeys = RuleReachTable<String>.combos(config.layers)
+        let storedPage = snapshot.storedKeyLayers(for: editing)
+        let page = config.layers.spellingSequences(as: storedPage)
+        let pageKeys = RuleReachTable<String>.combos(page)
         RuleReachTable<String>.collectTemplates(
-            config.layers,
+            page,
             into: &pageTemplates
         )
         snapshot.keyTemplates.merge(pageTemplates) { _, page in page }
@@ -218,9 +220,9 @@ extension SettingsModel {
         // write and the globals write read the same base.
         if reachIsLoaded {
             snapshot.pageKeyBase = snapshot.keyLayers.keyLayerBase(
-                page: config.layers,
+                page: page,
                 editing: editing,
-                storedPage: snapshot.storedKeyLayers(for: editing),
+                storedPage: storedPage,
                 storedBase: snapshot.storedKeyBase,
                 templates: snapshot.keyTemplates
             )

@@ -245,4 +245,20 @@ struct KiwiHubOffSideRowTests {
             )
         }
     }
+
+    /// The note's one link, whichever page draws it.
+    @Test("the off note links to the page that turns the side on")
+    func noteLinks() throws {
+        let note = try squashed(
+            "Components/KiwiHub/KiwiHubSidesCard.swift",
+            "struct KiwiHubSideOffNote: View"
+        )
+        #expect(
+            note.contains(
+                "CrossReferenceRow(prose:KiwiHubSideWords.offLink,"
+                    + "linkTitle:SettingsDestination.kiwiHub.title,"
+                    + "destination:.kiwiHub,row:SettingsCatalog.kiwiHub.sides)"
+            )
+        )
+    }
 }

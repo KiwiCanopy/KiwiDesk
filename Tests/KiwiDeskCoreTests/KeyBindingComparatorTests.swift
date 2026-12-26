@@ -69,6 +69,46 @@ struct KeyBindingComparatorTests {
         #expect(meta != row)
     }
 
+    /// A sequence compares whole, but how a step is filed is display
+    /// there too (#4294).
+    @Test("sameAction ignores how a sequence's step is filed, no more")
+    func sameActionOnSteps() {
+        func sequence(_ edit: (inout KeyBinding) -> Void) -> KeyBinding {
+            var step = row
+            edit(&step)
+            return KeyBinding(
+                combo: "alt+b",
+                kind: .sequence,
+                label: "Lead",
+                steps: [
+                    KeyBinding(combo: "x", kind: .sequence, steps: [step])
+                ]
+            )
+        }
+        let stored = sequence { _ in }
+        let filed = sequence {
+            $0.kind = .navigation
+            $0.label = "Focus"
+        }
+        #expect(filed != stored)
+        #expect(filed.sameAction(as: stored))
+
+        let edits: [(inout KeyBinding) -> Void] = [
+            { $0.combo = "v" }, { $0.lua = "focus_right" },
+            { $0.label = "Mine" }, { $0.desc = "Mine" },
+        ]
+        for edit in edits {
+            #expect(!sequence(edit).sameAction(as: stored))
+        }
+        var renamed = stored
+        renamed.label = "Other"
+        #expect(!renamed.sameAction(as: stored))
+        var longer = stored
+        longer.steps?.append(row)
+        #expect(!longer.sameAction(as: stored))
+        #expect(!row.sameAction(as: stored))
+    }
+
     /// Forget-proof net: a NEW stored property fails this
     /// count first — add it to CodingKeys, `init(from:)`,
     /// `encode`, `==`, and DECIDE whether `sameAction` sees
@@ -77,7 +117,7 @@ struct KeyBindingComparatorTests {
     func storedPropertyCount() {
         let children = Mirror(reflecting: row).children
         // id + combo + lua + kind + label + desc + group + symbol
-        // + steps, which `sameAction` compares whole (#1871)
+        // + steps, which `sameAction` compares in order (#1871)
         #expect(children.count == 9)
     }
 }

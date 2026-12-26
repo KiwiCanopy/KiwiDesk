@@ -1249,6 +1249,7 @@
   "kiwihub.name": "KiwiHub",
   "kiwihub.side_off": "%1$@でオフになっています。",
   "kiwihub.sides": "セクション",
+  "kiwihub.sides.ax.row": "%1$@、%2$@",
   "kiwihub.sides.caption": "⇥ はこの順番でセクションを切り替えます。オフにしたセクションはKiwiHubに表示されなくなり、そのショートカットはmacOSやほかのアプリで再び使えるようになります。",
   "kiwihub.sides.last_app_off": "「%1$@」もオフです。",
   "kiwihub.sides.minimum": "KiwiHubには少なくとも1つのセクションが必要です。",

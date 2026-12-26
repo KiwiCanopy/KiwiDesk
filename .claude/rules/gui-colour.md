@@ -88,8 +88,9 @@ Every surface, border and ink in the Settings tree comes from
   **A control style that colours its label from the tint owes a
   neutralisation a guard can count** — the menus pair it per
   call site, `.menuStyle(.borderlessButton)` →
-  `neutralMenuLabel()`, and the menu-style pickers pair the
-  same modifier, `.pickerStyle(.menu)` → `neutralMenuLabel()`,
+  `neutralMenuLabel()`, or `neutralIconMenuLabel()` where the label
+  is only an icon (`IconMenuInkTests`), and the menu-style pickers
+  pair `.pickerStyle(.menu)` → `neutralMenuLabel()`,
   because macOS 27 draws a picker's label from the tint while
   the window is key where macOS 26 did not — a style the census
   does not count is one the next OS can turn green, and a

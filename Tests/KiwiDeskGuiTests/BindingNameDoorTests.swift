@@ -174,8 +174,8 @@ struct BindingNameDoorTests {
         // Core (#2116): it stores and compares the label and never
         // names a binding for display.
         "KeyLayer.swift": (
-            4,
-            "the type's own coding keys and equality"
+            6,
+            "the type's own coding keys, equality and sameAction"
         ),
     ]
 

@@ -172,6 +172,10 @@ claim; the obligations a change here takes on:
   control announces a bare value — a percentage, for the window
   count sliders. Name the control and hide the decorative twin,
   rather than leaving one value spoken as three elements.
+  Name a `.combine` row on the combined element, never on a child:
+  a labelled control beside a labelled sibling lost its own label
+  on the device, and a source scan sees both (#4166,
+  `KiwiHubSideRowNameTests` reads the drawn nodes).
   **And a control that is NAMED is VALUED in the same change
   (#812):** `.accessibilityLabel` replaces what SwiftUI derived,
   which for a `Picker` or `Menu` is the selection, so the label
@@ -322,8 +326,8 @@ claim; the obligations a change here takes on:
   destination that keeps focus where it is, and never sets it;
   `SettingsModel.browse(to:)` and the What's new trail are the
   two that do.
-- **A refusal spelled on a CONTAINER's focus binding says
-  whether its focus can land on a descendant** (#1309). A
+- **A click refusal on a focusable view says whether its focus
+  can land on a descendant** (#1309). A
   container's `.focused($x)` reads "focus is WITHIN me", so a
   click into a `TextField` inside it turns the binding true
   exactly as the container's own ring would — and a refusal that
@@ -335,3 +339,10 @@ claim; the obligations a change here takes on:
   and reds on a focusable control that rules neither value. A
   leaf passes `false`, which keeps #991's ring reachable for it
   rather than merely likely.
+- **A container with focusable controls inside refuses a click
+  through a `ClickRingRefusal` in it, never through an `onChange`
+  on its own focus binding.** With focus on a control inside, that
+  binding is already true, so a click that hands the container the
+  focus changes nothing and its ring stays (`ClickRingRefusalTests`;
+  `ClickBornFocusTests` ▸ `everyConsumerStatesTheChoice` lets no
+  other file answer for a container).

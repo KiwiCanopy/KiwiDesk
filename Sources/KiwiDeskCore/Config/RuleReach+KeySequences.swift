@@ -153,3 +153,25 @@ extension RuleReachTable where Value == String {
         value.map { Self.chord(of: rival, value: $0) } == chord
     }
 }
+
+extension Array where Element == KeyLayer {
+    /// These layers with each key sequence `stored` holds the same
+    /// action of (`KeyBinding.sameAction`) in the stored spelling. The
+    /// key table compares a tree by its text, and a page files its
+    /// steps on load where the files hold them as typed, so every
+    /// comparison of a page with the files takes the page this way
+    /// (#4294).
+    public func spellingSequences(as stored: [KeyLayer]) -> [KeyLayer] {
+        map { layer in
+            let trees =
+                stored.first { $0.name == layer.name }?.sequences ?? []
+            guard !trees.isEmpty else { return layer }
+            var layer = layer
+            layer.bindings = layer.bindings.map { row in
+                guard row.isSequence else { return row }
+                return trees.first { row.sameAction(as: $0) } ?? row
+            }
+            return layer
+        }
+    }
+}

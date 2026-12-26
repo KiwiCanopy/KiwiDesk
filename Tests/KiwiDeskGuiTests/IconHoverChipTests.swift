@@ -97,8 +97,8 @@ struct IconHoverChipTests {
         #expect(!help.contains(".hoverHighlight("))
         let trash = try source("Components/Common/AppRuleIdentity.swift")
         #expect(trash.occurrences(of: ".iconHoverChip()") == 1)
-        // The menu's own neutral label ink sits closer to the glyph.
-        #expect(trash.contains(".foregroundStyle(SettingsTheme."))
+        // A menu's ink is its neutral label's, never the label view's.
+        #expect(trash.occurrences(of: ".neutralIconMenuLabel()") == 1)
         #expect(trash.occurrences(of: ".iconButtonAffordance(") == 1)
     }
 
