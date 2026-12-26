@@ -225,8 +225,8 @@ struct LineupsCardTests {
                 ".focused($returning,equals:.row(lineup.name))"
             ),
             (
-                "Components/Lineups/LineupsCard.swift",
-                ".focused($returning,equals:.add)"
+                "Components/Lineups/LineupsCard+Add.swift",
+                ".disabled(reason!=nil).focused($returning,equals:.add)"
             ),
             (
                 "Components/Lineups/LineupsCard.swift",

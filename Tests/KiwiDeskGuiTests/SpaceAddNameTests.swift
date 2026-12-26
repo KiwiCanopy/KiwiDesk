@@ -10,25 +10,24 @@ import Testing
 struct SpaceAddNameTests {
     private let spaces = [SpaceID(1), SpaceID("Work"), SpaceID(3)]
 
-    @Test("an empty field takes the smallest free number")
-    func emptyTakesSmallestFree() {
-        #expect(SpaceAddName.resolve("  ", among: spaces) == .add(2))
-        #expect(SpaceAddName.resolve("", among: []) == .add(1))
+    @Test("an empty field takes the number the draft gives next")
+    func emptyTakesTheNext() {
+        #expect(SpaceAddName.resolve("  ", among: spaces, next: 7) == .add(7))
     }
 
     @Test("a typed name is kept trimmed, a taken one refused")
     func typedNames() {
         #expect(
-            SpaceAddName.resolve(" Mail ", among: spaces)
+            SpaceAddName.resolve(" Mail ", among: spaces, next: 7)
                 == .add(SpaceID("Mail"))
         )
         #expect(
-            SpaceAddName.resolve("Work", among: spaces)
+            SpaceAddName.resolve("Work", among: spaces, next: 7)
                 == .refused(.taken("Work"))
         )
         // The refusal names the Space as it is, not as typed.
         #expect(
-            SpaceAddName.resolve("03", among: spaces)
+            SpaceAddName.resolve("03", among: spaces, next: 7)
                 == .refused(.taken("3"))
         )
     }
@@ -101,7 +100,7 @@ struct SpaceAddNameTests {
     func sectionWiresTheRow() throws {
         let source = try sectionSource()
         let row = SourceScan.declarationBody(
-            after: "SpaceAddRow(spaces: takenSpaces)",
+            after: "next: model.nextSpaceNumber",
             in: source
         )
         #expect(row?.contains("model.config.spaces.append($0)") == true)

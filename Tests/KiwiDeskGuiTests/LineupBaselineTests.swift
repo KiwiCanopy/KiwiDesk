@@ -100,7 +100,7 @@ struct LineupBaselineTests {
         let model = Fix.model([work])
         model.config.layers = [Self.layer(["w": "Work"])]
         model.renameLineup(from: "Work", to: "Play")
-        model.addLineup()
+        model.addLineup(.currentSpaces)
         model.revertLineup(nil)
         #expect(model.config.lineups == [work])
         #expect(Self.chords(model) == ["w": "Work"])
@@ -123,7 +123,7 @@ struct LineupBaselineTests {
         let model = Fix.model([work])
         model.config.layers = [Self.layer(["w": "Work", "l": "1"])]
         model.deleteLineup("Work")
-        model.addLineup()
+        model.addLineup(.currentSpaces)
         #expect(Fix.rows(model).map(\.instance) == ["1", "Work"])
         model.revertLineup("1")
         #expect(model.config.lineups.isEmpty)
@@ -157,7 +157,7 @@ struct LineupBaselineTests {
         let first = Fix.lineup("1", [Fix.left: "2"])
         let model = Fix.model([first])
         model.renameLineup(from: "1", to: "Mail")
-        model.addLineup()
+        model.addLineup(.currentSpaces)
         #expect(Fix.rows(model).map(\.newValue) == ["Mail", nil])
         model.renameLineup(from: "1", to: "Play")
         let rows = Fix.rows(model)
@@ -185,7 +185,7 @@ struct LineupBaselineTests {
         )
         // While another holds the saved name, the rename has no ↺.
         model.renameLineup(from: "Mail", to: "Play")
-        model.addLineup()
+        model.addLineup(.currentSpaces)
         model.renameLineup(from: "1", to: "Work")
         let blocked = try #require(
             Fix.rows(model).first { $0.instance == "Play" }
