@@ -112,7 +112,10 @@ struct ReduceMotionHomeTests {
                 ".environment(\\.kiwiDeskReduceMotion,reduceMotionNow)"
             ),
             (
-                "Updates", "UpdatePopupPanel.swift", .function("show"),
+                "Updates", "UpdatePopupPanel.swift",
+                // The end of the generic `show`'s signature, past
+                // its `= {}` default.
+                .declaration("dismiss:@escaping()->Void)"),
                 "root.environment(\\.kiwiDeskReduceMotion,"
                     + "ReduceMotion.isOn)"
             ),
