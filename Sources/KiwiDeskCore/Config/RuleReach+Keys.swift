@@ -148,17 +148,25 @@ extension RuleReachTable where Value == String {
 
     /// `profile`'s override: its stored one resolved onto the NEW
     /// base, the touched keys rewritten, diffed back through the
-    /// override primitive.
+    /// override primitive. `storedBase` is the base `original` was
+    /// read over: with it, a further chord the profile gives a shared
+    /// action stays where the shared one alone changed (#4299).
     public func keyLayerOverride(
         for profile: String,
         original: KeyLayerOverride?,
+        storedBase: [KeyLayer] = [],
         newBase: [KeyLayer],
         templates: [String: KeyBinding]
     ) -> KeyLayerOverride? {
         let keys = touched[profile] ?? []
         guard !keys.isEmpty else { return original }
         var desired = original?.resolved(onto: newBase) ?? newBase
+        let followed = Self.combos(storedBase)
+        var further: [(key: String, row: KeyBinding)] = []
         for key in keys.sorted() {
+            if resolved(key, for: profile) == base[key] {
+                further += Self.further(key, followed[key], in: original)
+            }
             var template = templates[key]
             // The shared row's template, over a row this profile words
             // for itself: the words stay (#4299).
@@ -169,7 +177,16 @@ extension RuleReachTable where Value == String {
             }
             Self.set(&desired, key, resolved(key, for: profile), template)
         }
-        restoreShared(&desired, for: profile, from: newBase, except: keys)
+        for (key, row) in further {
+            Self.add(row, of: key, to: &desired)
+        }
+        restoreShared(
+            &desired,
+            for: profile,
+            from: newBase,
+            except: keys,
+            leftOut: original?.removed ?? [:]
+        )
         return KeyLayerOverride.diff(base: newBase, edited: desired)
     }
 
@@ -179,21 +196,45 @@ extension RuleReachTable where Value == String {
         _ desired: inout [KeyLayer],
         for profile: String,
         from base: [KeyLayer],
-        except written: Set<String>
+        except written: Set<String>,
+        leftOut: [String: [String]]
     ) {
         for layer in base {
             for (key, row) in Self.keyedRows(layer)
-            where !written.contains(key)
-                && resolved(key, for: profile) == Self.value(of: row)
-                && Self.row(key, in: desired) == nil
+            where !written.contains(key) && follows(key, profile)
+                && !(leftOut[layer.name] ?? []).contains(row.combo)
             {
-                guard
-                    let held = desired.first(where: { $0.name == layer.name }),
-                    !held.bindings.contains(where: { $0.combo == row.combo })
-                else { continue }
-                Self.set(&desired, key, Self.value(of: row), row)
+                Self.add(row, of: key, to: &desired)
             }
         }
+    }
+
+    /// The chords `original` gives `key` beside a row on `followed`,
+    /// the shared one. A sequence has its leader alone.
+    private static func further(
+        _ key: String,
+        _ followed: String?,
+        in original: KeyLayerOverride?
+    ) -> [(key: String, row: KeyBinding)] {
+        guard let followed, leader(of: key) == nil else { return [] }
+        let own = (original?.layers ?? []).flatMap(keyedRows)
+            .filter { $0.key == key }
+        guard own.contains(where: { value(of: $0.row) == followed })
+        else { return [] }
+        return own.filter { value(of: $0.row) != followed }
+    }
+
+    /// Adds `row` to `key`'s layer where nothing holds its chord.
+    private static func add(
+        _ row: KeyBinding,
+        of key: String,
+        to layers: inout [KeyLayer]
+    ) {
+        let name = keyParts(key).layer
+        guard let at = layers.firstIndex(where: { $0.name == name }),
+            !layers[at].bindings.contains(where: { $0.combo == row.combo })
+        else { return }
+        layers[at].bindings.append(row)
     }
 
     private static func row(

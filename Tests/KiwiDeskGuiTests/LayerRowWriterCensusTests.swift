@@ -90,9 +90,12 @@ struct LayerRowWriterCensusTests {
             ),
         "KiwiDeskCore/Config/RuleReach+Keys.swift":
             (
-                3,
+                4,
                 "key reach: an action's rows become exactly the"
-                    + " draft's, after removing every row of that action"
+                    + " draft's, after removing every row of that action;"
+                    + " then a profile's own further chord and a shared"
+                    + " row whose chord is free again go back"
+                    + " (KeyOverrideCopyTests)"
             ),
         "KiwiDesk/Settings/KeyLayer+KeepIDs.swift":
             (1, "a reload's own row under its old id, equal in content"),

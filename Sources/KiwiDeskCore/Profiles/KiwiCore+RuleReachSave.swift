@@ -49,6 +49,7 @@ extension KiwiCore {
                 profile.layers = snapshot.keyLayers.keyLayerOverride(
                     for: name,
                     original: snapshot.storedKeyOverrides[name],
+                    storedBase: snapshot.storedKeyBase,
                     newBase: snapshot.keyBase,
                     templates: snapshot.keyTemplates
                 )

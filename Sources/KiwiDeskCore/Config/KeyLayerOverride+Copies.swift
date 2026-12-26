@@ -68,9 +68,20 @@ extension RuleReachSnapshot {
         guard stored == fileKeyOverrides[name] else { return true }
         guard let file = fileKeyCopies[name] else { return false }
         let base = keyBase
-        return !RuleReachTable<String>.sameShortcuts(
-            file.resolved(onto: base),
-            stored?.resolved(onto: base) ?? base
+        return !file.resolved(onto: base).elementsEqual(
+            stored?.resolved(onto: base) ?? base,
+            by: Self.sameRows
         )
+    }
+
+    /// `withoutCopies`' measure: a copy it would keep beside `other`
+    /// has moved, a sequence step's own label included.
+    private static func sameRows(_ layer: KeyLayer, _ other: KeyLayer)
+        -> Bool
+    {
+        layer.name == other.name && layer.icon == other.icon
+            && layer.bindings.elementsEqual(other.bindings) {
+                $0.sameAction(as: $1) && $0.meta == $1.meta
+            }
     }
 }

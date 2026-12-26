@@ -193,6 +193,11 @@ struct KeyOverrideCopyTests {
                     == edit
             )
         }
+        // A label is all that tells two typed steps apart here.
+        let model = try makeModel([typed], home: [typed])
+        model.config.layers[0].bindings[0].steps?[0].label = "New"
+        save(model)
+        #expect(try file(model, "Home") == nil)
     }
 
     @Test("a row in the profile's own words keeps them on the new chord")
@@ -234,6 +239,37 @@ struct KeyOverrideCopyTests {
         model.config.settings.gapsGlobal.inner.horizontal += 7
         save(model)
         #expect(try file(model, "Home") == before)
+        #expect(try chords(model, "Home") == ["alt+j", "alt+h"])
+    }
+
+    @Test("a second key stays when the shared key moves or goes")
+    func secondKeyOutlivesTheSharedOne() throws {
+        let shared = KeyBinding(combo: "alt+j", lua: Self.row.lua)
+        var worded = shared
+        worded.desc = "Mine"
+        for home in [[Self.row], [worded, Self.row], [Self.row, worded]] {
+            let model = try makeModel([shared], home: home)
+            model.config.layers[0].bindings[0].combo = "alt+l"
+            save(model)
+            #expect(
+                try chords(model, "Home").sorted() == ["alt+h", "alt+l"]
+            )
+            model.config.layers[0].bindings = []
+            save(model)
+            #expect(try chords(model, "Home") == ["alt+h"])
+        }
+    }
+
+    @Test("a shared second chord lands where an own row gave it up")
+    func sharedSecondChordLands() throws {
+        let first = KeyBinding(combo: "alt+j", lua: Self.row.lua)
+        let mine = KeyBinding(combo: "alt+h", lua: "print(2)")
+        var worded = mine
+        worded.desc = "Mine"
+        let model = try makeModel([first, mine], home: [worded])
+        model.config.layers[0].bindings = [first, Self.row]
+        save(model)
+        #expect(try chords(model, "Home", mine.lua).isEmpty)
         #expect(try chords(model, "Home") == ["alt+j", "alt+h"])
     }
 
