@@ -84,6 +84,8 @@ struct ClipboardSidePartsTests {
         let rig = rig("apple", "kiwi 1", "kiwi 2")
         rig.holdsSearch = true
         rig.model.setScope(.clipboard)
+        rig.model.query = "k"
+        rig.model.query = ""
         rig.model.query = "kiwi"
         await rig.settle()
         #expect(rig.side?.isWaiting == true)

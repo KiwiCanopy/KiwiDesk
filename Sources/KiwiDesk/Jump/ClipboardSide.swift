@@ -34,7 +34,9 @@ struct ClipboardSide {
 
     /// This opening of the side; an answer to another one is late.
     let opening = UUID()
-    var content = Content.loading
+    var content = Content.loading {
+        didSet { if list == nil { isEmptyKnown = false } }
+    }
     /// The app a paste goes to: the one in front as the side opened.
     let target: ClipboardPasteTarget?
     var recording: ClipboardRecordingState
@@ -43,7 +45,10 @@ struct ClipboardSide {
     var query = ""
     var filters = ClipboardFilters()
     var answer = Answer.whole {
-        didSet { if answer != .awaited { isEmptyKnown = answer == .whole } }
+        didSet {
+            guard answer != .awaited else { return }
+            isEmptyKnown = answer == .whole && list != nil
+        }
     }
     /// Whether an empty list may say so: what is on screen, the last
     /// query's while this one's is awaited, was a whole answer.
