@@ -57,6 +57,7 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
     private(set) var panel: UpdatePopupPanel?
     private weak var owner: AnyObject?
     private var dismiss: () -> Void = {}
+    private var screenGone: () -> Void = {}
     private var outside: [Any] = []
     /// The icon the popup hangs from, and its screen: the last one
     /// seen while it is up, since a menu bar that hides again takes
@@ -106,12 +107,14 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
     }
 
     /// Draws `root` for `owner`, taking the panel over from the
-    /// state before it.
+    /// state before it. `screenGone` takes it down where its screen
+    /// was unplugged, which answers nothing for the user.
     func show<Root: View>(
         _ root: Root,
         height: CGFloat,
         for owner: AnyObject,
         onReturn: @escaping () -> Void = {},
+        screenGone: @escaping () -> Void,
         dismiss: @escaping () -> Void
     ) {
         let isNew = panel == nil
@@ -120,6 +123,7 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
         self.panel = panel
         self.owner = owner
         self.dismiss = dismiss
+        self.screenGone = screenGone
         panel.onReturn = onReturn
         let hosting = NSHostingView(
             rootView: LocaleScopedRoot {
@@ -149,7 +153,7 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
         guard self.owner === owner, let panel else { return }
         place = currentPlace() ?? place
         guard let place else { return }
-        guard screens().contains(place.screen) else { return dismiss() }
+        guard screens().contains(place.screen) else { return screenGone() }
         panel.setFrame(
             UpdatePopupFrame.frame(
                 under: place.icon,
@@ -168,6 +172,7 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
         self.panel = nil
         place = nil
         dismiss = {}
+        screenGone = {}
         outside.forEach(NSEvent.removeMonitor)
         outside = []
         panel.delegate = nil
@@ -176,7 +181,10 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
     }
 
     /// Whether a popup can hang from the icon, or does already.
-    var hasPlace: Bool { place != nil || currentPlace() != nil }
+    var hasPlace: Bool {
+        currentPlace() != nil
+            || place.map { screens().contains($0.screen) } ?? false
+    }
 
     private func currentPlace() -> (icon: NSRect, screen: NSRect)? {
         guard let icon = door.anchor(),

@@ -56,8 +56,15 @@ extension UpdatePromptDriver: UpdatePopupChannel {
         _ offer: UpdateOffer,
         _ session: UpdateSession
     ) -> UpdatePopupOffer {
-        UpdatePopupOffer(offer: offer, session: session, host: popupHost) {
-            [weak self] in self?.presentInWindow()
+        let popup = UpdatePopupOffer(
+            offer: offer,
+            session: session,
+            host: popupHost
+        ) { [weak self] in self?.presentInWindow() }
+        popup.onLost = { [weak self] in
+            guard let self, let held else { return }
+            stepChanged(of: held)
         }
+        return popup
     }
 }

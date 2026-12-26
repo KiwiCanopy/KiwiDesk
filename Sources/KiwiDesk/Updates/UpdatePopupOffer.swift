@@ -14,6 +14,8 @@ final class UpdatePopupOffer: UpdateOfferSurface {
     private let seeAll: () -> Void
     private var phaseWatch: AnyCancellable?
     var onSeen: () -> Void = {}
+    /// Told once its screen was unplugged and it went with it.
+    var onLost: () -> Void = {}
 
     var isOpen: Bool { host.isOpen(for: self) }
     /// A menu's own level covers it, and nothing else does.
@@ -37,7 +39,11 @@ final class UpdatePopupOffer: UpdateOfferSurface {
             UpdatePopupView(offer: offer, session: session, seeAll: seeAll),
             height: fittingHeight(),
             for: self,
-            onReturn: { [weak session] in session?.pressPrimary() }
+            onReturn: { [weak session] in session?.pressPrimary() },
+            screenGone: { [weak self] in
+                self?.hide()
+                self?.onLost()
+            }
         ) { [weak session] in session?.close() }
         // The footer's lines come and go with the step, not with
         // every downloaded chunk; `$phase` tells before it is set.
@@ -110,9 +116,12 @@ final class UpdatePopupCheck: UpdateCheckSurface {
             rootView: LocaleScopedRoot { view }
                 .environmentObject(LocalizationManager.shared)
         )
-        host.show(view, height: probe.fittingSize.height, for: self) {
-            [weak self] in self?.cancelled()
-        }
+        host.show(
+            view,
+            height: probe.fittingSize.height,
+            for: self,
+            screenGone: { [weak self] in self?.cancelled() }
+        ) { [weak self] in self?.cancelled() }
     }
 
     func close() { host.close(for: self) }

@@ -185,16 +185,56 @@ struct UpdatePopupClosingTests {
         #expect(!driver.offerOpen && log.replies == [.dismiss])
     }
 
-    @Test("a popup whose screen is gone closes")
+    /// The unplugged screen took it, not the user.
+    @Test("a popup whose screen is gone goes without an answer")
     func screenGone() throws {
         let (driver, log) = driver()
         try find(driver, log)
         driver.openFromIcon()
+        try unplug(driver, log)
+        #expect(driver.popupHost.panel == nil && log.closes == 1)
+        #expect(driver.held != nil && log.replies.isEmpty)
+        #expect(!driver.prompts.updatePending)
+    }
+
+    @Test("a step that waits for the user is marked when its screen goes")
+    func screenGoneMarks() throws {
+        let (ready, readyLog) = driver()
+        try find(ready, readyLog, stage: .installing)
+        ready.openFromIcon()
+        try #require(!ready.prompts.updatePending)
+        try unplug(ready, readyLog)
+        #expect(ready.prompts.updatePending && readyLog.replies.isEmpty)
+
+        let (failed, failedLog) = driver()
+        try find(failed, failedLog)
+        failed.openFromIcon()
+        var acknowledged = 0
+        failed.held?.session.failed { acknowledged += 1 }
+        try #require(!failed.prompts.updatePending)
+        try unplug(failed, failedLog)
+        #expect(failed.prompts.updatePending && acknowledged == 0)
+    }
+
+    @Test("an offer found for a popup on a gone screen takes the window")
+    func goneScreenTakesNoOffer() throws {
+        let (driver, log) = driver()
+        driver.openFromIcon()
+        driver.showUserInitiatedUpdateCheck {}
+        try #require(driver.checking is UpdatePopupCheck)
+        log.anchor = nil
+        driver.popupHost.screens = { [] }
+        try find(driver, log, userInitiated: true)
+        #expect(!inPopup(driver) && log.windows == 1)
+        #expect(log.replies.isEmpty)
+    }
+
+    /// The icon's screen is unplugged while the menu bar hides it.
+    private func unplug(_ driver: UpdatePromptDriver, _ log: Log) throws {
         log.anchor = nil
         driver.popupHost.screens = { [] }
         let held = try #require(driver.held)
         driver.popupHost.resize(to: 200, for: held.surface)
-        #expect(driver.popupHost.panel == nil && log.closes == 1)
     }
 
     @Test("the borderless panel validates and answers Close")

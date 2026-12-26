@@ -133,7 +133,7 @@ extension UpdatePromptDriver {
     /// while they cannot see it (#4305), whoever moved the phase.
     /// It never brings a window forward: a ready one's button takes
     /// Return, which someone typing elsewhere would press.
-    private func stepChanged(of held: HeldUpdateOffer) {
+    func stepChanged(of held: HeldUpdateOffer) {
         if held.session.phase.needsUser, !isInSight(held) {
             prompts.offerNeedsAttention()
         }

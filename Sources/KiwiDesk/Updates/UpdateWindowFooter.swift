@@ -15,21 +15,31 @@ struct UpdateWindowFooter: View {
     /// With keyboard navigation on, the window rests on its
     /// answer rather than on the first link in the notes.
     @FocusState private var primaryFocused: Bool
+    /// Later or Cancel, whichever is drawn.
+    @FocusState private var otherFocused: Bool
+    /// The focus was on a button that left: a Space meant for it
+    /// must not press the filled one.
+    @State private var otherLeft = false
     @State private var ring = FocusRingWindow.Reader()
 
     var body: some View {
         layout
             .updateFooterBar()
             .background { FocusRingWindow(reader: ring) }
-            // Before the pressed button leaves: a removed button's
-            // focus jumps to the first link (#4305).
+            // Before the buttons change: a removed button's focus
+            // jumps to the first link (#4305).
             .onReceive(session.$phase) { next in
-                guard next.step != session.phase.step else { return }
+                let phase = session.phase
+                guard next.step != phase.step,
+                    next.hasPrimary || phase.hasPrimary
+                else { return }
+                otherLeft = otherFocused
                 if primaryFocused { primaryFocused = false }
+                if otherFocused { otherFocused = false }
             }
             .onChange(of: session.phase.step) {
                 answerFocused = true
-                if session.phase.hasPrimary, ring.isFree {
+                if session.phase.hasPrimary, ring.isFree, !otherLeft {
                     primaryFocused = true
                 }
             }
@@ -216,6 +226,7 @@ struct UpdateWindowFooter: View {
             Button(L("update.window.cancel", "Cancel"), action: session.cancel)
                 .settingsActionButton()
                 .disabled(!session.canCancel)
+                .focused($otherFocused)
                 .accessibilityFocused($answerFocused)
                 .background { escapeRoute }
         case .failed:
@@ -242,6 +253,7 @@ struct UpdateWindowFooter: View {
         Button(L("update.window.later", "Later"), action: session.later)
             .settingsActionButton()
             .keyboardShortcut(.cancelAction)
+            .focused($otherFocused)
     }
 
     private func primary(
