@@ -56,12 +56,17 @@ struct LayerRowWriterCensusTests {
             ),
         "KiwiDesk/Settings/SettingsModel+LiveWrite.swift":
             (
-                2,
+                1,
                 "draft adopts a top-up's rows: refuses an action the"
-                    + " layer already runs (DesktopShortcutDraftTests);"
-                    + " and an outside shortcut write's rows, the page's per"
-                    + " action by sameAction, the written chord taken"
-                    + " from any other row (RuleKeepDraftTests)"
+                    + " layer already runs (DesktopShortcutDraftTests)"
+            ),
+        "KiwiDesk/Settings/SettingsModel+LiveShortcuts.swift":
+            (
+                1,
+                "an outside shortcut write's rows, per action by"
+                    + " sameAction: a row on a chord that went takes the"
+                    + " gained one, which leaves any other action's row"
+                    + " (RuleKeepDraftTests, SecondKeyKeepTests)"
             ),
         "KiwiDesk/Settings/SettingsModel+Reset.swift":
             (

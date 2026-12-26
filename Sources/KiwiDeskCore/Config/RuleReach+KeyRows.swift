@@ -13,7 +13,8 @@ struct KeyPageRow: Equatable {
     /// The page row's own id, nil once it stands for a stored one.
     var id: UUID?
     /// The key and value it was opened as where that was the
-    /// profile's own row of another action (#4312).
+    /// profile's own row of another action, so it stands for no
+    /// stored row here (#4312).
     var ownBefore: KeyPageOrigin?
 }
 
@@ -56,7 +57,7 @@ struct KeyRowSplit: Equatable {
         for wanted in [true, false] {
             for at in now.indices
             where now[at] == nil && isShared[at] == wanted {
-                now[at] = take { !wanted || $0.ownBefore == nil }
+                now[at] = take { $0.ownBefore == nil }
             }
         }
         for at in now.indices {
@@ -161,7 +162,10 @@ extension RuleReachTable where Value == String {
         let held = Self.allCombos(desired)[key] ?? []
         for value in (sharedExtras[profile]?[key] ?? [])
             + (extras[profile]?[key] ?? [])
-        where held.contains(value) && !target.contains(value) {
+        where !target.contains(value)
+            && (held.contains(value)
+                || baseExtras[key]?.contains(value) == true)
+        {
             target.append(value)
         }
         return target

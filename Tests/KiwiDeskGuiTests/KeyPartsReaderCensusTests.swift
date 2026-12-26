@@ -40,7 +40,7 @@ struct KeyPartsReaderCensusTests {
             (1, "a reach row's binding; a sequence key is guarded out"),
         "KiwiDesk/Settings/SettingsModel+RowRevert.swift":
             (1, "a reach row's ↺; a sequence key is guarded out"),
-        "KiwiDesk/Settings/SettingsModel+LiveWrite.swift":
+        "KiwiDesk/Settings/SettingsModel+LiveShortcuts.swift":
             (1, "an outside write; a sequence key lands whole first"),
         "KiwiDesk/Settings/SettingsModel+KeyReach.swift":
             (1, "the layer only"),

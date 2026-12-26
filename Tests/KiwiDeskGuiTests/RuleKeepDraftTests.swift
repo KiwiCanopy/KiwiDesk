@@ -169,10 +169,17 @@ struct RuleKeepDraftTests {
         }
         SettingsModel.takeShortcuts(
             [
-                key("KiwiDesk.focus_space(1)"): .some("control+option+2"),
-                key("KiwiDesk.focus(\"left\")"): .some("control+option+h"),
+                key("KiwiDesk.focus_space(1)"): MovedShortcut(
+                    filed: "control+option+2",
+                    added: ["control+option+2"]
+                ),
+                key("KiwiDesk.focus(\"left\")"): MovedShortcut(
+                    filed: "control+option+h",
+                    added: ["control+option+h"]
+                ),
             ],
             page: [],
+            opened: layers,
             into: &layers
         )
         let rows = layers[0].bindings.map { "\($0.combo) \($0.lua)" }

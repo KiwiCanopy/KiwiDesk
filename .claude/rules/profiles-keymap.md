@@ -11,6 +11,7 @@ paths:
   - "Sources/KiwiDeskCore/Config/NavigationChords.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Key*.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Seeds.swift"
+  - "Sources/KiwiDeskCore/Config/RuleReach+SharedMoves.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+TakeOver.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Values.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Gesture*.swift"
@@ -313,7 +314,13 @@ chord, takes `values(_:for:)` and `baseValues(_:)`, never `base` or
 `ShortcutSecondKeyCommandsTests`). A removal of one of several shared
 chords is told by the chord, through `removeKeyRow`, and in the draft
 by the row (`recordRowRemoval`), never by the action
-(`SecondKeyEditTests`, `SecondKeyDraftTests`).
+(`SecondKeyEditTests`, `SecondKeyDraftTests`). An "Applies to" pick is
+filed by the action: never read one as a second shared chord's. A
+page's change to a further shared chord goes through
+`applySharedMoves`, so it reaches a profile as a change to the first
+does (`SecondKeyMoveTests`), and a page's writes go in through one
+`applyKeys`, whose takeovers wait for all of them
+(`RuleReachValuesTests`).
 A tick where a sequence and a
 row would share a chord is refused, never a takeover
 (`KeySequenceReachSaveTests` ▸ `clashingTickIsRefused`); a writer

@@ -169,16 +169,62 @@ struct RuleReachValuesTests {
         #expect(table.values(a, for: "Own").contains("alt+h"))
     }
 
-    @Test("a touched profile keeps leaving a second shared key out")
-    func touchedKeepsItsMark() {
-        var table = table
+    /// Less gives its own ⌥K up, so its file is written again.
+    @Test("a profile written again keeps leaving a second shared key out")
+    func writtenAgainKeepsItsMark() throws {
+        let less = KeyLayerOverride(
+            layers: layers([("alt+k", "b()")]),
+            removed: [Self.layer: ["alt+l"]]
+        )
+        var table = Table.keyLayers(
+            base: base,
+            overrides: [("Work", nil), ("Less", less)]
+        )
         table.applyKey(
             a,
             value: "alt+k",
             reach: .shared(joining: ["Less"]),
             editing: "Work"
         )
-        #expect(written(table, nil, "a()") == ["alt+k", "alt+l"])
-        #expect(written(table, "Less", "a()") == ["alt+k"])
+        #expect(table.touched["Less"]?.contains(a) == true)
+        let templates = [
+            a: KeyBinding(lua: "a()"), b: KeyBinding(lua: "b()"),
+        ]
+        let shared = table.keyLayerBase(original: base, templates: templates)
+        let own = try #require(
+            table.keyLayerOverride(
+                for: "Less",
+                original: less,
+                newBase: shared,
+                templates: templates
+            )
+        )
+        let rows = own.resolved(onto: shared).flatMap(\.bindings)
+        #expect(rows.map(\.combo) == ["alt+k"])
+        #expect(rows.map(\.lua) == ["a()"])
+    }
+
+    /// `a` sorts first, so its takeover would file `b`'s other chord
+    /// before `b`'s own write is in.
+    @Test("two actions swapping chords keep a third one", arguments: [0, 1])
+    func swapKeepsTheOther(_ first: Int) {
+        let stored = layers([
+            ("alt+j", "a()"), ("alt+k", "b()"), ("alt+m", "b()"),
+        ])
+        var table = Table.keyLayers(
+            base: stored,
+            overrides: [("Work", nil), ("Home", nil)]
+        )
+        let writes = [
+            KeyWrite(key: a, value: "alt+k", reach: .shared(joining: [])),
+            KeyWrite(key: b, value: "alt+j", reach: .shared(joining: [])),
+        ]
+        table.applyKeys(
+            [writes[first], writes[1 - first]],
+            editing: "Home"
+        )
+        #expect(table.values(a, for: "Work") == ["alt+k"])
+        #expect(table.values(b, for: "Work") == ["alt+j", "alt+m"])
+        #expect(table.baseValues(b) == ["alt+j", "alt+m"])
     }
 }

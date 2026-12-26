@@ -55,8 +55,8 @@ extension SettingsModel {
         return row
     }
 
-    /// A further key's checklist: this profile's, and no other's to
-    /// tick while the action has another key here.
+    /// The checklist of a further key of the profile's own: no other
+    /// profile's to tick while the action has another key here.
     private func extraKeyReading(
         _ reach: RuleReachSnapshot,
         editing: String
@@ -80,8 +80,8 @@ extension SettingsModel {
     }
 
     /// Records what the trash of `binding`'s row takes with it. A
-    /// further key is this profile's alone, so it records nothing: a
-    /// removal under its action would be the shared key's.
+    /// further key of the profile's own is its alone, so it records
+    /// nothing: a removal under its action would be the shared key's.
     func recordKeyRemoval(
         _ binding: KeyBinding,
         layer: String,

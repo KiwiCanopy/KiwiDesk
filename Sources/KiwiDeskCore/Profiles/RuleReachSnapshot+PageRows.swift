@@ -1,24 +1,41 @@
 import Foundation
 
+/// A page's shortcuts as `readPage` reads them.
+public struct KeyPageValues: Equatable, Sendable {
+    /// The value the key table files per action.
+    public var filed: [String: String] = [:]
+    /// The shared keys past the filed one that the page changed.
+    public var moves: [SharedKeyMove] = []
+}
+
 /// The edited page's rows told apart for the key table (#4302): the
 /// value it files per action, and the profile's further ones.
 extension RuleReachSnapshot {
+    /// Whether the page's filed row of `key` is the profile's own: one
+    /// picked in place of a shared key that went (#4302), or one moved
+    /// here from another action (#4312).
+    public func filesOwnRow(_ key: String) -> Bool {
+        promotedKeys.contains(key) || carriedReach[key] != nil
+    }
+
     /// Each key's value as `page` holds it, for the encode: the row
     /// the files' own value stands for, never a further one, which
     /// `extras` lists. A further row in `picked` was given a reach of
     /// its own once the shared one was gone: that one leaves by its
-    /// `removal` first, and the further row is filed instead.
+    /// `removal` first, and the further row is filed instead. A shared
+    /// key past the filed one that changed is in `moves`.
     public mutating func readPage(
         _ page: [KeyLayer],
         opened: [UUID: KeyBinding],
         editing: String,
         picked: [String: UUID],
         removal: [String: RuleRemoval]
-    ) -> [String: String] {
+    ) -> KeyPageValues {
         typealias Table = RuleReachTable<String>
         let storedPage = Table.allCombos(storedKeyLayers(for: editing))
         let storedBase = Table.allCombos(storedKeyBase)
         var filed: [String: String] = [:]
+        var moves: [SharedKeyMove] = []
         var further: [String: [String]] = [:]
         var alsoShared: [String: [String]] = [:]
         let before = keyLayers
@@ -28,8 +45,18 @@ extension RuleReachSnapshot {
             storedPage: storedPage,
             storedBase: storedBase
         )
-        for (key, rows) in paged {
+        for (key, held) in paged {
             let inBase = storedBase[key] ?? []
+            var rows = held
+            // A row added after the trash took the profile's own key
+            // from it alone is no change of that key (#4312).
+            if inBase.isEmpty, removal[key] == .here {
+                for at in rows.indices where rows[at].was == nil {
+                    rows[at].ownBefore =
+                        rows[at].ownBefore
+                        ?? KeyPageOrigin(key: key, value: rows[at].value)
+                }
+            }
             let holdsShared = rows.contains {
                 $0.was.map(inBase.contains) ?? false
             }
@@ -67,12 +94,24 @@ extension RuleReachSnapshot {
                         : .listed([editing])
                 }
             }
+            if mine == nil, let first = inBase.first {
+                for row in split.sharedRows
+                where row.was != first && row.was != row.value {
+                    moves.append(
+                        SharedKeyMove(key: key, old: row.was, value: row.value)
+                    )
+                    if filed[key] == row.value, row.was != nil {
+                        filed[key] = row.was
+                    }
+                }
+            }
             let shared = split.shared.filter { $0 != filed[key] }
             if !shared.isEmpty { alsoShared[key] = shared }
             if !own.isEmpty { further[key] = own }
         }
         keyLayers.extras[editing] = further.isEmpty ? nil : further
         keyLayers.sharedExtras[editing] = alsoShared
-        return filed
+        moves.sort { ($0.key, $0.value) < ($1.key, $1.value) }
+        return KeyPageValues(filed: filed, moves: moves)
     }
 }

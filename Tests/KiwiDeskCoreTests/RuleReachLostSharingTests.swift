@@ -52,4 +52,16 @@ struct RuleReachLostSharingTests {
                 == ["Home": 1, "Travel": 1]
         )
     }
+
+    /// Home keeps ⌥K, so the action still resolves: the chord is
+    /// counted, not the action (#4312).
+    @Test("one of an action's two chords counts", arguments: [true, false])
+    func oneOfTwoChordsCounts(_ isFiled: Bool) {
+        var t = table(
+            base: [seed: "alt+j"],
+            entries: ["Home": [mine: isFiled ? "alt+h" : "alt+k"]]
+        )
+        t.extras["Home"] = [mine: [isFiled ? "alt+k" : "alt+h"]]
+        #expect(t.lostSharing([seed: "alt+h"], editing: "Work") == ["Home": 1])
+    }
 }

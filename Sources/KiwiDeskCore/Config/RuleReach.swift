@@ -48,7 +48,9 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
     public internal(set) var extras: [String: [String: [Value]]] = [:]
     /// The shared values of a key past the one `base` files, and those
     /// each profile holds beside its own filed one (`RuleReach+Values`,
-    /// #4312) — the key table's alone.
+    /// #4312) — the key table's alone. A profile's are the part of
+    /// `baseValues` it has not left out; one it holds in its own words
+    /// is in `extras` too, and `values` lists it once.
     var baseExtras: [String: [Value]] = [:]
     var sharedExtras: [String: [String: [Value]]] = [:]
     /// Every profile, in listing order.

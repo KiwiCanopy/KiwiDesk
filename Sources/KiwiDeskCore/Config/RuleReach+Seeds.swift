@@ -30,10 +30,10 @@ extension RuleReachTable {
 extension RuleReachTable where Value == String {
     /// What sharing `seeds` with every profile takes from the others
     /// (#3248): per profile other than `editing`, the count of its
-    /// own rows outside the seeds that it resolves now and no longer
+    /// own rows outside the seeds that it holds now and no longer
     /// once each seed is written as a Save writes it — a row on a
-    /// chord a seed takes over. Profiles that lose nothing are
-    /// absent.
+    /// chord a seed takes over, an action's further one too (#4312).
+    /// Profiles that lose nothing are absent.
     public func lostSharing(
         _ seeds: [String: String],
         editing: String
@@ -49,10 +49,11 @@ extension RuleReachTable where Value == String {
         }
         var lost: [String: Int] = [:]
         for profile in profiles where profile != editing {
-            let gone = resolved(for: profile).keys.filter {
-                seeds[$0] == nil && after.resolved($0, for: profile) == nil
-            }
-            if !gone.isEmpty { lost[profile] = gone.count }
+            let gone = allKeys.filter { seeds[$0] == nil }.map {
+                Set(values($0, for: profile))
+                    .subtracting(after.values($0, for: profile)).count
+            }.reduce(0, +)
+            if gone > 0 { lost[profile] = gone }
         }
         return lost
     }

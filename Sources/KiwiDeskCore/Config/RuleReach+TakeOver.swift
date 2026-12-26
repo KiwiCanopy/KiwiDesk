@@ -10,6 +10,7 @@ extension RuleReachTable {
     /// a profile the user `ticked` gives its rival up; a profile that
     /// did not keeps its own rival, which wins on that combo, so it
     /// reads as leaving `key` out. A rival's other values stay.
+    /// `before` is the table ahead of the write.
     /// `chord` reads the combo a key holds at a value — a key sequence
     /// carries its leader in its key — and a tick never gives up a
     /// rival `clashes` names, so `key` is left out there instead
@@ -17,7 +18,7 @@ extension RuleReachTable {
     mutating func takeOver<Chord: Equatable>(
         _ key: String,
         value: Value,
-        from old: Value?,
+        before: Self,
         rivals: [String],
         ticked: Set<String>,
         editing: String,
@@ -25,12 +26,15 @@ extension RuleReachTable {
         clashes: (String, String) -> Bool
     ) {
         let combo = chord(key, value)
-        let previous = old.map { chord(key, $0) }
-        func holds(_ rival: String, _ profile: String, _ wanted: Chord?)
-            -> Bool
-        {
+        let previous = before.base[key].map { chord(key, $0) }
+        func holds(
+            _ rival: String,
+            _ profile: String,
+            _ wanted: Chord?,
+            in table: Self
+        ) -> Bool {
             guard let wanted else { return false }
-            return values(rival, for: profile).contains {
+            return table.values(rival, for: profile).contains {
                 chord(rival, $0) == wanted
             }
         }
@@ -41,7 +45,9 @@ extension RuleReachTable {
         }
         for profile in profiles
         where profile != editing && resolved(key, for: profile) == value {
-            let held = rivals.filter { holds($0, profile, combo) }
+            let held = rivals.filter {
+                holds($0, profile, combo, in: self)
+            }
             guard !held.isEmpty else { continue }
             if ticked.contains(profile),
                 !held.contains(where: { clashes(key, $0) })
@@ -49,6 +55,9 @@ extension RuleReachTable {
                 for rival in held {
                     giveUp(rival, for: profile) { chord(rival, $0) == combo }
                 }
+                // Its file held the rival over the shared row, which
+                // reads as left out once the rival goes.
+                touched[profile, default: []].insert(key)
             } else {
                 setEntry(key, for: profile, .some(nil))
             }
@@ -58,11 +67,23 @@ extension RuleReachTable {
         // its file will read — while a removal is re-written onto the
         // new combo, since the file stores it by combo.
         guard base[key] == value, previous != combo else { return }
+        // One holding another value has the old combo left out by its
+        // own mark or row, so its file is written again too (#4312).
+        for profile in profiles
+        where profile != editing && !follows(key, profile)
+            && resolved(key, for: profile) != nil
+        {
+            touched[profile, default: []].insert(key)
+        }
         for profile in profiles
         where profile != editing && entries[profile]?[key] == .some(nil)
-            && !rivals.contains(where: { holds($0, profile, combo) })
+            && !rivals.contains(where: {
+                holds($0, profile, combo, in: self)
+            })
         {
-            if rivals.contains(where: { holds($0, profile, previous) }) {
+            if rivals.contains(where: {
+                holds($0, profile, previous, in: before)
+            }) {
                 setEntry(key, for: profile, .none)
             } else {
                 touched[profile, default: []].insert(key)

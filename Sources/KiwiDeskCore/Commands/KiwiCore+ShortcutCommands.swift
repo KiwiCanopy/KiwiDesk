@@ -164,8 +164,8 @@ extension KiwiCore {
         return writeShortcuts(snapshot)
     }
 
-    /// Removes a whole key sequence by its leader (#3124), as
-    /// `shortcut.remove` removes a row: at the default reach.
+    /// Removes a whole key sequence by its leader (#3124), at that
+    /// key's default reach.
     private func removeSequence(_ args: [JSONValue]) -> CommandResponse {
         guard let chord = Self.chord(args.first) else { return Self.noChord }
         guard let found = shortcutPage() else {

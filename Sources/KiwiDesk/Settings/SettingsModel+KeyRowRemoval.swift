@@ -29,9 +29,21 @@ extension SettingsModel {
     ) throws {
         guard !edits.rowRemovals.isEmpty else { return }
         let onPage = Set(config.layers.flatMap(\.bindings).map(\.id))
+        let opened = Set(cleanConfig.layers.flatMap(\.bindings).map(\.id))
+        // A new row on a trashed one's chord puts it back.
+        func isBack(_ row: KeyBinding, _ layer: String) -> Bool {
+            config.layers.contains { page in
+                savedLayerName(page.name) == layer
+                    && page.bindings.contains {
+                        !opened.contains($0.id) && $0.lua == row.lua
+                            && $0.combo == row.combo
+                    }
+            }
+        }
         for layer in cleanConfig.layers
         where edits.deletedLayers[layer.name] == nil {
-            for row in layer.bindings where !onPage.contains(row.id) {
+            for row in layer.bindings
+            where !onPage.contains(row.id) && !isBack(row, layer.name) {
                 guard let removal = edits.rowRemovals[row.id],
                     let key = RuleReachTable<String>.key(
                         of: row,

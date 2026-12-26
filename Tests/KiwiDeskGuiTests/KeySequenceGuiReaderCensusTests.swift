@@ -68,7 +68,7 @@ struct KeySequenceGuiReaderCensusTests {
         "Settings/SettingsModel+KeyReach.swift":
             (1, "the row a pick was made on, by its key and value"),
         "Settings/SettingsModel+KeyRowRemoval.swift":
-            (3, "a trashed row by its id: a sequence's is guarded out"),
+            (5, "a trashed row by its id: a sequence's is guarded out"),
         "Settings/RuleReachDraft.swift":
             (1, "row ids alone: a row back on the page is not removed"),
         "Settings/SettingsModel+LayerPass.swift":
@@ -81,8 +81,10 @@ struct KeySequenceGuiReaderCensusTests {
             (1, "Cancel on a new Lua binding takes its own row"),
         "Settings/SettingsModel+OpenRow.swift":
             (3, "the open row by its id, or a key inside a sequence"),
+        "Settings/SettingsModel+LiveShortcuts.swift":
+            (4, "a written chord takes a leader's chord as a row's"),
         "Settings/SettingsModel+LiveWrite.swift":
-            (6, "a written chord takes a leader's chord as a row's"),
+            (2, "a top-up's rows, added beside whatever is there"),
         "Settings/DesktopCapability.swift":
             (1, "bound Desktop moves by exact Lua; a leader is none"),
         "Settings/SettingsModel+Reset.swift":

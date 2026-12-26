@@ -144,9 +144,7 @@ extension SettingsModel {
             // The default is the shared key's, never a row's of the
             // profile's own (#4302).
             let isOwn =
-                family == .key
-                && (encodedReach?.promotedKeys.contains(app) == true
-                    || encodedReach?.carriedReach[app] != nil)
+                family == .key && encodedReach?.filesOwnRow(app) == true
             if !isOwn, storedDefault(family, app) == .shared(joining: now) {
                 reachEdits.reach[family]?[family.key(app)] = nil
             } else {
@@ -290,6 +288,7 @@ extension SettingsModel {
         ownKey: String? = nil
     ) {
         // A pick made on another row takes the place of an own row's.
+        // `ownKeyRows` ties promoted rows alone, so it asks for those.
         let staysOwn = encodedReach?.promotedKeys.contains(app) == true
         reachEdits.reach[family, default: [:]][family.key(app)] = reach
         guard family == .key else { return }

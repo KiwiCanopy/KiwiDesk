@@ -15,7 +15,8 @@ extension SettingsModel {
             as: snapshot.fileKeyCopies[editing]?.layers ?? []
         ).spellingSequences(as: storedPage)
         let opened = openedKeyRows
-        let pageKeys = snapshot.readPage(
+        let stored = snapshot.keyLayers
+        let read = snapshot.readPage(
             page,
             opened: opened,
             editing: editing,
@@ -31,23 +32,40 @@ extension SettingsModel {
         let picks = snapshot.carriedReach.merging(
             reachEdits.reach[.key] ?? [:]
         ) { _, picked in picked }
-        let table = RuleReachDraft.encode(
+        let reach = LayerRowPicks.scoped(
+            picks,
+            page: read.filed,
+            layers: snapshot.layerTable,
+            keys: snapshot.keyLayers,
+            editing: editing,
+            isLoaded: reachIsLoaded
+        )
+        var writes: [KeyWrite] = []
+        var table = RuleReachDraft.encode(
             snapshot.keyLayers,
-            current: pageKeys,
+            current: read.filed,
             editing: editing,
             isLoaded: reachIsLoaded,
-            reach: LayerRowPicks.scoped(
-                picks,
-                page: pageKeys,
-                layers: snapshot.layerTable,
-                keys: snapshot.keyLayers,
-                editing: editing,
-                isLoaded: reachIsLoaded
-            ),
+            reach: reach,
             removal: reachEdits.removal[.key] ?? [:]
-        ) {
-            $0.applyKey($1, value: $2, reach: $3, removal: $4, editing: $5)
+        ) { _, key, value, reach, removal, _ in
+            writes.append(
+                KeyWrite(
+                    key: key,
+                    value: value,
+                    reach: reach,
+                    removal: removal
+                )
+            )
         }
+        table.applyKeys(writes, editing: editing)
+        table.applySharedMoves(
+            read.moves,
+            stored: stored,
+            picks: reach,
+            editing: editing,
+            isLoaded: reachIsLoaded
+        )
         snapshot.keyPage = KeyPage(
             profile: editing,
             layers: page,

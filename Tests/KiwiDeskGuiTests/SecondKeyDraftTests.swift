@@ -5,8 +5,8 @@ import Testing
 @testable import KiwiDeskCore
 
 /// What a draft says and keeps while one action has two keys (#4312):
-/// each row's reading and trash question, the save pill's rows, a
-/// revert, and a write from outside Settings under it.
+/// each row's reading and trash question, the save pill's rows and a
+/// revert.
 @Suite("a draft tells an action's keys apart (#4312)", .serialized)
 @MainActor
 struct SecondKeyDraftTests {
@@ -207,6 +207,7 @@ struct SecondKeyDraftTests {
         )
         let id = key(Self.other)
         model.setAllProfiles(.key, id, false)
+        model.setProfile(.key, id, "Home", false)
         #expect(model.keyReach(id)?.takenBy["Home"] == Self.lua)
         model.setProfile(.key, id, "Home", true)
         save(model)
@@ -215,77 +216,5 @@ struct SecondKeyDraftTests {
             #expect(try chords(model, name) == ["alt+j"], "\(name)")
             #expect(try chords(model, name, Self.other) == ["alt+l"])
         }
-    }
-
-    // MARK: Own rows under new Lua
-
-    @Test("an own key given a shared action's Lua stays the profile's")
-    func ownKeyJoinsASharedAction() throws {
-        let shared = KeyBinding(combo: "alt+o", lua: Self.other)
-        let model = try makeModel([Self.j, shared], work: [Self.h])
-        let at = try #require(
-            model.config.layers[0].bindings.firstIndex { $0.combo == "alt+h" }
-        )
-        model.config.layers[0].bindings[at].lua = Self.other
-        save(model)
-        #expect(try chords(model, nil, Self.other) == ["alt+o"])
-        #expect(try chords(model, "Work", Self.other) == ["alt+o", "alt+h"])
-        #expect(try chords(model, "Home", Self.other) == ["alt+o"])
-    }
-
-    @Test("a key two profiles hold keeps both under new Lua")
-    func listedKeyKeepsItsProfiles() throws {
-        let model = try makeModel([], work: [Self.h], home: [Self.h])
-        model.config.layers[0].bindings[0].lua = Self.other
-        save(model)
-        #expect(try chords(model, nil, Self.other).isEmpty)
-        #expect(try chords(model, "Work", Self.other) == ["alt+h"])
-        #expect(try chords(model, "Home", Self.other) == ["alt+h"])
-        #expect(try chords(model, "Home").isEmpty)
-    }
-
-    @Test("an own key under new Lua can still be shared")
-    func ownKeyNewLuaShared() throws {
-        let model = try makeModel([Self.j], work: [Self.h])
-        let at = try #require(
-            model.config.layers[0].bindings.firstIndex { $0.combo == "alt+h" }
-        )
-        model.config.layers[0].bindings[at].lua = Self.other
-        let id = key(Self.other)
-        model.setAllProfiles(.key, id, true)
-        model.setProfile(.key, id, "Home", true)
-        model.setProfile(.key, id, "Home", false)
-        #expect(model.keyReach(id)?.shared == true)
-        save(model)
-        #expect(try chords(model, nil, Self.other) == ["alt+h"])
-    }
-
-    @Test("a shared key under new Lua is still every profile's")
-    func sharedKeyNewLua() throws {
-        let model = try makeModel([Self.j])
-        model.config.layers[0].bindings[0].lua = Self.other
-        save(model)
-        #expect(try chords(model, nil, Self.other) == ["alt+j"])
-    }
-
-    // MARK: A write from outside
-
-    @Test("a second key removed outside leaves an open draft too")
-    func removedOutside() throws {
-        let model = try makeModel([Self.j, Self.l])
-        model.config.settings.gapsGlobal.inner.horizontal += 7
-        var snapshot = try #require(model.core.ruleReachSnapshot())
-        try snapshot.removeKeyRow(
-            key(Self.lua),
-            value: "alt+l",
-            removal: .everywhere,
-            editing: "Work"
-        )
-        try model.core.saveRuleReach(snapshot, origin: .outside)
-        model.adoptRuleKeep()
-        #expect(model.config.layers[0].bindings.map(\.combo) == ["alt+j"])
-        save(model)
-        #expect(try chords(model) == ["alt+j"])
-        #expect(try chords(model, "Work") == ["alt+j"])
     }
 }

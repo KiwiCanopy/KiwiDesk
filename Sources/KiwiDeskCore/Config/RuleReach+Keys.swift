@@ -102,44 +102,6 @@ extension RuleReachTable where Value == String {
         return table
     }
 
-    /// `apply`, then the takeover: where `key` now holds `value` —
-    /// the base, or a profile — another action bound to that combo
-    /// in the same layer loses it, recorded in the table so the
-    /// pill and its own row see it.
-    public mutating func applyKey(
-        _ key: String,
-        value: String?,
-        reach: RuleReach,
-        removal: RuleRemoval = .everywhere,
-        editing: String
-    ) {
-        let old = base[key]
-        apply(
-            key,
-            value: value,
-            reach: reach,
-            removal: removal,
-            editing: editing
-        )
-        if value == nil, base[key] == nil { dropSharedExtras(key) }
-        guard let value, !value.isEmpty else { return }
-        let ticked: Set<String>
-        switch reach {
-        case .shared(let joining): ticked = joining
-        case .listed(let members): ticked = members
-        }
-        takeOver(
-            key,
-            value: value,
-            from: old,
-            rivals: rivals(of: key),
-            ticked: ticked,
-            editing: editing,
-            chord: Self.chord(of:value:),
-            clashes: Self.clashes
-        )
-    }
-
     /// The other actions in `key`'s layer — the keys a combo written
     /// for `key` may take its combo from.
     public func rivals(of key: String) -> [String] {

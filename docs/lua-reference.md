@@ -9964,7 +9964,8 @@ the arguments — strings, numbers and booleans. Only a command the
 CLI could run is bound: never a destructive one, never `exec` or
 another Lua-only verb, so the binding cannot run other Lua. A
 chord another action holds, or a command already bound to another
-chord, is refused; remove the old binding first.
+chord, is refused; remove the old binding first. A chord that only
+another profile binds counts too: load that profile to remove it.
 
 #### shortcut.remove
 
@@ -9974,9 +9975,9 @@ chord, is refused; remove the old binding first.
 shared shortcut. A chord with no shortcut is refused.
 
 :::unreleased
-Only that chord goes: an action's other chords stay. A chord that a
-profile adds to an action the shared shortcuts bind too is unbound
-from that profile alone.
+Only that chord goes: an action's other chords stay. A chord the live
+profile adds beside a shared shortcut's own is unbound from the live
+profile alone, even where another profile adds the same one.
 :::
 
 A chord that opens a key sequence is refused: remove it with
