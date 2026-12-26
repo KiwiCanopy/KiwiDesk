@@ -175,7 +175,8 @@ struct SettingsRowShapeTests {
             )
             #expect(
                 source.contains("SettingsRowShape{")
-                    || source.contains("SettingsRowShape(controlTrails:"),
+                    || source.contains("SettingsRowShape(controlTrails:")
+                    || source.contains("SettingsRowShape(alwaysStacks:"),
                 Comment(
                     rawValue:
                         "\(file) no longer builds its rows "
