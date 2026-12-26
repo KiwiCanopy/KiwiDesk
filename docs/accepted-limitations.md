@@ -969,3 +969,18 @@ it and the app you chose is slow to answer. Click the window, or go to
 its Space. An app that a script or another program brings forward
 within those three seconds is not followed either, unless it opens a
 new window.
+
+:::unreleased
+**KiwiHub's clipboard history**
+([#4167](https://github.com/KiwiCanopy/KiwiDesk/issues/4167)) rests on
+what macOS tells about a copy:
+
+- macOS does not say which app made a copy, so an item carries the icon
+  of the app in front at that moment. A copy made in the background, by a
+  script or `pbcopy`, shows that app's icon.
+- A copy from another device names no app at all. A password copied on
+  your iPhone is left out only where the copy is marked as one. Turn off
+  **Record copies from other devices** to keep them all out.
+- A copy of files keeps where they are, not the files. Once a file is
+  moved or deleted, its item can no longer paste it.
+:::

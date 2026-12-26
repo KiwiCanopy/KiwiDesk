@@ -1,0 +1,212 @@
+import Foundation
+import KiwiDeskCore
+
+/// The Clipboard row's and the Clipboard history card's words
+/// (#4167). A history that does not open says so as KiwiHub's side
+/// does (`ClipboardText`).
+@MainActor
+enum ClipboardHistoryWords {
+    // MARK: The row in Sides
+
+    static var offNote: String {
+        L(
+            "clipboard.settings.off_note",
+            "Keeps a history of what you copy, encrypted on this Mac."
+        )
+    }
+    static var leftOver: String {
+        L(
+            "clipboard.settings.left_over",
+            "Clipboard is off, but part of its history couldn't be "
+                + "deleted. KiwiDesk tries again when it next starts."
+        )
+    }
+    static var newer: String {
+        L(
+            "clipboard.settings.newer",
+            "A newer KiwiDesk saved the clipboard settings. Update "
+                + "KiwiDesk to change them."
+        )
+    }
+
+    static func failure(_ failure: ClipboardPageFailure) -> String {
+        switch failure {
+        case .turnOn:
+            L(
+                "clipboard.settings.failed.turn_on",
+                "KiwiDesk couldn't save this, so Clipboard is still off."
+            )
+        case .turnOff:
+            L(
+                "clipboard.settings.failed.turn_off",
+                "KiwiDesk couldn't save this, so Clipboard is still on. "
+                    + "Nothing was deleted."
+            )
+        case .change, .defaults:
+            L(
+                "clipboard.settings.failed.change",
+                "KiwiDesk couldn't save this, so nothing changed."
+            )
+        }
+    }
+
+    // MARK: The card
+
+    static var caption: String {
+        L(
+            "clipboard.settings.caption",
+            "Stays on this Mac and never syncs. Favorites are kept until "
+                + "you remove them."
+        )
+    }
+    static func reason(_ reason: ClipboardHistoryGates.InertReason)
+        -> String
+    {
+        switch reason {
+        case .off:
+            L(
+                "clipboard.settings.off_reason",
+                "Turn on %1$@ to use these settings.",
+                KiwiHubSide.clipboard.title
+            )
+        case .settingsUnreadable:
+            L(
+                "clipboard.settings.unreadable",
+                "KiwiDesk can't read the clipboard settings, so they "
+                    + "can't be changed."
+            )
+        }
+    }
+    static var stopped: String {
+        L(
+            "clipboard.settings.stopped",
+            "KiwiDesk isn't managing windows right now, so new copies "
+                + "aren't kept."
+        )
+    }
+    static var damaged: String {
+        L(
+            "clipboard.settings.damaged",
+            "The clipboard settings file is damaged. KiwiDesk still uses "
+                + "your last settings."
+        )
+    }
+    static var saveAgain: String {
+        L("clipboard.settings.save_again", "Save Them Again")
+    }
+    static var useDefaultsRow: String {
+        L("clipboard.settings.use_defaults_row", "Use Default Settings…")
+    }
+
+    static var removeAfterHelp: String {
+        L(
+            "clipboard.settings.remove_after.help",
+            "Counted from when you last copied an item. Favorites are "
+                + "never removed. If a shorter time would remove items, "
+                + "Settings asks first."
+        )
+    }
+    static var historyLimitHelp: String {
+        L(
+            "clipboard.settings.history_limit.help",
+            "When the history is full, the oldest items go first, never "
+                + "favorites. If a smaller limit would remove items, "
+                + "Settings asks first."
+        )
+    }
+    static var skipLargerHelp: String {
+        L(
+            "clipboard.settings.skip_larger.help",
+            "A larger copy still pastes as usual. It just isn't kept in "
+                + "the history."
+        )
+    }
+    static var otherDevicesCaption: String {
+        L(
+            "clipboard.settings.other_devices.caption",
+            "A password copied on your iPhone can land in the history."
+        )
+    }
+    static var otherDevicesHelp: String {
+        L(
+            "clipboard.settings.other_devices.help",
+            "Copies from your iPhone, iPad or another Mac arrive through "
+                + "Universal Clipboard. KiwiDesk can't see which app they "
+                + "came from, so it skips a password only if the copy is "
+                + "marked as one. Turning this off deletes nothing "
+                + "already kept."
+        )
+    }
+
+    static func step(_ step: ClipboardSettings.RemoveAfter) -> String {
+        switch step {
+        case .hour: L("clipboard.settings.keep.hour", "One Hour")
+        case .day: L("clipboard.settings.keep.day", "One Day")
+        case .week: L("clipboard.settings.keep.week", "One Week")
+        case .month: L("clipboard.settings.keep.month", "One Month")
+        case .year: L("clipboard.settings.keep.year", "One Year")
+        }
+    }
+    static var noLimit: String {
+        L("clipboard.settings.no_limit", "No Limit")
+    }
+
+    static var storedRow: String {
+        L("clipboard.settings.stored", "Stored now")
+    }
+    static func stored(_ stored: ClipboardPageState.Stored) -> String? {
+        switch stored {
+        case .unknown: nil
+        case .unreadable:
+            L(
+                "clipboard.settings.stored.unreadable",
+                "Can't be read right now"
+            )
+        case .holds(let tally) where tally.count == 0:
+            L("clipboard.settings.stored.none", "Nothing stored yet")
+        case .holds(let tally):
+            L(
+                "clipboard.settings.stored.items",
+                "Items: %1$d (%2$@)",
+                tally.count,
+                ClipboardSizes.bytes(tally.bytes)
+            )
+        }
+    }
+}
+
+/// Sizes as the card and its questions write them, in the units the
+/// limits count: 1,000,000 bytes to a megabyte.
+enum ClipboardSizes {
+    static let historySteps = [250, 500, 1_000, 5_000, 0]
+    static let skipSteps = [10, 50, 100, 0]
+
+    /// `steps` with a value set between them, in size order; No Limit
+    /// stays last.
+    static func options(_ steps: [Int], holding value: Int) -> [Int] {
+        guard !steps.contains(value) else { return steps }
+        let sized = steps.filter { $0 != 0 } + [value]
+        return sized.sorted() + [0]
+    }
+
+    @MainActor static func megabytes(_ value: Int) -> String {
+        guard value > 0 else { return ClipboardHistoryWords.noLimit }
+        let formatter = ByteCountFormatter()
+        // Exact: a value in between never rounds to a step's name.
+        formatter.allowedUnits =
+            value.isMultiple(of: 1_000) ? .useGB : .useMB
+        let (bytes, overflow) = value.multipliedReportingOverflow(
+            by: 1_000_000
+        )
+        return formatter.string(
+            fromByteCount: Int64(overflow ? Int.max : bytes)
+        )
+    }
+
+    static func bytes(_ count: Int) -> String {
+        ByteCountFormatter.string(
+            fromByteCount: Int64(count),
+            countStyle: .file
+        )
+    }
+}

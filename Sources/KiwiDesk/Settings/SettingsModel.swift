@@ -39,6 +39,8 @@ final class SettingsModel: ObservableObject {
     @Published var hasCustomLua = false
     /// Following the sync folder, as Settings shows it (#2324).
     @Published var sync = SettingsSyncState()
+    /// The clipboard history's page state (#4167).
+    @Published var clipboard = ClipboardPageState()
     @Published var showLuaEditor = false  // edit init.lua directly
     /// Live comparison against as-loaded baselines indicating pending edits.
     @Published var isDirty = false

@@ -19701,6 +19701,20 @@ the page: a row that vanished would hide a key that returns with the
 side. They report no macOS conflict, since macOS has the key back and
 there is nothing to fix. Simple shows only the first three sides that
 are on, in the user's order, so its keys stay one row.
+
+*The clipboard history on that page (#4167, 2026-12-26).* Its switch is
+the Clipboard row, and its settings are a card below the sides, drawn
+while it is off too, so how long copies are kept can be read before
+anyone turns it on. Both belong to this Mac's own file: the switch never
+reaches `gui.json`, whose synced copy would start recording on another
+Mac, and it stays live where `init.lua` owns every other side, since
+those users would have no switch in Settings. Clipboard never counts as
+the last side, because turning it off deletes a history and must always
+be possible. **Whatever deletes asks first, and names what goes** (owner,
+2026-12-25): turning off asks every time, a shorter time or a smaller
+limit only where items would go or cannot be counted, and until the
+answer the menu shows the value that holds. A history that cannot be
+read is never counted as empty.
 :::
 
 **A query never brings the strip in (#3704, owner ruling

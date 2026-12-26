@@ -2,6 +2,8 @@
 paths:
   - "Sources/KiwiDeskCore/Clipboard/**"
   - "Sources/KiwiDesk/Jump/*Clipboard*.swift"
+  - "Sources/KiwiDesk/Settings/Components/KiwiHub/Clipboard*.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+Clipboard.swift"
   - "Sources/KiwiDesk/PanelEntrance*.swift"
   - "Sources/KiwiDeskCore/OS/DesktopKeyPress.swift"
   - "Sources/KiwiDeskCore/OS/PasteKeyPress.swift"
@@ -99,8 +101,9 @@ code owes.
 - **Ask an unavailable history again only at a launch or an act of
   the user**, never on a timer or a tick: a locked keychain may
   answer each ask with a prompt (`ClipboardRecorderTests` ▸
-  `lockedKey`, `newerHistory`). KiwiHub's **Try Again**, or ↩ in its
-  place, is that act: call `retryClipboard` from nowhere else
+  `lockedKey`, `newerHistory`). **Try Again**, on KiwiHub's side (or ↩
+  in its place) and on the Clipboard history card, is that act: call
+  `retryClipboard` from nowhere else
   (`ClipboardCaptureSeamTests` ▸ `startDoors`,
   `ClipboardSideModelTests` ▸ `retry`). A config reload never opens
   the history, save the first clean one after a launch whose
@@ -197,3 +200,14 @@ code owes.
   reaches the owner's; tests take `FakeClipboardKeys`
   and a pasteboard of their own (`ClipboardKeychainSeamTests`,
   `ClipboardCaptureSeamTests`).
+- **Ask in Settings before anything there deletes** (#4167 ▸ Ruling:
+  asking before a limit deletes). Give a control that can delete a case
+  of `ClipboardQuestion`, raise it through `askClipboard`, and call
+  Core's door from `answerClipboard` alone; a count that is nil is asked
+  about, never read as zero (`ClipboardHistoryPageTests` ▸ `changeAsks`,
+  `changeUnreadable`, `turnOffAsks`). Show the value Core holds
+  meanwhile, never the pick. The Clear sheet is its own question, and
+  one scope serves its count and its clear (`clear`).
+- **Keep the Clipboard switch out of `KiwiHubSides`' stored value and
+  live under a Lua-owned config** (`turnOn`, `luaOwned`): `gui.json`
+  syncs, and that switch is the only one in Settings.

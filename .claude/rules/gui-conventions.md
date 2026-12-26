@@ -144,8 +144,9 @@ restated `20...80` satisfies on the day it is written.
   the sync sheet at Save,
   whose one Save runs through the closure the shell hands it
   (#2450), and the switch-to-Shared prompt, whose answer runs
-  through the closure the Shared look row hands it (#2820; a
-  further one is a ruling too). A read-only sheet also
+  through the closure the Shared look row hands it (#2820), and
+  Clear History…, whose one clear runs through the closures its card
+  hands it (#4167 ▸ Settings; a further one is a ruling too). A read-only sheet also
   answers the keyboard both ways:
   Return on its one dismissal, and Escape, which a
   `Button` cannot carry beside `.defaultAction` so the content

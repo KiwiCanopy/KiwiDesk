@@ -7,6 +7,7 @@ enum SettingKey: Hashable, CaseIterable {
     case appRules(AppRulesKey)
     case behaviour(BehaviourKey)
     case borders(BordersKey)
+    case clipboard(ClipboardHistoryKey)
     case colours(ColoursKey)
     case gaps(GapsKey)
     case general(GeneralKey)
@@ -27,6 +28,7 @@ enum SettingKey: Hashable, CaseIterable {
             + AppRulesKey.allCases.map(Self.appRules)
             + BehaviourKey.allCases.map(Self.behaviour)
             + BordersKey.allCases.map(Self.borders)
+            + ClipboardHistoryKey.allCases.map(Self.clipboard)
             + ColoursKey.allCases.map(Self.colours)
             + GapsKey.allCases.map(Self.gaps)
             + GeneralKey.allCases.map(Self.general)
@@ -50,6 +52,7 @@ enum SettingKey: Hashable, CaseIterable {
         case .appRules(let k): return k.rawValue
         case .behaviour(let k): return k.rawValue
         case .borders(let k): return k.rawValue
+        case .clipboard(let k): return k.rawValue
         case .colours(let k): return k.rawValue
         case .gaps(let k): return k.rawValue
         case .general(let k): return k.rawValue
@@ -73,6 +76,7 @@ enum SettingKey: Hashable, CaseIterable {
         case .appRules(let k): return k.placement
         case .behaviour(let k): return k.placement
         case .borders(let k): return k.placement
+        case .clipboard(let k): return k.placement
         case .colours(let k): return k.placement
         case .gaps(let k): return k.placement
         case .general(let k): return k.placement
@@ -96,6 +100,7 @@ enum SettingKey: Hashable, CaseIterable {
         case .appRules(let k): return k.text
         case .behaviour(let k): return k.text
         case .borders(let k): return k.text
+        case .clipboard(let k): return k.text
         case .colours(let k): return k.text
         case .gaps(let k): return k.text
         case .general(let k): return k.text

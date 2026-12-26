@@ -21,8 +21,10 @@ extension AppDelegate {
         statusItem.showsOverviewProvider = { [weak core] in
             core?.kiwiHubSides.contains(.desktops) ?? true
         }
-        core.onClipboardChange = { [weak jumpPanel] in
+        // One slot, two readers: KiwiHub's side and its page.
+        core.onClipboardChange = { [weak self, weak jumpPanel] in
             jumpPanel?.clipboardChanged()
+            self?.dashboardIfCreated?.model.refreshClipboard()
         }
         jumpPanel.hold = { [weak self] in self?.coreHold ?? .running }
         // ⌃⌥J/K/L open KiwiHub on a side (#2246, #2265).

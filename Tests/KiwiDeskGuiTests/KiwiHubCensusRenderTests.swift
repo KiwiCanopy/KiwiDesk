@@ -3,8 +3,9 @@ import Testing
 
 @testable import KiwiDesk
 
-/// The KiwiHub page against the census (#4166): one card, one
-/// setting, a row per side.
+/// The KiwiHub page against the census: the Sides card (#4166), one
+/// setting with a row per side, and the Clipboard history card
+/// (#4167), a row per setting.
 @Suite("KiwiHub render ↔ census parity")
 struct KiwiHubCensusRenderTests {
     @Test("the card lists exactly its census rows")
@@ -24,10 +25,7 @@ struct KiwiHubCensusRenderTests {
             #expect(Set(order) == Set(rows))
             #expect(order.count == rows.count)
         }
-        #expect(
-            KiwiHubRowOrder.bespokeContainers
-                == Set(KiwiHubRowOrder.byContainer.keys)
-        )
+        #expect(KiwiHubRowOrder.bespokeContainers == [.kiwiHubSides])
     }
 
     @Test("the setting's label is the card's title")
@@ -38,6 +36,33 @@ struct KiwiHubCensusRenderTests {
                 continue
             }
             #expect(SettingsCatalog.kiwiHub.sides.key == label)
+        }
+    }
+
+    @Test("each clipboard row draws its own label, and greys by its gate")
+    @MainActor func clipboardRows() {
+        let controls = SettingsCatalog.kiwiHub
+        let drawn: [SettingKey: SettingsControl] = [
+            .clipboard(.removeAfter): controls.removeAfter,
+            .clipboard(.historyLimit): controls.historyLimit,
+            .clipboard(.skipLargerThan): controls.skipLarger,
+            .clipboard(.recordRemoteCopies): controls.otherDevices,
+            .clipboard(.clear): controls.clearHistory,
+        ]
+        #expect(Set(drawn.keys) == Set(KiwiHubRowOrder.clipboard))
+        let off = ClipboardHistoryGates(isOn: false, problem: nil)
+        let on = ClipboardHistoryGates(isOn: true, problem: nil)
+        let damaged = ClipboardHistoryGates(isOn: true, problem: .unreadable)
+        for (key, control) in drawn {
+            #expect(key.text.label == control.key.map(SettingLabel.key))
+            #expect(off.inertReason(for: key) == .off)
+            #expect(on.inertReason(for: key) == nil)
+            let named = key.placement.gate?.runtimeConditions ?? []
+            #expect(named.contains(.clipboardOff))
+            #expect(
+                (damaged.inertReason(for: key) == .settingsUnreadable)
+                    == named.contains(.clipboardSettingsUnreadable)
+            )
         }
     }
 }

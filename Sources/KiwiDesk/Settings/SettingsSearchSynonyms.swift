@@ -52,6 +52,12 @@ enum SettingsSearchSynonyms {
         if id == SettingsCatalog.colors.colorsAndGlass.id {
             return ["finish"]
         }
+        // What other apps call the feature (#4167).
+        if id == SettingsCatalog.kiwiHub.clipboardHistory.id {
+            return [
+                "clipboard manager", "pasteboard", "copy", "paste", "clips",
+            ]
+        }
         // The card's retired title (#3688).
         if id == SettingsCatalog.screens.orphanPins.id {
             return ["disconnected"]
@@ -111,6 +117,10 @@ enum SettingsSearchSynonyms {
             return ["copy with wallpaper"]
         case .colours(.lookUseCurrentWallpaper):
             return ["copy with current wallpaper"]
+        case .clipboard(.recordRemoteCopies):
+            return ["universal clipboard", "iphone", "handoff"]
+        case .clipboard(.clear):
+            return ["delete", "erase"]
         case .layout(.gridColumns):
             return ["columns"]
         case .layout(.gridRows):

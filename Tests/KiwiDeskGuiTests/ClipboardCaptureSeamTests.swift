@@ -147,14 +147,14 @@ struct ClipboardCaptureSeamTests {
                     == ["KiwiCore+ClipboardSettings.swift"]
             )
         }
-        // Until the Settings card exists nobody could turn it off
-        // again: its change names the card here.
+        // Settings alone, whose model asks before it deletes.
         for call in [
             "turnOnClipboard(", "turnOnClipboardWithDefaults(",
-            "turnOffClipboard(",
+            "turnOffClipboard(", "changeClipboard(",
         ] {
             #expect(
-                try files(naming: call, in: "Sources/KiwiDesk").isEmpty
+                try files(naming: call, in: "Sources/KiwiDesk")
+                    == ["SettingsModel+Clipboard.swift"]
             )
         }
         // One writer, so nothing stores a session's values.
@@ -171,9 +171,11 @@ struct ClipboardCaptureSeamTests {
         #expect(
             try files(naming: "retryClipboard(", in: "Sources/KiwiDesk")
                 == [
+                    "ClipboardHistoryCard.swift",
                     "ClipboardSideView.swift",
                     "JumpModel+ClipboardKeys.swift",
                     "JumpPanelController+Clipboard.swift",
+                    "SettingsModel+Clipboard.swift",
                 ]
         )
         #expect(

@@ -17,7 +17,7 @@ struct FiledSequenceStaysCleanTests {
     )
 
     private static let sequence = KeyBinding(
-        combo: "control+option+b",
+        combo: "control+option+y",
         kind: .sequence,
         label: "Desk",
         steps: [typed]

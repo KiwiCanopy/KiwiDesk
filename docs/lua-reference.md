@@ -8680,6 +8680,10 @@ end)
 
 `"desktops"` opens the Desktop overview.
 
+:::unreleased
+`"clipboard"` opens the clipboard history.
+:::
+
 **Does:** opens **KiwiHub** on that side, switches to it from
 another side, or closes KiwiHub when it already shows that side.
 Over the CLI it is `kiwidesk kiwihub.show windows`; any other side
@@ -9024,6 +9028,13 @@ KiwiDesk.bind("alt+space", function()
 end)
 ```
 
+:::unreleased
+The `"clipboard"` side is your **clipboard history**: what you copied,
+newest first, encrypted on this Mac. It is off until you turn it on in
+Settings ▸ KiwiHub, and refused while it is off. The side is seeded on
+**⌃⌥B**, which goes to macOS and other apps while the history is off.
+:::
+
 ### kiwihub.show_last_app
 
 **Expects:** nothing.
@@ -9085,6 +9096,11 @@ Refused, naming the reason: a combo it cannot read; one without
 hides with them; a config that sets one gets a Config Issues entry
 naming the key.
 
+:::unreleased
+So are **cmd+D** and **cmd+Delete**, which act on a copied item on the
+Clipboard side.
+:::
+
 The combos for `"up"`, `"down"`, `"page_up"` and `"page_down"`
 also scroll an open [key sequence](#define_sequence)'s panel, as
 the arrows and page keys do, unless a step key takes the combo.
@@ -9114,7 +9130,8 @@ kiwihub.set_key("page_up", "ctrl+u")
 ### kiwihub.set_side
 
 **Expects:** a side — `"windows"`, `"shortcuts"`, `"view"` or
-`"desktops"` — and `true` or `false`.
+`"desktops"` — and `true` or `false`. `"clipboard"` is refused: turn
+the clipboard history on or off in Settings ▸ KiwiHub.
 
 **Does:** turns that side of KiwiHub on or off. A side that is off
 leaves KiwiHub, and [`kiwihub.show`](#kiwihubshow) refuses it. With
@@ -9145,7 +9162,8 @@ once.
 
 **Does:** sets the order **Tab** steps through KiwiHub's sides. A
 side you leave out follows the ones you name; no side at all
-restores the default order. In Settings ▸ KiwiHub you drag them.
+restores the default order. `"clipboard"` takes a place here too, on
+or off. In Settings ▸ KiwiHub you drag them.
 
 **Example:**
 

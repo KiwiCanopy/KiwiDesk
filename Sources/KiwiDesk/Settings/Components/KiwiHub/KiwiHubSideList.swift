@@ -14,7 +14,6 @@ struct KiwiHubSideList: View {
     @State private var rowFrames: [KiwiHubSide: CGRect] = [:]
     @FocusState private var focused: KiwiHubSide?
     @Environment(\.kiwiDeskReduceMotion) private var reduceMotion
-    /// False while `init.lua` owns the config.
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.controlActiveState) private var activeState
 
@@ -50,10 +49,33 @@ struct KiwiHubSideList: View {
 
     private var order: [KiwiHubSide] { dragOrder ?? stored }
 
+    /// `init.lua` owns the sides and their order.
+    private var locked: Bool { model.kiwiHubSidesReason != nil }
+
+    /// The Clipboard switch is this Mac's own file, so it stays live
+    /// where `init.lua` owns the rest (#4167).
+    private func live(_ side: KiwiHubSide) -> Bool {
+        isEnabled && (side == .clipboard || !locked)
+    }
+
     /// The last side on, whose box greys; under `init.lua` the card's
     /// own reason stands alone.
     private func held(_ side: KiwiHubSide) -> Bool {
-        isEnabled && model.appWide.kiwiHubSides.isLast(side)
+        isEnabled && !locked && model.appWide.kiwiHubSides.isLast(side)
+    }
+
+    private var minimum: String {
+        model.isKiwiHubSideOn(.clipboard)
+            ? KiwiHubSideWords.minimumBesideClipboard
+            : KiwiHubSideWords.minimum
+    }
+
+    /// Why a box greys, nil where it answers.
+    private func boxReason(_ side: KiwiHubSide) -> String? {
+        if held(side) { return minimum }
+        // A newer KiwiDesk's file is not this one's to write.
+        return side == .clipboard && model.clipboard.problem == .newerFormat
+            ? ClipboardHistoryWords.newer : nil
     }
 
     private func item(_ side: KiwiHubSide) -> some View {
@@ -65,16 +87,26 @@ struct KiwiHubSideList: View {
                 .focused($focused, equals: side)
                 // The held row's element alone reads dimmed: the row
                 // keeps its focus, drag and menu.
-                .environment(\.isEnabled, isEnabled)
+                .environment(\.isEnabled, live(side))
                 // One element, so VoiceOver finds the row menu on it,
                 // named here: a label on the box loses to the chord's.
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel(spoken(side))
                 .disabled(held(side))
                 .rowActions { actions(side) }
-            if held(side) { note(KiwiHubSideWords.minimum) }
+                .modifier(
+                    GreyOut(
+                        active: isEnabled && !live(side),
+                        help: GeneralGateHelp.sentence(for: .luaOwned)
+                    )
+                )
+            if held(side) { note(minimum) }
             if side == .windows, !model.isKiwiHubSideOn(side) {
                 note(KiwiHubSideWords.lastAppOff)
+            }
+            if side == .clipboard {
+                ClipboardSideNotes(model: model)
+                    .padding(.leading, Self.handleWidth + Self.spacing)
             }
         }
     }
@@ -119,7 +151,10 @@ struct KiwiHubSideList: View {
             .toggleStyle(.checkbox)
             .labelsHidden()
             .modifier(
-                GreyOut(active: held(side), help: KiwiHubSideWords.minimum)
+                GreyOut(
+                    active: boxReason(side) != nil,
+                    help: boxReason(side) ?? ""
+                )
             )
             name(side)
         }
@@ -141,7 +176,7 @@ struct KiwiHubSideList: View {
         }
         .contentShape(Rectangle())
         .onTapGesture {
-            guard isEnabled else { return }
+            guard live(side), boxReason(side) == nil else { return }
             tick(side, on: !on)
         }
         .accessibilityHidden(true)
@@ -186,7 +221,6 @@ struct KiwiHubSideList: View {
     }
 
     @ViewBuilder private func actions(_ side: KiwiHubSide) -> some View {
-        let locked = model.kiwiHubSidesReason != nil
         Button(LayoutCycleWords.moveUp) { step(side, by: -1) }
             .disabled(locked || side == stored.first)
         Button(LayoutCycleWords.moveDown) { step(side, by: 1) }
@@ -201,6 +235,8 @@ struct KiwiHubSideList: View {
 
     // MARK: - Drag
 
+    private var movable: Bool { isEnabled && !locked }
+
     /// `LayoutCycleList`'s handle: the pointer's y alone, and cursor
     /// changes through `set()`, never push/pop (gui-swiftui.md).
     private func handle(_ side: KiwiHubSide) -> some View {
@@ -208,10 +244,10 @@ struct KiwiHubSideList: View {
             .foregroundStyle(SettingsTheme.ink2)
             .frame(width: Self.handleWidth, height: 22)
             .contentShape(Rectangle())
-            .help(isEnabled ? LayoutCycleWords.dragHelp : "")
+            .help(movable ? LayoutCycleWords.dragHelp : "")
             .accessibilityHidden(true)
             .onHover { inside in
-                guard isEnabled, dragged == nil else { return }
+                guard movable, dragged == nil else { return }
                 (inside ? NSCursor.openHand : .arrow).set()
             }
             .onDisappear {
@@ -219,7 +255,8 @@ struct KiwiHubSideList: View {
                 guard dragged == side else { return }
                 endDrag()
             }
-            .gesture(drag(side))
+            .gesture(drag(side), including: movable ? .all : .none)
+            .modifier(GreyOut(active: !movable))
     }
 
     private func drag(_ side: KiwiHubSide) -> some Gesture {

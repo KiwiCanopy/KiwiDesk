@@ -96,7 +96,20 @@ enum ClipboardText {
                 "KiwiDesk can't read the clipboard settings, so it isn't "
                     + "keeping new copies."
             )
+        case .config:
+            L(
+                "clipboard.unavailable.config",
+                "Your init.lua has a problem, so KiwiDesk isn't keeping new "
+                    + "copies. Nothing was deleted."
+            )
         }
+    }
+
+    /// Whether "Try Again" is offered: the reasons an act of the user
+    /// may end. `.settings` waits for the KiwiHub page's own choices.
+    nonisolated static func retries(_ reason: ClipboardReading.Reason) -> Bool
+    {
+        reason == .key || reason == .files
     }
 
     static var tryAgain: String { L("clipboard.try_again", "Try Again") }

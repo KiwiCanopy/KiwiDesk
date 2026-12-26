@@ -119,6 +119,15 @@ With Nix, run step 1, then remove `programs.kiwidesk` and run
 However you installed it, remove KiwiDesk from **System Settings ›
 Privacy & Security › Accessibility**, or **System & App Protection
 Override** on macOS 27.3 and later, with the − button; macOS keeps
-that entry until you do. If you added KiwiDesk to Claude
+that entry until you do.
+
+:::unreleased
+If you use KiwiHub's clipboard history, turn it off in Settings ▸
+KiwiHub before you uninstall: that deletes the history and its key.
+Afterwards, delete the key in Keychain Access, where it is called
+**KiwiDesk Clipboard History**.
+:::
+
+If you added KiwiDesk to Claude
 Desktop, remove it from Claude Desktop's extensions. A folder
 chosen under **Sync across Macs** keeps its copy of your configuration.
