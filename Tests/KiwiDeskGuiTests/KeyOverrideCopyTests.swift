@@ -193,6 +193,13 @@ struct KeyOverrideCopyTests {
                     == edit
             )
         }
+        // Home's own page files the typed step in the catalog's words,
+        // and still opens clean.
+        let stored = try makeModel([filed], home: [typed])
+        stored.selectEditTarget("Home")
+        #expect(stored.reachProfile == "Home")
+        #expect(!stored.isDirty)
+        #expect(stored.pendingReach == nil)
         // A label is all that tells two typed steps apart here.
         let model = try makeModel([typed], home: [typed])
         model.config.layers[0].bindings[0].steps?[0].label = "New"
