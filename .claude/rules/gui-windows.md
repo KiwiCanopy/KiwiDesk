@@ -171,8 +171,12 @@ Take the seam that NAMES the moment the window appears; a
 callback that merely fires near it is a race, not a fix. #1011 is
 the worked case (Sparkle 2.11.0, the version `Package.resolved`
 pins — a bump re-checks it): `UpdatePromptDriver` overrides
-`showReadyToInstallAndRelaunch`, and `UpdatePromptPolicy` refuses
-the status window's minimize button.
+`showReady(toInstallAndRelaunch:)`, and `UpdatePromptPolicy` refuses
+the status window's minimize button. That holds for Sparkle's own
+prompt. **Never bring KiwiDesk's own update window forward because
+an update became ready** (#4305): its button takes Return, which
+someone typing elsewhere would press, so out of sight it sets the
+mark instead (`UpdateOutOfSightTests`).
 
 **A guard on such an override pins the WIRING beside the body**
 — `UpdatePromptWiringTests` holds that the framework is shown
@@ -201,11 +205,15 @@ not-started idle, whose dimmed icon carries it (#2050,
 `StartTilingGateTests`) — and on both
 channels whether or not an image exists, since a mode icon that
 is no SF Symbol takes the title fallback; the updates row EXISTS
-only while an update was found — the pending reminder or the
-channel's own answer (#1536) — and reads "Update Available…",
-because the row's action is `checkForUpdates`, and asking for a
+only while an update was found — the pending reminder, the
+channel's own answer (#1536) or an offer the driver holds — and
+names that offer's step, read from `UpdatePromptDriver.menuStep`
+and never stored (#4305, `UpdateRowStepTests`); asking for a
 check is the Settings footer's (`UpdateReminderTests`,
-`UpdatesRowTests`).
+`UpdatesRowTests`). The pending fact also takes a held offer that
+is ready or failed out of the user's sight, through the policy's
+`offerNeedsAttention`, and the window showing that step clears it
+(`UpdateOutOfSightTests`).
 
 **A check the quick menu's row or `check_for_updates` starts goes
 through `AppUpdating.userCheck`, never `checkForUpdates()`, and
@@ -253,10 +261,12 @@ Try Again's `retry`, whose re-find installs without asking (#3139,
 `UpdateParkedOfferTests` ▸ `freshCheckOffers`). Bypassing `super` there also
 bypasses the policy's delegate answers, so the own path asks the
 policy through its own doors (`offerArrived`,
-`offerGotAttention`) and never writes `updatePending` itself.
+`offerNeedsAttention`, `offerGotAttention`) and never writes `updatePending` itself.
 Three orderings are Sparkle 2.11.0's and a bump re-checks them
-beside #1011's: the ready-to-install prompt is answered
-`.install` because the window already had its Install; a parked
+beside #1011's: the ready-to-install prompt is HELD until the
+second press, and a session that fails meanwhile is answered by
+the acknowledgement alone, the held reply dropped, since answering
+both aborts it twice (#4305, `UpdateTwoStepTests`); a parked
 offer dismissed before its download leaves Sparkle no resumable
 update, so the check after it fetches the feed (#3139), while a
 downloaded or installing one is resumed without a fetch and is
@@ -267,6 +277,15 @@ after `sessionInProgress` clears), since a check started inside
 the ending session only re-shows the offer
 (`UpdateSessionTests`, `UpdateCycleObserverSelectorTests`,
 `UpdatePromptWiringTests` ▸ the window's hand-offs).
+
+**Closing the update window never cancels, and only the second
+press counts as an install (#4305).** Route Escape, ⌘W and the
+close button through `UpdateSession.close()`, and leave stopping a
+download to `cancel()`. Mark the notes read and the relaunch owed
+in `onInstalling`, just before the `.install` that restarts, never
+at Download (`UpdateTwoStepTests`). Ask `offerOpen`, never whether
+an offer is held, before letting one hold What's new back or
+answer in its place.
 
 **"What's new" is the second pending fact under the same rule
 (#1542).** It has ONE home, `WhatsNewCoordinator.waiting`, reached

@@ -2,62 +2,24 @@ import Combine
 import Foundation
 import Sparkle
 
-/// Where the update window stands (#1542 ruling ▸ States). Checking
-/// and "up to date" stay Sparkle's and never reach it.
-enum UpdateWindowPhase: Equatable {
-    case found
-    /// `expected` is nil until Sparkle learns the length, or when
-    /// the server does not send one.
-    case downloading(received: UInt64, expected: UInt64?)
-    case preparing
-    /// Only until KiwiDesk quits, or while a password prompt is open.
-    case installing
-    case failed(UpdateFailure)
-
-    /// The phase without its progress, for what changes only when
-    /// the step does — focus, not every downloaded chunk.
-    var step: Int {
-        switch self {
-        case .found: return 0
-        case .downloading: return 1
-        case .preparing: return 2
-        case .installing: return 3
-        case .failed: return 4
-        }
-    }
-
-    /// Whether the window's close (Escape, ⌘W, the button) is
-    /// honoured: Later where the footer offers it, Cancel while
-    /// the download can still stop.
-    var closes: Bool {
-        switch self {
-        case .found, .failed, .downloading: return true
-        case .preparing, .installing: return false
-        }
-    }
-}
-
-enum UpdateFailure: Equatable {
-    /// The download or its extraction failed, or the retried
-    /// check did.
-    case download
-    /// KiwiDesk did not quit when the installer asked it to.
-    case quit
-}
-
 /// One update offer's lifetime in the window: the phase it draws
 /// and the Sparkle handles its buttons answer. The driver feeds
 /// Sparkle's callbacks in; the view calls the actions.
 @MainActor
 final class UpdateSession: ObservableObject {
-    @Published private(set) var phase: UpdateWindowPhase = .found
+    @Published private(set) var phase: UpdateWindowPhase {
+        didSet {
+            let step = UpdateMenuStep(phase)
+            if step != UpdateMenuStep(oldValue) { onStepChanged() }
+        }
+    }
     /// "Next on my list", once the offer's fetch lands and while
     /// it is current (#1849).
     @Published var next: NextOnMyList?
 
     /// A Try Again after a failed download: Sparkle ends the
     /// failed session and a fresh check re-finds the update,
-    /// which the window then installs without asking again.
+    /// which the window then downloads without asking again.
     enum Retry: Equatable {
         case none
         /// The failure was acknowledged; Sparkle's dismiss follows.
@@ -68,27 +30,33 @@ final class UpdateSession: ObservableObject {
         /// The fresh check is running.
         case checking
     }
-    private(set) var retry: Retry = .none
+    private(set) var retry: Retry = .none {
+        didSet { updateCanCancel() }
+    }
 
+    /// The one question Sparkle waits on, the offer or the ready
+    /// prompt; taken by its answer, so none is answered twice.
     private var reply: ((SPUUserUpdateChoice) -> Void)?
     private var cancellation: (() -> Void)? {
-        didSet { canCancel = cancellation != nil }
+        didSet { updateCanCancel() }
     }
     /// Whether Cancel can still stop something: a download, or
-    /// Try Again's check.
+    /// Try Again.
     @Published private(set) var canCancel = false
-    /// Where Install lands: a download already fetched in the
-    /// background goes straight to Preparing.
-    private let installsFrom: UpdateWindowPhase
+    /// Whether the installer already waits for KiwiDesk to quit.
+    /// Not so for a download Sparkle kept because its installer
+    /// still needs a password: Install starts that installer, and
+    /// the ready prompt after it is already answered.
+    private(set) var installsAtQuit: Bool
+    private var installPressed = false
+    /// Cancel was pressed in the gap before Sparkle hands over the
+    /// retried check's cancellation: its first word ends the
+    /// session, so the check cannot come back on screen (#4305).
+    private(set) var cancelRequested = false {
+        didSet { updateCanCancel() }
+    }
     private var acknowledgement: (() -> Void)?
     private var retryTermination: (() -> Void)?
-
-    /// Install begins with a download: Sparkle holds nothing of
-    /// the update yet.
-    var downloadsOnInstall: Bool {
-        if case .downloading = installsFrom { return true }
-        return false
-    }
 
     /// Starts the check a Try Again needs; set by the driver.
     var startCheck: () -> Void = {}
@@ -96,12 +64,12 @@ final class UpdateSession: ObservableObject {
     var hide: () -> Void = {}
     /// Closes the window: Later answered the offer.
     var end: () -> Void = {}
-    /// The user pressed Install: the notes were read here, so the
-    /// relaunch narrates itself rather than owing them (#1667).
-    var onInstall: () -> Void = {}
-    /// The installer took over — the one point a relaunch is
-    /// actually coming, unlike a press whose download may still
-    /// fail or be put off (#1667).
+    /// Told once the phase moved to another `UpdateMenuStep`, a
+    /// whole percent of the download included.
+    var onStepChanged: () -> Void = {}
+    /// The user pressed Install and the installer takes over — the
+    /// one point a relaunch is coming, so the notes count as read
+    /// and the relaunch narrates itself (#1667, #4305).
     var onInstalling: () -> Void = {}
     /// Speaks a phase Sparkle moved to on its own — never one the
     /// user's own press caused.
@@ -119,30 +87,53 @@ final class UpdateSession: ObservableObject {
 
     init(
         reply: @escaping (SPUUserUpdateChoice) -> Void,
-        installsFrom: UpdateWindowPhase = .downloading(
-            received: 0,
-            expected: nil
-        )
+        stage: SPUUserUpdateStage = .notDownloaded
     ) {
         self.reply = reply
-        self.installsFrom = installsFrom
+        phase = UpdateWindowPhase(opening: stage)
+        installsAtQuit = stage == .installing
+    }
+
+    private func answer(_ choice: SPUUserUpdateChoice) {
+        let reply = self.reply
+        self.reply = nil
+        reply?(choice)
+    }
+
+    private func updateCanCancel() {
+        canCancel =
+            !cancelRequested && (cancellation != nil || retry != .none)
     }
 
     // MARK: - Sparkle → session
 
-    /// The fresh check found the update again: install it.
-    func refound(reply: @escaping (SPUUserUpdateChoice) -> Void) {
+    /// The fresh check found the update again: download it, or
+    /// wait for Install where the installer already holds it.
+    func refound(
+        stage: SPUUserUpdateStage,
+        reply: @escaping (SPUUserUpdateChoice) -> Void
+    ) {
         retry = .none
-        phase = .downloading(received: 0, expected: nil)
+        cancellation = nil
+        installPressed = false
+        switch stage {
+        case .installing: return ready(reply: reply)
+        case .downloaded: phase = .preparing
+        default: phase = .downloading(received: 0, expected: nil)
+        }
         reply(.install)
     }
 
     /// Try Again's fresh check started; Cancel stops it.
     func checkStarted(cancellation: @escaping () -> Void) {
+        guard !cancelRequested else { return cancellation() }
         self.cancellation = cancellation
     }
 
+    /// A broken delta falls back to a full download here, long
+    /// after an Install press, so that press no longer counts.
     func downloadStarted(cancellation: @escaping () -> Void) {
+        installPressed = false
         self.cancellation = cancellation
         phase = .downloading(received: 0, expected: nil)
     }
@@ -170,9 +161,26 @@ final class UpdateSession: ObservableObject {
         announce(phase)
     }
 
+    /// Downloaded and prepared: Sparkle asks before it restarts
+    /// KiwiDesk, and `reply` waits for the user's Install (#4305).
+    func ready(reply: @escaping (SPUUserUpdateChoice) -> Void) {
+        cancellation = nil
+        self.reply = reply
+        installsAtQuit = true
+        guard !installPressed else { return startInstalling() }
+        phase = .ready
+        announce(phase)
+    }
+
+    private func startInstalling() {
+        installPressed = false
+        onInstalling()
+        phase = .installing
+        answer(.install)
+    }
+
     /// The installer sent its quit, or the relaunch is under way.
     func installing(retryTermination: (() -> Void)?) {
-        onInstalling()
         self.retryTermination = retryTermination
         phase = .installing
         announce(phase)
@@ -197,11 +205,16 @@ final class UpdateSession: ObservableObject {
         announce(phase)
     }
 
+    /// The acknowledgement alone answers Sparkle: a ready prompt
+    /// still held is dropped, since answering it too would abort
+    /// the session twice and tear down Try Again (#4305).
     func failed(acknowledgement: @escaping () -> Void) {
         self.acknowledgement = acknowledgement
+        reply = nil
+        installPressed = false
         cancellation = nil
         retry = .none
-        phase = .failed(.download)
+        phase = .failed(phase.pastDownload ? .install : .download)
         announce(phase)
     }
 
@@ -222,49 +235,71 @@ final class UpdateSession: ObservableObject {
 
     // MARK: - Buttons → Sparkle
 
-    func install() {
+    func download() {
         guard phase == .found else { return }
-        onInstall()
-        phase = installsFrom
-        reply?(.install)
-        reply = nil
+        phase = .downloading(received: 0, expected: nil)
+        answer(.install)
     }
 
-    /// Later, Escape, ⌘W or the close button.
+    /// Install and Relaunch, the second press.
+    func install() {
+        guard phase == .ready else { return }
+        guard installsAtQuit else {
+            installPressed = true
+            phase = .preparing
+            return answer(.install)
+        }
+        startInstalling()
+    }
+
+    /// The Later button.
     func later() {
         switch phase {
         case .found:
-            reply?(.dismiss)
-            reply = nil
+            answer(.dismiss)
             end()
-        case .failed(.download):
+        case .failed(.download), .failed(.install):
             acknowledge()
-        case .failed(.quit):
-            // Sparkle still installs when KiwiDesk next quits.
+        case .ready, .failed(.quit):
+            // Sparkle's session stays, so the row opens this offer.
             hide()
-        case .downloading where canCancel:
-            cancel()
-        case .downloading where retry != .none:
-            // A retried check that never answers must still close.
-            end()
-        case .downloading:
-            // Install's gap before Sparkle hands over the download's
-            // cancel: closing now would orphan the session.
-            break
-        case .preparing, .installing:
+        case .downloading, .preparing, .installing:
             break
         }
     }
 
+    /// Escape, ⌘W or the close button: Later where the footer
+    /// offers it, else the window goes and the work goes on.
+    func close() {
+        switch phase {
+        case .found, .ready, .failed: later()
+        case .downloading, .preparing: hide()
+        case .installing: break
+        }
+    }
+
+    /// Stops the download, or a Try Again at whichever point its
+    /// check has reached.
     func cancel() {
         guard case .downloading = phase else { return }
-        cancellation?()
-        cancellation = nil
+        if let cancellation {
+            self.cancellation = nil
+            cancellation()
+            return
+        }
+        switch retry {
+        case .none: break
+        case .acknowledging: retry = .none
+        case .waiting: end()
+        case .checking:
+            cancelRequested = true
+            hide()
+        }
     }
 
     func tryAgain() {
         switch phase {
-        case .failed(.download):
+        case .failed(.download), .failed(.install):
             retry = .acknowledging
             phase = .downloading(received: 0, expected: nil)
             acknowledge()

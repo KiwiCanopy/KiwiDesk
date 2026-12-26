@@ -19,6 +19,8 @@ struct UserUpdateCheckTests {
         var canCheckForUpdates = true
         var updatePending = false
         var onUpdatePendingChanged: () -> Void = {}
+        var updateStep: UpdateMenuStep?
+        var onUpdateStepChanged: () -> Void = {}
         var onWillRelaunch: () -> Void = {}
         var checks = 0
         func checkForUpdates() { checks += 1 }

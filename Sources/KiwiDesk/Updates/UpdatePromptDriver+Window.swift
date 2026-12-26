@@ -14,13 +14,18 @@ extension UpdatePromptDriver {
         stage: SPUUserUpdateStage,
         reply: @escaping (SPUUserUpdateChoice) -> Void
     ) {
-        if let window, window.session.retry == .checking,
-            window.offer.build == item.versionString
-        {
-            return window.session.refound(reply: reply)
+        var shows = userInitiated
+        if let window, window.session.retry == .checking {
+            if window.session.cancelRequested { return reply(.dismiss) }
+            if window.offer.build == item.versionString {
+                return window.session.refound(stage: stage, reply: reply)
+            }
+            // Another build waits behind the mark when the retrying
+            // window was closed meanwhile (#4305).
+            shows = isOpen(window)
         }
         let window = makeOffer(for: item, stage: stage, reply: reply)
-        let shows = prompts.offerArrived(userInitiated: userInitiated)
+        shows = prompts.offerArrived(userInitiated: shows)
         replace(with: .offer(window), presenting: shows)
         if shows { prompts.offerGotAttention() }
         fetchOfferedNext(into: window.session)
@@ -31,10 +36,7 @@ extension UpdatePromptDriver {
         stage: SPUUserUpdateStage,
         reply: @escaping (SPUUserUpdateChoice) -> Void
     ) -> UpdateWindowController {
-        let session = UpdateSession(
-            reply: reply,
-            installsFrom: Self.installsFrom(stage)
-        )
+        let session = UpdateSession(reply: reply, stage: stage)
         let window = UpdateWindowController(
             offer: UpdateOffer.make(
                 item: item,
@@ -51,10 +53,14 @@ extension UpdatePromptDriver {
             loaded: loadedItems,
             host: Bundle.main
         )
-        session.onInstall = { [record = seenRecord] in
-            record?.markSeen(item.versionString)
+        session.onStepChanged = { [weak self] in
+            self?.onMenuStepChanged()
+        }
+        window.onSeen = { [weak self] in
+            self?.prompts.offerGotAttention()
         }
         session.onInstalling = { [weak self, record = seenRecord] in
+            record?.markSeen(item.versionString)
             var carried = relaunch
             carried.next = self?.offeredNext
             record?.markRelaunch(carried)
@@ -76,12 +82,12 @@ extension UpdatePromptDriver {
     /// Answers a scheduled offer never shown Later, so the user's
     /// check that starts at the cycle's end reads the feed afresh
     /// (#3139). Only before its download: Sparkle resumes a
-    /// downloaded or installing update without a fetch. Every
+    /// downloaded or installing update without a fetch, and those
+    /// open past `.found`. Every
     /// stage it drops must end Sparkle's cycle, or the flag waits.
     func dropParkedOffer() -> Bool {
         guard prompts.updatePending, let window,
-            window.session.phase == .found,
-            window.session.downloadsOnInstall
+            window.session.phase == .found
         else { return false }
         checksAtCycleEnd = true
         window.session.later()
@@ -94,16 +100,13 @@ extension UpdatePromptDriver {
         if let window { presents(.offer(window)) }
     }
 
-    /// A download Sparkle already fetched, or began installing,
-    /// resumes past the steps it has done.
-    static func installsFrom(_ stage: SPUUserUpdateStage)
-        -> UpdateWindowPhase
-    {
-        switch stage {
-        case .downloaded: return .preparing
-        case .installing: return .installing
-        default: return .downloading(received: 0, expected: nil)
-        }
+    /// Whether an offer is on screen, which outranks What's new; one
+    /// whose window is closed holds nothing back (#4305).
+    var offerOpen: Bool { window.map(isOpen) ?? false }
+
+    /// The held offer's step for the quick menu's row (#4305).
+    var menuStep: UpdateMenuStep? {
+        window.map { UpdateMenuStep($0.session.phase) }
     }
 
     /// Closes the offer, and only the offer.

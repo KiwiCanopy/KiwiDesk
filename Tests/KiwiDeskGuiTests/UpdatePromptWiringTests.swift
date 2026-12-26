@@ -139,6 +139,11 @@ struct UpdatePromptWiringTests {
         #expect(
             live.contains("set { policy.onUpdatePendingChanged = newValue }")
         )
+        // The row's step takes the same road (#4305).
+        #expect(
+            live.contains("updateStep: UpdateMenuStep? { driver.menuStep }")
+        )
+        #expect(live.contains("set { driver.onMenuStepChanged = newValue }"))
     }
 
     /// The own window's three hand-offs from the updater (#1542):
