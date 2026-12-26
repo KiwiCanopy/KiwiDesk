@@ -237,7 +237,7 @@ extension SettingsModel {
                         guard !free.isEmpty else { continue }
                         row.combo = free.removeFirst()
                     }
-                } else if held.contains(row.combo) {
+                } else if !row.combo.isEmpty, held.contains(row.combo) {
                     continue
                 }
                 rows.append(row)

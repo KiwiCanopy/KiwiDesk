@@ -262,4 +262,22 @@ struct KeyRowIdentityTests {
         save(model)
         #expect(try chords(model, "Work") == ["alt+h", "alt+m"])
     }
+
+    @Test("a removal from outside beside an unbound own row takes no other")
+    func outsideRemovalKeepsUnboundRows() throws {
+        let own = KeyBinding(combo: "", lua: Self.row.lua)
+        let other = KeyBinding(combo: "", lua: "print(3)")
+        let model = try makeModel([Self.shared, other], work: [own])
+        model.config.floatRules.append("com.dirty")
+        #expect(
+            model.core.execute("shortcut.remove", args: [.string("alt+j")])
+                .isSuccess
+        )
+        model.adoptRuleKeep()
+        for config in [model.config, model.cleanConfig] {
+            #expect(config.layers[0].bindings.map(\.lua).contains(other.lua))
+        }
+        save(model)
+        #expect(try chords(model, "Home", other.lua) == [""])
+    }
 }

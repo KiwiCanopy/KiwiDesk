@@ -29,23 +29,32 @@ extension KeyLayer {
     /// This override layer less what repeats `shared`; nil when that
     /// is all of it. A chord goes only where every row on it, on both
     /// sides, is the same action in the same words: one the profile
-    /// also leaves out in `removed` stands on its own row alone.
+    /// also leaves out in `removed` stands on its own row alone. An
+    /// unbound row holds no chord, so it answers for its action only.
     fileprivate func withoutCopies(
         of shared: KeyLayer,
         removed: [String]
     ) -> KeyLayer? {
-        let repeats = Set(bindings.map(\.combo)).filter { combo in
-            let theirs = shared.bindings.filter { $0.combo == combo }
-            return !theirs.isEmpty && !removed.contains(combo)
-                && bindings.filter { $0.combo == combo }.allSatisfy { row in
+        func besides(_ row: KeyBinding, in rows: [KeyBinding]) -> [KeyBinding]
+        {
+            rows.filter {
+                $0.combo == row.combo
+                    && (!row.combo.isEmpty || $0.sameAction(as: row))
+            }
+        }
+        let rows = bindings.filter { held in
+            let theirs = besides(held, in: shared.bindings)
+            let repeats =
+                !theirs.isEmpty && !removed.contains(held.combo)
+                && besides(held, in: bindings).allSatisfy { row in
                     theirs.allSatisfy {
                         $0.sameAction(as: row) && $0.meta == row.meta
                     }
                 }
+            return !repeats
         }
         let sameIcon = icon != nil && icon == shared.icon
-        guard !repeats.isEmpty || sameIcon else { return self }
-        let rows = bindings.filter { !repeats.contains($0.combo) }
+        guard rows.count < bindings.count || sameIcon else { return self }
         let own = sameIcon ? nil : icon
         guard !rows.isEmpty || own != nil else { return nil }
         return KeyLayer(name: name, icon: own, bindings: rows)

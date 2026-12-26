@@ -192,9 +192,10 @@ extension Array where Element == KeyLayer {
                     return same?.combo == row.combo ? same ?? row : row
                 }
                 var row = row
-                if row.desc == seen.desc { row.desc = old.desc }
-                if row.group == seen.group { row.group = old.group }
-                if row.symbol == seen.symbol { row.symbol = old.symbol }
+                row.meta = row.meta.restoring(
+                    old.meta,
+                    whereUnchangedFrom: seen.meta
+                )
                 if row.kind == seen.kind, row.kind == old.kind,
                     row.label == seen.label
                 {

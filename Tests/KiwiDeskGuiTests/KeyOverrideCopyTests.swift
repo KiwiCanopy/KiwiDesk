@@ -316,4 +316,13 @@ struct KeyOverrideCopyTests {
         let own = KeyLayer(name: "edit", bindings: [Self.row])
         #expect(kept(own)?.layers == [own])
     }
+
+    @Test("an unbound copy goes though the shared layer has another")
+    func unboundCopyGoes() {
+        let row = KeyBinding(combo: "", lua: "print(1)")
+        let more = KeyBinding(combo: "", lua: "print(2)")
+        let copy = KeyLayerOverride(layers: [layer([row])])
+        #expect(copy.withoutCopies(of: [layer([row, more])]) == nil)
+        #expect(copy.withoutCopies(of: [layer([more])]) == copy)
+    }
 }
