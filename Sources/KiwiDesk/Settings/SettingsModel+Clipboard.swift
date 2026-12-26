@@ -19,8 +19,16 @@ struct ClipboardPageState {
     var reason: ClipboardReading.Reason?
     var question: ClipboardQuestion?
     var failure: ClipboardPageFailure?
+    /// A delete is still owed, as of the last look.
+    var owesDelete = false
+    /// `KiwiCore.knowsClipboardSettings`, as of the last look.
+    var knowsSettings = true
+    /// Whether the page is on screen; hidden, it counts nothing.
+    var isShown = false
     /// A count is on its way to a question; no second one starts.
     var isAsking = false
+    /// The newest ask: one the page has left never asks.
+    var ask = 0
     /// The newest look: an older one still counting is dropped.
     var look = 0
 }
@@ -50,13 +58,41 @@ enum ClipboardQuestion: Equatable {
 /// The history as its page switches, changes and clears it (#4167):
 /// at once, never through the draft, and whoever owns the config.
 extension SettingsModel {
-    /// The history changed: count again, and drop a question a switch
+    /// Core's one change slot, which every copy fires too.
+    func clipboardChanged() {
+        guard clipboard.isShown else { return }
+        refreshClipboard()
+    }
+
+    func showClipboardPage() {
+        clipboard.isShown = true
+        clipboard.failure = nil
+        refreshClipboard()
+    }
+
+    func hideClipboardPage() {
+        clipboard.isShown = false
+        dropClipboardQuestion()
+    }
+
+    /// The window or the page closed: a question, counted or still
+    /// counting, never greets a later visit.
+    func dropClipboardQuestion() {
+        clipboard.ask += 1
+        clipboard.isAsking = false
+        clipboard.question = nil
+        clipboard.failure = nil
+    }
+
+    /// Count again, and drop a question a switch
     /// from elsewhere has answered.
     @discardableResult
     func refreshClipboard() -> Task<Void, Never> {
         clipboard.look += 1
         let look = clipboard.look
         clipboard.problem = core.clipboardSettingsProblem
+        clipboard.owesDelete = core.owesClipboardDelete
+        clipboard.knowsSettings = core.knowsClipboardSettings
         if !core.isClipboardOn, clipboard.question != nil {
             clipboard.question = nil
         }
@@ -108,6 +144,11 @@ extension SettingsModel {
 
     /// The delete a failed one left owing; the user has said yes.
     func finishClipboardDelete() {
+        guard core.owesClipboardDelete else { return }
+        turnOffClipboard()
+    }
+
+    private func turnOffClipboard() {
         run(or: .turnOff) { () throws(ClipboardSettingsFailure) in
             try core.turnOffClipboard()
         }
@@ -151,8 +192,16 @@ extension SettingsModel {
         clipboard.question = .defaults(core.clipboardSettings)
     }
 
-    /// Writes back the settings a damaged file lost while they hold.
+    /// Writes back the settings a damaged file lost, unasked only
+    /// where this run has read them: the defaults could delete.
     func saveClipboardSettingsAgain() {
+        guard core.knowsClipboardSettings else {
+            return askForClipboardDefaults()
+        }
+        useStoredClipboardSettings()
+    }
+
+    private func useStoredClipboardSettings() {
         run(or: .defaults) { () throws(ClipboardSettingsFailure) in
             try core.turnOnClipboardWithDefaults()
         }
@@ -172,8 +221,10 @@ extension SettingsModel {
     ) -> Task<Void, Never>? {
         guard !clipboard.isAsking else { return nil }
         clipboard.isAsking = true
+        let ask = clipboard.ask
         return Task {
             let question = await facts()
+            guard ask == clipboard.ask else { return }
             clipboard.isAsking = false
             guard core.isClipboardOn else { return }
             clipboard.question = question
@@ -183,9 +234,9 @@ extension SettingsModel {
     func answerClipboard(_ question: ClipboardQuestion) {
         clipboard.question = nil
         switch question {
-        case .turnOff: finishClipboardDelete()
+        case .turnOff: turnOffClipboard()
         case .change(let picked, _, _): store(picked)
-        case .defaults: saveClipboardSettingsAgain()
+        case .defaults: useStoredClipboardSettings()
         }
     }
 
@@ -196,6 +247,10 @@ extension SettingsModel {
         do {
             try act()
             clipboard.failure = nil
+        } catch .notNeeded {
+            // The file reads again: follow it.
+            clipboard.failure = nil
+            retryClipboard()
         } catch {
             clipboard.failure = failure
         }
@@ -203,6 +258,19 @@ extension SettingsModel {
     }
 
     // MARK: Clear History…
+
+    var clipboardClearDoors: ClipboardClearDoors {
+        let core = core
+        return ClipboardClearDoors(
+            scope: { core.clipboardClearScope($0) },
+            tally: {
+                await core.tallyClipboard($0, includingFavorites: $1)
+            },
+            clear: {
+                await core.clearClipboard($0, includingFavorites: $1)
+            }
+        )
+    }
 
     /// The sheet's request, From starting at the oldest item's day.
     func clipboardClearRequest() async -> ClipboardClearRequest? {
@@ -212,22 +280,5 @@ extension SettingsModel {
         let today = Date()
         let oldest = items.map(\.date).min() ?? today
         return ClipboardClearRequest(from: min(oldest, today), to: today)
-    }
-}
-
-extension ClipboardSettingChange {
-    /// Whether it may delete what `settings` keep.
-    func isStricter(than settings: ClipboardSettings) -> Bool {
-        switch self {
-        case .removeAfter(let value):
-            return value.interval < settings.removeAfter.interval
-        case .historyLimit(let limit):
-            guard limit > 0 else { return false }
-            return settings.historyLimit == 0
-                || limit < settings.historyLimit
-        case .skipLargerThan, .mergeWithin, .skipApps,
-            .recordsRemoteCopies:
-            return false
-        }
     }
 }

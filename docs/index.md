@@ -124,7 +124,8 @@ that entry until you do.
 :::unreleased
 If you use KiwiHub's clipboard history, turn it off in Settings ▸
 KiwiHub before you uninstall: that deletes the history and its key.
-Afterwards, delete the key in Keychain Access, where it is called
+If KiwiDesk is already gone, step 4 removes the history; delete its
+key in Keychain Access, where it is called
 **KiwiDesk Clipboard History**.
 :::
 

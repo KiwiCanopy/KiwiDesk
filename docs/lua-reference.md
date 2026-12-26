@@ -8997,6 +8997,11 @@ while they ride along searches again until the next pick-up, and
 
 **Tab** reaches it from View, and **⇧Tab** from Windows.
 
+:::unreleased
+While the clipboard history is on, **⇧Tab** from Windows reaches the
+clipboard history instead, unless you changed the order.
+:::
+
 On every side:
 
 - **Tab** steps to the next side and **⇧Tab** to the one before —
@@ -9137,7 +9142,8 @@ the clipboard history on or off in Settings ▸ KiwiHub.
 leaves KiwiHub, and [`kiwihub.show`](#kiwihubshow) refuses it. With
 `"windows"` off,
 [`kiwihub.show_last_app`](#kiwihubshow_last_app) is refused too. At
-least one side stays on, so turning off the last one is refused.
+least one side besides `"clipboard"` stays on, so turning off the last
+of those is refused.
 
 The shortcut of a side that is off goes back to macOS and other
 apps, **⌘⇥** included, and returns when you turn the side on. A

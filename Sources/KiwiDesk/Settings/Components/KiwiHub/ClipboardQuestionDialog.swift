@@ -39,15 +39,16 @@ enum ClipboardQuestionWords {
         case .turnOff:
             L(
                 "clipboard.ask.turn_off.title",
-                "Turn off Clipboard and delete its history?"
+                "Turn off %1$@ and delete its history?",
+                KiwiHubSide.clipboard.title
             )
         case .change(.historyLimit, _, _):
             L(
                 "clipboard.ask.limit.title",
-                "Remove the oldest items now?"
+                "Remove the oldest items?"
             )
         case .change:
-            L("clipboard.ask.time.title", "Remove older items now?")
+            L("clipboard.ask.time.title", "Remove older items?")
         case .defaults:
             L(
                 "clipboard.ask.defaults.title",
@@ -74,7 +75,10 @@ enum ClipboardQuestionWords {
         case .turnOff(let held, let favorites):
             turnOff(held, favorites: favorites)
         case .change(let change, let going, let fills):
-            lines(stricter(change, fills: fills), count(going))
+            lines(
+                stricter(change, fills: fills),
+                count(going) + "\n" + ClipboardClearWords.final
+            )
         case .defaults(let settings):
             defaults(settings)
         }
@@ -91,9 +95,9 @@ enum ClipboardQuestionWords {
         guard let held else {
             return L(
                 "clipboard.ask.turn_off.unreadable",
-                "KiwiDesk can't read the history, so it can't say how many "
-                    + "items it holds. Everything in it is deleted, "
-                    + "favorites included. This can't be undone."
+                "KiwiDesk can't read the history right now, so the number "
+                    + "of items is unknown. Turning it off still deletes "
+                    + "every item, favorites included, and can't be undone."
             )
         }
         guard held.count > 0 else {
@@ -145,16 +149,14 @@ enum ClipboardQuestionWords {
         return fills
             ? L(
                 "clipboard.ask.change.message_full",
-                "“%1$@” changes to %2$@. Favorites stay. They fill this "
-                    + "limit on their own, so new copies aren't kept. This "
-                    + "can't be undone.",
+                "“%1$@” changes to %2$@. Favorites stay. They fill the "
+                    + "new limit on their own, so new copies won't be kept.",
                 row,
                 value
             )
             : L(
                 "clipboard.ask.change.message",
-                "“%1$@” changes to %2$@. Favorites stay. This can't be "
-                    + "undone.",
+                "“%1$@” changes to %2$@. Favorites stay.",
                 row,
                 value
             )
@@ -164,8 +166,8 @@ enum ClipboardQuestionWords {
         guard let going else {
             return L(
                 "clipboard.ask.change.unreadable",
-                "KiwiDesk can't read the history right now. Items past the "
-                    + "new setting are removed once it can."
+                "KiwiDesk can't read the history right now. Once it can, "
+                    + "items past the new setting are removed."
             )
         }
         return removing(going)
@@ -181,8 +183,8 @@ enum ClipboardQuestionWords {
         )
     }
 
-    /// Named from the settings it starts with, not from the shipped
-    /// ones: the last that read in this run are kept.
+    /// Named from the settings it starts with: `init.lua` may set
+    /// one of them.
     private static func defaults(_ settings: ClipboardSettings) -> String {
         let keeps =
             settings.recordsRemoteCopies
@@ -200,9 +202,9 @@ enum ClipboardQuestionWords {
             settings.historyLimit > 0
             ? L(
                 "clipboard.ask.defaults.goes",
-                "“%1$@” is %2$@ and “%3$@” is %4$@, so items past "
-                    + "them are removed. Favorites stay. This can't be "
-                    + "undone.",
+                "“%1$@” becomes %2$@ and “%3$@” becomes %4$@. Items "
+                    + "past either one are removed. Favorites stay. This can't "
+                    + "be undone.",
                 SettingsCatalog.kiwiHub.removeAfter.text,
                 step,
                 SettingsCatalog.kiwiHub.historyLimit.text,
@@ -210,7 +212,7 @@ enum ClipboardQuestionWords {
             )
             : L(
                 "clipboard.ask.defaults.goes_time",
-                "“%1$@” is %2$@, so older items are removed. Favorites "
+                "“%1$@” becomes %2$@. Older items are removed. Favorites "
                     + "stay. This can't be undone.",
                 SettingsCatalog.kiwiHub.removeAfter.text,
                 step

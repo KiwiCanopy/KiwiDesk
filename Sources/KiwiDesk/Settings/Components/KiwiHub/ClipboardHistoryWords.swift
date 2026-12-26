@@ -17,8 +17,9 @@ enum ClipboardHistoryWords {
     static var leftOver: String {
         L(
             "clipboard.settings.left_over",
-            "Clipboard is off, but part of its history couldn't be "
-                + "deleted. KiwiDesk tries again when it next starts."
+            "%1$@ is off, but part of its history couldn't be "
+                + "deleted. KiwiDesk tries again when it next starts.",
+            KiwiHubSide.clipboard.title
         )
     }
     static var newer: String {
@@ -28,19 +29,33 @@ enum ClipboardHistoryWords {
                 + "KiwiDesk to change them."
         )
     }
+    static var newerStopped: String {
+        L(
+            "clipboard.settings.newer_stopped",
+            "A newer KiwiDesk saved the clipboard settings, so new copies "
+                + "aren't kept. Update KiwiDesk to use them."
+        )
+    }
+    static var deleting: String {
+        L(
+            "clipboard.settings.deleting",
+            "KiwiDesk is still deleting the history. Try again in a moment."
+        )
+    }
 
     static func failure(_ failure: ClipboardPageFailure) -> String {
         switch failure {
         case .turnOn:
             L(
                 "clipboard.settings.failed.turn_on",
-                "KiwiDesk couldn't save this, so Clipboard is still off."
+                "KiwiDesk couldn't turn on %1$@. Try again.",
+                KiwiHubSide.clipboard.title
             )
         case .turnOff:
             L(
                 "clipboard.settings.failed.turn_off",
-                "KiwiDesk couldn't save this, so Clipboard is still on. "
-                    + "Nothing was deleted."
+                "KiwiDesk couldn't turn off %1$@. Nothing was deleted.",
+                KiwiHubSide.clipboard.title
             )
         case .change, .defaults:
             L(
@@ -56,7 +71,7 @@ enum ClipboardHistoryWords {
         L(
             "clipboard.settings.caption",
             "Stays on this Mac and never syncs. Favorites are kept until "
-                + "you remove them."
+                + "you delete them."
         )
     }
     static func reason(_ reason: ClipboardHistoryGates.InertReason)
@@ -87,12 +102,12 @@ enum ClipboardHistoryWords {
     static var damaged: String {
         L(
             "clipboard.settings.damaged",
-            "The clipboard settings file is damaged. KiwiDesk still uses "
-                + "your last settings."
+            "KiwiDesk can't read the clipboard settings file, so the "
+                + "settings can't be changed. It still uses the last ones."
         )
     }
     static var saveAgain: String {
-        L("clipboard.settings.save_again", "Save Them Again")
+        L("clipboard.settings.save_again", "Save Settings Again")
     }
     static var useDefaultsRow: String {
         L("clipboard.settings.use_defaults_row", "Use Default Settings…")
@@ -101,16 +116,16 @@ enum ClipboardHistoryWords {
     static var removeAfterHelp: String {
         L(
             "clipboard.settings.remove_after.help",
-            "Counted from when you last copied an item. Favorites are "
-                + "never removed. If a shorter time would remove items, "
-                + "Settings asks first."
+            "Counted from when you last copied an item. Favorites stay. "
+                + "If a shorter time would remove items, Settings asks "
+                + "first."
         )
     }
     static var historyLimitHelp: String {
         L(
             "clipboard.settings.history_limit.help",
-            "When the history is full, the oldest items go first, never "
-                + "favorites. If a smaller limit would remove items, "
+            "When the history is full, the oldest items go first. "
+                + "Favorites stay. If a smaller limit would remove items, "
                 + "Settings asks first."
         )
     }
@@ -151,6 +166,9 @@ enum ClipboardHistoryWords {
         L("clipboard.settings.no_limit", "No Limit")
     }
 
+    /// Where the user's value is not known.
+    static var unset: String { L("diff.value.unset", "—") }
+
     static var storedRow: String {
         L("clipboard.settings.stored", "Stored now")
     }
@@ -163,7 +181,7 @@ enum ClipboardHistoryWords {
                 "Can't be read right now"
             )
         case .holds(let tally) where tally.count == 0:
-            L("clipboard.settings.stored.none", "Nothing stored yet")
+            L("clipboard.settings.stored.none", "No items")
         case .holds(let tally):
             L(
                 "clipboard.settings.stored.items",

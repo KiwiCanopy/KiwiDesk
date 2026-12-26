@@ -13,6 +13,8 @@ struct KiwiHubSection: View {
                 ClipboardHistoryCard(model: model)
             }
         }
+        .onAppear { model.showClipboardPage() }
+        .onDisappear { model.hideClipboardPage() }
         // One host for both cards' questions.
         .modifier(ClipboardQuestionDialog(model: model))
     }

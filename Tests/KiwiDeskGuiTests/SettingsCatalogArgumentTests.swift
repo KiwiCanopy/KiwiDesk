@@ -28,6 +28,7 @@ struct SettingsCatalogArgumentTests {
         "GapsEditor.swift: perEdge",
         // #4152: hand-offs pinned by `BehaviourCardWiringTests`.
         "BehaviourCard.swift: row.drawer",
+        "ClipboardHistoryCard.swift: control",  // #4167's three menus
         "GapsEditor.swift: perAxis",
         // The two role groups share one card view (#1857), which
         // takes its control from `ColorRole.control` — the
@@ -236,9 +237,8 @@ struct SettingsCatalogArgumentTests {
         // Edge, Position), 153 #2678, 154 #2941, 155 #2971, 161
         // #3062 (Maximize card and rows), 162 its drawer, 164 #2447,
         // 165 #3088, 166 #1871, 167 #3064, 170 #3184, 166 #3199, 163 #3294,
-        // 191 #4152 lane 4, 189 its Mouse & Trackpad page,
-        // 190 #4166's Sides card, 191 lane 6, 190 8c.
-        #expect(direct.values.reduce(0, +) == 190)
+        // 191 #4152 lane 4, 189, 190 #4166, 191 lane 6, 190 8c, 193 #4167.
+        #expect(direct.values.reduce(0, +) == 193)
         // One parameterized layout-mode mount, not six literal
         // ones: turn 10's strip mounts the SELECTED layout's card
         // and nothing else, so the six anchor ids come from

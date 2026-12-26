@@ -42,16 +42,26 @@ struct ClipboardClearSheet: View {
 
     let request: ClipboardClearRequest
     let doors: ClipboardClearDoors
+    /// Moves with the history, so a copy made meanwhile is counted
+    /// before Clear may take it.
+    let look: Int
     @Environment(\.dismiss) private var dismiss
     @State private var choice = Choice.all
     @State private var from: Date
     @State private var to: Date
     @State private var favorites = false
     @State private var count: Count?
+    /// The history stopped reading while the sheet was open.
+    @State private var unreadable = false
     @State private var failed = false
     @State private var clearing = false
 
-    init(request: ClipboardClearRequest, doors: ClipboardClearDoors) {
+    init(
+        request: ClipboardClearRequest,
+        doors: ClipboardClearDoors,
+        look: Int
+    ) {
+        self.look = look
         self.request = request
         self.doors = doors
         _from = State(initialValue: request.from)
@@ -76,9 +86,13 @@ struct ClipboardClearSheet: View {
             if choice == .custom { days }
             Toggle(ClipboardClearWords.favorites, isOn: $favorites)
                 .toggleStyle(.checkbox)
-            Text(line)
-                .foregroundStyle(SettingsTheme.ink2)
-                .fixedSize(horizontal: false, vertical: true)
+            ZStack(alignment: .topLeading) {
+                // Two lines' room, so a recount moves no button.
+                Text(verbatim: " \n ").hidden()
+                Text(line)
+                    .foregroundStyle(SettingsTheme.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if failed {
                 Text(ClipboardClearWords.failed)
                     .fixedSize(horizontal: false, vertical: true)
@@ -88,7 +102,7 @@ struct ClipboardClearSheet: View {
         .padding(20)
         .frame(width: 420)
         .disabled(clearing)
-        .background { escape }
+        .background { escapeRoute }
         .task(id: asked) { await recount() }
     }
 
@@ -128,9 +142,10 @@ struct ClipboardClearSheet: View {
     }
 
     /// A button carries one shortcut, so Escape has its own.
-    private var escape: some View {
+    private var escapeRoute: some View {
         Button("") { dismiss() }
             .keyboardShortcut(.cancelAction)
+            .frame(width: 0, height: 0)
             .opacity(0)
             .accessibilityHidden(true)
     }
@@ -140,9 +155,12 @@ struct ClipboardClearSheet: View {
     private struct Asked: Equatable {
         let range: ClipboardClearRange
         let favorites: Bool
+        let look: Int
     }
 
-    private var asked: Asked { Asked(range: range, favorites: favorites) }
+    private var asked: Asked {
+        Asked(range: range, favorites: favorites, look: look)
+    }
 
     private var range: ClipboardClearRange {
         switch choice {
@@ -158,7 +176,15 @@ struct ClipboardClearSheet: View {
         failed = false
         // The old count names another range: Clear waits for its own.
         count = nil
-        count = await Self.count(range, favorites: favorites, doors: doors)
+        let found = await Self.count(
+            range,
+            favorites: favorites,
+            doors: doors
+        )
+        // Cancelled, a newer count is on its way.
+        guard !Task.isCancelled else { return }
+        count = found
+        unreadable = found == nil
     }
 
     static func count(
@@ -184,8 +210,8 @@ struct ClipboardClearSheet: View {
     }
 
     private var line: String {
-        // A space keeps the line's height while it counts.
-        count.map(ClipboardClearWords.line) ?? " "
+        if let count { return ClipboardClearWords.line(count) }
+        return unreadable ? ClipboardText.unavailable(.files) : ""
     }
 
     private func clear() async {
@@ -206,6 +232,7 @@ enum ClipboardClearWords {
     static var clear: String { L("clipboard.clear.confirm", "Clear") }
     static var from: String { L("clipboard.clear.from", "From") }
     static var to: String { L("clipboard.clear.to", "To") }
+    /// Deletes the items; "Remove from Favorites" only unmarks one.
     static var favorites: String {
         L("clipboard.clear.favorites", "Also remove favorites")
     }
@@ -237,7 +264,10 @@ enum ClipboardClearWords {
         guard count.going.count > 0 else {
             return L("clipboard.clear.nothing", "No items to remove.")
         }
-        return ClipboardQuestionWords.removing(count.going) + "\n"
-            + L("clipboard.clear.final", "This can't be undone.")
+        return ClipboardQuestionWords.removing(count.going) + "\n" + final
+    }
+
+    static var final: String {
+        L("clipboard.clear.final", "This can't be undone.")
     }
 }

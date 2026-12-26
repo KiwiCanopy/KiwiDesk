@@ -171,6 +171,7 @@ import Testing
         "SimpleMacChecklist.swift": 1,
         // KiwiHub's Clipboard side: each group's heading (#4167).
         "ClipboardSideView.swift": 1,
+        "ClipboardClearSheet.swift": 1,
     ]
 
     @Test("title components are rotor headings")

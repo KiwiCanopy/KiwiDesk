@@ -150,7 +150,8 @@ struct ClipboardCaptureSeamTests {
         // Settings alone, whose model asks before it deletes.
         for call in [
             "turnOnClipboard(", "turnOnClipboardWithDefaults(",
-            "turnOffClipboard(", "changeClipboard(",
+            "core.turnOffClipboard(", "changeClipboard(",
+            "clearClipboard(",
         ] {
             #expect(
                 try files(naming: call, in: "Sources/KiwiDesk")
@@ -171,7 +172,7 @@ struct ClipboardCaptureSeamTests {
         #expect(
             try files(naming: "retryClipboard(", in: "Sources/KiwiDesk")
                 == [
-                    "ClipboardHistoryCard.swift",
+                    "ClipboardHistoryStatus.swift",
                     "ClipboardSideView.swift",
                     "JumpModel+ClipboardKeys.swift",
                     "JumpPanelController+Clipboard.swift",

@@ -56,9 +56,11 @@ extension ClipboardRecorder {
         switch found {
         case .absent:
             stored = ClipboardSettings()
+            knowsStored = true
             isOn = false
         case .loaded(let settings):
             stored = settings
+            knowsStored = true
             isOn = settings.isEnabled
         // Turned off, no history is there.
         case .corrupt, .newer: isOn = file.vault.hasHistory
@@ -89,6 +91,7 @@ extension ClipboardRecorder {
     func open(_ settings: ClipboardSettings) -> Task<Void, Never> {
         halt()
         stored = settings
+        knowsStored = true
         isOn = true
         guard !loads.isUnknown else {
             status = .unavailable(.config)

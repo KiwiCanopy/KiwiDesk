@@ -7,17 +7,18 @@ struct ClipboardSideNotes: View {
     @ObservedObject var model: SettingsModel
 
     var body: some View {
-        if let text = Self.text(
+        if let note = Self.note(
             isOn: model.core.isClipboardOn,
-            owesDelete: model.core.owesClipboardDelete,
             state: model.clipboard
         ) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(text)
+                Text(note.text)
                     .font(.caption)
-                    .foregroundStyle(SettingsTheme.ink3)
+                    .foregroundStyle(
+                        note.isPlain ? SettingsTheme.ink3 : SettingsTheme.ink2
+                    )
                     .fixedSize(horizontal: false, vertical: true)
-                if text == ClipboardHistoryWords.leftOver {
+                if note.retries {
                     Button(ClipboardText.tryAgain) {
                         model.finishClipboardDelete()
                     }
@@ -27,18 +28,31 @@ struct ClipboardSideNotes: View {
         }
     }
 
-    static func text(
-        isOn: Bool,
-        owesDelete: Bool,
-        state: ClipboardPageState
-    ) -> String? {
-        if state.problem == .newerFormat { return ClipboardHistoryWords.newer }
-        if owesDelete { return ClipboardHistoryWords.leftOver }
+    struct Note: Equatable {
+        let text: String
+        /// What the history is, not something that went wrong.
+        var isPlain = false
+        /// Offers the delete that is still owed.
+        var retries = false
+    }
+
+    static func note(isOn: Bool, state: ClipboardPageState) -> Note? {
+        if state.problem == .newerFormat {
+            return Note(text: ClipboardHistoryWords.newer)
+        }
+        if state.owesDelete {
+            return Note(text: ClipboardHistoryWords.leftOver, retries: true)
+        }
         // An act that a later one or a verb made true says nothing.
         switch state.failure {
         case .turnOn where !isOn, .turnOff where isOn:
-            return state.failure.map(ClipboardHistoryWords.failure)
-        default: return isOn ? nil : ClipboardHistoryWords.offNote
+            return state.failure.map {
+                Note(text: ClipboardHistoryWords.failure($0))
+            }
+        default:
+            return isOn
+                ? nil
+                : Note(text: ClipboardHistoryWords.offNote, isPlain: true)
         }
     }
 }

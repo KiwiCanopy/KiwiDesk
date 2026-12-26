@@ -1074,6 +1074,10 @@ any other side is refused, naming the sides it takes. See
 
 It also takes `desktops`, the Desktop overview.
 
+:::unreleased
+It takes `clipboard` too, while the clipboard history is on.
+:::
+
 `kiwihub.show_last_app` opens the window switcher on the app of
 the window you used last. See
 [kiwihub.show_last_app](lua-reference.md#kiwihubshow_last_app).

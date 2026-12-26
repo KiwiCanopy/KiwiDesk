@@ -16,6 +16,10 @@ extension KiwiCore {
         }
     }
 
+    /// False where `clipboardSettings` are only the defaults, because
+    /// the file has not read in this run.
+    public var knowsClipboardSettings: Bool { clipboard.knowsStored }
+
     public var isDeletingClipboard: Bool { clipboard.isDeleting }
 
     /// Off, with something of the history a delete left behind:

@@ -202,12 +202,20 @@ code owes.
   `ClipboardCaptureSeamTests`).
 - **Ask in Settings before anything there deletes** (#4167 ▸ Ruling:
   asking before a limit deletes). Give a control that can delete a case
-  of `ClipboardQuestion`, raise it through `askClipboard`, and call
-  Core's door from `answerClipboard` alone; a count that is nil is asked
-  about, never read as zero (`ClipboardHistoryPageTests` ▸ `changeAsks`,
-  `changeUnreadable`, `turnOffAsks`). Show the value Core holds
-  meanwhile, never the pick. The Clear sheet is its own question, and
-  one scope serves its count and its clear (`clear`).
+  of `ClipboardQuestion`, raise it through `askClipboard` (set
+  `question` directly only where nothing is counted), and call Core's
+  door from `answerClipboard`. Two buttons call a door unasked and no
+  new one may: Try Again on a delete still owed, and Save Settings
+  Again, which writes back settings this run has read. Where
+  `KiwiCore.knowsClipboardSettings` is false they are only the
+  defaults, so ask, and draw no value (`neverRead`). A count that is nil is
+  asked about, never read as zero (`ClipboardHistoryPageTests` ▸
+  `changeAsks`, `changeUnreadable`, `turnOffAsks`). Show the value Core
+  holds meanwhile, never the pick. The Clear sheet is its own question,
+  and one scope serves its count and its clear (`clear`). Drop a question,
+  counted or still counting, when the page or the window closes
+  (`leaving`).
 - **Keep the Clipboard switch out of `KiwiHubSides`' stored value and
-  live under a Lua-owned config** (`turnOn`, `luaOwned`): `gui.json`
-  syncs, and that switch is the only one in Settings.
+  live under a Lua-owned config** (`ClipboardHistoryPageTests` ▸
+  `turnOn`, `luaOwned`): `gui.json` syncs, and Settings has no other
+  switch for the history.

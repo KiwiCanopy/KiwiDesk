@@ -73,8 +73,12 @@ struct KiwiHubSideList: View {
     /// Why a box greys, nil where it answers.
     private func boxReason(_ side: KiwiHubSide) -> String? {
         if held(side) { return minimum }
+        guard side == .clipboard else { return nil }
+        if model.core.isDeletingClipboard {
+            return ClipboardHistoryWords.deleting
+        }
         // A newer KiwiDesk's file is not this one's to write.
-        return side == .clipboard && model.clipboard.problem == .newerFormat
+        return model.clipboard.problem == .newerFormat
             ? ClipboardHistoryWords.newer : nil
     }
 

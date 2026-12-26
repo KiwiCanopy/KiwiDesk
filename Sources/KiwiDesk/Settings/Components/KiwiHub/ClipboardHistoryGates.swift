@@ -13,7 +13,7 @@ struct ClipboardHistoryGates {
         case settingsUnreadable
     }
 
-    static let resolved = Set(KiwiHubRowOrder.clipboard)
+    static let resolved: Set<SettingKey> = Set(KiwiHubRowOrder.clipboard)
 
     func inertReason(for key: SettingKey) -> InertReason? {
         guard Self.resolved.contains(key) else {

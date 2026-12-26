@@ -53,11 +53,13 @@ struct ClipboardHistoryLineTests {
             _ recording: ClipboardRecordingState,
             isOn: Bool = true,
             problem: ClipboardSettingsFailure? = nil,
-            reason: ClipboardReading.Reason? = nil
+            reason: ClipboardReading.Reason? = nil,
+            knows: Bool = true
         ) -> ClipboardHistoryStatus.Line? {
             var state = ClipboardPageState()
             state.problem = problem
             state.reason = reason
+            state.knowsSettings = knows
             return ClipboardHistoryStatus.line(
                 isOn: isOn,
                 recording: recording,
@@ -70,11 +72,22 @@ struct ClipboardHistoryLineTests {
         #expect(line(.unavailable, reason: .key)?.acts == [.retry])
         #expect(line(.unavailable, reason: .config)?.acts == [])
         #expect(
-            line(.unavailable, problem: .unreadable)?.acts
+            line(.unavailable, problem: .unreadable, knows: false)?.acts
                 == [.retry, .useDefaults]
         )
+        #expect(
+            line(.unavailable, problem: .unreadable)?.acts
+                == [.retry, .saveAgain]
+        )
+        // Never read and not running: nothing is offered unasked.
+        #expect(
+            line(.stopped, problem: .unreadable, knows: false)?.acts == []
+        )
         #expect(line(.recording, problem: .unreadable)?.acts == [.saveAgain])
-        #expect(line(.unavailable, problem: .newerFormat)?.acts == [])
+        #expect(
+            line(.unavailable, problem: .newerFormat)
+                == .init(text: ClipboardHistoryWords.newerStopped)
+        )
         #expect(line(.favoritesFillLimit) != nil)
     }
 
@@ -88,11 +101,8 @@ struct ClipboardHistoryLineTests {
         ) -> String? {
             var state = ClipboardPageState()
             state.failure = failure
-            return ClipboardSideNotes.text(
-                isOn: isOn,
-                owesDelete: owes,
-                state: state
-            )
+            state.owesDelete = owes
+            return ClipboardSideNotes.note(isOn: isOn, state: state)?.text
         }
         #expect(note(isOn: false) == ClipboardHistoryWords.offNote)
         #expect(note(isOn: true) == nil)
@@ -118,7 +128,7 @@ struct ClipboardHistoryLineTests {
             wiring.components(separatedBy: "core.onClipboardChange = {")
                 .dropFirst().first?.components(separatedBy: "}").first
         )
-        #expect(slot.contains("clipboardChanged()"))
-        #expect(slot.contains("model.refreshClipboard()"))
+        #expect(slot.contains("jumpPanel?.clipboardChanged()"))
+        #expect(slot.contains("model.clipboardChanged()"))
     }
 }

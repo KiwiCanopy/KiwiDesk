@@ -35,6 +35,21 @@ public enum ClipboardSettingChange: Equatable, Sendable {
 }
 
 extension ClipboardSettingChange {
+    /// Whether it may delete what `settings` keep.
+    public func isStricter(than settings: ClipboardSettings) -> Bool {
+        switch clamped {
+        case .removeAfter(let value):
+            return value.interval < settings.removeAfter.interval
+        case .historyLimit(let limit):
+            guard limit > 0 else { return false }
+            return settings.historyLimit == 0
+                || limit < settings.historyLimit
+        case .skipLargerThan, .mergeWithin, .skipApps,
+            .recordsRemoteCopies:
+            return false
+        }
+    }
+
     /// No number below 0, whichever door it comes through.
     var clamped: Self {
         switch self {
@@ -179,6 +194,7 @@ extension ClipboardRecorder {
     ) throws(ClipboardSettingsFailure) {
         do {
             try file.write(settings)
+            knowsStored = true
         } catch is NewerFormatOnDisk {
             throw .newerFormat
         } catch {

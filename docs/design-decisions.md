@@ -18512,6 +18512,11 @@ The Desktop overview's opener, seeded on ⌃⌥O (#1229, #3167), is a fourth
 and is dropped the same way; the side switch prints it beside the
 Desktops title.
 
+:::unreleased
+The clipboard history's opener, seeded on ⌃⌥B (#4167), is a fifth and
+is dropped the same way.
+:::
+
 *Amended (#3695, owner, 2026-11-27): the suppression is the
 Shortcuts side's alone.* Its home is the side switch, which the key
 sequence hint panel lacks, so a step's end key that opens KiwiHub —

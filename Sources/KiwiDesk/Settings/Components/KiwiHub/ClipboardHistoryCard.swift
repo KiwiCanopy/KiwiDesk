@@ -21,9 +21,12 @@ struct ClipboardHistoryCard: View {
                 row(key)
             }
         }
-        .onAppear { model.refreshClipboard() }
         .sheet(item: $clearRequest) { request in
-            ClipboardClearSheet(request: request, doors: clearDoors)
+            ClipboardClearSheet(
+                request: request,
+                doors: model.clipboardClearDoors,
+                look: model.clipboard.look
+            )
         }
     }
 
@@ -35,6 +38,10 @@ struct ClipboardHistoryCard: View {
     }
 
     private var settings: ClipboardSettings { model.core.clipboardSettings }
+
+    /// The file has not read in this run, so the values are not the
+    /// user's: draw none.
+    private var isUnknown: Bool { !model.clipboard.knowsSettings }
 
     @ViewBuilder private func row(_ key: SettingKey) -> some View {
         let controls = SettingsCatalog.kiwiHub
@@ -93,7 +100,10 @@ struct ClipboardHistoryCard: View {
         title: @escaping @MainActor (Value) -> String,
         change: @escaping (Value) -> ClipboardSettingChange
     ) -> some View {
-        DropdownRow(
+        let isUnknown = isUnknown
+        let options = isUnknown ? [value] : options
+        let title = { isUnknown ? ClipboardHistoryWords.unset : title($0) }
+        return DropdownRow(
             label: control.text,
             spokenValue: title(value),
             help: help
@@ -116,7 +126,7 @@ struct ClipboardHistoryCard: View {
     }
 
     private func otherDevices(inert: Bool) -> some View {
-        let isOn = settings.recordsRemoteCopies
+        let isOn = settings.recordsRemoteCopies && !isUnknown
         return VStack(alignment: .leading, spacing: 4) {
             ToggleRow(
                 label: SettingsCatalog.kiwiHub.otherDevices.text,
@@ -153,120 +163,5 @@ struct ClipboardHistoryCard: View {
             .disabled(inert || !holdsAny)
         }
         .searchAnchored(SettingsCatalog.kiwiHub.clearHistory)
-    }
-
-    private var clearDoors: ClipboardClearDoors {
-        let core = model.core
-        return ClipboardClearDoors(
-            scope: { core.clipboardClearScope($0) },
-            tally: {
-                await core.tallyClipboard($0, includingFavorites: $1)
-            },
-            clear: {
-                await core.clearClipboard($0, includingFavorites: $1)
-            }
-        )
-    }
-}
-
-/// What the card says before its rows: why they grey, or why copies
-/// are not kept, with the act that may end it.
-struct ClipboardHistoryStatus: View {
-    @ObservedObject var model: SettingsModel
-
-    /// One line and its buttons.
-    struct Line: Equatable {
-        enum Act: Equatable {
-            case retry
-            case useDefaults
-            case saveAgain
-        }
-        let text: String
-        var acts: [Act] = []
-    }
-
-    var body: some View {
-        if let line = Self.line(
-            isOn: model.core.isClipboardOn,
-            recording: model.core.clipboardRecording,
-            state: model.clipboard
-        ) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(line.text)
-                    .font(.caption)
-                    .foregroundStyle(SettingsTheme.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
-                if !line.acts.isEmpty {
-                    HStack(spacing: 8) {
-                        ForEach(line.acts, id: \.self) { button($0) }
-                    }
-                }
-            }
-        }
-        if let failure = model.clipboard.failure,
-            failure == .change || failure == .defaults
-        {
-            Text(ClipboardHistoryWords.failure(failure))
-                .font(.caption)
-                .foregroundStyle(SettingsTheme.ink2)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    @ViewBuilder private func button(_ act: Line.Act) -> some View {
-        switch act {
-        case .retry:
-            Button(ClipboardText.tryAgain) { model.retryClipboard() }
-                .settingsActionButton()
-        case .useDefaults:
-            Button(ClipboardHistoryWords.useDefaultsRow) {
-                model.askForClipboardDefaults()
-            }
-            .settingsActionButton()
-        case .saveAgain:
-            Button(ClipboardHistoryWords.saveAgain) {
-                model.saveClipboardSettingsAgain()
-            }
-            .settingsActionButton()
-        }
-    }
-
-    static func line(
-        isOn: Bool,
-        recording: ClipboardRecordingState,
-        state: ClipboardPageState
-    ) -> Line? {
-        guard isOn else {
-            return Line(text: ClipboardHistoryWords.reason(.off))
-        }
-        if state.problem == .newerFormat {
-            return Line(text: ClipboardHistoryWords.newer)
-        }
-        if state.problem != nil {
-            // Recording goes on by the settings it started with.
-            return recording == .unavailable
-                ? Line(
-                    text: ClipboardText.unavailable(.settings),
-                    acts: [.retry, .useDefaults]
-                )
-                : Line(
-                    text: ClipboardHistoryWords.damaged,
-                    acts: [.saveAgain]
-                )
-        }
-        switch recording {
-        case .stopped: return Line(text: ClipboardHistoryWords.stopped)
-        case .unavailable:
-            return state.reason.map {
-                Line(
-                    text: ClipboardText.unavailable($0),
-                    acts: ClipboardText.retries($0) ? [.retry] : []
-                )
-            }
-        case .readsDenied, .favoritesFillLimit:
-            return ClipboardText.warning(recording, pastes: true)
-                .map { Line(text: $0) }
-        case .off, .opening, .recording: return nil
-        }
     }
 }

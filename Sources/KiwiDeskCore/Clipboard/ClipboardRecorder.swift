@@ -71,6 +71,10 @@ final class ClipboardRecorder {
 
     /// What the file holds; `settings` is what is in force.
     var stored = ClipboardSettings()
+    /// Whether `stored` came from the file in this run, read or
+    /// written: false, it is only the defaults, and storing it could
+    /// delete what a longer time or a larger limit kept.
+    var knowsStored = false
     var loads = ClipboardOverrideLoads()
     /// Deletes of the whole history under way.
     var deletes = 0

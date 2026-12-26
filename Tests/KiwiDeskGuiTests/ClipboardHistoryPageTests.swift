@@ -191,6 +191,54 @@ struct ClipboardHistoryPageTests {
         #expect(file(model)?.skipLargerThan == 50)
     }
 
+    /// The defaults could delete what a longer time kept, and Try
+    /// Again opens nothing before KiwiDesk manages windows.
+    @Test("settings never read are not saved without the question")
+    func neverRead() async throws {
+        let model = try await recording([48])
+        let core = model.core
+        core.clipboard.shutDown()
+        let damaged = Data("{".utf8)
+        try damaged.write(to: core.clipboard.file.url)
+        core.clipboard.knowsStored = false
+        core.clipboard.stored = ClipboardSettings()
+        core.clipboard.adoptStored()
+        #expect(core.clipboardRecording == .stopped)
+        #expect(!core.knowsClipboardSettings)
+        model.saveClipboardSettingsAgain()
+        #expect(try Data(contentsOf: core.clipboard.file.url) == damaged)
+        guard case .defaults = model.clipboard.question else {
+            Issue.record("no question")
+            return
+        }
+    }
+
+    @Test("a page left behind asks nothing later")
+    func leaving() async throws {
+        let model = try await recording([48])
+        model.showClipboardPage()
+        let asking = model.pickClipboard(.removeAfter(.hour))
+        model.hideClipboardPage()
+        await asking?.value
+        #expect(model.clipboard.question == nil)
+        #expect(!model.clipboard.isAsking)
+        let look = model.clipboard.look
+        model.clipboardChanged()
+        #expect(model.clipboard.look == look)
+        await model.pickClipboard(.removeAfter(.hour))?.value
+        #expect(model.clipboard.question != nil)
+        model.dropClipboardQuestion()
+        #expect(model.clipboard.question == nil)
+    }
+
+    @Test("Try Again deletes only what is owed")
+    func retryDelete() async throws {
+        let model = try await recording([1])
+        model.finishClipboardDelete()
+        #expect(model.core.isClipboardOn)
+        #expect(try await model.core.clipboard.store.items.count == 1)
+    }
+
     @Test("the count covers favorites, and unreadable is not zero")
     func stored() async throws {
         let model = try await recording([1, 2], favorites: 2)
@@ -209,11 +257,7 @@ struct ClipboardHistoryPageTests {
     func clear() async throws {
         let model = try await recording([0.5, 48], favorites: 1)
         let core = model.core
-        let doors = ClipboardClearDoors(
-            scope: { core.clipboardClearScope($0) },
-            tally: { await core.tallyClipboard($0, includingFavorites: $1) },
-            clear: { await core.clearClipboard($0, includingFavorites: $1) }
-        )
+        let doors = model.clipboardClearDoors
         func count(
             _ range: ClipboardClearRange,
             _ favorites: Bool

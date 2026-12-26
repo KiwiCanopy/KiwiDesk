@@ -27,7 +27,8 @@ enum KiwiHubSideWords {
     static var minimumBesideClipboard: String {
         L(
             "kiwihub.sides.minimum_beside_clipboard",
-            "KiwiHub needs at least one side besides Clipboard."
+            "KiwiHub needs at least one side besides %1$@.",
+            KiwiHubSide.clipboard.title
         )
     }
 
@@ -35,8 +36,9 @@ enum KiwiHubSideWords {
     static var luaOwned: String {
         L(
             "kiwihub.sides.lua_owned",
-            "Your configuration is written in init.lua, so set the other "
-                + "sides and the order there."
+            "Your configuration is written in init.lua, so set the order "
+                + "and every side except %1$@ there.",
+            KiwiHubSide.clipboard.title
         )
     }
 
