@@ -199,6 +199,16 @@ struct KeyRowIdentityTests {
         #expect(model.encodedReach?.pageMoved == false)
     }
 
+    @Test("the order of the page's rows is no edit")
+    func rowOrderIsNoEdit() throws {
+        let other = KeyBinding(combo: "alt+k", lua: "print(2)")
+        let model = try makeModel([Self.shared], work: [Self.row, other])
+        model.config.layers[0].bindings.reverse()
+        #expect(model.encodedReach?.pageMoved == false)
+        model.config.layers[0].bindings[0].combo = "alt+n"
+        #expect(model.encodedReach?.pageMoved == true)
+    }
+
     @Test("a profile's file and its page file one value")
     func fileAndPageAgree() throws {
         let second = KeyBinding(combo: "alt+l", lua: Self.row.lua)
