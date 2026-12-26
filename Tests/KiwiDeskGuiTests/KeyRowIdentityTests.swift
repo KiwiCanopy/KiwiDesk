@@ -166,8 +166,9 @@ struct KeyRowIdentityTests {
         )
         save(model)
         let rows = base(model).flatMap(\.bindings)
-        #expect(rows.prefix(2).map(\.combo) == ["alt+j", "alt+l"])
-        #expect(rows.prefix(2).map(\.desc) == ["a", "b"])
+            .filter { $0.lua == Self.row.lua }
+        #expect(rows.map(\.combo) == ["alt+j", "alt+l"])
+        #expect(rows.map(\.desc) == ["a", "b"])
     }
 
     @Test("the shared key goes and the own one changes")

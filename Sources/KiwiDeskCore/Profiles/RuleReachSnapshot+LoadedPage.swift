@@ -75,6 +75,13 @@ extension RuleReachSnapshot {
 
     var loadedPageMoved: Bool { loadedPage != nil && pageMoved }
 
+    /// Whether the draft's layer edits changed `name`'s override: a
+    /// layer now shared leaves a copy in its file that the page, equal
+    /// to it, does not show (#4299).
+    func keyOverrideRelaid(_ name: String) -> Bool {
+        storedKeyOverrides[name] != fileKeyOverrides[name]
+    }
+
     /// Whether the page's rows are no longer what its profile's file
     /// resolves over the shared rows the save leaves: the draft's own
     /// edits change that profile's shortcuts. The rows' order is no

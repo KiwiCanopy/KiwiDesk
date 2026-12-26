@@ -69,6 +69,11 @@ struct BindingNameDoorTests {
             "a sequence's or a branch's own name, typed in its field"
                 + " (#4152)"
         ),
+        "RuleReach+KeyRows.swift": (
+            3,
+            "compares a page row's stored label with the shared row's,"
+                + " to keep the shared words; none is shown (#4302)"
+        ),
         "SequenceTree.swift": (
             1,
             "a catalogue pick stores its command's English label, as"
