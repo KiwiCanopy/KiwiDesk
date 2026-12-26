@@ -28,6 +28,7 @@ struct GapsEditor: View {
                 inner: inner,
                 border: model.config.settings.borderStyle
             )
+            .padding(.bottom, 4)
             // A look writes the gaps and the ring's shape (#1739).
             CrossReferenceRow(
                 prose: Self.lookReference,

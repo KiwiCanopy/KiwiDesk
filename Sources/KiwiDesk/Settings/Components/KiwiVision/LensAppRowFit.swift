@@ -10,12 +10,18 @@ struct LensAppRowFit: Equatable {
     /// Where a name starts, and the controls under it.
     static let nameInset = SettingsMetrics.appRuleIdentityInset
 
-    /// Whether controls `controls` wide go under the names in a card
-    /// interior of `width`; one line until both are known.
-    func stacks(in width: CGFloat?, controls: CGFloat?) -> Bool {
-        guard let width, let controls else { return false }
-        // The row's spacer stands between two gaps of its own.
-        return Self.nameInset + name + controls + 2 * Self.gap > width
+    /// Whether controls `controls` wide and the trash after them go
+    /// under the names in a card interior of `width`; one line until
+    /// all three are known.
+    func stacks(
+        in width: CGFloat?,
+        controls: CGFloat?,
+        trash: CGFloat?
+    ) -> Bool {
+        guard let width, let controls, let trash else { return false }
+        // The spacer stands between two gaps, the trash after a third.
+        return Self.nameInset + name + controls + trash + 3 * Self.gap
+            > width
     }
 }
 

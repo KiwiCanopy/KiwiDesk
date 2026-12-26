@@ -15,20 +15,23 @@ extension ScreensSection {
                 SettingsCatalog.screens.orphanPins
             ) {
                 ForEach(rows.orphans) { orphan in
+                    if orphan != rows.orphans.first { Divider() }
                     orphanRow(orphan)
                 }
             }
         }
     }
 
-    private func orphanRow(_ orphan: OrphanPin) -> some View {
+    /// The button goes under the sentence at every width, so the card
+    /// never differs by language (#4152, ui-designer).
+    func orphanRow(_ orphan: OrphanPin) -> some View {
         // The readout is ONE spoken element, the button a sibling
         // — combining an interactive child folds the clear action
         // into the label. The sentence keeps the space name
         // INSIDE it: a chip beside a prose fragment is a value
         // stitched by an HStack, which no translation can reorder
         // (docs review 2026-08-04).
-        HStack(alignment: .firstTextBaseline) {
+        VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(Self.orphanSentence(orphan))
                     .font(.callout)
@@ -52,7 +55,6 @@ extension ScreensSection {
                         orphan.fingerprint
                     ) : Self.orphanSentence(orphan)
             )
-            Spacer()
             Button(followMain) {
                 model.place(orphan.space, .followsMain)
             }
@@ -86,7 +88,7 @@ extension ScreensSection {
     }
 
     /// The orphan's clear: it unpins, so the Space follows main.
-    private var followMain: String {
+    var followMain: String {
         L("monitors.follow_main.label", "Follow the main screen")
     }
 

@@ -35,7 +35,7 @@ struct KiwiVisionPicture: View {
             windowsOnly: look.clearWallpaper,
             clearApp: look.clearApp
         )
-        HStack(alignment: .top, spacing: 12) {
+        HStack(spacing: 12) {
             KiwiVisionScene(
                 dimPercent: dim,
                 blurs: blurs,
@@ -54,6 +54,8 @@ struct KiwiVisionPicture: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityHidden(true)
         }
+        // 12 pt to the rows, with the card's own spacing.
+        .padding(.bottom, 4)
         .onAppear(perform: readAppearance)
         .onChange(of: look.appearance) { readAppearance() }
         .onChange(of: model.core.kiwiVisionIsOn) { readAppearance() }

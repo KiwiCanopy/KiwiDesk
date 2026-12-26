@@ -58,6 +58,75 @@ struct DrawnPagesFitTests {
         }
     }
 
+    /// The button's words are whole under the sentence.
+    @Test("a waiting pin's button fits its card in any catalog")
+    func waitingPinsFit() {
+        defer { LocalizationManager.shared.select("en") }
+        let section = ScreensSection(model: Fixture.model())
+        let pin = OrphanPin(space: "mail", fingerprint: "", number: 4)
+        for code in Fixture.codes {
+            LocalizationManager.shared.select(code)
+            let sentence = ScreensSection.orphanSentence(pin)
+            // Both on one line: the sentence is the wider by far.
+            let row = Fixture.natural(section.orphanRow(pin))
+            let text = Fixture.natural(Text(sentence).font(.callout))
+            #expect(abs(row - text) < 1, "\(code): \(row), \(text)")
+            let button = Fixture.natural(
+                Button(section.followMain) {}.settingsActionButton()
+            )
+            #expect(button > 60 && button <= Fixture.interior, "\(code)")
+        }
+    }
+
+    /// A row that follows Default halves its line between label and
+    /// value; the label wraps there, so its widest word is what fits.
+    @Test("a lens row's label shows every word in any catalog")
+    func overrideLabelsFit() throws {
+        defer { LocalizationManager.shared.select("en") }
+        let inset = SettingsMetrics.overrideRowInset
+        let line =
+            Fixture.interior - inset * 3 - SettingsMetrics.overrideStateColumn
+        let help = Fixture.natural(HelpButton(explanation: "", subject: nil))
+        let room = (line - 8) / 2 - help - 4
+        #expect(room > 80)
+        for code in Fixture.codes {
+            LocalizationManager.shared.select(code)
+            for row in [
+                SettingsCatalog.kiwiVision.dim,
+                SettingsCatalog.kiwiVision.blur,
+                SettingsCatalog.kiwiVision.clearApp,
+                SettingsCatalog.kiwiVision.clearWallpaper,
+                SettingsCatalog.kiwiVision.focusedFill,
+                SettingsCatalog.kiwiVision.appearance,
+            ] {
+                // `.byWords`: Japanese and Chinese wrap without spaces.
+                var words: [String] = []
+                row.text.enumerateSubstrings(
+                    in: row.text.startIndex...,
+                    options: .byWords
+                ) { word, _, _, _ in words += [word].compactMap { $0 } }
+                #expect(!words.isEmpty, "\(code)")
+                for word in words {
+                    let drawn = Fixture.natural(Text(word))
+                    #expect(drawn > 0 && drawn <= room, "\(code): \(word)")
+                }
+            }
+        }
+        let source = try SourceScan.strippedSource(
+            at: SourceScan.repoRoot(from: #filePath)
+                .appendingPathComponent(
+                    "Sources/KiwiDesk/Settings/Components/SpaceOverrides/"
+                        + "OverrideControls.swift"
+                )
+        ).filter { !$0.isWhitespace }
+        #expect(
+            source.contains(
+                "Text(inherited.label)"
+                    + ".fixedSize(horizontal:false,vertical:true)"
+            )
+        )
+    }
+
     /// Corners stands on the label column, Maximize under its label.
     @Test("both choice strips show every word in any catalog")
     func stripsFit() {

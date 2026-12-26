@@ -131,7 +131,10 @@ struct OverrideChrome<Content: View>: View {
         // list whatever the live control's kind (#2439).
         SettingsRowShape(controlTrails: true) {
             HStack(spacing: 4) {
-                Text(inherited.label).lineLimit(1)
+                // Wraps whole, as the value beside it does (#4152,
+                // ui-designer).
+                Text(inherited.label)
+                    .fixedSize(horizontal: false, vertical: true)
                 helpButton
             }
         } control: {

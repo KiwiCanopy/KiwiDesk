@@ -18,11 +18,12 @@ struct LensAppRowFitTests {
     func oneDecision() {
         let fit = LensAppRowFit(name: 100)
         let need =
-            LensAppRowFit.nameInset + 100 + 200 + 2 * LensAppRowFit.gap
-        #expect(!fit.stacks(in: need, controls: 200))
-        #expect(fit.stacks(in: need - 1, controls: 200))
-        #expect(!fit.stacks(in: nil, controls: 200))
-        #expect(!fit.stacks(in: 10, controls: nil))
+            LensAppRowFit.nameInset + 100 + 200 + 20 + 3 * LensAppRowFit.gap
+        #expect(!fit.stacks(in: need, controls: 200, trash: 20))
+        #expect(fit.stacks(in: need - 1, controls: 200, trash: 20))
+        #expect(!fit.stacks(in: nil, controls: 200, trash: 20))
+        #expect(!fit.stacks(in: 10, controls: nil, trash: 20))
+        #expect(!fit.stacks(in: 10, controls: 200, trash: nil))
         let long = "A rather long application name"
         #expect(
             LensAppRowFit(names: ["Mail", long, "Music"])
@@ -82,5 +83,12 @@ struct LensAppRowFitTests {
             source.contains("lens.apps.compactMap{controlWidths[$0]}.max()")
         )
         #expect(!source.contains("ViewThatFits"))
+        // Under the name the trash still ends the row.
+        #expect(
+            source.contains(
+                "trashWidth=$0}.frame(maxWidth:controlsBelow?.infinity:nil,"
+                    + "alignment:.trailing)"
+            )
+        )
     }
 }
