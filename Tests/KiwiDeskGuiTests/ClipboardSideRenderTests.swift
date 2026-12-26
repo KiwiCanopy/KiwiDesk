@@ -137,6 +137,12 @@ struct ClipboardSideRenderTests {
                 "presence.onOrderOut={[weakmodel]inmodel?.dropClipboard()}"
             )
         )
+        // Without it a long search shows nothing before it ends.
+        #expect(
+            controller.contains(
+                "searchClipboard(query,appNames:names){awaitonPart($0)}"
+            )
+        )
         let entrance = try squash("PanelEntrance.swift")
         #expect(entrance.components(separatedBy: "orderOut(nil)").count == 3)
         #expect(entrance.components(separatedBy: "onOrderOut()").count == 3)

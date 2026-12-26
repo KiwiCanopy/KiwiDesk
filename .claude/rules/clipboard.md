@@ -152,6 +152,21 @@ code owes.
   at once, each drawn on the row it names. Run an act
   through `JumpModel.askClipboard`, which compares the opening
   (`ClipboardSideModelTests` ▸ `lateDelete`).
+- **Search a copied text through `ClipboardTextSearch`, never
+  `JumpSearch.nameMatch`**, which takes about 0.3 s for one megabyte
+  and cannot be cancelled inside it. It has to find the same, save
+  what its own doc names: put a script or a folding it has not met
+  into `ClipboardTextSearchTests` ▸ `parity` (see also `stops`,
+  `refusals`).
+- **Search in the order the list draws**, favorites first: a long
+  search shows its first rows before it ends, and a row that moved
+  would put another item under ↩ and ⌘1. A new group of the list, or
+  another place for one, changes the search too
+  (`ClipboardSidePartsTests` ▸ `searchOrder`).
+- **Start the side's search through `JumpModel.searchClipboard`
+  alone**, which ends the one before it: of two answers the older
+  could come last and undo a delete on screen
+  (`ClipboardSidePartsTests` ▸ `changedMeanwhile`).
 - **Count an offset into copied text in UTF-8, never in characters**:
   a mark joins the character ahead of it once two parts are put
   together, and an offset past the end stops the app

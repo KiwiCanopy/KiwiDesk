@@ -11,8 +11,10 @@ extension JumpPanelController {
         doors.read = { [core] in await core.clipboardReading() }
         doors.recording = { [core] in core.clipboardRecording }
         doors.pastes = { [core] in core.canPasteClipboard }
-        doors.search = { [core] in
-            await core.searchClipboard($0, appNames: $1)
+        doors.search = { [core] query, names, onPart in
+            await core.searchClipboard(query, appNames: names) {
+                await onPart($0)
+            }
         }
         doors.thumbnail = { [core] in
             await core.clipboardThumbnail(of: $0).flatMap { NSImage(data: $0) }

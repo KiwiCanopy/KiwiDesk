@@ -27,13 +27,17 @@ final class ClipboardSideRig {
     var closes = 0
     /// Holds each search until `answer` lets it go.
     var holdsSearch = false
-    /// The same for a delete.
+    /// A history that closes between a read and its search.
+    var losesSearch = false
+    /// The same as `holdsSearch` for a delete.
     var holdsDelete = false
     /// What a click's hold reads now, and what each pick was given.
     var hold: TimeInterval = 0
     var holds: [TimeInterval] = []
     var thumbnailAsks: [UUID] = []
     private var held: [CheckedContinuation<Void, Never>] = []
+    /// Each search's door for the start of its answer, in order.
+    private var onParts: [@MainActor ([ClipboardMatch]) -> Void] = []
 
     init(_ items: [ClipboardItem]) {
         reading = .items(items)
@@ -49,6 +53,8 @@ final class ClipboardSideRig {
         model.onAnnounce = { [weak self] in self?.spoken.append($0) }
         var doors = ClipboardDoors()
         doors.now = { Self.now }
+        // `now` is midnight in Tokyo, which would part its items.
+        doors.calendar = { Self.calendar }
         doors.enter = { [weak self] in
             self?.calls.append("enter")
             return ClipboardPasteTarget(pid: 7)
@@ -58,8 +64,9 @@ final class ClipboardSideRig {
             self?.reading ?? .unavailable(.notOpen)
         }
         doors.recording = { [weak self] in self?.recording ?? .off }
-        doors.search = { [weak self] query, _ in
-            await self?.find(query)
+        doors.search = { [weak self] query, _, onPart in
+            self?.onParts.append(onPart)
+            return await self?.find(query)
         }
         doors.clickHold = { [weak self] in self?.hold ?? 0 }
         doors.pick = { [weak self] id, press, hold in
@@ -150,10 +157,33 @@ final class ClipboardSideRig {
         await withCheckedContinuation { held.append($0) }
     }
 
+    var searches: Int { onParts.count }
+
+    /// The first `count` of what `query` finds, ahead of the answer
+    /// to that `search`, the last one where none is named.
+    func answer(part count: Int, of query: String, search: Int? = nil) {
+        let part = Array((matches(of: query) ?? []).prefix(count))
+        onParts[search ?? onParts.count - 1](part)
+    }
+
+    /// Another app copied `item`.
+    func record(_ item: ClipboardItem) async {
+        guard case .items(let items) = reading else { return }
+        reading = .items([item] + items)
+        model.clipboardChanged()
+        await settle()
+    }
+
     private func find(_ query: String) async -> [ClipboardMatch]? {
+        // As the history was when it was asked.
+        let found = losesSearch ? nil : matches(of: query)
         if holdsSearch {
             await withCheckedContinuation { held.append($0) }
         }
+        return found
+    }
+
+    private func matches(of query: String) -> [ClipboardMatch]? {
         guard case .items(let items) = reading else { return nil }
         return items.compactMap { item in
             guard let text = item.preview,
