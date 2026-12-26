@@ -119,3 +119,16 @@ and a ladder restated here would rot against it.
 
 A collector issue takes a milestone when it scopes a release
 (`#663` does) — it only skips Priority and Effort.
+
+An open issue's empty milestone is not final. When its fix lands on
+`main`, `scripts/issue-release-state` labels it `fixed-on-main`,
+which says no published release has the fix yet, and gives it the
+next release's milestone if it has none; never set or remove that
+label by hand
+([packaging-and-release-issue-state.md](../../rules/packaging-and-release-issue-state.md)
+names the one exception). An issue closed by hand gets the label only
+when the owner closed it as completed and it has a version milestone,
+so set the next release's where the work landed through pull requests
+that did not close it. Close an issue no change fixed as not planned
+or duplicate. A reopened issue keeps its milestone and that release
+waits for it; move it if that release is already out.
