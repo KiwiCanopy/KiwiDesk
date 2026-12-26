@@ -145,7 +145,8 @@ extension SettingsModel {
             // profile's own (#4302).
             let isOwn =
                 family == .key
-                && encodedReach?.promotedKeys.contains(app) == true
+                && (encodedReach?.promotedKeys.contains(app) == true
+                    || encodedReach?.carriedReach[app] != nil)
             if !isOwn, storedDefault(family, app) == .shared(joining: now) {
                 reachEdits.reach[family]?[family.key(app)] = nil
             } else {

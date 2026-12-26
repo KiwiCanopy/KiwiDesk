@@ -142,16 +142,6 @@ extension RuleReachTable where Value == String {
     public static func clashes(_ key: String, _ rival: String) -> Bool {
         isSequenceKey(key) || isSequenceKey(rival)
     }
-
-    /// Whether two of `key`'s values hold the same chord in rival
-    /// keys — what a takeover compares.
-    static func holdsChord(
-        _ rival: String,
-        _ value: String?,
-        _ chord: String
-    ) -> Bool {
-        value.map { Self.chord(of: rival, value: $0) } == chord
-    }
 }
 
 extension Array where Element == KeyLayer {

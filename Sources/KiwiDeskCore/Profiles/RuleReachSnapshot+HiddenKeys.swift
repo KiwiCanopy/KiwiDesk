@@ -23,9 +23,14 @@ extension RuleReachSnapshot {
         liveSpaces: Set<SpaceID>
     ) -> HiddenKeyDrop {
         typealias Table = RuleReachTable<String>
-        let paged = Table.pageRows(page, opened: opened)
         let storedPage = Table.allCombos(storedKeyLayers(for: profile))
         let storedBase = Table.allCombos(storedKeyBase)
+        let paged = Table.pageRows(
+            page,
+            opened: opened,
+            storedPage: storedPage,
+            storedBase: storedBase
+        )
         var result = HiddenKeyDrop(layers: page)
         for at in page.indices {
             let name = page[at].name

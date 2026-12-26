@@ -11,6 +11,8 @@ paths:
   - "Sources/KiwiDeskCore/Config/NavigationChords.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Key*.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Seeds.swift"
+  - "Sources/KiwiDeskCore/Config/RuleReach+TakeOver.swift"
+  - "Sources/KiwiDeskCore/Config/RuleReach+Values.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Gesture*.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+ShortcutBase.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+Gesture*.swift"
@@ -24,7 +26,10 @@ paths:
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDeskCore/App/KiwiCore+StarterSeed.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+PageRows.swift"
+  - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+KeyRowRemoval.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+KeyEncode.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+KeyReach.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+KeyRowRemoval.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+RuleReachEdit.swift"
   - "Sources/KiwiDesk/Settings/RuleReachDraft.swift"
   - "Sources/KiwiDesk/Settings/Components/Keybindings/KeyReachColumn.swift"
@@ -301,6 +306,14 @@ a writer that moves a pick to another key moves the id with it
 (`OwnKeyRowPickTests`). A second chord no row draws goes with such a
 write, through `droppingHiddenKeys` (`HiddenSecondKeyTests`), never
 with a copy of the profile, which nobody edited (#4302).
+The table files one chord per action, and an action can have more
+(#4312). A reader asking which chords an action holds, or who holds a
+chord, takes `values(_:for:)` and `baseValues(_:)`, never `base` or
+`resolved` alone (`RuleReachValuesTests`,
+`ShortcutSecondKeyCommandsTests`). A removal of one of several shared
+chords is told by the chord, through `removeKeyRow`, and in the draft
+by the row (`recordRowRemoval`), never by the action
+(`SecondKeyEditTests`, `SecondKeyDraftTests`).
 A tick where a sequence and a
 row would share a chord is refused, never a takeover
 (`KeySequenceReachSaveTests` ▸ `clashingTickIsRefused`); a writer

@@ -12,6 +12,15 @@ struct KeyPageRow: Equatable {
     var was: String?
     /// The page row's own id, nil once it stands for a stored one.
     var id: UUID?
+    /// The key and value it was opened as where that was the
+    /// profile's own row of another action (#4312).
+    var ownBefore: KeyPageOrigin?
+}
+
+/// A stored row a page row was opened as.
+struct KeyPageOrigin: Equatable {
+    var key: String
+    var value: String
 }
 
 /// A page's rows of one action, told apart by the files it was
@@ -29,7 +38,9 @@ struct KeyRowSplit: Equatable {
     /// A row stands for the stored one it was opened as. One with no
     /// such record stands for the stored row on its value, then for
     /// one that is gone, a shared one first. One more than the files
-    /// held is shared where the page holds a shared row or held none.
+    /// held is shared where the page holds a shared row or held none —
+    /// save the profile's own row of another action, which stays its
+    /// own (#4312).
     init(page: [KeyPageRow], storedPage: [String], storedBase: [String]) {
         var free = page
         func take(_ found: (KeyPageRow) -> Bool) -> KeyPageRow? {
@@ -44,8 +55,8 @@ struct KeyRowSplit: Equatable {
         let isShared = storedPage.map(storedBase.contains)
         for wanted in [true, false] {
             for at in now.indices
-            where now[at] == nil && isShared[at] == wanted && !free.isEmpty {
-                now[at] = free.removeFirst()
+            where now[at] == nil && isShared[at] == wanted {
+                now[at] = take { !wanted || $0.ownBefore == nil }
             }
         }
         for at in now.indices {
@@ -58,7 +69,10 @@ struct KeyRowSplit: Equatable {
                 own.append(row.value)
             }
         }
-        let added = free.map { KeyPageRow(value: $0.value) }
+        let added = free.filter { $0.ownBefore == nil }
+            .map { KeyPageRow(value: $0.value) }
+        let moved = free.filter { $0.ownBefore != nil }.map(\.value)
+        own += moved
         if !storedPage.isEmpty && !isShared.contains(true) {
             own += added.map(\.value)
             entry = now[0]?.value
@@ -68,28 +82,39 @@ struct KeyRowSplit: Equatable {
                 storedPage.firstIndex { $0 == storedBase.first }
                 ?? isShared.firstIndex(of: true)
             entry = first.flatMap { now[$0]?.value } ?? shared.first
+            if storedPage.isEmpty, entry == nil { entry = moved.first }
         }
     }
 }
 
 extension RuleReachTable where Value == String {
     /// Every row of each key on a page, in row order. `opened` holds
-    /// the page's rows as it was opened, by their id.
+    /// the page's rows as it was opened, by their id; `storedPage` and
+    /// `storedBase` every value the files hold per key.
     static func pageRows(
         _ page: [KeyLayer],
-        opened: [UUID: KeyBinding]
+        opened: [UUID: KeyBinding],
+        storedPage: [String: [String]],
+        storedBase: [String: [String]]
     ) -> [String: [KeyPageRow]] {
-        page.flatMap(keyedRows).reduce(into: [:]) { result, held in
-            let old = opened[held.row.id]
-            let same = !held.row.isSequence && old?.lua == held.row.lua
-            result[held.key, default: []].append(
-                KeyPageRow(
-                    value: value(of: held.row),
-                    was: same ? old?.combo : nil,
-                    id: held.row.id
-                )
-            )
+        var result: [String: [KeyPageRow]] = [:]
+        for layer in page {
+            for (key, row) in keyedRows(layer) {
+                let old = row.isSequence ? nil : opened[row.id]
+                var held = KeyPageRow(value: value(of: row), id: row.id)
+                if let old, old.lua == row.lua {
+                    held.was = old.combo
+                } else if let old, !old.isSequence,
+                    let was = Self.key(of: old, layer: layer.name),
+                    storedPage[was]?.contains(old.combo) == true,
+                    storedBase[was]?.contains(old.combo) != true
+                {
+                    held.ownBefore = KeyPageOrigin(key: was, value: old.combo)
+                }
+                result[key, default: []].append(held)
+            }
         }
+        return result
     }
 
     /// The values `override`'s own rows hold beside `entry`, the
@@ -125,10 +150,17 @@ extension RuleReachTable where Value == String {
         if let entry = entries[profile]?[key] {
             target = entry.map { [$0] } ?? []
         } else if base[key] != nil {
-            target = Self.allCombos(newBase)[key] ?? []
+            // Less a further shared one this profile leaves out.
+            let out = Set(baseExtras[key] ?? []).subtracting(
+                values(key, for: profile)
+            )
+            target = (Self.allCombos(newBase)[key] ?? []).filter {
+                !out.contains($0)
+            }
         }
         let held = Self.allCombos(desired)[key] ?? []
-        for value in extras[profile]?[key] ?? []
+        for value in (sharedExtras[profile]?[key] ?? [])
+            + (extras[profile]?[key] ?? [])
         where held.contains(value) && !target.contains(value) {
             target.append(value)
         }

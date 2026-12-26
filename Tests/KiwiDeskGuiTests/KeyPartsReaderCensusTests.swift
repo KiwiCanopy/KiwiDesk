@@ -32,8 +32,8 @@ struct KeyPartsReaderCensusTests {
             (2, "the layer only; chords read through chord(of:value:)"),
         "KiwiDeskCore/Commands/KiwiCore+ShortcutCommands.swift":
             (
-                3,
-                "layers, and rows(of:), which skips a sequence key"
+                2,
+                "a layer, and rows(of:), which skips a sequence key"
                     + " (ShortcutSequenceCommandsTests)"
             ),
         "KiwiDesk/Settings/SettingsModel+ShortcutRevert.swift":

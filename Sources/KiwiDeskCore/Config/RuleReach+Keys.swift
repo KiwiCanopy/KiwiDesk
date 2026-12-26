@@ -58,6 +58,11 @@ extension RuleReachTable where Value == String {
         let everyShared = allCombos(base)
         var entries: [String: [String: String?]] = [:]
         var extras: [String: [String: [String]]] = [:]
+        // A sequence is one tree per leader.
+        let further = everyShared.filter {
+            $0.value.count > 1 && !isSequenceKey($0.key)
+        }
+        var sharedExtras = extras
         for (profile, override) in overrides {
             let own = allCombos(override?.resolved(onto: base) ?? base)
             var entry: [String: String?] = [:]
@@ -75,6 +80,15 @@ extension RuleReachTable where Value == String {
                 entry.updateValue(nil, forKey: key)
             }
             entries[profile] = entry
+            for (key, values) in further {
+                let filed = entry[key] ?? shared[key]
+                let held = values.filter {
+                    $0 != filed && own[key]?.contains($0) == true
+                }
+                if !held.isEmpty {
+                    sharedExtras[profile, default: [:]][key] = held
+                }
+            }
             extras[profile] = Self.extras(of: override, entry: entry)
         }
         var table = Self(
@@ -83,6 +97,8 @@ extension RuleReachTable where Value == String {
             profiles: overrides.map(\.profile)
         )
         table.extras = extras.filter { !$0.value.isEmpty }
+        table.sharedExtras = sharedExtras
+        table.baseExtras = further.mapValues { Array($0.dropFirst()) }
         return table
     }
 
@@ -105,6 +121,7 @@ extension RuleReachTable where Value == String {
             removal: removal,
             editing: editing
         )
+        if value == nil, base[key] == nil { dropSharedExtras(key) }
         guard let value, !value.isEmpty else { return }
         let ticked: Set<String>
         switch reach {
@@ -127,15 +144,9 @@ extension RuleReachTable where Value == String {
     /// for `key` may take its combo from.
     public func rivals(of key: String) -> [String] {
         let layer = Self.keyParts(key).layer
-        return keyIDs.filter {
+        return allKeys.filter {
             $0 != key && Self.keyParts($0).layer == layer
         }
-    }
-
-    /// Every action the table names, sorted: what `rivals(of:)` and
-    /// `KeyRivals` both walk (#2783).
-    var keyIDs: [String] {
-        Set(base.keys).union(entries.values.flatMap(\.keys)).sorted()
     }
 
     /// The key `profile` binds to `key`'s chord instead, if any —
@@ -144,8 +155,10 @@ extension RuleReachTable where Value == String {
     public func rival(of key: String, for profile: String, combo: String)
         -> String?
     {
-        rivals(of: key).first {
-            Self.holdsChord($0, resolved($0, for: profile), combo)
+        rivals(of: key).first { rival in
+            values(rival, for: profile).contains {
+                Self.chord(of: rival, value: $0) == combo
+            }
         }
     }
 

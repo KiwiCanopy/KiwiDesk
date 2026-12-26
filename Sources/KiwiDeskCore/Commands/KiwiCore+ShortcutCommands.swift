@@ -90,9 +90,9 @@ extension KiwiCore {
         }
         let key = RuleReachTable<String>.keyID(layer: layer, lua: lua)
         let table = snapshot.keyLayers
-        if table.resolved(key, for: page).map({ Self.sameChord($0, chord) })
-            == true
-        {
+        if table.values(key, for: page).contains(where: {
+            Self.sameChord($0, chord)
+        }) {
             return .ok()
         }
         // Judged across the base and every profile, since a shared
@@ -129,9 +129,6 @@ extension KiwiCore {
             return .fail("no default layer")
         }
         let map = snapshot.keyLayers.resolved(for: page)
-        let held = map.filter {
-            RuleReachTable<String>.keyParts($0.key).layer == layer
-        }
         if RuleReachTable<String>.sequenceKey(
             on: chord,
             layer: layer,
@@ -141,19 +138,29 @@ extension KiwiCore {
                 "\(chord) opens a key sequence; use shortcut.remove_sequence"
             )
         }
+        // The rows `shortcut.list` shows, since an action can have more
+        // than one (#4312).
+        let rows = snapshot.storedKeyLayers(for: page)
+            .first { $0.name == layer }?.bindings
         guard
-            let key = held.first(where: {
-                !RuleReachTable<String>.isSequenceKey($0.key)
-                    && Self.sameChord($0.value, chord)
-            })?.key
+            let row = rows?.first(where: {
+                !$0.isSequence && Self.sameChord($0.combo, chord)
+            }), let key = RuleReachTable<String>.key(of: row, layer: layer)
         else { return .fail("no shortcut on \(chord)") }
-        let table = snapshot.keyLayers
-        snapshot.keyLayers.applyKey(
-            key,
-            value: nil,
-            reach: table.defaultReach(of: key, editing: page, isLoaded: true),
-            editing: page
-        )
+        do {
+            try snapshot.removeKeyRow(
+                key,
+                value: row.combo,
+                removal: snapshot.defaultRemoval(
+                    key,
+                    value: row.combo,
+                    page: page
+                ),
+                editing: page
+            )
+        } catch {
+            return .fail("shortcuts not saved: \(error)")
+        }
         return writeShortcuts(snapshot)
     }
 
@@ -222,23 +229,23 @@ extension KiwiCore {
         return nil
     }
 
-    /// Every row `layer` holds in the base or any profile.
+    /// Every row `layer` holds in the base or any profile, an action's
+    /// further ones too.
     static func rows(
         of table: RuleReachTable<String>,
         layer: String
     ) -> [KeyBinding] {
-        let maps =
-            [table.base] + table.profiles.map { table.resolved(for: $0) }
-        return maps.flatMap { map in
-            map.compactMap { key, combo in
-                // A key sequence's leader is judged on its own.
-                guard !RuleReachTable<String>.isSequenceKey(key) else {
-                    return nil
-                }
-                let parts = RuleReachTable<String>.keyParts(key)
-                return parts.layer == layer
-                    ? KeyBinding(combo: combo, lua: parts.lua) : nil
+        table.allKeys.flatMap { key -> [KeyBinding] in
+            // A key sequence's leader is judged on its own.
+            guard !RuleReachTable<String>.isSequenceKey(key) else {
+                return []
             }
+            let parts = RuleReachTable<String>.keyParts(key)
+            guard parts.layer == layer else { return [] }
+            let combos =
+                table.baseValues(key)
+                + table.profiles.flatMap { table.values(key, for: $0) }
+            return combos.map { KeyBinding(combo: $0, lua: parts.lua) }
         }
     }
 

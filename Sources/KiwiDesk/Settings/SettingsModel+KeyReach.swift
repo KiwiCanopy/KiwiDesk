@@ -10,15 +10,23 @@ extension SettingsModel {
     func keyReach(_ key: String, value: String? = nil) -> RuleReachReading? {
         guard let reach = encodedReach, let editing = reachProfile
         else { return nil }
-        let further = reach.keyLayers.extras[editing]?[key] ?? []
+        let own = reach.keyLayers.extras[editing]?[key] ?? []
         let filed = reach.keyLayers.resolved(key, for: editing)
-        let isOwn = value.map(further.contains) ?? false
-        if isOwn, filed != nil || further.count > 1 {
+        let isOwn = value.map(own.contains) ?? false
+        if isOwn, filed != nil || own.count > 1 {
             return extraKeyReading(reach, editing: editing)
+        }
+        // A further shared key reads as its own row, whatever the first
+        // one does (#4312).
+        let further = value.flatMap { value in
+            isOwn || value == reach.keyLayers.base[key]
+                || !reach.keyLayers.baseValues(key).contains(value)
+                ? nil : value
         }
         guard
             var row = reading(
-                reach.keyLayers,
+                further.map { reach.keyLayers.filing(key, at: $0) }
+                    ?? reach.keyLayers,
                 key,
                 reach.unreadable,
                 picked: isOwn ? nil : reachEdits.reach[.key]?[key],
@@ -34,7 +42,7 @@ extension SettingsModel {
         }
         let takers = keyTakers(
             key,
-            value: isOwn ? value : filed,
+            value: isOwn ? value : further ?? filed,
             editing: editing
         )
         row.takenBy = takers.names
@@ -86,6 +94,7 @@ extension SettingsModel {
             reachEdits.reach[.key]?[key] = nil
             return
         }
+        guard !recordRowRemoval(binding, removal) else { return }
         recordRemoval(.key, key, removal)
     }
 

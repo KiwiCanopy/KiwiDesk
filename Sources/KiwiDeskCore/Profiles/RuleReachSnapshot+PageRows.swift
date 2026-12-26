@@ -20,10 +20,18 @@ extension RuleReachSnapshot {
         let storedBase = Table.allCombos(storedKeyBase)
         var filed: [String: String] = [:]
         var further: [String: [String]] = [:]
-        for (key, rows) in Table.pageRows(page, opened: opened) {
-            let shared = storedBase[key] ?? []
+        var alsoShared: [String: [String]] = [:]
+        let before = keyLayers
+        let paged = Table.pageRows(
+            page,
+            opened: opened,
+            storedPage: storedPage,
+            storedBase: storedBase
+        )
+        for (key, rows) in paged {
+            let inBase = storedBase[key] ?? []
             let holdsShared = rows.contains {
-                $0.was.map(shared.contains) ?? false
+                $0.was.map(inBase.contains) ?? false
             }
             let mine =
                 holdsShared
@@ -32,7 +40,7 @@ extension RuleReachSnapshot {
             let split = KeyRowSplit(
                 page: rows.filter { mine == nil || $0.id != mine?.id },
                 storedPage: storedPage[key] ?? [],
-                storedBase: shared
+                storedBase: inBase
             )
             var own = split.own
             if let mine {
@@ -49,10 +57,22 @@ extension RuleReachSnapshot {
             } else if let entry = split.entry {
                 filed[key] = entry
                 if let at = own.firstIndex(of: entry) { own.remove(at: at) }
+                if split.shared.isEmpty, storedPage[key] == nil,
+                    let was = rows.first(where: { $0.value == entry })?
+                        .ownBefore
+                {
+                    carriedReach[key] =
+                        before.resolved(was.key, for: editing) == was.value
+                        ? before.reach(of: was.key, editing: editing)
+                        : .listed([editing])
+                }
             }
+            let shared = split.shared.filter { $0 != filed[key] }
+            if !shared.isEmpty { alsoShared[key] = shared }
             if !own.isEmpty { further[key] = own }
         }
         keyLayers.extras[editing] = further.isEmpty ? nil : further
+        keyLayers.sharedExtras[editing] = alsoShared
         return filed
     }
 }

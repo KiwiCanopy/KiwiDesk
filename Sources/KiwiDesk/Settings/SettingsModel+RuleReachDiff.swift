@@ -40,7 +40,7 @@ extension SettingsModel {
             + rows(
                 .shortcuts(.layers),
                 .key,
-                stored.keyLayers,
+                storedKeyTable ?? stored.keyLayers,
                 encoded.keyLayers,
                 editing: editing,
                 // A key sequence's edit has no ↺ of its own (#1871),
@@ -58,6 +58,15 @@ extension SettingsModel {
                 editing: editing,
                 name: Self.gestureName
             ) { GestureListWords.value($0) }
+    }
+
+    /// The key table the rows compare with: the layered files with the
+    /// rows the trash took still there (#4312).
+    private var storedKeyTable: RuleReachTable<String>? {
+        guard !reachEdits.rowRemovals.isEmpty else { return nil }
+        var edits = reachEdits
+        edits.rowRemovals = [:]
+        return layeredReach(edits)?.keyLayers
     }
 
     /// A gesture key's row name in the reach rows (#3225).
@@ -102,33 +111,39 @@ extension SettingsModel {
     ) -> [SettingsDiffRow] {
         let apps = Set(encoded.touched.values.flatMap { $0 })
             .union(encoded.baseTouched)
+            .union(stored.keysWithExtras).union(encoded.keysWithExtras)
         let loaded = reachLoaded
         let none = L("app_rules.reach.diff.none", "No rule")
+        func words(_ values: [V]) -> String {
+            values.isEmpty
+                ? none : values.map(describe).joined(separator: ", ")
+        }
         var result: [SettingsDiffRow] = []
         for app in apps.sorted() {
             let name = name(app)
             let subject = ReachSubject(family: family, key: app)
             let own = (
-                old: stored.resolved(app, for: editing),
-                new: encoded.resolved(app, for: editing)
+                old: stored.values(app, for: editing),
+                new: encoded.values(app, for: editing)
             )
             var appRows: [SettingsDiffRow] = []
             // Profiles that changed alike are one row (owner
             // 2026-10-18); the loaded one keeps its own, since it
             // applies at once.
-            var groups: [(old: V?, new: V?, profiles: [String])] = []
+            var groups: [(old: [V], new: [V], profiles: [String])] = []
             for profile in encoded.profiles where profile != editing {
-                let old = stored.resolved(app, for: profile)
-                let new = encoded.resolved(app, for: profile)
-                guard old != new, !explained(old, new) else { continue }
+                let old = stored.values(app, for: profile)
+                let new = encoded.values(app, for: profile)
+                guard old != new, !allExplained(old, new, by: explained)
+                else { continue }
                 guard profile != loaded else {
                     appRows.append(
                         .change(
                             key,
                             instance: "reach.\(profile).\(app)",
                             label: loadedLabel(profile, name),
-                            old: old.map(describe) ?? none,
-                            new: new.map(describe) ?? none
+                            old: words(old),
+                            new: words(new)
                         )
                     )
                     continue
@@ -155,8 +170,8 @@ extension SettingsModel {
                         name,
                         RuleReachWords.group(group.profiles)
                     ),
-                    old: group.old.map(describe) ?? none,
-                    new: group.new.map(describe) ?? none
+                    old: words(group.old),
+                    new: words(group.new)
                 )
                 row.subject = subject
                 if own.old != own.new, group.old == own.old,
@@ -166,7 +181,7 @@ extension SettingsModel {
                         [editing] + group.profiles,
                         of: encoded.profiles,
                         shared: encoded.base[app] != nil
-                            && encoded.base[app] == own.new
+                            && encoded.baseValues(app) == own.new
                     )
                 }
                 appRows.append(row)
@@ -190,6 +205,19 @@ extension SettingsModel {
             }
         }
         return result
+    }
+
+    /// Whether every value that moved is `explained`.
+    private func allExplained<V: Equatable>(
+        _ old: [V],
+        _ new: [V],
+        by explained: (V?, V?) -> Bool
+    ) -> Bool {
+        guard old.count == new.count else {
+            return old.count < 2 && new.count < 2
+                && explained(old.first, new.first)
+        }
+        return zip(old, new).allSatisfy { $0 == $1 || explained($0, $1) }
     }
 
     private func loadedLabel(_ profile: String, _ app: String) -> String {

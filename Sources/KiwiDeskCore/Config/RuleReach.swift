@@ -46,12 +46,17 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
     /// Values a profile's own rows hold beside its entry — the key
     /// table's alone (`RuleReach+KeyRows`, #4302).
     public internal(set) var extras: [String: [String: [Value]]] = [:]
+    /// The shared values of a key past the one `base` files, and those
+    /// each profile holds beside its own filed one (`RuleReach+Values`,
+    /// #4312) — the key table's alone.
+    var baseExtras: [String: [Value]] = [:]
+    var sharedExtras: [String: [String: [Value]]] = [:]
     /// Every profile, in listing order.
     public let profiles: [String]
     /// Keys a change touched — the only ones re-encoded.
-    public private(set) var touched: [String: Set<String>] = [:]
+    public internal(set) var touched: [String: Set<String>] = [:]
     /// Whether the base was touched at all.
-    public private(set) var baseTouched: Set<String> = []
+    public internal(set) var baseTouched: Set<String> = []
 
     public init(
         base: [String: Value],
@@ -176,6 +181,12 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
             // what it resolved — taking a rule away is the removal's.
             for profile in profiles {
                 if members.contains(profile) || profile == editing {
+                    // One of its shared values already (#4312).
+                    if profile != editing,
+                        sharedExtras[profile]?[key]?.contains(value) == true
+                    {
+                        continue
+                    }
                     setEntry(
                         key,
                         for: profile,
@@ -187,72 +198,6 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
                     // A left-out mark with nothing left to leave out.
                     setEntry(key, for: profile, .none)
                 }
-            }
-        }
-    }
-
-    /// A combo written for `key` takes it from `rivals` — keys bound
-    /// to the same combo, which the caller names (only a family whose
-    /// value is a combo has any). The base's rival leaves the base;
-    /// a profile the user `ticked` gives its rival up; a profile that
-    /// did not keeps its own rival, which wins on that combo, so it
-    /// reads as leaving `key` out. `chord` reads the combo a key holds
-    /// at a value — a key sequence carries its leader in its key — and
-    /// a tick never gives up a rival `clashes` names, so `key` is left
-    /// out there instead (#3124 ▸ Ruling 1).
-    mutating func takeOver<Chord: Equatable>(
-        _ key: String,
-        value: Value,
-        from old: Value?,
-        rivals: [String],
-        ticked: Set<String>,
-        editing: String,
-        chord: (String, Value) -> Chord,
-        clashes: (String, String) -> Bool
-    ) {
-        let combo = chord(key, value)
-        let previous = old.map { chord(key, $0) }
-        func holds(_ rival: String, _ held: Value?, _ wanted: Chord?) -> Bool {
-            guard let held, let wanted else { return false }
-            return chord(rival, held) == wanted
-        }
-        if base[key] == value {
-            for rival in rivals where holds(rival, base[rival], combo) {
-                setBase(rival, nil)
-            }
-        }
-        for profile in profiles
-        where profile != editing && resolved(key, for: profile) == value {
-            let held = rivals.filter {
-                holds($0, resolved($0, for: profile), combo)
-            }
-            guard !held.isEmpty else { continue }
-            if ticked.contains(profile),
-                !held.contains(where: { clashes(key, $0) })
-            {
-                for rival in held { setEntry(rival, for: profile, .some(nil)) }
-            } else {
-                setEntry(key, for: profile, .some(nil))
-            }
-        }
-        // When the shared combo moves, a "left out" that was only a
-        // rival on the OLD combo ends — that profile follows again, as
-        // its file will read — while a removal is re-written onto the
-        // new combo, since the file stores it by combo.
-        guard base[key] == value, previous != combo else { return }
-        for profile in profiles
-        where profile != editing && entries[profile]?[key] == .some(nil)
-            && !rivals.contains(where: {
-                holds($0, resolved($0, for: profile), combo)
-            })
-        {
-            let rivalHeldOld = rivals.contains {
-                holds($0, resolved($0, for: profile), previous)
-            }
-            if rivalHeldOld {
-                setEntry(key, for: profile, .none)
-            } else {
-                touched[profile, default: []].insert(key)
             }
         }
     }
@@ -299,7 +244,7 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
 
     /// `.none` drops the entry (follow the base); `.some(nil)`
     /// leaves the rule out; `.some(v)` is the profile's own.
-    private mutating func setEntry(
+    mutating func setEntry(
         _ key: String,
         for profile: String,
         _ entry: Value??
@@ -316,7 +261,7 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
         touched[profile, default: []].insert(key)
     }
 
-    private mutating func setBase(_ key: String, _ value: Value?) {
+    mutating func setBase(_ key: String, _ value: Value?) {
         guard base[key] != value else { return }
         base[key] = value
         baseTouched.insert(key)

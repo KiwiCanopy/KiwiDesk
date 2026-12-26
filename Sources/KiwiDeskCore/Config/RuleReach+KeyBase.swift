@@ -11,15 +11,9 @@ extension RuleReachTable where Value == String {
         templates: [String: KeyBinding]
     ) -> [KeyLayer] {
         var layers = original
-        let stored = Self.allCombos(original)
         for key in baseTouched.sorted() {
             // The value moved; an action's other shared chords stay.
-            var target = base[key].map { [$0] } ?? []
-            if let value = target.first, !Self.isSequenceKey(key) {
-                target += (stored[key] ?? []).dropFirst()
-                    .filter { $0 != value }
-            }
-            Self.setRows(&layers, key, target, templates[key])
+            Self.setRows(&layers, key, baseValues(key), templates[key])
         }
         return layers
     }
@@ -58,10 +52,15 @@ extension RuleReachTable where Value == String {
         // the page's profile alone changed keeps the stored base. A
         // key sequence walks here too, whole, by its leader (#3124).
         let held = Self.allCombos(layers)
-        let rows = Self.pageRows(layers, opened: opened)
         var moved: [String: [String: String]] = [:]
         let paged = Self.allCombos(storedPage)
         let stored = Self.allCombos(storedBase)
+        let rows = Self.pageRows(
+            layers,
+            opened: opened,
+            storedPage: paged,
+            storedBase: stored
+        )
         for key in Set(held.keys).union(stored.keys).union(baseTouched)
             .sorted()
         {
@@ -75,8 +74,15 @@ extension RuleReachTable where Value == String {
                 moved[key, default: [:]][row.value] = row.was
             }
             if baseTouched.contains(key) {
-                target = base[key].map { [$0] } ?? []
-                if target.first == split.entry { target = split.shared }
+                target = baseValues(key)
+                if let first = target.first, first == split.entry {
+                    // One the page never showed stays too.
+                    target = split.shared
+                    target += baseValues(key).filter {
+                        paged[key]?.contains($0) != true
+                            && !target.contains($0)
+                    }
+                }
             } else if touched[editing]?.contains(key) == true {
                 target = stored[key] ?? []
             } else {

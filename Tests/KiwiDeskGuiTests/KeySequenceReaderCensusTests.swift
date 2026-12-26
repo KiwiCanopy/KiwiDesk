@@ -29,7 +29,11 @@ struct KeySequenceReaderCensusTests {
                     + " the sequences built (KeySequenceInstallTests)"
             ),
         "KiwiDeskCore/Commands/KiwiCore+ShortcutCommands.swift":
-            (1, "shortcut.list: an entry carries its steps whole"),
+            (
+                2,
+                "shortcut.list: an entry carries its steps whole; and"
+                    + " shortcut.remove, which refuses a leader first"
+            ),
         "KiwiDeskCore/Config/DesktopBindingsFile.swift":
             (1, "a MachineConfig destination case, no layer"),
         "KiwiDeskCore/Config/MachineConfig.swift":
@@ -63,6 +67,8 @@ struct KeySequenceReaderCensusTests {
             (2, "rows by id, and sorted to compare: a sequence rides whole"),
         "KiwiDeskCore/Profiles/RuleReachSnapshot+HiddenKeys.swift":
             (1, "drops navigation rows alone, taken from pressBindings"),
+        "KiwiDeskCore/Profiles/RuleReachSnapshot+KeyRowRemoval.swift":
+            (2, "one press row by action and chord: a leader never matches"),
         "KiwiDeskCore/Config/RuleReach+KeySequences.swift":
             (
                 5,

@@ -35,7 +35,8 @@ extension SettingsModel {
             switchedBase: switchedShortcutBase,
             // The switch's gesture pass reads the draft's map (#3444).
             gesture: switchedShortcutBase == nil ? nil : config.gesture,
-            spaces: config.spaces
+            spaces: config.spaces,
+            opened: reachEdits.rowRemovals.isEmpty ? [] : cleanConfig.layers
         )
     }
 
@@ -64,11 +65,15 @@ extension SettingsModel {
         guard
             !edits.layers.isEmpty || !edits.deletedLayers.isEmpty
                 || edits.lenses != nil || switched != nil
+                || !edits.rowRemovals.isEmpty
         else {
             return stored
         }
         var snapshot = stored
         do {
+            if let editing = reachProfile {
+                try rowRemovalPass(&snapshot, edits, editing: editing)
+            }
             // The lens crossings reach every file and need no page:
             // a built-in live has none (#2103).
             if let lenses = edits.lenses {
@@ -265,6 +270,8 @@ struct LayeredReachCache {
         let switchedBase: ShortcutBase?
         let gesture: LayerGestures?
         let spaces: [SpaceID]
+        /// The rows a trashed one is looked up in (#4312).
+        let opened: [KeyLayer]
     }
 
     let key: Key

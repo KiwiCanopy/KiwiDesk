@@ -73,6 +73,9 @@ struct RuleReachEdits: Equatable {
     /// the pick, whoever drops that, since a revert brings the row
     /// back under its old id.
     var ownKeyRows: [String: UUID] = [:]
+    /// How a trashed row's removal reached, by the row's id, where its
+    /// action has several shared keys (`recordRowRemoval`, #4312).
+    var rowRemovals: [UUID: RuleRemoval] = [:]
     /// Layer edits (#2022), keyed by the layer's name on the page.
     var layers: [String: LayerEdit] = [:]
     /// Stored layers the draft deleted, and how far.
@@ -83,6 +86,7 @@ struct RuleReachEdits: Equatable {
     var isEmpty: Bool {
         reach.values.allSatisfy(\.isEmpty)
             && removal.values.allSatisfy(\.isEmpty)
+            && rowRemovals.isEmpty
             && layers.isEmpty && deletedLayers.isEmpty && lenses == nil
     }
 
@@ -94,9 +98,16 @@ struct RuleReachEdits: Equatable {
             && reach.values.allSatisfy { picks in
                 picks.values.allSatisfy { $0 == .listed([page]) }
             }
+            && rowRemovals.values.allSatisfy { $0 == .here }
             && removal.values.allSatisfy { removals in
                 removals.values.allSatisfy { $0 == .here }
             }
+    }
+
+    /// Forgets the removal of each row `layers` holds again.
+    mutating func keepRows(of layers: [KeyLayer]) {
+        guard !rowRemovals.isEmpty else { return }
+        for row in layers.flatMap(\.bindings) { rowRemovals[row.id] = nil }
     }
 
     /// These edits with every pick of profile `old` naming `new`

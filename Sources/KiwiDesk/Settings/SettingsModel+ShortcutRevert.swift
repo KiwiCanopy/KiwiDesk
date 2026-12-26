@@ -78,6 +78,7 @@ extension SettingsModel {
             draft: config.layers,
             baseline: revertBaseline
         )
+        edits.keepRows(of: config.layers)
         reachEdits = edits
     }
 
@@ -134,6 +135,7 @@ extension SettingsModel {
                 Self.dropKeyPicks(back.keys, in: &edits)
             }
         }
+        edits.keepRows(of: config.layers)
         reachEdits = edits
     }
 

@@ -56,7 +56,6 @@ extension SettingsModel {
     func encodeReach() -> RuleReachSnapshot? {
         guard var snapshot = layeredReach, let editing = reachProfile
         else { return nil }
-        var pageTemplates: [String: KeyBinding] = [:]
         snapshot.appRules = RuleReachDraft.encode(
             snapshot.appRules,
             current: AppRuleOverride.normalized(
@@ -89,41 +88,11 @@ extension SettingsModel {
             reach: reachEdits.reach[.float] ?? [:],
             removal: reachEdits.removal[.float] ?? [:]
         )
-        let storedPage = snapshot.storedKeyLayers(for: editing)
-        // Through the file's own spelling where it repeats a shared one.
-        let page = config.layers.spellingSequences(
-            as: snapshot.fileKeyCopies[editing]?.layers ?? []
-        ).spellingSequences(as: storedPage)
-        let opened = openedKeyRows
-        let pageKeys = snapshot.readPage(
-            page,
-            opened: opened,
-            editing: editing,
-            picked: reachEdits.ownKeyRows,
-            removal: reachEdits.removal[.key] ?? [:]
+        snapshot.keyLayers = encodeKeys(
+            &snapshot,
+            page: config.layers,
+            editing: editing
         )
-        RuleReachTable<String>.collectTemplates(
-            page,
-            into: &pageTemplates
-        )
-        snapshot.keyTemplates.merge(pageTemplates) { _, page in page }
-        snapshot.keyLayers = RuleReachDraft.encode(
-            snapshot.keyLayers,
-            current: pageKeys,
-            editing: editing,
-            isLoaded: reachIsLoaded,
-            reach: LayerRowPicks.scoped(
-                reachEdits.reach[.key] ?? [:],
-                page: pageKeys,
-                layers: snapshot.layerTable,
-                keys: snapshot.keyLayers,
-                editing: editing,
-                isLoaded: reachIsLoaded
-            ),
-            removal: reachEdits.removal[.key] ?? [:]
-        ) {
-            $0.applyKey($1, value: $2, reach: $3, removal: $4, editing: $5)
-        }
         snapshot.scrollGestures = RuleReachDraft.encode(
             snapshot.scrollGestures,
             current: config.scrollGesture.fields,
@@ -227,23 +196,6 @@ extension SettingsModel {
             reach: reachEdits.reach[.tilingOffHides] ?? [:],
             removal: [:]
         )
-        // The loaded page's gui.json layers, derived ONCE so the rule
-        // write and the globals write read the same base.
-        snapshot.keyPage = KeyPage(
-            profile: editing,
-            layers: page,
-            isLoaded: reachIsLoaded
-        )
-        if reachIsLoaded {
-            snapshot.pageKeyBase = snapshot.keyLayers.keyLayerBase(
-                page: page,
-                editing: editing,
-                storedPage: storedPage,
-                storedBase: snapshot.storedKeyBase,
-                opened: opened,
-                templates: snapshot.keyTemplates
-            )
-        }
         return snapshot
     }
 

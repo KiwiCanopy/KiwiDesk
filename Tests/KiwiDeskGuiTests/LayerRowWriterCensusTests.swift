@@ -83,6 +83,8 @@ struct LayerRowWriterCensusTests {
             (2, "gives shared rows their words and order, adding none"),
         "KiwiDeskCore/Profiles/RuleReachSnapshot+HiddenKeys.swift":
             (1, "takes the dedupe, and only removes rows (#4302)"),
+        "KiwiDeskCore/Profiles/RuleReachSnapshot+KeyRowRemoval.swift":
+            (1, "only removes rows (#4312)"),
         "KiwiDeskCore/Config/RuleReach+KeySequences.swift":
             (
                 2,

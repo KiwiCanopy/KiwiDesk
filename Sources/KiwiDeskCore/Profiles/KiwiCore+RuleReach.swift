@@ -196,6 +196,9 @@ public struct RuleReachSnapshot: Equatable, Sendable {
     /// The keys whose filed row is the profile's own, picked a reach
     /// once the shared one was gone (`readPage`).
     public internal(set) var promotedKeys: Set<String> = []
+    /// The reach of a key whose filed row was the profile's own under
+    /// another action: the one that row had (`readPage`, #4312).
+    public internal(set) var carriedReach: [String: RuleReach] = [:]
 }
 
 extension KiwiCore {

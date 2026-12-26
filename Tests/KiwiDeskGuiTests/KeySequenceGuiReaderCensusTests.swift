@@ -67,6 +67,10 @@ struct KeySequenceGuiReaderCensusTests {
             (1, "sided chords: a leader keeps a side as a row does"),
         "Settings/SettingsModel+KeyReach.swift":
             (1, "the row a pick was made on, by its key and value"),
+        "Settings/SettingsModel+KeyRowRemoval.swift":
+            (3, "a trashed row by its id: a sequence's is guarded out"),
+        "Settings/RuleReachDraft.swift":
+            (1, "row ids alone: a row back on the page is not removed"),
         "Settings/SettingsModel+LayerPass.swift":
             (1, "the base pass keeps rows by chord: a sequence whole"),
         "Settings/SettingsModel+LayerReach.swift":

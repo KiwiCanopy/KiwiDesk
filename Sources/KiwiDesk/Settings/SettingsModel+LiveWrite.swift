@@ -177,18 +177,20 @@ extension SettingsModel {
         }
     }
 
-    /// The shortcuts whose combo on `page` an outside write changed,
-    /// by `layer␟lua` key: the new combo, nil for an unbound one.
+    /// The shortcuts whose combos on `page` an outside write changed,
+    /// by `layer␟lua` key: the new filed combo, nil for an unbound one.
     static func movedShortcuts(
         _ before: RuleReachSnapshot,
         _ after: RuleReachSnapshot,
         page: String
     ) -> [String: String?] {
-        let old = before.keyLayers.resolved(for: page)
-        let new = after.keyLayers.resolved(for: page)
+        let old = before.keyLayers
+        let new = after.keyLayers
         var moved: [String: String?] = [:]
-        for key in Set(old.keys).union(new.keys) where old[key] != new[key] {
-            moved[key] = .some(new[key])
+        for key in Set(old.allKeys).union(new.allKeys) {
+            let now = new.values(key, for: page)
+            guard old.values(key, for: page) != now else { continue }
+            moved[key] = .some(now.first)
         }
         return moved
     }

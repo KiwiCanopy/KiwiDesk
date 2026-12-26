@@ -11,20 +11,21 @@ public struct KeyRivals: Equatable, Sendable {
 
     public init(_ table: RuleReachTable<String>) {
         var keys: [String: [String: [String: [String]]]] = [:]
-        for key in table.keyIDs {
+        for key in table.allKeys {
             let layer = RuleReachTable<String>.keyParts(key).layer
             for profile in table.profiles {
-                guard let value = table.resolved(key, for: profile)
-                else { continue }
                 // A sequence files under its leader (#3124).
-                let combo = RuleReachTable<String>.chord(
-                    of: key,
-                    value: value
+                let combos = Set(
+                    table.values(key, for: profile).map {
+                        RuleReachTable<String>.chord(of: key, value: $0)
+                    }
                 )
-                keys[layer, default: [:]][profile, default: [:]][
-                    combo,
-                    default: []
-                ].append(key)
+                for combo in combos {
+                    keys[layer, default: [:]][profile, default: [:]][
+                        combo,
+                        default: []
+                    ].append(key)
+                }
             }
         }
         self.keys = keys
