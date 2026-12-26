@@ -40,7 +40,7 @@ extension SettingsModel {
     /// Persists edited tiling into the active profile; refreshes its setup.
     func updateActiveProfile() {
         guard let name = activeProfile else { return }
-        persist(named: name)
+        droppingHiddenKeys { persist(named: name) }
     }
 
     /// Creates new profile with unique name capturing the live screen setup.

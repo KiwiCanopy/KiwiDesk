@@ -277,7 +277,14 @@ stored overrides that a write follows takes them
 `withoutCopies(of:)`, and a writer that moves a shared row goes
 through `saveRuleReach`, which clears the copy; a row in its own
 words is the profile's, and stays (`KeyOverrideCopyTests`,
-`KeyOverrideOwnRowTests`, #4299). A tick where a sequence and a
+`KeyOverrideOwnRowTests`, #4299). A profile may hold further rows of
+an action beside the one value the table files: read them from
+`RuleReachTable.extras`, never hand one to the shared rows or
+another profile, and write the loaded page's own shortcuts from the
+page (`loadedPage`), never from the table (`KeyOwnRowPageTests`); a
+second chord no row draws goes with such a write, through
+`droppingHiddenKeys` (`HiddenSecondKeyTests`, #4302).
+A tick where a sequence and a
 row would share a chord is refused, never a takeover
 (`KeySequenceReachSaveTests` ▸ `clashingTickIsRefused`); a writer
 that changes a leader's chord carries its reach through

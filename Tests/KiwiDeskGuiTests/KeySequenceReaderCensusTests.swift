@@ -57,6 +57,10 @@ struct KeySequenceReaderCensusTests {
             ),
         "KiwiDeskCore/Config/NavigationChords.swift":
             (2, "the dedupe: it groups navigation rows alone"),
+        "KiwiDeskCore/Config/RuleReach+KeyRows.swift":
+            (1, "shared rows take their words back: a sequence is passed"),
+        "KiwiDeskCore/Profiles/RuleReachSnapshot+HiddenKeys.swift":
+            (1, "drops navigation rows alone, taken from pressBindings"),
         "KiwiDeskCore/Config/RuleReach+KeySequences.swift":
             (
                 5,

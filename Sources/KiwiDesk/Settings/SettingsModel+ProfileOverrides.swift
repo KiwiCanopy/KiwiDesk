@@ -31,10 +31,14 @@ extension SettingsModel {
 
     /// Overwrites stored profile with staged configuration (#18).
     func saveEditedProfile() {
-        guard let name = editingProfile else { return }
+        droppingHiddenKeys(writeEditedProfile)
+    }
+
+    private func writeEditedProfile() -> Bool {
+        guard let name = editingProfile else { return false }
         if let latched = writeLatchReason ?? profileLatchReason(name) {
             profileWarning = latched
-            return
+            return false
         }
         // The rule half first: a failed write keeps the draft
         // whole rather than committing the tiling alone.
@@ -42,11 +46,11 @@ extension SettingsModel {
         // takes below, against the base written here.
         // The look checklist first (#1752): its writes precede the
         // rule half's gui.json write.
-        guard saveLookReach() else { return }
+        guard saveLookReach() else { return false }
         let rules = saveRuleReach()
         // The stored table stays too: a fresh read lacks the refused
         // profile, and the next Save would leave it out (#4071).
-        guard rules != .failed else { return }
+        guard rules != .failed else { return false }
         do {
             // With a checklist the rule families are the table's,
             // already written above — one encoder per field.
@@ -65,7 +69,7 @@ extension SettingsModel {
             // A rule half that landed is the draft's clean state;
             // one that wrote nothing stays unsaved with the rest.
             if rules == .landed { adoptRuleHalf() }
-            return
+            return false
         }
         let bindings = persistBindingsIfEdited()
         core.withUserMotion {
@@ -74,6 +78,7 @@ extension SettingsModel {
         }
         reload()
         if let bindings { restoreBindings(bindings) }
+        return true
     }
 
     /// The one global leaf a stored-profile draft keeps live —

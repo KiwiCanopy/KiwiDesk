@@ -30,7 +30,7 @@ extension RuleReachSnapshot {
 
     /// Whether the loaded page's rows are no longer what its file
     /// resolves over the shared rows the save leaves.
-    var loadedPageMoved: Bool {
+    public var loadedPageMoved: Bool {
         guard let page = loadedPage else { return false }
         let base = keyBase
         let file =
