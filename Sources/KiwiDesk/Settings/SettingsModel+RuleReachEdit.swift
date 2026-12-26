@@ -288,7 +288,14 @@ extension SettingsModel {
         _ reach: RuleReach,
         ownKey: String? = nil
     ) {
+        // A pick made on another row takes the place of an own row's.
+        let staysOwn = encodedReach?.promotedKeys.contains(app) == true
         reachEdits.reach[family, default: [:]][family.key(app)] = reach
-        if let ownKey { noteOwnKeyRow(app, value: ownKey) }
+        guard family == .key else { return }
+        if let ownKey {
+            noteOwnKeyRow(app, value: ownKey)
+        } else if !staysOwn {
+            reachEdits.ownKeyRows[app] = nil
+        }
     }
 }

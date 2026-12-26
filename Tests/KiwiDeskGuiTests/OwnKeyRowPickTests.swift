@@ -54,4 +54,15 @@ struct OwnKeyRowPickTests {
             model.reachEdits.ownKeyRows == [key("edit", "print(2)"): row]
         )
     }
+
+    @Test("a pick made on another row lets the own one go")
+    func anotherRowsPick() {
+        let id = key("edit", "print(1)")
+        let model = makeTestModel(core: makeTestCore())
+        model.reachEdits = edits(id, UUID())
+        model.setReach(.space, "mail", .listed(["Work"]))
+        #expect(model.reachEdits.ownKeyRows.count == 1)
+        model.setReach(.key, id, .listed(["Work", "Home"]))
+        #expect(model.reachEdits.ownKeyRows.isEmpty)
+    }
 }

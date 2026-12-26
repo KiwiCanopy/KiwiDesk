@@ -330,4 +330,18 @@ struct KeyExtraRowReachTests {
         #expect(try chords(model, "Home") == ["alt+h"])
         #expect(try chords(model, "Work") == ["alt+h"])
     }
+
+    @Test("a picked key given another action is that action's further one")
+    func pickedRowChangesItsAction() throws {
+        let other = KeyBinding(combo: "alt+n", lua: "print(2)")
+        let model = try makeModel([Self.shared], work: [Self.row, other])
+        try trash(model, "alt+j")
+        model.setProfile(.key, key, "Home", true, keyValue: "alt+h")
+        let rows = model.config.layers[0].bindings
+        let at = try #require(rows.firstIndex { $0.combo == "alt+h" })
+        model.config.layers[0].bindings[at].lua = other.lua
+        save(model)
+        #expect(try chords(model, "Home", other.lua).isEmpty)
+        #expect(try chords(model, "Work", other.lua).count == 2)
+    }
 }

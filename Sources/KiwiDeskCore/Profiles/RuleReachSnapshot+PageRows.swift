@@ -12,7 +12,7 @@ extension RuleReachSnapshot {
         _ page: [KeyLayer],
         opened: [UUID: KeyBinding],
         editing: String,
-        picked: Set<UUID>,
+        picked: [String: UUID],
         removal: [String: RuleRemoval]
     ) -> [String: String] {
         typealias Table = RuleReachTable<String>
@@ -28,7 +28,7 @@ extension RuleReachSnapshot {
             let mine =
                 holdsShared
                 ? nil
-                : rows.first { $0.id.map(picked.contains) ?? false }
+                : rows.first { $0.id != nil && $0.id == picked[key] }
             let split = KeyRowSplit(
                 page: rows.filter { mine == nil || $0.id != mine?.id },
                 storedPage: storedPage[key] ?? [],
