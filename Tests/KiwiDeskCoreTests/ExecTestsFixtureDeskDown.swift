@@ -23,7 +23,8 @@ struct ExecTestsFixtureDeskDown {
             "Library/Application Support/KiwiDesk"
         )
         let aside = state.appendingPathComponent("aside")
-        for dir in [state, config, machine, aside] {
+        let desk = state.appendingPathComponent("config")
+        for dir in [state, config, machine, aside, desk] {
             try files.createDirectory(
                 at: dir,
                 withIntermediateDirectories: true
@@ -31,7 +32,7 @@ struct ExecTestsFixtureDeskDown {
         }
         let owner = home.appendingPathComponent("owner").path
         let link = config.appendingPathComponent("KiwiDesk").path
-        let fixture = state.appendingPathComponent("config").path
+        let fixture = desk.path
         try files.createSymbolicLink(
             atPath: link,
             withDestinationPath: fixture
@@ -68,24 +69,33 @@ struct ExecTestsFixtureDeskDown {
         }
         try #require(up, "the stand-in never started")
 
-        let run = try spawn(
-            "/bin/bash",
-            [
-                scriptFixtureRepoRoot().appendingPathComponent(
-                    ".claude/skills/measure-work/scripts/fixture-desk.sh"
-                ).path,
-                "down", state.path,
-            ],
-            environment: ["HOME": home.path]
-        )
+        func down() throws -> (status: Int32, stderr: String) {
+            let run = try spawn(
+                "/bin/bash",
+                [
+                    scriptFixtureRepoRoot().appendingPathComponent(
+                        ".claude/skills/measure-work/scripts/fixture-desk.sh"
+                    ).path,
+                    "down", state.path,
+                ],
+                environment: ["HOME": home.path]
+            )
+            return (run.status, run.stderr)
+        }
+        let run = try down()
         #expect((run.status == 0) == !stays, "\(run.stderr)")
-        #expect(run.stderr.contains("did not exit") == stays)
+        #expect(run.stderr.contains("nothing was put back") == stays)
         #expect(
             try files.destinationOfSymbolicLink(atPath: link)
                 == (stays ? fixture : owner)
         )
         // Left aside, a second `down` still finds it.
         #expect(files.fileExists(atPath: kept.path) == stays)
+        guard !stays else { return }
+        // A `down` too many leaves what the first one put back.
+        #expect(try down().status == 0)
+        let back = machine.appendingPathComponent(".state_snapshot")
+        #expect(try String(contentsOf: back, encoding: .utf8) == "owner")
     }
 
     private func commandLine(of pid: pid_t) -> String? {

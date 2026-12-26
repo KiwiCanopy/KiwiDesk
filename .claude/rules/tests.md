@@ -1123,8 +1123,10 @@ fixture also its own VS Code on a throwaway profile), never one of
 the owner's apps or AppleScript, and stop processes by their path
 under that root (`TestDeskScriptTests` ▸ `drivesNoOwnerApp`;
 test-desk's stop, `ExecTestsTestDeskWindows` ▸
-`silentSubjectStopped` and `otherRootIsLeft`; fixture-desk's stop is
-checked on the device run only). A KiwiDesk lies outside that root, so
+`silentSubjectStopped` and `otherRootIsLeft`; fixture-desk's
+stop of its subjects is checked on the device run only). Its `down`
+puts nothing of the owner's back while the desk's own KiwiDesk still
+runs (`ExecTestsFixtureDeskDown` ▸ `putsBackOnlyOnceGone`). A KiwiDesk lies outside that root, so
 force one to end only where its own `KIWIDESK_HOME` is the desk's root,
 never by its path or name, which the owner's may share; the owner's is
 only ever asked to quit (`ExecTestsTestDeskDown` ▸ `heldQuitIsEnded`,
