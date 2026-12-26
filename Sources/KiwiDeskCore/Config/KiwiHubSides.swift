@@ -40,21 +40,13 @@ public struct KiwiHubSides: Equatable, Sendable {
         return on.isEmpty ? Array(stored.prefix(1)) : on
     }
 
-    /// `shown` with the Clipboard side where it is on: after the
-    /// sides the order names ahead of it, else last. It never counts
-    /// as the last side, so another one always shows.
+    /// `shown` with the Clipboard side, where it is on, in its place.
+    /// It never counts as the last side, so another one always shows.
     func shown(clipboardOn: Bool) -> [KiwiHubSide] {
-        guard clipboardOn else { return shown }
-        var sides = shown
-        let ahead = order.firstIndex(of: KiwiHubSide.clipboard.rawValue)
-            .map { Set(order[..<$0]) }
-        let place =
-            ahead.map { ahead in
-                sides.lastIndex { ahead.contains($0.rawValue) }
-                    .map { $0 + 1 } ?? 0
-            } ?? sides.endIndex
-        sides.insert(.clipboard, at: place)
-        return sides
+        let on = shown
+        return ordered.filter {
+            $0 == .clipboard ? clipboardOn : on.contains($0)
+        }
     }
 
     /// Whether `side` is the one that has to stay.

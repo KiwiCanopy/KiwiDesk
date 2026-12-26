@@ -15,7 +15,7 @@ enum OnboardingGestures {
         bindings: [GestureKey: GestureAction],
         screens: Int,
         layer: KeyLayer?,
-        sides: [KiwiHubSide] = KiwiHubSide.allCases
+        sides: [KiwiHubSide] = KiwiHubSides().shown
     ) -> [OnboardingKeyFamily] {
         let keys = bindings.keys.sorted()
         // The ladder (#1873): the Spaces row teaches three fingers,

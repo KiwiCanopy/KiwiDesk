@@ -53,6 +53,15 @@ extension KiwiCore {
         await clipboard.preview(change)
     }
 
+    /// Whether the favorites alone would fill a history limit of
+    /// `megabytes`, so that no new copy is kept. False where the
+    /// history cannot be read.
+    public func clipboardFavoritesFill(megabytes: Int) async -> Bool {
+        await clipboard.favoritesFill(
+            ClipboardSettings.bytes(megabytes: megabytes)
+        )
+    }
+
     public func changeClipboard(
         _ change: ClipboardSettingChange
     ) throws(ClipboardSettingsFailure) {

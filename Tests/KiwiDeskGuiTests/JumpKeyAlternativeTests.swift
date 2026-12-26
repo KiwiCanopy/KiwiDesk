@@ -44,7 +44,7 @@ struct JumpKeyAlternativeTests {
 
     @Test("each alternative does its built-in key's move, on every side")
     func moves() {
-        for scope in JumpScope.allCases + [.clipboard] {
+        for scope in JumpScope.allCases {
             #expect(key(Self.n, scope: scope) == .step(1))
             #expect(key(Self.p, scope: scope) == .step(-1))
             #expect(key(Self.d, scope: scope) == .page(1))

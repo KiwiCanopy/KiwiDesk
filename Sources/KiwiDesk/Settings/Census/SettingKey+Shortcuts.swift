@@ -57,6 +57,8 @@ enum ShortcutsKey: String, CaseIterable, Hashable {
     case viewPicker = "keybinding.show_view_picker"
     /// KiwiHub's Desktops side (#1229).
     case desktopOverview = "keybinding.show_desktop_overview"
+    /// KiwiHub's Clipboard side (#4167).
+    case clipboardHistory = "keybinding.show_clipboard_history"
     /// The layouts the cycle walks (#453).
     case modeCycle = "config.modeCycle"
     /// The plate shown after a cycle (#2144): app-wide (#1741).
@@ -154,7 +156,8 @@ extension ShortcutsKey {
         // One card for what shows and hides: KiwiHub's sides
         // (#2265), the bars (#761), KiwiVision and its lenses.
         case .jumpToWindow, .jumpToLastApp, .showShortcuts, .viewPicker,
-            .desktopOverview, .toggleSpaceBar, .toggleAppBar,
+            .desktopOverview, .clipboardHistory, .toggleSpaceBar,
+            .toggleAppBar,
             .toggleKiwiVision, .toggleLens:
             return .row(.shortcuts, .showHide, .atRest)
         case .swapDir, .screenMove, .moveToSpace, .moveToSpaceFollow:

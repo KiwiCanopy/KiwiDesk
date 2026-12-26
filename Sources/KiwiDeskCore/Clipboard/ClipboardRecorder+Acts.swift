@@ -127,6 +127,10 @@ extension ClipboardRecorder {
         )
     }
 
+    func favoritesFill(_ limit: Int?) async -> Bool {
+        (try? await store.favoritesFill(limit)) ?? false
+    }
+
     /// Room was made; the next copy says whether it is enough.
     private func judgeRoomAgain() {
         if refusal == .favoritesFillLimit { refusal = nil }

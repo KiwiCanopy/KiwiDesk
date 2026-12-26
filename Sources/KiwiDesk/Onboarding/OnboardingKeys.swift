@@ -8,7 +8,7 @@ enum OnboardingKeys {
     static func families(
         layer: KeyLayer,
         spaces: [SpaceID],
-        sides: [KiwiHubSide] = KiwiHubSide.allCases
+        sides: [KiwiHubSide] = KiwiHubSides().shown
     ) -> [OnboardingKeyFamily] {
         var families: [OnboardingKeyFamily] = []
         if let focus = directional(

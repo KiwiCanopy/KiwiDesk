@@ -24,7 +24,7 @@ struct KiwiHubSidesPageTests {
         #expect(!model.isKiwiHubSideOn(.view))
         #expect(model.appWide.kiwiHubSides.ordered == KiwiHubSide.allCases)
         model.setKiwiHubSide(.view, on: true)
-        #expect(model.core.kiwiHubSides == KiwiHubSide.allCases)
+        #expect(model.core.kiwiHubSides == KiwiHubSides().shown)
     }
 
     @Test("the last side stays on")
@@ -65,7 +65,7 @@ struct KiwiHubSidesPageTests {
         #expect(model.kiwiHubSidesReason == .appWideLuaOwned)
         model.setKiwiHubSide(.view, on: false)
         model.stepKiwiHubSide(.windows, by: 1)
-        #expect(model.core.kiwiHubSides == KiwiHubSide.allCases)
+        #expect(model.core.kiwiHubSides == KiwiHubSides().shown)
         model.guiManaged = true
         #expect(model.kiwiHubSidesReason == nil)
     }
@@ -94,7 +94,7 @@ struct KiwiHubSidesPageTests {
                 == [.windows, .shortcuts, .view]
         )
         #expect(SimpleKiwiHubKeys.sides(on: [.desktops]) == [.desktops])
-        for side in KiwiHubSide.allCases + [.clipboard] {
+        for side in KiwiHubSide.allCases {
             #expect(KeybindingCatalog.opener(of: side).lua == side.lua)
         }
     }
@@ -114,7 +114,7 @@ struct KiwiHubSidesPageTests {
                 .flatMap(\.commands),
             SettingKey.allCases.compactMap(drawn.rows(for:)).flatMap(\.self),
         ].map { Set($0.map(\.lua)) }
-        for side in KiwiHubSide.allCases + [.clipboard] {
+        for side in KiwiHubSide.allCases {
             let offered = KiwiHubSide.allCases.contains(side)
             for listed in rosters {
                 #expect(listed.contains(side.lua) == offered)

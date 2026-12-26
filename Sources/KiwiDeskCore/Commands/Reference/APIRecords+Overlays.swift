@@ -322,7 +322,8 @@ extension APIReference {
             .text("combo", optional: true)
         ),
         "set_side": APIRecord(
-            "Turns a KiwiHub side on or off; one side always stays on.",
+            "Turns a KiwiHub side on or off; one side always stays on, "
+                + "and clipboard is refused: Settings switches it.",
             .choice("side", KiwiHubSide.self),
             .boolean("enabled")
         ),

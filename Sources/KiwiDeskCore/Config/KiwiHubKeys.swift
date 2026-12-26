@@ -94,8 +94,8 @@ public struct KiwiHubKeys: Sendable, Equatable, Codable {
         }
     }
 
-    /// The stored alternatives KiwiHub has since taken for quit and
-    /// hide, which no longer answer (#3951).
+    /// The stored alternatives KiwiHub has since taken for itself,
+    /// which no longer answer (#3951, #4167).
     var taken: [(key: KiwiHubKey, chord: String)] {
         KiwiHubKey.allCases.compactMap { key in
             guard let chord = self[key],
@@ -164,8 +164,8 @@ public enum KiwiHubKeyRefusal: Equatable, Sendable {
     /// The keys the panel answers itself: ↩ Esc ⇥ and the arrows
     /// and page keys under any modifier, the ⌘ digits, and the ⌘
     /// chords it keeps (⌘S ⌘, ⌘W) or hands to the field's Edit menu;
-    /// ⌘Q and ⌘H under ⌘ alone. Matched by ANSI key code, as an
-    /// alternative is; `KiwiHubKeyParityTests` holds it to the panel.
+    /// ⌘Q, ⌘H, ⌘D and ⌘⌫ under ⌘ alone. Matched by ANSI key code, as
+    /// an alternative is; `KiwiHubKeyParityTests` holds it to the panel.
     /// The panel reads ⌘Q ⌘H ⌘W by the typed letter (#3951), so on a
     /// layout that moves those letters the two name different keys.
     static func panelKeeps(_ combo: KeyCombo) -> Bool {
@@ -177,11 +177,13 @@ public enum KiwiHubKeyRefusal: Equatable, Sendable {
         return digit || commandKeeps.contains(code) || actsOn(combo)
     }
 
-    /// ⌘Q or ⌘H, which earlier releases accepted until KiwiHub took
-    /// the two for quit and hide (#3951).
+    /// The chords earlier releases accepted until KiwiHub took them:
+    /// ⌘Q and ⌘H for quit and hide (#3951), ⌘D and ⌘⌫ for a copied
+    /// item (#4167).
     static func actsOn(_ combo: KeyCombo) -> Bool {
         combo.modifiers == .command
-            && [kVK_ANSI_Q, kVK_ANSI_H].contains(Int(combo.keyCode))
+            && [kVK_ANSI_Q, kVK_ANSI_H, kVK_ANSI_D, kVK_Delete]
+                .contains(Int(combo.keyCode))
     }
 
     private static let anyModifier: Set<Int> = [

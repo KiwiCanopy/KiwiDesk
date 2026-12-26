@@ -218,6 +218,14 @@ final class ClipboardRecorder {
                     settings: settings
                 )
                 if dropped { self?.onChange() }
+                let isFull = try await store.favoritesFill(
+                    settings.historyLimitBytes
+                )
+                guard let self, run == self.run, isFull,
+                    self.settings == settings
+                else { return }
+                // Said before a copy is lost to it.
+                self.refusal = .favoritesFillLimit
             } catch is ClipboardStore.NotOpen {
             } catch {
                 guard let self, run == self.run else { return }

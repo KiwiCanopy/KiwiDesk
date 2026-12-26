@@ -17,7 +17,10 @@ struct KiwiHubSidesTests {
 
     @Test("nothing stored shows every side as listed")
     func defaults() {
-        #expect(KiwiHubSides().shown == KiwiHubSide.allCases)
+        #expect(
+            KiwiHubSides().shown
+                == KiwiHubSide.allCases.filter { $0 != .clipboard }
+        )
         #expect(sides([]).ordered == KiwiHubSide.allCases)
     }
 
@@ -82,7 +85,10 @@ struct KiwiHubSidesTests {
         value.reorder([.desktops, .view])
         #expect(
             value.order
-                == ["desktops", "view", "windows", "shortcuts", "later"]
+                == [
+                    "desktops", "view", "windows", "shortcuts", "clipboard",
+                    "later",
+                ]
         )
         value.reorder([])
         #expect(value.order == ["later"])

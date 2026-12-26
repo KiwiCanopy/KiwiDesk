@@ -16,6 +16,9 @@ public enum ClipboardReading: Equatable, Sendable {
         /// A file or this Mac's hardware id did not read.
         case files
         case settings
+        /// `init.lua` failed at the launch; a load that runs clean
+        /// opens the history.
+        case config
     }
 }
 
@@ -159,10 +162,8 @@ extension ClipboardRecorder {
         case .unavailable(.store(.newerFormat)): return .newerFormat
         case .unavailable(.store(.device)), .unavailable(.store(.files)):
             return .files
-        // #4167: the card's change gives `.config` a reason of its
-        // own, with its sentence.
-        case .unavailable(.settings), .unavailable(.config):
-            return .settings
+        case .unavailable(.settings): return .settings
+        case .unavailable(.config): return .config
         case .off, .opening, .recording, .unavailable(.readsDenied):
             return .notOpen
         }
