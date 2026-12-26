@@ -17968,7 +17968,10 @@ migration keeps the chord on the Space's own digit, so a Space
 renamed after the seed can lose the positional chord it learned
 — accepted, since the digit it keeps is the one its name
 predicts. It reads each stored list alone, so an extra split
-between `gui.json` and a profile's override survives it; the
+between `gui.json` and a profile's override survives it, and goes
+with the next Save that writes that profile's shortcuts from its
+page: the shared chord stays, unless the profile's own is the
+Space's digit, and the page names the one left out (#4302); the
 top-up, which counts every profile's override against the shared
 base, never makes one — so a verb one profile binds on its own
 chord leaves the others without its digit, the lesser harm. The

@@ -76,7 +76,7 @@ struct KeySequenceGuiReaderCensusTests {
         "Settings/SettingsModel+OpenRow.swift":
             (3, "the open row by its id, or a key inside a sequence"),
         "Settings/SettingsModel+LiveWrite.swift":
-            (4, "a written chord takes a leader's chord as a row's"),
+            (6, "a written chord takes a leader's chord as a row's"),
         "Settings/DesktopCapability.swift":
             (1, "bound Desktop moves by exact Lua; a leader is none"),
         "Settings/SettingsModel+Reset.swift":

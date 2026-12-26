@@ -46,12 +46,7 @@ extension KiwiCore {
                 profile.titledAppRules = titled.appRuleOverride(for: name)
             }
             if touch.key {
-                profile.layers = snapshot.keyLayers.keyLayerOverride(
-                    for: name,
-                    original: snapshot.storedKeyOverrides[name],
-                    newBase: snapshot.keyBase,
-                    templates: snapshot.keyTemplates
-                )
+                profile.layers = snapshot.keyOverride(for: name)
             }
             if touch.scroll {
                 profile.scrollGesture = scroll.scrollGestureOverride(
@@ -156,6 +151,7 @@ extension KiwiCore {
             keysMoved
             || snapshot.keyLayers.touched.values.contains { !$0.isEmpty }
             || snapshot.storedKeyOverrides != snapshot.fileKeyOverrides
+            || snapshot.loadedPageMoved
         guard origin == .settings else {
             // Keys load only from files, so a written shortcut
             // registers now; the rules stay as live holds them.
