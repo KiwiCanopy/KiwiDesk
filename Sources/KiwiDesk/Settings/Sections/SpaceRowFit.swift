@@ -17,7 +17,7 @@ struct SpaceRowFit: Equatable {
     /// The row's plate inset.
     static let inset: CGFloat = 8
     static let nameIdeal: CGFloat = 180
-    static let nameFloor: CGFloat = 90
+    static let nameFloor: CGFloat = 88
     static let menuIdeal: CGFloat = 150
     /// The icon picker (`SpaceRowFitTests` ▸ `partsAsCounted`).
     static let icon: CGFloat = 63

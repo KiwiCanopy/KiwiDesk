@@ -142,7 +142,8 @@ struct SpaceRowFitTests {
     /// narrowed to the goal's: a row too wide for the page widens the
     /// scroll view's document.
     private static func size(_ model: SettingsModel) -> CGSize {
-        // A legacy scroller takes its own gutter from the page.
+        // A legacy scroller takes its own gutter from the page, but
+        // shows only where the page scrolls, so the window is short.
         let gutter =
             NSScroller.preferredScrollerStyle == .legacy
             ? LegacyScrollerGutter.width : 0
@@ -163,7 +164,7 @@ struct SpaceRowFitTests {
         width: CGFloat
     ) -> some View {
         SpacesSection(model: model)
-            .frame(width: width, height: 900)
+            .frame(width: width, height: 400)
             .environmentObject(LocalizationManager.shared)
     }
 
