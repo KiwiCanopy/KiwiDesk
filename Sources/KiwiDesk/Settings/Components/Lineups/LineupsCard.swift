@@ -6,9 +6,19 @@ import SwiftUI
 /// Lineup, which starts from what the screens show now.
 struct LineupsCard: View {
     @ObservedObject var model: SettingsModel
+    /// The page's scroll view, for a new lineup's row.
+    let proxy: ScrollViewProxy
+    /// The lineups' drag, one screen count at a time.
+    @StateObject private var reorder = ListReorder<String>(
+        listSpace: "lineupsList"
+    )
+    /// The lineup Add Lineup just made, until its row is shown.
+    @State var revealed: String?
+    @Environment(\.controlActiveState) private var activeState
+    @Environment(\.kiwiDeskReduceMotion) private var reduceMotion
     /// Where the keyboard lands after a row goes: its neighbour, or
     /// the Add button once none is left (#816).
-    @FocusState private var returning: Landing?
+    @FocusState var returning: Landing?
 
     enum Landing: Hashable {
         case row(String)
@@ -40,12 +50,13 @@ struct LineupsCard: View {
                 id: \.count
             ) { group in
                 groupHeader(group.count, in: places)
-                ForEach(group.lineups, id: \.name) { lineup in
+                ForEach(displayed(group.lineups), id: \.name) { lineup in
                     LineupRow(
                         model: model,
                         lineup: lineup,
                         places: places,
                         gates: gates,
+                        reorder: reorder,
                         returning: $returning,
                         onDelete: { delete(lineup, in: group.lineups) }
                     )
@@ -60,6 +71,44 @@ struct LineupsCard: View {
                 )
             }
         }
+        .reorderList(reorder)
+        .onChange(of: activeState) { _, now in
+            // As the Space rows' drag ends (#299).
+            if now != .key {
+                reorder.abandon(
+                    reorder.dragged.map(model.lineupPeers(of:)) ?? [],
+                    write: model.reorderLineups
+                )
+            }
+        }
+        .task(id: revealed) {
+            guard let revealed else { return }
+            await reveal(revealed)
+        }
+    }
+
+    /// `group` as drawn while one of its rows is dragged.
+    private func displayed(_ group: [Lineup]) -> [Lineup] {
+        reorder.displayed(group.map(\.name)).compactMap(group.named)
+    }
+
+    /// Scrolls to a new lineup, again once layout settles (a yield
+    /// does not promise it, `SettingsView.reveal`), then puts the
+    /// cursor in its name field and lights the row, as an App Rules
+    /// add does (#3490).
+    private func reveal(_ name: String) async {
+        let anchor = LineupRow.anchor(name)
+        proxy.scrollTo(anchor, anchor: .center)
+        try? await Task.sleep(
+            nanoseconds: SettingsReveal.nanoseconds(SettingsReveal.settle)
+        )
+        guard !Task.isCancelled else { return }
+        proxy.scrollTo(anchor, anchor: .center)
+        returning = .row(name)
+        await model.flashReveal(anchor, reduceMotion: reduceMotion)
+        // A later add cancelled this task and now owns `revealed`.
+        guard !Task.isCancelled else { return }
+        revealed = nil
     }
 
     struct CountGroup: Equatable {
@@ -117,35 +166,6 @@ struct LineupsCard: View {
         )
     }
 
-    @ViewBuilder private func addRow(
-        _ reason: LineupsGates.InertReason?
-    ) -> some View {
-        Button(L("lineups.add", "Add Lineup")) { model.addLineup() }
-            .settingsActionButton()
-            .disabled(reason != nil)
-            .help(
-                L(
-                    "lineups.add.help",
-                    "Starts from the Spaces your screens show now"
-                )
-            )
-            .focused($returning, equals: .add)
-        switch reason {
-        case .oneArea?:
-            CrossReferenceRow(
-                prose: LineupsGateHelp.sentence(for: .oneArea),
-                linkTitle: SettingsDestination.screens.title,
-                destination: .screens
-            )
-        case let reason?:
-            Text(LineupsGateHelp.sentence(for: reason))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        case nil:
-            EmptyView()
-        }
-    }
-
     private func delete(_ lineup: Lineup, in group: [Lineup]) {
         let neighbour = DeletionFocus.neighbour(
             after: lineup.name,
@@ -161,14 +181,6 @@ struct LineupsCard: View {
             "A lineup is a set of Spaces, one for each of your screens or "
                 + "areas. Switch to it with one shortcut, instead of "
                 + "changing the Space on each screen one by one."
-        )
-    }
-
-    static var empty: String {
-        L(
-            "lineups.empty",
-            "No lineups yet. Show the Spaces you want together, then add "
-                + "one."
         )
     }
 

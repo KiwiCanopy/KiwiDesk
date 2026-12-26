@@ -17,6 +17,19 @@ extension SettingsModel {
         config.spaces + liveOnlySpaces.map(\.id)
     }
 
+    /// The next `count` numbers a new draft Space takes by itself:
+    /// past the taken names, and past a Space this draft deleted,
+    /// whose shortcuts and rules go only at the Save.
+    func freeSpaceNumbers(_ count: Int) -> [SpaceID] {
+        core.freeSpaceNumbers(
+            count,
+            besides: takenSpaceNames + cleanConfig.spaces,
+            live: !editingStoredProfile
+        )
+    }
+
+    var nextSpaceNumber: SpaceID { freeSpaceNumbers(1)[0] }
+
     /// App Rules in the draft — pins and floats — counted once for
     /// Home's card and Simple's header (#2737).
     var appRuleCount: Int {

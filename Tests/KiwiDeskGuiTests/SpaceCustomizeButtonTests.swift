@@ -61,7 +61,8 @@ struct SpaceCustomizeButtonTests {
         // could hide the button; it costs a reorder of the row.
         #expect(
             row.contains(
-                "SpaceModeMenu(model:model,space:space)"
+                "SpaceModeMenu(model:model,space:space,"
+                    + "width:columns.menu)"
                     + ".focused($returningRow,equals:space)"
                     + "customizeButton(space)Divider()"
             )

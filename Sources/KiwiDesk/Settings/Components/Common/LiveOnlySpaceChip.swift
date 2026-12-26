@@ -10,7 +10,7 @@ struct LiveOnlySpaceChip: View {
     var body: some View {
         switch kind {
         case .temporary:
-            BadgeChip(label: L("spaces.temporary_badge", "Temporary"))
+            BadgeChip(label: Self.label(kind))
                 .help(
                     L(
                         "spaces.temporary_badge.help",
@@ -20,8 +20,16 @@ struct LiveOnlySpaceChip: View {
                     )
                 )
         case .held(let screen, let profile):
-            BadgeChip(label: Self.heldLabel(screen, profile), maxWidth: 180)
+            BadgeChip(label: Self.label(kind), maxWidth: 180)
                 .help(Self.heldHelp(screen, profile))
+        }
+    }
+
+    /// The chip's text.
+    static func label(_ kind: LiveOnlySpace.Kind) -> String {
+        switch kind {
+        case .temporary: L("spaces.temporary_badge", "Temporary")
+        case .held(let screen, let profile): heldLabel(screen, profile)
         }
     }
 

@@ -7,6 +7,7 @@ import SwiftUI
 /// draft, so every control shows the LIVE value and is greyed.
 struct LiveOnlySpaceRow: View {
     let space: LiveOnlySpace
+    var columns = SpaceRowColumns()
     /// Writes the Space into the live profile at once.
     let onAdd: () -> Void
 
@@ -31,8 +32,8 @@ struct LiveOnlySpaceRow: View {
                         .frame(minWidth: 60, alignment: .leading)
                 }
                 .modifier(GreyOut(active: true, help: lockedHelp))
-                chip
-                Spacer()
+                if !columns.chipsBelow { chip }
+                Spacer(minLength: 0)
                 HStack {
                     modeReadout
                     Divider()
@@ -45,6 +46,7 @@ struct LiveOnlySpaceRow: View {
                 }
                 .modifier(GreyOut(active: true, help: lockedHelp))
             }
+            if columns.chipsBelow { chip.underSpaceName() }
             if case .temporary = space.kind { addButton }
         }
         .padding(8)
@@ -86,7 +88,7 @@ struct LiveOnlySpaceRow: View {
         .pickerStyle(.menu)
         .neutralMenuLabel()
         .controlSize(.large)
-        .frame(width: 150)
+        .frame(width: columns.menu)
         .accessibilityLabel(
             L("spaces.mode.help", "Layout mode for this Space")
         )

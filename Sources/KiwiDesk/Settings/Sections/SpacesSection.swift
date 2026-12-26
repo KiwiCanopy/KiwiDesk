@@ -12,6 +12,9 @@ struct SpacesSection: View {
     /// Held here, not on the popover, so the dialog outlives the
     /// popover closing (#290).
     @State var pendingResetAll: SpaceID?
+    /// A row plate's width, read off the caption above the rows: a
+    /// row too wide for its page would report its own.
+    @State var rowWidth: CGFloat?
     /// The list's drag-to-reorder, shared with Simple's rows.
     @StateObject var reorder = SpaceReorder(listSpace: "spacesList")
     /// The refusal caption each row's name field reports (#1623).
@@ -63,12 +66,14 @@ struct SpacesSection: View {
     }
 
     private var spaceList: some View {
-        ScrollView {
-            SettingsPageColumn {
-                spacesSection
-                LineupsCard(model: model)
+        ScrollViewReader { proxy in
+            ScrollView {
+                SettingsPageColumn {
+                    spacesSection
+                    LineupsCard(model: model, proxy: proxy)
+                }
+                .reorderList(reorder)
             }
-            .spaceReorderList(reorder)
         }
         .onChange(of: activeState) { _, now in
             // Deactivating mid-drag abandons the gesture with no
@@ -79,10 +84,17 @@ struct SpacesSection: View {
     }
 
     private var spacesSection: some View {
-        SettingsSection(SettingsCatalog.spaces.spacesCard) {
+        let columns = rowColumns
+        return SettingsSection(SettingsCatalog.spaces.spacesCard) {
             Text(spacesCaption)
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .onGeometryChange(for: CGFloat.self) {
+                    $0.size.width
+                } action: {
+                    rowWidth = $0
+                }
             Text(fallbackCaption)
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -92,12 +104,15 @@ struct SpacesSection: View {
                     .foregroundStyle(.secondary)
             }
             ForEach(displayedSpaces, id: \.raw) { space in
-                spaceRow(space)
+                spaceRow(space, columns)
             }
-            SpaceAddRow(spaces: takenSpaces) {
+            SpaceAddRow(
+                spaces: takenSpaces,
+                next: model.nextSpaceNumber
+            ) {
                 model.config.spaces.append($0)
             }
-            liveOnlyRows
+            liveOnlyRows(columns)
             CrossReferenceRow(
                 prose: Self.shortcutsProse,
                 linkTitle: SettingsDestination.shortcuts.title,
@@ -108,9 +123,12 @@ struct SpacesSection: View {
 
     var takenSpaces: [SpaceID] { model.takenSpaceNames }
 
-    private func spaceRow(_ space: SpaceID) -> some View {
+    private func spaceRow(
+        _ space: SpaceID,
+        _ columns: SpaceRowColumns
+    ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack {
+            HStack(spacing: SpaceRowFit.gap) {
                 dragHandle(space)
                 IconPicker(
                     icon: model.spaceIconBinding(space),
@@ -125,30 +143,19 @@ struct SpacesSection: View {
                             to: SpaceID($0)
                         )
                     },
-                    onNotice: { renameNotices[space] = $0 }
+                    onNotice: { renameNotices[space] = $0 },
+                    width: columns.name
                 )
-                if model.config.fallbackSpace == space {
-                    BadgeChip(
-                        label: L(
-                            "spaces.fallback_badge",
-                            "Fallback"
-                        )
-                    )
-                    .help(
-                        L(
-                            "spaces.fallback_badge.help",
-                            "Windows from a removed Space "
-                                + "land here when you switch "
-                                + "profiles."
-                        )
-                    )
-                }
-                SpacePinChip(model: model, space: space)
-                Spacer()
-                SpaceModeMenu(model: model, space: space)
-                    // Focused row target for navigation returns
-                    // (#678 Phase 4, #812).
-                    .focused($returningRow, equals: space)
+                if !columns.chipsBelow { chips(space) }
+                Spacer(minLength: 0)
+                SpaceModeMenu(
+                    model: model,
+                    space: space,
+                    width: columns.menu
+                )
+                // Focused row target for navigation returns
+                // (#678 Phase 4, #812).
+                .focused($returningRow, equals: space)
                 customizeButton(space)
                 // Danger zone: set the destructive delete apart
                 // so the trash can't be hit reaching for the
@@ -158,13 +165,16 @@ struct SpacesSection: View {
                     .padding(.horizontal, 2)
                 deleteButton(space)
             }
+            if columns.chipsBelow, !chipLabels(space).isEmpty {
+                FlowLayout { chips(space) }.underSpaceName()
+            }
             // Under the row, not the field: stacked in the HStack
             // it would pull the field off the row's centre line.
             if let notice = renameNotices[space] {
                 SpaceNameNoticeCaption(notice: notice)
             }
         }
-        .padding(8)
+        .padding(SpaceRowFit.inset)
         .background(
             RoundedRectangle(cornerRadius: 6)
                 .fill(SettingsTheme.sunken)
@@ -179,6 +189,6 @@ struct SpacesSection: View {
         // the ONLY site for Move Up/Down/Make Fallback, so a bare
         // channel here was pointer-only for those verbs.
         .rowActions { contextActions(space) }
-        .spaceDragLift(space, in: reorder)
+        .reorderLift(space, in: reorder)
     }
 }
