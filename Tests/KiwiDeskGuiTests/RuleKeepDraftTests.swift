@@ -172,6 +172,7 @@ struct RuleKeepDraftTests {
                 key("KiwiDesk.focus_space(1)"): .some("control+option+2"),
                 key("KiwiDesk.focus(\"left\")"): .some("control+option+h"),
             ],
+            page: [],
             into: &layers
         )
         let rows = layers[0].bindings.map { "\($0.combo) \($0.lua)" }

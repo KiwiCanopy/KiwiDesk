@@ -20,6 +20,17 @@ public struct KeyBindingMeta: Hashable, Sendable {
         self.symbol = symbol
     }
 
+    /// These words with each one still as `seen` showed it back at
+    /// `old`: a page's row shows its profile's own words, which an
+    /// edit of another field must not store as the shared ones.
+    func restoring(_ old: Self, whereUnchangedFrom seen: Self) -> Self {
+        KeyBindingMeta(
+            desc: desc == seen.desc ? old.desc : desc,
+            group: group == seen.group ? old.group : group,
+            symbol: symbol == seen.symbol ? old.symbol : symbol
+        )
+    }
+
     /// The fields a Lua option table spells (`desc`, `group`,
     /// `symbol`); other keys and non-string values are ignored.
     init(options: [String: LuaValue]) {

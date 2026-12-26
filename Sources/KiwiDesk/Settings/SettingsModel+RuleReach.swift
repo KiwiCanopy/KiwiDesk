@@ -28,6 +28,7 @@ extension SettingsModel {
             titledAppRules: config.titledAppRules,
             floatRules: config.floatRules,
             layers: config.layers,
+            opened: cleanConfig.layers,
             scrollGesture: config.scrollGesture,
             gesture: config.gesture,
             spaceHistory: config.spaceHistory,
@@ -93,7 +94,13 @@ extension SettingsModel {
         let page = config.layers.spellingSequences(
             as: snapshot.fileKeyCopies[editing]?.layers ?? []
         ).spellingSequences(as: storedPage)
-        let pageKeys = RuleReachTable<String>.combos(page)
+        let opened = openedKeyRows
+        let pageKeys = RuleReachTable<String>.entries(
+            page: page,
+            opened: opened,
+            storedPage: storedPage,
+            storedBase: snapshot.storedKeyBase
+        )
         RuleReachTable<String>.collectTemplates(
             page,
             into: &pageTemplates
@@ -221,12 +228,18 @@ extension SettingsModel {
         )
         // The loaded page's gui.json layers, derived ONCE so the rule
         // write and the globals write read the same base.
+        snapshot.keyPage = KeyPage(
+            profile: editing,
+            layers: page,
+            isLoaded: reachIsLoaded
+        )
         if reachIsLoaded {
             snapshot.pageKeyBase = snapshot.keyLayers.keyLayerBase(
                 page: page,
                 editing: editing,
                 storedPage: storedPage,
                 storedBase: snapshot.storedKeyBase,
+                opened: opened,
                 templates: snapshot.keyTemplates
             )
         }
