@@ -63,10 +63,14 @@ struct KiwiHubSideList: View {
             row(side)
                 .focusable(held(side))
                 .focused($focused, equals: side)
+                // The held row's element alone reads dimmed: the row
+                // keeps its focus, drag and menu.
+                .environment(\.isEnabled, isEnabled)
                 // One element, so VoiceOver finds the row menu on it,
                 // named here: a label on the box loses to the chord's.
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel(spoken(side))
+                .disabled(held(side))
                 .rowActions { actions(side) }
             if held(side) { note(KiwiHubSideWords.minimum) }
             if side == .windows, !model.isKiwiHubSideOn(side) {
