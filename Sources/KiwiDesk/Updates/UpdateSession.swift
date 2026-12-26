@@ -324,6 +324,17 @@ final class UpdateSession: ObservableObject {
         }
     }
 
+    /// The step's prominent button, for a surface that hears Return
+    /// itself; nothing where the step has none.
+    func pressPrimary() {
+        switch phase {
+        case .found: download()
+        case .ready: install()
+        case .failed: tryAgain()
+        case .downloading, .preparing, .installing: break
+        }
+    }
+
     private func acknowledge() {
         let acknowledgement = self.acknowledgement
         self.acknowledgement = nil

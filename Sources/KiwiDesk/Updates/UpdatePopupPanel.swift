@@ -8,10 +8,23 @@ import SwiftUI
 /// non-activating key panel.
 final class UpdatePopupPanel: NSPanel {
     var onCancel: () -> Void = {}
+    /// Return, where SwiftUI leaves it: on macOS 27.3 a default
+    /// button in a borderless panel did not take the key (#4305).
+    var onReturn: () -> Void = {}
 
     override var canBecomeKey: Bool { true }
 
     override func cancelOperation(_ sender: Any?) { onCancel() }
+
+    override func keyDown(with event: NSEvent) {
+        // Return and the keypad's Enter.
+        guard [36, 76].contains(event.keyCode), !event.isARepeat,
+            event.modifierFlags.isDisjoint(
+                with: [.command, .control, .option, .shift]
+            )
+        else { return super.keyDown(with: event) }
+        onReturn()
+    }
 
     override func performClose(_ sender: Any?) { onCancel() }
 
@@ -70,6 +83,7 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
         _ root: Root,
         height: CGFloat,
         for owner: AnyObject,
+        onReturn: @escaping () -> Void = {},
         dismiss: @escaping () -> Void
     ) {
         let isNew = panel == nil
@@ -77,6 +91,7 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
         self.panel = panel
         self.owner = owner
         self.dismiss = dismiss
+        panel.onReturn = onReturn
         let hosting = NSHostingView(
             rootView: LocaleScopedRoot { root }
                 .environmentObject(LocalizationManager.shared)

@@ -36,7 +36,8 @@ final class UpdatePopupOffer: UpdateOfferSurface {
         host.show(
             UpdatePopupView(offer: offer, session: session, seeAll: seeAll),
             height: fittingHeight(),
-            for: self
+            for: self,
+            onReturn: { [weak session] in session?.pressPrimary() }
         ) { [weak session] in session?.close() }
         // The footer's lines come and go with the step, not with
         // every downloaded chunk; `$phase` tells before it is set.

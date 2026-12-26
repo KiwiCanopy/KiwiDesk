@@ -242,6 +242,35 @@ struct UpdatePopupDoorsTests {
         #expect(inPopup(driver) && driver.offerOpen)
     }
 
+    @Test("Return in the panel presses the step's button")
+    func returnPressesPrimary() throws {
+        let (driver, log) = driver()
+        try find(driver, log)
+        driver.openFromIcon()
+        let panel = try #require(driver.popupHost.panel)
+        let session = try #require(driver.held?.session)
+        #expect(session.phase == .found)
+        panel.keyDown(with: try returnKey())
+        #expect(session.phase == .downloading(received: 0, expected: nil))
+    }
+
+    private func returnKey() throws -> NSEvent {
+        try #require(
+            NSEvent.keyEvent(
+                with: .keyDown,
+                location: .zero,
+                modifierFlags: [],
+                timestamp: 0,
+                windowNumber: 0,
+                context: nil,
+                characters: "\r",
+                charactersIgnoringModifiers: "\r",
+                isARepeat: false,
+                keyCode: 36
+            )
+        )
+    }
+
     @Test("the panel takes keys without activating KiwiDesk")
     func panelIsNonActivating() {
         let panel = UpdatePopupHost().makePanel()
