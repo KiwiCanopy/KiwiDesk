@@ -58,6 +58,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
     /// Held strongly so the source stays active for the
     /// lifetime of the process.
     private var sigtermSource: DispatchSourceSignal?
+    /// True while a SIGTERM's quit runs, which asks nothing (#4294).
+    var quitsUnasked = false
     /// `wirePowerOffSheets`' observer (#2049).
     var powerOffObserver: NSObjectProtocol?
     /// Rebuilds the fixed-string main menu when the GUI language

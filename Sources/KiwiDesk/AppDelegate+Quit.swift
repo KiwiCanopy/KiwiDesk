@@ -24,6 +24,7 @@ extension AppDelegate: QuitQuestionHost {
             dashboard.dropDraftForQuit()
             return .terminateNow
         }
+        if quitsUnasked { return .terminateNow }
         if dashboard.takeQuitAnswer() { return .terminateNow }
         dashboard.commitFocusedField()
         guard dashboard.quitAsksAboutDraft else { return .terminateNow }
@@ -56,10 +57,12 @@ extension AppDelegate: QuitQuestionHost {
             }
     }
 
-    /// SIGTERM cannot wait for an answer: the draft goes first,
-    /// so the quit has nothing to ask.
+    /// SIGTERM cannot wait for an answer: the draft goes first, and
+    /// what Settings still reports after that asks nothing (#4294).
     func quitDiscardingDraft() {
         dashboardIfCreated?.dropDraftForQuit()
+        quitsUnasked = true
+        defer { quitsUnasked = false }
         NSApp.terminate(nil)
     }
 }

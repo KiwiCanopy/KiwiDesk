@@ -266,7 +266,12 @@ as a combo; a new `keyParts(` reader classifies itself in
 helpers). A Save of a page keeps a sequence the profile's own
 override holds out of the shared base (`KeySequenceCardSaveTests` ▸
 `ownSequenceStaysOwn`), and a stored page's sequence lands in that
-profile (`KeySequenceReachSaveTests`). A tick where a sequence and a
+profile (`KeySequenceReachSaveTests`). A comparison of a
+page's layers with the files goes through `spellingSequences(as:)`,
+since a page files a sequence's steps on load where the files hold
+them as typed; whether two sequences are the same is
+`KeyBinding.sameAction`, never the table's text (#4294,
+`FiledSequenceStaysCleanTests`). A tick where a sequence and a
 row would share a chord is refused, never a takeover
 (`KeySequenceReachSaveTests` ▸ `clashingTickIsRefused`); a writer
 that changes a leader's chord carries its reach through
