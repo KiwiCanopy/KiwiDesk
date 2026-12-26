@@ -53,6 +53,8 @@ final class ClipboardSideRig {
         model.onAnnounce = { [weak self] in self?.spoken.append($0) }
         var doors = ClipboardDoors()
         doors.now = { Self.now }
+        // `now` is midnight in Tokyo, which would part its items.
+        doors.calendar = { Self.calendar }
         doors.enter = { [weak self] in
             self?.calls.append("enter")
             return ClipboardPasteTarget(pid: 7)

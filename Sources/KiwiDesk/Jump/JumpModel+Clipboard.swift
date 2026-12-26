@@ -91,7 +91,8 @@ extension JumpModel {
                 items: items,
                 matches: side.isQueryBlank ? nil : [],
                 filters: side.filters,
-                now: now
+                now: now,
+                calendar: clipboardDoors.calendar()
             )
             clipboard?.answer = side.isQueryBlank ? .whole : .awaited
             return

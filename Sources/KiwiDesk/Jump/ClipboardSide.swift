@@ -138,4 +138,6 @@ struct ClipboardDoors {
     }
     var retry: @MainActor () async -> Void = {}
     var now: @MainActor () -> Date = { Date() }
+    /// Whose days the list's headings are.
+    var calendar: @MainActor () -> Calendar = { .current }
 }
