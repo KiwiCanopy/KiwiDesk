@@ -56,4 +56,25 @@ extension ClipboardHistoryPageTests {
             await pollUntil { model.core.clipboardRecording == .recording }
         )
     }
+
+    /// This run knows only the defaults, and a change built on them
+    /// would write them over what the user repaired.
+    @Test("a file repaired but not taken up yet is not changed")
+    func repairedUnread() async throws {
+        let model = try await recording([48])
+        let recorder = model.core.clipboard
+        var repaired = try #require(file(model))
+        repaired.removeAfter = .month
+        recorder.shutDown()
+        try Data("{".utf8).write(to: recorder.file.url)
+        recorder.knowsStored = false
+        recorder.stored = ClipboardSettings()
+        recorder.adoptStored()
+        #expect(recorder.isOn)
+        #expect(!recorder.knowsStored)
+        try recorder.file.write(repaired)
+        await model.pickClipboard(.skipLargerThan(10))?.value
+        #expect(model.clipboard.failure != nil)
+        #expect(file(model) == repaired)
+    }
 }
