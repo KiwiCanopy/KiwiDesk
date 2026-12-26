@@ -64,6 +64,7 @@ enum ListPagesFixture {
         model.profiles.connectedScreenCount = 1
         model.profiles.summaries = [
             summary("Writing at the desk", [1, 3], [[laptop], desk]),
+            summary("Reading corner", [1, 3], [[laptop], desk], [3]),
             summary("Travel", [], []),
             summary("Studio", [3], [desk, [laptop], [laptop, desk[1]]]),
         ]
@@ -93,7 +94,8 @@ enum ListPagesFixture {
     static func summary(
         _ name: String,
         _ counts: Set<Int>,
-        _ sets: [[String]]
+        _ sets: [[String]],
+        _ defaults: Set<Int>? = nil
     ) -> ProfileSummary {
         ProfileSummary(
             name: name,
@@ -101,7 +103,7 @@ enum ListPagesFixture {
             counts: counts,
             sets: sets,
             isDormant: sets.isEmpty,
-            defaultCounts: counts,
+            defaultCounts: defaults ?? counts,
             matchesLive: true,
             matchesConnectedCount: true,
             spaceCount: 12,

@@ -59,9 +59,18 @@ struct AppRuleRowFitTests {
         let page = AppRulesSection(model: model)
         for code in PageFit.codes {
             LocalizationManager.shared.select(code)
+            // The float row draws "All windows"; the card counts the
+            // wider value too, so the row is counted at its own.
+            var float = page.floatFit
+            let all = GestureRowFit.width(
+                AppRuleScopeWords.all,
+                font: MenuTitleFit.font
+            )
+            #expect(float.value >= all, "\(code) counts less than a row")
+            float.value = all
             for (name, fit, row) in [
                 ("space", page.spaceFit, Self.space(page, stacked: false)),
-                ("float", page.floatFit, Self.float(page, stacked: false)),
+                ("float", float, Self.float(page, stacked: false)),
             ] {
                 let drawn = PageFit.natural(row)
                 #expect(drawn > 250, "\(code) \(name) drew nothing")

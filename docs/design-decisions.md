@@ -27045,6 +27045,12 @@ consequences:
   counts and the connected one was the other candidate; every row
   reading alike won. The badge names each count the profile is the
   default for, never the count its row shows.
+  **Amended ([#4152](https://github.com/KiwiCanopy/KiwiDesk/issues/4152),
+  `ui-designer`):** the control stands on its own line under the
+  row's screen setups, at every width. Neither it nor a badge can
+  shorten, so side by side they widened the page in five languages
+  at the 600 pt goal. A place among the badges was the runner-up;
+  there the longer wording for one screen count could not wrap.
 - **Taking the connected set away from the loaded profile marks it
   unsaved.** No apply runs on a pick, so the pick re-judges the
   #36 fit itself.

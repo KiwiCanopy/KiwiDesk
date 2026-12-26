@@ -124,8 +124,8 @@ extension DesktopsGroup {
                 let badges = badges(row)
                 if !badges.isEmpty {
                     FlowLayout(spacing: 4) {
-                        ForEach(badges, id: \.label) { badge in
-                            BadgeChip(label: badge.label)
+                        ForEach(badges, id: \.text) { badge in
+                            BadgeChip(label: badge.text)
                                 .help(badge.help)
                         }
                     }
@@ -141,8 +141,8 @@ extension DesktopsGroup {
     /// way to change or clear it (ui-designer, 2026-08-18) — and
     /// an absent one keeps its record, absence never being proof
     /// it is gone (#1147).
-    func badges(_ row: DesktopRow) -> [(label: String, help: String)] {
-        var badges: [(label: String, help: String)] = []
+    func badges(_ row: DesktopRow) -> [(text: String, help: String)] {
+        var badges: [(text: String, help: String)] = []
         if row.key == model.desktops.currentKey {
             badges.append((L("desktops.current", "current"), ""))
         }

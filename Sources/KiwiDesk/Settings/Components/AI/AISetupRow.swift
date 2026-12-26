@@ -128,7 +128,7 @@ struct AISetupRow: View {
             "ai.setup.claude_desktop.failed",
             "Couldn’t add the extension to Claude Desktop. Try "
                 + "again, or use %1$@ below.",
-            SettingsCatalog.ai.copySetupPrompt.text
+            L("ai.setup.copy", "Copy Setup Prompt")
         )
     }
 

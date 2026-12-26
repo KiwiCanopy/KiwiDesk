@@ -23,6 +23,11 @@ struct ListPagesFitTests {
         let rules = try Fixture.rules()
         #expect(rules.offersReachColumn, "the fixture offers no reach")
         let profiles = Fixture.profiles()
+        // One known count: Make Default is a link, not a menu.
+        let one = Fixture.profiles()
+        one.profiles.summaries = [
+            Fixture.summary("Travel", [1], [["Built-in:1x1"]], [])
+        ]
         let general = try Fixture.general()
         let checklist = Fixture.checklist()
         #expect(checklist.screenShift.openOffer != nil)
@@ -30,6 +35,7 @@ struct ListPagesFitTests {
             LocalizationManager.shared.select(code)
             check(code, "rules", AppRulesSection(model: rules))
             check(code, "profiles", ProfilesSection(model: profiles))
+            check(code, "one profile", ProfilesSection(model: one))
             check(code, "general", GeneralSection(model: general))
             let catalog = SettingsCatalog.self
             check(

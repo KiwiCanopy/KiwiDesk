@@ -127,7 +127,7 @@ struct MenuTriggerHoverTests {
     /// neighbour's lift cannot stand in for a missing one.
     @Test("every App Rules menu label's control lifts")
     func menuLabelControlsLift() throws {
-        var seen = 0
+        var seen: [String] = []
         for (name, source) in try sources() {
             var cursor = source.startIndex
             while let hit = source.range(
@@ -135,7 +135,7 @@ struct MenuTriggerHoverTests {
                 range: cursor..<source.endIndex
             ) {
                 cursor = hit.upperBound
-                seen += 1
+                seen.append(name)
                 let rest = controlChain(in: source, from: hit.upperBound)
                 #expect(
                     rest.contains(".menuTriggerHover()"),
@@ -143,7 +143,12 @@ struct MenuTriggerHoverTests {
                 )
             }
         }
-        #expect(seen > 4)
+        #expect(
+            seen.sorted() == [
+                "AppRuleFloatRow.swift", "AppRuleSpaceRow.swift",
+                "KiwiVisionLensHeader.swift", "LayerReachControl.swift",
+            ]
+        )
         // The profile button is an icon alone and lifts as one (#4152).
         let reach = try SourceScan.strippedSource(
             at: SourceScan.repoRoot(from: #filePath)
