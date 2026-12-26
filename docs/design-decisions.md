@@ -885,11 +885,14 @@ screen, hidden by a menu bar tool for example. Every skipped
 version's caution is shown in the popup, never cut; the highlights
 stop at three, newest first, since the window has the rest. A click
 elsewhere, Escape or ⌘W closes the popup, and like the window's
-close it never stops a download. The popup is KiwiDesk's own panel,
+close it never stops a download. A second press on the icon closes
+it and does nothing more, as Control Center's icon does; the press
+after that opens the menu. The popup is KiwiDesk's own panel,
 not the system popover: on macOS 27.3, with the menu bar hidden
 until the pointer reaches it, a popover opened about 200 points
 below the icon, and the panel stayed in place when the bar hid.
-**What it trades:** the panel has no arrow to the icon.
+**What it trades:** the panel has no arrow to the icon, which
+stays highlighted instead.
 :::
 
 **There is no Skip This Version.** Skipping is the one choice a

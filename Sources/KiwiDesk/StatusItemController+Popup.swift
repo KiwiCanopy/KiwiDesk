@@ -20,7 +20,13 @@ extension StatusItemController {
     }
 
     @objc func iconPressed(_ sender: Any?) {
-        updater.popup?.openFromIcon()
+        // An icon that opened something closes it, and does nothing
+        // else with that press.
+        if popupIsOpen {
+            updater.popup?.closeFromIcon()
+        } else {
+            updater.popup?.openFromIcon()
+        }
     }
 
     /// The popup counts as the menu for Core's reveal return
@@ -29,9 +35,27 @@ extension StatusItemController {
         UpdatePopupDoor(
             anchor: { [weak self] in self?.iconFrame },
             present: { [weak self] in self?.presentPopup($0, $1) },
-            onOpen: { [weak self] in self?.onMenuOpen() },
-            onClose: { [weak self] in self?.onMenuClose() }
+            onOpen: { [weak self] in self?.popupOpened() },
+            onClose: { [weak self] in self?.popupClosed() }
         )
+    }
+
+    private func popupOpened() {
+        popupIsOpen = true
+        syncClick()
+        onMenuOpen()
+        // After the press's own tracking, which ends unhighlighted.
+        DispatchQueue.main.async { [weak self] in
+            guard let self, popupIsOpen else { return }
+            anchorButton?.highlight(true)
+        }
+    }
+
+    private func popupClosed() {
+        popupIsOpen = false
+        anchorButton?.highlight(false)
+        syncClick()
+        onMenuClose()
     }
 
     /// The icon's frame in screen points, nil where it is on none.

@@ -29,4 +29,6 @@ protocol UpdatePopupChannel: AnyObject {
     /// The icon or its menu row was pressed: the held offer opens
     /// under the icon, or a fresh check does.
     func openFromIcon()
+    /// The icon was pressed while its popup is open.
+    func closeFromIcon()
 }

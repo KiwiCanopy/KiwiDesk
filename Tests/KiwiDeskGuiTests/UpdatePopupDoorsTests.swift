@@ -21,7 +21,8 @@ struct UpdatePopupDoorsTests {
         var opens = 0
         var closes = 0
         var anchor: NSRect? = NSRect(x: 600, y: 700, width: 24, height: 24)
-        var outside: () -> Void = {}
+        var press: (NSPoint) -> Void = { _ in }
+        func outside() { press(.zero) }
         var replies: [SPUUserUpdateChoice] = []
     }
 
@@ -41,7 +42,7 @@ struct UpdatePopupDoorsTests {
             record ?? UpdateShownRecord(makeScratchDefaults().defaults)
         driver.seenRecord = WhatsNewRecord(makeScratchDefaults().defaults)
         driver.popupHost.addOutsideMonitor = {
-            log.outside = $0
+            log.press = $0
             return nil
         }
         driver.popupDoor = UpdatePopupDoor(
@@ -116,6 +117,18 @@ struct UpdatePopupDoorsTests {
         log.outside()
         #expect(log.replies == [.dismiss])
         #expect(driver.held == nil && log.closes == 1)
+    }
+
+    @Test("a press on the icon is the icon's, not one outside")
+    func iconPressIsNotOutside() throws {
+        let (driver, log) = driver()
+        try find(driver, log)
+        driver.openFromIcon()
+        log.press(NSPoint(x: 610, y: 710))
+        #expect(driver.offerOpen && log.closes == 0)
+        driver.closeFromIcon()
+        #expect(!driver.offerOpen && log.closes == 1)
+        #expect(log.replies == [.dismiss])
     }
 
     @Test("a press outside leaves a download running, and it reopens")

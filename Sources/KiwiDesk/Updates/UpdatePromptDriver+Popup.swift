@@ -29,6 +29,8 @@ extension UpdatePromptDriver: UpdatePopupChannel {
         }
     }
 
+    func closeFromIcon() { popupHost.pressedAgain() }
+
     /// Whether what was `asked` for from the icon can hang there.
     func takesPopup(_ asked: Bool) -> Bool {
         guard asked, let anchor = popupDoor.anchor() else { return false }

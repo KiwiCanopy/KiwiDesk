@@ -91,6 +91,8 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private let menu = NSMenu()
     /// The menu is up, so its item keeps it until it closes.
     var menuIsOpen = false
+    /// The update popup hangs from the icon (#4305).
+    var popupIsOpen = false
     /// `private(set)`: only `setWarning` may mutate — every write
     /// goes through `render()`.
     private(set) var warning = false
@@ -170,11 +172,11 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     /// Menu bar button anchor for coach marks (#678).
     var anchorButton: NSStatusBarButton? { item.button }
 
-    /// Hands the click to the popup while it is owed, else to the
-    /// menu, which AppKit opens only while the item carries it.
+    /// Hands the click to the popup while it is owed or open, else
+    /// to the menu, which AppKit opens only while the item carries it.
     func syncClick() {
         guard !menuIsOpen else { return }
-        item.menu = clickOpensPopup ? nil : menu
+        item.menu = clickOpensPopup || popupIsOpen ? nil : menu
     }
 
     private func render() {

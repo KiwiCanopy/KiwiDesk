@@ -13,9 +13,11 @@ private final class FakeStatusItem: StatusItemHandle {
 @MainActor
 private final class Channel: UpdatePopupChannel {
     var opened = 0
+    var closed = 0
     var popupOwed = false
     var popupDoor = UpdatePopupDoor()
     func openFromIcon() { opened += 1 }
+    func closeFromIcon() { closed += 1 }
 }
 
 @MainActor
@@ -65,6 +67,21 @@ struct UpdatePopupClickTests {
         #expect(updater.channel.opened == 1)
         updater.channel.popupOwed = false
         updater.updatePending = false
+        #expect(item.menu != nil)
+    }
+
+    @Test("a press on the icon of an open popup only closes it")
+    func openPopupTakesThePress() throws {
+        let (_, item, updater) = controller()
+        updater.channel.popupDoor.onOpen()
+        updater.channel.popupOwed = false
+        updater.updatePending = false
+        #expect(item.menu == nil)
+        let button = try #require(item.button)
+        #expect(button.sendAction(button.action, to: button.target))
+        #expect(updater.channel.closed == 1 && updater.channel.opened == 0)
+        #expect(item.menu == nil)
+        updater.channel.popupDoor.onClose()
         #expect(item.menu != nil)
     }
 

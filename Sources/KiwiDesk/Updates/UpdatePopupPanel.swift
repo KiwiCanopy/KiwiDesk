@@ -60,12 +60,13 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
     private var outside: Any?
     /// Seam for the live monitor of presses in other apps; a test
     /// drives the press instead.
-    var addOutsideMonitor: (@escaping @MainActor () -> Void) -> Any? = {
+    /// The press is in screen points.
+    var addOutsideMonitor: (@escaping @MainActor (NSPoint) -> Void) -> Any? = {
         press in
         NSEvent.addGlobalMonitorForEvents(
             matching: [.leftMouseDown, .rightMouseDown]
         ) { _ in
-            MainActor.assumeIsolated(press)
+            MainActor.assumeIsolated { press(NSEvent.mouseLocation) }
         }
     }
 
@@ -140,8 +141,19 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
     }
 
     private func watchOutside() {
-        outside = addOutsideMonitor { [weak self] in self?.dismiss() }
+        outside = addOutsideMonitor { [weak self] press in
+            guard let self else { return }
+            // The icon's own press closes it through its action, so
+            // that press opens nothing else.
+            if let icon = door.anchor(), NSMouseInRect(press, icon, false) {
+                return
+            }
+            dismiss()
+        }
     }
+
+    /// What a press elsewhere does, for the icon's own press.
+    func pressedAgain() { dismiss() }
 
     /// Internal so a test takes the production panel.
     func makePanel() -> UpdatePopupPanel {
