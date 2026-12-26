@@ -19,8 +19,8 @@ extension ClipboardCommandTests {
         core.loadConfig()
     }
 
-    /// Every verb that changes something, as a global Lua `all()` that
-    /// keeps what each answered in `answers`.
+    /// Every verb that changes something, as Lua's `sets()` and
+    /// `acts()`, which keep what each answered in `answers`.
     private static let all = """
         answers = ""
         local function ask(name, ...)
@@ -112,6 +112,25 @@ extension ClipboardCommandTests {
         #expect(answers.allSatisfy { $0.contains("shortcut") })
         await expectUntouched()
         #expect(!core.luaSetsClipboard(.historyLimit(1)))
+    }
+
+    /// A crafted body can run code as it compiles, and a shortcut that
+    /// loads a profile compiles that profile's.
+    @Test("a body that escapes its compile is refused")
+    func escapingBody() async throws {
+        await start("kiwi")
+        try load(Self.all)
+        let lua = try #require(core.lua)
+        lua.register("compile") { [weak lua] _ in
+            _ = lua?.makeFunction(
+                body: "end, (function() sets() acts() end)(), function()"
+            )
+            return .value(.none)
+        }
+        core.runGestureLua("KiwiDesk.compile()", "test")
+        #expect(answers.count == 11)
+        #expect(answers.allSatisfy { $0.contains("shortcut") })
+        await expectUntouched()
     }
 
     @Test("an exec callback that init.lua started is refused")

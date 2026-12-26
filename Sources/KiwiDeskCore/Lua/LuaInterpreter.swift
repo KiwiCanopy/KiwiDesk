@@ -130,7 +130,10 @@ public final class LuaInterpreter {
         // A crafted body can ESCAPE the wrapper
         // (`end, (…)(), function()`) and execute code during this
         // pcall, so it runs under the same watchdog deadline as
-        // every other VM entry.
+        // every other VM entry, and as nobody's act (#4167).
+        let outer = origin
+        origin = .callback
+        defer { origin = outer }
         shim_set_deadline(
             state,
             shim_monotonic_now() + timeout
