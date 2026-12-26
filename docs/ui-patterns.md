@@ -880,8 +880,8 @@ preview card, its "Show preview" button and the per-page
 "Changed in this draft" list are gone, with nothing in their
 place; the save pill's list is where the draft is read. A page that
 keeps a picture puts it at the head of its card, at most 96 pt tall:
-the gaps drawing on Gaps & Borders and the small desk on KiwiVision's
-Dim and blur card. Layout Defaults' preview
+the gaps drawing on Gaps & Borders, the small desk on KiwiVision's
+Dim and blur card and the scene on Colors & glass. Layout Defaults' preview
 is the one larger picture, and it folds away ([design
 decisions](design-decisions.md) ▸ *The layout preview folds, and
 starts closed*).

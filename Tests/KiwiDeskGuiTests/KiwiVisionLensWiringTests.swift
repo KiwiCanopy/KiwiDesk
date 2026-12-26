@@ -109,9 +109,9 @@ struct KiwiVisionLensWiringTests {
     /// is one step.
     @Test("no stack folds the lens page's cards into one step")
     func cardsAreTheColumnsOwn() throws {
-        for (file, card) in [
-            ("KiwiVisionLensPage.swift", "KiwiVisionLensAppsCard("),
-            ("KiwiVisionLensOverrides.swift", "SettingsSection("),
+        for (file, card, count) in [
+            ("KiwiVisionLensPage.swift", "KiwiVisionLens", 3),
+            ("KiwiVisionLensOverrides.swift", "SettingsSection(", 4),
         ] {
             let source = try Self.squashed(Self.dir + file)
             let body = try #require(
@@ -120,8 +120,31 @@ struct KiwiVisionLensWiringTests {
                     in: source
                 )
             )
-            let first = try #require(body.range(of: card))
-            #expect(!body[..<first.lowerBound].contains("Stack("), "\(file)")
+            // Only `Group`, which adds no container, may hold a card.
+            var holders: [Substring] = []
+            var start = body.startIndex
+            var cards = 0
+            for index in body.indices {
+                switch body[index] {
+                case "{":
+                    holders.append(body[start..<index])
+                case "}":
+                    _ = holders.popLast()
+                default:
+                    if body[index...].hasPrefix(card) {
+                        cards += 1
+                        #expect(
+                            holders.allSatisfy {
+                                $0.hasSuffix("Group")
+                            },
+                            "\(file): \(holders)"
+                        )
+                    }
+                    continue
+                }
+                start = body.index(after: index)
+            }
+            #expect(cards == count, "\(file)")
         }
     }
 
@@ -148,6 +171,10 @@ struct KiwiVisionLensWiringTests {
         }
         #expect(KiwiVisionScene.drawn.height <= 96)
         #expect(KiwiVisionScene.drawn.height > 90)
+        // The scale must not thin the ring below the other pictures'.
+        let share = KiwiVisionScene.drawn.width / 348
+        #expect(abs(KiwiVisionScene.ringBand.lowerBound * share - 1) < 0.01)
+        #expect(abs(KiwiVisionScene.ringBand.upperBound * share - 4) < 0.01)
     }
 
     /// The fade waits for something to fade, and says for what.

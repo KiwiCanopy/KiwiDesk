@@ -136,7 +136,7 @@ restated `20...80` satisfies on the day it is written.
   picture is — draft → the page's own preview, anything the user
   is not editing → a sheet off the thing that names it, save that
   a page with no draft whose rows write at once previews its own
-  live values (KiwiVision's Focused window chip, #2103 — a lens's
+  live values (KiwiVision's Default chip, #2103 — a lens's
   chip is a draft like any other) — and keep the sheet
   read-only, a sheet that grows a commit being a dialog wearing
   the wrong chrome — save Compare and Copy, whose two Keeps run

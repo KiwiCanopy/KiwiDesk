@@ -44,9 +44,9 @@ enum DrawnPagesFixture {
         ),
     ]
 
-    /// A live draft with every drawn part of the three pages in it:
-    /// lenses enough to pass the strip's width, one with a titled app,
-    /// three screens, one of them split, and a pin to a missing one.
+    /// A live draft that fills the three pages: lenses enough to pass
+    /// the strip's width, one with a titled app, three screens, one
+    /// of them split, and a pin to a missing one.
     static func model() -> SettingsModel {
         let model = makeTestModel()
         let workspaces = model.core.state.workspaces

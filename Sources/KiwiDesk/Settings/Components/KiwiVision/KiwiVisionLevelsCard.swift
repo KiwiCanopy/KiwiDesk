@@ -159,9 +159,7 @@ struct KiwiVisionLevelsCard: View {
     }
 
     static var fadeNeeds: String {
-        L(
-            "needs.either",
-            "Needs %1$@ or %2$@",
+        NeedsCaption.either(
             SettingsCatalog.kiwiVision.dim.text,
             SettingsCatalog.kiwiVision.blur.text
         )

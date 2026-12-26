@@ -11020,8 +11020,7 @@ saving](#navigation--saving) ▸ the panel's object is the DRAFT.
 :::unreleased
 *Amended (#4152 ▸ lane 8):* with the side panel gone, the picture
 stands at the head of the Dim and blur card, Default's and each
-lens's, about 153 × 96 pt with its caption beside it. It is the same
-drawing at 44 %, so the two never drift.
+lens's, about 153 × 96 pt with its caption beside it.
 :::
 
 *Lenses save with Save.* A lens cannot apply at once: its
@@ -14883,11 +14882,12 @@ above.
   draft" list was a second list of a draft the save pill already
   lists. A page that shows a picture puts one at the head of its
   card, at most 96 pt tall, save the layout preview (*The layout
-  preview folds, and starts closed*, above). Two pages keep one: the
+  preview folds, and starts closed*, above). Three pages keep one: the
   gaps drawing on Gaps & Borders, whose first window wears the draft's
-  focus ring, and the small desk on KiwiVision. The other panel
-  previews were deleted: the focus ring and the drag markers are on
-  the desk itself, and a Space's layout shows on Layout Defaults.
+  focus ring, the small desk on KiwiVision and the scene on Colors &
+  glass. The other panel previews were deleted: the focus ring and the
+  drag markers are on the desk itself, and a layout is drawn on Layout
+  Defaults.
 - **No width bands.** The bands gave way where the panel, a
   row's label axis and the header's search could not all fit.
   With the panel gone and the column capped,
@@ -15213,8 +15213,7 @@ restart takes away (see "The recorder stages like every
 control" below). Everything else
 — sliders, colors, pickers, placement grids — stays staged;
 where a raw value is hard to judge, build an in-window
-preview (the `GapsDiagram` / `DragVisualsEditor`-strip
-pattern), never live-apply. Sweep verdicts: Spaces,
+preview (as `GapsDiagram` does), never live-apply. Sweep verdicts: Spaces,
 App Rules, Shortcuts, and the
 Desktop→profile bindings are plainly staged. Monitors'
 drag-cards and the icon pickers are **self-previewing** (the

@@ -176,11 +176,6 @@ struct GapsAndBordersControls: Sendable {
         "Shared by all borders"
     )
     let dragCard = SettingsControl("drag.title", "Drag & drop")
-    let dragGhost = SettingsControl("drag.ghost", "Ghost")
-    let dragDropZone = SettingsControl(
-        "drag.drop_zone",
-        "Drop zone"
-    )
     let focusBorder = SettingsControl(
         "border.title",
         "Focus border"

@@ -206,6 +206,11 @@ struct HomeCardPaletteWiringTests {
                 "Components/Common/GapsDiagram.swift"
             ).contains("BorderPreviewScale.width(")
         )
+        #expect(
+            try squashed(
+                "Components/KiwiVision/KiwiVisionScene.swift"
+            ).contains("BorderPreviewScale.width(")
+        )
     }
 
     /// The comment-stripped, squashed body of one struct — up

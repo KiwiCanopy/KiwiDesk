@@ -77,6 +77,23 @@ struct HostedEnginePictureTests {
         .filter { declares(type, in: $0) }
     }
 
+    /// Whether Core's `type` draws glass itself. A view drawing it
+    /// through the shared plate view counts as one minting it (#3583).
+    private static func drawsGlass(_ type: String) throws -> Bool {
+        try coreSources(declaring: type).contains {
+            $0.contains("GlassPlate.make(")
+                || $0.contains("SwitchPlateView(")
+        }
+    }
+
+    /// The register is empty, so the needle proves itself on a Core
+    /// view that draws glass and on one that only nests it.
+    @Test("the glass needle tells a glass view from a plain one")
+    func needleSeesGlass() throws {
+        #expect(try Self.drawsGlass("DragMarkerView"))
+        #expect(try !Self.drawsGlass("LookCardShelfView"))
+    }
+
     @Test("every hosted Core view that draws glass is registered")
     func glassHostsAreRegistered() throws {
         var hosted: Set<String> = []
@@ -88,15 +105,7 @@ struct HostedEnginePictureTests {
             guard source.contains("NSViewRepresentable") else { continue }
             for type in Self.hostedTypes(in: source) {
                 anyHosted.insert(type)
-                let core = try Self.coreSources(declaring: type)
-                // A view drawing glass through the shared plate view
-                // counts as one minting it (#3583).
-                guard
-                    core.contains(where: {
-                        $0.contains("GlassPlate.make(")
-                            || $0.contains("SwitchPlateView(")
-                    })
-                else { continue }
+                guard try Self.drawsGlass(type) else { continue }
                 hosted.insert(type)
                 #expect(
                     Self.glassHosts[type] != nil,

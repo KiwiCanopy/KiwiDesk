@@ -23,11 +23,38 @@ struct DrawnPagesFitTests {
         for code in Fixture.codes {
             LocalizationManager.shared.select(code)
             let model = Fixture.model()
+            // Off, so both `NeedsCaption`s draw too.
+            model.config.settings.borderStyle.enabled = false
+            model.setAppWide {
+                $0.visionDim = 0
+                $0.visionBlur = false
+            }
             check(code, "gaps", GapsAndBordersSection(model: model))
             check(code, "vision", KiwiVisionSection(model: model))
             model.nav.kiwiVisionLens = Fixture.lens
             check(code, "lens", KiwiVisionSection(model: model))
             check(code, "screens", ScreensSection(model: model))
+        }
+    }
+
+    /// The measure sees a row too wide, or `pagesFit` proves nothing.
+    @Test("a row wider than the column widens the measured page")
+    func measureSeesAnOverflow() {
+        let page = ScrollView {
+            SettingsPageColumn(spacing: 16) {
+                Color.clear.frame(width: Fixture.column + 40, height: 20)
+            }
+        }
+        #expect(Fixture.document(page).width > Fixture.column + 20)
+    }
+
+    /// The drawer starts shut, so its rows are measured alone.
+    @Test("a fingerprint row fits its card")
+    func fingerprintsFit() {
+        let section = ScreensSection(model: Fixture.model())
+        for display in Fixture.displays {
+            let width = Fixture.natural(section.fingerprintRow(display))
+            #expect(width > 60 && width <= Fixture.interior, "\(width)")
         }
     }
 

@@ -26,10 +26,8 @@ struct FitGapsAction: View {
                             .map(GapsBordersGateHelp.sentence) ?? ""
                     )
                 )
-            if inertReason != nil, owesInlineReason {
-                NeedsCaption(
-                    text: NeedsCaption.on(L("border.title", "Focus border"))
-                )
+            if let inertReason, owesInlineReason {
+                NeedsCaption(text: GapsBordersGateHelp.needs(for: inertReason))
             }
         }
     }

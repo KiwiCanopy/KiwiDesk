@@ -53,19 +53,21 @@ struct GapsDiagram: View {
     }
 
     private var miniScreen: some View {
-        ZStack {
+        VStack(spacing: mini(inner.vertical)) {
+            windowPair(focused: true)
+            windowPair(focused: false)
+        }
+        .padding(.top, mini(outer.top))
+        .padding(.bottom, mini(outer.bottom))
+        .padding(.leading, mini(outer.left))
+        .padding(.trailing, mini(outer.right))
+        .frame(width: 140, height: 96)
+        // The screen's edge cuts a ring wider than the gap.
+        .clipShape(RoundedRectangle(cornerRadius: 4))
+        .overlay {
             RoundedRectangle(cornerRadius: 4)
                 .strokeBorder(Color.secondary.opacity(0.6))
-            VStack(spacing: mini(inner.vertical)) {
-                windowPair(focused: true)
-                windowPair(focused: false)
-            }
-            .padding(.top, mini(outer.top))
-            .padding(.bottom, mini(outer.bottom))
-            .padding(.leading, mini(outer.left))
-            .padding(.trailing, mini(outer.right))
         }
-        .frame(width: 140, height: 96)
         .animation(damping, value: outer)
         .animation(damping, value: inner)
         .animation(damping, value: border)

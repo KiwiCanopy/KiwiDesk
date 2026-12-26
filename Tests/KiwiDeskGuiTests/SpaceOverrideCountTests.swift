@@ -156,16 +156,11 @@ struct SpaceOverrideCountTests {
             Comment(
                 rawValue:
                     "the editor's header stopped reading "
-                    + "overrideFieldCount — its N and the "
-                    + "panel's caption can now disagree"
+                    + "overrideFieldCount"
             )
         )
-        // The header must not do arithmetic ON that seam either:
-        // a scaled or offset render disagrees with the caption
-        // while still 'reading' it.
-        // …and nothing does arithmetic ON it. Any operator, not
-        // just `*`: a `+ 1` or `/ 2` disagrees with the caption
-        // exactly as loudly.
+        // …and does no arithmetic ON it, by any operator: a scaled
+        // or offset count still 'reads' it.
         // One call, so a second one with arithmetic cannot hide
         // behind a clean first; both neighbours, the left one past
         // the receiver chain, so a factor on either side reds.
@@ -183,8 +178,7 @@ struct SpaceOverrideCountTests {
                 neighbour.map { !"*+-/".contains($0) } ?? true,
                 Comment(
                     rawValue:
-                        "the header does arithmetic on the count "
-                        + "it shares with the caption"
+                        "the header does arithmetic on the count"
                 )
             )
         }

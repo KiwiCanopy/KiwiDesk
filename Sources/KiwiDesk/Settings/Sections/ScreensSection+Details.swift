@@ -125,7 +125,7 @@ extension ScreensSection {
     /// title does not cover — rows are stepped one at a time, so
     /// the row spoke a bare hex string: hence one combined element
     /// with an explicit spoken label, no visible change.
-    private func fingerprintRow(_ display: Display) -> some View {
+    func fingerprintRow(_ display: Display) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Image(systemName: "display")
                 .foregroundStyle(.secondary)

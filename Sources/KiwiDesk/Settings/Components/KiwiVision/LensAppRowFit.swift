@@ -1,4 +1,3 @@
-import AppKit
 import SwiftUI
 
 /// Whether a lens's app rows hold name and controls on one line. One
@@ -9,7 +8,7 @@ struct LensAppRowFit: Equatable {
 
     static let gap: CGFloat = 6
     /// Where a name starts, and the controls under it.
-    static let nameInset = AppIconCache.side + gap
+    static let nameInset = SettingsMetrics.appRuleIdentityInset
 
     /// Whether controls `controls` wide go under the names in a card
     /// interior of `width`; one line until both are known.
@@ -23,11 +22,6 @@ struct LensAppRowFit: Equatable {
 @MainActor
 extension LensAppRowFit {
     init(names: [String]) {
-        let medium = NSFont.systemFont(
-            ofSize: NSFont.systemFontSize,
-            weight: .medium
-        )
-        name =
-            names.map { GestureRowFit.width($0, font: medium) }.max() ?? 0
+        name = AppRowFit.nameWidth(names)
     }
 }

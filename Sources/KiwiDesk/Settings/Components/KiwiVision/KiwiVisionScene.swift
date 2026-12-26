@@ -32,6 +32,9 @@ struct KiwiVisionScene: View {
         height: size.height * scale
     )
     private static let menuBar: CGFloat = 6
+    /// The ring's band before the scale, so it is drawn at the 1–4 pt
+    /// every other picture has (`BorderPreviewScale`).
+    static let ringBand: ClosedRange<CGFloat> = 1 / scale...4 / scale
 
     /// The plate's paint, `KiwiVisionPicture`'s (#2859); the
     /// veil stays black over either plate.
@@ -56,7 +59,8 @@ struct KiwiVisionScene: View {
         .frame(width: Self.size.width, height: Self.size.height)
         .clipShape(RoundedRectangle(cornerRadius: 4))
         .overlay(
-            RoundedRectangle(cornerRadius: 4).strokeBorder(palette.frame)
+            RoundedRectangle(cornerRadius: 4)
+                .strokeBorder(palette.frame, lineWidth: 1 / Self.scale)
         )
         .scaleEffect(Self.scale)
         .frame(width: Self.drawn.width, height: Self.drawn.height)
@@ -114,7 +118,7 @@ struct KiwiVisionScene: View {
                         palette.focusMark,
                         lineWidth: BorderPreviewScale.width(
                             settings.borderStyle.clampedWidth,
-                            to: 1...4
+                            to: Self.ringBand
                         )
                     )
                 }
