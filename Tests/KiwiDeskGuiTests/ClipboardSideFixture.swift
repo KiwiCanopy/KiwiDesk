@@ -34,7 +34,8 @@ final class ClipboardSideRig {
     var holds: [TimeInterval] = []
     var thumbnailAsks: [UUID] = []
     private var held: [CheckedContinuation<Void, Never>] = []
-    private var onPart: (([ClipboardMatch]) -> Void)?
+    /// Each search's door for the start of its answer, in order.
+    private var onParts: [@MainActor ([ClipboardMatch]) -> Void] = []
 
     init(_ items: [ClipboardItem]) {
         reading = .items(items)
@@ -60,7 +61,7 @@ final class ClipboardSideRig {
         }
         doors.recording = { [weak self] in self?.recording ?? .off }
         doors.search = { [weak self] query, _, onPart in
-            self?.onPart = onPart
+            self?.onParts.append(onPart)
             return await self?.find(query)
         }
         doors.clickHold = { [weak self] in self?.hold ?? 0 }
@@ -152,16 +153,30 @@ final class ClipboardSideRig {
         await withCheckedContinuation { held.append($0) }
     }
 
-    /// The first `count` of what `query` finds, ahead of the answer.
-    func answer(part count: Int, of query: String) {
-        onPart?(Array((matches(of: query) ?? []).prefix(count)))
+    var searches: Int { onParts.count }
+
+    /// The first `count` of what `query` finds, ahead of the answer
+    /// to that `search`, the last one where none is named.
+    func answer(part count: Int, of query: String, search: Int? = nil) {
+        let part = Array((matches(of: query) ?? []).prefix(count))
+        onParts[search ?? onParts.count - 1](part)
+    }
+
+    /// Another app copied `item`.
+    func record(_ item: ClipboardItem) async {
+        guard case .items(let items) = reading else { return }
+        reading = .items([item] + items)
+        model.clipboardChanged()
+        await settle()
     }
 
     private func find(_ query: String) async -> [ClipboardMatch]? {
+        // As the history was when it was asked.
+        let found = matches(of: query)
         if holdsSearch {
             await withCheckedContinuation { held.append($0) }
         }
-        return matches(of: query)
+        return found
     }
 
     private func matches(of query: String) -> [ClipboardMatch]? {

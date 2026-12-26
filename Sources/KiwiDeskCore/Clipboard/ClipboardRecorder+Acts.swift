@@ -37,7 +37,7 @@ extension ClipboardRecorder {
     func find(
         _ query: String,
         appNames: [String: String],
-        onPart: @Sendable ([ClipboardMatch]) async -> Void
+        onPart: @Sendable ([ClipboardMatch]) async -> Void = { _ in }
     ) async -> [ClipboardMatch]? {
         guard let session else { return nil }
         let found = try? await search.matches(
@@ -46,7 +46,11 @@ extension ClipboardRecorder {
             appNames: appNames,
             store: store,
             session: session,
-            onPart: onPart
+            onPart: { part in
+                // As the answer below: none for a side that closed.
+                guard await self.session == session else { return }
+                await onPart(part)
+            }
         )
         return session == self.session ? found : nil
     }

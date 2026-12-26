@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+import os
 
 @testable import KiwiDeskCore
 
@@ -229,6 +230,20 @@ struct ClipboardActsTests {
         await Task.yield()
         bench.recorder.leave()
         #expect(await search.value == nil)
+    }
+
+    @Test("A side that closes during a search gets no more of it")
+    func lateParts() async {
+        let bench = await bench("kiwi 1", "kiwi 2", "kiwi 3")
+        bench.recorder.search = ClipboardSearch(partsAfter: .zero)
+        let parts = OSAllocatedUnfairLock(initialState: 0)
+        let recorder = bench.recorder
+        let answer = await recorder.find("kiwi", appNames: [:]) { _ in
+            parts.withLock { $0 += 1 }
+            await recorder.leave()
+        }
+        #expect(parts.withLock { $0 } == 1)
+        #expect(answer == nil)
     }
 
     @Test("Trying again keeps the open side, however it goes")

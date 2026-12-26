@@ -21,6 +21,17 @@ struct ClipboardSide {
         case expiring
     }
 
+    /// How far the rows on screen answer the query.
+    enum Answer {
+        /// They are still the last query's.
+        case awaited
+        /// The start of it, while the search goes on.
+        case partial
+        /// All of it, or no query; a change to the history is searched
+        /// again under it.
+        case whole
+    }
+
     /// This opening of the side; an answer to another one is late.
     let opening = UUID()
     var content = Content.loading
@@ -31,8 +42,9 @@ struct ClipboardSide {
     var pastes: Bool
     var query = ""
     var filters = ClipboardFilters()
-    /// No row on screen is this query's yet.
-    var isSearching = false
+    var answer = Answer.whole
+    /// Counts the searches, so a late answer to an older one is told.
+    var searches = 0
     /// ↩ pressed ahead of the rows it was meant for.
     var waitingPick: ClipboardPress?
     /// A pick is being written; a second one would write over it.
@@ -57,10 +69,19 @@ struct ClipboardSide {
         set { if let newValue { content = .list(newValue) } }
     }
 
+    /// Such a query finds nothing and hides nothing.
+    var isQueryBlank: Bool { query.allSatisfy(\.isWhitespace) }
+
     /// The rows for what was typed are still on their way.
     var isWaiting: Bool {
-        if case .loading = content { return true }
-        return isSearching
+        switch answer {
+        case .awaited: return true
+        // The chips hide what is found so far; more may come.
+        case .partial: return list?.rows.isEmpty != false
+        case .whole:
+            if case .loading = content { return true }
+            return false
+        }
     }
 
     /// Whether "Try Again" is offered: the reasons an act of the

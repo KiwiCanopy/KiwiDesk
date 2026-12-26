@@ -119,11 +119,11 @@ actor ClipboardSearch {
         session: Int
     ) async throws -> [UUID: String?] {
         // No batch is longer, and the quick look at each is not free.
-        let ids = items.lazy.filter {
-            $0.kind == .text && self.texts[$0.id] == nil
-                && Self.quickMatch(query, $0) == nil
-        }.prefix(Self.batchItems).map(\.id)
-        let wanted = Array(ids)
+        var wanted: [UUID] = []
+        for item in items where item.kind == .text && texts[item.id] == nil {
+            if wanted.count == Self.batchItems { break }
+            if Self.quickMatch(query, item) == nil { wanted.append(item.id) }
+        }
         let opened = try await store.texts(of: wanted[...], upTo: Self.batch)
         for (id, text) in zip(wanted, opened) {
             if let text, session > ended { hold(text, of: id) }

@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import KiwiDesk
@@ -46,12 +47,123 @@ struct ClipboardSidePartsTests {
         rig.holdsSearch = true
         rig.model.query = "kiwi"
         await rig.settle()
-        rig.answer(part: 1, of: "apple")
         rig.model.query = "app"
         await rig.settle()
+        rig.answer(part: 1, of: "kiwi", search: 0)
         #expect(rig.side?.isWaiting == true)
-        #expect(rig.rows == ["apple", "kiwi"] || rig.rows == ["apple"])
+        #expect(rig.rows == ["apple", "kiwi"])
         await rig.answer()
         #expect(rig.rows == ["apple"])
+    }
+
+    @Test("a change during a search shows at once, and its answer wins")
+    func changedMeanwhile() async {
+        let rig = rig("apple", "kiwi 1", "kiwi 2", "kiwi 3")
+        await rig.open()
+        rig.holdsSearch = true
+        rig.model.query = "kiwi"
+        await rig.settle()
+        rig.answer(part: 2, of: "kiwi")
+        await rig.press(.delete)
+        #expect(rig.rows == ["kiwi 2"])
+        await rig.record(ClipboardSideRig.item("kiwi 0", ago: 1))
+        #expect(rig.searches == 3)
+        // The first search goes on for a while, and nobody listens.
+        rig.answer(part: 3, of: "kiwi", search: 0)
+        #expect(rig.rows == ["kiwi 2"])
+        rig.answer(part: 1, of: "kiwi")
+        #expect(rig.rows == ["kiwi 0", "kiwi 2"])
+        #expect(rig.selected == "kiwi 2")
+        // Its own answer comes last here.
+        await rig.answer()
+        #expect(rig.rows == ["kiwi 0", "kiwi 2", "kiwi 3"])
+    }
+
+    @Test("a query typed ahead of the list shows its first rows too")
+    func typedWhileLoading() async {
+        let rig = rig("apple", "kiwi 1", "kiwi 2")
+        rig.holdsSearch = true
+        rig.model.setScope(.clipboard)
+        rig.model.query = "kiwi"
+        await rig.settle()
+        #expect(rig.side?.isWaiting == true)
+        rig.answer(part: 1, of: "kiwi")
+        #expect(rig.rows == ["kiwi 1"])
+        await rig.answer()
+        #expect(rig.rows == ["kiwi 1", "kiwi 2"])
+    }
+
+    @Test("a chip that hides the start is no empty answer yet")
+    func chipDuringASearch() async {
+        let rig = rig("kiwi 1", "kiwi 2")
+        await rig.open()
+        rig.holdsSearch = true
+        rig.model.query = "kiwi"
+        await rig.settle()
+        rig.answer(part: 1, of: "kiwi")
+        #expect(rig.side?.isWaiting == false)
+        rig.model.filterClipboard { $0.kinds = [.image] }
+        #expect(rig.rows.isEmpty)
+        #expect(rig.side?.isWaiting == true)
+        await rig.press(.pick(ClipboardPress()))
+        await rig.answer()
+        #expect(rig.side?.isWaiting == false)
+        #expect(rig.picked.isEmpty)
+    }
+
+    /// Core searches in one order and the list groups in its own; a
+    /// row that moved would be another one under ⌘1.
+    @Test("each part is the start of the list as it is drawn")
+    func searchOrder() async throws {
+        let day = 86_400.0
+        let items = [0, 0.1, 1, 1.1, 9, 10, 40].enumerated().map {
+            ClipboardSideRig.item(
+                "kiwi",
+                ago: $1 * day,
+                favorite: $0 % 3 == 1
+            )
+        }
+        let store = ClipboardStore(
+            vault: ClipboardVault(
+                machineDirectory:
+                    testTemporaryDirectory
+                    .appendingPathComponent("kiwi-\(UUID().uuidString)")
+            ),
+            keys: NoKeys(),
+            device: { nil }
+        )
+        let parts = Parts()
+        let answer = try await ClipboardSearch(partsAfter: .zero).matches(
+            "kiwi",
+            in: items,
+            appNames: [:],
+            store: store,
+            session: 1,
+            onPart: { await parts.add($0) }
+        )
+        let list = ClipboardListState(
+            items: items,
+            matches: answer,
+            now: ClipboardSideRig.now,
+            calendar: ClipboardSideRig.calendar
+        )
+        #expect(list.groupCount == ClipboardGroup.allCases.count)
+        #expect(answer.map(\.id) == list.rows.map(\.id))
+        #expect(await parts.all.count == items.count)
+        for part in await parts.all {
+            #expect(part == Array(answer.prefix(part.count)))
+        }
+    }
+
+    private actor Parts {
+        var all: [[ClipboardMatch]] = []
+        func add(_ part: [ClipboardMatch]) { all.append(part) }
+    }
+
+    /// Every match shows in its row, so no text is opened.
+    private struct NoKeys: ClipboardKeyStoring {
+        func read() throws -> Data? { nil }
+        func create(_ secret: Data) throws -> Data { secret }
+        func delete() throws {}
     }
 }
