@@ -137,7 +137,9 @@ extension SettingsModel {
             }
         }
         var edits = reachEdits
+        let ownRows = moved(edits.ownKeyRows) ?? [:]
         edits.reach[.key] = moved(edits.reach[.key])
+        edits.ownKeyRows = ownRows
         edits.removal[.key] = moved(edits.removal[.key])
         if edits != reachEdits { reachEdits = edits }
     }

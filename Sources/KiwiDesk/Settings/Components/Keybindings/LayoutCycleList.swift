@@ -17,6 +17,7 @@ struct LayoutCycleList: View {
     @State private var rowFrames: [LayoutMode: CGRect] = [:]
     @FocusState private var focused: LayoutMode?
     @Environment(\.kiwiDeskReduceMotion) private var reduceMotion
+    @Environment(\.isEnabled) private var isEnabled
 
     private static let listSpace = "layoutCycleList"
     static let rowHeight: CGFloat = 28
@@ -69,8 +70,13 @@ struct LayoutCycleList: View {
             row(mode, in: ticked)
                 .focusable(held(mode))
                 .focused($focused, equals: mode)
+                // The dimming below is the element's alone: the row
+                // inside it still draws, focuses and drags.
+                .environment(\.isEnabled, isEnabled)
                 // One element, so VoiceOver finds the row menu on it.
                 .accessibilityElement(children: .combine)
+                // The combined element drops its box's own dimming.
+                .disabled(held(mode))
                 .rowActions { actions(mode) }
             if held(mode), mode == cycle.last {
                 // The greyed boxes' reason, drawn outside their GreyOut.

@@ -18,6 +18,8 @@ struct RuleReachControl: View {
     let reading: RuleReachReading
     /// The row's value in words, for the popover's top line.
     let value: String
+    /// Which row of a shortcut's action (`SettingsModel.keyReach`).
+    var keyValue: String?
     @State private var request: RuleReachRequest?
 
     var body: some View {
@@ -45,7 +47,8 @@ struct RuleReachControl: View {
                 family: family,
                 app: app,
                 subject: subject,
-                value: value
+                value: value,
+                keyValue: keyValue
             )
             .settingsPopoverChrome()
         }
@@ -133,6 +136,13 @@ enum RuleReachWords {
     /// because the row's layer is not shared, why (#2022): a dim is
     /// not a sentence.
     static func allCaption(_ reading: RuleReachReading) -> String {
+        if reading.extraKey {
+            return L(
+                "shortcuts.reach.extra_key",
+                "This action has another key. To share this one, "
+                    + "remove the other first."
+            )
+        }
         guard reading.allTickable else {
             return L(
                 "shortcuts.layer_reach.row_not_shared",
@@ -266,7 +276,7 @@ enum RuleReachWords {
 
     private static func note(_ reading: RuleReachReading) -> String? {
         // With a shared rule beside the list, a new profile gets that.
-        guard !reading.hasShared,
+        guard !reading.hasShared, !reading.extraKey,
             reading.profiles.allSatisfy(reading.users.contains)
         else { return nil }
         return L(
