@@ -1,33 +1,39 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// Per-space layout override rows editor (#17, #678, #68, #205).
+/// A Space's own settings (#17, #678, #68, #205), drawn in the plate
+/// of its row on the Spaces page (#4152).
 struct SpaceOverrideRows: View {
     @ObservedObject var model: SettingsModel
     let space: SpaceID
     /// Armed confirmation dialog for resetting overrides (#290).
     @Binding var pendingResetAll: SpaceID?
+    @Environment(\.settingsLabelColumn) private var labelColumn
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 8) {
-                captionRow
-                gapsRow
-                minSizeRow
-                Divider()
-                maximizeRows
-                Divider()
-                modeRows
-            }
-            .environment(\.overrideLayoutName, mode.displayName)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14)
-            .background(
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(SettingsTheme.sunken)
-            )
+        VStack(alignment: .leading, spacing: 8) {
+            captionRow
+            gapsRow
+            minSizeRow
+            groupRule
+            maximizeRows
+            groupRule
+            layoutGroup
             footer
         }
+        .environment(\.overrideLayoutName, mode.displayName)
+        // The row's plate is the well: controls keep the shared axis
+        // and nothing inside draws a plate of its own.
+        .environment(
+            \.settingsLabelColumn,
+            labelColumn - SpaceRowFit.inset
+        )
+        .environment(\.isInsideDependentWell, true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    var groupRule: some View {
+        SettingsTheme.hairlineSubtle.frame(height: 1)
     }
 
     /// Caption and override column header row (2026-08-16).
@@ -126,7 +132,7 @@ struct SpaceOverrideRows: View {
     }
 
     @ViewBuilder
-    private var modeRows: some View {
+    var modeRows: some View {
         switch mode {
         case .scrolling: scrollingRows
         case .bsp: bspRows

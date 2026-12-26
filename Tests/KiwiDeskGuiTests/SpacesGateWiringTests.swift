@@ -59,9 +59,8 @@ struct SpacesGateWiringTests {
         }
         let overrides = "Components/SpaceOverrides/"
         let consults: [String: [String]] = [
-            // The active-layout reset now lives in the pushed
-            // editor's header (#678 8b), not the footer.
-            "Sections/SpacesSection+Overrides.swift": [
+            // The active layout's reset ends its rows (#4152).
+            overrides + "SpaceOverrideRows+Layout.swift": [
                 "gates.inertReason("
                     + "for:.spaces(.spaceOverrideResetActive))"
             ],

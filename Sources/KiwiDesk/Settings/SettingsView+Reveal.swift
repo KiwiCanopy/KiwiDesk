@@ -43,7 +43,13 @@ extension SettingsView {
             // holds it, picked already or not (#4152 ▸ lane 7).
             scroll = scroll ?? SettingsCatalog.layoutMode(mode).id
         case .space(let space):
-            model.nav.spaceOverridesFocus = space
+            model.nav.openSpace = space
+            // One the profile does not list stands in a view-only row.
+            model.settleOpenSpace()
+            scroll =
+                model.nav.openSpace == nil
+                ? LiveOnlySpaceRow.anchor(space)
+                : SpacesSection.anchor(space)
         case .appRule(let app):
             // Scroll and flash, as the search lands — no focus: a
             // navigation moves focus only where macOS would (#991).

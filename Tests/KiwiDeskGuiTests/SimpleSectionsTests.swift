@@ -259,10 +259,10 @@ struct SimpleSectionsTests {
         let model = onSimple()
         let space = SpaceID("drop")
         model.config.spaces.append(space)
-        model.nav.spaceOverridesFocus = space
+        model.nav.openSpace = space
         model.removeSpace(space)
         #expect(!model.config.spaces.contains(space))
-        #expect(model.nav.spaceOverridesFocus == nil)
+        #expect(model.nav.openSpace == nil)
     }
 
     /// The chip draws what the Space Bar draws with no icon.

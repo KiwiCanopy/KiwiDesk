@@ -25,7 +25,7 @@ extension SettingsButtonStyleConventionTests {
             "SpacesSection+Customize.swift": (
                 10, "deleteConfirmActions",
                 "Returned to a confirmationDialog / contextMenu "
-                    + "(Customize… among them, #2654), plus one "
+                    + "(Customize among them, #2654), plus one "
                     + "icon affordance"
             ),
             // The one discard gate's verbs, returned to its
@@ -158,6 +158,12 @@ extension SettingsButtonStyleConventionTests {
             // And on an open key sequence, where a click leaves no
             // focus to take Escape from (#4152).
             "SequenceNodeRow+Keys.swift": (
+                1, "escapeRoute",
+                "Invisible zero-size shortcut sink — Escape, "
+                    + "focus-independently"
+            ),
+            // And on a Space's open settings, likewise.
+            "SpacesSection+Overrides.swift": (
                 1, "escapeRoute",
                 "Invisible zero-size shortcut sink — Escape, "
                     + "focus-independently"

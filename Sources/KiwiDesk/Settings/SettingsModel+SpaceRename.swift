@@ -14,6 +14,7 @@ extension SettingsModel {
             return false
         }
         draftLog.spaces.log(from: from, to: to)
+        if nav.openSpace == from { nav.openSpace = to }
         return true
     }
 

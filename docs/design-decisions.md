@@ -14315,7 +14315,7 @@ Per-Space Customize… is the one offer that left the menu (#2674,
 owner ruling 2026-10-27, amending this entry): every Space row
 carries a small icon-only Customize button, its badge counting
 that Space's overrides, and the row's right-click menu keeps
-Customize… as a second door. A right-click menu as a row's only
+Customize as a second door. A right-click menu as a row's only
 door is invisible at rest — the owner could not find it — while
 title matching is a choice inside a menu the user already sees.
 
@@ -21659,7 +21659,7 @@ the shelf's take no per-layout value (App Bar ▸ one shelf).
 owner sign-off 2026-08-02)
 
 **A per-space override is eligible only when it is
-layout-local.** A field belongs in the Spaces → `Customize…`
+layout-local.** A field belongs in the Spaces → `Customize`
 override tier when three things hold: it belongs to the space's
 **active layout**, it **resolves before** the pure layout
 calculation (so the resolved value can feed layout math over
@@ -21758,7 +21758,7 @@ signal, and dropping it is the one way the data goes invisible.
 (`OverrideCellState`, owner ruling 2026-08-04; #678 8a)
 
 A Floating space's cell never disables: its own minimum window
-size still applies there, so the cell offers **Customize…** with
+size still applies there, so the cell offers **Customize** with
 nothing saved, and counts as **N custom** once that value is set
 (#2422).
 

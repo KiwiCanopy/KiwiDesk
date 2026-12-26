@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Where a Personal row's line stands in the page's viewport, read as
-/// the row opens (#4152).
+/// Where the line of a row that opens in place stands in the page's
+/// viewport, read as the row opens (#4152).
 struct ShortcutRowPlace: Equatable {
     var top: CGFloat
     var height: CGFloat

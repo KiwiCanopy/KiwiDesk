@@ -9,12 +9,17 @@ extension SpacesSection {
         SpaceDeleteButton { requestRemove(space) }
     }
 
-    /// Per-row Customize button opening the full-pane editor, on
-    /// every row (#2674).
+    /// Every row's Customize button, which opens the Space's settings
+    /// under the row (#2674, #4152); Escape returns focus to it.
     func customizeButton(_ space: SpaceID) -> some View {
-        SpaceCustomizeButton(model: model, space: space) {
-            model.nav.spaceOverridesFocus = space
+        SpaceCustomizeButton(
+            model: model,
+            space: space,
+            isOpen: model.nav.openSpace == space
+        ) {
+            toggleSettings(space)
         }
+        .focused($customizeFocus, equals: space)
     }
 
     /// Prompts confirmation if space carries overrides before removing.
@@ -92,10 +97,14 @@ extension SpacesSection {
     /// Context menu actions for space row reordering and role assignments.
     @ViewBuilder
     func contextActions(_ space: SpaceID) -> some View {
-        // The editor's second door, beside the row's Customize
+        // The settings' second door, beside the row's Customize
         // button (#2654, #2674).
-        Button(L("spaces.overrides.customize", "Customize…")) {
-            model.nav.spaceOverridesFocus = space
+        Button(
+            model.nav.openSpace == space
+                ? L("spaces.context.hide_overrides", "Hide Overrides")
+                : SpaceCustomizeButton.label(space)
+        ) {
+            toggleSettings(space)
         }
         Divider()
         if model.config.fallbackSpace == space {

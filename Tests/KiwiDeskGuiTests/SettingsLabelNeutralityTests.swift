@@ -30,14 +30,10 @@ import Testing
 /// way and is NOT held as a pair, because `docs/ui-patterns.md`
 /// declares that style icon-only and an icon has no label to
 /// neutralise. The declaration is what makes the omission safe,
-/// so it is the thing to re-check before trusting it — the one
-/// site that paired the style with a TEXT label,
-/// `SpacesSection+Overrides`' back breadcrumb, shipped green
-/// under exactly that assumption and carries
-/// `neutralButtonLabel()` now, pinned by
-/// `directNeutralisationsAreEnumerated`. A second text-labelled
-/// `.borderless` button means the declaration has stopped
-/// holding, and this style earns a seal of its own.
+/// so it is the thing to re-check before trusting it: a TEXT
+/// label on that style shipped green once under exactly that
+/// assumption, and one owes `neutralButtonLabel()`, declared in
+/// `directNeutralisationsAreEnumerated`.
 ///
 /// A button with NO `.buttonStyle` renders bordered on macOS and
 /// takes the tint while matching no needle here — that
@@ -136,21 +132,14 @@ struct SettingsLabelNeutralityTests {
     /// file — and a file not named here may not use the modifier
     /// at all.
     private let neutralisedDirectly:
-        [String: (count: Int, style: String, why: String)] = [
-            "SpacesSection+Overrides.swift": (
-                1, ".buttonStyle(.borderless)",
-                "the one text-labelled borderless breadcrumb "
-                    + "docs/ui-patterns.md's icon-only "
-                    + "declaration does not cover"
-            )
-        ]
+        [String: (count: Int, style: String, why: String)] = [:]
 
     /// Every direct `.neutralButtonLabel()` is enumerated, on
     /// the style it declares.
     ///
     /// Both directions: a file named in `neutralisedDirectly`
     /// must still carry its neutralisation adjacent to the
-    /// declared style (deleting the breadcrumb's ships an accent
+    /// declared style (deleting it ships an accent
     /// label), and a file NOT named there may not use the
     /// modifier directly at all — a bordered button reaching for
     /// it by hand belongs on the seal instead.
@@ -160,7 +149,7 @@ struct SettingsLabelNeutralityTests {
         // An entry for a file the scan cannot find is dead-green:
         // the loop below only visits files that exist, so a
         // renamed file would keep its declaration while the
-        // breadcrumb it covers goes unwatched.
+        // button it covers goes unwatched.
         for name in neutralisedDirectly.keys {
             _ = try #require(
                 sources.first { $0.lastPathComponent == name },

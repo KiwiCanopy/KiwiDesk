@@ -3,13 +3,11 @@ import SwiftUI
 
 /// The draft writes both Space row lists share (#2737).
 extension SettingsModel {
-    /// Removes `space` from the draft, and its overrides editor
-    /// if that was open on it.
+    /// Removes `space` from the draft, and closes its settings if
+    /// they were open.
     func removeSpace(_ space: SpaceID) {
         config.removeSpace(space)
-        if nav.spaceOverridesFocus == space {
-            nav.spaceOverridesFocus = nil
-        }
+        settleOpenSpace()
     }
 
     /// Whether `space` can move `delta` places in the list.

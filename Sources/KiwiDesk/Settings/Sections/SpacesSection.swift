@@ -9,8 +9,8 @@ struct SpacesSection: View {
     /// Set only for a space that `carriesOverrides` — a plain
     /// empty space still deletes in one click (#205).
     @State var pendingDelete: SpaceID?
-    /// Held here, not on the popover, so the dialog outlives the
-    /// popover closing (#290).
+    /// Held here, not in the open row, so the dialog outlives the
+    /// row closing (#290).
     @State var pendingResetAll: SpaceID?
     /// The page's width, read outside its scroll view: a row too wide
     /// for the page widens that view and all it holds.
@@ -22,49 +22,38 @@ struct SpacesSection: View {
     /// The refusal caption each row's name field reports (#1623).
     @State var renameNotices: [SpaceID: SpaceNameNotice] = [:]
     @Environment(\.controlActiveState) var activeState
-    /// The pushed editor's back crumb and the row to return to on
-    /// pop (#678 Phase 4 pass 10); wired in `+Overrides` and
-    /// `+Customize`, which carry the argument.
-    @FocusState var overridesBackFocused: Bool
+    @Environment(\.kiwiDeskReduceMotion) var reduceMotion
+    /// The row a deletion lands on (`+Remove`), and the button Escape
+    /// returns to (`+Overrides`).
     @FocusState var returningRow: SpaceID?
+    @FocusState var customizeFocus: SpaceID?
+    /// Each row line's place on the page, and the scroll an opening
+    /// row asked for.
+    @State var places = SpaceRowPlaces()
+    @State var settingsScroll: ShortcutRowScroll?
 
     var body: some View {
-        Group {
-            if let space = editingSpace {
-                overridesEditor(space)
-            } else {
-                spaceList
+        spaceList
+            // On the page, not the row: the dialog must outlive the
+            // surface that requested it (#290).
+            .confirmationDialog(
+                deleteConfirmTitle,
+                isPresented: deleteConfirmPresented,
+                presenting: pendingDelete
+            ) { space in
+                deleteConfirmActions(space)
+            } message: { _ in
+                Text(deleteConfirmMessage)
             }
-        }
-        // On the container present in both branches: the dialog
-        // must outlive the surface that requested it (#290).
-        .confirmationDialog(
-            deleteConfirmTitle,
-            isPresented: deleteConfirmPresented,
-            presenting: pendingDelete
-        ) { space in
-            deleteConfirmActions(space)
-        } message: { _ in
-            Text(deleteConfirmMessage)
-        }
-        .confirmationDialog(
-            resetAllConfirmTitle,
-            isPresented: resetAllConfirmPresented,
-            presenting: pendingResetAll
-        ) { space in
-            resetAllConfirmActions(space)
-        } message: { _ in
-            Text(resetAllConfirmMessage)
-        }
-    }
-
-    /// Pushed per-space override editor or list fallback (#678).
-    private var editingSpace: SpaceID? {
-        guard
-            let space = model.nav.spaceOverridesFocus,
-            model.config.spaces.contains(space)
-        else { return nil }
-        return space
+            .confirmationDialog(
+                resetAllConfirmTitle,
+                isPresented: resetAllConfirmPresented,
+                presenting: pendingResetAll
+            ) { space in
+                resetAllConfirmActions(space)
+            } message: { _ in
+                Text(resetAllConfirmMessage)
+            }
     }
 
     private var spaceList: some View {
@@ -78,6 +67,10 @@ struct SpacesSection: View {
             }
             .scrollPageWidth($pageWidth)
             .legacyScrollerGutter($scrollerBound)
+            .task(id: settingsScroll) { await hold(settingsScroll, proxy) }
+            .task(id: reorder.dragged) {
+                await closeForDrag(of: reorder.dragged, proxy)
+            }
         }
         .onChange(of: activeState) { _, now in
             // Deactivating mid-drag abandons the gesture with no
@@ -123,6 +116,39 @@ struct SpacesSection: View {
     var takenSpaces: [SpaceID] { model.takenSpaceNames }
 
     private func spaceRow(
+        _ space: SpaceID,
+        _ columns: SpaceRowColumns
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // The menu is the line's: among the settings a right
+            // click would offer to move or delete the Space.
+            spaceLine(space, columns)
+                .padding(SpaceRowFit.inset)
+                .contentShape(Rectangle())
+                // One builder, three channels (#845): the context
+                // menu is the ONLY site for Move Up/Down/Make
+                // Fallback, so a bare channel here was pointer-only
+                // for those verbs.
+                .rowActions { contextActions(space) }
+                .id(Self.line(space))
+                .readsRowPlace { places.lines[space] = $0 }
+            if model.nav.openSpace == space { spaceSettings(space) }
+        }
+        .background(
+            RoundedRectangle(cornerRadius: 6)
+                .fill(SettingsTheme.sunken)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 6)
+                .strokeBorder(
+                    SettingsTheme.hairline
+                )
+        )
+        .rowAnchored(Self.anchor(space))
+        .reorderLift(space, in: reorder)
+    }
+
+    private func spaceLine(
         _ space: SpaceID,
         _ columns: SpaceRowColumns
     ) -> some View {
@@ -174,21 +200,5 @@ struct SpacesSection: View {
                 SpaceNameNoticeCaption(notice: notice)
             }
         }
-        .padding(SpaceRowFit.inset)
-        .background(
-            RoundedRectangle(cornerRadius: 6)
-                .fill(SettingsTheme.sunken)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 6)
-                .strokeBorder(
-                    SettingsTheme.hairline
-                )
-        )
-        // One builder, three channels (#845): the context menu is
-        // the ONLY site for Move Up/Down/Make Fallback, so a bare
-        // channel here was pointer-only for those verbs.
-        .rowActions { contextActions(space) }
-        .reorderLift(space, in: reorder)
     }
 }

@@ -135,8 +135,9 @@ struct SettingsNavigation {
         }
     }
 
-    /// Active space ID for pushed space overrides editor (#678).
-    var spaceOverridesFocus: SpaceID?
+    /// The Space whose settings stand open under its row (#4152);
+    /// `SettingsModel+OpenSpace` holds its doors.
+    var openSpace: SpaceID?
 
     /// The tour's exit asked Simple to open at its Mac Checklist
     /// block (#3290); Simple scrolls there once and clears it.
@@ -181,7 +182,7 @@ struct SettingsNavigation {
         foldedBranches = []
         kiwiVisionLens = nil
         kiwiVisionAddRequested = false
-        spaceOverridesFocus = nil
+        openSpace = nil
         simpleHover = nil
         simpleChecklistLanding = false
         shortcutsWholePage = false

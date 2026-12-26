@@ -34,6 +34,7 @@ extension SettingsModel {
     /// Takes `row`'s change back to the baseline.
     func revert(_ row: SettingsDiffRow) {
         revertingUnderOpenRow { takeBack(row) }
+        settleOpenSpace()
     }
 
     private func takeBack(_ row: SettingsDiffRow) {
