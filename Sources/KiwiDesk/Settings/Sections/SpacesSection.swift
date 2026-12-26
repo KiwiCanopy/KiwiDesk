@@ -76,13 +76,8 @@ struct SpacesSection: View {
                 }
                 .reorderList(reorder)
             }
-            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+            .scrollPageWidth($pageWidth)
             .legacyScrollerGutter($scrollerBound)
-            .onGeometryChange(for: CGFloat.self) {
-                $0.size.width
-            } action: {
-                pageWidth = $0
-            }
         }
         .onChange(of: activeState) { _, now in
             // Deactivating mid-drag abandons the gesture with no

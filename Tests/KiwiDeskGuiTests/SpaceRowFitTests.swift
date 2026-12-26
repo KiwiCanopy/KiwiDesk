@@ -138,6 +138,24 @@ struct SpaceRowFitTests {
         }
     }
 
+    /// The page's rows shrink their way back from a width read too
+    /// wide, so `pageFits` cannot see this; fixed content can.
+    @Test("content too wide for the page leaves the reading alone")
+    func pageWidthIsThePages() {
+        var read: CGFloat?
+        let width = Binding(get: { read }, set: { read = $0 })
+        let host = NSHostingController(
+            rootView: ScrollView { Color.clear.frame(width: 600, height: 9) }
+                .scrollPageWidth(width)
+                .frame(width: 508, height: 400)
+        )
+        let window = NSWindow(contentViewController: host)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        Self.settle(host.view)
+        #expect(read == 508)
+    }
+
     /// Both styles are forced on a page that fits, so any host runs
     /// both: the name gives up exactly the legacy scroller's width.
     @Test("the rows leave a legacy scroller its room")
