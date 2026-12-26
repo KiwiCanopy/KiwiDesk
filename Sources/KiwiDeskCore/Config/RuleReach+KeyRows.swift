@@ -89,26 +89,6 @@ extension RuleReachTable where Value == String {
         }
     }
 
-    /// Each key's value as `page` holds it, for the encode: the row
-    /// the files' own value stands for, never a further one.
-    public static func entries(
-        page: [KeyLayer],
-        opened: [UUID: KeyBinding],
-        storedPage: [KeyLayer],
-        storedBase: [KeyLayer]
-    ) -> [String: String] {
-        let storedPage = allCombos(storedPage)
-        let storedBase = allCombos(storedBase)
-        return pageRows(page, opened: opened).reduce(into: [:]) {
-            $0[$1.key] =
-                KeyRowSplit(
-                    page: $1.value,
-                    storedPage: storedPage[$1.key] ?? [],
-                    storedBase: storedBase[$1.key] ?? []
-                ).entry
-        }
-    }
-
     /// The values `override`'s own rows hold beside `entry`, the
     /// ones the table files for the profile.
     static func extras(

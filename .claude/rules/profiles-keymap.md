@@ -282,12 +282,16 @@ A profile may hold further rows of an action beside the one value
 the table files. On the edited page `KeyRowSplit` alone decides
 which row stands for a shared one, by what the row was when the page
 opened, never by its value alone; `RuleReachTable.extras` holds the
-other profiles' further rows, as their files have them. Never hand
-one to the shared rows or another profile, and write the loaded
-page's own shortcuts from the page (`keyPage`), never from the table
-(`KeyOwnRowPageTests`). A second chord no row draws goes with such a
-write, through `droppingHiddenKeys` (`HiddenSecondKeyTests`), never
-with a copy of the profile, which nobody edited (#4302).
+further rows: the other profiles' as their files have them, the
+edited one's as its page does (`readPage`). Never hand one to the
+shared rows or another profile, and write the loaded page's own
+shortcuts from the page (`keyPage`), never from the table
+(`KeyOwnRowPageTests`). A view asking about one row passes its value
+beside the key (`keyReach(_:value:)`), and its trash goes through
+`recordKeyRemoval`, or a further row answers as the shared one
+(`KeyExtraRowReachTests`). A second chord no row draws goes with
+such a write, through `droppingHiddenKeys` (`HiddenSecondKeyTests`),
+never with a copy of the profile, which nobody edited (#4302).
 A tick where a sequence and a
 row would share a chord is refused, never a takeover
 (`KeySequenceReachSaveTests` ▸ `clashingTickIsRefused`); a writer

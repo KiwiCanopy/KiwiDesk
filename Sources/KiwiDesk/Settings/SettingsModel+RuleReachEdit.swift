@@ -41,29 +41,6 @@ extension SettingsModel {
         )
     }
 
-    /// The checklist of a shortcut row, keyed by
-    /// `RuleReachTable.keyID`.
-    func keyReach(_ key: String) -> RuleReachReading? {
-        guard let reach = encodedReach,
-            var row = reading(
-                reach.keyLayers,
-                key,
-                reach.unreadable,
-                picked: reachEdits.reach[.key]?[key],
-                Self.keyValueWords
-            )
-        else { return nil }
-        let takers = keyTakers(key, editing: row.editing)
-        row.takenBy = takers.names
-        row.clashing = takers.clashing
-        let layer = RuleReachTable<String>.keyParts(key).layer
-        if let layerRow = layerReach(layer) {
-            row.lacking = Set(row.profiles).subtracting(layerRow.users)
-            row.layerShared = layerRow.shared
-        }
-        return row
-    }
-
     /// The checklist of a scroll-gesture row, keyed by
     /// `ScrollGestureField.rawValue` (#1656).
     func scrollReach(_ field: String) -> RuleReachReading? {
@@ -88,33 +65,6 @@ extension SettingsModel {
             picked: reachEdits.reach[.history]?[key],
             SpaceHistoryWords.value
         )
-    }
-
-    /// Who binds this row's chord to another key, per profile, read
-    /// off the encoded table — the one ticking would take the chord
-    /// from — and where that is refused: a key sequence on either
-    /// side, which a tick never takes nor loses (#3124 ▸ Ruling 1).
-    private func keyTakers(
-        _ key: String,
-        editing: String
-    ) -> (names: [String: String], clashing: Set<String>) {
-        guard let reach = encodedReach, let rivals = encodedKeyRivals
-        else { return ([:], []) }
-        let table = reach.keyLayers
-        guard let value = table.resolved(key, for: editing), !value.isEmpty
-        else { return ([:], []) }
-        let combo = RuleReachTable<String>.chord(of: key, value: value)
-        var names: [String: String] = [:]
-        var clashing: Set<String> = []
-        for profile in table.profiles where profile != editing {
-            guard let rival = rivals.rival(of: key, for: profile, combo: combo)
-            else { continue }
-            names[profile] = keyName(rival, templates: reach.keyTemplates)
-            if RuleReachTable<String>.clashes(key, rival) {
-                clashing.insert(profile)
-            }
-        }
-        return (names, clashing)
     }
 
     /// Whether the column is drawn at all: a profile loaded, and
@@ -144,8 +94,15 @@ extension SettingsModel {
     }
 
     /// Ticks or unticks "All profiles" on a row.
-    func setAllProfiles(_ family: RuleFamily, _ app: String, _ on: Bool) {
-        guard let row = reading(family, app) else { return }
+    /// `keyValue` says which row of a shortcut (`keyReach`).
+    func setAllProfiles(
+        _ family: RuleFamily,
+        _ app: String,
+        _ on: Bool,
+        keyValue: String? = nil
+    ) {
+        guard let row = reading(family, app, keyValue), !row.extraKey
+        else { return }
         // A row of a layer only some profiles have stays theirs: its
         // All profiles would bring the layer back everywhere (#2022).
         if on && !row.layerShared { return }
@@ -164,9 +121,11 @@ extension SettingsModel {
         _ family: RuleFamily,
         _ app: String,
         _ profile: String,
-        _ on: Bool
+        _ on: Bool,
+        keyValue: String? = nil
     ) {
-        guard let row = reading(family, app), profile != row.editing
+        guard let row = reading(family, app, keyValue), !row.extraKey,
+            profile != row.editing
         else { return }
         // A box greyed for a missing layer, or for a chord a key
         // sequence clashes on, is refused here too.
@@ -228,13 +187,14 @@ extension SettingsModel {
 
     private func reading(
         _ family: RuleFamily,
-        _ app: String
+        _ app: String,
+        _ keyValue: String? = nil
     ) -> RuleReachReading? {
         switch family {
         case .space: spaceReach(app)
         case .titledSpace: titledSpaceReach(app)
         case .float: floatReach(app) { $0.joined(separator: ", ") }
-        case .key: keyReach(app)
+        case .key: keyReach(app, value: keyValue)
         case .scroll: scrollReach(app)
         case .gesture: gestureReach(app)
         case .history: historyReach()

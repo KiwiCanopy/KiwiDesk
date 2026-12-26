@@ -193,6 +193,9 @@ public struct RuleReachSnapshot: Equatable, Sendable {
     /// The draft's page (#4302), which the loaded profile's file is
     /// written from whole: the key table files one value per action.
     public var keyPage: KeyPage?
+    /// The keys whose filed row is the profile's own, picked a reach
+    /// once the shared one was gone (`readPage`).
+    public internal(set) var promotedKeys: Set<String> = []
 }
 
 extension KiwiCore {

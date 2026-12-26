@@ -38,6 +38,9 @@ struct RuleReachReading: Equatable {
     /// Whether a shortcut's layer is the shared base's; All
     /// profiles greys where it is not (#2022).
     var layerShared = true
+    /// Whether the row is a further key of an action that has another
+    /// here (#4302): the edited profile's alone, its boxes greyed.
+    var extraKey = false
 
     /// Whether `profile`'s box is the edited profile's, locked.
     func isLocked(_ profile: String) -> Bool { profile == editing }
@@ -52,7 +55,7 @@ struct RuleReachReading: Equatable {
 
     /// Whether All profiles can be ticked: the row is shared, or
     /// its layer is (#2022).
-    var allTickable: Bool { shared || layerShared }
+    var allTickable: Bool { !extraKey && (shared || layerShared) }
 
     /// The profiles the row ⚠ names, in menu order.
     var differing: [String] {

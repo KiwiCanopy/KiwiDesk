@@ -57,7 +57,8 @@ struct KeyReachColumn: View, Equatable {
                 value: binding.combo.isEmpty
                     ? L("app_rules.dash", "—")
                     : ShortcutsReferenceBuilder.glyphs(binding.combo),
-                compact: true
+                compact: true,
+                keyValue: RuleReachTable<String>.value(of: binding)
             )
         }
     }
@@ -76,7 +77,10 @@ struct KeyReachColumn: View, Equatable {
         guard model.offersReachColumn,
             let key = RuleReachTable<String>.key(of: binding, layer: layer)
         else { return nil }
-        return model.keyReach(key)
+        return model.keyReach(
+            key,
+            value: RuleReachTable<String>.value(of: binding)
+        )
     }
 
     static func subject(of binding: KeyBinding, model: SettingsModel)
@@ -109,10 +113,7 @@ struct KeyReachTrash: View {
             help: L("shortcuts.remove_binding", "Remove shortcut"),
             sharedFrom: sharedFrom
         ) { removal in
-            if let key = RuleReachTable<String>.key(of: binding, layer: layer)
-            {
-                model.recordRemoval(.key, key, removal)
-            }
+            model.recordKeyRemoval(binding, layer: layer, removal)
             onRemove()
         }
     }
@@ -120,7 +121,10 @@ struct KeyReachTrash: View {
     private var sharedFrom: RuleReachReading? {
         guard model.offersReachColumn,
             let key = RuleReachTable<String>.key(of: binding, layer: layer),
-            let reading = model.keyReach(key), reading.users.count > 1
+            let reading = model.keyReach(
+                key,
+                value: RuleReachTable<String>.value(of: binding)
+            ), reading.users.count > 1
         else { return nil }
         return reading
     }

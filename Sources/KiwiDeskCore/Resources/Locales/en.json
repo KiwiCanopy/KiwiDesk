@@ -3089,6 +3089,7 @@
   "shortcuts.pocket_app.help": "Remove the app to make its window an ordinary window again.",
   "shortcuts.pocket_app.row": "Pocket %1$@",
   "shortcuts.pocket_app.taken": "“%1$@” already has a Pocket key.",
+  "shortcuts.reach.extra_key": "This action has another key. To share this one, remove the other first.",
   "shortcuts.remove_binding": "Remove shortcut",
   "shortcuts.rename_ellipsis": "Rename…",
   "shortcuts.restore_defaults": "Restore Defaults…",
