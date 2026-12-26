@@ -124,8 +124,13 @@ incoming arrangement does not name*. The obligations:
   it would file a returning window into its new Space, be
   re-declared over or read as a seed
   (`SpaceChipLifecycleRowsTests` ▸ `newSpace`,
-  `HealSeedSaveTests` ▸ `mintSkipsTheLedger`). And "this Space
-  holds nothing" is the one `spaceHoldsNothing`, which the held
+  `HealSeedSaveTests` ▸ `mintSkipsTheLedger`). A new Space in the
+  Settings draft takes its number from `KiwiCore.freeSpaceNumbers`,
+  which adds the draft's names, the deleted ones included, and for a
+  live draft the whole mint set; only a stored profile's draft passes
+  `live: false` (#4152, `NewSpaceNumberTests` ▸ `liveAvoidsTheMints`,
+  `LineupAddTests` ▸ `skipsTheDeleted`, `LineupAddTests` ▸
+  `storedDraftIsItsOwn`). And "this Space holds nothing" is the one `spaceHoldsNothing`, which the held
   retire and the chip's Delete both ask (`SpaceChipLifecycleRowsTests`
   ▸ `hiddenWindowHolds`). "Every Space a remembered window will
   come back to" is the one `KiwiCore.returningSpaces` property,

@@ -11,7 +11,7 @@ enum LineupStart: CaseIterable {
 extension SettingsModel {
     /// What Add Lineup would write for `start`, under the first free
     /// lineup number, `init.lua`'s lineups counted; nil where no area
-    /// has a Space to take.
+    /// has a Space to take, or a Save would drop the new pins.
     func lineupAddition(_ start: LineupStart) -> LineupAddition? {
         let places = lineupPlaces
         let cells: [ScreenSlotKey: SpaceID]
@@ -19,6 +19,7 @@ extension SettingsModel {
         case .currentSpaces:
             cells = places.seed(shown: shownInAreas, of: config.spaces)
         case .newSpaces:
+            guard !newSpacesLosePins else { return nil }
             cells = Dictionary(
                 zip(places.slots, freeSpaceNumbers(places.slots.count)),
                 uniquingKeysWith: { first, _ in first }
@@ -48,11 +49,16 @@ extension SettingsModel {
         return LineupAddition(lineup: lineup, spaces: spaces, new: new)
     }
 
+    /// Whether another profile holds the connected screens, so a Save
+    /// of the live one stores no pin and a new Space's place is lost.
+    var newSpacesLosePins: Bool {
+        !editingStoredProfile && !core.liveSaveStoresPins
+    }
+
     /// Adds the lineup and any Spaces it brings as one change to the
     /// draft, and returns its name.
     @discardableResult
-    func addLineup(_ start: LineupStart) -> String? {
-        guard let made = lineupAddition(start) else { return nil }
+    func addLineup(_ made: LineupAddition) -> String {
         config.apply(.addLineup(made.lineup, spaces: made.new))
         return made.lineup.name
     }

@@ -1,6 +1,6 @@
 import Foundation
 
-/// The number a newly minted Space takes (#1790): the smallest one
+/// The number a new live Space takes (#1790): the smallest one
 /// nothing already names — a live Space, a window that will come
 /// back to a Space of that number, or a declaration a later apply
 /// re-creates. The empty-display heal and a Space chip's New Space

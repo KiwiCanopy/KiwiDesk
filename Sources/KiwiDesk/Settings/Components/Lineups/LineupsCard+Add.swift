@@ -34,13 +34,27 @@ extension LineupsCard {
 
     private func addItem(_ start: LineupStart) -> PullDownItem {
         let made = model.lineupAddition(start)
+        guard let made else {
+            let taken = start == .newSpaces && model.newSpacesLosePins
+            return PullDownItem(
+                title: Self.title(start),
+                subtitle: taken ? Self.otherProfile : "",
+                enabled: false
+            )
+        }
         return PullDownItem(
             title: Self.title(start),
-            subtitle: made.map { Self.detail(start, $0.spaces) } ?? "",
-            enabled: made != nil
+            subtitle: Self.detail(start, made.spaces)
         ) {
-            revealed = model.addLineup(start)
+            revealed = model.addLineup(made)
         }
+    }
+
+    static var otherProfile: String {
+        L(
+            "lineups.add.new.other_profile",
+            "These screens belong to another profile"
+        )
     }
 
     static var addHeader: String {

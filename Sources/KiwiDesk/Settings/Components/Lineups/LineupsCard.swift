@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Settings ▸ Spaces ▸ Lineups (#3821 ruling 8): the profile's
 /// lineups by screen count, the connected count first, and Add
-/// Lineup, which starts from what the screens show now.
+/// Lineup, from the Spaces shown now or with new ones.
 struct LineupsCard: View {
     @ObservedObject var model: SettingsModel
     /// The page's scroll view, for a new lineup's row.

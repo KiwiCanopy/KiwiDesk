@@ -36,7 +36,7 @@ struct LineupPlaces: Equatable {
         )
     }
 
-    /// What Add Lineup starts from (ruling 8): each area's shown
+    /// What From Current Spaces takes (ruling 8): each area's shown
     /// Space. One the draft moved away gives way to the area's first
     /// Space; an area with none is left out.
     func seed(

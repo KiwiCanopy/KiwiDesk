@@ -7,7 +7,8 @@ extension SpacesSection {
         let live = model.editingStoredProfile ? [] : model.liveOnlySpaces
         return SpaceRowFit(
             chips: model.config.spaces.map(chipLabels)
-                + live.map { [LiveOnlySpaceChip.label($0.kind)] }
+                + live.map { [LiveOnlySpaceChip.label($0.kind)] },
+            cap: LiveOnlySpaceChip.heldWidth
         )
         .columns(in: rowWidth)
     }

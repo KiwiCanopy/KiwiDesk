@@ -18,11 +18,14 @@ struct LiveOnlySpaceRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                HStack {
+            HStack(spacing: SpaceRowFit.gap) {
+                HStack(spacing: SpaceRowFit.gap) {
                     Image(systemName: "line.3.horizontal")
                         .foregroundStyle(.secondary)
-                        .frame(width: 20, height: 24)
+                        .frame(
+                            width: ReorderHandle<SpaceID>.width,
+                            height: 24
+                        )
                         .accessibilityHidden(true)
                     IconPicker(
                         icon: .constant(space.icon ?? ""),
@@ -34,7 +37,7 @@ struct LiveOnlySpaceRow: View {
                 .modifier(GreyOut(active: true, help: lockedHelp))
                 if !columns.chipsBelow { chip }
                 Spacer(minLength: 0)
-                HStack {
+                HStack(spacing: SpaceRowFit.gap) {
                     modeReadout
                     Divider()
                         .frame(height: 16)
@@ -49,7 +52,7 @@ struct LiveOnlySpaceRow: View {
             if columns.chipsBelow { chip.underSpaceName() }
             if case .temporary = space.kind { addButton }
         }
-        .padding(8)
+        .padding(SpaceRowFit.inset)
         .background(
             RoundedRectangle(cornerRadius: 6)
                 .fill(SettingsTheme.sunken)

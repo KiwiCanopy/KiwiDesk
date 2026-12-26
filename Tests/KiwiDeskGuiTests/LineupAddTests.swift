@@ -68,6 +68,34 @@ struct LineupAddTests {
         #expect(model.nextSpaceNumber == "5")
     }
 
+    /// A Save there stores no pin, and a cell off the main area is
+    /// dead without one.
+    @Test("another profile's screens offer no new Spaces")
+    func ownedElsewhere() throws {
+        let model = Fix.model()
+        let core = model.core
+        let set = [MonitorSet(monitors: core.liveFingerprints)]
+        for (name, sets) in [
+            ("Desk", [MonitorSet(monitors: ["A:100x100"])]), ("Other", set),
+        ] {
+            try core.profiles.write(
+                Profile(
+                    name: name,
+                    monitorSets: sets,
+                    spaces: ["1"],
+                    spaceModes: [:],
+                    settings: TilingSettings()
+                )
+            )
+        }
+        #expect(model.lineupAddition(.newSpaces) != nil)
+        try core.loadProfile(named: "Desk")
+        try #require(core.profiles.currentName == "Desk")
+        #expect(model.newSpacesLosePins)
+        #expect(model.lineupAddition(.newSpaces) == nil)
+        #expect(model.lineupAddition(.currentSpaces) != nil)
+    }
+
     @Test("the lineup's revert leaves its Spaces")
     func revertKeepsTheSpaces() {
         let model = Fix.model()

@@ -9,7 +9,7 @@ struct LineupRow: View {
     let lineup: Lineup
     let places: LineupPlaces
     let gates: LineupsGates
-    let reorder: ListReorder<String>
+    @ObservedObject var reorder: ListReorder<String>
     @FocusState.Binding var returning: LineupsCard.Landing?
     let onDelete: () -> Void
 
