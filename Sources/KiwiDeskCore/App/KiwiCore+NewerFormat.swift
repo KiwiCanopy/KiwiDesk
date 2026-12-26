@@ -41,7 +41,8 @@ extension KiwiCore {
             lookLibrary.newerFormat(),
             store.machine.newerFormat(),
             store.bindingsFile.newerFormat(),
-            clipboardVault.newerFormat() ?? clipboardSettings.newerFormat(),
+            clipboardVault.newerFormat()
+                ?? clipboardSettingsFile.newerFormat(),
         ].compactMap { $0 }
     }
 

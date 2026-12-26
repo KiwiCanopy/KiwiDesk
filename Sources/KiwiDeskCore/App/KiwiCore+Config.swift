@@ -42,6 +42,7 @@ extension KiwiCore {
         var issues: [ConfigIssue] = []
         guard let fresh = LuaInterpreter() else {
             onLog("failed to create Lua VM")
+            clipboard.abandonConfigLoad()
             // The panel must stay complete even when the
             // config system is at its most broken: report the
             // sidecar and profile problems alongside the VM
@@ -113,6 +114,7 @@ extension KiwiCore {
         // The run's writes, against #3615's override rows.
         let beforeLua = keepDocument
         luaAreaSplits.beginLoad()  // settled at the tail (#3573)
+        clipboard.beginConfigLoad()
         let declaredOrder = recordingSpaceReferences {
             typos = recordingTypoIssues {
                 if case .failure(let error) = fresh.runFile(
@@ -120,6 +122,7 @@ extension KiwiCore {
                 ) {
                     onLog("init.lua error: \(error)")
                     luaAreaSplits.abandonLoad()
+                    clipboard.abandonConfigLoad()
                     issues.append(
                         ConfigIssue(
                             source: "init.lua",
@@ -129,6 +132,7 @@ extension KiwiCore {
                 }
             }
         }
+        clipboard.finishConfigLoad()  // nothing after a failed run
         initDeclaredSpaces = Set(declaredOrder)
         issues.append(contentsOf: typos)
         // One read for the load body's three readers below (#4009);

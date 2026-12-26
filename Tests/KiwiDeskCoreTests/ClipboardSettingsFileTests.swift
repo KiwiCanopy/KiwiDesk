@@ -110,7 +110,9 @@ struct ClipboardSettingsFileTests {
         let core = makeTestCore()
         let vault = core.clipboardVault
         try vault.prepareDirectory()
-        try Data(#"{"format": 2}"#.utf8).write(to: core.clipboardSettings.url)
+        try Data(#"{"format": 2}"#.utf8).write(
+            to: core.clipboardSettingsFile.url
+        )
         #expect(
             core.storeNewerFormats()
                 == [NewerFormatOnDisk(artifact: .clipboard, format: 2)]

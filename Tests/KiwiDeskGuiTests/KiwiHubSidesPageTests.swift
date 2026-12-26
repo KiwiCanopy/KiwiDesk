@@ -101,15 +101,24 @@ struct KiwiHubSidesPageTests {
 
     @Test("A shortcut row opens a side once it is offered, not before")
     func rowsFollowTheSides() {
-        let listed = Set(
-            KeybindingCatalog.navigationGroups(spaces: [])
-                .flatMap(\.commands).map(\.lua)
+        let drawn = ShortcutsFamilyRows(
+            spaces: [],
+            icons: [:],
+            desktops: .none,
+            resizeStep: 42,
+            layerNames: [KeyLayer.defaultName],
+            currentLayer: KeyLayer.defaultName
         )
+        let rosters = [
+            KeybindingCatalog.navigationGroups(spaces: [])
+                .flatMap(\.commands),
+            SettingKey.allCases.compactMap(drawn.rows(for:)).flatMap(\.self),
+        ].map { Set($0.map(\.lua)) }
         for side in KiwiHubSide.allCases + [.clipboard] {
-            #expect(
-                listed.contains(side.lua)
-                    == KiwiHubSide.allCases.contains(side)
-            )
+            let offered = KiwiHubSide.allCases.contains(side)
+            for listed in rosters {
+                #expect(listed.contains(side.lua) == offered)
+            }
         }
     }
 

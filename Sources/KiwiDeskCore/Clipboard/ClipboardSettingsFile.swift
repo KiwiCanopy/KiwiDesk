@@ -23,6 +23,17 @@ struct ClipboardSettingsFile: Sendable {
 
     var url: URL { vault.directory.appendingPathComponent(Self.fileName) }
 
+    /// `read`, by what is at stake. A history without its file counts
+    /// as unreadable: nobody turned it off, and opening it under the
+    /// default limits may delete from it. A file that does not read
+    /// counts as absent where no history is there to lose.
+    func readBesideHistory() -> Stored {
+        switch read() {
+        case .absent, .corrupt: vault.hasHistory ? .corrupt : .absent
+        case let found: found
+        }
+    }
+
     func read() -> Stored {
         let data: Data
         do {

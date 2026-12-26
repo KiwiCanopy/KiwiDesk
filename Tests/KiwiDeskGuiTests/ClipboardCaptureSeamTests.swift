@@ -116,20 +116,52 @@ struct ClipboardCaptureSeamTests {
         )
     }
 
-    /// Until the Settings card exists nobody can turn the history
-    /// off again, so nothing may turn it on: the card's change
-    /// replaces this test with the boot door it adds.
-    @Test("Nothing in the app starts the recorder yet")
-    func nothingStartsIt() throws {
-        var callers: Set<String> = []
-        for tree in [Self.core, "Sources/KiwiDesk"] {
-            for call in ["start(", "resume(", "turnOff("] {
-                callers.formUnion(
-                    try files(naming: "clipboard." + call, in: tree)
-                )
-            }
+    /// Each opening may put up a keychain prompt, so only a launch
+    /// and an act of the user reach one. Blind to a recorder held
+    /// under another name.
+    @Test("The history opens at a launch or an act of the user")
+    func startDoors() throws {
+        for call in ["start(", "resume(", "follow(", "open("] {
+            #expect(
+                try files(naming: "clipboard." + call, in: Self.core)
+                    .isEmpty
+            )
         }
-        #expect(callers.isEmpty)
+        #expect(
+            try files(naming: "clipboard.launch(", in: Self.core)
+                == ["KiwiCore+Boot.swift"]
+        )
+        // Not before `init.lua` has run: its limits and skipped apps
+        // hold by the first cleanup and the first copy.
+        let boot = try SourceScan.strippedSource(
+            at: Self.root.appendingPathComponent(
+                Self.core + "/App/KiwiCore+Boot.swift"
+            )
+        )
+        let load = try #require(boot.range(of: "        loadConfig()"))
+        let launch = try #require(boot.range(of: "clipboard.launch("))
+        #expect(load.upperBound < launch.lowerBound)
+        for call in ["turnOn(", "turnOnWithDefaults(", "turnOff("] {
+            #expect(
+                try files(naming: "clipboard." + call, in: Self.core)
+                    == ["KiwiCore+ClipboardSettings.swift"]
+            )
+        }
+        // Until the Settings card exists nobody could turn it off
+        // again: its change names the card here.
+        for call in [
+            "turnOnClipboard(", "turnOnClipboardWithDefaults(",
+            "turnOffClipboard(",
+        ] {
+            #expect(
+                try files(naming: call, in: "Sources/KiwiDesk").isEmpty
+            )
+        }
+        // One writer, so nothing stores a session's values.
+        #expect(
+            try files(naming: "file.write(", in: Self.core + "/Clipboard")
+                == ["ClipboardRecorder+Settings.swift"]
+        )
         // A retry only opens a history that is on, and may put up a
         // keychain prompt: Try Again alone asks for one.
         #expect(
@@ -144,9 +176,8 @@ struct ClipboardCaptureSeamTests {
                     "JumpPanelController+Clipboard.swift",
                 ]
         )
-        // The needle finds the one call there is.
         #expect(
-            try files(naming: "clipboard.stop(", in: Self.core)
+            try files(naming: "clipboard.shutDown(", in: Self.core)
                 == ["KiwiCore+Lifecycle.swift"]
         )
     }

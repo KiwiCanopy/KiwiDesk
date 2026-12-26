@@ -59,7 +59,8 @@ extension KiwiCore {
         switch clipboard.status {
         case .off: return clipboard.isOn ? .stopped : .off
         case .opening: return .opening
-        case .unavailable(.store), .unavailable(.settings):
+        case .unavailable(.store), .unavailable(.settings),
+            .unavailable(.config):
             return .unavailable
         case .unavailable(.readsDenied): return .readsDenied
         case .recording:
@@ -156,7 +157,10 @@ extension ClipboardRecorder {
         case .unavailable(.store(.newerFormat)): return .newerFormat
         case .unavailable(.store(.device)), .unavailable(.store(.files)):
             return .files
-        case .unavailable(.settings): return .settings
+        // #4167: the card's change gives `.config` a reason of its
+        // own, with its sentence.
+        case .unavailable(.settings), .unavailable(.config):
+            return .settings
         case .off, .opening, .recording, .unavailable(.readsDenied):
             return .notOpen
         }
