@@ -65,6 +65,52 @@ struct ClipboardSearchTests {
         }
     }
 
+    /// A long search shows rows before it ends, and none may move:
+    /// ⌘1 names the first.
+    @Test("Parts are the start of the answer, favorites first")
+    func parts() async throws {
+        let store = try await filled(
+            clipboardText(long + "kiwi one", at: 1),
+            clipboardText("nothing", at: 2),
+            clipboardText(long + "kiwi three", at: 3),
+            clipboardText("kiwi four", at: 4)
+        )
+        let oldest = try #require(try await store.items.last)
+        _ = try await store.setFavorite(oldest.id, true)
+        let parts = Parts()
+        let answer = try await ClipboardSearch(partsAfter: .zero).matches(
+            "kiwi",
+            in: try await store.items,
+            appNames: [:],
+            store: store,
+            session: 1,
+            onPart: { await parts.add($0) }
+        )
+        #expect(
+            answer.map { $0.text.split(separator: " ").last }
+                == ["one", "four", "three"]
+        )
+        let seen = await parts.all
+        #expect(seen.map(\.count) == [1, 2, 3])
+        #expect(seen.allSatisfy { $0 == Array(answer.prefix($0.count)) })
+        // A quick one answers once.
+        let quiet = Parts()
+        _ = try await ClipboardSearch(partsAfter: .seconds(60)).matches(
+            "kiwi",
+            in: try await store.items,
+            appNames: [:],
+            store: store,
+            session: 1,
+            onPart: { await quiet.add($0) }
+        )
+        #expect(await quiet.all.isEmpty)
+    }
+
+    private actor Parts {
+        var all: [[ClipboardMatch]] = []
+        func add(_ part: [ClipboardMatch]) { all.append(part) }
+    }
+
     @Test("A blank query finds nothing and opens nothing")
     func blank() async throws {
         let store = try await filled(clipboardText(long))

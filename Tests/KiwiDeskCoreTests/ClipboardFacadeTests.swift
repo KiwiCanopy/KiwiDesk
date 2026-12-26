@@ -67,4 +67,22 @@ struct ClipboardFacadeTests {
         core.leaveClipboard()
         #expect(await core.searchClipboard("kiwi", appNames: [:]) == nil)
     }
+
+    @Test("A long search hands over its first rows")
+    func parts() async {
+        let core = makeTestCore()
+        core.clipboard.store = ClipboardDesk().store()
+        core.clipboard.search = ClipboardSearch(partsAfter: .zero)
+        await core.clipboard.start(settings())
+        _ = await core.clipboard.store.record(
+            clipboardText("kiwi"),
+            settings: settings()
+        )
+        _ = core.enterClipboard()
+        await confirmation { told in
+            _ = await core.searchClipboard("kiwi", appNames: [:]) {
+                if $0.count == 1 { told() }
+            }
+        }
+    }
 }
