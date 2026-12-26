@@ -19,7 +19,7 @@ struct OverrideSlotSizeRow: View {
         OverrideChrome(
             isOn: overrideToggle($value, global: global),
             alignment: .top,
-            help: LayoutHelp.slotSize,
+            help: value == nil ? LayoutHelp.slotSize : nil,
             subject: isVertical
                 ? L("slot_size.row_height", "Row height")
                 : L("slot_size.column_width", "Column width")
@@ -39,7 +39,8 @@ struct OverrideSlotSizeRow: View {
                     // Dropdown, not segments: matches the popover's
                     // other override rows on this narrow surface
                     // (#291 compact-surface exception).
-                    unitStyle: .menu
+                    unitStyle: .menu,
+                    help: value == nil ? nil : LayoutHelp.slotSize
                 )
             }
         }

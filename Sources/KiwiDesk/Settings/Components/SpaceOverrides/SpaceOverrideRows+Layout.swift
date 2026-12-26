@@ -8,7 +8,8 @@ extension SpaceOverrideRows {
     var layoutGroup: some View {
         layoutHeading
         modeRows
-        resetActiveButton
+        // Floating has no field a reset could ever clear.
+        if mode.overrideFieldCapacity > 0 { resetActiveButton }
     }
 
     /// The layout's name, spoken with the Space's for the headings

@@ -59,7 +59,12 @@ struct OverrideMinSizeRowTests {
             )
         )
         let layout = try Self.source("SpaceOverrideRows+Layout.swift")
-        #expect(layout.contains("layoutHeadingmodeRowsresetActiveButton"))
+        #expect(
+            layout.contains(
+                "layoutHeadingmodeRows"
+                    + "ifmode.overrideFieldCapacity>0{resetActiveButton}"
+            )
+        )
         let row = try Self.source("SpaceOverrideRows+MinSize.swift")
         #expect(
             row.contains(

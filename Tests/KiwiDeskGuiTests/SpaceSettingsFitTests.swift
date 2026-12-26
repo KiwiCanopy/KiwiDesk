@@ -79,7 +79,7 @@ struct SpaceSettingsFitTests {
             // The slider's ideal is 10 pt; its track needs 100.
             #expect(ratio > 300 && ratio + 90 <= width, "\(code): \(ratio)")
             let fields = ideal(
-                OverrideChrome(isOn: .constant(true), help: "?") {
+                OverrideChrome(isOn: .constant(true)) {
                     MinSizeFields(
                         name: { _ in "" },
                         width: 1200,

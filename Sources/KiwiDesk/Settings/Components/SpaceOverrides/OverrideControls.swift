@@ -19,7 +19,8 @@ struct OverrideChrome<Content: View>: View {
     var alignment: VerticalAlignment = .center
     /// Rendered by the chrome, not the wrapped row, so it escapes
     /// the inherit-state dim — help stays clickable while the user
-    /// decides whether to override (#94).
+    /// decides whether to override (#94). A set row that stacks draws
+    /// its own beside its label instead (#4152).
     var help: String? = nil
     var subject: String? = nil
     /// What an inheriting row follows instead of the layout's
@@ -176,6 +177,11 @@ extension OverrideChrome {
     }
 }
 
+/// A number kept on one line with its unit in a followed readout.
+func unbroken(_ value: String) -> String {
+    value.replacingOccurrences(of: " ", with: "\u{00A0}")
+}
+
 /// Binding bridging optional override to active bool (#290).
 /// Internal: `OverrideSlotSizeRow` drives the same chrome from
 /// another file and must share this exact seed-on-check semantics.
@@ -258,14 +264,17 @@ struct OverrideFractionRow: View {
     var body: some View {
         OverrideChrome(
             isOn: overrideToggle($value, global: global),
-            inherited: (label, SettingsValueReadout.percent(global)),
+            inherited: (
+                label, unbroken(SettingsValueReadout.percent(global))
+            ),
             alignment: value == nil ? .center : .top,
-            help: help,
+            help: value == nil ? help : nil,
             subject: label
         ) {
             RatioRow(
                 label: label,
                 value: overrideValue($value, global: global),
+                help: help,
                 stacks: true
             )
         }

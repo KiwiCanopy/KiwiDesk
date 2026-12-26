@@ -18,14 +18,13 @@ struct OverrideMinSizeRow: View {
                 isOn: overrideToggle($value, global: followed),
                 inherited: (Self.label, size(followed)),
                 alignment: value == nil ? .center : .top,
-                help: Self.help,
+                help: value == nil ? Self.help : nil,
                 subject: Self.label,
                 inheritsName: followedName
             ) {
                 // The fields leave the label no room beside them.
                 SettingsRowShape(alwaysStacks: true) {
-                    Text(Self.label)
-                        .fixedSize(horizontal: false, vertical: true)
+                    SettingsRowLabel(label: Self.label, help: Self.help)
                 } control: {
                     MinSizeFields(
                         name: Self.axisName,
@@ -76,7 +75,7 @@ struct OverrideMinSizeRow: View {
     }
 
     private func size(_ size: MinSize) -> String {
-        SettingsValueReadout.minSize(size)
+        unbroken(SettingsValueReadout.minSize(size))
     }
 
     private static func axisName(_ axis: MinSizeAxis) -> String {

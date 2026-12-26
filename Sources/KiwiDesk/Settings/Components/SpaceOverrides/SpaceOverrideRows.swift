@@ -129,6 +129,7 @@ struct SpaceOverrideRows: View {
         Text(text)
             .font(.caption)
             .foregroundStyle(.secondary)
+            .padding(.horizontal, SettingsMetrics.overrideRowInset)
     }
 
     @ViewBuilder

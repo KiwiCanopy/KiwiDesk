@@ -33,7 +33,7 @@ extension SpaceOverrideRows {
         let followed = followedShare(axis)
         return OverrideChrome(
             isOn: overrideToggle(value, global: followed),
-            inherited: (label, MaximizeSharePopUp.glyph(followed)),
+            inherited: (label, unbroken(MaximizeSharePopUp.glyph(followed))),
             subject: label,
             inheritsName: screenShape.map(MaximizeShapeText.name),
             inheritedLine: screenShape == nil ? eachScreen : nil

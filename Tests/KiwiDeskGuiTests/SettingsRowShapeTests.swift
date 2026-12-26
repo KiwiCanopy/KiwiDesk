@@ -219,7 +219,8 @@ struct SettingsRowShapeTests {
             (
                 "SpaceOverrides/OverrideControls",
                 "RatioRow(label:label,"
-                    + "value:overrideValue($value,global:global),stacks:true)",
+                    + "value:overrideValue($value,global:global),"
+                    + "help:help,stacks:true)",
                 1
             ),
             ("SpaceOverrides/OverrideGapsRow", "stacks:true,", 2),
