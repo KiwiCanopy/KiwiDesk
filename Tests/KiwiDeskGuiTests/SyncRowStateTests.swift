@@ -151,7 +151,7 @@ struct SyncRowStateTests {
                     }
                 )
             }
-            let room = AppRuleRowFit.goalInterior
+            let room = ListPagesFixture.interior
             let cut = row(SyncAcrossMacsRow.shortened(name))
             #expect(cut > 200, "\(code) drew nothing")
             #expect(cut <= room, "\(code): \(cut) in \(room)")

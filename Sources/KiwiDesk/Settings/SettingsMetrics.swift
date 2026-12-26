@@ -115,7 +115,7 @@ enum SettingsMetrics {
 
     /// A Space row's scope label at most (#3415): the widest bare
     /// scope in any catalog fits whole (`AppRuleScopeWidthTests`),
-    /// a longer title is cut in its middle (`AppRuleScopeFit`).
+    /// a longer title is cut in its middle (`MenuTitleFit`).
     static let appRuleScopeLabel: CGFloat = 170
     /// The scope cell's one width: its label plus the menu's own
     /// indicator, so every row's Space column starts at one edge;

@@ -100,7 +100,10 @@ extension AppRuleSpaceRow {
             Button(AppRuleScopeWords.addTitled) { open(false) }
         } label: {
             AppRuleMenuLabel(
-                text: AppRuleScopeFit.middle(scopeLabel),
+                text: MenuTitleFit.middle(
+                    scopeLabel,
+                    width: SettingsMetrics.appRuleScopeLabel
+                ),
                 chevron: false
             )
         }

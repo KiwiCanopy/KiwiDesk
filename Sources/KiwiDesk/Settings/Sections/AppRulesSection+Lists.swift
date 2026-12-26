@@ -8,7 +8,7 @@ extension AppRulesSection {
 
     var spaceList: some View {
         let fit = spaceFit
-        let stacked = fit.stacks(in: spaceRowWidth)
+        let interior = cardInterior
         return SettingsSection(
             SettingsCatalog.appRules.spaceList,
             caption: Self.spaceCaption,
@@ -25,7 +25,7 @@ extension AppRulesSection {
                         gates: gates,
                         showsReach: showsReach,
                         fit: fit,
-                        stacked: stacked,
+                        interior: interior,
                         composing: $composingSpace,
                         onDelete: { deleteSpace(row, $0) },
                         onAdd: {
@@ -33,7 +33,6 @@ extension AppRulesSection {
                         },
                         returningRow: $returningSpaceRow
                     )
-                    .rowWidth($spaceRowWidth)
                     .rowAnchored(Self.anchor(.space, row.key))
                 }
                 Divider()
@@ -119,7 +118,7 @@ extension AppRulesSection {
 
     var floatList: some View {
         let fit = floatFit
-        let stacked = fit.stacks(in: floatRowWidth)
+        let stacked = fit.stacks(in: cardInterior)
         return SettingsSection(
             SettingsCatalog.appRules.floatList,
             caption: Self.floatCaption,
@@ -136,7 +135,6 @@ extension AppRulesSection {
                     onDelete: { deleteFloat(app, $0) },
                     returningRow: $returningFloatRow
                 )
-                .rowWidth($floatRowWidth)
                 .rowAnchored(Self.anchor(.float, app))
                 Divider()
             }

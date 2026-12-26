@@ -64,7 +64,8 @@ struct AppRuleScopeCellTests {
     /// row spells and `renderedWidth` mirrors, held contiguous so a
     /// modifier added inside it breaks the match.
     static let chain =
-        "label:{AppRuleMenuLabel(text:AppRuleScopeFit.middle(scopeLabel),"
+        "label:{AppRuleMenuLabel(text:MenuTitleFit.middle("
+        + "scopeLabel,width:SettingsMetrics.appRuleScopeLabel),"
         + "chevron:false)}.menuStyle(.borderlessButton)"
         + ".neutralMenuLabel().fixedSize().menuTriggerHover()"
 
@@ -162,7 +163,7 @@ struct AppRuleScopeCellTests {
             Button("x") {}
         } label: {
             AppRuleMenuLabel(
-                text: AppRuleScopeFit.middle(text, width: width),
+                text: MenuTitleFit.middle(text, width: width),
                 chevron: false
             )
         }
@@ -175,7 +176,7 @@ struct AppRuleScopeCellTests {
         return NSHostingView(rootView: menu).fittingSize.width
     }
 
-    /// AppKit draws the title in `AppRuleScopeFit.font`, whatever
+    /// AppKit draws the title in `MenuTitleFit.font`, whatever
     /// the row's SwiftUI font: two titles' rendered difference is
     /// their difference measured in it.
     @Test("the title is measured in the font AppKit draws it in")
@@ -183,7 +184,7 @@ struct AppRuleScopeCellTests {
         let short = "All windows"
         let long = String(repeating: "All other windows ", count: 3)
         let drawn = renderedWidth(long) - renderedWidth(short)
-        let font = AppRuleScopeFit.font
+        let font = MenuTitleFit.font
         func measure(_ text: String) -> CGFloat {
             (text as NSString).size(withAttributes: [.font: font]).width
         }
@@ -197,7 +198,12 @@ struct AppRuleScopeCellTests {
     @Test("a fitted title and the widest bare scope fit the column")
     func renderedMenuFitsTheColumn() {
         let long = "Windows titled “Quarterly report draft, final v7 copy”"
-        #expect(AppRuleScopeFit.middle(long) != long)
+        #expect(
+            MenuTitleFit.middle(
+                long,
+                width: SettingsMetrics.appRuleScopeLabel
+            ) != long
+        )
         let fitted = renderedWidth(
             long,
             width: SettingsMetrics.appRuleScopeLabel
@@ -216,7 +222,7 @@ struct AppRuleScopeCellTests {
     func fitsWhole() {
         let font = NSFont.systemFont(ofSize: 12)
         #expect(
-            AppRuleScopeFit.middle("All windows", width: 160, font: font)
+            MenuTitleFit.middle("All windows", width: 160, font: font)
                 == "All windows"
         )
     }
@@ -225,7 +231,7 @@ struct AppRuleScopeCellTests {
     func longTitleIsCutInTheMiddle() {
         let font = NSFont.systemFont(ofSize: 12)
         let text = "Windows titled “Quarterly report draft — final v7”"
-        let fitted = AppRuleScopeFit.middle(text, width: 160, font: font)
+        let fitted = MenuTitleFit.middle(text, width: 160, font: font)
         let width = (fitted as NSString)
             .size(withAttributes: [.font: font]).width
         #expect(width <= 160, "“\(fitted)” is \(width) pt")
@@ -234,8 +240,8 @@ struct AppRuleScopeCellTests {
         #expect(fitted.hasSuffix("v7”"))
         // The longest such cut: one character more is past the width.
         let kept = fitted.count - 1
-        #expect(fitted == AppRuleScopeFit.cut(text, keeping: kept))
-        let longer = AppRuleScopeFit.cut(text, keeping: kept + 1)
+        #expect(fitted == MenuTitleFit.cut(text, keeping: kept))
+        let longer = MenuTitleFit.cut(text, keeping: kept + 1)
         #expect(
             (longer as NSString).size(withAttributes: [.font: font]).width
                 > 160

@@ -14,6 +14,12 @@ enum ListPagesFixture {
         SettingsShellWidth.goalColumn - LegacyScrollerGutter.width
     }
 
+    static var interior: CGFloat {
+        SettingsShellWidth.cardInterior(
+            page: SettingsShellWidth.goalColumn
+        )
+    }
+
     static var codes: [String] {
         LocaleCatalog.availableLocales() + ["en"]
     }
@@ -187,11 +193,20 @@ enum ListPagesFixture {
         let window = NSWindow(contentViewController: host)
         window.isReleasedWhenClosed = false
         defer { window.close() }
+        settle(host.view)
+        return read(host.view)
+    }
+
+    static func settle(_ view: NSView) {
         for _ in 0..<5 {
-            host.view.layoutSubtreeIfNeeded()
+            view.layoutSubtreeIfNeeded()
             RunLoop.main.run(until: Date().addingTimeInterval(0.01))
         }
-        return read(host.view)
+    }
+
+    static func settledDocument(_ view: NSView) -> CGSize {
+        settle(view)
+        return vertical(in: view)?.documentView?.frame.size ?? .zero
     }
 
     private static func vertical(in view: NSView) -> NSScrollView? {

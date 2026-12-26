@@ -19,7 +19,7 @@ struct AppRuleRowFit: Equatable {
 
     /// Whether the rules go under the names in a card interior of
     /// `width`; one line until it is known. Counted a little over
-    /// what a row draws, so a narrowing card always reads under it.
+    /// what a row draws, so no row on one line widens the page.
     func stacks(in width: CGFloat?) -> Bool {
         guard let width else { return false }
         let cell = scope == nil ? 0 : SettingsMetrics.appRuleScopeColumn
@@ -39,8 +39,8 @@ struct AppRuleRowFit: Equatable {
         )
     }
 
-    /// The longest value a row under its name draws whole at the
-    /// 600 pt goal; a longer one is cut in its middle.
+    /// The longest value a row under its name draws whole in a card
+    /// interior of `interior`; a longer one is cut in its middle.
     func stackedValue(in interior: CGFloat) -> CGFloat {
         let cell = scope == nil ? 0 : scopeColumn(stacked: true)
         return interior - Self.stackedInset - rest(cell)
@@ -64,20 +64,20 @@ struct AppRuleRowFit: Equatable {
 
 @MainActor
 extension AppRuleRowFit {
-    /// A card's interior at the 600 pt goal beside a legacy scroller.
-    static var goalInterior: CGFloat {
-        SettingsShellWidth.goalColumn - LegacyScrollerGutter.width
-            - 2 * SettingsMetrics.paneInset
-            - 2 * SettingsMetrics.sectionPlateInset
-    }
-
     init(
         scopes: [String]? = nil,
         values: [String],
         readings: [RuleReachReading?]
     ) {
         scope = scopes.map { labels in
-            Self.widest(labels.map { AppRuleScopeFit.middle($0) })
+            Self.widest(
+                labels.map {
+                    MenuTitleFit.middle(
+                        $0,
+                        width: SettingsMetrics.appRuleScopeLabel
+                    )
+                }
+            )
         }
         value = Self.widest(values)
         let drawn = readings.contains { $0 != nil }
@@ -85,7 +85,7 @@ extension AppRuleRowFit {
     }
 
     private static func widest(_ texts: [String]) -> CGFloat {
-        texts.map { GestureRowFit.width($0, font: AppRuleScopeFit.font) }
+        texts.map { GestureRowFit.width($0, font: MenuTitleFit.font) }
             .max() ?? 0
     }
 }
@@ -121,6 +121,11 @@ struct AppRuleRowLayout<Name: View, Rule: View>: View {
 }
 
 extension AppRulesSection {
+    /// What the page's own width leaves a card's rows.
+    var cardInterior: CGFloat? {
+        pageWidth.map { SettingsShellWidth.cardInterior(page: $0) }
+    }
+
     var spaceFit: AppRuleRowFit {
         let rows = spaceGroups.flatMap { $0 }
         return AppRuleRowFit(
@@ -147,17 +152,5 @@ extension AppRulesSection {
                     model.floatReach($0, describe: SettingsModel.floatWords)
                 } : []
         )
-    }
-}
-
-extension View {
-    /// Fills a rule card's line and writes its width into `width`.
-    func rowWidth(_ width: Binding<CGFloat?>) -> some View {
-        frame(maxWidth: .infinity, alignment: .leading)
-            .onGeometryChange(for: CGFloat.self) {
-                $0.size.width
-            } action: {
-                width.wrappedValue = $0
-            }
     }
 }

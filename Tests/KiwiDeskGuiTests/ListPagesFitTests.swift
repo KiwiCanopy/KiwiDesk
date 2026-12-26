@@ -87,7 +87,7 @@ struct ListPagesFitTests {
             #expect(row.isStacked)
             let width = Fixture.natural(row.strip)
             #expect(width > 60, "\(code) measured nothing")
-            #expect(width <= AppRuleRowFit.goalInterior, "\(code): \(width)")
+            #expect(width <= ListPagesFixture.interior, "\(code): \(width)")
         }
         let general = try Self.source("Sections/GeneralSection.swift")
         #expect(
@@ -113,7 +113,10 @@ struct ListPagesFitTests {
         )
         #expect(
             desktops.contains(
-                "ifhasBadges(row){FlowLayout(spacing:4){badges(row)}}}}}"
+                "ifletscreen=row.screen{Text(model.screenWords(named:"
+                    + "screen)).font(.caption).foregroundStyle(.secondary)}"
+                    + "letbadges=badges(row)if!badges.isEmpty{"
+                    + "FlowLayout(spacing:4){ForEach(badges"
             )
         )
     }

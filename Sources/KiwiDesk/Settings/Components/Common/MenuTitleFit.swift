@@ -1,11 +1,11 @@
 import AppKit
 
-/// A scope label cut in its middle to fit the scope cell (#3415).
-/// A borderless `Menu`'s title is drawn by AppKit, which ignores a
-/// SwiftUI frame, truncation mode and font on it, so the string
-/// arrives already fitted. Main-actor: it measures with AppKit.
+/// A menu's or pop-up's title cut in its middle to fit a width
+/// (#3415). AppKit draws that title and ignores a SwiftUI frame,
+/// truncation mode and font on it, so the string arrives already
+/// fitted. Main-actor: it measures with AppKit.
 @MainActor
-enum AppRuleScopeFit {
+enum MenuTitleFit {
     /// The font AppKit draws the menu's title in: the control's,
     /// whatever the row's SwiftUI font (`AppRuleScopeCellTests`).
     static var font: NSFont {
@@ -16,7 +16,7 @@ enum AppRuleScopeFit {
     /// around "…", the longest such cut that fits.
     static func middle(
         _ text: String,
-        width: CGFloat = SettingsMetrics.appRuleScopeLabel,
+        width: CGFloat,
         font: NSFont = font
     ) -> String {
         guard measure(text, font) > width else { return text }

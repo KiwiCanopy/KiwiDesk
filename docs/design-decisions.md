@@ -13272,7 +13272,7 @@ user reads them, and each has the AI app interview the user one
 question at a time, so it works pasted unchanged. A ready-made
 prompt lands with the tools it needs and is never drawn before
 them — removed rather than dimmed, as with any entry whose channel
-does not exist yet. Copy Setup Prompt and Claude Desktop's Add…
+does not exist yet. Other AI apps' Copy and Claude Desktop's Add…
 grey on a translocated copy through the one `RunningCopy` verdict
 the login item reads too (▸ Open at login), because the path each
 one carries dies at the next launch. Claude Desktop's Add… shows
@@ -15306,12 +15306,12 @@ semantics are the storage model's, read aloud:**
 the Shortcuts rows have, at its trailing edge before the trash, in
 place of the worded menu.* The words took a column every row paid
 for, though most read All profiles, and left a narrow window no room
-for the rule itself. "Applies to" stays the button's spoken name and
-its popover's heading, and the reach its tooltip; a profile that
-differs still turns it into a warning, now without the words. Where
-a card is too narrow for its widest rule beside the names, every rule
-of that card goes under its app's name, never one row alone, so the
-columns stay aligned.
+for the rule itself. "Applies to" stays the button's spoken name,
+and the reach is its tooltip and spoken value; a profile that
+differs adds the warning mark, now without the words. Where the
+Space or Float card is too narrow for its widest rule beside the
+names, every rule of that card goes under its app's name, never one
+row alone, so the columns stay aligned.
 :::
 
 **The ticks are derived, never stored.** They are read from what
@@ -15406,10 +15406,9 @@ before the answer is chosen (`RestoreReachTests`, `RestoreReachShortcutTests`,
 (#2022, owner ruling 2026-10-07). A layer is a set of rows, so
 asking which profiles a layer belongs to row by row hid the one
 question a delete or a rename turns on. The layer's editor, the
-popover ✎ opens (#3263), carries an **Applies to** row — the
-shortcut rows' reach column's look, App Rules' closed label and
-popover — never a control on the chip, which would be a channel
-only a pointer finds:
+popover ✎ opens (#3263), carries an **Applies to** row — a worded
+menu naming its reach, over the rows' popover — never a control on
+the chip, which would be a channel only a pointer finds:
 
 - **A shared layer may be left out whole.** The base keeps the
   layer and a profile's override marks it left out

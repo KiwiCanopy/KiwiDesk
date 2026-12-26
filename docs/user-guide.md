@@ -235,7 +235,7 @@ the whole file. When both Macs changed the configuration while
 the folder could not be reached, nothing is copied until you
 choose a side with Compare and Copy. KiwiDesk never reads a
 conflict copy a sync app leaves beside the files (`gui 2.json`, a
-"conflicted copy"); the status line there names it. Reset All
+"conflicted copy"); the sync status line names it. Reset All
 Settings turns the switch off, so the folder keeps the
 configuration the other Macs use; turning it back on, or restoring
 a backup while it is on, asks which configuration to keep with

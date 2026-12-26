@@ -18,10 +18,9 @@ struct AppRuleSpaceRow: View {
     let gates: AppRulesGates
     /// Whether the section draws the profile buttons.
     let showsReach: Bool
-    /// The card's columns, and whether its rules stand under the
-    /// names (#4152).
+    /// The card's columns, and the room it has for them (#4152).
     let fit: AppRuleRowFit
-    let stacked: Bool
+    let interior: CGFloat?
     /// The section's one open title popover (#3373).
     @Binding var composing: SpaceComposer?
     let onDelete: (RuleRemoval) -> Void
@@ -29,6 +28,8 @@ struct AppRuleSpaceRow: View {
     let onAdd: (String) -> Void
     /// Target for restoring keyboard focus after deletion (#816).
     @FocusState.Binding var returningRow: String?
+
+    var stacked: Bool { fit.stacks(in: interior) }
 
     var body: some View {
         AppRuleRowLayout(stacked: stacked) {
@@ -204,10 +205,10 @@ struct AppRuleSpaceRow: View {
     /// The Space's name, cut only where a long one meets a row under
     /// its name (`AppRuleRowFit`).
     private var drawnSpace: String {
-        guard stacked else { return spaceFacetLabel }
-        return AppRuleScopeFit.middle(
+        guard stacked, let interior else { return spaceFacetLabel }
+        return MenuTitleFit.middle(
             spaceFacetLabel,
-            width: fit.stackedValue(in: AppRuleRowFit.goalInterior)
+            width: fit.stackedValue(in: interior)
         )
     }
 

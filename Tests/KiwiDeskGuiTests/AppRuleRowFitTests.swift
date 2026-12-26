@@ -41,7 +41,7 @@ struct AppRuleRowFitTests {
                 == SettingsMetrics.appRuleScopeColumn
         )
         // The worst row still names a Space, cut or not.
-        #expect(widest.stackedValue(in: AppRuleRowFit.goalInterior) > 60)
+        #expect(widest.stackedValue(in: Fixture.interior) > 60)
         #expect(
             AppRuleRowFit(scope: nil, value: 80, reach: 0)
                 .stackedValue(in: 300)
@@ -71,19 +71,53 @@ struct AppRuleRowFitTests {
         }
     }
 
-    @Test("both cards stack at the goal and stand on one line at the cap")
-    func stacksAtTheGoal() throws {
-        let page = AppRulesSection(model: try Fixture.rules())
-        #expect(page.spaceFit.stacks(in: AppRuleRowFit.goalInterior))
-        #expect(
-            AppRuleRowFit(
-                scopes: [AppRuleScopeWords.all],
-                values: ["1"],
-                readings: []
-            )
-            .stacks(in: SettingsTheme.contentMaxWidth - 56) == false
+    /// A stacked card with room to spare cuts no name: the cut takes
+    /// the card's own room, never the goal's.
+    @Test("a long Space stacks its card and is whole where it has room")
+    func longSpaceStacks() throws {
+        let fit = AppRulesSection(model: try Fixture.rules()).spaceFit
+        #expect(fit.stacks(in: Fixture.interior))
+        #expect(fit.reach == GestureRowColumns.reachWarned)
+        let widest = SettingsShellWidth.cardInterior(page: 2000)
+        #expect(fit.stacks(in: widest))
+        #expect(fit.stackedValue(in: widest) > fit.value)
+        #expect(fit.stackedValue(in: Fixture.interior) < fit.value)
+        let row = try ListPagesFitTests.source(
+            "Sections/AppRuleSpaceRow.swift"
         )
-        #expect(page.spaceFit.reach == GestureRowColumns.reachWarned)
+        #expect(
+            row.contains(
+                "MenuTitleFit.middle(spaceFacetLabel,"
+                    + "width:fit.stackedValue(in:interior))"
+            )
+        )
+    }
+
+    /// German's float rule needs two lines at the goal and one at the
+    /// cap: a card that never stacks widens the narrow page, one that
+    /// never unstacks leaves the wide page taller than it was.
+    @Test("a card stacks as its page narrows and unstacks as it widens")
+    func followsThePage() throws {
+        LocalizationManager.shared.select("de")
+        defer { LocalizationManager.shared.select("en") }
+        let host = NSHostingController(
+            rootView: AppRulesSection(model: try Fixture.rules())
+                .environmentObject(LocalizationManager.shared)
+        )
+        host.sizingOptions = []
+        let window = NSWindow(contentViewController: host)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        func page(_ width: CGFloat) -> CGSize {
+            window.setContentSize(NSSize(width: width, height: 900))
+            return Fixture.settledDocument(host.view)
+        }
+        let wide = page(900)
+        let narrow = page(SettingsShellWidth.goalColumn)
+        #expect(wide.height > 300)
+        #expect(narrow.height > wide.height + 10)
+        #expect(narrow.width <= SettingsShellWidth.goalColumn + 0.5)
+        #expect(page(900) == wide)
     }
 
     @Test("a stacked rule fits under its name in any catalog")
@@ -99,8 +133,8 @@ struct AppRuleRowFitTests {
                 let width = Fixture.natural(row)
                 #expect(width > 150, "\(code) drew nothing")
                 #expect(
-                    width <= AppRuleRowFit.goalInterior,
-                    "\(code): \(width) in \(AppRuleRowFit.goalInterior)"
+                    width <= Fixture.interior,
+                    "\(code): \(width) in \(Fixture.interior)"
                 )
             }
         }
@@ -177,7 +211,7 @@ private struct SpaceRowHost: View {
             gates: page.gates,
             showsReach: page.showsReach,
             fit: page.spaceFit,
-            stacked: stacked,
+            interior: stacked ? ListPagesFixture.interior : nil,
             composing: .constant(nil),
             onDelete: { _ in },
             onAdd: { _ in },

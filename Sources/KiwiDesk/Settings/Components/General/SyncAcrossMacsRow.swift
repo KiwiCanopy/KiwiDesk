@@ -75,8 +75,7 @@ struct SyncAcrossMacsRow: View {
         }
     }
 
-    /// How the folder stands, right under it: the path names a folder
-    /// the pop-up shortened.
+    /// How the folder stands, right under it.
     @ViewBuilder private var standing: some View {
         if folder != nil,
             refusal != nil || (follows && SyncText.warns(status))
@@ -109,11 +108,7 @@ struct SyncAcrossMacsRow: View {
     /// A pop-up takes its title's whole width, so a long name is cut
     /// in its middle to leave the row's label its room (#4277).
     static func shortened(_ name: String) -> String {
-        AppRuleScopeFit.middle(
-            name,
-            width: 260,
-            font: .systemFont(ofSize: NSFont.systemFontSize)
-        )
+        MenuTitleFit.middle(name, width: 260)
     }
 
     /// Each item carries its icon, as a macOS folder picker does.
@@ -135,6 +130,8 @@ struct SyncAcrossMacsRow: View {
                 Pick.choose
             )
         }
+        // The whole name where the pop-up shortened it.
+        .help(pick == .chosen ? spokenValue : "")
     }
 
     private var pick: Pick {
