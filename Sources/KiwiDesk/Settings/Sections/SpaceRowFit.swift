@@ -57,14 +57,13 @@ extension SpaceRowFit {
     /// A `BadgeChip`'s two insets.
     static let chipChrome: CGFloat = 12
 
-    /// The fit for rows wearing `chips`, one list of labels a row,
-    /// each drawn at most `cap` wide.
-    init(chips: [[String]], cap: CGFloat = .infinity) {
+    /// The fit for rows wearing `chips`, one list of labels a row.
+    init(chips: [[String]]) {
         let font = NSFont.preferredFont(forTextStyle: .caption2)
         self.chips =
             chips.map { labels in
                 labels.reduce(0) {
-                    $0 + min(cap, GestureRowFit.width($1, font: font))
+                    $0 + GestureRowFit.width($1, font: font)
                         + Self.chipChrome + Self.gap
                 }
             }

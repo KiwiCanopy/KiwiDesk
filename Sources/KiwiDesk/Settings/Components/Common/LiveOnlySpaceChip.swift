@@ -5,9 +5,6 @@ import SwiftUI
 /// Temporary, or where it was held from (#1507). Settings ▸ Spaces
 /// and the per-Space shortcut rows draw the same chip (#1827).
 struct LiveOnlySpaceChip: View {
-    /// A held badge's widest text; its help carries the whole.
-    static let heldWidth: CGFloat = 180
-
     let kind: LiveOnlySpace.Kind
 
     var body: some View {
@@ -23,7 +20,7 @@ struct LiveOnlySpaceChip: View {
                     )
                 )
         case .held(let screen, let profile):
-            BadgeChip(label: Self.label(kind), maxWidth: Self.heldWidth)
+            BadgeChip(label: Self.label(kind), maxWidth: 180)
                 .help(Self.heldHelp(screen, profile))
         }
     }

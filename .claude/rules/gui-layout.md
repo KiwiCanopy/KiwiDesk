@@ -29,11 +29,11 @@ owns the `Events/` lane that enforces it), floatable if they
 say so, and hand-draggable either way. A page lays out at
 whatever column it is handed, and the window's width decides only
 whether the sidebar draws as its rail; what may give way inside a
-page is the *Nothing sheds by width* bullet's. "Controls never" is 17a's half that still stands. The
-argument is in `docs/design-decisions.md` ▸ *Narrow windows drop
-the preview before they drop a control* (amended) and ▸ *One page
-column, capped at 720 pt*; the obligations that fall on a change
-here:
+page is the *Nothing sheds by width* bullet's. "Controls never" is
+17a's half that still stands. The argument is in
+`docs/design-decisions.md` ▸ *Narrow windows drop the preview
+before they drop a control* (amended) and ▸ *One page column,
+capped at 720 pt*; the obligations that fall on a change here:
 
 - **`SettingsShellWidth` is the one derivation.** The window's
   minimums, the rail breakpoint, the sidebar's and the rail's

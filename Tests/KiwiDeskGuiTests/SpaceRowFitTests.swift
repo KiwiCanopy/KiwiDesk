@@ -70,13 +70,6 @@ struct SpaceRowFitTests {
             .sizeThatFits(in: CGSize(width: 2000, height: 400)).width
         }
         let icon = ideal(IconPicker(icon: .constant(""), preview: .chip))
-        let long = String(repeating: "Held ", count: 40)
-        let cut = ideal(BadgeChip(label: long, maxWidth: 180))
-        #expect(
-            SpaceRowFit(chips: [[long]], cap: 180).chips
-                == 180 + SpaceRowFit.chipChrome + SpaceRowFit.gap
-        )
-        #expect(cut <= 180 + SpaceRowFit.chipChrome, "\(cut)")
         #expect(icon > 30 && icon <= SpaceRowFit.icon, "\(icon)")
         #expect(SpaceRowFit.icon - icon < 6, "\(icon)")
         let section = SpacesSection(model: model)
