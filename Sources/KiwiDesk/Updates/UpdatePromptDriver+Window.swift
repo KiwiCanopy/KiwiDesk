@@ -15,49 +15,51 @@ extension UpdatePromptDriver {
         reply: @escaping (SPUUserUpdateChoice) -> Void
     ) {
         var shows = userInitiated
-        if let window, window.session.retry == .checking {
-            if window.session.cancelRequested { return reply(.dismiss) }
-            if window.offer.build == item.versionString {
-                return window.session.refound(stage: stage, reply: reply)
+        if let held, held.session.retry == .checking {
+            if held.session.cancelRequested { return reply(.dismiss) }
+            if held.offer.build == item.versionString {
+                return held.session.refound(stage: stage, reply: reply)
             }
             // Another build waits behind the mark when the retrying
             // window was closed meanwhile (#4305).
-            shows = isOpen(window)
+            shows = isOpen(held)
         }
-        let window = makeOffer(for: item, stage: stage, reply: reply)
+        let held = makeOffer(for: item, stage: stage, reply: reply)
         shows = prompts.offerArrived(userInitiated: shows)
-        replace(with: .offer(window), presenting: shows)
+        replace(with: .offer(held), presenting: shows)
         if shows { prompts.offerGotAttention() }
-        fetchOfferedNext(into: window.session)
+        fetchOfferedNext(into: held.session)
     }
 
     func makeOffer(
         for item: SUAppcastItem,
         stage: SPUUserUpdateStage,
         reply: @escaping (SPUUserUpdateChoice) -> Void
-    ) -> UpdateWindowController {
+    ) -> HeldUpdateOffer {
         let session = UpdateSession(reply: reply, stage: stage)
-        let window = UpdateWindowController(
-            offer: UpdateOffer.make(
-                item: item,
-                loaded: loadedItems,
-                host: Bundle.main
-            ),
-            session: session
+        let offer = UpdateOffer.make(
+            item: item,
+            loaded: loadedItems,
+            host: Bundle.main
+        )
+        let held = HeldUpdateOffer(
+            offer: offer,
+            session: session,
+            surface: UpdateWindowController(offer: offer, session: session)
         )
         session.startCheck = { [weak self] in self?.startCheck() }
-        session.hide = { [weak window] in window?.hide() }
+        session.hide = { [weak held] in held?.hide() }
         session.end = { [weak self] in self?.closeWindow() }
         let relaunch = Self.relaunch(
             installing: item,
             loaded: loadedItems,
             host: Bundle.main
         )
-        session.onStepChanged = { [weak self, weak window] in
-            guard let window else { return }
-            self?.stepChanged(of: window)
+        session.onStepChanged = { [weak self, weak held] in
+            guard let held else { return }
+            self?.stepChanged(of: held)
         }
-        window.onSeen = { [weak self] in
+        held.onSeen = { [weak self] in
             self?.prompts.offerGotAttention()
         }
         session.onInstalling = { [weak self, record = seenRecord] in
@@ -66,7 +68,7 @@ extension UpdatePromptDriver {
             carried.next = self?.offeredNext
             record?.markRelaunch(carried)
         }
-        return window
+        return held
     }
 
     /// "Next on my list" for the offer's tab and the relaunch.
@@ -87,35 +89,35 @@ extension UpdatePromptDriver {
     /// open past `.found`. Every
     /// stage it drops must end Sparkle's cycle, or the flag waits.
     func dropParkedOffer() -> Bool {
-        guard prompts.updatePending, let window,
-            window.session.phase == .found
+        guard prompts.updatePending, let held,
+            held.session.phase == .found
         else { return false }
         checksAtCycleEnd = true
-        window.session.later()
+        held.session.later()
         return true
     }
 
     /// Shows the offer: it got the user's attention.
     func presentWindow() {
         prompts.offerGotAttention()
-        if let window { presents(.offer(window)) }
+        if let held { presents(.offer(held)) }
     }
 
     /// Whether an offer is on screen, which outranks What's new; one
     /// whose window is closed holds nothing back (#4305).
-    var offerOpen: Bool { window.map(isOpen) ?? false }
+    var offerOpen: Bool { held.map(isOpen) ?? false }
 
     /// The held offer's step for the quick menu's row (#4305).
     var menuStep: UpdateMenuStep? {
-        window.map { UpdateMenuStep($0.session.phase) }
+        held.map { UpdateMenuStep($0.session.phase) }
     }
 
     /// The one place a step that waits on the user takes the mark
     /// while they cannot see it (#4305), whoever moved the phase.
     /// It never brings a window forward: a ready one's button takes
     /// Return, which someone typing elsewhere would press.
-    private func stepChanged(of window: UpdateWindowController) {
-        if window.session.phase.needsUser, !isInSight(window) {
+    private func stepChanged(of held: HeldUpdateOffer) {
+        if held.session.phase.needsUser, !isInSight(held) {
             prompts.offerNeedsAttention()
         }
         onMenuStepChanged()
@@ -123,7 +125,7 @@ extension UpdatePromptDriver {
 
     /// Closes the offer, and only the offer.
     func closeWindow() {
-        if window != nil { replace(with: nil) }
+        if held != nil { replace(with: nil) }
     }
 
     /// What the relaunch narrates (#1667): the items the window

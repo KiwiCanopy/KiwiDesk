@@ -8,14 +8,14 @@ import Sparkle
 @MainActor
 enum UpdateWindowSlot {
     case checking(UpdateCheckingWindowController)
-    case offer(UpdateWindowController)
+    case offer(HeldUpdateOffer)
     case upToDate(UpToDateWindowController)
     case checkFailed(UpdateCheckFailedWindowController)
 
     func present() {
         switch self {
         case .checking(let window): window.present()
-        case .offer(let window): window.present()
+        case .offer(let held): held.present()
         case .upToDate(let window): window.present()
         case .checkFailed(let window): window.present()
         }
@@ -24,7 +24,7 @@ enum UpdateWindowSlot {
     func close() {
         switch self {
         case .checking(let window): window.close()
-        case .offer(let window): window.close()
+        case .offer(let held): held.close()
         case .upToDate(let window): window.close()
         case .checkFailed(let window): window.close()
         }
@@ -46,7 +46,7 @@ enum UpdateWindowSlot {
     fileprivate var controller: AnyObject {
         switch self {
         case .checking(let window): return window
-        case .offer(let window): return window
+        case .offer(let held): return held
         case .upToDate(let window): return window
         case .checkFailed(let window): return window
         }
@@ -61,9 +61,9 @@ struct PendingUpToDate {
 }
 
 extension UpdatePromptDriver {
-    /// The open offer, which the phase overrides route to.
-    var window: UpdateWindowController? {
-        if case .offer(let window) = current { return window }
+    /// The offer KiwiDesk holds, which the phase overrides route to.
+    var held: HeldUpdateOffer? {
+        if case .offer(let held) = current { return held }
         return nil
     }
 
@@ -150,9 +150,9 @@ extension UpdatePromptDriver {
     /// closed or cancelled meanwhile, so nobody waits for the
     /// answer (#4305).
     var retryAbandoned: Bool {
-        guard let window, window.session.retry == .checking
+        guard let held, held.session.retry == .checking
         else { return false }
-        return window.session.cancelRequested || !isOpen(window)
+        return held.session.cancelRequested || !isOpen(held)
     }
 
     /// Fetches the list while the checking window stays up, then
