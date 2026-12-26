@@ -56,6 +56,15 @@ enum SettingsShellWidth {
         goalMinimum - railSpan
     }
 
+    /// What a card's rows get of a page `page` wide, an always-visible
+    /// scroll bar's room taken off whichever style shows.
+    @MainActor
+    static func cardInterior(page: CGFloat) -> CGFloat {
+        min(page - LegacyScrollerGutter.width, SettingsTheme.contentMaxWidth)
+            - 2 * SettingsMetrics.paneInset
+            - 2 * SettingsMetrics.sectionPlateInset
+    }
+
     static func breakpoint(minimum: CGFloat) -> CGFloat {
         minimum - railSpan + sidebarSpan
     }

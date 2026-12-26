@@ -9,7 +9,7 @@ import Testing
 /// (#3415): the cell is one fixed width so the Space and "Applies
 /// to" columns line up, and only a titled row's pattern may be cut.
 /// Measured in the font AppKit draws the title in
-/// (`AppRuleScopeFit.font`) against `SettingsMetrics.appRuleScopeLabel`.
+/// (`MenuTitleFit.font`) against `SettingsMetrics.appRuleScopeLabel`.
 /// Main-actor spend: two string measurements per catalog.
 @Suite("Bare scopes fit the scope cell in every locale (#3415)", .serialized)
 @MainActor
@@ -17,7 +17,7 @@ struct AppRuleScopeWidthTests {
     @Test("All windows and All other windows fit in every catalog")
     func bareScopesFit() {
         defer { LocalizationManager.shared.select("en") }
-        let font = AppRuleScopeFit.font
+        let font = MenuTitleFit.font
         let locales = LocaleCatalog.availableLocales() + ["en"]
         #expect(locales.count > 1)
         for locale in locales {

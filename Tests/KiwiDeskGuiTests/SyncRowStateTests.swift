@@ -8,7 +8,7 @@ import Testing
 
 /// The Sync across Macs row shows what the model holds, and the
 /// model's one door stores a chosen folder (#4010). Main-actor spend:
-/// a test core and four small renders.
+/// a test core, four small renders and two pop-ups per catalog.
 @Suite("Sync row state (#4010)", .serialized)
 @MainActor
 struct SyncRowStateTests {
@@ -29,9 +29,9 @@ struct SyncRowStateTests {
     private func hosted(_ model: SettingsModel) -> NSView {
         let view = NSHostingView(
             rootView: SyncAcrossMacsRow(model: model)
-                .frame(width: 1200, height: 160, alignment: .topLeading)
+                .frame(width: 1200, height: 320, alignment: .topLeading)
         )
-        view.frame = NSRect(x: 0, y: 0, width: 1200, height: 160)
+        view.frame = NSRect(x: 0, y: 0, width: 1200, height: 320)
         return view
     }
 
@@ -126,6 +126,45 @@ struct SyncRowStateTests {
         model.syncFollows = false
         #expect(published == 2)
         #expect(model.core.sync.folder == nil)
+    }
+
+    /// The pop-up takes its title's width, so an uncut name pushes
+    /// its label and itself out of the card (#4277).
+    @Test("a long folder name leaves the row inside its card")
+    func longFolderNameFits() throws {
+        defer { LocalizationManager.shared.select("en") }
+        let model = try ListPagesFixture.general()
+        let name = try #require(model.syncFolder?.lastPathComponent)
+        #expect(SyncAcrossMacsRow.shortened(name) != name)
+        #expect(SyncAcrossMacsRow.shortened("Dropbox") == "Dropbox")
+        for code in PageFit.codes {
+            LocalizationManager.shared.select(code)
+            func row(_ title: String) -> CGFloat {
+                PageFit.natural(
+                    DropdownRow(
+                        label: SyncText.folderLabel,
+                        spokenValue: title
+                    ) {
+                        Picker("", selection: .constant(0)) {
+                            Label(title, systemImage: "folder").tag(0)
+                        }
+                    }
+                )
+            }
+            let room = PageFit.interior
+            let cut = row(SyncAcrossMacsRow.shortened(name))
+            #expect(cut > 200, "\(code) drew nothing")
+            #expect(cut <= room, "\(code): \(cut) in \(room)")
+            #expect(row(name) > room, "\(code): the name needs no cut")
+        }
+        let source = try ListPagesFitTests.source(
+            "Components/General/SyncAcrossMacsRow.swift"
+        )
+        #expect(
+            source.contains(
+                "Label(Self.shortened(folder.lastPathComponent),"
+            )
+        )
     }
 
     @Test("the row stores a folder through the model alone")

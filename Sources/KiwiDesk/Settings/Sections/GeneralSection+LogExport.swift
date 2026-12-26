@@ -4,7 +4,7 @@ import SwiftUI
 /// General ▸ Files & Reset: the log export (#1209) — rung zero of the
 /// recovery ladder, the first thing a user in trouble should do,
 /// because it changes nothing. The action-row shape (#2439): the
-/// range menu, then the button it feeds, trailing.
+/// range menu, then the button it feeds, under the text.
 extension GeneralSection {
     @ViewBuilder var exportLogRows: some View {
         SettingsActionRow(
@@ -26,15 +26,10 @@ extension GeneralSection {
                     + "before attaching."
             ),
             helpSubject: SettingsCatalog.general.generalAdvanced
-                .children.exportLog.text
+                .children.exportLog.text,
+            stacks: true
         ) {
             HStack(spacing: 6) {
-                // Always drawn, faded when idle (gui-conventions.md ▸ grey,
-                // don't hide).
-                ProgressView()
-                    .controlSize(.small)
-                    .opacity(model.isExportingLog ? 1 : 0)
-                    .accessibilityHidden(!model.isExportingLog)
                 // Named for VoiceOver by the range key: nothing
                 // visible names the menu, the button names the
                 // export.
@@ -64,7 +59,17 @@ extension GeneralSection {
                     SettingsCatalog.general.generalAdvanced
                         .children.exportLog.text
                 )
+                // Always drawn, faded when idle (gui-conventions.md ▸ grey,
+                // don't hide), and last: the row stacks, so a leading one
+                // would indent it.
+                ProgressView()
+                    .controlSize(.small)
+                    .opacity(model.isExportingLog ? 1 : 0)
+                    .accessibilityHidden(!model.isExportingLog)
             }
+            // A row too wide widens the page, which
+            // `ListPagesFitTests` sees; a squeezed button it does not.
+            .fixedSize()
         }
         .searchAnchored(
             SettingsCatalog.general.generalAdvanced.children

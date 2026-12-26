@@ -120,13 +120,13 @@ struct KnownSetupsGroup: View {
                 .frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {
                 Text(label)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
                 Text(detail(setup))
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
             }
+            // A setup's name wraps whole: it is all that tells two
+            // apart (#4152).
+            .fixedSize(horizontal: false, vertical: true)
             if setup.isConnected {
                 BadgeChip(label: Self.connectedChip)
             }

@@ -50,7 +50,9 @@ capped at 720 pt*; the obligations that fall on a change here:
   field or container, without a ruling. A card a ruling lets give way
   decides once for all its rows, and never from the window's width:
   the Spaces rows (#4152 ▸ lane 8, `SpaceRowFitTests` ▸ `theOrder`,
-  `SpaceRowFitTests` ▸ `pageFits`) and the gesture cards
+  `SpaceRowFitTests` ▸ `pageFits`), the App Rules cards (#4152 ▸
+  lane 8, `AppRuleRowFitTests` ▸ `countedCoversTheDrawn`) and the
+  gesture cards
   ([gui-shortcuts.md](gui-shortcuts.md), `GestureRowFitTests` ▸
   `seededCardsFit`). A row whose control cannot share
   a line with the label column stacks by its own choice,

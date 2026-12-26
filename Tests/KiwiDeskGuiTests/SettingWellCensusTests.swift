@@ -27,6 +27,8 @@ struct SettingWellCensusTests {
             "a lens draft, one census row for the page",
         "FocusBorderEditor.swift": "a combination, no single parent",
         "LuaWell.swift": "a binding's editor under its own row (#4152)",
+        "SyncAcrossMacsRow.swift":
+            "the folder, switch and button are one census row",
     ]
 
     private static let declared = SettingKey.allCases.filter {

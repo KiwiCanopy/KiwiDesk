@@ -127,26 +127,30 @@ struct MenuTriggerHoverTests {
     /// neighbour's lift cannot stand in for a missing one.
     @Test("every App Rules menu label's control lifts")
     func menuLabelControlsLift() throws {
-        var seen = 0
+        var seen: [String] = []
         for (name, source) in try sources() {
             var cursor = source.startIndex
             while let hit = source.range(
-                of: "AppRuleMenuLabel(text:",
+                of: "AppRuleMenuLabel(",
                 range: cursor..<source.endIndex
             ) {
                 cursor = hit.upperBound
-                seen += 1
+                seen.append(name)
                 let rest = controlChain(in: source, from: hit.upperBound)
                 #expect(
-                    rest.contains(".menuTriggerHover()")
-                        || rest.contains(".modifier(ReachHover("),
+                    rest.contains(".menuTriggerHover()"),
                     Comment(rawValue: "\(name): no trigger lift")
                 )
             }
         }
-        #expect(seen > 4)
-        // The one trigger that also draws as an icon (#4152): its
-        // words still take the text tier.
+        #expect(
+            seen.sorted() == [
+                "AppRuleFloatRow.swift", "AppRuleSpaceRow+Scope.swift",
+                "AppRuleSpaceRow.swift",
+                "KiwiVisionLensHeader.swift", "LayerReachControl.swift",
+            ]
+        )
+        // The profile button is an icon alone and lifts as one (#4152).
         let reach = try SourceScan.strippedSource(
             at: SourceScan.repoRoot(from: #filePath)
                 .appendingPathComponent(
@@ -155,10 +159,8 @@ struct MenuTriggerHoverTests {
                 )
         ).filter { !$0.isWhitespace }
         #expect(
-            reach.contains(
-                "ifcompact{content.iconHoverChip()}"
-                    + "else{content.menuTriggerHover()}"
-            )
+            reach.occurrences(of: ".iconHoverChip()") == 1
+                && !reach.contains(".menuTriggerHover()")
         )
     }
 

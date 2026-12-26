@@ -74,8 +74,8 @@ struct GeneralSection: View {
 
     /// Appearance mode selector (#823).
     private var appearanceRow: some View {
-        SegmentedPicker(
-            L("general.appearance", "Appearance"),
+        ChoiceStripRow(
+            label: L("general.appearance", "Appearance"),
             selection: appearanceBinding,
             options: AppearanceChoice.allCases.map {
                 ($0.label, $0)
@@ -205,6 +205,8 @@ struct GeneralSection: View {
                 )
                 editLuaButton
             }
+            // The path gives way, never a button (#4152).
+            .fixedSize()
         }
         .searchAnchored(
             SettingsCatalog.general.generalAdvanced.children

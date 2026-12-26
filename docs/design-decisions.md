@@ -13272,7 +13272,7 @@ user reads them, and each has the AI app interview the user one
 question at a time, so it works pasted unchanged. A ready-made
 prompt lands with the tools it needs and is never drawn before
 them — removed rather than dimmed, as with any entry whose channel
-does not exist yet. Copy Setup Prompt and Claude Desktop's Add…
+does not exist yet. Other AI apps' Copy and Claude Desktop's Add…
 grey on a translocated copy through the one `RunningCopy` verdict
 the login item reads too (▸ Open at login), because the path each
 one carries dies at the next launch. Claude Desktop's Add… shows
@@ -15305,6 +15305,19 @@ semantics are the storage model's, read aloud:**
   a shared rule written there can change the running layout
   from a page whose header says the profile is not loaded.
 
+:::unreleased
+*Amended (#4152 ▸ lane 8): the row shows the small profile button
+the Shortcuts rows have, at its trailing edge before the trash, in
+place of the worded menu.* The words took a column every row paid
+for, though most read All profiles, and left a narrow window no room
+for the rule itself. "Applies to" stays the button's spoken name,
+and the reach is its tooltip and spoken value; a profile that
+differs adds the warning mark, now without the words. Where the
+Space or Float card is too narrow for its widest rule beside the
+names, every rule of that card goes under its app's name, never one
+row alone, so the columns stay aligned.
+:::
+
 **The ticks are derived, never stored.** They are read from what
 each profile resolves over the shared base and its sparse
 override — or, while a Save is pending, from the draft's own
@@ -15397,10 +15410,9 @@ before the answer is chosen (`RestoreReachTests`, `RestoreReachShortcutTests`,
 (#2022, owner ruling 2026-10-07). A layer is a set of rows, so
 asking which profiles a layer belongs to row by row hid the one
 question a delete or a rename turns on. The layer's editor, the
-popover ✎ opens (#3263), carries an **Applies to** row — the
-shortcut rows' reach column's look, App Rules' closed label and
-popover — never a control on the chip, which would be a channel
-only a pointer finds:
+popover ✎ opens (#3263), carries an **Applies to** row — a worded
+menu naming its reach, over the rows' popover — never a control on
+the chip, which would be a channel only a pointer finds:
 
 - **A shared layer may be left out whole.** The base keeps the
   layer and a profile's override marks it left out
@@ -27040,6 +27052,12 @@ consequences:
   counts and the connected one was the other candidate; every row
   reading alike won. The badge names each count the profile is the
   default for, never the count its row shows.
+  **Amended ([#4152](https://github.com/KiwiCanopy/KiwiDesk/issues/4152),
+  `ui-designer`):** the control stands on its own line under the
+  row's screen setups, at every width. Neither it nor a badge can
+  shorten, so side by side they widened the page in five languages
+  at the 600 pt goal. A place among the badges was the runner-up;
+  there the longer wording for one screen count could not wrap.
 - **Taking the connected set away from the loaded profile marks it
   unsaved.** No apply runs on a pick, so the pick re-judges the
   #36 fit itself.

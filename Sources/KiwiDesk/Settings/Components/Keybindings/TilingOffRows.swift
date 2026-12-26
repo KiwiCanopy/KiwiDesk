@@ -141,8 +141,7 @@ struct TilingOffRows<Key: View>: View {
                 app: key,
                 subject: subject,
                 reading: reading,
-                value: TilingOffWords.onOff(on),
-                compact: true
+                value: TilingOffWords.onOff(on)
             )
         }
     }

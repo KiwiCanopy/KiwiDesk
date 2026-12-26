@@ -7,7 +7,9 @@ extension AppRulesSection {
     // MARK: - Open in a Space
 
     var spaceList: some View {
-        SettingsSection(
+        let fit = spaceFit
+        let interior = cardInterior
+        return SettingsSection(
             SettingsCatalog.appRules.spaceList,
             caption: Self.spaceCaption,
             help: Self.spaceHelp
@@ -22,6 +24,8 @@ extension AppRulesSection {
                         siblings: titledFragments(of: row.app),
                         gates: gates,
                         showsReach: showsReach,
+                        fit: fit,
+                        interior: interior,
                         composing: $composingSpace,
                         onDelete: { deleteSpace(row, $0) },
                         onAdd: {
@@ -113,7 +117,9 @@ extension AppRulesSection {
     // MARK: - Float
 
     var floatList: some View {
-        SettingsSection(
+        let fit = floatFit
+        let stacked = fit.stacks(in: cardInterior)
+        return SettingsSection(
             SettingsCatalog.appRules.floatList,
             caption: Self.floatCaption,
             help: floatHelp
@@ -123,6 +129,8 @@ extension AppRulesSection {
                     model: model,
                     app: app,
                     showsReach: showsReach,
+                    fit: fit,
+                    stacked: stacked,
                     composingTitles: $composingTitles,
                     onDelete: { deleteFloat(app, $0) },
                     returningRow: $returningFloatRow

@@ -5,8 +5,8 @@ import Testing
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// A profile row keeps its name beside its badges and the Make
-/// Default menu (#4088). Two names of one length must draw two
+/// A profile row keeps its name beside its badges and the
+/// Load button (#4088). Two names of one length must draw two
 /// pictures: where the name has no room, both draw the same one.
 /// How the title breaks is `ProfileTitleLayoutTests`'. Main-actor
 /// spend: one or two models and up to three small renders a case.
@@ -77,7 +77,11 @@ struct ProfileRowNameRoomTests {
     }
 
     private func picture(_ view: NSView, width: CGFloat) throws -> Data {
-        view.frame = NSRect(x: 0, y: 0, width: width, height: 90)
+        // The row's own height: a shorter picture cuts the name, which
+        // leads the row, off its top.
+        let height = view.fittingSize.height.rounded(.up)
+        #expect(height > 20)
+        view.frame = NSRect(x: 0, y: 0, width: width, height: height)
         view.layoutSubtreeIfNeeded()
         let bitmap = try #require(
             view.bitmapImageRepForCachingDisplay(in: view.bounds)

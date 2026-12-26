@@ -119,8 +119,18 @@ extension DesktopsGroup {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                // Under the name, so a badge never takes the
+                // picker's room (#4152).
+                let badges = badges(row)
+                if !badges.isEmpty {
+                    FlowLayout(spacing: 4) {
+                        ForEach(badges, id: \.text) { badge in
+                            BadgeChip(label: badge.text)
+                                .help(badge.help)
+                        }
+                    }
+                }
             }
-            badges(row)
         }
     }
 
@@ -131,32 +141,29 @@ extension DesktopsGroup {
     /// way to change or clear it (ui-designer, 2026-08-18) — and
     /// an absent one keeps its record, absence never being proof
     /// it is gone (#1147).
-    @ViewBuilder private func badges(_ row: DesktopRow) -> some View {
+    func badges(_ row: DesktopRow) -> [(text: String, help: String)] {
+        var badges: [(text: String, help: String)] = []
         if row.key == model.desktops.currentKey {
-            BadgeChip(label: L("desktops.current", "current"))
+            badges.append((L("desktops.current", "current"), ""))
         }
         if row.isDormant {
-            BadgeChip(label: L("desktops.absent", "not present"))
-                // The badge alone can read as "your binding is
-                // lost", which is the one thing it must not mean.
-                .help(
-                    L(
-                        "desktops.absent.help",
-                        "This Desktop isn't in Mission Control "
-                            + "right now — its screen is "
-                            + "unplugged, or it was removed. The "
-                            + "profile stays here and loads "
-                            + "again if that Desktop comes back."
-                    )
-                )
+            // The badge alone can read as "your binding is
+            // lost", which is the one thing it must not mean.
+            let help = L(
+                "desktops.absent.help",
+                "This Desktop isn't in Mission Control "
+                    + "right now — its screen is "
+                    + "unplugged, or it was removed. The "
+                    + "profile stays here and loads "
+                    + "again if that Desktop comes back."
+            )
+            badges.append((L("desktops.absent", "not present"), help))
         } else if !model.desktops.main.contains(row.number) {
-            BadgeChip(
-                label: L(
-                    "desktops.not_on_main",
-                    "not on main screen"
-                )
+            badges.append(
+                (L("desktops.not_on_main", "not on main screen"), "")
             )
         }
+        return badges
     }
 
     /// A slot's picker, named for VoiceOver by `name` — the

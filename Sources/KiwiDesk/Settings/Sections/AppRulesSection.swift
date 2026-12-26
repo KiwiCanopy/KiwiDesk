@@ -26,6 +26,9 @@ struct AppRulesSection: View {
     @State var newSpaceApp = ""
     @State var newFloatingApp = ""
     @State var newTileApp = ""
+    /// The page's width, read outside its scroll view: a row too wide
+    /// for the page widens that view and all it holds.
+    @State var pageWidth: CGFloat?
     /// The row an add just made, scrolled to and focused once it is
     /// drawn, since the live sort moves it away from the picker
     /// (#3450).
@@ -58,6 +61,7 @@ struct AppRulesSection: View {
                     automaticList
                 }
             }
+            .scrollPageWidth($pageWidth)
             .task(id: revealedRow) {
                 guard let reveal = revealedRow else { return }
                 await self.reveal(reveal, proxy)
@@ -104,7 +108,7 @@ struct AppRulesSection: View {
         AppRulesGates(config: model.config)
     }
 
-    /// Whether the rows draw the "Applies to" column (#1393).
+    /// Whether the rows draw their profile buttons (#1393).
     var showsReach: Bool { model.offersReachColumn }
 
     /// With both lists empty the card says what an unruled app

@@ -3,6 +3,8 @@ import SwiftUI
 /// Left-aligned wrapping flow layout for chips and palettes.
 struct FlowLayout: Layout {
     var spacing: CGFloat = 6
+    /// Centres each item on its line, for items of unlike height.
+    var centersLines = false
 
     func sizeThatFits(
         proposal: ProposedViewSize,
@@ -29,6 +31,8 @@ struct FlowLayout: Layout {
                     at: CGPoint(
                         x: bounds.minX + item.x,
                         y: bounds.minY + row.y
+                            + (centersLines
+                                ? (row.height - item.size.height) / 2 : 0)
                     ),
                     proposal: ProposedViewSize(
                         width: min(item.size.width, bounds.width),
@@ -46,6 +50,7 @@ struct FlowLayout: Layout {
     }
     private struct Row {
         var y: CGFloat = 0
+        var height: CGFloat = 0
         var items: [Item] = []
     }
 
@@ -61,9 +66,17 @@ struct FlowLayout: Layout {
         var maxRowWidth: CGFloat = 0
 
         for (index, subview) in subviews.enumerated() {
-            let size = subview.sizeThatFits(.unspecified)
+            var size = subview.sizeThatFits(.unspecified)
+            if size.width > maxWidth {
+                // What it takes where it is placed, so a chip that can
+                // shorten never widens the page (#4152).
+                size = subview.sizeThatFits(
+                    ProposedViewSize(width: maxWidth, height: size.height)
+                )
+            }
             if x > 0, x + size.width > maxWidth {
                 current.y = totalHeight
+                current.height = rowHeight
                 rows.append(current)
                 totalHeight += rowHeight + spacing
                 maxRowWidth = max(maxRowWidth, x - spacing)
@@ -78,6 +91,7 @@ struct FlowLayout: Layout {
             rowHeight = max(rowHeight, size.height)
         }
         current.y = totalHeight
+        current.height = rowHeight
         rows.append(current)
         maxRowWidth = max(maxRowWidth, x - spacing)
         totalHeight += rowHeight
