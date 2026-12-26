@@ -78,7 +78,8 @@ SwiftUI default button in a borderless panel did not take it
 (measured on macOS 27.3, `UpdatePopupDoorsTests` ▸
 `returnPressesPrimary`). Let a lost key close the popup a turn
 later, never at once, or moving the offer into its window answers
-Later for it (`UpdatePopupDoorsTests` ▸ `handOverAnswersNothing`).
+Later for it (`UpdatePopupClosingTests` ▸
+`handOverAnswersNothing`).
 
 **Keep every update answer a user can meet KiwiDesk's own — the
 window's, or the icon's popup for a check started there and its

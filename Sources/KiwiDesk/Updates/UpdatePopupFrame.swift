@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 /// Where the popup hangs (#4305): centred under the icon, kept on

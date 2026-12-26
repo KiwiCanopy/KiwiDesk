@@ -57,22 +57,32 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
     private(set) var panel: UpdatePopupPanel?
     private weak var owner: AnyObject?
     private var dismiss: () -> Void = {}
-    private var outside: Any?
+    private var outside: [Any] = []
     /// The icon the popup was opened under, and its screen: kept
     /// while it is up, since a menu bar that hides again takes the
     /// icon off every screen.
     private var place: (icon: NSRect, screen: NSRect)?
-    /// Seam for the live monitor of presses in other apps; a test
-    /// drives the press instead.
-    /// The press is in screen points.
-    var addOutsideMonitor: (@escaping @MainActor (NSPoint) -> Void) -> Any? = {
-        press in
-        NSEvent.addGlobalMonitorForEvents(
-            matching: [.leftMouseDown, .rightMouseDown]
-        ) { _ in
-            MainActor.assumeIsolated { press(NSEvent.mouseLocation) }
+    /// Seam for the live press monitors; a test drives the press
+    /// instead, in screen points. Two, since a global one never sees
+    /// a press on KiwiDesk's own bars (#953).
+    var addOutsideMonitors: (@escaping @MainActor (NSPoint) -> Void) -> [Any] =
+        { press in
+            let presses: NSEvent.EventTypeMask = [
+                .leftMouseDown, .rightMouseDown,
+            ]
+            let global = NSEvent.addGlobalMonitorForEvents(
+                matching: presses
+            ) { _ in
+                MainActor.assumeIsolated { press(NSEvent.mouseLocation) }
+            }
+            let local = NSEvent.addLocalMonitorForEvents(
+                matching: presses
+            ) { event in
+                MainActor.assumeIsolated { press(NSEvent.mouseLocation) }
+                return event
+            }
+            return [global, local].compactMap(\.self)
         }
-    }
 
     func isOpen(for owner: AnyObject) -> Bool {
         self.owner === owner && panel != nil
@@ -140,8 +150,8 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
         self.panel = nil
         place = nil
         dismiss = {}
-        if let outside { NSEvent.removeMonitor(outside) }
-        outside = nil
+        outside.forEach(NSEvent.removeMonitor)
+        outside = []
         panel.delegate = nil
         panel.orderOut(nil)
         door.onClose()
@@ -161,8 +171,10 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
     }
 
     private func watchOutside() {
-        outside = addOutsideMonitor { [weak self] press in
-            guard let self else { return }
+        outside = addOutsideMonitors { [weak self] press in
+            guard let self, let panel,
+                !NSMouseInRect(press, panel.frame, false)
+            else { return }
             // The icon's own press closes it through its action, so
             // that press opens nothing else.
             if let icon = place?.icon, NSMouseInRect(press, icon, false) {

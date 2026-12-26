@@ -41,9 +41,9 @@ struct UpdatePopupDoorsTests {
         driver.shownRecord =
             record ?? UpdateShownRecord(makeScratchDefaults().defaults)
         driver.seenRecord = WhatsNewRecord(makeScratchDefaults().defaults)
-        driver.popupHost.addOutsideMonitor = {
+        driver.popupHost.addOutsideMonitors = {
             log.press = $0
-            return nil
+            return []
         }
         driver.popupDoor = UpdatePopupDoor(
             anchor: { log.anchor },
@@ -172,57 +172,6 @@ struct UpdatePopupDoorsTests {
         #expect(driver.held?.session === session)
         #expect(log.replies.isEmpty && log.closes == 1)
         #expect(session?.phase == .found)
-    }
-
-    /// The window takes the keys while the popup still stands.
-    @Test("losing the keys to the offer's own window answers nothing")
-    func handOverAnswersNothing() async throws {
-        let (driver, log) = driver()
-        try find(driver, log)
-        driver.openFromIcon()
-        driver.presents = { _ in
-            driver.popupHost.windowDidResignKey(
-                Notification(name: NSWindow.didResignKeyNotification)
-            )
-        }
-        driver.presentInWindow()
-        await nextMainTurn()
-        #expect(log.replies.isEmpty)
-        #expect(driver.held != nil && !inPopup(driver))
-    }
-
-    @Test("losing the keys to another window closes the popup")
-    func resignCloses() async throws {
-        let (driver, log) = driver()
-        try find(driver, log)
-        driver.openFromIcon()
-        driver.popupHost.windowDidResignKey(
-            Notification(name: NSWindow.didResignKeyNotification)
-        )
-        await nextMainTurn()
-        #expect(log.replies == [.dismiss] && log.closes == 1)
-    }
-
-    /// Behind the turn the resign queued.
-    private func nextMainTurn() async {
-        await withCheckedContinuation { done in
-            DispatchQueue.main.async { done.resume() }
-        }
-    }
-
-    /// The menu bar hides again and takes the icon with it.
-    @Test("an open popup keeps its place when the icon goes")
-    func keepsItsPlace() throws {
-        let (driver, log) = driver()
-        try find(driver, log)
-        driver.openFromIcon()
-        let panel = try #require(driver.popupHost.panel)
-        let top = panel.frame.maxY
-        log.anchor = nil
-        let held = try #require(driver.held)
-        driver.popupHost.resize(to: 200, for: held.surface)
-        #expect(panel.frame.height == 200 && panel.frame.maxY == top)
-        #expect(driver.takesPopup(true))
     }
 
     @Test("an offer open in its window stays there")

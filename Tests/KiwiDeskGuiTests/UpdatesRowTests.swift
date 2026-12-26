@@ -19,6 +19,7 @@ private final class Channel: UpdatePopupChannel {
     let popupOwed = false
     var popupDoor = UpdatePopupDoor()
     func openFromIcon() { opened += 1 }
+    func closeFromIcon() {}
 }
 
 /// An updater that answers what the test tells it to and records
