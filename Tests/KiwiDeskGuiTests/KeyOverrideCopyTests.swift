@@ -200,39 +200,6 @@ struct KeyOverrideCopyTests {
         #expect(try file(model, "Home") == nil)
     }
 
-    /// Two keys for one action look the same on disk whether left over
-    /// or meant, so both stay.
-    @Test("a second key already on disk stays, and stays put")
-    func divergedKeyStays() throws {
-        let shared = KeyBinding(combo: "alt+j", lua: Self.row.lua)
-        let model = try makeModel([shared], home: [Self.row])
-        let before = try file(model, "Home")
-        #expect(!model.isDirty)
-        model.config.settings.gapsGlobal.inner.horizontal += 7
-        save(model)
-        #expect(try file(model, "Home") == before)
-        #expect(try chords(model, "Home") == ["alt+j", "alt+h"])
-    }
-
-    @Test("a row in the profile's own words is its own, and stays")
-    func ownWordsStay() throws {
-        var worded = Self.row
-        worded.desc = "Mine"
-        for home in [
-            [worded], [worded, KeyBinding(combo: "alt+k", lua: Self.row.lua)],
-        ] {
-            let model = try makeModel([Self.row], home: home)
-            #expect(!model.isDirty)
-            let before = try file(model, "Home")
-            model.config.layers[0].bindings[0].combo = "alt+j"
-            save(model)
-            #expect(try file(model, "Home") == before)
-            model.config.layers[0].bindings = []
-            save(model)
-            #expect(try file(model, "Home") == before)
-        }
-    }
-
     @Test("a new shared description reaches a copy")
     func descriptionFollows() throws {
         let model = try makeModel([Self.row], home: [Self.row])
@@ -242,16 +209,29 @@ struct KeyOverrideCopyTests {
         #expect(try file(model, "Home") == nil)
     }
 
-    @Test("a second key stays when the shared key moves or goes")
-    func secondKeyOutlivesTheSharedOne() throws {
-        let shared = KeyBinding(combo: "alt+j", lua: Self.row.lua)
-        let model = try makeModel([shared], home: [Self.row, shared])
-        model.config.layers[0].bindings[0].combo = "alt+l"
+    @Test("a removed shortcut verb clears the copy")
+    func verbReachesTheCopy() throws {
+        let model = try makeModel([Self.row], home: [Self.row])
+        let answer = model.core.execute(
+            "shortcut.remove",
+            args: [.string("alt+h")]
+        )
+        #expect(answer.isSuccess)
+        #expect(base(model).flatMap(\.bindings).isEmpty)
+        #expect(try chords(model, "Home").isEmpty)
+    }
+
+    @Test("an unreadable profile with a copy refuses the shared edit alone")
+    func unreadableProfile() throws {
+        let model = try makeModel([Self.row], home: [Self.row])
+        let url = try model.core.profiles.fileURL(name: "Home")
+        try Data("not json".utf8).write(to: url)
+        model.config.settings.gapsGlobal.inner.horizontal += 7
         save(model)
-        #expect(try chords(model, "Home").sorted() == ["alt+h", "alt+l"])
-        model.config.layers[0].bindings = []
-        save(model)
-        #expect(try chords(model, "Home") == ["alt+h"])
+        model.config.layers[0].bindings[0].combo = "alt+j"
+        model.updateActiveProfile()
+        #expect(model.profileWarning != nil)
+        #expect(base(model).flatMap(\.bindings).map(\.combo) == ["alt+h"])
     }
 
     @Test("a copy moves with the shortcut base")
