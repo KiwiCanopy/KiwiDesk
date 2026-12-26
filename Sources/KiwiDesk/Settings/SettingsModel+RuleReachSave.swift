@@ -36,9 +36,23 @@ extension SettingsModel {
     /// built-in live — the layered snapshot carries the lens
     /// crossings alone.
     var pendingReach: RuleReachSnapshot? {
-        guard let reach = encodedReach ?? layeredReach, reach.isEdited
+        guard let reach = encodedReach ?? pagelessReach, reach.isEdited
         else { return nil }
         return reach
+    }
+
+    /// The layered snapshot with no page. Its shared rows go to
+    /// gui.json beside it, so it carries them only where a profile
+    /// still holds a copy of one that moved (#4299).
+    private var pagelessReach: RuleReachSnapshot? {
+        guard let layered = layeredReach, target == .live else {
+            return layeredReach
+        }
+        var moved = layered
+        moved.pageKeyBase = config.layers
+        return layered.keyLayers.profiles.contains(where: {
+            moved.keyOverrideMoved($0) && !layered.keyOverrideMoved($0)
+        }) ? moved : layered
     }
 
     private func writeRuleReach() -> RuleReachWrite {

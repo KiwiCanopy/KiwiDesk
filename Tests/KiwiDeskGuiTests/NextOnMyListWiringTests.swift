@@ -149,11 +149,10 @@ struct NextOnMyListWiringTests {
         // Read before the await: an absent handle awaits nothing.
         let fetch = try #require(driver.nextFetch)
         await fetch.value
-        try #require(driver.window?.session).install()
-        driver.showInstallingUpdate(
-            withApplicationTerminated: false,
-            retryTerminatingApplication: {}
-        )
+        let session = try #require(driver.window?.session)
+        session.download()
+        driver.showReady { _ in }
+        session.install()
         let relaunch = try #require(driver.seenRecord?.takeRelaunch())
         #expect(relaunch.next == Self.list)
         // A closed offer's list never rides a later offer's install.

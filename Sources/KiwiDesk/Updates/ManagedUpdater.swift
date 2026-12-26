@@ -17,6 +17,8 @@ final class ManagedUpdater: AppUpdating {
     let updates: UpdateStateStore
     let whatsNew: WhatsNewCoordinator?
     let autoInstall: AutoInstallSetting
+    var updateStep: UpdateMenuStep? { nil }
+    var onUpdateStepChanged: () -> Void = {}
     var onWillRelaunch: () -> Void = {}
 
     /// `manager` names who installs updates, for the footer and the

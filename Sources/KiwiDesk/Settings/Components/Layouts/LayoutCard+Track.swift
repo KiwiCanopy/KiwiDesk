@@ -4,9 +4,9 @@ import SwiftUI
 /// Track layout settings row builders (`LayoutCard+Rows`).
 extension LayoutCard {
     /// Track arrange row (Columns / Rows, #217).
-    var trackArrangeRow: some View {
-        SegmentedPicker(
-            L("scroll_grid.arrange", "Arrange"),
+    var trackArrangeRow: ChoiceStripRow<TrackParams.Axis> {
+        ChoiceStripRow(
+            label: L("scroll_grid.arrange", "Arrange"),
             selection: track.axis,
             options: [
                 (
@@ -21,9 +21,9 @@ extension LayoutCard {
         )
     }
 
-    var trackNewWindowRow: some View {
-        SegmentedPicker(
-            L("track.new_window", "New window"),
+    var trackNewWindowRow: ChoiceStripRow<TrackParams.NewWindowTrack> {
+        ChoiceStripRow(
+            label: L("track.new_window", "New window"),
             selection: track.newWindow,
             options: [
                 (
@@ -37,7 +37,8 @@ extension LayoutCard {
                     L("track.new_window.own", "Opens its own track"),
                     .ownTrack
                 ),
-            ]
+            ],
+            stacks: true
         )
     }
 

@@ -8,9 +8,9 @@ extension LayoutCard {
         model.config.settings.scrolling.orientation == .vertical
     }
 
-    var scrollOrientationRow: some View {
-        SegmentedPicker(
-            L(
+    var scrollOrientationRow: ChoiceStripRow<ScrollingParams.Orientation> {
+        ChoiceStripRow(
+            label: L(
                 "scroll_grid.scroll_orientation",
                 "Scroll orientation"
             ),
@@ -21,14 +21,15 @@ extension LayoutCard {
                     ScrollingParams.Orientation.horizontal
                 ),
                 (L("scroll_grid.vertical", "Vertical"), .vertical),
-            ]
+            ],
+            stacks: true
         )
     }
 
     /// Focus anchor segmented picker (`ScrollAnchorLabel`).
-    var scrollAnchorRow: some View {
-        SegmentedPicker(
-            L("scroll_grid.focus_anchor", "Focus anchor"),
+    var scrollAnchorRow: ChoiceStripRow<ScrollingParams.Anchor> {
+        ChoiceStripRow(
+            label: L("scroll_grid.focus_anchor", "Focus anchor"),
             selection: scrolling.anchor,
             options: anchorOptions
         )
@@ -89,9 +90,9 @@ extension LayoutCard {
         )
     }
 
-    var gridTypeRow: some View {
-        SegmentedPicker(
-            L("scroll_grid.grid_type", "Grid type"),
+    var gridTypeRow: ChoiceStripRow<GridParams.GridType> {
+        ChoiceStripRow(
+            label: L("scroll_grid.grid_type", "Grid type"),
             selection: grid.type,
             options: [
                 (
@@ -104,9 +105,9 @@ extension LayoutCard {
     }
 
     /// Split direction arrange row ("Columns first / Rows first", #217).
-    var gridArrangeRow: some View {
-        SegmentedPicker(
-            L("scroll_grid.arrange", "Arrange"),
+    var gridArrangeRow: ChoiceStripRow<GridParams.SplitDirection> {
+        ChoiceStripRow(
+            label: L("scroll_grid.arrange", "Arrange"),
             selection: grid.splitDirection,
             options: [
                 (
@@ -122,7 +123,8 @@ extension LayoutCard {
                         "Rows first"
                     ), .vertical
                 ),
-            ]
+            ],
+            stacks: true
         )
     }
 

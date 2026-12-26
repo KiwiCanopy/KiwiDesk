@@ -19,7 +19,7 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
     /// Starts a user-initiated check; Try Again's door.
     var startCheck: () -> Void = {}
     /// Owes the user's check at the cycle's end, one-shot; a setter
-    /// guarantees Sparkle's cycle ends after it (gui.md).
+    /// guarantees Sparkle's cycle ends after it (gui-updates.md).
     var checksAtCycleEnd = false
     /// The one update window on screen (#1849), replaced only
     /// through `replace(with:presenting:)`.
@@ -28,6 +28,7 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
             let was = oldValue?.isAnswer ?? false
             let isAnswer = current?.isAnswer ?? false
             if was != isAnswer { onAnswerOpen(isAnswer) }
+            onMenuStepChanged()
         }
     }
     /// A not-found answer waiting on its list.
@@ -48,6 +49,14 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
     var presents: (UpdateWindowSlot) -> Void = { $0.present() }
     /// Takes one down; a test records the order against `presents`.
     var closes: (UpdateWindowSlot) -> Void = { $0.close() }
+    /// Whether the offer's window is up (#4305); a test, which
+    /// puts none up, answers it.
+    var isOpen: (UpdateWindowController) -> Bool = { $0.isOpen }
+    /// Whether the user can see it: up, and not wholly covered.
+    var isInSight: (UpdateWindowController) -> Bool = { $0.isInSight }
+    /// Told whenever `menuStep` may have changed, so the quick
+    /// menu's open row follows (#4305).
+    var onMenuStepChanged: () -> Void = {}
     /// Told as the answer opens and closes, so Home narrates it
     /// while Sparkle's session waits on the window's Done.
     var onAnswerOpen: (Bool) -> Void = { _ in }
@@ -75,6 +84,7 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
         reply: @escaping (SPUUserUpdateChoice) -> Void
     ) {
         guard !appcastItem.isInformationOnlyUpdate else {
+            guard !retryAbandoned else { return reply(.dismiss) }
             // Sparkle's own alert answers; it is modal, so nothing
             // under it can take the focus back.
             replace(with: nil)
@@ -100,6 +110,7 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
         _ error: any Error,
         acknowledgement: @escaping () -> Void
     ) {
+        guard !retryAbandoned else { return acknowledgement() }
         guard Self.isUpToDate(error) else {
             replace(with: nil)
             if let sparkleNotFound {
@@ -188,22 +199,25 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
         super.showExtractionReceivedProgress(progress)
     }
 
-    /// Brings app to front before the install-and-restart prompt
-    /// (#1011). Depends on `UpdatePromptPolicy` refusing the
-    /// minimize button — a parked window is the one state
-    /// activation cannot recover. Our own window already had its
-    /// Install, so it answers without asking twice.
-    override func showReadyToInstallAndRelaunch() async
-        -> SPUUserUpdateChoice
-    {
+    /// Our own window holds Sparkle's question until Install and
+    /// Relaunch, and stays where it is (#4305, `stepChanged`).
+    /// Sparkle's own prompt comes forward (#1011). That
+    /// depends on `UpdatePromptPolicy` refusing the minimize
+    /// button — a parked window is the one state activation
+    /// cannot recover.
+    override func showReady(
+        toInstallAndRelaunch reply:
+            @escaping (SPUUserUpdateChoice) -> Void
+    ) {
         if let window {
-            window.session.installing(retryTermination: nil)
-            return .install
+            return window.session.ready(reply: reply)
         }
-        if let sparkleReadyToInstall { return sparkleReadyToInstall() }
+        if let sparkleReadyToInstall {
+            return reply(sparkleReadyToInstall())
+        }
         // Forcing (#1170): reached asynchronously, no user event.
         NSApp.activate(ignoringOtherApps: true)
-        return await super.showReadyToInstallAndRelaunch()
+        super.showReady(toInstallAndRelaunch: reply)
     }
 
     override func showInstallingUpdate(
@@ -246,7 +260,8 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
             )
         }
         window.session.failed(acknowledgement: acknowledgement)
-        presentWindow()
+        // A closed window stays closed: the mark says it (#4305).
+        if isOpen(window) { presentWindow() }
     }
 
     /// Sparkle's session ended: whatever it held ends with it — a

@@ -12,6 +12,7 @@ paths:
   - "scripts/update-nix-source.py"
   - "scripts/check-homebrew-cask.py"
   - "scripts/pre-commit"
+  - "scripts/issue-release-state"
   - "scripts/gate-lock"
   - "scripts/gate-bin/**"
   - "scripts/prune-builds"
@@ -51,6 +52,7 @@ row its doors fall under, and add the file to each sibling's
 | [ci](packaging-and-release-ci.md) | the Xcode pin, CI's trigger lists and jobs, the warning ratchet, workflow security, package resolution |
 | [ci-filters](packaging-and-release-ci-filters.md) | which jobs a change runs: the ignore list, the instruction lane, the site check, a main push's skip, a path a rule pins |
 | [workflow-prs](packaging-and-release-workflow-prs.md) | a workflow that opens a PR: the watchers, the app-font PR, a workflow PR's token, its CI and its arming |
+| [issue-state](packaging-and-release-issue-state.md) | the `fixed-on-main` label, the milestone a landed issue gets, the comment to its reporter on publication |
 
 ## The architecture claim travels with the build
 

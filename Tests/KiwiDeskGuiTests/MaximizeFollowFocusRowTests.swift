@@ -57,12 +57,12 @@ struct MaximizeFollowFocusRowTests {
         #expect(Self.squeezed(row).contains(Self.toggleArm))
     }
 
-    /// The walk, glued to the four braces that close the other
+    /// The walk, glued to the two braces that close the other
     /// shapes' drawer and its `if` before it, and to the chord
     /// captions' stack after it: the glue keeps the walk out of any
     /// wrapper, and is no value pin.
     private static let walk = [
-        "columns:columns)}}}}",
+        "blocks(hidden)}}",
         "ForEach(Self.rowsBelowTable,id:\\.id){keyinrow(key)}",
         "VStack(alignment:.leading,spacing:4){MaximizeChordCaption(",
     ].joined()

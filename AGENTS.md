@@ -320,11 +320,11 @@ These apply everywhere, whatever you touch:
 | [bars](.claude/rules/bars.md) | `Bar`, bar drivers, shelf layouts, glass hosts | Index of the `bars-*.md` files: KiwiShelf, App Bar, Space Bar, reveal, peek, glass |
 | [borders](.claude/rules/borders.md) | `Borders`, `Vision`, and the files its family's `paths:` list | Index of the `borders-*.md` files: ring, ring panel, marks, cell plate, pocket, KiwiVision |
 | [clipboard](.claude/rules/clipboard.md) | `Clipboard` | The history's privacy, its stored format and key, what an open or a delete may drop |
-| [gui](.claude/rules/gui.md) | `Sources/KiwiDesk` | Index of the `gui-*.md` files: Settings conventions, census, the shell, layout and keyboard, colour and glass, Shortcuts, KiwiHub, windows, SwiftUI traps, strings, the CLI |
+| [gui](.claude/rules/gui.md) | `Sources/KiwiDesk` | Index of the `gui-*.md` files: Settings conventions, census, the shell, layout and keyboard, colour and glass, Shortcuts, KiwiHub, windows, updates, SwiftUI traps, strings, the CLI |
 | [localization](.claude/rules/localization.md) | `Localization`, `Resources/Locales`, `scripts/*key*` | Catalogs, `L()`, specifiers, wording |
 | [tests](.claude/rules/tests.md) | `Tests/**` | Fixtures, seams, guard proving |
 | [parity-tests](.claude/rules/parity-tests.md) | hand-mirrored field lists | Reflection parity past two mirrors |
-| [packaging-and-release](.claude/rules/packaging-and-release.md) | `scripts/build-app.sh`, `scripts/release.sh`, `Package.swift`, workflows, `plugins/` | Index of the `packaging-and-release-*.md` files: the build, notarization, the Sparkle feed, the cut, release notes, publishing, local tooling, CI and its filters, workflow PRs |
+| [packaging-and-release](.claude/rules/packaging-and-release.md) | `scripts/build-app.sh`, `scripts/release.sh`, `Package.swift`, workflows, `plugins/` | Index of the `packaging-and-release-*.md` files: the build, notarization, the Sparkle feed, the cut, release notes, publishing, local tooling, CI and its filters, workflow PRs, the released state of closed issues |
 | [rule-authoring](.claude/rules/rule-authoring.md) | `.claude/rules/**`, `.claude/agents/**`, `AGENTS.md` | Obligations, not state claims (#614) |
 | [subagents](.claude/rules/subagents.md) | `.claude/agents/**`, `scripts/sync-agents.sh` | Agent roster and authoring |
 | [docs](.claude/rules/docs.md) | `docs/**` | Which doc owns what, design-decisions charter |

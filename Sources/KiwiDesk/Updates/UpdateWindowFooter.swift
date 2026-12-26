@@ -2,7 +2,9 @@ import KiwiDeskCore
 import SwiftUI
 
 /// The pinned footer: the phase's status and its buttons (#1542
-/// ruling ▸ States). Return installs, Escape means Later.
+/// ruling ▸ States): Download, then Install and Relaunch (#4305).
+/// Return takes the filled button; Escape puts the window away and
+/// never cancels a download.
 struct UpdateWindowFooter: View {
     @ObservedObject var session: UpdateSession
     /// The pressed button leaves with its phase; VoiceOver moves
@@ -28,25 +30,23 @@ struct UpdateWindowFooter: View {
     @ViewBuilder private var status: some View {
         switch session.phase {
         case .found:
-            // Names the Later button by its own key (#818).
-            Text(
-                L(
-                    "update.window.keys_hint",
-                    "Return installs · Esc means %1$@",
-                    L("update.window.later", "Later")
-                )
-            )
-            .font(.system(size: 11))
-            .foregroundStyle(SettingsTheme.ink2)
+            Spacer(minLength: 0)
         case .downloading(let received, let expected):
             progress(
-                fraction: expected.map {
-                    min(Double(received) / Double(max($0, 1)), 1)
-                },
+                fraction: session.phase.fraction,
                 text: Self.downloadText(received, expected)
             )
         case .preparing:
             progress(fraction: nil, text: Self.preparingText)
+        case .ready:
+            if session.installsAtQuit {
+                Text(Self.readyText)
+                    .font(.system(size: 12))
+                    .foregroundStyle(SettingsTheme.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Spacer(minLength: 0)
+            }
         case .installing:
             progress(fraction: nil, text: Self.installingText)
         case .failed(let failure):
@@ -109,6 +109,15 @@ struct UpdateWindowFooter: View {
         L("update.window.preparing", "Preparing…")
     }
 
+    /// True once the installer waits for KiwiDesk to quit.
+    @MainActor static var readyText: String {
+        L(
+            "update.window.ready",
+            "The update is ready. It also installs when you quit "
+                + "KiwiDesk."
+        )
+    }
+
     @MainActor static var installingText: String {
         L(
             "update.window.installing",
@@ -122,6 +131,7 @@ struct UpdateWindowFooter: View {
     static func announcement(_ phase: UpdateWindowPhase) -> String? {
         switch phase {
         case .preparing: return preparingText
+        case .ready: return readyText
         case .installing: return installingText
         case .failed(let failure): return failureText(failure)
         case .found, .downloading: return nil
@@ -135,6 +145,11 @@ struct UpdateWindowFooter: View {
             return L(
                 "update.window.failed_download",
                 "The download didn't finish."
+            )
+        case .install:
+            return L(
+                "update.window.failed_install",
+                "The installation didn't finish."
             )
         case .quit:
             return L(
@@ -151,15 +166,21 @@ struct UpdateWindowFooter: View {
         case .found:
             later
             primary(
+                L("update.window.download", "Download"),
+                action: session.download
+            )
+        case .ready:
+            later
+            primary(
                 L("update.window.install", "Install and Relaunch"),
                 action: session.install
             )
         case .downloading, .preparing, .installing:
             Button(L("update.window.cancel", "Cancel"), action: session.cancel)
                 .settingsActionButton()
-                .keyboardShortcut(.cancelAction)
                 .disabled(!session.canCancel)
                 .accessibilityFocused($answerFocused)
+                .background { escapeRoute }
         case .failed:
             later
             primary(
@@ -167,6 +188,17 @@ struct UpdateWindowFooter: View {
                 action: session.tryAgain
             )
         }
+    }
+
+    /// Escape as a hidden `.cancelAction` button (#859): Cancel
+    /// takes no key, so Escape only puts the window away.
+    private var escapeRoute: some View {
+        Button(L("update.window.later", "Later"), action: session.close)
+            .buttonStyle(.plain)
+            .keyboardShortcut(.cancelAction)
+            .frame(width: 0, height: 0)
+            .opacity(0)
+            .accessibilityHidden(true)
     }
 
     private var later: some View {

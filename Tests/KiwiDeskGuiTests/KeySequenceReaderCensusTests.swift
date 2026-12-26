@@ -42,6 +42,12 @@ struct KeySequenceReaderCensusTests {
             (1, "the initializer"),
         "KiwiDeskCore/Config/KeyLayerOverride+Codable.swift":
             (1, "an override's emptiness: a sequence is a row"),
+        "KiwiDeskCore/Config/KeyLayerOverride+Copies.swift":
+            (
+                3,
+                "a repeated row goes by sameAction, which reads a"
+                    + " sequence's whole tree (KeyOverrideCopyTests)"
+            ),
         "KiwiDeskCore/Config/KeyLayerOverride.swift":
             (
                 7,
