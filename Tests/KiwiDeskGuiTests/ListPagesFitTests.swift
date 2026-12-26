@@ -31,6 +31,25 @@ struct ListPagesFitTests {
             check(code, "rules", AppRulesSection(model: rules))
             check(code, "profiles", ProfilesSection(model: profiles))
             check(code, "general", GeneralSection(model: general))
+            let catalog = SettingsCatalog.self
+            check(
+                code,
+                "general, files open",
+                GeneralSection(model: general).environment(
+                    \.settingsRevealTarget,
+                    catalog.general.generalAdvanced.children.configFile.id
+                ),
+                past: GeneralSection(model: general)
+            )
+            check(
+                code,
+                "profiles, setups open",
+                ProfilesSection(model: profiles).environment(
+                    \.settingsRevealTarget,
+                    catalog.profiles.knownSetups.children.forget.id
+                ),
+                past: ProfilesSection(model: profiles)
+            )
             check(code, "ai", AISection())
             check(code, "checklist", MacChecklistSection(model: checklist))
         }
@@ -136,6 +155,19 @@ struct ListPagesFitTests {
             at: SourceScan.repoRoot(from: #filePath)
                 .appendingPathComponent("Sources/KiwiDesk/Settings/" + path)
         ).filter { !$0.isWhitespace }
+    }
+
+    /// With `past`, the page also outgrows that one: its drawer opened.
+    private func check(
+        _ code: String,
+        _ name: String,
+        _ page: some View,
+        past shut: some View
+    ) {
+        check(code, name, page)
+        let grown = PageFit.document(page).height
+        let closed = PageFit.document(shut).height
+        #expect(grown > closed + 40, "\(code) \(name) stayed shut")
     }
 
     private func check(_ code: String, _ name: String, _ page: some View) {
