@@ -118,12 +118,16 @@ extension ClipboardCommandTests {
     @Test("an event that a shortcut's own verb sends is refused")
     func verbsEvent() async throws {
         await start("kiwi")
-        try load(
-            Self.all,
+        try load(Self.all)
+        // After the load, which announces the seeded layouts.
+        let lua = try #require(core.lua)
+        _ = try lua.run(
             "KiwiDesk.on(\"layout_change\", function() sets() acts() end)"
-        )
+        ).get()
         #expect(answers.isEmpty)
-        core.runGestureLua("KiwiDesk.set_mode(\"1\", \"stack\")", "test")
+        let isStack = core.state.workspaces[SpaceID("1")]?.mode == .stack
+        let other = isStack ? "bsp" : "stack"
+        core.runGestureLua("KiwiDesk.set_mode(\"1\", \"\(other)\")", "test")
         #expect(answers.count == 11)
         #expect(answers.allSatisfy { $0.contains("shortcut") })
         await expectUntouched()
