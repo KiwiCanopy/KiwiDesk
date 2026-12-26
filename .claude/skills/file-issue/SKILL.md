@@ -117,5 +117,15 @@ two lines above: `gh issue list --milestone "<that milestone>"`
 is the authority on what the release has actually committed to,
 and a ladder restated here would rot against it.
 
+Empty is an answer only while the issue is open. When its fix lands
+on `main`, `scripts/issue-release-state` gives it the next release's
+milestone and the label `fixed-on-main`, which says no published
+release has the fix yet; never set or remove that label by hand. An
+issue closed by hand gets the label only when the owner closed it as
+completed and it has a milestone, so set one when the work shipped
+through pull requests that did not close it, and close everything
+else as not planned. A reopened issue keeps its milestone, and the
+release waits for it.
+
 A collector issue takes a milestone when it scopes a release
 (`#663` does) — it only skips Priority and Effort.

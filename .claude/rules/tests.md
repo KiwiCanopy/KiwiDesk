@@ -151,6 +151,11 @@ bite large test PRs:
     `ci-passed` asked GitHub the wrong question. Its `git` requires
     a clean exit, a setup check rather than an assertion about the
     subject.
+  - *the issue desk* in `IssueStateDesk.swift` — a scratch
+    repository with real tags and a fake `gh` that keeps issues,
+    for `IssueStateScriptTests` and `IssueStateVerdictTests`
+    (#4310), one subject split by the file ceiling. Admitted on the
+    release desk's ground: its `gh` refuses a call it does not know.
   - *the stalling command* in `StallStub.swift` — a stub that
     records its pid and sleeps, for the two prune scripts' timeout
     suites (#4114). Admitted at the **second** consumer on the
