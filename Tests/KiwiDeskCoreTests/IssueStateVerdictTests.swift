@@ -159,12 +159,52 @@ struct IssueStateVerdictTests {
                 by: .hand("hajiboy95"),
                 author: "someone",
                 milestone: "6.9.0",
-                labelled: true
+                labelled: true,
+                closedAt: "1970-01-01T00:00:01Z"
             )
         }
         #expect(
             run.writes == ["1 comment Released in 7.0.0", "1 off"]
         )
+    }
+
+    /// Reopened after 7.0.0 and closed again by hand, an issue still
+    /// names 7.0.0, which does not have the second fix.
+    @Test("a hand close after the tag warns and tells nobody")
+    func lateHandClose() throws {
+        let run = try writes { desk in
+            try desk.tag("v7.0.0")
+            try desk.publish("v7.0.0")
+            try desk.close(
+                1,
+                by: .hand("hajiboy95"),
+                author: "someone",
+                milestone: "7.0.0",
+                labelled: true
+            )
+        }
+        #expect(run.writes == ["1 off"])
+        #expect(run.told.contains("#1: closed by hand after 7.0.0"))
+    }
+
+    @Test("a reopened issue is judged by its last fix")
+    func lastCloseCounts() throws {
+        let run = try writes { desk in
+            let first = try desk.land("first")
+            try desk.tag("v7.0.0")
+            try desk.publish("v7.0.0")
+            let second = try desk.land("second")
+            for fix in [first, second] {
+                try desk.close(
+                    1,
+                    by: .pull(fix),
+                    author: "someone",
+                    milestone: "8.0.0",
+                    labelled: true
+                )
+            }
+        }
+        #expect(run.writes == [])
     }
 
     /// Their commit names nothing here, so each counts as a close by

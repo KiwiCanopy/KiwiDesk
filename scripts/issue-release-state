@@ -11,8 +11,9 @@ gets the comment "Released in <version>", and the label comes off.
 
 Without --apply it prints what it would change and writes nothing.
 Every run covers each issue that carries the label and each one closed
-since the latest release was tagged, so a repeated or missed run
-changes nothing in the end. --issue narrows it to one, for a look.
+since the latest release was tagged, so a repeated run changes
+nothing, and the next one makes up a missed one unless a release
+tagged since has been published. --issue narrows it to one.
 --expect-release fails before any change unless that tag is published.
 
   exit 0  every issue is as it should be, or would be.
@@ -150,11 +151,12 @@ class Releases:
         lines = git(*arguments).splitlines()
         return {version(line, "v") for line in lines} - {None}
 
-    def latest_tag_time(self):
-        """When the newest release was tagged. It is published later,
-        and what lands in between is not in it."""
+    @staticmethod
+    def tag_time(released):
+        """When a release was tagged. It is published later, and what
+        lands in between is not in it."""
         seconds = git(
-            "log", "-1", "--format=%ct", f"refs/tags/v{name(self.latest)}"
+            "log", "-1", "--format=%ct", f"refs/tags/v{name(released)}"
         )
         moment = datetime.fromtimestamp(int(seconds), timezone.utc)
         return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -219,8 +221,9 @@ def closing_commit(event, home):
 
 def judge(issue, home, releases):
     """(state, the release that has the fix, unpublished tags with
-    it), the state one of "pending", "released" and "no fix"."""
-    nothing = ("no fix", None, set())
+    it, whether a commit says so), the state one of "pending",
+    "released" and "no fix"."""
+    nothing = ("no fix", None, set(), False)
     if issue["state"] != "CLOSED" or issue["stateReason"] != "COMPLETED":
         return nothing
     events = issue["timelineItems"]["nodes"]
@@ -240,8 +243,8 @@ def judge(issue, home, releases):
         shipped = {v for v in releases.published if v >= planned}
         tags = set()
     if shipped:
-        return "released", min(shipped), set()
-    return "pending", None, tags
+        return "released", min(shipped), set(), bool(commit)
+    return "pending", None, tags, bool(commit)
 
 
 def comment_owed(issue, text):
@@ -259,10 +262,22 @@ def plan(issue, home, releases):
     """The writes the issue needs, in order, and what to warn of.
     Each write is (what it does, the arguments for `gh`)."""
     path = f"{REPO}/issues/{issue['number']}"
-    state, shipped, tags = judge(issue, home, releases)
+    state, shipped, tags, proven = judge(issue, home, releases)
     planned = version((issue["milestone"] or {}).get("title"))
     off = ("label off", {"path": ["-X", "DELETE", f"{path}/labels/{LABEL}"]})
     steps, warnings = [], []
+    # Closed by hand once that release was cut: only its milestone,
+    # maybe an old one, says the work is in there.
+    doubtful = (
+        state == "released" and not proven
+        and issue["closedAt"] > releases.tag_time(shipped)
+    )
+    if doubtful:
+        warnings.append(
+            f"closed by hand after {name(shipped)} was tagged; if that"
+            " release lacks the fix, move the issue to the next"
+            " milestone"
+        )
     if state == "pending":
         if not issue["milestone"]:
             stone = releases.next_milestone(tags)
@@ -288,7 +303,7 @@ def plan(issue, home, releases):
     elif labelled(issue):
         if state == "released":
             text = f"Released in {name(shipped)}"
-            if comment_owed(issue, text):
+            if not doubtful and comment_owed(issue, text):
                 steps.append((
                     f'comment "{text}"',
                     {"path": ["-X", "POST", f"{path}/comments"],
@@ -348,7 +363,7 @@ def main():
         if options.apply:
             raise Failed(f"the label {LABEL} does not exist")
         warn(f"the label {LABEL} does not exist yet")
-    since = releases.latest_tag_time()
+    since = releases.tag_time(releases.latest)
     issues, home = ask_issues(options.issue, since)
     print(
         f"latest release {name(releases.latest)}, tagged {since};"

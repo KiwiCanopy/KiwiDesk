@@ -54,13 +54,17 @@ struct IssueStateWorkflowTests {
         #expect(step.contains(" fetch-depth: 0\n"))
     }
 
-    /// A group per issue, or a cancel, would let a run be lost whose
-    /// work no other run does.
-    @Test("one group, never cancelled, and no single issue")
+    /// A pending run is replaced by a newer one of its group, so a
+    /// group per issue, or a dry run in the writers' group, would let
+    /// work be lost that no other run does.
+    @Test("one group for all writers, never cancelled, no single issue")
     func coversEveryIssue() throws {
         #expect(
             try block("concurrency") == [
-                "  group: issue-release-state",
+                "  group: >-",
+                "    issue-release-state"
+                    + "${{ github.event_name == 'workflow_dispatch'",
+                "    && !inputs.apply && '-dry' || '' }}",
                 "  cancel-in-progress: false",
             ]
         )

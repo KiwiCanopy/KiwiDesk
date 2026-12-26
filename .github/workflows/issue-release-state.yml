@@ -31,10 +31,13 @@ permissions:
   issues: write
   pull-requests: read
 
-# One group and no queue: every run covers every issue, so a pending
-# run that a newer one replaces loses nothing.
+# One group for every run that writes, and no queue: each covers all
+# issues in question, so a pending run that a newer one replaces
+# loses nothing. A dry run does no work, so it must replace none.
 concurrency:
-  group: issue-release-state
+  group: >-
+    issue-release-state${{ github.event_name == 'workflow_dispatch'
+    && !inputs.apply && '-dry' || '' }}
   cancel-in-progress: false
 
 jobs:
