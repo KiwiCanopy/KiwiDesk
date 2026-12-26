@@ -55,10 +55,13 @@ struct ClipboardStoredTests {
         #expect(await opened())
         try recorder.change(.historyLimit(5_000))
         try Data("{".utf8).write(to: bench.file.url)
+        // Another run would ask the keychain again, only later.
+        let run = recorder.run
         try recorder.turnOnWithDefaults()
+        #expect(recorder.run == run)
+        #expect(recorder.status == .recording)
         #expect(onFile?.historyLimit == 5_000)
         #expect(recorder.settings.historyLimit == 5_000)
-        #expect(bench.desk.keys.reads == 1)
     }
 
     @Test("A file damaged behind a locked key keeps its limits too")
