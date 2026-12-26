@@ -19721,14 +19721,15 @@ limit only where items would go or cannot be counted, and until the
 answer the menu shows the value that holds. A history that cannot be
 read is never counted as empty.
 
-*Its commands (#4167, 2026-12-26).* Every act of that card is a command
+*Its commands (#4167, 2026-12-26).* Every act of that page is a command
 too, and the ones that delete are marked destructive (owner,
-2026-12-25). A setter called from the command line is saved at once,
-unlike most: as a value for the session, a longer keep time would end at
-the next save, and the cleanup after it would delete what it had kept.
-`init.lua` may set, and may neither switch the history, clear it nor
-open it while it loads, since it runs again at every reload and, synced,
-on every Mac.
+2026-12-25). A command does not ask: the mark is what lets an AI app ask
+before it runs one. A setter called from the command line is saved at
+once, unlike most: as a value for the session, a longer keep time would
+end at the next save, and the cleanup after it would delete what it had
+kept. While it loads, `init.lua` may set a value but may not switch,
+clear or open the history, since it runs again at every reload and,
+synced, on every Mac.
 :::
 
 **A query never brings the strip in (#3704, owner ruling

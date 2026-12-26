@@ -189,7 +189,8 @@ extension KiwiCore {
     // MARK: Reading
 
     /// Whether it records and why not. Nothing here may tell what was
-    /// copied, how much or when (`ClipboardCommandTests` ▸ `current`).
+    /// copied, how much or when (`ClipboardCommandTests` ▸
+    /// `currentKeys`).
     func clipboardCurrent() -> JSONValue {
         let (state, reason) = clipboardState
         return .object([
@@ -237,8 +238,8 @@ extension ClipboardSettingsFailure {
         case .notWritten:
             "the clipboard settings were not saved; the disk may be full"
         case .notNeeded:
-            "the clipboard settings can be read; clipboard.retry opens a "
-                + "history that waits for them"
+            "the clipboard settings can be read, or no history is there "
+                + "to keep; clipboard.retry opens one that waits"
         case .off:
             "the clipboard history is off; clipboard.switch_history turns "
                 + "it on"
