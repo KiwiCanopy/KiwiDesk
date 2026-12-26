@@ -108,6 +108,22 @@ struct ShortcutBaseGestureTests {
         )
     }
 
+    @Test("a profile's copy of a shared gesture moves with it (#4299)")
+    func copyFollowsOnSave() throws {
+        let old = GestureKey(.wheel, pan.union(.shift))
+        let new = GestureKey(.wheel, hyper.union(.shift))
+        var shared = GestureMap()
+        shared[old] = .bound(.family(.space))
+        let (model, core) = try model(base: shared, home: shared)
+        #expect(!model.isDirty)
+        model.setShortcutBase(.hyper)
+        model.updateActiveProfile()
+        let base = try #require(core.guiConfigStore.load()).gesture
+        #expect(base[KeyLayer.defaultName][new] == .bound(.family(.space)))
+        #expect(base[KeyLayer.defaultName][old] == nil)
+        #expect(try core.profiles.read(name: "Home").gesture == nil)
+    }
+
     @Test("a seed whose ✦ key a row holds stays and is listed")
     func heldSeedIsListed() throws {
         var base = GestureMap()

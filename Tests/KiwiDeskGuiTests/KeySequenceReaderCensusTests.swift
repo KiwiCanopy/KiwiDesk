@@ -42,6 +42,12 @@ struct KeySequenceReaderCensusTests {
             (1, "the initializer"),
         "KiwiDeskCore/Config/KeyLayerOverride+Codable.swift":
             (1, "an override's emptiness: a sequence is a row"),
+        "KiwiDeskCore/Config/KeyLayerOverride+Copies.swift":
+            (
+                1,
+                "a repeated row goes by sameAction, which reads a"
+                    + " sequence's whole tree (KeyOverrideCopyTests)"
+            ),
         "KiwiDeskCore/Config/KeyLayerOverride.swift":
             (
                 7,
@@ -61,7 +67,7 @@ struct KeySequenceReaderCensusTests {
             ),
         "KiwiDeskCore/Config/RuleReach+Keys.swift":
             (
-                4,
+                5,
                 "key reach keys a row by Lua, a sequence by its leader"
                     + " (keyedRows), and sameShortcuts reads its tree"
                     + " (KeySequenceReaderTests ▸ shapeSeesSteps)"

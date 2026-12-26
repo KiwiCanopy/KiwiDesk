@@ -62,6 +62,15 @@ extension RuleReachTable where Value == String {
             for (key, combo) in own where shared[key] != combo {
                 entry[key] = combo
             }
+            // A row kept for its own words follows the shared chord,
+            // so a move of it has to reach this file (#4299).
+            for layer in override?.layers ?? [] {
+                for (key, row) in keyedRows(layer)
+                where shared[key] == value(of: row) && own[key] == shared[key]
+                {
+                    entry[key] = shared[key]
+                }
+            }
             for key in shared.keys where own[key] == nil {
                 entry.updateValue(nil, forKey: key)
             }
@@ -150,14 +159,48 @@ extension RuleReachTable where Value == String {
         guard !keys.isEmpty else { return original }
         var desired = original?.resolved(onto: newBase) ?? newBase
         for key in keys.sorted() {
-            Self.set(
-                &desired,
-                key,
-                resolved(key, for: profile),
-                templates[key]
-            )
+            var template = templates[key]
+            // The shared row's template, over a row this profile words
+            // for itself: the words stay (#4299).
+            if let own = original.flatMap({ Self.row(key, in: $0.layers) }),
+                template?.meta == Self.row(key, in: newBase)?.meta
+            {
+                template?.meta = own.meta
+            }
+            Self.set(&desired, key, resolved(key, for: profile), template)
         }
+        restoreShared(&desired, for: profile, from: newBase, except: keys)
         return KeyLayerOverride.diff(base: newBase, edited: desired)
+    }
+
+    /// Puts back a shared row `profile` resolves whose chord one of its
+    /// own rows held in the file and has now given up (#4299).
+    private func restoreShared(
+        _ desired: inout [KeyLayer],
+        for profile: String,
+        from base: [KeyLayer],
+        except written: Set<String>
+    ) {
+        for layer in base {
+            for (key, row) in Self.keyedRows(layer)
+            where !written.contains(key)
+                && resolved(key, for: profile) == Self.value(of: row)
+                && Self.row(key, in: desired) == nil
+            {
+                guard
+                    let held = desired.first(where: { $0.name == layer.name }),
+                    !held.bindings.contains(where: { $0.combo == row.combo })
+                else { continue }
+                Self.set(&desired, key, Self.value(of: row), row)
+            }
+        }
+    }
+
+    private static func row(
+        _ key: String,
+        in layers: [KeyLayer]
+    ) -> KeyBinding? {
+        layers.lazy.flatMap(keyedRows).first { $0.key == key }?.row
     }
 
     /// Rewrites `key`'s row in `layers`: removed, then — for a
