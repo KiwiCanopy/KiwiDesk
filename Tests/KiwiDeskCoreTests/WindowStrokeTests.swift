@@ -102,43 +102,28 @@ struct WindowStrokeTests {
         }
     }
 
-    /// Both drag render paths hand the markers the border's
-    /// corners, through the one `dragMarkerLook` — the engine's and
-    /// the Settings picture's (#2797, #3583). Every marker call hands
-    /// the look, however many calls a path grows, and no path reads
-    /// the stroke beside it.
-    @Test("the drag paths hand over the border's stroke")
-    func dragPathsReadTheStroke() async throws {
+    /// The drag hands its markers the border's corners, through the
+    /// one `dragMarkerLook` (#2797, #3583). Every marker call hands
+    /// the look, however many calls the path grows, and it never
+    /// reads the stroke beside it.
+    @Test("the drag path hands over the border's stroke")
+    func dragPathReadsTheStroke() async throws {
         let look = try Self.code(
             "Sources/KiwiDeskCore/Tiling/DragMarkerLook.swift"
         )
         let corner = "cornerRadius: windowStroke.cornerRadius"
         #expect(Self.count(corner, in: look) == 1)
-        for (path, calls, handed) in [
-            (
-                "Sources/KiwiDeskCore/Tiling/KiwiCore+DragMove.swift",
-                ["dragOverlay.showGhost(", "dragOverlay.showDropZone("],
-                "look: look"
-            ),
-            (
-                "Sources/KiwiDesk/Settings/Components/GapsAndBorders/"
-                    + "GapsBordersPanelPreview.swift",
-                ["DragVisualPreview("],
-                "look: settings.dragMarkerLook"
-            ),
-        ] {
-            let text = try Self.code(path)
-            let made = calls.map { Self.count($0, in: text) }
-            #expect(made.allSatisfy { $0 > 0 }, "\(path) draws \(made)")
-            #expect(
-                Self.count(handed, in: text) == made.reduce(0, +),
-                "\(path): a marker call hands no look"
-            )
-            #expect(!text.contains("windowStroke"), "\(path) reads the stroke")
-        }
         let move = try Self.code(
             "Sources/KiwiDeskCore/Tiling/KiwiCore+DragMove.swift"
         )
+        let made = ["dragOverlay.showGhost(", "dragOverlay.showDropZone("]
+            .map { Self.count($0, in: move) }
+        #expect(made.allSatisfy { $0 > 0 }, "the drag draws \(made)")
+        #expect(
+            Self.count("look: look", in: move) == made.reduce(0, +),
+            "a marker call hands no look"
+        )
+        #expect(!move.contains("windowStroke"), "the drag reads the stroke")
         #expect(Self.count("settings.dragMarkerLook", in: move) == 1)
     }
 

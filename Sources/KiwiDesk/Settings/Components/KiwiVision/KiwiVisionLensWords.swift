@@ -284,7 +284,7 @@ enum KiwiVisionLensWords {
         )
     }
 
-    static func panelCaption(_ lens: String, apps: [String]) -> String {
+    static func pictureCaption(_ lens: String, apps: [String]) -> String {
         guard !apps.isEmpty else { return noApps(lens) }
         return L(
             "kiwivision.lens.panel.caption",

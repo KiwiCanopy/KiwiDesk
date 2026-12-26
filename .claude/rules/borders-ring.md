@@ -163,7 +163,7 @@ model, a verb or a look — the split drifted three times, each
 fix a fan-out to keep the stores agreeing (#754, #1739), and the
 store it drifts in is the defect. `WindowStrokeTests` ▸
 `dragVisualStoresNoStroke` pins the stores and
-`WindowStrokeTests` ▸ `dragPathsReadTheStroke` the two render
-paths. The product
+`WindowStrokeTests` ▸ `dragPathReadsTheStroke` the drag's render
+path. The product
 ruling is `docs/design-decisions.md` ▸ One width and one corner
 style for every window stroke.

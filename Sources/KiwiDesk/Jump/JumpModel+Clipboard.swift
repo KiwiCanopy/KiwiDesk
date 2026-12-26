@@ -51,7 +51,9 @@ extension JumpModel {
         readClipboard()
     }
 
-    /// Reads the history again, the query and the selection kept.
+    /// Reads the history again, the query and the selection kept. The
+    /// new items show at once, by what the query found so far, and are
+    /// then searched: a deleted one never waits for a long search.
     func readClipboard() {
         clipboardTasks.read?.cancel()
         clipboardTasks.read = Task { [weak self] in
@@ -63,29 +65,16 @@ extension JumpModel {
             switch reading {
             case .items(let items):
                 nameApps(of: items)
-                var query: String
-                var matches: [ClipboardMatch]?
-                // Typed over while it searched: once more, so these
-                // items are never lost with the old query.
-                repeat {
-                    query = clipboard?.query ?? ""
-                    matches = nil
-                    if query.isBlank { break }
-                    let names = clipboard?.appNames ?? [:]
-                    matches = await doors.search(query, names)
-                    guard !Task.isCancelled, clipboard != nil else {
-                        return
-                    }
-                } while clipboard?.query != query
-                // The history closed meanwhile, which is not a
-                // search that found nothing.
-                guard query.isBlank || matches != nil else { return }
-                put(items, matches: matches)
+                put(items)
+                searchClipboard(afterRead: true)
                 runWaitingPick()
             // Opening, or closed: the next change reads again.
             case .unavailable(.notOpen):
+                clipboardTasks.search?.cancel()
                 clipboard?.content = .loading
             case .unavailable(let reason):
+                // Its nil would read, and say this, once more.
+                clipboardTasks.search?.cancel()
                 clipboard?.content = .unavailable(reason)
                 onAnnounce(ClipboardText.unavailable(reason))
             }
@@ -93,24 +82,24 @@ extension JumpModel {
         }
     }
 
-    private func put(_ items: [ClipboardItem], matches: [ClipboardMatch]?) {
+    private func put(_ items: [ClipboardItem]) {
         guard let side = clipboard else { return }
         let now = clipboardDoors.now()
         guard var list = side.list else {
+            // Typed ahead of it, the list waits for its first rows.
             clipboard?.list = ClipboardListState(
                 items: items,
-                matches: matches,
+                matches: side.isQueryBlank ? nil : [],
                 filters: side.filters,
-                now: now
+                now: now,
+                calendar: clipboardDoors.calendar()
             )
+            clipboard?.answer = side.isQueryBlank ? .whole : .awaited
             return
         }
-        list.refresh(items: items, matches: matches, now: now)
-        if let id = side.selecting {
-            list.select(id)
-            clipboard?.selecting = nil
-        }
+        list.refresh(items: items, now: now)
         clipboard?.list = list
+        selectRestored(isLast: side.isQueryBlank)
         let kept = Set(items.map(\.id))
         clipboard?.thumbnails = side.thumbnails.filter {
             kept.contains($0.key)
@@ -126,53 +115,7 @@ extension JumpModel {
         }
     }
 
-    // MARK: Query and chips
-
-    /// The rows stay as they are until the answer is here, and a pick
-    /// waits for it: the top row of the last query is not this one's.
-    func setClipboardQuery(_ query: String) {
-        guard clipboard != nil else { return }
-        clipboardTasks.search?.cancel()
-        endClipboardNotice()
-        clipboard?.query = query
-        clipboard?.waitingPick = nil
-        clipboard?.undoes = false
-        guard !query.isBlank else {
-            clipboard?.isSearching = false
-            return showClipboard(matches: nil)
-        }
-        // A list still loading searches with its first read.
-        guard clipboard?.list != nil else { return readClipboard() }
-        clipboard?.isSearching = true
-        let names = clipboard?.appNames ?? [:]
-        clipboardTasks.search = Task { [weak self] in
-            let found = await self?.clipboardDoors.search(query, names)
-            guard !Task.isCancelled, let self, clipboard != nil else {
-                return
-            }
-            clipboard?.isSearching = false
-            guard let found else { return readClipboard() }
-            showClipboard(matches: found)
-            runWaitingPick()
-        }
-    }
-
-    private func runWaitingPick() {
-        guard let side = clipboard, !side.isWaiting,
-            let press = side.waitingPick
-        else { return }
-        clipboard?.waitingPick = nil
-        pickClipboard(press)
-    }
-
-    private func showClipboard(matches: [ClipboardMatch]?) {
-        guard let side = clipboard, var list = side.list else { return }
-        restPointer()
-        list.show(matches: matches, filters: side.filters)
-        clipboard?.list = list
-        onResultsChange()
-        onAnnounce(clipboardSpoken)
-    }
+    // MARK: Chips and what is spoken
 
     func filterClipboard(_ change: (inout ClipboardFilters) -> Void) {
         guard var filters = clipboard?.filters else { return }
@@ -180,6 +123,9 @@ extension JumpModel {
         guard filters != clipboard?.filters else { return }
         endClipboardNotice()
         clipboard?.filters = filters
+        // Both were meant for the list as it was.
+        clipboard?.waitingPick = nil
+        clipboard?.selecting = nil
         guard var list = clipboard?.list else { return }
         restPointer()
         list.show(
@@ -247,8 +193,4 @@ struct ClipboardTasks {
         search?.cancel()
         self = ClipboardTasks()
     }
-}
-
-extension String {
-    fileprivate var isBlank: Bool { allSatisfy(\.isWhitespace) }
 }

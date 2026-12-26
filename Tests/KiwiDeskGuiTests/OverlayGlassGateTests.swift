@@ -21,8 +21,7 @@ struct OverlayGlassGateTests {
     /// and the stored leaf it hands the gate.
     private static let renders = [
         (
-            // The drag's panels and the Settings picture both
-            // render through this one door (#3583).
+            // The drag's panels render through this one door (#3583).
             file: "Tiling/DragMarkerView.swift",
             function: "func render(",
             stored: "glass: look.storedGlass"

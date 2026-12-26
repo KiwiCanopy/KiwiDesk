@@ -148,6 +148,7 @@ enum SettingsSearchSynonyms {
             return ["outline", "focus ring", "highlight"]
         case .borders(.borderFocusedColor):
             return ["outline", "focus ring"]
+        case .borders(.dragGhostEnabled): return ["ghost"]
         case .borders(.borderGlow):
             return ["neon", "shadow"]
         case .kiwishelf(.thickness):

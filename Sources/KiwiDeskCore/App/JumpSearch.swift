@@ -99,7 +99,7 @@ public enum JumpSearch {
         return (range.lowerBound == name.startIndex ? 0 : 1, range)
     }
 
-    private static let options: String.CompareOptions = [
+    static let options: String.CompareOptions = [
         .caseInsensitive, .diacriticInsensitive, .widthInsensitive,
     ]
 

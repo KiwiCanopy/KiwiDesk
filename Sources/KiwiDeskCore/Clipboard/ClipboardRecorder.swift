@@ -61,7 +61,7 @@ final class ClipboardRecorder {
     var onChange: @MainActor () -> Void = {}
     /// `isOn` changed: Core's own part in it, the side's shortcuts.
     var onSwitch: @MainActor () -> Void = {}
-    let search = ClipboardSearch()
+    var search = ClipboardSearch()
     /// KiwiHub's side while it is open (`enter`, `leave`), numbered
     /// so that nothing asked for by an earlier one keeps a text.
     var session: Int?

@@ -5,11 +5,6 @@ import KiwiDeskCore
 struct SpacesControls: Sendable {
     let spacesCard = SettingsControl("spaces.title", "Spaces")
     let lineupsCard = SettingsControl("lineups.title", "Lineups")
-    /// Detail panel per-Space preview (#794).
-    let spacePreview = SettingsControl(
-        "spaces.preview.title",
-        "This Space's layout"
-    )
 }
 
 struct LayoutDefaultsControls: Sendable {
@@ -181,11 +176,6 @@ struct GapsAndBordersControls: Sendable {
         "Shared by all borders"
     )
     let dragCard = SettingsControl("drag.title", "Drag & drop")
-    let dragGhost = SettingsControl("drag.ghost", "Ghost")
-    let dragDropZone = SettingsControl(
-        "drag.drop_zone",
-        "Drop zone"
-    )
     let focusBorder = SettingsControl(
         "border.title",
         "Focus border"
