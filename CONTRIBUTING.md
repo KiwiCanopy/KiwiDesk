@@ -177,6 +177,11 @@ you through the details.
 [README](https://github.com/KiwiCanopy/KiwiDesk) first to see
 what already ships and what's still in progress.
 
+**When it's fixed**, the issue closes as soon as the fix is on
+`main`, and carries the label `fixed-on-main` while no release has
+it. Once one does, the label comes off, and if you opened the issue
+you get a comment naming the version.
+
 ## Vulnerability Reports
 
 Not in the issue tracker, please — see

@@ -1,0 +1,393 @@
+#!/usr/bin/env python3
+"""Show on a closed issue whether its fix is released (#4310).
+
+Usage: scripts/issue-release-state [--apply] [--issue <number>]
+                                   [--expect-release <tag>]
+
+A fix on `main` that no published release contains puts the label
+`fixed-on-main` on its issue, and a milestone where it has none. Once
+a release contains it, an issue from someone other than the owner
+gets the comment "Released in <version>", and the label comes off.
+
+Without --apply it prints what it would change and writes nothing.
+Every run covers each issue that carries the label and each one closed
+since the latest release was tagged, so a repeated run changes
+nothing, and the next one makes up a missed one unless a release
+tagged since has been published. --issue narrows it to one.
+--expect-release fails before any change unless that tag is published.
+
+  exit 0  every issue is as it should be, or would be.
+  exit 1  refused, or some issue failed; stderr names each one.
+  exit 2  the arguments are wrong. Nothing was asked of GitHub.
+
+It reads the tags of the clone it lies in, so that needs the full
+history and every release's tag. GH_REPO overrides the repository.
+packaging-and-release-issue-state.md holds the rules it follows.
+"""
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+
+LABEL = "fixed-on-main"
+# The repository's owner is an organisation, so nothing derives this.
+OWNER = "hajiboy95"
+REPO = "repos/{owner}/{repo}"
+HOME = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ASK_TIMEOUT = 60
+# GitHub asks for a second between writes.
+PAUSE = float(os.environ.get("KIWIDESK_ISSUE_STATE_PAUSE", "1"))
+ISSUE = """number title state stateReason closedAt
+  author { __typename login } milestone { title }
+  labels(first:100) { nodes { name } }
+  timelineItems(last:1, itemTypes:[CLOSED_EVENT]) { nodes {
+    ... on ClosedEvent { actor { login } closer { __typename
+      ... on Commit { oid repository { nameWithOwner } }
+      ... on PullRequest { merged baseRefName
+        repository { nameWithOwner } mergeCommit { oid } } } } } }"""
+ONE = """query($owner:String!, $name:String!, $number:Int!) {
+  repository(owner:$owner, name:$name) {
+    nameWithOwner defaultBranchRef { name }
+    issue(number:$number) { %s } } }""" % ISSUE
+MANY = """query($owner:String!, $name:String!, $endCursor:String,
+    $states:[IssueState!], $labels:[String!], $since:DateTime) {
+  repository(owner:$owner, name:$name) {
+    nameWithOwner defaultBranchRef { name }
+    issues(first:100, after:$endCursor, states:$states,
+        labels:$labels, filterBy:{since:$since}) {
+      pageInfo { hasNextPage endCursor }
+      nodes { %s } } } }""" % ISSUE
+
+
+class Failed(Exception):
+    pass
+
+
+def run(*command, body=None):
+    try:
+        return subprocess.run(
+            command,
+            # `gh` reads {owner}/{repo} off the folder it runs in.
+            cwd=HOME,
+            input=None if body is None else json.dumps(body),
+            stdin=subprocess.DEVNULL if body is None else None,
+            capture_output=True,
+            text=True,
+            timeout=ASK_TIMEOUT,
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise Failed(f"cannot run {command[0]}: {error}") from error
+
+
+def gh(*arguments, body=None, absent_is_none=False):
+    command = ["gh", "api", *arguments]
+    if body is not None:
+        command += ["--input", "-"]
+    answer = run(*command, body=body)
+    if answer.returncode != 0:
+        if absent_is_none and "HTTP 404" in answer.stderr:
+            return None
+        raise Failed(f"gh api failed: {answer.stderr.strip()}")
+    try:
+        return json.loads(answer.stdout)
+    except ValueError as error:
+        raise Failed(f"unreadable answer: {error}") from error
+
+
+def pages(path):
+    answer = gh("--paginate", "--slurp", f"{path}per_page=100")
+    return [item for page in answer for item in page]
+
+
+def git(*arguments):
+    answer = run("git", *arguments)
+    if answer.returncode != 0:
+        raise Failed(f"git failed: {answer.stderr.strip()}")
+    return answer.stdout.strip()
+
+
+def version(text, prefix="v?"):
+    """(7, 0, 0) for an X.Y.Z name, None for any other."""
+    found = re.fullmatch(prefix + r"(\d+)\.(\d+)\.(\d+)", text or "")
+    return found and tuple(int(part) for part in found.groups())
+
+
+def name(number):
+    return ".".join(str(part) for part in number)
+
+
+class Releases:
+    """What is published, what is only tagged, what comes next."""
+
+    def __init__(self):
+        if git("rev-parse", "--is-shallow-repository") != "false":
+            raise Failed("this clone is shallow; fetch its history")
+        # Not `releases/latest`: a person can set that flag.
+        self.published = {
+            version(release["tag_name"], "v")
+            for release in pages(f"{REPO}/releases?")
+            if not release["draft"] and not release["prerelease"]
+        } - {None}
+        if not self.published:
+            raise Failed("no published release")
+        missing = self.published - self.tagged("tag", "--list")
+        if missing:
+            tags = ", ".join("v" + name(v) for v in sorted(missing))
+            raise Failed(f"this clone lacks the tags {tags}")
+        self.latest = max(self.published)
+        self.milestones = [
+            (version(stone["title"]), stone)
+            for stone in pages(f"{REPO}/milestones?state=all&")
+            if version(stone["title"])
+        ]
+
+    @staticmethod
+    def tagged(*arguments):
+        lines = git(*arguments).splitlines()
+        return {version(line, "v") for line in lines} - {None}
+
+    @staticmethod
+    def tag_time(released):
+        """When a release was tagged. It is published later, and what
+        lands in between is not in it."""
+        seconds = git(
+            "log", "-1", "--format=%ct", f"refs/tags/v{name(released)}"
+        )
+        moment = datetime.fromtimestamp(int(seconds), timezone.utc)
+        return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    def next_milestone(self, tagged):
+        """The milestone of the release that will ship a commit;
+        `tagged` holds the unpublished versions that contain it."""
+        if tagged:
+            fitting = [m for m in self.milestones if m[0] == min(tagged)]
+        else:
+            fitting = [
+                (number, stone) for number, stone in self.milestones
+                if stone["state"] == "open" and number > self.latest
+            ]
+        return min(fitting, key=lambda m: m[0])[1] if fitting else None
+
+
+def ask_issues(only, since):
+    """The issues to look at, and the repository they lie in."""
+    base = ["graphql", "-F", "owner={owner}", "-F", "name={repo}"]
+    if only is not None:
+        answer = gh(*base, "-F", f"number={only}", "-f", f"query={ONE}")
+        home = answer["data"]["repository"]
+        return [home["issue"]], home
+    found = {}
+    for narrowed in (
+        ["-f", f"labels[]={LABEL}"],
+        ["-f", "states[]=CLOSED", "-f", f"since={since}"],
+    ):
+        answer = gh(
+            *base, "--paginate", "--slurp", *narrowed,
+            "-f", f"query={MANY}",
+        )
+        for page in answer:
+            home = page["data"]["repository"]
+            for issue in home["issues"]["nodes"]:
+                # `since` goes by the last update, not by the close.
+                if labelled(issue) or issue["closedAt"] >= since:
+                    found[issue["number"]] = issue
+    return [found[number] for number in sorted(found)], home
+
+
+def labelled(issue):
+    return LABEL in [label["name"] for label in issue["labels"]["nodes"]]
+
+
+def closing_commit(event, home):
+    """The commit on `main` that closed the issue, if one did."""
+    closer = event.get("closer") or {}
+    repository = (closer.get("repository") or {}).get("nameWithOwner")
+    if repository != home["nameWithOwner"]:
+        return None
+    if closer["__typename"] == "Commit":
+        return closer["oid"]
+    if (
+        closer["merged"]
+        and closer["baseRefName"] == home["defaultBranchRef"]["name"]
+    ):
+        return closer["mergeCommit"]["oid"]
+    return None
+
+
+def judge(issue, home, releases):
+    """(state, the release that has the fix, unpublished tags with
+    it, whether a commit says so), the state one of "pending",
+    "released" and "no fix"."""
+    nothing = ("no fix", None, set(), False)
+    if issue["state"] != "CLOSED" or issue["stateReason"] != "COMPLETED":
+        return nothing
+    events = issue["timelineItems"]["nodes"]
+    event = events[0] if events else {}
+    commit = closing_commit(event, home)
+    if commit:
+        tags = releases.tagged("tag", "--contains", commit)
+        shipped = tags & releases.published
+        tags -= releases.published
+    else:
+        # A reporter may close their own issue as completed.
+        actor = (event.get("actor") or {}).get("login")
+        planned = version((issue["milestone"] or {}).get("title"))
+        if actor != OWNER or not planned:
+            return nothing
+        # A milestone folded into a later one never ships itself.
+        shipped = {v for v in releases.published if v >= planned}
+        tags = set()
+    if shipped:
+        return "released", min(shipped), set(), bool(commit)
+    return "pending", None, tags, bool(commit)
+
+
+def comment_owed(issue, text):
+    author = issue["author"]
+    if not author or author["__typename"] == "Bot":
+        return False
+    if author["login"] == OWNER:
+        return False
+    # Anyone's: a run by hand and one by the bot are the same act.
+    comments = pages(f"{REPO}/issues/{issue['number']}/comments?")
+    return all(c["body"].strip() != text for c in comments)
+
+
+def plan(issue, home, releases):
+    """The writes the issue needs, in order, and what to warn of.
+    Each write is (what it does, the arguments for `gh`)."""
+    path = f"{REPO}/issues/{issue['number']}"
+    state, shipped, tags, proven = judge(issue, home, releases)
+    planned = version((issue["milestone"] or {}).get("title"))
+    off = ("label off", {"path": ["-X", "DELETE", f"{path}/labels/{LABEL}"]})
+    steps, warnings = [], []
+    # Closed by hand once that release was cut: only its milestone,
+    # maybe an old one, says the work is in there.
+    doubtful = (
+        state == "released" and not proven
+        and issue["closedAt"] > releases.tag_time(shipped)
+    )
+    if doubtful:
+        warnings.append(
+            f"closed by hand after {name(shipped)} was tagged; if that"
+            " release lacks the fix, move the issue to the next"
+            " milestone, else tell an outside reporter by hand"
+        )
+    if state == "pending":
+        if not issue["milestone"]:
+            stone = releases.next_milestone(tags)
+            if stone:
+                steps.append((
+                    f"milestone {stone['title']}",
+                    {"path": ["-X", "PATCH", path],
+                     "body": {"milestone": stone["number"]}},
+                ))
+            else:
+                warnings.append("no milestone for the next release")
+        elif planned and planned <= releases.latest:
+            warnings.append(
+                f"in no release, yet its milestone {name(planned)} is"
+                " out"
+            )
+        if not labelled(issue):
+            steps.append((
+                "label on",
+                {"path": ["-X", "POST", f"{path}/labels"],
+                 "body": {"labels": [LABEL]}},
+            ))
+    elif labelled(issue):
+        if state == "released":
+            text = f"Released in {name(shipped)}"
+            if not doubtful and comment_owed(issue, text):
+                steps.append((
+                    f'comment "{text}"',
+                    {"path": ["-X", "POST", f"{path}/comments"],
+                     "body": {"body": text}},
+                ))
+            if planned and planned != shipped:
+                warnings.append(
+                    f"released in {name(shipped)}, but its milestone"
+                    f" is {name(planned)}"
+                )
+        # Last: while the label is on, the work above is still owed.
+        steps.append(off)
+    return steps, warnings
+
+
+def write(call):
+    gone = "DELETE" in call["path"]
+    gh(*call["path"], body=call.get("body"), absent_is_none=gone)
+    time.sleep(PAUSE)
+
+
+def warn(text):
+    actions = os.environ.get("GITHUB_ACTIONS") == "true"
+    print(f"::warning::{text}" if actions else f"warning: {text}")
+
+
+def reconcile(issue, home, releases, apply):
+    """Whether anything changed, or would."""
+    number = issue["number"]
+    steps, warnings = plan(issue, home, releases)
+    for text in warnings:
+        warn(f"#{number}: {text}")
+    if steps:
+        told = ", ".join(step for step, _ in steps)
+        would = "" if apply else "would: "
+        print(f"#{number} {would}{told} ({issue['title']})", flush=True)
+    if apply:
+        for _, call in steps:
+            write(call)
+    return bool(steps)
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        prog="scripts/issue-release-state", allow_abbrev=False
+    )
+    parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--issue", type=int)
+    parser.add_argument("--expect-release")
+    options = parser.parse_args()
+    releases = Releases()
+    expected = options.expect_release
+    if expected and version(expected, "v") not in releases.published:
+        raise Failed(f"{expected} is no published release")
+    if gh(f"{REPO}/labels/{LABEL}", absent_is_none=True) is None:
+        # Adding a missing label would create it.
+        if options.apply:
+            raise Failed(f"the label {LABEL} does not exist")
+        warn(f"the label {LABEL} does not exist yet")
+    since = releases.tag_time(releases.latest)
+    issues, home = ask_issues(options.issue, since)
+    print(
+        f"latest release {name(releases.latest)}, tagged {since};"
+        f" {len(issues)} issues to look at"
+    )
+    changed = failed = 0
+    for issue in issues:
+        try:
+            changed += reconcile(issue, home, releases, options.apply)
+        except (Failed, KeyError, TypeError, AttributeError) as error:
+            failed += 1
+            told = error if isinstance(error, Failed) else repr(error)
+            print(f"#{issue['number']} failed: {told}", file=sys.stderr)
+    verb = "changed" if options.apply else "to change"
+    kept = len(issues) - changed - failed
+    print(f"{changed} {verb}, {kept} right already, {failed} failed")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (Failed, KeyError, TypeError, AttributeError) as error:
+        known = isinstance(error, Failed)
+        told = error if known else f"unexpected answer: {error!r}"
+        print(f"issue-release-state: {told}", file=sys.stderr)
+        sys.exit(1)

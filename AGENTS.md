@@ -324,7 +324,7 @@ These apply everywhere, whatever you touch:
 | [localization](.claude/rules/localization.md) | `Localization`, `Resources/Locales`, `scripts/*key*` | Catalogs, `L()`, specifiers, wording |
 | [tests](.claude/rules/tests.md) | `Tests/**` | Fixtures, seams, guard proving |
 | [parity-tests](.claude/rules/parity-tests.md) | hand-mirrored field lists | Reflection parity past two mirrors |
-| [packaging-and-release](.claude/rules/packaging-and-release.md) | `scripts/build-app.sh`, `scripts/release.sh`, `Package.swift`, workflows, `plugins/` | Index of the `packaging-and-release-*.md` files: the build, notarization, the Sparkle feed, the cut, release notes, publishing, local tooling, CI and its filters, workflow PRs |
+| [packaging-and-release](.claude/rules/packaging-and-release.md) | `scripts/build-app.sh`, `scripts/release.sh`, `Package.swift`, workflows, `plugins/` | Index of the `packaging-and-release-*.md` files: the build, notarization, the Sparkle feed, the cut, release notes, publishing, local tooling, CI and its filters, workflow PRs, the released state of closed issues |
 | [rule-authoring](.claude/rules/rule-authoring.md) | `.claude/rules/**`, `.claude/agents/**`, `AGENTS.md` | Obligations, not state claims (#614) |
 | [subagents](.claude/rules/subagents.md) | `.claude/agents/**`, `scripts/sync-agents.sh` | Agent roster and authoring |
 | [docs](.claude/rules/docs.md) | `docs/**` | Which doc owns what, design-decisions charter |
