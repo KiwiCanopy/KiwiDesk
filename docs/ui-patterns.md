@@ -70,6 +70,13 @@ for every override row — the one exception to label-adjacent
 placement. Do not move it back inside the row: that re-enters
 the disabled scope.
 
+:::unreleased
+A checked row that puts its label over its control draws the `?`
+beside that label (#4152): a checked row is not disabled, so the
+`?` stays clickable there. Unchecked, the chrome draws it as
+above; every other checked row keeps it at the trailing edge.
+:::
+
 **"Lives elsewhere" pointers are links, and the link sits
 where the sentence puts it.** Prose that names another tab
 ("configured in the App Bar tab") is a dead end; such pointers

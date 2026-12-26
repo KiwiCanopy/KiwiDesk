@@ -17,10 +17,13 @@ struct OverrideChrome<Content: View>: View {
     /// value has no one-line form (#290).
     var inherited: (label: String, value: String)? = nil
     var alignment: VerticalAlignment = .center
+    /// The set row draws its label over its control: the checkbox then
+    /// keeps the label's level, and the content draws `help` beside
+    /// that label itself (#4152).
+    var stacks = false
     /// Rendered by the chrome, not the wrapped row, so it escapes
     /// the inherit-state dim — help stays clickable while the user
-    /// decides whether to override (#94). A set row that stacks draws
-    /// its own beside its label instead (#4152).
+    /// decides whether to override (#94).
     var help: String? = nil
     var subject: String? = nil
     /// What an inheriting row follows instead of the layout's
@@ -36,9 +39,11 @@ struct OverrideChrome<Content: View>: View {
     @Environment(\.settingsLabelColumn) private var labelColumn
     @Environment(\.overrideLayoutName) private var layoutName
 
+    private var isStacked: Bool { stacks && isOn.wrappedValue }
+
     var body: some View {
         HStack(
-            alignment: alignment,
+            alignment: isStacked ? .top : alignment,
             spacing: SettingsMetrics.overrideRowInset
         ) {
             // Fill a bounded width: a long inheriting readout
@@ -72,11 +77,11 @@ struct OverrideChrome<Content: View>: View {
     @ViewBuilder private var leadingContent: some View {
         if isOn.wrappedValue {
             HStack(
-                alignment: alignment,
+                alignment: isStacked ? .top : alignment,
                 spacing: SettingsMetrics.overrideRowInset
             ) {
                 liveControl
-                helpButton
+                if !isStacked { helpButton }
             }
         } else if let inherited {
             inheritedReadout(inherited)
@@ -267,8 +272,8 @@ struct OverrideFractionRow: View {
             inherited: (
                 label, unbroken(SettingsValueReadout.percent(global))
             ),
-            alignment: value == nil ? .center : .top,
-            help: value == nil ? help : nil,
+            stacks: true,
+            help: help,
             subject: label
         ) {
             RatioRow(

@@ -224,7 +224,28 @@ struct SettingsRowShapeTests {
                     + "help:help,stacks:true)",
                 1
             ),
-            ("SpaceOverrides/OverrideGapsRow", "stacks:true,", 2),
+            ("SpaceOverrides/OverrideGapsRow", "stacks:true,", 3),
+            // The chrome leaves a set stacked row's `?` to the row.
+            (
+                "SpaceOverrides/OverrideControls",
+                "if!isStacked{helpButton}", 1
+            ),
+            (
+                "SpaceOverrides/OverrideControls",
+                "stacks:true,help:help,subject:label", 1
+            ),
+            (
+                "SpaceOverrides/OverrideMinSizeRow",
+                "stacks:true,help:Self.help,", 1
+            ),
+            (
+                "SpaceOverrides/OverrideSlotSizeRow",
+                "stacks:true,help:LayoutHelp.slotSize,", 1
+            ),
+            (
+                "SpaceOverrides/OverrideSlotSizeRow",
+                "help:value==nil?nil:LayoutHelp.slotSize", 1
+            ),
             ("SpaceOverrides/OverrideSlotSizeRow", "unitStyle:.menu", 1),
             ("SpaceOverrides/OverrideMinSizeRow", "(alwaysStacks:true){", 1),
             ("Common/SlotSizeRows", "(alwaysStacks:stacksSlider){", 2),

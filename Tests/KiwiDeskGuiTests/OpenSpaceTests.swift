@@ -146,7 +146,8 @@ struct OpenSpaceTests {
         )
         #expect(
             handle.contains(
-                "onLift:{ifmodel.nav.openSpace!=nil{reorder.pause()}}"
+                "onLift:{guardmodel.nav.openSpace!=nilelse{return}"
+                    + "model.commitFocusedField()reorder.pause()}"
             )
         )
         let gesture = try SourceScan.strippedSource(
@@ -159,6 +160,7 @@ struct OpenSpaceTests {
         #expect(
             gesture.contains(
                 "ifreorder.dragged==nil{onLift()reorder.dragged=id"
+                    + "reorder.dragOrder=order()"
             )
         )
         let page = try SourceScan.strippedSource(

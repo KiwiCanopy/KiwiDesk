@@ -17,14 +17,23 @@ struct OverrideMinSizeRow: View {
             OverrideChrome(
                 isOn: overrideToggle($value, global: followed),
                 inherited: (Self.label, size(followed)),
-                alignment: value == nil ? .center : .top,
-                help: value == nil ? Self.help : nil,
+                stacks: true,
+                help: Self.help,
                 subject: Self.label,
                 inheritsName: followedName
             ) {
                 // The fields leave the label no room beside them.
                 SettingsRowShape(alwaysStacks: true) {
-                    SettingsRowLabel(label: Self.label, help: Self.help)
+                    // Not `SettingsRowLabel`, which VoiceOver skips:
+                    // the fields say only their axis.
+                    HStack(spacing: 4) {
+                        Text(Self.label)
+                            .fixedSize(horizontal: false, vertical: true)
+                        HelpButton(
+                            explanation: Self.help,
+                            subject: Self.label
+                        )
+                    }
                 } control: {
                     MinSizeFields(
                         name: Self.axisName,

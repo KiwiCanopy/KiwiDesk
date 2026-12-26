@@ -14,8 +14,13 @@ extension SpacesSection {
             reorder: reorder,
             space: space,
             // Before the first retarget reads the open row's frame
-            // (`closeForDrag`).
-            onLift: { if model.nav.openSpace != nil { reorder.pause() } }
+            // (`closeForDrag`), and before the drag takes its order: a
+            // pending rename landing later would leave it stale.
+            onLift: {
+                guard model.nav.openSpace != nil else { return }
+                model.commitFocusedField()
+                reorder.pause()
+            }
         )
     }
 }
