@@ -111,14 +111,7 @@ struct MinWindowSizeRows: View {
         let apart = model.minSizeStandsApart(layout)
         return VStack(alignment: .leading, spacing: 2) {
             SettingsRowShape(controlTrails: true) {
-                HStack(spacing: 6) {
-                    Image(systemName: mode.symbol)
-                        .foregroundStyle(.secondary)
-                        .accessibilityHidden(true)
-                    Text(mode.displayName)
-                        .lineLimit(1)
-                        .accessibilityHidden(true)
-                }
+                Self.layoutLabel(mode)
             } control: {
                 MinSizeFields(
                     name: { MinSizeText.name(layout, $0) },
@@ -138,11 +131,25 @@ struct MinWindowSizeRows: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .padding(.leading, 12)
+        .padding(.leading, Self.layoutInset)
         .overlay(alignment: .leading) {
             RoundedRectangle(cornerRadius: 1.5)
                 .fill(apart ? SettingsTheme.accent : .clear)
                 .frame(width: 3)
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// A layout row's room for its leading rule.
+    static let layoutInset: CGFloat = 10
+
+    static func layoutLabel(_ mode: LayoutMode) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: mode.symbol)
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            Text(mode.displayName)
+                .lineLimit(1)
                 .accessibilityHidden(true)
         }
     }

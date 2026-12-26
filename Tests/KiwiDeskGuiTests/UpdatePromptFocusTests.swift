@@ -127,14 +127,14 @@ struct UpdatePromptFocusTests {
         guard
             let override = SourceScan.declarationBody(
                 after:
-                    "override func showReadyToInstallAndRelaunch",
+                    "override func showReady(",
                 in: driver
             )
         else {
             Issue.record(
                 """
                 UpdatePromptDriver no longer overrides \
-                showReadyToInstallAndRelaunch
+                showReady(toInstallAndRelaunch:)
                 """
             )
             return
@@ -154,7 +154,7 @@ struct UpdatePromptFocusTests {
         )
         #expect(
             override.contains(
-                "super.showReadyToInstallAndRelaunch("
+                "super.showReady("
             ),
             "the override must still let Sparkle show the prompt"
         )

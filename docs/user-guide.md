@@ -84,6 +84,12 @@ found update shows as a dot on the menu-bar icon and an
 **Update Available…** row, never a pop-up.
 
 :::unreleased
+**Download** loads the update, and you can close its window
+meanwhile: the menu's row shows how far it is. KiwiDesk restarts
+only when you press **Install and Relaunch**. An update that is
+ready to install also installs when you quit KiwiDesk, without
+starting it again.
+
 The quick menu has no check row of its own: ask for a check
 from the foot of Settings ▸ General, which also says when
 KiwiDesk last checked.

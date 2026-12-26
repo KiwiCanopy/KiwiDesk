@@ -200,7 +200,7 @@ struct WhatsNewBrowseTests {
         #expect(
             source.contains(
                 "whatsNew?.frontsUpdateOffer={[driver]in"
-                    + "guarddriver.current?.isOffer==trueelse{returnfalse}"
+                    + "guarddriver.offerOpenelse{returnfalse}"
                     + "returndriver.focusOpenWindow()}"
             )
         )

@@ -42,6 +42,13 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             updater.onUpdatePendingChanged = { [weak self] in
                 self?.render()
             }
+            updater.onUpdateStepChanged = { [weak self] in
+                guard let self else { return }
+                updateStepChanged()
+                // The pending fact is set before the offer is held,
+                // so its own nudge can render the wrong step (#4305).
+                if updatePending { render() }
+            }
             updater.whatsNew?.onWaitingChanged = { [weak self] in
                 self?.render()
             }
@@ -51,6 +58,8 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     /// A scheduled update waiting behind the gentle reminder
     /// (#1013), read from the updater at every render.
     var updatePending: Bool { updater.updatePending }
+    /// The held offer's step (#4305), read the same way.
+    var updateStep: UpdateMenuStep? { updater.updateStep }
     /// "What's new" left waiting by a launch that did not open it
     /// (#1542), read from the updater's coordinator at every render.
     var whatsNewWaiting: String? { updater.whatsNew?.waiting?.version }
@@ -89,6 +98,9 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     /// Held so a phase published mid-tracking can retitle the open
     /// menu's row in place (owner, on device, 2026-08-12).
     weak var startingRow: NSMenuItem?
+    /// Held like `startingRow`, so a download's progress retitles
+    /// the open menu's row (#4305).
+    weak var updatesRow: NSMenuItem?
 
     init(item: (any StatusItemHandle)? = nil) {
         self.item = item ?? SystemStatusItem()

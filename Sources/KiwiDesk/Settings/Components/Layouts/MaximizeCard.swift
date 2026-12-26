@@ -10,7 +10,8 @@ import SwiftUI
 /// focus row never grey: the verb reads them from Lua and the CLI too.
 struct MaximizeCard: View {
     @ObservedObject var model: SettingsModel
-    @State private var columns = MaximizeColumns()
+    /// The From column's width, from its widest drawn pop-up.
+    @State private var from: CGFloat = 0
 
     private var controls: LayoutDefaultsControls {
         SettingsCatalog.layoutDefaults
@@ -52,31 +53,17 @@ struct MaximizeCard: View {
         ) {
             VStack(alignment: .leading, spacing: 8) {
                 header
-                ForEach(shown, id: \.self) { shape in
-                    MaximizeShapeRow(
-                        model: model,
-                        shape: shape,
-                        screens: screens[shape] ?? [],
-                        columns: columns
-                    )
-                }
+                blocks(shown)
             }
             if !hidden.isEmpty {
                 SettingsDisclosure(
                     SettingsCatalog.layoutDefaults.maximizeOtherShapes,
-                    summary: hidden.map(MaximizeShapeText.name)
-                        .joined(separator: ", ")
+                    summary: L(
+                        "layout_defaults.maximize.no_screen",
+                        "No screen connected"
+                    )
                 ) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        ForEach(hidden, id: \.self) { shape in
-                            MaximizeShapeRow(
-                                model: model,
-                                shape: shape,
-                                screens: [],
-                                columns: columns
-                            )
-                        }
-                    }
+                    blocks(hidden)
                 }
             }
             ForEach(Self.rowsBelowTable, id: \.id) { key in
@@ -95,23 +82,30 @@ struct MaximizeCard: View {
                 )
             }
         }
-        .onPreferenceChange(MaximizeColumns.Drawn.self) {
-            columns = MaximizeColumns(drawn: $0)
+        .onPreferenceChange(MaximizeFromWidth.self) { from = $0 }
+    }
+
+    private func blocks(_ shapes: [ScreenShape]) -> some View {
+        VStack(alignment: .leading, spacing: MaximizeTable.block) {
+            ForEach(shapes, id: \.self) { shape in
+                MaximizeShapeRow(
+                    model: model,
+                    shape: shape,
+                    screens: screens[shape] ?? [],
+                    from: from
+                )
+            }
         }
     }
 
     /// The column headings, one per census key in the card's order.
     private var header: some View {
-        HStack(alignment: .bottom, spacing: MaximizeShapeRow.spacing) {
-            Text(
-                L("layout_defaults.maximize.screen_shape", "Screen shape")
-            )
-            .frame(maxWidth: .infinity, alignment: .leading)
+        HStack(alignment: .bottom, spacing: MaximizeTable.spacing) {
             ForEach(LayoutDefaultsRowOrder.maximizeColumns, id: \.id) { key in
                 headingCell(key)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-                    .frame(width: columns.width(of: key), alignment: .leading)
+                    .maximizeColumn(key, from: from)
             }
         }
         .font(.callout)

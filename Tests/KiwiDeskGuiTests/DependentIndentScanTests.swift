@@ -8,8 +8,9 @@ import Testing
 ///
 /// Scope: `.padding(.leading, <number…>)` and its `[.leading]`
 /// spelling, with a literal amount. Not seen, and review's: a
-/// named token (`captionIndent`, `shortcutTextIndent`, which name
-/// their job), `EdgeInsets`, `.horizontal` and an `.offset(x:)`.
+/// named token (`captionIndent`, `shortcutTextIndent`,
+/// `layoutInset`, which name their job), `EdgeInsets`,
+/// `.horizontal` and an `.offset(x:)`.
 @Suite("Dependent rows take a well, not an indent (#4152)", .tags(.census))
 struct DependentIndentScanTests {
     private static let settings = URL(fileURLWithPath: #filePath)
@@ -33,8 +34,6 @@ struct DependentIndentScanTests {
         "SettingsSidebar.swift": 1,
         // Lines listed under their header, not under a parent row.
         "ShortcutBaseRow.swift": 2,
-        // Room for the accent stripe that marks a size standing apart.
-        "MinWindowSizeRows.swift": 1,
     ]
 
     private static let pattern =

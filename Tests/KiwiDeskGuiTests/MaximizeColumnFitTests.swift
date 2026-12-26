@@ -1,90 +1,150 @@
 import AppKit
-import Foundation
 import SwiftUI
 import Testing
 
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// The Maximize card's pop-ups fit their columns in every shipped
-/// catalog (#3255). A menu pop-up draws at its widest item, so the
-/// widths are measured from the real row cells, hosted per catalog,
-/// never restated here: a translation that grows is what reds this.
+/// The Maximize table's pop-ups fit their columns in every shipped
+/// catalog at the narrowest card (#3255, #4152 ▸ lane 7). A menu
+/// pop-up draws at its widest item, so the widths are measured from
+/// the real cells, hosted per catalog, never restated here: a
+/// translation that grows is what reds this.
 ///
-/// It holds three things: a column is never narrower than any of its
-/// cells (`MaximizeColumns.width(of:)`), the three columns fit the
-/// card's interior at the narrowest window and beside a docked panel,
-/// and the row and the headings frame through that one width. What it
-/// cannot see: the name column's own need (it wraps, so its floor is
-/// taken as zero) and paddings a later change adds beside the ones
-/// read here.
+/// It cannot see a padding a later change adds beside the ones read
+/// here.
 ///
-/// Main-actor spend: one hosted cell per column per catalog, about 33
-/// small layouts, measured once.
+/// Main-actor spend: about nine small hosted views per catalog.
 @Suite("Maximize columns fit (#3255)")
 @MainActor
 struct MaximizeColumnFitTests {
-    private static let codes = LocaleCatalog.availableLocales() + ["en"]
+    private static let anchor = SettingKey.behaviour(.maximizeAnchor)
 
-    /// Each column's drawn cell width in `code`, by census id.
-    private static func drawn(in code: String) -> [String: CGFloat] {
-        LocalizationManager.shared.select(code)
-        let row = MaximizeShapeRow(
-            model: makeTestModel(),
-            shape: .laptop,
-            screens: [],
-            columns: MaximizeColumns()
-        )
-        var out: [String: CGFloat] = [:]
-        for key in LayoutDefaultsRowOrder.maximizeColumns {
-            let host = NSHostingView(rootView: row.cell(key))
-            out[key.id] = host.fittingSize.width
-        }
-        return out
+    private static func width(_ view: some View) -> CGFloat {
+        NSHostingView(rootView: view).fittingSize.width
     }
 
-    @Test("every catalog's cells fit their columns and the card")
-    func cellsFit() throws {
-        defer { LocalizationManager.shared.select("en") }
-        #expect(Self.codes.count >= 11, "the catalogs did not list")
-        #expect(LayoutDefaultsRowOrder.maximizeColumns.count == 3)
-        let spacing = MaximizeShapeRow.spacing
-        let section = SettingsMetrics.sectionPlateInset * 2
-        let pane = SettingsMetrics.paneInset * 2
-        let interiors = [
-            SettingsShellWidth.goalColumn - pane - section,
-            SettingsTheme.contentMaxWidth - pane - section,
+    /// The widest closed share pop-ups: the longest preset, an odd
+    /// percent and a length, with a wide screen's points or none.
+    private static func shares(on region: MaximizeRegion?) -> [CGFloat] {
+        let lengths: [MaximizeLength] = [
+            .fraction(0.75), .fraction(0.37), .points(2560),
         ]
-        for code in Self.codes {
-            let drawn = Self.drawn(in: code)
-            let columns = MaximizeColumns(drawn: drawn)
-            var total = spacing
+        return lengths.map {
+            width(
+                MaximizeSharePopUp(
+                    value: .constant($0),
+                    axis: .height,
+                    region: region,
+                    label: "",
+                    column: ""
+                )
+            )
+        }
+    }
+
+    /// A heading wraps between words, so its widest one has to fit; a
+    /// script without spaces wraps anywhere.
+    private static func widestWord(
+        ofHeading key: SettingKey,
+        _ code: String
+    ) -> CGFloat {
+        let text =
+            key == anchor
+            ? L("layout_defaults.maximize.from", "From")
+            : MaximizeCard.control(key)?.text ?? ""
+        let perCharacter = code == "ja" || code.hasPrefix("zh")
+        let words =
+            perCharacter
+            ? text.map(String.init)
+            : text.split(separator: " ").map(String.init)
+        return words.map { width(Text($0).font(.callout)) }.max() ?? 0
+    }
+
+    @Test("every catalog's cells fit the card and its drawer")
+    func cellsFit() {
+        defer { LocalizationManager.shared.select("en") }
+        let codes = LocaleCatalog.availableLocales() + ["en"]
+        #expect(codes.count >= 11, "the catalogs did not list")
+        let card =
+            SettingsShellWidth.goalColumn
+            - LegacyScrollerGutter.width
+            - SettingsMetrics.paneInset * 2
+            - SettingsMetrics.sectionPlateInset * 2
+        let wide = MaximizeRegion(
+            bounds: CGRect(x: 0, y: 0, width: 5120, height: 2880)
+        )
+        // A drawer's shapes have no screen connected, so no points.
+        let places: [(String, CGFloat, MaximizeRegion?)] = [
+            ("card", card, wide),
+            ("drawer", card - SettingsMetrics.dependentWellInset * 2, nil),
+        ]
+        for code in codes {
+            LocalizationManager.shared.select(code)
+            let row = MaximizeShapeRow(
+                model: makeTestModel(),
+                shape: .laptop,
+                screens: [],
+                from: 0
+            )
+            let from = Self.width(row.cell(Self.anchor))
+            #expect(from > 40, "\(code) From measured nothing")
+            let column = (card - from - 2 * MaximizeTable.spacing) / 2
             for key in LayoutDefaultsRowOrder.maximizeColumns {
-                let cell = try #require(drawn[key.id])
-                #expect(cell > 40, "\(code) \(key.id) measured nothing")
-                #expect(
-                    cell <= columns.width(of: key),
-                    "\(code): \(key.id) is \(cell) pt in its column"
-                )
-                total += columns.width(of: key) + spacing
+                let room = key == Self.anchor ? from : column
+                let word = Self.widestWord(ofHeading: key, code)
+                #expect(word > 10, "\(code) a heading measured nothing")
+                #expect(word <= room, "\(code) \(key.id) breaks a word")
             }
-            for interior in interiors {
-                #expect(
-                    total <= interior,
-                    "\(code): \(total) pt of columns in \(interior) pt"
-                )
+            for (place, interior, region) in places {
+                let room = (interior - from - 2 * MaximizeTable.spacing) / 2
+                for share in Self.shares(on: region) {
+                    #expect(share > 40, "\(code) a share measured nothing")
+                    #expect(
+                        share <= room,
+                        "\(code) \(place): \(share) in \(room)"
+                    )
+                }
             }
         }
     }
 
-    /// Every row reports its cells, so a column keeps the widest
-    /// of them, in either order.
-    @Test("a column keeps its widest row's cell")
+    /// Hosted, so the split is SwiftUI's own: From trails at its
+    /// width and the shares are equal, whatever their content.
+    @Test("From keeps its width and the shares split the rest")
+    func split() {
+        let keys = LayoutDefaultsRowOrder.maximizeColumns
+        #expect(keys.count == 3)
+        #expect(keys.last == Self.anchor)
+        final class Seen { var widths: [String: CGFloat] = [:] }
+        let seen = Seen()
+        let view = HStack(spacing: MaximizeTable.spacing) {
+            ForEach(keys, id: \.id) { key in
+                Color.clear.frame(width: key == keys[0] ? 110 : 40)
+                    .maximizeColumn(key, from: 150)
+                    .onGeometryChange(for: CGFloat.self) {
+                        $0.size.width
+                    } action: {
+                        seen.widths[key.id] = $0
+                    }
+            }
+        }
+        .frame(width: 452, height: 20)
+        let host = NSHostingView(rootView: view)
+        host.setFrameSize(host.fittingSize)
+        host.layoutSubtreeIfNeeded()
+        #expect(seen.widths[keys[0].id] == 143)
+        #expect(seen.widths[keys[1].id] == 143)
+        #expect(seen.widths[keys[2].id] == 150)
+    }
+
+    @Test("From keeps its widest row's pop-up")
     func widestRowWins() {
-        for (first, second) in [(100.0, 150.0), (150.0, 100.0)] {
-            var drawn: [String: CGFloat] = ["k": first]
-            MaximizeColumns.Drawn.reduce(value: &drawn) { ["k": second] }
-            #expect(drawn["k"] == 150)
+        let pairs: [(CGFloat, CGFloat)] = [(100, 150), (150, 100)]
+        for (first, second) in pairs {
+            var from = first
+            MaximizeFromWidth.reduce(value: &from) { second }
+            #expect(from == 150)
         }
     }
 
@@ -101,8 +161,7 @@ struct MaximizeColumnFitTests {
         let row = try flat("MaximizeShapeRow.swift")
         #expect(
             row.contains(
-                "cell(key).measuredColumn(key)"
-                    + ".frame(width:columns.width(of:key),"
+                "cell(key).measuresFrom(key).maximizeColumn(key,from:from)"
             )
         )
         let card = try flat("MaximizeCard.swift")
@@ -110,16 +169,16 @@ struct MaximizeColumnFitTests {
             card.contains(
                 "headingCell(key).multilineTextAlignment(.leading)"
                     + ".fixedSize(horizontal:false,vertical:true)"
-                    + ".frame(width:columns.width(of:key),"
+                    + ".maximizeColumn(key,from:from)"
             )
         )
         #expect(
             card.contains(
-                ".onPreferenceChange(MaximizeColumns.Drawn.self){"
-                    + "columns=MaximizeColumns(drawn:$0)"
+                ".onPreferenceChange(MaximizeFromWidth.self){from=$0}"
             )
         )
-        #expect(card.components(separatedBy: "columns:columns").count == 3)
-        #expect(!card.contains("MaximizeColumns.floor"))
+        // The card and its drawer draw the same blocks.
+        #expect(card.contains("headerblocks(shown)"))
+        #expect(card.contains("{blocks(hidden)}"))
     }
 }
