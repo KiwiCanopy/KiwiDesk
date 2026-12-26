@@ -128,6 +128,9 @@ import Testing
         "UpdateWindowView.swift": 1,
         "UpdateNotesGroups.swift": 3,
         "UpdateAlertLayout.swift": 1,
+        // The update popup's title, its Before you update label and
+        // the title of its check (#4305).
+        "UpdatePopupView.swift": 3,
         // The New Screen Setup window's headline (#3648).
         "NewScreenSetupView.swift": 1,
         // What's new's "Next on my list" label (#1813).

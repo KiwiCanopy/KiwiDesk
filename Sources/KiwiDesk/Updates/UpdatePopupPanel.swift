@@ -70,10 +70,13 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
     /// one. Two, since a global one never sees a press on KiwiDesk's
     /// own bars (#953).
     var addOutsideMonitors:
-        (@escaping @MainActor (NSPoint, Bool) -> Void) -> [Any] = { press in
+        (@escaping @MainActor (NSPoint, Bool) -> Void) -> [Any] = { report in
             let isPlain: (NSEvent) -> Bool = {
                 $0.type == .leftMouseDown
                     && !$0.modifierFlags.contains(.control)
+            }
+            let press: @MainActor (Bool) -> Void = {
+                report(NSEvent.mouseLocation, $0)
             }
             let presses: NSEvent.EventTypeMask = [
                 .leftMouseDown, .rightMouseDown,
@@ -82,17 +85,13 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
                 matching: presses
             ) { event in
                 let plain = isPlain(event)
-                MainActor.assumeIsolated {
-                    press(NSEvent.mouseLocation, plain)
-                }
+                MainActor.assumeIsolated { press(plain) }
             }
             let local = NSEvent.addLocalMonitorForEvents(
                 matching: presses
             ) { event in
                 let plain = isPlain(event)
-                MainActor.assumeIsolated {
-                    press(NSEvent.mouseLocation, plain)
-                }
+                MainActor.assumeIsolated { press(plain) }
                 return event
             }
             return [global, local].compactMap(\.self)
@@ -128,10 +127,7 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
         let hosting = NSHostingView(
             rootView: LocaleScopedRoot {
                 // KiwiDesk's Reduce Motion, read at the show (#3252).
-                root.environment(
-                    \.kiwiDeskReduceMotion,
-                    ReduceMotion.isOn
-                )
+                root.environment(\.kiwiDeskReduceMotion, ReduceMotion.isOn)
             }
             .environmentObject(LocalizationManager.shared)
         )

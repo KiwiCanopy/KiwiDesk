@@ -112,6 +112,11 @@ struct ReduceMotionHomeTests {
                 ".environment(\\.kiwiDeskReduceMotion,reduceMotionNow)"
             ),
             (
+                "Updates", "UpdatePopupPanel.swift", .function("show"),
+                "root.environment(\\.kiwiDeskReduceMotion,"
+                    + "ReduceMotion.isOn)"
+            ),
+            (
                 "", "PanelEntrance.swift", .function("fadeOut"),
                 "letfades=!reduceMotion&&drawn"
             ),

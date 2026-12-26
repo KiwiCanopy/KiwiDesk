@@ -25,7 +25,9 @@ struct UpdateWindowFooter: View {
     var body: some View {
         layout
             .updateFooterBar()
-            .background { FocusRingWindow(reader: ring) }
+            .background {
+                FocusRingWindow(reader: ring).frame(width: 0, height: 0)
+            }
             // Before the buttons change: a removed button's focus
             // jumps to the first link (#4305). Every step removes
             // one or disables Cancel.

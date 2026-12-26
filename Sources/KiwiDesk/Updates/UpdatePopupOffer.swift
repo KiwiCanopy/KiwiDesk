@@ -82,16 +82,15 @@ final class UpdatePopupOffer: UpdateOfferSurface {
 
     /// The popup's natural height, its middle laid out unscrolled.
     private func fittingHeight() -> CGFloat {
+        let view = UpdatePopupView(
+            offer: offer,
+            session: session,
+            seeAll: {},
+            measuring: true
+        )
         let probe = NSHostingView(
-            rootView: LocaleScopedRoot {
-                UpdatePopupView(
-                    offer: offer,
-                    session: session,
-                    seeAll: {},
-                    measuring: true
-                )
-            }
-            .environmentObject(LocalizationManager.shared)
+            rootView: LocaleScopedRoot { view }
+                .environmentObject(LocalizationManager.shared)
         )
         return probe.fittingSize.height
     }
