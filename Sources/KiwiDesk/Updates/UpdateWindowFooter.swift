@@ -194,6 +194,7 @@ struct UpdateWindowFooter: View {
     /// takes no key, so Escape only puts the window away.
     private var escapeRoute: some View {
         Button(L("update.window.later", "Later"), action: session.close)
+            .buttonStyle(.plain)
             .keyboardShortcut(.cancelAction)
             .frame(width: 0, height: 0)
             .opacity(0)

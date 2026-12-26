@@ -17,7 +17,7 @@ extension StatusItemController {
         guard updatePending || updateFound || updateStep != nil
         else { return nil }
         let updates = NSMenuItem(
-            title: "",
+            title: updatesTitle,
             action: #selector(checkForUpdates(_:)),
             keyEquivalent: ""
         )
@@ -26,19 +26,20 @@ extension StatusItemController {
             systemSymbolName: "arrow.down.circle.fill",
             accessibilityDescription: nil
         )
-        showStep(on: updates)
+        updates.isEnabled = updatesEnabled
         updatesRow = updates
         return updates
     }
 
     /// With no offer held, a row still up answers a check.
-    private func showStep(on row: NSMenuItem) {
-        let step = updateStep ?? .available
-        let title = Self.updatesTitle(for: step)
-        if row.title != title { row.title = title }
-        // A held offer only comes forward, and Sparkle still says it
-        // can check nothing while it hands one over.
-        row.isEnabled = updater.canCheckForUpdates || updateStep != nil
+    private var updatesTitle: String {
+        Self.updatesTitle(for: updateStep ?? .available)
+    }
+
+    /// A held offer only comes forward, and Sparkle still says it
+    /// can check nothing while it hands one over.
+    private var updatesEnabled: Bool {
+        updater.canCheckForUpdates || updateStep != nil
     }
 
     static func updatesTitle(for step: UpdateMenuStep) -> String {
@@ -64,7 +65,11 @@ extension StatusItemController {
 
     /// Follows the step on the open menu's row.
     func updateStepChanged() {
-        if let updatesRow { showStep(on: updatesRow) }
+        guard let updatesRow else { return }
+        if updatesRow.title != updatesTitle {
+            updatesRow.title = updatesTitle
+        }
+        updatesRow.isEnabled = updatesEnabled
     }
 
     private var updateFound: Bool {

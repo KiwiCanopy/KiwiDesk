@@ -129,7 +129,7 @@ struct UpdateSessionTests {
         session.preparing()
         session.failed {}
         session.tryAgain()
-        #expect(spoken == [.preparing, .failed(.download)])
+        #expect(spoken == [.preparing, .failed(.install)])
     }
 
     @Test("Later after a failed download acknowledges it")
