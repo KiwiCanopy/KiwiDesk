@@ -72,6 +72,14 @@ extension KiwiCore {
         }
     }
 
+    /// Why nothing is recorded where `clipboardRecording` is
+    /// `.unavailable`, else nil. The items may read all the same: a
+    /// history that was open stays open over settings that do not.
+    public var clipboardUnavailableReason: ClipboardReading.Reason? {
+        clipboardRecording == .unavailable
+            ? clipboard.unavailableReason : nil
+    }
+
     /// The small PNG of an image, nil where it has none.
     public func clipboardThumbnail(of id: UUID) async -> Data? {
         try? await clipboard.store.data(of: id, .preview)

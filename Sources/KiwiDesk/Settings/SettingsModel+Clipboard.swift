@@ -56,15 +56,9 @@ extension SettingsModel {
         }
         return Task {
             let held = await clipboardTally(favorites: true)
-            var reason: ClipboardReading.Reason?
-            if core.clipboardRecording == .unavailable,
-                case .unavailable(let why) = await core.clipboardReading()
-            {
-                reason = why
-            }
             guard look == clipboard.look else { return }
             clipboard.stored = held.map { .holds($0) } ?? .unreadable
-            clipboard.reason = reason
+            clipboard.reason = core.clipboardUnavailableReason
         }
     }
 
