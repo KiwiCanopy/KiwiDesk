@@ -276,7 +276,7 @@ def plan(issue, home, releases):
         warnings.append(
             f"closed by hand after {name(shipped)} was tagged; if that"
             " release lacks the fix, move the issue to the next"
-            " milestone"
+            " milestone, else tell an outside reporter by hand"
         )
     if state == "pending":
         if not issue["milestone"]:

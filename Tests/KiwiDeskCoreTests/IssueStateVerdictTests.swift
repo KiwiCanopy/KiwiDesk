@@ -185,6 +185,7 @@ struct IssueStateVerdictTests {
         }
         #expect(run.writes == ["1 off"])
         #expect(run.told.contains("#1: closed by hand after 7.0.0"))
+        #expect(run.told.contains("tell an outside reporter"))
     }
 
     @Test("a reopened issue is judged by its last fix")

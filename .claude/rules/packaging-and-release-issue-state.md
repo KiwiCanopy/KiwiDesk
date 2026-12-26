@@ -68,6 +68,10 @@ before the change that names it merges.
   issue is closed again or moved, which is wanted. Once it is
   published nothing waits: move the issue to the release that must
   carry the repair.
+- **A hand close after its milestone's tag.** The warning asks which
+  it is: a release without the fix, so move the issue to the next
+  milestone, or one with it, so post `Released in <version>` to an
+  outside reporter.
 - **Folding a planned milestone into another.** Move its closed
   issues too.
 - **An open patch milestone.** A landed issue without a milestone
