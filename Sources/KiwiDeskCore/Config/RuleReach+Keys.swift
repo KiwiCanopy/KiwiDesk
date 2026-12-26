@@ -62,15 +62,6 @@ extension RuleReachTable where Value == String {
             for (key, combo) in own where shared[key] != combo {
                 entry[key] = combo
             }
-            // A row kept for its own words follows the shared chord,
-            // so a move of it has to reach this file (#4299).
-            for layer in override?.layers ?? [] {
-                for (key, row) in keyedRows(layer)
-                where shared[key] == value(of: row) && own[key] == shared[key]
-                {
-                    entry[key] = shared[key]
-                }
-            }
             for key in shared.keys where own[key] == nil {
                 entry.updateValue(nil, forKey: key)
             }
@@ -148,100 +139,25 @@ extension RuleReachTable where Value == String {
 
     /// `profile`'s override: its stored one resolved onto the NEW
     /// base, the touched keys rewritten, diffed back through the
-    /// override primitive. `storedBase` is the base `original` was
-    /// read over: with it, a further chord the profile gives a shared
-    /// action stays where the shared one alone changed (#4299).
+    /// override primitive.
     public func keyLayerOverride(
         for profile: String,
         original: KeyLayerOverride?,
-        storedBase: [KeyLayer] = [],
         newBase: [KeyLayer],
         templates: [String: KeyBinding]
     ) -> KeyLayerOverride? {
         let keys = touched[profile] ?? []
         guard !keys.isEmpty else { return original }
         var desired = original?.resolved(onto: newBase) ?? newBase
-        let followed = Self.combos(storedBase)
-        var further: [(key: String, row: KeyBinding)] = []
         for key in keys.sorted() {
-            if resolved(key, for: profile) == base[key] {
-                further += Self.further(key, followed[key], in: original)
-            }
-            var template = templates[key]
-            // The shared row's template, over a row this profile words
-            // for itself: the words stay (#4299).
-            if let own = original.flatMap({ Self.row(key, in: $0.layers) }),
-                template?.meta == Self.row(key, in: newBase)?.meta
-            {
-                template?.meta = own.meta
-            }
-            Self.set(&desired, key, resolved(key, for: profile), template)
+            Self.set(
+                &desired,
+                key,
+                resolved(key, for: profile),
+                templates[key]
+            )
         }
-        for (key, row) in further {
-            Self.add(row, of: key, to: &desired)
-        }
-        restoreShared(
-            &desired,
-            for: profile,
-            from: newBase,
-            except: keys,
-            leftOut: original?.removed ?? [:]
-        )
         return KeyLayerOverride.diff(base: newBase, edited: desired)
-    }
-
-    /// Puts back a shared row `profile` resolves whose chord one of its
-    /// own rows held in the file and has now given up (#4299).
-    private func restoreShared(
-        _ desired: inout [KeyLayer],
-        for profile: String,
-        from base: [KeyLayer],
-        except written: Set<String>,
-        leftOut: [String: [String]]
-    ) {
-        for layer in base {
-            for (key, row) in Self.keyedRows(layer)
-            where !written.contains(key) && follows(key, profile)
-                && !(leftOut[layer.name] ?? []).contains(row.combo)
-            {
-                Self.add(row, of: key, to: &desired)
-            }
-        }
-    }
-
-    /// The chords `original` gives `key` beside a row on `followed`,
-    /// the shared one. A sequence has its leader alone.
-    private static func further(
-        _ key: String,
-        _ followed: String?,
-        in original: KeyLayerOverride?
-    ) -> [(key: String, row: KeyBinding)] {
-        guard let followed, leader(of: key) == nil else { return [] }
-        let own = (original?.layers ?? []).flatMap(keyedRows)
-            .filter { $0.key == key }
-        guard own.contains(where: { value(of: $0.row) == followed })
-        else { return [] }
-        return own.filter { value(of: $0.row) != followed }
-    }
-
-    /// Adds `row` to `key`'s layer where nothing holds its chord.
-    private static func add(
-        _ row: KeyBinding,
-        of key: String,
-        to layers: inout [KeyLayer]
-    ) {
-        let name = keyParts(key).layer
-        guard let at = layers.firstIndex(where: { $0.name == name }),
-            !layers[at].bindings.contains(where: { $0.combo == row.combo })
-        else { return }
-        layers[at].bindings.append(row)
-    }
-
-    private static func row(
-        _ key: String,
-        in layers: [KeyLayer]
-    ) -> KeyBinding? {
-        layers.lazy.flatMap(keyedRows).first { $0.key == key }?.row
     }
 
     /// Rewrites `key`'s row in `layers`: removed, then — for a

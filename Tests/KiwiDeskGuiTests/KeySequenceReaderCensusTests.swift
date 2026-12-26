@@ -67,7 +67,7 @@ struct KeySequenceReaderCensusTests {
             ),
         "KiwiDeskCore/Config/RuleReach+Keys.swift":
             (
-                6,
+                4,
                 "key reach keys a row by Lua, a sequence by its leader"
                     + " (keyedRows), and sameShortcuts reads its tree"
                     + " (KeySequenceReaderTests ▸ shapeSeesSteps)"

@@ -215,11 +215,6 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
         }
         if base[key] == value {
             for rival in rivals where holds(rival, base[rival], combo) {
-                // An entry equal to it follows it, so goes with it.
-                for profile in profiles
-                where entries[profile]?[rival] == .some(base[rival]) {
-                    setEntry(rival, for: profile, .none)
-                }
                 setBase(rival, nil)
             }
         }

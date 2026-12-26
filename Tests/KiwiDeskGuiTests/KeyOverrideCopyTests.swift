@@ -200,34 +200,6 @@ struct KeyOverrideCopyTests {
         #expect(try file(model, "Home") == nil)
     }
 
-    @Test("a row in the profile's own words keeps them on the new chord")
-    func ownWordsFollow() throws {
-        var worded = Self.row
-        worded.desc = "Mine"
-        let model = try makeModel([Self.row], home: [worded])
-        #expect(!model.isDirty)
-        model.config.layers[0].bindings[0].combo = "alt+j"
-        save(model)
-        #expect(try chords(model, "Home") == ["alt+j"])
-        let own = try file(model, "Home")?.layers.first?.bindings
-        #expect(own?.map(\.desc) == ["Mine"])
-        #expect(base(model).flatMap(\.bindings).map(\.desc) == [""])
-    }
-
-    @Test("another action taking the chord ends a row in own words")
-    func ownWordsGiveUpATakenChord() throws {
-        var worded = Self.row
-        worded.desc = "Mine"
-        let other = KeyBinding(combo: "alt+x", lua: "print(2)")
-        let model = try makeModel([Self.row, other], home: [worded])
-        model.config.layers[0].bindings = [
-            KeyBinding(combo: "alt+h", lua: other.lua)
-        ]
-        save(model)
-        #expect(try chords(model, "Home").isEmpty)
-        #expect(try chords(model, "Home", other.lua) == ["alt+h"])
-    }
-
     /// Two keys for one action look the same on disk whether left over
     /// or meant, so both stay.
     @Test("a second key already on disk stays, and stays put")
@@ -242,35 +214,44 @@ struct KeyOverrideCopyTests {
         #expect(try chords(model, "Home") == ["alt+j", "alt+h"])
     }
 
-    @Test("a second key stays when the shared key moves or goes")
-    func secondKeyOutlivesTheSharedOne() throws {
-        let shared = KeyBinding(combo: "alt+j", lua: Self.row.lua)
-        var worded = shared
+    @Test("a row in the profile's own words is its own, and stays")
+    func ownWordsStay() throws {
+        var worded = Self.row
         worded.desc = "Mine"
-        for home in [[Self.row], [worded, Self.row], [Self.row, worded]] {
-            let model = try makeModel([shared], home: home)
-            model.config.layers[0].bindings[0].combo = "alt+l"
+        for home in [
+            [worded], [worded, KeyBinding(combo: "alt+k", lua: Self.row.lua)],
+        ] {
+            let model = try makeModel([Self.row], home: home)
+            #expect(!model.isDirty)
+            let before = try file(model, "Home")
+            model.config.layers[0].bindings[0].combo = "alt+j"
             save(model)
-            #expect(
-                try chords(model, "Home").sorted() == ["alt+h", "alt+l"]
-            )
+            #expect(try file(model, "Home") == before)
             model.config.layers[0].bindings = []
             save(model)
-            #expect(try chords(model, "Home") == ["alt+h"])
+            #expect(try file(model, "Home") == before)
         }
     }
 
-    @Test("a shared second chord lands where an own row gave it up")
-    func sharedSecondChordLands() throws {
-        let first = KeyBinding(combo: "alt+j", lua: Self.row.lua)
-        let mine = KeyBinding(combo: "alt+h", lua: "print(2)")
-        var worded = mine
-        worded.desc = "Mine"
-        let model = try makeModel([first, mine], home: [worded])
-        model.config.layers[0].bindings = [first, Self.row]
+    @Test("a new shared description reaches a copy")
+    func descriptionFollows() throws {
+        let model = try makeModel([Self.row], home: [Self.row])
+        model.config.layers[0].bindings[0].desc = "New"
         save(model)
-        #expect(try chords(model, "Home", mine.lua).isEmpty)
-        #expect(try chords(model, "Home") == ["alt+j", "alt+h"])
+        #expect(base(model).flatMap(\.bindings).map(\.desc) == ["New"])
+        #expect(try file(model, "Home") == nil)
+    }
+
+    @Test("a second key stays when the shared key moves or goes")
+    func secondKeyOutlivesTheSharedOne() throws {
+        let shared = KeyBinding(combo: "alt+j", lua: Self.row.lua)
+        let model = try makeModel([shared], home: [Self.row, shared])
+        model.config.layers[0].bindings[0].combo = "alt+l"
+        save(model)
+        #expect(try chords(model, "Home").sorted() == ["alt+h", "alt+l"])
+        model.config.layers[0].bindings = []
+        save(model)
+        #expect(try chords(model, "Home") == ["alt+h"])
     }
 
     @Test("a copy moves with the shortcut base")
