@@ -34,11 +34,11 @@ extension SettingsModel {
         droppingHiddenKeys(writeEditedProfile)
     }
 
-    private func writeEditedProfile() -> Bool {
-        guard let name = editingProfile else { return false }
+    private func writeEditedProfile(_ keysLanded: inout Bool) {
+        guard let name = editingProfile else { return }
         if let latched = writeLatchReason ?? profileLatchReason(name) {
             profileWarning = latched
-            return false
+            return
         }
         // The rule half first: a failed write keeps the draft
         // whole rather than committing the tiling alone.
@@ -46,11 +46,11 @@ extension SettingsModel {
         // takes below, against the base written here.
         // The look checklist first (#1752): its writes precede the
         // rule half's gui.json write.
-        guard saveLookReach() else { return false }
+        guard saveLookReach() else { return }
         let rules = saveRuleReach()
         // The stored table stays too: a fresh read lacks the refused
         // profile, and the next Save would leave it out (#4071).
-        guard rules != .failed else { return false }
+        guard rules != .failed else { return }
         do {
             // With a checklist the rule families are the table's,
             // already written above — one encoder per field.
@@ -69,8 +69,9 @@ extension SettingsModel {
             // A rule half that landed is the draft's clean state;
             // one that wrote nothing stays unsaved with the rest.
             if rules == .landed { adoptRuleHalf() }
-            return false
+            return
         }
+        keysLanded = true
         let bindings = persistBindingsIfEdited()
         core.withUserMotion {
             core.commitSharedLook(ofProfile: name)
@@ -78,7 +79,6 @@ extension SettingsModel {
         }
         reload()
         if let bindings { restoreBindings(bindings) }
-        return true
     }
 
     /// The one global leaf a stored-profile draft keeps live —

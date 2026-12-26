@@ -40,7 +40,7 @@ extension SettingsModel {
     /// Persists edited tiling into the active profile; refreshes its setup.
     func updateActiveProfile() {
         guard let name = activeProfile else { return }
-        droppingHiddenKeys { persist(named: name) }
+        droppingHiddenKeys { persist(named: name, keysLanded: &$0) }
     }
 
     /// Creates new profile with unique name capturing the live screen setup.
@@ -48,7 +48,8 @@ extension SettingsModel {
         guard let free = core.profiles.newProfileName(typed: name) else {
             return
         }
-        persist(named: free)
+        var landed = false
+        persist(named: free, keysLanded: &landed)
     }
 
     /// A Settings Save is a DRAFT COMMIT, and the two lines
@@ -67,8 +68,13 @@ extension SettingsModel {
     /// "Edited" is `SettingsDraftDiff`'s answer, the same seam
     /// the pill count and the unsaved popover read — never a
     /// comparison re-derived beside this apply.
+    ///
+    /// Sets `keysLanded` once the rule half is in the files.
     @discardableResult
-    private func persist(named name: String) -> Bool {
+    private func persist(
+        named name: String,
+        keysLanded: inout Bool
+    ) -> Bool {
         // One draft, one identity: never split a Save between the
         // page it was drawn for and a profile loaded under it.
         if let moved = staleDraftReason ?? profileLatchReason(name) {
@@ -163,6 +169,7 @@ extension SettingsModel {
             lookReachEdits = look
             return false
         }
+        keysLanded = true
         // What the globals write refused stays unsaved too (#4077).
         let unsaved = persistGlobalsIfNeeded(editing: edited)
         reload()

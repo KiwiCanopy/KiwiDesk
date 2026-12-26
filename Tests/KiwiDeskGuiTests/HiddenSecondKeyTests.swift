@@ -187,4 +187,29 @@ struct HiddenSecondKeyTests {
         #expect(try chords(model, "Home") == ["alt+j"])
         #expect(model.droppedChords.map(\.dropped.combo) == ["alt+h"])
     }
+
+    @Test("a Save that fails after the shortcuts landed still reports")
+    func lateFailure() throws {
+        let model = try makeModel([Self.shared], work: [Self.row, Self.other])
+        let url = model.core.guiConfigStore.url
+        func lock(_ locked: Bool) throws {
+            try FileManager.default.setAttributes(
+                [.immutable: locked],
+                ofItemAtPath: url.path
+            )
+        }
+        try editOwn(model)
+        model.config.scrollGesture.stepLength += 0.25
+        try lock(true)
+        defer { try? lock(false) }
+        model.updateActiveProfile()
+        #expect(model.profileWarning != nil)
+        #expect(try chords(model, "Work") == ["alt+j"])
+        #expect(model.droppedChords.map(\.dropped.combo) == ["alt+h"])
+        let page = model.config.layers.flatMap(\.bindings)
+        #expect(!page.contains { $0.combo == "alt+h" })
+        try lock(false)
+        model.updateActiveProfile()
+        #expect(try chords(model, "Home") == ["alt+j"])
+    }
 }

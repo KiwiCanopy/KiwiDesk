@@ -129,8 +129,9 @@ extension SettingsModel {
                 stored,
                 page: reachPage ?? ""
             )
-            Self.takeShortcuts(moved, into: &config.layers)
-            Self.takeShortcuts(moved, into: &cleanConfig.layers)
+            let page = stored.storedKeyLayers(for: reachPage ?? "")
+            Self.takeShortcuts(moved, page: page, into: &config.layers)
+            Self.takeShortcuts(moved, page: page, into: &cleanConfig.layers)
         }
         if profileEditingBaseLayers != nil {
             profileEditingBaseLayers = core.baseKeyLayers()
@@ -195,9 +196,12 @@ extension SettingsModel {
     /// Lays `moved` over `layers`: a row's combo set, a row added, or
     /// an unbound row dropped — a row matched by the action it runs
     /// (`NavigationChords.sameAction`), and a written chord taken
-    /// from any other row holding it, the newer act winning.
+    /// from any other row holding it, the newer act winning. `page`
+    /// is the page as the files now hold it, whose further rows of
+    /// the action stay, each in its own words (#4302).
     static func takeShortcuts(
         _ moved: [String: String?],
+        page: [KeyLayer] = [],
         into layers: inout [KeyLayer]
     ) {
         for (key, combo) in moved.sorted(by: { $0.key < $1.key }) {
@@ -214,20 +218,36 @@ extension SettingsModel {
                 continue
             }
             let written = KeyBinding(combo: combo ?? "", lua: parts.lua)
-            var placed = false
+            let onPage = page.filter { $0.name == parts.layer }
+                .flatMap(\.bindings)
+                .filter { NavigationChords.sameAction($0, written) }
+            // The chords the action holds now, and the ones no row of
+            // the draft has yet: a row that lost its own takes those.
+            let held = Set(onPage.map(\.combo) + (combo.map { [$0] } ?? []))
+            var free = held.subtracting(
+                layers[at].bindings.filter {
+                    NavigationChords.sameAction($0, written)
+                }.map(\.combo)
+            ).sorted()
             var rows: [KeyBinding] = []
             for var row in layers[at].bindings {
                 if NavigationChords.sameAction(row, written) {
-                    // The action keeps its place, once, at the chord.
-                    guard let combo, !placed else { continue }
-                    row.combo = combo
-                    placed = true
-                } else if let combo, row.combo == combo {
+                    // The action keeps its place at its chord.
+                    if !held.contains(row.combo) {
+                        guard !free.isEmpty else { continue }
+                        row.combo = free.removeFirst()
+                    }
+                } else if held.contains(row.combo) {
                     continue
                 }
                 rows.append(row)
             }
-            if combo != nil, !placed { rows.append(written) }
+            for combo in free {
+                rows.append(
+                    onPage.first { $0.combo == combo }
+                        ?? KeyBinding(combo: combo, lua: parts.lua)
+                )
+            }
             layers[at].bindings = rows
         }
     }

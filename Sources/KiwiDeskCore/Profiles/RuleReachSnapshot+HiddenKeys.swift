@@ -19,10 +19,11 @@ extension RuleReachSnapshot {
     public func droppingHiddenKeys(
         _ page: [KeyLayer],
         of profile: String,
+        opened: [UUID: KeyBinding],
         liveSpaces: Set<SpaceID>
     ) -> HiddenKeyDrop {
         typealias Table = RuleReachTable<String>
-        let paged = Table.allCombos(page)
+        let paged = Table.pageRows(page, opened: opened)
         let storedPage = Table.allCombos(storedKeyLayers(for: profile))
         let storedBase = Table.allCombos(storedKeyBase)
         var result = HiddenKeyDrop(layers: page)

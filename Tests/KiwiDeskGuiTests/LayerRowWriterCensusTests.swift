@@ -59,7 +59,7 @@ struct LayerRowWriterCensusTests {
                 2,
                 "draft adopts a top-up's rows: refuses an action the"
                     + " layer already runs (DesktopShortcutDraftTests);"
-                    + " and an outside shortcut write's rows: one row per"
+                    + " and an outside shortcut write's rows, the page's per"
                     + " action by sameAction, the written chord taken"
                     + " from any other row (RuleKeepDraftTests)"
             ),

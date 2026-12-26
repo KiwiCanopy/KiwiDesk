@@ -33,6 +33,7 @@ extension RuleReachTable where Value == String {
         editing: String,
         storedPage: [KeyLayer],
         storedBase: [KeyLayer],
+        opened: [UUID: KeyBinding] = [:],
         templates: [String: KeyBinding]
     ) -> [KeyLayer] {
         // The base's layer SET and order are the layered stored
@@ -57,6 +58,8 @@ extension RuleReachTable where Value == String {
         // the page's profile alone changed keeps the stored base. A
         // key sequence walks here too, whole, by its leader (#3124).
         let held = Self.allCombos(layers)
+        let rows = Self.pageRows(layers, opened: opened)
+        var moved: [String: [String: String]] = [:]
         let paged = Self.allCombos(storedPage)
         let stored = Self.allCombos(storedBase)
         for key in Set(held.keys).union(stored.keys).union(baseTouched)
@@ -64,10 +67,13 @@ extension RuleReachTable where Value == String {
         {
             var target: [String]
             let split = KeyRowSplit(
-                page: held[key] ?? [],
+                page: rows[key] ?? [],
                 storedPage: paged[key] ?? [],
                 storedBase: stored[key] ?? []
             )
+            for row in split.sharedRows {
+                moved[key, default: [:]][row.value] = row.was
+            }
             if baseTouched.contains(key) {
                 target = base[key].map { [$0] } ?? []
                 if target.first == split.entry { target = split.shared }
@@ -83,6 +89,10 @@ extension RuleReachTable where Value == String {
                 Self.setRows(&layers, key, target, templates[key])
             }
         }
-        return layers.wordedAs(storedBase, unlessChangedFrom: storedPage)
+        return layers.wordedAs(
+            storedBase,
+            unlessChangedFrom: storedPage,
+            moved: moved
+        )
     }
 }

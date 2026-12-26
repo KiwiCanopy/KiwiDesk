@@ -55,16 +55,21 @@ extension RuleReachTable where Value == String {
         overrides: [(profile: String, override: KeyLayerOverride?)]
     ) -> Self {
         let shared = combos(base)
+        let everyShared = allCombos(base)
         var entries: [String: [String: String?]] = [:]
         var extras: [String: [String: [String]]] = [:]
         for (profile, override) in overrides {
             let own = allCombos(override?.resolved(onto: base) ?? base)
             var entry: [String: String?] = [:]
             // A profile holding the shared value follows it, whatever
-            // else it holds (#4302).
+            // else it holds (#4302); short of that it files another
+            // shared one, as `KeyRowSplit` does for a page.
             for (key, held) in own
             where !held.contains(where: { $0 == shared[key] }) {
-                entry[key] = held[0]
+                let other = held.first {
+                    everyShared[key]?.contains($0) == true
+                }
+                entry[key] = other ?? held[0]
             }
             for key in shared.keys where own[key] == nil {
                 entry.updateValue(nil, forKey: key)
