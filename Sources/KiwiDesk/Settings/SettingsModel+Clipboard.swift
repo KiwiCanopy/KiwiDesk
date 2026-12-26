@@ -161,7 +161,7 @@ extension SettingsModel {
 
     /// "Try Again": an act of the user, so the keychain may ask.
     func retryClipboard() {
-        Task { await core.retryClipboard() }
+        core.retryClipboard()
     }
 
     // MARK: The questions

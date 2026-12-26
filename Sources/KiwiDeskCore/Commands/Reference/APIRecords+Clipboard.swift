@@ -57,7 +57,7 @@ extension APIReference {
         ),
         "current": APIRecord(
             "Reports whether the clipboard history records, why not, "
-                + "and how the last clear went."
+                + "its settings and the last clear."
         ),
     ]
 }

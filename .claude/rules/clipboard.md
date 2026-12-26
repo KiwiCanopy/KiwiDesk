@@ -103,8 +103,8 @@ code owes.
   the user**, never on a timer or a tick: a locked keychain may
   answer each ask with a prompt (`ClipboardRecorderTests` ▸
   `lockedKey`, `newerHistory`). **Try Again**, on KiwiHub's side (or ↩
-  in its place) and on the Clipboard history card, is that act: call
-  `retryClipboard` from nowhere else
+  in its place) and on the Clipboard history card, and
+  `clipboard.retry` are that act: call `retryClipboard` from nowhere else
   (`ClipboardCaptureSeamTests` ▸ `startDoors`,
   `ClipboardSideModelTests` ▸ `retry`). A config reload never opens
   the history, save the first clean one after a launch whose
@@ -225,10 +225,12 @@ code owes.
   switch for the history.
 - **Give whatever Settings does here a `clipboard.*` verb**, listed in
   `APIReference.destructive` where it can delete
-  (`ClipboardCommandTests` ▸ `marks`). Refuse an act while the config
-  loads and hold a setter for the session there: ask
-  `KiwiCore.configLoading`, not the recorder's own load, which ends
-  before `init.lua`'s last callbacks run (`whileLoading`,
-  `actsWhileLoading`). Anywhere else a setter saves.
-- **Answer a command with a state alone**: no item, count, size or date,
-  since a count per range tells when the user copied (`currentKeys`).
+  (`ClipboardCommandTests` ▸ `marks`). Refuse an act during a reload
+  and hold a setter for the session there: ask
+  `ClipboardRecorder.isReloading`, not `configLoading`, which ends
+  before the reload sends its events (`whileLoading`,
+  `actsWhileLoading`, `realLoad`). Anywhere else a setter saves.
+- **Answer a command with a state and the settings alone**: no item,
+  count, size or date of a copy, since a count per range tells when the
+  user copied (`currentKeys`). Log a refused one without its arguments
+  (`quietFailure`).

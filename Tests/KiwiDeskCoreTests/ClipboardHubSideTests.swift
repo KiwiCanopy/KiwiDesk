@@ -118,7 +118,7 @@ struct ClipboardHubSideTests {
     @Test("a retry opens a locked history, and nothing that is off")
     func retry() async {
         let core = makeTestCore()
-        await core.retryClipboard()
+        await core.retryClipboard().value
         #expect(core.clipboardRecording == .off)
         let desk = ClipboardDesk()
         desk.keys.failReads(errSecInteractionNotAllowed)
@@ -126,7 +126,7 @@ struct ClipboardHubSideTests {
         await core.clipboard.start(settings())
         #expect(await core.clipboardReading() == .unavailable(.key))
         desk.keys.failReads(nil)
-        await core.retryClipboard()
+        await core.retryClipboard().value
         #expect(core.clipboardRecording == .recording)
         #expect(await core.clipboardReading() == .items([]))
     }

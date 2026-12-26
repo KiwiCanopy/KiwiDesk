@@ -172,8 +172,6 @@ extension ClipboardRecorder {
         off.isEnabled = false
         try write(off)
         stop()
-        lastClear = nil
-        clears += 1
         stored = off
         isOn = false
         return deleteHistory()
@@ -181,6 +179,8 @@ extension ClipboardRecorder {
 
     private func deleteHistory() -> Task<Bool, Never> {
         deletes += 1
+        lastClear = nil
+        clears += 1
         onChange()
         return Task {
             // Asked first, so a `start` meanwhile opens after it.

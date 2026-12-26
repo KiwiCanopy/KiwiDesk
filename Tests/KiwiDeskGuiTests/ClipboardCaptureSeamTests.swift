@@ -170,6 +170,13 @@ struct ClipboardCaptureSeamTests {
                 == ["KiwiCore+Clipboard.swift"]
         )
         #expect(
+            try files(naming: "retryClipboard(", in: Self.core)
+                == [
+                    "KiwiCore+Clipboard.swift",
+                    "KiwiCore+ClipboardCommands.swift",
+                ]
+        )
+        #expect(
             try files(naming: "retryClipboard(", in: "Sources/KiwiDesk")
                 == [
                     "ClipboardHistoryStatus.swift",

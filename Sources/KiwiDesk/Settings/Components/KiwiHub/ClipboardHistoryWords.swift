@@ -38,12 +38,18 @@ enum ClipboardHistoryWords {
     }
     /// Under a setting `init.lua` sets: a choice here is saved, and
     /// the next load puts `init.lua`'s value over it.
-    static var luaSets: String {
-        L(
-            "clipboard.settings.lua_sets",
-            "init.lua sets this too. A change here lasts until it loads "
-                + "again."
-        )
+    static func luaSets(deletes: Bool) -> String {
+        deletes
+            ? L(
+                "clipboard.settings.lua_sets_limit",
+                "init.lua sets this too. When it loads again, its value "
+                    + "returns and items it doesn't keep are deleted."
+            )
+            : L(
+                "clipboard.settings.lua_sets",
+                "init.lua sets this too. A change here lasts until it loads "
+                    + "again."
+            )
     }
     static var deleting: String {
         L(

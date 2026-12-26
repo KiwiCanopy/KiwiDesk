@@ -135,7 +135,7 @@ struct ClipboardHistoryCard: View {
         _ change: ClipboardSettingChange
     ) -> some View {
         if model.core.luaSetsClipboard(change) {
-            note(ClipboardHistoryWords.luaSets)
+            note(ClipboardHistoryWords.luaSets(deletes: change.mayDelete))
         }
     }
 

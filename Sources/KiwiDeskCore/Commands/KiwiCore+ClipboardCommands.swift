@@ -30,9 +30,9 @@ extension KiwiCore {
         case "clipboard.retry":
             return clipboardAct(command) {
                 guard isClipboardOn else {
-                    return .fail(ClipboardSettingsFailure.off.message)
+                    return .fail(clipboardMessage(.off))
                 }
-                tryClipboardAgain()
+                retryClipboard()
                 return .ok(clipboardCurrent())
             }
         case "clipboard.set_remove_after":
@@ -69,20 +69,28 @@ extension KiwiCore {
 
     // MARK: Settings
 
-    /// `configLoading` and not the recorder's own load: a callback
-    /// that `init.lua` left runs after that one and would be saved.
+    /// Asked of the whole reload: a callback it sends an event to runs
+    /// after the recorder's own load and would be saved.
     private func setClipboard(
         _ change: ClipboardSettingChange
     ) -> CommandResponse {
-        guard !configLoading else {
+        guard !clipboard.isReloading else {
             clipboard.override(change)
             return .ok()
         }
         do {
             try changeClipboard(change)
-            return .ok()
+            guard luaSetsClipboard(change) else { return .ok() }
+            return .ok(
+                .string(
+                    "saved; init.lua sets this too, so its value returns "
+                        + "at the next load"
+                        + (change.mayDelete
+                            ? " and what it does not keep is deleted" : "")
+                )
+            )
         } catch {
-            return .fail(error.message)
+            return .fail(clipboardMessage(error))
         }
     }
 
@@ -117,7 +125,7 @@ extension KiwiCore {
         _ command: String,
         _ act: () -> CommandResponse
     ) -> CommandResponse {
-        guard !configLoading else {
+        guard !clipboard.isReloading else {
             return .fail(
                 "\(command) never runs while the config loads, since "
                     + "init.lua runs at every start and reload; use "
@@ -134,7 +142,7 @@ extension KiwiCore {
             try act()
             return .ok(clipboardCurrent())
         } catch {
-            return .fail(error.message)
+            return .fail(clipboardMessage(error))
         }
     }
 
@@ -171,7 +179,7 @@ extension KiwiCore {
             )
         }
         guard isClipboardOn else {
-            return .fail(ClipboardSettingsFailure.off.message)
+            return .fail(clipboardMessage(.off))
         }
         guard clipboard.mayClear else {
             return .fail(
@@ -188,7 +196,8 @@ extension KiwiCore {
 
     // MARK: Reading
 
-    /// Whether it records and why not. Nothing here may tell what was
+    /// Whether it records, why not, and the settings in force, null
+    /// where they were never read. Nothing here may tell what was
     /// copied, how much or when (`ClipboardCommandTests` ▸
     /// `currentKeys`).
     func clipboardCurrent() -> JSONValue {
@@ -198,6 +207,20 @@ extension KiwiCore {
             "reason": reason.map(JSONValue.string) ?? .null,
             "last_clear": clipboard.lastClear
                 .map { .string($0.rawValue) } ?? .null,
+            "settings": knowsClipboardSettings
+                ? Self.json(clipboardSettings) : .null,
+        ])
+    }
+
+    /// Keyed as the setters are (`ClipboardCommandTests` ▸ `saves`).
+    private static func json(_ settings: ClipboardSettings) -> JSONValue {
+        .object([
+            "remove_after": .string(settings.removeAfter.rawValue),
+            "history_limit": .number(Double(settings.historyLimit)),
+            "skip_larger_than": .number(Double(settings.skipLargerThan)),
+            "merge_within": .number(settings.mergeWithin),
+            "skip_apps": .array(settings.skipApps.map(JSONValue.string)),
+            "record_remote_copies": .bool(settings.recordsRemoteCopies),
         ])
     }
 
@@ -207,13 +230,18 @@ extension KiwiCore {
         case .off: return (owesClipboardDelete ? "delete_owed" : "off", nil)
         case .stopped: return ("stopped", nil)
         case .opening: return ("opening", nil)
-        case .recording: return ("recording", nil)
+        case .recording:
+            // Still open over settings that broke since.
+            return (
+                "recording",
+                clipboardSettingsProblem == nil ? nil : "settings"
+            )
         case .favoritesFillLimit: return ("recording", "favorites_fill_limit")
         case .readsDenied: return ("unavailable", "reads_denied")
         case .unavailable:
-            let reason =
-                switch clipboard.unavailableReason {
-                case .notOpen: "not_open"
+            let reason: String? =
+                switch clipboardUnavailableReason {
+                case nil, .notOpen: nil
                 case .key: "key"
                 case .newerFormat: "newer_format"
                 case .files: "files"
@@ -225,16 +253,21 @@ extension KiwiCore {
     }
 }
 
-extension ClipboardSettingsFailure {
+extension KiwiCore {
     /// The command line's English; the Settings card words its own.
-    var message: String {
-        switch self {
+    private func clipboardMessage(
+        _ failure: ClipboardSettingsFailure
+    ) -> String {
+        switch failure {
         case .newerFormat:
             "a newer KiwiDesk wrote the clipboard settings; update KiwiDesk"
+        case .unreadable where clipboardRecording == .unavailable:
+            "the clipboard settings can't be read; clipboard.retry reads "
+                + "them again, clipboard.use_default_settings replaces them"
         case .unreadable:
-            "the clipboard settings have not been read; clipboard.retry "
-                + "reads them again, clipboard.use_default_settings "
-                + "replaces them"
+            "the clipboard settings can't be read; "
+                + "clipboard.use_default_settings writes back the ones in "
+                + "force"
         case .notWritten:
             "the clipboard settings were not saved; the disk may be full"
         case .notNeeded:

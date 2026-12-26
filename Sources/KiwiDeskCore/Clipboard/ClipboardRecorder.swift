@@ -76,6 +76,10 @@ final class ClipboardRecorder {
     /// delete what a longer time or a larger limit kept.
     var knowsStored = false
     var loads = ClipboardOverrideLoads()
+    /// Reloads under way, the events they send included: an act that
+    /// `init.lua` hangs on one would repeat at every reload.
+    var reloads = 0
+    var isReloading: Bool { reloads > 0 }
     /// Deletes of the whole history under way.
     var deletes = 0
     var isDeleting: Bool { deletes > 0 }

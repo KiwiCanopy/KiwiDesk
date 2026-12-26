@@ -9314,8 +9314,8 @@ still opens or is still being deleted.
 `init.lua` cannot call this while it loads, and neither
 [`clear_history`](#clipboardclear_history),
 [`use_default_settings`](#clipboarduse_default_settings) nor
-[`retry`](#clipboardretry). The file runs at every start and every
-reload, and a synced one on every Mac, so the line would delete the
+[`retry`](#clipboardretry); nor can a callback for an event that the
+load itself sends. The file runs at every start and every reload, and a synced one on every Mac, so the line would delete the
 history each time or start recording on another Mac. Call them from a
 shortcut, an event or the command line, or use Settings.
 
@@ -9353,7 +9353,9 @@ clipboard.clear_history("custom", false, "2026-12-01", "2026-12-07")
 days) or `"year"`.
 
 **Does:** sets how long an item is kept. **A shorter time deletes the
-older items** within about a minute. Favorites stay.
+older items** within about a minute. Favorites stay. Where `init.lua`
+sets a time too, that one returns at the next load and deletes what it
+does not keep, a longer time you chose meanwhile or not.
 
 **Example:**
 
@@ -9367,7 +9369,8 @@ clipboard.set_remove_after("month")
 
 **Does:** sets how large the history may grow. **A smaller limit
 deletes the oldest items** within about a minute. Favorites stay, and
-once they alone fill the limit no new copy is kept.
+once they alone fill the limit no new copy is kept. A limit in
+`init.lua` returns at the next load and deletes down to it.
 
 **Example:**
 
@@ -9409,7 +9412,8 @@ process name of an app without one. None clears the list.
 
 **Does:** replaces the list of apps whose copies are never kept.
 1Password, Bitwarden, Keychain Access and Passwords are always left
-out and are not on the list.
+out and are not on the list. To add an app, name the ones
+[`clipboard.current`](#clipboardcurrent) lists too.
 
 KiwiDesk goes by the app in front when a copy is made, so it cannot
 leave out a copy made in the background or on another device.
@@ -9459,7 +9463,7 @@ KiwiDesk to read the clipboard).
 
 **Expects:** nothing.
 
-**Does:** returns three fields:
+**Does:** returns four fields:
 
 - `state`: `"off"`, `"opening"`, `"recording"`, `"unavailable"` (new
   copies are not kept), `"stopped"` (KiwiDesk manages no windows),
@@ -9471,9 +9475,13 @@ KiwiDesk to read the clipboard).
   history), `"config"` (`init.lua` failed) or `"reads_denied"` (macOS
   does not let KiwiDesk read the clipboard) — or
   `"favorites_fill_limit"` while it records and the favorites leave no
-  room. Null otherwise.
+  room. While it records, `"settings"` means that the settings broke
+  since and can't be changed. Null otherwise.
 - `last_clear`: `"running"`, `"done"` or `"failed"`, null before the
   first clear since KiwiDesk started or the history was deleted.
+- `settings`: the values in force under the setters' names,
+  `remove_after` to `record_remote_copies`. Null where they were never
+  read.
 
 It never says what was copied, how much or when.
 :::

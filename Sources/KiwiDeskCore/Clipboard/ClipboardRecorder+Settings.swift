@@ -51,6 +51,16 @@ extension ClipboardSettingChange {
         }
     }
 
+    /// Whether some value of it deletes items.
+    public var mayDelete: Bool {
+        switch self {
+        case .removeAfter, .historyLimit: true
+        case .skipLargerThan, .mergeWithin, .skipApps,
+            .recordsRemoteCopies:
+            false
+        }
+    }
+
     /// No number below 0, whichever door it comes through.
     var clamped: Self {
         switch self {
@@ -212,6 +222,12 @@ extension ClipboardRecorder {
     /// turned on.
     func override(_ change: ClipboardSettingChange) {
         changeInForce { loads.set(change) }
+    }
+
+    func whileReloading(_ reload: () -> Void) {
+        reloads += 1
+        defer { reloads -= 1 }
+        reload()
     }
 
     func beginConfigLoad() { loads.begin() }

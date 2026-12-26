@@ -108,7 +108,7 @@ struct ClipboardOverridesTests {
         recorder.launch()
         #expect(recorder.isOn)
         #expect(recorder.status == .unavailable(.config))
-        await recorder.retry()
+        await recorder.retry().value
         #expect(recorder.status == .unavailable(.config))
         #expect(bench.desk.keys.reads == 0)
         recorder.beginConfigLoad()

@@ -415,6 +415,7 @@
   "clipboard.settings.keep.year": "1 an",
   "clipboard.settings.left_over": "La section « %1$@ » est désactivée, mais une partie de son historique n’a pas pu être supprimée. KiwiDesk réessaiera à son prochain démarrage.",
   "clipboard.settings.lua_sets": "init.lua définit aussi ce réglage. Un changement ici dure jusqu’à son prochain chargement.",
+  "clipboard.settings.lua_sets_limit": "init.lua définit aussi ce réglage. À son prochain chargement, sa valeur s’applique de nouveau et les éléments qu’elle ne conserve pas sont supprimés.",
   "clipboard.settings.newer": "Un KiwiDesk plus récent a enregistré les réglages du presse-papiers. Mettez KiwiDesk à jour pour les modifier.",
   "clipboard.settings.newer_stopped": "Un KiwiDesk plus récent a enregistré les réglages du presse-papiers : ce que vous copiez n’est donc pas conservé. Mettez KiwiDesk à jour pour les utiliser.",
   "clipboard.settings.no_limit": "Aucune limite",

@@ -415,6 +415,7 @@
   "clipboard.settings.keep.year": "1 anno",
   "clipboard.settings.left_over": "La sezione «%1$@» è disattivata, ma non è stato possibile eliminare parte della sua cronologia. KiwiDesk riproverà al prossimo avvio.",
   "clipboard.settings.lua_sets": "Anche init.lua imposta questo valore. Una modifica qui dura fino al prossimo caricamento.",
+  "clipboard.settings.lua_sets_limit": "Anche init.lua imposta questo valore. Al prossimo caricamento di init.lua torna il valore definito lì, e gli elementi che non conserva vengono eliminati.",
   "clipboard.settings.newer": "Un KiwiDesk più recente ha salvato le impostazioni degli appunti. Aggiorna KiwiDesk per modificarle.",
   "clipboard.settings.newer_stopped": "Un KiwiDesk più recente ha salvato le impostazioni degli appunti, quindi ciò che copi non viene conservato. Aggiorna KiwiDesk per usarle.",
   "clipboard.settings.no_limit": "Nessun limite",

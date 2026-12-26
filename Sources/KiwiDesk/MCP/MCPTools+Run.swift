@@ -36,7 +36,8 @@ extension MCPTools {
             title: "Run several KiwiDesk commands",
             "Runs commands in order and stops at the first failure. "
                 + "Refuses the whole batch if any command is "
-                + "destructive. " + MCPWording.liveNotKept,
+                + "destructive. " + MCPWording.liveNotKept + " "
+                + MCPWording.clipboardSaves,
             properties: [
                 "commands": .object([
                     "type": .string("array"),
@@ -61,9 +62,10 @@ extension MCPTools {
             runDestructive,
             title: "Run a destructive KiwiDesk command",
             "Runs one command that cannot be undone, such as deleting a "
-                + "Space or a profile, closing a window or loading a "
-                + "profile over unsaved changes. Ask the user before "
-                + "calling it.",
+                + "Space or a profile, closing a window, clearing the "
+                + "clipboard history or loading a profile over unsaved "
+                + "changes. Ask the user before calling it. "
+                + MCPWording.clipboardSaves,
             properties: MCPToolSchema.command,
             required: ["command"],
             destructive: true

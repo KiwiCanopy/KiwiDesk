@@ -8,16 +8,25 @@ import Testing
 @Suite("Clipboard commands (#4167)")
 @MainActor
 struct ClipboardCommandTests {
-    private let core = makeTestCore()
+    let core = makeTestCore()
 
-    init() { core.clipboard.store = ClipboardDesk().store() }
+    private let keys = FakeClipboardKeys()
+
+    /// On the core's own folder, where the settings file looks for it.
+    init() {
+        core.clipboard.store = ClipboardStore(
+            vault: core.clipboardVault,
+            keys: keys,
+            device: { "MAC-A" }
+        )
+    }
 
     @discardableResult
-    private func run(_ verb: String, _ args: JSONValue...) -> CommandResponse {
+    func run(_ verb: String, _ args: JSONValue...) -> CommandResponse {
         core.execute("clipboard." + verb, args: args)
     }
 
-    private func start(_ texts: String...) async {
+    func start(_ texts: String...) async {
         core.clipboard.isLive = true
         #expect(run("switch_history", .bool(true)).isSuccess)
         #expect(await pollUntil { core.clipboard.status == .recording })
@@ -29,7 +38,7 @@ struct ClipboardCommandTests {
         }
     }
 
-    private func count() async -> Int? {
+    func count() async -> Int? {
         try? await core.clipboard.store.items.count
     }
 
@@ -38,11 +47,11 @@ struct ClipboardCommandTests {
         return fields
     }
 
-    private var current: [String: JSONValue] {
+    var current: [String: JSONValue] {
         object(run("current"))
     }
 
-    private var file: ClipboardSettings? {
+    var file: ClipboardSettings? {
         guard case .loaded(let found) = core.clipboard.file.read() else {
             return nil
         }
@@ -50,7 +59,7 @@ struct ClipboardCommandTests {
     }
 
     /// Every setter, none with its default.
-    private static let setters: [(String, [JSONValue])] = [
+    static let setters: [(String, [JSONValue])] = [
         ("set_remove_after", [.string("month")]),
         ("set_history_limit", [.number(5_000)]),
         ("set_skip_larger_than", [.number(7)]),
@@ -59,7 +68,7 @@ struct ClipboardCommandTests {
         ("set_record_remote_copies", [.bool(false)]),
     ]
 
-    private static let changed: ClipboardSettings = {
+    static let changed: ClipboardSettings = {
         var out = ClipboardSettings()
         out.isEnabled = true
         out.removeAfter = .month
@@ -101,6 +110,24 @@ struct ClipboardCommandTests {
         }
         #expect(file == Self.changed)
         #expect(core.clipboardSettings == Self.changed)
+        guard case .object(let told)? = current["settings"] else {
+            Issue.record("no settings")
+            return
+        }
+        #expect(
+            told == [
+                "remove_after": .string("month"),
+                "history_limit": .number(5_000),
+                "skip_larger_than": .number(7), "merge_within": .number(3),
+                "skip_apps": .array([
+                    .string("com.example.vault"), .string("notes"),
+                ]),
+                "record_remote_copies": .bool(false),
+            ]
+        )
+        #expect(
+            Set(told.keys.map { "set_" + $0 }) == Set(Self.setters.map(\.0))
+        )
         // One list, as Lua hands it; none at all clears it.
         #expect(run("set_skip_apps", .array([.string("a.b")])).isSuccess)
         #expect(file?.skipApps == ["a.b"])
@@ -108,48 +135,28 @@ struct ClipboardCommandTests {
         #expect(file?.skipApps == [])
     }
 
-    /// `configLoading` outlives the recorder's own load, so a callback
-    /// that `init.lua` left is told apart from a shortcut.
-    @Test("while the config loads a setter holds and is never saved")
-    func whileLoading() async {
-        await start()
-        core.configLoading = true
-        defer { core.configLoading = false }
-        for (verb, args) in Self.setters {
-            #expect(
-                core.execute("clipboard." + verb, args: args).isSuccess
-            )
-        }
-        #expect(core.clipboardSettings == Self.changed)
-        #expect(file?.removeAfter == .week)
-        #expect(file?.historyLimit == 1_000)
-        #expect(core.luaSetsClipboard(.historyLimit(0)))
-    }
-
-    @Test("init.lua may set, and neither switch, clear nor open")
-    func actsWhileLoading() async {
-        await start("kiwi")
-        core.configLoading = true
-        defer { core.configLoading = false }
-        let acts: [(String, [JSONValue])] = [
-            ("switch_history", [.bool(false)]),
-            ("switch_history", [.bool(true)]),
-            ("clear_history", [.string("all"), .bool(true)]),
-            ("use_default_settings", []), ("retry", []),
-        ]
-        for (verb, args) in acts {
-            let error = core.execute("clipboard." + verb, args: args).error
-            #expect(error?.contains("init.lua") == true, "\(verb)")
-            #expect(error?.contains("command line") == true, "\(verb)")
-        }
-        #expect(core.isClipboardOn)
-        #expect(await count() == 1)
-        #expect(current["last_clear"] == .null)
+    /// The shared failure line repeats what a script passed.
+    @Test("a refused verb logs no day and no app")
+    func quietFailure() {
+        var log = ""
+        core.onLog = { log += $0 }
+        run(
+            "clear_history",
+            .string("custom"),
+            .bool(false),
+            .string("2026-12-01")
+        )
+        run("set_skip_apps", .string("com.example.vault"))
+        #expect(log.contains("clipboard.clear_history"))
+        #expect(log.contains("clipboard.set_skip_apps"))
+        #expect(!log.contains("2026"))
+        #expect(!log.contains("vault"))
     }
 
     @Test("off deletes the history and says so until it is done")
     func switchOff() async {
         await start("kiwi")
+        #expect(core.clipboardVault.hasHistory)
         let off = run("switch_history", .bool(false))
         #expect(object(off)["state"] == .string("deleting"))
         #expect(await pollUntil { !core.isDeletingClipboard })
@@ -228,27 +235,28 @@ struct ClipboardCommandTests {
         #expect(current["state"] == .string("off"))
         await start("kiwi")
         run("clear_history", .string("last_hour"))
-        #expect(Set(current.keys) == ["state", "reason", "last_clear"])
+        #expect(
+            Set(current.keys)
+                == ["state", "reason", "last_clear", "settings"]
+        )
         #expect(current["state"] == .string("recording"))
         #expect(current["reason"] == .null)
     }
 
     @Test("a locked key is named, and only retry asks it again")
     func retry() async {
-        let desk = ClipboardDesk()
-        desk.keys.failReads(errSecInteractionNotAllowed)
-        core.clipboard.store = desk.store()
+        keys.failReads(errSecInteractionNotAllowed)
         core.clipboard.isLive = true
         #expect(run("retry").error?.contains("switch_history") == true)
         run("switch_history", .bool(true))
         #expect(await pollUntil { current["reason"] == .string("key") })
         #expect(current["state"] == .string("unavailable"))
         #expect(!run("clear_history", .string("all")).isSuccess)
-        let asked = desk.keys.reads
-        desk.keys.failReads(nil)
+        let asked = keys.reads
+        keys.failReads(nil)
         #expect(run("retry").isSuccess)
         #expect(await pollUntil { core.clipboard.status == .recording })
-        #expect(desk.keys.reads > asked)
+        #expect(keys.reads > asked)
     }
 
     @Test("the defaults replace only settings that do not read")
@@ -257,7 +265,12 @@ struct ClipboardCommandTests {
         #expect(run("set_remove_after", .string("month")).isSuccess)
         #expect(run("use_default_settings").error?.contains("retry") == true)
         try Data("{".utf8).write(to: core.clipboard.file.url)
-        #expect(!run("set_history_limit", .number(1)).isSuccess)
+        #expect(current["state"] == .string("recording"))
+        #expect(current["reason"] == .string("settings"))
+        // Trying again changes nothing while it records.
+        let refused = run("set_history_limit", .number(1)).error
+        #expect(refused?.contains("use_default_settings") == true)
+        #expect(refused?.contains("retry") == false)
         #expect(run("use_default_settings").isSuccess)
         // The last ones read in this run, not the defaults.
         #expect(file?.removeAfter == .month)
