@@ -53,8 +53,9 @@ extension KiwiCore {
     /// The history's on/off is this Mac's own, and turning it off
     /// deletes: no verb of the sides moves it (#4167).
     private static let clipboardSwitch = CommandResponse.fail(
-        "the clipboard side is the clipboard history; turn it on or "
-            + "off in Settings, on the KiwiHub page"
+        "the clipboard side is the clipboard history; "
+            + "clipboard.switch_history or Settings, on the KiwiHub "
+            + "page, turns it on or off"
     )
 
     /// `kiwihub.set_side(side, enabled)`.

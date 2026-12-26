@@ -414,6 +414,7 @@
   "clipboard.settings.keep.week": "Одна неделя",
   "clipboard.settings.keep.year": "Один год",
   "clipboard.settings.left_over": "Вкладка «%1$@» выключена, но часть её истории не удалось удалить. KiwiDesk попробует ещё раз при следующем запуске.",
+  "clipboard.settings.lua_sets": "Это значение задаёт и init.lua. Изменение здесь действует до его следующей загрузки.",
   "clipboard.settings.newer": "Настройки буфера обмена сохранены более новой версией KiwiDesk. Обнови KiwiDesk, чтобы их изменить.",
   "clipboard.settings.newer_stopped": "Настройки буфера обмена сохранены более новой версией KiwiDesk, поэтому то, что ты копируешь, не сохраняется. Обнови KiwiDesk, чтобы их использовать.",
   "clipboard.settings.no_limit": "Без ограничения",

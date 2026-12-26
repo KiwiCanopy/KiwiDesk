@@ -42,6 +42,7 @@ struct MCPKeepRulesTests {
         }
         let text = tool["description"]?.stringValue ?? ""
         #expect(text.contains(MCPWording.shortcutsSave))
+        #expect(text.contains(MCPWording.clipboardSaves))
     }
 
     @Test("the save warning names every shortcut verb that writes")

@@ -7,6 +7,12 @@ extension KiwiCore {
     /// What holds now, this session's values included.
     public var clipboardSettings: ClipboardSettings { clipboard.settings }
 
+    /// Whether `init.lua` sets what `change` changes, so that a choice
+    /// made in Settings holds only until it loads again.
+    public func luaSetsClipboard(_ change: ClipboardSettingChange) -> Bool {
+        clipboard.loads.declares(change)
+    }
+
     /// Why the settings file cannot be changed, nil where it can.
     public var clipboardSettingsProblem: ClipboardSettingsFailure? {
         switch clipboard.file.readBesideHistory() {

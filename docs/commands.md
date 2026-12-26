@@ -94,6 +94,15 @@ Each action below can be bound to a key with `bind`. The link opens its argument
 |---|---|
 | [`app_bar.toggle_reveal`](lua-reference.md#app_bartoggle_reveal) | Shows or hides the App Bar over the windows on the active Space's screen. |
 
+## clipboard
+
+| Action | What it does |
+|---|---|
+| [`clipboard.switch_history`](lua-reference.md#clipboardswitch_history) | Turns the clipboard history on or off; off deletes it whole, favorites and key included. |
+| [`clipboard.clear_history`](lua-reference.md#clipboardclear_history) | Deletes a range of the clipboard history for good; custom takes two days, YYYY-MM-DD. |
+| [`clipboard.use_default_settings`](lua-reference.md#clipboarduse_default_settings) | Replaces clipboard settings that can't be read; the defaults may delete older items. |
+| [`clipboard.retry`](lua-reference.md#clipboardretry) | Tries again to open the clipboard history; macOS may ask for the keychain password. |
+
 ## kiwihub
 
 | Action | What it does |

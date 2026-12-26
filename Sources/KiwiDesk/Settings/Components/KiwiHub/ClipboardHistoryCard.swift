@@ -104,26 +104,46 @@ struct ClipboardHistoryCard: View {
         let isUnknown = isUnknown
         let options = isUnknown ? [value] : options
         let title = { isUnknown ? ClipboardHistoryWords.unset : title($0) }
-        return DropdownRow(
-            label: control.text,
-            spokenValue: title(value),
-            help: help
-        ) {
-            Picker(
-                "",
-                selection: Binding(
-                    get: { value },
-                    set: { picked in
-                        guard picked != value else { return }
-                        model.pickClipboard(change(picked))
-                    }
-                )
+        return VStack(alignment: .leading, spacing: 4) {
+            DropdownRow(
+                label: control.text,
+                spokenValue: title(value),
+                help: help
             ) {
-                ForEach(options, id: \.self) { Text(title($0)).tag($0) }
+                Picker(
+                    "",
+                    selection: Binding(
+                        get: { value },
+                        set: { picked in
+                            guard picked != value else { return }
+                            model.pickClipboard(change(picked))
+                        }
+                    )
+                ) {
+                    ForEach(options, id: \.self) { Text(title($0)).tag($0) }
+                }
+                .disabled(inert(key))
             }
-            .disabled(inert(key))
+            luaNote(change(value))
         }
         .searchAnchored(control)
+    }
+
+    /// Drawn while a choice here would not outlast `init.lua`'s next
+    /// load.
+    @ViewBuilder private func luaNote(
+        _ change: ClipboardSettingChange
+    ) -> some View {
+        if model.core.luaSetsClipboard(change) {
+            note(ClipboardHistoryWords.luaSets)
+        }
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text)
+            .font(.caption)
+            .foregroundStyle(SettingsTheme.ink3)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func otherDevices(inert: Bool) -> some View {
@@ -139,12 +159,11 @@ struct ClipboardHistoryCard: View {
                 disabled: inert
             )
             if isOn {
-                Text(ClipboardHistoryWords.otherDevicesCaption)
-                    .font(.caption)
-                    .foregroundStyle(SettingsTheme.ink3)
-                    .fixedSize(horizontal: false, vertical: true)
+                note(ClipboardHistoryWords.otherDevicesCaption)
                     .padding(.leading, ToggleRow.captionIndent)
             }
+            luaNote(.recordsRemoteCopies(isOn))
+                .padding(.leading, ToggleRow.captionIndent)
         }
         .searchAnchored(SettingsCatalog.kiwiHub.otherDevices)
     }

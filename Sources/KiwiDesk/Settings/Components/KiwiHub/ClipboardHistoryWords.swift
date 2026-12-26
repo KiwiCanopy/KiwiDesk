@@ -36,6 +36,15 @@ enum ClipboardHistoryWords {
                 + "aren't kept. Update KiwiDesk to use them."
         )
     }
+    /// Under a setting `init.lua` sets: a choice here is saved, and
+    /// the next load puts `init.lua`'s value over it.
+    static var luaSets: String {
+        L(
+            "clipboard.settings.lua_sets",
+            "init.lua sets this too. A change here lasts until it loads "
+                + "again."
+        )
+    }
     static var deleting: String {
         L(
             "clipboard.settings.deleting",

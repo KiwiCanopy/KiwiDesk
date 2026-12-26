@@ -230,13 +230,15 @@ extension ClipboardRecorder {
     /// up by it and the next copy is judged by it. Where it only moves
     /// a value between the file and the session, that is said too.
     func changeInForce(_ edit: () -> Void) {
-        let before = (settings, stored, loads.inForce)
+        let before = (settings, stored, loads.inForce, loads.declared)
         edit()
         if settings != before.0 {
             ticksToSweep = 0
             refusal = nil
         }
-        guard (settings, stored, loads.inForce) != before else { return }
+        guard
+            (settings, stored, loads.inForce, loads.declared) != before
+        else { return }
         onChange()
     }
 }

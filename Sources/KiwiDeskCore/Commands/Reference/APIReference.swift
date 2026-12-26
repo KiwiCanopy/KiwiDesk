@@ -328,6 +328,12 @@ public enum APIReference {
             "show", "show_last_app", "set_key", "set_side",
             "set_side_order",
         ],
+        "clipboard": [
+            "switch_history", "clear_history", "set_remove_after",
+            "set_history_limit", "set_skip_larger_than", "set_merge_within",
+            "set_skip_apps", "set_record_remote_copies",
+            "use_default_settings", "retry", "current",
+        ],
         "look": [
             "list", "current", "apply", "save", "delete", "show_picker",
         ],
@@ -340,11 +346,5 @@ public enum APIReference {
             "set_sequence_key", "name_sequence_key",
             "remove_sequence_key",
         ],
-    ]
-
-    /// Lua-only commands on KiwiDesk table bypassing dispatcher (#37).
-    public static let luaOnly: [String] = [
-        "exec", "bind", "on", "define_layer", "define_sequence",
-        "switch_layer",
     ]
 }

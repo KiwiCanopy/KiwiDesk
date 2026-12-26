@@ -127,13 +127,14 @@ extension ClipboardRecorder {
     /// "Try Again" in KiwiHub's side: an act of the user, so the
     /// keychain may ask once more. A history that is open, or off,
     /// stays as it is.
-    func retry() async {
+    @discardableResult
+    func retry() -> Task<Void, Never> {
         switch status {
-        case .unavailable(.store): await start(stored)
-        case .unavailable(.settings): await resume()
+        case .unavailable(.store): open(stored)
+        case .unavailable(.settings): follow()
         case .off, .opening, .recording, .unavailable(.readsDenied),
             .unavailable(.config):
-            break
+            Task {}
         }
     }
 
@@ -171,6 +172,8 @@ extension ClipboardRecorder {
         off.isEnabled = false
         try write(off)
         stop()
+        lastClear = nil
+        clears += 1
         stored = off
         isOn = false
         return deleteHistory()

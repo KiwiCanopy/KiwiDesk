@@ -1099,6 +1099,15 @@ that side of KiwiHub on or off. See
 steps through them: `kiwidesk kiwihub.set_side_order desktops
 windows`. See
 [kiwihub.set_side_order](lua-reference.md#kiwihubset_side_order).
+
+`clipboard.switch_history` takes `true` or `false` and turns the
+clipboard history on or off; **off deletes it**.
+`clipboard.clear_history` deletes a range of it: `kiwidesk
+clipboard.clear_history today`, or `kiwidesk clipboard.clear_history
+custom false 2026-12-01 2026-12-07`. Both answer before they are done,
+and `clipboard.current` says how it stands. The `clipboard.set_*`
+settings are saved at once, unlike most others. See
+[clipboard.switch_history](lua-reference.md#clipboardswitch_history).
 :::
 
 `gather` (Launch) takes an app bundle id and moves every window of

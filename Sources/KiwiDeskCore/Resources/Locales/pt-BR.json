@@ -414,6 +414,7 @@
   "clipboard.settings.keep.week": "Uma semana",
   "clipboard.settings.keep.year": "Um ano",
   "clipboard.settings.left_over": "A seção “%1$@” está desativada, mas não foi possível excluir parte do histórico dela. O KiwiDesk tentará novamente na próxima vez que for iniciado.",
+  "clipboard.settings.lua_sets": "O init.lua também define isto. Uma alteração aqui vale até ele ser carregado de novo.",
   "clipboard.settings.newer": "Um KiwiDesk mais recente salvou os ajustes da área de transferência. Atualize o KiwiDesk para alterá-los.",
   "clipboard.settings.newer_stopped": "Um KiwiDesk mais recente salvou os ajustes da área de transferência, então o que você copia não é guardado. Atualize o KiwiDesk para usá-los.",
   "clipboard.settings.no_limit": "Sem limite",

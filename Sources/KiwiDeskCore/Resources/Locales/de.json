@@ -414,6 +414,7 @@
   "clipboard.settings.keep.week": "1 Woche",
   "clipboard.settings.keep.year": "1 Jahr",
   "clipboard.settings.left_over": "„%1$@“ ist ausgeschaltet, aber ein Teil des Verlaufs konnte nicht gelöscht werden. KiwiDesk versucht es beim nächsten Start erneut.",
+  "clipboard.settings.lua_sets": "init.lua legt das auch fest. Eine Änderung hier gilt, bis init.lua wieder geladen wird.",
   "clipboard.settings.newer": "Ein neueres KiwiDesk hat die Einstellungen der Zwischenablage gesichert. Aktualisiere KiwiDesk, um sie zu ändern.",
   "clipboard.settings.newer_stopped": "Ein neueres KiwiDesk hat die Einstellungen der Zwischenablage gesichert, daher wird neu Kopiertes nicht behalten. Aktualisiere KiwiDesk, um sie zu verwenden.",
   "clipboard.settings.no_limit": "Kein Limit",

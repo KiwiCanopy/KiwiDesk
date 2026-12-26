@@ -79,6 +79,10 @@ final class ClipboardRecorder {
     /// Deletes of the whole history under way.
     var deletes = 0
     var isDeleting: Bool { deletes > 0 }
+    /// How the newest clear went, nil before one and once the history
+    /// is deleted; `clears` names it.
+    var lastClear: ClipboardClearOutcome?
+    var clears = 0
     /// Whether KiwiDesk manages windows, between `launch` and
     /// `shutDown`: nothing opens outside it.
     var isLive = false

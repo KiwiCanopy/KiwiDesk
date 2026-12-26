@@ -30,6 +30,7 @@ struct ClipboardHubSideTests {
                 [.string("clipboard"), .bool(on)]
             )
             #expect(refused?.contains("Settings") == true)
+            #expect(refused?.contains("clipboard.switch_history") == true)
         }
         let off = run("kiwihub.show", [.string("clipboard")])
         #expect(off?.contains("Settings") == true)

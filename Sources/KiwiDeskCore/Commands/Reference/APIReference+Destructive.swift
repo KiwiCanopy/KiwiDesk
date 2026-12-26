@@ -60,6 +60,14 @@ extension APIReference {
         KiwiCore.resetAllSettingsCommand,
         // The saved arrangement is gone; nothing rebuilds it (#4186).
         KiwiCore.discardSavedArrangementCommand,
+        // Off deletes the clipboard history and its key, a clear its
+        // items, and a shorter time or a smaller limit the items past
+        // it (#4167). The defaults may be both.
+        "clipboard.switch_history",
+        "clipboard.clear_history",
+        "clipboard.set_remove_after",
+        "clipboard.set_history_limit",
+        "clipboard.use_default_settings",
         // A shortcut can do anything, a file's deletion included
         // (#3526).
         "run_shortcut",

@@ -414,6 +414,7 @@
   "clipboard.settings.keep.week": "1 週",
   "clipboard.settings.keep.year": "1 年",
   "clipboard.settings.left_over": "「%1$@」已關閉，但其部分歷史記錄無法刪除。KiwiDesk 下次啟動時會再試一次。",
+  "clipboard.settings.lua_sets": "init.lua 也設定了此項。在此處的更改僅在其下次載入前有效。",
   "clipboard.settings.newer": "較新版本的 KiwiDesk 儲存了剪貼板設定。請更新 KiwiDesk 以變更這些設定。",
   "clipboard.settings.newer_stopped": "較新版本的 KiwiDesk 儲存了剪貼板設定，因此不會保留新拷貝的內容。請更新 KiwiDesk 以使用這些設定。",
   "clipboard.settings.no_limit": "無限制",

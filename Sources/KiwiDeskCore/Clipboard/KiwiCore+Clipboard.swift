@@ -87,7 +87,10 @@ extension KiwiCore {
 
     /// Asks a history that did not open again. Only for an act of
     /// the user: macOS may put up a keychain prompt.
-    public func retryClipboard() async { await clipboard.retry() }
+    public func retryClipboard() async { await clipboard.retry().value }
+
+    /// The same for a command, which answers before it is open.
+    func tryClipboardAgain() { clipboard.retry() }
 
     // MARK: The side
 
@@ -164,7 +167,7 @@ extension KiwiCore {
 }
 
 extension ClipboardRecorder {
-    fileprivate var unavailableReason: ClipboardReading.Reason {
+    var unavailableReason: ClipboardReading.Reason {
         switch status {
         case .unavailable(.store(.key)): return .key
         case .unavailable(.store(.newerFormat)): return .newerFormat

@@ -107,15 +107,42 @@ extension ClipboardRecorder {
         _ scope: ClipboardClearScope,
         includingFavorites: Bool
     ) async -> Bool {
-        let store = store
-        let done = await change({
-            try await store.clear(
-                scope.dates,
-                includingFavorites: includingFavorites
-            )
-        }) { $0 }
-        if done == true, includingFavorites { judgeRoomAgain() }
-        return done != nil
+        await startClear(scope, includingFavorites: includingFavorites)
+            .value
+    }
+
+    /// `clear`, for a command that answers before it is done.
+    @discardableResult
+    func startClear(
+        _ scope: ClipboardClearScope,
+        includingFavorites: Bool
+    ) -> Task<Bool, Never> {
+        clears += 1
+        lastClear = .running
+        let (store, clear) = (store, clears)
+        return Task {
+            let done = await change({
+                try await store.clear(
+                    scope.dates,
+                    includingFavorites: includingFavorites
+                )
+            }) { $0 }
+            if done == true, includingFavorites { judgeRoomAgain() }
+            if clear == clears { lastClear = done == nil ? .failed : .done }
+            return done != nil
+        }
+    }
+
+    /// Whether the history may be open. Settings that do not read
+    /// leave an open one open.
+    var mayClear: Bool {
+        switch status {
+        case .recording, .unavailable(.readsDenied),
+            .unavailable(.settings):
+            true
+        case .off, .opening, .unavailable(.store), .unavailable(.config):
+            false
+        }
     }
 
     /// Whether `item` is older than the user keeps items, so that a

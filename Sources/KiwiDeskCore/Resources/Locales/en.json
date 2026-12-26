@@ -414,6 +414,7 @@
   "clipboard.settings.keep.week": "One Week",
   "clipboard.settings.keep.year": "One Year",
   "clipboard.settings.left_over": "%1$@ is off, but part of its history couldn't be deleted. KiwiDesk tries again when it next starts.",
+  "clipboard.settings.lua_sets": "init.lua sets this too. A change here lasts until it loads again.",
   "clipboard.settings.newer": "A newer KiwiDesk saved the clipboard settings. Update KiwiDesk to change them.",
   "clipboard.settings.newer_stopped": "A newer KiwiDesk saved the clipboard settings, so new copies aren't kept. Update KiwiDesk to use them.",
   "clipboard.settings.no_limit": "No Limit",

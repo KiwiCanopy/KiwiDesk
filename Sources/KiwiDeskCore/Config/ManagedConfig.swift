@@ -96,8 +96,10 @@ public enum ManagedConfig {
                 return true
             }
         }
+        // The clipboard's settings are this Mac's own file's, never
+        // `gui.json`'s, so setting one owns no config (#4167).
         for ns in APIReference.namespaces.keys
-        where line.contains("\(ns).set_") {
+        where ns != "clipboard" && line.contains("\(ns).set_") {
             return true
         }
         return false

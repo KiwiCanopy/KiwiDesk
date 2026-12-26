@@ -4,6 +4,7 @@ paths:
   - "Sources/KiwiDesk/Jump/*Clipboard*.swift"
   - "Sources/KiwiDesk/Settings/Components/KiwiHub/Clipboard*.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+Clipboard.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ClipboardCommands.swift"
   - "Sources/KiwiDesk/PanelEntrance*.swift"
   - "Sources/KiwiDeskCore/OS/DesktopKeyPress.swift"
   - "Sources/KiwiDeskCore/OS/PasteKeyPress.swift"
@@ -222,3 +223,12 @@ code owes.
   live under a Lua-owned config** (`ClipboardHistoryPageTests` ▸
   `turnOn`, `luaOwned`): `gui.json` syncs, and Settings has no other
   switch for the history.
+- **Give whatever Settings does here a `clipboard.*` verb**, listed in
+  `APIReference.destructive` where it can delete
+  (`ClipboardCommandTests` ▸ `marks`). Refuse an act while the config
+  loads and hold a setter for the session there: ask
+  `KiwiCore.configLoading`, not the recorder's own load, which ends
+  before `init.lua`'s last callbacks run (`whileLoading`,
+  `actsWhileLoading`). Anywhere else a setter saves.
+- **Answer a command with a state alone**: no item, count, size or date,
+  since a count per range tells when the user copied (`currentKeys`).

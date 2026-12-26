@@ -9136,7 +9136,9 @@ kiwihub.set_key("page_up", "ctrl+u")
 
 **Expects:** a side — `"windows"`, `"shortcuts"`, `"view"` or
 `"desktops"` — and `true` or `false`. `"clipboard"` is refused: turn
-the clipboard history on or off in Settings ▸ KiwiHub.
+the clipboard history on or off with
+[`clipboard.switch_history`](#clipboardswitch_history) or in
+Settings ▸ KiwiHub.
 
 **Does:** turns that side of KiwiHub on or off. A side that is off
 leaves KiwiHub, and [`kiwihub.show`](#kiwihubshow) refuses it. With
@@ -9176,6 +9178,184 @@ or off. In Settings ▸ KiwiHub you drag them.
 ```lua
 kiwihub.set_side_order({ "desktops", "windows" })
 ```
+
+### clipboard.switch_history
+
+**Expects:** `true` or `false`.
+
+**Does:** turns the clipboard history on or off, as Settings ▸ KiwiHub
+does. **Off deletes the whole history, favorites included, and its
+key.** This cannot be undone. An off that could not delete everything
+is finished by a second one.
+
+It answers at once with what
+[`clipboard.current`](#clipboardcurrent) reports, while the history
+still opens or is still being deleted.
+
+`init.lua` cannot call this while it loads, and neither
+[`clear_history`](#clipboardclear_history),
+[`use_default_settings`](#clipboarduse_default_settings) nor
+[`retry`](#clipboardretry). The file runs at every start and every
+reload, and a synced one on every Mac, so the line would delete the
+history each time or start recording on another Mac. Call them from a
+shortcut, an event or the command line, or use Settings.
+
+**Example:**
+
+```lua
+KiwiDesk.bind("ctrl+alt+shift+b", function()
+    clipboard.switch_history(true)
+end)
+```
+
+### clipboard.clear_history
+
+**Expects:** a range — `"last_hour"`, `"today"`,
+`"today_and_yesterday"`, `"all"` or `"custom"` — and optionally whether
+favorites go too (`false` by default). `"custom"` also needs the first
+and the last day as `"YYYY-MM-DD"`, both whole and in this Mac's time
+zone.
+
+**Does:** **deletes every item copied in that range**. This cannot be
+undone. Favorites stay unless you include them. It answers before the
+items are gone; `last_clear` in
+[`clipboard.current`](#clipboardcurrent) says how it went.
+
+**Example:**
+
+```lua
+clipboard.clear_history("custom", false, "2026-12-01", "2026-12-07")
+```
+
+### clipboard.set_remove_after
+
+**Expects:** `"hour"`, `"day"`, `"week"` (the default), `"month"` (30
+days) or `"year"`.
+
+**Does:** sets how long an item is kept. **A shorter time deletes the
+older items** within about a minute. Favorites stay.
+
+The `clipboard` settings are this Mac's own, never a profile's. Called
+from the command line, a shortcut or an event they are saved at once,
+and refused while the history is off. A value that `init.lua` sets
+while it loads is not saved: it holds for as long as the line is there,
+on every Mac that shares the file, and it deletes there without asking.
+
+**Example:**
+
+```lua
+clipboard.set_remove_after("month")
+```
+
+### clipboard.set_history_limit
+
+**Expects:** whole megabytes, `0` for no limit. The default is `1000`.
+
+**Does:** sets how large the history may grow. **A smaller limit
+deletes the oldest items** within about a minute. Favorites stay, and
+once they alone fill the limit no new copy is kept.
+
+**Example:**
+
+```lua
+clipboard.set_history_limit(5000)
+```
+
+### clipboard.set_skip_larger_than
+
+**Expects:** whole megabytes, `0` for any size. The default is `50`.
+
+**Does:** leaves a larger copy out of the history. It still pastes as
+usual, and nothing already kept is deleted.
+
+**Example:**
+
+```lua
+clipboard.set_skip_larger_than(200)
+```
+
+### clipboard.set_merge_within
+
+**Expects:** whole seconds, `0` to never merge. The default is `30`.
+
+**Does:** when you copy a text again with a bit more or less of it
+within this time, the new copy replaces the newest item instead of
+adding one. A favorite is never replaced.
+
+**Example:**
+
+```lua
+clipboard.set_merge_within(0)
+```
+
+### clipboard.set_skip_apps
+
+**Expects:** apps, as a table or one per argument: bundle ids, or the
+process name of an app without one. None clears the list.
+
+**Does:** replaces the list of apps whose copies are never kept.
+1Password, Bitwarden, Keychain Access and Passwords are always left
+out and are not on the list.
+
+KiwiDesk goes by the app in front when a copy is made, so it cannot
+leave out a copy made in the background or on another device.
+
+**Example:**
+
+```lua
+clipboard.set_skip_apps({ "org.keepassxc.keepassxc" })
+```
+
+### clipboard.set_record_remote_copies
+
+**Expects:** `true` (the default) or `false`.
+
+**Does:** keeps what you copy on your iPhone, iPad or another Mac, or
+leaves it out. A password copied there is left out only where the copy
+is marked as one.
+
+**Example:**
+
+```lua
+clipboard.set_record_remote_copies(false)
+```
+
+### clipboard.use_default_settings
+
+**Expects:** nothing.
+
+**Does:** replaces clipboard settings that can't be read, and keeps the
+history. It writes the last settings KiwiDesk read since it started. If
+it read none, it writes the defaults, and **their one week and 1000 MB
+may delete older items**. It is refused while the settings can be read.
+
+### clipboard.retry
+
+**Expects:** nothing.
+
+**Does:** tries again to open a history that did not open, as **Try
+Again** does. macOS may ask for your keychain password.
+
+### clipboard.current
+
+**Expects:** nothing.
+
+**Does:** returns three fields:
+
+- `state`: `"off"`, `"opening"`, `"recording"`, `"unavailable"` (new
+  copies are not kept), `"stopped"` (KiwiDesk manages no windows),
+  `"deleting"` or `"delete_owed"` (off, but part of the history could
+  not be deleted).
+- `reason`: why it is unavailable — `"key"` (the keychain is locked or
+  refused), `"files"`, `"settings"`, `"newer_format"` (a newer KiwiDesk
+  wrote it), `"config"` (`init.lua` failed) or `"reads_denied"` (macOS
+  does not let KiwiDesk read the clipboard) — or
+  `"favorites_fill_limit"` while it records and the favorites leave no
+  room. Null otherwise.
+- `last_clear`: `"running"`, `"done"` or `"failed"`, null before the
+  first clear.
+
+It never says what was copied, how much or when.
 :::
 
 ### Retired panel verbs
