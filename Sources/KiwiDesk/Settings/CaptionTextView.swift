@@ -45,7 +45,7 @@ final class CaptionTextView: NSTextView {
     }()
 
     /// Base prose ink color (#828).
-    var restingInk: NSColor = .secondaryLabelColor {
+    var restingInk = NSColor(SettingsTheme.ink2) {
         didSet { paintLink() }
     }
 
@@ -72,7 +72,7 @@ final class CaptionTextView: NSTextView {
         noteFocusRingMaskChanged()
     }
 
-    /// Secondary at rest, primary under the pointer.
+    /// `ink2` at rest, `ink` under the pointer, as `linkHover()`.
     private func paintLink() {
         guard let storage = textStorage, storage.length > 0
         else { return }
@@ -92,9 +92,9 @@ final class CaptionTextView: NSTextView {
     }
 
     func linkColor(pointing: Bool) -> NSColor {
-        pointing && isLive
-            ? .labelColor
-            : .secondaryLabelColor
+        NSColor(
+            pointing && isLive ? SettingsTheme.ink : SettingsTheme.ink2
+        )
     }
 
     // MARK: - Pointer

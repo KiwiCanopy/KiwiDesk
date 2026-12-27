@@ -10,19 +10,13 @@ import SwiftUI
 /// reports its own failure, and a wrong "you are offline" beside
 /// a live link is worse (`SupportLinks` makes the same trade).
 struct GuideLink: View {
-    /// Ink color for link prose (`LinkedCaption`); the size is the
-    /// caption's, since the one mount that overrode it went with
-    /// #1470.
-    var ink: Color = Color(nsColor: .secondaryLabelColor)
-
     var body: some View {
         let parts = LinkedCaption.split(frame: Self.prose)
         LinkedCaption(
             leading: parts.0,
             linkTitle: Self.label,
             trailing: parts.1,
-            navigate: Self.open,
-            ink: NSColor(ink)
+            navigate: Self.open
         )
     }
 

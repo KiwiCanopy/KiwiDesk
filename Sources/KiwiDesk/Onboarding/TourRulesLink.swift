@@ -23,7 +23,7 @@ final class TourRulesLink: NSObject {
             string: title,
             attributes: [
                 .underlineStyle: NSUnderlineStyle.single.rawValue,
-                .foregroundColor: NSColor.secondaryLabelColor,
+                .foregroundColor: NSColor(SettingsTheme.ink2),
                 .font: NSFont.systemFont(
                     ofSize: NSFont.smallSystemFontSize
                 ),

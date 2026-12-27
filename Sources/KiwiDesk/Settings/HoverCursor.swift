@@ -12,9 +12,7 @@ private struct LinkHover: ViewModifier {
     func body(content: Content) -> some View {
         content
             .foregroundStyle(
-                hovering
-                    ? AnyShapeStyle(.primary)
-                    : AnyShapeStyle(.secondary)
+                hovering ? SettingsTheme.ink : SettingsTheme.ink2
             )
             // Color lift is preserved; fade respects reduceMotion (#1069).
             .animation(

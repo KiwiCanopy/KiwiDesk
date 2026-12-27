@@ -272,7 +272,7 @@ struct LinkedCaptionHitTests {
     @Test func theLinkIsPainted() {
         #expect(
             Self.paintedLinkColor(Self.caption())
-                == .secondaryLabelColor
+                == NSColor(SettingsTheme.ink2)
         )
     }
 
@@ -282,14 +282,16 @@ struct LinkedCaptionHitTests {
     /// storage: the lift only happens under a pointer, every
     /// route to which needs a window, so a windowless fixture
     /// reads the at-rest value whatever `isLive` says — the
-    /// first cut of this test asserted `.secondaryLabelColor` on
+    /// first cut of this test asserted the resting ink on
     /// both sides of `isLive = false` and could not fail
     /// differently.
     @Test func theLinkLiftsUnderThePointerUnlessGreyed() {
         let view = Self.caption()
-        #expect(view.linkColor(pointing: false) == .secondaryLabelColor)
-        #expect(view.linkColor(pointing: true) == .labelColor)
+        let rest = NSColor(SettingsTheme.ink2)
+        let lifted = NSColor(SettingsTheme.ink)
+        #expect(view.linkColor(pointing: false) == rest)
+        #expect(view.linkColor(pointing: true) == lifted)
         view.isLive = false
-        #expect(view.linkColor(pointing: true) == .secondaryLabelColor)
+        #expect(view.linkColor(pointing: true) == rest)
     }
 }
