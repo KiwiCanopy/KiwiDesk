@@ -88,7 +88,7 @@ extension SettingsModel {
     ) -> [String: Bool] {
         let key = TilingTable.tilingStartKey
         let base = table.tilingBase(key, fallback: tilingStartBase)
-        guard toggle.start != cleanConfig.settings.tiling.start else {
+        guard startEdited(toggle) else {
             return [key: table.resolved(key, for: profile) ?? base]
         }
         return [key: toggle.start ?? base]
@@ -139,26 +139,41 @@ extension SettingsModel {
         return toggle
     }
 
+    /// Whether the draft edits the page's own start value.
+    private func startEdited(_ toggle: TilingToggleSettings) -> Bool {
+        toggle.start != cleanConfig.settings.tiling.start
+    }
+
+    /// Whether a Save ends a session `tiling.set_start`: the draft
+    /// edits the start value or whom it reaches. A pick that changes
+    /// no table counts as none (#4398).
+    var savesStoredStart: Bool {
+        guard let stored = ruleReachStored?.tilingStart,
+            let encoded = encodedReach?.tilingStart
+        else { return false }
+        return startEdited(config.settings.tiling)
+            || encoded.base != stored.base
+            || encoded.entries != stored.entries
+    }
+
     /// `committing` with the tiling-off values live holds now: with
     /// a checklist those are the tables', which `saveRuleReach`
     /// writes and live then follows, so the commit takes none of the
-    /// page's (#3089). An edited or ticked start value commits the
-    /// page's table entry instead: a page whose stored value stays
-    /// touches no table, so live's session value would land (#4398).
+    /// page's (#3089). Where `savesStoredStart`, the start value is
+    /// the page's STORED entry (#4398) — never the encoded one, whose
+    /// base moves only after this commit is live.
     func keepingLiveTilingToggle(
         _ committing: TilingToggleSettings
     ) -> TilingToggleSettings {
-        guard let reach = encodedReach else { return committing }
+        guard encodedReach != nil else { return committing }
         let live = core.tiler.settings.tiling
         var toggle = committing
-        let key = TilingTable.tilingStartKey
-        let edited =
-            config.settings.tiling.start != cleanConfig.settings.tiling.start
-            || reachEdits.reach[.tilingStart]?[key] != nil
-        if edited, let page = reachProfile {
-            toggle.start = reach.tilingStart.tilingOwn(key, for: page)
-        } else {
-            toggle.start = live.start
+        toggle.start = live.start
+        if savesStoredStart, let page = reachProfile {
+            toggle.start = ruleReachStored?.tilingStart.tilingOwn(
+                TilingTable.tilingStartKey,
+                for: page
+            )
         }
         toggle.offHidesBorders = live.offHidesBorders
         toggle.offHidesBars = live.offHidesBars
