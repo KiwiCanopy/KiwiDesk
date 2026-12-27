@@ -94,9 +94,7 @@ extension KiwiCore {
     /// `KiwiCore+ResizeRefusals.swift` alone, which makes them
     /// provably the entry set (`RefusalCueSeamTests`).
     /// Every `refuse*` function there builds a case and hands it
-    /// here; none of them draws, bumps or sounds itself, because
-    /// a per-function body is where a wrong sentence and a
-    /// missing bump hid through five review rounds.
+    /// here; none of them draws, bumps or sounds itself.
     ///
     /// A PRESS cue also ends a held keyboard run (#1056), and a
     /// glide step's refusal ends it with no cue at all (#3017) —

@@ -92,8 +92,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     /// Space each screen shows (#1413); nil until Core publishes.
     private(set) var spaceMark: StatusSpaceMark?
     /// ONE stored value (#802), read by the icon AND the menu
-    /// builder — two reads of one fact showed half the signal
-    /// (architect review, 2026-08-12).
+    /// builder — two reads of one fact showed half the signal.
     private(set) var bootPhase: BootPhase = .ready
     /// Held so a phase published mid-tracking can retitle the open
     /// menu's row in place (owner, on device, 2026-08-12).

@@ -29,8 +29,7 @@ extension ScreensSection {
         // — combining an interactive child folds the clear action
         // into the label. The sentence keeps the space name
         // INSIDE it: a chip beside a prose fragment is a value
-        // stitched by an HStack, which no translation can reorder
-        // (docs review 2026-08-04).
+        // stitched by an HStack, which no translation can reorder.
         VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(Self.orphanSentence(orphan))
@@ -65,7 +64,7 @@ extension ScreensSection {
     /// Formatted status sentence for a waiting pin. Names no
     /// fallback screen, because the runtime does not promise one:
     /// `SpacePlacement.resolve` answers `.pinnedAbsent` with the
-    /// positional default's assignment (docs review 2026-08-04).
+    /// positional default's assignment.
     /// "Space %1$@" keeps the noun — a bare numeral opening a
     /// sentence is not writable in ja/ko.
     static func orphanSentence(_ orphan: OrphanPin) -> String {

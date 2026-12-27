@@ -60,7 +60,7 @@ struct SettingsSearchContext {
 
     /// Exhaustive by construction: a new `Kind` fails to compile
     /// here (and in `Kind.destination`) before it can ship as a
-    /// kind no context feeds (architect review 2026-08-10).
+    /// kind no context feeds.
     func names(of kind: SettingsSearchPlace.Kind) -> [String] {
         switch kind {
         case .space: return spaces
@@ -157,7 +157,7 @@ enum SettingsSearch {
             }
     }
 
-    /// Matches named entities capped at `placesCap` (guard-prover 2026-08-10).
+    /// Matches named entities capped at `placesCap`.
     private static func placeResults(
         _ query: String,
         _ context: SettingsSearchContext
@@ -167,8 +167,8 @@ enum SettingsSearch {
         }
         // No reachability filter, on purpose: every place kind
         // lands on a destination #18 never hides, so a filter
-        // would be dead code no test can red (guard-prover,
-        // 2026-08-10). A NEW kind whose destination can be
+        // would be dead code no test can red.
+        // A NEW kind whose destination can be
         // withheld owes the filter back — with a test that reds.
         let matched = kinds.flatMap { kind, names, destination in
             names.filter { $0.searchMatches(query) }

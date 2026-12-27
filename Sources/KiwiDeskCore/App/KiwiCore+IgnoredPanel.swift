@@ -69,8 +69,7 @@ extension KiwiCore {
     ///   so everything from here on is genuine — clear and
     ///   honor. Without this transition a flagged app's genuine
     ///   clickless focus minutes later was still eaten, a
-    ///   window the pre-#951 synchronous clear never had
-    ///   (review, 2026-08-23).
+    ///   window the pre-#951 synchronous clear never had.
     /// - The reported pid IS flagged: a report with click
     ///   provenance (#687) is a genuine click escaping distrust —
     ///   clear all flags and return `false`. Otherwise this is

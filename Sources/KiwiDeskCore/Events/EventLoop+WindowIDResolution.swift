@@ -11,7 +11,7 @@ extension EventLoop {
         /// No tracked window carries it.
         case none
         /// Two or more ids carry it — only the app can settle
-        /// which (#1084, architect review): the map is keyed by
+        /// which (#1084): the map is keyed by
         /// id, so nothing structurally forbids two ids pointing
         /// at one element, and a Dictionary's iteration order is
         /// undefined — so `first(where:)` over a duplicate is a

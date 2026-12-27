@@ -34,9 +34,8 @@ public enum StarterSetup {
         let mode: LayoutMode
     }
 
-    /// THE one walk (review 2026-08-11): space numbering was once
-    /// written twice, and the two had to agree or a space took its
-    /// mode from one screen and its pin from another, silently.
+    /// THE one walk: a second numbering could give a Space its mode
+    /// from one screen and its pin from another, silently.
     /// Every map below derives from this.
     static func slots(_ sizes: [CGSize]) -> [Slot] {
         var slots: [Slot] = []

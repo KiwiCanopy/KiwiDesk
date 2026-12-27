@@ -38,8 +38,7 @@ enum ScreenCardChips {
     static let stackSpacing: CGFloat = 2
     /// A COLUMN, not a slot: it narrows every row beside the wrap.
     /// BOUND — both markers frame themselves to it, or a `+123`
-    /// squeezes the rows the reservation protects (code review,
-    /// 2026-08-04).
+    /// squeezes the rows the reservation protects.
     static let markerWidth: CGFloat = 34
 
     /// Returns usable chip area inside card geometry.

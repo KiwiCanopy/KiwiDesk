@@ -113,7 +113,7 @@ struct SettingsSearchRow: View {
         }
     }
 
-    /// Spoken accessibility label (`gui.md`, review 2026-08-10).
+    /// Spoken accessibility label (`gui.md`).
     private func axLabel(_ shownValue: String?) -> String {
         var label = primary
         if let breadcrumb {

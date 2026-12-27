@@ -86,7 +86,7 @@ extension SettingsFooter {
     func countLine(count: Int) -> String {
         guard count > 0 else {
             // The retired docked footer's key: identical English,
-            // ten shipped translations (review 2026-08-10).
+            // ten shipped translations.
             return L(
                 "footer.unsaved_changes",
                 "Unsaved changes"

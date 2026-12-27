@@ -51,8 +51,7 @@ extension EventLoop {
 
         /// Milliseconds spent since the budget opened, read from
         /// the SAME clock the deadline is measured on — so the
-        /// number a deferral logs is the number the abort acted on
-        /// (architect review, 2026-08-12).
+        /// number a deferral logs is the number the abort acted on.
         var spentMs: Int64 {
             openedAt.duration(to: now()).wholeMilliseconds
         }
@@ -101,8 +100,7 @@ extension EventLoop {
     /// budget, so both drain: a sweep-deferred app taken only by
     /// the boot tail (which has already run) would sit here until
     /// `stop()` threw it away, abandoned to #675's heal — the
-    /// outcome deferral exists to spare it (code review,
-    /// 2026-08-12).
+    /// outcome deferral exists to spare it.
     func takeDeferredBootApps() -> [pid_t: AppRef] {
         let apps = bootScan.deferredApps
         bootScan.deferredApps = [:]
@@ -110,8 +108,8 @@ extension EventLoop {
         // drains a second before the sweep opens, so clearing on
         // take handed the sweep an empty skip list and it paid
         // the outlier's whole cost again — the saving this
-        // mechanism exists for, undone by its own bookkeeping
-        // (code review, 2026-08-12). The list is a fact about
+        // mechanism exists for, undone by its own bookkeeping.
+        // The list is a fact about
         // THIS boot and dies with the pass state in `stop()` or
         // with the next `beginScan()`.
         return apps

@@ -226,7 +226,7 @@ extension KiwiCore {
         // exactly when it does not (no screen), where recording
         // the pre-clamp frame would bank a float under a bar one
         // step per glide frame — the two look interchangeable,
-        // so say which (architect review, 2026-08-29).
+        // so say which.
         tiler.animation.recordGlideCommanded(id, frame: target)
         // A glide step owes nothing: its press armed the judgement.
         if let shown, aspect == nil {

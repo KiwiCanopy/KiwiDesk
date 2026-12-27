@@ -40,7 +40,7 @@ final class FollowFocusIntent {
     /// a later drain. The drain runs at the ARRIVAL, deliberately:
     /// a settle is not scoped to the owing window, so an unrelated
     /// switch inside the window would have paid the debt and
-    /// yanked focus mid-swipe (review, #1007).
+    /// yanked focus mid-swipe (#1007).
     func claim(
         if isPayable: (WindowID) -> Bool
     ) -> WindowID? {

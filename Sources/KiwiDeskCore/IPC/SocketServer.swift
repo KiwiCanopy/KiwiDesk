@@ -214,7 +214,7 @@ public final class SocketServer {
         // that means it — NO arguments. Letting it also catch a
         // subscribe made entirely of typos handed back the whole
         // firehose. Asked of `args`, never reconstructed from the
-        // accumulators above (review): they are equivalent only
+        // accumulators above: they are equivalent only
         // while every argument lands in one of them.
         let wanted =
             args.isEmpty

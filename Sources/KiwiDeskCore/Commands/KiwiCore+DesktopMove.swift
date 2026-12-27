@@ -163,10 +163,9 @@ extension KiwiCore {
                     // switch was refused, so the follow degrades
                     // to a no-follow move and owes exactly its
                     // bookkeeping: the latch, the vanish stamp
-                    // and the reap (review round 1 — without
-                    // them the departed window's slot lingers
-                    // and its key-focus re-report can teleport
-                    // the user).
+                    // and the reap. Without them the
+                    // departed window's slot lingers and its
+                    // key-focus re-report can teleport the user.
                     departWithoutFollowing(
                         window,
                         targetIsCurrent: target.isCurrent

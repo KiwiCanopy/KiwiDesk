@@ -8,8 +8,8 @@ public struct ConfigIssue: Sendable, Equatable, Identifiable {
     /// copy could not re-render on a language switch
     /// (`ConfigIssueText`, #96, #601).
     public enum Kind: Sendable, Equatable {
-        /// Profile JSON decoding failure with root cause (`ProfileBrokenText`,
-        /// `config-vocabulary.md`, #246, architect review 2026-08-11).
+        /// Profile JSON decoding failure with root cause
+        /// (`ProfileBrokenText`, `config-vocabulary.md`, #246).
         case profileBroken(ProfileBrokenCause)
         case luaVMUnavailable
         /// Lua execution error containing interpreter output —

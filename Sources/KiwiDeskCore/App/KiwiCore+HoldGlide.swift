@@ -37,8 +37,7 @@ extension KiwiCore {
             // rather than spelled here: `glidableCommands` owns
             // what may glide, and a hardcoded `"resize"` would
             // re-issue it for a press that ran something else the
-            // moment that set widens (architect review,
-            // 2026-08-29).
+            // moment that set widens.
             //
             // The per-write scope the geometry paths read is set
             // by the state machine around this call
@@ -87,7 +86,7 @@ extension KiwiCore {
                 //
                 // Which reference is last matters, so state it
                 // rather than the shorthand an earlier version
-                // used (code review, 2026-08-29): the link
+                // used: the link
                 // retains the driver AND this closure captures
                 // it, so `invalidate()` alone is not fatal — it
                 // is `cancelRun`'s `stopFrames = nil` right after

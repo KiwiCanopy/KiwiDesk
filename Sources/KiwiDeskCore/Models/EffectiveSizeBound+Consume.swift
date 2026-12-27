@@ -75,8 +75,8 @@ extension EffectiveSizeBound {
     }
 
     /// The generalized answer, re-resolved ONCE through the
-    /// ladder at the bound's own span (code review,
-    /// 2026-08-27): the consume rewrites the ask the ladder
+    /// ladder at the bound's own span:
+    /// the consume rewrites the ask the ladder
     /// sees — the layout emits the bound, so an app that now
     /// contradicts it (the aspect-coupled emulator after an
     /// other-axis change) mints its entry AT the bound's span,
@@ -85,8 +85,8 @@ extension EffectiveSizeBound {
     /// row packed a stale span forever; with it, the entry at
     /// the bound answers every generalized ask, which is the
     /// falsifier the ruling requires actually engaging.
-    /// Chased to a FIXED POINT, not one step (re-review,
-    /// 2026-08-28): a second bound shift mints its entry at
+    /// Chased to a FIXED POINT, not one step:
+    /// a second bound shift mints its entry at
     /// the first revision's span — (715, 650), (650, 600) —
     /// and a single-step chain would emit 650 forever. The
     /// walk is bounded by the entry count, so a pathological

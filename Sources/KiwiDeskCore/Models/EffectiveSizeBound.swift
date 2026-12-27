@@ -183,7 +183,7 @@ public struct EffectiveSizeBound: Sendable, Equatable {
 
     /// How far apart two asks must sit to CORROBORATE a bound
     /// — deliberately wider than `matchTolerance`'s "distinct
-    /// entry" quantum (code review, 2026-08-27). The false
+    /// entry" quantum. The false
     /// pair a nearest-cell snap can produce needs two asks
     /// inside one cell's refusal band, which is (q/2 −
     /// matchTolerance) wide, so a distinctness bar of t

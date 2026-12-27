@@ -133,8 +133,7 @@ extension KiwiCore {
             // OTHER axis divides. Where the zone holds one
             // window and the split has no second zone, neither
             // does — and that sentence was false at the most
-            // ordinary arrangement there is, a single window
-            // (#1258, review).
+            // ordinary arrangement there is, a single window (#1258).
             let (_, stackZone) = StackLayout.partition(
                 tiled,
                 masterCount: stack.masterCount
@@ -146,7 +145,7 @@ extension KiwiCore {
             // the weights are unreachable. Counting them made
             // the two axes contradict each other at the default
             // arrangement — y saying "widths divide", x saying
-            // "nothing divides" (review, 2026-09-05).
+            // "nothing divides".
             let weightsDivide =
                 weightAxis != splitAxis && column.count > 1
             let splitDivides =
@@ -170,7 +169,7 @@ extension KiwiCore {
             // Whether the SPLIT does is derived, never assumed:
             // it divides only with both zones populated, and a
             // literal `true` here silently became false the
-            // moment the empty-zone verdict moved (review).
+            // moment the empty-zone verdict moved.
             refuseNothingToDivide(
                 focused,
                 otherAxisDivides: masterSplitDivides(tiled, stack, in: space)

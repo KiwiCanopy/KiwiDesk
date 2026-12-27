@@ -133,7 +133,7 @@ extension KiwiCore {
     /// raise of a same-app sibling reorders above the app's key
     /// window (`restoreMonocleZOrder`'s churn note) — against
     /// frames a retile may have moved, so a stamped sibling
-    /// could forge the escape (architect review, 2026-08-03).
+    /// could forge the escape.
     /// At press time the frontmost window at the point IS the
     /// window the press lands in.
     ///

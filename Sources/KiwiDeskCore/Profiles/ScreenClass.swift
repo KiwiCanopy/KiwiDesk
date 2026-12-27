@@ -63,8 +63,8 @@ public enum ScreenClass: String, Sendable, CaseIterable, Codable {
     /// unusable at 1728 pt). Both ultrawides lead with Stack, its
     /// several mains side by side (#1662). `floating` is in NO
     /// list — where Floating goes is a rule about the SETUP, owned
-    /// end to end by `StarterAllocation` (architect review,
-    /// 2026-08-11) in both its allocations, which also own each
+    /// end to end by `StarterAllocation`
+    /// in both its allocations, which also own each
     /// screen's LEAD before this list is read.
     public var layouts: [LayoutMode] {
         switch self {

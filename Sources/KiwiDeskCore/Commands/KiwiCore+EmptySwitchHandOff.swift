@@ -31,7 +31,7 @@ extension KiwiCore {
     /// still be the OS-frontmost one; if the user's real focus
     /// is an unmanaged app, stealing it for Finder would be
     /// worse than the swallowed keys. A visible float/sticky
-    /// layer also skips (review): those windows are legitimate
+    /// layer also skips: those windows are legitimate
     /// focus recipients, and their in-flight raise-activations
     /// would race the Finder activate — focus settling on a
     /// VISIBLE window never re-creates the #463 hazard. A float

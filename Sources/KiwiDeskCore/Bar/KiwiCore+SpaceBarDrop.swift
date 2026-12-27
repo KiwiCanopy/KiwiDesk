@@ -45,7 +45,7 @@ extension KiwiCore {
     /// the Space Bar drop state down here too, scoped to `id`, so a
     /// pending dwell can't fire a phantom spring, `sprungSpace`
     /// can't teleport the next drag, and `dragExemptWindow` can't
-    /// leak onto a reused WindowID (#372, review).
+    /// leak onto a reused WindowID (#372).
     func cancelDrag(_ id: WindowID) {
         drag.cancel(id)
         abandonLayoutGesture(id)

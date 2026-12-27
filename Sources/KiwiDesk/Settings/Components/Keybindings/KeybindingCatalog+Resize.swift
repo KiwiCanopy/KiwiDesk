@@ -19,7 +19,7 @@ extension KeybindingCatalog {
     )
 
     /// Step-independent floating and sticky commands — THE one
-    /// copy (review 2026-08-10): the import classifier's label map
+    /// copy: the import classifier's label map
     /// and the banner's roster both consume this list; as two
     /// hand-mirrors, a drifted command classified with an English
     /// label the banner interpolated untranslated.

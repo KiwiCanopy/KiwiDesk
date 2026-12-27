@@ -12,14 +12,10 @@ import Foundation
 /// every placement goes through (`TilingEngine.applyFrame` /
 /// `setFrame`), so the retile, the stash and every App-level placer
 /// stamp alike, and RENEWED — never re-stamped — by a distrust through
-/// `renew`, which ends
-/// at a ceiling measured from the placement itself. A fifth record
-/// of "where we put it" beside `InstantTargets` (cleared on the
-/// first echo), the animation's target (dead at the settle), the
-/// glide base and the learner's asks — kept because none of them
-/// LIVES long enough: the bounce lands after every one of them
-/// has retired, so merging this into any of them silently kills
-/// the distrust.
+/// `renew`, which ends at a ceiling measured from the placement
+/// itself. Never merge it into another record of "where we put it"
+/// (`InstantTargets`, the animation's target, the glide base, the
+/// learner's asks): the bounce lands after all of them have retired.
 struct PlacementLedger {
     /// How long after a placement a clickless focus of that
     /// window may still be the app's reaction to it. Sized past

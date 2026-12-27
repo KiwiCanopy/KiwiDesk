@@ -66,7 +66,7 @@ public final class DisplayLinkDriver {
         link?.isPaused = true
         // The next start measures from its own first tick: a
         // deliberate pause is not a stall, and reporting the idle
-        // span would out-rank every real entry (review, #1084).
+        // span would out-rank every real entry (#1084).
         lastTimestamp = nil
     }
 

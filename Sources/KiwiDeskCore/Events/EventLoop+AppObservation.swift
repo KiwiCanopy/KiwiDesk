@@ -127,8 +127,8 @@ extension EventLoop {
         //
         // This deliberately also defers an app the prefilter
         // called windowless, which then earns a completing
-        // reconcile it would otherwise not have needed (review,
-        // 2026-08-12). Kept, because the alternative abandons it:
+        // reconcile it would otherwise not have needed.
+        // Kept, because the alternative abandons it:
         // the skip list means its SWEEP is skipped too, so #662's
         // warm-on-reconcile promise is no longer the thing that
         // covers it. The cost is bought off by when the drain
