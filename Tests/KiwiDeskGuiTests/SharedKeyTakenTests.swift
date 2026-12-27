@@ -233,6 +233,23 @@ struct SharedKeyTakenTests {
         #expect(try chords(model, "Home") == ["alt+f"])
     }
 
+    /// Replace takes a Built-in row away; its key back is a new row.
+    @Test("a removed row recorded again as it was is shared again")
+    func removedThenBack() throws {
+        let model = try makeModel(work: [Self.mine])
+        try model.releaseKey(id(model))
+        model.config.layers[0].bindings.removeAll {
+            $0.lua == Self.safari.lua
+        }
+        let back = KeyBinding(combo: "alt+s", lua: Self.safari.lua)
+        model.config.layers[0].bindings.append(back)
+        model.noteRecordedCombo(back, in: model.config.layers[0].bindings)
+        #expect(model.reachEdits.releasedKeys.isEmpty)
+        try write(model, back.id, "alt+j")
+        save(model)
+        #expect(try chords(model, "Home") == ["alt+j"])
+    }
+
     @Test("a released row ticked back to everyone asks again")
     func tickedBackAsks() throws {
         let model = try makeModel(work: [Self.mine])

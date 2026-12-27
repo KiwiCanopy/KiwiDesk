@@ -142,17 +142,21 @@ extension SettingsModel {
         }
     }
 
-    /// Forgets that the row gave up its key, once it is back as it was
-    /// opened: its next change is as shared as the row.
+    /// Forgets that a row gave up its key, once `binding` is that row
+    /// as it was opened: its next change is as shared as the row. Told
+    /// by what it runs, since a Built-in row comes back with a new id.
     func forgetRelease(of binding: KeyBinding) {
-        guard reachEdits.releasedKeys.contains(binding.id),
-            cleanConfig.layers.contains(where: { layer in
-                layer.bindings.contains {
-                    $0.id == binding.id && $0.sameAction(as: binding)
-                }
+        guard !reachEdits.releasedKeys.isEmpty,
+            let layer = config.layers.first(where: { layer in
+                layer.bindings.contains { $0.id == binding.id }
+            }),
+            let opened = cleanConfig.layers.first(where: {
+                $0.name == layer.name
             })
         else { return }
-        reachEdits.releasedKeys.remove(binding.id)
+        let back = opened.bindings.filter { $0.sameAction(as: binding) }
+        let left = reachEdits.releasedKeys.subtracting(back.map(\.id))
+        if left != reachEdits.releasedKeys { reachEdits.releasedKeys = left }
     }
 
     /// Whether the page was opened with the row `id`.
