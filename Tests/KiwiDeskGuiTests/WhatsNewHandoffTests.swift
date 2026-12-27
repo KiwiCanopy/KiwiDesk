@@ -149,7 +149,14 @@ struct WhatsNewHandoffTests {
         let notes = try #require(offer)
         #expect(
             UpdateWindowSlot.offer(
-                UpdateWindowController(offer: notes, session: session)
+                HeldUpdateOffer(
+                    offer: notes,
+                    session: session,
+                    surface: UpdateWindowController(
+                        offer: notes,
+                        session: session
+                    )
+                )
             ).isOffer
         )
         #expect(
