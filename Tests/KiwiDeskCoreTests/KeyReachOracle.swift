@@ -265,8 +265,11 @@ struct KeyReachOracle: Equatable {
         }
         // Every row that moves leaves before one is given.
         for item in mineToo where !item.isShared && item.isEdit {
-            if isTwin(item), case .own(let chord)? = item.row {
+            switch item.row {
+            case .own(let chord)? where isTwin(item):
                 profiles[name]?.own[chord] = nil
+            case .shared(let tag)?: profiles[name]?.refused.insert(tag)
+            default: break
             }
         }
         let runs = runs(name)
@@ -296,7 +299,6 @@ struct KeyReachOracle: Equatable {
             }
             let has = runs.contains(item.now.asRun)
             guard item.isEdit || !has else { continue }
-            if case .shared(let tag)? = item.row { mine.refused.insert(tag) }
             guard !has else { continue }
             if !isTwin(item) { replace(item.now.action, sharedToo: true) }
             gains[item.now.chord] = item.now.action
