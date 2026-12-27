@@ -1,4 +1,3 @@
-import AppKit
 import Foundation
 import Testing
 
@@ -85,16 +84,13 @@ struct ConceptSymbolTests {
     }
 
     @Test("every name is a real symbol")
+    @MainActor
     func namesExist() {
         for name in [
             ConceptSymbol.desktop, ConceptSymbol.space, ConceptSymbol.screen,
             ConceptSymbol.screens, ConceptSymbol.layout,
         ] {
-            #expect(
-                NSImage(systemSymbolName: name, accessibilityDescription: nil)
-                    != nil,
-                "\(name)"
-            )
+            #expect(KiwiCore.iconIsSymbol(name), "\(name)")
         }
     }
 }
