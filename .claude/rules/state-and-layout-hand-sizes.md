@@ -88,11 +88,14 @@ family's shared rules and its index.
   not live, its Space is held, the row still mixes two Desktops, or a
   window filed in no Space is on its Desktop —
   waits in `DesktopMemory.owedSizeChecks`, which
-  `payOwedSizeChecks` walks after a switch, an apply and each
-  departure. A new store of checks joins `DesktopMemory.mapSizeChecks`,
+  `payOwedSizeChecks` walks after a switch, an apply, each departure
+  and a prune of windows closed while away. A new store of checks joins `DesktopMemory.mapSizeChecks`,
   and a new holder of a `RowPlace` joins
   `StateCoordinator.mapRowPlaces`, so a renumber, a rename and a drop
-  reach it (`SpaceStoreDoorParityTests`).
+  reach it (`SpaceStoreDoorParityTests`). A new Space number avoids
+  `KiwiCore.expectingSpaces`, or a pocket window counts in the row
+  that reuses its Space's (`EmptySizeRowTests` ▸
+  `renumberAvoidsPocketSpace`).
 - **A move to another Desktop is judged by a reading, not by the
   verb.** `noteSizesLeft` names the row at the send and `paySizesLeft`
   checks it once the window is seen on another Desktop, so a move that

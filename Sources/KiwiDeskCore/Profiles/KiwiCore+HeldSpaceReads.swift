@@ -68,6 +68,13 @@ extension KiwiCore {
         Set(state.rememberedSpaces.keys.compactMap(returningSpace(of:)))
     }
 
+    /// The Spaces a new number avoids for the windows they expect:
+    /// the ones coming back and the pocket's, whose sizes would
+    /// count in the wrong row under a reused number (#4236).
+    var expectingSpaces: Set<SpaceID> {
+        returningSpaces.union(state.pocket.compactMap(\.place?.space))
+    }
+
     /// Whether nothing is in `id` any more — no live member, no
     /// away member, no window remembered there that will come
     /// back (a hidden app's). The one answer for a held Space's

@@ -71,6 +71,8 @@ struct EmptySizeSeamTests {
                 // departure.
                 "KiwiCore+ApplySettlePass.swift": 1,
                 "KiwiCore+Events.swift": 1,
+                // Windows closed while away.
+                "KiwiCore+AwayWindows.swift": 2,
             ]
         )
     }
@@ -85,6 +87,8 @@ struct EmptySizeSeamTests {
                 "KiwiCore+GoneReason.swift": 1,
                 // An app's exit, read ahead by `goneAtExit`.
                 "StateCoordinator.swift": 1,
+                // `forgetGoneForGood`: that exit, and a close while
+                // away, which reads the slot first.
                 "StateCoordinator+SpaceMemory.swift": 1,
                 // A minimize, open in #4236.
                 "StateCoordinator+WindowDestroyed.swift": 1,

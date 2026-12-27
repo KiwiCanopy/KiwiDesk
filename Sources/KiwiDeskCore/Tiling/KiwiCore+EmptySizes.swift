@@ -73,6 +73,11 @@ extension KiwiCore {
         // next departure there checks it, never a Desktop shown later.
         guard shown || named.desktop != nil else { return }
         guard let space = state.workspaces[check.space] else { return }
+        // Ahead of the stand-down, which reads the WindowServer.
+        guard shown || !hidesUnfiled(named.desktop) else {
+            desktopMemory.owedSizeChecks.insert(named)
+            return
+        }
         // A full-screen member is on no Desktop, so it says nothing
         // about a switch.
         let covering = space.windows.filter {
@@ -96,10 +101,6 @@ extension KiwiCore {
         }
         // On a Desktop no screen shows, every window is away but the
         // full-screen ones. The undo steps are the shown row's.
-        guard !hidesUnfiled(named.desktop) else {
-            desktopMemory.owedSizeChecks.insert(named)
-            return
-        }
         endEmptySizes(named, of: space, members: covering, steps: false)
     }
 

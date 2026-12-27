@@ -161,7 +161,39 @@ extension EmptySizeRowTests {
         core.fold(AwayHosts(10, [1, 3]).census, pruning: true)
         #expect(ratio(core) == 0.6)
         core.fold(AwayHosts(10, [1]).census, pruning: true)
-        core.payOwedSizeChecks()
         #expect(ratio(core) == nil)
+    }
+
+    @Test("a pocket window closed on a hidden Desktop frees its row")
+    func awayPocketClose() throws {
+        let core = makeCore()
+        close(core, 3)
+        core.markAsPocketWindow(second, retiling: false)
+        core.state.pocketWindow(second)
+        show(core, 11)
+        for id: UInt32 in 1...2 { try vanish(core, id, onto: 10) }
+        #expect(ratio(core) == 0.6)
+        core.fold(AwayHosts(10, [1]).census, pruning: true)
+        #expect(ratio(core) == nil)
+    }
+
+    /// Space 4's only window is in the pocket, so the Space reads as
+    /// empty.
+    @Test("a held renumber avoids a Space a pocket window left")
+    func renumberAvoidsPocketSpace() {
+        let core = makeCore()
+        let held = SpaceID("3")
+        core.state.workspaces.ensureSpace(held)
+        core.state.heldSpaces[held] = HeldOrigin(
+            name: held,
+            screen: "gone",
+            icon: nil,
+            arrangement: .profile("Other")
+        )
+        core.markAsPocketWindow(second, retiling: false)
+        core.state.pocketWindow(second)
+        core.state.pocket[0].place?.space = SpaceID("4")
+        core.reclaimHeldNames(declared: [held], into: .profile("Here"))
+        #expect(core.state.heldSpaces.keys.map(\.raw) == ["5"])
     }
 }
