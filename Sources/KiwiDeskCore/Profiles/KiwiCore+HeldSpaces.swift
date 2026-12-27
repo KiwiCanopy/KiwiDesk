@@ -24,7 +24,6 @@ extension KiwiCore {
         temporaries: Set<SpaceID>,
         goneOnly: Bool = false
     ) {
-        let live = Set(liveFingerprints)
         let candidates: [(Space, String)] = state.workspaces.allSpaces
             .compactMap { space in
                 guard state.heldSpaces[space.id] == nil,
@@ -32,7 +31,7 @@ extension KiwiCore {
                     let screen = spacePins[space.id]
                         ?? state.settlingScreens[space.id]
                         ?? shownScreen(of: space.id),
-                    !live.contains(screen)
+                    !isConnected(screenKey: screen)
                         || !goneOnly
                             && holdsUnnamed(
                                 space.id,
@@ -152,7 +151,7 @@ extension KiwiCore {
     ) -> [SpaceID] {
         var inPlace: [SpaceID] = []
         for (id, origin) in state.heldSpaces
-        where liveFingerprints.contains(origin.screen) {
+        where isConnected(screenKey: origin.screen) {
             guard
                 returnsHome(origin, declared: declared, into: arrangement)
             else {

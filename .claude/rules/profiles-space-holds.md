@@ -68,23 +68,25 @@ incoming arrangement does not name*. The obligations:
   instead, since the next load re-creates it empty from `init.lua`
   (`SwitchHoldTests` ▸ `loadHoldsAndReturns`, `SwitchHoldTests` ▸
   `emptyUnnamedDrops`, `SwitchHoldTests` ▸ `standardHoldsLeftovers`,
-  `SwitchHoldTests` ▸ `undeclaredSpaceIsForwarded`). The screen is its
-  pin, else `StateCoordinator.settlingScreens` — recorded by the
-  event arm at the first report of a screen-count change, before
-  that report's resolve moves an unpinned Space, and cleared by
-  the settle and by `supersedeMonitorSettle` — else the screen it
-  lays out on now, so an unpinned Space is held too
-  (`HeldSpaceTests` ▸ `unpinnedSpaceIsHeld`). The hold runs ahead
-  of the prune and of any pin adoption, while `spacePins`, the
-  icons and `liveArrangement` are still the departing
-  arrangement's (`HeldSpaceTests` ▸ `unplugHolds`,
-  `HeldSpaceTests` ▸ `heldIconIsTheDepartingOne`,
-  `SwitchHoldTests` ▸ `standardHoldsTheGoneScreen`); a door tops
-  up the digit rows only for a hold it renumbered, since the
-  top-up writes `gui.json` (`SwitchHoldTests` ▸
-  `unrenumberedHoldWritesNoRow`). Which apply switches is
-  `recordOutgoingPartitioning`'s answer, which both doors read,
-  and a new apply door owes the same hold on it.
+  `SwitchHoldTests` ▸ `undeclaredSpaceIsForwarded`). Ask whether a
+  screen is connected through `KiwiCore.isConnected(screenKey:)`
+  alone: a pin and `HeldOrigin.screen` are area keys (#4337,
+  `HeldSpaceAreaTests`). The screen is its pin, else
+  `StateCoordinator.settlingScreens` — recorded by the event arm
+  at the first report of a screen-count change, before that
+  report's resolve moves an unpinned Space, and cleared by the
+  settle and by `supersedeMonitorSettle` — else the screen it lays
+  out on now, so an unpinned Space is held too (`HeldSpaceTests` ▸
+  `unpinnedSpaceIsHeld`). The hold runs ahead of the prune and of
+  any pin adoption, while `spacePins`, the icons and
+  `liveArrangement` are still the departing arrangement's
+  (`HeldSpaceTests` ▸ `unplugHolds`, `HeldSpaceTests` ▸
+  `heldIconIsTheDepartingOne`, `SwitchHoldTests` ▸
+  `standardHoldsTheGoneScreen`); a door tops up the digit rows
+  only for a hold it renumbered, since the top-up writes
+  `gui.json` (`SwitchHoldTests` ▸ `unrenumberedHoldWritesNoRow`).
+  Which apply switches is `recordOutgoingPartitioning`'s answer,
+  which both doors read, and a new apply door owes the same hold.
 - **A held id is never a declared one.** Every door that makes a
   Space set authoritative — `apply(profile:)`,
   `apply(composed:)`, `returnHeldSpacesWithoutApply` — calls
