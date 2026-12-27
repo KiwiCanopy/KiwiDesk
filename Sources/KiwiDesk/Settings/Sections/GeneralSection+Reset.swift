@@ -75,8 +75,8 @@ extension GeneralSection {
             caption: L(
                 "general.advanced.reset_all.caption",
                 "Starts fresh with KiwiDesk's defaults. Keeps "
-                    + "init.lua, your color palettes and your "
-                    + "looks."
+                    + "init.lua, your color palettes, your looks "
+                    + "and the clipboard history."
             ),
             help: L(
                 "general.advanced.reset_all.help",
@@ -150,9 +150,9 @@ extension GeneralSection {
                         + "KiwiDesk remembered — then starts "
                         + "over with its starter defaults, the "
                         + "same state as a first launch. Your "
-                        + "init.lua, color palettes and looks "
-                        + "are kept. The old files go to the "
-                        + "Trash."
+                        + "init.lua, color palettes, looks and "
+                        + "clipboard history are kept. The old "
+                        + "files go to the Trash."
                 )
             )
         }

@@ -14,11 +14,6 @@ struct KiwiHubSideReaderTests {
         "KeybindingManager+KiwiHubSides.swift": (1, "the sides that are off"),
         "KeybindingCatalog.swift": (1, "an off side keeps its row"),
         "JumpPanelController+Shortcuts.swift": (1, "chords by side"),
-        "JumpModel.swift": (1, "the value before the core's"),
-        "JumpPanelChrome.swift": (1, "the value before the model's"),
-        "OnboardingKeys.swift": (1, "the value before the core's"),
-        "OnboardingGestures.swift": (1, "the value before the core's"),
-        "OnboardingGestures+Mouse.swift": (1, "the value before the core's"),
     ]
 
     @Test("every read of all the sides is on the list")
@@ -45,10 +40,10 @@ struct KiwiHubSideReaderTests {
         {
             found[file] = text.components(separatedBy: "allCases").count - 1
         }
-        #expect(found == ["KiwiCore+KiwiHub.swift": 3, "JumpScope.swift": 0])
+        #expect(found == ["KiwiCore+KiwiHub.swift": 2, "JumpScope.swift": 0])
     }
 
-    /// `rawValue` would let a held-back side through (#4167).
+    /// One door, so holding a side back stays one edit (#4167).
     @Test("a name becomes a side through init(named:) alone")
     func names() throws {
         let raw = ["KiwiHubSide", "JumpScope"].flatMap {

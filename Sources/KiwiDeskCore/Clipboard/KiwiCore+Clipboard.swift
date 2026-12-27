@@ -16,6 +16,9 @@ public enum ClipboardReading: Equatable, Sendable {
         /// A file or this Mac's hardware id did not read.
         case files
         case settings
+        /// `init.lua` failed at the launch; a load that runs clean
+        /// opens the history.
+        case config
     }
 }
 
@@ -69,6 +72,14 @@ extension KiwiCore {
         }
     }
 
+    /// Why nothing is recorded where `clipboardRecording` is
+    /// `.unavailable`, else nil. The items may read all the same: a
+    /// history that was open stays open over settings that do not.
+    public var clipboardUnavailableReason: ClipboardReading.Reason? {
+        clipboardRecording == .unavailable
+            ? clipboard.unavailableReason : nil
+    }
+
     /// The small PNG of an image, nil where it has none.
     public func clipboardThumbnail(of id: UUID) async -> Data? {
         try? await clipboard.store.data(of: id, .preview)
@@ -76,7 +87,9 @@ extension KiwiCore {
 
     /// Asks a history that did not open again. Only for an act of
     /// the user: macOS may put up a keychain prompt.
-    public func retryClipboard() async { await clipboard.retry() }
+    /// Under way as it returns; the task ends once it is open or not.
+    @discardableResult
+    public func retryClipboard() -> Task<Void, Never> { clipboard.retry() }
 
     // MARK: The side
 
@@ -159,10 +172,8 @@ extension ClipboardRecorder {
         case .unavailable(.store(.newerFormat)): return .newerFormat
         case .unavailable(.store(.device)), .unavailable(.store(.files)):
             return .files
-        // #4167: the card's change gives `.config` a reason of its
-        // own, with its sentence.
-        case .unavailable(.settings), .unavailable(.config):
-            return .settings
+        case .unavailable(.settings): return .settings
+        case .unavailable(.config): return .config
         case .off, .opening, .recording, .unavailable(.readsDenied):
             return .notOpen
         }

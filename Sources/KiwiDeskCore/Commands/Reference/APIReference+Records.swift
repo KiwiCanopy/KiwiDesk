@@ -52,6 +52,7 @@ extension APIReference {
         "tiling": tilingRecords,
         "kiwivision": kiwivisionRecords,
         "kiwihub": kiwihubRecords,
+        "clipboard": clipboardRecords,
         "look": lookRecords,
         "app_rule": appRuleRecords,
         "shortcut": shortcutRecords,
