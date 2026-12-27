@@ -140,6 +140,7 @@ extension KiwiCore {
         desktopMemory.stickyReturn = nil
         desktopMemory.switchDepartures = [:]
         desktopMemory.awayDestroyed = []
+        desktopMemory.sizesLeft = [:]  // #4236
     }
 
     /// A window closed while away (#1146) leaves the memory too,
@@ -186,6 +187,9 @@ extension KiwiCore {
             .removeValue(forKey: old)
         {
             desktopMemory.switchDepartures[new] = filed
+        }
+        if let left = desktopMemory.sizesLeft.removeValue(forKey: old) {
+            desktopMemory.sizesLeft[new] = left  // #4236
         }
         if desktopMemory.awayDestroyed.remove(old) != nil {
             desktopMemory.awayDestroyed.insert(new)

@@ -8,9 +8,6 @@ extension KiwiCore {
     /// A native-tab re-key: the splits `old` owned move to `new`.
     func rekeyBspSplits(_ old: WindowID, to new: WindowID) {
         clearSessionRatios { $0.bspSplits?.rekey(old, to: new) }
-        if let left = desktopMemory.sizesLeft.removeValue(forKey: old) {
-            desktopMemory.sizesLeft[new] = left  // #4236
-        }
     }
 
     /// The window's splits end; a vanish, a hide or a float comes

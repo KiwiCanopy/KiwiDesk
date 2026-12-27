@@ -94,9 +94,11 @@ struct EmptySizeAwayTests {
         #expect(ratio(core) == nil)
     }
 
+    /// It shares its area: alone there a weight divides nothing.
     @Test("a pocketed window released into its Space has its share")
     func pocketReturnsShare() {
         let core = makeCore()
+        core.state.apply(.windowCreated(window(3)))
         core.setSpaceMode(one, .stack, keepingSizes: false)
         core.state.workspaces.withSpace(one) {
             $0.stackWeights = [self.away: 2]
@@ -175,10 +177,18 @@ struct EmptySizeAwayTests {
     @Test("a check inside a Desktop switch waits for the pass after it")
     func switchHoldsTheCheck() {
         let core = makeCore()
+        // Read, or a close inside a switch passes for a departure.
+        core.desktopMemory.topology.pinnedSpaces = [
+            authoritySpace(10, display: "Main", current: true)
+        ]
         core.lastDesktopSwitch = Date()
         core.desktopMemory.readWindowSpace = { _ in .gone }
         core.handle(.windowDestroyed(away, wasMinimized: false))
         #expect(ratio(core) == 0.6)
+        #expect(
+            core.desktopMemory.owedSizeChecks
+                == [SizeCheck(space: one, desktop: 10)]
+        )
         core.lastDesktopSwitch = .distantPast
         core.payOwedSizeChecks()
         #expect(ratio(core) == nil)
