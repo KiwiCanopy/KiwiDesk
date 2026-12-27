@@ -173,10 +173,10 @@ struct SettingsCatalogTests {
         #expect(modeTabs.count == 6)
     }
 
-    /// Catalog property names are the tokens
-    /// `SettingsCatalogSiteTests` looks for at render sites, so a
-    /// duplicate name would make its reference check count two
-    /// declarations as one. Mode tabs have no property (empty
+    /// A duplicate name inside one container would make
+    /// `SettingsCatalogSiteTests` count two declarations as one;
+    /// catalog-wide, a name at a render site tells which row it is.
+    /// Mode tabs have no property (empty
     /// path) and are checked by their factory instead.
     @Test("catalog property names are unique catalog-wide")
     func propertyNamesAreUnique() {

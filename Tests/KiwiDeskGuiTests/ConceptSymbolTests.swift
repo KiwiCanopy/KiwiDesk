@@ -19,25 +19,26 @@ struct ConceptSymbolTests {
     ]
 
     /// The hand-typed names in `source`. `display` is also a wire
-    /// word, so it counts only where a symbol goes.
+    /// word, so its wire shapes are left out: a reply's key, a
+    /// record's argument, and a gesture's id (`wireFiles`).
     static func typedNames(in source: String) -> [String] {
-        let distinct = [
+        let names = [
             ConceptSymbol.desktop, ConceptSymbol.space,
-            ConceptSymbol.screens, ConceptSymbol.layout,
+            ConceptSymbol.screen, ConceptSymbol.screens,
+            ConceptSymbol.layout,
         ].map(NSRegularExpression.escapedPattern).joined(separator: "|")
-        let slot =
-            "(?i:systemName|systemImage|systemSymbolName|symbol|glyph"
-            + "|icon|placeholder|base|badge)"
         return SourceScan.allMatches(
             in: source,
-            pattern: "\"(\(distinct))\""
+            pattern: "(?<!\\.text\\()\"(\(names))\""
+                + "(?!\\s*:\\s*(?:\\.|\\w+\\.))"
         )
-            + SourceScan.allMatches(
-                in: source,
-                pattern: "\(slot)\\s*[:=(]\\s*"
-                    + "(?:[^\"\\n]*\\?\\s*)?\"(\(ConceptSymbol.screen))\""
-            )
     }
+
+    /// Files whose `"display"` is a gesture's id, and how many.
+    private static let wireFiles = [
+        "OnboardingGestures.swift": 1,
+        "OnboardingGestures+Words.swift": 1,
+    ]
 
     @Test("no other file types a concept's symbol")
     func namesAreNotTyped() throws {
@@ -50,27 +51,37 @@ struct ConceptSymbolTests {
             let typed = Self.typedNames(
                 in: try SourceScan.strippedSource(at: file)
             )
+            let wire = Self.wireFiles[file.lastPathComponent] ?? 0
             #expect(
-                typed.isEmpty,
-                "\(file.lastPathComponent) types \(typed)"
+                typed == Array(repeating: ConceptSymbol.screen, count: wire),
+                "\(file.lastPathComponent) types \(typed): use ConceptSymbol"
             )
         }
         #expect(scanned > 500)
     }
 
-    @Test("a symbol slot counts, a wire word does not")
-    func screenNeedsASlot() {
+    @Test("a typed symbol counts in any shape, a wire word does not")
+    func wireWordsAreLeftOut() {
+        for typed in [
+            #"Image(systemName: "display")"#,
+            #"case .screens: return "display""#,
+            #"case .display: "display""#,
+            #"var symbol: String { "display" }"#,
+            #"held ? "display" : other"#,
+            "held\n    ? other : \"display\"",
+        ] {
+            #expect(Self.typedNames(in: typed) == ["display"], "\(typed)")
+        }
         #expect(
-            Self.typedNames(in: #"Image(systemName: "display")"#) == [
-                "display"
-            ]
+            Self.typedNames(in: #"case .a: "display.2""#) == ["display.2"]
         )
-        #expect(
-            Self.typedNames(in: #"count(n, symbol: "display")"#) == ["display"]
-        )
-        #expect(Self.typedNames(in: #"case .a: "display.2""#) == ["display.2"])
-        #expect(Self.typedNames(in: #"["display": .number(1)]"#).isEmpty)
-        #expect(Self.typedNames(in: #".text("display")"#).isEmpty)
+        for wire in [
+            #"["display": .number(1)]"#,
+            #""display": site.display.map { $0 }"#,
+            #".text("display")"#,
+        ] {
+            #expect(Self.typedNames(in: wire).isEmpty, "\(wire)")
+        }
     }
 
     @Test("every name is a real symbol")
