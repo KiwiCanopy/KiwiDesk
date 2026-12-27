@@ -29,7 +29,7 @@ extension SpaceBarItemView {
         /// object rather than a mark to decode.
         var symbol: String {
             switch self {
-            case .held: return "display.2"
+            case .held: return ConceptSymbol.screens
             case .temporary: return "hourglass"
             case .tilingOff: return StatusSpaceMark.tilingOffSymbol
             }

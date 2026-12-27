@@ -64,8 +64,8 @@ extension TrackSchematic {
         return (counts, focus, at)
     }
 
-    /// Overflow cap resolution for schematic preview (architect review
-    /// 2026-08-16), over the tracks the engine would fold.
+    /// Overflow cap resolution for schematic preview,
+    /// over the tracks the engine would fold.
     private var fold: (effectiveCap: Int, overflows: Bool) {
         TrackLayout.overflowCap(
             markerCount: foldedTracks.counts.count,

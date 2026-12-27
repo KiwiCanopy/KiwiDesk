@@ -181,8 +181,8 @@ extension KiwiCore {
     ///   pressure (narration wants `.ready` as early as honest,
     ///   this wants it no earlier than the tail), so keying on it
     ///   would let a later "brighten the mark once the first
-    ///   arrangement lands" change silently re-open the defect
-    ///   (architect review, 2026-08-13). What heals it is TWO
+    ///   arrangement lands" change silently re-open the defect.
+    ///   What heals it is TWO
     ///   passes, not one. The startup sweep mirrors
     ///   `reconcileAll`'s two loops per app chunked and budgeted
     ///   (`EventLoop.beginSweep`), and `drainDeferredBootApps`
@@ -229,7 +229,7 @@ extension KiwiCore {
     /// everywhere else it silently dropped the three non-rule
     /// halves above from every no-op profile apply — a
     /// steady-state change with none of #836's evidence behind
-    /// it (code review, 2026-08-13).
+    /// it.
     ///
     /// Deliberately NOT widened to "any open pass". The startup
     /// sweep publishes no displays, so a monitor change arriving

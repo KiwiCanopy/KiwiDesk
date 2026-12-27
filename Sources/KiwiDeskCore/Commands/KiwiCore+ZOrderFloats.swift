@@ -210,7 +210,7 @@ extension KiwiCore {
     /// .restoreBudget`. Handing the plan back the moment it is
     /// computed would close that; it costs a second callback
     /// across the queue and the residue is bounded, so it is
-    /// stated rather than denied (code review, 2026-08-02).
+    /// stated rather than denied.
     ///
     /// A stamp is a promise that raise echoes are coming — held
     /// until it AGES out, never consumed (#689). Since the
@@ -236,7 +236,7 @@ extension KiwiCore {
     /// that sequence's fresh stamps, leaving its raises' echoes
     /// unabsorbed — which is the focus slide this branch already
     /// shipped once. The newer sequence owns the ledger; a stale
-    /// drain releases nothing (architect review, 2026-08-02).
+    /// drain releases nothing.
     func releaseZOrderStamps(
         of targets: [WindowID],
         keeping raised: [WindowID],

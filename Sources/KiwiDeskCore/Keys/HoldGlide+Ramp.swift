@@ -6,8 +6,7 @@ import Foundation
 extension HoldGlide {
     /// Steps per second at first frame. Lower bound: clears 120 Hz ±2pt floor
     /// (4.8 steps/s for 50pt step). Upper bound: <=1 step overshoot at 150ms
-    /// reaction (6.7 steps/s). Designer round 2026-08-29;
-    /// docs review 2026-08-29.
+    /// reaction (6.7 steps/s).
     static let glideStartSteps = 6.0
 
     /// Steps per second once the ramp completes (~2.7 steps of
@@ -30,7 +29,7 @@ extension HoldGlide {
     /// ease-IN makes distance cubic in hold time and unlearnable,
     /// an ease-OUT is a plateau reachable by moving the two
     /// endpoints — which a guard can pin, where a curve is a fifth
-    /// free parameter nothing can (code review 2026-08-29).
+    /// free parameter nothing can.
     static func glideSteps(elapsed: TimeInterval) -> Double {
         guard elapsed > 0 else { return glideStartSteps }
         let progress = min(1.0, elapsed / glideRampSeconds)

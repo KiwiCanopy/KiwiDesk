@@ -90,7 +90,7 @@ extension KiwiCore {
         // report ever consumed (the yield landed on an
         // untracked window) is stale, and refusing to replace
         // it would honor every later steal with the same
-        // victim (re-review, 2026-08-27). A debt for a
+        // victim. A debt for a
         // DIFFERENT victim is a new steal and replaces it.
         if let debt = accessibilityReturn,
             debt.victim == anchor,

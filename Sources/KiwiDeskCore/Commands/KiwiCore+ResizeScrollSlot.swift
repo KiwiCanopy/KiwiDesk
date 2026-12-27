@@ -141,8 +141,8 @@ extension KiwiCore {
         // (#670), so `calculatedFrames` assigns them nothing —
         // plus an untracked, mid-adoption focus; for all of
         // them the store is the only coherent measure of the
-        // shared slot. The floor matters (review,
-        // 2026-08-28): the layout asks
+        // shared slot. The floor matters:
+        // the layout asks
         // `min(along, max(resolved, minWindowSize))`, so a
         // points store below `min_window_size` (representable —
         // `ScrollSize` floors only at `minPoints`, and the

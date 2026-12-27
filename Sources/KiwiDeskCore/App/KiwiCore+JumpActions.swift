@@ -187,7 +187,7 @@ extension KiwiCore {
             // The membership is the verdict as well as the answer —
             // a construction net: the gate asked above reads the
             // same display for the placed active Space, so no
-            // fixture reaches it (guard-prover, 2026-10-12).
+            // fixture reaches it.
             guard moved.isSuccess,
                 state.workspaces.space(of: window.id) == active
             else {

@@ -100,7 +100,7 @@ public struct ShelfArrangement: Equatable, Sendable {
     /// Space section's hard floor (`minimumRange`), below which no
     /// minimum may shrink it.
     /// The bars alone; reached only through `arrange(…pocket:)`,
-    /// whose pocket every caller states (#2678 review 6).
+    /// whose pocket every caller states (#2678).
     static func arrangeBars(
         length: CGFloat,
         spaceNeed: CGFloat?,

@@ -195,8 +195,7 @@ extension KiwiCore {
     /// float is kept out where a tiled window is (#1524,
     /// `BarReserveCoreTests` ▸ `fusedEdgeFoldCarvesUnpaintedReserver`).
     /// One accessor so a third bar source reaches every site that
-    /// asks "what chrome covers this space" (architect review,
-    /// 2026-08-29).
+    /// asks "what chrome covers this space".
     func reservedStrips(
         forSpace space: SpaceID
     ) -> [(strip: CGRect, edge: AppBarEdge)] {

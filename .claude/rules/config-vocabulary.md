@@ -53,6 +53,10 @@ misses it, in the same change. A catalog edit owes every sibling
 whose noun it renders, whether or not it loaded. The nouns no row
 lists are in the glossary below.
 
+A noun has one picture as it has one word: draw a Desktop, a Space,
+a screen or layouts in general through `ConceptSymbol`, never a typed
+symbol name (`ConceptSymbolTests`).
+
 | File | Nouns it holds |
 |---|---|
 | [bars](config-vocabulary-bars.md) | peek, badge, Space marker, half-moon, Space dots, progress fill, handle, indicator, KiwiShelf, item, glyph vs symbol, title vs name, expand vs reveal, padding |

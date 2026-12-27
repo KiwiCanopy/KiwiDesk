@@ -2125,7 +2125,7 @@
   "monitor_card.split.stacked.ax": "Areas: %1$d, top to bottom",
   "monitor_chip.help_full": "%1$@\n%2$@",
   "monitor_chip.hint.main": "Follows main screen — drag to a screen to pin it",
-  "monitor_chip.hint.pinned": "Pinned to this screen — drag to move, or pick “Follows main screen” in its menu to unpin",
+  "monitor_chip.hint.pinned": "Pinned to this screen — drag to move, or pick “%1$@” in its menu to unpin",
   "monitor_chip.move_to": "Move to %1$@",
   "monitor_chip.pin_to": "Pin to %1$@",
   "monitors.advanced.caption": "Profiles reattach automatically when a known screen setup is reconnected.",

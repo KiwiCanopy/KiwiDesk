@@ -167,8 +167,8 @@ struct SpaceAssignmentChip: View {
             return L(
                 "monitor_chip.hint.pinned",
                 "Pinned to this screen — drag to move, or pick "
-                    + "\u{201C}Follows main screen\u{201D} in its menu "
-                    + "to unpin"
+                    + "\u{201C}%1$@\u{201D} in its menu to unpin",
+                L("monitor_card.follows_main", "Follows main screen")
             )
         case .unpinned:
             return L(

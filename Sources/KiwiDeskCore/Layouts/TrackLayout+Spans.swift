@@ -76,7 +76,7 @@ extension TrackLayout {
     /// guard and the heal — ONE assembly (#944). At a SECOND
     /// consumer of the merge question ("does the fold merge ≥2
     /// marker tracks"), promote this tuple to a named struct
-    /// carrying that predicate (round-4 architect review).
+    /// carrying that predicate.
     public static func foldedPartition(
         of tiled: [WindowID],
         breaks: Set<WindowID>,

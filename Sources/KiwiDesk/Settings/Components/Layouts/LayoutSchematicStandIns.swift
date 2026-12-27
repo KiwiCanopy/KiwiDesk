@@ -21,8 +21,8 @@ extension LayoutSchematic {
 
     /// Track preview geometric cap — under `auto_tracks` ONLY: a
     /// stand-in fills in where the user gave no number, and
-    /// passed unconditionally it overruled a typed limit of 6
-    /// (architect review, 2026-08-16); `TrackSchematic+Fold`
+    /// passed unconditionally it overruled a typed limit of 6;
+    /// `TrackSchematic+Fold`
     /// passes `.max` for a fixed limit. Without it the auto arm
     /// would never fold at all.
     static let trackGeoCap = 5

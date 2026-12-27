@@ -59,7 +59,7 @@ extension ProfilesSection {
         label: String
     ) -> some View {
         HStack(spacing: 3) {
-            Image(systemName: "display")
+            Image(systemName: ConceptSymbol.screen)
             Text(label)
                 .lineLimit(1)
                 .truncationMode(.middle)
@@ -143,7 +143,7 @@ extension ProfilesSection {
         return VStack(alignment: .leading, spacing: 6) {
             ForEach(summary.sets.indices, id: \.self) { index in
                 HStack(spacing: 6) {
-                    Image(systemName: "display")
+                    Image(systemName: ConceptSymbol.screen)
                     Text(labels[index])
                     if model.isConnectedSetup(summary.sets[index]) {
                         BadgeChip(

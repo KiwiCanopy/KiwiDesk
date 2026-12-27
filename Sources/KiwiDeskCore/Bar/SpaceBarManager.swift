@@ -115,7 +115,7 @@ public final class SpaceBarManager {
     /// Whether a painted bar's front segment presents title for
     /// `id` — on either channel, drawn or announced, so it is NOT
     /// gated on the text edge: announced stale is as wrong as
-    /// drawn stale (review 2026-08-20, #937).
+    /// drawn stale (#937).
     public func showsTitle(of id: WindowID) -> Bool {
         shownBars.contains { $0.frontWindow == id }
     }
