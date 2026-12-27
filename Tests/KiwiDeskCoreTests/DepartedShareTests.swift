@@ -1,0 +1,90 @@
+import CoreGraphics
+import Foundation
+import Testing
+
+@testable import KiwiDeskCore
+
+/// A window that leaves the screen but not its Space keeps the
+/// share set by hand and gets it back on return (#4236), through
+/// the real event handler.
+@Suite("A departed window keeps its share (#4236)", .serialized)
+@MainActor
+struct DepartedShareTests {
+    private let one = SpaceID("1")
+    private let two = WindowID(2)
+
+    enum Departure: String, CaseIterable, Sendable {
+        case minimize, hide
+    }
+
+    /// Windows 1–4 tiled in Space 1, window 1 focused.
+    private func makeCore(_ mode: LayoutMode) -> KiwiCore {
+        let core = makeTestCore(
+            configDirectory:
+                testTemporaryDirectory
+                .appendingPathComponent("kiwi-share-\(UUID().uuidString)")
+        )
+        core.tiler.visibleBounds = { _ in
+            CGRect(x: 0, y: 0, width: 2400, height: 1600)
+        }
+        core.state.workspaces.ensureSpace(one)
+        core.state.workspaces.setMode(one, mode)
+        core.state.trackParams.newWindow = .ownTrack
+        for id: UInt32 in 1...4 {
+            core.state.apply(.windowCreated(window(id)))
+        }
+        core.state.workspaces.focus(WindowID(1), in: one)
+        return core
+    }
+
+    private func window(_ id: UInt32) -> ManagedWindow {
+        ManagedWindow(id: WindowID(id), pid: 1, appName: "A")
+    }
+
+    private func roundTrip(
+        _ core: KiwiCore,
+        _ departure: Departure
+    ) throws {
+        switch departure {
+        case .minimize:
+            core.handle(.windowDestroyed(two, wasMinimized: true))
+        case .hide:
+            core.handle(.windowHidden(two))
+        }
+        try #require(
+            core.state.workspaces[one]?.windows.contains(two) == false
+        )
+        core.handle(.windowCreated(window(2)))
+        try #require(
+            core.state.workspaces[one]?.windows.contains(two) == true
+        )
+    }
+
+    @Test("a Stack window's weight", arguments: Departure.allCases)
+    func stackWeight(_ departure: Departure) throws {
+        let core = makeCore(.stack)
+        core.state.workspaces.withSpace(one) { $0.stackWeights = [two: 1.5] }
+        try roundTrip(core, departure)
+        #expect(core.state.workspaces[one]?.stackWeights == [two: 1.5])
+    }
+
+    @Test("a Track column's width", arguments: Departure.allCases)
+    func trackWidth(_ departure: Departure) throws {
+        let core = makeCore(.track)
+        try #require(core.state.workspaces[one]?.trackBreaks.count == 4)
+        core.state.workspaces.withSpace(one) { $0.trackWeights = [two: 1.5] }
+        try roundTrip(core, departure)
+        #expect(core.state.workspaces[one]?.trackWeights == [two: 1.5])
+    }
+
+    @Test("a window's share of its Track", arguments: Departure.allCases)
+    func shareInTrack(_ departure: Departure) throws {
+        let core = makeCore(.track)
+        core.state.workspaces.withSpace(one) {
+            $0.trackBreaks = [WindowID(1), WindowID(4)]
+            $0.stackWeights = [two: 1.5]
+        }
+        try roundTrip(core, departure)
+        #expect(core.state.workspaces[one]?.stackWeights == [two: 1.5])
+    }
+}
