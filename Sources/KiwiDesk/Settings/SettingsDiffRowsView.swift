@@ -237,7 +237,15 @@ enum SettingsDiffJump {
         var anchor = SettingsAnchor(
             destination: SettingsDestination(area: area)
         )
-        if !row.jumpsToAreaRoot,
+        // A layout's row draws no anchor of its own: its layout is
+        // picked and its card is the landing (#4399).
+        if anchor.destination == .layoutDefaults {
+            anchor.surface = SettingsSearchIndex.fallbackSurface(
+                for: row.key
+            )
+        }
+        if anchor.surface == .main,
+            !row.jumpsToAreaRoot,
             case .key(let labelKey) = row.key.text.label
         {
             anchor.anchor = labelKey

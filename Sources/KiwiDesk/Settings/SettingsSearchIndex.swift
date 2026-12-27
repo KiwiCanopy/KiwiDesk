@@ -273,8 +273,9 @@ enum SettingsSearchIndex {
         )
     }
 
-    /// Derives layout tab surface for anchorless layout mode settings.
-    private static func fallbackSurface(
+    /// The layout tab an anchorless layout setting is drawn under; the
+    /// unsaved changes list's jump reads it too (#4399).
+    static func fallbackSurface(
         for key: SettingKey
     ) -> SettingsSurface {
         guard case .layout = key else { return .main }
