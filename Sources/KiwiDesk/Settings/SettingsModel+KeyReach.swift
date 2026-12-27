@@ -89,9 +89,13 @@ extension SettingsModel {
         let id = binding.id
         var edits = reachEdits
         edits.dropRows([id])
-        // An own row leaves this page alone without a word on it.
-        let isShared = encodedReach?.keyReach.rows[id]?.standard.isShared
-        if wasOpened(id), removal == .everywhere || isShared != false {
+        let standing = encodedReach?.keyReach.rows[id]
+        // An own row leaves this page alone without a word on it, and
+        // a further one is nobody else's.
+        let isSilent =
+            standing?.isFurther == true
+            || removal == .here && standing?.standard.isShared == false
+        if wasOpened(id), !isSilent {
             edits.removal[.key, default: [:]][id.uuidString] = removal
         }
         if edits != reachEdits { reachEdits = edits }

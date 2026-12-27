@@ -66,7 +66,7 @@ struct KeyPageEdit {
             settleUnrecorded(gone)
         }
         for at in link.rows.indices where isShared(at) { writeShared(at) }
-        for at in link.rows.indices { reachOthers(at) }
+        reachOthers()
         settleSharedChords()
         // A file marks a chord, so a row without one cannot be left out.
         let live = Set(

@@ -56,6 +56,14 @@ struct KeyReachOracle: Equatable {
         )
     }
 
+    /// What `name`'s file holds: its own rows, and what it leaves out.
+    func file(_ name: String) -> [String] {
+        let mine = profiles[name] ?? Profile()
+        return mine.own.map { "\($0.key) \($0.value)" }.sorted()
+            + mine.refused.compactMap { shared[$0].map { "-\($0.asRun)" } }
+            .sorted()
+    }
+
     /// Whether `name` has a shared row of `action`, so an own one of it
     /// is its addition.
     private func hasShared(_ name: String, _ action: String) -> Bool {
@@ -82,6 +90,7 @@ struct KeyReachOracle: Equatable {
                 )
             }
         }
+        onPage.sort { $0.now.chord < $1.now.chord }
         let shows = Set(onPage.map(\.now.asRun))
             .union(added.map { $0.chord + " " + $0.action })
         for (row, fate) in fates where fate == .everywhere {
@@ -186,10 +195,23 @@ struct KeyReachOracle: Equatable {
             was.rows(name).filter { row, held in
                 guard held.action == action, !shows.contains(held.asRun)
                 else { return false }
-                if case .shared = row { return true }
+                if case .shared = row {
+                    return !onPage.contains { $0.row == row }
+                }
                 return !was.hasShared(name, action)
             }
         }
+        // Every row that moves leaves before one is given.
+        for case (.own(let chord), let now, let tick) in onPage
+        where (tick ?? name) == name && was.twins(page, chord).contains(name)
+            && was.profiles[page]?.own[chord].map({
+                Shared(chord: chord, action: $0)
+            }) != now
+        {
+            mine.own[chord] = nil
+        }
+        profiles[name] = mine
+        let runs = runs(name)
         var gains: [String: String] = [:]
         for (row, now, tick) in onPage {
             switch row {
@@ -202,15 +224,9 @@ struct KeyReachOracle: Equatable {
                 mine.own[now.chord] = nil
             case .own(let chord):
                 let isTwin = was.twins(page, chord).contains(name)
-                let moved =
-                    was.profiles[page]?.own[chord] != now.action
-                    || chord != now.chord
-                guard tick == name || (isTwin && tick == nil) else { continue }
-                let has = was.rows(name).contains {
-                    $0.value == now && !(isTwin && moved && $0.key == row)
-                }
-                if isTwin && moved { mine.own[chord] = nil }
-                guard !has else { continue }
+                guard tick == name || (isTwin && tick == nil),
+                    !runs.contains(now.asRun)
+                else { continue }
                 if !isTwin {
                     for held in replaced(now.action).keys {
                         switch held {

@@ -84,6 +84,13 @@ public struct KeyRowTable: Equatable, Sendable {
             + mine.map { Held(row: $0, isOwn: true) }
     }
 
+    /// Whether `profile` has the own rows and left-out marks it has in
+    /// `other`.
+    func holdsSame(_ profile: String, as other: Self) -> Bool {
+        own[profile] ?? [] == other.own[profile] ?? []
+            && marks[profile] ?? [] == other.marks[profile] ?? []
+    }
+
     public func rows(for profile: String) -> [KeyRow] {
         held(by: profile).map(\.row)
     }

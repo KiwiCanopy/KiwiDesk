@@ -101,10 +101,17 @@ struct KeyReachModelTests {
         for other in names where desk.runs(other) != model.runs(other) {
             isRight = false
         }
+        // A file that differs shows only some Saves later.
+        for other in names.compactMap(\.self)
+        where desk.file(other) != model.file(other) {
+            isRight = false
+        }
         guard !isRight else { return true }
-        let seen = names.map {
-            "\($0 ?? "base"): \(desk.runs($0).sorted())"
-                + " wants \(model.runs($0).sorted())"
+        let seen = names.map { name in
+            let file =
+                name.map { "; file \(desk.file($0)), \(model.file($0))" } ?? ""
+            return "\(name ?? "base"): \(desk.runs(name).sorted())"
+                + " wants \(model.runs(name).sorted())" + file
         }.joined(separator: "\n")
         Issue.record(
             """

@@ -63,9 +63,9 @@ struct KeyDesk {
         return snapshot
     }
 
-    /// `profile`'s page as it opens.
+    /// `profile`'s page as it opens, with row ids of its own.
     func page(_ profile: String, isLoaded: Bool = true) -> KeyPageDraft {
-        let layers = snapshot.storedKeyLayers(for: profile)
+        let layers = Self.fresh(snapshot.storedKeyLayers(for: profile))
         return KeyPageDraft(
             profile: profile,
             isLoaded: isLoaded,
@@ -100,20 +100,21 @@ struct KeyDesk {
         return snapshot
     }
 
-    private mutating func reread() {
-        func fresh(_ layers: [KeyLayer]) -> [KeyLayer] {
-            layers.map { layer in
-                var layer = layer
-                for at in layer.bindings.indices {
-                    layer.bindings[at].id = UUID()
-                }
-                return layer
+    private static func fresh(_ layers: [KeyLayer]) -> [KeyLayer] {
+        layers.map { layer in
+            var layer = layer
+            for at in layer.bindings.indices {
+                layer.bindings[at].id = UUID()
             }
+            return layer
         }
-        base = fresh(base)
+    }
+
+    private mutating func reread() {
+        base = Self.fresh(base)
         for at in overrides.indices {
             guard let over = overrides[at].override else { continue }
-            overrides[at].override?.layers = fresh(over.layers)
+            overrides[at].override?.layers = Self.fresh(over.layers)
         }
     }
 
@@ -121,6 +122,19 @@ struct KeyDesk {
     func layers(_ profile: String?) -> [KeyLayer] {
         overrides.first { $0.profile == profile }?.override?
             .resolved(onto: base) ?? base
+    }
+
+    /// The own rows of `profile`'s file and, with a dash, the shared
+    /// ones it leaves out.
+    func file(_ profile: String) -> [String] {
+        let table = snapshot.keyLayers
+        func name(_ row: KeyRow) -> String {
+            "\(row.binding.combo) \(row.binding.lua)"
+        }
+        let left = table.marks[profile] ?? []
+        return (table.own[profile] ?? []).map(name).sorted()
+            + table.shared.filter { left.contains($0.id) }
+            .map { "-" + name($0) }.sorted()
     }
 
     /// What it runs, as `chord lua`.

@@ -54,6 +54,11 @@ extension RuleReachSnapshot {
             sharedLayers: Set(storedKeyBase.map(\.name))
         )
         edit.run()
+        keyRowsMoved = Set(
+            keyLayers.profiles.filter {
+                $0 != name && !edit.table.holdsSame($0, as: keyLayers)
+            }
+        )
         keyLayers = edit.table
         keyReach = edit.reach
         let base = keyLayers.baseLayers(
@@ -126,7 +131,10 @@ extension RuleReachSnapshot {
     /// row its file still holds (#4299), and a left-out mark a row of
     /// another action has moved under.
     public func keyOverrideMoved(_ name: String) -> Bool {
-        if keyOverrideRelaid(name) { return true }
+        // A row can turn shared, or its own, and answer the same.
+        if keyOverrideRelaid(name) || keyRowsMoved.contains(name) {
+            return true
+        }
         let base = keyBase
         let file = fileKeyCopies[name] ?? fileKeyOverrides[name]
         if let file, hasLostMark(file, over: base) { return true }

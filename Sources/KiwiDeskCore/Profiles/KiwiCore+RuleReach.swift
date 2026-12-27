@@ -190,6 +190,8 @@ public struct RuleReachSnapshot: Equatable, Sendable {
     public internal(set) var keyReach = KeyPageReach()
     /// The other profiles' overrides as the encode leaves them.
     var encodedKeyOverrides: [String: KeyLayerOverride] = [:]
+    /// The other profiles whose own rows or left-out marks it changed.
+    var keyRowsMoved: Set<String> = []
 }
 
 extension KiwiCore {

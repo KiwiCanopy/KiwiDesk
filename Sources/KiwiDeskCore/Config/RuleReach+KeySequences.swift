@@ -130,7 +130,11 @@ extension Array where Element == KeyLayer {
             var layer = layer
             layer.bindings = layer.bindings.map { row in
                 guard row.isSequence else { return row }
-                return trees.first { row.sameAction(as: $0) } ?? row
+                guard var tree = trees.first(where: row.sameAction)
+                else { return row }
+                // A pick names the page's row (#4312).
+                tree.id = row.id
+                return tree
             }
             return layer
         }

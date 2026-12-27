@@ -159,4 +159,51 @@ struct KeyRowTableTests {
         )
         #expect(layer == ["name", "icon", "bindings"])
     }
+
+    @Test("two profiles' own keys trade places in both")
+    func twinsTradePlaces() {
+        let both = [("alt+j", "a()"), ("alt+l", "b()"), ("alt+k", "a()")]
+        var desk = KeyDesk(
+            base: [KeyLayer(name: KeyLayer.defaultName)],
+            overrides: [
+                ("Work", KeyLayerOverride(layers: KeyDesk.layers(both))),
+                ("Home", KeyLayerOverride(layers: KeyDesk.layers(both))),
+            ]
+        )
+        var page = desk.page("Home")
+        let next = ["alt+j": "alt+k", "alt+k": "alt+m"]
+        for row in page.layers[0].bindings {
+            page.edit(row.id) { $0.combo = next[$0.combo] ?? $0.combo }
+        }
+        desk.save(page)
+        #expect(desk.runs("Work") == desk.runs("Home"))
+        #expect(Set(desk.chords("a()", "Work")) == ["alt+k", "alt+m"])
+    }
+
+    @Test("a tick makes an equal own key follow the shared one")
+    func tickOfAnEqualKey() throws {
+        var desk = KeyDesk(
+            base: KeyDesk.layers([("alt+j", "a()")]),
+            overrides: [
+                ("Work", nil),
+                (
+                    "Home",
+                    KeyLayerOverride(
+                        layers: KeyDesk.layers([("alt+j", "a()")]),
+                        removed: [KeyLayer.defaultName: ["alt+j"]]
+                    )
+                ),
+            ]
+        )
+        var page = desk.page("Work")
+        page.picks[try #require(page.id("a()", "alt+j"))] =
+            .shared(joining: ["Home"])
+        desk.save(page)
+        page = desk.page("Work")
+        page.edit(try #require(page.id("a()", "alt+j"))) {
+            $0.combo = "alt+m"
+        }
+        desk.save(page)
+        #expect(desk.chords("a()", "Home") == ["alt+m"])
+    }
 }
