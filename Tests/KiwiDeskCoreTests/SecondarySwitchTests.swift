@@ -75,13 +75,17 @@ struct SecondarySwitchTests {
             mainCurrent: 11,
             secondaryCurrent: 20
         )
+        // The focus is on the other screen (#4348).
+        let other = core.state.workspaces.activeSpace(on: DisplayID(2))
+        if let other { core.state.workspaces.activate(other) }
+        let main = core.state.workspaces.activeSpace(on: DisplayID(1))
+        #expect(other != nil && other != main)
         core.handleDesktopChange()
         #expect(core.profiles.currentName == "Bound")
-        // And the outgoing Desktop remembered its Space, keyed
-        // under the main display.
-        #expect(
-            core.desktopMemory.virtualSpaces[.number(1)] != nil
-        )
+        // And the outgoing Desktop remembered the Space the main
+        // display showed.
+        #expect(main != nil)
+        #expect(core.desktopMemory.virtualSpaces[.number(1)] == main)
     }
 
     /// The arm's own decision, asserted directly: the branch it

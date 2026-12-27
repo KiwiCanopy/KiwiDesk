@@ -9,23 +9,22 @@ import Foundation
 /// this file files and shows the screen's other areas beside it.
 /// An unsplit screen files and moves nothing here.
 extension KiwiCore {
-    /// The main screen's departure: the Desktop's own cursor and
-    /// sticky filing, then each of its areas, all read from the
-    /// one switch `snapshot`.
+    /// The main arm's departure: the Desktop's own cursor and sticky
+    /// filing, then each of its screen's areas, all read from the one
+    /// switch `snapshot`. The Space filed is that screen's, not the
+    /// focused one's (#4348).
     func rememberDeparture(
-        of active: SpaceID,
         leaving: DesktopKey,
         in snapshot: DesktopSnapshot
     ) {
-        rememberDeparture(of: active, leaving: leaving)
-        // The screen the Desktop left lives on, read by its stamp:
-        // a number re-read in this reading may name another one.
-        let left =
-            leaving.isIdentity
-            ? snapshot.space(for: leaving)?.displayUUID : nil
-        if let screen = display(forUUID: left ?? snapshot.mainUUID) {
-            rememberAreaSpaces(on: screen, leaving: leaving)
+        let screen = departedScreen(of: leaving, in: snapshot)
+        let shown = screen.flatMap {
+            state.workspaces.activeSpace(on: $0)
         }
+        if let left = shown ?? state.workspaces.activeSpace {
+            rememberDeparture(of: left, leaving: leaving)
+        }
+        if let screen { rememberAreaSpaces(on: screen, leaving: leaving) }
     }
 
     /// A secondary screen's departure: the Space it showed under

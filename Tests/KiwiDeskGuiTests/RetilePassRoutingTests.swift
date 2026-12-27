@@ -98,10 +98,11 @@ struct RetilePassRoutingTests {
         // The switch's 300 ms settle re-issue (#207).
         "KiwiDeskCore/Commands/KiwiCore+SpaceFocusHandoff.swift":
             Site(applies: 0, reissues: 1),
-        // The native Desktop switch and the secondary-display
-        // switch it drives (#888).
+        // The native Desktop switch, the secondary-display switch
+        // it drives (#888), and that one beside a main screen in
+        // full screen (#4348).
         "KiwiDeskCore/Profiles/KiwiCore+Desktops.swift":
-            Site(applies: 0, reissues: 2),
+            Site(applies: 0, reissues: 3),
         // The Desktop switch's settle.
         "KiwiDeskCore/Profiles/KiwiCore+DesktopSettle.swift":
             Site(applies: 0, reissues: 1),
