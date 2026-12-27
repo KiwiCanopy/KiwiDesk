@@ -131,6 +131,7 @@ struct SaveWarningTests {
         #expect(model.profileWarning == nil)
     }
 
+    /// Holds the clear before the write, never after it.
     @Test("a Save that fails again says so again")
     func failingAgainWarns() throws {
         let model = try makeFailed()

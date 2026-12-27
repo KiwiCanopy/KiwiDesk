@@ -154,7 +154,10 @@ extension SettingsModel {
         if primarySaveAction != .saveLua {
             readSaveLatches()
         }
-        guard activeSaveLatch == nil else { return }
+        if let latch = activeSaveLatch {
+            profileWarning = NewerFormatText.saveBlocked(latch)
+            return
+        }
         // Settings another Mac changed too are picked first (#2450).
         guard !reviewSyncConflicts() else { return }
         switch primarySaveAction {
