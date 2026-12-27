@@ -15460,8 +15460,8 @@ one action in one layer, its value the combo:
   there could say so (#4382).
 - **Clearing a shortcut other profiles share asks**, as the trash
   does, rather than removing it from every profile. Replace does
-  not ask: the row that takes the chord decides, and one that only
-  some profiles get takes it in those alone (#4382).
+  not ask: the row that takes the chord decides, and one that is
+  not shared leaves the shared shortcut to the others (#4382).
 - **A profile can move a shared action to another combo** — its
   override removes the shared combo and binds the new one, and
   neither reaches the shared base (`RuleReachKeyLeftOutTests` ▸

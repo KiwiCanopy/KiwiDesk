@@ -223,8 +223,39 @@ struct SharedKeyTakenTests {
         let model = try makeModel()
         try clear(model, .here)
         try write(model, id(model), "alt+s")
+        let row = try #require(model.config.layers[0].bindings.first)
+        model.noteRecordedCombo(row, in: model.config.layers[0].bindings)
         #expect(!model.isDirty)
-        #expect(try model.keyReach(id(model))?.shared == true)
+        #expect(model.keyReach(row.id)?.shared == true)
+        // Its next key is everyone's again.
+        try write(model, row.id, "alt+f")
+        save(model)
+        #expect(try chords(model, "Home") == ["alt+f"])
+    }
+
+    @Test("a released row ticked back to everyone asks again")
+    func tickedBackAsks() throws {
+        let model = try makeModel(work: [Self.mine])
+        try replace(model, on: Self.mine.lua)
+        try write(model, id(model), "alt+f")
+        try model.setAllProfiles(.key, id(model).uuidString, true)
+        let row = try #require(
+            model.config.layers[0].bindings.first { $0.combo == "alt+f" }
+        )
+        #expect(model.keyRemovalReach(row)?.users.count == 3)
+        try clear(model, .here)
+        save(model)
+        #expect(try chords(model, "Home") == ["alt+s"])
+    }
+
+    /// The rule half landed, the page's own shortcuts did not.
+    @Test("a half-landed Save keeps what the retry must know")
+    func halfLandedSave() throws {
+        let model = try makeModel(work: [Self.mine])
+        try replace(model, on: Self.mine.lua)
+        model.adoptRuleHalf()
+        save(model)
+        #expect(try chords(model, "Home") == ["alt+s"])
     }
 
     @Test("everywhere keeps to the profiles a tick names")

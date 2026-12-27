@@ -134,7 +134,25 @@ extension SettingsModel {
     /// Records how far a row's × goes. Everywhere is as far as the row
     /// itself reaches, which needs no word.
     func recordKeyClear(_ id: UUID, _ removal: RuleRemoval) {
-        if removal == .here { releaseKey(id) }
+        if removal == .here {
+            releaseKey(id)
+        } else if keyRemovalReach(id) != nil {
+            // The answer to a question, not the default of none.
+            reachEdits.releasedKeys.remove(id)
+        }
+    }
+
+    /// Forgets that the row gave up its key, once it is back as it was
+    /// opened: its next change is as shared as the row.
+    func forgetRelease(of binding: KeyBinding) {
+        guard reachEdits.releasedKeys.contains(binding.id),
+            cleanConfig.layers.contains(where: { layer in
+                layer.bindings.contains {
+                    $0.id == binding.id && $0.sameAction(as: binding)
+                }
+            })
+        else { return }
+        reachEdits.releasedKeys.remove(binding.id)
     }
 
     /// Whether the page was opened with the row `id`.
@@ -156,8 +174,9 @@ extension SettingsModel {
             let row = keyReach(id), row.users.count > 1,
             let standing = encodedReach?.keyReach.rows[id]
         else { return nil }
+        // A released row ticked back is still in the others' files.
         if case .listed(let holders) = standing.standard,
-            holders.count < 2
+            holders.count < 2, !reachEdits.releasedKeys.contains(id)
         {
             return nil
         }

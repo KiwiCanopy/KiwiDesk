@@ -179,13 +179,13 @@ struct KeybindingMergeTests {
         #expect(bindings.map(\.lua) == ["new()", "x()", "y()"])
     }
 
-    @Test("A chord an earlier import left twice is one row again (#4384)")
-    func upsertHealsADouble() {
+    @Test("On a chord left twice, the row that fires is replaced (#4384)")
+    func upsertReplacesTheLast() {
         var bindings = [
             row("cmd+alt+t", "old()"), row("alt+cmd+t", "older()"),
         ]
         KeybindingMerge.upsert(row("alt+cmd+t", "new()"), into: &bindings)
-        #expect(bindings.map(\.lua) == ["new()"])
+        #expect(bindings.map(\.lua) == ["old()", "new()"])
     }
 
     @Test("A combo-less recovered row is ignored")
