@@ -8849,6 +8849,10 @@ you let it go: **Return** under the **⌥** of **⌥⇥** jumps. A **⌘**
 still held does count for **⌘1–9**, so **⌘⇥** then **1** jumps to the
 first row.
 
+:::unreleased
+With **⌥⌘** held from the shortcut, **1** jumps there too.
+:::
+
 Letting go of the shortcut that ran `kiwihub.show_last_app`
 [switches](#kiwihubshow_last_app).
 
@@ -9204,13 +9208,12 @@ kiwihub.show`. A shortcut made in Settings is updated for you.
 **Expects:** nothing.
 
 **Does:** opens the **Settings** window and brings it to the
-front. It never closes the window: pressing the key with
-Settings already open brings it forward on the page you are
-reading, unsaved edits kept, the same as opening Settings from
-the menu bar.
+front, the same as opening Settings from the menu bar. It never
+closes the window, and unsaved edits are kept.
 
 :::unreleased
-Settings opens on the page you last visited since KiwiDesk
+With Settings already open, it stays on the page you are reading.
+Otherwise it opens on the page you last visited since KiwiDesk
 started, else Spaces.
 :::
 

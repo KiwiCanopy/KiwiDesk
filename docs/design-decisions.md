@@ -19306,12 +19306,12 @@ its new name there and an add moves nothing on the screens.
 :::
 
 KiwiDesk keeps no Space set per Desktop (state-and-layout-spaces.md), so
-every Desktop of a screen lists that screen's live Spaces: a
-hidden Desktop's windows come from the away ledger, each in the
-Space it will return to. Colour carries nothing alone: a check,
-the shown-Space capsule, an underline for each Space's
-last-focused window, a dashed outline for a picked window and a
-solid stroke for a target.
+a screen's column lists that screen's live Spaces whichever Desktop
+it shows. Behind a full-screen app the windows come from the away
+ledger, each in the Space it will return to. Colour carries nothing
+alone: a check, the shown-Space capsule, an underline for each
+Space's last-focused window, a dashed outline for a picked window and
+a solid stroke for a target.
 
 The keyboard picks places before windows. Arrows move between
 Space lines; ⌘↓ opens one, as Finder's pair does, and ⌘↑ goes back.
@@ -19432,20 +19432,18 @@ past the area's edge, since a panel squeezed to a narrow area's
 width cannot hold its field row.
 
 On the Desktops side a split screen adds no columns (#3517 ruling
-11): each Desktop groups its Space lines under the area's name, in
-reading order, Left → Right, Top → Bottom. A column per area
-would put one screen's Desktops in several places and break the
+11): the screen's column groups its Space lines under the area's
+name, in reading order, Left → Right, Top → Bottom. A column per area
+would put one screen in several places and break the
 column-per-screen reading the side is built on. The header is the
 area name alone, because the screen's name heads the column above
 it. Each group marks its own shown Space, since every area shows
 one. Headers take no keyboard stop, so the lines stay one list to
 walk, and VoiceOver names the area on each line, so a line read
 alone still says where it is. The unfiled line stays last under no
-header, because its windows belong to no area yet. A title click
-and the opening selection land on one line, the "here" area's
-shown Space, so a click never lands where the panel did not open.
-Since #4229 the groups stand in the screen's own column, and the
-opening selection alone lands there.
+header, because its windows belong to no area yet. The opening
+selection lands on the "here" area's shown Space, so the keys start
+where the panel opened.
 
 **A KiwiHub list wraps on a fresh press and stops on a held key
 (#2897, owner ruling 2026-11-01).** This reverses #1875's
