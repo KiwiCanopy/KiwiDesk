@@ -12,9 +12,7 @@ import Testing
 @Suite("Look card fits the narrowest column (#4152)")
 @MainActor
 struct LookCardFitTests {
-    private static let interior =
-        SettingsShellWidth.narrowestColumn
-        - (SettingsMetrics.paneInset + SettingsMetrics.sectionPlateInset) * 2
+    private static let interior = PageFit.interior
 
     private static func width(_ view: some View) -> CGFloat {
         NSHostingView(rootView: view.fixedSize()).fittingSize.width

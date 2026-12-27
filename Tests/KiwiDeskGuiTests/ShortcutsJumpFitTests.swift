@@ -16,7 +16,7 @@ struct ShortcutsJumpFitTests {
     @Test("at most two lines at the narrowest column, in every catalog")
     func twoLines() {
         defer { LocalizationManager.shared.select("en") }
-        let column = SettingsShellWidth.narrowestColumn
+        let column = PageFit.column
         for code in LocaleCatalog.availableLocales() + ["en"] {
             LocalizationManager.shared.select(code)
             let one = height([.focus], width: column)

@@ -69,10 +69,7 @@ struct ChoiceStripFitTests {
         defer { LocalizationManager.shared.select("en") }
         let codes = LocaleCatalog.availableLocales() + ["en"]
         #expect(codes.count >= 11)
-        let interior =
-            SettingsShellWidth.narrowestColumn
-            - SettingsMetrics.paneInset * 2
-            - SettingsMetrics.sectionPlateInset * 2
+        let interior = PageFit.interior
         for code in codes {
             LocalizationManager.shared.select(code)
             let own = [
@@ -109,10 +106,7 @@ struct ChoiceStripFitTests {
     @Test("every label line fits with its longest status")
     func statusLinesFit() {
         defer { LocalizationManager.shared.select("en") }
-        let interior =
-            SettingsShellWidth.narrowestColumn
-            - SettingsMetrics.paneInset * 2
-            - SettingsMetrics.sectionPlateInset * 2
+        let interior = PageFit.interior
         for code in LocaleCatalog.availableLocales() + ["en"] {
             LocalizationManager.shared.select(code)
             let model = FollowStatusFixture.model()

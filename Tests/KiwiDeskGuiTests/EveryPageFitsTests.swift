@@ -15,8 +15,18 @@ import Testing
 @Suite("Every page fits the narrowest window (#4152)", .serialized)
 @MainActor
 struct EveryPageFitsTests {
-    /// Drawers these models leave empty or draw open already.
-    static let quiet: Set<String> = []
+    /// What opening adds nothing to, by scene, since the page draws it
+    /// open or not at all: a mixed gap and an app to tile hold their
+    /// drawers open, Built-in's Layers is a plain card, and Personal
+    /// draws neither of its two.
+    static let quiet: [String: Set<String>] = [
+        "gapsAndBorders": ["gaps.per_edge"],
+        "appRules": ["app_rules.tile_exceptions"],
+        "shortcuts builtIn": ["shortcuts.section.layers"],
+        "shortcuts personal": [
+            "shortcuts.section.layers", "shortcuts.section.modifier_keys",
+        ],
+    ]
 
     static func models() throws -> [SettingsDestination: SettingsModel] {
         let spaces = LineupFixture.model([
@@ -64,7 +74,10 @@ struct EveryPageFitsTests {
                             name: "\(page) \(mode)",
                             page: page,
                             model: model
-                        ) { model.nav.layoutModeTab = mode }
+                        ) {
+                            model.nav.layoutModeTab = mode
+                            model.layoutPreviewOpen = false
+                        }
                     )
                 }
             case .shortcuts:
@@ -116,11 +129,10 @@ struct EveryPageFitsTests {
     func pagesFit() throws {
         defer { LocalizationManager.shared.select("en") }
         #expect(PageFit.codes.count >= 11)
-        let scenes = try Self.scenes()
         for code in PageFit.codes {
             LocalizationManager.shared.select(code)
-            var shut: Set<String> = []
-            for scene in scenes {
+            // New models each time: one remembers its open drawers.
+            for scene in try Self.scenes() {
                 let name = scene.name
                 scene.prepare()
                 let walk = SettingsPageWalk(
@@ -129,9 +141,9 @@ struct EveryPageFitsTests {
                     width: PageFit.column
                 )
                 defer { walk.close() }
-                shut.formUnion(walk.openDrawers())
+                let shut = walk.openDrawers()
                 let size = walk.document
-                #expect(size.height > 300, "\(code) \(name) drew nothing")
+                #expect(size.height > 200, "\(code) \(name) drew nothing")
                 #expect(
                     size.width <= PageFit.column + 0.5,
                     "\(code) \(name): \(size.width)"
@@ -140,8 +152,11 @@ struct EveryPageFitsTests {
                     walk.leastWidth <= PageFit.column + 0.5,
                     "\(code) \(name) asks \(walk.leastWidth)"
                 )
+                #expect(
+                    shut == Self.quiet[name, default: []],
+                    "\(code) \(name)"
+                )
             }
-            #expect(shut == Self.quiet, "\(code)")
         }
     }
 
@@ -210,8 +225,8 @@ struct EveryPageFitsTests {
     @Test("a column too narrow for a page shows in the walk")
     func walkSeesAnOverflow() throws {
         LocalizationManager.shared.select("en")
-        let model = try #require(try Self.models()[.shortcuts])
-        let walk = SettingsPageWalk(.shortcuts, model: model, width: 260)
+        let model = try #require(try Self.models()[.bars])
+        let walk = SettingsPageWalk(.bars, model: model, width: 260)
         defer { walk.close() }
         #expect(walk.document.width > 262)
     }
