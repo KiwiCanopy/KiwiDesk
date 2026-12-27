@@ -137,12 +137,18 @@ struct DesktopSwitchScreensTests {
             main: 12,
             spaces: ["UUID-A": 12, "UUID-B": 20]
         )
-        let profile = core.profiles.currentName
+        core.execute("save_profile", args: [.string("Bound")])
+        core.execute("save_profile", args: [.string("Loaded")])
+        core.desktopMemory.topology.pinnedSpaces = covered(secondary: 20)
+        core.execute(
+            "bind_profile_to_desktop",
+            args: [.number(4), .string("Bound")]
+        )
         arrive(core, covered(secondary: 21))
         #expect(shown(core, 2) == SpaceID(4))
         #expect(core.desktopMemory.virtualSpaces[.number(3)] == SpaceID(3))
         #expect(core.state.workspaces.activeSpace == SpaceID(1))
-        #expect(core.profiles.currentName == profile)
+        #expect(core.profiles.currentName == "Loaded")
     }
 
     @Test("moving the focused second screen beside full screen is announced")
@@ -207,16 +213,51 @@ struct DesktopSwitchScreensTests {
         #expect(core.state.workspaces.activeSpace == SpaceID(2))
     }
 
-    @Test("without a Desktop reading nothing files and nothing moves")
+    /// No SkyLight: the main departure alone files, as before.
+    @Test("without a Desktop reading no screen moves")
     func noReadingMovesNothing() {
         let core = makeCore()
         core.desktopMemory.virtualSpaces[.number(4)] = SpaceID(4)
         let before = core.desktopMemory.virtualSpaces
-        file(core, last: nil, main: 12, spaces: [:])
+        file(
+            core,
+            last: .number(1),
+            main: 10,
+            spaces: ["UUID-A": 10, "UUID-B": 20]
+        )
         arrive(core, [])
         #expect(shown(core, 1) == SpaceID(1))
         #expect(shown(core, 2) == SpaceID(3))
-        #expect(core.desktopMemory.virtualSpaces == before)
+        #expect(
+            core.desktopMemory.virtualSpaces
+                == before.merging([.number(1): SpaceID(1)]) { $1 }
+        )
+    }
+
+    /// A sticky window focused in its own Space on the second screen
+    /// is not the main screen's to give the focus back to.
+    @Test("a shared departure owes the other screen's sticky nothing")
+    func sharedDepartureOwesNoVisitor() {
+        for home in [SpaceID(3), SpaceID(2)] {
+            let core = makeCore()
+            let sticky = WindowID(1)
+            core.state.apply(
+                .windowCreated(
+                    ManagedWindow(id: sticky, pid: 1, appName: "App")
+                )
+            )
+            core.state.setSticky(sticky, .global)
+            core.state.workspaces.activate(SpaceID(3))
+            core.desktopMemory.lastHonoredOn[10] = sticky
+            core.desktopMemory.honoredFocus[home] = [10: sticky]
+            file(core, last: Self.sharedFirst, main: 10, spaces: ["Main": 10])
+            arrive(core, shared(core, current: 11))
+            // The control: a home that holds no focus is a visit.
+            #expect(
+                core.desktopMemory.stickyLeft[10]
+                    == (home == SpaceID(3) ? nil : sticky)
+            )
+        }
     }
 
     /// A shared Desktop left on a split main screen: the right area

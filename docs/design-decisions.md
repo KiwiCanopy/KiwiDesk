@@ -9989,8 +9989,8 @@ The debt is bounded at five seconds, like the follow's; a window
 that never re-lists within it leaves macOS's own restored focus
 standing, which is the [accepted
 limitation](accepted-limitations.md), as is the secondary
-screen's Desktop return, whose switch arm has neither the
-departing Space nor the previous Desktop number in hand.
+screen's Desktop return: the debt is owed per Space, and that
+switch moves a screen.
 `ReturningFocusFoldTests` pins the fold, `DesktopFocusMemoryTests`
 and `DesktopFocusPaymentTests` the remember→owe→pay path through
 the real handlers, and
