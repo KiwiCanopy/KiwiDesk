@@ -9239,9 +9239,10 @@ end)
 **Expects:** an optional version string, such as `"6.4.0"`.
 
 **Does:** opens the **What's new** window on that release, or on
-the running one when none is given, as Home's **What's new**
-does. An update offer on screen, in its window or the icon's
-popup, comes forward in the update window instead, and so do release notes you have not read yet. A version the
+the running one when none is given, as **What's new** at the
+foot of General does. An update offer on screen, in its window
+or the icon's popup, comes forward in the update window instead,
+and so do release notes you have not read yet. A version the
 window's release menu does not list fails, and so does any
 version while KiwiDesk holds no notes for the release it is
 running; the call starts reading them, so a retry once they
