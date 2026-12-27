@@ -272,19 +272,25 @@ extension KiwiCore {
     }
 
     /// Moves a Space's members, live and remembered, into a new one,
-    /// in its own mode; its sizes stay `origin`'s (#2921).
+    /// in its own mode and arrangement; its sizes stay `origin`'s
+    /// (#2921).
     private func moveMembers(
         of source: SpaceID,
         to target: SpaceID,
         for origin: HeldOrigin
     ) {
         let mode = state.workspaces[source]?.mode ?? .bsp
+        // Each add below drops the window's break and shares (#4338).
+        let arrangement = layoutArrangements()[source]
         state.workspaces.ensureSpace(target, mode: mode)
         for window in state.workspaces[source]?.windows ?? [] {
             state.workspaces.add(window, to: target)
             reanchorFloat(window, to: target)
             // Its frame is the other Space's layout's (#1177).
             refiledWindows.insert(window)
+        }
+        if let arrangement {
+            state.workspaces.withSpace(target) { $0.restore(arrangement) }
         }
         // Every remembered window, a hidden app's included (#1669).
         state.renameRememberedSpace(source, to: target)

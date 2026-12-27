@@ -16,14 +16,20 @@ extension TilingEngine {
     /// stored never drift; laid out on that Space's own display,
     /// else the main screen. `nil` without an active space or a screen.
     func layoutInput(
-        state: StateCoordinator
+        state: StateCoordinator,
+        mode: LayoutMode? = nil
     ) -> LayoutInput? {
         guard
             let spaceID = state.workspaces.activeSpace,
             let space = state.workspaces[spaceID],
             let screen = Self.screen(for: spaceID, in: state)
         else { return nil }
-        return layoutInput(state: state, space: space, screen: screen)
+        return layoutInput(
+            state: state,
+            space: space,
+            screen: screen,
+            mode: mode
+        )
     }
 
     /// Layout inputs for one `space` laid out on one `screen` —
@@ -32,7 +38,7 @@ extension TilingEngine {
     /// secondary display's space lays out against its own bounds.
     /// `settings` is a what-if read's (the look picker's card,
     /// #3719); nil reads the live ones. `mode` is a what-if read's
-    /// too (the Track capacity, #4017); nil lays the Space out as
+    /// too (a Track Space's columns, #4017, #4340); nil lays the Space out as
     /// it is placed.
     func layoutInput(
         state: StateCoordinator,

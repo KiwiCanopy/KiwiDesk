@@ -186,11 +186,11 @@ extension StateCoordinator {
 
     /// Re-points every remembered window of `old` at `new` — a
     /// held Space renumbered whole (#1669), including a window that
-    /// is not up, such as a hidden app's. The kind and the #1207
-    /// rank stay, since the row's ORDER moves with it; the break
-    /// provenance resets, since the move drops the live members'
-    /// breaks too. `new` must name no remembered row, or two rank
-    /// families merge — the renumber counts remembered ids taken.
+    /// is not up, such as a hidden app's. The kind, the #1207 rank
+    /// and the break's provenance stay, since the row's order and
+    /// its live members' breaks move with it (#4338). `new` must
+    /// name no remembered row, or two rank families merge — the
+    /// renumber counts remembered ids taken.
     mutating func renameRememberedSpace(
         _ old: SpaceID,
         to new: SpaceID
@@ -200,8 +200,6 @@ extension StateCoordinator {
             case .departed: rememberedSpaces[id] = .departed(new)
             case .restored: rememberedSpaces[id] = .restored(new)
             }
-            departedSlots[id]?.trackBreak = .member
-            departedSlots[id]?.handedTo = nil
         }
     }
 
