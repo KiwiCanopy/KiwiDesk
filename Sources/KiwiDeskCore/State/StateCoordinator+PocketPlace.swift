@@ -103,8 +103,7 @@ extension StateCoordinator {
         workspaces.withSpace(place.space) {
             // A column lent to it while it was out stays behind.
             $0.handTrackBreakToSuccessor(of: id)
-            $0.windows.removeAll { $0 == id }
-            $0.insert(id, rank: rank, ranks: ranks)
+            $0.reseat(id, rank: rank, ranks: ranks)
             if $0.mode == .track, place.trackBreak == .head {
                 $0.takeTrackBreakBack(for: id, from: place.handedTo)
             }

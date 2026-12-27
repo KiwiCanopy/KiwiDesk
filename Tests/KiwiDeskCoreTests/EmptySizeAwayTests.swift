@@ -100,14 +100,16 @@ struct EmptySizeAwayTests {
         let core = makeCore()
         core.state.apply(.windowCreated(window(3)))
         core.setSpaceMode(one, .stack, keepingSizes: false)
+        let ids = [WindowID(1), away, WindowID(3)]
         core.state.workspaces.withSpace(one) {
+            $0.windows = ids
             $0.stackWeights = [self.away: 2]
         }
         core.state.markPocketWindow(away)
         core.state.pocketWindow(away)
         #expect(core.state.workspaces[one]?.stackWeights == [:])
         core.unmarkPocketWindow(away)
-        #expect(core.state.workspaces[one]?.windows.contains(away) == true)
+        #expect(core.state.workspaces[one]?.windows == ids)
         #expect(core.state.workspaces[one]?.stackWeights == [away: 2])
     }
 
