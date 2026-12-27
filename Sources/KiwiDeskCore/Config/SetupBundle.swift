@@ -19,7 +19,7 @@ public struct SetupBundle: Codable, Sendable, Equatable {
     /// GUI-managed settings, or nil. Nil has TWO causes and only
     /// one is benign — no sidecar at all, or one that would not
     /// decode — so `exportSetup` checks `guiConfigStore.exists`
-    /// rather than trusting the nil (code-reviewer 2026-08-17): a
+    /// rather than trusting the nil: a
     /// backup is the artifact a user makes because they are about
     /// to need it.
     public let config: GuiConfig?
@@ -74,8 +74,7 @@ public struct SetupBundle: Codable, Sendable, Equatable {
     /// distinction is ABSENT, not empty: the export always writes
     /// both arrays, so `[]` means the source Mac had none, and
     /// replacing with none is what "a restore replaces; it never
-    /// merges" promises. Only `config == nil` is a true absence
-    /// (architect-reviewer 2026-08-17).
+    /// merges" promises. Only `config == nil` is a true absence.
     public func replaces(_ artifact: ConfigArtifact) -> Bool {
         switch artifact {
         case .guiConfig: return config != nil
@@ -100,8 +99,7 @@ public struct SetupBundle: Codable, Sendable, Equatable {
     public var isEmpty: Bool { !carriesSetup && initLua == nil }
 }
 
-/// Structural outcome of a backup restore
-/// (#96, architect-reviewer 2026-08-17).
+/// Structural outcome of a backup restore (#96).
 public struct RestoreOutcome: Equatable, Sendable {
     /// Profiles that could not be written.
     public let skippedProfiles: [String]

@@ -51,7 +51,7 @@ public enum StarterAllocation {
     }
 
     /// Apportions budget across screens proportionally by width in points,
-    /// clamped to `minShare...maxShare` (code review 2026-08-11).
+    /// clamped to `minShare...maxShare`.
     public static func shares(
         widths: [CGFloat],
         budget: Int

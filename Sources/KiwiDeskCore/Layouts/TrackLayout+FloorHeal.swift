@@ -8,37 +8,24 @@ extension TrackLayout {
     /// Weights re-shared so that track `t` draws at least
     /// `floors[t]` and at most `ceilings[t]` of `span` (the
     /// gap-adjusted across-span), on the original weight scale.
-    /// A share sinks when it is under `globalFloor`
-    /// (`min_window_size`, which the render's cascade check
-    /// reads EXACTLY, #925) or more than
-    /// `EffectiveSizeBound.matchTolerance` under its own learned
-    /// floor (the app's own clamp absorbs that quantum) — so a
-    /// legal weight is never rewritten and the #944 shave's
-    /// quarter-point never re-sinks a track this pass pinned.
-    /// A share OVERFLOWS when it is more than that tolerance
-    /// over its members' learned ceiling (#1488): the app draws
-    /// no wider, so the surplus was empty screen beside a
-    /// fixed-size window. `ceilings` is `.infinity` where no
-    /// member has a corroborated one, and empty means none.
-    /// A floor-bound track lands `margin` above its floor (the
-    /// shave's own `minSizeMargin`, so the two passes agree on
-    /// where a share meets its floor — and the render's exact
-    /// cascade check, #925, never reads a share AT the global
-    /// floor, which a ceiling under it would otherwise pin);
-    /// a ceiling-bound track lands at the ceiling, or at that
-    /// margined floor where the ceiling sits under it, the
-    /// fixed-size case. Ceilings that together cannot fill the
-    /// span bind nothing — the render fills the span whatever
-    /// the weights say, so the honest gap lands inside the slots
-    /// and only the floors are healed. Nil when nothing sinks or
-    /// overflows, and nil when the margined floors do not fit —
-    /// the boundary is never written, the count's own overlap
-    /// stands. Between those the shares are `clamp(λ·weight,
-    /// low, high)` at the one water level λ that fills the span:
-    /// the level rises until a track's ceiling holds it and
-    /// sinks until a floor catches it, which is what pinning the
-    /// sinkers and re-sharing the rest computed before ceilings
-    /// joined.
+    ///
+    /// - A share sinks under `globalFloor` (`min_window_size`, which
+    ///   the render's cascade check reads exactly, #925) or more
+    ///   than `EffectiveSizeBound.matchTolerance` under its learned
+    ///   floor, so a legal weight is never rewritten.
+    /// - A share overflows more than that tolerance over its
+    ///   members' learned ceiling (#1488). `ceilings` is `.infinity`
+    ///   where no member has a corroborated one; empty means none.
+    /// - A floor-bound track lands `margin` above its floor, the
+    ///   `minSizeMargin` the #944 shave uses, so the two passes
+    ///   agree and the exact check (#925) never reads a share at
+    ///   the floor. A ceiling-bound one lands at its ceiling, or at the
+    ///   margined floor where the ceiling sits under it.
+    /// - Ceilings that together cannot fill the span bind nothing.
+    ///
+    /// The shares are `clamp(λ·weight, low, high)` at the one level λ
+    /// that fills the span. Nil when nothing sinks or overflows, and
+    /// when the margined floors do not fit.
     public static func flooredWeights(
         weights: [Double],
         span: Double,

@@ -130,9 +130,7 @@ struct ScreensFamilyRows {
         let gone =
             pins
             .filter {
-                !connected.contains(
-                    ScreenAreaKey(parsing: $0.value).fingerprint
-                )
+                !ScreenAreaKey.isConnected($0.value, among: connected)
             }
             .map { OrphanPin(space: $0.key, fingerprint: $0.value) }
         let numbered = waiting.map {
@@ -144,7 +142,7 @@ struct ScreensFamilyRows {
     /// Deduplicated spaces assigned to screen cards: fingerprint
     /// twins would each claim the same chips, double-counting the
     /// census expansion — the picture may draw both, the COUNT
-    /// must not (code review, 2026-08-04).
+    /// must not.
     var cardedSpaces: [SpaceAssignment] {
         var seen: Set<SpaceID> = []
         return

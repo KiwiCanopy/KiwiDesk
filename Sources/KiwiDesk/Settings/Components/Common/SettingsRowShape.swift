@@ -45,8 +45,7 @@ struct SettingsRowShape<Label: View, Control: View>: View {
 /// Row label container displaying text and optional help button
 /// (#94). The text is drawn, not spoken: every control in this
 /// shape names ITSELF, so read aloud as well the label would be
-/// the same words twice (the `LayoutPreviewPanel` ruling, code
-/// review 2026-08-11, applied at the seam).
+/// the same words twice (the `LayoutPreviewPanel` ruling).
 struct SettingsRowLabel: View {
     let label: String
     var help: String? = nil

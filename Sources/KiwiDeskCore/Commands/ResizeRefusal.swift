@@ -6,14 +6,7 @@ import Foundation
 /// drawn cues are display-gated and invisible headless.
 ///
 /// **A case carries everything the drawing decides from**
-/// (#1258). It used to carry the window alone, with the axis
-/// and the wording chosen inside whichever `refuse*` function a
-/// call site happened to pick — so one refusal's identity lived
-/// in three places, the sentence was unobservable at the seam,
-/// and a call site that chose wrongly redded nothing. Five
-/// review rounds each found either a site that cued nothing or
-/// a site whose sentence was false; both are decisions this
-/// type can now hold, and a test can read.
+/// (#1258), so a test at the seam reads what a user would see.
 enum ResizeRefusal: Equatable {
     /// A shrink stopped at the resized window's own effective
     /// minimum. `appBound` says WHICH term of that minimum won
@@ -138,12 +131,8 @@ extension ResizeRefusal {
     /// hit a wall — while a limit that does not exist has no
     /// wall to bounce off.
     ///
-    /// ONE property rather than a `bumps` flag the caller pairs
-    /// with `axis`, because that pair must agree and disagrees
-    /// silently: a case that bumps but names no axis drops the
-    /// rubber-band with nothing to red, which is the same
-    /// identity-split defect this type was reshaped to close,
-    /// one level down (review, 2026-09-05).
+    /// ONE property, never a `bumps` flag beside `axis`: a case that
+    /// bumps but names no axis drops the rubber-band silently (#1258).
     var bumpDirection: Direction? {
         switch self {
         case .ownMinimum(_, let axis, _), .ownMaximum(_, let axis, _),

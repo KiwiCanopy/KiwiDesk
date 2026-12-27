@@ -5,10 +5,8 @@ import CoreGraphics
 /// chain's across-axis check reads it (#1259, #2542). A resize's
 /// split is `BspLayout.splitOwner`'s (#3672).
 ///
-/// It lives in `Tiling/` rather than in `Layouts/` because it is
-/// resize CLASSIFICATION over frames, not a layout algorithm — and
-/// it reads the one pile detector, which `Layouts/` may not (its
-/// rule is pure functions over the flat array).
+/// It lives in `Tiling/` since it reads the one pile detector, which
+/// `Layouts/` may not.
 public enum BspSplit {
     /// How far a slot's extent may fall short of the tiled
     /// extent and still count as spanning it: the layout's own
@@ -54,8 +52,7 @@ public enum BspSplit {
         // quarter of the smaller slot's area precisely so that
         // a rounding-sized overlap — or a negative inner gap,
         // which `set_gap_global(-10)` allows — is not read as a
-        // pile and does not silently switch classification off
-        // (#1258, review).
+        // pile and does not silently switch classification off (#1258).
         let framed = placed.map { (id: $0.id, frame: $0.slot) }
         // `pileMates` EXCLUDES the window asked about, so a
         // non-empty answer IS the pile — and the window that
@@ -74,8 +71,7 @@ public enum BspSplit {
         // play. A pile cascades downward at full region height,
         // so including it stretches the union past the region
         // and a genuinely full-span window then reads as a
-        // participant — #1259's own defect, arriving through the
-        // pile (review, 2026-09-05).
+        // participant (#1259).
         let extent =
             placed
             .filter { !piled.contains($0.id) }

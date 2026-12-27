@@ -137,8 +137,7 @@ extension KiwiCore {
         )
         // Every question below is answered from `snapshot`, so
         // the Space a Desktop is remembered under and the Desktop
-        // that was authoritative come from ONE reading (review
-        // round 2).
+        // that was authoritative come from ONE reading.
         //
         // The Desktop being LEFT is not resolved here at all: its
         // key was taken from the snapshot of the switch that

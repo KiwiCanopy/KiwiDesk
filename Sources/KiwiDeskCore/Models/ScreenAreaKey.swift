@@ -43,6 +43,17 @@ public struct ScreenAreaKey: Hashable, Sendable,
         self.init(fingerprint: raw)
     }
 
+    /// Whether the screen the stored key `raw` names is among the
+    /// `connected` fingerprints: the one comparison of an area key
+    /// with connected screens, since a second area's key equals no
+    /// bare fingerprint (#4337).
+    public static func isConnected(
+        _ raw: String,
+        among connected: some Sequence<String>
+    ) -> Bool {
+        connected.contains(Self(parsing: raw).fingerprint)
+    }
+
     /// Whether `raw` has a fingerprint's `name:WxH` shape.
     static func isFingerprint(_ raw: String) -> Bool {
         let size = Display.fingerprintParts(raw).size

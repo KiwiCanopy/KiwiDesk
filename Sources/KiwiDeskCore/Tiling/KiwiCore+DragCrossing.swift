@@ -181,7 +181,7 @@ extension KiwiCore {
         // `add` re-homing cleared `lastFocused` (it was this
         // window, stamped at the crossing); re-stamp it in the
         // restored home so bar accents / focus-yield paths don't
-        // read a startup-like nil (review).
+        // read a startup-like nil.
         state.workspaces.focus(id, in: origin.space)
         state.workspaces.activate(origin.space)
         emitWindowMovedToSpace(
@@ -194,7 +194,7 @@ extension KiwiCore {
         retile(animated: false, pass: .reissue)
         // The revert re-inserts into a possibly-overflowing
         // stack / track / pile — the same §5 obligation the
-        // crossing itself honors (review).
+        // crossing itself honors.
         scheduleZOrderRestore()
         emitSpaceChange()
     }

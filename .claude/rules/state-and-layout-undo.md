@@ -42,7 +42,9 @@ family's shared rules and its index.
   CLEARS at `moveMembers` and `forwardWindows(of:to:)` rather than
   rekeying, since every step names the old Space id. A new `Space` field
   joins `SpaceArrangement` or that suite's ruled-out list
-  (`SpaceArrangementParityTests`). A window opening or closing,
+  (`SpaceArrangementParityTests`), and its reason there also
+  answers for a held Space's renumber, which carries the same
+  type (`KiwiCore.moveMembers`, #4338). A window opening or closing,
   a minimize, a hide and their returns included (#3878, #3882,
   `LayoutUndoMinimizeTests`, `LayoutUndoHideTests`), rebases the
   stacks rather than clearing them (#3601), through

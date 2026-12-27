@@ -93,7 +93,7 @@ struct SettingsSlider: View {
         .accessibilityValue(spokenValue)
     }
 
-    /// Increments or decrements value by step (code review 2026-08-24).
+    /// Increments or decrements value by step.
     private func nudge(_ direction: Double) -> KeyPress.Result {
         guard isEnabled else { return .ignored }
         let span = range.upperBound - range.lowerBound

@@ -2,7 +2,7 @@ import Foundation
 
 extension ZOrderDrain {
     /// Time budget and tail handling policy for raise sequences
-    /// (`ZOrderDrainFake`, guard-prover 2026-08-03).
+    /// (`ZOrderDrainFake`).
     struct Policy: Sendable {
         /// Whole-sequence time ceiling.
         let budget: TimeInterval
@@ -23,8 +23,7 @@ extension ZOrderDrain {
         /// not free (blocking AX on the main actor after the
         /// budget is spent), and a quit that hangs is worse than a
         /// quit that stacks imperfectly. Ceiling: the budget plus
-        /// at most one blocking raise per group
-        /// (#688, code review 2026-08-03).
+        /// at most one blocking raise per group (#688).
         static let teardown = Policy(
             budget: 1.0,
             spendsBudgetOnUnverifiedTail: false

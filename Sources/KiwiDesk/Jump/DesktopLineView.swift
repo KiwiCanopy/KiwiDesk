@@ -124,7 +124,7 @@ struct DesktopLineView: View {
                     // The Space Bar's marker symbols (#1507, #1790).
                     Image(
                         systemName: marker == .held
-                            ? "display.2" : "hourglass"
+                            ? ConceptSymbol.screens : "hourglass"
                     )
                     .font(.caption2)
                     .accessibilityHidden(true)

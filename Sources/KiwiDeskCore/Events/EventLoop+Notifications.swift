@@ -164,7 +164,7 @@ extension EventLoop {
             // detach clear the observer, and a read completing
             // after either must not fold a stale event into a
             // torn-down core — a delivery the old inline read
-            // could not produce (review, 2026-08-18).
+            // could not produce.
             // Observer PRESENCE alone, not the full
             // `ownsObservation` funnel: the policy re-read
             // exists to catch an app whose policy changed with

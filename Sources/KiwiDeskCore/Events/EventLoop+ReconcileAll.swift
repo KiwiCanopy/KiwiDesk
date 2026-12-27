@@ -84,7 +84,7 @@ extension EventLoop {
         // Before the census: `loadConfig` runs this pass ahead
         // of the scan, with nothing observed — a WindowServer
         // read there would be pure cost, and one every suite
-        // driving `loadConfig` inherits (review).
+        // driving `loadConfig` inherits.
         // Sorted: dictionary order differs per process, and a pass
         // should read its apps in the same order every run.
         let observed = observers.keys.sorted()

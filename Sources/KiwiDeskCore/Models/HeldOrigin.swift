@@ -8,7 +8,11 @@ public struct HeldOrigin: Codable, Equatable, Sendable {
     /// The Space's name there — its live id too, unless that name
     /// was taken on the remaining screen and it was renumbered.
     public let name: SpaceID
-    /// The fingerprint of the screen it lived on (`name:WxH`).
+    /// The area key it lived in (`ScreenAreaKey`): the screen's
+    /// fingerprint, with `#id` for a split screen's other areas.
+    /// A merge leaves it alone: the split merged may be another
+    /// arrangement's than the one the Space left. An id its own
+    /// split no longer has lands in area 0 (#4337).
     public let screen: String
     /// The identifier icon it carried there.
     public let icon: String?

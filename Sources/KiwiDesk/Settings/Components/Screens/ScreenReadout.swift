@@ -4,7 +4,7 @@ import KiwiDeskCore
 /// authored once, read twice (caption + VoiceOver/hover). WHOLE
 /// sentences, never a composed frame: interpolating a count
 /// phrase into a second frame asks a translator to write around
-/// a blob they cannot see (l10n audit 2026-08-04). "is showing"
+/// a blob they cannot see. "is showing"
 /// is `WorkspaceManager.activeSpace(on:)` — per screen,
 /// independent of macOS "separate Spaces" (#678 Phase 3).
 @MainActor
@@ -12,7 +12,7 @@ enum ScreenReadout {
     /// Formatted status sentence. `held` counts what the screen
     /// HOLDS, follows-main spaces included — counting only pinned
     /// chips made an everything-follows-main desk read "0 Spaces
-    /// here" on every card (l10n audit 2026-08-04).
+    /// here" on every card.
     static func sentence(
         held: Int,
         showing: SpaceID?

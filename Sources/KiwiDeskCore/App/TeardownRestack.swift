@@ -60,7 +60,7 @@ struct TeardownRestack {
             // (this policy drops its tail, so `run` returns only
             // on a finished plan or a spent budget), and
             // `!raised.isEmpty` removes the already-correct
-            // group's false positive (code review, 2026-08-03).
+            // group's false positive.
             guard !raised.isEmpty, now() >= deadline else { continue }
             log(
                 "gatherWindows: raise budget spent on display "
