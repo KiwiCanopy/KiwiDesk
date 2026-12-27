@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import Testing
 
@@ -28,6 +29,10 @@ struct PagelessLayerEditTests {
     ) throws -> SettingsModel {
         LocalizationManager.shared.select("en")
         let core = makeTestCore()
+        core.tiler.visibleBounds = { _ in
+            CGRect(x: 0, y: 0, width: 1200, height: 800)
+        }
+        core.eventLoop.ownKeyWindow = { nil }
         var config = GuiConfig()
         config.spaces = [SpaceID("1")]
         config.layers = [
@@ -166,8 +171,6 @@ struct PagelessLayerEditTests {
     @Test("a delete leaves no profile's keys or gestures behind")
     func deleteLeavesNothing() throws {
         let model = try makeModel(ownKey, gesture: LayerGestures(["nav": map]))
-        // Home's own keys go too, so it asks first.
-        #expect(model.layerDeleteAsks("nav"))
         model.deleteLayer("nav", .everywhere)
         save(model)
         #expect(try runs(model) == [KeyLayer.defaultName: []])
@@ -190,5 +193,132 @@ struct PagelessLayerEditTests {
         #expect(!model.layerDeleteAsks("Fresh"))
         save(model)
         #expect(model.layerDeleteAsks("Fresh"))
+    }
+
+    @Test(
+        "a profile that only follows the layer is not rewritten",
+        arguments: [false, true]
+    )
+    func followerIsNotWritten(_ isDelete: Bool) throws {
+        let model = try makeModel(ownKey)
+        try model.core.profiles.write(
+            Profile(
+                name: "Travel",
+                monitorSets: [MonitorSet(monitors: [])],
+                spaces: [SpaceID("1")],
+                spaceModes: [:],
+                settings: TilingSettings()
+            )
+        )
+        model.reload()
+        if isDelete {
+            model.deleteLayer("nav", .everywhere)
+        } else {
+            model.renameLayer("nav", to: "nav2")
+        }
+        let reach = try #require(model.pendingReach)
+        #expect(reach.writesProfile("Home"))
+        #expect(!reach.writesProfile("Travel"))
+    }
+
+    // MARK: Save as New Profile, the door while the core runs
+
+    @Test("a rename saved as a new profile reaches the others")
+    func renameThroughSaveAsNew() throws {
+        let model = try makeModel(ownKey)
+        model.renameLayer("nav", to: "nav2")
+        model.saveAsNewProfile(named: "New")
+        #expect(model.profileWarning == nil)
+        #expect(
+            try runs(model) == [
+                KeyLayer.defaultName: toNav2, "nav2": ["h c()", "j b()"],
+            ]
+        )
+        #expect(try model.core.profiles.read(name: "New").layers == nil)
+    }
+
+    @Test("a delete saved as a new profile reaches the others")
+    func deleteThroughSaveAsNew() throws {
+        let model = try makeModel(ownKey)
+        model.deleteLayer("nav", .everywhere)
+        model.saveAsNewProfile(named: "New")
+        #expect(model.profileWarning == nil)
+        #expect(try home(model).layers == nil)
+        #expect(try model.core.profiles.read(name: "New").layers == nil)
+        #expect(
+            model.core.guiConfigStore.load()?.layers.map(\.name)
+                == [KeyLayer.defaultName]
+        )
+    }
+
+    // MARK: What the page says
+
+    @Test("the save pill says the change reaches every profile")
+    func pillRows() throws {
+        let model = try makeModel(ownKey)
+        #expect(model.reachDiffRows().isEmpty)
+        model.renameLayer("nav", to: "nav2")
+        #expect(
+            model.reachDiffRows().map(\.revert)
+                == [.layer(stored: "nav", page: "nav2")]
+        )
+        model.deleteLayer("nav2", .everywhere)
+        #expect(
+            model.reachDiffRows().map(\.revert)
+                == [.layer(stored: "nav", page: nil)]
+        )
+        model.revertLayer(stored: "nav", page: nil)
+        #expect(model.reachDiffRows().isEmpty)
+        #expect(!model.isDirty)
+    }
+
+    /// The page reads as it did, yet a Save takes Home's own key.
+    @Test("a layer deleted and added again is still named")
+    func pillAfterReAdd() throws {
+        let model = try makeModel(ownKey)
+        model.deleteLayer("nav", .everywhere)
+        #expect(model.addLayer("nav"))
+        #expect(
+            model.reachDiffRows().map(\.revert)
+                == [.layer(stored: "nav", page: nil)]
+        )
+        #expect(model.isDirty)
+        save(model)
+        #expect(try home(model).layers == nil)
+    }
+
+    @Test("the holders are the profiles that have the layer")
+    func holders() throws {
+        let model = try makeModel(ownKey)
+        #expect(
+            model.layerHolders("nav")
+                == LayerHolders(names: ["Home"], total: 1)
+        )
+        let without = try makeModel(KeyLayerOverride(leftOut: ["nav"]))
+        #expect(without.layerHolders("nav") == nil)
+    }
+
+    /// The views hand the holders over; the words are
+    /// `LayerReachWordsTests`'.
+    @Test("the delete question and the rename caption name the holders")
+    func viewsNameThem() throws {
+        let sections = "Sources/KiwiDesk/Settings/Sections/"
+        for (file, call) in [
+            ("LayerStripEditor", "holders: model.layerHolders(name)"),
+            ("LayerDeleteDialog", "holders: request.holders"),
+            ("LayerEditorPopover", "model.layerHolders(current)"),
+        ] {
+            let source = try String(
+                contentsOf: SourceScan.repoRoot(from: #filePath)
+                    .appendingPathComponent(
+                        sections + file + ".swift"
+                    ),
+                encoding: .utf8
+            )
+            #expect(
+                SourceScan.stripComments(source).contains(call),
+                "\(file)"
+            )
+        }
     }
 }

@@ -94,17 +94,20 @@ extension SettingsModel {
         }
         let others =
             layerReach(name).map { $0.users.count > 1 }
-            ?? layerHeldWithNoPage(name)
+            ?? (layerHolders(name) != nil)
         return others || switches || rows.contains { !chrome.contains($0.lua) }
     }
 
-    /// Whether any profile has `name` while none is on the page: the
-    /// delete takes its own keys there too (#4371).
-    private func layerHeldWithNoPage(_ name: String) -> Bool {
+    /// The profiles that have `name` while none is on the page, nil for
+    /// no such profile: a rename or a delete rewrites each one's file,
+    /// its own keys there too (#4371).
+    func layerHolders(_ name: String) -> LayerHolders? {
         guard reachProfile == nil, let table = layeredReach?.layerTable
-        else { return false }
-        return table.profiles.contains {
-            table.resolved(name, for: $0) != nil
+        else { return nil }
+        let names = profileMenuOrder.filter {
+            table.profiles.contains($0) && table.resolved(name, for: $0) != nil
         }
+        return names.isEmpty
+            ? nil : LayerHolders(names: names, total: table.profiles.count)
     }
 }

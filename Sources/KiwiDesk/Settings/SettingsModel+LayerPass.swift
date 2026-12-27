@@ -64,7 +64,8 @@ extension SettingsModel {
             if let lenses = edits.lenses {
                 try lensPass(&snapshot, lenses)
             }
-            // So do a delete and a rename of a shared layer (#4371).
+            // A delete and a rename of a shared layer do likewise
+            // (#4371).
             try deletePass(&snapshot, edits, editing: reachProfile)
             try renamePass(&snapshot, edits)
             if let editing = reachProfile {
@@ -123,8 +124,8 @@ extension SettingsModel {
     }
 
     /// A delete reaches the edited profile, or every file holding
-    /// the layer or a row switching to it, and the base; with no page
-    /// there is no edited profile, so always the latter.
+    /// the layer or a row switching to it, and the base. With no page
+    /// a delete from this profile names none, so it does nothing.
     private func deletePass(
         _ snapshot: inout RuleReachSnapshot,
         _ edits: RuleReachEdits,
@@ -135,6 +136,7 @@ extension SettingsModel {
         }) {
             let drop = { KeybindingCatalog.deleteLayer(in: $0, named: name) }
             let switchTo = KeybindingCatalog.switchLayerCommand(name).lua
+            if removal == .here, editing == nil { continue }
             let alone = removal == .here ? editing : nil
             let reached =
                 alone.map { [$0] }
