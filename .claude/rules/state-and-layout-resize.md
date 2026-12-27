@@ -252,10 +252,11 @@ family's shared rules and its index.
   (`TrackCeilingHealTests` ▸ `growAtCeilingIsRefused`). A
   consumer of the cap takes the render's own input
   through `layoutInput`, never a context built beside it — the
-  spawn's and the track-entry seed's fill-then-spill capacity
-  passing `mode: .track`, since what is drawn now may be the
-  layout a Space is leaving or a tiling-off Space's Floating
-  (#4017, `TrackCapacityModeTests`) — over
+  spawn's and the track-entry seed's fill-then-spill capacity, the
+  heal, `track.swap` and the track step passing `mode: .track`,
+  since what is drawn now may be the layout a Space is leaving or
+  a tiling-off Space's Floating (#4017, #4340,
+  `TrackCapacityModeTests`, `TrackTilingOffTests`) — over
   the LOCAL list where it WRITES stored weights, since a
   traveler must not rewrite them (#944) — and a
   retile-time writer runs inside `KiwiCore.retile`'s
