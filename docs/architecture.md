@@ -24,7 +24,9 @@ graph LR
     TI --> LO[Layouts: pure fns]
     LO --> PL[OS: place windows]
     PL --> OSq
-    KEY[Keys / IPC / Lua] --> CMD[Commands: set_* verbs]
+    KEY[Keys / Gestures] --> LUA[Lua]
+    LUA --> CMD[Commands: set_* verbs]
+    IPC[IPC / GUI] --> CMD
     CMD --> ST
     CFG[Config / Profiles] --> RES[resolve] --> TI
     AN[Animation: per-screen DisplayLink] --> PL
@@ -40,7 +42,7 @@ flowchart TD
     RC -->|normal delta| ST
     RC -->|tab pair at same frame| TR["TabReconciler coalesce<br/>→ .windowRekeyed"]
     TR --> ST["State: flat WindowID per space<br/>id swapped in place, no tree"]
-    ST --> TI["Tiling: one space per screen,<br/>park off-screen spaces"]
+    ST --> TI["Tiling: one space per screen area,<br/>park the spaces no area shows"]
     TI --> LA["Layouts: pure fn<br/>frames from array + resolved settings"]
     LA --> PL["OS: place windows<br/>SkyLight dlsym → AX fallback"]
     PL -.->|un-forced: ±2 pt tolerance absorbs AX echo| OS
@@ -56,24 +58,37 @@ flowchart TD
    focus report, the title behind a title change — runs on a
    per-app, per-lane background queue, newest-wins coalesced (the
    focus read across the app's windows), and is delivered to the
-   main actor afterwards (`AXReadCoalescer`, #618/#1088).
+   main actor afterwards (`AXReadCoalescer`, #618/#1088). The app's
+   window list behind an activation, a focus report, a close or a
+   hide is read off the main actor too, save a close whose removal
+   must land first (`accessibility-off-main.md`). For a window the
+   events miss, WindowServer create and destroy wake-ups ask the
+   app again (#1877), and a census-gated adoption heal runs on a
+   timer (#675, `accessibility-heal.md`).
 2. **reconcile** — the raw OS delta is reconciled against known
    state. macOS **native tabs** surface as one window vanishing
    while another appears at the same frame; `TabReconciler`
    coalesces that pair into a single `.windowRekeyed` — id swapped
    in place, one slot per group — never a destroy + create (`state-and-layout-tabs.md`,
    and the tab-reconcile notes in `design-decisions.md`). A
-   window's `CGWindowID` is **not** stable.
-3. **`State`** — the reconciled result mutates the flat
-   `[WindowID]`-per-space array.
-4. **`Tiling`** — lays out **one space per connected screen**
-   (each screen's `activeSpace(on:)`) onto that screen's own
-   bounds, and parks every space visible on no screen in a screen
-   corner (`stashInactive`, keyed off `visibleSpaces`). The focused
-   screen's space is the global `activeSpace`; the other
-   screens' shown spaces are tracked alongside it, so focusing
-   one screen never hides another's. A single screen has exactly
-   one active space.
+   window's `CGWindowID` is **not** stable. A reconcile does not
+   remove a window the on-screen census still shows (#1157,
+   `accessibility-removals.md`).
+3. **`State`** — `KiwiCore.handle` first folds the event into the
+   flat `[WindowID]`-per-space array, then runs that event's side
+   effects, then the retile the event earns, then the close-return
+   tail and the layout-undo rebase. An ambient pass waits until the
+   user's hand rests (the motion gate, #804,
+   `state-and-layout-passes.md`).
+4. **`Tiling`** — lays out **one space per screen area** (each
+   area's `activeSpace(on:)`) onto that area's bounds; a screen
+   that is not split is one area (`state-and-layout-areas.md`). It
+   parks every space that no area shows in a screen corner
+   (`stashInactive`, keyed off `visibleSpaces`). The focused space
+   is the global `activeSpace`; the other areas' shown spaces are
+   tracked alongside it, so focusing one area never hides another's.
+   A **lineup** names Spaces for several areas, and showing it
+   switches them in one pass (`state-and-layout-space-switch.md`).
 5. **`Layouts`** — a **pure function** computes frames from the
    array and the resolved settings: no AX, no I/O (`state-and-layout.md`). Each
    layout's model (geometric neighbor-search vs array-order) is a
@@ -161,26 +176,50 @@ closed while away with a corrective `closed`.
 
 ```mermaid
 flowchart TD
-    K["Keys: Carbon hotkey"] --> CMD
-    I["IPC: CLI / external"] --> CMD
-    L["Lua: VM bridge"] --> CMD
-    CMD["Commands: dispatch set_* verb<br/>1:1 with profile JSON key"] --> ST["State mutates"]
-    ST --> TP["Tiling → Layouts → OS<br/>as in pipeline 1"]
-    TP -.->|forced retile: bypass ±2 pt tolerance| MV["windows move even on a 1 pt edit"]
+    K["Keys: hotkey, tap, sequence"] --> L["Lua: the bound code"]
+    G["Gestures"] --> L
+    C["init.lua, event callbacks"] --> L
+    L --> X["KiwiCore.execute"]
+    I["CLI, MCP"] --> A["IPC: socket, KiwiCore.answer"]
+    A --> X
+    U["menu bar, bars, KiwiHub"] --> X
+    X --> P["preflight: focused-window verbs"]
+    P --> CMD["Commands: the verb's arm"]
+    CMD --> ST["State or settings mutate"]
+    ST -.->|arm's write needs one| TP["its own pass: Tiling, Layouts, OS"]
 ```
 
-1. **`Keys`** (Carbon `RegisterEventHotKey` — no Input Monitoring
-   permission — or, for a shortcut that keeps a modifier's side or
-   sits on a chord macOS answers first (`MacOSChords`), a modifier
-   tap or a key sequence, one keyboard tap;
-   `input-and-animation-keyboard.md`), **`IPC`** (CLI /
-   external) or **`Lua`** (VM bridge) originates the intent.
-2. **`Commands`** — dispatches the `set_*` verb. The verb
+1. **doors** — **`Keys`** (Carbon `RegisterEventHotKey` — no Input
+   Monitoring permission — or, for a shortcut that keeps a
+   modifier's side or sits on a chord macOS answers first
+   (`MacOSChords`), a modifier tap or a key sequence, one keyboard
+   tap; `input-and-animation-keyboard.md`) and gestures run the
+   bound **`Lua`**, whose command verbs call `KiwiCore.execute`; a
+   focus or walk pan instead steps without `execute`
+   (`input-and-animation-gestures.md`). **`IPC`** (CLI and MCP,
+   over one socket) reaches `KiwiCore.answer`, which calls
+   `execute` and adds a change report where the request asks
+   (#1685). The menu bar, the bar menus and KiwiHub call `execute`
+   directly.
+2. **`execute`** — the one entry to command dispatch. It records a
+   command as a layout undo step, save a query, undo and redo
+   (`state-and-layout-undo.md`). It tallies what a held key's press
+   ran, which decides whether holding repeats it (#1056,
+   `input-and-animation-resize-glide.md`). It logs a failed command,
+   save a query.
+3. **preflight** — a command acting on the focused window is
+   refused while the OS foreground is not that window (#292,
+   `core-boundaries.md`).
+4. **`Commands`** — dispatches the verb to its arm. The `set_*`
    vocabulary is one-to-one with the profile JSON keys
    (`set_gap_override` → `gap.override`): pick the Lua name first
    and derive the JSON key (`config-vocabulary.md`).
-3. **`State`** mutates, then **Tiling → Layouts → OS** run as in
-   pipeline 1.
+5. **the pass** — each arm runs its own pass or none: a setter
+   whose value is only read later runs none (#4321). A pass runs
+   **Tiling → Layouts → OS** as in pipeline 1.
+6. **the reply** — a refusal returns to Lua as `nil, message`. The
+   CLI prints it on stderr and exits 1. MCP returns a tool result
+   marked `isError`. A direct caller gets the `CommandResponse`.
 
 Every retile an explicit `set_*` triggers is an **apply**
 (`retile(pass: .apply)`): it bypasses the ±2 pt tolerance, so a
@@ -191,10 +230,11 @@ default `.event` pass (`RetilePass`). A reissue forces the park
 of only the Spaces that just left view; a window parked longer
 keeps its place (`StashDepartures`).
 
-A `space_bar.*` or `app_bar.*` write that leaves every layout's
-`shelfReservation(in:on:pocketAtRest:)` — the input
+A `space_bar.*`, `app_bar.*` or `kiwishelf.*` write that leaves
+every layout's `shelfReservation(in:on:pocketAtRest:)` — the input
 `layoutBounds` reads — unchanged on every screen and every area of
-a split one runs no pass at all: it repaints the bars and re-clamps the floats (#1524).
+a split one runs no pass at all: it repaints the bars and re-clamps
+the floats (#1524).
 
 A shelf whose bars are all `auto` reserves nothing and draws only
 when `ShelfManager.reveal` shows it (#761, #3349): `updateBars()`
@@ -286,7 +326,14 @@ Hand-mirrored field lists here are guarded by parity tests — see
 Animated placement is driven by **one `DisplayLink` per screen**,
 never a single global timer (`input-and-animation.md`). `Animation` interpolates and
 hands each frame to the `OS` placement path of pipeline 1's final
-step; position-only frames are applied per app.
+step; position-only frames are applied per app. The ring and the
+window marks follow each applied frame (`onFrameApplied`). One
+signal, the last animation ending, pays the owed z-order restore
+and raises and schedules a ring resync. The slide and the pocket
+**hold** a window's writes, which leave from its app's queue when
+the drawn motion lands (`input-and-animation-space-motion.md`).
+A pass or direct write the motion gate holds is re-derived when the
+hand rests, never replayed as frames (`state-and-layout-passes.md`).
 
 ```mermaid
 flowchart LR
@@ -295,6 +342,9 @@ flowchart LR
     DL1 --> AN["Animation: interpolate frames"]
     DL2 --> AN
     AN --> OSP["OS placement path<br/>position-only frames, per app"]
+    AN -->|each frame| OV["ring and marks follow"]
+    AN -->|last one ends| SE["settle: z-order, focus raise,<br/>ring resync"]
+    HW["slide, pocket: held writes"] -->|motion lands| OSP
 ```
 
 ## 5. Boot (launch → the first arrangement)
@@ -343,7 +393,9 @@ flowchart TD
    becomes `ready`, the signal the dimmed menu-bar mark withholds.
 
 The startup sweep one second later takes the same chunked,
-budgeted path and re-tracks what cold AX trees under-reported.
+budgeted path and re-tracks what cold AX trees under-reported. It
+retiles after each chunk and once at its end, and each deferred app
+retiles when it completes.
 
 After a restart of the Mac the tail has no session to replay by
 id. A snapshot the logout freeze wrote — or a plain Quit's,
