@@ -218,21 +218,13 @@ extension StateCoordinator {
     /// renumber counts remembered ids taken.
     mutating func renameRememberedSpace(
         _ old: SpaceID,
-        to new: SpaceID,
-        under arrangement: HeldOrigin.Arrangement?
+        to new: SpaceID
     ) {
         for (id, memory) in rememberedSpaces where memory.space == old {
             switch memory {
             case .departed: rememberedSpaces[id] = .departed(new)
             case .restored: rememberedSpaces[id] = .restored(new)
             }
-        }
-        mapRowPlaces {
-            guard $0.space == old, $0.arrangement == arrangement
-            else { return $0 }
-            var place = $0
-            place.space = new
-            return place
         }
     }
 

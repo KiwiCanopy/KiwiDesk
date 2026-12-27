@@ -82,7 +82,8 @@ extension KiwiCore {
     // MARK: - The stores' lifecycle
 
     /// A renumbered or held Space keeps its checks under `owner`, as
-    /// `rekeySessionRatios` keeps its sizes.
+    /// `rekeySessionRatios` keeps its sizes, and the places its
+    /// pocket windows left.
     func rekeySizeChecks(
         _ old: SpaceID,
         to new: SpaceID,
@@ -91,6 +92,13 @@ extension KiwiCore {
         desktopMemory.mapSizeChecks {
             guard $0.space == old, $0.owner == owner else { return $0 }
             return SizeCheck(owner: owner, space: new, desktop: $0.desktop)
+        }
+        state.mapRowPlaces {
+            guard $0.space == old, $0.arrangement == owner
+            else { return $0 }
+            var place = $0
+            place.space = new
+            return place
         }
     }
 

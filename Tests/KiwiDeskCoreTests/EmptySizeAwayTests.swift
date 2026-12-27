@@ -249,6 +249,7 @@ struct EmptySizeAwayTests {
         core.state.apply(.windowCreated(window(3)))
         core.state.workspaces.focus(WindowID(1), in: one)
         core.state.workspaces.withSpace(one) {
+            $0.windows = [WindowID(1), self.away, WindowID(3)]
             $0.stackWeights = [self.away: 2]
         }
         try #require(core.execute("swap", args: [.string("right")]).isSuccess)
@@ -323,6 +324,7 @@ struct EmptySizeAwayTests {
         core.state.apply(.windowCreated(window(3)))
         core.state.workspaces.focus(WindowID(1), in: one)
         core.state.workspaces.withSpace(one) {
+            $0.windows = [WindowID(1), self.away, WindowID(3)]
             $0.stackWeights = [self.away: 2]
         }
         try #require(core.execute("swap", args: [.string("right")]).isSuccess)

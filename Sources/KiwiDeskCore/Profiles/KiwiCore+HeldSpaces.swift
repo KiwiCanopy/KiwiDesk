@@ -300,11 +300,7 @@ extension KiwiCore {
             }
         }
         // Every remembered window, a hidden app's included (#1669).
-        state.renameRememberedSpace(
-            source,
-            to: target,
-            under: origin.arrangement
-        )
+        state.renameRememberedSpace(source, to: target)
         carryStores(of: source, to: target, for: origin)
         // Its steps name the old id; they cannot validate (#3515).
         layoutHistory.history.clear(source)
