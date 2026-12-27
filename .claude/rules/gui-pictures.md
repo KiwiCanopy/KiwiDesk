@@ -16,7 +16,8 @@ paths:
 # GUI: previews, schematics and thumbnails
 
 Part of [gui.md](gui.md), which holds the
-family's shared rules and its index.
+family's shared rules and its index. A picture of anything but the
+draft goes in a sheet: [gui-presentations.md](gui-presentations.md).
 
 - **The live preview leads** its editor. The detail panel and
   its floating card retired with nothing in their place (#4152 ▸

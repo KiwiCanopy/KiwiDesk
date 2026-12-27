@@ -105,20 +105,22 @@ restated `20...80` satisfies on the day it is written.
   badge, removed rather than greyed — permanently, the store being
   out of scope; see `docs/design-decisions.md`).
 - **A control's BOUND that claims what the engine fits is Core's
-  the same way (#1382).** The Windows on screen stepper greys ▲
-  where one more slot would fall under the minimum window size;
-  that count is `KiwiCore.scrollingColumnCap`, which picks the
-  screen, reads its size through the one bounds hook and hands
-  the draft's own carve — outer gaps, the bar strip, the resolved
-  gaps and orientation — to `TilingSettings.scrollingColumnCap`,
-  because a GUI division of `visibleFrame.width` by the minimum
-  drifts from the layout on the first gap or bar the card cannot
-  see, and a raw `NSScreen` frame is the bounds source neither
-  routing guard can see. Every count↔share step the row takes is
-  `ScrollSize`'s too, so the GUI carries no rounding policy of
-  its own. A new bound of this shape takes a Core door beside
-  it, pinned like `ScrollingColumnCapTests` and
-  `ScrollingColumnCapDoorTests`; the row names only the space.
+  (#1382)**, as what a preview claims is
+  ([gui-pictures.md](gui-pictures.md)). The Windows on screen
+  stepper greys ▲ where one more slot would fall under the
+  minimum window size; that count is
+  `KiwiCore.scrollingColumnCap`, which picks the screen, reads
+  its size through the one bounds hook and hands the draft's own
+  carve — outer gaps, the bar strip, the resolved gaps and
+  orientation — to `TilingSettings.scrollingColumnCap`, because a
+  GUI division of `visibleFrame.width` by the minimum drifts from
+  the layout on the first gap or bar the card cannot see, and a
+  raw `NSScreen` frame is the bounds source neither routing guard
+  can see. Every count↔share step the row takes is `ScrollSize`'s
+  too, so the GUI carries no rounding policy of its own. A new
+  bound of this shape takes a Core door beside it, pinned like
+  `ScrollingColumnCapTests` and `ScrollingColumnCapDoorTests`;
+  the row names only the space.
 - **A Maximize share's length on a screen is Core's the same way
   (#3460)**: a pop-up length, an overflow line and the Custom unit
   flip read `KiwiCore.maximizeRegion(on:)`, never a `Display`
@@ -147,13 +149,12 @@ restated `20...80` satisfies on the day it is written.
   label what's shown, not to teach — with two carve-outs, named
   here so the rules are not read as contradicting:
   `LiveSettingNote` (#3218,
-  [gui-census-rows.md](gui-census-rows.md)), and **a
-  schematic's caption also carries whatever its one frame cannot
-  denote.** That is the one-frame bullet above, and it is not
-  licence to gloss: it applies where the picture is the
-  explanation and the
-  missing piece is motion, not to a row whose control could take
-  a `?` instead.
+  [gui-census-rows.md](gui-census-rows.md)), and **a schematic's
+  caption also carries whatever its one frame cannot denote.**
+  That is [gui-pictures.md](gui-pictures.md) ▸ *A schematic draws
+  ONE frame*, and it is not licence to gloss: it applies where
+  the picture is the explanation and the missing piece is motion,
+  not to a row whose control could take a `?` instead.
 
 Shared control conventions (help affordance, control choice, row
 tiers) are elaborated in `docs/ui-patterns.md`; the durable

@@ -941,7 +941,7 @@ tear down (the rule `SettingsView` follows for the one discard
 dialog), and it is presented by `item:` over an `Identifiable`
 request — the rule for any presentation whose content is built
 from one row, stated as that in
-`.claude/rules/gui-conventions.md`. Its
+`.claude/rules/gui-presentations.md`. Its
 **one dismissal answers Return and Escape both**: a `Button`
 carries only one shortcut, so `.defaultAction` rides the
 visible Done and Escape is a second, hidden button carrying

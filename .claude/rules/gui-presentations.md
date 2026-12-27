@@ -22,7 +22,8 @@ family's shared rules and its index.
 
 - **A picture whose object is NOT the draft goes in a sheet, and
   writes nothing** (#859). Choose the container by whose object the
-  picture is — draft → the page's own preview, anything the user
+  picture is — draft → the page's own preview
+  ([gui-pictures.md](gui-pictures.md)), anything the user
   is not editing → a sheet off the thing that names it, save that
   a page with no draft whose rows write at once previews its own
   live values (KiwiVision's Default chip, #2103 — a lens's
