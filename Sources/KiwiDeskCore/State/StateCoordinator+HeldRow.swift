@@ -26,7 +26,7 @@ extension StateCoordinator {
             else { return false }
             if case .restored = memory {
                 guard !unjudgedFilings.contains(id) else { return false }
-            } else if !slot.heldShare {
+            } else if slot.shareless {
                 return false
             }
             guard let desktop, let host = awayWindows[id]?.nativeSpace
