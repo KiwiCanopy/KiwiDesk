@@ -17,7 +17,7 @@ extension StatusItemController {
     ) {
         button.setAccessibilityLabel(a11y)
         if let icon = BrandAssets.menuBarIcon
-            ?? symbol("rectangle.3.group")
+            ?? symbol(BrandAssets.fallbackSymbol)
         {
             button.image = icon
             button.title = ""

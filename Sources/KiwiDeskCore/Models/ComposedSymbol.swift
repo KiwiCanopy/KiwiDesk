@@ -32,7 +32,7 @@ public struct ComposedSymbol: Sendable, Hashable {
     /// Go to last screen: the screen, turned back.
     public static let lastScreen = ComposedSymbol(
         name: "kiwi.screen.last",
-        base: "display",
+        base: ConceptSymbol.screen,
         badge: "arrow.uturn.backward",
         corner: .bottomTrailing,
         overhang: CGVector(dx: 0.3, dy: 0.3)
@@ -43,7 +43,7 @@ public struct ComposedSymbol: Sendable, Hashable {
     public static let displaySticky = ComposedSymbol(
         name: "kiwi.sticky.screen",
         base: "pin.fill",
-        badge: "display",
+        badge: ConceptSymbol.screen,
         corner: .topTrailing,
         overhang: CGVector(dx: 0.55, dy: 0)
     )
@@ -51,7 +51,7 @@ public struct ComposedSymbol: Sendable, Hashable {
     /// The Desktop overview: the Desktops, as a grid.
     public static let desktopOverview = ComposedSymbol(
         name: "kiwi.desktops.overview",
-        base: "rectangle.stack",
+        base: ConceptSymbol.desktop,
         badge: "square.grid.2x2",
         corner: .bottomTrailing,
         overhang: CGVector(dx: 0.3, dy: 0.3)

@@ -128,7 +128,7 @@ extension ScreensSection {
     /// with an explicit spoken label, no visible change.
     func fingerprintRow(_ display: Display) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Image(systemName: "display")
+            Image(systemName: ConceptSymbol.screen)
                 .foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 2) {
                 Text(display.name)
