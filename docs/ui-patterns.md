@@ -234,7 +234,9 @@ stepper in 10 pt steps. An "All layouts" master sits
 over a "Per layout" drawer, one row per layout. The master takes
 the gap masters' acknowledging shape over an axis that reads
 "Mixed" ([Interaction states](#interaction-states)), and the
-drawer stays open while any axis is mixed.
+drawer is held open while any axis is mixed. Once the values agree
+it stays open until it is closed, or it would close under the
+pointer that made them agree (#4386).
 
 The stepper runs 100–1700 pt (#3461), a third of a 5120 pt
 screen. A caption under the master names the main screen and
@@ -1826,8 +1828,8 @@ class's only members today.
 The gap masters take that same acknowledging shape over a
 "mixed" readout (#1383): a grey would name a problem and
 withhold the one gesture that fixes it. The per-edge drawer
-under them pre-expands so the values about to be overwritten
-are in view. A master whose followers disagree acknowledges
+under them is held open the same way, so the values about to be
+overwritten are in view. A master whose followers disagree acknowledges
 through the label's `?`, fed by one comparison (the gaps'
 `followersDiffer`, the KiwiShelf masters' `BarMasterSplit`), and
 never takes a census gate.
