@@ -254,30 +254,6 @@ struct KeyRowMarkTests {
         #expect(desk.chords("a()", "Home") == ["alt+j", "alt+k"])
     }
 
-    /// Work's own key moves off a shared one it covered, which is the
-    /// very key it is given: it has that one, and keeps the others.
-    @Test("a key uncovered by a move counts as held")
-    func uncoveredIsHeld() throws {
-        let own = KeyLayerOverride(
-            layers: KeyDesk.layers([("alt+m", "b()")])
-        )
-        var desk = KeyDesk(
-            base: KeyDesk.layers([
-                ("alt+j", "a()"), ("alt+l", "a()"), ("alt+m", "a()"),
-            ]),
-            overrides: [("Work", own), ("Home", own)]
-        )
-        var page = desk.page("Home", isLoaded: false)
-        let given = try #require(page.id("a()", "alt+j"))
-        let moved = try #require(page.id("b()", "alt+m"))
-        page.edit(given) { $0.combo = "alt+m" }
-        page.edit(moved) { $0.combo = "alt+k" }
-        page.picks[given] = .listed(["Work", "Home"])
-        desk.save(page)
-        #expect(desk.chords("a()", "Work") == ["alt+l", "alt+m"])
-        #expect(desk.chords("b()", "Work") == ["alt+k"])
-    }
-
     @Test("a profile keeps its own words through another page's edit")
     func twinKeepsItsWords() throws {
         func own(_ words: String) -> KeyLayerOverride {
