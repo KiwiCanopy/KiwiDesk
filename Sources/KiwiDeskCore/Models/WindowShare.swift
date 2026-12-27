@@ -14,6 +14,21 @@ public struct WindowShare: Codable, Sendable, Equatable {
         stackWeight == nil && runSize == nil && trackWeight == nil
     }
 
+    /// This share without what `ended` ends for `window`; nil where
+    /// nothing is left.
+    func without(
+        _ ended: HeldRow.Ended,
+        of window: WindowID
+    ) -> WindowShare? {
+        var out = self
+        if ended.alone.contains(window) {
+            out.stackWeight = nil
+            out.runSize = nil
+        }
+        if ended.widths { out.trackWeight = nil }
+        return out.isEmpty ? nil : out
+    }
+
     /// The in-place payload's keys (`SpaceSession.awayShares`).
     private enum CodingKeys: String, CodingKey {
         case mode
@@ -48,7 +63,8 @@ extension Space {
     }
 
     /// Takes the per-window sizes of `other`, this Space before its
-    /// row was filed again, for the windows still in it.
+    /// row was filed again, for the windows still in it; a width only
+    /// where its window still heads the column it did.
     mutating func keepWindowSizes(of other: Space) {
         guard other.mode == mode else { return }
         let members = Set(windows)
@@ -56,6 +72,8 @@ extension Space {
         runSizes = other.runSizes.filter { members.contains($0.key) }
         trackWeights = other.trackWeights.filter {
             members.contains($0.key)
+                && (trackBreaks.contains($0.key)
+                    || !other.trackBreaks.contains($0.key))
         }
     }
 }
@@ -94,6 +112,30 @@ extension StateCoordinator {
         }
     }
 
+    /// Ends the sizes the `away` windows of a row left with, as
+    /// `endingEmptySizes` ends its members' (#4236).
+    mutating func endAwayShares(_ ended: HeldRow.Ended, of away: [WindowID]) {
+        for id in away {
+            let share = departedSlots[id]?.share?.without(ended, of: id)
+            departedSlots[id]?.share = share
+        }
+        for index in pocket.indices where away.contains(pocket[index].window) {
+            let slot = pocket[index]
+            pocket[index].place?.share =
+                slot.place?.share?.without(ended, of: slot.window)
+        }
+    }
+
+    /// The windows away from `space` that were the only one of a
+    /// Track column, for the in-place capture.
+    func departedHeads(in space: SpaceID) -> [WindowID] {
+        departedSlots.filter {
+            $0.value.trackBreak == .head && $0.value.handedTo == nil
+                && windows[$0.key] == nil
+                && rememberedSpaces[$0.key]?.space == space
+        }.keys.sorted { $0.raw < $1.raw }
+    }
+
     /// The sizes of `space`'s windows that are away, for the
     /// in-place capture.
     func departedShares(in space: SpaceID) -> [WindowID: WindowShare] {
@@ -102,12 +144,24 @@ extension StateCoordinator {
         }
     }
 
-    /// Takes those sizes back after a replay filed the windows: one
-    /// still away on its record, one the boot scan found in its row.
+    /// Takes those columns and sizes back after a replay filed the
+    /// windows: one still away on its record, one the boot scan found
+    /// in its row.
     mutating func adoptDepartedShares(
         of record: StateSnapshot.SpaceRecord,
         in space: SpaceID
     ) {
+        for id in (record.session?.awayHeads ?? []).map(WindowID.init) {
+            if windows[id] != nil {
+                workspaces.withSpace(space) {
+                    guard $0.mode == .track, $0.windows.contains(id)
+                    else { return }
+                    $0.trackBreaks.insert(id)
+                }
+            } else if rememberedSpaces[id]?.space == space {
+                departedSlots[id]?.trackBreak = .head
+            }
+        }
         for (raw, share) in record.session?.awayShares ?? [:] {
             let id = WindowID(raw)
             if windows[id] != nil {

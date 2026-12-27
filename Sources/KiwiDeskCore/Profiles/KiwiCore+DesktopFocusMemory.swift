@@ -140,7 +140,7 @@ extension KiwiCore {
         desktopMemory.stickyReturn = nil
         desktopMemory.switchDepartures = [:]
         desktopMemory.awayDestroyed = []
-        desktopMemory.sizesLeft = [:]  // #4236
+        desktopMemory.mapSizeChecks { _ in nil }  // #4236
     }
 
     /// A window closed while away (#1146) leaves the memory too,

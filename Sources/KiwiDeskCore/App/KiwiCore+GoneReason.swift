@@ -19,6 +19,9 @@ extension KiwiCore {
     ) {
         forgetGoneWindow(id, pid: pid)
         crash.noteDeparture(closed: false)  // #1385
+        // Its app may quit while another Desktop shows (#4236).
+        state.departedOwners[id]?.desktop =
+            effects.removedWindow?.space.flatMap(sizesDesktop(of:))
         emitWindowDestroyed(
             id,
             app: effects.removedWindow?.app,
@@ -96,7 +99,7 @@ extension KiwiCore {
             state.endWindowRecords(of: id)
             state.focusRecency[id] = nil
             // Closing the window empties its slot (#2446).
-            let left = state.pocketSlot(of: id)?.place?.space
+            let left = state.pocketSlot(of: id)?.place
             state.emptyPocket(id)
             forgetBspSplits(of: id)  // its BSP splits (#3672)
             endSizesLeft(  // #4236

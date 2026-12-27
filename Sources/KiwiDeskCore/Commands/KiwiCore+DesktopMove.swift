@@ -95,11 +95,12 @@ extension KiwiCore {
                     to: target.space
                 )
             else { return .fail(Self.noDesktopRoute) }
-            if let from, case .shown(let left) = shownDesktop(of: from) {
+            // On a shown Desktop, the filing below checks the row.
+            if let from, !target.isCurrent {
                 noteSizesLeft(
                     by: window,
                     from: from,
-                    on: left,
+                    on: sizesDesktop(of: from),
                     to: target.space
                 )
             }

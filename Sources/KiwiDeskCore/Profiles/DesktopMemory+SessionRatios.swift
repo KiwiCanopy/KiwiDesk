@@ -20,3 +20,12 @@ extension DesktopMemory.ArrangementRatios {
         return kept
     }
 }
+
+extension DesktopMemory {
+    /// Rewrites every check of a Space's sizes, owed or waiting on a
+    /// Desktop move (#4236); nil drops it.
+    func mapSizeChecks(_ body: (SizeCheck) -> SizeCheck?) {
+        owedSizeChecks = Set(owedSizeChecks.compactMap(body))
+        sizesLeft = sizesLeft.compactMapValues(body)
+    }
+}

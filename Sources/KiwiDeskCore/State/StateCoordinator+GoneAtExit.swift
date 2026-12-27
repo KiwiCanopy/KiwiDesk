@@ -16,6 +16,9 @@ extension StateCoordinator {
         let app: String
         let bundleID: String?
         let kind: Kind
+        /// The Desktop a hidden window left (#4236); the away ledger
+        /// has a vanished one's.
+        var desktop: SkyLight.SpaceID?
 
         static func hidden(_ window: ManagedWindow) -> Self {
             Self(
@@ -35,10 +38,10 @@ extension StateCoordinator {
         let app: String
         let bundleID: String?
         let space: SpaceID?
-        /// The Desktop hosting it, where the away ledger knows one.
+        /// The Desktop it left, where one is known.
         var desktop: SkyLight.SpaceID?
-        /// The Space it was put in the pocket from (#4236).
-        var pocketedFrom: SpaceID?
+        /// The row it was put in the pocket from (#4236).
+        var pocketedFrom: RowPlace?
     }
 
     /// The departed windows `pid`'s exit ends: away, hidden,
@@ -66,6 +69,7 @@ extension StateCoordinator {
         for (id, owner) in departedOwners where owner.pid == pid {
             let space = isPocketed(id) ? nil : rememberedSpace(of: id)
             add(id, owner.app, owner.bundleID, in: space)
+            gone[id]?.desktop = owner.desktop
         }
         for entry in awayWindows.values where entry.pid == pid {
             let space = rememberedSpace(of: entry.id)
@@ -73,7 +77,7 @@ extension StateCoordinator {
             gone[entry.id]?.desktop = entry.nativeSpace
         }
         for slot in pocket {
-            gone[slot.window]?.pocketedFrom = slot.place?.space
+            gone[slot.window]?.pocketedFrom = slot.place
         }
         return gone.values.sorted { $0.id.raw < $1.id.raw }
     }

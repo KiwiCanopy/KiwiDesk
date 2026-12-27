@@ -1,8 +1,10 @@
 import Foundation
 
-/// A Space on one Desktop, whose hand-set sizes a departure may have
-/// left empty (#4236); nil where no Desktop can be read.
+/// A Space's hand-set sizes that a departure may have left empty
+/// (#4236), named the way they are filed: the arrangement they
+/// belong to, the Space, and the Desktop, nil where none is known.
 struct SizeCheck: Hashable, Sendable {
+    var owner: HeldOrigin.Arrangement?
     var space: SpaceID
     var desktop: SkyLight.SpaceID?
 }
@@ -11,139 +13,171 @@ struct SizeCheck: Hashable, Sendable {
 /// nothing (#4236). It runs when a window leaves for good, never on
 /// a layout pass: a size written on a Space with one window stands.
 extension KiwiCore {
-    /// `arrangement` of `space` without its empty sizes, on the
-    /// Desktop its screen shows; unchanged where none is known.
-    func endingEmptySizes(
-        _ arrangement: SpaceArrangement,
-        of space: SpaceID
-    ) -> SpaceArrangement {
-        guard case .shown(let desktop) = shownDesktop(of: space) else {
-            return arrangement
+    /// The check of `space` under the arrangement its sizes are filed
+    /// under now, on `desktop` or, where that is unknown, on its own.
+    func sizeCheck(
+        of space: SpaceID,
+        on desktop: SkyLight.SpaceID? = nil
+    ) -> SizeCheck {
+        SizeCheck(
+            owner: sizingOwner(of: space),
+            space: space,
+            desktop: desktop ?? sizesDesktop(of: space)
+        )
+    }
+
+    /// The Desktop `space`'s row is on: the one its screen shows, or
+    /// the last one it showed while a full-screen Space is in front.
+    func sizesDesktop(of space: SpaceID) -> SkyLight.SpaceID? {
+        if case .shown(let desktop) = shownDesktop(of: space) {
+            return desktop
         }
-        let row = state.heldRow(
-            of: arrangement,
-            away: state.heldAway(from: space, on: desktop)
-        )
-        return arrangement.endingEmptySizes(
-            row: row,
-            masterCount: tiler.settings.resolvedStack(for: space).masterCount
-        )
+        return desktopMemory.tilingToggleDesktop[space] ?? nil
     }
 
-    /// Ends `space`'s empty sizes on the Desktop its screen shows.
+    /// Ends `space`'s empty sizes on the Desktop its row is on.
     func endEmptySizes(of space: SpaceID) {
-        guard case .shown(let desktop) = shownDesktop(of: space)
-        else { return }
-        endEmptySizes(SizeCheck(space: space, desktop: desktop))
+        endEmptySizes(sizeCheck(of: space))
     }
 
-    /// Ends the empty sizes `check` names. Through a Desktop switch
-    /// a row holds two Desktops' windows, so the check waits for the
-    /// ordinary pass after it.
+    /// Ends the empty sizes `check` names, or keeps it owed: until
+    /// its arrangement is live and its Space no longer held, and
+    /// through a Desktop switch, when a row holds two Desktops'
+    /// windows. `payOwedSizeChecks` runs it then.
     func endEmptySizes(_ check: SizeCheck) {
-        guard let row = state.workspaces[check.space] else { return }
-        if healStandsDown(for: row.windows) {
+        guard sizingOwner(of: check.space) == check.owner,
+            state.heldSpaces[check.space] == nil
+        else {
             desktopMemory.owedSizeChecks.insert(check)
             return
         }
         desktopMemory.owedSizeChecks.remove(check)
-        guard shownDesktop(of: check.space) == .shown(check.desktop) else {
-            endHiddenEmptySizes(check)
+        guard let space = state.workspaces[check.space] else { return }
+        // A full-screen member is on no Desktop, so it says nothing
+        // about a switch.
+        let covering = space.windows.filter {
+            state.windows[$0]?.isFullscreen == true
+        }
+        guard
+            !healStandsDown(
+                for: space.windows.filter { !covering.contains($0) }
+            )
+        else {
+            desktopMemory.owedSizeChecks.insert(check)
             return
         }
-        let live = SpaceArrangement(
-            row,
+        if shownDesktop(of: check.space) == .shown(check.desktop) {
+            endEmptySizes(check, of: space, members: space.windows)
+        } else if !hidesUnfiled(check.desktop) {
+            // On a Desktop no screen shows, every window is away but
+            // the full-screen ones.
+            endEmptySizes(check, of: space, members: covering)
+        }
+    }
+
+    /// Judges `members` and the windows away from them, and writes
+    /// what ended to the row, the records and the session sizes.
+    private func endEmptySizes(
+        _ check: SizeCheck,
+        of space: Space,
+        members: [WindowID]
+    ) {
+        var before = SpaceArrangement(
+            space,
             sessionSizes: SpaceSizing(
                 key: SpaceSizing.none.key,
-                ratios: sessionRatios(of: check.space)
+                ratios: sizes(of: check.space, on: check.desktop)
             )
         )
-        let ended = endingEmptySizes(live, of: check.space)
-        guard ended != live else { return }
+        before.windows = members
+        let away = awayFromRow(of: check.space, on: check.desktop)
+        let row = state.heldRow(of: before, in: check.space, away: away)
+        let masters = masterCount(of: check.space)
+        state.endAwayShares(
+            row.ended(in: space.mode, masterCount: masters),
+            of: away
+        )
+        let after = before.endingEmptySizes(row: row, masterCount: masters)
+        guard after != before else { return }
         let sat = layoutArrangements()[check.space].map {
             layoutHistory.history.sits(check.space, at: $0)
         }
         onLog("space \(check.space.raw): sizes dividing no windows ended")
         state.workspaces.withSpace(check.space) {
-            $0.stackWeights = ended.stackWeights
-            $0.runSizes = ended.runSizes
-            $0.trackWeights = ended.trackWeights
+            for id in members {
+                $0.stackWeights[id] = after.stackWeights[id]
+                $0.runSizes[id] = after.runSizes[id]
+                $0.trackWeights[id] = after.trackWeights[id]
+            }
         }
-        restoreSessionRatios(ended.sessionSizes.ratios, of: check.space)
+        setSizes(
+            after.sessionSizes.ratios,
+            of: check.space,
+            on: check.desktop
+        )
         // The stored steps drop the same sizes, or the next undo
         // finds a change it never saw and clears them all.
         guard sat == true, layoutHistory.pending == nil else { return }
-        layoutHistory.history.rebase { space, side in
-            space == check.space
-                ? self.endingEmptySizes(side, of: space) : side
+        let ending = endingEmptySizes(of: check.space)
+        layoutHistory.history.rebase { id, side in
+            id == check.space ? ending(side) : side
         }
     }
 
-    /// The same on a Desktop no screen shows, whose windows are all
-    /// away: their own shares wait on their records, so only the
-    /// Space's ratios can end. A window there no Space claims may be
-    /// one of them, and then nothing is judged.
-    private func endHiddenEmptySizes(_ check: SizeCheck) {
-        let unfiled = state.awayWindows.values.contains {
-            $0.nativeSpace == check.desktop
+    /// What ends the empty sizes of a stored arrangement of `space`,
+    /// the windows away from it read once for every step.
+    func endingEmptySizes(
+        of space: SpaceID
+    ) -> (SpaceArrangement) -> SpaceArrangement {
+        let away = awayFromRow(of: space, on: sizesDesktop(of: space))
+        let masters = masterCount(of: space)
+        let state = state
+        return { step in
+            step.endingEmptySizes(
+                row: state.heldRow(of: step, in: space, away: away),
+                masterCount: masters
+            )
+        }
+    }
+
+    private func masterCount(of space: SpaceID) -> Int {
+        tiler.settings.resolvedStack(for: space).masterCount
+    }
+
+    /// The windows away from `space`'s row on `desktop`. One hosted
+    /// on a full-screen Space names no Desktop, so it counts.
+    private func awayFromRow(
+        of space: SpaceID,
+        on desktop: SkyLight.SpaceID?
+    ) -> [WindowID] {
+        let covers =
+            state.awayWindows.isEmpty
+            ? []
+            : Set(
+                desktopMemory.topology.allSpaces()
+                    .filter { !$0.isUser }.map(\.id)
+            )
+        return state.heldAway(from: space, on: desktop, covers: covers)
+    }
+
+    /// Whether a window on `desktop` belongs to no Space: it may be
+    /// one of the row's, so nothing there is judged.
+    private func hidesUnfiled(_ desktop: SkyLight.SpaceID?) -> Bool {
+        state.awayWindows.values.contains {
+            $0.nativeSpace == desktop
                 && state.rememberedSpace(of: $0.id) == nil
                 && !state.isPocketed($0.id)
         }
-        guard !unfiled else { return }
-        let row = state.heldAway(from: check.space, on: check.desktop)
-        let masters =
-            tiler.settings.resolvedStack(for: check.space).masterCount
-        endEmptySessionRatios(
-            of: check.space,
-            on: check.desktop,
-            row: row,
-            masterCount: masters
-        )
     }
 
-    /// Runs the checks a Desktop switch held back, and the ones the
-    /// arrangement now live is owed.
+    /// Runs the checks held back, at the pass after a Desktop switch
+    /// or an apply and after each departure. One whose arrangement is
+    /// not live stays owed.
     func payOwedSizeChecks() {
-        if let live = liveArrangement,
-            let owed = desktopMemory.owedArrangementChecks
-                .removeValue(forKey: live)
-        {
-            desktopMemory.owedSizeChecks.formUnion(owed)
-        }
         for check in desktopMemory.owedSizeChecks.sorted(by: {
             ($0.space.raw, $0.desktop ?? 0) < ($1.space.raw, $1.desktop ?? 0)
         }) {
             endEmptySizes(check)
-        }
-    }
-
-    /// `window` is gone for good from `space`, on `desktop` where one
-    /// is known: checks every row that counted it. An arrangement
-    /// that is not live is checked when it is next applied.
-    func endSizesLeft(
-        by window: WindowID,
-        from space: SpaceID?,
-        on desktop: SkyLight.SpaceID? = nil,
-        pocketedFrom pocketed: SpaceID? = nil
-    ) {
-        paySizesLeft(by: window, seenOn: nil)
-        for left in Set([space, pocketed].compactMap { $0 }) {
-            if let desktop {
-                endEmptySizes(SizeCheck(space: left, desktop: desktop))
-            } else {
-                endEmptySizes(of: left)
-            }
-        }
-        for (arrangement, held) in arrangementsRemembering(window)
-        where arrangement != liveArrangement {
-            var host = desktop
-            if host == nil, let space,
-                case .shown(let shown) = shownDesktop(of: space)
-            {
-                host = shown
-            }
-            desktopMemory.owedArrangementChecks[arrangement, default: []]
-                .insert(SizeCheck(space: held, desktop: host))
         }
     }
 
@@ -153,10 +187,7 @@ extension KiwiCore {
         func counts() -> [SpaceID: Int] {
             Dictionary(
                 uniqueKeysWithValues: state.workspaces.allSpaces.map {
-                    (
-                        $0.id,
-                        tiler.settings.resolvedStack(for: $0.id).masterCount
-                    )
+                    ($0.id, masterCount(of: $0.id))
                 }
             )
         }
@@ -176,33 +207,5 @@ extension KiwiCore {
             else { continue }
             endEmptySizes(of: space)
         }
-    }
-
-    // MARK: - A window moved to another Desktop
-
-    /// Notes the row `window` leaves for the Desktop `target`: it
-    /// counts there until a reading shows it elsewhere.
-    func noteSizesLeft(
-        by window: WindowID,
-        from space: SpaceID?,
-        on desktop: SkyLight.SpaceID?,
-        to target: SkyLight.SpaceID
-    ) {
-        guard let space, let desktop, desktop != target else { return }
-        desktopMemory.sizesLeft[window] = SizeCheck(
-            space: space,
-            desktop: desktop
-        )
-    }
-
-    /// Checks the row `window` left once `host` is another Desktop,
-    /// or at once where it is gone (nil). A move that never landed
-    /// leaves the window counted where it still is.
-    func paySizesLeft(by window: WindowID, seenOn host: SkyLight.SpaceID?) {
-        guard let left = desktopMemory.sizesLeft[window],
-            left.desktop != host
-        else { return }
-        desktopMemory.sizesLeft[window] = nil
-        endEmptySizes(left)
     }
 }

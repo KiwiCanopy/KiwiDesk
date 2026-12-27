@@ -112,16 +112,21 @@ struct EmptySizeCloseTests {
         #expect(core.sessionRatios(of: one).splitRatioH == 0.6)
     }
 
+    /// The swap survives window 3's close as a step; the weight that
+    /// close ended must be gone from it.
     @Test("undo after the close brings no ended size back")
-    func undoKeepsItEnded() {
-        let core = makeCore(.bsp, count: 3)
+    func undoKeepsItEnded() throws {
+        let core = makeCore(.stack, count: 3)
         core.state.workspaces.focus(WindowID(1), in: one)
-        core.writeSplitRatioH(0.6, for: one)
-        #expect(core.execute("swap", args: [.string("right")]).isSuccess)
+        core.state.workspaces.withSpace(one) {
+            $0.stackWeights = [WindowID(2): 2]
+        }
+        try #require(core.execute("swap", args: [.string("right")]).isSuccess)
         close(core, 3)
-        close(core, 2)
-        #expect(core.sessionRatios(of: one) == SessionRatios())
-        _ = core.execute("undo_layout")
-        #expect(core.sessionRatios(of: one) == SessionRatios())
+        #expect(core.state.workspaces[one]?.stackWeights == [:])
+        let row = core.state.workspaces[one]?.windows
+        #expect(core.execute("undo_layout").isSuccess)
+        #expect(core.state.workspaces[one]?.windows != row)
+        #expect(core.state.workspaces[one]?.stackWeights == [:])
     }
 }

@@ -2,63 +2,68 @@ import Foundation
 
 /// Which windows a Space's hand-set sizes still divide (#4236).
 extension StateCoordinator {
-    /// Whether `id` ever had a share of its row: tiled, full screen,
-    /// or floated by the user or the pocket. A window floated by a
-    /// rule or by detection, and an overlay, never had one.
-    func holdsShare(_ id: WindowID) -> Bool {
+    /// Whether `id` ever had a share of `space`'s row: tiled, full
+    /// screen, or floated by the user, or by the pocket out of this
+    /// Space. A window floated by a rule or by detection, and an
+    /// overlay, never had one.
+    func holdsShare(_ id: WindowID, in space: SpaceID) -> Bool {
         guard let window = windows[id], !window.isTransientOverlay
         else { return false }
         return !window.isFloating || userFloated.contains(id)
-            || pocketSlot(of: id)?.place != nil
+            || pocketSlot(of: id)?.place?.space == space
     }
 
     /// The windows away from `space` that come back to it, by the
-    /// place they left. Where `desktop` is known, one the
-    /// WindowServer hosts on another Desktop is not among them, so a
-    /// window moved there stops counting once a reading shows it.
+    /// place they left, one with no recorded place last. Where
+    /// `desktop` is known, one that left on another Desktop is not
+    /// among them, so a window moved there stops counting once a
+    /// reading shows it; `covers` are the full-screen Spaces, which
+    /// name no Desktop.
     func heldAway(
         from space: SpaceID,
-        on desktop: SkyLight.SpaceID?
+        on desktop: SkyLight.SpaceID?,
+        covers: Set<SkyLight.SpaceID> = []
     ) -> [WindowID] {
+        func counts(_ host: SkyLight.SpaceID?) -> Bool {
+            guard let desktop, let host else { return true }
+            return host == desktop || covers.contains(host)
+        }
         let pocketed = pocket.filter {
             $0.place?.space == space && $0.place?.rank != nil
-                && hosted($0.window, on: desktop)
-        }.map(\.window)
-        let departed = departedSlots.filter { id, slot in
-            guard windows[id] == nil, !closedDepartures.contains(id),
-                !pocketed.contains(id),
-                let memory = rememberedSpaces[id], memory.space == space
+        }
+        let known = Set(pocketed.map(\.window))
+        let departed = rememberedSpaces.filter { id, memory in
+            guard memory.space == space, windows[id] == nil,
+                !closedDepartures.contains(id), !known.contains(id)
             else { return false }
-            if case .restored = memory {
-                guard !unjudgedFilings.contains(id) else { return false }
-            } else if slot.shareless {
+            if case .restored = memory, unjudgedFilings.contains(id) {
                 return false
             }
-            return hosted(id, on: desktop)
+            if case .departed = memory, departedSlots[id]?.shareless == true {
+                return false
+            }
+            return counts(
+                awayWindows[id]?.nativeSpace ?? departedOwners[id]?.desktop
+            )
         }.keys
-        return (departed + pocketed).sorted {
-            (heldRank(of: $0) ?? .max, $0.raw)
-                < (heldRank(of: $1) ?? .max, $1.raw)
-        }
-    }
-
-    private func hosted(
-        _ id: WindowID,
-        on desktop: SkyLight.SpaceID?
-    ) -> Bool {
-        guard let desktop, let host = awayWindows[id]?.nativeSpace
-        else { return true }
-        return host == desktop
+        return
+            (departed
+            + pocketed.filter { counts($0.place?.desktop) }.map(\.window))
+            .sorted {
+                (heldRank(of: $0) ?? .max, $0.raw)
+                    < (heldRank(of: $1) ?? .max, $1.raw)
+            }
     }
 
     private func heldRank(of id: WindowID) -> Int? {
         pocketSlot(of: id)?.place?.rank ?? departedSlots[id]?.rank
     }
 
-    /// The row `arrangement`'s sizes divide: its members that hold a
-    /// share and the `away` windows at the place they left.
+    /// The row `arrangement`'s sizes divide in `space`: its members
+    /// that hold a share and the `away` windows at the place they left.
     func heldRow(
         of arrangement: SpaceArrangement,
+        in space: SpaceID,
         away: [WindowID]
     ) -> HeldRow {
         var row = arrangement.windows
@@ -66,7 +71,10 @@ extension StateCoordinator {
         var ranks = departedRanks
         for id in away { ranks[id] = heldRank(of: id) }
         for id in away where !row.contains(id) {
-            guard let rank = heldRank(of: id) else { continue }
+            guard let rank = heldRank(of: id) else {
+                row.append(id)
+                continue
+            }
             row.insert(
                 id,
                 at: Space.rankedInsertionIndex(
@@ -90,7 +98,9 @@ extension StateCoordinator {
             }
         }
         return HeldRow(
-            windows: row.filter { windows[$0] == nil || holdsShare($0) },
+            windows: row.filter {
+                windows[$0] == nil || holdsShare($0, in: space)
+            },
             trackBreaks: breaks
         )
     }

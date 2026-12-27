@@ -99,7 +99,7 @@ extension KiwiCore {
             if let space = state.workspaces.space(of: window.id),
                 case .shown(let desktop?) = shownDesktop(of: space)
             {
-                paySizesLeft(by: window.id, seenOn: desktop)
+                settleSizesLeft(by: window.id, arrivedOn: desktop)
             }
             // The Pocket key's window, ahead of its event (#2612).
             if pocketClaim == .claimed(window.id) {
@@ -316,5 +316,7 @@ extension KiwiCore {
             willRetile: willRetile
         )
         rebaseLayoutUndo(undoFold, effects: effects, gone: goneReason)
+        // The member that held a check back may be the one that left.
+        if event.goneWindowID != nil { payOwedSizeChecks() }  // #4236
     }
 }

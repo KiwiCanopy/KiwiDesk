@@ -35,6 +35,24 @@ struct HeldRow: Sendable, Equatable {
     }
 }
 
+extension HeldRow {
+    /// The per-window sizes that divide nothing in a row.
+    struct Ended: Sendable, Equatable {
+        /// The windows alone in their run: their own sizes end.
+        var alone: Set<WindowID> = []
+        /// One Track column at most is left: every width ends.
+        var widths = false
+    }
+
+    func ended(in mode: LayoutMode, masterCount: Int) -> Ended {
+        let runs = runs(in: mode, masterCount: masterCount)
+        return Ended(
+            alone: Set(runs.lazy.filter { $0.count < 2 }.joined()),
+            widths: mode == .track && runs.count < 2
+        )
+    }
+}
+
 extension SpaceArrangement {
     /// This arrangement without the hand-set sizes that no longer
     /// divide windows of `row` (#4236): the one rule for the live
@@ -45,12 +63,12 @@ extension SpaceArrangement {
         masterCount: Int
     ) -> SpaceArrangement {
         var out = self
-        let runs = row.runs(in: mode, masterCount: masterCount)
-        for window in runs.lazy.filter({ $0.count < 2 }).joined() {
+        let ended = row.ended(in: mode, masterCount: masterCount)
+        for window in ended.alone {
             out.stackWeights[window] = nil
             out.runSizes[window] = nil
         }
-        if mode == .track, runs.count < 2 { out.trackWeights = [:] }
+        if ended.widths { out.trackWeights = [:] }
         out.sessionSizes.ratios.endEmptySizes(
             row: row.windows,
             masterCount: masterCount

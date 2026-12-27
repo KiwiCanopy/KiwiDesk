@@ -74,7 +74,10 @@ extension KiwiCore {
         // The mark floats it, which reshapes its Space (#3822).
         let home = state.workspaces.space(of: id)
         let marked = fittingPlates(in: home.map { [$0] } ?? []) {
-            state.markPocketWindow(id)
+            state.markPocketWindow(
+                id,
+                desktop: home.flatMap(sizesDesktop(of:))
+            )
         }
         guard marked
         else { return .fail("this window cannot be pocketed") }

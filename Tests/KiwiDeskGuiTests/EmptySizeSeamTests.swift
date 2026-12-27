@@ -7,7 +7,9 @@ import Testing
 /// OPEN for a departure that forgets the door: that is review's.
 @Suite("Empty size door (#4236)", .tags(.census))
 struct EmptySizeSeamTests {
-    private static let door = "KiwiCore+EmptySizes.swift"
+    private static let doors = [
+        "KiwiCore+EmptySizes.swift", "KiwiCore+SizesLeft.swift",
+    ]
 
     private func callers(_ needle: String) throws -> [String: Int] {
         let core = SourceScan.repoRoot(from: #filePath)
@@ -15,7 +17,7 @@ struct EmptySizeSeamTests {
         var out: [String: Int] = [:]
         for file in try SourceScan.censusSources(under: core) {
             let name = file.lastPathComponent
-            guard name != Self.door else { continue }
+            guard !Self.doors.contains(name) else { continue }
             let hits = try SourceScan.strippedSource(at: file)
                 .occurrences(of: needle)
             if hits > 0 { out[name] = hits }
@@ -44,15 +46,26 @@ struct EmptySizeSeamTests {
                 // A move to another Space, by a command or a drag.
                 "KiwiCore+SpaceCommands.swift": 1,
                 "KiwiCore+DragRelocate.swift": 1,
-                // The pocket's slot emptied or released.
+            ]
+        )
+        #expect(
+            try callers("endEmptySizes(leaving:") == [
+                // Released from the pocket.
+                "KiwiCore+PocketWindow.swift": 1
+            ]
+        )
+        #expect(
+            try callers("emptyPocketSlot(") == [
                 "KiwiCore+Pocket.swift": 1,
                 "KiwiCore+PocketClaim.swift": 1,
-                "KiwiCore+PocketWindow.swift": 1,
             ]
         )
         #expect(
             try callers("payOwedSizeChecks(") == [
-                "KiwiCore+ApplySettlePass.swift": 1
+                // The pass after a switch or an apply, and each
+                // departure.
+                "KiwiCore+ApplySettlePass.swift": 1,
+                "KiwiCore+Events.swift": 1,
             ]
         )
     }
@@ -67,9 +80,27 @@ struct EmptySizeSeamTests {
         )
         #expect(
             try callers("paySizesLeft(") == [
-                // The departure and each census, and the arrival.
-                "KiwiCore+AwayWindows.swift": 2,
-                "KiwiCore+Events.swift": 1,
+                // The departure and each census.
+                "KiwiCore+AwayWindows.swift": 2
+            ]
+        )
+        #expect(
+            try callers("settleSizesLeft(") == [
+                "KiwiCore+Events.swift": 1
+            ]
+        )
+    }
+
+    @Test("a side emptied with no departure is checked by its act")
+    func actsWithoutDeparture() throws {
+        #expect(
+            try callers("settingMasterCount") == [
+                "KiwiCore+StackCommands.swift": 2
+            ]
+        )
+        #expect(
+            try callers("endSizesOfMergedTracks(") == [
+                "KiwiCore+LayoutHistory.swift": 1
             ]
         )
     }

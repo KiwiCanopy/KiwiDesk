@@ -35,17 +35,7 @@ public struct PocketSlot: Sendable, Equatable, Codable {
     public var returnMaximized: MaximizeShape?
     /// The place it had in a layout when it was marked, which it
     /// still counts in (#4236); nil for a window that had none.
-    var place: Place?
-
-    /// A pocket window's place in the row it left.
-    struct Place: Sendable, Equatable, Codable {
-        var space: SpaceID
-        /// Nil until it first leaves the row for the pocket.
-        var rank: Int?
-        /// Whether it left as the only window of a Track column.
-        var heads = false
-        var share: WindowShare?
-    }
+    var place: RowPlace?
 
     public init(
         window: WindowID,

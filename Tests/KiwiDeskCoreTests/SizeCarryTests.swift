@@ -105,6 +105,48 @@ struct SizeCarryTests {
         #expect(new.state.workspaces[one]?.stackWeights == [second: 2])
     }
 
+    /// Window 2 has a column to itself, of a set width.
+    @Test(
+        "an in-place restart keeps an away window's column",
+        arguments: [true, false]
+    )
+    func inPlaceKeepsAwayColumn(hiddenAtBoot: Bool) throws {
+        let old = makeCore([first, second, third], mode: .track)
+        old.state.workspaces.withSpace(one) {
+            $0.trackWeights = [self.second: 1.5]
+        }
+        old.handle(.windowHidden(second))
+        let snapshot = try crossed(
+            try #require(old.crash.stopCapture(inPlace: true))
+        )
+        let new = makeCore(
+            hiddenAtBoot ? [first, third] : [first, third, second],
+            mode: .track
+        )
+        new.restore(snapshot)
+        if hiddenAtBoot { new.handle(.windowCreated(window(second))) }
+        let row = try #require(new.state.workspaces[one])
+        #expect(row.trackBreaks == [first, second, third])
+        #expect(row.trackWeights == [second: 1.5])
+    }
+
+    @Test("a wake keeps no width of a column its replay merged")
+    func wakeDropsMergedWidth() throws {
+        let core = makeCore([first, second, third], mode: .track)
+        core.state.workspaces.withSpace(one) {
+            $0.trackBreaks = [self.first, self.third]
+        }
+        let asleep = core.state.snapshot()
+        core.state.workspaces.withSpace(one) {
+            $0.trackBreaks.insert(self.second)
+            $0.trackWeights = [self.second: 1.5, self.third: 0.5]
+        }
+        core.restore(asleep.droppingPending())
+        let row = try #require(core.state.workspaces[one])
+        #expect(row.trackBreaks == [first, third])
+        #expect(row.trackWeights == [third: 0.5])
+    }
+
     /// 6.x wrote the widths on the record beside the session; its
     /// update relaunch onto this build keeps them.
     @Test("an older in-place record hands its Track widths over")

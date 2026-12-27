@@ -52,8 +52,7 @@ extension KiwiCore {
                     ?? false
         }
         for slot in gone {
-            state.emptyPocket(slot.window)
-            if let left = slot.place?.space { endEmptySizes(of: left) }
+            emptyPocketSlot(slot)
             onLog("pocket: w\(slot.window.raw) gone with its app — emptied")
         }
         return !gone.isEmpty

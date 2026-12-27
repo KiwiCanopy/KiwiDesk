@@ -44,7 +44,11 @@ extension KiwiCore {
         // The mark floats it, which reshapes its Space (#3822).
         let home = state.workspaces.space(of: id)
         let marked = fittingPlates(in: home.map { [$0] } ?? []) {
-            state.markPocketWindow(id, owner: owner)
+            state.markPocketWindow(
+                id,
+                owner: owner,
+                desktop: home.flatMap(sizesDesktop(of:))
+            )
         }
         guard marked else { return }
         onLog("pocket: w\(id.raw) marked")
@@ -65,7 +69,7 @@ extension KiwiCore {
         }
         if let place {
             state.returnPocketShare(place, to: id)
-            endEmptySizes(of: place.space)  // #4236
+            endEmptySizes(leaving: place)  // #4236
         }
         onLog("pocket: w\(id.raw) unmarked")
         guard tileRefusal(of: id)?.refusesTile != true else {

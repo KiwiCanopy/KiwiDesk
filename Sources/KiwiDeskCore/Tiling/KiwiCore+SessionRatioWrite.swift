@@ -161,12 +161,8 @@ extension KiwiCore {
     // MARK: - Clearing doors (#2921 rulings 4 and 6)
 
     /// Clears one session field on every Space, Desktop and
-    /// arrangement — the explicit global setters (`bsp.set_ratio_h`,
-    /// `stack.set_master_ratio`, `scroll.set_slot_size`), a config
-    /// load and a Settings apply call this so an explicit config
-    /// write visibly applies everywhere instead of being shadowed
-    /// by earlier interactive resizes (the #383 "visibly did
-    /// nothing" trap, session-layer edition).
+    /// arrangement: an explicit global setter, a config load or a
+    /// Settings apply is never shadowed by an earlier resize (#383).
     func clearSessionRatios(
         _ clear: (inout SessionRatios) -> Void
     ) {
@@ -284,18 +280,22 @@ extension KiwiCore {
             .filter { !$0.value.isEmpty }
     }
 
-    /// Ends `space`'s empty sizes on `desktop`, one no screen shows,
-    /// where they divide `row` alone (#4236).
-    func endEmptySessionRatios(
+    /// `space`'s sizes on `desktop`, shown or not, under its
+    /// `sizingOwner`: the empty-size check's read and write (#4236).
+    func sizes(
         of space: SpaceID,
-        on desktop: SkyLight.SpaceID?,
-        row: [WindowID],
-        masterCount: Int
+        on desktop: SkyLight.SpaceID?
+    ) -> SessionRatios {
+        sizes(at: sizingKey(of: space, shown: .shown(desktop)))[space]
+            ?? SessionRatios()
+    }
+
+    func setSizes(
+        _ ratios: SessionRatios,
+        of space: SpaceID,
+        on desktop: SkyLight.SpaceID?
     ) {
-        let key = sizingKey(of: space, shown: .shown(desktop))
-        guard var ratios = sizes(at: key)[space] else { return }
-        ratios.endEmptySizes(row: row, masterCount: masterCount)
-        setSizes(at: key) {
+        setSizes(at: sizingKey(of: space, shown: .shown(desktop))) {
             $0[space] = ratios == SessionRatios() ? nil : ratios
         }
     }

@@ -60,7 +60,9 @@ struct DesktopMemoryStoreParityTests {
         )
         memory.switchDepartures = [old: Date()]
         memory.awayDestroyed = [old]
-        memory.sizesLeft = [old: .init(space: SpaceID("1"), desktop: 10)]
+        memory.sizesLeft = [
+            old: .init(owner: nil, space: SpaceID("1"), desktop: 10)
+        ]
         memory.returnFocus.record(old)
         return core
     }

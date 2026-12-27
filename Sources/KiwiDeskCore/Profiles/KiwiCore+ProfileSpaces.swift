@@ -194,6 +194,7 @@ extension KiwiCore {
         forgetHonoredFocus(of: space)  // #4001
         forgetStackFlips(of: space)  // #2771
         forgetDroppedSessionRatios(of: space)  // #2921
+        forgetSizeChecks(of: space)  // #4236
         layoutHistory.history.clear(space)  // #3515
         heldScreenCalls.removeAll { $0.pinnedSpace == space }  // #3631
         forgetHealSeed(space)  // #3807
@@ -319,6 +320,7 @@ extension KiwiCore {
     /// or rebuilt (#3754), so none of it comes back over the next.
     func forgetArrangementSession(_ arrangement: HeldOrigin.Arrangement) {
         forgetSessionRatios(under: arrangement)
+        forgetSizeChecks(under: arrangement)  // #4236
         state.profilePartitioning.forget(arrangement)
         if case .profile(let name) = arrangement {
             forgetAppWideCapture(of: name)

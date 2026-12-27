@@ -112,16 +112,20 @@ extension StateCoordinator {
 
     /// Marks `id` a pocket window where it is (#2675): out, its
     /// membership kept, never pocketed yet. False for an untracked
-    /// or already marked window.
+    /// or already marked window. `desktop` is the one its row is on,
+    /// where the caller read it.
     @discardableResult
     mutating func markPocketWindow(
         _ id: WindowID,
-        owner: String? = nil
+        owner: String? = nil,
+        desktop: SkyLight.SpaceID? = nil
     ) -> Bool {
         guard pocketIndex(of: id) == nil, windows[id] != nil
         else { return false }
         // Read ahead of the float (#4236).
-        let held = holdsShare(id) ? workspaces.space(of: id) : nil
+        let held = workspaces.space(of: id).flatMap {
+            holdsShare(id, in: $0) ? $0 : nil
+        }
         userFloated.remove(id)
         tiledOverRule[id] = nil
         pocket.append(
@@ -133,7 +137,7 @@ extension StateCoordinator {
             )
         )
         if let held, let index = pocketIndex(of: id) {
-            pocket[index].place = .init(space: held)
+            pocket[index].place = .init(space: held, desktop: desktop)
         }
         markPocketOut(id, cameFrom: nil)
         return true
@@ -225,6 +229,7 @@ extension StateCoordinator {
         guard let slot = departedSlots[id] else { return }
         pocket[index].place = .init(
             space: place.space,
+            desktop: place.desktop,
             rank: slot.rank,
             heads: slot.trackBreak == .head && slot.handedTo == nil,
             share: slot.share
@@ -235,7 +240,7 @@ extension StateCoordinator {
     /// Gives a window released from the pocket the sizes it had,
     /// where it was filed back into that Space (#4236).
     mutating func returnPocketShare(
-        _ place: PocketSlot.Place,
+        _ place: RowPlace,
         to id: WindowID
     ) {
         guard let share = place.share,

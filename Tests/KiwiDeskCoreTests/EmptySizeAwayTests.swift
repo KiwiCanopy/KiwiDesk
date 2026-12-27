@@ -187,7 +187,7 @@ struct EmptySizeAwayTests {
         #expect(ratio(core) == 0.6)
         #expect(
             core.desktopMemory.owedSizeChecks
-                == [SizeCheck(space: one, desktop: 10)]
+                == [SizeCheck(owner: nil, space: one, desktop: 10)]
         )
         core.lastDesktopSwitch = .distantPast
         core.payOwedSizeChecks()
@@ -215,18 +215,54 @@ struct EmptySizeAwayTests {
     func otherProfileIsOwed() {
         let core = makeCore()
         let other = HeldOrigin.Arrangement.profile("B")
+        let applied = DesktopMemory.Installing(
+            arrangement: other,
+            switching: true
+        )
+        core.desktopMemory.installing = applied
+        core.writeSplitRatioH(0.7, for: one)
+        core.desktopMemory.installing = nil
         core.state.profilePartitioning.record(
             [Space(id: one, windows: [WindowID(1), away])],
             as: other
         )
         core.desktopMemory.readWindowSpace = { _ in .gone }
         core.handle(.windowDestroyed(away, wasMinimized: false))
-        #expect(
-            core.desktopMemory.owedArrangementChecks[other]
-                == [SizeCheck(space: one, desktop: 10)]
-        )
         core.payOwedSizeChecks()
-        #expect(core.desktopMemory.owedArrangementChecks[other] != nil)
+        #expect(
+            core.desktopMemory.owedSizeChecks
+                == [SizeCheck(owner: other, space: one, desktop: 10)]
+        )
+        core.desktopMemory.installing = applied
+        #expect(core.sessionRatios(of: one).splitRatioH == 0.7)
+        core.payOwedSizeChecks()
+        #expect(core.sessionRatios(of: one).splitRatioH == nil)
+        #expect(core.desktopMemory.owedSizeChecks.isEmpty)
+    }
+
+    @Test("a check follows its profile's rename and ends with it")
+    func checksFollowTheProfile() {
+        let core = makeCore()
+        let check = SizeCheck(owner: .profile("B"), space: one, desktop: 10)
+        core.desktopMemory.owedSizeChecks = [check]
+        core.desktopMemory.sizesLeft = [away: check]
+        core.rekeySizeChecks(profile: "B", to: "C")
+        let renamed = SizeCheck(owner: .profile("C"), space: one, desktop: 10)
+        #expect(core.desktopMemory.owedSizeChecks == [renamed])
+        #expect(core.desktopMemory.sizesLeft == [away: renamed])
+        core.forgetArrangementSession(.profile("C"))
+        #expect(core.desktopMemory.owedSizeChecks.isEmpty)
+        #expect(core.desktopMemory.sizesLeft.isEmpty)
+    }
+
+    @Test("a moved window back where it was has left nothing")
+    func returnSettlesTheMove() {
+        let core = makeCore()
+        core.noteSizesLeft(by: away, from: one, on: 10, to: 11)
+        core.handle(.windowHidden(away))
+        core.handle(.windowCreated(window(2)))
+        #expect(core.desktopMemory.sizesLeft.isEmpty)
+        #expect(ratio(core) == 0.6)
     }
 
     @Test("a master count that takes every window ends the ratio")
@@ -246,17 +282,26 @@ struct EmptySizeAwayTests {
         #expect(core.sessionRatios(of: one).masterRatio == nil)
     }
 
+    /// Hidden window 3 quits, which ends window 2's weight with no
+    /// event fold to rebase the history: the step taken before must
+    /// lose it too, or undo finds a desk it never saw.
     @Test("an app's exit keeps the undo steps it still can")
-    func exitKeepsHistory() {
+    func exitKeepsHistory() throws {
         let core = makeCore()
+        core.setSpaceMode(one, .stack, keepingSizes: false)
         core.state.apply(.windowCreated(window(3)))
         core.state.workspaces.focus(WindowID(1), in: one)
-        core.handle(.windowHidden(away))
-        #expect(core.execute("swap", args: [.string("right")]).isSuccess)
-        core.handle(.appTerminated(pid: 2))
-        #expect(!core.layoutHistory.history.isEmpty)
+        core.state.workspaces.withSpace(one) {
+            $0.stackWeights = [self.away: 2]
+        }
+        try #require(core.execute("swap", args: [.string("right")]).isSuccess)
+        core.handle(.windowHidden(WindowID(3)))
+        #expect(core.state.workspaces[one]?.stackWeights == [away: 2])
+        core.handle(.appTerminated(pid: 3))
+        #expect(core.state.workspaces[one]?.stackWeights == [:])
         let row = core.state.workspaces[one]?.windows
         #expect(core.execute("undo_layout").isSuccess)
         #expect(core.state.workspaces[one]?.windows != row)
+        #expect(core.state.workspaces[one]?.stackWeights == [:])
     }
 }

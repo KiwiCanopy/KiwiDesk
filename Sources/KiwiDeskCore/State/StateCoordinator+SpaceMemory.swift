@@ -115,7 +115,7 @@ extension StateCoordinator {
         // the record names the holder ahead of it.
         departedSlots[id]?.handedTo =
             workspaces[space]?.handOffTarget(of: id)
-        let shareless = !holdsShare(id)
+        let shareless = !holdsShare(id, in: space)
         departedSlots[id]?.shareless = shareless
         rememberShare(of: id, in: space)
     }

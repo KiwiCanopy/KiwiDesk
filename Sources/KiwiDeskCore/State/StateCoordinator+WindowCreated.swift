@@ -141,9 +141,7 @@ extension StateCoordinator {
                 rank: slot.rank,
                 ranks: departedRanks
             )
-            if mode == .track, slot.trackBreak == .head,
-                case .departed? = remembered
-            {
+            if mode == .track, slot.trackBreak == .head {
                 workspaces.withSpace(target) {
                     $0.takeTrackBreakBack(
                         for: window.id,

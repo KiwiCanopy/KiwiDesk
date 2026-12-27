@@ -27,6 +27,8 @@ extension StateSnapshot {
         public var trackWeights: [UInt32: Double]?
         /// The sizes of the Space's windows that are away (#4236).
         var awayShares: [UInt32: WindowShare]?
+        /// Those of them that had a Track column to themselves.
+        var awayHeads: [UInt32]?
         public var scrollRest: ScrollRest?
         /// `TilingEngine.monocleShownMembers` (#881): the member
         /// shown while a float holds the focus.
@@ -54,7 +56,8 @@ extension StateSnapshot {
             ratios sizes: SessionSizing,
             monocleShown: WindowID?,
             tiling: Bool? = nil,
-            awayShares: [WindowID: WindowShare] = [:]
+            awayShares: [WindowID: WindowShare] = [:],
+            awayHeads: [WindowID] = []
         ) {
             self.tiling = tiling
             ratios = sizes.drawn
@@ -93,6 +96,7 @@ extension StateSnapshot {
                         ($0.key.raw, $0.value)
                     }
                 )
+            self.awayHeads = awayHeads.isEmpty ? nil : awayHeads.map(\.raw)
             scrollRest = space.scrollRest
             self.monocleShown = monocleShown?.raw
             maximized = space.maximized?.window.raw
@@ -134,6 +138,7 @@ extension StateSnapshot {
             case runSizes = "run_sizes"
             case trackWeights = "track_weights"
             case awayShares = "away_shares"
+            case awayHeads = "away_heads"
             case scrollRest = "scroll_rest"
             case monocleShown = "monocle_shown"
             case maximized
@@ -220,7 +225,8 @@ extension StateCoordinator {
                     ratios: ratios($0.id),
                     monocleShown: monocleShown[$0.id],
                     tiling: tilingToggles[$0.id],
-                    awayShares: departedShares(in: $0.id)
+                    awayShares: departedShares(in: $0.id),
+                    awayHeads: departedHeads(in: $0.id)
                 )
             )
         }

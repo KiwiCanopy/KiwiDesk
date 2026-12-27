@@ -26,13 +26,19 @@ struct SpaceStoreDoorParityTests {
     )
 
     private func roster(_ core: KiwiCore) -> [String: Any] {
-        storeRoster(
-            owners: [
-                "state": core.state, "tiler": core.tiler, "core": core,
-                "memory": core.desktopMemory,
-            ],
-            naming: "SpaceID"
-        )
+        // `SizeCheck` names its Space inside, where the type of the
+        // store does not show it.
+        ["SpaceID", "SizeCheck"].reduce(into: [:]) { found, name in
+            found.merge(
+                storeRoster(
+                    owners: [
+                        "state": core.state, "tiler": core.tiler,
+                        "core": core, "memory": core.desktopMemory,
+                    ],
+                    naming: name
+                )
+            ) { $1 }
+        }
     }
 
     private func left(_ core: KiwiCore, by id: SpaceID) -> Set<String> {
@@ -81,6 +87,13 @@ struct SpaceStoreDoorParityTests {
         memory.tilingToggles[4] = [old: false]
         memory.tilingToggleDesktop[old] = 4
         memory.sessionRatios[4] = [.profile("Other"): [old: sizes]]
+        let check = SizeCheck(
+            owner: .profile("Other"),
+            space: old,
+            desktop: 4
+        )
+        memory.owedSizeChecks = [check]
+        memory.sizesLeft = [shown: check]
         return core
     }
 

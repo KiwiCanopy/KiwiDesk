@@ -1,0 +1,117 @@
+import Foundation
+
+/// The rows a departing window leaves, each checked for hand-set
+/// sizes that divide nothing any more (#4236).
+extension KiwiCore {
+    /// `window` is gone for good from `space`, on `desktop` where one
+    /// is known, and from the row it was put in the pocket from:
+    /// checks every row that counted it. An arrangement that is not
+    /// live is checked when it is next applied.
+    func endSizesLeft(
+        by window: WindowID,
+        from space: SpaceID?,
+        on desktop: SkyLight.SpaceID? = nil,
+        pocketedFrom place: RowPlace? = nil
+    ) {
+        paySizesLeft(by: window, seenOn: nil)
+        if let space { endEmptySizes(sizeCheck(of: space, on: desktop)) }
+        if let place { endEmptySizes(leaving: place) }
+        let host = desktop ?? space.flatMap(sizesDesktop(of:))
+        for (owner, held) in arrangementsRemembering(window)
+        where owner != liveArrangement {
+            desktopMemory.owedSizeChecks.insert(
+                SizeCheck(owner: owner, space: held, desktop: host)
+            )
+        }
+    }
+
+    /// Ends the empty sizes of the row a pocket window left, once it
+    /// counts there no more.
+    func endEmptySizes(leaving place: RowPlace) {
+        endEmptySizes(sizeCheck(of: place.space, on: place.desktop))
+    }
+
+    /// Empties the slot of a pocket window that is gone or untied,
+    /// and checks the row it was put in the pocket from.
+    func emptyPocketSlot(_ slot: PocketSlot) {
+        state.emptyPocket(slot.window)
+        if let place = slot.place { endEmptySizes(leaving: place) }
+    }
+
+    // MARK: - A window moved to another Desktop
+
+    /// Notes the row `window` leaves for the Desktop `target`: it
+    /// counts there until a reading shows it elsewhere.
+    func noteSizesLeft(
+        by window: WindowID,
+        from space: SpaceID?,
+        on desktop: SkyLight.SpaceID?,
+        to target: SkyLight.SpaceID
+    ) {
+        guard let space, let desktop, desktop != target else { return }
+        desktopMemory.sizesLeft[window] = sizeCheck(of: space, on: desktop)
+    }
+
+    /// Checks the row `window` left once `host` is another Desktop,
+    /// or at once where it is gone (nil). A move that never landed
+    /// leaves the window counted where it still is.
+    func paySizesLeft(by window: WindowID, seenOn host: SkyLight.SpaceID?) {
+        guard let left = desktopMemory.sizesLeft[window],
+            left.desktop != host
+        else { return }
+        desktopMemory.sizesLeft[window] = nil
+        endEmptySizes(left)
+    }
+
+    /// `window` came back onto `desktop`, which settles its move: on
+    /// the Desktop it left, nothing was left.
+    func settleSizesLeft(
+        by window: WindowID,
+        arrivedOn desktop: SkyLight.SpaceID
+    ) {
+        paySizesLeft(by: window, seenOn: desktop)
+        desktopMemory.sizesLeft[window] = nil
+    }
+
+    // MARK: - The stores' lifecycle
+
+    /// A renumbered or held Space keeps its checks under `owner`, as
+    /// `rekeySessionRatios` keeps its sizes.
+    func rekeySizeChecks(
+        _ old: SpaceID,
+        to new: SpaceID,
+        under owner: HeldOrigin.Arrangement?
+    ) {
+        desktopMemory.mapSizeChecks {
+            guard $0.space == old, $0.owner == owner else { return $0 }
+            return SizeCheck(owner: owner, space: new, desktop: $0.desktop)
+        }
+    }
+
+    /// A renamed profile keeps its checks.
+    func rekeySizeChecks(profile old: String, to new: String) {
+        desktopMemory.mapSizeChecks {
+            guard $0.owner == .profile(old) else { return $0 }
+            return SizeCheck(
+                owner: .profile(new),
+                space: $0.space,
+                desktop: $0.desktop
+            )
+        }
+    }
+
+    /// A dropped Space ends its checks where it ends its sizes
+    /// (`forgetDroppedSessionRatios`).
+    func forgetSizeChecks(of space: SpaceID) {
+        guard desktopMemory.installing?.switching != true else { return }
+        let owner = sizingOwner(of: space)
+        desktopMemory.mapSizeChecks {
+            $0.space == space && $0.owner == owner ? nil : $0
+        }
+    }
+
+    /// A deleted or rebuilt arrangement leaves no check behind.
+    func forgetSizeChecks(under owner: HeldOrigin.Arrangement) {
+        desktopMemory.mapSizeChecks { $0.owner == owner ? nil : $0 }
+    }
+}

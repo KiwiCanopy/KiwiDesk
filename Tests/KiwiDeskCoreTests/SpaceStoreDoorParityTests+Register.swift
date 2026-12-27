@@ -27,7 +27,8 @@ extension SpaceStoreDoorParityTests {
         "tiler.cellPlates", "tiler.monocleShownMembers",
         "tiler.runCovers",
         "memory.areaSpaces", "memory.honoredFocus",
-        "memory.sessionRatios", "memory.stackFlips",
+        "memory.owedSizeChecks", "memory.sessionRatios",
+        "memory.sizesLeft", "memory.stackFlips",
         "memory.tilingToggleDesktop", "memory.tilingToggles",
         "memory.virtualSpaces",
     ]
