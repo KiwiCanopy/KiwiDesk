@@ -144,6 +144,9 @@ final class SparkleUpdater: AppUpdating {
         // Try Again's check: its failed window is still open, so it
         // goes past the bring-forward the click takes (#1849).
         driver.startCheck = { [weak self] in self?.startOwnCheck() }
+        // Sparkle announces its relaunch once; a quit cancelled at
+        // the unsaved-changes question withdrew that (#4345).
+        driver.onRetryQuit = { [observer] in observer.onWillRelaunch() }
         driver.onAnswerOpen = { [updates, updater] open in
             updates.set(
                 updates.state.after(

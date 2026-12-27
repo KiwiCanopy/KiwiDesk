@@ -130,9 +130,7 @@ struct ScreensFamilyRows {
         let gone =
             pins
             .filter {
-                !connected.contains(
-                    ScreenAreaKey(parsing: $0.value).fingerprint
-                )
+                !ScreenAreaKey.isConnected($0.value, among: connected)
             }
             .map { OrphanPin(space: $0.key, fingerprint: $0.value) }
         let numbered = waiting.map {

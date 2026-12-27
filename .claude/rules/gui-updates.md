@@ -68,7 +68,9 @@ one (#4305).** Move it between popup and window only through
 `HeldUpdateOffer.move(to:presenting:)` (`HeldUpdateOfferTests`).
 Open the popup from the icon and its menu row alone, through
 `UpdatePopupChannel.openFromIcon()`, and send every other door to
-the window (`UpdatePopupDoorsTests`). Let the popup take the
+the window (`UpdatePopupDoorsTests`). Spend `checksFromIcon` on the
+check or on the offer Sparkle resumes without one, and clear it at
+the cycle's end (#4345, `UpdatePopupIconCheckTests`). Let the popup take the
 icon's click only through `clickOpensPopup`, so a state that
 outranks the update's dot keeps the menu (`UpdatePopupClickTests`),
 and read the last shown version from `UpdateShownRecord`, never
@@ -80,6 +82,15 @@ SwiftUI default button in a borderless panel did not take it
 later, never at once, or moving the offer into its window answers
 Later for it (`UpdatePopupClosingTests` ▸
 `handOverAnswersNothing`).
+
+**Hold an offer before its download only while its mark or its
+surface shows it (#4342).** Sparkle runs no scheduled check while an
+offer is unanswered, so one held unseen hides the next version.
+Answer Later for an undownloaded scheduled offer whose version this
+Mac has shown (`UpdatePopupDoorsTests` ▸ `shownLetsTheNextOneIn`)
+and for a popup whose screen went away (`UpdatePopupClosingTests` ▸
+`screenGone`). A ready or failed update stays held and takes the
+mark.
 
 **Take the icon's press from `StatusItemHandle.onPress` alone, and
 hand the click between popup and menu only through `syncClick()`,

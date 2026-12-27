@@ -61,7 +61,12 @@ extension UpdatePromptDriver: UpdatePopupChannel {
             session: session,
             host: popupHost
         ) { [weak self] in self?.presentInWindow() }
-        popup.onLost = { [weak self] in
+        // Later before the download, as any other close, so the
+        // scheduled checks go on (#4342).
+        popup.onLost = { [weak self, weak session] in
+            if let session, session.phase == .found {
+                return session.later()
+            }
             guard let self, let held else { return }
             stepChanged(of: held)
         }

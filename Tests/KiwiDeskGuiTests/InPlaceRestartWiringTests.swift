@@ -75,6 +75,24 @@ struct InPlaceRestartWiringTests {
             in: "Sources/KiwiDesk/Updates/AppUpdater.swift"
         )
         #expect(live.contains("observer.onWillRelaunch = newValue"))
+        let updater = try #require(
+            SourceScan.declarationBody(
+                after: "final class SparkleUpdater",
+                in: try SourceScan.strippedSource(
+                    at: SourceScan.repoRoot(from: #filePath)
+                        .appendingPathComponent(
+                            "Sources/KiwiDesk/Updates/AppUpdater.swift"
+                        )
+                )
+            )
+        )
+        #expect(
+            updater.contains(
+                "driver.onRetryQuit = { [observer] in "
+                    + "observer.onWillRelaunch() }"
+            ),
+            "Try Again on a stalled quit no longer announces (#4345)"
+        )
         let url = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk/AppDelegate.swift")
         let delegate = SourceScan.stripComments(

@@ -121,7 +121,7 @@ struct CommitsOnSaveCensusTests {
             ),
             (
                 "Settings/SettingsModel+Leave.swift",
-                "commitFocusedField()guardisDirtyelse{returnproceed()}"
+                "commitFocusedField()guardisDirtyelse{returngoAhead(leave)}"
             ),
             (
                 "Settings/SettingsModel+Discard.swift",
