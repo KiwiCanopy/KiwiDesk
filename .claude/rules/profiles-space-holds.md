@@ -185,19 +185,19 @@ incoming arrangement does not name*. The obligations:
   or up-away members, since a remembered-only Space may hold
   nothing but a stale `.restored` filing and would sit empty in
   the bar (`HeldSpaceMemoryTests` ▸ `rememberedOnlySpaceIsNotHeld`).
-- **A renumber carries every remembered window (#1669).**
+- **A renumber carries every remembered window (#1669), and the
+  row's columns and shares (#4338, `HeldSpaceTrackTests`).**
   `moveMembers` re-points each `rememberedSpaces` entry naming the
   old id through `renameRememberedSpace` — up or not, a hidden
-  app's included — keeping the kind and the #1207 rank and
-  resetting the break provenance, never through `refileAway`,
-  which spends the rank on a one-window move; and both renumbers
-  count remembered ids as taken, so the new number names no
-  remembered row (`HeldSpaceMemoryTests` ▸
-  `holdCarriesTheHiddenWindow`, `HeldSpaceMemoryTests` ▸
-  `reclaimCarriesTheHiddenWindow`, `HeldSpaceMemoryTests` ▸
-  `upAwayWindowKeepsItsRank`, `HeldSpaceMemoryTests` ▸
-  `renumberSkipsARememberedNumber`, `HeldSpaceMemoryTests` ▸
-  `reclaimSkipsARememberedNumber`).
+  app's included — keeping the kind, the #1207 rank and the break
+  provenance, never through `refileAway`, which spends the rank on
+  a one-window move; and both renumbers count remembered ids as
+  taken, so the new number names no remembered row
+  (`HeldSpaceMemoryTests` ▸ `holdCarriesTheHiddenWindow`,
+  `HeldSpaceMemoryTests` ▸ `reclaimCarriesTheHiddenWindow`,
+  `HeldSpaceMemoryTests` ▸ `upAwayWindowKeepsItsRank`,
+  `HeldSpaceMemoryTests` ▸ `renumberSkipsARememberedNumber`,
+  `HeldSpaceMemoryTests` ▸ `reclaimSkipsARememberedNumber`).
 - **A hold crosses a restart in every snapshot, and boot holds
   it again ahead of the replay (#1646).** The record rides its own
   `SpaceRecord.held` — the origin and the windows it holds that
