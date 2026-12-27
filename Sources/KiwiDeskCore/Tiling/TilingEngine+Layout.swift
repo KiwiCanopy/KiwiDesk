@@ -15,6 +15,8 @@ extension TilingEngine {
     /// ZOrder, TrackSwap) read so the frames applied and the offset
     /// stored never drift; laid out on that Space's own display,
     /// else the main screen. `nil` without an active space or a screen.
+    /// `mode` as below: a reader of a Track Space's stored columns
+    /// passes `.track` (#4340).
     func layoutInput(
         state: StateCoordinator,
         mode: LayoutMode? = nil

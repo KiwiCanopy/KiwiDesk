@@ -36,10 +36,7 @@ struct HeldSpaceTrackTests {
     ) throws -> SpaceArrangement {
         SpaceArrangement(
             try #require(core.state.workspaces[SpaceID(space)]),
-            sessionSizes: SpaceSizing(
-                key: SessionSizingKey(desktop: nil, arrangement: nil),
-                ratios: SessionRatios()
-            )
+            sessionSizes: .none
         )
     }
 
@@ -61,5 +58,28 @@ struct HeldSpaceTrackTests {
         )
         try #require(held != SpaceID(5))
         #expect(try arrangement(core, Int(held.raw) ?? 0) == before)
+    }
+
+    /// The head's break and its column's width wait on the window
+    /// behind it, and the head takes both back under the new number.
+    @Test("a column's hidden head comes back to it")
+    func hiddenHeadComesBack() throws {
+        let (core, _) = try docked()
+        let head = WindowID(11)
+        core.state.workspaces.withSpace(SpaceID(3)) { $0.handedBreaks = [] }
+        let before = try arrangement(core, 3)
+        core.handle(.windowHidden(head))
+        let left = try arrangement(core, 3)
+        try #require(left.windows == desk.ids([10, 14]))
+        try #require(left.handedBreaks == [WindowID(14)])
+        core.handle(.displaysChanged([desk.builtIn]))
+        try #require(core.state.heldSpaces[SpaceID(5)]?.name == SpaceID(3))
+        #expect(try arrangement(core, 5) == left)
+        core.handle(.windowCreated(desk.window(11)))
+        let back = try arrangement(core, 5)
+        #expect(back.windows == before.windows)
+        #expect(back.trackBreaks == before.trackBreaks)
+        #expect(back.handedBreaks.isEmpty)
+        #expect(back.trackWeights == before.trackWeights)
     }
 }

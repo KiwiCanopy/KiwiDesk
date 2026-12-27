@@ -279,9 +279,8 @@ extension KiwiCore {
         to target: SpaceID,
         for origin: HeldOrigin
     ) {
-        let mode = state.workspaces[source]?.mode ?? .bsp
-        // Each add below drops the window's break and shares (#4338).
-        let arrangement = layoutArrangements()[source]
+        let row = state.workspaces[source]
+        let mode = row?.mode ?? .bsp
         state.workspaces.ensureSpace(target, mode: mode)
         for window in state.workspaces[source]?.windows ?? [] {
             state.workspaces.add(window, to: target)
@@ -289,8 +288,17 @@ extension KiwiCore {
             // Its frame is the other Space's layout's (#1177).
             refiledWindows.insert(window)
         }
-        if let arrangement {
-            state.workspaces.withSpace(target) { $0.restore(arrangement) }
+        // Each add dropped its window's break and shares (#4338);
+        // `restore` reads no session sizes, so none are looked up.
+        if let row {
+            let arrangement = SpaceArrangement(row, sessionSizes: .none)
+            var restored = false
+            state.workspaces.withSpace(target) {
+                restored = $0.restore(arrangement)
+            }
+            if !restored {
+                onLog("held space \(target.raw): columns not carried")
+            }
         }
         // Every remembered window, a hidden app's included (#1669).
         state.renameRememberedSpace(source, to: target)
