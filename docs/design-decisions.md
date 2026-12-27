@@ -737,7 +737,12 @@ failed update. A missing permission, a config issue, the starting
 phase and Start Tiling keep the menu, because what they report
 comes before an update. Which version was shown is stored per Mac,
 apart from what What's New has read, so a relaunch does not take
-the click again for the same offer.
+the click again for the same offer. When a scheduled check finds a
+version this Mac has already shown, KiwiDesk answers Later for it
+instead of holding it (#4342): Sparkle checks on schedule only while
+no offer is open, so a held one would keep the next version from
+being announced. The menu's row stays and checks again when it is
+opened, so offline it shows a failed check instead of the offer.
 :::
 
 A user notification was ruled out. KiwiDesk's one notification

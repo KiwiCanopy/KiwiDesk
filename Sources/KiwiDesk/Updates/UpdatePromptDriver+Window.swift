@@ -24,15 +24,18 @@ extension UpdatePromptDriver {
             // window was closed meanwhile (#4305).
             shows = isOpen(held)
         }
+        // Held, a shown version stops Sparkle's scheduled checks with
+        // no mark to say so, and the next version with it (#4342).
+        if !userInitiated, UpdateWindowPhase(opening: stage) == .found,
+            shownRecord?.holds(item.versionString) == true
+        {
+            return reply(.dismiss)
+        }
         let session = UpdateSession(reply: reply, stage: stage)
         // The feed a parked offer came from may be days old (#3139).
         session.rechecksAtDownload = !userInitiated
         let held = makeOffer(for: item, session: session)
-        shows = prompts.offerArrived(
-            userInitiated: shows,
-            shown: !session.phase.needsUser
-                && shownRecord?.holds(item.versionString) == true
-        )
+        shows = prompts.offerArrived(userInitiated: shows)
         replace(with: .offer(held), presenting: shows)
         if shows { offerSeen(held) }
         fetchOfferedNext(into: held.session)
