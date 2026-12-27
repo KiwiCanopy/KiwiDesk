@@ -21383,9 +21383,10 @@ amendments 2 and 3 of #1520). The caption cost a pinned line in a
 window that may be 480 pt tall, over chips that already wear a
 button's edge; "Jump to" stays as the row's VoiceOver name. At 8 pt
 of side padding the chips stand on two lines at the narrowest
-column in every language, beside an always-visible scroll bar too. One "Jump to" pop-up beside the filter was
-refused, since it hides the map the chips exist to be, and a
-sideways strip as well, since half the languages would scroll it.
+column in every language, beside an always-visible scroll bar too. One
+"Jump to" pop-up beside the filter was refused, since it hides the map
+the chips exist to be, and a sideways strip as well, since half the
+languages would scroll it.
 :::
 
 :::unreleased

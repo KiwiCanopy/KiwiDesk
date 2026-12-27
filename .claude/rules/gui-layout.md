@@ -105,10 +105,10 @@ capped at 720 pt*; the obligations that fall on a change here:
   `SavePillLayout` and `SavePillFit` alone, one set of views at every
   width: never `ViewThatFits`, whose rungs would close the count's open
   popover (`SavePillFitTests`). A new or longer button owes
-  `SavePillFitTests` ▸ `buttonsFit`. A second, docked container is the 17a form #4152 retired, and
-  two views describing one draft are two places for them to
-  disagree (`HomeSurfacingTests` needles the overlay and the
-  `hasWork` gate).
+  `SavePillFitTests` ▸ `buttonsFit`. A second, docked container is the
+  17a form #4152 retired, and two views describing one draft are two
+  places for them to disagree (`HomeSurfacingTests` needles the
+  overlay and the `hasWork` gate).
 - **A gesture that moves a live preview owns no build of it.**
   The `@GestureState` goes in a view that takes the preview as
   an already-built child, never in one whose body constructs it:

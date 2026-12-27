@@ -551,14 +551,14 @@ sit under the label; two stay on the label column unless some
 catalog cannot fit them there, which then stacks in every language
 (Looks and animations' Shared look). On Bars & Pocket every strip
 stacks, so the page keeps one shape, and a choice whose words outgrow
-a whole row is a menu (App glyph style, Order). Every strip on Bars & Pocket and in Layout Defaults is
-one, the *Custom…* popover's `% | pt` switch aside, and so are
-Animation speed, Gaps & Borders' Corners, KiwiVision's Maximize and
-General's Appearance (#4152). In *Each bar and Pocket*, with a screen
-or area picked, its label line ends in what the value follows
-(`FollowStatus`): a caption and, where the row holds a value of its
-own, the ↺ that drops it. A layout's App Bar Show takes no ↺,
-Inherit being that button.
+a whole row is a menu (App glyph style, Order). Every strip on Bars &
+Pocket and in Layout Defaults is one, the *Custom…* popover's `% | pt`
+switch aside, and so are Animation speed, Gaps & Borders' Corners,
+KiwiVision's Maximize and General's Appearance (#4152). In *Each bar
+and Pocket*, with a screen or area picked, its label line ends in what
+the value follows (`FollowStatus`): a caption and, where the row holds
+a value of its own, the ↺ that drops it. A layout's App Bar Show takes
+no ↺, Inherit being that button.
 :::
 
 One switch takes a neutral pill: `SegmentedPicker(neutral: true)`
