@@ -189,10 +189,10 @@ struct ScreenSetupModelTests {
     }
 
     /// This Mac's default for the connected count, a dormant one
-    /// included (#3648), on Home and the Screens page; a default for
+    /// included (#3648), in Screens' summary and on its page; a default for
     /// another count is not named.
-    @Test("Home names this Mac's default for the connected count")
-    func homeNamesTheConnectedDefault() throws {
+    @Test("Screens names this Mac's default for the connected count")
+    func screensNamesTheConnectedDefault() throws {
         LocalizationManager.shared.select("en")
         defer { LocalizationManager.shared.select(nil) }
         let core = makeCore()

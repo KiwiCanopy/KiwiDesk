@@ -14269,7 +14269,7 @@ rulings, both 2026-08-09:
   legible on its own bar yet invisible on this ground — so a
   user colour that sinks into the plate swaps for a theme
   fallback rather than drawing dark-on-dark, guarded by
-  `DeskPlatePaletteTests` ▸ `paletteFoldFloors`.
+  `DeskPlatePaletteWiringTests` ▸ `paletteFoldFloors`.
 
 :::unreleased
 *Amended (#4152 ▸ Ruling 1):* Home's cards are gone, and the two

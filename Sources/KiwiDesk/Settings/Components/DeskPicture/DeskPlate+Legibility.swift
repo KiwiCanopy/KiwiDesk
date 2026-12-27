@@ -2,7 +2,7 @@ import Foundation
 import KiwiDeskCore
 
 /// The plates' legibility floor and the light plate's ring
-/// (`DeskPlatePaletteTests`, `PlateGroundTests`; #786,
+/// (`DeskPlatePaletteWiringTests`, `PlateGroundTests`; #786,
 /// #2859, #3041). The grounds' hexes are their tokens'
 /// (`previewPlate`, `lightPlate`, `lightOutline`), pinned equal
 /// by those suites.

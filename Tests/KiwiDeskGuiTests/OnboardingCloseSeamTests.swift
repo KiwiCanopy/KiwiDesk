@@ -8,7 +8,7 @@ import Testing
 /// `SettingsShellSurfacingTests`, split out of it at the §2.1 ceiling.
 ///
 /// They belong together as a subject: both are `AppDelegate`
-/// wiring that Home depends on, and both are one-line decisions
+/// wiring that Settings depends on, and both are one-line decisions
 /// whose deletion reds nothing else. The seam's history is why
 /// the needles name their CONDITION and not only the calls
 /// inside it — an earlier cut watched the calls while the

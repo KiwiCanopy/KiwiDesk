@@ -14,7 +14,7 @@ import Testing
 /// consult leaves everything drawing, in brand, on a plate
 /// that promised the user's desktop.
 @Suite("Desk plate palette wiring")
-struct DeskPlatePaletteTests {
+struct DeskPlatePaletteWiringTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath
     )

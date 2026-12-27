@@ -100,7 +100,7 @@ conventions a shell change must keep:
   register with its reason (#2871). On the dark
   plate the fold floors against it; on the light one a failing
   ring darkens (`lightRingHex`, #3041) and bars keep the look's own
-  colours, with no ink floor. `DeskPlatePaletteTests` pins
+  colours, with no ink floor. `DeskPlatePaletteWiringTests` pins
   the per-struct palette consults, the floor and the shared
   border-width remap; `PlateGroundTests` the ring over the
   bundled looks.

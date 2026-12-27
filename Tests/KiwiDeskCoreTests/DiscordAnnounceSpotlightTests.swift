@@ -13,7 +13,7 @@ import Testing
 struct DiscordAnnounceSpotlightTests {
     private static let url = "https://example.invalid/release"
     private static let notes = "[release notes](\(url))"
-    private static let updateTail = "in the footer of Settings Home."
+    private static let updateTail = "at the foot of General in Settings."
 
     private static let rowFast =
         "- **Fast switches** — Switching keeps up. "

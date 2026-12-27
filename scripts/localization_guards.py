@@ -209,7 +209,7 @@ GLOSSARY = {
     # their copies (#4167): product names no locale translates.
     "ipad",
     "iphone",
-    # The two other services Home's support strip links (#1536),
+    # The two other services the support strip links (#1536),
     # the same class as `github`. `_WORD` splits "Ko-fi" on its
     # hyphen, so the brand is carried as its two halves.
     "discord",

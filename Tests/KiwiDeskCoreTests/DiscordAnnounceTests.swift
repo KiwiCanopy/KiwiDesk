@@ -20,7 +20,7 @@ struct DiscordAnnounceTests {
     private static let update =
         "KiwiDesk flags the update in its menu bar once it finds it; "
         + "to get it now, click the circular arrow (Check for updates) "
-        + "in the footer of Settings Home."
+        + "at the foot of General in Settings."
 
     private func script() -> URL {
         scriptFixtureRepoRoot()
