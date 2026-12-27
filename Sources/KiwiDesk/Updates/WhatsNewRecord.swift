@@ -25,7 +25,7 @@ struct WhatsNewRecord {
     /// feed's structured notes.
     static let feedCacheKey = "updates.feedCache"
 
-    /// The last "Next on my list" read, so Home's window carries it
+    /// The last "Next on my list" read, so a browsed window carries it
     /// when it opens from the cache (#1813). A failed read keeps
     /// it, an emptied section clears it, and its own age limit
     /// retires a list nobody refreshed.

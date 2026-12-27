@@ -120,7 +120,7 @@ struct UpdaterSeamGuardTests {
         // free-standing line with an inert default behind it, so
         // deleting either leaves every construction count at one
         // while a consumer runs on `NoUpdater` — the status item's
-        // mark and row dead, or Home narrating "checks are off".
+        // mark and row dead, or Settings narrating "checks are off".
         // The START is the `let`'s: the delegate builds the
         // channel unconditionally, so no reader decides it.
         for wiring in [

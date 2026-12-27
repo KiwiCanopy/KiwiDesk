@@ -5,13 +5,13 @@ import Testing
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// Home's "What's new" (#2308): it opens the running version's
+/// The strip's "What's new" (#2308): it opens the running version's
 /// notes with the release menu, from the cache when offline,
 /// answers nothing, yields to an update offer and to owed notes,
 /// and shares the one window slot with them. The cache is
 /// replaced by each read.
 @MainActor
-@Suite("What's new from Home (#2308)", .serialized)
+@Suite("What's new, browsed (#2308)", .serialized)
 struct WhatsNewBrowseTests {
     private final class Log {
         var shown: [WhatsNewWindowController] = []
@@ -112,7 +112,7 @@ struct WhatsNewBrowseTests {
         #expect(record.lastRun == "9999.3.0")
     }
 
-    @Test("Owed notes replace Home's window: one is up at a time")
+    @Test("Owed notes replace a browsed window: one is up at a time")
     func owedReplacesHome() async throws {
         let (coordinator, _, log) = try Self.coordinator(
             current: "9999.3.0",
@@ -125,7 +125,7 @@ struct WhatsNewBrowseTests {
         let owed = try #require(coordinator.window)
         #expect(owed !== home)
         #expect(log.shown.last === owed)
-        // Home's late close cannot take the owed window down.
+        // The browsed window's late close cannot take the owed window down.
         home.finish()
         #expect(coordinator.window === owed)
     }
