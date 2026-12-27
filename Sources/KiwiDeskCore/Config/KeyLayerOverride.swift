@@ -111,10 +111,12 @@ extension KeyLayerOverride {
     /// A base combo `edited` no longer binds in a layer it keeps
     /// is left out (#1393), and a base layer `edited` drops
     /// entirely is left out whole (#2022); a cleared base icon
-    /// survives.
+    /// survives. `leaving` is what stays left out, by layer, though a
+    /// row of the profile's own sits on its chord (#4312).
     public static func diff(
         base: [KeyLayer],
-        edited: [KeyLayer]
+        edited: [KeyLayer],
+        leaving: [String: [String]] = [:]
     ) -> KeyLayerOverride? {
         var baseByName: [String: KeyLayer] = [:]
         for layer in base {
@@ -127,10 +129,12 @@ extension KeyLayerOverride {
                 layers.append(layer)
                 continue
             }
+            let left = leaving[layer.name] ?? []
             var gone: [String] = []
             for row in baseLayer.bindings
             where !row.combo.isEmpty && !gone.contains(row.combo)
-                && !layer.bindings.contains(where: { $0.combo == row.combo })
+                && (left.contains(row.combo)
+                    || !layer.bindings.contains { $0.combo == row.combo })
             {
                 gone.append(row.combo)
             }
@@ -141,6 +145,7 @@ extension KeyLayerOverride {
                 // the profile's own (#2544).
                 let inherited = baseLayer.bindings.contains {
                     $0.sameAction(as: row) && $0.meta == row.meta
+                        && !left.contains($0.combo)
                 }
                 if !inherited {
                     rows.append(row)

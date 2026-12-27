@@ -1,22 +1,35 @@
 import Foundation
 
-/// What the edited page's rows do in the profiles it is not of.
+/// What the edited page's rows do in the profiles it is not of. Each
+/// profile's rows are decided against the files and then written
+/// together, so the page's order says nothing.
 extension KeyPageEdit {
+    /// One page row as another profile takes it.
+    private struct Taken {
+        let linked: KeyPageLink.Row
+        /// The shared row the profile joins; nil for a row of its own.
+        var joins: UUID?
+        /// The profile's own row it is an edit of.
+        var twin: UUID?
+        /// The profile's rows it takes the place of, shared or own.
+        var gone: Set<UUID> = []
+        /// Whether the profile runs it already.
+        var has = false
+    }
+
     mutating func reachOthers() {
-        let moving = movingTwins()
-        for at in link.rows.indices {
-            for profile in reached(at) {
-                if let id = written[at] {
-                    join(profile, to: id, link.rows[at])
-                } else {
-                    give(profile, link.rows[at], moving: moving)
-                }
-            }
+        for profile in table.profiles where profile != editing {
+            var taken = link.rows.indices
+                .filter { reached($0).contains(profile) }
+                .map { taking($0, for: profile) }
+            settleHeld(&taken, for: profile)
+            refuseClashes(&taken, for: profile)
+            write(taken, for: profile)
         }
     }
 
     /// The other profiles the page's row `at` is written in.
-    private func reached(_ at: Int) -> [String] {
+    private func reached(_ at: Int) -> Set<String> {
         let row = link.rows[at].row
         let members: Set<String>
         switch reach.rows[row.id]?.written {
@@ -24,25 +37,53 @@ extension KeyPageEdit {
         case .listed(let listed)?: members = listed
         case nil: members = []
         }
-        let holding = holders[row.layer] ?? []
-        return table.profiles.filter {
-            $0 != editing && members.contains($0) && holding.contains($0)
-        }
+        return members.intersection(holders[row.layer] ?? [])
     }
 
-    /// The rows an edit on this page takes along in the profiles that
-    /// were given them too. None still answers for what it was: two
-    /// keys can trade places.
-    private func movingTwins() -> Set<UUID> {
-        var result: Set<UUID> = []
-        for at in link.rows.indices where written[at] == nil {
-            guard let was = link.rows[at].ref.flatMap(before.row),
-                !was.runsAs(link.rows[at].row)
-            else { continue }
-            let twins = before.twins(of: was, in: editing)
-            result.formUnion(reached(at).compactMap { twins[$0] })
+    private func taking(_ at: Int, for profile: String) -> Taken {
+        let linked = link.rows[at]
+        var taken = Taken(linked: linked, joins: written[at])
+        if taken.joins != nil {
+            taken.gone = Set(
+                replaced(profile, linked).filter(\.isOwn).map(\.row.id)
+            )
+        } else {
+            // The row it was goes along, under another action too.
+            taken.twin = linked.ref.flatMap(before.row).flatMap {
+                before.twins(of: $0, in: editing)[profile]
+            }
+            taken.gone = Set(
+                [taken.twin, linked.sharedID].compactMap { $0 }
+            )
         }
-        return result
+        return taken
+    }
+
+    private func isEdit(_ linked: KeyPageLink.Row) -> Bool {
+        linked.ref.flatMap(before.row).map { !$0.runsAs(linked.row) } ?? true
+    }
+
+    /// Finds the rows of its own `profile` runs already, once every row
+    /// that moves has left: two keys can trade places. A profile that
+    /// had the row a taken one was keeps its other keys.
+    private func settleHeld(_ taken: inout [Taken], for profile: String) {
+        let moving = Set(
+            taken.filter { $0.joins == nil && isEdit($0.linked) }
+                .compactMap(\.twin)
+        )
+        let held = table.rows(for: profile).filter {
+            !moving.contains($0.id)
+        }
+        for at in taken.indices where taken[at].joins == nil {
+            let linked = taken[at].linked
+            taken[at].has = held.contains { $0.runsAs(linked.row) }
+            if !taken[at].has, taken[at].twin == nil {
+                taken[at].gone.formUnion(
+                    replaced(profile, linked).map(\.row.id)
+                )
+            }
+        }
+        taken.removeAll { $0.has && !isEdit($0.linked) }
     }
 
     /// The rows of the action `profile` had that a tick replaces: not
@@ -62,66 +103,69 @@ extension KeyPageEdit {
         }
     }
 
-    /// `profile` takes the shared row `id` in place of its own.
-    private mutating func join(
-        _ profile: String,
-        to id: UUID,
-        _ linked: KeyPageLink.Row
-    ) {
-        let mine = table.own[profile] ?? []
-        let rivals = mine.filter {
-            $0.sharesChord(with: linked.row)
-                && !$0.sharesAction(with: linked.row)
+    /// Drops each row whose chord a row that stays contests with a key
+    /// sequence. A refused row keeps what it would have replaced, which
+    /// can refuse another.
+    private func refuseClashes(_ taken: inout [Taken], for profile: String) {
+        let held = table.rows(for: profile)
+        let mine = Set((table.own[profile] ?? []).map(\.id))
+        while true {
+            let gone = Set(taken.flatMap(\.gone))
+            let before = taken.count
+            taken.removeAll { one in
+                !one.has
+                    && held.contains { row in
+                        !gone.contains(row.id)
+                            && row.sharesChord(with: one.linked.row)
+                            && !row.runsAs(one.linked.row)
+                            && (one.joins == nil || mine.contains(row.id))
+                            && KeyRowTable.clashes(row, one.linked.row)
+                    }
+            }
+            if taken.count == before { return }
         }
-        guard !rivals.contains(where: { KeyRowTable.clashes($0, linked.row) })
-        else { return }
-        table.marks[profile]?.remove(id)
-        let old = Set(
-            replaced(profile, linked).filter(\.isOwn).map(\.row.id)
-        ).union(rivals.map(\.id))
-        table.own[profile] = mine.filter { !old.contains($0.id) }
     }
 
-    /// `profile` gets its own copy of a row that is not everyone's.
-    private mutating func give(
-        _ profile: String,
-        _ linked: KeyPageLink.Row,
-        moving: Set<UUID>
-    ) {
-        let held = table.rows(for: profile)
-        let was = linked.ref.flatMap(before.row)
-        let isEdit = was.map { !$0.runsAs(linked.row) } ?? true
-        // The row it was goes along, under another action too, and a
-        // profile that had that row keeps its other keys.
-        let twin = was.flatMap { before.twins(of: $0, in: editing)[profile] }
-        let origin = Set([twin, linked.sharedID].compactMap { $0 })
-        let has = held.contains {
-            $0.runsAs(linked.row) && !moving.contains($0.id)
-                && !(isEdit && origin.contains($0.id))
-        }
-        guard isEdit || !has else { return }
-        let gone =
-            has
-            ? origin
-            : twin == nil
-                ? origin.union(replaced(profile, linked).map(\.row.id))
-                : origin
-        let clash = held.contains {
-            !gone.contains($0.id) && $0.sharesChord(with: linked.row)
-                && KeyRowTable.clashes($0, linked.row)
-        }
-        guard !clash else { return }
+    private mutating func write(_ taken: [Taken], for profile: String) {
+        guard !taken.isEmpty else { return }
+        let gone = Set(taken.flatMap(\.gone))
         let shared = Set(table.shared.map(\.id))
         table.marks[profile, default: []].formUnion(gone.intersection(shared))
-        var mine = table.own[profile] ?? []
-        let place = mine.firstIndex { gone.contains($0.id) }
-        mine.removeAll {
-            gone.contains($0.id)
-                || (!has && $0.sharesChord(with: linked.row))
+        for one in taken {
+            if let id = one.joins { table.marks[profile]?.remove(id) }
         }
-        if !has {
-            mine.insert(linked.row, at: min(place ?? mine.count, mine.count))
+        let new = taken.filter { $0.joins == nil && !$0.has }
+        var placed: Set<UUID> = []
+        var rows: [KeyRow] = []
+        for row in table.own[profile] ?? [] {
+            guard gone.contains(row.id) else {
+                let isRival = taken.contains {
+                    !$0.has && $0.linked.row.sharesChord(with: row)
+                        && !($0.joins != nil && $0.linked.row.runsAs(row))
+                }
+                if !isRival { rows.append(row) }
+                continue
+            }
+            // Its successor stands in its place.
+            for one in new
+            where one.gone.contains(row.id)
+                && placed.insert(one.linked.row.id).inserted
+            {
+                rows.append(own(one, over: one.twin == row.id ? row : nil))
+            }
         }
-        table.own[profile] = mine
+        for one in new where !placed.contains(one.linked.row.id) {
+            rows.append(own(one, over: nil))
+        }
+        table.own[profile] = rows
+    }
+
+    /// A row of the profile's own, in the words it had for `old`.
+    private func own(_ taken: Taken, over old: KeyRow?) -> KeyRow {
+        guard let old else { return taken.linked.row }
+        return KeyRow(
+            layer: old.layer,
+            binding: worded(taken.linked, over: old.binding)
+        )
     }
 }

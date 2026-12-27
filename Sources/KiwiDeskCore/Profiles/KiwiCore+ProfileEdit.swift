@@ -24,18 +24,25 @@ extension KiwiCore {
     /// (#1393). The shortcut
     /// override is always this diff, against the base as stored
     /// now, so a caller writes the base first.
+    /// `keysLeftOut` is what the profile leaves out of the shared
+    /// shortcuts once they are saved (`keysLeftOut(by:)`, #4312).
     public func overwriteProfile(
         named name: String,
         with config: GuiConfig,
         writingRules: Bool,
         screenOrder: ScreenOrder? = nil,
-        renamedSpaces: [SpaceID: SpaceID] = [:]
+        renamedSpaces: [SpaceID: SpaceID] = [:],
+        keysLeftOut: [String: [String]]? = nil
     ) throws {
         var existing = try profiles.read(name: name)
         try refuseStarterSave(existing)  // #3644 ▸ newcomers ruling 5
         let stored = existing
         existing.carryPins(renamed: renamedSpaces)
-        applyProfileEdits(from: config, onto: &existing)
+        applyProfileEdits(
+            from: config,
+            onto: &existing,
+            keysLeftOut: keysLeftOut
+        )
         // A renumber of the connected setup it holds (#3647 ▸ lane 2).
         if let screenOrder,
             existing.set(matching: liveFingerprints) != nil,
@@ -131,7 +138,8 @@ extension KiwiCore {
     /// list would drift (AGENTS.md §5).
     private func applyProfileEdits(
         from config: GuiConfig,
-        onto profile: inout Profile
+        onto profile: inout Profile,
+        keysLeftOut: [String: [String]]? = nil
     ) {
         profile.settings = config.settings
         // Capture the display order from the GUI model (#75):
@@ -185,7 +193,9 @@ extension KiwiCore {
             // mark, not a pass-through (#2022).
             profile.layers = KeyLayerOverride.diff(
                 base: base.layers,
-                edited: config.layers
+                edited: config.layers,
+                // The file's own marks where no save moved a shared key.
+                leaving: keysLeftOut ?? profile.layers?.removed ?? [:]
             )
             profile.appRules = AppRuleOverride.diff(
                 base: sidecar?.appRules ?? globalRuleBase.appRules,

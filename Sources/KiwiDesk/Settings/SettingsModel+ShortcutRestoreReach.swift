@@ -19,24 +19,31 @@ extension SettingsModel {
         return sharedShortcutSeeds(layer)
     }
 
-    /// Records the reach of a restore the page already shows: a seed
+    /// Records the reach of a restore the page already shows, whose
+    /// default layer held `before`; an earlier edit keeps its own. A seed
     /// every profile's agrees on goes as far as the answer, every other
     /// new row to this profile alone, and a row that went leaves this
     /// page alone, save one a shared seed replaces everywhere.
-    func stageShortcutRestore(_ seeds: [String: String], reach: RestoreReach) {
+    func stageShortcutRestore(
+        _ seeds: [String: String],
+        over before: [KeyBinding],
+        reach: RestoreReach
+    ) {
         guard let stored = layeredReach, let editing = reachProfile
         else { return }
         var edits = reachEdits
         edits.pruneRows(to: config.layers)
+        let was = Set(before.map(\.id))
         let sharing = reach == .everyProfile ? seeds : [:]
         let change = stored.keyPageChange(keyPageDraft(of: editing))
         for (id, left) in change.gone {
             let isReplaced = left.row.key.map { sharing[$0] != nil } ?? false
-            guard isReplaced || left.isShared else { continue }
+            guard isReplaced || left.isShared && was.contains(id)
+            else { continue }
             edits.removal[.key, default: [:]][id.uuidString] =
                 isReplaced ? .everywhere : .here
         }
-        for row in change.added {
+        for row in change.added where !was.contains(row.id) {
             edits.reach[.key, default: [:]][row.id.uuidString] =
                 .listed([editing])
         }

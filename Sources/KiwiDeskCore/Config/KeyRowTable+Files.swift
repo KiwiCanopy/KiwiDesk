@@ -49,6 +49,27 @@ extension KeyRowTable {
         }
     }
 
+    /// The chords `profile` leaves out, by layer: where each shared row
+    /// it has a mark on is now.
+    func leftOut(by profile: String) -> [String: [String]] {
+        Self.chords(of: marks[profile] ?? [], in: shared)
+    }
+
+    /// The chords the shared rows `ids` names are on, by layer.
+    static func chords(of ids: Set<UUID>, in rows: [KeyRow])
+        -> [String: [String]]
+    {
+        var removed: [String: [String]] = [:]
+        for row in rows where ids.contains(row.id) {
+            let chord = row.binding.combo
+            guard !chord.isEmpty,
+                removed[row.layer]?.contains(chord) != true
+            else { continue }
+            removed[row.layer, default: []].append(chord)
+        }
+        return removed
+    }
+
     /// `profile`'s override over `base`: its own rows, a mark on the
     /// chord each left-out row has now, and the icons and left-out
     /// layers `original` holds.
@@ -58,7 +79,6 @@ extension KeyRowTable {
         base: [KeyLayer]
     ) -> KeyLayerOverride? {
         let mine = own[profile] ?? []
-        let left = marks[profile] ?? []
         var names = original?.layers.map(\.name) ?? []
         for row in mine where !names.contains(row.layer) {
             names.append(row.layer)
@@ -70,17 +90,9 @@ extension KeyRowTable {
             guard !rows.isEmpty || icon != nil || !inBase else { return nil }
             return KeyLayer(name: name, icon: icon, bindings: rows)
         }
-        var removed: [String: [String]] = [:]
-        for row in shared where left.contains(row.id) {
-            let chord = row.binding.combo
-            guard !chord.isEmpty,
-                removed[row.layer]?.contains(chord) != true
-            else { continue }
-            removed[row.layer, default: []].append(chord)
-        }
         let over = KeyLayerOverride(
             layers: layers,
-            removed: removed,
+            removed: leftOut(by: profile),
             leftOut: original?.leftOut ?? []
         ).withoutCopies(of: base)
         return over?.isEmpty == true ? nil : over

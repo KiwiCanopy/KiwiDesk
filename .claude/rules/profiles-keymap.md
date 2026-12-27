@@ -30,6 +30,9 @@ paths:
   - "Sources/KiwiDesk/Settings/SettingsModel+KeyReach.swift"
   - "Sources/KiwiDesk/Settings/KeyRowEdits.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+LiveShortcuts.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+SyncAdopt.swift"
+  - "Sources/KiwiDesk/Settings/KeyLayer+KeepIDs.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+ShortcutRestoreReach.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+RuleReachEdit.swift"
   - "Sources/KiwiDesk/Settings/RuleReachDraft.swift"
   - "Sources/KiwiDesk/Settings/Components/Keybindings/KeyReachColumn.swift"
@@ -292,13 +295,22 @@ Address a shortcut row by its id (`KeyBinding.id`), never by its
 action, its chord or its place: an action can have several rows, and
 none of them is the first (#4312). `KeyRowTable` holds the shared rows,
 each profile's own, and a left-out mark on the shared row's id; that a
-profile's own row covers a shared one is derived, never stored. Match
-rows by content in three places alone: `KeyPageLink`, which ties a page
-to the files as it was opened; `twins`, since two files share no id;
-and the merge of an outside write (`SettingsModel+LiveShortcuts`). An
-edited page, from the draft or a verb, goes in through the one
-`RuleReachSnapshot.encodeKeys`, which settles contested chords once,
-after every edit (`KeyReachModelTests`, `KeyRowEditTests`). A reader
+profile's own row covers a shared one is derived, never stored. A mark
+outlives an own row on its chord, until the row is back or gone: a
+writer of an override passes the chords still left out to
+`KeyLayerOverride.diff(leaving:)`, which cannot tell them from the page
+(`KeyRowMarkTests`). Decide by content which row a row is only where two
+sides share no id: `KeyPageLink`, which ties a page to the files as it
+was opened; `twins`, between two profiles' files; `keepIDs(of:)`, which
+hands a re-read page its rows' old ids; and the merge of an outside
+write (`SettingsModel+LiveShortcuts`). A door that re-reads or rewrites
+the page under a dirty draft leaves each row one id in the draft and in
+`cleanConfig`, or a removal names no row and goes everywhere
+(`DraftRowIDTests`). An edited page, from the draft or a verb, goes in
+through `RuleReachSnapshot.encodeKeys`, and the shared rows with no
+profile loaded through `encodeSharedKeys`. Take every row that moves out
+of a profile before one goes in, so the page's order decides nothing
+(`KeyReachModelTests`, `KeyRowEditTests`). A reader
 asking which chords an action holds takes `values(_:for:)` or
 `sharedValues(_:)` (`KeyRowTableTests`). In the draft a pick and a
 removal are filed under the row's id, so a rename or a new action
@@ -306,8 +318,8 @@ carries them; a view asks `keyReach` by that id, and a trash goes
 through `recordKeyRemoval` (`SecondKeyRowTests`,
 `KeyExtraRowReachTests`, `KeyRemovalDoorTests`). Write the loaded
 page's own shortcuts from the page (`keyPage`), never from the table
-(`KeyOwnRowPageTests`). A second chord no row draws goes with a write
-its reader never saw, through `droppingHiddenKeys`
+(`KeyOwnRowPageTests`). A Save drops a second chord no row draws,
+through `droppingHiddenKeys`
 (`HiddenSecondKeyTests`), never with a copy of the profile, which
 nobody edited (#4302). A mark names a row by its chord in the file, so
 a row without a chord cannot be left out.

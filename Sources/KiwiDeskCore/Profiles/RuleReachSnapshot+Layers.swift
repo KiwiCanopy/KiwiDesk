@@ -30,13 +30,19 @@ extension RuleReachSnapshot {
         }
         if let base { storedKeyBase = base(storedKeyBase) }
         let baseNames = Set(storedKeyBase.map(\.name))
+        let shared = KeyRowTable.rows(storedKeyBase)
         for profile in profiles {
             let old = before[profile] ?? storedKeyBase
+            let leftOut = KeyRowTable.chords(
+                of: keyLayers.marks[profile] ?? [],
+                in: shared
+            )
             let original = storedKeyOverrides[profile]
             if let transform = transforms[profile] {
                 storedKeyOverrides[profile] = KeyLayerOverride.diff(
                     base: storedKeyBase,
-                    edited: transform(old)
+                    edited: transform(old),
+                    leaving: leftOut
                 )
                 continue
             }
@@ -58,7 +64,8 @@ extension RuleReachSnapshot {
             }
             storedKeyOverrides[profile] = KeyLayerOverride.diff(
                 base: storedKeyBase,
-                edited: old
+                edited: old,
+                leaving: leftOut
             )
         }
         rebuildKeyTable()

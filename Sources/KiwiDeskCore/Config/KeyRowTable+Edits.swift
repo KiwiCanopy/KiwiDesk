@@ -68,6 +68,7 @@ struct KeyPageEdit {
         for at in link.rows.indices where isShared(at) { writeShared(at) }
         reachOthers()
         settleSharedChords()
+        settleMarks()
         // A file marks a chord, so a row without one cannot be left out.
         let live = Set(
             table.shared.filter { !$0.binding.combo.isEmpty }.map(\.id)
@@ -75,6 +76,25 @@ struct KeyPageEdit {
         for profile in table.profiles {
             table.marks[profile]?.formIntersection(live)
         }
+    }
+
+    /// What the page's own profile leaves out: what it did, less a row
+    /// that is back on the page, and each one it was told to. A mark
+    /// outlives an own row put on its chord. `encodeKeys` adds the
+    /// shared rows the page just does not have.
+    private mutating func settleMarks() {
+        var marks = table.marks[editing] ?? []
+        for at in link.rows.indices {
+            guard let id = link.rows[at].sharedID else { continue }
+            let isLeft =
+                !isShared(at)
+                && before.row(.shared(id))?.runsAs(link.rows[at].row) == false
+            if isLeft { marks.insert(id) } else { marks.remove(id) }
+        }
+        for gone in link.gone where removal(of: gone) == .here {
+            if let id = gone.sharedID { marks.insert(id) }
+        }
+        table.marks[editing] = marks
     }
 
     private func isShared(_ at: Int) -> Bool {
@@ -226,7 +246,7 @@ struct KeyPageEdit {
     /// except where the page changed them, since a page shows its
     /// profile's own. Words alone, on a page that is not loaded, are
     /// that profile's.
-    private func worded(_ linked: KeyPageLink.Row, over old: KeyBinding)
+    func worded(_ linked: KeyPageLink.Row, over old: KeyBinding)
         -> KeyBinding
     {
         let now = linked.row.binding

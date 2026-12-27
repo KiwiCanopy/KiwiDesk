@@ -46,9 +46,9 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
     /// Every profile, in listing order.
     public let profiles: [String]
     /// Keys a change touched — the only ones re-encoded.
-    public internal(set) var touched: [String: Set<String>] = [:]
+    public private(set) var touched: [String: Set<String>] = [:]
     /// Whether the base was touched at all.
-    public internal(set) var baseTouched: Set<String> = []
+    public private(set) var baseTouched: Set<String> = []
 
     public init(
         base: [String: Value],
@@ -230,7 +230,7 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
 
     /// `.none` drops the entry (follow the base); `.some(nil)`
     /// leaves the rule out; `.some(v)` is the profile's own.
-    mutating func setEntry(
+    private mutating func setEntry(
         _ key: String,
         for profile: String,
         _ entry: Value??
@@ -247,7 +247,7 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
         touched[profile, default: []].insert(key)
     }
 
-    mutating func setBase(_ key: String, _ value: Value?) {
+    private mutating func setBase(_ key: String, _ value: Value?) {
         guard base[key] != value else { return }
         base[key] = value
         baseTouched.insert(key)

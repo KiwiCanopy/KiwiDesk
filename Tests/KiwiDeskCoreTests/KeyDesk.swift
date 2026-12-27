@@ -87,7 +87,8 @@ struct KeyDesk {
                 // A stored page's own Save (`overwriteProfile`).
                 overrides[at].override = KeyLayerOverride.diff(
                     base: shared,
-                    edited: page.layers
+                    edited: page.layers,
+                    leaving: snapshot.keysLeftOut(by: name)
                 )
             } else if snapshot.keyOverrideMoved(name)
                 || (name == page.profile && snapshot.loadedPageMoved)

@@ -169,7 +169,7 @@ struct SecondKeyRowTests {
         }
     }
 
-    @Test("dropped with the row, back unpicked with its revert")
+    @Test("dropped with the row")
     func droppedWithTheRow() throws {
         let (model, id) = try ticked()
         let row = model.config.layers[0].bindings[try at(model, "alt+k")]
@@ -177,6 +177,19 @@ struct SecondKeyRowTests {
         model.config.layers[0].bindings.removeAll { $0.id == row.id }
         #expect(model.reachEdits.reach[.key]?[id] == nil)
         // A row the draft added leaves nothing to remove.
+        #expect(model.reachEdits.isEmpty)
+        #expect(!model.isDirty)
+    }
+
+    @Test("dropped with the row's revert, which brings it back unpicked")
+    func droppedWithTheRevert() throws {
+        let model = try makeModel([Self.j])
+        let id = model.config.layers[0].bindings[0].id.uuidString
+        model.setAllProfiles(.key, id, false)
+        model.config.layers[0].bindings[0].combo = "alt+k"
+        #expect(model.reachEdits.reach[.key]?[id] != nil)
+        model.revertBinding(layer: KeyLayer.defaultName, lua: Self.lua)
+        #expect(model.config.layers[0].bindings.map(\.combo) == ["alt+j"])
         #expect(model.reachEdits.isEmpty)
         #expect(!model.isDirty)
     }
@@ -218,15 +231,21 @@ struct SecondKeyRowTests {
             home: seed.isMultiple(of: 3) ? [own] : [],
             homeLeavesOut: seed.isMultiple(of: 4) ? ["alt+l"] : []
         )
+        var saves = 0
         for _ in 0..<5 {
             let page = Bool.random(using: &random) ? "Home" : nil
             if let page { model.selectEditTarget(page) }
             for _ in 0..<Int.random(in: 1...3, using: &random) {
                 try edit(model, &random)
             }
-            if model.isDirty { try save(model) }
+            if model.isDirty {
+                try save(model)
+                saves += 1
+            }
             if page != nil { model.selectEditTarget(nil) }
         }
+        // Edits can cancel out, never most of the time.
+        #expect(saves >= 2)
     }
 
     private func edit(_ model: SettingsModel, _ random: inout Generator) throws

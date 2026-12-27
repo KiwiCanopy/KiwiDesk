@@ -179,7 +179,21 @@ struct RuleKeepDraftTests {
                     added: ["control+option+h"]
                 ),
             ],
-            page: [],
+            page: [
+                KeyLayer(
+                    name: KeyLayer.defaultName,
+                    bindings: [
+                        KeyBinding(
+                            combo: "control+option+2",
+                            lua: "KiwiDesk.focus_space(1)"
+                        ),
+                        KeyBinding(
+                            combo: "control+option+h",
+                            lua: "KiwiDesk.focus(\"left\")"
+                        ),
+                    ]
+                )
+            ],
             opened: layers,
             into: &layers
         )

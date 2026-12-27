@@ -47,6 +47,7 @@ extension SettingsModel {
         // The look checklist first (#1752): its writes precede the
         // rule half's gui.json write.
         guard saveLookReach() else { return }
+        let leftOut = encodedReach?.keysLeftOut(by: name)
         let rules = saveRuleReach()
         // The stored table stays too: a fresh read lacks the refused
         // profile, and the next Save would leave it out (#4071).
@@ -59,7 +60,8 @@ extension SettingsModel {
                 with: config,
                 writingRules: ruleReachStored == nil,
                 screenOrder: screenNumbering.draft,
-                renamedSpaces: spaceRenamesToCarry
+                renamedSpaces: spaceRenamesToCarry,
+                keysLeftOut: leftOut
             )
         } catch {
             profileWarning = ProfileFailure.savingFailed(

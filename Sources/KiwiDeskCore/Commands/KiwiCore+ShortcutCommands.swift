@@ -238,7 +238,7 @@ extension KiwiCore {
             let combo = KeyCombo.parse(text)
         else { return nil }
         // Stored as the recorder and the seed spell it, so a plain
-        // string compare (`takeOver`) finds it.
+        // string compare finds it.
         return combo.comboString()
     }
 

@@ -67,7 +67,11 @@ extension RuleReachSnapshot {
         pageKeyBase = base
         // The page is what its profile runs, whole.
         keyLayers.read(
-            KeyLayerOverride.diff(base: base, edited: draft.layers),
+            KeyLayerOverride.diff(
+                base: base,
+                edited: draft.layers,
+                leaving: edit.table.leftOut(by: name)
+            ),
             for: name
         )
         keyPage = KeyPage(
@@ -75,6 +79,41 @@ extension RuleReachSnapshot {
             layers: draft.layers,
             isLoaded: draft.isLoaded
         )
+        encodeOthers(besides: name, over: base)
+    }
+
+    /// `encodeKeys` with no profile's page on screen: `layers` become
+    /// the shared ones whole, and each profile keeps leaving out the
+    /// rows it did, wherever they went.
+    public mutating func encodeSharedKeys(
+        _ layers: [KeyLayer],
+        opened: [KeyLayer]
+    ) {
+        let names = Set(layers.map(\.name))
+        let page = KeyPageDraft(
+            // No profile has it, so its page is the shared rows.
+            profile: "",
+            isLoaded: true,
+            layers: layers.spellingSequences(as: storedKeyBase),
+            opened: opened
+        )
+        var edit = KeyPageEdit(
+            page,
+            link: keyPageLink(page),
+            table: keyLayers,
+            holders: [:],
+            sharedLayers: names
+        )
+        edit.run()
+        keyLayers = edit.table
+        pageKeyBase = layers
+        encodeOthers(besides: "", over: layers)
+    }
+
+    private mutating func encodeOthers(
+        besides name: String,
+        over base: [KeyLayer]
+    ) {
         for profile in keyLayers.profiles where profile != name {
             encodedKeyOverrides[profile] = keyLayers.override(
                 for: profile,
@@ -119,17 +158,21 @@ extension RuleReachSnapshot {
     /// `name`'s shortcut override as the save writes it.
     func keyOverride(for name: String) -> KeyLayerOverride? {
         if let page = loadedPage, page.profile == name {
-            return KeyLayerOverride.diff(base: keyBase, edited: page.layers)
+            return KeyLayerOverride.diff(
+                base: keyBase,
+                edited: page.layers,
+                leaving: keysLeftOut(by: name)
+            )
         }
-        return keyPage == nil
+        return pageKeyBase == nil
             ? storedKeyOverrides[name] : encodedKeyOverrides[name]
     }
 
     /// Whether `name`'s shortcut override must be written: its file
     /// would answer over the new shared rows otherwise than the draft
     /// says. That catches an edit that reached it, a copy of a shared
-    /// row its file still holds (#4299), and a left-out mark a row of
-    /// another action has moved under.
+    /// row its file still holds (#4299), and a left-out mark whose row
+    /// has moved.
     public func keyOverrideMoved(_ name: String) -> Bool {
         // A row can turn shared, or its own, and answer the same.
         if keyOverrideRelaid(name) || keyRowsMoved.contains(name) {
@@ -137,30 +180,39 @@ extension RuleReachSnapshot {
         }
         let base = keyBase
         let file = fileKeyCopies[name] ?? fileKeyOverrides[name]
-        if let file, hasLostMark(file, over: base) { return true }
+        if marksMoved(name) { return true }
         let now = keyOverride(for: name)?.resolved(onto: base) ?? base
         let left = file?.resolved(onto: base) ?? base
         return !left.elementsEqual(now, by: Self.sameAnyOrder)
     }
 
-    /// Whether `file` leaves out a shared row that is gone, so the mark
-    /// would wait for the next one on its chord.
-    private func hasLostMark(
-        _ file: KeyLayerOverride,
-        over base: [KeyLayer]
-    ) -> Bool {
-        func holds(_ layers: [KeyLayer], _ name: String, _ chord: String)
-            -> Bool
+    /// The shared shortcuts `name` leaves out, by layer, on the chords
+    /// the save gives them: its own Save's diff cannot tell one whose
+    /// chord another row took.
+    public func keysLeftOut(by name: String) -> [String: [String]] {
+        keyLayers.leftOut(by: name)
+    }
+
+    /// Whether `name`'s file leaves out other chords than the save would:
+    /// one whose row is gone or has moved would wait for the next row
+    /// there. A mark on a chord no shared row had says nothing.
+    func marksMoved(_ name: String) -> Bool {
+        func marks(_ removed: [String: [String]]?, over base: [KeyLayer])
+            -> Set<[String]>
         {
-            layers.contains {
-                $0.name == name
-                    && $0.bindings.contains { $0.combo == chord }
-            }
+            let held = Set(
+                base.flatMap { layer in
+                    layer.bindings.map { [layer.name, $0.combo] }
+                }
+            )
+            return Set(
+                (removed ?? [:]).flatMap { layer, chords in
+                    chords.map { [layer, $0] }
+                }
+            ).intersection(held)
         }
-        return file.removed.contains { name, chords in
-            chords.contains {
-                holds(fileKeyBase, name, $0) && !holds(base, name, $0)
-            }
-        }
+        let file = fileKeyCopies[name] ?? fileKeyOverrides[name]
+        return marks(file?.removed, over: fileKeyBase)
+            != marks(keyOverride(for: name)?.removed, over: keyBase)
     }
 }

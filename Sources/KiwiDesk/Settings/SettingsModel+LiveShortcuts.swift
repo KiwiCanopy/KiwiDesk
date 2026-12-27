@@ -58,6 +58,10 @@ extension SettingsModel {
             let parts = RuleReachTable<String>.keyParts(key)
             guard let at = layers.firstIndex(where: { $0.name == parts.layer })
             else { continue }
+            // The page's rows, never fresh ones: the draft and the page it
+            // was opened as must name a row alike.
+            let onPage = KeyRowTable.rows(page).filter { $0.key == key }
+                .map(\.binding)
             // A key sequence lands whole, on its leader (#3124).
             if RuleReachTable<String>.isSequenceKey(key) {
                 RuleReachTable<String>.writeSequence(
@@ -65,6 +69,16 @@ extension SettingsModel {
                     key: key,
                     value: move.filed
                 )
+                let id =
+                    KeyRowTable.rows(opened).first { $0.key == key }?.id
+                    ?? onPage.first?.id
+                for row in layers[at].bindings.indices
+                where KeyRow(
+                    layer: parts.layer,
+                    binding: layers[at].bindings[row]
+                ).key == key {
+                    if let id { layers[at].bindings[row].id = id }
+                }
                 continue
             }
             let written = KeyBinding(combo: "", lua: parts.lua)
@@ -95,13 +109,8 @@ extension SettingsModel {
             {
                 rows[index].combo = free.removeFirst()
             }
-            let onPage = page.filter { $0.name == parts.layer }
-                .flatMap(\.bindings).filter(isAction)
-            for combo in free {
-                rows.append(
-                    onPage.first { $0.combo == combo }
-                        ?? KeyBinding(combo: combo, lua: parts.lua)
-                )
+            rows += free.compactMap { combo in
+                onPage.first { $0.combo == combo }
             }
             layers[at].bindings = rows
         }

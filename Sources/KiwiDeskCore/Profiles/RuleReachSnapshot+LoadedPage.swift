@@ -22,7 +22,9 @@ extension RuleReachSnapshot {
     /// writes its file.
     var loadedPage: KeyPage? { keyPage.flatMap { $0.isLoaded ? $0 : nil } }
 
-    var loadedPageMoved: Bool { loadedPage != nil && pageMoved }
+    var loadedPageMoved: Bool {
+        loadedPage.map { pageMoved || marksMoved($0.profile) } ?? false
+    }
 
     /// Whether the draft's layer edits changed `name`'s override: a
     /// layer now shared leaves a copy in its file that the page, equal

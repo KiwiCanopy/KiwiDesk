@@ -15,9 +15,17 @@ struct KeyReachOracle: Equatable {
         case shared(Int)
         case own(String)
     }
+    /// Whose a row on the page is: as it stands, or as picked.
+    enum Reach: Equatable {
+        case standard
+        /// Everyone's; these other profiles take it back too.
+        case shared(Set<String>)
+        /// The page's and these others'.
+        case listed(Set<String>)
+    }
     /// What becomes of one row of the page.
     enum Fate: Equatable {
-        case at(String, String, tick: String?)
+        case at(String, String, Reach)
         case here
         case everywhere
         case replaced
@@ -25,6 +33,21 @@ struct KeyReachOracle: Equatable {
     struct Added: Equatable {
         var chord: String
         var action: String
+        var reach = Reach.standard
+    }
+    /// A row the page shows after its edits.
+    private struct Item {
+        /// The row it was; nil for an added one.
+        var row: Row?
+        var was: Shared?
+        var now: Shared
+        var isShared: Bool
+        /// The other profiles it is written in.
+        var others: Set<String>
+        /// The shared row it is written as.
+        var tag: Int?
+
+        var isEdit: Bool { was != now }
     }
 
     var shared: [Int: Shared]
@@ -80,19 +103,6 @@ struct KeyReachOracle: Equatable {
         _ added: [Added]
     ) {
         let was = self
-        let opened = rows(page)
-        let others = profiles.keys.filter { $0 != page }.sorted()
-        var onPage: [(row: Row, now: Shared, tick: String?)] = []
-        for (row, fate) in fates {
-            if case .at(let chord, let action, let tick) = fate {
-                onPage.append(
-                    (row, Shared(chord: chord, action: action), tick)
-                )
-            }
-        }
-        onPage.sort { $0.now.chord < $1.now.chord }
-        let shows = Set(onPage.map(\.now.asRun))
-            .union(added.map { $0.chord + " " + $0.action })
         for (row, fate) in fates where fate == .everywhere {
             switch row {
             case .shared(let tag): shared[tag] = nil
@@ -102,43 +112,110 @@ struct KeyReachOracle: Equatable {
                 }
             }
         }
+        var items = items(page, from: was, isLoaded, fates, added)
+        writeShared(&items, fates, was.rows(page))
+        for name in profiles.keys where name != page {
+            settle(name, from: was, page, items)
+        }
+        settlePage(page, fates, items)
+        for name in profiles.keys {
+            profiles[name]?.refused.formIntersection(shared.keys)
+        }
+        dropCopies()
+    }
+
+    private func items(
+        _ page: String,
+        from was: Self,
+        _ isLoaded: Bool,
+        _ fates: [Row: Fate],
+        _ added: [Added]
+    ) -> [Item] {
+        let opened = was.rows(page)
+        var items: [Item] = []
+        for (row, fate) in fates {
+            guard case .at(let chord, let action, let reach) = fate
+            else { continue }
+            var item = Item(
+                row: row,
+                was: opened[row],
+                now: Shared(chord: chord, action: action),
+                isShared: false,
+                others: []
+            )
+            switch (reach, row) {
+            case (.shared(let names), _):
+                item.isShared = true
+                item.others = names
+            case (.listed(let names), _): item.others = names
+            case (.standard, .shared): item.isShared = true
+            case (.standard, .own(let chord)):
+                item.others = Set(was.twins(page, chord))
+            }
+            items.append(item)
+        }
         // An added row: whose it is follows how the page has its action.
-        var news: [Shared] = []
         for add in added {
-            let row = Shared(chord: add.chord, action: add.action)
-            let known = shared.filter { $0.value.action == add.action }
-            let hidden = known.contains { tag, _ in
-                switch fates[.shared(tag)] {
-                case .at?, .replaced?: false
-                case .here?, .everywhere?, nil: true
+            var item = Item(
+                now: Shared(chord: add.chord, action: add.action),
+                isShared: false,
+                others: []
+            )
+            switch add.reach {
+            case .shared(let names):
+                item.isShared = true
+                item.others = names
+            case .listed(let names): item.others = names
+            case .standard:
+                let known = shared.filter { $0.value.action == add.action }
+                let isHidden = known.contains { tag, _ in
+                    switch fates[.shared(tag)] {
+                    case .at?, .replaced?: false
+                    case .here?, .everywhere?, nil: true
+                    }
                 }
+                let hadOwn = opened.contains { held, value in
+                    guard case .own = held else { return false }
+                    return value.action == add.action
+                        && fates[held] != .everywhere
+                }
+                item.isShared =
+                    isLoaded && !isHidden && (!known.isEmpty || !hadOwn)
             }
-            let hadOwn = opened.contains { held, value in
-                guard case .own = held else { return false }
-                return value.action == add.action
-                    && fates[held] != .everywhere
-            }
-            if isLoaded && !hidden && (!known.isEmpty || !hadOwn) {
-                news.append(row)
-            }
+            items.append(item)
         }
-        // Every edit goes in, then a chord goes to the row put there.
+        return items
+    }
+
+    /// Every edit goes in, then a chord goes to the row put there.
+    private mutating func writeShared(
+        _ items: inout [Item],
+        _ fates: [Row: Fate],
+        _ opened: [Row: Shared]
+    ) {
         var put: Set<Int> = []
-        for case (.shared(let tag), let now, let tick) in onPage {
-            if shared[tag] != now || tick != nil { put.insert(tag) }
-            shared[tag] = now
-        }
-        for row in news {
-            next += 1
-            shared[next] = row
-            put.insert(next)
-        }
-        let ownChords = Set(
-            onPage.compactMap { held -> String? in
-                if case .own = held.row { return held.now.chord }
-                return nil
+        for at in items.indices where items[at].isShared {
+            var picked = true
+            if case .shared(let tag)? = items[at].row {
+                items[at].tag = tag
+                if fates[.shared(tag)]
+                    == .at(
+                        items[at].now.chord,
+                        items[at].now.action,
+                        .standard
+                    )
+                {
+                    picked = false
+                }
+            } else {
+                next += 1
+                items[at].tag = next
             }
-        ).union(added.map(\.chord)).subtracting(news.map(\.chord))
+            guard let tag = items[at].tag else { continue }
+            if picked || items[at].isEdit { put.insert(tag) }
+            shared[tag] = items[at].now
+        }
+        let ownChords = items.filter { !$0.isShared }.map(\.now.chord)
         for (row, fate) in fates where fate == .replaced {
             guard case .shared(let tag) = row, let held = opened[row],
                 !ownChords.contains(held.chord)
@@ -149,12 +226,6 @@ struct KeyReachOracle: Equatable {
         shared = shared.filter {
             put.contains($0.key) || !taken.contains($0.value.chord)
         }
-        for name in others {
-            settle(name, from: was, page, onPage, shows)
-            profiles[name]?.refused.formIntersection(shared.keys)
-        }
-        settlePage(page, onPage, added, news)
-        dropCopies()
     }
 
     /// An own row equal to a shared one its profile follows is no value
@@ -185,79 +256,77 @@ struct KeyReachOracle: Equatable {
         _ name: String,
         from was: Self,
         _ page: String,
-        _ onPage: [(row: Row, now: Shared, tick: String?)],
-        _ shows: Set<String>
+        _ items: [Item]
     ) {
-        var mine = profiles[name] ?? Profile()
-        // The rows of the action a tick replaces: none the page shows,
-        // nor an addition beside a shared one.
-        func replaced(_ action: String) -> [Row: Shared] {
-            was.rows(name).filter { row, held in
-                guard held.action == action, !shows.contains(held.asRun)
-                else { return false }
-                if case .shared = row {
-                    return !onPage.contains { $0.row == row }
-                }
-                return !was.hasShared(name, action)
-            }
+        let mineToo = items.filter { $0.others.contains(name) }
+        func isTwin(_ item: Item) -> Bool {
+            guard case .own(let chord)? = item.row else { return false }
+            return was.twins(page, chord).contains(name)
         }
         // Every row that moves leaves before one is given.
-        for case (.own(let chord), let now, let tick) in onPage
-        where (tick ?? name) == name && was.twins(page, chord).contains(name)
-            && was.profiles[page]?.own[chord].map({
-                Shared(chord: chord, action: $0)
-            }) != now
-        {
-            mine.own[chord] = nil
-        }
-        profiles[name] = mine
-        let runs = runs(name)
-        var gains: [String: String] = [:]
-        for (row, now, tick) in onPage {
-            switch row {
-            case .shared(let tag):
-                guard tick == name else { continue }
-                mine.refused.remove(tag)
-                for case (.own(let chord), _) in replaced(now.action) {
-                    mine.own[chord] = nil
-                }
-                mine.own[now.chord] = nil
-            case .own(let chord):
-                let isTwin = was.twins(page, chord).contains(name)
-                guard tick == name || (isTwin && tick == nil),
-                    !runs.contains(now.asRun)
-                else { continue }
-                if !isTwin {
-                    for held in replaced(now.action).keys {
-                        switch held {
-                        case .shared(let tag): mine.refused.insert(tag)
-                        case .own(let chord): mine.own[chord] = nil
-                        }
-                    }
-                }
-                gains[now.chord] = now.action
+        for item in mineToo where !item.isShared && item.isEdit {
+            if isTwin(item), case .own(let chord)? = item.row {
+                profiles[name]?.own[chord] = nil
             }
+        }
+        let runs = runs(name)
+        var mine = profiles[name] ?? Profile()
+        var gains: [String: String] = [:]
+        // The rows of the action a tick replaces: none the page shows,
+        // nor an addition beside a shared one.
+        func replace(_ action: String, sharedToo: Bool) {
+            for (row, held) in was.rows(name) where held.action == action {
+                if items.contains(where: { $0.now == held }) { continue }
+                switch row {
+                case .shared(let tag):
+                    if sharedToo, !items.contains(where: { $0.row == row }) {
+                        mine.refused.insert(tag)
+                    }
+                case .own(let chord):
+                    if !was.hasShared(name, action) { mine.own[chord] = nil }
+                }
+            }
+        }
+        for item in mineToo {
+            if item.isShared {
+                item.tag.map { _ = mine.refused.remove($0) }
+                replace(item.now.action, sharedToo: false)
+                mine.own[item.now.chord] = nil
+                continue
+            }
+            let has = runs.contains(item.now.asRun)
+            guard item.isEdit || !has else { continue }
+            if case .shared(let tag)? = item.row { mine.refused.insert(tag) }
+            guard !has else { continue }
+            if !isTwin(item) { replace(item.now.action, sharedToo: true) }
+            gains[item.now.chord] = item.now.action
         }
         mine.own.merge(gains) { _, new in new }
         profiles[name] = mine
     }
 
-    /// The page's profile runs exactly its page.
+    /// The page's profile runs exactly its page. What it left out stays
+    /// left out, whatever sits on its chord, until the row is back; a
+    /// shared row covered by one of its own is only covered.
     private mutating func settlePage(
         _ page: String,
-        _ onPage: [(row: Row, now: Shared, tick: String?)],
-        _ added: [Added],
-        _ news: [Shared]
+        _ fates: [Row: Fate],
+        _ items: [Item]
     ) {
-        var runs = onPage.map(\.now)
-        runs += added.map { Shared(chord: $0.chord, action: $0.action) }
-        var mine = Profile()
-        for row in runs where !shared.values.contains(row) {
-            mine.own[row.chord] = row.action
+        var mine = Profile(refused: profiles[page]?.refused ?? [])
+        for item in items where !item.isShared {
+            mine.own[item.now.chord] = item.now.action
+            if case .shared(let tag)? = item.row, item.isEdit {
+                mine.refused.insert(tag)
+            }
         }
-        for (tag, row) in shared
-        where !runs.contains(row) && mine.own[row.chord] == nil {
-            mine.refused.insert(tag)
+        for (tag, row) in shared {
+            let isShown = items.contains { $0.now == row }
+            if fates[.shared(tag)] == .here
+                || !isShown && mine.own[row.chord] == nil
+            {
+                mine.refused.insert(tag)
+            }
         }
         profiles[page] = mine
     }

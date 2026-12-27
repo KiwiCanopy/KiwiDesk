@@ -182,7 +182,7 @@ public struct RuleReachSnapshot: Equatable, Sendable {
     /// The gui.json layers the draft leaves, derived once with the
     /// key encode so the rule write and the globals write read ONE
     /// base.
-    public var pageKeyBase: [KeyLayer]?
+    public internal(set) var pageKeyBase: [KeyLayer]?
     /// The draft's page (#4302), which the loaded profile's file is
     /// written from whole; set by `encodeKeys`, once.
     public internal(set) var keyPage: KeyPage?

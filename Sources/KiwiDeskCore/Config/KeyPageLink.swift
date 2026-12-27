@@ -116,11 +116,14 @@ struct KeyPageLink {
             var linked = Row(row: row, opened: opened[row.id])
             // A layer the draft gave a profile was laid into the files
             // from the page, ids and all.
-            linked.ref =
+            let ref =
                 stored[row.id].flatMap {
                     table.ref($0, for: page.profile)
                 } ?? table.ref(row.id, for: page.profile)
-            if let ref = linked.ref {
+            // One page row each: an outside write can put a second one
+            // on the row an edited one stands for.
+            if let ref, used.isDisjoint(with: Self.ids(ref, nil)) {
+                linked.ref = ref
                 linked.copyOf = table.copied(by: ref)
                 used.formUnion(Self.ids(ref, linked.copyOf))
             }
