@@ -87,4 +87,25 @@ struct DepartedShareTests {
         try roundTrip(core, departure)
         #expect(core.state.workspaces[one]?.stackWeights == [two: 1.5])
     }
+
+    /// The first of two windows owns the split, so its place and the
+    /// split's ratio return together or not at all.
+    @Test("a BSP split's first window", arguments: Departure.allCases)
+    func bspSplit(_ departure: Departure) throws {
+        let core = makeCore(.bsp)
+        for id: UInt32 in [3, 4] {
+            core.state.apply(
+                .windowDestroyed(WindowID(id), wasMinimized: true)
+            )
+        }
+        core.state.workspaces.withSpace(one) {
+            $0.windows = [two, WindowID(1)]
+        }
+        core.writeBspSplit(0.6, owner: two, sideBySide: true, for: one)
+        try roundTrip(core, departure)
+        #expect(core.state.workspaces[one]?.windows == [two, WindowID(1)])
+        #expect(
+            core.sessionRatios(of: one).bspSplits?.horizontal == [two: 0.6]
+        )
+    }
 }
