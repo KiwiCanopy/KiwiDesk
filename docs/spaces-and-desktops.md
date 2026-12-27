@@ -443,10 +443,14 @@ KiwiDesk to:
   move one window.
 - [`open_in_background`](lua-reference.md#open_in_background) with a
   Desktop named sends the windows the app opens there.
-- [`sticky.set_desktop_reach`](lua-reference.md#stickyset_desktop_reach)
-  brings your sticky windows along to each Desktop you switch to, and
+- [`sticky.set_desktop_reach`](lua-reference.md#stickyset_desktop_reach),
+  while on, brings your sticky windows along to each Desktop you
+  switch to, and
   [`override_sticky_reach`](lua-reference.md#override_sticky_reach)
-  decides it for one window.
+  turns that on or off for one window.
+- With *Displays have separate Spaces* on, each screen has Desktops of
+  its own, so a window you put on another screen joins the Desktop
+  that screen is showing.
 
 A window sent to another Desktop leaves KiwiDesk's view and rejoins its
 Space when that Desktop is next shown — a tiled window on another
