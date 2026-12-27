@@ -34,6 +34,14 @@ extension PocketReturnTests {
         #expect(core.state.departedSlots[third]?.share?.trackWeight == 1.5)
     }
 
+    /// The filing a drop on another display takes.
+    @Test("so does a drag")
+    func draggedHolderReturnsTheWidth() {
+        let core = hiddenHead()
+        core.addFocusedToSpace(second, to: two)
+        #expect(core.state.departedSlots[third]?.share?.trackWeight == 1.5)
+    }
+
     @Test("so does a trade")
     func tradedHolderReturnsTheWidth() {
         let core = hiddenHead()
@@ -41,6 +49,7 @@ extension PocketReturnTests {
         open(core, 4)
         core.fileTrade(second, WindowID(4))
         #expect(core.state.departedSlots[third]?.share?.trackWeight == 1.5)
+        #expect(core.state.workspaces[one]?.trackWeights == [:])
     }
 
     @Test("undo has no step across a return elsewhere")

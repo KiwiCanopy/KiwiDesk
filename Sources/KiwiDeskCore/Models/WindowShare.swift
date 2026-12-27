@@ -103,6 +103,9 @@ extension StateCoordinator {
     mutating func returnLentWidth(heldBy holder: WindowID, in space: SpaceID) {
         guard let row = workspaces[space] else { return }
         returnLentWidth(heldBy: holder, in: row)
+        // A trade hands the holder's sizes to the window coming in.
+        guard row.breakProvenance(of: holder) == .handed else { return }
+        workspaces.withSpace(space) { $0.trackWeights[holder] = nil }
     }
 
     /// As above, from the row as it was before the move.

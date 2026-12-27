@@ -286,6 +286,9 @@ extension KiwiCore {
                 // The pocketed window stays in the slot (#2446).
                 guard from != space, !state.isPocketed(window)
                 else { continue }
+                if let from {
+                    state.returnLentWidth(heldBy: window, in: from)
+                }
                 state.workspaces.add(window, to: space)
                 // A float crossing displays must re-anchor
                 // (#444): membership alone never moves it, since
