@@ -21,7 +21,7 @@ extension JumpModel {
     /// The line an empty list shows.
     var emptyText: String {
         // A query on All searched the apps too (#3704).
-        if !list.query.isEmpty, list.tile == 0 {
+        if !JumpSearch.isBlank(list.query), list.tile == 0 {
             return JumpAppText.noResults
         }
         return list.snapshot.entries.isEmpty

@@ -140,6 +140,21 @@ struct ClipboardSideKeyTests {
                     == .clipboard(act)
             )
         }
+        // An ⌥ of the opener's beside it does not (#4346).
+        let both: NSEvent.ModifierFlags = [.option, .command]
+        let opened = self.panel(stale: both)
+        #expect(
+            opened.key(for: event(18, "1", both))
+                == .clipboard(.quick(0, plain: false))
+        )
+        #expect(
+            opened.key(for: event(JumpKey.backspace, "\u{7F}", both))
+                == .clipboard(.delete)
+        )
+        // The date chip's ⌘ is no exception.
+        #expect(
+            opened.key(for: event(JumpKey.left, "", both)) == .side(-1)
+        )
     }
 
     private func footer(

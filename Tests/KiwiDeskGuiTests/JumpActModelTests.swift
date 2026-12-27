@@ -68,6 +68,9 @@ struct JumpActModelTests {
         #expect(log.refused == ["Mail: Finder stays open"])
         #expect(model.revealedRow == 0)
         #expect(model.acts.refusal == .finder)
+        // Held on, the key leaves its own reason up (#4343).
+        model.handle(.act(.quit), repeated: true)
+        #expect(model.acts.refusal == .finder)
         // The next key takes the reason away.
         model.handle(.step(1), repeated: false)
         #expect(model.acts.refusal == nil)

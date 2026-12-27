@@ -6,8 +6,7 @@ extension SpacesSection {
     /// A row plate's width on the page.
     private var rowWidth: CGFloat? {
         (scrollerBound ?? pageWidth).map {
-            $0 - 2 * SettingsMetrics.paneInset
-                - 2 * SettingsMetrics.sectionPlateInset
+            SettingsShellWidth.cardInterior(page: $0)
         }
     }
 

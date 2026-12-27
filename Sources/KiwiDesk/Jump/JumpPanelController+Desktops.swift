@@ -26,7 +26,7 @@ extension JumpPanelController {
             guard let self, self.dismiss(distrusting: false) else { return }
             self.core.barMenuHooks.openSettings(.profiles)
         }
-        watchDesktops(model)
+        watchDesktops()
     }
 
     /// Refuses in the panel what Core refuses at the press; else

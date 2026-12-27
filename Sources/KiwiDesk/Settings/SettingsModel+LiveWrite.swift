@@ -130,8 +130,22 @@ extension SettingsModel {
                 page: reachPage ?? ""
             )
             let page = stored.storedKeyLayers(for: reachPage ?? "")
-            Self.takeShortcuts(moved, page: page, into: &config.layers)
-            Self.takeShortcuts(moved, page: page, into: &cleanConfig.layers)
+            let opened = cleanConfig.layers
+            let drafted = config.layers
+            Self.takeShortcuts(
+                moved,
+                page: page,
+                opened: opened,
+                drafted: drafted,
+                into: &config.layers
+            )
+            Self.takeShortcuts(
+                moved,
+                page: page,
+                opened: opened,
+                drafted: drafted,
+                into: &cleanConfig.layers
+            )
         }
         if profileEditingBaseLayers != nil {
             profileEditingBaseLayers = core.baseKeyLayers()
@@ -174,81 +188,6 @@ extension SettingsModel {
             ) ?? stored.floatAutomatically.floatAutomaticallyBase
         if auto != old.floatAutomatically {
             config.floatAutomatically = auto
-        }
-    }
-
-    /// The shortcuts whose combo on `page` an outside write changed,
-    /// by `layer␟lua` key: the new combo, nil for an unbound one.
-    static func movedShortcuts(
-        _ before: RuleReachSnapshot,
-        _ after: RuleReachSnapshot,
-        page: String
-    ) -> [String: String?] {
-        let old = before.keyLayers.resolved(for: page)
-        let new = after.keyLayers.resolved(for: page)
-        var moved: [String: String?] = [:]
-        for key in Set(old.keys).union(new.keys) where old[key] != new[key] {
-            moved[key] = .some(new[key])
-        }
-        return moved
-    }
-
-    /// Lays `moved` over `layers`: a row's combo set, a row added, or
-    /// an unbound row dropped — a row matched by the action it runs
-    /// (`NavigationChords.sameAction`), and a written chord taken
-    /// from any other row holding it, the newer act winning. `page`
-    /// is the page as the files now hold it, whose further rows of
-    /// the action stay, each in its own words (#4302).
-    static func takeShortcuts(
-        _ moved: [String: String?],
-        page: [KeyLayer],
-        into layers: inout [KeyLayer]
-    ) {
-        for (key, combo) in moved.sorted(by: { $0.key < $1.key }) {
-            let parts = RuleReachTable<String>.keyParts(key)
-            guard let at = layers.firstIndex(where: { $0.name == parts.layer })
-            else { continue }
-            // A key sequence lands whole, on its leader (#3124).
-            if RuleReachTable<String>.isSequenceKey(key) {
-                RuleReachTable<String>.writeSequence(
-                    &layers,
-                    key: key,
-                    value: combo
-                )
-                continue
-            }
-            let written = KeyBinding(combo: combo ?? "", lua: parts.lua)
-            let onPage = page.filter { $0.name == parts.layer }
-                .flatMap(\.bindings)
-                .filter { NavigationChords.sameAction($0, written) }
-            // The chords the action holds now, and the ones no row of
-            // the draft has yet: a row that lost its own takes those.
-            let held = Set(onPage.map(\.combo) + (combo.map { [$0] } ?? []))
-            var free = held.subtracting(
-                layers[at].bindings.filter {
-                    NavigationChords.sameAction($0, written)
-                }.map(\.combo)
-            ).sorted()
-            var rows: [KeyBinding] = []
-            for var row in layers[at].bindings {
-                if NavigationChords.sameAction(row, written) {
-                    // The action keeps its place at its chord.
-                    if !held.contains(row.combo) {
-                        guard !free.isEmpty else { continue }
-                        row.combo = free.removeFirst()
-                    }
-                } else if !row.combo.isEmpty, held.contains(row.combo) {
-                    continue
-                }
-                rows.append(row)
-            }
-            for combo in free {
-                rows.append(
-                    onPage.first { $0.combo == combo }
-                        ?? KeyBinding(combo: combo, lua: parts.lua)
-                )
-            }
-            layers[at].bindings = rows
         }
     }
 

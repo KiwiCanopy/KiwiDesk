@@ -41,9 +41,8 @@ struct RuleReachReading: Equatable {
     /// Whether the row is a further key of an action that has another
     /// here (#4302): the edited profile's alone, its boxes greyed.
     var extraKey = false
-    /// Whether the row is the edited profile's own with the shared
-    /// key gone: a pick under its action was not made for it.
-    var ownKey = false
+    /// The layer a shortcut's row sits in.
+    var layer = ""
 
     /// Whether `profile`'s box is the edited profile's, locked.
     func isLocked(_ profile: String) -> Bool { profile == editing }

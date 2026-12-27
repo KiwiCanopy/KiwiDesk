@@ -147,10 +147,9 @@ struct UpdateWindowFooter: View {
         )
     }
 
+    @MainActor
     private static func bytes(_ count: UInt64) -> String {
-        let formatter = ByteCountFormatter()
-        formatter.zeroPadsFractionDigits = true
-        return formatter.string(fromByteCount: Int64(clamping: count))
+        LocalizedByteCount.string(Int64(clamping: count))
     }
 
     @MainActor static var preparingText: String {

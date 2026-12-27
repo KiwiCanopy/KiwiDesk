@@ -69,7 +69,7 @@ struct BindingNameDoorTests {
             "a sequence's or a branch's own name, typed in its field"
                 + " (#4152)"
         ),
-        "RuleReach+KeyRows.swift": (
+        "KeyRowTable+Edits.swift": (
             3,
             "compares a page row's stored label with the shared row's,"
                 + " to keep the shared words; none is shown (#4302)"
@@ -185,11 +185,11 @@ struct BindingNameDoorTests {
     ]
 
     /// A file is in scope when it can hold a binding: it names the
-    /// type, the reach templates, or a binding. Lookaheads, not
+    /// type, the row table, or a binding. Lookaheads, not
     /// `\b`: Swift's Unicode word boundary does not break inside
     /// `label.count`.
     private let scope =
-        /KeyBinding|keyTemplates|binding|\.kept(?!\w)|\.dropped(?!\w)/
+        /KeyBinding|KeyRowTable|binding|\.kept(?!\w)|\.dropped(?!\w)/
 
     /// A `.label` member read — `x.label`, `$0.label`, `x?.label`,
     /// `t[k]?.label` — but not an assignment to one.
@@ -276,8 +276,8 @@ struct BindingNameDoorTests {
         // A write is no read, and neither is a longer member.
         #expect(self.reads(in: "binding.label = command.lua") == 0)
         #expect(self.reads(in: "view.labelsHidden()") == 0)
-        // Scope admits a file that only reaches templates.
-        #expect("reach.keyTemplates[rival]".firstMatch(of: scope) != nil)
+        // Scope admits a file that only reaches the row table.
+        #expect("in tables: KeyRowTable...".firstMatch(of: scope) != nil)
         #expect("entry.dropped.combo".firstMatch(of: scope) != nil)
     }
 
@@ -333,7 +333,7 @@ struct BindingNameDoorTests {
         let start = try #require(text.range(of: "var body: some View"))
         let rest = start.upperBound..<text.endIndex
         let end = try #require(
-            text.range(of: "var key: String", range: rest)
+            text.range(of: "static func reading(", range: rest)
         )
         let body = text[start.upperBound..<end.lowerBound]
         #expect(body.contains("RuleReachControl("))

@@ -2,7 +2,8 @@ import KiwiDeskCore
 import SwiftUI
 
 /// An Apps-card row's Auto-open checkbox (#3122, #2439): off by default,
-/// greyed with its reason where Core says it cannot open the app.
+/// greyed where Core says it cannot open the app; the row draws the
+/// reason under it (`KiwiVisionLensAutoOpenWords.blocked`).
 struct KiwiVisionLensAutoOpenToggle: View {
     let lens: VisionLens
     let app: String
@@ -22,10 +23,8 @@ struct KiwiVisionLensAutoOpenToggle: View {
         .toggleStyle(.checkbox)
         .controlSize(.small)
         .disabled(block != nil)
-        .help(block.map(KiwiVisionLensAutoOpenWords.blocked) ?? hint)
-        .accessibilityHint(
-            block.map(KiwiVisionLensAutoOpenWords.blocked) ?? hint
-        )
+        .help(hint)
+        .accessibilityHint(hint)
     }
 }
 
@@ -51,14 +50,17 @@ enum KiwiVisionLensAutoOpenWords {
         case .titled:
             return L(
                 "kiwivision.lens.apps.auto_open.titled",
-                "A new window would not match the title and would stay "
-                    + "hazed. Choose %1$@ to open one.",
+                "%1$@ needs “%2$@”, since a new window may not match "
+                    + "a title.",
+                title,
                 KiwiVisionLensWords.allWindows
             )
         case .noBundleID:
             return L(
                 "kiwivision.lens.apps.auto_open.no_bundle",
-                "KiwiDesk opens only an app it knows by its bundle ID."
+                "KiwiDesk knows this app only by its name, so %1$@ "
+                    + "can\u{2019}t open it.",
+                title
             )
         }
     }

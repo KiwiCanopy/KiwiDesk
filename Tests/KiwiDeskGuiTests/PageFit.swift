@@ -16,9 +16,7 @@ enum PageFit {
 
     /// A card's inside at that column.
     static var interior: CGFloat {
-        SettingsShellWidth.cardInterior(
-            page: SettingsShellWidth.narrowestColumn
-        )
+        SettingsShellWidth.cardInterior(page: column)
     }
 
     static var codes: [String] {

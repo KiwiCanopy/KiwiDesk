@@ -16,7 +16,7 @@ struct LinkedCaption: NSViewRepresentable {
     var pointSize: CGFloat = NSFont.preferredFont(
         forTextStyle: .caption1
     ).pointSize
-    var ink: NSColor = .secondaryLabelColor
+    var ink = NSColor(SettingsTheme.ink2)
     @Environment(\.isEnabled) private var isEnabled
 
     func makeNSView(context: Context) -> CaptionTextView {

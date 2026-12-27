@@ -39,6 +39,10 @@ struct RuleReachFamilyParityTests {
         "keyLayers": nil,
     ]
 
+    /// The one family told by row, which marks nothing touched: what
+    /// moved is read off the files' answer (#4312).
+    private static let keys = "keyLayers"
+
     /// Families the apply helper does not resolve → the resolver
     /// each Core reader calls instead. A profile's own value rides
     /// its `settings`, which the apply installs whole, and is read
@@ -60,8 +64,10 @@ struct RuleReachFamilyParityTests {
         let snapshot = try #require(core.ruleReachSnapshot())
         return Mirror(reflecting: snapshot).children.compactMap {
             child in
-            String(describing: type(of: child.value))
-                .hasPrefix("RuleReachTable") ? child.label : nil
+            let type = String(describing: type(of: child.value))
+            // The shortcuts' table is one of rows (#4312).
+            return type.hasPrefix("RuleReachTable") || type == "KeyRowTable"
+                ? child.label : nil
         }
     }
 
@@ -110,7 +116,13 @@ struct RuleReachFamilyParityTests {
             )
         )
         let body = String(text[start.upperBound..<end.lowerBound])
-        for family in try families() {
+        #expect(body.contains("keyBaseMoved"))
+        #expect(
+            body.contains(
+                "keyLayers.profiles.contains(where: keyOverrideMoved"
+            )
+        )
+        for family in try families() where family != Self.keys {
             #expect(
                 body.contains("\(family).baseTouched"),
                 "\(family) base edit never marks the Save"
@@ -151,9 +163,12 @@ struct RuleReachFamilyParityTests {
     func touchJudgesEveryFamily() throws {
         let body = try judge()
         for family in try families() {
-            // A table's touched keys, or a list family's override.
+            // A table's touched keys, a list family's override, or
+            // what the shortcut file would answer.
             #expect(
                 body.contains("hit(\(family))")
+                    || family == Self.keys
+                        && body.contains("keyOverrideMoved(name)")
                     || body.contains("\(family).floatRuleOverride("),
                 "the save's verdict never judges \(family)"
             )

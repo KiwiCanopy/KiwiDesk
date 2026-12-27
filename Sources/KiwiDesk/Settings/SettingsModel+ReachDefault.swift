@@ -1,3 +1,4 @@
+import Foundation
 import KiwiDeskCore
 
 extension SettingsModel {
@@ -33,12 +34,9 @@ extension SettingsModel {
                 isLoaded: reachIsLoaded
             )
         case .key:
-            return RuleReachDraft.defaultReach(
-                of: key,
-                in: stored.keyLayers,
-                editing: editing,
-                isLoaded: reachIsLoaded
-            )
+            return UUID(uuidString: key).flatMap {
+                encodedReach?.keyReach.rows[$0]?.standard
+            }
         case .scroll:
             return RuleReachDraft.defaultReach(
                 of: key,

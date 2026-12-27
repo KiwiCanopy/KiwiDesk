@@ -233,11 +233,13 @@ default `.event` pass (`RetilePass`). A reissue forces the park
 of only the Spaces that just left view; a window parked longer
 keeps its place (`StashDepartures`).
 
-A `space_bar.*`, `app_bar.*` or `kiwishelf.*` write that leaves
+:::unreleased
+A write that changes a look or a bar (`KiwiCore.repaints`) and leaves
 every layout's `shelfReservation(in:on:pocketAtRest:)` — the input
 `layoutBounds` reads — unchanged on every screen and every area of
-a split one runs no pass at all: it repaints the bars and re-clamps
-the floats (#1524).
+a split one runs no pass at all: it repaints the bars, the rings and
+the marks and re-clamps the floats (#1524, #4327).
+:::
 
 A shelf whose bars are all `auto` reserves nothing and draws only
 when `ShelfManager.reveal` shows it (#761, #3349): `updateBars()`

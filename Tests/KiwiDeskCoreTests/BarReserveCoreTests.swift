@@ -180,6 +180,30 @@ struct BarReserveCoreTests {
     }
 
     @Test(
+        "A layout's own App Bar runs a pass where its strip goes",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func layoutBarReservation() throws {
+        let (core, _, _) = try #require(
+            makeCore(mode: .monocle, spaceReserves: false)
+        )
+        let meter = WorkMeter(now: { 0 })
+        core.tiler.meter = meter
+        let cap = core.execute(
+            "monocle.set_app_bar_title_cap",
+            args: [.number(30)]
+        )
+        #expect(cap.isSuccess)
+        #expect(passes(meter) == 0)
+        let hidden = core.execute(
+            "monocle.set_app_bar_visibility",
+            args: [.string("hidden")]
+        )
+        #expect(hidden.isSuccess, "\(hidden.error ?? "")")
+        #expect(passes(meter) == 1)
+    }
+
+    @Test(
         "A skipped pass still clamps a float under a reserved strip",
         .enabled(if: NSScreen.main != nil)
     )

@@ -13,10 +13,10 @@ struct JumpRowFacts {
     let ownsShift: Bool
     /// The row ⌥ acts on, by the same rule (#2885).
     var ownsOption = false
-    /// The ⌘ number this row takes, nil from row 10 on and where
-    /// a shortcut takes it (#4269).
+    /// The ⌘ number this row takes, nil from row 10 on, where the
+    /// held keys make its digit no pick (#4274) and where a shortcut
+    /// takes it (#4269).
     let number: Int?
-    let commandHeld: Bool
     /// ⌘↩ acts on this row now: its label names it, as ⇧ and ⌥
     /// name their picks (`JumpModel.namesNewWindow`, #3769).
     var namesNewWindow = false
@@ -43,20 +43,19 @@ struct JumpRowFacts {
     /// numbered row through its digit, so each shows its way here.
     var showsWayHere: Bool {
         shiftHeld && !optionHeld && wayHere != nil
-            && (ownsShift || (commandHeld && number != nil))
+            && (ownsShift || number != nil)
     }
     /// ⌥ or ⇧⌥ draws the two-way route on its one row.
     var showsWaySwap: Bool {
         optionHeld && waySwap != nil
-            && (ownsOption || (commandHeld && number != nil))
+            && (ownsOption || number != nil)
     }
     /// The reason the held modifier's pick would refuse this row,
     /// on the row it speaks for — ⇧⌘ on every numbered row, as its
     /// way here.
     var shownRefusal: String? {
         // ⌥⌘ and ⇧⌘ reach every numbered row through its digit.
-        let digit = commandHeld && number != nil
-        let speaks = digit || revealed
+        let speaks = number != nil || revealed
         if optionHeld { return ownsOption || speaks ? refusal.swap : nil }
         // ⌘↩'s refusal, on the row its press revealed (#3704).
         if !shiftHeld, revealed, let reason = refusal.act ?? refusal.newWindow
@@ -79,10 +78,9 @@ struct JumpRowFacts {
             icon: icon,
             isSelected: isSelected,
             isLifted: isLifted,
-            digit: commandHeld
-                ? number.map {
-                    JumpRowView.digitChord($0, shiftHeld, optionHeld)
-                } : nil,
+            digit: number.map {
+                JumpRowView.digitChord($0, shiftHeld, optionHeld)
+            },
             route: (swapRoute ? waySwap : wayHere).map {
                 JumpRowDrawn.Route(
                     here: $0,
