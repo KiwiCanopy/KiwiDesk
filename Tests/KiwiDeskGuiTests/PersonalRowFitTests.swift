@@ -6,19 +6,19 @@ import Testing
 @testable import KiwiDeskCore
 
 /// Personal's app and Apple Shortcut rows, and the Pocket card's app
-/// row, fit the 600 pt goal's column in every catalog (#4152 ▸ lane
+/// row, fit the narrowest column in every catalog (#4152 ▸ lane
 /// 5c): an app card that is too narrow puts its actions under the
 /// names, a name wraps, and the marks take room only while they draw.
 /// `AppRowOneLineTests` owns the one line at the ordinary width.
 ///
 /// Main-actor spend: four cards laid out twice per catalog, the app
 /// card mounted and settled by a short run-loop spin.
-@Suite("Personal rows fit the goal's column (#4152)", .serialized)
+@Suite("Personal rows fit the narrowest column (#4152)", .serialized)
 @MainActor
 struct PersonalRowFitTests {
     private static let layer = KeyLayer.defaultName
     private static var column: CGFloat {
-        SettingsShellWidth.goalColumn
+        SettingsShellWidth.narrowestColumn
             - LegacyScrollerGutter.width
             - SettingsMetrics.paneInset * 2
     }

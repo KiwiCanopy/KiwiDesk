@@ -76,7 +76,8 @@ extension SpaceBarCard {
                 ),
                 selection: style.activeIndicator,
                 options: AppBarOptions.activeIndicator
-                    .map { ($0.1, $0.0) }
+                    .map { ($0.1, $0.0) },
+                stacks: AppBarOptions.stripsStack
             )
         case .spaceBarInactiveContent:
             ChoiceStripRow(
@@ -87,7 +88,8 @@ extension SpaceBarCard {
                 selection: style.inactiveContent,
                 options: AppBarOptions.inactiveContent
                     .map { ($0.1, $0.0) },
-                help: inactiveContentHelp
+                help: inactiveContentHelp,
+                stacks: AppBarOptions.stripsStack
             )
         case .spaceBarItemLabel:
             ChoiceStripRow(
@@ -95,7 +97,8 @@ extension SpaceBarCard {
                 selection: style.itemLabel,
                 options: AppBarOptions.itemLabel
                     .map { ($0.1, $0.0) },
-                help: itemLabelHelp
+                help: itemLabelHelp,
+                stacks: AppBarOptions.stripsStack
             )
         case .spaceBarGlyphSpan:
             glyphSpanRow

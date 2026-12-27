@@ -150,15 +150,11 @@ extension SettingsModel {
     }
 
     /// Renames a lineup with its shortcuts and gestures through
-    /// Core's one door, and the checklist picks its chords carry.
+    /// Core's one door; a checklist pick stays on its row.
     @discardableResult
     func renameLineup(from old: String, to new: String) -> Bool {
         guard config.renameLineup(from: old, to: new) else { return false }
         draftLog.lineups.log(from: old, to: new)
-        rekeyPicks(
-            from: LineupLuaArg.focus(old),
-            to: LineupLuaArg.focus(new)
-        )
         return true
     }
 

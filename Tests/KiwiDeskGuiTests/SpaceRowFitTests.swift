@@ -5,16 +5,16 @@ import Testing
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// A Space row and a lineup row fit the 600 pt goal's column in
+/// A Space row and a lineup row fit the narrowest column in
 /// every catalog (#4152 ▸ lane 8).
 ///
 /// Main-actor spend: the page mounted once per catalog and settled by
 /// a short run-loop spin; the rest is measured as text.
-@Suite("Spaces rows fit the goal's column (#4152)", .serialized)
+@Suite("Spaces rows fit the narrowest column (#4152)", .serialized)
 @MainActor
 struct SpaceRowFitTests {
     private static var column: CGFloat {
-        SettingsShellWidth.goalColumn - LegacyScrollerGutter.width
+        SettingsShellWidth.narrowestColumn - LegacyScrollerGutter.width
     }
     static var interior: CGFloat {
         column - SettingsMetrics.paneInset * 2
@@ -211,7 +211,7 @@ struct SpaceRowFitTests {
     }
 
     /// The page's drawn content once a window at the widest column
-    /// narrowed to the goal's: a row too wide for the page widens the
+    /// narrowed to the least: a row too wide for the page widens the
     /// scroll view's document.
     private static func size(_ model: SettingsModel) -> CGSize {
         size(at: column) { page(model, width: $0) }

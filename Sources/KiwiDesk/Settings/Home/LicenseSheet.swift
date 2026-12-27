@@ -19,7 +19,8 @@ struct LicenseSheet: View {
     let onDone: () -> Void
 
     /// About 80 columns of the 11 pt monospaced body, plus the
-    /// text view's insets and scroller.
+    /// text view's insets and scroller: narrower breaks its hard-wrapped
+    /// lines, so it may pass the window's minimum width (#4152).
     static let size = CGSize(width: 620, height: 560)
 
     var body: some View {

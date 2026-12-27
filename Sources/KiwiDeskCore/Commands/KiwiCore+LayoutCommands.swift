@@ -4,8 +4,9 @@ import Foundation
 /// Layout sub-API dispatch (stack.* / bsp.* / scroll.* / grid.* /
 /// monocle.*) plus the bars and the window looks. Each layout's
 /// own setters live in a sibling file (`KiwiCore+<Layout>Commands`);
-/// this routes to them and retiles on success. A setter that moves
-/// no window goes to `quietSettingCommand` instead (#4321).
+/// this routes to them and retiles on success, or only repaints
+/// (`repaints`). A setter read later goes to `quietSettingCommand`
+/// instead (#4321).
 extension KiwiCore {
     func layoutCommand(
         _ command: String,
@@ -26,15 +27,13 @@ extension KiwiCore {
         if let action = APIReference.barAction(of: command) {
             return shelfRevealCommand(action)
         }
-        // So does the pocket's list key: its trailing forced pass would
-        // drop learned bounds and re-lay the Space (#2974, device).
+        // So does the pocket's list key, which draws for itself: a
+        // forced pass would drop learned bounds and re-lay the Space
+        // (#2974, device).
         if command == "pocket.toggle_list" {
             return pocketToggleListCommand()
         }
         let reservation = shelfReservations
-        // Raised by the bars' own arms: their write may leave the
-        // layout bounds alone (#1524).
-        var barWrite = false
         let response: CommandResponse
         if command.hasPrefix("stack.") {
             response = stackCommand(command, args)
@@ -49,15 +48,10 @@ extension KiwiCore {
         } else if command.hasPrefix("track.") {
             response = trackCommand(command, args)
         } else if command.hasPrefix("app_bar.") {
-            barWrite = true
             response = barCommand(command, args)
         } else if command.hasPrefix("space_bar.") {
-            barWrite = true
             response = spaceBarCommand(command, args)
         } else if command.hasPrefix("kiwishelf.") {
-            // The shelf's look, like a bar's: the reservation
-            // comparison forces the pass where the depth moved.
-            barWrite = true
             response = kiwishelfCommand(command, args)
         } else if command.hasPrefix("border.") {
             response = borderCommand(command, args)
@@ -74,18 +68,20 @@ extension KiwiCore {
         } else {
             response = settingsCommand(command, args)
         }
-        if response.isSuccess, barWrite,
+        if response.isSuccess, Self.repaints(command),
             shelfReservations == reservation
         {
-            // A bar write that left the layout bounds alone moves
-            // no tiled window: repaint the bars and re-run the
-            // float net, whose strips can still move at a corner
+            // A write that left the layout bounds alone moves no
+            // tiled window: repaint, and re-run the float net, whose
+            // strips can still move at a corner
             // (#1524, `BarReserveCoreTests` ▸
             // `unchangedReservationSkipsTheRetile` and
             // ▸ `skippedPassReclampsFloats`).
             repaintBarsAndFloatNet(
                 animated: tiler.settings.animations.onRelayout
-            )
+            ) {
+                updateRingsAndMarks()
+            }
         } else if response.isSuccess {
             // Forced: these are explicit config applies from
             // Lua/CLI (AGENTS.md §5) — un-forced, the engine's
@@ -102,6 +98,28 @@ extension KiwiCore {
             }
         }
         return response
+    }
+
+    /// Namespaces whose setters change a look, or a bar whose strip
+    /// the reservation compare judges. A setter in one of them that
+    /// moves a window joins `repaints`' false arm
+    /// (`CommandTrailerTests` ▸ `repaintedLooks`).
+    private static let repaintPrefixes = [
+        "app_bar.", "space_bar.", "kiwishelf.", "border.", "sticky.",
+        "floating.", "pocket.", "tiling.set_off_hides_",
+        "monocle.set_app_bar_", "scroll.set_app_bar_",
+    ]
+
+    /// Whether `command` repaints and moves no window by itself
+    /// (#4327): it runs a pass only where it moved a shelf strip,
+    /// since a forced one opens every plated window.
+    static func repaints(_ command: String) -> Bool {
+        switch command {
+        case "set_space_icon": true
+        // Writes gaps, not a look.
+        case "border.fit_gaps": false
+        default: repaintPrefixes.contains(where: command.hasPrefix)
+        }
     }
 
     /// Raised by a layout setter that only re-divides room among

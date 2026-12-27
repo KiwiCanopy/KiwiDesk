@@ -6,12 +6,12 @@ import Testing
 @testable import KiwiDeskCore
 
 /// The Key sequences card, a tree open down to a Lua key's editor at
-/// the deepest level that steps in, fits the 600 pt goal's column in
+/// the deepest level that steps in, fits the narrowest column in
 /// every catalog (#4152 ▸ lane 5c).
 ///
 /// Main-actor spend: the card mounted twice per catalog, settled by a
 /// short run-loop spin.
-@Suite("Key sequences fit the goal's column (#4152)", .serialized)
+@Suite("Key sequences fit the narrowest column (#4152)", .serialized)
 @MainActor
 struct KeySequenceFitTests {
     private static let layer = KeyLayer.defaultName
@@ -53,15 +53,15 @@ struct KeySequenceFitTests {
         var deepest = root
         while let next = deepest.steps?.first { deepest = next }
         model.openSequence(root.id)
-        let folded = Self.size(model, SettingsShellWidth.goalColumn)
+        let folded = Self.size(model, SettingsShellWidth.narrowestColumn)
         model.openLuaWell(deepest.id)
         #expect(model.nav.openRow?.id == root.id)
-        let column = Self.column(SettingsShellWidth.goalColumn)
+        let column = Self.column(SettingsShellWidth.narrowestColumn)
         for code in LocaleCatalog.availableLocales() + ["en"] {
             LocalizationManager.shared.select(code)
             for sides in [false, true] {
                 model.setAppWide { $0.modifierSides = sides }
-                let size = Self.size(model, SettingsShellWidth.goalColumn)
+                let size = Self.size(model, SettingsShellWidth.narrowestColumn)
                 #expect(
                     size.height > folded.height + LuaWell.bodyHeight,
                     "\(code) drew no editor"

@@ -26,6 +26,11 @@ struct CommandTrailerTests {
         ("track.set_new_window", [.string("own_track")]),
         ("track.set_new_window_position", [.string("last")]),
         ("maximize.set_follow_focus", [.bool(true)]),
+        ("monocle.set_orientation", [.string("vertical")]),
+        (
+            "monocle.set_orientation_override",
+            [.string("1"), .string("vertical")]
+        ),
         ("animations.set_on_scrolling", [.bool(false)]),
         ("animations.set_on_window_resize", [.bool(false)]),
         ("animations.set_on_window_swap", [.bool(false)]),
@@ -52,6 +57,91 @@ struct CommandTrailerTests {
         #expect(core.execute(command, args: args).isSuccess)
         let counts = meter.snapshot(reset: false).counts
         #expect(counts.retiles + counts.passesHeld == 0)
+    }
+
+    private nonisolated static let repaintCalls: [(String, [JSONValue])] = [
+        ("set_space_icon", [.string("1"), .string("star")]),
+        ("border.set_width", [.number(6)]),
+        ("border.set_focused_color", [.string("#112233")]),
+        ("sticky.set_mark", [.bool(false)]),
+        ("sticky.set_color", [.string("#112233")]),
+        ("sticky.set_liquid_glass", [.bool(false)]),
+        ("sticky.set_desktop_reach", [.bool(false)]),
+        ("floating.set_mark", [.bool(false)]),
+        ("floating.set_color", [.string("#112233")]),
+        ("pocket.set_color", [.string("#112233")]),
+        ("tiling.set_off_hides_borders", [.bool(true)]),
+        ("tiling.set_off_hides_bars", [.bool(true)]),
+        ("monocle.set_app_bar_title_cap", [.number(30)]),
+        ("scroll.set_app_bar_title_cap", [.number(30)]),
+    ]
+
+    /// A forced pass opens every plated window until it settles.
+    @Test(
+        "a setter that changes a look repaints with no pass (#4327)",
+        arguments: repaintCalls
+    )
+    func repaintsWithoutAPass(command: String, args: [JSONValue]) {
+        let core = makeTestCore()
+        let meter = WorkMeter(now: { 0 })
+        core.tiler.meter = meter
+        let response = core.execute(command, args: args)
+        #expect(response.isSuccess, "\(response.error ?? "")")
+        let counts = meter.snapshot(reset: false).counts
+        #expect(counts.retiles + counts.passesHeld == 0)
+        #expect(counts.barRenders > 0)
+        #expect(counts.borderSyncs > 0)
+    }
+
+    /// A prefix takes in every verb added under it, so each look verb
+    /// is named here: one that moves a window belongs in `repaints`'
+    /// false arm. The bars and the shelf need no name, since the
+    /// reservation compare judges them.
+    @Test("every look setter that skips the pass is named (#4327)")
+    func repaintedLooks() {
+        let looks = APIReference.dispatchable.filter { command in
+            KiwiCore.repaints(command)
+                && !["app_bar.", "space_bar.", "kiwishelf."]
+                    .contains(where: command.hasPrefix)
+        }
+        let layoutBars = ["monocle", "scroll"].flatMap { layout in
+            [
+                "visibility", "active_indicator", "title_cap",
+                "group_adjacent_windows",
+            ].map { "\(layout).set_app_bar_\($0)" }
+        }
+        #expect(
+            Set(looks)
+                == Set(
+                    [
+                        "set_space_icon",
+                        "border.set_enabled", "border.set_width",
+                        "border.set_focused_color",
+                        "border.set_unfocused_enabled",
+                        "border.set_unfocused_color",
+                        "border.set_corner_style", "border.set_glow",
+                        "border.set_glow_size", "border.set_sheen",
+                        "border.set_draw_order",
+                        "sticky.set_mark", "sticky.set_color",
+                        "sticky.set_desktop_reach",
+                        "sticky.set_liquid_glass",
+                        "floating.set_mark", "floating.set_color",
+                        "pocket.set_color", "pocket.toggle_list",
+                        "tiling.set_off_hides_borders",
+                        "tiling.set_off_hides_bars",
+                    ] + layoutBars
+                )
+        )
+    }
+
+    @Test("fitting the gaps to the ring still runs its pass")
+    func fitGapsRunsAPass() {
+        let core = makeTestCore()
+        let meter = WorkMeter(now: { 0 })
+        core.tiler.meter = meter
+        #expect(core.execute("border.fit_gaps", args: []).isSuccess)
+        let counts = meter.snapshot(reset: false).counts
+        #expect(counts.retiles + counts.passesHeld > 0)
     }
 
     /// The control: `maximize.*` splits between the two doors, so a

@@ -16,9 +16,9 @@ import Testing
 @Suite("Gesture cards fit with Applies to (#4152)", .serialized)
 @MainActor
 struct GestureRowReachFitTests {
-    /// The card's outer width at the 600 pt goal's column.
+    /// The card's outer width at the narrowest column.
     private static var column: CGFloat {
-        SettingsShellWidth.goalColumn
+        SettingsShellWidth.narrowestColumn
             - LegacyScrollerGutter.width
             - SettingsMetrics.paneInset * 2
     }

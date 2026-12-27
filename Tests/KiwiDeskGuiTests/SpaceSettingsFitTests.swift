@@ -4,12 +4,12 @@ import Testing
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// The settings under a Space's row fit the 600 pt goal's column in
+/// The settings under a Space's row fit the narrowest column in
 /// every catalog, whatever the layout (#4152 ▸ lane 8).
 ///
 /// Main-actor spend: every layout's rows mounted at once, twice per
 /// catalog.
-@Suite("Space settings fit the goal's column (#4152)", .serialized)
+@Suite("Space settings fit the narrowest column (#4152)", .serialized)
 @MainActor
 struct SpaceSettingsFitTests {
     private static let layouts = LayoutMode.allCases

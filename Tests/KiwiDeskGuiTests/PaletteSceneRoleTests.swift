@@ -118,7 +118,7 @@ struct PaletteSceneRoleTests {
         // The windows keep room for a mark inside their ring.
         #expect(PaletteSceneThumbnail.Panel.tile >= 40)
         for column in [
-            SettingsShellWidth.goalColumn, SettingsTheme.contentMaxWidth,
+            SettingsShellWidth.narrowestColumn, SettingsTheme.contentMaxWidth,
         ] {
             let width =
                 column

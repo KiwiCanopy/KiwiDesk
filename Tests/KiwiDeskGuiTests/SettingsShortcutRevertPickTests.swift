@@ -63,10 +63,12 @@ struct SettingsShortcutRevertPickTests {
         let model = try makeModel()
         model.deleteLayer("Gaming", .everywhere)
         model.config.layers[0].bindings[0].combo = "ctrl+alt+g"
-        model.reachEdits.reach[.key] = [key(left): .listed(["Work"])]
+        model.reachEdits.reach[.key] = [
+            model.rowID(key(left)): .listed(["Work"])
+        ]
         model.revertLayer(stored: "Gaming", page: nil)
         #expect(model.config.layers[0].bindings[0].combo == "ctrl+alt+h")
-        #expect(model.reachEdits.reach[.key]?[key(left)] == nil)
+        #expect(model.reachEdits.reach[.key]?.isEmpty != false)
     }
 
     @Test("a lens's revert drops its companion's pick")
@@ -74,21 +76,23 @@ struct SettingsShortcutRevertPickTests {
         let model = try makeModel()
         model.deleteLens("Writing")
         model.config.layers[0].bindings[0].combo = "ctrl+alt+w"
-        model.reachEdits.reach[.key] = [key(left): .listed(["Work"])]
+        model.reachEdits.reach[.key] = [
+            model.rowID(key(left)): .listed(["Work"])
+        ]
         model.revertLens(stored: "Writing", page: nil)
         #expect(model.config.layers[0].bindings[0].combo == "ctrl+alt+h")
-        #expect(model.reachEdits.reach[.key]?[key(left)] == nil)
+        #expect(model.reachEdits.reach[.key]?.isEmpty != false)
     }
 
     @Test("a lens rename carries its toggle's pick")
     func lensRenameCarriesPick() throws {
         let model = try makeModel()
-        model.reachEdits.reach[.key] = [key(writing): .listed(["Work"])]
+        let row = model.rowID(key(writing))
+        model.reachEdits.reach[.key] = [row: .listed(["Work"])]
         model.renameLens("Writing", to: "Focus")
         let focus = key(KeybindingCatalog.toggleLens("Focus").lua)
-        #expect(model.reachEdits.reach[.key]?[writing] == nil)
-        #expect(model.reachEdits.reach[.key]?[key(writing)] == nil)
-        #expect(model.reachEdits.reach[.key]?[focus] == .listed(["Work"]))
+        #expect(model.rowID(focus) == row)
+        #expect(model.reachEdits.reach[.key] == [row: .listed(["Work"])])
     }
 
     /// Gaming deleted, a new Gaming added: a row switching to it is

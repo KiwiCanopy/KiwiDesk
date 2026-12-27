@@ -121,9 +121,12 @@ struct AppRuleRowLayout<Name: View, Rule: View>: View {
 }
 
 extension AppRulesSection {
-    /// What the page's own width leaves a card's rows.
+    /// What the page's own width leaves a card's rows, less an
+    /// always-visible scroll bar's room.
     var cardInterior: CGFloat? {
-        pageWidth.map { SettingsShellWidth.cardInterior(page: $0) }
+        (scrollerBound ?? pageWidth).map {
+            SettingsShellWidth.cardInterior(page: $0)
+        }
     }
 
     var spaceFit: AppRuleRowFit {
