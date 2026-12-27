@@ -146,6 +146,11 @@ The rules that bite large test PRs:
   in that window. `ScreenReadoutTests` owns that argument and is
   the worked example.
 
+  **That pin does not outlive an `await`.** An async test that reads
+  a hosted page after one hosts it in `LocaleScopedRoot` and checks
+  the language again at each reading, or it measures rows another
+  suite's language drew (#4334, `ShortcutKeyColumnTests`).
+
   **It is not only English literals.** An assertion on argument
   *order* reads a localized frame just as much, and positional
   specifiers exist so that a locale may reorder them
