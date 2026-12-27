@@ -15,6 +15,14 @@ extension PaletteShelf {
         text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// Keeps why an action did nothing, or nil, and speaks it: at
+    /// the write, so a retry refused the same way speaks again.
+    func note(_ reason: String?) {
+        failure = reason
+        guard let reason else { return }
+        AccessibilityNotification.Announcement(reason).post()
+    }
+
     // MARK: - Save current
 
     /// Validation evaluated on typed name string (#843), Core's
@@ -60,7 +68,7 @@ extension PaletteShelf {
     func saveCurrent(_ typed: String) {
         let name = trimmed(typed)
         guard canSave(name) else { return }
-        failure = saveFailure(name)
+        note(saveFailure(name))
         if failure == nil { saveRequest = nil }
         reload()
     }
@@ -105,7 +113,7 @@ extension PaletteShelf {
     func renamePalette(_ typed: String, from oldName: String) {
         let name = trimmed(typed)
         guard canRename(name, from: oldName) else { return }
-        failure = renameFailure(name, from: oldName)
+        note(renameFailure(name, from: oldName))
         // A refusal keeps the popover open on the name typed, and
         // the tile it stands on: a re-read may drop that tile.
         guard failure == nil else { return }
@@ -124,7 +132,7 @@ extension PaletteShelf {
     /// Deletes a palette and directs focus to the neighbouring tile (#816).
     func deletePalette(_ name: String) {
         let neighbour = neighbourAfterDeleting(name)
-        failure = deleteFailure(name)
+        note(deleteFailure(name))
         reload()
         guard failure == nil else { return }
         returningTile = neighbour
@@ -152,7 +160,7 @@ extension PaletteShelf {
         panel.nameFieldStringValue = "\(palette.name).json"
         guard panel.runModal() == .OK, let url = panel.url
         else { return }
-        failure = exportFailure(palette, to: url)
+        note(exportFailure(palette, to: url))
     }
 
     /// Writes the file, answering why it was not written, or nil.
@@ -169,7 +177,7 @@ extension PaletteShelf {
         panel.allowsMultipleSelection = false
         guard panel.runModal() == .OK, let url = panel.url
         else { return }
-        failure = importFailure(from: url)
+        note(importFailure(from: url))
         reload()
     }
 

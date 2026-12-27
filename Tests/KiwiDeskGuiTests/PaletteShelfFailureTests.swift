@@ -108,12 +108,14 @@ struct PaletteShelfFailureTests {
         }
         let actions = try flat("PaletteShelf+Actions.swift")
         for needle in [
-            "failure=saveFailure(name)iffailure==nil{saveRequest=nil}",
-            "failure=renameFailure(name,from:oldName)"
+            "failure=reasonguardletreasonelse{return}"
+                + "AccessibilityNotification.Announcement(reason).post()",
+            "note(saveFailure(name))iffailure==nil{saveRequest=nil}",
+            "note(renameFailure(name,from:oldName))"
                 + "guardfailure==nilelse{return}renameRequest=nil",
-            "failure=deleteFailure(name)",
-            "failure=exportFailure(palette,to:url)",
-            "failure=importFailure(from:url)",
+            "note(deleteFailure(name))",
+            "note(exportFailure(palette,to:url))",
+            "note(importFailure(from:url))",
         ] {
             #expect(actions.contains(needle), "\(needle)")
         }
@@ -124,7 +126,6 @@ struct PaletteShelfFailureTests {
                 + "{Text(failure)",
             "failure=nilsaveRequest=NameEditRequest(",
             "failure=nilrenameRequest=NameEditRequest(",
-            "Announcement(reason).post()",
         ] {
             #expect(shelf.contains(needle), "\(needle)")
         }

@@ -157,10 +157,6 @@ struct PaletteShelf: View {
             }
         }
         .padding(.top, SettingsMetrics.shelfGroupGap)
-        .onChange(of: failure) { _, reason in
-            guard let reason else { return }
-            AccessibilityNotification.Announcement(reason).post()
-        }
     }
 
     /// Reveals the Focus-border card where Glow lives.
