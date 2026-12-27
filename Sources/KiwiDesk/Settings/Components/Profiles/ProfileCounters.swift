@@ -11,20 +11,31 @@ struct ProfileCounters: View {
     let screens: Set<Int>
     let spaces: Int
     var overrides = 0
+    /// Every counter pair the list draws: each row is as wide as the
+    /// widest, so the names after them share one edge.
+    var column: [ProfileCounters] = []
 
-    /// A span of screens ("1–2") beside two-digit Spaces at
-    /// `.subheadline` measures ~83 pt (#3644); a gap ("1 or 3")
-    /// grows its own row.
+    /// The least a column takes: a span of screens ("1–2") beside
+    /// two-digit Spaces at `.subheadline` measures ~83 pt (#3644).
     static let columnWidth: CGFloat = 84
+
+    /// These counters in a list drawing `column`.
+    func inColumn(_ column: [ProfileCounters]) -> ProfileCounters {
+        var copy = self
+        copy.column = column
+        return copy
+    }
 
     var sentence: String {
         Self.sentence(screens: screens, spaces: spaces, overrides: overrides)
     }
 
     var body: some View {
-        HStack(spacing: 10) {
-            count(screenCountDigits(screens), symbol: ConceptSymbol.screen)
-            count(String(spaces), symbol: ConceptSymbol.space)
+        ZStack(alignment: .leading) {
+            ForEach(widths, id: \.self) { digits in
+                pair(digits).hidden()
+            }
+            pair(digits)
         }
         .font(.subheadline)
         .monospacedDigit()
@@ -34,6 +45,23 @@ struct ProfileCounters: View {
         .contentShape(Rectangle())
         .help(sentence)
         .accessibilityHidden(true)
+    }
+
+    private var digits: [String] {
+        [screenCountDigits(screens), String(spaces)]
+    }
+
+    /// The column's other digit pairs, each once.
+    private var widths: [[String]] {
+        Set(column.map(\.digits)).subtracting([digits])
+            .sorted { $0.lexicographicallyPrecedes($1) }
+    }
+
+    private func pair(_ digits: [String]) -> some View {
+        HStack(spacing: 10) {
+            count(digits[0], symbol: ConceptSymbol.screen)
+            count(digits[1], symbol: ConceptSymbol.space)
+        }
     }
 
     private func count(_ value: String, symbol: String) -> some View {

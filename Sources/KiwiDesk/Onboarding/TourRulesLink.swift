@@ -1,5 +1,6 @@
 import AppKit
 import KiwiDeskCore
+import SwiftUI
 
 /// The tour replace alert's one cross-reference (#3294): a link line
 /// to App Rules, shown only while rules aim at a Space the preset
@@ -23,7 +24,7 @@ final class TourRulesLink: NSObject {
             string: title,
             attributes: [
                 .underlineStyle: NSUnderlineStyle.single.rawValue,
-                .foregroundColor: NSColor.secondaryLabelColor,
+                .foregroundColor: NSColor(SettingsTheme.ink2),
                 .font: NSFont.systemFont(
                     ofSize: NSFont.smallSystemFontSize
                 ),

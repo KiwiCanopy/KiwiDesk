@@ -2,8 +2,7 @@ import Foundation
 
 /// `sticky.*` sub-API (#414): the sticky-window mark
 /// settings. Each setter writes one `StickyStyle` field;
-/// `layoutCommand`'s forced retile applies it (the mark
-/// sync runs inside the retile path, like the borders).
+/// `layoutCommand`'s repaint draws it, like the borders (#4327).
 ///
 /// Applies unconditionally, and no surface may clamp the mark
 /// back (Lua is open; `dim_factor` precedent). The GUI toggle

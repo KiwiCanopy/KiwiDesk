@@ -110,18 +110,25 @@ row its doors fall under, and add the file to each sibling's
   nothing). Every retile triggered by an explicit `set_*` from
   Lua/CLI applies — `applyProfileScopedState`, `set_gap_*`,
   `set_min_window_size`, `set_mode`, the whole `layoutCommand`
-  dispatch — save that a `space_bar.*`, `app_bar.*` or `kiwishelf.*` write may
-  skip the pass, running the one `repaintBarsAndFloatNet` tail
-  (the bars, then every strip reader) instead, only while it leaves every layout's
+  dispatch — save that a write `KiwiCore.repaints` answers for (a bar
+  or a look, #4327) may skip the pass, running the one
+  `repaintBarsAndFloatNet` tail (the bars, the rings and marks, then
+  every strip reader) instead, only while it leaves every layout's
   `TilingSettings.shelfReservation(in:on:pocketAtRest:)` on every
   connected screen — the whole input
   `layoutBounds(from:mode:on:pocketAtRest:)` reads — unchanged (#1524, #1948,
   `BarReserveCoreTests` ▸ `unchangedReservationSkipsTheRetile`).
-  A setter that moves no window dispatches outside
-  `layoutCommand`'s trailer, which is for setters that change
-  placement, since its pass probes past learned size bounds
-  (#4003). Nothing scans for one left on the trailer: a new one
-  joins `CommandTrailerTests`' arguments by hand.
+  A setter that moves no window runs no pass, since one probes past
+  learned size bounds (#4003): dispatch it through
+  `quietSettingCommand` where its value is read later, and have
+  `repaints` answer for it where it is drawn at once
+  (`CommandTrailerTests` ▸ `repaintsWithoutAPass`). A setter in one
+  of `repaints`' namespaces that does move a window, as
+  `border.fit_gaps` does, joins its false arm: a look namespace has
+  no reservation compare behind it (`CommandTrailerTests` ▸
+  `repaintedLooks` names each verb that skips). Nothing scans for a
+  setter left on the pass: a new one joins `CommandTrailerTests`'
+  arguments by hand.
   Event-driven retiles stay on the `.event` default so
   echo lag can't wobble windows. Profile applies classify
   themselves: see [profiles.md](profiles.md). **A Space or
