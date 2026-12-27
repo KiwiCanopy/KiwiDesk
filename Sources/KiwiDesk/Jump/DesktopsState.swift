@@ -104,14 +104,6 @@ struct DesktopsState: Equatable {
 
     var selectedLine: DesktopOverview.SpaceLine? { place.flatMap(line) }
 
-    /// Whether `window` matches what is typed; everything does while
-    /// nothing is.
-    func matches(_ window: DesktopOverview.Window) -> Bool {
-        guard !query.isEmpty else { return true }
-        return window.app.localizedCaseInsensitiveContains(query)
-            || window.title.localizedCaseInsensitiveContains(query)
-    }
-
     /// A line's windows as drawn: matches first, each part in its
     /// Space's order (#1229, #3624).
     func ordered(_ place: DesktopsPlace) -> [DesktopOverview.Window] {
@@ -155,7 +147,7 @@ struct DesktopsState: Equatable {
     mutating func setQuery(_ text: String) {
         leaveStrip()
         query = text
-        queryLeadsCarry = isCarrying && !text.isEmpty
+        queryLeadsCarry = isCarrying && isSearching
         offsets = [:]
         settle()
         reveal()

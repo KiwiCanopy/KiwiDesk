@@ -124,6 +124,41 @@ struct DesktopsSearchTests {
         #expect(state.matches(Self.window(1, "1Password")))
     }
 
+    @Test("accents and outer spaces do not hide a window (#4344)")
+    func foldsAccents() {
+        let line = Fixture.line(
+            "1",
+            [Self.window(1, "Safari", title: "Café menu")],
+            shown: true
+        )
+        let screen = Fixture.screen([
+            line, Fixture.line("2", [Self.window(2, "Mail")]),
+        ])
+        var state = Fixture.state(
+            DesktopOverview(screens: [screen], yours: nil)
+        )
+        for query in ["cafe", "cafe ", "CAFÉ"] {
+            state.setQuery(query)
+            #expect(state.reaches(Self.place(1)), "\(query)")
+            #expect(!state.reaches(Self.place(2)), "\(query)")
+            #expect(!state.matchesNothing, "\(query)")
+        }
+        state.setQuery(" ")
+        #expect(state.reaches(Self.place(1)))
+        #expect(state.reaches(Self.place(2)))
+        #expect(!state.matchesNothing)
+    }
+
+    @Test("a space typed during a carry leaves every line in reach")
+    func blankDuringACarry() {
+        var state = Self.state()
+        state.select(window: WindowID(1), in: Self.place(1))
+        _ = state.press(.pickUp, repeated: false)
+        state.setQuery(" ")
+        #expect(!state.queryLeadsCarry)
+        #expect(state.reaches(Self.place(4)))
+    }
+
     @Test("a query matching nothing leaves the keys beeping")
     func nothingMatches() {
         var state = Self.state()

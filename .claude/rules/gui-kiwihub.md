@@ -72,7 +72,10 @@ does not dim** (#3135, #2309, #3624): a step filters on the one
 predicate the side dims by, and a step from a dimmed selection
 lands on the nearest undimmed item in its direction, wrapping
 through `JumpList.stepped` (`DesktopsSearchTests` ▸ `matchOnly`,
-`DesktopsSearchSettleTests` ▸ `offStopSteps`). Each side rules its
+`DesktopsSearchSettleTests` ▸ `offStopSteps`). A filter over names
+asks `JumpSearch.nameMatch`, never a match of its own, and a query of
+spaces alone filters nothing (#4344, `DesktopsSearchTests` ▸
+`foldsAccents`). Each side rules its
 own click: the strip and the View side refuse a dimmed item, and
 the Desktops side takes one, a click there being an act on a place
 (`DesktopsSearchSettleTests` ▸ `clickSkipsTheBeep`).

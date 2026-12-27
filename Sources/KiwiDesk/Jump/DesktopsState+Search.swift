@@ -1,3 +1,4 @@
+import Foundation
 import KiwiDeskCore
 
 /// Matching and match-only reach (#3624 ▸ Ruling, after #3135):
@@ -7,12 +8,26 @@ import KiwiDeskCore
 /// steers it like a search. Windows stay match-only during a carry,
 /// as their icons stay dimmed.
 extension DesktopsState {
+    /// Whether anything is typed; spaces alone search for nothing.
+    var isSearching: Bool {
+        !query.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    /// Whether `window` matches what is typed, read as the Windows
+    /// side reads it (#4344); everything does while nothing is.
+    func matches(_ window: DesktopOverview.Window) -> Bool {
+        guard isSearching else { return true }
+        return [window.app, window.title].contains {
+            JumpSearch.nameMatch(query, in: $0) != nil
+        }
+    }
+
     /// Whether the keys may land on `place`; a line they may not
     /// dims. Every line is reachable while nothing is typed, or
     /// while a window is carried under the query standing at its
     /// pick-up.
     func reaches(_ place: DesktopsPlace) -> Bool {
-        guard !query.isEmpty, !isCarrying || queryLeadsCarry else {
+        guard isSearching, !isCarrying || queryLeadsCarry else {
             return true
         }
         return line(place)?.windows.contains(where: matches) ?? false
@@ -27,7 +42,7 @@ extension DesktopsState {
     /// True while a typed query matches no place: the keys that move
     /// or act beep and the selection stays.
     var matchesNothing: Bool {
-        guard !query.isEmpty else { return false }
+        guard isSearching else { return false }
         return overview.screens.indices.allSatisfy { screen in
             !columnOrder(screen: screen).contains(where: reaches)
         }

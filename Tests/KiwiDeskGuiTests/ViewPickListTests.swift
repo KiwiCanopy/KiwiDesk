@@ -69,6 +69,17 @@ struct ViewPickListTests {
         #expect(list.selected?.pick == .layout(.stack))
     }
 
+    @Test("accents and outer spaces do not hide a profile (#4344)")
+    func foldsAccents() {
+        var list = list(profiles: ["Le Café", "Café"])
+        list.setQuery("cafe ")
+        #expect(list.matches(.profile) == [0, 1])
+        // A prefix still wins, accents aside.
+        #expect(list.selected?.pick == .profile("Café"))
+        list.setQuery(" ")
+        #expect(list.matches(.profile) == [0, 1])
+    }
+
     @Test("a query no layout matches lands on the next line")
     func searchCrossesLines() {
         var list = list()
