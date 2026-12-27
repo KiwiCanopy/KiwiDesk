@@ -22,13 +22,26 @@ struct LooksShelf: View {
     /// The look a picture file is dragged over (#3478).
     @State var dropTarget: String?
 
-    private let columns = [
-        GridItem(
-            .adaptive(minimum: PaletteTile<EmptyView>.minimum),
-            spacing: 12,
+    /// Three at every width: a fourth only made the tiles smaller,
+    /// and six bundled looks stand on two rows either way (#4152,
+    /// `ui-designer`).
+    private let columns = Array(
+        repeating: GridItem(
+            .flexible(),
+            spacing: Self.tileGap,
             alignment: .top
-        )
-    ]
+        ),
+        count: Self.tileColumns
+    )
+    static let tileColumns = 3
+    static let tileGap: CGFloat = 12
+
+    /// What a caption gets in a card `interior` wide.
+    static func captionWidth(interior: CGFloat) -> CGFloat {
+        let gaps = CGFloat(tileColumns - 1) * tileGap
+        return (interior - gaps) / CGFloat(tileColumns)
+            - 2 * PaletteTile<EmptyView>.inset
+    }
 
     var body: some View {
         ScrollViewReader { proxy in

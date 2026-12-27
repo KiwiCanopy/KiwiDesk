@@ -56,7 +56,7 @@ struct ColorRowFitTests {
     }
 
     private static func height(_ text: String, width: CGFloat) -> CGFloat {
-        NSHostingController(rootView: Text(text))
+        NSHostingController(rootView: Text(text).neverHyphenated())
             .sizeThatFits(in: CGSize(width: width, height: 999)).height
     }
 

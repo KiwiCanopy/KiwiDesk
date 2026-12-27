@@ -33,10 +33,6 @@ struct PaletteTile<Plate: View>: View {
         PaletteSceneThumbnail.baseHeight
     }
 
-    /// The narrowest a shelf's grid makes a tile: a bundled look's
-    /// caption is whole on its two lines there (`LookCardFitTests`).
-    static var minimum: CGFloat { 132 }
-
     /// Derived inset maintaining concentric corner radii.
     static var inset: CGFloat {
         SettingsTheme.disclosureRadius
@@ -50,6 +46,7 @@ struct PaletteTile<Plate: View>: View {
             if captionLines > 0 {
                 Text(caption ?? " ")
                     .font(.caption2)
+                    .neverHyphenated()
                     .foregroundStyle(SettingsTheme.ink3)
                     .lineLimit(captionLines, reservesSpace: true)
             }

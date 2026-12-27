@@ -50,9 +50,12 @@ struct LookCardFitTests {
         defer { LocalizationManager.shared.select("en") }
         let looks = makeTestModel().core.bundledLooks.map(\.name)
         #expect(looks.count > 4)
-        let width =
-            PaletteTile<EmptyView>.minimum
-            - PaletteTile<EmptyView>.inset * 2
+        // Beside an always-visible scroll bar.
+        let width = LooksShelf.captionWidth(
+            interior: PageFit.column - 2 * SettingsMetrics.paneInset
+                - 2 * SettingsMetrics.sectionPlateInset
+        )
+        #expect(width > 100 && width < 140, "\(width)")
         let room = Self.height("X\nX", width: width)
         for code in LocaleCatalog.availableLocales() + ["en"] {
             LocalizationManager.shared.select(code)
@@ -73,9 +76,20 @@ struct LookCardFitTests {
         width: CGFloat
     ) -> CGFloat {
         NSHostingController(
-            rootView: Text(text).font(.caption2)
+            rootView: Text(text).font(.caption2).neverHyphenated()
         )
         .sizeThatFits(in: CGSize(width: width, height: 999)).height
+    }
+
+    /// What the test above measures is what the tile draws.
+    @Test("a tile's caption never hyphenates")
+    func captionKeepsItsWords() throws {
+        let tile = try SourceScan.strippedSource(
+            at: SourceScan.repoRoot(from: #filePath).appendingPathComponent(
+                "Sources/KiwiDesk/Settings/Components/Looks/PaletteTile.swift"
+            )
+        ).filter { !$0.isWhitespace }
+        #expect(tile.contains(".font(.caption2).neverHyphenated()"))
     }
 
     /// A desktop's 16:10 at whatever width the grid gives, and the
