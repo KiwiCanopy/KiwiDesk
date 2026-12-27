@@ -12,6 +12,9 @@ public struct KeyPageReach: Equatable, Sendable {
         /// elsewhere, shared or picked: no other profile's to tick
         /// (#4302).
         public var isFurther = false
+        /// Whether a row that is not everyone's took its chord here, so
+        /// it lost the chord only where that row is (#4382).
+        public var isTaken = false
     }
 
     /// By the page row's id.
@@ -155,6 +158,37 @@ struct KeyPageEdit {
             }
             reach.rows[row.id]?.isFurther = isFurther
         }
+        for at in link.rows.indices { settleTaken(at) }
+    }
+
+    /// A row Replace emptied, with no pick, keeps its chord in every
+    /// profile the row that took it does not reach (#4382).
+    private mutating func settleTaken(_ at: Int) {
+        let linked = link.rows[at]
+        guard page.picks[linked.row.id] == nil,
+            linked.row.binding.combo.isEmpty,
+            let standing = reach.rows[linked.row.id],
+            let was = linked.ref.flatMap(before.row),
+            !was.binding.combo.isEmpty,
+            let taker = link.rows.first(where: {
+                $0.row.layer == was.layer
+                    && KeyCombo.equivalent(
+                        $0.row.binding.combo,
+                        was.binding.combo
+                    )
+            }),
+            case .listed(let takers)? = reach.rows[taker.row.id]?.written
+        else { return }
+        var left: Set<String> = [editing]
+        if case .listed(let members) = standing.written {
+            left.formUnion(members.intersection(takers))
+        }
+        guard standing.written != .listed(left) else { return }
+        reach.rows[linked.row.id] = KeyPageReach.Row(
+            standard: .listed(left),
+            written: .listed(left),
+            isTaken: true
+        )
     }
 
     /// In a layer the base does not have, "shared" is the layer's

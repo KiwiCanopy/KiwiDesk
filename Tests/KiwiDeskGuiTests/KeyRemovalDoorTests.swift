@@ -33,7 +33,8 @@ struct KeyRemovalDoorTests {
 
     /// A trash that asked `keyReach` itself would read a further key
     /// as the shared one, and record its answer for that.
-    @Test("each trash asks by the row it removes")
+    /// A row's × records through either door (#4382).
+    @Test("each trash and × asks by the row it takes")
     func asksByTheRow() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk/Settings")
@@ -44,7 +45,9 @@ struct KeyRemovalDoorTests {
                 try String(contentsOf: file, encoding: .utf8)
             )
             let name = file.lastPathComponent
-            if source.contains("model.recordKeyRemoval(") {
+            if source.contains("model.recordKeyRemoval(")
+                || source.contains("model.recordKeyClear(")
+            {
                 records.insert(name)
             }
             if source.contains("model.keyRemovalReach(") {
@@ -53,5 +56,26 @@ struct KeyRemovalDoorTests {
         }
         #expect(records.contains("KeybindingNavRow.swift"))
         #expect(records == asks)
+    }
+
+    /// A recorder with no question of its own is a step key's: every
+    /// mount outside it hands the row's.
+    @Test("each recorder's × asks for its row (#4382)")
+    func clearAsks() throws {
+        let root = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDesk")
+        var mounts = 0
+        for file in try SourceScan.censusSources(under: root) {
+            let source = SourceScan.stripComments(
+                try String(contentsOf: file, encoding: .utf8)
+            )
+            guard source.contains("KeyRecorderField(") else { continue }
+            mounts += 1
+            #expect(
+                source.contains("model.keyRemovalReach("),
+                "\(file.lastPathComponent)"
+            )
+        }
+        #expect(mounts > 5)
     }
 }

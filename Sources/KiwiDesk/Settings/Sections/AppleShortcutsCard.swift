@@ -155,7 +155,11 @@ struct AppleShortcutsCard: View {
                 )
             },
             onRecord: { record($0, id: binding.id) },
-            onClear: { record("", id: binding.id) }
+            sharedFrom: { model.keyRemovalReach(binding) },
+            onClear: {
+                model.recordKeyClear(binding.id, $0)
+                record("", id: binding.id)
+            }
         )
     }
 

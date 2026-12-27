@@ -76,7 +76,11 @@ struct PocketAppRows: View {
                     )
                 },
                 onRecord: { record($0, id: current.id) },
-                onClear: { binding.wrappedValue.combo = "" }
+                sharedFrom: { model.keyRemovalReach(current) },
+                onClear: {
+                    model.recordKeyClear(current.id, $0)
+                    binding.wrappedValue.combo = ""
+                }
             )
             KeyReachTrash(model: model, layer: layerName, binding: current) {
                 bindings.removeAll { $0.id == current.id }

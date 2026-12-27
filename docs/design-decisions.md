@@ -15453,9 +15453,15 @@ one action in one layer, its value the combo:
 - **Ticking a profile whose combo does something else takes the
   key over**, and the warning names the action that loses it
   (⚠ Key is used for …); the takeover is written into the table,
-  so the save pill and that action's own row see it.
+  so the save pill and that action's own row see it. The same
+  words, on the closed profile button too, name a shared shortcut
+  this profile leaves out that a new shared one on its chord takes
+  from the others: the page draws no row for it, so nothing else
+  there could say so (#4382).
 - **Clearing a shortcut other profiles share asks**, as the trash
-  does, rather than removing it from every profile.
+  does, rather than removing it from every profile. Replace does
+  not ask: the row that takes the chord decides, and one that only
+  some profiles get takes it in those alone (#4382).
 - **A profile can move a shared action to another combo** — its
   override removes the shared combo and binds the new one, and
   neither reaches the shared base (`RuleReachKeyLeftOutTests` ▸

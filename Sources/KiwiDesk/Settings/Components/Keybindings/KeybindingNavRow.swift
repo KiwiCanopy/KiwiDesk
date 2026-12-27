@@ -23,9 +23,6 @@ struct NavRow: View, Equatable {
     let layerName: String
     @Environment(\.keybindingReservesTrashSlot)
     private var reservesTrashSlot
-    /// A clear of a shortcut other profiles share asks where it
-    /// goes, as the trash does (#1393).
-    @State private var confirmingClear = false
     let drawn: Drawn
 
     /// Everything the body draws; equal values draw the same row.
@@ -164,25 +161,11 @@ struct NavRow: View, Equatable {
                 narrowing: drawn.narrowing,
                 preflight: preflight,
                 onRecord: record,
+                sharedFrom: sharedFrom,
                 onClear: clear
             )
             if reservesTrashSlot {
                 AppRuleDeleteButton.slot
-            }
-        }
-        .confirmationDialog(
-            L(
-                "shortcuts.clear_shared.title",
-                "Other profiles use this shortcut too."
-            ),
-            isPresented: $confirmingClear
-        ) {
-            // Read only while asked, never in every row's render.
-            if confirmingClear, let reading = sharedFrom {
-                Button(RuleReachWords.removeHere(reading)) { clear(.here) }
-                Button(RuleReachWords.removeEverywhere(reading)) {
-                    clear(.everywhere)
-                }
             }
         }
         .id(command.lua)
@@ -255,17 +238,9 @@ struct NavRow: View, Equatable {
     }
 
     /// The edited profile, where another profile shares this row.
-    private var sharedFrom: RuleReachReading? {
+    private func sharedFrom() -> RuleReachReading? {
         index.flatMap {
             model.keyRemovalReach(bindings[$0])
-        }
-    }
-
-    private func clear() {
-        if sharedFrom != nil {
-            confirmingClear = true
-        } else {
-            clear(.everywhere)
         }
     }
 

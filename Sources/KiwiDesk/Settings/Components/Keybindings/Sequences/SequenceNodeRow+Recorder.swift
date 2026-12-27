@@ -38,7 +38,12 @@ extension SequenceNodeRow {
             narrowing: nil,
             preflight: preflight,
             onRecord: record,
-            onClear: { editing.update(node.id) { $0.combo = "" } },
+            // A step key is its sequence's own.
+            sharedFrom: { isLeader ? model.keyRemovalReach(node) : nil },
+            onClear: {
+                if isLeader { model.recordKeyClear(node.id, $0) }
+                editing.update(node.id) { $0.combo = "" }
+            },
             armsOnAppear: tree.fresh == node.id,
             marksTrailing: !isLeader
         )
