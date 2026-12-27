@@ -25,9 +25,7 @@ struct ShortcutKeyColumnTests {
     /// The app rows Personal draws, each with a trash; more than any
     /// other control the page repeats.
     private static let apps = 8
-    /// A column every language's rows fit. While these tests wait,
-    /// another suite may change the language, and a row that
-    /// overflows ends its well where its words push it.
+    /// A column every language's rows fit.
     private static let roomyColumn: CGFloat = 900
 
     /// The wells' trailing edges on `segment`, at least `least`,
@@ -73,6 +71,13 @@ struct ShortcutKeyColumnTests {
         // Awaited, never a run-loop spin: the page builds its parts
         // in tasks on the main actor this test would otherwise hold.
         let settled = await pollUntil(every: .milliseconds(50)) {
+            // Another suite may hold German, whose "Restore…" button
+            // is as wide as a well (#4334): read English polls only.
+            guard LocalizationManager.shared.selection == "en" else {
+                LocalizationManager.shared.select("en")
+                steady = 0
+                return false
+            }
             let now = wells(in: host).map(\.maxX).sorted()
             steady = now == ends && now.count >= least ? steady + 1 : 0
             ends = now
