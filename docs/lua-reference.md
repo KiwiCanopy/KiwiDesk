@@ -9962,9 +9962,11 @@ count leaves a side empty.
 When that leaves one window in a Space, every size `resize` set there
 is gone. A window that is hidden, floated by hand, in the pocket or in
 full screen still counts as there, and has its own size when it
-returns, unless that size ended meanwhile. Switching Desktops, or
-moving a window in Mission Control, ends nothing by itself. An app
-that quits closes its windows.
+returns, unless that size ended meanwhile. A minimized window does
+not count and comes back without its own size, though minimizing by
+itself ends nothing else. Switching Desktops, or moving a window in
+Mission Control, ends nothing by itself. An app that quits closes
+its windows.
 :::
 
 **Example:**
