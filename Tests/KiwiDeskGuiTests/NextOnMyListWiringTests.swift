@@ -149,7 +149,7 @@ struct NextOnMyListWiringTests {
         // Read before the await: an absent handle awaits nothing.
         let fetch = try #require(driver.nextFetch)
         await fetch.value
-        let session = try #require(driver.window?.session)
+        let session = try #require(driver.held?.session)
         session.download()
         driver.showReady { _ in }
         session.install()

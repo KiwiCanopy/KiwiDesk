@@ -68,7 +68,7 @@ struct UpdateWindowRoutingTests {
             userInitiated: false,
             stage: .notDownloaded
         ) { log.replies.append($0) }
-        #expect(driver.window != nil)
+        #expect(driver.held != nil)
         #expect(log.presented == 0)
         #expect(driver.prompts.updatePending)
         // The row's check brings it forward and clears the mark.
@@ -102,7 +102,7 @@ struct UpdateWindowRoutingTests {
             userInitiated: true,
             stage: .notDownloaded
         ) { log.replies.append($0) }
-        let digest = try #require(driver.window?.offer.digest)
+        let digest = try #require(driver.held?.offer.digest)
         #expect(digest.versions == ["9999.1.0", "9999.0.5"])
         #expect(
             digest.groups.first?.entries.map(\.text)
@@ -120,7 +120,7 @@ struct UpdateWindowRoutingTests {
             userInitiated: true,
             stage: .notDownloaded
         ) { log.replies.append($0) }
-        let session = try #require(driver.window?.session)
+        let session = try #require(driver.held?.session)
         session.download()
         #expect(log.replies == [.install])
         driver.showDownloadInitiated {}
@@ -135,7 +135,7 @@ struct UpdateWindowRoutingTests {
         )
         #expect(session.phase == .installing)
         driver.dismissUpdateInstallation()
-        #expect(driver.window == nil)
+        #expect(driver.held == nil)
     }
 
     /// Titled, not tiled, not miniaturizable, closable — and the
@@ -148,7 +148,9 @@ struct UpdateWindowRoutingTests {
             userInitiated: false,
             stage: .notDownloaded
         ) { log.replies.append($0) }
-        let controller = try #require(driver.window)
+        let controller = try #require(
+            driver.held?.surface as? UpdateWindowController
+        )
         let window = controller.makeWindow()
         #expect(window.styleMask.contains(.titled))
         #expect(window.styleMask.contains(.closable))
@@ -157,7 +159,7 @@ struct UpdateWindowRoutingTests {
         #expect(window.identifier == nil)
         #expect(!controller.windowShouldClose(window))
         #expect(log.replies == [.dismiss])
-        #expect(driver.window == nil)
+        #expect(driver.held == nil)
     }
 
     /// Sparkle's own entry points, not the flat overload: the
@@ -171,7 +173,7 @@ struct UpdateWindowRoutingTests {
             userInitiated: true,
             stage: .notDownloaded
         ) { log.replies.append($0) }
-        let session = try #require(driver.window?.session)
+        let session = try #require(driver.held?.session)
         session.download()
         driver.showDownloadInitiated {}
         #expect(session.canCancel)
@@ -198,7 +200,7 @@ struct UpdateWindowRoutingTests {
             stage: .notDownloaded
         ) { log.replies.append($0) }
         #expect(driver.seenRecord?.seen == nil)
-        let session = try #require(driver.window?.session)
+        let session = try #require(driver.held?.session)
         session.download()
         driver.showReady { _ in
             // Written before Sparkle hears it: the quit can win.
@@ -225,14 +227,14 @@ struct UpdateWindowRoutingTests {
             userInitiated: true,
             stage: .notDownloaded
         ) { log.replies.append($0) }
-        let first = try #require(driver.window)
+        let first = try #require(driver.held)
         first.session.download()
         driver.showUpdaterError(
             NSError(domain: NSURLErrorDomain, code: -1)
         ) {}
         first.session.tryAgain()
         driver.dismissUpdateInstallation()
-        #expect(driver.window === first)
+        #expect(driver.held === first)
         driver.updateCycleFinished()
         #expect(first.session.retry == .checking)
         driver.showUserInitiatedUpdateCheck {}
@@ -244,8 +246,8 @@ struct UpdateWindowRoutingTests {
             stage: .notDownloaded
         ) { again.append($0) }
         #expect(again.isEmpty)
-        #expect(driver.window !== first)
-        #expect(driver.window?.offer.build == "9999.2.0")
+        #expect(driver.held !== first)
+        #expect(driver.held?.offer.build == "9999.2.0")
     }
 
     /// Before Install nothing of the window's is under way, so a
@@ -262,7 +264,7 @@ struct UpdateWindowRoutingTests {
             NSError(domain: NSURLErrorDomain, code: -1)
         ) {}
         #expect(log.sparkleErrors == 1)
-        #expect(driver.window?.session.phase == .found)
+        #expect(driver.held?.session.phase == .found)
     }
 
     /// A download failure holds Sparkle's acknowledgement in the
@@ -275,7 +277,7 @@ struct UpdateWindowRoutingTests {
             userInitiated: true,
             stage: .notDownloaded
         ) { log.replies.append($0) }
-        let session = try #require(driver.window?.session)
+        let session = try #require(driver.held?.session)
         session.download()
         var acknowledged = 0
         driver.showUpdaterError(

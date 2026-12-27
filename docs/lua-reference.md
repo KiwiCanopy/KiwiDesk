@@ -9203,8 +9203,8 @@ end)
 
 **Does:** opens the **What's new** window on that release, or on
 the running one when none is given, as Home's **What's new**
-does. An open update window offering an update comes forward
-instead, and so do release notes you have not read yet. A version the
+does. An update offer on screen, in its window or the icon's
+popup, comes forward in the update window instead, and so do release notes you have not read yet. A version the
 window's release menu does not list fails, and so does any
 version while KiwiDesk holds no notes for the release it is
 running; the call starts reading them, so a retry once they
@@ -9229,8 +9229,9 @@ end)
 
 **Does:** checks for updates: the update window opens with what
 it found, or says KiwiDesk is up to date. Installing stays in that
-window. An update window you left open, or closed while its update
-downloads or waits to be installed, comes forward instead. With a
+window. An update window you left open comes forward instead, and an
+offer KiwiDesk still holds, in the icon's popup or closed while
+it downloads or waits to be installed, opens in that window. With a
 check already running and no such window, the call fails. A copy
 Nix or another package manager updates fails, naming that manager, and so does a copy
 with no update feed.

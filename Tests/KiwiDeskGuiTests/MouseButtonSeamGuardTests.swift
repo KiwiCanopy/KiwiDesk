@@ -83,6 +83,10 @@ struct MouseButtonSeamGuardTests {
         // (#761); both twins pin its monitor inert and its
         // location off every screen.
         "ShelfRevealer.swift",
+        // The update popup closes on a press outside it (#4305);
+        // the read sits inside the `addOutsideMonitors` seam, which
+        // its suites replace.
+        "UpdatePopupPanel.swift",
     ]
 
     @Test("the live pointer read stays in its seam homes")

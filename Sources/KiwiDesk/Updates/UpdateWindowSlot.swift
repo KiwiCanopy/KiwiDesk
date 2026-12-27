@@ -7,15 +7,15 @@ import Sparkle
 /// `UpdatePromptDriver.replace(with:presenting:)`.
 @MainActor
 enum UpdateWindowSlot {
-    case checking(UpdateCheckingWindowController)
-    case offer(UpdateWindowController)
+    case checking(any UpdateCheckSurface)
+    case offer(HeldUpdateOffer)
     case upToDate(UpToDateWindowController)
     case checkFailed(UpdateCheckFailedWindowController)
 
     func present() {
         switch self {
         case .checking(let window): window.present()
-        case .offer(let window): window.present()
+        case .offer(let held): held.present()
         case .upToDate(let window): window.present()
         case .checkFailed(let window): window.present()
         }
@@ -24,7 +24,7 @@ enum UpdateWindowSlot {
     func close() {
         switch self {
         case .checking(let window): window.close()
-        case .offer(let window): window.close()
+        case .offer(let held): held.close()
         case .upToDate(let window): window.close()
         case .checkFailed(let window): window.close()
         }
@@ -37,6 +37,16 @@ enum UpdateWindowSlot {
         return false
     }
 
+    /// Whether the popup draws it (#4305), so the answer to its
+    /// check follows there.
+    var isPopup: Bool {
+        switch self {
+        case .checking(let surface): return surface is UpdatePopupCheck
+        case .offer(let held): return held.surface is UpdatePopupOffer
+        case .upToDate, .checkFailed: return false
+        }
+    }
+
     /// The up-to-date answer, which Home narrates while it is open.
     var isAnswer: Bool {
         if case .upToDate = self { return true }
@@ -46,7 +56,7 @@ enum UpdateWindowSlot {
     fileprivate var controller: AnyObject {
         switch self {
         case .checking(let window): return window
-        case .offer(let window): return window
+        case .offer(let held): return held
         case .upToDate(let window): return window
         case .checkFailed(let window): return window
         }
@@ -61,13 +71,13 @@ struct PendingUpToDate {
 }
 
 extension UpdatePromptDriver {
-    /// The open offer, which the phase overrides route to.
-    var window: UpdateWindowController? {
-        if case .offer(let window) = current { return window }
+    /// The offer KiwiDesk holds, which the phase overrides route to.
+    var held: HeldUpdateOffer? {
+        if case .offer(let held) = current { return held }
         return nil
     }
 
-    var checking: UpdateCheckingWindowController? {
+    var checking: (any UpdateCheckSurface)? {
         if case .checking(let window) = current { return window }
         return nil
     }
@@ -103,21 +113,31 @@ extension UpdatePromptDriver {
         }
     }
 
-    /// Brings the open update window forward. Sparkle asks only
-    /// while it shows an update, so the click asks here first.
+    /// Brings the open update window forward, a held offer into it.
+    /// Sparkle asks only while it shows an update, so the click
+    /// asks here first.
     @discardableResult
     func focusOpenWindow() -> Bool {
         guard let current else { return false }
-        if case .offer = current { prompts.offerGotAttention() }
-        presents(current)
+        if held != nil {
+            presentInWindow()
+        } else {
+            presents(current)
+        }
         return true
     }
 
     func showChecking(cancellation: @escaping () -> Void) {
-        let window = UpdateCheckingWindowController { [weak self] in
-            self?.cancelCheck(cancellation)
+        let cancel = { [weak self] in
+            guard let self else { return }
+            cancelCheck(cancellation)
         }
-        replace(with: .checking(window))
+        let surface: any UpdateCheckSurface =
+            takesPopup(checksFromIcon)
+            ? UpdatePopupCheck(host: popupHost, cancel: cancel)
+            : UpdateCheckingWindowController(cancel: cancel)
+        checksFromIcon = false
+        replace(with: .checking(surface))
     }
 
     /// Cancel on the checking window. Once Sparkle has answered
@@ -150,9 +170,9 @@ extension UpdatePromptDriver {
     /// closed or cancelled meanwhile, so nobody waits for the
     /// answer (#4305).
     var retryAbandoned: Bool {
-        guard let window, window.session.retry == .checking
+        guard let held, held.session.retry == .checking
         else { return false }
-        return window.session.cancelRequested || !isOpen(window)
+        return held.session.cancelRequested || !isOpen(held)
     }
 
     /// Fetches the list while the checking window stays up, then

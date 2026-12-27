@@ -84,6 +84,7 @@ struct PanelHandBackTests {
         for path in [
             "Sources/KiwiDesk/Jump/JumpPanel.swift",
             "Sources/KiwiDesk/LookPicker/LookPickerPanel.swift",
+            "Sources/KiwiDesk/Updates/UpdatePopupPanel.swift",
         ] {
             let source = SourceScan.stripComments(
                 try String(
@@ -129,6 +130,30 @@ struct PanelHandBackTests {
                     "Sources/KiwiDesk/Jump/JumpPanelController.swift"
                 ),
                 encoding: .utf8
+            )
+        )
+        let popup = SourceScan.stripComments(
+            try String(
+                contentsOf: root.appendingPathComponent(
+                    "Sources/KiwiDesk/Updates/UpdatePopupPanel.swift"
+                ),
+                encoding: .utf8
+            )
+        )
+        #expect(popup.contains("door.present(panel)"))
+        #expect(!popup.contains(".activate("))
+        #expect(!popup.contains("makeKeyAndOrderFront"))
+        let wiring = SourceScan.stripComments(
+            try String(
+                contentsOf: root.appendingPathComponent(
+                    "Sources/KiwiDesk/AppDelegate.swift"
+                ),
+                encoding: .utf8
+            )
+        )
+        #expect(
+            wiring.contains(
+                "statusItem.presentPopup = { popupKeys.present("
             )
         )
         #expect(show.contains("arrive(panel, model, presence)"))

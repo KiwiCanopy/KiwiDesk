@@ -53,7 +53,7 @@ struct UpdateOutOfSightTests {
             stage: .notDownloaded
         ) { log.replies.append($0) }
         #expect(log.presented == 1)
-        let session = try #require(driver.window?.session)
+        let session = try #require(driver.held?.session)
         session.download()
         driver.showDownloadInitiated {}
         return session
@@ -100,7 +100,7 @@ struct UpdateOutOfSightTests {
         driver.showReady { _ in }
         #expect(driver.prompts.updatePending)
         #expect(log.presented == 1)
-        try #require(driver.window).onSeen()
+        try #require(driver.held).onSeen()
         #expect(!driver.prompts.updatePending)
     }
 
@@ -197,7 +197,7 @@ struct UpdateOutOfSightTests {
         let (driver, log) = driver()
         driver.sparkleNotFound = { _, _ in Issue.record("an alert") }
         try retry(driver, log)
-        try #require(driver.window).session.cancel()
+        try #require(driver.held).session.cancel()
         #expect(log.open)
         driver.showUpdateNotFoundWithError(
             NSError(
@@ -231,7 +231,7 @@ struct UpdateOutOfSightTests {
     func cancelledRetryDismisses() throws {
         let (driver, log) = driver()
         try retry(driver, log)
-        let window = try #require(driver.window)
+        let window = try #require(driver.held)
         window.session.cancel()
         var again: [SPUUserUpdateChoice] = []
         driver.showUpdateFound(
@@ -240,10 +240,10 @@ struct UpdateOutOfSightTests {
             stage: .notDownloaded
         ) { again.append($0) }
         #expect(again == [.dismiss])
-        #expect(driver.window === window)
+        #expect(driver.held === window)
         #expect(log.presented == 1)
         driver.dismissUpdateInstallation()
-        #expect(driver.window == nil)
+        #expect(driver.held == nil)
     }
 
     /// Fails the download in sight, then presses Try Again up to
