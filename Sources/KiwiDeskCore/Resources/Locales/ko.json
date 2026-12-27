@@ -1986,6 +1986,7 @@
   "lua_editor.adopt.message": "현재 init.lua는 주석 처리된 백업으로 보관됩니다.",
   "lua_editor.adopt.message_dirty": "현재 init.lua는 주석 처리된 백업으로 보관됩니다. 다만 ‘%1$@’은(는) 그 파일을 디스크에서 읽으므로 저장하지 않은 편집 내용은 사라집니다.",
   "lua_editor.adopt.title": "이 설정을 ‘%1$@’(으)로 비주얼 편집기에 들여오시겠습니까?",
+  "lua_editor.adopt_failed": "init.lua 가져오기 실패: %1$@",
   "lua_editor.adopt_help.body": "init.lua는 삭제되지 않습니다. 새로운 파일 안에 주석 처리된 백업으로 남습니다. 간격, 레이아웃, 규칙, 키 할당은 가져옵니다. 다시 읽을 수 없는 단축키는 백업에 남으므로 ‘%1$@’에서 다시 추가하십시오.",
   "lua_editor.adopt_into_visual": "비주얼 편집기로 가져오기…",
   "lua_editor.back_to_visual": "비주얼 편집기로 돌아가기",

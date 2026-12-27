@@ -48,6 +48,7 @@ extension SettingsModel {
         guard let free = core.profiles.newProfileName(typed: name) else {
             return
         }
+        profileWarning = nil
         var landed = false
         persist(named: free, keysLanded: &landed)
     }

@@ -30,6 +30,9 @@ extension SettingsModel {
             // clear the conflict banner from the reloaded config.
             warnIfAnyConflict()
         } catch {
+            profileWarning = ProfileFailure.savingFailed(
+                NewerFormatText.detail(error)
+            )
             core.onLog("settings save failed: \(error)")
         }
     }
@@ -48,8 +51,11 @@ extension SettingsModel {
     /// and again since #1179: a layout picked outside Settings is the
     /// session's, not the draft's, so Revert has nothing to say
     /// about it — ending a temporary layout is the quick menu's
-    /// job (switch back, or Keep).
+    /// job (switch back, or Keep). A failed Save's warning goes with
+    /// the draft; `reload` keeps it, since it runs after a Save sets
+    /// one (#4383).
     func revert() {
+        profileWarning = nil
         reload()
     }
 
@@ -57,6 +63,7 @@ extension SettingsModel {
     /// (`KiwiCore.adoptConfigIntoGui`), and opens Shortcuts when a
     /// chord was left out so its note is seen (#1807).
     func adoptIntoGui() {
+        profileWarning = nil
         do {
             let adoption = try core.adoptConfigIntoGui {
                 KeybindingImportClassifier.classify(&$0)
@@ -74,6 +81,11 @@ extension SettingsModel {
             // Lua-editor save path.
             warnIfAnyConflict()
         } catch {
+            profileWarning = L(
+                "lua_editor.adopt_failed",
+                "Adopting init.lua failed: %1$@",
+                NewerFormatText.detail(error)
+            )
             core.onLog("adopt failed: \(error)")
         }
     }

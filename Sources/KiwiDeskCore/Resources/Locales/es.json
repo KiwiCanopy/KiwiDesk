@@ -1986,6 +1986,7 @@
   "lua_editor.adopt.message": "Tu init.lua actual se conserva como copia de seguridad comentada.",
   "lua_editor.adopt.message_dirty": "Tu init.lua actual se conserva como copia de seguridad comentada, pero «%1$@» lee ese archivo del disco, así que se descartan los cambios que no has guardado.",
   "lua_editor.adopt.title": "¿Llevar este archivo al editor visual con «%1$@»?",
+  "lua_editor.adopt_failed": "Error al adoptar init.lua: %1$@",
   "lua_editor.adopt_help.body": "Tu init.lua no se elimina: se conserva como copia de seguridad comentada dentro del archivo nuevo. Se importan los espaciados, los diseños, las reglas y los atajos de teclado; un atajo que no se pueda volver a leer permanece en la copia de seguridad — vuelve a añadirlo en «%1$@».",
   "lua_editor.adopt_into_visual": "Adoptar en el editor visual…",
   "lua_editor.back_to_visual": "Volver al editor visual",

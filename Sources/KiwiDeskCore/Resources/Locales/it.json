@@ -1986,6 +1986,7 @@
   "lua_editor.adopt.message": "Il tuo init.lua attuale viene conservato come backup commentato.",
   "lua_editor.adopt.message_dirty": "Il tuo init.lua attuale viene conservato come backup commentato, ma «%1$@» legge quel file dal disco, quindi le modifiche che non hai salvato vengono scartate.",
   "lua_editor.adopt.title": "Portare questo file nell'editor visuale con «%1$@»?",
+  "lua_editor.adopt_failed": "Adozione di init.lua non riuscita: %1$@",
   "lua_editor.adopt_help.body": "Il tuo init.lua non viene eliminato: resta come backup commentato nel nuovo file. Spaziature, layout, regole e scorciatoie da tastiera vengono importati; una scorciatoia che non può essere riletta rimane nel backup — riaggiungila in «%1$@».",
   "lua_editor.adopt_into_visual": "Adotta nell'editor visuale…",
   "lua_editor.back_to_visual": "Torna all'editor visuale",

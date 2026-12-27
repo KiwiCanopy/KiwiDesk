@@ -145,7 +145,9 @@ extension SettingsModel {
 
     /// Runs the primary Save. One that needs a name asks the
     /// footer for its naming prompt (`newProfileNamingRequested`).
+    /// The last warning goes as it starts (#4383).
     func performPrimarySave() {
+        profileWarning = nil
         commitFocusedField()
         // Read again here: a newer file may have landed since the
         // last refresh, and the refusal must precede every write.
