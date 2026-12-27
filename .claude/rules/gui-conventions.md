@@ -105,8 +105,8 @@ restated `20...80` satisfies on the day it is written.
   badge, removed rather than greyed — permanently, the store being
   out of scope; see `docs/design-decisions.md`).
 - **A control's BOUND that claims what the engine fits is Core's
-  (#1382)**, as what a preview claims is
-  ([gui-pictures.md](gui-pictures.md)). The Windows on screen
+  (#1382)**, as a preview claiming engine behaviour asks the
+  engine ([gui-pictures.md](gui-pictures.md)). The Windows on screen
   stepper greys ▲ where one more slot would fall under the
   minimum window size; that count is
   `KiwiCore.scrollingColumnCap`, which picks the screen, reads

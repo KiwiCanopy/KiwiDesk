@@ -18,7 +18,7 @@ row its doors fall under, and add the file to each sibling's
 
 | File | Read it before you touch |
 |---|---|
-| [conventions](gui-conventions.md) | a Settings control and its grouping, wells, greying and chips, a feature's switch card, an edge chooser, a bound or length Core owns, a slider edge Core clamps, a caption or a `?`; where a Settings file goes; the palette and look libraries; a Space's settings under its row |
+| [conventions](gui-conventions.md) | a Settings control and its grouping, wells, greying and chips, a feature's switch card, an edge chooser, a bound or length Core owns, a screen split's editor, a slider edge Core clamps, a caption or a `?`; where a Settings file goes; the palette and look libraries; a Space's settings under its row |
 | [pictures](gui-pictures.md) | a preview, its size, its place and where it reads its values, a picture of what the engine does, a schematic and its caption, a thumbnail, a layout story, a gesture picture |
 | [presentations](gui-presentations.md) | a sheet, a popover or an alert built from one row, a picture of something other than the draft, a sheet that commits, a profile act's failure |
 | [windows](gui-windows.md) | the activation policy, ⌘W on a key panel and its chords, unsaved edits at a quit, the Settings raise, a window that comes forward on its own, starting management, a tour page's button, a window's level over the bars |
