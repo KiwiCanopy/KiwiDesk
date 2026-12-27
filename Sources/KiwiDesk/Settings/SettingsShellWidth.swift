@@ -7,7 +7,7 @@ import CoreGraphics
 enum SettingsShellWidth {
     /// The window's hard minimum, and its height's — one fact with
     /// two axes, read by the shell and the window alike.
-    static let minimum: CGFloat = 720
+    static let minimum: CGFloat = 600
     static let minimumHeight: CGFloat = 480
 
     /// Below this WINDOW width the sidebar becomes its icon rail:
@@ -47,13 +47,6 @@ enum SettingsShellWidth {
     /// check measures at: the minimum window beside the rail.
     static var narrowestColumn: CGFloat {
         minimum - railSpan
-    }
-
-    /// The minimum #4152 aims for once its page lanes fit it; a fit
-    /// check a row already passes there holds it at `goalColumn` too.
-    static let goalMinimum: CGFloat = 600
-    static var goalColumn: CGFloat {
-        goalMinimum - railSpan
     }
 
     /// What a card's rows get of a page whose content is `page` wide.

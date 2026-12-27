@@ -21,7 +21,8 @@ family's shared rules and its index.
 **Build a strip on Bars & Pocket, Gaps & Borders, KiwiVision or
 General, or in Layout Defaults, as a `ChoiceStripRow`**, which stacks
 from three choices on, and pass
-`stacks` for a pair any catalog cannot fit on the label column
+`stacks` for a pair any catalog cannot fit on the label column.
+On Bars & Pocket every one passes `AppBarOptions.stripsStack`
 (`ChoiceStripFitTests`, `LayoutStripFitTests`,
 `DrawnPagesFitTests`). The *Custom…*
 popover's unit strip has no label row and stays a

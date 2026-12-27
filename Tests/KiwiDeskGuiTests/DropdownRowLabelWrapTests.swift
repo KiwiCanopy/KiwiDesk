@@ -17,7 +17,7 @@ import Testing
 @MainActor
 struct DropdownRowLabelWrapTests {
     private static var interior: CGFloat {
-        SettingsShellWidth.goalColumn
+        SettingsShellWidth.narrowestColumn
             - LegacyScrollerGutter.width
             - SettingsMetrics.paneInset * 2
             - SettingsMetrics.sectionPlateInset * 2

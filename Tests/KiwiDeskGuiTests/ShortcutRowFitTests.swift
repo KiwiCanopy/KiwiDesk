@@ -5,18 +5,18 @@ import Testing
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// Shortcuts ▸ Built-in's cards fit the 600 pt goal's column in
+/// Shortcuts ▸ Built-in's cards fit the narrowest column in
 /// every catalog, with the profile button drawn and with sides told
 /// apart (#4152 ▸ lane 5b): a name wraps, so no row pushes its well
 /// or its trash slot past the card.
 ///
 /// Main-actor spend: the part's cards laid out twice per catalog,
 /// with no wait in between.
-@Suite("Shortcut rows fit the goal's column (#4152)", .serialized)
+@Suite("Shortcut rows fit the narrowest column (#4152)", .serialized)
 @MainActor
 struct ShortcutRowFitTests {
     private static var column: CGFloat {
-        SettingsShellWidth.goalColumn
+        SettingsShellWidth.narrowestColumn
             - LegacyScrollerGutter.width
             - SettingsMetrics.paneInset * 2
     }

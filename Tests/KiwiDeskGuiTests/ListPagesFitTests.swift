@@ -5,62 +5,16 @@ import Testing
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// App Rules, Profiles, General, AI and Mac Checklist fit the 600 pt
-/// goal's column beside an always-visible scroll bar, in every catalog
-/// (#4152 ▸ lane 8d). It sees a row that widens the page; a word cut
-/// inside its row is the parts' tests'.
+/// The parts of App Rules, Profiles, General and Mac Checklist show
+/// their words whole at the narrowest column, beside an always-visible
+/// scroll bar and in every catalog (#4152 ▸ lane 8d). A row that widens
+/// its page is `EveryPageFitsTests`'.
 ///
-/// Main-actor spend: five pages mounted per catalog, each settled by a
-/// short run-loop spin.
-@Suite("List pages fit the goal's column (#4152)", .serialized)
+/// Main-actor spend: small hosted rows per catalog.
+@Suite("List pages' parts fit the narrowest column (#4152)", .serialized)
 @MainActor
 struct ListPagesFitTests {
     private typealias Fixture = ListPagesFixture
-
-    @Test("no row widens its page in any catalog")
-    func pagesFit() throws {
-        defer { LocalizationManager.shared.select("en") }
-        #expect(PageFit.codes.count >= 11)
-        let rules = try Fixture.rules()
-        #expect(rules.offersReachColumn, "the fixture offers no reach")
-        let profiles = Fixture.profiles()
-        // One known count: Make Default is a link, not a menu.
-        let one = Fixture.profiles()
-        one.profiles.summaries = [
-            Fixture.summary("Travel", [1], [["Built-in:1x1"]], [])
-        ]
-        let general = try Fixture.general()
-        let checklist = Fixture.checklist()
-        #expect(checklist.screenShift.openOffer != nil)
-        for code in PageFit.codes {
-            LocalizationManager.shared.select(code)
-            check(code, "rules", AppRulesSection(model: rules))
-            check(code, "profiles", ProfilesSection(model: profiles))
-            check(code, "one profile", ProfilesSection(model: one))
-            check(code, "general", GeneralSection(model: general))
-            let catalog = SettingsCatalog.self
-            check(
-                code,
-                "general, files open",
-                GeneralSection(model: general).environment(
-                    \.settingsRevealTarget,
-                    catalog.general.generalAdvanced.children.configFile.id
-                ),
-                past: GeneralSection(model: general)
-            )
-            check(
-                code,
-                "profiles, setups open",
-                ProfilesSection(model: profiles).environment(
-                    \.settingsRevealTarget,
-                    catalog.profiles.knownSetups.children.forget.id
-                ),
-                past: ProfilesSection(model: profiles)
-            )
-            check(code, "ai", AISection())
-            check(code, "checklist", MacChecklistSection(model: checklist))
-        }
-    }
 
     /// A drawer starts shut, so its rows are measured alone.
     @Test("the shut drawers' rows fit their card in any catalog")
@@ -203,27 +157,5 @@ struct ListPagesFitTests {
             at: SourceScan.repoRoot(from: #filePath)
                 .appendingPathComponent("Sources/KiwiDesk/Settings/" + path)
         ).filter { !$0.isWhitespace }
-    }
-
-    /// With `past`, the page also outgrows that one: its drawer opened.
-    private func check(
-        _ code: String,
-        _ name: String,
-        _ page: some View,
-        past shut: some View
-    ) {
-        check(code, name, page)
-        let grown = PageFit.document(page).height
-        let closed = PageFit.document(shut).height
-        #expect(grown > closed + 40, "\(code) \(name) stayed shut")
-    }
-
-    private func check(_ code: String, _ name: String, _ page: some View) {
-        let size = PageFit.document(page)
-        #expect(size.height > 300, "\(code) \(name) drew nothing")
-        #expect(
-            size.width <= PageFit.column + 0.5,
-            "\(code) \(name): \(size.width) in \(PageFit.column)"
-        )
     }
 }

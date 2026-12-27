@@ -83,7 +83,7 @@ struct AppRuleRowFitTests {
     }
 
     /// A stacked card with room to spare cuts no name: the cut takes
-    /// the card's own room, never the goal's.
+    /// the card's own room, never the narrowest.
     @Test("a long Space stacks its card and is whole where it has room")
     func longSpaceStacks() throws {
         let fit = AppRulesSection(model: try Fixture.rules()).spaceFit
@@ -104,7 +104,7 @@ struct AppRuleRowFitTests {
         )
     }
 
-    /// German's float rule needs two lines at the goal and one at the
+    /// German's float rule needs two lines in the least and one at the
     /// cap: a card that never stacks widens the narrow page, one that
     /// never unstacks leaves the wide page taller than it was. A card
     /// that stacks at every width passes the heights, since a caption
@@ -126,10 +126,10 @@ struct AppRuleRowFitTests {
             return PageFit.settledDocument(host.view)
         }
         let wide = page(900)
-        let narrow = page(SettingsShellWidth.goalColumn)
+        let narrow = page(SettingsShellWidth.narrowestColumn)
         #expect(wide.height > 300)
         #expect(narrow.height > wide.height + 10)
-        #expect(narrow.width <= SettingsShellWidth.goalColumn + 0.5)
+        #expect(narrow.width <= SettingsShellWidth.narrowestColumn + 0.5)
         #expect(page(900) == wide)
         let list = try ListPagesFitTests.source(
             "Sections/AppRulesSection+Lists.swift"

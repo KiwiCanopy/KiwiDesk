@@ -18,7 +18,8 @@ struct SharedLookRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            SettingsRowShape {
+            // Its words outgrow the label column's row in some catalogs.
+            SettingsRowShape(alwaysStacks: true) {
                 SettingsRowLabel(
                     label: Self.choiceTitle,
                     help: L(
@@ -30,7 +31,13 @@ struct SharedLookRow: View {
                 )
             } control: {
                 choice
-                    .disabled(greyReason != nil || model.lookSwitchHeld)
+                    // The strip alone: the label's `?` and the lines
+                    // under it say why.
+                    .modifier(
+                        GreyOut(
+                            active: greyReason != nil || model.lookSwitchHeld
+                        )
+                    )
             }
             .searchAnchored(SettingsCatalog.colors.sharedLook)
             if let greyReason {

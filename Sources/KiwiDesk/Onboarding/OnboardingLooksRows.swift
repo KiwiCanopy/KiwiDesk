@@ -5,6 +5,11 @@ import SwiftUI
 /// Settings look cards (#1684) in the look's own colours (#1752),
 /// scrolled like the palette row so each caption keeps its width.
 struct OnboardingLookRow: View {
+    /// A tile's width: a look's caption is whole there on its three
+    /// lines (`LookCardFitTests`).
+    static let tileWidth: CGFloat = 108
+    static let captionLines = 3
+
     let looks: [ShelfLook]
     let live: TilingSettings
     let spaceLabels: [SpaceGlyph]
@@ -18,7 +23,7 @@ struct OnboardingLookRow: View {
                     HStack(alignment: .top, spacing: 8) {
                         ForEach(looks, id: \.name) { look in
                             tile(look)
-                                .frame(width: 108)
+                                .frame(width: Self.tileWidth)
                                 .id(look.name)
                         }
                     }
@@ -57,7 +62,7 @@ struct OnboardingLookRow: View {
                         "looks.applied_other_colors",
                         "Applied, with other colors"
                     ) : nil,
-                captionLines: 3,
+                captionLines: Self.captionLines,
                 rises: false
             ) {
                 LookPlate(

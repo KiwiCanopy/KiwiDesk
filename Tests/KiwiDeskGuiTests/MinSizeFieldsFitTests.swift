@@ -44,7 +44,7 @@ struct MinSizeFieldsFitTests {
         #expect(codes.count >= 11)
         // The Per layout drawer's, narrower than the master's.
         let interior =
-            SettingsShellWidth.goalColumn
+            SettingsShellWidth.narrowestColumn
             - LegacyScrollerGutter.width
             - SettingsMetrics.paneInset * 2
             - SettingsMetrics.sectionPlateInset * 2

@@ -173,8 +173,13 @@ struct DefaultShortcutsRowTests {
             .joined(separator: " ")
         #expect(
             collapsed
-                == "if model.hasCustomLua, !model.editingStoredProfile "
-                + "{ importButton } resetButton(reason)"
+                == "if imports { importButton } resetButton(reason)"
+        )
+        #expect(
+            squashed.contains(
+                "letimports=model.hasCustomLua"
+                    + "&&!model.editingStoredProfile"
+            )
         )
         // Greyed on Restore itself, never on the stack.
         let button = try SourceScan.functionBody(

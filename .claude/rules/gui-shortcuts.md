@@ -280,6 +280,6 @@ a decoded copy calls `keepIDs(of:)` first (`KeepBindingIDsTests`).
 **A Lua, app, Apple Shortcut or Pocket app row that gains a control
 or a longer text goes through `PersonalRowFitTests`, a line of a key
 sequence through `KeySequenceFitTests`**, which lay
-those cards out in every catalog at `SettingsShellWidth.goalColumn`
+those cards out in every catalog at `SettingsShellWidth.narrowestColumn`
 with every mark drawn. On Personal the marks take room only while
 they draw (`\.recorderMarksOnDemand`).

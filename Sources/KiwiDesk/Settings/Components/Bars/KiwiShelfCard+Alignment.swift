@@ -19,7 +19,8 @@ extension KiwiShelfCard {
                         + "is the top.",
                     L("app_bar.alignment.start", "Start"),
                     L("app_bar.alignment.end", "End")
-                )
+                ),
+                stacks: AppBarOptions.stripsStack
             )
             if let text = alignmentNote {
                 BarNote(text: text)

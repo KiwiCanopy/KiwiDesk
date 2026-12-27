@@ -29,7 +29,7 @@ extension SpaceOverrideRows {
                 }
                 dormantDisclosure(dormant)
                 // Under the sentence: beside it, a long label leaves
-                // the text no room at the goal's column.
+                // the text no room at the narrowest column.
                 resetAllButton
             }
             .padding(.horizontal, SettingsMetrics.overrideRowInset)
