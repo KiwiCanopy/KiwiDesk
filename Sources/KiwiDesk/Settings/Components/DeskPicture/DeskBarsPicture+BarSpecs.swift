@@ -4,7 +4,7 @@ import SwiftUI
 
 /// The Bars tile's bar specs and items (#1517), scaled from the
 /// draft.
-extension HomeCardBarsTile {
+extension DeskBarsPicture {
     func spaceSpec(
         _ style: SpaceBarLook,
         vertical: Bool

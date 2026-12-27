@@ -97,7 +97,7 @@ struct HoverLiftAdoptionTests {
     @Test("the icon buttons take the icon chip")
     func iconButtonsTakeTheChip() throws {
         #expect(
-            try squashed("Settings/Home/UpdateStateRow.swift")
+            try squashed("Settings/Support/UpdateStateRow.swift")
                 .occurrences(of: ".iconHoverChip()") == 2
         )
         let badge = try squashed(

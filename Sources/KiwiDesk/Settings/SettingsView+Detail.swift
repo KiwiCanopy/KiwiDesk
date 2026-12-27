@@ -57,7 +57,7 @@ extension SettingsView {
             }
             // Once, at the head of whatever page shows (#4152).
             if firstRunVisible {
-                HomeFirstRunBanner(
+                FirstRunBanner(
                     model: model,
                     visible: $firstRunVisible
                 )

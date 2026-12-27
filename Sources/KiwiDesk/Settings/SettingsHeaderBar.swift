@@ -30,11 +30,8 @@ struct SettingsHeaderBar: View {
                     statusRow(status)
                 }
             }
-            // The Lua editor's Save refuses through it too (#2206),
-            // and General opens that editor on a profileless page.
-            if showsProfileContext || model.editingLua,
-                let warning = model.profileWarning
-            {
+            // On every page: the save pill is on each (#4383).
+            if let warning = model.profileWarning {
                 warningRow(warning)
             }
             // Another Mac's change landed under unsaved edits (#2324).

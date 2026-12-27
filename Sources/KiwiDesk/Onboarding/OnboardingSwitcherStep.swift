@@ -34,7 +34,7 @@ struct OnboardingSwitcherStep: View {
             hint: L(
                 "onboarding.switcher.hint",
                 "Change this later under %1$@ ▸ %2$@.",
-                L("home.title", "Settings"),
+                L("settings.title", "Settings"),
                 SettingsDestination.shortcuts.title
             ),
             back: model.back

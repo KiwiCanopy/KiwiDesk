@@ -6,7 +6,7 @@ import Testing
 
 /// The one count (#1365): essentials only, a row done when macOS
 /// says so or — only where macOS would not answer — when the
-/// user ticked it, read by the Home card and the section header
+/// user ticked it, read by the page summary and the section header
 /// from the model's one snapshot.
 @MainActor
 @Suite("Mac Checklist progress", .serialized)
@@ -95,7 +95,7 @@ struct MacChecklistProgressTests {
         // Everything absent: only Stage Manager ships off.
         #expect(model.macChecklistDone == 1)
         #expect(
-            HomeCardContent.subtitle(
+            PageSummary.subtitle(
                 for: .macChecklist,
                 model: model
             ) == "Essentials done: 1 of 4"
@@ -106,7 +106,7 @@ struct MacChecklistProgressTests {
         model.refreshMacChecklist()
         #expect(model.macChecklistDone == 4)
         #expect(
-            HomeCardContent.subtitle(
+            PageSummary.subtitle(
                 for: .macChecklist,
                 model: model
             ) == "All essentials done"

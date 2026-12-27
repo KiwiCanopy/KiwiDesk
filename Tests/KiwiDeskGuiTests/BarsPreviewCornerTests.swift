@@ -15,13 +15,13 @@ struct BarsPreviewCornerTests {
         space: AppBarEdge,
         app: AppBarEdge,
         spaceBar: Bool = true
-    ) -> HomeCardBarsTile {
+    ) -> DeskBarsPicture {
         var settings = TilingSettings()
         settings.spaceBarStyle.visibility = spaceBar ? .always : .hidden
         settings.monocle.appBar.visibility = .always
         settings.spaceBarStyle.edge = space
         settings.appBarStyle.edge = app
-        return HomeCardBarsTile(settings: settings, pocketStands: false)
+        return DeskBarsPicture(settings: settings, pocketStands: false)
     }
 
     @Test("the preview's outer strip is the engine's first edge")
@@ -38,7 +38,7 @@ struct BarsPreviewCornerTests {
         settings.appBarStyle.edge = .right
         settings.monocle.appBar.visibility = .always
         #expect(
-            HomeCardBarsTile(
+            DeskBarsPicture(
                 settings: settings,
                 pocketStands: false
             ).rowsRunFullWidth
@@ -53,7 +53,8 @@ struct BarsPreviewCornerTests {
     func bodyTakesTheBranch() throws {
         let url = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent(
-                "Sources/KiwiDesk/Settings/HomeCardPlate+Bars.swift"
+                "Sources/KiwiDesk/Settings/"
+                    + "Components/DeskPicture/DeskBarsPicture.swift"
             )
         let source = SourceScan.stripComments(
             try String(contentsOf: url, encoding: .utf8)

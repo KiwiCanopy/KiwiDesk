@@ -170,7 +170,7 @@ extension LookPlate {
 
     @MainActor static func appArt(
         _ source: BarAppIconSource
-    ) -> [HomeCardBarsTile.BarArt] {
+    ) -> [DeskBarsPicture.BarArt] {
         apps.map { app in
             source == .appFont && AppFont.font(size: 12) != nil
                 ? .appFont(app.ligature)

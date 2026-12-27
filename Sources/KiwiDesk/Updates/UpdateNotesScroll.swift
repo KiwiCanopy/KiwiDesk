@@ -144,7 +144,7 @@ struct UpdateNotesScroll: View {
 struct UpdateNotesLink: View {
     let title: String
     let url: URL
-    /// The service's mark, as Home's support strip draws it (#1863).
+    /// The service's mark, as the support strip draws it (#1863).
     var mark: NSImage?
 
     var body: some View {

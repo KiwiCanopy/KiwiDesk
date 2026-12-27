@@ -4,12 +4,12 @@ import Testing
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// Home's "What's new" ends on "Next on my list" as the owed notes
+/// The strip's "What's new" ends on "Next on my list" as the owed notes
 /// do (#1813, #2308). Each read files the list over the cache — a
 /// list replaces it, an emptied section clears it, a failed read
 /// keeps it — and a window opens on the cached list as it stood.
 @MainActor
-@Suite("What's new from Home: Next on my list", .serialized)
+@Suite("What's new, browsed: Next on my list", .serialized)
 struct WhatsNewBrowseNextTests {
     private final class Log {
         var shown: [WhatsNewWindowController] = []
@@ -107,7 +107,7 @@ struct WhatsNewBrowseNextTests {
         #expect(try #require(log.shown.first).next == nil)
     }
 
-    @Test("Owed notes file the list they read for Home's window")
+    @Test("Owed notes file the list they read for a browsed window")
     func owedReadFillsTheCache() async throws {
         let list = Self.list("A bigger pocket")
         let (coordinator, record, _) = try WhatsNewFixture.coordinator(

@@ -6,7 +6,7 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+ShelfStrip.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ShelfFrames.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+SpaceBarRun.swift"
-  - "Sources/KiwiDesk/Settings/HomeCardPlate+ShelfStrip.swift"
+  - "Sources/KiwiDesk/Settings/Components/DeskPicture/ShelfStripPreview.swift"
 ---
 
 # Placing the bars along an edge

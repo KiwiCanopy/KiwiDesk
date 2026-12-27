@@ -174,7 +174,7 @@ extension AppDelegate {
         if onboardingModel.reachedEnd {
             OnboardingDiscovery.markShown()
             SwitcherQuestion.settle()
-            HomeFirstRunState.seed(AppDefaults.store)
+            FirstRunState.seed(AppDefaults.store)
         }
         // Reset flag so subsequent presentations do not re-trigger completion.
         onboardingModel.clearReachedEnd()

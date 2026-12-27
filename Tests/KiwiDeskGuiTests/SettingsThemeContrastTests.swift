@@ -240,7 +240,7 @@ struct SettingsThemeContrastTests {
             on: SettingsTheme.sunken
         ),
         // A dark plate's picture accent where the shelf's own
-        // colour sinks (`HomeCardPlate.darkPalette`, #2862).
+        // colour sinks (`DeskPlate.darkPalette`, #2862).
         Pairing(
             "accent picture ink on previewPlate",
             SettingsTheme.accent,

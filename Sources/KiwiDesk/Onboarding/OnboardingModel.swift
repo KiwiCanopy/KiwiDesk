@@ -117,7 +117,7 @@ final class OnboardingModel {
         plannedSteps.firstIndex(of: step)
     }
 
-    /// Whether the tour reached a closing beat (HomeSurfacingTests).
+    /// Whether the tour reached a closing beat (SettingsShellSurfacingTests).
     private(set) var reachedEnd = false
 
     /// Clears the `reachedEnd` flag between presentations.

@@ -75,7 +75,7 @@ extension SettingsValueReadout {
         case .animationsMaster:
             // The master is derived, not stored (`anyEnabled`) —
             // the same derivation the Motion card's toggle and
-            // the Home card's subtitle read.
+            // the page summary read.
             return coloursOnOffRow(
                 census,
                 o.anyEnabled,

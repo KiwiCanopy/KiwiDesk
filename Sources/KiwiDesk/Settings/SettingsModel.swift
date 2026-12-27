@@ -170,7 +170,9 @@ final class SettingsModel: ObservableObject {
         verdict: .none,
         screens: 0
     )
-    /// Dismissible warning from profile actions (e.g. screen overlap).
+    /// The latest act's failure, on every page (#4383). An act that
+    /// can set it clears it as it starts (#4391); `reload()` never
+    /// does, since it runs after a Save set one.
     @Published var profileWarning: String?
 
     /// The Desktops the last profile refresh read (#4010).
@@ -235,7 +237,7 @@ final class SettingsModel: ObservableObject {
     var readAutoStart: () async -> AutoStartStatus =
         AutoStartManager.current
 
-    /// The checklist's last read, one snapshot so the Home card
+    /// The checklist's last read, one snapshot so the page summary
     /// and the section count the same rows
     /// (`SettingsModel+MacChecklist`).
     @Published var macChecklistStates: [MacSetting: MacSettingState] = [:]
@@ -268,7 +270,7 @@ final class SettingsModel: ObservableObject {
     var onWindowTitle: ((String) -> Void)? {
         didSet { onWindowTitle?(SettingsWindowTitle.of(titledPage)) }
     }
-    /// The update channel the Home footer and About read (#1536);
+    /// The update channel the support strip and About read (#1536);
     /// inert until `AppDelegate` hands over the status item's.
     var updater: any AppUpdating = NoUpdater()
 

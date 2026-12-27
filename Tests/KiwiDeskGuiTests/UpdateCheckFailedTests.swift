@@ -119,7 +119,7 @@ struct UpdateCheckFailedTests {
         #expect(!same)
     }
 
-    /// Home read "Checking…" under a window that held Sparkle's
+    /// Settings read "Checking…" under a window that held Sparkle's
     /// abort: the window reports the failure as it opens.
     @Test("the window reports the failure as it opens")
     func reportsAsItOpens() throws {
@@ -130,8 +130,8 @@ struct UpdateCheckFailedTests {
         #expect(reported == [NSURLErrorNotConnectedToInternet])
     }
 
-    /// The live updater folds that report into Home's state.
-    @Test("the live updater folds the report into Home's state")
+    /// The live updater folds that report into the state Settings reads.
+    @Test("the live updater folds the report into its state")
     func liveUpdaterFoldsTheReport() throws {
         let source = try SourceScan.strippedSource(
             at: SourceScan.repoRoot(from: #filePath).appendingPathComponent(

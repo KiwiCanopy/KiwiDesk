@@ -31,7 +31,7 @@ extension SettingsModel {
     var nextSpaceNumber: SpaceID { freeSpaceNumbers(1)[0] }
 
     /// App Rules in the draft — pins and floats — counted once for
-    /// Home's card and Simple's header (#2737).
+    /// the page summary and Simple's header (#2737).
     var appRuleCount: Int {
         config.appRules.count + config.titledAppRules.count
             + config.floatRules.count

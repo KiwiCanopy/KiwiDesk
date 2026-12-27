@@ -47,7 +47,7 @@ enum UpdateWindowSlot {
         }
     }
 
-    /// The up-to-date answer, which Home narrates while it is open.
+    /// The up-to-date answer, which Settings narrates while open.
     var isAnswer: Bool {
         if case .upToDate = self { return true }
         return false

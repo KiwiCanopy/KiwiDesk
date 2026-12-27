@@ -5,7 +5,9 @@ import SwiftUI
 
 /// First-run onboarding banner state management
 /// (`OnboardingDiscovery.markShown()`).
-enum HomeFirstRunState {
+enum FirstRunState {
+    // Stored in every install's defaults, so the old prefix stays
+    // (#4231).
     static let seededKey = "home.firstRunSeeded"
     static let retiredKey = "home.firstRunRetired"
 
@@ -27,7 +29,7 @@ enum HomeFirstRunState {
 }
 
 /// First-run banner at the head of the shown page (`GuideLink`, #1019).
-struct HomeFirstRunBanner: View {
+struct FirstRunBanner: View {
     @ObservedObject var model: SettingsModel
     @Binding var visible: Bool
 
@@ -39,7 +41,7 @@ struct HomeFirstRunBanner: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(
                     L(
-                        "home.firstrun.title",
+                        "first_run.title",
                         "You are already set up"
                     )
                 )
@@ -52,7 +54,7 @@ struct HomeFirstRunBanner: View {
             }
             Spacer()
             Button(
-                L("home.firstrun.tour", "Show me around")
+                L("first_run.tour", "Show me around")
             ) {
                 model.onShowTour()
             }
@@ -60,7 +62,7 @@ struct HomeFirstRunBanner: View {
             .controlSize(.small)
             .fixedSize()
             Button {
-                HomeFirstRunState.retire(
+                FirstRunState.retire(
                     model.preferences
                 )
                 visible = false
@@ -69,7 +71,7 @@ struct HomeFirstRunBanner: View {
             }
             .buttonStyle(.borderless)
             .iconButtonAffordance(
-                L("home.firstrun.dismiss", "Dismiss")
+                L("first_run.dismiss", "Dismiss")
             )
         }
         .padding(12)
@@ -90,7 +92,7 @@ struct HomeFirstRunBanner: View {
     private var lede: String {
         if let profile = model.activeProfile {
             return L(
-                "home.firstrun.lede_profile",
+                "first_run.lede_profile",
                 "%1$d Spaces, keys bound, saved as %2$@. "
                     + "Nothing needs your attention — come back "
                     + "to Settings when you want something "
@@ -100,7 +102,7 @@ struct HomeFirstRunBanner: View {
             )
         }
         return L(
-            "home.firstrun.lede",
+            "first_run.lede",
             "%1$d Spaces are set up and your keys are "
                 + "bound. Nothing needs your attention — come "
                 + "back to Settings when you want something "

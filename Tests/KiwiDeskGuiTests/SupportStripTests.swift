@@ -5,21 +5,21 @@ import Testing
 
 @testable import KiwiDesk
 
-/// Home's lower half (#1536): the three community links point at
+/// The support strip (#1536): the three community links point at
 /// `SupportLinks`' URLs and nowhere else, the marks ship as
 /// template images, the footer's About goes through the shell's
 /// action rather than a sheet of the strip's own, and the footer
 /// carries the tour's permanent door (#1754).
 ///
 /// `@MainActor` for `BrandAssets`' image loads; nothing else.
-@Suite("Home support strip", .tags(.census))
+@Suite("Support strip", .tags(.census))
 @MainActor
-struct HomeSupportStripTests {
+struct SupportStripTests {
     private var strip: String {
         get throws {
             let url = SourceScan.repoRoot(from: #filePath)
                 .appendingPathComponent(
-                    "Sources/KiwiDesk/Settings/Home/HomeSupportStrip.swift"
+                    "Sources/KiwiDesk/Settings/Support/SupportStrip.swift"
                 )
             return try SourceScan.blankedSource(at: url)
         }
@@ -96,7 +96,7 @@ struct HomeSupportStripTests {
             }
         }
         #expect(
-            callers == ["HomeFirstRunBanner.swift", "HomeSupportStrip.swift"]
+            callers == ["FirstRunBanner.swift", "SupportStrip.swift"]
         )
     }
 
@@ -154,7 +154,7 @@ struct HomeSupportStripTests {
                 readers.insert(url.lastPathComponent)
             }
         }
-        #expect(callers == ["HomeSupportStrip.swift"])
+        #expect(callers == ["SupportStrip.swift"])
         // `open_whats_new`'s door is the app delegate's hook alone
         // (#4185).
         var verbCallers: Set<String> = []
@@ -171,9 +171,9 @@ struct HomeSupportStripTests {
     }
 
     /// One door to the notes (#2308, amending #1536's exclusive
-    /// placement): Home's footer browses, and About no longer
+    /// placement): the strip's footer browses, and About no longer
     /// carries a Release Notes link beside it.
-    @Test("Home's footer is the one door to the notes")
+    @Test("the strip's footer is the one door to the notes")
     func notesHaveOneDoor() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
@@ -186,11 +186,13 @@ struct HomeSupportStripTests {
                 callers.insert(url.lastPathComponent)
             }
         }
-        #expect(callers == ["HomeSupportStrip.swift"])
+        #expect(callers == ["SupportStrip.swift"])
         // About's links are License, Acknowledgements and Website:
         // a fourth, whatever its URL, is a second door.
         let about = try SourceScan.blankedSource(
-            at: root.appendingPathComponent("Settings/Home/AboutSheet.swift")
+            at: root.appendingPathComponent(
+                "Settings/Support/AboutSheet.swift"
+            )
         ).split(whereSeparator: \.isWhitespace).joined()
         #expect(about.occurrences(of: "link(L(") == 3)
         // The helper's own `Link` is the one; no other opener.

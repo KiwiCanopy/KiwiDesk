@@ -69,7 +69,7 @@ USERNAME = "KiwiDesk Releases"
 UPDATE_LINE = (
     "KiwiDesk flags the update in its menu bar once it finds it; "
     "to get it now, click the circular arrow (Check for updates) "
-    "in the footer of Settings Home."
+    "at the foot of General in Settings."
 )
 # Home Manager's update command (#2909 step 5), posted only when the
 # KiwiCanopy/nix flake already lists the release, or a reader would

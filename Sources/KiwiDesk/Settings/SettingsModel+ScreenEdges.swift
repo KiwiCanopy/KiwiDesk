@@ -21,9 +21,9 @@ struct ScreenEdgeRow: Identifiable, Equatable {
 /// #3612), and the binding a picked area's Position writes.
 extension SettingsModel {
     /// The draft as the main screen shows it (#1948): each bar on
-    /// that screen's edge (`mainDisplay`). The Home cards picture
-    /// and name it.
-    var homeSettings: TilingSettings {
+    /// that screen's edge (`mainDisplay`). The page summaries name
+    /// it.
+    var mainScreenSettings: TilingSettings {
         config.settings.onScreen(
             mainDisplay.flatMap {
                 core.barKey(

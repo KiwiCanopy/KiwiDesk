@@ -20,12 +20,12 @@ struct ShelfStripPreviewTests {
     private static func spec(
         items: Int,
         length: CGFloat
-    ) -> HomeCardBarsTile.BarSpec {
-        HomeCardBarsTile.BarSpec(
+    ) -> DeskBarsPicture.BarSpec {
+        DeskBarsPicture.BarSpec(
             fill: "#333333",
             highlight: "#88BB44",
             items: (0..<items).map { _ in
-                HomeCardBarsTile.BarItem(color: "#FFFFFF", length: length)
+                DeskBarsPicture.BarItem(color: "#FFFFFF", length: length)
             },
             alignment: .start,
             spans: false,
@@ -188,7 +188,8 @@ struct ShelfStripPreviewTests {
     func pipDrawsItsClearance() throws {
         let url = SourceScan.repoRoot(from: "\(#filePath)")
             .appendingPathComponent(
-                "Sources/KiwiDesk/Settings/HomeCardPlate+BarStrip.swift"
+                "Sources/KiwiDesk/Settings/"
+                    + "Components/DeskPicture/BarStripView.swift"
             )
         let source = try SourceScan.strippedSource(at: url)
         #expect(!source.isEmpty)
@@ -206,8 +207,8 @@ struct ShelfStripPreviewTests {
     func boxedDrawsNoDivider() throws {
         let body = try SourceScan.functionBody(
             of: "divider",
-            in: "HomeCardPlate+ShelfStrip.swift",
-            under: "Settings",
+            in: "ShelfStripPreview.swift",
+            under: "Settings/Components/DeskPicture",
             root: "Sources/KiwiDesk"
         )
         #expect(body.contains("placed.dividerMiddle"))

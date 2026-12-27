@@ -12,8 +12,8 @@ import SwiftUI
 /// `ShelfArrangement.hardFloor`).
 struct ShelfStripPreview: View {
     let shelf: KiwiShelf
-    let space: HomeCardBarsTile.BarSpec?
-    var app: HomeCardBarsTile.BarSpec?
+    let space: DeskBarsPicture.BarSpec?
+    var app: DeskBarsPicture.BarSpec?
     let edge: AppBarEdge
     let vertical: Bool
     let scale: CGFloat
@@ -125,7 +125,7 @@ struct ShelfStripPreview: View {
         return slot
     }
 
-    func need(_ spec: HomeCardBarsTile.BarSpec) -> CGFloat {
+    func need(_ spec: DeskBarsPicture.BarSpec) -> CGFloat {
         let items =
             spec.items.map(\.length).reduce(0, +)
             + spec.pipEndInsets(scale: scale)
@@ -137,7 +137,7 @@ struct ShelfStripPreview: View {
     /// section keeps outside its viewport too (#1830). The
     /// preview's own, not `SpaceBarOverlay.endPads`: its runs are
     /// schematics padded alike at both ends (bars-strokes.md).
-    func endPads(_ spec: HomeCardBarsTile.BarSpec) -> CGFloat {
+    func endPads(_ spec: DeskBarsPicture.BarSpec) -> CGFloat {
         2 * (spec.gap + 3 * scale)
     }
 
@@ -145,7 +145,7 @@ struct ShelfStripPreview: View {
     /// overflowing run starts at the slot's start — the live
     /// section follows the active item, the first here.
     func run(
-        _ spec: HomeCardBarsTile.BarSpec,
+        _ spec: DeskBarsPicture.BarSpec,
         in slot: ShelfArrangement.Slot
     ) -> ClosedRange<CGFloat> {
         let length = min(need(spec), slot.length)
@@ -159,7 +159,7 @@ struct ShelfStripPreview: View {
     }
 
     func overflows(
-        _ spec: HomeCardBarsTile.BarSpec,
+        _ spec: DeskBarsPicture.BarSpec,
         _ slot: ShelfArrangement.Slot
     ) -> Bool {
         need(spec) > slot.length + 0.5
@@ -207,9 +207,9 @@ struct ShelfStripPreview: View {
     }
 
     private func seated(
-        _ spec: HomeCardBarsTile.BarSpec,
+        _ spec: DeskBarsPicture.BarSpec,
         at alignment: KiwiShelf.Alignment
-    ) -> HomeCardBarsTile.BarSpec {
+    ) -> DeskBarsPicture.BarSpec {
         var seated = spec
         seated.alignment = alignment
         return seated
@@ -217,7 +217,7 @@ struct ShelfStripPreview: View {
 
     @ViewBuilder
     private func segment(
-        _ spec: HomeCardBarsTile.BarSpec?,
+        _ spec: DeskBarsPicture.BarSpec?,
         _ slot: ShelfArrangement.Slot?
     ) -> some View {
         if let spec, let slot {

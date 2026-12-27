@@ -43,7 +43,7 @@ itself when a ninth is added.
   Text written into a diagnostic artifact a maintainer reads (the
   exported log's header, a prefilled issue-form field) stays
   English too, and never reaches a GUI surface (#3214,
-  `ProblemReportTests`; `HomeSupportStripTests` ▸
+  `ProblemReportTests`; `SupportStripTests` ▸
   `footerCarriesTheReportDoor` holds its one reader).
 - **A refusal states the rule that forbids the act, and names a
   value only to say which (#3033).** Write `This window can only

@@ -93,7 +93,7 @@ struct SettingsCatalogTests {
         // 128 since #1473: Gaps & Borders' seven at-rest rows
         // leave with their corrected tier.
         // 127 since #1536: the General ▸ About card left for
-        // Home's footer and the About sheet.
+        // the support strip and the About sheet.
         // 131 since #1516: the two margin rows in each bar's
         // Style drawer.
         // 132 since #1608: App Rules is two cards, one per store.

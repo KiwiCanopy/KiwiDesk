@@ -29,6 +29,7 @@ extension SettingsModel {
     @discardableResult
     func applyLookSwitch(_ profile: String, _ pick: LookSwitch) -> Bool {
         guard !lookSwitchHeld else { return false }
+        profileWarning = nil
         let sharing =
             pick == .make
             ? (profile: profile, look: LookBody(of: config.settings))

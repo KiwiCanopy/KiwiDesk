@@ -10,7 +10,7 @@ enum SettingsWindowTitle {
     /// The title for `destination`, nil being Simple. Computed per
     /// read, so it follows the language (localization-call-sites.md).
     static func of(_ destination: SettingsDestination?) -> String {
-        destination?.title ?? L("home.title", "Settings")
+        destination?.title ?? L("settings.title", "Settings")
     }
 
     /// Keeps `window.title` on the model's area: written now and

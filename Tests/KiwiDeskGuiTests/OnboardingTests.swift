@@ -10,7 +10,7 @@ struct OnboardingTests {
     /// The keys step is unconditional since #828: it was gated on
     /// the persisted discovery flag, which meant everyone who had
     /// finished the tour once could never see the shortcuts screen
-    /// again — including from Home's "Show me around", where they
+    /// again — including from the strip's "Show me around", where they
     /// had just asked for it. #331's ruling is untouched, being
     /// about whether an unfinished tour RESUMES there at launch.
     @Test("the spaces step leads through looks and bars to the keys")
@@ -51,7 +51,7 @@ struct OnboardingTests {
     /// green. Removing `.done` from the set passed the entire
     /// suite — 3140 tests — with the tour's final card no longer
     /// counting as the end, i.e. the discovery flag never marked
-    /// and Home's banner never seeded on the ordinary finish path
+    /// and the first-run banner never seeded on the ordinary finish path
     /// (guard-prover, 2026-08-11 — a third effect, the desktop
     /// coach mark, hung off the same flag until #828 moved
     /// where-the-app-lives inside the closing card).
@@ -87,7 +87,7 @@ struct OnboardingTests {
     /// driven through the model's own transitions, and each must
     /// arrive with `reachedEnd` set — because two shipped
     /// effects hang off that flag at `windowWillClose`
-    /// (`OnboardingDiscovery.markShown`, `HomeFirstRunState.seed`;
+    /// (`OnboardingDiscovery.markShown`, `FirstRunState.seed`;
     /// the coach mark was a third until #828). A step dropped
     /// from `isClosingBeat` reds here even though the sweep above
     /// cannot see it.

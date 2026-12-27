@@ -14,14 +14,11 @@ import Testing
 /// family breaks the product, whatever Settings happens to be
 /// drawing that week.
 ///
-/// The #678 day-one Home screen is the most VISIBLE consumer —
-/// its claim is "you are already set up", with no setup task
-/// anywhere on it, and a Shortcuts card reading "18 bound · no
-/// conflicts" on a fresh install is a statement of fact about
-/// this seed. If that screen is later redesigned away, these
-/// assertions stay: the consumer changed, the contract did not.
+/// The Shortcuts page's summary is the most visible consumer: a
+/// count of bound shortcuts on a fresh install states a fact about
+/// this seed.
 ///
-/// So the thing that would falsify the screen is not a Settings
+/// So the thing that would falsify the summary is not a Settings
 /// bug at all — it is a seed that quietly stops covering a
 /// family. These assert what the tour promises, by the Lua
 /// verbs that are the user-visible contract, rather than by
@@ -29,13 +26,9 @@ import Testing
 /// generates (both sides of which would come from the same
 /// source and prove nothing).
 ///
-/// The Home surface itself belongs to the Home lane, which is
-/// last; this pin lands early on purpose, because the seed can
-/// regress at any point before then and every existing test
-/// would stay green — `DefaultKeybindingsTests` exercises the
-/// generator, and the seed-path suites assert spaces and digit
-/// ladders, so nothing today reads the keymap a first run
-/// actually gets.
+/// `DefaultKeybindingsTests` exercises the generator, and the
+/// seed-path suites assert spaces and digit ladders; this one reads
+/// the keymap a first run actually gets.
 @Suite("First-run keymap")
 @MainActor
 struct FirstRunKeymapTests {
