@@ -27,6 +27,7 @@ extension SettingsModel {
     /// held it without a warning (ruled, #1530); a setup of a count
     /// `name` does not know adds that count (#3768).
     func claimScreenSetup(_ monitors: [String], for name: String) {
+        profileWarning = nil
         do {
             try core.withUserMotion {
                 try core.claimMonitorSet(monitors, for: name)
