@@ -12,6 +12,14 @@ enum SavePillFit {
     static let trailing: CGFloat = 10
     static let chevron: CGFloat = 9
     static let chevronGap: CGFloat = 5
+    /// The pill as drawn on two lines, which every page ends with room
+    /// for (`SavePillFitTests` ▸ `twoLines`).
+    static let twoLineHeight: CGFloat = 73
+
+    /// What the pill's own lines may take in a column `column` wide.
+    static func room(column: CGFloat) -> CGFloat {
+        column - 2 * air - leading - trailing
+    }
 
     /// The count line's own font, `.callout`.
     static var font: NSFont { .preferredFont(forTextStyle: .callout) }
@@ -22,8 +30,7 @@ enum SavePillFit {
         column: CGFloat,
         line: (String) -> String
     ) -> CGFloat {
-        column - 2 * air - leading - trailing - chevronGap
-            - chevronRoom - width(line(""))
+        room(column: column) - chevronGap - chevronRoom - width(line(""))
     }
 
     /// `name` whole where its sentence fits the pill's own line, else
@@ -86,7 +93,9 @@ struct SavePillLayout: Layout {
         cache: inout ()
     ) {
         let (count, buttons) = ideals(subviews)
-        let stood = stands(count, buttons, in: proposal.width)
+        // The bounds are the size answered above, whatever is proposed
+        // here: two lines are always narrower than the one.
+        let stood = stands(count, buttons, in: bounds.width + 0.5)
         subviews[0].place(
             at: CGPoint(x: bounds.minX, y: stood ? bounds.minY : bounds.midY),
             anchor: stood ? .topLeading : .leading,

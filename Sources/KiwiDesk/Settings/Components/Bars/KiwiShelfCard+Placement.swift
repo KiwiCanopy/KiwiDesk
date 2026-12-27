@@ -48,7 +48,8 @@ extension KiwiShelfCard {
                 label: L("kiwishelf.show.label", "Show"),
                 selection: model.barVisibilityMaster,
                 options: AppBarOptions.visibility.map { ($0.1, $0.0) },
-                help: visibilityMasterHelp
+                help: visibilityMasterHelp,
+                stacks: AppBarOptions.stripsStack
             )
             BarMasterNote(split: model.showMasterSplit)
         }

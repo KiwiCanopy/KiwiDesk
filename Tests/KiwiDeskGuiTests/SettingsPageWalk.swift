@@ -25,6 +25,10 @@ final class SettingsPageWalk {
         var body: some View {
             SettingsView(model: model).detail(destination)
                 .environment(\.settingsRevealTarget, reveal.target)
+                // The column has the scroll bar taken off already; a
+                // legacy one would bound some pages' content again and
+                // hide a row too wide.
+                .environment(\.scrollerStyleForced, .overlay)
                 .environmentObject(LocalizationManager.shared)
         }
     }

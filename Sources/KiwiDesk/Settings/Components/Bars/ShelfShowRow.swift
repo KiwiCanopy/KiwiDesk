@@ -43,7 +43,8 @@ struct ShelfShowRow: View {
                     .pocketVisibility,
                 options: AppBarOptions.pocketVisibility.map {
                     ($0.1, $0.0)
-                }
+                },
+                stacks: AppBarOptions.stripsStack
             )
             .searchAnchored(SettingsCatalog.bars.pocketShow)
             effectNote
@@ -78,6 +79,7 @@ struct ShelfShowRow: View {
                 options: SettingsModel.screenShowOptions(row)
                     .map { ($0.1, $0.0) },
                 help: row.isAppBar ? Self.inheritHelp(label) : nil,
+                stacks: AppBarOptions.stripsStack,
                 status: status
             )
         } else {
@@ -87,6 +89,7 @@ struct ShelfShowRow: View {
                 selection: model.barShowBinding(row),
                 options: AppBarOptions.visibility.map { ($0.1, $0.0) },
                 help: model.screenShowsHelp(row),
+                stacks: AppBarOptions.stripsStack,
                 status: status
             )
         }

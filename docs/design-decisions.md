@@ -11235,11 +11235,13 @@ setting's own on/off.
 *Amended on Bars & Pocket* (#4152 ▸ lane 6, `ui-designer`): a strip
 there is as wide as its words, each segment its own word's width,
 because an equal share of the 508 pt column cut the longest one.
-Three or more choices sit under their label. Two stay on the label
-column, except a pair some language cannot fit there (Order), which
-stacks in every language, so the layout never changes with the
-language. Refused: stacking Position alone, which mixes row shapes
-in one block.
+Every strip sits under its label there, two choices like three, so
+the page keeps one shape in every language: at 508 pt some pairs
+outgrow the label column in some of them (#4152 ▸ lane 8e). Order's
+words outgrow a whole row in Russian, so it is a pop-up menu.
+Refused: stacking only the rows that need it, which mixes row shapes
+in one block, and shorter words for Order, which are the app's own
+terms.
 
 *Amended in a Space's own settings* (#4152 ▸ lane 8, `ui-designer`):
 a set row there whose control is a slider, or the two minimum size
@@ -21350,7 +21352,7 @@ sideways strip as well, since half the languages would scroll it.
 place** (#4152 ▸ Ruling 15 and lane 5c, owner and `ui-designer`,
 2026-12-25). Personal's rows had two lines, an editor in a popover
 and room kept on every row for marks few rows draw, and in the
-508 pt column the 600 pt minimum aims for they ran past the card in
+508 pt column of the 600 pt minimum they ran past the card in
 most languages.
 
 - **A Lua binding is one line**: icon, title, a Lua button, the
@@ -27130,7 +27132,7 @@ consequences:
   `ui-designer`):** the control stands on its own line under the
   row's screen setups, at every width. Neither it nor a badge can
   shorten, so side by side they widened the page in five languages
-  at the 600 pt goal. A place among the badges was the runner-up;
+  at the 600 pt minimum. A place among the badges was the runner-up;
   there the longer wording for one screen count could not wrap.
 - **Taking the connected set away from the loaded profile marks it
   unsaved.** No apply runs on a pick, so the pick re-judges the

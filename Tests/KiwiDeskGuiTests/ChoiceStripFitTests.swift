@@ -177,6 +177,7 @@ struct ChoiceStripFitTests {
     func barRowsTakeTheRow() throws {
         let folder = Self.settings.appendingPathComponent("Components/Bars")
         var rows = 0
+        var stacked = 0
         for file in try SourceScan.censusSources(under: folder) {
             let source = try SourceScan.strippedSource(at: file)
             #expect(
@@ -184,8 +185,12 @@ struct ChoiceStripFitTests {
                 "\(file.lastPathComponent)"
             )
             rows += source.occurrences(of: "ChoiceStripRow(")
+            stacked += source.occurrences(
+                of: "stacks: AppBarOptions.stripsStack"
+            )
         }
         #expect(rows > 10)
+        #expect(stacked == rows, "a strip left the page's one shape")
         // The speed strip was cut the same way (#3254).
         let speed = try Self.flat("Components/Looks/AnimationSpeedRow.swift")
         #expect(speed.occurrences(of: "ChoiceStripRow(") == 1)

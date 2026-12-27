@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import Testing
 
@@ -36,15 +37,14 @@ struct SavePillFitTests {
     @Test("the buttons are whole in any catalog, with and without a copy")
     func buttonsFit() {
         defer { LocalizationManager.shared.select("en") }
-        let room = Self.column - 2 * SavePillFit.air
-        let padding = SavePillFit.leading + SavePillFit.trailing
+        let room = SavePillFit.room(column: Self.column)
         for profile in ["Desk", nil] as [String?] {
             let footer = SettingsFooter(model: Self.model(profile))
             for code in PageFit.codes {
                 LocalizationManager.shared.select(code)
                 let width = PageFit.natural(footer.actions.font(.callout))
                 #expect(width > 100, "\(code) drew nothing")
-                #expect(width + padding <= room, "\(code): \(width)")
+                #expect(width <= room, "\(code): \(width)")
             }
         }
     }
@@ -69,8 +69,7 @@ struct SavePillFitTests {
             )
             let drawn = PageFit.natural(Text(line(name)).font(.callout))
             #expect(
-                drawn <= Self.column - 2 * SavePillFit.air
-                    - SavePillFit.leading - SavePillFit.trailing,
+                drawn <= SavePillFit.room(column: Self.column),
                 "\(code): \(drawn)"
             )
         }
@@ -87,12 +86,8 @@ struct SavePillFitTests {
         let two = Self.size(long, Self.column)
         #expect(two.height > one.height + 15)
         #expect(Self.size(long, 1200).height == one.height)
-        // The page's last row clears the pill by a row gap.
-        #expect(
-            two.height + SettingsMetrics.savePillLift
-                + SettingsMetrics.paneInset
-                <= SettingsMetrics.savePillClearance + 0.5
-        )
+        // The room every page ends with is the drawn pill's own.
+        #expect(abs(two.height - SavePillFit.twoLineHeight) <= 1)
         LocalizationManager.shared.select("de")
         #expect(Self.size(short, Self.column).height == two.height)
     }
@@ -108,9 +103,7 @@ struct SavePillFitTests {
         model.coreHold = .permissionMissing
         model.config.appRules["com.example.app"] = SpaceID("2")
         #expect(model.primarySaveAction == .saveGlobalsOnly)
-        let room =
-            Self.column - 2 * SavePillFit.air - SavePillFit.leading
-            - SavePillFit.trailing
+        let room = SavePillFit.room(column: Self.column)
         for code in PageFit.codes {
             LocalizationManager.shared.select(code)
             let line = PageFit.natural(
@@ -125,6 +118,42 @@ struct SavePillFitTests {
                 "\(code): \(size.height)"
             )
         }
+    }
+
+    /// The mounted pill reads its column and draws the cut name. Its
+    /// ideal is the one line, so the whole name would pass this by far.
+    @Test("a mounted pill draws the name cut to its column")
+    func mountedPillCutsTheName() {
+        LocalizationManager.shared.select("en")
+        let name = String(repeating: Self.long + " ", count: 6)
+        let footer = SettingsFooter(model: Self.model(name))
+        let host = NSHostingView(
+            rootView: footer.environmentObject(LocalizationManager.shared)
+        )
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: Self.column, height: 200),
+            styleMask: [.borderless],
+            backing: .buffered,
+            defer: true
+        )
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        let frame = NSView(frame: window.contentLayoutRect)
+        window.contentView = frame
+        host.frame = frame.bounds
+        frame.addSubview(host)
+        for _ in 0..<4 {
+            host.layoutSubtreeIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+        }
+        let buttons = PageFit.natural(footer.actions.font(.callout))
+        let whole = PageFit.natural(Text(name).font(.callout))
+        let widest =
+            Self.column + buttons + 2 * SavePillLayout.spacing
+            + SavePillLayout.bar.width
+        #expect(whole > widest, "the name is no test")
+        let drawn = host.fittingSize.width
+        #expect(drawn > buttons + 100 && drawn <= widest, "\(drawn)")
     }
 
     /// The popover hangs off the count, so a flip may never rebuild it.

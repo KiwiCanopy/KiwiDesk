@@ -1578,7 +1578,7 @@ The pill floats at every width; every page ends with room for it,
 so its last row scrolls clear (#4152). Where one line is too narrow
 the count goes over the buttons, and only then is the profile's name
 cut in its middle, whole in the tooltip and to VoiceOver. The buttons
-never shorten. The copy button now reads **Save as New Profile…**.
+never shorten. The copy button reads **Save as new profile…**.
 :::
 
 The pill's list also carries a **Live, not saved** section: each

@@ -58,6 +58,7 @@ struct HomeFirstRunBanner: View {
             }
             .settingsActionButton()
             .controlSize(.small)
+            .fixedSize()
             Button {
                 HomeFirstRunState.retire(
                     model.preferences

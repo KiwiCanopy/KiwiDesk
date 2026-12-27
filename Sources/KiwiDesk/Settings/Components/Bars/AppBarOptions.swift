@@ -6,8 +6,8 @@ import KiwiDeskCore
 /// Every list is COMPUTED: a localized value stored for the life
 /// of the process keeps the locale it was first read in (#1311).
 enum AppBarOptions {
-    /// The page's two-choice strips stand under their labels like its
-    /// longer ones: some catalog's words outgrow the label column's
+    /// Every strip on the page stands under its label, two choices like
+    /// three: some catalog's words outgrow the label column's
     /// row (`ChoiceStripFitTests`), and one page keeps one shape.
     static let stripsStack = true
 

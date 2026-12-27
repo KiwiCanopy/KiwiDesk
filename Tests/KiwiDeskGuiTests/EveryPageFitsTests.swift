@@ -8,131 +8,16 @@ import Testing
 /// every drawer open, stays in the column that window leaves, beside an
 /// always-visible scroll bar and in every catalog (#4152 ▸ lane 8e).
 /// It sees a row that widens the page; a word cut inside its row is the
-/// parts' tests'.
+/// parts' tests'. Two drawers no search hit opens are measured alone:
+/// Screen fingerprints (`DrawnPagesFitTests`) and Other screen shapes
+/// (`MaximizeColumnFitTests`). An open key sequence is
+/// `KeySequenceFitTests`'.
 ///
 /// Main-actor spend: every page mounted once per catalog, each settled
 /// by short run-loop spins.
 @Suite("Every page fits the narrowest window (#4152)", .serialized)
 @MainActor
 struct EveryPageFitsTests {
-    /// What opening adds nothing to, by scene, since the page draws it
-    /// open or not at all: a mixed gap and an app to tile hold their
-    /// drawers open, the live preview stays open from the first layout
-    /// on, Built-in's Layers is a plain card, and Personal
-    /// draws neither of its two.
-    static let quiet: [String: Set<String>] = [
-        "gapsAndBorders": ["gaps.per_edge"],
-        "appRules": ["app_rules.tile_exceptions"],
-        "shortcuts builtIn": ["shortcuts.section.layers"],
-        "shortcuts personal": [
-            "shortcuts.section.layers", "shortcuts.section.modifier_keys",
-        ],
-    ].merging(
-        LayoutMode.allCases.dropFirst().map {
-            ("layoutDefaults \($0)", ["layout_defaults.live_preview"])
-        }
-    ) { old, _ in old }
-
-    static func models() throws -> [SettingsDestination: SettingsModel] {
-        let spaces = LineupFixture.model([
-            LineupFixture.lineup("Work", [LineupFixture.left: "1"])
-        ])
-        spaces.nav.openSpace = "1"
-        let drawn = DrawnPagesFixture.model()
-        // Three profiles, so every rule and shortcut offers its button.
-        let lists = try ListPagesFixture.rules()
-        var out: [SettingsDestination: SettingsModel] = [:]
-        for page in SettingsDestination.allCases {
-            switch page {
-            case .spaces, .layoutDefaults: out[page] = spaces
-            case .screens, .gapsAndBorders, .kiwiVision, .bars, .looks:
-                out[page] = drawn
-            case .shortcuts, .mouseTrackpad, .kiwiHub, .appRules, .ai:
-                out[page] = lists
-            case .profiles: out[page] = ListPagesFixture.profiles()
-            case .general: out[page] = try ListPagesFixture.general()
-            case .macChecklist: out[page] = ListPagesFixture.checklist()
-            }
-        }
-        return out
-    }
-
-    /// A page in one of its states. A page with more than one part or
-    /// card to pick is walked in each.
-    struct Scene {
-        let name: String
-        let page: SettingsDestination
-        let model: SettingsModel
-        var prepare: @MainActor () -> Void = {}
-    }
-
-    static func scenes() throws -> [Scene] {
-        let models = try Self.models()
-        var out: [Scene] = []
-        for page in SettingsDestination.allCases {
-            let model = try #require(models[page])
-            switch page {
-            case .layoutDefaults:
-                for mode in LayoutMode.allCases {
-                    out.append(
-                        Scene(
-                            name: "\(page) \(mode)",
-                            page: page,
-                            model: model
-                        ) {
-                            model.nav.layoutModeTab = mode
-                            // Opened once, then arrived at open, which costs
-                            // no second layout.
-                            model.layoutPreviewOpen =
-                                mode != LayoutMode.allCases.first
-                        }
-                    )
-                }
-            case .shortcuts:
-                let id = try Self.addLuaBinding(to: model)
-                for part in ShortcutsSegment.allCases {
-                    out.append(
-                        Scene(
-                            name: "\(page) \(part)",
-                            page: page,
-                            model: model
-                        ) {
-                            model.nav.shortcutsSegment = part
-                            if part == .personal { model.openLuaWell(id) }
-                        }
-                    )
-                }
-            case .kiwiVision:
-                for lens in [nil, DrawnPagesFixture.lens] {
-                    out.append(
-                        Scene(
-                            name: "\(page) \(lens ?? "Default")",
-                            page: page,
-                            model: model
-                        ) { model.nav.kiwiVisionLens = lens }
-                    )
-                }
-            default:
-                out.append(Scene(name: "\(page)", page: page, model: model))
-            }
-        }
-        return out
-    }
-
-    private static func addLuaBinding(to model: SettingsModel) throws -> UUID {
-        let binding = KeyBinding(
-            combo: "lctrl+lalt+lcmd+lshift+h",
-            lua: "KiwiDesk.reload_config(); KiwiDesk.focus(\"left\")",
-            kind: .custom,
-            desc: "Reload the config and go left"
-        )
-        let layer = try #require(
-            model.config.layers.firstIndex { $0.name == KeyLayer.defaultName }
-        )
-        model.config.layers[layer].bindings.append(binding)
-        return binding.id
-    }
-
     @Test("every page keeps to its column, every drawer open")
     func pagesFit() throws {
         defer { LocalizationManager.shared.select("en") }
@@ -210,6 +95,28 @@ struct EveryPageFitsTests {
         }
     }
 
+    /// `sizeThatFits` reports a part too wide for what it is offered, or
+    /// `simpleFits`, `luaEditorFits` and `loosePartsFit` prove nothing.
+    @Test("a part too wide for its width shows in its measure")
+    func measureSeesAnOverflow() {
+        LocalizationManager.shared.select("en")
+        let model = DrawnPagesFixture.model()
+        let parts: [AnyView] = [
+            AnyView(SimpleLookCard(model: model)),
+            AnyView(LuaEditorTab(model: model)),
+            AnyView(
+                HomeFirstRunBanner(model: model, visible: .constant(true))
+            ),
+        ]
+        for (index, part) in parts.enumerated() {
+            let size = NSHostingController(
+                rootView: part.environmentObject(LocalizationManager.shared)
+            )
+            .sizeThatFits(in: CGSize(width: 60, height: 9000))
+            #expect(size.width > 62, "part \(index)")
+        }
+    }
+
     /// The Lua editor draws no sidebar either; its button keeps its
     /// words and the sentence wraps beside it.
     @Test("the Lua editor's header fits the narrowest window")
@@ -233,13 +140,97 @@ struct EveryPageFitsTests {
         }
     }
 
-    /// The walk sees a page too wide, or `pagesFit` proves nothing.
+    /// What stands over a page or opens on a click, asked alone.
+    @Test("the area editor, the first-run banner and the part switch fit")
+    func loosePartsFit() throws {
+        defer { LocalizationManager.shared.select("en") }
+        let model = DrawnPagesFixture.model()
+        let split = DrawnPagesFixture.displays[1]
+        let areas = model.editableSplit(of: split).areas
+        #expect(areas.count > 1, "the fixture split no screen")
+        let first = try #require(areas.first)
+        // Its label and a few letters of the filter beside the switch.
+        let filter: CGFloat = 140
+        for code in PageFit.codes {
+            LocalizationManager.shared.select(code)
+            let editor = ScreenAreaEditor(
+                model: model,
+                display: split,
+                area: first.id,
+                rename: .constant(nil),
+                sizes: .constant(nil),
+                givingWay: .constant([]),
+                percent: .constant(true),
+                select: { _ in }
+            )
+            let banner = HomeFirstRunBanner(
+                model: model,
+                visible: .constant(true)
+            )
+            let parts: [(String, AnyView, CGFloat)] = [
+                ("editor", AnyView(editor), PageFit.interior),
+                (
+                    "banner", AnyView(banner),
+                    PageFit.column - 2 * SettingsMetrics.paneInset
+                ),
+            ]
+            for (name, part, width) in parts {
+                let size = NSHostingController(
+                    rootView: part.environmentObject(
+                        LocalizationManager.shared
+                    )
+                )
+                .sizeThatFits(in: CGSize(width: width, height: 2000))
+                #expect(size.height > 40, "\(code) \(name) drew nothing")
+                #expect(
+                    size.width <= width + 0.5,
+                    "\(code) \(name): \(size.width) in \(width)"
+                )
+            }
+            let picker = PageFit.natural(
+                SegmentedPicker(
+                    spokenLabel: "",
+                    reservesWeight: true,
+                    selection: .constant(ShortcutsSegment.builtIn),
+                    options: ShortcutsSegment.allCases.map { ($0.title, $0) }
+                )
+            )
+            #expect(
+                picker + 12 + filter
+                    <= PageFit.column - 2 * SettingsMetrics.paneInset,
+                "\(code) part switch: \(picker)"
+            )
+        }
+    }
+
+    /// A drawer the catalog stops describing would go unopened.
+    @Test("the walk knows every drawer a page declares")
+    func drawersAreKnown() {
+        var counts: [SettingsDestination: Int] = [:]
+        for page in SettingsDestination.allCases {
+            let count = SettingsPageWalk.drawers(of: page).count
+            if count > 0 { counts[page] = count }
+        }
+        #expect(
+            counts == [
+                .layoutDefaults: 2, .looks: 3, .gapsAndBorders: 3, .bars: 4,
+                .profiles: 1, .shortcuts: 2, .mouseTrackpad: 1, .appRules: 1,
+                .general: 1,
+            ]
+        )
+    }
+
+    /// The walk sees each page too wide, or `pagesFit` proves nothing:
+    /// a column no page can take.
     @Test("a column too narrow for a page shows in the walk")
     func walkSeesAnOverflow() throws {
+        let models = try Self.models()
         LocalizationManager.shared.select("en")
-        let model = try #require(try Self.models()[.bars])
-        let walk = SettingsPageWalk(.bars, model: model, width: 260)
-        defer { walk.close() }
-        #expect(walk.document.width > 262)
+        for page in SettingsDestination.allCases {
+            let model = try #require(models[page])
+            let walk = SettingsPageWalk(page, model: model, width: 120)
+            defer { walk.close() }
+            #expect(walk.document.width > 122, "\(page)")
+        }
     }
 }
