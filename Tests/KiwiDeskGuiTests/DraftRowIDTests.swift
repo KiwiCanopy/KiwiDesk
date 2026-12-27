@@ -104,8 +104,12 @@ struct DraftRowIDTests {
 
     // MARK: Another Mac's change
 
-    private func syncIn(_ model: SettingsModel) throws {
+    private func syncIn(
+        _ model: SettingsModel,
+        rewording: Bool = false
+    ) throws {
         var stored = try #require(model.core.guiConfigStore.load())
+        if rewording { stored.layers[0].bindings[0].desc = "Theirs" }
         stored.floatRules.append("com.elsewhere")
         try model.core.guiConfigStore.save(stored)
         model.adoptSyncedChange(
@@ -124,7 +128,8 @@ struct DraftRowIDTests {
         if page != "Work" { model.selectEditTarget(page) }
         let row = try #require(model.config.layers[0].bindings.first)
         trash(model, row, .here)
-        try syncIn(model)
+        // Also where the other Mac gave that key new words.
+        try syncIn(model, rewording: true)
         save(model)
         let other = page == "Work" ? "Home" : "Work"
         #expect(try chords(model, page) == ["alt+l"])
@@ -186,6 +191,20 @@ struct DraftRowIDTests {
         )
     }
 
+    @Test("a sequence moved in the draft and written outside is two rows")
+    func movedSequenceFromOutside() throws {
+        let model = try makeModel([layer([Self.j, sequence("h")])])
+        model.config.layers[0].bindings[1].combo = "alt+t"
+        var stored = try #require(model.core.guiConfigStore.load())
+        stored.layers = [layer([Self.j, sequence("k")])]
+        try model.core.guiConfigStore.save(stored)
+        model.adoptRuleKeep()
+        let rows = model.config.layers[0].bindings
+        #expect(Set(rows.map(\.id)).count == rows.count)
+        #expect(Set(rows.map(\.combo)) == ["alt+j", "alt+t", "alt+s"])
+        expectOneIDEach(model)
+    }
+
     @Test("a key added from outside is one row on both sides")
     func keyFromOutside() throws {
         let model = try makeModel([layer([Self.j])])
@@ -232,6 +251,38 @@ struct DraftRowIDTests {
         save(model)
         #expect(try chords(model, "Work", "print(3)").count == 1)
         #expect(try chords(model, "Home", "print(3)").count == 1)
+    }
+
+    // MARK: A stored page
+
+    @Test("an unedited page of a profile with its own keys is no edit")
+    func storedPageIsNoEdit() throws {
+        let model = try makeModel(
+            [layer([Self.j, Self.l])],
+            leavingOut: ["Home": ["alt+j"]]
+        )
+        model.selectEditTarget("Home")
+        #expect(model.pendingReach == nil)
+        #expect(!model.isDirty)
+    }
+
+    @Test("a copy leaves out what the draft does, not what the file did")
+    func copyTakesTheDraftsMarks() throws {
+        let model = try makeModel(
+            [layer([Self.j, Self.l])],
+            leavingOut: ["Home": ["alt+j"]]
+        )
+        model.selectEditTarget("Home")
+        let row = try #require(model.config.layers[0].bindings.first)
+        trash(model, row, .here)
+        model.config.layers[0].bindings = [
+            Self.j, KeyBinding(combo: "alt+l", lua: "print(3)"),
+        ]
+        model.saveEditedProfileCopy(named: "Copy")
+        #expect(model.profileWarning == nil)
+        let copy = try model.core.profiles.read(name: "Copy").layers
+        #expect(copy?.removed == [KeyLayer.defaultName: ["alt+l"]])
+        #expect(copy?.layers.flatMap(\.bindings).map(\.combo) == ["alt+l"])
     }
 
     // MARK: No profile loaded

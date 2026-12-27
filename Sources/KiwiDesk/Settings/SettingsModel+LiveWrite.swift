@@ -131,16 +131,19 @@ extension SettingsModel {
             )
             let page = stored.storedKeyLayers(for: reachPage ?? "")
             let opened = cleanConfig.layers
+            let drafted = config.layers
             Self.takeShortcuts(
                 moved,
                 page: page,
                 opened: opened,
+                drafted: drafted,
                 into: &config.layers
             )
             Self.takeShortcuts(
                 moved,
                 page: page,
                 opened: opened,
+                drafted: drafted,
                 into: &cleanConfig.layers
             )
         }

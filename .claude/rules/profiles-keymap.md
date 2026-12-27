@@ -26,6 +26,8 @@ paths:
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDeskCore/App/KiwiCore+StarterSeed.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+KeyEncode.swift"
+  - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+Layers.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileEdit.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+KeyEncode.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+KeyReach.swift"
   - "Sources/KiwiDesk/Settings/KeyRowEdits.swift"
@@ -299,11 +301,13 @@ profile's own row covers a shared one is derived, never stored. A mark
 outlives an own row on its chord, until the row is back or gone: a
 writer of an override passes the chords still left out to
 `KeyLayerOverride.diff(leaving:)`, which cannot tell them from the page
-(`KeyRowMarkTests`). Decide by content which row a row is only where two
+(`KeyRowMarkTests`). Find a row by its content only where two
 sides share no id: `KeyPageLink`, which ties a page to the files as it
 was opened; `twins`, between two profiles' files; `keepIDs(of:)`, which
 hands a re-read page its rows' old ids; and the merge of an outside
-write (`SettingsModel+LiveShortcuts`). A door that re-reads or rewrites
+write (`SettingsModel+LiveShortcuts`). `BindingRevertSet` goes by the
+action, since a revert puts back all of an action's rows, and
+`spellingSequences(as:)` respells a row in place, id kept. A door that re-reads or rewrites
 the page under a dirty draft leaves each row one id in the draft and in
 `cleanConfig`, or a removal names no row and goes everywhere
 (`DraftRowIDTests`). An edited page, from the draft or a verb, goes in

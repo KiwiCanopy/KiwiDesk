@@ -69,7 +69,7 @@ extension KeyPageEdit {
     private func settleHeld(_ taken: inout [Taken], for profile: String) {
         let moving = Set(
             taken.filter { $0.joins == nil && isEdit($0.linked) }
-                .compactMap(\.twin)
+                .flatMap(\.gone)
         )
         let held = table.rows(for: profile).filter {
             !moving.contains($0.id)
@@ -104,13 +104,15 @@ extension KeyPageEdit {
     }
 
     /// Drops each row whose chord a row that stays contests with a key
-    /// sequence. A refused row keeps what it would have replaced, which
-    /// can refuse another.
+    /// sequence. A refused row keeps what it would have replaced, whose
+    /// chord no other takes then.
     private func refuseClashes(_ taken: inout [Taken], for profile: String) {
         let held = table.rows(for: profile)
         let mine = Set((table.own[profile] ?? []).map(\.id))
+        let leaving = Set(taken.flatMap(\.gone))
         while true {
             let gone = Set(taken.flatMap(\.gone))
+            let kept = leaving.subtracting(gone)
             let before = taken.count
             taken.removeAll { one in
                 !one.has
@@ -119,7 +121,8 @@ extension KeyPageEdit {
                             && row.sharesChord(with: one.linked.row)
                             && !row.runsAs(one.linked.row)
                             && (one.joins == nil || mine.contains(row.id))
-                            && KeyRowTable.clashes(row, one.linked.row)
+                            && (kept.contains(row.id)
+                                || KeyRowTable.clashes(row, one.linked.row))
                     }
             }
             if taken.count == before { return }

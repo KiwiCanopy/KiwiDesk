@@ -106,6 +106,12 @@ extension RuleReachSnapshot {
         )
         edit.run()
         keyLayers = edit.table
+        // A deleted layer's rows go with their marks.
+        keyLayers.shared.removeAll { !names.contains($0.layer) }
+        let left = Set(keyLayers.shared.map(\.id))
+        keyLayers.marks = keyLayers.marks.mapValues {
+            $0.intersection(left)
+        }
         pageKeyBase = layers
         encodeOthers(besides: "", over: layers)
     }
@@ -157,7 +163,7 @@ extension RuleReachSnapshot {
 
     /// `name`'s shortcut override as the save writes it.
     func keyOverride(for name: String) -> KeyLayerOverride? {
-        if let page = loadedPage, page.profile == name {
+        if let page = keyPage, page.profile == name {
             return KeyLayerOverride.diff(
                 base: keyBase,
                 edited: page.layers,

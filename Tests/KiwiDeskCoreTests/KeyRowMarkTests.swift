@@ -121,6 +121,29 @@ struct KeyRowMarkTests {
         #expect(other.keyOverride(for: "Home") == nil)
     }
 
+    @Test("a mark follows its layer renamed with no profile's page")
+    func markThroughALayer() {
+        let nav = KeyLayer(
+            name: "nav",
+            bindings: [KeyBinding(combo: "h", lua: "a()")]
+        )
+        let base = KeyDesk.layers([("alt+j", "b()")]) + [nav]
+        let over = KeyLayerOverride(removed: ["nav": ["h"]])
+        let desk = KeyDesk(base: base, overrides: [("Home", over)])
+        var renamed = desk.snapshot
+        var layers = base
+        layers[1].name = "nav2"
+        renamed.encodeSharedKeys(layers, opened: base)
+        #expect(renamed.keyOverrideMoved("Home"))
+        #expect(
+            renamed.keyOverride(for: "Home")?.removed == ["nav2": ["h"]]
+        )
+        var deleted = desk.snapshot
+        deleted.encodeSharedKeys([base[0]], opened: base)
+        #expect(deleted.keyOverrideMoved("Home"))
+        #expect(deleted.keyOverride(for: "Home") == nil)
+    }
+
     // MARK: The other profiles, whole
 
     private func sequence(_ chord: String) -> KeyBinding {
@@ -188,6 +211,47 @@ struct KeyRowMarkTests {
         #expect(desk.chords("a()", "Work") == ["alt+k"])
         #expect(desk.chords("a()", "Home") == ["alt+h"])
         #expect(desk.layers("Home").flatMap(\.sequences).count == 1)
+    }
+
+    @Test("no key takes the chord a refused one stays on")
+    func refusedKeyKeepsItsChord() throws {
+        func over(_ more: [KeyBinding]) -> KeyLayerOverride {
+            let rows = [
+                KeyBinding(combo: "alt+j", lua: "a()"),
+                KeyBinding(combo: "alt+l", lua: "b()"),
+            ]
+            return KeyLayerOverride(
+                layers: [KeyLayer(name: Self.layer, bindings: rows + more)]
+            )
+        }
+        var desk = KeyDesk(
+            base: [KeyLayer(name: Self.layer, bindings: [])],
+            overrides: [
+                ("Work", over([])), ("Home", over([sequence("alt+k")])),
+            ]
+        )
+        try edit(
+            &desk,
+            "Work",
+            [("a()", "alt+j", "alt+k"), ("b()", "alt+l", "alt+j")]
+        )
+        #expect(desk.runs("Work") == ["alt+k a()", "alt+j b()"])
+        #expect(desk.chords("a()", "Home") == ["alt+j"])
+        #expect(desk.chords("b()", "Home") == ["alt+l"])
+    }
+
+    @Test("a chord one listed key leaves goes to the next")
+    func chordFreedAndTaken() throws {
+        var desk = desk([("alt+j", "a()")])
+        var page = desk.page("Work")
+        let id = try #require(page.id("a()", "alt+j"))
+        page.edit(id) { $0.combo = "alt+k" }
+        let row = KeyBinding(combo: "alt+j", lua: "a()")
+        page.add(row, to: Self.layer)
+        for id in [id, row.id] { page.picks[id] = .listed(["Work", "Home"]) }
+        desk.save(page)
+        #expect(desk.chords("a()", "Work") == ["alt+j", "alt+k"])
+        #expect(desk.chords("a()", "Home") == ["alt+j", "alt+k"])
     }
 
     @Test("a profile keeps its own words through another page's edit")

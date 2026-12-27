@@ -195,6 +195,7 @@ struct RuleKeepDraftTests {
                 )
             ],
             opened: layers,
+            drafted: layers,
             into: &layers
         )
         let rows = layers[0].bindings.map { "\($0.combo) \($0.lua)" }

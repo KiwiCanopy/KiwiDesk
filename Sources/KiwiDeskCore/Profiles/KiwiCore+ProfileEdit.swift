@@ -95,10 +95,15 @@ extension KiwiCore {
     public func copyProfile(
         named name: String,
         to requested: String,
-        with config: GuiConfig
+        with config: GuiConfig,
+        keysLeftOut: [String: [String]]? = nil
     ) throws -> String {
         var copy = try profiles.read(name: name)
-        applyProfileEdits(from: config, onto: &copy)
+        applyProfileEdits(
+            from: config,
+            onto: &copy,
+            keysLeftOut: keysLeftOut
+        )
         return try writeCopy(&copy, requested: requested)
     }
 
@@ -194,7 +199,7 @@ extension KiwiCore {
             profile.layers = KeyLayerOverride.diff(
                 base: base.layers,
                 edited: config.layers,
-                // The file's own marks where no save moved a shared key.
+                // The file's own marks for a caller with no draft.
                 leaving: keysLeftOut ?? profile.layers?.removed ?? [:]
             )
             profile.appRules = AppRuleOverride.diff(

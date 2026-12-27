@@ -213,6 +213,8 @@ struct KeyPageEdit {
         {
             let old = table.shared[place]
             let isEdit = !old.runsAs(linked.row)
+            // A layer pass renames ahead of this, but for no page.
+            table.shared[place].layer = linked.row.layer
             if isEdit || linked.copyOf == nil {
                 table.shared[place].binding = worded(linked, over: old.binding)
             }

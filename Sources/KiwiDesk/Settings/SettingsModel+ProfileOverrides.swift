@@ -15,7 +15,8 @@ extension SettingsModel {
             let created = try core.copyProfile(
                 named: source,
                 to: trimmed,
-                with: config
+                with: config,
+                keysLeftOut: encodedReach?.keysLeftOut(by: source)
             )
             target = .storedProfile(created)
             reload()

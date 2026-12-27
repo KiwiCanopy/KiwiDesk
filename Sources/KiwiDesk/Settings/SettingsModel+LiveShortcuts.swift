@@ -42,12 +42,14 @@ extension SettingsModel {
     /// gained one left over is added; and a gained chord is taken from
     /// any other action's row. A row is matched by the action it runs
     /// (`NavigationChords.sameAction`) and by its id in `opened`, the
-    /// page the draft was read from. `page` is the page as the files
+    /// page the draft was read from; `drafted` is the draft itself,
+    /// which both sides of the diff ask. `page` is the page as the files
     /// now hold it, whose rows bring their own words (#4302).
     static func takeShortcuts(
         _ moved: [String: MovedShortcut],
         page: [KeyLayer],
         opened: [KeyLayer],
+        drafted: [KeyLayer],
         into layers: inout [KeyLayer]
     ) {
         let was = Dictionary(
@@ -69,9 +71,13 @@ extension SettingsModel {
                     key: key,
                     value: move.filed
                 )
-                let id =
-                    KeyRowTable.rows(opened).first { $0.key == key }?.id
-                    ?? onPage.first?.id
+                // The opened row's id, unless the draft moved that row:
+                // an id names one row.
+                let old = KeyRowTable.rows(opened).first { $0.key == key }?.id
+                let isMoved = KeyRowTable.rows(drafted).contains {
+                    $0.id == old && $0.key != key
+                }
+                let id = isMoved ? onPage.first?.id : old ?? onPage.first?.id
                 for row in layers[at].bindings.indices
                 where KeyRow(
                     layer: parts.layer,
