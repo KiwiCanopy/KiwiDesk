@@ -91,6 +91,11 @@ appWide.visionFadeCurve
 appWide.visionLenses
 appWide.visionMaximize
 appWide.visionNeverDimmed
+clipboard.clear_history
+clipboard.history_limit
+clipboard.record_remote_copies
+clipboard.remove_after
+clipboard.skip_larger_than
 config.appRules[app]
 config.floatAutomatically
 config.floatRules

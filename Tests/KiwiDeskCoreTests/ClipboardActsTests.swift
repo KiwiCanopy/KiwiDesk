@@ -98,6 +98,18 @@ struct ClipboardActsTests {
         }
     }
 
+    @Test("Favorites are measured against a limit before it is set")
+    func favoritesAgainstALimit() async throws {
+        let bench = await bench(String(repeating: "x", count: 700_000))
+        let recorder = bench.recorder
+        #expect(await !recorder.favoritesFill(500_000))
+        let id = try #require(try await bench.items().first?.id)
+        _ = await recorder.setFavorite(id, true)
+        #expect(await recorder.favoritesFill(500_000))
+        #expect(await !recorder.favoritesFill(1_000_000))
+        #expect(await !recorder.favoritesFill(nil))
+    }
+
     @Test("A deleted item comes back as it was, until the side closes")
     func undo() async throws {
         let bench = await bench("kiwi", "lime")

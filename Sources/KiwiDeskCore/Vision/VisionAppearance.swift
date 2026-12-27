@@ -50,7 +50,7 @@ struct VisionAppearanceDebt: Codable, Equatable, Sendable {
 /// appearance and where the debt waits, which is this Mac's state
 /// and so the app's defaults, never the config folder
 /// (profiles-files.md). Live in production, inert in every test core, so
-/// no suite flips the host's appearance (tests.md ▸ live host
+/// no suite flips the host's appearance (tests-machine.md ▸ live host
 /// state).
 @MainActor
 struct VisionAppearanceSwitch {

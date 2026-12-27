@@ -86,7 +86,7 @@ struct BootAppBudgetTests {
         // budget bounds.
         loop.visiblePIDs = { Set(self.pids) }
         // The sweep's #1157 census gate must not reach the live
-        // WindowServer from a unit test (tests.md).
+        // WindowServer from a unit test (tests-machine.md).
         loop.onScreenNormalWindowIDs = { [:] }
         loop.runningApplications = {
             self.pids.enumerated().map { index, pid in

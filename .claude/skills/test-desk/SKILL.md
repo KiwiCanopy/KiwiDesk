@@ -34,7 +34,8 @@ off, which only one instance owns at a time.
 ## Drive it
 
 1. Build a scratch bundle (`scripts/build-app.sh --output <scratch>`),
-   never the bare release binary (tests.md ▸ device eyeball).
+   never the bare release binary (tests-device-checks.md ▸ device
+   eyeball).
 2. `scripts/test-desk up <scratch>/KiwiDesk.app`; the bundle must
    be named `KiwiDesk.app`. It copies the fixture to
    `/tmp/kd-desk-<uid>`, or to `--root <dir>`, which keeps the socket

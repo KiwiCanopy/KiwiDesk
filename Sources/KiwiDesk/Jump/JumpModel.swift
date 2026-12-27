@@ -10,7 +10,7 @@ final class JumpModel: ObservableObject {
     @Published private(set) var list: JumpList
     @Published private(set) var scope: JumpScope = .windows
     /// The sides that are on, in their order (#4166).
-    @Published var sides = JumpScope.allCases
+    @Published var sides = KiwiHubSides().shown
     /// The View side's lines, read fresh on each entry (#2309).
     @Published var view: ViewPickList?
     /// The Shortcuts side, read fresh on each entry to it (#2246).

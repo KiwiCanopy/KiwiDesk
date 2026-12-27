@@ -55,7 +55,7 @@ into `main`.
   nothing here. Each wait chain names the innermost KiwiDesk frame
   with its `file:line` and the WindowServer entry it waited in —
   "KiwiDesk frame" includes production code, which the test binary
-  links. Those are the reads to seam (tests.md ▸ a WindowServer
+  links. Those are the reads to seam (tests-machine.md ▸ a WindowServer
   read on a per-retile path) or the windows being created.
 - **Helper near `cores × 100 %`, little blocking**: the run is
   WORKING. The "busiest frames, CPU only" list names the code;
@@ -168,7 +168,7 @@ same conditions.
   10,156 single-line `#expect(A == B)` in Core tests to a generic
   `expectEqual` cut local Core-tests frontend CPU 1148 → 962 s,
   but CI's Test Core compile (~472 s) sat inside the noise above,
-  and tests.md ▸ per-file private helpers forbids a shared
+  and tests-helpers.md ▸ per-file private helpers forbids a shared
   assertion helper. Do not retry it without a new argument.
 - **`@Test` expansion is a floor.** ~15–25 ms per test
   (2026-11-07); no assertion helper touches it.

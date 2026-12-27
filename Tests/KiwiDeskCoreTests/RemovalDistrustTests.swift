@@ -17,7 +17,7 @@ import Testing
 /// tests.md file ceiling.
 ///
 /// Everything drives the funnels through the injected seams
-/// (tests.md); no app is attached to or messaged for real. The
+/// (tests-machine.md); no app is attached to or messaged for real. The
 /// harness mirrors `HiddenAppWindowTests`' (per-file helpers are
 /// the convention there).
 @MainActor

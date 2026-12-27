@@ -129,7 +129,7 @@ struct KiwiProminentButtonStateTests {
     /// above measures their presence; the MAPPING falls between
     /// them.
     ///
-    /// Contiguous needles, per tests.md: the tokens inside them
+    /// Contiguous needles, per tests-guards.md: the tokens inside them
     /// are not value pins but the glue that binds each state to
     /// its own, which is the whole assertion. Reshaping the
     /// mapping reds this — re-point the needles once the render

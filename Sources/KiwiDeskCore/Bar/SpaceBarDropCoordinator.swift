@@ -57,7 +57,7 @@ final class SpaceBarDropCoordinator {
 
     #if DEBUG
         /// Pending dwell task for async test synchronization
-        /// (#994; tests.md ▸ Async tests). Cleared the instant the
+        /// (#994; tests-timing.md). Cleared the instant the
         /// dwell fires or disarms, and it also completes for a
         /// CANCELLED dwell — it says the dwell ended, never that
         /// it sprang; `sprungSpace` is that fact.

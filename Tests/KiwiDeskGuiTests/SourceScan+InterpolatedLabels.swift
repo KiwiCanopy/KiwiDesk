@@ -4,7 +4,7 @@ import Foundation
 /// the scan behind `InterpolatedLabelTests` (#818).
 ///
 /// It lives in the `SourceScan+*` family rather than beside its
-/// suite because `tests.md` puts source-scanning primitives
+/// suite because `tests-helpers.md` puts source-scanning primitives
 /// here: a second copy of a walker is how the over-matching copy
 /// comes to swallow the very call sites its guard exists to
 /// catch.

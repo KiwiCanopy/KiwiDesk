@@ -211,7 +211,7 @@ struct ReduceMotionCensusTests {
         // sibling's floor does not stand in — each expresses its
         // own root (guard-prover). A FLOOR against a tree of
         // hundreds, not the live count, which every added file
-        // moves (tests.md ▸ a drawn VALUE).
+        // moves (tests-guards.md ▸ a drawn VALUE).
         #expect(scanned >= 100, "scanned \(scanned) files")
         #expect(
             found.isEmpty,

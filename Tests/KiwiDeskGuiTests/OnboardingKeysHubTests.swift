@@ -71,7 +71,7 @@ struct OnboardingKeysHubTests {
         )
         let row = OnboardingKeys.kiwiHubFamily(
             layer: seeded,
-            sides: KiwiHubSide.allCases
+            sides: KiwiHubSides().shown
         )
         #expect(
             row?.chord == .shared([.control, .option], keys: "J K L O")
@@ -87,7 +87,7 @@ struct OnboardingKeysHubTests {
         }
         let tapped = OnboardingKeys.kiwiHubFamily(
             layer: seeded,
-            sides: KiwiHubSide.allCases
+            sides: KiwiHubSides().shown
         )
         #expect(tapped?.chord == .mixed(["⌃⌥ J K L", "⌘⌘"]))
     }
@@ -97,14 +97,14 @@ struct OnboardingKeysHubTests {
         LocalizationManager.shared.select("en")
         let one = OnboardingKeys.kiwiHubFamily(
             layer: layer([hub[1]]),
-            sides: KiwiHubSide.allCases
+            sides: KiwiHubSides().shown
         )
         #expect(one?.label == "KiwiHub: Shortcuts")
         #expect(one?.chord == .shared([.control, .option], keys: "K"))
         #expect(
             OnboardingKeys.kiwiHubFamily(
                 layer: layer([]),
-                sides: KiwiHubSide.allCases
+                sides: KiwiHubSides().shown
             ) == nil
         )
     }

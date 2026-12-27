@@ -12,7 +12,7 @@ extension KeyRecorderField {
     }
 
     /// The help with sides kept: one frame, so no translation has
-    /// to join two sentences (localization.md).
+    /// to join two sentences (localization-call-sites.md).
     @MainActor static var recordSidesHelp: String {
         L(
             "key_recorder.help_press_sides",

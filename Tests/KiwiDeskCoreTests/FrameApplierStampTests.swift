@@ -48,7 +48,7 @@ struct FrameApplierStampTests {
     /// The grace is measured on the injected clock (#1456): a
     /// frozen clock never ages a stamp, and a clock moved past
     /// the bound expires it without a sleep — the shape a test
-    /// that wants the EXPIRY takes (tests.md).
+    /// that wants the EXPIRY takes (tests-timing.md).
     @Test("The grace is measured on the injected clock")
     func graceRunsOnTheInjectedClock() {
         let applier = makeApplier()

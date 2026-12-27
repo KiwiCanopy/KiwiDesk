@@ -3,7 +3,7 @@ import Testing
 
 /// The frame applier's echo grace is measured on an injected
 /// clock, and every core a suite builds freezes it (#1456) —
-/// tests.md ▸ a test that reads an age-bounded ledger pins the
+/// tests-timing.md ▸ a test that reads an age-bounded ledger pins the
 /// clock. `TravelerRehomeConsumerTests` redded on CI when a
 /// starved runner put more than the grace between a retile's
 /// stamp and the read that asked for it.
@@ -26,7 +26,7 @@ import Testing
 /// classified. Residue: a ledger growing its own clock as
 /// `CACurrentMediaTime()`, `DispatchTime.now()`,
 /// `ContinuousClock.now` or `clock_gettime_nsec_np` is not this
-/// needle's (tests.md says what its test owes, #3567), and a pin
+/// needle's (tests-timing.md says what its test owes, #3567), and a pin
 /// re-written equivalently (`{ 0.0 }`) reads as missing,
 /// fail-closed.
 @Suite("The echo grace runs on an injected clock", .tags(.census))

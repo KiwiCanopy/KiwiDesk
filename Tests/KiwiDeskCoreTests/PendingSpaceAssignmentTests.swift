@@ -6,7 +6,7 @@ import Testing
 /// The Space an explicit Desktop-move target names, held until
 /// the window departs (#1150). The record is pure — a window id,
 /// a Space and a date — so every bound is asserted by passing the
-/// clock in rather than by sleeping (tests.md). The DRAIN — the
+/// clock in rather than by sleeping (tests-timing.md). The DRAIN — the
 /// gone handler claiming it and re-filing the departure — is
 /// `DesktopMoveSpaceTargetTests`', through the real dispatch and
 /// fold.

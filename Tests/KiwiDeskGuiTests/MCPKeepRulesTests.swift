@@ -44,6 +44,22 @@ struct MCPKeepRulesTests {
         #expect(text.contains(MCPWording.shortcutsSave))
     }
 
+    @Test(
+        "every tool that sends a command says the clipboard saves",
+        arguments: [
+            MCPTools.run, MCPTools.runBatch, MCPTools.runDestructive,
+        ]
+    )
+    func clipboardSaves(name: String) throws {
+        let found = try #require(MCPTools.all.first { $0.name == name })
+        guard case .object(let tool) = found.definition else {
+            Issue.record("no definition")
+            return
+        }
+        let text = tool["description"]?.stringValue ?? ""
+        #expect(text.contains(MCPWording.clipboardSaves))
+    }
+
     @Test("the save warning names every shortcut verb that writes")
     func shortcutsSaveNamesEveryWriter() {
         let writers = APIReference.entries.filter {

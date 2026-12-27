@@ -13,7 +13,7 @@ import Testing
 @Suite("Update footer on the window ground (#3111)", .tags(.census))
 struct UpdateFooterGroundTests {
     private static let width: CGFloat = 400
-    /// Rendered at an explicit 2x (pixel probes, tests.md).
+    /// Rendered at an explicit 2x.
     private static let scale: CGFloat = 2
 
     private static func footers() -> [(String, AnyView)] {

@@ -146,7 +146,7 @@ struct LookShareSheet: View {
     private var buttons: some View {
         VStack(alignment: .trailing, spacing: 6) {
             // A long translation stacks the three rather than cut a
-            // title (localization.md ▸ #859).
+            // title (localization-labels.md ▸ #859).
             ViewThatFits(in: .horizontal) {
                 HStack {
                     Spacer()

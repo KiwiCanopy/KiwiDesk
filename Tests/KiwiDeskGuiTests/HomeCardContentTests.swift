@@ -24,7 +24,7 @@ struct HomeCardContentTests {
     /// BEFORE the inner one, reasoning in its own comment from
     /// the English frame, while the frame's arguments are
     /// positional precisely so a locale may reorder them
-    /// (localization.md). It passes on a German host because
+    /// (localization-call-sites.md). It passes on a German host because
     /// `de` happens to keep that order; a locale that did not
     /// would fail it for a translation reason wearing a layout
     /// bug's clothes.

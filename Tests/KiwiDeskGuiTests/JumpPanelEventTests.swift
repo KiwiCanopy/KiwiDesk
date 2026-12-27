@@ -257,7 +257,7 @@ struct JumpPanelEventTests {
                 Issue.record("no key code for ⌘\(key)")
                 continue
             }
-            for scope in JumpScope.allCases + [.clipboard] {
+            for scope in JumpScope.allCases {
                 #expect(
                     JumpKey.of(
                         keyCode: code,

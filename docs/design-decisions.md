@@ -2003,7 +2003,7 @@ qualifier is a noun rather than a verb, for the reason the
 ladder's own step 3 gives and this entry does not re-argue. That
 difference is measured in points on a button, which is why the
 width half of it is an obligation in
-`.claude/rules/localization.md` rather than advice here.
+`.claude/rules/localization-labels.md` rather than advice here.
 
 The ladder, the escape and the counted legitimate uses are in
 [Feature name policy](localization-naming.md) ▸ Family C.
@@ -18585,6 +18585,11 @@ The Desktop overview's opener, seeded on ⌃⌥O (#1229, #3167), is a fourth
 and is dropped the same way; the side switch prints it beside the
 Desktops title.
 
+:::unreleased
+The clipboard history's opener, seeded on ⌃⌥B (#4167), is a fifth and
+is dropped the same way.
+:::
+
 *Amended (#3695, owner, 2026-11-27): the suppression is the
 Shortcuts side's alone.* Its home is the side switch, which the key
 sequence hint panel lacks, so a step's end key that opens KiwiHub —
@@ -19774,6 +19779,32 @@ the page: a row that vanished would hide a key that returns with the
 side. They report no macOS conflict, since macOS has the key back and
 there is nothing to fix. Simple shows only the first three sides that
 are on, in the user's order, so its keys stay one row.
+
+*The clipboard history on that page (#4167, 2026-12-26).* Its switch is
+the Clipboard row, and its settings are a card below the sides, drawn
+while it is off too, so how long copies are kept can be read before
+anyone turns it on. Both belong to this Mac's own file: the switch never
+reaches `gui.json`, whose synced copy would start recording on another
+Mac, and it stays live where `init.lua` owns every other side, since
+those users would have no switch in Settings. Clipboard never counts as
+the last side, because turning it off deletes a history and must always
+be possible. **Whatever deletes asks first, and names what goes** (owner,
+2026-12-25): turning off asks every time, a shorter time or a smaller
+limit only where items would go or cannot be counted, and until the
+answer the menu shows the value that holds. A history that cannot be
+read is never counted as empty.
+
+*Its commands (#4167, 2026-12-26).* Every act of that page is a command
+too, and the ones that delete are marked destructive (owner,
+2026-12-25). A command does not ask: the mark is what lets an AI app ask
+before it runs one. A setter called from the command line is saved at
+once, unlike most: as a value for the session, a longer keep time would
+end at the next save, and the cleanup after it would delete what it had
+kept. A line of `init.lua` may set a value for the session but may not
+switch, clear or open the history, since it runs again at every reload
+and, synced, on every Mac. An event's callback may do neither: many
+events come with every start, some long after the load, so asking
+whether a load is under way let them through.
 :::
 
 **A query never brings the strip in (#3704, owner ruling
@@ -28324,7 +28355,7 @@ translator's.** Such a sentence is one localized frame with
 positional specifiers, split on those specifiers and emitted in
 whatever order the translation put them — never connectives
 authored as their own keys between fixed stack positions. That
-shortcut is the harm `.claude/rules/localization.md` names by
+shortcut is the harm `.claude/rules/localization-call-sites.md` names by
 title, and it was not theoretical on the row that produced this
 ruling: ja and ko are verb-final, so no catalog edit could have
 made that row grammatical. `SentenceFrame` is the split,

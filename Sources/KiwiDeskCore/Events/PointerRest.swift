@@ -47,7 +47,7 @@ public final class PointerRest {
 
     /// Installs the mouse-moved and press monitors, live in
     /// production and pinned inert by both `makeTestCore` twins as
-    /// the scroll tap is (tests.md ▸ machine touch).
+    /// the scroll tap is (tests-machine.md ▸ machine touch).
     var makeMonitor:
         @MainActor (@escaping @MainActor (Input) -> Void) -> Any? =
             live
@@ -79,7 +79,7 @@ public final class PointerRest {
 
     #if DEBUG
         /// The armed dwell, for a test to await rather than poll
-        /// (tests.md, #344); production never reads it. Cleared by
+        /// (tests-timing.md, #344); production never reads it. Cleared by
         /// the rest it fires, so read it BEFORE awaiting — nil means
         /// nothing was armed, and awaiting a cancelled one bounds
         /// nothing.

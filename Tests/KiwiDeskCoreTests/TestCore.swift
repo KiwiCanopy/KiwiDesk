@@ -48,7 +48,7 @@ final class NoopHotkeyRegistrar: HotkeyRegistrar {
 /// explicit `configDirectory`; a registration suite passes a
 /// real/fake `hotkeyRegistrar`.
 ///
-/// Shared rather than per-file (a `.claude/rules/tests.md`
+/// Shared rather than per-file (a `.claude/rules/tests-helpers.md`
 /// exception) because it is a stateless primitive with no
 /// assertions of its own and no setup/teardown coupling, and
 /// because a per-file copy would leave every new suite one
@@ -295,7 +295,7 @@ func makeTestCore(
     core.drag.cursorLocation = { .zero }
     // The host's CLOCK, not its state: frozen, so the applier's
     // echo grace cannot age a stamp out under a starved runner
-    // (#1456, tests.md ▸ age-bounded ledgers).
+    // (#1456, tests-timing.md ▸ age-bounded ledgers).
     core.tiler.applier.clock = { 0 }
     // A Desktop move's frame write reaches the AX element of a
     // real app (#3048); a suite that crosses answers it itself.

@@ -52,7 +52,7 @@ struct SegmentedPickerKeyTests {
     /// segment — SwiftUI takes the last `.focusable`, so each
     /// segment is a stop again and the track is not, which is
     /// #997's original defect restored under a green guard
-    /// (`guard-prover`, 2026-09-01; the same class `tests.md`
+    /// (`guard-prover`, 2026-09-01; the same class `tests-helpers.md`
     /// records for `WorkflowSource.workflowStep`).
     @Test("the track takes one stop and the segments take none")
     func trackIsTheOnlyStop() throws {

@@ -23,7 +23,9 @@ struct KiwiHubDoors {
     /// `replaceLayers`, pruned by `releaseBinding`. A `keys.bind`
     /// function is never among them: its action cannot be read.
     var refs: [Int32: KiwiHubDoor] = [:]
-    var off: Set<KiwiHubSide> = []
+    /// Clipboard from the start: a default install never changes its
+    /// sides, and would hold ⌃⌥B with the history off (#4167).
+    var off: Set<KiwiHubSide> = [.clipboard]
 
     func isShut(_ ref: Int32) -> Bool {
         refs[ref].map { off.contains($0.side) } ?? false
