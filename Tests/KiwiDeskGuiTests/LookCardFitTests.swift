@@ -32,10 +32,10 @@ struct LookCardFitTests {
         }
     }
 
-    @Test("the Shared look strip fits beside its label")
+    @Test("the Shared look strip fits the card")
     func sharedStripFits() {
         defer { LocalizationManager.shared.select("en") }
-        let room = Self.interior - SettingsMetrics.labelColumn - 8
+        let room = Self.interior
         for code in LocaleCatalog.availableLocales() + ["en"] {
             LocalizationManager.shared.select(code)
             let strip = SharedLookRow.strip(selection: .constant(false))

@@ -18,7 +18,8 @@ struct SharedLookRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            SettingsRowShape {
+            // Its words outgrow the label column's row in some catalogs.
+            SettingsRowShape(alwaysStacks: true) {
                 SettingsRowLabel(
                     label: Self.choiceTitle,
                     help: L(

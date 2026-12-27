@@ -548,8 +548,10 @@ proposed to it) and sits there as a compact control (#3262).
 A `ChoiceStripRow` never fills it, and its segments are not
 equal-width: each is as wide as its own word. Three or more choices
 sit under the label; two stay on the label column unless some
-catalog cannot fit them there (Order), which then stacks in every
-language. Every strip on Bars & Pocket and in Layout Defaults is
+catalog cannot fit them there, which then stacks in every language
+(Looks and animations' Shared look). On Bars & Pocket every strip
+stacks, so the page keeps one shape, and a choice whose words outgrow
+a whole row is a menu (App glyph style, Order). Every strip on Bars & Pocket and in Layout Defaults is
 one, the *Custom…* popover's `% | pt` switch aside, and so are
 Animation speed, Gaps & Borders' Corners, KiwiVision's Maximize and
 General's Appearance (#4152). In *Each bar and Pocket*, with a screen

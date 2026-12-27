@@ -54,22 +54,29 @@ extension KiwiShelfCard {
         }
     }
 
-    /// Two choices, whose words outgrow the label column's row in
-    /// some catalogs (`ChoiceStripFitTests`).
-    static let orderStacks = true
-
+    /// A menu: some catalogs' words outgrow a whole row as segments
+    /// (#4152 ▸ lane 8e, `ui-designer`).
     var orderRow: some View {
-        ChoiceStripRow(
+        DropdownRow(
             label: L("kiwishelf.order.label", "Order"),
-            selection: shelf.order,
-            options: AppBarOptions.order.map { ($0.1, $0.0) },
+            spokenValue: AppBarOptions.orderTitle(
+                shelf.order.wrappedValue
+            ),
             help: L(
                 "kiwishelf.order.label.help",
                 "While both bars show, they join into one run in "
                     + "this order."
-            ),
-            stacks: Self.orderStacks
-        )
+            )
+        ) {
+            Picker(
+                L("kiwishelf.order.label", "Order"),
+                selection: shelf.order
+            ) {
+                ForEach(AppBarOptions.order, id: \.0) { option in
+                    Text(option.1).tag(option.0)
+                }
+            }
+        }
         .modifier(
             GreyOut(
                 active: gates.bothBarsReason != nil,

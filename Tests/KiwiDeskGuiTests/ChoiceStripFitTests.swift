@@ -45,24 +45,41 @@ struct ChoiceStripFitTests {
         [
             table("edge", AppBarOptions.edge),
             table("alignment", AppBarOptions.alignment),
-            table("backgroundStyle", AppBarOptions.backgroundStyle),
-            table("backgroundFit", AppBarOptions.backgroundFit),
-            table("activeIndicator", AppBarOptions.activeIndicator),
-            table("inactiveContent", AppBarOptions.inactiveContent),
+            table(
+                "backgroundStyle",
+                AppBarOptions.backgroundStyle,
+                stacks: AppBarOptions.stripsStack
+            ),
+            table(
+                "backgroundFit",
+                AppBarOptions.backgroundFit,
+                stacks: AppBarOptions.stripsStack
+            ),
+            table(
+                "activeIndicator",
+                AppBarOptions.activeIndicator,
+                stacks: AppBarOptions.stripsStack
+            ),
+            table(
+                "inactiveContent",
+                AppBarOptions.inactiveContent,
+                stacks: AppBarOptions.stripsStack
+            ),
             table("visibility", AppBarOptions.visibility),
             table("pocketVisibility", AppBarOptions.pocketVisibility),
-            table("itemLabel", AppBarOptions.itemLabel),
-            table("revealStyle", AppBarOptions.revealStyle),
             table(
-                "order",
-                AppBarOptions.order,
-                stacks: KiwiShelfCard.orderStacks
+                "itemLabel",
+                AppBarOptions.itemLabel,
+                stacks: AppBarOptions.stripsStack
             ),
+            table("revealStyle", AppBarOptions.revealStyle),
         ]
     }
 
     /// The tables a pop-up draws, which no width cuts.
-    private static let menus: Set<String> = ["iconSource", "menuBarIcon"]
+    private static let menus: Set<String> = [
+        "iconSource", "menuBarIcon", "order",
+    ]
 
     @Test("every strip fits the narrowest card in every catalog")
     func stripsFit() {

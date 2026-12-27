@@ -31,7 +31,8 @@ extension AppBarCard {
                 ),
                 selection: style.activeIndicator,
                 options: AppBarOptions.activeIndicator
-                    .map { ($0.1, $0.0) }
+                    .map { ($0.1, $0.0) },
+                stacks: AppBarOptions.stripsStack
             )
         case .appBarTitleCap:
             titleCapRow
