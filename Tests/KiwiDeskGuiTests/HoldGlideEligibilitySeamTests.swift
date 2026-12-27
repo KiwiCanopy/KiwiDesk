@@ -15,7 +15,7 @@ import Testing
 /// that suite stays green if the PRODUCTION registrar loses its
 /// release channel, if a second dispatch entry bypasses the
 /// tally, or if a fourth refusal cue forgets the funnel — the
-/// "seam declared and never wired" class `tests.md` names. Each
+/// "seam declared and never wired" class `tests-machine.md` names. Each
 /// test here pins one of those from the production side.
 @MainActor
 @Suite("Hold-glide eligibility seams (#1056)", .tags(.census))

@@ -181,7 +181,7 @@ struct ProfileModelTests {
     /// that a fresh profile carries THE current stamp and survives
     /// the round trip, which is true at every format. A literal
     /// reds on each deliberate bump and catches no regression
-    /// (tests.md, #1021).
+    /// (tests-guards.md, #1021).
     @Test("Profile round-trips the current format by default")
     func profileFormatRoundTrip() throws {
         let current = Profile.currentFormat

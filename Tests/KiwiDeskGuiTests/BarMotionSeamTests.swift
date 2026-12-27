@@ -7,7 +7,7 @@ import Testing
 /// the argument, because a SwiftUI animation carries one. An
 /// AppKit frame write does not — `view.animator().frame = f` has
 /// nothing at the call for a scan to read — so Core takes the
-/// other shape tests.md sanctions: one home per subsystem,
+/// other shape tests-guards.md sanctions: one home per subsystem,
 /// routed through, applied exactly once.
 ///
 /// **Scope is `Sources/KiwiDeskCore`, whole**, and that is the
@@ -147,7 +147,7 @@ struct BarMotionSeamTests {
         // A clause whose expected result is zero matches passes
         // for having scanned nothing. A FLOOR against a tree of
         // hundreds, not the live count, which every added Core
-        // file moves (tests.md ▸ a drawn VALUE).
+        // file moves (tests-guards.md ▸ a drawn VALUE).
         #expect(scanned >= 200, "scanned \(scanned) files")
         // And the needles must still MATCH: the home file
         // carries them, so a spelling that stops matching reds

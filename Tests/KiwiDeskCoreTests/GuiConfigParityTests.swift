@@ -19,7 +19,7 @@ struct GuiConfigParityTests {
     func fieldTripwire() {
         // The shared primitive (ReflectionParity.swift), never
         // an inline Mirror copy — a divergent private copy can
-        // silently weaken the guard (tests.md).
+        // silently weaken the guard (tests-helpers.md).
         let fields = fieldNames(GuiConfig())
         // Adding a field? Decide global vs profile-scoped
         // (#36), then update: CodingKeys + decode + encode

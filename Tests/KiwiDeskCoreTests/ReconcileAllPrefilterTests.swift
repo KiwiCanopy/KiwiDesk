@@ -16,7 +16,7 @@ import Testing
 /// notification beat. This suite pins the pure gate, the two
 /// wirings that read it, and the arrival sweep's arms. Everything
 /// drives the funnels through the injected machine seams
-/// (tests.md); the only AX object a test creates is an app
+/// (tests-machine.md); the only AX object a test creates is an app
 /// element used as an inert dictionary value, never messaged.
 /// The settle's call is pinned in `FullscreenStandDownTests`
 /// (`+ArrivalSweep`), because the settle body reads the

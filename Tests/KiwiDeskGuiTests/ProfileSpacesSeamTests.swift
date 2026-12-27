@@ -128,7 +128,7 @@ struct ProfileSpacesSeamTests {
     /// named wrapper — `[DesktopKey: DesktopWorkspaces]`, the
     /// likeliest thing anyone would actually write — sailed
     /// through green while the suite read as pinning the
-    /// refusal. tests.md forbids exactly that in a negative
+    /// refusal. tests-guards.md forbids exactly that in a negative
     /// clause: locate the subject by something it cannot lose,
     /// and a Desktop-keyed store cannot lose its key.
     @Test("Only the ruled maps are keyed by Desktop")

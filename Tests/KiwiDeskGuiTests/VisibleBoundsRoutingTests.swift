@@ -52,7 +52,7 @@ import Testing
 ///
 /// It lives in the GUI test target purely because `SourceScan`
 /// does: copying the enumerator into `KiwiDeskCoreTests` is the
-/// exact drift `.claude/rules/tests.md` ratified that helper to
+/// exact drift `.claude/rules/tests-helpers.md` ratified that helper to
 /// avoid. It scans `Sources/KiwiDeskCore`, not the GUI tree.
 @Suite("Visible-bounds routing", .tags(.census))
 struct VisibleBoundsRoutingTests {

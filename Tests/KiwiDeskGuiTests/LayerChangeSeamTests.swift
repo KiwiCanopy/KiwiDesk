@@ -117,7 +117,7 @@ struct LayerChangeSeamTests {
         let driver = try squashed(
             "Sources/KiwiDeskCore/App/KiwiCore+SpaceBar.swift"
         )
-        // The SHAPE, not the bytes (tests.md ▸ #1021): a sink on
+        // The SHAPE, not the bytes (tests-guards.md ▸ #1021): a sink on
         // the bus, keyed on the event, calling the one refresh.
         #expect(driver.occurrences(of: "bus.addSink{") == 1)
         #expect(driver.contains(".layerChange"))

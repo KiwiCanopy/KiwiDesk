@@ -7,7 +7,7 @@ import Testing
 /// A hiding shelf's reveal (#761, #3349), driven by hand: the pointer is
 /// a stored point, the clock a stored date and every timer a
 /// queued call this suite fires, so no wall clock decides a
-/// verdict (tests.md ▸ the age-bounded ledger rule).
+/// verdict (tests-timing.md ▸ the age-bounded ledger rule).
 @Suite("Shelf reveal (#761)")
 @MainActor
 struct ShelfRevealerTests {

@@ -8,7 +8,7 @@ import Foundation
 // reveal halves fed one matching control?).
 //
 // Here rather than copied per suite on the standing bar in
-// `.claude/rules/tests.md` — drift risk, not copy count. Both
+// `.claude/rules/tests-helpers.md` — drift risk, not copy count. Both
 // families assert on the *text of an argument expression*, so a
 // copy that normalizes differently (a line break inside a dotted
 // path, a nested call, an interpolated literal) makes its guard

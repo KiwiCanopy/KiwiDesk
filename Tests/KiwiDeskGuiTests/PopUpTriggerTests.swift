@@ -7,7 +7,7 @@ import Testing
 /// whose label hugs its name — no spacer stretching it across the
 /// column. And the dropdowns those triggers open share one cursor
 /// corner and keep a long family name apart by its ends. Shapes,
-/// never values (tests.md ▸ #1021).
+/// never values (tests-guards.md ▸ #1021).
 @Suite("Pop-up triggers", .tags(.census))
 struct PopUpTriggerTests {
     private static let settings = "Sources/KiwiDesk/Settings/"

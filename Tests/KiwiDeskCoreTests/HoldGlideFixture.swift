@@ -13,7 +13,7 @@ import Testing
 /// `FloatGlideAccumulationTests` — split at §2.1's ceiling rather
 /// than after crossing it.
 ///
-/// It is on tests.md's ratified shared-helper list, admitted on
+/// It is on tests-helpers.md's ratified shared-helper list, admitted on
 /// the DIVERGENCE ground: what it shares is a live `KiwiCore`
 /// wired so that a driven frame reaches the real `resize`, and a
 /// copy that stubbed one seam more (`applyGlideStep` is

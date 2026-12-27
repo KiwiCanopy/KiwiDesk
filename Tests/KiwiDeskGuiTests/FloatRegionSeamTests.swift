@@ -37,7 +37,7 @@ struct FloatRegionSeamTests {
         )
     }
 
-    /// A scan for a retired API keeps it retired (tests.md): the
+    /// A scan for a retired API keeps it retired (tests-guards.md): the
     /// #1091 fit, its refusal memo and the #1427 drop fit resized a
     /// float the user had placed, and the four-edge push moved one
     /// off a bottom or side bar.

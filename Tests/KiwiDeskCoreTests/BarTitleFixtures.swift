@@ -5,7 +5,7 @@ import Foundation
 
 // Shared fixtures for the bar-title suites
 // (`BarTitleRefreshTests`, `BarTitleRefreshOutputTests`,
-// `BarTitleTextTests`), registered in `.claude/rules/tests.md`'s
+// `BarTitleTextTests`), registered in `.claude/rules/tests-helpers.md`'s
 // shared-helper list.
 //
 // The copy count is not the argument (§2.4 keeps duplication
@@ -53,7 +53,7 @@ let barTitleDisplay = DisplayID(7)
 /// Pins the shelf glide short for a test that awaits a landing — a
 /// PIN every writer writes alike and none restores, so no suite's
 /// restore can leave another's value behind across an `await`
-/// (tests.md ▸ a pinned clock, #1456). A core-driven test pins the
+/// (tests.md ▸ process-global state, #3307). A core-driven test pins the
 /// setting instead, since `updateBars()` derives the glide from it.
 @MainActor
 func pinShelfGlide() {

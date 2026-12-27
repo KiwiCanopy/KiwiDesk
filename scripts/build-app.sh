@@ -275,8 +275,9 @@ done
 #
 # The dev path is untouched. SwiftPM puts the framework beside
 # the binary in .build, which the linker's own `@loader_path`
-# already resolves, so `.build/release/KiwiDesk` — the documented
-# device-QA launch (tests.md) — keeps working without any of this.
+# already resolves, so a bare `.build/release/KiwiDesk` keeps running
+# without any of this (a device check takes the bundle,
+# tests-device-checks.md).
 FRAMEWORKS="$APP/Contents/Frameworks"
 SPARKLE_SRC="$BUILT/Sparkle.framework"
 if [ ! -d "$SPARKLE_SRC" ]; then

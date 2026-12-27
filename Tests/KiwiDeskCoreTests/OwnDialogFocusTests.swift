@@ -26,7 +26,7 @@ import Testing
 /// the visibility gate, the modal fallback) need a real key
 /// window, so headless only the nil case is pinned. If that
 /// glue ever bites, the fix is an injected seam over
-/// `keyWindow`/`modalWindow` per tests.md, not a looser test.
+/// `keyWindow`/`modalWindow` per tests-machine.md, not a looser test.
 @MainActor
 @Suite("Close-return raise stand-down (#929/#935)", .serialized)
 struct OwnDialogFocusTests {

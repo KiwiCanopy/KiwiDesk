@@ -44,7 +44,7 @@ public struct LogExport: Sendable {
     }
 
     /// The tool runner — the live `/usr/bin/log` by default, a
-    /// fake in tests so no suite spawns a process (tests.md).
+    /// fake in tests so no suite spawns a process (tests-machine.md).
     public var run: @Sendable ([String]) throws -> ToolResult
 
     public init(

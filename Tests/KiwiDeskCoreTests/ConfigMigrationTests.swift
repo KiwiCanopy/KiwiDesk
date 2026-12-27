@@ -145,7 +145,7 @@ struct ConfigMigrationTests {
     /// The number is derived, not spelled: the claim is about a
     /// file at whatever this build writes, which stays true across
     /// every bump, while a literal reds on each one and guards
-    /// nothing (tests.md, #1021). This fixture has no
+    /// nothing (tests-guards.md, #1021). This fixture has no
     /// `monitor_sets`, so `targetFormat` routes it as a
     /// `GuiConfig` — the shape whose current format it must carry.
     ///

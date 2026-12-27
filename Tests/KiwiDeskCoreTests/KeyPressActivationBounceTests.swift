@@ -94,7 +94,7 @@ private func pressKey(_ core: KiwiCore, _ keys: KeyClock) {
     keys.pressedAt = core.wallClock()
 }
 
-/// The fixture's apps: pids no process holds (tests.md).
+/// The fixture's apps: pids no process holds (tests-machine.md).
 private let targetPid: pid_t = 900_101
 private let otherPid: pid_t = 900_102
 

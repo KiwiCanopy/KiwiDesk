@@ -9,10 +9,10 @@ struct RuleFileShapeTests {
     /// Lines a rule file may have, frontmatter included.
     private static let ceiling = 400
 
-    /// The files not split yet — the one copy. A split removes its
-    /// entry, and nothing joins: a file that outgrows the ceiling is
-    /// split instead.
-    private static let notSplitYet: Set<String> = ["tests.md"]
+    /// The files allowed over the ceiling: none, since every one was
+    /// split (#3983). Nothing joins: a file that outgrows the ceiling
+    /// is split instead.
+    private static let notSplitYet: Set<String> = []
 
     /// The files that open with a contents list (#4021); a split
     /// retires the entry with its `notSplitYet` one.

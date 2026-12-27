@@ -30,7 +30,7 @@ import Testing
 /// `SourceScan.stripComments` cuts each line at its first `//`.
 ///
 /// It lives in the GUI test target because `SourceScan` does
-/// (`.claude/rules/tests.md`); it scans `Sources/KiwiDeskCore`.
+/// (`.claude/rules/tests-helpers.md`); it scans `Sources/KiwiDeskCore`.
 @Suite("Desktop-authority routing (#888)", .tags(.census))
 struct DesktopAuthorityRoutingTests {
     private var coreRoot: URL {
