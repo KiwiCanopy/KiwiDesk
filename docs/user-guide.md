@@ -1561,7 +1561,7 @@ display language, the login item and onboarding; the old files go to
 the Trash.
 
 :::unreleased
-It keeps the clipboard history too.
+**All settings ▸ Reset…** keeps the clipboard history too.
 :::
 
 **Reporting a bug?**  

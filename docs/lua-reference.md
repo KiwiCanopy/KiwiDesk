@@ -10214,6 +10214,10 @@ chord another action holds, or a command already bound to another
 chord, is refused; remove the old binding first. A chord that only
 another profile binds counts too: load that profile to remove it.
 
+:::unreleased
+That includes a key another profile adds beside a shared shortcut's own.
+:::
+
 #### shortcut.remove
 
 **Expects:** a chord.
