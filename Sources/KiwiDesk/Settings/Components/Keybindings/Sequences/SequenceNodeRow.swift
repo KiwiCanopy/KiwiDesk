@@ -10,7 +10,7 @@ struct SequenceTreeContext {
     /// Whether the card has room for "Actions: 4", or for the 4 alone.
     let wideCount: Bool
     /// Asks the page to keep a line in place as something opens.
-    let onScroll: (ShortcutRowScroll) -> Void
+    let onScroll: (OpeningRowScroll) -> Void
 }
 
 /// Where a key sequence's focus goes back to after a click took its

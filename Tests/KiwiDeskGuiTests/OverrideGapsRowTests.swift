@@ -108,8 +108,8 @@ struct OverrideGapsRowTests {
         let box = try Self.source("SpaceOverrideRows.swift")
         #expect(
             box.contains(
-                "captionRowgapsRowminSizeRowDivider()"
-                    + "maximizeRowsDivider()modeRows"
+                "captionRowgapsRowminSizeRowgroupRule"
+                    + "maximizeRowsgroupRulelayoutGroup"
             )
         )
         #expect(

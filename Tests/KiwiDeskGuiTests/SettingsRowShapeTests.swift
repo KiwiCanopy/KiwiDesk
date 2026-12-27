@@ -175,7 +175,8 @@ struct SettingsRowShapeTests {
             )
             #expect(
                 source.contains("SettingsRowShape{")
-                    || source.contains("SettingsRowShape(controlTrails:"),
+                    || source.contains("SettingsRowShape(controlTrails:")
+                    || source.contains("SettingsRowShape(alwaysStacks:"),
                 Comment(
                     rawValue:
                         "\(file) no longer builds its rows "
@@ -200,8 +201,6 @@ struct SettingsRowShapeTests {
         "KiwiVisionLensOverrides.swift": 1,
         // The minimum window size master and its layout rows.
         "MinWindowSizeRows.swift": 2,
-        // A Space's own minimum window size (#2422).
-        "OverrideMinSizeRow.swift": 1,
         // A Space's own Maximize share rows (#3090).
         "SpaceOverrideRows+Maximize.swift": 1,
         // Titled action rows (AI page, General ▸ Files & Reset).
@@ -210,6 +209,55 @@ struct SettingsRowShapeTests {
         // live control (#2439, owner eyeball 2026-10-19).
         "OverrideControls.swift": 1,
     ]
+
+    /// In an override row the checkbox column leaves a slider, or two
+    /// size fields, no room beside a label, so those rows stack
+    /// (#4152, `ui-designer`).
+    @Test("an override row's sliders and size fields stack")
+    func overrideSlidersStack() throws {
+        let dir = "Sources/KiwiDesk/Settings/Components/"
+        for (file, needle, count) in [
+            (
+                "SpaceOverrides/OverrideControls",
+                "RatioRow(label:label,"
+                    + "value:overrideValue($value,global:global),"
+                    + "help:help,stacks:true)",
+                1
+            ),
+            ("SpaceOverrides/OverrideGapsRow", "stacks:true,", 3),
+            // The chrome leaves a set stacked row's `?` to the row.
+            (
+                "SpaceOverrides/OverrideControls",
+                "if!isStacked{helpButton}", 1
+            ),
+            (
+                "SpaceOverrides/OverrideControls",
+                "stacks:true,help:help,subject:label", 1
+            ),
+            (
+                "SpaceOverrides/OverrideMinSizeRow",
+                "stacks:true,help:Self.help,", 1
+            ),
+            (
+                "SpaceOverrides/OverrideSlotSizeRow",
+                "stacks:true,help:LayoutHelp.slotSize,", 1
+            ),
+            (
+                "SpaceOverrides/OverrideSlotSizeRow",
+                "help:value==nil?nil:LayoutHelp.slotSize", 1
+            ),
+            ("SpaceOverrides/OverrideSlotSizeRow", "unitStyle:.menu", 1),
+            ("SpaceOverrides/OverrideMinSizeRow", "(alwaysStacks:true){", 1),
+            ("Common/SlotSizeRows", "(alwaysStacks:stacksSlider){", 2),
+            ("Common/SlotSizeRows", "stacks:stacksSlider", 1),
+            ("Common/SlotSizeRows", "stacksSlider:Bool{unitStyle==.menu}", 1),
+            ("Common/SliderPresetRow", "(alwaysStacks:stacks){", 1),
+            ("GapsAndBorders/GapsMasterRow", "(alwaysStacks:stacks){", 1),
+        ] {
+            let source = try squashed(dir + file + ".swift")
+            #expect(source.occurrences(of: needle) == count, "\(file)")
+        }
+    }
 
     @Test("menus and steppers trail; the register is exact")
     func compactControlsTrail() throws {

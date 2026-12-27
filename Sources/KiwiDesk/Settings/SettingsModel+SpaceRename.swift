@@ -10,10 +10,13 @@ extension SettingsModel {
     /// beside it. False where the draft refused the name.
     @discardableResult
     func renameSpace(from: SpaceID, to: SpaceID) -> Bool {
+        // Read first: the old name's going closes it.
+        let isOpen = nav.openSpace == from
         guard config.renameSpace(from: from, to: to) else {
             return false
         }
         draftLog.spaces.log(from: from, to: to)
+        if isOpen { nav.openSpace = to }
         return true
     }
 

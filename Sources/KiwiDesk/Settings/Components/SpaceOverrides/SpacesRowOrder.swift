@@ -16,7 +16,7 @@ enum SpacesRowOrder {
     static let lineups: [SettingKey] = [.spaces(.lineups)]
 
     /// Per-space override rows grouped by layout mode
-    /// (`SpaceOverrideRows`, `SpacesSection+Overrides`).
+    /// (`SpaceOverrideRows`).
     static let perSpaceOverrides: [SettingKey] = [
         .gaps(.perSpaceOverride),
         .behaviour(.minSizePerSpaceOverride),

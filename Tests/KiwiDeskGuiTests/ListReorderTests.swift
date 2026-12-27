@@ -43,6 +43,42 @@ struct ListReorderTests {
         #expect(reorder.dragOrder == expected)
     }
 
+    /// The Spaces page closes a Space's settings as a drag starts
+    /// (#4152): the rows move from under the pointer that holds one.
+    @Test("a paused drag holds its order, then counts from the shift")
+    func pausesAndShifts() {
+        let reorder = reorder()
+        func drag(to y: CGFloat) {
+            reorder.retarget(
+                "a",
+                at: CGPoint(x: 20, y: y),
+                in: group,
+                reduceMotion: true
+            )
+        }
+        reorder.dragged = "a"
+        reorder.pause()
+        drag(to: 900)
+        #expect(reorder.dragOrder == nil)
+        // The row stands 300 above the pointer: on itself, it moves
+        // nowhere; one row on, it passes b alone.
+        reorder.resume(shiftedBy: -300)
+        drag(to: 322)
+        #expect(reorder.dragOrder == nil)
+        drag(to: 380)
+        #expect(reorder.dragOrder == ["b", "a", "c"])
+        // The next drag starts afresh, here past b's midpoint, and so
+        // does one after a drag that ended while paused.
+        for paused in [false, true] {
+            if paused { reorder.pause() }
+            reorder.dragged = nil
+            reorder.dragOrder = nil
+            reorder.dragged = "a"
+            drag(to: 80)
+            #expect(reorder.dragOrder == ["b", "a", "c"], "\(paused)")
+        }
+    }
+
     @Test("only the dragged group draws the live order")
     func displaysOneGroup() {
         let reorder = reorder()

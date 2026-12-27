@@ -61,8 +61,8 @@ struct SettingsAnchorPrimitiveTests {
             excluding: [
                 // The wrapper itself.
                 "SettingsDisclosure.swift",
-                // The per-Space Overrides… popover's dormant
-                // drawer: the popover opens from a row button,
+                // The dormant drawer in a Space's settings: they
+                // open from a row button,
                 // not a destination, so no reveal can target
                 // its interior — a wrapper would promise an
                 // auto-expand that can never fire. Its label

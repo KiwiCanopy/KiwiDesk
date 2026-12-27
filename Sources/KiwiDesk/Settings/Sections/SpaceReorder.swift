@@ -20,13 +20,15 @@ struct SpaceDragHandle: View {
     let model: SettingsModel
     let reorder: SpaceReorder
     let space: SpaceID
+    var onLift: () -> Void = {}
 
     var body: some View {
         ReorderHandle(
             reorder: reorder,
             id: space,
             order: { model.config.spaces },
-            write: { model.config.spaces = $0 }
+            write: { model.config.spaces = $0 },
+            onLift: onLift
         )
     }
 }

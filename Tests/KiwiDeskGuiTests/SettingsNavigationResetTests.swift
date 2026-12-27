@@ -54,7 +54,7 @@ struct SettingsNavigationResetTests {
         nav.foldedBranches = [UUID()]
         nav.kiwiVisionLens = "Writing"
         nav.kiwiVisionAddRequested = true
-        nav.spaceOverridesFocus = SpaceID("code")
+        nav.openSpace = SpaceID("code")
         nav.simpleHover = .look("Kiwi")
         nav.simpleChecklistLanding = true
         nav.shortcutsWholePage = true

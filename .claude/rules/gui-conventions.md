@@ -386,3 +386,15 @@ doors refuse through, never a combination of reads beside it
 (#2953, `LibraryNameVerdictTests`; the buttons' asks,
 `PaletteDoorSeamTests` ▸ `actionsTakeTheDoors` and
 `LookDoorSeamTests` ▸ `buttonsAskTheVerdict`).
+
+## A Space's settings open under its row (#4152)
+
+**Open and close a Space's settings through
+`SettingsModel+OpenSpace`, and keep which one is open on `nav`,
+never in a view's `@State`**: Simple's link and a rename both reach
+it. `config`'s `didSet` closes a Space that leaves the draft, so a
+new way to remove one needs no call of its own; a rename reads
+`openSpace` before it changes the list (`OpenSpaceTests`). A row
+that opens in place on a scrolling page holds its line through
+`OpeningRowScroll`, whose second scroll asks whether the row is
+still open (`LuaWellDoorsTests` ▸ `scrollsTwice`).

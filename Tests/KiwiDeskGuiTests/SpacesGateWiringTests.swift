@@ -13,12 +13,9 @@ import Testing
 /// could then drift with every gate test still green. This is the
 /// wiring half — the behaviour half is `SpacesGateTests`.
 ///
-/// SCOPE: this scans by explicit path under `Settings/`, since the
-/// gated rows `SpacesGates` answers now render in TWO places — six
-/// in the `.perSpaceOverrides` rows (`Components/SpaceOverrides/`)
-/// and the active-layout reset in the pushed editor's header
-/// (`Sections/SpacesSection+Overrides.swift`, #678 8b, which moved
-/// the reset out of the footer). The `.spaceList` container drawn
+/// SCOPE: this scans by explicit path under `Settings/`; the gated
+/// rows `SpacesGates` answers all render under
+/// `Components/SpaceOverrides/`. The `.spaceList` container drawn
 /// by the other `SpacesSection*` files carries NO gated row, so it
 /// stays unscanned. A future gated `.spaceList` row would be forced
 /// into `SpacesGates.resolved` by `everyGatedRowIsResolved`, yet
@@ -59,9 +56,8 @@ struct SpacesGateWiringTests {
         }
         let overrides = "Components/SpaceOverrides/"
         let consults: [String: [String]] = [
-            // The active-layout reset now lives in the pushed
-            // editor's header (#678 8b), not the footer.
-            "Sections/SpacesSection+Overrides.swift": [
+            // The active layout's reset ends its rows (#4152).
+            overrides + "SpaceOverrideRows+Layout.swift": [
                 "gates.inertReason("
                     + "for:.spaces(.spaceOverrideResetActive))"
             ],

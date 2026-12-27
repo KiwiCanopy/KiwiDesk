@@ -70,6 +70,13 @@ for every override row — the one exception to label-adjacent
 placement. Do not move it back inside the row: that re-enters
 the disabled scope.
 
+:::unreleased
+A checked row that puts its label over its control draws the `?`
+beside that label (#4152): a checked row is not disabled, so the
+`?` stays clickable there. Unchecked, the chrome draws it as
+above; every other checked row keeps it at the trailing edge.
+:::
+
 **"Lives elsewhere" pointers are links, and the link sits
 where the sentence puts it.** Prose that names another tab
 ("configured in the App Bar tab") is a dead end; such pointers
@@ -174,8 +181,7 @@ strip there before adding a segment to it;
 :::
 
 **The per-Space override rows keep menus, not segmented
-controls (#291).** The override editor is a full pushed pane
-(#678 8b) whose rows sit in a **bounded ~700 pt column** with a
+controls (#291).** Its rows sit inside the page column with a
 trailing OVERRIDE checkbox column (`overrideStateColumn`,
 88 pt) and the `OverrideChrome` accent bar, so a 2–4-peer field
 has no room for a segmented render; `OverridePickerRow`
@@ -191,6 +197,11 @@ the one segmented label tight at minimum width; it stays
 segmented by width headroom and is re-checked for truncation
 when each new locale ships (#95), as the help-glyph labels
 are.
+
+:::unreleased
+The editor opens in its Space's row (#4152), so its rows share
+**that row's plate** and draw none of their own.
+:::
 
 A KiwiVision lens's rows (#2103) are such a surface too: an
 unchecked row reads "follows Default · `<value>`".
@@ -828,6 +839,13 @@ take `.controlSize(.large)` so a menu button's height sits with
 the capsule tracks around it. Within a section, a `Divider`
 separates geometry controls from the behavior dropdowns
 (new-window placement).
+
+:::unreleased
+In a Space's own settings, a set slider row and the set minimum
+window size row stand under their label (`alwaysStacks`;
+`SettingsRowShapeTests` ▸ `overrideSlidersStack`), since the
+OVERRIDE column leaves them no room beside it (#4152).
+:::
 
 An **action row** (`SettingsActionRow`) is a title, a caption
 and a `?`, with short trailing buttons ("Export…", "Reset…").
