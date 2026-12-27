@@ -85,7 +85,8 @@ extension SettingRuntimeGate {
             .spaceHasNoOverrides, .oneAreaConnected,
             .reduceMotion,
             .reduceTransparency,
-            .noBindingStore, .defaultsToRestore, .noPanSwipe:
+            .noBindingStore, .defaultsToRestore, .noPanSwipe,
+            .clipboardOff, .clipboardSettingsUnreadable:
             return true
         case .orphanPinsExist, .screensDisconnected,
             .paletteGlowPairing, .lookReplacedUnsavedColors,
@@ -127,6 +128,10 @@ extension SettingRuntimeGate {
         case .noPanSwipe:
             // The rows above show the bindings, not that long swipes
             // need a focus or walk swipe (#3369).
+            return false
+        case .clipboardOff, .clipboardSettingsUnreadable:
+            // The switch is a row of the card above, and nothing
+            // shows a file that does not read (#4167).
             return false
         case .oneAreaConnected:
             // Nothing in the Lineups card says it counts areas

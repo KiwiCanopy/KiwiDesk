@@ -148,8 +148,8 @@ struct ClipboardSideRenderTests {
         #expect(entrance.components(separatedBy: "onOrderOut()").count == 3)
         #expect(
             try squash("AppDelegate+KiwiHub.swift").contains(
-                "core.onClipboardChange={[weakjumpPanel]in"
-                    + "jumpPanel?.clipboardChanged()}"
+                "core.onClipboardChange={[weakself,weakjumpPanel]in"
+                    + "jumpPanel?.clipboardChanged()"
             )
         )
         let list = try squash("Jump/ClipboardSideView.swift")

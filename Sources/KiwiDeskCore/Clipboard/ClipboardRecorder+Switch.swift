@@ -56,9 +56,11 @@ extension ClipboardRecorder {
         switch found {
         case .absent:
             stored = ClipboardSettings()
+            knowsStored = true
             isOn = false
         case .loaded(let settings):
             stored = settings
+            knowsStored = true
             isOn = settings.isEnabled
         // Turned off, no history is there.
         case .corrupt, .newer: isOn = file.vault.hasHistory
@@ -89,6 +91,7 @@ extension ClipboardRecorder {
     func open(_ settings: ClipboardSettings) -> Task<Void, Never> {
         halt()
         stored = settings
+        knowsStored = true
         isOn = true
         guard !loads.isUnknown else {
             status = .unavailable(.config)
@@ -124,13 +127,14 @@ extension ClipboardRecorder {
     /// "Try Again" in KiwiHub's side: an act of the user, so the
     /// keychain may ask once more. A history that is open, or off,
     /// stays as it is.
-    func retry() async {
+    @discardableResult
+    func retry() -> Task<Void, Never> {
         switch status {
-        case .unavailable(.store): await start(stored)
-        case .unavailable(.settings): await resume()
+        case .unavailable(.store): open(stored)
+        case .unavailable(.settings): follow()
         case .off, .opening, .recording, .unavailable(.readsDenied),
             .unavailable(.config):
-            break
+            Task {}
         }
     }
 
@@ -175,6 +179,8 @@ extension ClipboardRecorder {
 
     private func deleteHistory() -> Task<Bool, Never> {
         deletes += 1
+        lastClear = nil
+        clears += 1
         onChange()
         return Task {
             // Asked first, so a `start` meanwhile opens after it.
