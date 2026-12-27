@@ -49,8 +49,7 @@ extension ProfilesSection {
             .buttonStyle(.borderless)
             .focused($returningRow, equals: name)
             // The Config Issues panel's own key, not a second
-            // one: it labels this exact action on this exact file
-            // (code review 2026-08-11).
+            // one: it labels this exact action on this exact file.
             .iconButtonAffordance(
                 L("config_issues.reveal", "Reveal in Finder")
             )

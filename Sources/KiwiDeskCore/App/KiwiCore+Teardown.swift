@@ -250,8 +250,7 @@ extension KiwiCore {
         // as hard — `ZOrderDrain.Policy.teardown`'s ceiling is the
         // budget plus one blocking raise, and that "one" is only
         // 0.25 s because of this line — and it must not depend on
-        // the other pass having run first to get it (architect
-        // review, 2026-08-03).
+        // the other pass having run first to get it.
         AXUIElementSetMessagingTimeout(
             AXUIElementCreateSystemWide(),
             0.25
@@ -274,7 +273,7 @@ extension KiwiCore {
         // re-shuffle on screen after the grid appears instead of
         // arriving with it. Still the better half of the trade
         // against a frozen desktop, and the only half that is
-        // bounded by the budget (code review, 2026-08-03).
+        // bounded by the budget.
         moveGatheredWindows(frames)
         restackForTeardown(
             groups: groups,

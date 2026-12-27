@@ -32,7 +32,7 @@ enum BootScanStep {
 /// the deferred slot its chunks are scheduled in. Handing the slot
 /// in at the call site instead let two passes share one key, which
 /// cancels a continuation and stalls a pass with no epilogue and
-/// no readiness publication (architect review, 2026-08-12).
+/// no readiness publication.
 enum BootScanPass {
     case scan
     case sweep
@@ -83,7 +83,7 @@ struct BootScanState {
     /// signpost interval's presence: `publishDisplays` and the
     /// summary line are production behavior, and gating them on a
     /// diagnostics handle means a change to signposting silently
-    /// changes what boot does (architect review, 2026-08-12).
+    /// changes what boot does.
     var passOpen = false
     /// The per-app bound, raised ONLY while a queued step runs
     /// (#803). Not "while a pass is open": the run loop is live
@@ -105,7 +105,7 @@ struct BootScanState {
     /// and a `stop()` mid-drain then left it non-empty forever,
     /// so every later launch read "a chain is already running",
     /// scheduled none, and abandoned every deferred app for the
-    /// session (architect review, 2026-08-12).
+    /// session.
     var pendingDrain: [(pid_t, AppRef)] = []
     /// Apps a budget already cut short THIS boot. A pass skips
     /// them outright rather than paying the same blocking call

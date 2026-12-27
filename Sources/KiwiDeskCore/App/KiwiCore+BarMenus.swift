@@ -86,7 +86,7 @@ extension KiwiCore {
         return [
             .submenu(
                 L("menu.layout", "Layout"),
-                symbol: "rectangle.3.group",
+                symbol: ConceptSymbol.layout,
                 layout
             ),
             landingRow(

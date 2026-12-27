@@ -13,10 +13,9 @@ import Foundation
 /// elsewhere (an un-minimized window taking its app rule) is
 /// filed into that Space at the payment, so nothing is filed
 /// ahead of an arrival that may never come, even where the focus
-/// then stands down (#2883). Not a
-/// `FollowFocusIntent`: that debt pays as a switch and holds the
-/// Desktop return down (#1207) while it stands, and this one
-/// must do neither. A window that never arrives needs no retire:
+/// then stands down (#2883). It must neither pay as a Space switch
+/// nor hold the Desktop return down (#1207).
+/// A window that never arrives needs no retire:
 /// the debt is judged by its age when it is taken.
 @MainActor
 final class JumpState {

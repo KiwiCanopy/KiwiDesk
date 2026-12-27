@@ -643,6 +643,10 @@ before any word is judged. A term that must stay English joins
 `GLOSSARY` in the same change set — the guard tells you, by
 rejecting an otherwise-correct translation.
 
+One whole value stays as it is in every catalog:
+`kiwivision.reminder.default`, "🥝 Keep the vision juicy 🥝". No
+guard checks it.
+
 `scripts/merge-keys` runs all but the two corpus-level checks
 (collapsed translation, cross-language overlap) per worksheet
 entry, so a bad translation is **skipped rather than written**.

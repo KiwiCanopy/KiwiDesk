@@ -135,7 +135,7 @@ extension OnboardingView {
                             ? 72 : 180
                     )
             } else {
-                Image(systemName: "rectangle.3.group")
+                Image(systemName: BrandAssets.fallbackSymbol)
                     .font(.system(size: 40))
             }
         }

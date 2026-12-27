@@ -90,16 +90,11 @@ extension SettingsView {
                         .background {
                             ClickRingRefusal { contentFocused = false }
                         }
-                        // AFTER the frames, never before: drawn
-                        // round the pre-layout content, the ring
-                        // loses its leading edge to the centring
-                        // that follows (owner, 2026-09-01). The
-                        // shape is stated too — a full-bleed
-                        // rectangle reads as damage rather than
-                        // as focus. Shrinking what is focusable
-                        // is the sanctioned answer where hiding
-                        // the ring is not (design-decisions ▸ a
-                        // focus ring is the platform's).
+                        // AFTER the frames: before them the ring
+                        // loses its leading edge to the centring.
+                        // The shape is stated, since a full-bleed
+                        // ring reads as damage (design-decisions ▸
+                        // a focus ring is the platform's).
                         .contentShape(
                             .focusEffect,
                             RoundedRectangle(
@@ -110,12 +105,9 @@ extension SettingsView {
                         )
                         .focusable()
                         .focused($contentFocused)
-                        // LAST, so the ring sits inside it. Pad
-                        // before `.focusable()` and the padded —
-                        // larger — view is the one focused, which
-                        // puts the ring on the window's own edges
-                        // where both sides are clipped away
-                        // (owner, 2026-09-01).
+                        // LAST: padded before `.focusable()`, the
+                        // ring lands on the window's own edges and
+                        // is clipped away.
                         .padding(SettingsMetrics.focusRingInset)
                         .contentMargins(
                             .top,

@@ -170,7 +170,7 @@ extension KiwiCore {
     ///
     /// The claim is keyed to the ARRIVING window rather than to
     /// the reveal, so an unrelated switch inside the drain window
-    /// cannot pay the debt and yank focus mid-swipe (review).
+    /// cannot pay the debt and yank focus mid-swipe.
     /// A no-op when nothing is owed, which is every other
     /// arrival.
     ///
@@ -179,7 +179,7 @@ extension KiwiCore {
     /// space, which left `focusedWindowID` — the implicit target
     /// of nearly every command — naming the anchor of the space
     /// the user had just left, and emitted no `space_change` for
-    /// anything subscribed to one (review, #1007).
+    /// anything subscribed to one (#1007).
     ///
     /// Three of `followSwitch`'s six above, deliberately: the
     /// retile and the space settle belong to the caller, and the

@@ -150,7 +150,7 @@ struct SettingsDraftDiff {
     /// Normalizes path keys by replacing instance identifiers
     /// with `[]`. Redundant with `censusBases()`' container-prefix
     /// registration BY DESIGN — each is the other's only backup
-    /// (guard-prover 2026-08-04: deleting either alone leaves the
+    /// (deleting either alone leaves the
     /// suite green through the other). Do not "simplify" one away
     /// on the strength of a green run.
     private static func normalized(_ path: String) -> String {

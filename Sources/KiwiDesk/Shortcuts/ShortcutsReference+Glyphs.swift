@@ -98,7 +98,7 @@ extension ShortcutsReferenceBuilder {
     }
 
     /// The Spaces glyph a row naming no one Space wears.
-    static let spaceGroupIcon = "squares.below.rectangle"
+    static let spaceGroupIcon = ConceptSymbol.space
 
     /// A verb row's glyph on the key panel's Shortcuts side
     /// (#2246): the layout cycle, the size quartet and its reset

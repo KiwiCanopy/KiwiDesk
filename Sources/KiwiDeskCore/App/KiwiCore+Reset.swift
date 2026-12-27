@@ -19,12 +19,9 @@ extension KiwiCore {
         state.forgetRememberedSpaces()
         forgetDesktopFocus()
         forgetStackFlips()  // #2771
-        // #1230: both of this lane's records are saved
-        // arrangements. The Desktop→Space map became DURABLE in
-        // the same lane (`GuiConfig.desktopSpaces`), so without
-        // it here "discard the saved arrangement" left the one
-        // record that survives a restart standing, and the next
-        // seed wrote it straight back.
+        // Both are saved arrangements (#1230); the Desktop→Space
+        // map is durable (`GuiConfig.desktopSpaces`), so the next
+        // seed would write it straight back.
         state.profilePartitioning.forgetRecords()
         forgetDesktopSpaceMemory()
         // The Desktop→Space map is the one record here that

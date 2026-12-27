@@ -45,8 +45,8 @@ extension KeybindingManager {
 
     /// Notifies the glide of a size-limit refusal cue (#933) —
     /// heard during the press fire AND during the glide, which
-    /// runs outside any fire. Stated residue (code review,
-    /// 2026-08-29): the same `cueResizeRefusal` funnel serves the
+    /// runs outside any fire. Stated residue:
+    /// the same `cueResizeRefusal` funnel serves the
     /// MOUSE end, so a mouse refusal during a glide ends the
     /// keyboard hold. Accepted — it needs a drag and a held chord
     /// at once, and the failure is a hold that stops early. The

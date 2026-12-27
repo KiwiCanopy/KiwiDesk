@@ -16,7 +16,7 @@ enum FloatFacet: Equatable {
     /// Whether a float rule matches by title rather than floating
     /// every window, read through the engine's own
     /// `AppTitleRule.parse` (#2345). The one spelling of the marker
-    /// test (architect review, 2026-09-22).
+    /// test.
     static func isTitled(_ rule: String) -> Bool {
         AppTitleRule.title(of: rule) != nil
     }

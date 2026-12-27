@@ -146,7 +146,7 @@ extension KiwiCore {
         // string nobody pays for. The refresh gate keeps the
         // announced title current instead, which is why
         // `SpaceBarManager.showsTitle(of:)` does not gate on the
-        // edge either (review 2026-08-20).
+        // edge either.
         let title = state.windows[focused]?.title ?? ""
         app.title =
             title.isEmpty

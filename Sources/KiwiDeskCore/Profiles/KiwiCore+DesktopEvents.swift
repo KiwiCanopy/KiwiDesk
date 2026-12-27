@@ -28,8 +28,7 @@ extension KiwiCore {
     /// fullscreen/system space, the pre-#888 silence. The number
     /// is never back-filled from another display: a payload
     /// pairing one display's `screen` with another's
-    /// `desktop` describes a switch that never happened
-    /// (review, 2026-08-18).
+    /// `desktop` describes a switch that never happened.
     /// Sent once the switch's batch has tracked the arrivals, so a
     /// consumer re-querying on the event sees them (#2347).
     func emitDesktopChange(
@@ -130,7 +129,7 @@ extension KiwiCore {
     /// fullscreen main display took this arm and force-retiled
     /// where the pre-#888 handler — and `desktopSettle` —
     /// deliberately stand down, and a host without SkyLight
-    /// force-retiled on every switch (review, 2026-08-18).
+    /// force-retiled on every switch.
     static func isSecondarySwitch(
         authority: DesktopKey?,
         lastAuthority: DesktopKey?,

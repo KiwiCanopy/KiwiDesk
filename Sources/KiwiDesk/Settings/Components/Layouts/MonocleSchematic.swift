@@ -166,7 +166,7 @@ struct MonocleSchematic: View {
                 .strokeBorder(
                     // The front card IS monocle's focus mark, so
                     // it consults the honesty stroke like every
-                    // active tile (code review 2026-08-10).
+                    // active tile.
                     edge(front: front),
                     lineWidth: front ? 1.5 : 1
                 )

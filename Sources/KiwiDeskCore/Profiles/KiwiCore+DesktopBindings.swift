@@ -39,7 +39,7 @@ extension KiwiCore {
     /// Asking under one key alone misses a binding that exists
     /// for the reading between a Desktop's first stamp and the
     /// re-key that follows it, which every upgrading user passes
-    /// through once (architect review, 2026-09-04).
+    /// through once.
     public func mainDesktopBinding(
         in snapshot: DesktopSnapshot
     ) -> DesktopBinding? {
@@ -115,7 +115,7 @@ extension KiwiCore {
         // settings), and persisting it here would materialize the
         // running layout into gui.json on a Desktop switch, with
         // no user Save. Neither of profiles-writes.md's two ruled
-        // profile writes is that (code review, 2026-09-04).
+        // profile writes is that.
         guard isGuiManaged else { return }
         var live = GuiConfig()
         live.profileBindings =
@@ -158,8 +158,7 @@ extension KiwiCore {
     ///
     /// The drop clause is why this is shared rather than copied:
     /// it took a correctness fix of its own, and a second hand
-    /// copy would not have got it (architect review,
-    /// 2026-09-04).
+    /// copy would not have got it.
     static func keyMoves<Value>(
         in map: [DesktopKey: Value],
         snapshot: DesktopSnapshot
@@ -177,7 +176,7 @@ extension KiwiCore {
             // place would shadow it the moment that Desktop lost
             // its stamp — a session where the write is refused,
             // or a macOS with no bridge — applying a stale
-            // profile in its stead (code review, 2026-09-04).
+            // profile in its stead.
             if map[now] != nil {
                 drops.insert(key)
                 continue

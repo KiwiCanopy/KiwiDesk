@@ -173,10 +173,10 @@ struct SettingsCatalogTests {
         #expect(modeTabs.count == 6)
     }
 
-    /// Catalog property names are the tokens
-    /// `SettingsCatalogSiteTests` greps render sites for, so a
-    /// duplicate name would make its reference check count two
-    /// declarations as one. Mode tabs have no property (empty
+    /// A duplicate name inside one container would make
+    /// `SettingsCatalogSiteTests` count two declarations as one;
+    /// catalog-wide, a name at a render site tells which row it is.
+    /// Mode tabs have no property (empty
     /// path) and are checked by their factory instead.
     @Test("catalog property names are unique catalog-wide")
     func propertyNamesAreUnique() {
@@ -222,14 +222,9 @@ struct SettingsCatalogTests {
         }
     }
 
-    /// A catalog property name doubles as the token
-    /// `catalogDeclarationsAreReferenced` greps render sites for
-    /// (`.\(name)`), and that check is a *substring* match with no
-    /// count backstop for leaf controls. A name equal to a common
-    /// identifier (`.title`, `.name`) would match unrelated tokens
-    /// tree-wide, so a genuinely-dead declaration would false-pass
-    /// — reintroducing the part-1 dead-entry bug for the one class
-    /// (drawer children) the exact-total guards do not cover.
+    /// `catalogDeclarationsAreReferenced` takes any member reached
+    /// through the container, so a property named like a control's
+    /// own member (`.text`, `.id`) would pass undrawn.
     /// `propertyNamesAreUnique` pins uniqueness; this pins
     /// distinctiveness.
     @Test("catalog property names are distinctive")
@@ -248,9 +243,9 @@ struct SettingsCatalogTests {
                 Comment(
                     rawValue:
                         "catalog property '\(name)' collides with "
-                        + "a common identifier — its dotted "
-                        + "reference check would match unrelated "
-                        + "tokens; rename it distinctively"
+                        + "a common identifier — its reference "
+                        + "check would match unrelated members; "
+                        + "rename it distinctively"
                 )
             )
         }

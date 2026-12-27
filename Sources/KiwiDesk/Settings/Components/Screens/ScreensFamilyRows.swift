@@ -142,7 +142,7 @@ struct ScreensFamilyRows {
     /// Deduplicated spaces assigned to screen cards: fingerprint
     /// twins would each claim the same chips, double-counting the
     /// census expansion — the picture may draw both, the COUNT
-    /// must not (code review, 2026-08-04).
+    /// must not.
     var cardedSpaces: [SpaceAssignment] {
         var seen: Set<SpaceID> = []
         return

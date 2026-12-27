@@ -15,24 +15,14 @@ public struct GuiConfigStore {
     /// every write stamps in over whatever the caller's copy
     /// holds.
     ///
-    /// Eight call sites write this sidecar and most hand back a
-    /// config they loaded earlier and edited, so a Settings save
-    /// would write that copy's stale Desktop memory over what the
-    /// session has since learned — losing it silently. Stamping at
-    /// the WRITE makes every one of them correct by construction
-    /// rather than by each remembering.
+    /// Stamped at the WRITE, since most callers hand back a config
+    /// they loaded earlier, whose Desktop memory is stale.
     ///
-    /// Carried as a VALUE rather than a closure because
-    /// `KiwiCore.guiConfigStore` is computed: every access builds
-    /// a store, so the value is read immediately before the save
-    /// it feeds. A caller that held a store across time would
-    /// stamp a stale map — nothing does, and nothing should.
+    /// A value, so never hold a store across time:
+    /// `KiwiCore.guiConfigStore` builds one per access.
     ///
-    /// nil means "nothing to stamp" — a test writing a config
-    /// gets exactly what it passed. An EMPTY map is not nil: it
-    /// is a cleared memory, and treating the two alike made the
-    /// map unclearable through its own write path, so a discard
-    /// left the file's copy standing for the next boot to adopt.
+    /// nil means "nothing to stamp". An EMPTY map is not nil: it is
+    /// a cleared memory, and must reach the file.
     public var liveDesktopSpaces: [DesktopKey: SpaceID]?
     /// The areas' Desktop memory (#3517), stamped with
     /// `liveDesktopSpaces` and nil exactly where it is.

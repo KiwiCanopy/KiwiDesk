@@ -25,10 +25,8 @@ on:
   pull_request:
     branches: [main, release/3.0.0]
   # Manual "Run workflow" button in the Actions tab. Additive — the
-  # automatic triggers above still fire. Useful while the repo is
-  # private, where macOS runners bill at a 10x multiplier against a
-  # 2,000-minute allowance; on a public repo Actions is free and this
-  # is just a convenience for re-running without an empty commit.
+  # automatic triggers above still fire. It re-runs CI
+  # without an empty commit.
   #
   # It is also how `changelog.yml` gets CI onto a PR it opened —
   # packaging-and-release-workflow-prs.md carries that argument.
@@ -62,9 +60,8 @@ concurrency:
 jobs:
   changes:
     name: Detect relevant changes
-    # ubuntu, not macOS: this runs on every push and bills at 1x.
-    # It exists to stop the 10x jobs below, so it has to be
-    # cheap enough that the trade is never in question.
+    # ubuntu, not macOS: this runs on every push to spare the scarce
+    # macOS runners the jobs below, so it must never wait for one.
     runs-on: ubuntu-latest
     permissions:
       # The last two are `ci-passed`'s reads.

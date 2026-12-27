@@ -233,8 +233,7 @@ extension KiwiCore {
     /// sweep's. The sweep budgets too, so a ledger taken only
     /// here would leave a sweep-deferred app sitting untaken until
     /// `stop()` discarded it: abandoned to #675's heal, which is
-    /// the outcome deferral exists to spare it (code review,
-    /// 2026-08-12).
+    /// the outcome deferral exists to spare it.
     ///
     /// Internal, not private: `BootPhaseTests`
     /// (`aDeferredAppCompletesOnePerTurn`) drives the drain
@@ -253,8 +252,7 @@ extension KiwiCore {
     /// unbudgeted multi-second reconcile by construction). A
     /// second chain started on the same deferred key would cancel
     /// the first mid-queue and abandon its remainder — the exact
-    /// thing "deferral WITH completion" rules out (code review,
-    /// 2026-08-12).
+    /// thing "deferral WITH completion" rules out.
     func drainDeferredBootApps(_ queue: [(pid_t, AppRef)]) {
         guard !queue.isEmpty else { return }
         // "Is a chain already running" is DERIVED from the queue
@@ -264,7 +262,7 @@ extension KiwiCore {
         // until its off-main read lands, and its `removeFirst()`
         // and `scheduleNextDeferredApp()` share one synchronous
         // body, so the queue is never empty-with-a-live-chain
-        // (architect review, 2026-08-12; #1795).
+        // (#1795).
         let wasRunning = !eventLoop.bootScan.pendingDrain.isEmpty
         eventLoop.bootScan.pendingDrain.append(contentsOf: queue)
         guard !wasRunning else { return }

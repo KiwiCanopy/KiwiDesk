@@ -89,7 +89,7 @@ extension SettingsModel {
         refreshLooks()
         // Recompute, never hand-set: `apply` assigns under
         // `suppressDirty`, and a bare `isDirty = false` left
-        // `draftChangeCount` stale (review 2026-08-04).
+        // `draftChangeCount` stale.
         recomputeDirty()
     }
 
