@@ -183,23 +183,7 @@ struct EveryPageFitsTests {
                 model: model,
                 visible: .constant(true)
             )
-            // The longest thing a lineup's cell says, at its grid's least.
-            let cell = LineupCellPicker(
-                model: model,
-                lineup: LineupFixture.lineup(
-                    "Work",
-                    [LineupFixture.left: "1"]
-                ),
-                cell: LineupCell(
-                    slot: LineupFixture.left,
-                    space: SpaceID("1"),
-                    state: .moved(to: LineupFixture.left)
-                ),
-                places: model.lineupPlaces,
-                editable: true
-            )
             let parts: [(String, AnyView, CGFloat)] = [
-                ("lineup cell", AnyView(cell), LineupRow.cellMinimum),
                 ("editor", AnyView(editor), PageFit.interior),
                 (
                     "banner", AnyView(banner),
@@ -231,6 +215,34 @@ struct EveryPageFitsTests {
                 picker + 12 + filter
                     <= PageFit.column - 2 * SettingsMetrics.paneInset,
                 "\(code) part switch: \(picker)"
+            )
+        }
+    }
+
+    /// A lineup's cell cuts its words before it widens the page, so
+    /// its grid's least is held against the words.
+    @Test("a lineup's cell shows its words whole at its grid's least")
+    func lineupCellWordsFit() {
+        let model = DrawnPagesFixture.model()
+        defer { LocalizationManager.shared.select("en") }
+        for code in PageFit.codes {
+            LocalizationManager.shared.select(code)
+            let cell = PageFit.natural(
+                LineupCellPicker(
+                    model: model,
+                    lineup: LineupFixture.lineup("Work", [:]),
+                    cell: LineupCell(
+                        slot: LineupFixture.left,
+                        space: nil,
+                        state: .empty
+                    ),
+                    places: model.lineupPlaces,
+                    editable: true
+                )
+            )
+            #expect(
+                cell > 60 && cell <= LineupRow.cellMinimum,
+                "\(code): \(cell)"
             )
         }
     }

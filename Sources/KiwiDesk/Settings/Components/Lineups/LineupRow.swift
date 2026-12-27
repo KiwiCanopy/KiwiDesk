@@ -20,7 +20,7 @@ struct LineupRow: View {
     }
 
     /// The narrowest a cell gets (`EveryPageFitsTests` ▸
-    /// `loosePartsFit`).
+    /// `lineupCellWordsFit`).
     static let cellMinimum: CGFloat = 170
 
     /// The row's scroll anchor.
