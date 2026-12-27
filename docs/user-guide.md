@@ -1553,8 +1553,13 @@ instance forward and exits with `already running`.
 clears the remembered arrangement without changing settings.
 **All settings ▸ Reset…** below it is the last resort: it deletes every
 profile, your spaces, layouts and keybindings and reseeds the
-defaults, keeping `init.lua`, your palettes, the display language,
-the login item and onboarding; the old files go to the Trash.
+defaults, keeping `init.lua`, your palettes, your saved looks, the
+display language, the login item and onboarding; the old files go to
+the Trash.
+
+:::unreleased
+**All settings ▸ Reset…** keeps the clipboard history too.
+:::
 
 **Reporting a bug?**  
 **General ▸ Files & Reset ▸ Log**: pick a time range and press

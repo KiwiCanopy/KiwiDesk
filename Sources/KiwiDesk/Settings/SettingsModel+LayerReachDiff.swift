@@ -3,15 +3,16 @@ import KiwiDeskCore
 /// The save pill's rows for the draft's layer edits (#2022): a
 /// layer deleted from every profile, renamed, left out of or added
 /// to another profile, or entering or leaving the shared base. The
-/// edited profile's own layer list is already a config row.
+/// edited profile's own layer list is already a config row. With no
+/// page every profile is another one (#4371).
 extension SettingsModel {
     func layerDiffRows() -> [SettingsDiffRow] {
         let edits = reachEdits
         guard !edits.layers.isEmpty || !edits.deletedLayers.isEmpty,
             let stored = ruleReachStored?.layerTable,
-            let layered = layeredReach?.layerTable,
-            let editing = reachProfile
+            let layered = layeredReach?.layerTable
         else { return [] }
+        let editing = reachProfile
         var result: [SettingsDiffRow] = []
         let deleted = edits.deletedLayers.sorted { $0.key < $1.key }
         for (name, removal) in deleted
@@ -60,7 +61,7 @@ extension SettingsModel {
         _ page: String,
         _ stored: RuleReachTable<Bool>,
         _ layered: RuleReachTable<Bool>,
-        editing: String
+        editing: String?
     ) -> [SettingsDiffRow] {
         var result: [SettingsDiffRow] = []
         for profile in layered.profiles where profile != editing {
@@ -114,7 +115,7 @@ extension SettingsModel {
     private func reachesOthers(
         _ name: String,
         _ table: RuleReachTable<Bool>,
-        _ editing: String
+        _ editing: String?
     ) -> Bool {
         table.base[name] != nil
             || table.profiles.contains {

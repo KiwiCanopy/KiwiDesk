@@ -816,7 +816,7 @@ every lens with why it cannot turn on.
 | | `set_swap_skips_cascade` | true\|false (default `true`) — swap from a pile targets the outside neighbor |
 | | `set_float_placement` | `center` (default) \| `keep` — where a window lands when it toggles to floating or moves into a floating Space |
 | | `set_float_size` | width, height (pt), or nothing to clear — the size a centred floating window takes ([`set_float_size`](lua-reference.md#set_float_size)) |
-| | `sticky.set_desktop_reach` | true\|false (default `false`) — sticky windows follow you across macOS Desktops (needs the window-management bridge) |
+| | `sticky.set_desktop_reach` | true\|false — sticky windows follow you across macOS Desktops (needs the window-management bridge) |
 | | `set_fallback_space` | space id ("" clears) — rehome target for the windows of a space that goes |
 | | `set_space_icon` | space id, icon (SF Symbol\|emoji\|char; "" clears) |
 | | `quit.set_layout` | `grid` (default) — how windows are spread on quit |
@@ -889,6 +889,10 @@ every lens with why it cannot turn on.
 | | `track.set_new_window` | `own_track\|focused_track` (default `focused_track`) |
 | | `track.set_new_window_position` | placement¹ (default `first`) — where within the new_window choice |
 | Spawn | `set_new_window_placement_override` | space id, placement¹ (not track spaces — they follow `track.set_new_window`) |
+
+:::unreleased
+`sticky.set_desktop_reach` defaults to `false`.
+:::
 
 `focus_spaces` takes one Space per argument; the form that names
 a focus is [focus_spaces](lua-reference.md#focus_spaces).
