@@ -1,3 +1,4 @@
+import AppKit
 import CoreGraphics
 import Foundation
 import Testing
@@ -169,6 +170,34 @@ struct DesktopSwitchScreensTests {
         // Nothing moved, so nothing is announced.
         arrive(core, covered(secondary: 21))
         #expect(core.spaceHistory.spaceChangesSent == sent + 1)
+    }
+
+    @Test(
+        "a second screen moved beside full screen is laid out at once",
+        .enabled(if: NSScreen.main != nil)
+    )
+    func movedScreenIsRetiled() {
+        let core = makeCore()
+        core.desktopMemory.virtualSpaces[.number(4)] = SpaceID(4)
+        file(
+            core,
+            last: nil,
+            main: 12,
+            spaces: ["UUID-A": 12, "UUID-B": 20]
+        )
+        let meter = WorkMeter(now: { 0 })
+        core.tiler.meter = meter
+        let passes = { () -> Int in
+            let counts = meter.snapshot(reset: false).counts
+            return counts.retiles + counts.passesHeld
+        }
+        arrive(core, covered(secondary: 21))
+        #expect(shown(core, 2) == SpaceID(4))
+        let moved = passes()
+        #expect(moved > 0)
+        // The control: a repeated notification lays out nothing.
+        arrive(core, covered(secondary: 21))
+        #expect(passes() == moved)
     }
 
     /// Both screens switch in one reading, and the main one's
