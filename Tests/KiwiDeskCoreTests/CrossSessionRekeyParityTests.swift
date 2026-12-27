@@ -40,7 +40,6 @@ struct CrossSessionRekeyParityTests {
         "windows": (.carried, "membership and order, re-keyed"),
         "focused": (.carried, "re-keyed when its window paired"),
         "trackBreaks": (.carried, "re-keyed; unpaired breaks drop"),
-        "trackWeights": (.carried, "re-keyed; unpaired heads drop"),
         "session": (.dropped, "in-place sizing never crosses a boot"),
         "held": (.dropped, "a hold names old ids; held Spaces stay"),
         "temporary": (.dropped, "temporary Spaces are not re-created"),
@@ -190,15 +189,13 @@ struct CrossSessionRekeyParityTests {
                 mode: .track,
                 windows: [old, other],
                 focused: old,
-                trackBreaks: [old, other],
-                trackWeights: [old: 1.5, other: 2]
+                trackBreaks: [old, other]
             )
         )
         let space = try #require(snapshot.rekeyed([old: live]).spaces.first)
         #expect(space.windows == [live.raw])
         #expect(space.focused == live.raw)
         #expect(space.trackBreaks == [live.raw])
-        #expect(space.trackWeights == [live.raw: 1.5])
         #expect(snapshot.rekeyed([old: live]).windows.map(\.id) == [live.raw])
     }
 }

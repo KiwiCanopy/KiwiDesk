@@ -1,0 +1,142 @@
+import CoreGraphics
+import Foundation
+import Testing
+
+@testable import KiwiDeskCore
+
+/// Which replay keeps the sizes set by hand (#4236): an in-place
+/// restart all of them, a window away included; a wake the live
+/// ones; a quit or a crash none.
+@Suite("Hand-set sizes across a replay (#4236)", .serialized)
+@MainActor
+struct SizeCarryTests {
+    private let one = SpaceID("1")
+    private let first = WindowID(1)
+    private let second = WindowID(2)
+    private let third = WindowID(3)
+
+    private func makeCore(
+        _ ids: [WindowID],
+        mode: LayoutMode
+    ) -> KiwiCore {
+        let core = makeTestCore()
+        core.state.workspaces.ensureSpace(one)
+        core.state.workspaces.activate(one)
+        core.setSpaceMode(one, mode, keepingSizes: false)
+        for id in ids { core.state.apply(.windowCreated(window(id))) }
+        core.state.workspaces.withSpace(one) {
+            $0.windows = ids
+            if mode == .track { $0.trackBreaks = Set(ids) }
+        }
+        return core
+    }
+
+    private func window(_ id: WindowID) -> ManagedWindow {
+        ManagedWindow(id: id, pid: pid_t(id.raw), appName: "A\(id.raw)")
+    }
+
+    private func crossed(_ snapshot: StateSnapshot) throws -> StateSnapshot {
+        try JSONDecoder().decode(
+            StateSnapshot.self,
+            from: JSONEncoder().encode(snapshot)
+        )
+    }
+
+    @Test(
+        "a wake keeps the live sizes",
+        arguments: [LayoutMode.stack, .track]
+    )
+    func wakeKeepsLiveSizes(_ mode: LayoutMode) throws {
+        let core = makeCore([first, second, third], mode: mode)
+        let asleep = core.state.snapshot()
+        core.state.workspaces.withSpace(one) {
+            if mode == .track {
+                $0.trackWeights = [self.second: 1.5]
+            } else {
+                $0.stackWeights = [self.second: 2]
+            }
+        }
+        let before = try #require(core.state.workspaces[one])
+        core.restore(asleep.droppingPending())
+        let after = try #require(core.state.workspaces[one])
+        #expect(after.windows == before.windows)
+        #expect(after.trackBreaks == before.trackBreaks)
+        #expect(after.stackWeights == before.stackWeights)
+        #expect(after.trackWeights == before.trackWeights)
+    }
+
+    @Test("a quit's snapshot carries no size")
+    func ordinarySnapshotDropsWidths() throws {
+        let old = makeCore([first, second], mode: .track)
+        old.state.workspaces.withSpace(one) {
+            $0.trackWeights = [self.second: 1.5]
+        }
+        let new = makeCore([first, second], mode: .track)
+        new.restore(try crossed(old.state.snapshot()))
+        let row = try #require(new.state.workspaces[one])
+        #expect(row.trackBreaks == [first, second])
+        #expect(row.trackWeights == [:])
+    }
+
+    /// Window 2's app is hidden through the restart, and shown again
+    /// after it or while KiwiDesk was gone.
+    @Test(
+        "an in-place restart keeps an away window's",
+        arguments: [true, false]
+    )
+    func inPlaceKeepsAwayShare(hiddenAtBoot: Bool) throws {
+        let old = makeCore([first, second, third], mode: .stack)
+        old.state.workspaces.withSpace(one) {
+            $0.stackWeights = [self.second: 2]
+        }
+        old.handle(.windowHidden(second))
+        let snapshot = try crossed(
+            try #require(old.crash.stopCapture(inPlace: true))
+        )
+        let new = makeCore(
+            hiddenAtBoot ? [first, third] : [first, third, second],
+            mode: .stack
+        )
+        new.restore(snapshot)
+        if hiddenAtBoot {
+            #expect(new.state.workspaces[one]?.stackWeights == [:])
+            new.handle(.windowCreated(window(second)))
+        }
+        #expect(new.state.workspaces[one]?.stackWeights == [second: 2])
+    }
+
+    /// 6.x wrote the widths on the record beside the session; its
+    /// update relaunch onto this build keeps them.
+    @Test("an older in-place record hands its Track widths over")
+    func olderInPlaceRecord() throws {
+        let old = makeCore([first, second], mode: .track)
+        old.state.workspaces.withSpace(one) {
+            $0.trackWeights = [self.second: 1.5]
+        }
+        let data = try JSONEncoder().encode(
+            try #require(old.crash.stopCapture(inPlace: true))
+        )
+        var file = try #require(
+            JSONSerialization.jsonObject(with: data) as? [String: Any]
+        )
+        var spaces = try #require(file["spaces"] as? [[String: Any]])
+        let index = try #require(
+            spaces.firstIndex { $0["id"] as? String == "1" }
+        )
+        var session = try #require(
+            spaces[index]["session"] as? [String: Any]
+        )
+        let removed = session.removeValue(forKey: "track_weights")
+        let widths = try #require(removed)
+        spaces[index]["session"] = session
+        spaces[index]["track_weights"] = widths
+        file["spaces"] = spaces
+        let snapshot = try JSONDecoder().decode(
+            StateSnapshot.self,
+            from: JSONSerialization.data(withJSONObject: file)
+        )
+        let new = makeCore([first, second], mode: .track)
+        new.restore(snapshot)
+        #expect(new.state.workspaces[one]?.trackWeights == [second: 1.5])
+    }
+}

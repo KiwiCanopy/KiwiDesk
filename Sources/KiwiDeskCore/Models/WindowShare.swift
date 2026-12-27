@@ -2,7 +2,7 @@ import Foundation
 
 /// The sizes a resize gave one window, kept on its departure record
 /// while it is away from its row (#4236).
-struct WindowShare: Sendable, Equatable {
+public struct WindowShare: Codable, Sendable, Equatable {
     /// The layout they divide: another one's sizes never apply.
     var mode: LayoutMode
     var stackWeight: Double?
@@ -12,6 +12,14 @@ struct WindowShare: Sendable, Equatable {
 
     var isEmpty: Bool {
         stackWeight == nil && runSize == nil && trackWeight == nil
+    }
+
+    /// The in-place payload's keys (`SpaceSession.awayShares`).
+    private enum CodingKeys: String, CodingKey {
+        case mode
+        case stackWeight = "stack_weight"
+        case runSize = "run_size"
+        case trackWeight = "track_weight"
     }
 }
 
@@ -36,6 +44,18 @@ extension Space {
         runSizes[window] = share.runSize
         if trackBreaks.contains(window), trackWeights[window] == nil {
             trackWeights[window] = share.trackWeight
+        }
+    }
+
+    /// Takes the per-window sizes of `other`, this Space before its
+    /// row was filed again, for the windows still in it.
+    mutating func keepWindowSizes(of other: Space) {
+        guard other.mode == mode else { return }
+        let members = Set(windows)
+        stackWeights = other.stackWeights.filter { members.contains($0.key) }
+        runSizes = other.runSizes.filter { members.contains($0.key) }
+        trackWeights = other.trackWeights.filter {
+            members.contains($0.key)
         }
     }
 }
@@ -68,6 +88,32 @@ extension StateCoordinator {
         for id in departedSlots.keys
         where windows[id] == nil && rememberedSpaces[id]?.space == space {
             departedSlots[id]?.share = nil
+        }
+    }
+
+    /// The sizes of `space`'s windows that are away, for the
+    /// in-place capture.
+    func departedShares(in space: SpaceID) -> [WindowID: WindowShare] {
+        departedSlots.compactMapValues(\.share).filter {
+            windows[$0.key] == nil && rememberedSpaces[$0.key]?.space == space
+        }
+    }
+
+    /// Takes those sizes back after a replay filed the windows: one
+    /// still away on its record, one the boot scan found in its row.
+    mutating func adoptDepartedShares(
+        of record: StateSnapshot.SpaceRecord,
+        in space: SpaceID
+    ) {
+        for (raw, share) in record.session?.awayShares ?? [:] {
+            let id = WindowID(raw)
+            if windows[id] != nil {
+                workspaces.withSpace(space) {
+                    $0.takeShareBack(share, for: id)
+                }
+            } else if rememberedSpaces[id]?.space == space {
+                departedSlots[id]?.share = share
+            }
         }
     }
 }

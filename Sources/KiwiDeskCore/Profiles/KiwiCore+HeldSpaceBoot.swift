@@ -85,6 +85,10 @@ extension KiwiCore {
         for (space, windows) in plan.remembered {
             state.refilePending(windows, in: space)
         }
+        for record in plan.snapshot.spaces
+        where plan.remembered[SpaceID(record.id)] != nil {
+            state.adoptDepartedShares(of: record, in: SpaceID(record.id))
+        }
         // With no arrangement live (a hand-written config) nothing
         // goes home and nothing is pinned, as at a reconnect.
         if let home = liveHome {
