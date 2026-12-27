@@ -10,6 +10,9 @@ struct DraftLeave {
     }
 
     let intent: Intent
+    /// The in-place restart withdrawn while the question waits,
+    /// re-armed as it goes ahead.
+    var restart: InPlaceRestartSource?
     let proceed: @MainActor () -> Void
     let cancel: @MainActor () -> Void
 }
@@ -22,17 +25,20 @@ extension SettingsModel {
     /// replacing (and cancelling) any leave already waiting.
     func leavingDraft(
         _ intent: DraftLeave.Intent,
+        restart: InPlaceRestartSource? = nil,
         proceed: @escaping @MainActor () -> Void,
         cancel: @escaping @MainActor () -> Void
     ) {
-        commitFocusedField()
-        guard isDirty else { return proceed() }
-        finishLeave(proceeding: false)
-        draftLeave = DraftLeave(
+        let leave = DraftLeave(
             intent: intent,
+            restart: restart,
             proceed: proceed,
             cancel: cancel
         )
+        commitFocusedField()
+        guard isDirty else { return goAhead(leave) }
+        finishLeave(proceeding: false)
+        draftLeave = leave
         let canSave = primarySaveEnabled
         let lost = L(
             "discard.leave.message",
@@ -56,16 +62,20 @@ extension SettingsModel {
     /// in-place restart intent is withdrawn while the question
     /// waits and re-armed, same source, on the answer, so a Cancel
     /// leaves none armed and a late answer still restarts in place.
+    /// One announced under the open question joins it (#4345); a
+    /// close's question never quits, so it takes none.
     /// `terminate` runs once Save landed or Discard ran.
     func askBeforeQuit(terminate: @escaping @MainActor () -> Void) {
-        guard draftLeave == nil else { return }
+        guard draftLeave?.intent != .close else { return }
         let restart = core.withdrawInPlaceRestart()
+        guard draftLeave == nil else {
+            if let restart { draftLeave?.restart = restart }
+            return
+        }
         leavingDraft(
             .quit,
+            restart: restart,
             proceed: { [weak self] in
-                if let restart {
-                    self?.core.rearmInPlaceRestart(restart)
-                }
                 self?.quitAnswered = true
                 terminate()
             },
@@ -115,7 +125,14 @@ extension SettingsModel {
     func finishLeave(proceeding: Bool) {
         guard let leave = draftLeave else { return }
         draftLeave = nil
-        if proceeding { leave.proceed() } else { leave.cancel() }
+        if proceeding { goAhead(leave) } else { leave.cancel() }
+    }
+
+    private func goAhead(_ leave: DraftLeave) {
+        if let restart = leave.restart {
+            core.rearmInPlaceRestart(restart)
+        }
+        leave.proceed()
     }
 
     /// A quit that cannot wait for an answer (SIGTERM): the draft

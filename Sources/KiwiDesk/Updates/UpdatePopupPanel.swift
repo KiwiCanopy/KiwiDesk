@@ -107,7 +107,7 @@ final class UpdatePopupHost: NSObject, NSWindowDelegate {
 
     /// Draws `root` for `owner`, taking the panel over from the
     /// state before it. `screenGone` takes it down where its screen
-    /// was unplugged, which answers nothing for the user.
+    /// was unplugged; the owner decides what that answers.
     func show<Root: View>(
         _ root: Root,
         height: CGFloat,

@@ -164,6 +164,22 @@ struct UpdateSessionTests {
         #expect(session.phase == .failed(.quit))
     }
 
+    /// Sparkle announces its relaunch once, and a quit the user
+    /// cancelled withdrew that, so Try Again announces it anew and
+    /// first (#4345).
+    @Test("Try Again after a stalled quit announces the relaunch again")
+    func retryAnnouncesFirst() throws {
+        let (session, log) = session()
+        var steps: [String] = []
+        session.onRetryQuit = { steps.append("announce") }
+        session.installing { steps.append("retry") }
+        try #require(log.watches.count == 1)
+        log.watches[0]()
+        #expect(steps.isEmpty)
+        session.tryAgain()
+        #expect(steps == ["announce", "retry"])
+    }
+
     /// Later on a stalled quit hides the window: Sparkle still
     /// installs when KiwiDesk next quits.
     @Test("Later on a stalled quit hides without ending")
