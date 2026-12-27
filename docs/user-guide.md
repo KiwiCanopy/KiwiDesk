@@ -520,7 +520,7 @@ width so two neighbouring borders do not touch.
 
 ### Focus Border
 
-The ring's colours are in **Looks & Animations ▸ Colors &
+The border's colours are in **Looks & Animations ▸ Colors &
 glass**: the focused one
 under **Accent**, the unfocused one under **Window marks**, each
 dimmed while the matching switch here is off.
@@ -533,10 +533,10 @@ raise targets it, and its space tiles as if it were away; it
 keeps its slot and tiles back when it leaves fullscreen.
 
 **The pills.** Focusing or swapping toward an edge with no window
-there bounces the ring; the window never moves.
+there bounces the border; the window never moves.
 
 With Wrap around set to This screen or All screens, focus and
-swap go round instead; the ring bounces only where there is
+swap go round instead; the border bounces only where there is
 nowhere to go — with Wrap around Off, or across a Scrolling or
 Monocle row.
 

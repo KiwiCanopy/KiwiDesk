@@ -101,6 +101,18 @@ struct StepperRowCommitTests {
         #expect(hosted.window.makeFirstResponder(nil))
         settle()
         #expect(hosted.stored.writes == 0)
+        // Losing focus does commit: a typed number is written.
+        let typed = try focused(12)
+        defer { typed.window.orderOut(nil) }
+        typed.editor.selectAll(nil)
+        typed.editor.insertText(
+            "15",
+            replacementRange: typed.editor.selectedRange()
+        )
+        settle()
+        #expect(typed.window.makeFirstResponder(nil))
+        settle()
+        #expect(typed.stored.value == 10)
     }
 
     private static let hangGuard: TimeInterval = 30
