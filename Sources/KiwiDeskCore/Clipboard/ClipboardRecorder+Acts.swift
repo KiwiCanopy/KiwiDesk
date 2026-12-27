@@ -117,6 +117,7 @@ extension ClipboardRecorder {
         _ scope: ClipboardClearScope,
         includingFavorites: Bool
     ) -> Task<Bool, Never> {
+        if scope.dates.contains(machine.now()) { dropWaitingCopy() }
         clears += 1
         lastClear = .running
         let (store, clear) = (store, clears)
@@ -131,6 +132,16 @@ extension ClipboardRecorder {
             if clear == clears { lastClear = done == nil ? .failed : .done }
             return done != nil
         }
+    }
+
+    /// Drops a copy made but not recorded yet (#4354). It takes the
+    /// change count as a tick does and never resets the watch, whose
+    /// next tick would then drop a copy made after this.
+    private func dropWaitingCopy() {
+        guard timer != nil else { return }
+        _ = watch.change(at: sighting(), skipping: settings.skipApps)
+        turn.cancel()
+        capture = nil
     }
 
     /// Whether the history may be open. Settings that do not read
