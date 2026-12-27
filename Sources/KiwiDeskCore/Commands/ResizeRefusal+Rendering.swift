@@ -6,13 +6,6 @@ import Foundation
 /// other, and never from the wording (#96: Core returns
 /// structure, and this is the boundary where it stops being
 /// structure).
-///
-/// Before this they were three decisions in three places: the
-/// glyph here, the sentence inside whichever `refuse*` function
-/// a call site chose, and which function that was at the call
-/// site. A wrong sentence was therefore a wrong CALL rather
-/// than a wrong value, invisible to every test — which is how
-/// two false sentences shipped in one change set.
 extension ResizeRefusal {
     /// The pill's leading glyph, in one exhaustive switch so a
     /// new refusal cannot ship wearing another one's symbol
@@ -155,11 +148,8 @@ extension ResizeRefusal {
 
     /// The window wearing a SECOND pill, and what it says. One
     /// refusal, two ends: the trier explains why nothing moved
-    /// and the blocker marks itself at its minimum (owner
-    /// ruling 2026-08-22; #435's anchor rule still holds — the
-    /// window that cannot move is marked). One pill on the
-    /// blocker alone read absurd, since from its own
-    /// perspective IT reached the minimum, not a neighbor.
+    /// and the blocker marks itself at its minimum (#435's anchor
+    /// rule: the window that cannot move is marked).
     ///
     /// The second pill draws but does NOT sound: one refusal
     /// wearing two pills that beeps twice reads as two failures

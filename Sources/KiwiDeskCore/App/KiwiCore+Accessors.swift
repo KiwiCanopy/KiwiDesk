@@ -180,7 +180,7 @@ extension KiwiCore {
     /// home of the case-insensitive collision rule (profile
     /// files live on case-insensitive APFS). GUI consumers ask
     /// here; `ProfilesSection.canRename` keeps the one
-    /// sanctioned optimistic mirror (review 2026-07), every
+    /// sanctioned optimistic mirror, every
     /// further consumer uses this query instead of a copy.
     public func isProfileNameFree(_ name: String) -> Bool {
         !profiles.list().contains {

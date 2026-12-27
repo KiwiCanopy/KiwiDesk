@@ -22,8 +22,7 @@ extension KiwiCore {
     /// sequence has ONE identity: the drain's staleness check, the
     /// stamp release and the focus handoff all key on the same
     /// value. Re-reading it agreed only for as long as nothing ran
-    /// between the stamp and this call (architect review,
-    /// 2026-08-02).
+    /// between the stamp and this call.
     ///
     /// The drain holds the core WEAKLY (#1501), which costs
     /// nothing only because `AppDelegate` owns it for the

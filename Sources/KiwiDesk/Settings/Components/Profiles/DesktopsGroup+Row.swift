@@ -100,7 +100,7 @@ extension DesktopsGroup {
     /// The Desktop's glyph, number, screen line and badges.
     func desktopLabel(_ row: DesktopRow) -> some View {
         HStack {
-            Image(systemName: DesktopGlyph.symbol)
+            Image(systemName: ConceptSymbol.desktop)
                 .foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 2) {
                 Text(

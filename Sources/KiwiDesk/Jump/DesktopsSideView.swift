@@ -126,7 +126,7 @@ struct DesktopsSideView: View {
     /// says where KiwiHub opened (#3572 ruling 4).
     static func header(_ row: DesktopOverview.Screen) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: "display")
+            Image(systemName: ConceptSymbol.screen)
                 .font(.caption2)
                 .accessibilityHidden(true)
             Text(Self.title(row))

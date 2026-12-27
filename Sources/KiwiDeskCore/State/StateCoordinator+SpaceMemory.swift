@@ -128,10 +128,7 @@ extension StateCoordinator {
     /// window to where it already is would spend its #1207 return
     /// slot for nothing, on every switch.
     ///
-    /// `redirectDeparture` stays separate: it answers #1150's
-    /// explicit Desktop-move target, is
-    /// `.departed`-only by ruling, and runs in the destroy fold's
-    /// own arm.
+    /// `redirectDeparture` is #1150's own door, for `.departed` alone.
     @discardableResult
     mutating func refileAway(
         of id: WindowID,

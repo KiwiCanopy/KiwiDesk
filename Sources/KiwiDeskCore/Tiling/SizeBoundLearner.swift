@@ -74,8 +74,8 @@ struct SizeBoundLearner {
     /// stays uncorroborated, which for a grid app is every one —
     /// because eviction is only a leak bound: evicting a
     /// candidate before its confirming re-encounter re-opens
-    /// the starvation the per-ask shape exists to close
-    /// (review, 2026-08-18), so the cap must never bind in
+    /// the starvation the per-ask shape exists to close,
+    /// so the cap must never bind in
     /// ordinary use. Recurring past it costs a re-probe, not
     /// correctness.
     static let maxEntriesPerAxis = 16

@@ -142,7 +142,7 @@ extension KiwiCore {
         // and with a lone target and no floor the plan is empty
         // by construction, since one window is trivially in order
         // among a set of one. That shipped: the restore ran and
-        // raised nothing (architect review, 2026-08-02).
+        // raised nothing.
         raiseSequentially(
             [focused],
             thenFocus: focused,

@@ -91,7 +91,7 @@ extension ConfigMigration {
 
     /// The textual rename of `retired` to `target`, standing down
     /// where `target` is already present, the one case it cannot
-    /// do correctly (code-reviewer 2026-08-27): a textual rename
+    /// do correctly: a textual rename
     /// cannot see a sibling, and a node carrying both spellings
     /// would become one key twice. The envelope's re-parse net
     /// cannot catch that — `JSONSerialization` keeps the FIRST

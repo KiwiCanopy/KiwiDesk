@@ -338,6 +338,7 @@ extension InterpolatedLabelTests {
         "ai.setup.claude_desktop.failed": 1,  // Copy Setup Prompt
         "looks.link_library": 1,  // names My looks (#1740)
         "looks.wallpaper.copy_message": 1,  // names My looks (#3925)
+        "monitor_chip.hint.pinned": 1,  // Follows main screen (#4019)
         "new_screen_setup.help.first_time": 2,  // Settings ▸ Screens
         "new_screen_setup.caption.known": 2,  // (#3648, #3644)
     ]

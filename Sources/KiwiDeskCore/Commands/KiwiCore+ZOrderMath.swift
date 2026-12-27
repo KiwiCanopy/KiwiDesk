@@ -37,7 +37,7 @@ extension KiwiCore {
     /// raise meaningful.
     ///
     /// Pure so the rule is testable: its call sites reach AX and
-    /// no unit test covers them (`guard-prover`, 2026-08-02).
+    /// no unit test covers them.
     nonisolated static func raiseFloor(
         tiled: [WindowID],
         excluding raised: WindowID?

@@ -41,21 +41,17 @@ struct BorderStackingTests {
         ring.order(relativeTo: CGWindowID(target.windowNumber))
 
         let ringNumber = try #require(ring.panelNumber)
-        let stack = onScreenStack(waitingFor: [
-            ringNumber, target.windowNumber,
-        ])
-        let ringIndex = try #require(stack.firstIndex(of: ringNumber))
-        let targetIndex = try #require(
-            stack.firstIndex(of: target.windowNumber)
-        )
-        let coverIndex = try #require(
-            stack.firstIndex(of: cover.windowNumber)
-        )
+        let expected: ([Int]) -> Bool = { stack in
+            guard let r = stack.firstIndex(of: ringNumber),
+                let t = stack.firstIndex(of: target.windowNumber),
+                let c = stack.firstIndex(of: cover.windowNumber)
+            else { return false }
+            return order == .above ? c < r && r < t : r > t
+        }
+        let stack = onScreenStack(until: expected)
+        #expect(expected(stack), "ring \(ringNumber), stack \(stack)")
         if order == .above {
-            #expect(coverIndex < ringIndex && ringIndex < targetIndex)
             #expect(ring.panelLevel == level)
-        } else {
-            #expect(ringIndex > targetIndex)
         }
     }
 
@@ -80,13 +76,8 @@ struct BorderStackingTests {
         let ringNumber = try #require(ring.panelNumber)
         _ = onScreenStack(waitingFor: [ringNumber])
         ring.order(relativeTo: CGWindowID(cover.windowNumber))
-        var stack: [Int] = []
-        for _ in 0..<100 {
-            stack = onScreenStack(waitingFor: [ringNumber])
-            if Self.isDirectlyBehind(ringNumber, cover.windowNumber, stack) {
-                break
-            }
-            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        let stack = onScreenStack {
+            Self.isDirectlyBehind(ringNumber, cover.windowNumber, $0)
         }
         #expect(
             Self.isDirectlyBehind(ringNumber, cover.windowNumber, stack),
@@ -147,10 +138,16 @@ struct BorderStackingTests {
         }
     }
 
-    /// Front-to-back window numbers once `numbers` are all on
-    /// screen: WindowServer applies an order after the run loop
-    /// turns, so the read pumps it, within a generous bound.
     private func onScreenStack(waitingFor numbers: [Int]) -> [Int] {
+        onScreenStack { numbers.allSatisfy($0.contains) }
+    }
+
+    /// Front-to-back window numbers once `settled` holds, else the
+    /// last read: WindowServer applies an order after the run loop
+    /// turns, so the read pumps it, within a generous bound. A
+    /// re-order waits for the order it asks for, since its windows
+    /// are listed before it lands (#4333).
+    private func onScreenStack(until settled: ([Int]) -> Bool) -> [Int] {
         var stack: [Int] = []
         for _ in 0..<100 {
             let info =
@@ -161,7 +158,7 @@ struct BorderStackingTests {
             stack = info.compactMap {
                 $0[kCGWindowNumber as String] as? Int
             }
-            if numbers.allSatisfy(stack.contains) { break }
+            if settled(stack) { break }
             RunLoop.main.run(until: Date().addingTimeInterval(0.05))
         }
         return stack

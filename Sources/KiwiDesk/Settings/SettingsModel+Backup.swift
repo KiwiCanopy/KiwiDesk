@@ -17,8 +17,7 @@ extension SettingsModel {
     /// Returns the failure rather than swallowing it: a backup
     /// that silently did not happen is worse than one that says
     /// so. Refuses BEFORE the panel — a dialog for an export that
-    /// will fail on the first read should never open
-    /// (`code-reviewer`, 2026-08-17).
+    /// will fail on the first read should never open.
     func exportBackup() -> SetupBundleError? {
         if let refusal = core.settingsExportRefusal() {
             return refusal
@@ -50,8 +49,7 @@ extension SettingsModel {
         }
     }
 
-    /// Prompts for a backup file and reads it without applying
-    /// (`architect-reviewer`, 2026-08-17).
+    /// Prompts for a backup file and reads it without applying.
     func readBackupToRestore() -> Result<
         SetupBundle, SetupBundleError
     >? {
@@ -65,8 +63,8 @@ extension SettingsModel {
         do {
             let bundle = try core.readBackup(at: url)
             // Refuse HERE, not after the confirm: both the
-            // decoded bundle and the destination are in hand
-            // (`architect-reviewer`, 2026-08-17). A backup carrying
+            // decoded bundle and the destination are in hand.
+            // A backup carrying
             // init.lua can still restore with it (#2517).
             if !core.restoreChoices(for: bundle).any {
                 return .failure(.luaOwnsThisMac)

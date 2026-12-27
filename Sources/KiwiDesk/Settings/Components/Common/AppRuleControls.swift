@@ -3,22 +3,11 @@ import SwiftUI
 
 /// App picker for the App Rules row.
 ///
-/// Picking IS the add, unconditionally (#1172, #1279): the typed
-/// bundle-identifier path was the one exception that rule had,
-/// and it is gone. A normal user should not have to type an
-/// identifier, and naming an app that is not installed is what
-/// Lua's `app_rules` is for — approachable by default, powerful
-/// on demand. The escape is now the same file panel the app
-/// shortcuts row offers, so one control behaves one way in both
-/// places.
-///
-/// Since #1022 a row cannot be a no-op, so the picker states
-/// WHICH rule it composes: the `role` is chosen before the app,
-/// and the pick then authors a complete rule. One picker could
-/// not — it would have to default to a Space (authoring one
-/// nobody chose) or to floating (stopping an app tiling when the
-/// user meant it in a Space), and both are rejected in #1022. The
-/// gesture stays one click on the app, exactly as #1172 ruled.
+/// Picking IS the add, unconditionally (#1172). An app that is not
+/// listed comes through the file panel, never a typed bundle
+/// identifier (#1279). A row cannot be a no-op (#1022), so the
+/// `role` is chosen before the app and the pick authors a complete
+/// rule.
 struct AppSelector: View {
     /// The rule this picker composes.
     enum Role { case space, float, tile }

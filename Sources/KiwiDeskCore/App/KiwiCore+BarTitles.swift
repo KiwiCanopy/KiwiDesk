@@ -89,7 +89,7 @@ extension KiwiCore {
     /// what is on screen"), and this gate is the argument for
     /// it: it shipped with a three-rule copy of a five-gate
     /// policy and disagreed with the Space Bar driver on its
-    /// first day (review 2026-08-20). The painted record folds
+    /// first day. The painted record folds
     /// in every rule for free — the #670 fullscreen stand-down,
     /// the per-display screen pick, the empty-bar suppression,
     /// the App Bar's cold-start fallback and the Space Bar's

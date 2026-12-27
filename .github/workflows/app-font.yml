@@ -49,9 +49,8 @@ concurrency:
 jobs:
   check:
     name: Check upstream
-    # ubuntu, not macOS: this exists to keep the 10x job below from
-    # starting on the ~51 weeks a year when nothing changed, so it
-    # has to be cheap enough that the trade is never in question.
+    # ubuntu, not macOS: this spares the scarce macOS runners the job
+    # below on the ~51 weeks a year when nothing changed.
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.upstream.outputs.tag }}

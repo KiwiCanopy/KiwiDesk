@@ -2,8 +2,8 @@ import QuartzCore
 
 /// The Space-switch plate slide's motion (#1956). Under Reduce
 /// Motion the slide never plays — `KiwiCore.drawnSpaceTransition`
-/// takes the instant switch — so each reduced shape here is the
-/// zero-travel step `flipFade` keeps as a net.
+/// takes the instant switch — so each reduced shape here is a
+/// zero-travel step, kept as a net.
 extension BarMotion {
     /// The strip's spring along `keyPath` (a translation), the
     /// motion `strip` models; it holds `strip.from` until

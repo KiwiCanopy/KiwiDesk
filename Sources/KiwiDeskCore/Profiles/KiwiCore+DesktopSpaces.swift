@@ -55,8 +55,8 @@ import Foundation
 /// reading the topology.** A switch handler holds a
 /// `DesktopSnapshot` and asks it for the key, so the Space a
 /// Desktop is remembered under and the Desktop that was
-/// authoritative come from one reading (review round 2,
-/// 2026-08-18). Since #1147 that key is the Desktop's own stamp
+/// authoritative come from one reading.
+/// Since #1147 that key is the Desktop's own stamp
 /// where it carries one, so an entry survives a renumber — which
 /// is what the memory was silently losing.
 extension KiwiCore {
@@ -254,8 +254,8 @@ extension KiwiCore {
     /// defect one holder over: the next switch compares
     /// `.identity(x)` against `.number(n)` for ONE Desktop,
     /// reads a secondary swipe as a main one, files a phantom
-    /// departure and lands the main display on the wrong Space
-    /// (code review, 2026-09-04). A new holder of a `DesktopKey`
+    /// departure and lands the main display on the wrong Space.
+    /// A new holder of a `DesktopKey`
     /// owes itself a line here — and a holder is not always a
     /// FIELD: the settle's pending closure captured one, which a
     /// search for declarations does not see, so it carries the

@@ -23,8 +23,7 @@ import Foundation
 /// instant therefore keys by its NUMBER for exactly one call and
 /// by its identity forever after — which is the same fallback a
 /// bridgeless host lives on permanently, so it is a path already
-/// walked rather than a special case (architect review,
-/// 2026-09-04).
+/// walked rather than a special case.
 extension KiwiCore {
     /// The topology, with every user Desktop stamped that can be.
     ///

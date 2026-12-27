@@ -71,9 +71,8 @@ enum ProfilesRowInstance: Hashable {
     case profile(String)
     /// By the DESKTOP, never its Mission Control number (#1147):
     /// a dormant record and a live Desktop can carry the same
-    /// number, and identifying a row by it makes the dormant one
-    /// unreachable — the exact post-renumber case this lane is
-    /// about (architect review, 2026-09-04). And by the SLOT
+    /// number, which would make the dormant one unreachable. And
+    /// by the SLOT
     /// (#1436): one Desktop draws a picker per count group.
     case binding(DesktopKey, BindingSlot)
     /// A stored screen setup by its holder and sorted fingerprints
@@ -190,10 +189,7 @@ struct ProfilesFamilyRows {
             }
         }
         // DORMANT is Core's own verdict, handed in — never a
-        // second copy switching on `DesktopKey`'s cases here. The
-        // copy diverged once already this round, and #1230 moves
-        // Core's rule without touching a copy in a row builder
-        // (architect review, 2026-09-04).
+        // second copy switching on `DesktopKey`'s cases here (#1230).
         rows += bindings.filter { !present.contains($0.key) }
             .map {
                 DesktopRow(

@@ -2125,7 +2125,7 @@
   "monitor_card.split.stacked.ax": "Abschnitte: %1$d, übereinander",
   "monitor_chip.help_full": "%1$@\n%2$@",
   "monitor_chip.hint.main": "Folgt dem Hauptbildschirm — ziehe ihn auf einen Bildschirm, um ihn zu pinnen",
-  "monitor_chip.hint.pinned": "An diesen Bildschirm gepinnt — ziehe zum Verschieben, oder wähle in seinem Menü „Folgt dem Hauptbildschirm“, um den Pin zu lösen",
+  "monitor_chip.hint.pinned": "An diesen Bildschirm gepinnt — ziehe zum Verschieben, oder wähle in seinem Menü „%1$@“, um den Pin zu lösen",
   "monitor_chip.move_to": "Nach %1$@ verschieben",
   "monitor_chip.pin_to": "An %1$@ pinnen",
   "monitors.advanced.caption": "Profile werden automatisch aktiviert, wenn du ein bekanntes Bildschirm-Setup wieder anschließt.",

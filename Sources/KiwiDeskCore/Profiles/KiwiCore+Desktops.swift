@@ -128,7 +128,7 @@ extension KiwiCore {
         // deciding on (state-and-layout-sticky-fullscreen.md — the
         // verdict is `isUser`, never the nil Desktop). Nil falls through to
         // the main arm, whose fullscreen branch stands down the
-        // way it did before #888 (review, 2026-08-18).
+        // way it did before #888.
         noteReturning(in: snapshot)
         let rearranged = desktopsRearranged(in: snapshot)
         let diff = switchedDisplays(in: snapshot)
@@ -141,8 +141,7 @@ extension KiwiCore {
         )
         // Every question below is answered from `snapshot`, so
         // the Space a Desktop is remembered under and the Desktop
-        // that was authoritative come from ONE reading (review
-        // round 2).
+        // that was authoritative come from ONE reading.
         //
         // The Desktop being LEFT is not resolved here at all: its
         // key was taken from the snapshot of the switch that
@@ -218,8 +217,8 @@ extension KiwiCore {
                 // the settle's own sync.
                 //
                 // The verdict is read for the MAIN display, the
-                // one `snapshot.mainUUID` names (review,
-                // 2026-08-18): the global-focus read could
+                // one `snapshot.mainUUID` names:
+                // the global-focus read could
                 // answer for a secondary display, so a
                 // fullscreen main display with focus on a
                 // secondary user space skipped both branches

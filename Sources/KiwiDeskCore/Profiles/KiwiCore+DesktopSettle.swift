@@ -68,7 +68,7 @@ extension KiwiCore {
         // the fullscreen app. The bars must still sync: the
         // panels join every Space by construction, the switch
         // handler skipped its retile on the nil number, so
-        // this sync is what retires them (review 2026-08-03).
+        // this sync is what retires them.
         guard desktopMemory.readActiveSpaceIsUser() else {
             updateBars()
             return

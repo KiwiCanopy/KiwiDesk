@@ -18,7 +18,7 @@ struct ShelfStripPreview: View {
     let vertical: Bool
     let scale: CGFloat
     /// Whether the pocket stands on this strip, at the slot Core's
-    /// arrangement pins for it (#2678 review 6).
+    /// arrangement pins for it (#2678).
     let pocket: Bool
     /// Whether the pocket draws as a section there; where it rests
     /// as a handle beside an Auto bar its slot is kept and nothing

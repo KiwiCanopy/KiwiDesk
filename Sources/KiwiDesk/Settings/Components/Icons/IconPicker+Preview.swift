@@ -67,7 +67,7 @@ extension IconPicker {
             .overlay {
                 IconGlyphLabel(
                     icon: icon,
-                    placeholder: "rectangle.3.group"
+                    placeholder: BrandAssets.fallbackSymbol
                 )
                 .font(.system(size: 15))
                 .foregroundStyle(

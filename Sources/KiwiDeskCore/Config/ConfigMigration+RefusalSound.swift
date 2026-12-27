@@ -3,23 +3,11 @@ import Foundation
 /// Retires `resize.feedback` (#1255, `ConfigMigrationRoutingTests`,
 /// `RefusalSoundMigrationTests`).
 ///
-/// The setting stopped being a resize one — every refusal that
-/// draws a pill may now sound — so it moved to `refusal.sound`
-/// and its default flipped OFF.
-///
-/// This step changes no VALUE, and saying otherwise would
-/// mislead the next rename: `ResizeKeys` no longer declares
-/// `feedback`, so a stored `true` is an unknown key the decoder
-/// ignores, and the OFF default lands with or without this run.
-/// What it does is end the file in the new shape — a dead entry
-/// left in a saved config reads as a choice somebody made, and
-/// the encoder wrote that entry into every file unconditionally
-/// under the old default, so nobody did.
-///
-/// Carrying the value was refused for that reason: an explicit
-/// `true` records what a save did, not what a user chose, and
-/// the cue widened from one near-unreachable case to every
-/// refusal.
+/// This step changes no VALUE: `ResizeKeys` declares no `feedback`,
+/// so a stored one is ignored with or without this run. It only
+/// ends the file in the new shape. The value is not carried to
+/// `refusal.sound`: `docs/design-decisions.md` ▸ *A refusal DRAWS*
+/// (#1255) holds the argument.
 extension ConfigMigration {
     /// The retired key, spelled here rather than derived: a
     /// historical step must keep naming what it was written to
@@ -48,12 +36,8 @@ extension ConfigMigration {
     /// measurement). Stands down unless the retired spelling
     /// occurs exactly once: a textual delete cannot see which
     /// parent it is under, and the tree walk — which can — is
-    /// the fallback — and the fallback is CORRECT, never merely
-    /// tolerable: `surgicallyApplying` re-parses whatever this
-    /// returns and uses it only where it agrees with the walk.
-    /// So a widened stand-down costs the user's byte-for-byte
-    /// formatting, never the migration (guard-prover 2026-09-05;
-    /// the walk's own scoping is `ConfigMigrationRoutingTests`').
+    /// the fallback: a stand-down costs the user's formatting,
+    /// never the migration (`ConfigMigrationRoutingTests`).
     static func surgicallyDropped(_ text: String) -> Data? {
         let key = "\"\(retiredResizeFeedbackKey)\""
         guard text.components(separatedBy: key).count == 2

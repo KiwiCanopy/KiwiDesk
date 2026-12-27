@@ -92,7 +92,7 @@ extension KiwiCore {
         var live: [SpaceID] = []
         // SPARSE, so a live space the profile never carried
         // keeps its live mode rather than being read as `.bsp`
-        // and then written as one (code review, 2026-08-31).
+        // and then written as one.
         let saved = savedProfileModes()
         for space in capturedSpaces {
             live.append(space.id)
