@@ -1,4 +1,3 @@
-import Foundation
 import KiwiDeskCore
 
 /// Matching and match-only reach (#3624 ▸ Ruling, after #3135):
@@ -9,9 +8,7 @@ import KiwiDeskCore
 /// as their icons stay dimmed.
 extension DesktopsState {
     /// Whether anything is typed; spaces alone search for nothing.
-    var isSearching: Bool {
-        !query.trimmingCharacters(in: .whitespaces).isEmpty
-    }
+    var isSearching: Bool { !JumpSearch.isBlank(query) }
 
     /// Whether `window` matches what is typed, read as the Windows
     /// side reads it (#4344); everything does while nothing is.

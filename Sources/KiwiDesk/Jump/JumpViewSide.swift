@@ -12,7 +12,7 @@ struct JumpViewSide: View {
     let input: JumpInput
     let layer: JumpLayerKeys
     /// The field names a profile and keeps the digits (#2359).
-    var isNaming = false
+    let isNaming: Bool
     /// An item was clicked: the model selects it and its one apply
     /// door decides what it does.
     let onApply: (ViewPickList.Item) -> Void

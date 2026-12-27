@@ -14,7 +14,7 @@ struct JumpNumberActsTests {
         let input = JumpInput()
         input.pressedModifiers = held
         input.staleModifiers = stale
-        input.commandHeld = held.subtracting(stale).contains(.command)
+        input.pickModifiers = held.subtracting(stale)
         return input
     }
 
@@ -45,6 +45,19 @@ struct JumpNumberActsTests {
         }
         // The profile's name field keeps the digits.
         #expect(!shows(.command, naming: true))
+    }
+
+    @Test("the model hands the inputs a pick's own keys")
+    func modelHandsPickKeys() {
+        let model = JumpRowRenderCountTests.model()
+        model.latchOpener([.option])
+        model.noteModifiers([.option, .command])
+        #expect(model.input.pickModifiers == .command)
+        #expect(model.input.number(on: .windows) == .quick(0, moveHere: false))
+        // Let go and pressed again, ⌥ counts.
+        model.noteModifiers(.command)
+        model.noteModifiers([.option, .command])
+        #expect(model.input.number(on: .windows) == .quickSwap(0))
     }
 
     @Test("a window row's number goes under ⌃⌘, an app row's under more")

@@ -305,7 +305,8 @@ final class JumpModel: ObservableObject {
             [.shift, .option, .command, .control]
         )
         if pressed != pressedModifiers { input.pressedModifiers = pressed }
-        let flags = pickModifiers(held)
+        let flags = pickModifiers(pressed)
+        if flags != input.pickModifiers { input.pickModifiers = flags }
         let command = flags.contains(.command)
         let shift = flags.contains(.shift)
         let option = flags.contains(.option)

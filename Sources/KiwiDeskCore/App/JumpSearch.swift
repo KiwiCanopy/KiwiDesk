@@ -84,6 +84,12 @@ public enum JumpSearch {
         )
     }
 
+    /// Whether `query` searches for nothing: empty, or spaces alone
+    /// (#4344).
+    public static func isBlank(_ query: String) -> Bool {
+        query.allSatisfy(\.isWhitespace)
+    }
+
     /// How an app name matches `query`: tier 0 where it starts the
     /// name, 1 where it is inside it, with the matched range; nil
     /// for no match or a blank query. KiwiHub's Applications rows

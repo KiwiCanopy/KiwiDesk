@@ -104,9 +104,7 @@ struct ViewPickList: Equatable {
     /// every item while the query is empty.
     func matches(_ line: Line) -> [Int] {
         let all = items(line)
-        guard !query.trimmingCharacters(in: .whitespaces).isEmpty else {
-            return Array(all.indices)
-        }
+        guard !JumpSearch.isBlank(query) else { return Array(all.indices) }
         return all.indices.filter { index in
             ([all[index].name] + all[index].spellings).contains {
                 JumpSearch.nameMatch(query, in: $0) != nil
@@ -157,7 +155,7 @@ struct ViewPickList: Equatable {
     mutating func setQuery(_ query: String) {
         let line = selection?.line ?? lines.first ?? .layout
         self.query = query
-        guard !query.isEmpty else {
+        guard !JumpSearch.isBlank(query) else {
             selection = resting(on: line)
             return
         }

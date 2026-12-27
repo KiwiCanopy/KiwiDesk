@@ -132,6 +132,43 @@ struct DesktopsRereadTests {
         #expect(state.selectedLine?.space == "3")
     }
 
+    @Test("without a Space to follow, the selection keeps its screen")
+    func placeKeepsItsScreen() {
+        let old = DesktopsStateTests.overview()
+        let unfiled = DesktopOverview.SpaceLine(
+            space: nil,
+            mode: nil,
+            isShown: false,
+            marker: nil,
+            windows: [DesktopsStateTests.window(30, "Loose")],
+            lastFocused: nil
+        )
+        let state = DesktopsStateTests.state(
+            DesktopOverview(
+                screens: [
+                    DesktopOverview.Screen(
+                        display: DisplayID(3),
+                        name: "Studio",
+                        isMain: false,
+                        isHere: false,
+                        spaces: [DesktopsStateTests.line("7", [])]
+                    ),
+                    old.screens[0],
+                    DesktopsStateTests.screen(
+                        old.screens[1].spaces + [unfiled]
+                    ),
+                ],
+                yours: nil
+            )
+        )
+        let was = DesktopsPlace(screen: 1, line: 1)
+        func now(_ space: SpaceID?) -> DesktopsPlace? {
+            state.place(of: space, near: was, on: DisplayID(1))
+        }
+        #expect(now("gone") == DesktopsPlace(screen: 2, line: 1))
+        #expect(now(nil) == DesktopsPlace(screen: 2, line: 4))
+    }
+
     @Test("a re-read leaves a carry alone and comes as it ends")
     func refreshWaitsOutACarry() throws {
         var overview = DesktopsStateTests.overview()

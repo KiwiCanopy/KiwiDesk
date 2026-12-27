@@ -8,15 +8,11 @@ extension JumpFooter {
     /// The keys Tab, the opener and its back chord read.
     var now: NSEvent.ModifierFlags { heldNow ?? modifiers }
 
-    /// What `key` presses on this side, read as `JumpPanel.key(for:)`
-    /// reads it: the latched set where that read picks or is Esc, else the
-    /// keys held now.
+    /// What `key` presses on this side, read as the panel reads it.
     func press(_ key: UInt16) -> JumpKey? {
-        let lineup = read(key, modifiers.union(now.intersection(.command)))
-        if lineup?.readsHeldCommand(on: scope) == true { return lineup }
-        let latched = read(key, modifiers)
-        if latched?.picks == true || latched == .escape { return latched }
-        return read(key, now)
+        JumpKey.press(on: scope, fresh: modifiers, held: now) {
+            read(key, $0)
+        }
     }
 
     /// The keys a "⌘1–`count`" hint names.

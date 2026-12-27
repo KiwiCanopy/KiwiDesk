@@ -78,6 +78,10 @@ struct ViewPickListTests {
         #expect(list.selected?.pick == .profile("Café"))
         list.setQuery(" ")
         #expect(list.matches(.profile) == [0, 1])
+        // Spaces alone rest on the current item, as an empty query.
+        var blank = self.list(live: .grid)
+        blank.setQuery(" ")
+        #expect(blank.selected?.pick == .layout(.grid))
     }
 
     @Test("a query no layout matches lands on the next line")

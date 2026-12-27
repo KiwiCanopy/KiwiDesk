@@ -146,6 +146,41 @@ struct JumpFooterReadingTests {
         #expect(checked == 81)
     }
 
+    /// The ⌘ numbers name the digit's own press (#4274). A digit that
+    /// acts through the opener's ⌘ alone shows none.
+    @Test("each side's ⌘ number is the press the panel reads")
+    func numbersReadAsThePanel() {
+        var shown = 0
+        states { panel, footer, held in
+            for scope in [JumpScope.windows, .view, .desktops, .clipboard] {
+                panel.scope = { scope }
+                let press = panel.key(for: keyDown(18, "1", held))
+                let acts =
+                    switch press {
+                    case .quick(_, moveHere: false), .quickSwap,
+                        .clipboard(.quick):
+                        true
+                    case .quick: scope == .windows
+                    default: false
+                    }
+                let reads =
+                    footer.modifiers.contains(.command)
+                    || scope == .desktops || scope == .clipboard
+                let number = JumpKey.number(
+                    on: scope,
+                    fresh: footer.modifiers,
+                    held: footer.now
+                )
+                #expect(
+                    number == (acts && reads ? press : nil),
+                    "\(scope) \(held)"
+                )
+                if number != nil { shown += 1 }
+            }
+        }
+        #expect(shown > 0)
+    }
+
     /// The ⌃ states count where the opener holds ⌃: the back chord's
     /// words are measured only under one.
     @Test("a ⌃ opener's back chord is among the fitted lines")

@@ -155,8 +155,11 @@ struct DesktopsSearchTests {
         state.select(window: WindowID(1), in: Self.place(1))
         _ = state.press(.pickUp, repeated: false)
         state.setQuery(" ")
-        #expect(!state.queryLeadsCarry)
         #expect(state.reaches(Self.place(4)))
+        // Esc takes the space back first, and keeps the window.
+        #expect(state.press(.escape, repeated: false) == .moved)
+        #expect(state.query.isEmpty)
+        #expect(state.isCarrying)
     }
 
     @Test("a query matching nothing leaves the keys beeping")

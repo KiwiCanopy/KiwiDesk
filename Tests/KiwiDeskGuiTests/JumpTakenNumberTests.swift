@@ -45,7 +45,7 @@ struct JumpTakenNumberTests {
         func shown(_ held: NSEvent.ModifierFlags) throws -> [Bool] {
             let input = JumpInput()
             input.pressedModifiers = held
-            input.staleModifiers = held.intersection(Self.opener)
+            input.pickModifiers = held.subtracting(Self.opener)
             let strip = LineupStripView(
                 state: DesktopsLineupStripTests.state(),
                 pointer: DesktopsPointer(input: input),
@@ -72,12 +72,13 @@ struct JumpTakenNumberTests {
             list.select(list.items(line)[0].pick)
             let input = JumpInput()
             input.pressedModifiers = held
-            input.staleModifiers = held.intersection(Self.opener)
+            input.pickModifiers = held.subtracting(Self.opener)
             let side = JumpViewSide(
                 list: list,
                 settings: TilingSettings(),
                 input: input,
                 layer: try layer("ctrl+opt+cmd+1"),
+                isNaming: false,
                 onApply: { _ in },
                 onHover: { _ in },
                 onHoverEnd: { _ in }

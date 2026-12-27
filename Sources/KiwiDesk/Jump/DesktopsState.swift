@@ -75,19 +75,25 @@ struct DesktopsState: Equatable {
         return screens[place.screen].spaces[place.line]
     }
 
-    /// Where `space` is now on `place`'s screen, else that place's
-    /// own line: a Space gone above it moved it up (#3951).
+    /// Where the line that stood at `old` on `display` is now: its
+    /// Space on any screen, else the same line of that screen (#3951,
+    /// #4346). A screen that joined moves the columns.
     func place(
         of space: SpaceID?,
-        near place: DesktopsPlace
+        near old: DesktopsPlace,
+        on display: DisplayID
     ) -> DesktopsPlace? {
-        guard overview.screens.indices.contains(place.screen) else {
-            return nil
-        }
-        let spaces = overview.screens[place.screen].spaces
-        guard let line = spaces.firstIndex(where: { $0.space == space })
-        else { return place }
-        return DesktopsPlace(screen: place.screen, line: line)
+        if let space, let place = place(of: space) { return place }
+        let screens = overview.screens
+        guard
+            let screen = screens.firstIndex(where: { $0.display == display })
+                ?? (screens.indices.contains(old.screen) ? old.screen : nil)
+        else { return nil }
+        // The windows no Space holds have a line of their own.
+        let line =
+            space == nil
+            ? screens[screen].spaces.firstIndex { $0.space == nil } : nil
+        return DesktopsPlace(screen: screen, line: line ?? old.line)
     }
 
     /// Where `space` is on any screen.
@@ -147,7 +153,7 @@ struct DesktopsState: Equatable {
     mutating func setQuery(_ text: String) {
         leaveStrip()
         query = text
-        queryLeadsCarry = isCarrying && isSearching
+        queryLeadsCarry = isCarrying && !text.isEmpty
         offsets = [:]
         settle()
         reveal()
