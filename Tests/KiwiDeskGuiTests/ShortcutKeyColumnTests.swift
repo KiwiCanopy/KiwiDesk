@@ -76,8 +76,9 @@ struct ShortcutKeyColumnTests {
         // Awaited, never a run-loop spin: the page builds its parts
         // in tasks on the main actor this test would otherwise hold.
         let settled = await pollUntil(every: .milliseconds(50)) {
-            // Another suite may hold German, whose "Restore…" button
-            // counts as a well (#4334): read English polls only.
+            // Another suite may have left German selected, whose
+            // "Restore…" button counts as a well (#4334): read
+            // English polls only.
             guard LocalizationManager.shared.selection == "en" else {
                 LocalizationManager.shared.select("en")
                 steady = 0
