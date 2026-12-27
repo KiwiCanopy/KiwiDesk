@@ -87,40 +87,32 @@ struct CrossReferenceLandingTests {
         }
     }
 
-    /// A layout's changed row, pressed in the unsaved changes list,
-    /// opens that layout's card (#4399): every layout, no hand list.
+    /// A changed row pressed in the unsaved changes list opens the
+    /// layout card that draws it (#4399), over the cards' own lists.
     @Test("a changed layout row picks its own layout")
     func changedLayoutRows() throws {
-        let keys = LayoutKey.allCases.filter {
-            $0.placement.area == .layoutDefaults
+        for mode in LayoutMode.placementTabs {
+            let keys = LayoutDefaultsRowOrder.rows(for: mode)
+            #expect(!keys.isEmpty, "\(mode) draws no row")
+            for key in keys {
+                let model = makeTestModel()
+                model.nav.layoutModeTab = mode == .bsp ? .stack : .bsp
+                let row = SettingsDiffRow.change(
+                    key,
+                    label: key.id,
+                    old: nil,
+                    new: nil
+                )
+                let anchor = try #require(SettingsDiffJump.anchor(for: row))
+                SettingsView(model: model).apply(anchor)
+                #expect(model.destination == .layoutDefaults)
+                #expect(model.nav.layoutModeTab == mode, "\(key.id)")
+                #expect(
+                    model.nav.pendingScroll
+                        == SettingsCatalog.layoutMode(mode).id
+                )
+            }
         }
-        var picked: Set<LayoutMode> = []
-        for key in keys {
-            let mode = try #require(
-                LayoutMode.placementTabs.first {
-                    key.rawValue.hasPrefix("settings.\($0.rawValue).")
-                },
-                "\(key.rawValue) names no layout"
-            )
-            let model = makeTestModel()
-            model.nav.layoutModeTab = mode == .bsp ? .stack : .bsp
-            let row = SettingsDiffRow.change(
-                .layout(key),
-                label: key.rawValue,
-                old: nil,
-                new: nil
-            )
-            let anchor = try #require(SettingsDiffJump.anchor(for: row))
-            SettingsView(model: model).apply(anchor)
-            #expect(model.destination == .layoutDefaults)
-            #expect(model.nav.layoutModeTab == mode)
-            #expect(
-                model.nav.pendingScroll
-                    == SettingsCatalog.layoutMode(mode).id
-            )
-            picked.insert(mode)
-        }
-        #expect(picked.isSuperset(of: [.bsp, .monocle, .scrolling]))
     }
 
     /// Layout Defaults opens on the most-used layout, so a link there
