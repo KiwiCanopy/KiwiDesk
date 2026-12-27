@@ -147,6 +147,33 @@ struct SettingsSearchTests {
         #expect(hit)
     }
 
+    /// What other window managers and sync services call these
+    /// (#4389). "virtual desktop" stays with the macOS Desktops
+    /// (`SettingsSearchCatalogSynonymTests`).
+    @Test("common names find Shortcuts, Spaces and the sync row")
+    func commonNamesFindTheirPage() {
+        pinEnglish()
+        defer { reset() }
+        for (query, page) in [
+            ("hotkey", SettingsDestination.shortcuts),
+            ("keybinding", .shortcuts),
+            ("keyboard", .shortcuts),
+            ("workspace", .spaces),
+        ] {
+            #expect(
+                settings(query).contains(.destination(page)),
+                Comment(rawValue: query)
+            )
+        }
+        for query in ["icloud", "Dropbox", "folder"] {
+            let hit = settings(query).contains {
+                guard case .setting(let row) = $0 else { return false }
+                return row.key == .general(.syncFolder)
+            }
+            #expect(hit, Comment(rawValue: query))
+        }
+    }
+
     @Test("editing a stored profile hides General rows (#18)")
     func reachabilityFilter() {
         pinEnglish()
