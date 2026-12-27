@@ -15454,10 +15454,10 @@ one action in one layer, its value the combo:
   key over**, and the warning names the action that loses it
   (⚠ Key is used for …); the takeover is written into the table,
   so the save pill and that action's own row see it. The same
-  words, on the closed profile button too, name a shared shortcut
-  this profile leaves out that a new shared one on its chord takes
-  from the others: the page draws no row for it, so nothing else
-  there could say so (#4382).
+  words, on the closed profile button too, name a shortcut other
+  profiles lose to a shared one that takes its chord: one this
+  profile leaves out, or one it alone gave up, by Replace, × or the
+  trash. Replace names the action, not who else loses it (#4382).
 - **Clearing a shortcut other profiles share asks**, as the trash
   does, rather than removing it from every profile. Replace does
   not ask: the row that takes the chord decides, and one that is

@@ -12,8 +12,8 @@ public struct KeyPageReach: Equatable, Sendable {
         /// elsewhere, shared or picked: no other profile's to tick
         /// (#4302).
         public var isFurther = false
-        /// A shared row the page leaves out that this one takes the
-        /// chord from, and the profiles that lose it (#4382).
+        /// The row this shared one takes the chord from in other
+        /// profiles, and the profiles that lose its action (#4382).
         public var evicted: Evicted?
     }
 
@@ -84,6 +84,7 @@ struct KeyPageEdit {
         for profile in table.profiles {
             table.marks[profile]?.formIntersection(live)
         }
+        noteEvicted()
     }
 
     /// What the page's own profile leaves out: what it did, less a row
@@ -286,14 +287,11 @@ struct KeyPageEdit {
     /// One shared row per chord: a row an edit put there wins over one
     /// no edit named, which goes everywhere.
     private mutating func settleSharedChords() {
+        let moved = moved
         let winners = table.shared.filter { moved.contains($0.id) }
-        for row in table.shared where !moved.contains(row.id) {
-            guard
-                let winner = winners.first(where: { $0.sharesChord(with: row) }
-                )
-            else { continue }
-            noteEvicted(row, by: winner)
-            table.shared.removeAll { $0.id == row.id }
+        table.shared.removeAll { row in
+            !moved.contains(row.id)
+                && winners.contains { $0.sharesChord(with: row) }
         }
     }
 }

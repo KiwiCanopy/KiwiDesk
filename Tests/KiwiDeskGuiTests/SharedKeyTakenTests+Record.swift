@@ -104,6 +104,69 @@ extension SharedKeyTakenTests {
         #expect(try chords(model, "Home") == ["alt+s"])
     }
 
+    // MARK: - What the row that takes the key says
+
+    private static let lost = ["Home": "print(1)", "Travel": "print(1)"]
+
+    /// Answered "this profile", then the freed key goes to a new row,
+    /// which is everyone's by default.
+    @Test(
+        "a new shared row names the key given up here",
+        arguments: [true, false]
+    )
+    func freedKeyIsNamed(trashed: Bool) throws {
+        let model = try makeModel()
+        let old = try #require(model.config.layers[0].bindings.first)
+        if trashed {
+            model.recordKeyRemoval(old, .here)
+            model.config.layers[0].bindings = []
+        } else {
+            try clear(model, .here)
+        }
+        let taker = add(model, "print(3)")
+        try record(model, taker, "alt+s")
+        #expect(model.keyReach(taker)?.evicted == Self.lost)
+        model.setAllProfiles(.key, taker.uuidString, false)
+        for name in ["Home", "Travel"] {
+            model.setProfile(.key, taker.uuidString, name, false)
+        }
+        #expect(model.keyReach(taker)?.evicted.isEmpty == true)
+        save(model)
+        #expect(try chords(model, "Home") == ["alt+s"])
+    }
+
+    @Test("a key given up everywhere is not named again")
+    func everywhereSaysNothing() throws {
+        let model = try makeModel()
+        try clear(model, .everywhere)
+        let taker = add(model, "print(3)")
+        try record(model, taker, "alt+s")
+        #expect(model.keyReach(taker)?.evicted.isEmpty == true)
+    }
+
+    /// Replace names the action, not that the others lose it (#4392):
+    /// Home leaves the taking row out, so it is left with neither.
+    @Test("Replace onto a shared row names who loses the old one")
+    func replaceOntoShared() throws {
+        let model = try makeModel()
+        let taker = add(model, "print(3)")
+        try record(model, taker, "alt+d")
+        save(model)
+        var home = try model.core.profiles.read(name: "Home")
+        home.layers = KeyLayerOverride(
+            layers: [],
+            removed: [KeyLayer.defaultName: ["alt+d"]]
+        )
+        try model.core.profiles.write(home)
+        model.reload()
+        try replace(model, on: "print(3)")
+        let row = try id(model, "print(3)")
+        #expect(model.keyReach(row)?.evicted == Self.lost)
+        // The old action on another key everywhere loses nobody.
+        try record(model, id(model), "alt+f")
+        #expect(model.keyReach(row)?.evicted.isEmpty == true)
+    }
+
     @Test("everywhere on a row back on its key clears every profile")
     func backThenEverywhere() throws {
         let model = try makeModel()

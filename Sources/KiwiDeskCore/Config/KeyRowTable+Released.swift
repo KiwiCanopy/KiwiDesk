@@ -49,11 +49,13 @@ extension KeyPageEdit {
     }
 
     /// Whether a row of the page has the chord of `was` in every
-    /// profile `reached` names. The chord, not its spelling.
+    /// profile `reached` names. The chord, not its spelling; a row of
+    /// the same action takes nothing away.
     private func isTaken(_ was: KeyRow, from reached: RuleReach?) -> Bool {
         guard !was.binding.combo.isEmpty else { return false }
         return link.rows.contains { taker in
             guard taker.row.layer == was.layer,
+                !taker.row.sharesAction(with: was),
                 KeyCombo.equivalent(
                     taker.row.binding.combo,
                     was.binding.combo
@@ -68,20 +70,46 @@ extension KeyPageEdit {
         }
     }
 
-    /// Names `row` on the page row written as `winner`, where the page
-    /// left it out and so never drew it.
-    mutating func noteEvicted(_ row: KeyRow, by winner: KeyRow) {
-        guard !row.sharesAction(with: winner),
-            !before.rows(for: editing).contains(where: { $0.id == row.id }),
-            let at = written.first(where: { $0.value == winner.id })?.key
-        else { return }
-        let losers = before.profiles.filter { profile in
-            before.rows(for: profile).contains { $0.id == row.id }
-        }
-        guard !losers.isEmpty else { return }
-        reach.rows[link.rows[at].row.id]?.evicted = KeyPageReach.Evicted(
-            row: row,
-            profiles: Set(losers)
+    /// Names, on the shared row that took its chord, each row other
+    /// profiles lose by it unasked: one this page alone gave up, or a
+    /// shared one it leaves out and so never drew.
+    mutating func noteEvicted() {
+        let drawn = Set(
+            link.rows.compactMap(\.sharedID) + link.gone.compactMap(\.sharedID)
         )
+        let given =
+            link.rows.filter { page.released.contains($0.row.id) }
+            .compactMap { $0.ref.flatMap(before.row) }
+            + link.gone.filter { gone in
+                removal(of: gone) == .here
+                    || gone.openedID.map(page.released.contains) == true
+            }.map(\.row)
+        for was in given + before.shared.filter({ !drawn.contains($0.id) })
+        where !was.binding.combo.isEmpty {
+            guard
+                let taker = link.rows.indices.first(where: { at in
+                    let row = link.rows[at].row
+                    return isShared(at) && row.layer == was.layer
+                        && !row.sharesAction(with: was)
+                        && KeyCombo.equivalent(
+                            row.binding.combo,
+                            was.binding.combo
+                        )
+                })
+            else { continue }
+            let losers = before.profiles.filter { profile in
+                profile != editing
+                    && before.rows(for: profile).contains {
+                        $0.sharesAction(with: was) && $0.sharesChord(with: was)
+                    }
+                    && !table.rows(for: profile).contains {
+                        $0.sharesAction(with: was)
+                            && !$0.binding.combo.isEmpty
+                    }
+            }
+            guard !losers.isEmpty else { continue }
+            reach.rows[link.rows[taker].row.id]?.evicted =
+                KeyPageReach.Evicted(row: was, profiles: Set(losers))
+        }
     }
 }
