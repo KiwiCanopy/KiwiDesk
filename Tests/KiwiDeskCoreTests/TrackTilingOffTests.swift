@@ -98,25 +98,26 @@ struct TrackTilingOffTests {
         )
     }
 
+    /// Under 600 the last two columns fold into one, and a step
+    /// down would walk from 2 to 3 beside it.
     @Test(
-        "a step crosses to the next column",
+        "a step down leaves the next column alone",
         .enabled(if: NSScreen.main != nil)
     )
     func stepReadsTrack() throws {
         let (core, space) = try makeCore(3)
         core.state.workspaces.focus(WindowID(2), in: space)
         core.execute("set_tiling", args: [.bool(false)])
-        let focused = try #require(core.state.workspaces[space])
         let response = core.trackStep(
-            .right,
-            space: focused,
+            .down,
+            space: try #require(core.state.workspaces[space]),
             focused: WindowID(2),
             swapping: false,
             warp: false,
             wraps: false,
             skip: { _ in false }
         )
-        #expect(response?.isSuccess == true)
-        #expect(core.state.workspaces[space]?.focused == WindowID(3))
+        #expect(response == nil)
+        #expect(core.state.workspaces[space]?.focused == WindowID(2))
     }
 }
