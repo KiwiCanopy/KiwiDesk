@@ -143,7 +143,7 @@ extension SettingsModel {
             }
         }
         let was = nav.openRow
-        revert()
+        revertingUnderOpenSpace { revert() }
         // Here and not in the reload, which others run too (#4152).
         if was?.id != nav.openRow?.id || was?.well?.id != nav.luaWell?.id {
             dropClickedFocus()

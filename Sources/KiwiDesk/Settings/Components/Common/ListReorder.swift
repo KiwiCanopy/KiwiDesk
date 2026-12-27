@@ -9,12 +9,18 @@ import SwiftUI
 /// re-evaluated the whole config.
 @MainActor
 final class ListReorder<ID: Hashable>: ObservableObject {
-    @Published var dragged: ID?
+    @Published var dragged: ID? {
+        didSet { if dragged == nil { resume(shiftedBy: 0) } }
+    }
     /// Live display order during a drag; nil when idle.
     @Published var dragOrder: [ID]?
     @Published var hoveredHandle: ID?
     /// Each row's frame in the list's coordinate space.
     var rowFrames: [ID: CGRect] = [:]
+    /// Whether the list is changing shape under the drag, and how far
+    /// the dragged row then stood from the pointer that holds it.
+    private var paused = false
+    private var shift: CGFloat = 0
     /// The list's named coordinate space.
     let listSpace: String
 
@@ -49,6 +55,17 @@ final class ListReorder<ID: Hashable>: ObservableObject {
         dragged = nil
     }
 
+    /// Holds the order still while the list changes shape under a
+    /// drag, until `resume`.
+    func pause() { paused = true }
+
+    /// Goes on, `distance` being how far the dragged row moved from
+    /// the pointer, down the page.
+    func resume(shiftedBy distance: CGFloat) {
+        paused = false
+        shift = distance
+    }
+
     /// Swaps only once the pointer crosses the candidate's MIDPOINT
     /// — plain band containment oscillates with variable-height
     /// rows: after a short row passes a tall one, the pointer can
@@ -61,6 +78,8 @@ final class ListReorder<ID: Hashable>: ObservableObject {
         in ids: [ID],
         reduceMotion: Bool
     ) {
+        guard !paused else { return }
+        let point = CGPoint(x: point.x, y: point.y + shift)
         var order = dragOrder ?? ids
         guard
             let candidate = candidate(for: id, at: point, in: order),

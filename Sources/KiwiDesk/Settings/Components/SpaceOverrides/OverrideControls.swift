@@ -17,6 +17,10 @@ struct OverrideChrome<Content: View>: View {
     /// value has no one-line form (#290).
     var inherited: (label: String, value: String)? = nil
     var alignment: VerticalAlignment = .center
+    /// The set row draws its label over its control: the checkbox then
+    /// keeps the label's level, and the content draws `help` beside
+    /// that label itself (#4152).
+    var stacks = false
     /// Rendered by the chrome, not the wrapped row, so it escapes
     /// the inherit-state dim — help stays clickable while the user
     /// decides whether to override (#94).
@@ -35,9 +39,11 @@ struct OverrideChrome<Content: View>: View {
     @Environment(\.settingsLabelColumn) private var labelColumn
     @Environment(\.overrideLayoutName) private var layoutName
 
+    private var isStacked: Bool { stacks && isOn.wrappedValue }
+
     var body: some View {
         HStack(
-            alignment: alignment,
+            alignment: isStacked ? .top : alignment,
             spacing: SettingsMetrics.overrideRowInset
         ) {
             // Fill a bounded width: a long inheriting readout
@@ -70,9 +76,12 @@ struct OverrideChrome<Content: View>: View {
     /// #251).
     @ViewBuilder private var leadingContent: some View {
         if isOn.wrappedValue {
-            HStack(spacing: SettingsMetrics.overrideRowInset) {
+            HStack(
+                alignment: isStacked ? .top : alignment,
+                spacing: SettingsMetrics.overrideRowInset
+            ) {
                 liveControl
-                helpButton
+                if !isStacked { helpButton }
             }
         } else if let inherited {
             inheritedReadout(inherited)
@@ -173,6 +182,11 @@ extension OverrideChrome {
     }
 }
 
+/// A number kept on one line with its unit in a followed readout.
+func unbroken(_ value: String) -> String {
+    value.replacingOccurrences(of: " ", with: "\u{00A0}")
+}
+
 /// Binding bridging optional override to active bool (#290).
 /// Internal: `OverrideSlotSizeRow` drives the same chrome from
 /// another file and must share this exact seed-on-check semantics.
@@ -255,13 +269,18 @@ struct OverrideFractionRow: View {
     var body: some View {
         OverrideChrome(
             isOn: overrideToggle($value, global: global),
-            inherited: (label, SettingsValueReadout.percent(global)),
+            inherited: (
+                label, unbroken(SettingsValueReadout.percent(global))
+            ),
+            stacks: true,
             help: help,
             subject: label
         ) {
             RatioRow(
                 label: label,
-                value: overrideValue($value, global: global)
+                value: overrideValue($value, global: global),
+                help: help,
+                stacks: true
             )
         }
     }

@@ -19,6 +19,7 @@ struct OverrideSlotSizeRow: View {
         OverrideChrome(
             isOn: overrideToggle($value, global: global),
             alignment: .top,
+            stacks: true,
             help: LayoutHelp.slotSize,
             subject: isVertical
                 ? L("slot_size.row_height", "Row height")
@@ -27,8 +28,7 @@ struct OverrideSlotSizeRow: View {
             // Tighter than the ~8pt gap between separate override
             // rows: proximity alone reads the unit + value pair as
             // one decision, so no drawn box is needed (design
-            // consult) — a box would break the popover's flat
-            // single-row rhythm.
+            // consult).
             VStack(alignment: .leading, spacing: 6) {
                 SlotSizeRows(
                     model: model,
@@ -36,10 +36,13 @@ struct OverrideSlotSizeRow: View {
                     isVertical: isVertical,
                     part: .both,
                     space: space,
-                    // Dropdown, not segments: matches the popover's
-                    // other override rows on this narrow surface
-                    // (#291 compact-surface exception).
-                    unitStyle: .menu
+                    // Dropdown, not segments: matches the other
+                    // override rows on this narrow surface (#291
+                    // compact-surface exception).
+                    unitStyle: .menu,
+                    // Unset, this content is disabled and the chrome
+                    // draws the `?`.
+                    help: value == nil ? nil : LayoutHelp.slotSize
                 )
             }
         }

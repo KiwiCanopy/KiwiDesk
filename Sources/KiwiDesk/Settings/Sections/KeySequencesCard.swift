@@ -11,7 +11,7 @@ struct KeySequencesCard: View {
     @Binding var bindings: [KeyBinding]
     let expander: ShortcutsFamilyRows
     /// Asks the page to keep a row's line in place as it opens.
-    let onScroll: (ShortcutRowScroll) -> Void
+    let onScroll: (OpeningRowScroll) -> Void
     @State private var fresh: UUID?
     @State private var wideCount = true
     @FocusState private var focus: SequenceFocus?
@@ -125,7 +125,7 @@ struct KeySequencesCard: View {
         // A tall row closing above may take the new one out of sight.
         if closes {
             onScroll(
-                ShortcutRowScroll(
+                OpeningRowScroll(
                     line: ShortcutRowLine.target(leader.id),
                     anchor: .center
                 )

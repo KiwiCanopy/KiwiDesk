@@ -8,7 +8,8 @@ import SwiftUI
 /// would pop the closed hand. While a drag is live, hover stops
 /// driving the cursor; `hoveredHandle` keeps the drag-start handle,
 /// which stays truthful because retargeting keeps the row under the
-/// pointer.
+/// pointer, save where the page closed an open row above it and could
+/// not scroll to follow (`ListReorder.resume`).
 struct ReorderHandle<ID: Hashable>: View {
     @ObservedObject var reorder: ListReorder<ID>
     let id: ID
@@ -18,6 +19,8 @@ struct ReorderHandle<ID: Hashable>: View {
     let write: ([ID]) -> Void
     /// Whether the row has anywhere to go; greyed where not.
     var movable = true
+    /// Called as a drag starts, before it moves anything.
+    var onLift: () -> Void = {}
     @Environment(\.kiwiDeskReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -72,6 +75,7 @@ struct ReorderHandle<ID: Hashable>: View {
         DragGesture(coordinateSpace: .named(reorder.listSpace))
             .onChanged { value in
                 if reorder.dragged == nil {
+                    onLift()
                     reorder.dragged = id
                     reorder.dragOrder = order()
                     NSCursor.closedHand.set()
