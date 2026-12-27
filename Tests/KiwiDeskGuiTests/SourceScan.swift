@@ -11,7 +11,7 @@ import Foundation
 /// because this helper does.
 ///
 /// Ratified as a third shared test primitive under AGENTS.md §5
-/// ("Split test suites early") and `.claude/rules/tests.md`, on
+/// ("Split test suites early") and `.claude/rules/tests-helpers.md`, on
 /// their own bar — **drift risk, not copy count**. `balanced` and
 /// `swiftSources` were byte-identical in both suites, and the
 /// named harm is concrete: harden the walker in one copy and not
@@ -32,7 +32,7 @@ enum SourceScan {
     /// inline copy handled neither `"""` nor `#"…"#` while
     /// claiming the trees used neither shape — six files in
     /// `Sources/KiwiDeskCore` do, and the bounds-routing guards
-    /// walk that tree. Two walkers in the file `tests.md`
+    /// walk that tree. Two walkers in the file `tests-helpers.md`
     /// ratifies precisely against divergent walkers is the harm
     /// arriving inside its own exception.
     static func balanced(

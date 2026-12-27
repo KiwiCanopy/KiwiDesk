@@ -69,10 +69,10 @@ suite a change runs locally:
   A candidate gets one `gh run rerun <id> --failed`, never a loop.
   If the rerun is green, file the flake through the `file-issue`
   skill the same turn, quoting the decisive log line and naming
-  which shape of `tests.md`'s wall-clock bullet it matches (an
-  age read against the wall clock is the usual CI-only cause).
-  An armed auto-merge lands the PR on that green rerun, with the
-  flake issue still open; that is intended.
+  which shape of `tests-timing.md`'s wall-clock bullet it matches (an
+  age read against the wall clock is the usual CI-only cause). An armed
+  auto-merge lands the PR on that green rerun, with the flake issue
+  still open; that is intended.
 - **Run step 2 whole, locally,** when no PR gates the push
   (a direct push; `scripts/release.sh` runs it itself when
   `scripts/ci-passed` cannot ask CI), when CI is unavailable,
@@ -105,11 +105,12 @@ first clears idle worktrees' build output (`scripts/prune-builds`,
 2. `swift test -q` (the full suite — a PR-gated change runs
    only the `--filter`ed suites, per the gate section above.
    One command — the old two-command split died with the #494
-   tail-hang fix; history and the rest of the test conventions
-   live in `.claude/rules/tests.md`. `-q` drops the ~20k
-   per-test progress lines a green full run prints (#1140);
-   failure issues and the run summary still print, and a red
-   run is re-run `--filter`ed for detail)
+   tail-hang fix; the history is in
+   `.claude/rules/tests-machine.md`, the test conventions in
+   `.claude/rules/tests.md` and the siblings it indexes. `-q` drops the
+   ~20k per-test progress lines a green full run prints (#1140); failure
+   issues and the run summary still print, and a red run is re-run
+   `--filter`ed for detail)
 3. `scripts/lint.sh $ARGUMENTS` (omit the argument to lint the
    repo)
 

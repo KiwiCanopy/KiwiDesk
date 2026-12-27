@@ -75,14 +75,14 @@ extension TilingEngine: LogSeamOwner {}
 // forward *into*, not a seam, and it is exempted by identity
 // below rather than by name — see `SeamWalk.exempt`.
 
-/// **Why this is its own file, on tests.md's two grounds.**
+/// **Why this is its own file, on tests-helpers.md's two grounds.**
 /// Divergence: a second copy of `SeamWalk` would let
 /// `SeamWalkReachTests` pin the behaviour of a walk
 /// `LogSeamProbeTests` does not run — harden one and not the
 /// other and the looser copy misses the very seams the guard
 /// exists to find. Omission: it clears that bar less clearly,
 /// since a forgotten copy here is a compile error rather than a
-/// silent re-enable. Stated both ways because tests.md asks for
+/// silent re-enable. Stated both ways because tests-helpers.md asks for
 /// both when weighing a shared helper.
 ///
 /// One seam found on the live graph.

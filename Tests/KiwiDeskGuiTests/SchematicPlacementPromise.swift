@@ -10,7 +10,7 @@ import KiwiDeskCore
 /// `LayoutSchematicScrollingTests` both hold a schematic to this
 /// promise, and retuning it in one leaves the other green on the
 /// old one — the divergence-weakens-a-guard ground
-/// `.claude/rules/tests.md` admits a shared helper on. The split
+/// `.claude/rules/tests-helpers.md` admits a shared helper on. The split
 /// itself was forced by the 350-line file ceiling, so the two
 /// suites cannot simply be one.
 ///

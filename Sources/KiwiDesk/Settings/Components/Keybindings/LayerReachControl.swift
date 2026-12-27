@@ -38,7 +38,7 @@ struct LayerReachControl: View {
 
 /// The words a layer's control, its delete dialog and its rename
 /// say (#2022), one home so drawn and spoken forms cannot drift.
-/// A count goes last (localization.md).
+/// A count goes last (localization-labels.md).
 @MainActor
 enum LayerReachWords {
     static func caption(_ layer: String) -> String {

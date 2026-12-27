@@ -2003,7 +2003,7 @@ qualifier is a noun rather than a verb, for the reason the
 ladder's own step 3 gives and this entry does not re-argue. That
 difference is measured in points on a button, which is why the
 width half of it is an obligation in
-`.claude/rules/localization.md` rather than advice here.
+`.claude/rules/localization-labels.md` rather than advice here.
 
 The ladder, the escape and the counted legitimate uses are in
 [Feature name policy](localization-naming.md) ▸ Family C.
@@ -28355,7 +28355,7 @@ translator's.** Such a sentence is one localized frame with
 positional specifiers, split on those specifiers and emitted in
 whatever order the translation put them — never connectives
 authored as their own keys between fixed stack positions. That
-shortcut is the harm `.claude/rules/localization.md` names by
+shortcut is the harm `.claude/rules/localization-call-sites.md` names by
 title, and it was not theoretical on the row that produced this
 ruling: ja and ko are verb-final, so no catalog edit could have
 made that row grammatical. `SentenceFrame` is the split,

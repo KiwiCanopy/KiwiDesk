@@ -71,7 +71,7 @@ struct BarTitleCapTests {
     /// places is what `rule-authoring.md` bans.
     ///
     /// The number itself is a TASTE call and this is the home
-    /// for its argument (tests.md, #1021). It was 25 until
+    /// for its argument (tests-guards.md, #1021). It was 25 until
     /// #1171. The bars show window TITLES rather than app names
     /// by default, and 25 characters of a title makes every item
     /// wide — every item on a bar is sized from the widest, so a

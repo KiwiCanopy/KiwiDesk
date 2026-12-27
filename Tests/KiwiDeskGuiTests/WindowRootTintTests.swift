@@ -30,7 +30,7 @@ import Testing
 /// control outside that container falls through to the system
 /// accent — measured green. Locating the root chain in source
 /// would mean pinning a modifier order that is free to change,
-/// which is the value pin tests.md refuses; the eye and review
+/// which is the value pin tests-guards.md refuses; the eye and review
 /// hold that half.
 ///
 /// And the census is hand-listed, so a FOURTH window this app
@@ -53,7 +53,7 @@ struct WindowRootTintTests {
     /// What a root must spell. The TOKEN family, never which
     /// token: a window choosing a different `SettingsTheme`
     /// member is a design change, and a window spelling
-    /// `Color.accentColor` is the defect (tests.md ▸ #1021).
+    /// `Color.accentColor` is the defect (tests-guards.md ▸ #1021).
     private static let statement = ".tint(SettingsTheme."
 
     /// The retired spelling, held at zero in the same walk so a

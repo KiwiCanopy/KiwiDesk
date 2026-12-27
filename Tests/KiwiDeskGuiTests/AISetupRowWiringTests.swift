@@ -4,7 +4,7 @@ import Testing
 /// The AI page's setup row against its census gate (#1685): the
 /// grey and the inline reason both read the one `RunningCopy`
 /// verdict, and the setup prompt stays English — a ruled
-/// exception to `L()` (localization.md ▸ Call sites).
+/// exception to `L()` (localization-call-sites.md ▸ Call sites).
 @Suite("AI setup row wiring")
 struct AISetupRowWiringTests {
     private static let root = SourceScan.repoRoot(from: #filePath)

@@ -72,7 +72,7 @@ struct LocalizationModeNamePolicyTests {
     /// `SettingKeyLocaleTests` does, and still excludes it from
     /// the decoded set so the failure is one clear message rather
     /// than a `DecodingError` per test
-    /// (`.claude/rules/localization.md`, "Only catalogs live in
+    /// (`.claude/rules/localization-catalog-files.md`, "Only catalogs live in
     /// the catalog directory").
     private func shippedLocaleCodes() throws -> [String] {
         let codes = try FileManager.default

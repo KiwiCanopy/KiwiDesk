@@ -26,7 +26,7 @@ import Testing
 /// and position via `SourceScan`.
 ///
 /// Everything drives the funnels through the injected seams
-/// (tests.md); no app is hidden, attached to or messaged for
+/// (tests-machine.md); no app is hidden, attached to or messaged for
 /// real. The AX values are inert dictionary entries — the hidden
 /// path never messages them, which is itself one of the claims
 /// below.

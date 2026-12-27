@@ -10,7 +10,7 @@ import Testing
 ///
 /// An earlier cut emitted the connectives as their own keys
 /// between fixed stack positions, which is the harm
-/// `.claude/rules/localization.md` names by title: a
+/// `.claude/rules/localization-call-sites.md` names by title: a
 /// translation cannot reorder pieces stitched together in
 /// Swift. This app ships ja, ko, zh-Hans and zh-Hant, and a
 /// verb-final language cannot put "opens in" where an English

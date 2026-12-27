@@ -119,7 +119,7 @@ struct LocalizationCollapseGuardTests {
 
 /// Runs the real `scripts/extract-keys --check` over one generated
 /// catalog. A third small fixture rather than a shared harness,
-/// on the terms `.claude/rules/tests.md` sets for the env-var
+/// on the terms `.claude/rules/tests-helpers.md` sets for the env-var
 /// scoped `extract-keys` suites.
 private enum CollapseFixture {
     static func check(

@@ -44,7 +44,7 @@ extension BarPeekBody {
 
     /// The chevron, pointing where the hidden rows are, and the
     /// count in the secondary ink, last behind its label, so no
-    /// locale has to agree with the number (localization.md).
+    /// locale has to agree with the number (localization-labels.md).
     func moreLine(_ hidden: Int, shelf: KiwiShelf, up: Bool) -> MoreLine {
         let ink = NSColor(kiwiHex: shelf.idleItemColor)
         let font = shelf.textFont(ofSize: Metrics.headerSize)
