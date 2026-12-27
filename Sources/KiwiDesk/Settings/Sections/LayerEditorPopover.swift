@@ -108,8 +108,10 @@ struct LayerEditorPopover: View {
                 .disabled(locked)
             if let problem = refusal {
                 LayerEditorForm.caption(problem, refused: true)
-            } else if name.trimmed != current, let reading,
-                let notice = LayerReachWords.renameReach(reading)
+            } else if name.trimmed != current,
+                let notice = reading.flatMap(LayerReachWords.renameReach)
+                    ?? model.layerHolders(current)
+                    .flatMap(LayerReachWords.renameReach)
             {
                 LayerEditorForm.caption(notice, refused: false)
             }

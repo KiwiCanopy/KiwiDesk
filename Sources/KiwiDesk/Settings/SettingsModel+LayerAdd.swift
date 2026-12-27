@@ -126,14 +126,16 @@ extension SettingsModel {
 
     /// The profile whose own layer already takes `name`: a new layer
     /// by that name would merge into it. A shared layer is rejoined
-    /// instead, so it never clashes.
+    /// instead, so it never clashes. With no page every profile is
+    /// another one (#4371).
     func layerAddClash(_ name: String) -> String? {
-        guard let editing = reachProfile,
-            let table = layeredReach?.layerTable,
+        guard let table = layeredReach?.layerTable,
             table.base[name] == nil
         else { return nil }
         return profileMenuOrder.filter(table.profiles.contains)
-            .first { $0 != editing && table.resolved(name, for: $0) != nil }
+            .first {
+                $0 != reachProfile && table.resolved(name, for: $0) != nil
+            }
     }
 
     /// Imports live Lua shortcuts into the page (`KeybindingMerge`,
