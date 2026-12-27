@@ -302,5 +302,11 @@ do*.** A Lua-only record is no verb here, since the CLI and the
 socket cannot send it. An action that fits no class waits for a
 ruling in its issue before it ships GUI-only. Being destructive
 exempts nothing: the verb ships, and
-[core-boundaries.md](core-boundaries.md) routes it. The change
-that adds #4188's census guard names its suite in this clause.
+[core-boundaries.md](core-boundaries.md) routes it.
+`ActionVerbParityTests` holds it: a new action joins the
+`ActionRoutes` maps with its verb, its exemption and reason, or the
+issue that owes the verb, and a verb that ships turns its gap into
+a `.verb` in the same change. Never raise a gap count to land an
+action (`ActionVerbParityTests` ▸ `gapsOnlyShrink`, #4188); no test
+can refuse that, so review does. The suite's own doc says what it
+cannot see.
