@@ -15,13 +15,14 @@ import Testing
 /// Stated limits. It cannot see an edit of `config` written inline,
 /// an action named outside `actWords`, or a method handed over
 /// without a call. `set…`, `save…` and `write…` are left out, since
-/// most are ordinary setting writes, and a `config` or `appWide`
-/// row is taken to have a setter: all were read against the verbs
+/// most are ordinary setting writes, and a row `plainRow` skips is
+/// taken to have a setter: all were compared with the verbs by name
 /// on 2026-12-27, and those without one are in `unscanned`. A gap
 /// goes red only when its verb ships under the planned name. That a
-/// verb does what its button does is the verb's own suite's, and
-/// the KiwiHub panel's and the bars' own menus are outside the
-/// rule's scope.
+/// verb does what its button does is the verb's own suite's: some
+/// setters write only the value profiles share, where the switch
+/// writes the one in effect. The KiwiHub panel's and the bars' own
+/// menus are outside the rule's scope.
 @Suite("Every GUI action has a verb", .tags(.census))
 struct ActionVerbParityTests {
     private static let app = SourceScan.repoRoot(from: #filePath)
