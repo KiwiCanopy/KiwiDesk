@@ -18,7 +18,7 @@ import Testing
 /// needled in `StartupSweepWiringTests` instead.
 ///
 /// The await rides the sweep's real 1 s schedule; that cost is
-/// the assertion's subject, not incidental sleep (tests.md).
+/// the assertion's subject, not incidental sleep (tests-guards.md).
 @MainActor
 @Suite("Startup sweep (#662/#672)")
 struct StartupSweepTests {

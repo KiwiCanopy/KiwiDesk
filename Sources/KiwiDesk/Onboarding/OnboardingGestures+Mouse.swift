@@ -9,7 +9,7 @@ extension OnboardingGestures {
     static func mouseFamilies(
         bindings: [GestureKey: GestureAction],
         layer: KeyLayer?,
-        sides: [KiwiHubSide] = KiwiHubSide.allCases
+        sides: [KiwiHubSide] = KiwiHubSides().shown
     ) -> [OnboardingKeyFamily] {
         let keys = bindings.keys.sorted()
         // Read as the trackpad rows read theirs: what one way of

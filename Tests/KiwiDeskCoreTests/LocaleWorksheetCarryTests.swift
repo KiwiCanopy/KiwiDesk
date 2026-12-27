@@ -10,7 +10,7 @@ import Testing
 /// reading the one already on disk — so every `translation` it
 /// wrote came out empty. Why that costs a translator everything
 /// drafted since their last merge is argued once, in
-/// `.claude/rules/localization.md` ▸ "A re-mint must never
+/// `.claude/rules/localization-worksheets.md` ▸ "A re-mint must never
 /// silently discard drafted work".
 ///
 /// This suite owns *what a re-mint preserves* — the carry, the

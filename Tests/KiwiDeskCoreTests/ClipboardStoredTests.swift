@@ -86,6 +86,27 @@ struct ClipboardStoredTests {
         #expect(next.settings.historyLimit == 5_000)
     }
 
+    /// Settings may save again unasked only what this run has read.
+    @Test("Defaults beside a file that never read are not known")
+    func known() async throws {
+        recorder.launch()
+        try recorder.turnOn()
+        #expect(await opened())
+        #expect(recorder.knowsStored)
+        try Data("{".utf8).write(to: bench.file.url)
+        await recorder.resume()
+        #expect(recorder.knowsStored)
+        recorder.shutDown()
+        let next = bench.relaunched()
+        next.adoptStored()
+        #expect(next.isOn)
+        #expect(!next.knowsStored)
+        next.launch()
+        #expect(!next.knowsStored)
+        try next.turnOnWithDefaults()
+        #expect(next.knowsStored)
+    }
+
     /// Settings opens on a paused boot too, where nothing launches.
     @Test("A core knows from the start whether the history is on")
     func coreFromTheStart() throws {

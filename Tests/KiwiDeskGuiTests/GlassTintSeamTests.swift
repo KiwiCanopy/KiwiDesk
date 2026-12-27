@@ -38,7 +38,7 @@ struct GlassTintSeamTests {
 
     /// The subject, held present so the negative clauses cannot
     /// pass by the glass having been deleted or renamed out from
-    /// under them (tests.md ▸ a negative pin fails OPEN).
+    /// under them (tests-guards.md ▸ a negative pin fails OPEN).
     private static let subject = "NSGlassEffectView"
 
     /// What minting a colour from a stored Fill is spelled with,
@@ -149,7 +149,7 @@ struct GlassTintSeamTests {
     ///
     /// Scope is Core, whole, with the home file exempt — and the
     /// home file is held PRESENT as the pinning site, so this
-    /// clause cannot pass by the pin having been deleted (tests.md
+    /// clause cannot pass by the pin having been deleted (tests-guards.md
     /// ▸ a negative pin fails OPEN). No allow map: nothing in Core
     /// pinned an appearance before #1308, and a surface that needs
     /// one owes an argument in `docs/design-decisions.md` first.

@@ -16,7 +16,8 @@ extension ShortcutsKey {
             .moveWindowToTrack, .swapWithTrack,
             .moveToSpace, .moveToSpaceFollow, .focusDesktop,
             .moveToDesktop, .moveToDesktopFollow, .switchToLayer,
-            .layoutCycle, .viewPicker, .desktopOverview, .jumpToWindow,
+            .layoutCycle, .viewPicker, .desktopOverview,
+            .clipboardHistory, .jumpToWindow,
             .jumpToLastApp, .toggleLens:
             return .dynamic
         case .layersIcon:

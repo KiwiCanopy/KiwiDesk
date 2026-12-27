@@ -17,7 +17,7 @@ extension SettingsModel {
     func toggleShortcutRow(
         _ id: UUID,
         _ reduceMotion: Bool
-    ) -> ShortcutRowScroll? {
+    ) -> OpeningRowScroll? {
         let isKey = shortcutRoot(of: id)?.id != id
         let open = isKey ? nav.luaWell?.id : nav.openRow?.id
         let anchor = shortcutsPage.rowPlaces[id]?.anchor(
@@ -35,7 +35,7 @@ extension SettingsModel {
             }
         }
         guard open != id, let anchor else { return nil }
-        return ShortcutRowScroll(
+        return OpeningRowScroll(
             line: ShortcutRowLine.target(id),
             anchor: anchor
         )

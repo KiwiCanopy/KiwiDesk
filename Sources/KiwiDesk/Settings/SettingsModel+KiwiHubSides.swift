@@ -13,8 +13,13 @@ extension SettingsModel {
         core.kiwiHubSides.contains(side)
     }
 
-    /// Turns `side` on or off; the last one stays on.
+    /// Turns `side` on or off; the last one stays on. Clipboard's
+    /// switch is this Mac's own file, never `gui.json` (#4167).
     func setKiwiHubSide(_ side: KiwiHubSide, on: Bool) {
+        guard side != .clipboard else {
+            switchClipboard(on: on)
+            return
+        }
         var sides = appWide.kiwiHubSides
         guard sides.set(side, on: on) else { return }
         writeKiwiHubSides(sides)

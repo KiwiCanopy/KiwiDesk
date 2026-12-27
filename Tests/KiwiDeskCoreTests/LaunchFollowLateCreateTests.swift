@@ -17,7 +17,7 @@ struct LaunchFollowLateCreateTests {
 
     /// WindowServer's create for `id`, and the hop its payment
     /// takes out of the event-port drain: read before the await,
-    /// since the payment's own run clears it (tests.md).
+    /// since the payment's own run clears it (tests-timing.md).
     static func lateCreate(_ id: UInt32, on core: KiwiCore) async {
         core.windowServerChanged(.created, id: WindowID(id))
         await core.deferred.task(for: .arrivalCreated)?.value

@@ -15,10 +15,16 @@ source scan whose pattern was satisfied by a rename, and a regex
 over source that matched nothing and therefore passed. Each one was
 green in CI while watching nothing.
 
-Read two files before you start:
+Read these before you start:
 
-- `.claude/rules/tests.md` — this tree's conventions, including
-  which seams the suite may reach through.
+- `.claude/rules/tests.md` — this tree's conventions, and the index
+  of its siblings.
+- `.claude/rules/tests-guards.md` — how a prover runs, what no test
+  is owed, and when a test may go.
+- `.claude/rules/tests-machine.md` — which seams the suite may reach
+  through.
+- `.claude/rules/tests-timing.md` — what a test that reads a clock or
+  awaits a handle owes.
 - `.claude/rules/rule-authoring.md` — it owns the two rules you
   exist to enforce: *prove a new guard reds*, with the vacuous-regex
   case, and *a number-pin must derive the number rather than restate
@@ -254,7 +260,7 @@ mutation, with the reason.
   — a stamp read within an age bound with nothing pinning the
   clock: your `--filter` run is the fast path such a test
   passes in, so say it under `blind to:` and point at
-  `tests.md`'s age-bounded-ledger bullet (#1456) rather than
+  `tests-timing.md`'s age-bounded-ledger bullet (#1456) rather than
   reading the green as proof it holds under a full run.
 - Do not widen scope. You prove the guards you were handed; you do
   not review the feature, refactor the suite, or add tests.
@@ -267,10 +273,10 @@ breaks working source on purpose, so without a worktree the proof
 runs in the tree everything else is reading. The harness worktree
 starts at `main`, so a HEAD that differs from the named commit is
 the normal case, and step 0 answers it with a proof tree; do not
-brief the agent to check out or detach anything. `.claude/rules/tests.md`
-▸ "Owed" states the same obligation for a caller who arrives from
-outside a review round, owns removing the worktree afterwards, and
-the `review-change` skill argues it.
+brief the agent to check out or detach anything.
+`.claude/rules/tests-guards.md` states the same obligation for a caller
+who arrives from outside a review round, owns removing the worktree
+afterwards, and the `review-change` skill argues it.
 
 Where the harness offers no worktree isolation, two things bind
 in its place and neither is optional:
@@ -278,14 +284,14 @@ in its place and neither is optional:
 - **Run it alone.** Nothing else may read or write the tree
   while a mutation is live. Inside a review round the
   `review-change` skill owns that sequencing and argues it;
-  outside one, `.claude/rules/tests.md` ▸ "Owed" carries the
-  same obligation for the caller.
+  outside one, `.claude/rules/tests-guards.md` carries the same
+  obligation for the caller.
 - **Step 5 is the whole safety net**, not hygiene. Read its
   verdict line before believing anything else in the report.
 
 Hand over **every** guard in the change set in one spawn. One
 driver covers them all under one gate slot; a spawn apiece pays a
-gate wait and the cold read of `tests.md` and `rule-authoring.md`
+gate wait and the cold read of the `tests` files and `rule-authoring.md`
 each time.
 
 ## Output

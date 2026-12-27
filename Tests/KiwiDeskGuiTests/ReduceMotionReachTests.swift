@@ -147,6 +147,9 @@ struct ReduceMotionReachTests {
             (1, "a measuring probe; the window is UpdateWindowChrome's"),
         "Shortcuts/KeySequenceHintController.swift":
             (1, "ReduceMotion.isOn at draw"),
+        "Updates/UpdatePopupOffer.swift":
+            (2, "two measuring probes; the popup is UpdatePopupPanel's"),
+        "Updates/UpdatePopupPanel.swift": (1, "ReduceMotion.isOn at show"),
         "Updates/UpdateWindowChrome.swift":
             (3, "ReduceMotion.isOn at show, and two measuring probes"),
     ]

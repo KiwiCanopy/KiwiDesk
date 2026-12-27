@@ -8,7 +8,7 @@ import Testing
 /// so, and do not write. The drafts in such a file can neither
 /// be carried nor knowingly discarded, so overwriting it is the
 /// one move the tool must never make — the reasoning is in
-/// `.claude/rules/localization.md` ▸ "A re-mint must never
+/// `.claude/rules/localization-worksheets.md` ▸ "A re-mint must never
 /// silently discard drafted work".
 ///
 /// Split from `LocaleWorksheetDiscardTests` on the 350-line

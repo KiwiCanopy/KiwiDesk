@@ -149,7 +149,7 @@ struct NextOnMyListWiringTests {
         // Read before the await: an absent handle awaits nothing.
         let fetch = try #require(driver.nextFetch)
         await fetch.value
-        let session = try #require(driver.window?.session)
+        let session = try #require(driver.held?.session)
         session.download()
         driver.showReady { _ in }
         session.install()
@@ -180,7 +180,7 @@ struct NextOnMyListWiringTests {
         )
     }
 
-    /// Both sides of the inverted seam (tests.md): the driver's
+    /// Both sides of the inverted seam (tests-machine.md): the driver's
     /// fetch has no default and one writer, while the coordinator's
     /// default is the live fetch every launch takes.
     @Test("the driver's fetch is inert by default, the launch's live")

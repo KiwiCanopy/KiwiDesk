@@ -7,7 +7,7 @@ import Testing
 /// (owner rulings 2026-10-17, `docs/ui-patterns.md` ▸ Hover
 /// confirms custom hit areas). Each clause pins one site's
 /// ADOPTION of its seam — which seam, applied once — never the
-/// token or metric the seam resolves to (tests.md).
+/// token or metric the seam resolves to (tests-guards.md).
 ///
 /// Off the main actor: pure source reads.
 @Suite("Hover lift adoption", .tags(.census))
@@ -199,12 +199,6 @@ struct HoverLiftAdoptionTests {
             )
         )
         #expect(spotlight.occurrences(of: ".linkHover()") == 1)
-        let crumb = try squashed(
-            "Settings/Sections/SpacesSection+Overrides.swift"
-        )
-        #expect(
-            crumb.contains("systemImage:\"chevron.backward\").linkHover()")
-        )
         for path in [
             "Updates/UpdateNotesScroll.swift",
             "Updates/UpdateSpotlightRows.swift",

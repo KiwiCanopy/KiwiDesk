@@ -53,7 +53,7 @@ struct FloatGlideSeamTests {
         // #611 retarget storm the rule file calls a safety
         // property, not a matter of feel.
         //
-        // A SHAPE pin, not a value one (tests.md): it holds that
+        // A SHAPE pin, not a value one (tests-guards.md): it holds that
         // each resize write ROUTES through the one policy, never
         // what the policy currently returns. Retuning the policy
         // reds nothing here; re-deciding it beside a call site

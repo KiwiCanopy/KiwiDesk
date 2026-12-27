@@ -34,7 +34,7 @@ final class ShelfRevealer {
     var windowMoving: @MainActor () -> Bool = { false }
     /// Installs the pointer monitors (`heard`): live in
     /// production, pinned inert by both `makeTestCore` twins
-    /// (tests.md ▸ machine touch). A move delivered without a
+    /// (tests-machine.md ▸ machine touch). A move delivered without a
     /// point is read through `location`; the flag is a left drag.
     var makeMonitor:
         @MainActor (@escaping @MainActor (CGPoint?, Bool) -> Void)

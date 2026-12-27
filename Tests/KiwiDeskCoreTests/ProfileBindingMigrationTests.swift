@@ -134,7 +134,7 @@ struct ProfileBindingMigrationTests {
     /// it reds on every deliberate format bump — #1255's did —
     /// while catching no regression, since the subject here is
     /// the gate rather than which integer is current
-    /// (tests.md ▸ #1021).
+    /// (tests-guards.md ▸ #1021).
     @Test("a migrated file is not migrated again")
     func migrationEnds() throws {
         let data = json(

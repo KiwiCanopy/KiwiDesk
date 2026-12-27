@@ -52,7 +52,7 @@ struct UpdateParkedOfferTests {
         try park(driver, log)
         #expect(driver.dropParkedOffer())
         #expect(log.replies == [.dismiss])
-        #expect(driver.window == nil)
+        #expect(driver.held == nil)
         #expect(log.presented == 0)
         // Sparkle's session ends; only then may the check start.
         driver.dismissUpdateInstallation()
@@ -80,7 +80,7 @@ struct UpdateParkedOfferTests {
             stage: .notDownloaded
         ) { again.append($0) }
         #expect(again.isEmpty)
-        #expect(driver.window?.session.phase == .found)
+        #expect(driver.held?.session.phase == .found)
         #expect(!driver.prompts.updatePending)
     }
 
@@ -95,7 +95,7 @@ struct UpdateParkedOfferTests {
         try park(driver, log, stage: stage)
         #expect(!driver.dropParkedOffer())
         #expect(log.replies.isEmpty)
-        #expect(driver.window != nil)
+        #expect(driver.held != nil)
         driver.updateCycleFinished()
         #expect(log.checks == 0)
     }
@@ -117,7 +117,8 @@ struct UpdateParkedOfferTests {
     func underWayIsKept() throws {
         let (driver, log) = driver()
         try park(driver, log)
-        let session = try #require(driver.window?.session)
+        let session = try #require(driver.held?.session)
+        session.rechecksAtDownload = false
         session.download()
         #expect(!driver.dropParkedOffer())
         #expect(log.replies == [.install])

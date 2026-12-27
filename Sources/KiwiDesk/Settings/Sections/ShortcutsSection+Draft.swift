@@ -15,29 +15,13 @@ extension ShortcutsSection {
         return LocalizedList.join(names)
     }
 
-    /// Holds an opening well's line in place, or brings the well into
-    /// view, at the well's own pace. Asked again once the well stands:
-    /// a page shorter than the window has nowhere to scroll until then.
-    func hold(_ scroll: ShortcutRowScroll?, _ proxy: ScrollViewProxy) {
+    /// Holds an opening row's line in place (`OpeningRowScroll`).
+    func hold(_ scroll: OpeningRowScroll?, _ proxy: ScrollViewProxy) {
         guard let scroll else { return }
-        let go = {
-            withAnimation(SettingsDisclosureMotion.open(reduceMotion)) {
-                proxy.scrollTo(scroll.line, anchor: scroll.anchor)
-            }
-        }
-        go()
         let row = model.nav.openRow?.id
         targetScroll?.cancel()
-        targetScroll = Task { @MainActor in
-            try? await Task.sleep(
-                nanoseconds: SettingsReveal.nanoseconds(
-                    SettingsDisclosureMotion.duration + SettingsReveal.settle
-                )
-            )
-            guard !Task.isCancelled, let row,
-                model.nav.openRow?.id == row
-            else { return }
-            go()
+        targetScroll = scroll.hold(proxy, reduceMotion: reduceMotion) {
+            row != nil && model.nav.openRow?.id == row
         }
     }
 

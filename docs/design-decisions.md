@@ -720,8 +720,24 @@ window never comes forward to say an update is ready, since its
 button takes Return and the user may be typing elsewhere. The row
 stays one row and names the step: "Update Available…",
 "Downloading Update… 45%", "Preparing Update…", "Update Ready to
-Install…", "Update Didn't Finish…". It opens the held window and
-needs no check for that, so it never greys while an offer is held.
+Install…", "Update Didn't Finish…". It opens the
+held offer in the icon's popup, or brings its window forward where
+that is already open, and needs no check for that, so it never
+greys while an offer is held.
+
+*The dot answers a click where it sits (#4305).* The first click
+on the icon while the dot reports a version this Mac has not shown
+yet opens a popup under the icon instead of the menu: the version,
+what to know before updating, at most three highlights and the
+same buttons as the window. A dot that opened a menu made the user
+look for the row that explains it. Once the popup or the window
+has shown that version, the icon opens the menu again, whose row
+opens the popup; that holds when the dot comes back for a ready or
+failed update. A missing permission, a config issue, the starting
+phase and Start Tiling keep the menu, because what they report
+comes before an update. Which version was shown is stored per Mac,
+apart from what What's New has read, so a relaunch does not take
+the click again for the same offer.
 :::
 
 A user notification was ruled out. KiwiDesk's one notification
@@ -853,15 +869,39 @@ re-tiled the screen whenever the download happened to end, minutes
 after the click. Now the restart waits for a press of its own.
 Closing the window, by Escape or its button, never stops a
 download; only Cancel does, because closing says "not in my way",
-not "never mind", and the menu's row opens the window again. An
+not "never mind", and the menu's row opens the offer again. An
 update that is ready to install also installs when KiwiDesk quits,
-without starting it again. That is Sparkle's behaviour, and the
-window says so beside the button. An update an earlier session
+without starting it again. That is Sparkle's behaviour, and KiwiDesk
+says so beside the button. An update an earlier session
 already downloaded opens at the second step. **What it trades:**
 while an update waits for its second press, or a failure for its
 answer, Sparkle's session stays open and no scheduled check runs,
 so a version published meanwhile is found only after the user
 installs, quits or answers.
+
+**The icon's popup is a second surface for the same offer, never a
+second offer (#4305).** The icon and its menu row open the popup;
+Settings, About, `check_for_updates` and the popup's own **See all
+changes** open the window, and the offer moves between them at the
+step it is on. An offer already up in its window stays there, and
+the window also opens where the icon has no place on screen,
+hidden by a menu bar tool for example. So the download no longer
+needs the window, and the reminder's row no longer opens it. A
+check the icon or its row starts shows in the popup, as does the
+offer it finds; "up to date" and a failed check answer in the
+window. Every skipped version's caution is shown in the popup,
+never cut; the highlights stop at three, newest first, since the
+window has the rest. A click elsewhere, Escape or ⌘W closes the
+popup, except during the installation, and like the window's close
+it never stops a download. A second press on the icon closes it
+and does nothing more; the press after that opens the menu. The
+popup is KiwiDesk's own panel, not the system popover: on macOS
+27.3, with the menu bar hidden until the pointer reaches it, a
+popover opened about 200 points below the icon, and the panel
+stayed in place when the bar hid. **What it trades:** the panel
+has no arrow to the icon. On macOS 27 the icon stays highlighted
+instead, but only after a click on it: the system gives no
+highlight to a popup opened from the menu row or by a right-click.
 :::
 
 **There is no Skip This Version.** Skipping is the one choice a
@@ -889,7 +929,10 @@ it.
 Only the second press, Install and Relaunch, counts as reading the
 notes (#4305). Download does not: the update may still install on a
 quit days later. An update waiting behind a closed window does not
-hold What's new back either.
+hold What's new back either. Showing the offer in the icon's popup
+does not count as reading the notes either, but its Install and
+Relaunch counts like the window's, and the relaunch opens "What's
+new" on the whole of them (#1667).
 :::
 
 **After the window's own Install and Relaunch, "What's new" narrates the
@@ -1960,7 +2003,7 @@ qualifier is a noun rather than a verb, for the reason the
 ladder's own step 3 gives and this entry does not re-argue. That
 difference is measured in points on a button, which is why the
 width half of it is an obligation in
-`.claude/rules/localization.md` rather than advice here.
+`.claude/rules/localization-labels.md` rather than advice here.
 
 The ladder, the escape and the counted legitimate uses are in
 [Feature name policy](localization-naming.md) ▸ Family C.
@@ -8918,8 +8961,8 @@ change lands at the next show, enough for panels up about a second.
 The tour follows Off too, so "everywhere but this window" stays true
 (owner addendum 2026-11-16); it reads Off when it opens, so Off
 turned on mid-tour, in its Looks step say, lands at its next open.
-The update windows (Update, Up to date, Checking, What's New) and the
-key-sequence hint follow it on the same reading (owner addendum
+The update windows (Update, Up to date, Checking, What's New), the
+update popup and the key-sequence hint follow it on the same reading (owner addendum
 2026-11-16), so Off turned on while What's New is open lands at its
 next open. A Settings view mounted on one of these surfaces as well,
 such as KiwiHub's scope picker, takes the host's value: the Settings
@@ -11197,6 +11240,16 @@ column, except a pair some language cannot fit there (Order), which
 stacks in every language, so the layout never changes with the
 language. Refused: stacking Position alone, which mixes row shapes
 in one block.
+
+*Amended in a Space's own settings* (#4152 ▸ lane 8, `ui-designer`):
+a set row there whose control is a slider, or the two minimum size
+fields, stands under its label at every width, starting on the
+label's edge. In the 508 pt column the OVERRIDE checkbox leaves a
+slider beside its label 23 pt of track, and the size fields leave
+their label 30 pt. The trailing rule is for a control that shares
+its label's line, so nothing trails there; the unchecked readouts
+still do. Refused: dropping the ratio presets, which are the values
+people pick.
 :::
 
 Two alternatives were weighed. Moving everything trailing, as
@@ -14311,13 +14364,21 @@ nothing at rest, and a drawer around it is chrome.
 card; the layer pick is a strip above the Shortcuts switcher
 (*One page, three parts*).
 
-Per-Space Customize… is the one offer that left the menu (#2674,
+Per-Space Customize is the one offer that left the menu (#2674,
 owner ruling 2026-10-27, amending this entry): every Space row
 carries a small icon-only Customize button, its badge counting
 that Space's overrides, and the row's right-click menu keeps
-Customize… as a second door. A right-click menu as a row's only
+Customize as a second door. A right-click menu as a row's only
 door is invisible at rest — the owner could not find it — while
 title matching is a choice inside a menu the user already sees.
+
+:::unreleased
+*Amended (#4152 ▸ lane 8, ruling 2):* Customize opens the Space's
+settings in place under its row, not in an editor of their own,
+since Settings has no sub-pages. One Space is open at a time and
+Escape closes it; a rename keeps it open, a drag closes it. The
+menu item reads "Hide Overrides" while they show.
+:::
 
 **Screens shows on any screen count** (#2690, owner ruling
 2026-10-27, amending this entry). Hiding its Home card on a
@@ -18524,6 +18585,11 @@ The Desktop overview's opener, seeded on ⌃⌥O (#1229, #3167), is a fourth
 and is dropped the same way; the side switch prints it beside the
 Desktops title.
 
+:::unreleased
+The clipboard history's opener, seeded on ⌃⌥B (#4167), is a fifth and
+is dropped the same way.
+:::
+
 *Amended (#3695, owner, 2026-11-27): the suppression is the
 Shortcuts side's alone.* Its home is the side switch, which the key
 sequence hint panel lacks, so a step's end key that opens KiwiHub —
@@ -19713,6 +19779,32 @@ the page: a row that vanished would hide a key that returns with the
 side. They report no macOS conflict, since macOS has the key back and
 there is nothing to fix. Simple shows only the first three sides that
 are on, in the user's order, so its keys stay one row.
+
+*The clipboard history on that page (#4167, 2026-12-26).* Its switch is
+the Clipboard row, and its settings are a card below the sides, drawn
+while it is off too, so how long copies are kept can be read before
+anyone turns it on. Both belong to this Mac's own file: the switch never
+reaches `gui.json`, whose synced copy would start recording on another
+Mac, and it stays live where `init.lua` owns every other side, since
+those users would have no switch in Settings. Clipboard never counts as
+the last side, because turning it off deletes a history and must always
+be possible. **Whatever deletes asks first, and names what goes** (owner,
+2026-12-25): turning off asks every time, a shorter time or a smaller
+limit only where items would go or cannot be counted, and until the
+answer the menu shows the value that holds. A history that cannot be
+read is never counted as empty.
+
+*Its commands (#4167, 2026-12-26).* Every act of that page is a command
+too, and the ones that delete are marked destructive (owner,
+2026-12-25). A command does not ask: the mark is what lets an AI app ask
+before it runs one. A setter called from the command line is saved at
+once, unlike most: as a value for the session, a longer keep time would
+end at the next save, and the cleanup after it would delete what it had
+kept. A line of `init.lua` may set a value for the session but may not
+switch, clear or open the history, since it runs again at every reload
+and, synced, on every Mac. An event's callback may do neither: many
+events come with every start, some long after the load, so asking
+whether a load is under way let them through.
 :::
 
 **A query never brings the strip in (#3704, owner ruling
@@ -21671,7 +21763,7 @@ the shelf's take no per-layout value (App Bar ▸ one shelf).
 owner sign-off 2026-08-02)
 
 **A per-space override is eligible only when it is
-layout-local.** A field belongs in the Spaces → `Customize…`
+layout-local.** A field belongs in the Spaces → `Customize`
 override tier when three things hold: it belongs to the space's
 **active layout**, it **resolves before** the pure layout
 calculation (so the resolved value can feed layout math over
@@ -21770,7 +21862,7 @@ signal, and dropping it is the one way the data goes invisible.
 (`OverrideCellState`, owner ruling 2026-08-04; #678 8a)
 
 A Floating space's cell never disables: its own minimum window
-size still applies there, so the cell offers **Customize…** with
+size still applies there, so the cell offers **Customize** with
 nothing saved, and counts as **N custom** once that value is set
 (#2422).
 
@@ -28263,7 +28355,7 @@ translator's.** Such a sentence is one localized frame with
 positional specifiers, split on those specifiers and emitted in
 whatever order the translation put them — never connectives
 authored as their own keys between fixed stack positions. That
-shortcut is the harm `.claude/rules/localization.md` names by
+shortcut is the harm `.claude/rules/localization-call-sites.md` names by
 title, and it was not theoretical on the row that produced this
 ruling: ja and ko are verb-final, so no catalog edit could have
 made that row grammatical. `SentenceFrame` is the split,
@@ -28915,7 +29007,8 @@ stays, and both are true.
 :::unreleased
 The dot also lights for an update that became ready or failed out
 of sight, and while KiwiDesk holds an offer the row names its step
-(#4305).
+(#4305). The menu's row opens the offer under the icon, while Home
+and About open the window.
 :::
 
 **About is a sheet over Settings, hosted by the shell.** A body

@@ -3,7 +3,7 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// The fixture's apps: pids no process holds (tests.md). `left` is
+/// The fixture's apps: pids no process holds (tests-machine.md). `left` is
 /// in front before the switch, `anchor` owns the arriving Space's
 /// window, `third` is any other app.
 private let left: pid_t = 900_301

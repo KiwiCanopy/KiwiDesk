@@ -3,12 +3,12 @@ import Testing
 
 /// The glide's two INVERTED seams (#1082). Both default inert on
 /// `HoldGlide` and are opted into live by `KiwiCore+HoldGlide`,
-/// the polarity tests.md names — a live default would build a
+/// the polarity tests-machine.md names — a live default would build a
 /// `CADisplayLink` on a real screen in every suite that arms a
 /// hold, and would dispatch a real `resize` from every one that
 /// fires a chord.
 ///
-/// tests.md requires an inverted seam to be guarded from BOTH
+/// tests-machine.md requires an inverted seam to be guarded from BOTH
 /// sides, and that is the whole reason this suite exists rather
 /// than a behavioural test — but the two seams are NOT equally
 /// exposed, and the difference is worth stating rather than

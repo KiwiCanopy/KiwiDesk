@@ -14,6 +14,7 @@ extension SettingsModel {
             reload()
         }
         guard !windowShown else { return }
+        reopenClipboardPage()
         show(
             SettingsRootPreference.read(from: preferences),
             arrival: .still

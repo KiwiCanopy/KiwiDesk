@@ -16,7 +16,7 @@ import Testing
 /// this suite off the machine: the version that seeded state and
 /// let the gate re-derive the on-screen spaces was green only
 /// because an unregistered display fails open to `true` on a dev
-/// host (review 2026-08-20, `tests.md` on injected seams). The
+/// host (review 2026-08-20, `tests-machine.md` on injected seams). The
 /// drivers' own agreement with what they paint belongs to
 /// `FullscreenStandDownTests` and the driver suites.
 ///

@@ -181,9 +181,9 @@ One narrow extension, on the tripwire's own reasoning: a
 **danger fact**, whose cost of not knowing it is destructive,
 earns a copy at the seam where someone would act without it.
 `input-and-animation.md` repeats that `KIWIDESK_NO_WS_TRACKING`
-kills a production fast path, because `tests.md` owns that table
-and does not load while you are editing `Animation/`. Copy the
-danger, not the table.
+kills a production fast path, because
+`tests-device-checks.md` owns that table and loads for almost nothing
+you edit in `Animation/`. Copy the danger, not the table.
 
 ## Scope
 

@@ -136,6 +136,10 @@ struct SettingsAnchorIdentityTests {
         // segment pick to its top (#3184). Not reveal targets —
         // the marks are the page's edges.
         "ShortcutsSection.swift": 2,
+        // A Space's line alone, kept in place as its settings open
+        // (#4152), as a Lua binding's; the row's reveal target is
+        // `rowAnchored`.
+        "SpacesSection.swift": 1,
         // Scroll identity: a Tab onto a layout tile scrolls it clear
         // of the strip's fade (#2901). Not a reveal target — the
         // strip's tiles are a picker, and search lands on its card.

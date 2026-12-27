@@ -157,9 +157,12 @@ extension KiwiCore {
         in table: String,
         _ lua: LuaInterpreter
     ) {
-        lua.register(luaName, in: table) { [weak self] args in
+        lua.register(luaName, in: table) { [weak self, weak lua] args in
             guard let self else { return .value(.none) }
             let values = args.map(\.jsonValue)
+            let outer = self.clipboard.luaOrigin
+            self.clipboard.luaOrigin = lua?.origin ?? .callback
+            defer { self.clipboard.luaOrigin = outer }
             let response = self.execute(command, args: values)
             // `execute` logged the failure (#4003).
             if let error = response.error { return .refused(error) }

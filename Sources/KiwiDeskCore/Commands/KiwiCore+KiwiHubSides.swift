@@ -43,11 +43,20 @@ extension KiwiCore {
 
     private func offRefusal(_ side: KiwiHubSide) -> CommandResponse? {
         guard !kiwiHubSides.contains(side) else { return nil }
+        guard side != .clipboard else { return Self.clipboardSwitch }
         return .fail(
             "the \(side.rawValue) side is off in KiwiHub; "
                 + "kiwihub.set_side turns it on"
         )
     }
+
+    /// The history's on/off is this Mac's own, and turning it off
+    /// deletes: no verb of the sides moves it (#4167).
+    private static let clipboardSwitch = CommandResponse.fail(
+        "the clipboard side is the clipboard history; "
+            + "clipboard.switch_history or Settings, on the KiwiHub "
+            + "page, turns it on or off"
+    )
 
     /// `kiwihub.set_side(side, enabled)`.
     func setKiwiHubSide(_ args: [JSONValue]) -> CommandResponse {
@@ -57,6 +66,7 @@ extension KiwiCore {
         guard let on = args.dropFirst().first?.boolValue else {
             return .fail("expected boolean")
         }
+        guard side != .clipboard else { return Self.clipboardSwitch }
         var sides = appWide.kiwiHubSides
         guard sides.set(side, on: on) else {
             return .fail("KiwiHub needs at least one side")

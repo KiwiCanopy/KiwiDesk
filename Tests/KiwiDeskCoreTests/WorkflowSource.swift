@@ -6,7 +6,7 @@ import Testing
 /// Shared because the stripping is the load-bearing part and a
 /// divergent copy would silently weaken whichever suite got the
 /// weaker one — the drift ground the other ratified helpers in
-/// `.claude/rules/tests.md` name. Three assertions in the first
+/// `.claude/rules/tests-helpers.md` name. Three assertions in the first
 /// cut of the #874 guards were satisfied by PROSE rather than by
 /// mechanism: the signing step's own comment names
 /// `--ed-key-file -` while explaining why `-s` is wrong, and the

@@ -13,7 +13,7 @@ import Testing
 /// their Mac while `swift test` ran changed the verdict of
 /// whichever test happened to be running. They now read
 /// `MouseTracker.pressedButtons`, which `makeTestCore` pins;
-/// `.claude/rules/tests.md` carries the measurements.
+/// `.claude/rules/tests-machine.md` carries the measurements.
 ///
 /// A sibling of `MachineTouchTests` rather than a needle inside
 /// it: that file is at the §2.1 ceiling, and this is the same
@@ -83,6 +83,10 @@ struct MouseButtonSeamGuardTests {
         // (#761); both twins pin its monitor inert and its
         // location off every screen.
         "ShelfRevealer.swift",
+        // The update popup closes on a press outside it (#4305);
+        // the read sits inside the `addOutsideMonitors` seam, which
+        // its suites replace.
+        "UpdatePopupPanel.swift",
     ]
 
     @Test("the live pointer read stays in its seam homes")

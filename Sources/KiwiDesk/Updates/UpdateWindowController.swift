@@ -9,7 +9,9 @@ import SwiftUI
 /// cancels a download (#4305), and is refused only while KiwiDesk
 /// is about to quit.
 @MainActor
-final class UpdateWindowController: NSObject, NSWindowDelegate {
+final class UpdateWindowController: NSObject, NSWindowDelegate,
+    UpdateOfferSurface
+{
     let session: UpdateSession
     let offer: UpdateOffer
     private var window: NSWindow?
@@ -61,18 +63,12 @@ final class UpdateWindowController: NSObject, NSWindowDelegate {
             window?.standardWindowButton(.closeButton)?.isEnabled =
                 phase.closes
         }
-        session.announce = { [weak window] phase in
-            Self.announce(phase, in: window)
-        }
         return window
     }
 
     /// Speaks a phase Sparkle moved to on its own. The close
     /// button greys above where the close does nothing.
-    private static func announce(
-        _ phase: UpdateWindowPhase,
-        in window: NSWindow?
-    ) {
+    func announce(_ phase: UpdateWindowPhase) {
         guard let window, window.isVisible,
             let text = UpdateWindowFooter.announcement(phase)
         else { return }

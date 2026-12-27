@@ -3,7 +3,7 @@ import Foundation
 // Brace scopes with their declaring keyword, for guards that ask
 // which TYPE owns a declaration and which members sit inside it.
 //
-// The family's one SCOPE walker (tests.md ▸ source-scanning
+// The family's one SCOPE walker (tests-helpers.md ▸ source-scanning
 // primitives): `enclosingTypes` and every type-ownership census
 // read this tree rather than counting braces themselves.
 // `balanced` counts braces too, but over live literals, and both

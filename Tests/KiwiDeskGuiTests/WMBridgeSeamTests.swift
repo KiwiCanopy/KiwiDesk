@@ -33,7 +33,7 @@ import Testing
 ///
 /// The second test looks the other way, at the test trees: a
 /// suite reaches `WMBridge` only through `classResolverOverride`
-/// (`tests.md`, #565). Under `swift test` the harness is
+/// (`tests-machine.md`, #565). Under `swift test` the harness is
 /// AppKit-deaf, so a bare read answers a uniform false and
 /// `isAvailable` caches it for the process — the available
 /// branch is unreachable without the seam, and a suite that

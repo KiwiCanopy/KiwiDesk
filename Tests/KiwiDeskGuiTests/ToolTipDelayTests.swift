@@ -138,7 +138,7 @@ struct ToolTipDelayTests {
             "could not read the launch method's body"
         )
         // A guard over source that read nothing would pass for
-        // having found no violations (.claude/rules/tests.md).
+        // having found no violations (.claude/rules/rule-authoring.md).
         #expect(!body.isEmpty)
         #expect(body.occurrences(of: "ToolTipDelay.install(") == 1)
     }

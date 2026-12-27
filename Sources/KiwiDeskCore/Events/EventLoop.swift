@@ -212,7 +212,7 @@ public final class EventLoop {
     public var onLog: @MainActor (String) -> Void = CoreLog.write
 
     // MARK: - Machine seams
-    // Injectable per tests.md ("a test reaches the machine only
+    // Injectable per tests-machine.md ("a test reaches the machine only
     // through a seam it injects"); production runs the live
     // defaults, tests swap fakes so `start`, attach and
     // reconcile are drivable without touching the host's apps.

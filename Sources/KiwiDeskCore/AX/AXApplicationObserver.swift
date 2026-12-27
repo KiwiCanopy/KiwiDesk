@@ -20,7 +20,7 @@ private func axCallback(
 }
 
 /// Interface for application-level accessibility observers
-/// (`tests.md`, `HotkeyRegistrar`).
+/// (`tests-machine.md`, `HotkeyRegistrar`).
 @MainActor
 protocol AppObserving: AnyObject {
     var onNotification: @MainActor (String, AXUIElement) -> Void {

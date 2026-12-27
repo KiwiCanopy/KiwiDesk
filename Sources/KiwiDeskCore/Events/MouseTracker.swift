@@ -303,7 +303,7 @@ public final class MouseTracker {
 
     /// Test seam: closes the seeded press at `date`. Stamped
     /// AHEAD by a suite that needs "inside the freshness window"
-    /// to hold whatever the runner does (tests.md, #1371).
+    /// to hold whatever the runner does (tests-timing.md, #1371).
     func seedRelease(at date: Date) {
         press?.upAt = date
     }

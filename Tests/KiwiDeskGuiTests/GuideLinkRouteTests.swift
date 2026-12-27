@@ -27,7 +27,7 @@ struct GuideLinkRouteTests {
     /// for it. The WORKFLOW half of this — that `site.yml` still
     /// takes the file as a path input — is
     /// `GuideRouteGateInputTests` in the Core target, which has
-    /// the comment-stripping workflow reader (`tests.md`; a raw
+    /// the comment-stripping workflow reader (`tests-helpers.md`; a raw
     /// YAML needle is satisfied by the comment arguing for the
     /// mechanism it watches, which is what this clause did).
     @Test("the routes are declared where the gate parses them")

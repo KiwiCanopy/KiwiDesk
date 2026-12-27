@@ -67,7 +67,7 @@ struct RuleReachRequest: Identifiable {
 
 /// The words the column and its popover say (#1393), one home so
 /// the drawn and spoken forms cannot drift. A count goes last
-/// (localization.md).
+/// (localization-labels.md).
 @MainActor
 enum RuleReachWords {
     /// The checkbox's label, which every sentence naming it
