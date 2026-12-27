@@ -262,7 +262,7 @@ extension AppUpdating {
 /// dangerous. Inverted polarity vs the hotkey seam (#565), whose
 /// LIVE default exists because a forgotten injection there would
 /// silently disable a feature; here it costs a visible grey.
-/// tests.md ▸ "one seam runs the OTHER way" owns the two-sided
+/// tests-machine.md ▸ "one seam runs the OTHER way" owns the two-sided
 /// guard this inversion requires (`UpdaterSeamGuardTests`).
 @MainActor
 final class NoUpdater: AppUpdating {

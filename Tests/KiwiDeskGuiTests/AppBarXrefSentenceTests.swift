@@ -8,7 +8,7 @@ import Testing
 /// layout cards is a whole localized sentence per bar state, one
 /// key per resulting sentence (#1287). The obligation — an
 /// interpolated value must not have to agree with the sentence
-/// it lands in — is `.claude/rules/localization.md`'s to argue;
+/// it lands in — is `.claude/rules/localization-call-sites.md`'s to argue;
 /// this is #1110's shape one part of speech over, and the suite
 /// copies `TrackRowSentenceTests`.
 ///

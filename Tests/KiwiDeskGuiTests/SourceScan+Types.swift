@@ -5,7 +5,7 @@ import Foundation
 //
 // A per-line reading of `scopeTree` (SourceScan+Scopes.swift),
 // never a brace walk of its own: two walkers in the family are
-// the "harden one copy and not the other" harm (tests.md ▸
+// the "harden one copy and not the other" harm (tests-helpers.md ▸
 // source-scanning primitives). That file's header names the
 // canary holding the tree; `SourceScanEnclosingTypesTests` holds
 // this reading of it.

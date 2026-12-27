@@ -34,7 +34,8 @@ struct GuideLink: View {
         )
     }
 
-    /// Localized guide link label (`.claude/rules/localization.md`).
+    /// Localized guide link label
+    /// (`.claude/rules/localization-call-sites.md`).
     @MainActor static var label: String {
         L("common.read_guide", "the guide")
     }

@@ -122,7 +122,7 @@ struct KeySequenceHintTests {
     }
 
     /// The manager's beep defaults silent, so the wiring is the
-    /// one place an unbound key makes a sound (tests.md ▸ an
+    /// one place an unbound key makes a sound (tests-machine.md ▸ an
     /// inverted seam takes the two-sided guard).
     @Test("An unbound key's beep is the panel refusal sound, once")
     func beepIsWired() throws {

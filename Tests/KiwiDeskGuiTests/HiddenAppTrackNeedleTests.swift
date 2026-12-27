@@ -12,7 +12,7 @@ import Testing
 /// injected seam, so any fabricated element returns a nil role
 /// and exits one line later either way. Reaching it would require
 /// a real `kAXWindowRole` element (a live AX-trusted window),
-/// which tests.md forbids.
+/// which tests-machine.md forbids.
 ///
 /// A presence and position scan: pins that `!appIsHidden(pid)`
 /// is checked inside the first ~200 characters of `track`'s body

@@ -8,7 +8,7 @@ import Testing
 /// a hover lights the tab in place (#3366), lingering near it rises
 /// the pocket as a countdown, a rest on the tab hurries the rise from
 /// where it stands, and a leave sinks it back. The revealer's clock,
-/// pointer and timers are the suite's own (tests.md ▸ the
+/// pointer and timers are the suite's own (tests-timing.md ▸ the
 /// age-bounded ledger rule).
 @Suite(
     "Pocket approach (#3368)",

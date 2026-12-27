@@ -15,7 +15,7 @@ import Testing
 /// a missed document window forever), its per-id self-quieting,
 /// the registration repair on both touchpoints, and the
 /// missed-attach recovery. Everything drives the funnels through
-/// the injected machine seams (tests.md); the only AX object a
+/// the injected machine seams (tests-machine.md); the only AX object a
 /// test creates is an app element used as an inert dictionary
 /// value, never messaged.
 @MainActor

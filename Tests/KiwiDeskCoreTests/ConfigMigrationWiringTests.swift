@@ -30,7 +30,7 @@ struct ConfigMigrationWiringTests {
     /// `needsMigration` short-circuits, and the test fails for a
     /// reason that has nothing to do with what it guards. That is
     /// exactly what the #1020 bump did to three of these
-    /// (tests.md: pin the shape a decision has, never the value it
+    /// (tests-guards.md: pin the shape a decision has, never the value it
     /// resolves to today).
     private func stamp(_ format: Int) -> String {
         "  \"format\" : \(format),\n"

@@ -107,7 +107,7 @@ struct GlassTintPinTests {
     /// The pin and the ink read one threshold. Expectations are
     /// DERIVED from `wantsLightInk` rather than restated, so a
     /// retune of the threshold moves one number and reds nothing
-    /// (tests.md ▸ #1021); the two hues straddle today's value so
+    /// (tests-guards.md ▸ #1021); the two hues straddle today's value so
     /// the clause exercises both branches.
     @Test("The pin follows the ink threshold, not a second one")
     func pinFollowsTheInkThreshold() throws {

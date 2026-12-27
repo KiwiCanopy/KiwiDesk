@@ -162,7 +162,7 @@ private final class FakeSetValues: NSObject {
 // MARK: - Suite
 
 /// The wrapper's contract, proven through its resolver seam and
-/// never against the machine (`tests.md`): an absent class
+/// never against the machine (`tests-machine.md`): an absent class
 /// degrades to nil/false without a trap, so does a result that
 /// lost its key, a synchronous result is read by key, an
 /// asynchronous dispatch passes its C scalars through, a

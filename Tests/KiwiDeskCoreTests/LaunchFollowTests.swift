@@ -14,7 +14,7 @@ import Testing
 /// Focus door are `LaunchFollowRetireTests`'.
 ///
 /// The activation is stamped AHEAD of the wall clock the arrival
-/// claims on (tests.md, #1456), so no runner stall can age it.
+/// claims on (tests-timing.md, #1456), so no runner stall can age it.
 @Suite("A launch follows its app rule's window (#1599)", .serialized)
 @MainActor
 struct LaunchFollowTests {

@@ -45,7 +45,7 @@ ordinary keys (`system_shortcut.*`, `keybinding.conflict.*`,
 Core, name a case rather than writing English prose — a
 hardcoded English literal there, one outside `L(...)`, never
 reaches `extract-keys`, so no locale can translate it.
-`.claude/rules/localization.md` ▸ *Core names, the GUI narrates*
+`.claude/rules/localization-core-names.md` ▸ *Core names, the GUI narrates*
 carries the argument (#96, #601).
 
 **The `system_shortcut.*` keys are Apple's own feature names** —
@@ -93,7 +93,7 @@ takes a key of its own per resulting sentence and is never shared
 between frames. If you are handed a key whose whole value is a
 bare adjective or participle, that is this defect, not a
 translation problem: leave it empty and report it.
-`.claude/rules/localization.md` carries the argument and #1110
+`.claude/rules/localization-call-sites.md` carries the argument and #1110
 the worked case.
 
 ## Help texts: bold markers and line breaks
@@ -586,7 +586,7 @@ the catalogs ship rather than by script:
   `Ko-fi`) and embedded HTML, and the app's glossary does not
   list the site's vocabulary; the other five checks run on both.
   There is no `-ing`-weld sub-rule — German `fing` and
-  `Frühling` are why (`.claude/rules/localization.md`) — so a
+  `Frühling` are why (`.claude/rules/localization-guards.md`) — so a
   bare weld with no English beside it (`"編集ing"`) is not
   caught, while `"編集ing init.lua directly."` still fails on
   `directly`.

@@ -102,7 +102,7 @@ func scriptChildEnvironment(
 /// the risk this file was extracted to prevent — are the same
 /// whatever is on the other end. A `bash` copy beside a `python3`
 /// copy would be exactly the "undrained pipe, missed `stderr`"
-/// drift `.claude/rules/tests.md` names.
+/// drift `.claude/rules/tests-helpers.md` names.
 @discardableResult
 func spawn(
     _ launchPath: String,

@@ -15,8 +15,10 @@ you never edit a file in the repo. The fix is the caller's.
   second method beside it.
 - `.claude/skills/verify-gate/SKILL.md` ▸ Fast inner loop — the
   gate slot every run takes.
-- `.claude/rules/tests.md` — the seams a test may reach through,
-  and why timing assertions are banned.
+- `.claude/rules/tests-machine.md` — the seams a test may reach
+  through.
+- `.claude/rules/tests.md` — why timing assertions are banned, and
+  the index of its siblings.
 - `.claude/rules/core-boundaries.md` — the panel-owner lifetime
   rule a climbing window count points at.
 

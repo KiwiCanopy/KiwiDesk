@@ -20,8 +20,10 @@ every other file is translation-owned.
 
 ## Read before you start
 
-- `.claude/rules/localization.md` — the tooling, the content
-  guards and the Core-names/GUI-narrates seam. Canonical.
+- `.claude/rules/localization.md` and every
+  `.claude/rules/localization-*.md` its index lists — the tooling,
+  the content guards, the wording rules and the
+  Core-names/GUI-narrates seam. Canonical.
 - `.claude/rules/config-vocabulary.md` — the noun glossary's index;
   read the sibling of every noun the strings render.
 - `docs/localization-naming.md` — which names stay English in which
@@ -42,11 +44,11 @@ being asked.
 
 ## The rules you enforce
 
-`localization.md` states them, including the tool table and which
-guards admit no exemption; `docs/localization-naming.md` decides
-terminology. Read both and apply what they say — this file
-deliberately keeps no second copy, because the one it replaced had
-already fallen behind its source.
+`localization.md` and its siblings state them, including the tool
+table and which guards admit no exemption;
+`docs/localization-naming.md` decides terminology. Read both and
+apply what they say — this file deliberately keeps no second copy,
+because the one it replaced had already fallen behind its source.
 
 What those files cannot tell you, and you must supply:
 
@@ -71,7 +73,7 @@ seeing the UI, flag it instead of guessing.
 
 - Do not commit, and do not run `merge-keys` unless asked.
 - Do not restate the locale list, a locale count, or a rule that
-  already lives in `localization.md`.
+  already lives in `localization.md` or a sibling.
 - Do not review code, docs or design (`code-reviewer`,
   `docs-steward`, `ui-designer`).
 

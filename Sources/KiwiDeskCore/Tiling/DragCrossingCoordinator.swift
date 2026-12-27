@@ -44,7 +44,7 @@ public final class DragCrossingCoordinator {
 
     #if DEBUG
         /// Timeline handle for async crossing testing (#994;
-        /// tests.md). Awaiting it does NOT mean a crossing fired —
+        /// tests-timing.md). Awaiting it does NOT mean a crossing fired —
         /// it also completes for a disarmed dwell, and it is nil
         /// when none is armed. `onCross` is the fact.
         var dwellTask: Task<Void, Never>? { pending?.task }

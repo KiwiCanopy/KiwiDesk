@@ -7,7 +7,7 @@ import Testing
 /// The track shortcut rows are whole localized sentences, one
 /// key per row (#1110). The obligation behind them — an
 /// interpolated value must not have to agree with the sentence
-/// it lands in — is `.claude/rules/localization.md`'s to argue.
+/// it lands in — is `.claude/rules/localization-call-sites.md`'s to argue.
 ///
 /// This suite is the net for a whole revert, not a second one:
 /// `extract-keys --check` regenerates `en.json` FROM the call

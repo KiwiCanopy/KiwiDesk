@@ -194,7 +194,7 @@ so **a Core animation is gated at its own site or it is
 ungated** — nothing there is covered by being in a tree that
 has a guard. An AppKit frame write carries no animation
 argument to name a gate in, so Core cannot take the per-call
-shape below; the bars take the other one tests.md sanctions —
+shape below; the bars take the other one tests-guards.md sanctions —
 one home, gated there, routed through by
 `BarMotionSeamTests` ([bars-motion.md](bars-motion.md), #1078). The border
 cues are the half no guard reaches, so an obligation is all
