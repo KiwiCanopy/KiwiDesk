@@ -154,6 +154,7 @@ extension KiwiCore {
             )
             guard state.windows[slot.window] != nil else {
                 state.emptyPocket(slot.window)
+                if let left = slot.place?.space { endEmptySizes(of: left) }
                 continue
             }
             unmarkPocketWindow(slot.window)

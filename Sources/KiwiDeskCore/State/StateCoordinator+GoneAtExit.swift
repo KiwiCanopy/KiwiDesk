@@ -37,6 +37,8 @@ extension StateCoordinator {
         let space: SpaceID?
         /// The Desktop hosting it, where the away ledger knows one.
         var desktop: SkyLight.SpaceID?
+        /// The Space it was put in the pocket from (#4236).
+        var pocketedFrom: SpaceID?
     }
 
     /// The departed windows `pid`'s exit ends: away, hidden,
@@ -69,6 +71,9 @@ extension StateCoordinator {
             let space = rememberedSpace(of: entry.id)
             add(entry.id, entry.appName, entry.appBundleID, in: space)
             gone[entry.id]?.desktop = entry.nativeSpace
+        }
+        for slot in pocket {
+            gone[slot.window]?.pocketedFrom = slot.place?.space
         }
         return gone.values.sorted { $0.id.raw < $1.id.raw }
     }

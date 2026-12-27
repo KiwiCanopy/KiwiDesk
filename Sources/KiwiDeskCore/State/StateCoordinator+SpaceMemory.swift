@@ -94,10 +94,15 @@ extension StateCoordinator {
         let departed = departedSlots.filter { entry in
             windows[entry.key] == nil
                 && rememberedSpaces[entry.key]?.space == space
-        }.values.map(\.rank).sorted()
+        }.values.map(\.rank)
+        let pocketed = pocket.compactMap {
+            $0.place?.space == space && $0.window != id
+                && !members.contains($0.window) ? $0.place?.rank : nil
+        }
+        let vacated = (departed + pocketed).sorted()
         for (index, member) in members.enumerated() {
             var rank = index
-            for sibling in departed where sibling <= rank {
+            for sibling in vacated where sibling <= rank {
                 rank += 1
             }
             departedSlots[member] = DepartedSlot(
@@ -216,6 +221,9 @@ extension StateCoordinator {
             case .departed: rememberedSpaces[id] = .departed(new)
             case .restored: rememberedSpaces[id] = .restored(new)
             }
+        }
+        for index in pocket.indices where pocket[index].place?.space == old {
+            pocket[index].place?.space = new
         }
     }
 

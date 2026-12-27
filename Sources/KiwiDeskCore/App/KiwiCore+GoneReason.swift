@@ -96,8 +96,10 @@ extension KiwiCore {
             state.endWindowRecords(of: id)
             state.focusRecency[id] = nil
             // Closing the window empties its slot (#2446).
+            let left = state.pocketSlot(of: id)?.place?.space
             state.emptyPocket(id)
             forgetBspSplits(of: id)  // its BSP splits (#3672)
+            if let left { endEmptySizes(of: left) }  // #4236
             if let space = effects.removedWindow?.space {
                 endEmptySizes(of: space)  // #4236
             }

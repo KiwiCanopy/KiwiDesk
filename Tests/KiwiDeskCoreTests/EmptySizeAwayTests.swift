@@ -82,6 +82,44 @@ struct EmptySizeAwayTests {
         #expect(ratio(core) == nil)
     }
 
+    @Test("a pocketed window counts until it is closed")
+    func pocketedCounts() {
+        let core = makeCore()
+        core.state.markPocketWindow(away)
+        core.state.pocketWindow(away)
+        core.endEmptySizes(of: one)
+        #expect(ratio(core) == 0.6)
+        core.desktopMemory.readWindowSpace = { _ in .gone }
+        core.handle(.windowDestroyed(away, wasMinimized: false))
+        #expect(ratio(core) == nil)
+    }
+
+    @Test("a pocketed window released into its Space has its share")
+    func pocketReturnsShare() {
+        let core = makeCore()
+        core.setSpaceMode(one, .stack, keepingSizes: false)
+        core.state.workspaces.withSpace(one) {
+            $0.stackWeights = [self.away: 2]
+        }
+        core.state.markPocketWindow(away)
+        core.state.pocketWindow(away)
+        #expect(core.state.workspaces[one]?.stackWeights == [:])
+        core.unmarkPocketWindow(away)
+        #expect(core.state.workspaces[one]?.windows.contains(away) == true)
+        #expect(core.state.workspaces[one]?.stackWeights == [away: 2])
+    }
+
+    @Test("one released into another Space ends the sizes it left")
+    func pocketReleasedElsewhere() {
+        let core = makeCore()
+        core.state.markPocketWindow(away)
+        core.state.pocketWindow(away)
+        core.state.workspaces.activate(SpaceID("2"))
+        core.unmarkPocketWindow(away)
+        #expect(core.state.workspaces.space(of: away) == SpaceID("2"))
+        #expect(ratio(core) == nil)
+    }
+
     @Test("a move to another Space ends them where it left")
     func moveToSpace() {
         let core = makeCore()

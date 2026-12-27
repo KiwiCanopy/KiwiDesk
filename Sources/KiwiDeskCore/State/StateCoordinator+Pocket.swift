@@ -99,6 +99,7 @@ extension StateCoordinator {
         windows.setSticky(id, .none)
         userFloated.remove(id)
         tiledOverRule[id] = nil
+        notePocketPlace(of: id)
         workspaces.remove(id)
         // In no Space now: a Space it left before would list it as a
         // member once its Desktop is hidden (#4233).
@@ -119,6 +120,8 @@ extension StateCoordinator {
     ) -> Bool {
         guard pocketIndex(of: id) == nil, windows[id] != nil
         else { return false }
+        // Read ahead of the float (#4236).
+        let held = holdsShare(id) ? workspaces.space(of: id) : nil
         userFloated.remove(id)
         tiledOverRule[id] = nil
         pocket.append(
@@ -129,6 +132,9 @@ extension StateCoordinator {
                 owner: owner
             )
         )
+        if let held, let index = pocketIndex(of: id) {
+            pocket[index].place = .init(space: held)
+        }
         markPocketOut(id, cameFrom: nil)
         return true
     }
@@ -206,6 +212,38 @@ extension StateCoordinator {
         windows.setFloating(id, true)
         windows.setSticky(id, phase == .out ? .global : .none)
         return phase == .pocketed
+    }
+
+    /// Records where `id` stood as it first leaves its row for the
+    /// pocket; a later put-back leaves from no layout.
+    private mutating func notePocketPlace(of id: WindowID) {
+        guard let index = pocketIndex(of: id),
+            let place = pocket[index].place, place.rank == nil,
+            workspaces.space(of: id) == place.space
+        else { return }
+        rememberDepartedSlot(of: id, in: place.space)
+        guard let slot = departedSlots[id] else { return }
+        pocket[index].place = .init(
+            space: place.space,
+            rank: slot.rank,
+            heads: slot.trackBreak == .head && slot.handedTo == nil,
+            share: slot.share
+        )
+        retireDepartureRecord(of: id)
+    }
+
+    /// Gives a window released from the pocket the sizes it had,
+    /// where it was filed back into that Space (#4236).
+    mutating func returnPocketShare(
+        _ place: PocketSlot.Place,
+        to id: WindowID
+    ) {
+        guard let share = place.share,
+            workspaces.space(of: id) == place.space
+        else { return }
+        workspaces.withSpace(place.space) {
+            $0.takeShareBack(share, for: id)
+        }
     }
 
     private func pocketIndex(of id: WindowID) -> Int? {

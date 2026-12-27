@@ -56,11 +56,16 @@ extension KiwiCore {
     /// Tile does (owner, #2680); a window a Tile refuses stays a
     /// float. Only an out window holds the focus the verb reads.
     func unmarkPocketWindow(_ id: WindowID) {
+        let place = state.pocketSlot(of: id)?.place
         state.releasePocketWindow(id)
         // Out, it drew on every Space; it stays on the one shown.
         let home = state.workspaces.space(of: id)
         if let active = state.workspaces.activeSpace, home != active {
             fileMembership(id, into: active, from: home)
+        }
+        if let place {
+            state.returnPocketShare(place, to: id)
+            endEmptySizes(of: place.space)  // #4236
         }
         onLog("pocket: w\(id.raw) unmarked")
         guard tileRefusal(of: id)?.refusesTile != true else {

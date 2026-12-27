@@ -36,6 +36,7 @@ extension KiwiCore {
     func reportClosedAtExit(_ effects: AppliedEffects) {
         for departed in effects.closedAtExit {
             paySizesLeft(by: departed.id, seenOn: nil)
+            if let left = departed.pocketedFrom { endEmptySizes(of: left) }
             if let space = departed.space {
                 // The rows its going leaves (#4236).
                 if let desktop = departed.desktop {

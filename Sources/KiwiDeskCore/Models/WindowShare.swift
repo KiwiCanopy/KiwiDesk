@@ -89,6 +89,9 @@ extension StateCoordinator {
         where windows[id] == nil && rememberedSpaces[id]?.space == space {
             departedSlots[id]?.share = nil
         }
+        for index in pocket.indices where pocket[index].place?.space == space {
+            pocket[index].place?.share = nil
+        }
     }
 
     /// The sizes of `space`'s windows that are away, for the
