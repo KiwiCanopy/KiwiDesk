@@ -104,6 +104,34 @@ struct DesktopsRereadTests {
         #expect(state.query == "App")
     }
 
+    @Test("a screen that joins leaves the selection on its Space")
+    func refreshFollowsItsSpace() throws {
+        var overview = DesktopsStateTests.overview()
+        let model = JumpModel(
+            snapshot: JumpSnapshot(entries: [], here: nil, hereIcon: nil),
+            icons: [:],
+            rowCap: 6
+        )
+        model.desktopsDoors.load = { overview }
+        model.setScope(.desktops)
+        model.desktops?.state.select(target)
+        let joined = DesktopOverview.Screen(
+            display: DisplayID(3),
+            name: "Studio",
+            isMain: false,
+            isHere: false,
+            spaces: [DesktopsStateTests.line("7", [])]
+        )
+        overview = DesktopOverview(
+            screens: [joined] + overview.screens,
+            yours: overview.yours
+        )
+        model.refreshDesktops()
+        let state = try #require(model.desktops?.state)
+        #expect(state.place == DesktopsPlace(screen: 2, line: 2))
+        #expect(state.selectedLine?.space == "3")
+    }
+
     @Test("a re-read leaves a carry alone and comes as it ends")
     func refreshWaitsOutACarry() throws {
         var overview = DesktopsStateTests.overview()

@@ -308,11 +308,13 @@ enum JumpPick: Equatable {
 extension JumpKey {
     /// Whether this key reads a ⌘ still held from the opener or a
     /// step, where every other key reads it as let go (#4229): a
-    /// lineup's step, its number and its ⌘S.
+    /// lineup's step, its number and its ⌘S, and the clipboard's
+    /// numbers and ⌘⌫ (#4346).
     func readsHeldCommand(on scope: JumpScope) -> Bool {
         switch self {
         case .stepLineup: true
         case .quick, .keep: scope == .desktops
+        case .clipboard(.quick), .clipboard(.delete): true
         default: false
         }
     }

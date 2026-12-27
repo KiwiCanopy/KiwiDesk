@@ -211,7 +211,9 @@ extension JumpModel {
         let overview = desktopsDoors.load()
         var fresh = state(of: overview)
         if let was = old.place, let held = old.line(was),
-            let place = fresh.place(of: held.space, near: was),
+            // By name first: a screen that joined moves the columns.
+            let place = held.space.flatMap({ fresh.place(of: $0) })
+                ?? fresh.place(of: held.space, near: was),
             let line = fresh.line(place)
         {
             let drawn = old.ordered(was).map(\.id)
