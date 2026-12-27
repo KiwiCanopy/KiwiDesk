@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 /// Non-selectable text view with custom link click, hover cursor, keyboard
 /// focus, and accessibility support.
