@@ -11,7 +11,7 @@ import Testing
 /// a newline or trails no full stop breaks the listing rather
 /// than merely reading oddly. Each clause pins the SHAPE a
 /// summary has, never the words it currently uses
-/// (`tests.md`) — retuning a sentence must not red anything.
+/// (`tests-guards.md`) — retuning a sentence must not red anything.
 @Suite("API record shape")
 struct APIRecordShapeTests {
     /// Long enough for a real sentence, short enough that a name
@@ -170,7 +170,7 @@ struct APIRecordShapeTests {
         // not compile, and `type` is always `String(reflecting:)`
         // output because `APIChoice` has exactly one
         // metatype-taking initializer. Asserting either restates
-        // the type system (`tests.md` ▸ Not owed).
+        // the type system (`tests-guards.md` ▸ Not owed).
         // `APIChoiceDerivationTests` is what keeps that
         // initializer the only one.
     }

@@ -112,7 +112,7 @@ enum ModifierSidesWords {
     }
 
     /// Off, with shortcuts that keep a side: they fire either-side.
-    /// The count ends its own line (localization.md ▸ a COUNT).
+    /// The count ends its own line (localization-labels.md ▸ a COUNT).
     static func waiting(_ count: Int) -> String {
         L(
             "shortcuts.modifier_sides.waiting",

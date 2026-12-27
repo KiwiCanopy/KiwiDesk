@@ -152,7 +152,7 @@ extension HyperKeyRemap {
     /// The host the remap runs on: `hidutil` and the record of
     /// what KiwiDesk wrote, which outlives a crash. A production
     /// default that changes live per-user state, so both
-    /// `makeTestCore` twins pin it inert (tests.md, machine
+    /// `makeTestCore` twins pin it inert (tests-machine.md, machine
     /// touch).
     struct Host {
         /// Runs `hidutil` with the arguments; its output, or nil

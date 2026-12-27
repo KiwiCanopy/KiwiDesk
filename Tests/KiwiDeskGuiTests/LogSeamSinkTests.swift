@@ -174,7 +174,7 @@ struct LogSeamSinkTests {
     /// `SourceScan.swiftSources` would make this tautological —
     /// expected and actual narrow together and it is green
     /// forever. A second hand-rolled walk is the same trap one
-    /// step out, and is the drift `tests.md` names for this
+    /// step out, and is the drift `tests-helpers.md` names for this
     /// helper family. A plain directory listing against the
     /// scan's own output is the only shape in which a narrowing
     /// is visible at all; do not "simplify" it into agreement.

@@ -3,7 +3,7 @@ import Testing
 
 /// `SourceScan.scopeTree` decides what a type-scoped scan SEES,
 /// so it owes a whole-tree canary measured outside its walker
-/// (tests.md ▸ source-scanning primitives), in both directions:
+/// (tests-helpers.md ▸ source-scanning primitives), in both directions:
 /// every type declaration a plain regex finds in both Sources
 /// trees comes back as a scope of that keyword and name, opening
 /// at the same brace, and every scope the tree calls a type opens

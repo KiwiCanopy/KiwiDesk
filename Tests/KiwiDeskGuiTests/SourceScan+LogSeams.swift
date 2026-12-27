@@ -23,7 +23,7 @@ extension SourceScan {
     /// owners, `LogSeamDefaultTests` reads the defaults, and both
     /// used to carry their own copy of this needle plus their own
     /// copy of the reason the colon is in it. That is the drift
-    /// `tests.md` names for this helper family: teach one copy to
+    /// `tests-helpers.md` names for this helper family: teach one copy to
     /// read a shape the other cannot — a wrapped declaration, a
     /// `let` seam, two spaces after `var` — and the two guards
     /// silently disagree about which seams exist, so the narrower

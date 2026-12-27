@@ -68,7 +68,7 @@ private func advance(_ core: KiwiCore, by seconds: TimeInterval) {
     core.wallClock = { now }
 }
 
-/// The fixture's apps: pids no process holds (tests.md).
+/// The fixture's apps: pids no process holds (tests-machine.md).
 private let targetPid: pid_t = 900_001
 private let otherPid: pid_t = 900_002
 

@@ -18,7 +18,7 @@ import Testing
 /// `StartupSweepWiringTests` needles the tail's call itself
 /// (#836, which made a second skip rest on it). Everything
 /// here drives the funnels through the injected machine seams
-/// (tests.md); no real app, observer, or AX call is touched.
+/// (tests-machine.md); no real app, observer, or AX call is touched.
 @MainActor
 @Suite("Windowless-app warmup skip (#662)")
 struct StartupWarmupSkipTests {

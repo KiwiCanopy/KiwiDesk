@@ -179,7 +179,7 @@ struct OverflowMarkWiringTests {
 
     /// The test process's own pid carries an icon a fixture pid
     /// lacks; the window is only filed, never laid out, so no
-    /// frame or attach reaches the process (tests.md, #2289).
+    /// frame or attach reaches the process (tests-machine.md, #2289).
     @Test("Core hands every source's peek its app's icon")
     func coreAsksForIcons() throws {
         let core = makeCore()

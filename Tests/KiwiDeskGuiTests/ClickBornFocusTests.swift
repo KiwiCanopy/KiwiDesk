@@ -108,7 +108,7 @@ struct ClickBornFocusTests {
     /// file-wide needle twice with the defect fully live — once
     /// by shadowing the property with a local `false`, once by
     /// adding an uncalled neighbour that did pass the read. That
-    /// is the class `tests.md` names against `WorkflowSource`
+    /// is the class `tests-helpers.md` names against `WorkflowSource`
     /// ▸ #968.
     @Test("the refusal is wired to the live text-editing read")
     func refusalIsWiredToTheLiveRead() throws {

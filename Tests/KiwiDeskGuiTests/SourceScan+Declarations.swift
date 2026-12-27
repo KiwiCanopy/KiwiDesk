@@ -4,7 +4,7 @@ import Foundation
 /// only whether a needle occurs in it: the body a declaration
 /// opens, and the arguments a call was handed.
 ///
-/// In this family (`.claude/rules/tests.md` ▸ source-scanning
+/// In this family (`.claude/rules/tests-helpers.md` ▸ source-scanning
 /// primitives) rather than private to a suite, at the second
 /// consumer — `UpdatePromptFocusTests` and
 /// `UpdatePromptWiringTests`, which #1011's guard split into.

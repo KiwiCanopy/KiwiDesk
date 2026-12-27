@@ -12,7 +12,7 @@ import Testing
 /// later on somebody else's PR about a route they never touched.
 ///
 /// **In the Core target because that is where the
-/// comment-stripping workflow reader lives** (`tests.md`). The
+/// comment-stripping workflow reader lives** (`tests-helpers.md`). The
 /// first cut of this read the raw YAML from the GUI suite, and
 /// `guard-prover` showed it green after BOTH `paths:` entries
 /// were deleted — the needle was satisfied by the file's own

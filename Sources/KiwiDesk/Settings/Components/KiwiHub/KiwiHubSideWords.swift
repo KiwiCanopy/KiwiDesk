@@ -59,7 +59,7 @@ enum KiwiHubSideWords {
         )
     }
 
-    /// Each segment as this locale renders it (localization.md).
+    /// Each segment as this locale renders it (localization-labels.md).
     static var footLink: String {
         L(
             "kiwihub.sides.shortcuts_link",

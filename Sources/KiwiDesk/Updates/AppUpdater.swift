@@ -144,6 +144,9 @@ final class SparkleUpdater: AppUpdating {
         // Try Again's check: its failed window is still open, so it
         // goes past the bring-forward the click takes (#1849).
         driver.startCheck = { [weak self] in self?.startOwnCheck() }
+        // Sparkle announces its relaunch once; a quit cancelled at
+        // the unsaved-changes question withdrew that (#4345).
+        driver.onRetryQuit = { [observer] in observer.onWillRelaunch() }
         driver.onAnswerOpen = { [updates, updater] open in
             updates.set(
                 updates.state.after(
@@ -259,7 +262,7 @@ extension AppUpdating {
 /// dangerous. Inverted polarity vs the hotkey seam (#565), whose
 /// LIVE default exists because a forgotten injection there would
 /// silently disable a feature; here it costs a visible grey.
-/// tests.md ▸ "one seam runs the OTHER way" owns the two-sided
+/// tests-machine.md ▸ "one seam runs the OTHER way" owns the two-sided
 /// guard this inversion requires (`UpdaterSeamGuardTests`).
 @MainActor
 final class NoUpdater: AppUpdating {

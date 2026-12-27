@@ -185,15 +185,15 @@ struct UpdatePopupClosingTests {
         #expect(!driver.offerOpen && log.replies == [.dismiss])
     }
 
-    /// The unplugged screen took it, not the user.
-    @Test("a popup whose screen is gone goes without an answer")
+    /// Held with no mark, it would stop the scheduled checks (#4342).
+    @Test("an offer whose popup's screen is gone is answered Later")
     func screenGone() throws {
         let (driver, log) = driver()
         try find(driver, log)
         driver.openFromIcon()
         try unplug(driver, log)
         #expect(driver.popupHost.panel == nil && log.closes == 1)
-        #expect(driver.held != nil && log.replies.isEmpty)
+        #expect(log.replies == [.dismiss] && driver.held == nil)
         #expect(!driver.prompts.updatePending)
     }
 

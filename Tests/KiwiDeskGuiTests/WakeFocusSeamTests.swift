@@ -67,7 +67,7 @@ struct WakeFocusSeamTests {
     }
 
     /// No behavior test can red on the wiring — every test
-    /// injects the provider — so this pins it (tests.md:
+    /// injects the provider — so this pins it (tests-machine.md:
     /// forget-proof the injection). Declaration, `armMachineSeams`
     /// wiring, and the one `trustedFrontmostTracked` read.
     @Test("the frontmost provider is wired and read once each")

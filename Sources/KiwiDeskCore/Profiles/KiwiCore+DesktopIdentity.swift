@@ -87,7 +87,7 @@ extension KiwiCore {
     /// inline call: a fixture space id IS a real Desktop id on
     /// the host (Desktop 1 is id 1), so an unpinned suite that
     /// switches Desktops would stamp the developer's own
-    /// (tests.md; `makeTestCore` pins it, and the stamping suite
+    /// (tests-machine.md; `makeTestCore` pins it, and the stamping suite
     /// takes it back with the bridge itself faked).
     static func liveStampWrite(
         _ space: SkyLight.SpaceID,

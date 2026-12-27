@@ -108,12 +108,11 @@ family's shared rules and its index.
   build a `CADisplayLink` on a real screen in every suite that
   arms a hold. The inert default is a working no-op rather than
   a crash, so a deleted wiring is the silent direction — which
-  is tests.md's inverted-seam rule, and the reason both needles
-  are pinned by exact count rather than by "no strays". The two
-  are not equally exposed, and that suite's docstring is the one
-  copy of which is which: state the asymmetry there when you
-  change either seam, rather than averaging the two into one
-  claim here.
+  is tests-machine.md's inverted-seam rule, and the reason both needles
+  are pinned by exact count rather than by "no strays". The two are not
+  equally exposed, and that suite's docstring is the one copy of which
+  is which: state the asymmetry there when you change either seam,
+  rather than averaging the two into one claim here.
 
   **A glide's writes are INSTANT, on every resize path** (#1082,
   extended to the floating one by #1090). The bit a write
