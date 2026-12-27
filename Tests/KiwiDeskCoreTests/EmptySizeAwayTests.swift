@@ -154,6 +154,8 @@ struct EmptySizeAwayTests {
         let core = makeCore()
         core.noteSizesLeft(by: away, from: one, on: 10, to: 11)
         #expect(ratio(core) == 0.6)
+        // Read once more where it still is.
+        core.paySizesLeft(by: away, seenOn: 10)
         vanish(core, onto: 11)
         try #require(core.state.awayWindows[away] != nil)
         #expect(ratio(core) == nil)

@@ -129,4 +129,27 @@ struct EmptySizeCloseTests {
         #expect(core.state.workspaces[one]?.windows != row)
         #expect(core.state.workspaces[one]?.stackWeights == [:])
     }
+
+    /// Two columns become one with no window leaving; the width comes
+    /// back with the step that held it.
+    @Test("moving the last window out of a column ends the width")
+    func mergedColumnEndsTheWidth() throws {
+        let core = makeCore(.track, count: 2)
+        core.state.workspaces.withSpace(one) {
+            $0.trackBreaks = [WindowID(1), WindowID(2)]
+            $0.trackWeights = [WindowID(1): 1.5]
+        }
+        core.state.workspaces.focus(WindowID(2), in: one)
+        try #require(
+            core.execute("move_to_track", args: [.string("prev")]).isSuccess
+        )
+        try #require(
+            core.state.workspaces[one]?.trackBreaks == [WindowID(1)]
+        )
+        #expect(core.state.workspaces[one]?.trackWeights == [:])
+        #expect(core.execute("undo_layout").isSuccess)
+        #expect(
+            core.state.workspaces[one]?.trackWeights == [WindowID(1): 1.5]
+        )
+    }
 }
