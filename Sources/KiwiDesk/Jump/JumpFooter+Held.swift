@@ -24,6 +24,23 @@ extension JumpFooter {
     /// several lights only where each of them acts.
     func isTaken(_ keys: [UInt16]) -> Bool { keys.contains(where: isTaken) }
 
+    /// The Windows or View digits' hint, lit beside ↩'s where the
+    /// digits pick through a ⌘ still held from the opener (#4353).
+    var openerDigits: Int? {
+        guard !naming, !modifiers.contains(.command),
+            JumpKey.number(on: scope, fresh: modifiers, held: now) != nil
+        else { return nil }
+        switch scope {
+        case .windows:
+            return isTaken(Self.digitKeys())
+                ? nil : WindowsHint.digits.rawValue
+        case .view:
+            return quickCount == 0 || isTaken(Self.digitKeys(quickCount))
+                ? nil : 1
+        case .shortcuts, .desktops, .clipboard: return nil
+        }
+    }
+
     /// Whether a shortcut takes ⌘ with the letter of `act`, which the
     /// layout places (#3951).
     func isTaken(_ act: JumpAct) -> Bool { isTaken(letter: act.letter) }

@@ -53,7 +53,6 @@ extension JumpModel {
             ownsShift: index == acted,
             ownsOption: index == acted,
             number: number(ofRow: index),
-            commandHeld: commandHeld,
             namesNewWindow: index == acted && namesNewWindow(entry.pid),
             shiftHeld: shiftHeld,
             optionHeld: optionHeld,

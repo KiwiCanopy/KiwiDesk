@@ -19684,6 +19684,16 @@ to the press `JumpPanel.key(for:)` reads (`JumpFooterReadingTests`).
 *Amended (#3951, owner 2026-12-17):* a ⌘ still held from the opener
 counts for ⌘Q, ⌘H and ⌘W.
 
+*Amended (#4353, `ui-designer` 2026-12-27):* it counts for ⌘1–9 too,
+on every side, and any other modifier still held from the opener does
+not. #3168 keeps a leftover key from changing what a pick does; for a
+digit, ⌘ changes nothing about the pick and only tells it from typing.
+So the ⌘ numbers show while the opener's ⌘ is held, the footer lights
+the digits beside ↩, and ⌥⌘ then 1 picks the first row, never swaps.
+The side switch keeps its symbols until ⌘ is pressed afresh. The
+runner-up, the digit going to the search field on Windows and View,
+would have taken away ⌘⇥ then 1.
+
 **⌘Q, ⌘H and ⌘W act on the selection and KiwiHub stays open
 (#3951, owner ruling 2026-12-17).** [Rationale] On the Windows
 side and inside a Desktops Space, ⌘Q quits the selected row's app,

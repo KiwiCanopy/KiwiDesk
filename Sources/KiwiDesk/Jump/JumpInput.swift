@@ -8,7 +8,8 @@ import Observation
 @MainActor
 @Observable
 final class JumpInput {
-    /// ⌘ held for a pick: the rows' digits, the switch's chords.
+    /// ⌘ pressed afresh: the side switch's chords. The rows' numbers
+    /// ask `number(on:)`, which counts the opener's ⌘ too (#4353).
     var commandHeld = false
     var shiftHeld = false
     /// ⌥ previews Swap here (#2885).

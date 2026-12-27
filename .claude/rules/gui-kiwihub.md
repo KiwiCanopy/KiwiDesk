@@ -163,8 +163,9 @@ through `JumpModel.latchOpener`** (#3168): a modifier still held
 from the opener counts for nothing until it is let go, so ↩ under
 the ⌥ of ⌥⇥ jumps. The built-in ← → take the same read, so they
 step under the opener's ⌥ as ↑ ↓ do (`JumpStaleModifierTests` ▸ `arrowsUnderTheOpener`).
-⌘Q, ⌘H and ⌘W, the overview's ⌘← ⌘→ and ⌘1–9 (#4229) and the
-Clipboard side's ⌘D, ⌘Z, ⌘⌫ and ⌘1–9 (#4167,
+⌘Q, ⌘H and ⌘W, ⌘1–9 on every side (#4353, `JumpOpenerCommandTests`),
+the overview's ⌘← ⌘→ (#4229) and the
+Clipboard side's ⌘D, ⌘Z and ⌘⌫ (#4167,
 `ClipboardSideKeyTests` ▸ `stale`) are the one exception: read a ⌘ still held from the opener as held, and any other
 stale modifier as let go (#3951, `JumpActKeyTests` ▸
 `heldFromTheOpener`, `DesktopsLineupKeysTests` ▸
@@ -206,7 +207,8 @@ through `JumpPick`, the opener through `JumpKey.isOpener` and
 `isBack` — never a modifier test beside them; a bare key lights
 only as ↩'s pick. **A hint reads the set its key's press reads
 in `JumpPanel.key(for:)`** (#3677): the latched `modifiers` where
-the key is in `JumpKey.picks`, is Esc or is a built-in ← →, the footer's
+the key is in `JumpKey.picks`, is Esc or is a built-in ← →, with the
+opener's ⌘ added where `JumpKey.readsHeldCommand` says so (#4353), the footer's
 `now`, ⌃ counted, otherwise; both sets come from one
 `noteModifiers` call, and every footer mount passes both
 (`JumpFooterReadingTests` ▸ `readsAsThePanel`, `mountsPassBoth`).

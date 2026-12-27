@@ -146,8 +146,8 @@ struct JumpFooterReadingTests {
         #expect(checked == 81)
     }
 
-    /// The ⌘ numbers name the digit's own press (#4274). A digit that
-    /// acts through the opener's ⌘ alone shows none.
+    /// The ⌘ numbers name the digit's own press (#4274), and the
+    /// opener's ⌥, ⇧ and ⌃ never change it (#4353).
     @Test("each side's ⌘ number is the press the panel reads")
     func numbersReadAsThePanel() {
         var shown = 0
@@ -163,19 +163,29 @@ struct JumpFooterReadingTests {
                     case .quick: scope == .windows
                     default: false
                     }
-                let reads =
-                    footer.modifiers.contains(.command)
-                    || scope == .desktops || scope == .clipboard
                 let number = JumpKey.number(
                     on: scope,
                     fresh: footer.modifiers,
                     held: footer.now
                 )
                 #expect(
-                    number == (acts && reads ? press : nil),
+                    number == (acts ? press : nil),
                     "\(scope) \(held)"
                 )
                 if number != nil { shown += 1 }
+                let fresh = footer.modifiers.union(
+                    held.intersection(.command)
+                )
+                #expect(
+                    press
+                        == JumpKey.of(
+                            keyCode: 18,
+                            modifiers: fresh,
+                            scope: scope,
+                            naming: false
+                        ),
+                    "\(scope) \(held)"
+                )
             }
         }
         #expect(shown > 0)

@@ -22,9 +22,7 @@ extension JumpKey {
     }
 
     /// What a digit picks on `scope`, nil where it does nothing, so a
-    /// ⌘ number shows only while its press acts (#4274). One that
-    /// acts through the opener's ⌘ alone stays unnumbered, save on
-    /// the sides that read that ⌘ as held.
+    /// ⌘ number shows only while its press acts (#4274).
     static func number(
         on scope: JumpScope,
         fresh: NSEvent.ModifierFlags,
@@ -38,9 +36,6 @@ extension JumpKey {
                 naming: false
             )
         }
-        guard let key,
-            fresh.contains(.command) || key.readsHeldCommand(on: scope)
-        else { return nil }
         switch key {
         case .quick(_, moveHere: false), .quickSwap, .clipboard(.quick):
             return key
