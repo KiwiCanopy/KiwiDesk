@@ -9,6 +9,9 @@ import SwiftUI
 extension SettingsHeaderBar {
     /// The least of the profile's name the chip shows.
     static let nameFloor: CGFloat = 96
+    /// The least width the summary wraps in beside the chip; with less
+    /// the chip drops under it (#4152 ▸ lane 8e).
+    static let summaryFloor: CGFloat = 200
 
     /// The rungs, widest first. Each candidate is its own static
     /// child, so their ids never collide (gui-swiftui.md).
@@ -29,7 +32,7 @@ extension SettingsHeaderBar {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 title(Self.titleFont, truncates: false)
-                summary
+                summary(floor: Self.summaryFloor)
             }
             .layoutPriority(1)
             Spacer(minLength: 12)
@@ -50,7 +53,7 @@ extension SettingsHeaderBar {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 title(font, truncates: truncates)
-                summary
+                summary(floor: 0)
                 if destination.showsProfileContext {
                     profileChip(nameCap: nil)
                         .frame(minWidth: 0, idealWidth: 0, alignment: .leading)
@@ -81,13 +84,13 @@ extension SettingsHeaderBar {
         }
     }
 
-    /// The summary asks for no width of its own: it wraps into the
+    /// The summary asks for no more than `floor`: it wraps into the
     /// room the row leaves.
-    private var summary: some View {
+    private func summary(floor: CGFloat) -> some View {
         PageSummaryLine(model: model, destination: destination)
             .frame(
                 minWidth: 0,
-                idealWidth: 0,
+                idealWidth: floor,
                 maxWidth: .infinity,
                 alignment: .leading
             )

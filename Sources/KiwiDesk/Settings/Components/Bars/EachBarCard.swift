@@ -89,6 +89,7 @@ struct EachBarCard: View {
                     model.config.settings[keyPath: edged],
                     differ: differ
                 ) : nil,
+            stacks: AppBarOptions.stripsStack,
             status: model.followStatus(value, row: spoken)
         )
     }

@@ -24,7 +24,7 @@ struct GestureRowFitTests {
             - SettingsMetrics.sectionPlateInset * 2
     }
 
-    private static let narrowest = interior(SettingsShellWidth.goalColumn)
+    private static let narrowest = interior(SettingsShellWidth.narrowestColumn)
 
     private static var codes: [String] {
         LocaleCatalog.availableLocales() + ["en"]

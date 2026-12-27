@@ -6,6 +6,11 @@ import KiwiDeskCore
 /// Every list is COMPUTED: a localized value stored for the life
 /// of the process keeps the locale it was first read in (#1311).
 enum AppBarOptions {
+    /// Every strip on the page stands under its label, two choices like
+    /// three: some catalog's words outgrow the label column's
+    /// row (`ChoiceStripFitTests`), and one page keeps one shape.
+    static let stripsStack = true
+
     /// Every edge chooser's order, left to right across the
     /// screen with top before bottom (#2766) — not the enum's case
     /// order, which stays as stored.
@@ -195,6 +200,11 @@ enum AppBarOptions {
                 L("kiwishelf.order.apps_first", "Apps · Spaces")
             ),
         ]
+    }
+
+    @MainActor
+    static func orderTitle(_ order: KiwiShelf.Order) -> String {
+        Self.order.first { $0.0 == order }?.1 ?? ""
     }
 
     /// Localized title for a given icon source option.

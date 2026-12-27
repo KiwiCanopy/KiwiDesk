@@ -11285,11 +11285,13 @@ setting's own on/off.
 *Amended on Bars & Pocket* (#4152 ▸ lane 6, `ui-designer`): a strip
 there is as wide as its words, each segment its own word's width,
 because an equal share of the 508 pt column cut the longest one.
-Three or more choices sit under their label. Two stay on the label
-column, except a pair some language cannot fit there (Order), which
-stacks in every language, so the layout never changes with the
-language. Refused: stacking Position alone, which mixes row shapes
-in one block.
+Every strip sits under its label there, two choices like three, so
+the page keeps one shape in every language: at 508 pt some pairs
+outgrow the label column in some of them (#4152 ▸ lane 8e). Order's
+words outgrow a whole row in Russian, so it is a pop-up menu.
+Refused: stacking only the rows that need it, which mixes row shapes
+in one block, and shorter words for Order, which are the app's own
+terms.
 
 *Amended in a Space's own settings* (#4152 ▸ lane 8, `ui-designer`):
 a set row there whose control is a slider, or the two minimum size
@@ -15011,6 +15013,11 @@ above.
   only where it leaves at least that column — and one
   widest, the cap, so a fit check measures two widths rather than
   one per band.
+  The minimum window is 600 × 480 pt (#4152 ▸ lane 8e), which makes
+  that column 508 pt. It replaces the 720 pt floor of *The detail view
+  is two columns*, above: a page fits it because its rows stack or
+  wrap by their own choice, and `EveryPageFitsTests` walks every page
+  with its drawers open.
   A row may still stack by its own choice, at every width, as the
   Speed strip does. Two cards give way, each once for all its
   rows: a gesture card draws symbols without their words where its
@@ -15024,9 +15031,17 @@ above.
 - **The save pill floats at every width.** See the amendment to
   *One draft, three views* above: the docked bar's reason ended
   with #2688, and its crossing was the one place a resize dropped
-  the user's work.
-- **The header is the one surface that gives way, in a fixed
-  order.** The summary wraps first, since it is a sentence; the
+  the user's work. Where one line is too narrow it grows to two, the
+  count over the buttons, before any word is cut (#4152 ▸ lane 8e,
+  `ui-designer`): the buttons are controls and the name says where an
+  edit lands, so height gives way first. Then the name alone is cut in
+  its middle, never the sentence, since some languages put the count
+  last. Both forms are one set of views, so a resize keeps the open
+  list open. Runner-up: shorten the name on one line first, which cuts
+  it while there is free height.
+- **Besides the pill, the header alone gives way, in a fixed
+  order.** The summary wraps first, since it is a sentence, down to
+  a floor beside the chip, past which its words would be cut; the
   profile name then shortens to a floor, as #4094 ruled; the chip
   drops under the summary; the title steps down a size; and last
   the title truncates, whole in its tooltip and to VoiceOver. The
@@ -21421,11 +21436,12 @@ filter that reads a row's name and its shortcut.
 5b, `ui-designer`, amending *The row says what it is*, below, and
 amendments 2 and 3 of #1520). The caption cost a pinned line in a
 window that may be 480 pt tall, over chips that already wear a
-button's edge; "Jump to" stays as the row's VoiceOver name. At 10 pt
+button's edge; "Jump to" stays as the row's VoiceOver name. At 8 pt
 of side padding the chips stand on two lines at the narrowest
-column in every language. One "Jump to" pop-up beside the filter was
-refused, since it hides the map the chips exist to be, and a
-sideways strip as well, since half the languages would scroll it.
+column in every language, beside an always-visible scroll bar too. One
+"Jump to" pop-up beside the filter was refused, since it hides the map
+the chips exist to be, and a sideways strip as well, since half the
+languages would scroll it.
 :::
 
 :::unreleased
@@ -21433,7 +21449,7 @@ sideways strip as well, since half the languages would scroll it.
 place** (#4152 ▸ Ruling 15 and lane 5c, owner and `ui-designer`,
 2026-12-25). Personal's rows had two lines, an editor in a popover
 and room kept on every row for marks few rows draw, and in the
-508 pt column the 600 pt minimum aims for they ran past the card in
+508 pt column of the 600 pt minimum they ran past the card in
 most languages.
 
 - **A Lua binding is one line**: icon, title, a Lua button, the
@@ -27213,7 +27229,7 @@ consequences:
   `ui-designer`):** the control stands on its own line under the
   row's screen setups, at every width. Neither it nor a badge can
   shorten, so side by side they widened the page in five languages
-  at the 600 pt goal. A place among the badges was the runner-up;
+  at the 600 pt minimum. A place among the badges was the runner-up;
   there the longer wording for one screen count could not wrap.
 - **Taking the connected set away from the loaded profile marks it
   unsaved.** No apply runs on a pick, so the pick re-judges the

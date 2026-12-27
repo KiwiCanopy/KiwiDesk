@@ -118,6 +118,7 @@ struct ScreenAreaEditor: View {
             .labelStyle(.titleAndIcon)
         }
         .settingsActionButton()
+        .fixedSize()
         .disabled(greyed)
         .focused($focus, equals: .split(axis))
         .help(
