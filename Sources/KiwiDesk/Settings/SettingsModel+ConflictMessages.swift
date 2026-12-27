@@ -51,7 +51,6 @@ extension SettingsModel {
         _ binding: KeyBinding,
         in bindings: [KeyBinding]
     ) {
-        forgetRelease(of: binding)
         let list = actionableConflicts()
         if standingConflict(for: binding, in: bindings) != nil {
             keybindingWarning = formatConflicts(list)

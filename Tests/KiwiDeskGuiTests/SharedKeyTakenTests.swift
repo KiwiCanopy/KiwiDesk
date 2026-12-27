@@ -10,8 +10,8 @@ import Testing
 @Suite("a shared key taken or cleared (#4382)", .serialized)
 @MainActor
 struct SharedKeyTakenTests {
-    private static let safari = KeyBinding(combo: "alt+s", lua: "print(1)")
-    private static let mine = KeyBinding(combo: "alt+m", lua: "print(2)")
+    static let safari = KeyBinding(combo: "alt+s", lua: "print(1)")
+    static let mine = KeyBinding(combo: "alt+m", lua: "print(2)")
     private static let new = "print(3)"
 
     private func layer(_ rows: [KeyBinding]) -> KeyLayer {
@@ -40,7 +40,7 @@ struct SharedKeyTakenTests {
     }
 
     /// ⌥S is shared; Work is loaded, Home and Travel are stored.
-    private func makeModel(
+    func makeModel(
         work: [KeyBinding] = [],
         workLeavesOut: [String] = []
     ) throws -> SettingsModel {
@@ -60,7 +60,7 @@ struct SharedKeyTakenTests {
     }
 
     /// The chords `name` runs `lua` on, as its file resolves them.
-    private func chords(
+    func chords(
         _ model: SettingsModel,
         _ name: String,
         _ lua: String = safari.lua
@@ -71,13 +71,13 @@ struct SharedKeyTakenTests {
             .filter { $0.lua == lua }.map(\.combo)
     }
 
-    private func save(_ model: SettingsModel) {
+    func save(_ model: SettingsModel) {
         model.updateActiveProfile()
         #expect(model.profileWarning == nil)
         #expect(!model.isDirty)
     }
 
-    private func id(_ model: SettingsModel, _ lua: String = safari.lua)
+    func id(_ model: SettingsModel, _ lua: String = safari.lua)
         throws -> UUID
     {
         try #require(
@@ -85,7 +85,7 @@ struct SharedKeyTakenTests {
         ).id
     }
 
-    private func write(
+    func write(
         _ model: SettingsModel,
         _ id: UUID,
         _ combo: String
@@ -97,7 +97,7 @@ struct SharedKeyTakenTests {
     }
 
     /// The recorder's Replace: ⌥S recorded on the row `lua` runs.
-    private func replace(
+    func replace(
         _ model: SettingsModel,
         on lua: String,
         as combo: String = "alt+s"
@@ -118,7 +118,7 @@ struct SharedKeyTakenTests {
     }
 
     /// A row's × with `removal` answered, as the row's closures run it.
-    private func clear(_ model: SettingsModel, _ removal: RuleRemoval) throws {
+    func clear(_ model: SettingsModel, _ removal: RuleRemoval) throws {
         let row = try id(model)
         model.recordKeyClear(row, removal)
         try write(model, row, "")
@@ -216,53 +216,6 @@ struct SharedKeyTakenTests {
         try write(model, id(model, Self.mine.lua), "alt+s")
         save(model)
         #expect(try chords(model, "Home") == [""])
-    }
-
-    @Test("a row cleared here and given its key again is as it was")
-    func clearThenBack() throws {
-        let model = try makeModel()
-        try clear(model, .here)
-        try write(model, id(model), "alt+s")
-        let row = try #require(model.config.layers[0].bindings.first)
-        model.noteRecordedCombo(row, in: model.config.layers[0].bindings)
-        #expect(!model.isDirty)
-        #expect(model.keyReach(row.id)?.shared == true)
-        // Its next key is everyone's again.
-        try write(model, row.id, "alt+f")
-        save(model)
-        #expect(try chords(model, "Home") == ["alt+f"])
-    }
-
-    /// Replace takes a Built-in row away; its key back is a new row.
-    @Test("a removed row recorded again as it was is shared again")
-    func removedThenBack() throws {
-        let model = try makeModel(work: [Self.mine])
-        try model.releaseKey(id(model))
-        model.config.layers[0].bindings.removeAll {
-            $0.lua == Self.safari.lua
-        }
-        let back = KeyBinding(combo: "alt+s", lua: Self.safari.lua)
-        model.config.layers[0].bindings.append(back)
-        model.noteRecordedCombo(back, in: model.config.layers[0].bindings)
-        #expect(model.reachEdits.releasedKeys.isEmpty)
-        try write(model, back.id, "alt+j")
-        save(model)
-        #expect(try chords(model, "Home") == ["alt+j"])
-    }
-
-    @Test("a released row ticked back to everyone asks again")
-    func tickedBackAsks() throws {
-        let model = try makeModel(work: [Self.mine])
-        try replace(model, on: Self.mine.lua)
-        try write(model, id(model), "alt+f")
-        try model.setAllProfiles(.key, id(model).uuidString, true)
-        let row = try #require(
-            model.config.layers[0].bindings.first { $0.combo == "alt+f" }
-        )
-        #expect(model.keyRemovalReach(row)?.users.count == 3)
-        try clear(model, .here)
-        save(model)
-        #expect(try chords(model, "Home") == ["alt+s"])
     }
 
     /// The rule half landed, the page's own shortcuts did not.
