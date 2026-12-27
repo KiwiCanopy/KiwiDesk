@@ -25,7 +25,9 @@ struct ShortcutKeyColumnTests {
     /// The app rows Personal draws, each with a trash; more than any
     /// other control the page repeats.
     private static let apps = 8
-    /// A column every language's rows fit.
+    /// A column every language's rows fit. While these tests wait,
+    /// another suite may change the language, and a row that
+    /// overflows ends its well where its words push it.
     private static let roomyColumn: CGFloat = 900
 
     /// The wells' trailing edges on `segment`, at least `least`,
@@ -61,14 +63,9 @@ struct ShortcutKeyColumnTests {
         )
         defer { window.orderOut(nil) }
         let host = NSHostingView(
-            // A switch of language rebuilds the page: another suite's
-            // German must not outlast it in a drawn row (#4334).
-            rootView: LocaleScopedRoot {
-                ShortcutsSection(model: model)
-                    .environment(\.scrollerStyleForced, style)
-                    .frame(width: width, height: height, alignment: .top)
-            }
-            .environmentObject(LocalizationManager.shared)
+            rootView: ShortcutsSection(model: model)
+                .environment(\.scrollerStyleForced, style)
+                .frame(width: width, height: height, alignment: .top)
         )
         window.contentView = host
         var ends: [CGFloat] = []
@@ -76,13 +73,6 @@ struct ShortcutKeyColumnTests {
         // Awaited, never a run-loop spin: the page builds its parts
         // in tasks on the main actor this test would otherwise hold.
         let settled = await pollUntil(every: .milliseconds(50)) {
-            // Another suite may hold German, whose "Restore…" button
-            // is as wide as a well (#4334): read English polls only.
-            guard LocalizationManager.shared.selection == "en" else {
-                LocalizationManager.shared.select("en")
-                steady = 0
-                return false
-            }
             let now = wells(in: host).map(\.maxX).sorted()
             steady = now == ends && now.count >= least ? steady + 1 : 0
             ends = now
