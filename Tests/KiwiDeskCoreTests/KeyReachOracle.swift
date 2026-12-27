@@ -145,6 +145,20 @@ struct KeyReachOracle: Equatable {
             profiles[name]?.refused.formIntersection(shared.keys)
         }
         settlePage(page, onPage, added, news)
+        dropCopies()
+    }
+
+    /// An own row equal to a shared one its profile follows is no value
+    /// of its own (#4299).
+    private mutating func dropCopies() {
+        for name in profiles.keys {
+            for (tag, row) in shared
+            where profiles[name]?.own[row.chord] == row.action
+                && profiles[name]?.refused.contains(tag) == false
+            {
+                profiles[name]?.own[row.chord] = nil
+            }
+        }
     }
 
     /// The profiles that were given the own row on `chord` with `page`.
@@ -197,7 +211,7 @@ struct KeyReachOracle: Equatable {
                 }
                 if isTwin && moved { mine.own[chord] = nil }
                 guard !has else { continue }
-                if !isTwin || tick != nil {
+                if !isTwin {
                     for held in replaced(now.action).keys {
                         switch held {
                         case .shared(let tag): mine.refused.insert(tag)

@@ -66,7 +66,8 @@ extension KeyPageEdit {
         let held = table.rows(for: profile)
         let was = linked.ref.flatMap(before.row)
         let isEdit = was.map { !$0.runsAs(linked.row) } ?? true
-        // The row it was goes along, under another action too.
+        // The row it was goes along, under another action too, and a
+        // profile that had that row keeps its other keys.
         let twin = was.flatMap { before.twins(of: $0, in: editing)[profile] }
         let origin = Set([twin, linked.sharedID].compactMap { $0 })
         let has = held.contains {
@@ -76,7 +77,9 @@ extension KeyPageEdit {
         let gone =
             has
             ? origin
-            : origin.union(replaced(profile, linked).map(\.row.id))
+            : twin == nil
+                ? origin.union(replaced(profile, linked).map(\.row.id))
+                : origin
         let clash = held.contains {
             !gone.contains($0.id) && $0.sharesChord(with: linked.row)
                 && KeyRowTable.clashes($0, linked.row)

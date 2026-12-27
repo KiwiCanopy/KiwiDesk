@@ -194,6 +194,22 @@ struct KeyRowEditTests {
         }
     }
 
+    @Test("two profiles' own key moves in both, their other keys stay")
+    func twinsKeepTheirOtherKeys() throws {
+        let start = KeyDesk(
+            base: [KeyLayer(name: KeyLayer.defaultName)],
+            overrides: [
+                ("Work", own([("alt+l", "a()"), ("alt+k", "a()")])),
+                ("Home", own([("alt+l", "a()")])),
+            ]
+        )
+        let desk = try after("Home", "a()", "alt+l", in: start) { page, id in
+            page.edit(id) { $0.combo = "alt+m" }
+        }
+        #expect(desk.chords("a()", "Home") == ["alt+m"])
+        #expect(desk.chords("a()", "Work") == ["alt+m", "alt+k"])
+    }
+
     // MARK: Added rows
 
     @Test("a key added on a stored page is that profile's alone")
@@ -254,13 +270,13 @@ struct KeyRowEditTests {
                 $0.desc = "Mine"
             }
             desk.save(page)
-            func words(_ name: String?) -> [String?] {
+            func words(_ name: String?) -> [String] {
                 desk.layers(name).flatMap(\.bindings)
                     .filter { $0.combo == "alt+l" }.map(\.desc)
             }
-            #expect(words(nil) == [isLoaded ? "Mine" : nil])
+            #expect(words(nil) == [isLoaded ? "Mine" : ""])
             #expect(words("Work") == ["Mine"])
-            #expect(words("Own") == [isLoaded ? "Mine" : nil])
+            #expect(words("Own") == [isLoaded ? "Mine" : ""])
         }
     }
 
