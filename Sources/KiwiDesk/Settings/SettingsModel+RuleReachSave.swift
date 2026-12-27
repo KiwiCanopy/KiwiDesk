@@ -33,27 +33,27 @@ extension SettingsModel {
     /// The snapshot a Save writes, nil when it would write
     /// nothing — the one pick the write and the Starter's Save
     /// (`profileOwnedChanged`, #3759) read. With no page — a
-    /// built-in live — the layered snapshot carries the lens
-    /// crossings alone.
+    /// built-in live — `pagelessReach`.
     var pendingReach: RuleReachSnapshot? {
         guard let reach = encodedReach ?? pagelessReach, reach.isEdited
         else { return nil }
         return reach
     }
 
-    /// The layered snapshot with no page. Its shared rows go to
-    /// gui.json beside it, so it carries them only where a profile
-    /// still holds a copy of one that moved (#4299) or leaves one out
-    /// that did (#4312).
+    /// The layered snapshot with no page: the lens crossings, and the
+    /// layers deleted or renamed (#4371). Its shared rows go to
+    /// gui.json beside it, so it carries them only where a profile's
+    /// file must follow: a copy of one that moved (#4299), one it
+    /// leaves out that did (#4312), or a layer's.
     private var pagelessReach: RuleReachSnapshot? {
         guard let layered = layeredReach, target == .live else {
             return layeredReach
         }
         var moved = layered
         moved.encodeSharedKeys(config.layers, opened: cleanConfig.layers)
-        return layered.keyLayers.profiles.contains(where: {
-            moved.keyOverrideMoved($0) && !layered.keyOverrideMoved($0)
-        }) ? moved : layered
+        return layered.keyLayers.profiles.contains(
+            where: moved.keyOverrideMoved
+        ) ? moved : layered
     }
 
     private func writeRuleReach() -> RuleReachWrite {

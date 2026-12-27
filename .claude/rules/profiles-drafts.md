@@ -77,7 +77,11 @@ as ONE stored → page name map, or a chain merges two layers
 a profile whose override moved is written, an untouched one is
 not (`LayerReachSnapshotTests` ▸ `leaveOneOut`). A writer that
 drops a base layer clears every `leftOut` mark naming it
-(`LayerReachSnapshotTests` ▸ `dropClearsMarks`). A draft revert
+(`LayerReachSnapshotTests` ▸ `dropClearsMarks`). Run the
+delete and the rename with no profile on the page too, while a
+built-in arrangement is live: the page is then the shared rows
+alone, yet every profile's file must follow
+(`PagelessLayerEditTests`, #4371). A draft revert
 of a layer or a lens (#2412) stages through the delete's own
 helper, `dropDraftLayer` or `dropDraftLens`, never by writing
 `reachEdits` beside it, so the pass reads one staging whichever

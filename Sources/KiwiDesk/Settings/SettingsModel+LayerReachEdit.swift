@@ -92,7 +92,19 @@ extension SettingsModel {
         let switches = config.layers.contains { layer in
             layer.actionBindings.contains { $0.lua == switchTo }
         }
-        let others = layerReach(name).map { $0.users.count > 1 } ?? false
+        let others =
+            layerReach(name).map { $0.users.count > 1 }
+            ?? layerHeldWithNoPage(name)
         return others || switches || rows.contains { !chrome.contains($0.lua) }
+    }
+
+    /// Whether any profile has `name` while none is on the page: the
+    /// delete takes its own keys there too (#4371).
+    private func layerHeldWithNoPage(_ name: String) -> Bool {
+        guard reachProfile == nil, let table = layeredReach?.layerTable
+        else { return false }
+        return table.profiles.contains {
+            table.resolved(name, for: $0) != nil
+        }
     }
 }
