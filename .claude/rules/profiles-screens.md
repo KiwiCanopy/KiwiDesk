@@ -223,7 +223,10 @@ reported screens at once and OWES the profile choice to
 per-screen entry keyed as `ScreenAreaKey` writes it — **joins the
 one merge rewrite, `GuiConfig.apply(_ remap:)` and its
 `TilingSettings` half, in the same change**, or a merge strands its
-entries on an id no split holds (ruling 22). A per-area bar value
+entries on an id no split holds (ruling 22). `HeldOrigin.screen`
+stays out: the split it names is the one of the arrangement its
+Space left, and an id gone from that lands in area 0 (#4337,
+`HeldSpaceAreaTests` ▸ `mergeElsewhereKeepsHome`). A per-area bar value
 **joins the one split copy, `GuiConfig.apply(_ copy:)`, too**, or a
 split moves the bar off the half it mints.
 `ScreenAreaRemapParityTests` and `ScreenAreaSplitCopyParityTests`

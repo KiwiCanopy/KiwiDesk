@@ -62,4 +62,17 @@ struct SpacePinBadgeTests {
             ) == .offline
         )
     }
+
+    /// A pin to a split screen's second area is on that screen
+    /// (#4337).
+    @Test("a pin to an attached display's area names the display")
+    func pinnedToAnArea() {
+        #expect(
+            SpacePinBadge.resolve(
+                pin: "LG:2560x1440#1",
+                connectedFingerprints: connected,
+                name: name
+            ) == .pinned(displayName: "LG 27")
+        )
+    }
 }
