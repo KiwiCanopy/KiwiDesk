@@ -5,14 +5,14 @@ import Foundation
 /// change, before its fold, and paid once the change settles.
 struct UnplugFocus: Equatable {
     var window: WindowID
-    /// The fingerprint of the screen its Space was on.
+    /// The area key its Space was in.
     var screen: String
     var at: ContinuousClock.Instant
     var wallAt: Date
 }
 
 /// What a display report reads before it folds: each Space's
-/// screen and the focused window's.
+/// area key and the focused window's.
 struct SettlingReading: Equatable {
     var screens: [SpaceID: String] = [:]
     var focus: UnplugFocus?
@@ -23,14 +23,14 @@ struct SettlingReading: Equatable {
 }
 
 extension KiwiCore {
-    /// Each Space's screen fingerprint and the focus before a
+    /// Each Space's area key and the focus before a
     /// display report folds — only a report pays for the read.
     func settlingReading(for event: KiwiEvent) -> SettlingReading {
         guard case .displaysChanged = event else { return .init() }
         var reading = SettlingReading()
-        for display in state.workspaces.allDisplays {
-            for space in state.workspaces.spaces(on: display.id) {
-                reading.screens[space] = display.fingerprint
+        for area in state.workspaces.allPlacements {
+            for space in state.workspaces.spaces(on: area.id) {
+                reading.screens[space] = area.key.description
             }
         }
         if let id = focusedWindowID,
@@ -82,7 +82,7 @@ extension KiwiCore {
     /// switched, which laid the screens out.
     @discardableResult
     func payUnplugFocus(_ owed: UnplugFocus?) -> Bool {
-        guard let owed, !liveFingerprints.contains(owed.screen) else {
+        guard let owed, !isConnected(screenKey: owed.screen) else {
             return false
         }
         let id = owed.window

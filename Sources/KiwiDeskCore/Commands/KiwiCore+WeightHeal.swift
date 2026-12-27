@@ -72,11 +72,13 @@ extension KiwiCore {
         // the pass's probe verdict — folded over the LOCAL list
         // like the shave below: a traveler's floor must not
         // rewrite stored weights for an arrangement that departs
-        // with it (#944, the ruling's transient-pile horn).
+        // with it (#944, the ruling's transient-pile horn). As
+        // Track, or tiling off heals on Floating's minimum (#4340).
         let context = tiler.layoutInput(
             state: state,
             space: space,
-            screen: screen
+            screen: screen,
+            mode: .track
         ).context
         let counts = TrackLayout.renderPartition(
             of: tiled,
