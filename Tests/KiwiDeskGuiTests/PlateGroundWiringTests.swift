@@ -32,7 +32,7 @@ struct PlateGroundWiringTests {
     ]
 
     /// The one file that names the dark plate token.
-    private let resolver = "HomeCardPlate+Ground.swift"
+    private let resolver = "DeskPlate+Ground.swift"
 
     /// Each scanned file, comments stripped and whitespace squashed;
     /// `spaced` keeps the whitespace, which a declaration read needs.

@@ -15,8 +15,8 @@ struct MockAppItemLengthTests {
     private static func appSpec(
         scale: CGFloat,
         vertical: Bool = false
-    ) -> HomeCardBarsTile.BarSpec {
-        let tile = HomeCardBarsTile(
+    ) -> DeskBarsPicture.BarSpec {
+        let tile = DeskBarsPicture(
             settings: TilingSettings(),
             pocketStands: false,
             scale: scale
@@ -30,8 +30,8 @@ struct MockAppItemLengthTests {
     /// The drawn length of a run holding `item` alone, less the
     /// run's own padding, measured from the rendered strip.
     private static func drawnLength(
-        _ item: HomeCardBarsTile.BarItem,
-        spec: HomeCardBarsTile.BarSpec,
+        _ item: DeskBarsPicture.BarItem,
+        spec: DeskBarsPicture.BarSpec,
         scale: CGFloat,
         vertical: Bool
     ) -> CGFloat {
@@ -93,7 +93,7 @@ struct MockAppItemLengthTests {
         var settings = TilingSettings()
         settings.kiwishelf.backgroundStyle = .boxed
         settings.kiwishelf.thickness = 80
-        let tile = HomeCardBarsTile(
+        let tile = DeskBarsPicture(
             settings: settings,
             pocketStands: false,
             spaceCount: 3,
@@ -136,7 +136,8 @@ struct MockAppItemLengthTests {
     func stripDrawsFitted() throws {
         let url = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent(
-                "Sources/KiwiDesk/Settings/HomeCardPlate+ShelfStrip.swift"
+                "Sources/KiwiDesk/Settings/"
+                    + "Components/DeskPicture/ShelfStripPreview.swift"
             )
         let source = try SourceScan.strippedSource(at: url)
         #expect(

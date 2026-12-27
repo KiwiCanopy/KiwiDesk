@@ -137,7 +137,7 @@ struct SimplePreviewTests {
                 "letsettings=Self.drawn(model.simplePreviewSettings,"
             )
         )
-        #expect(text.contains("HomeCardBarsTile(settings:settings,"))
+        #expect(text.contains("DeskBarsPicture(settings:settings,"))
         #expect(
             text.contains(
                 "activeSpace:model.config.spaces.firstIndex(of:space)??0,"

@@ -6,7 +6,7 @@ extension HeaderSearch {
     /// Search results popup card attached below search field
     /// (owner 2026-08-10).
     /// Only with a query: a panel with rows before one popped
-    /// over Home on every open, since the field takes the
+    /// over the page on every open, since the field takes the
     /// window's arrival focus (#1468, retired in #1470).
     @ViewBuilder var resultPanel: some View {
         if focused, searching {

@@ -121,7 +121,7 @@ struct UpdateUpToDateTests {
         #expect(driver.upToDate == nil)
     }
 
-    /// Home read "Checking…" with its button greyed while the
+    /// Settings read "Checking…" with its button greyed while the
     /// answer waited on Done (device, 2026-10-01): the answer
     /// says so at once, and a second check brings it back.
     @Test("the answer reports itself and comes back in focus")
@@ -137,7 +137,7 @@ struct UpdateUpToDateTests {
         #expect(driver.focusOpenWindow())
         #expect(log.shown.count == 2)
         #expect(log.shown.last === driver.upToDate)
-        // Done closes it, and Home may check again.
+        // Done closes it, and Settings may check again.
         let window = try #require(log.shown.last).makeWindow()
         _ = window.delegate?.windowShouldClose?(window)
         #expect(reported == [true, false])
@@ -145,7 +145,7 @@ struct UpdateUpToDateTests {
     }
 
     /// The click that brings an open answer back must not narrate
-    /// a new check: Home read "Checking…" under the open window
+    /// a new check: Settings read "Checking…" under the open window
     /// (device, 2026-10-01). `canCheckForUpdates` stays true
     /// through a session, so the gate asks `sessionInProgress`.
     @Test("a check during an open session narrates nothing")

@@ -95,7 +95,7 @@ import Testing
     /// files declare the trait and the map only makes silence
     /// loud (the `labelled` idiom above): a hand list per file
     /// would never learn of a fifth title component, which is
-    /// exactly how Home's two labels stayed the app's only
+    /// exactly how the old Home's two labels stayed the app's only
     /// headings (architect review, 2026-08-24).
     private static let headings: [String: Int] = [
         "SettingsSection.swift": 2,

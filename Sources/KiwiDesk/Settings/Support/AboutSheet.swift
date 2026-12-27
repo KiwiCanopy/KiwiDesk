@@ -7,8 +7,8 @@ struct AboutRequest: Identifiable {
 }
 
 /// About KiwiDesk (#1536): a read-only sheet over Settings — the
-/// #859 shape, Return and Escape both dismissing. Holds what Home's
-/// footer does not: the wordmark, the version, the update state
+/// #859 shape, Return and Escape both dismissing. Holds what the
+/// support strip does not: the wordmark, the version, the update state
 /// once more, License, Acknowledgements, the website. A bundled
 /// license text opens in a sheet stacked on this one (#3286).
 struct AboutSheet: View {
@@ -57,7 +57,7 @@ struct AboutSheet: View {
         .background(SettingsTheme.card)
         .background(escapeRoute)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(L("home.footer.about", "About KiwiDesk"))
+        .accessibilityLabel(L("support.footer.about", "About KiwiDesk"))
         .sheet(item: $licenseRequest) { request in
             LicenseSheet(request: request) { licenseRequest = nil }
         }

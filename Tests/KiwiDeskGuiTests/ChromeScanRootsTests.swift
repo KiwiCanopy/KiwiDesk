@@ -34,7 +34,7 @@ struct ChromeScanRootsTests {
     /// none of their `paths:` names is scanned there, but their
     /// rules never load for an edit in it (#3983).
     private static let siblingsOverEveryRoot = [
-        "gui-conventions.md", "gui-home.md", "gui-layout.md",
+        "gui-conventions.md", "gui-shell.md", "gui-layout.md",
         "gui-colour.md", "gui-strips.md",
     ]
 

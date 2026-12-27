@@ -29,8 +29,7 @@ struct ScreenArrangementFitTests {
         )
     }
 
-    /// One 16:10 display, the single-display desk the Home card
-    /// draws for most users.
+    /// One 16:10 display, the single-display desk most users have.
     private var single: [Display] {
         [display(1, CGRect(x: 0, y: 0, width: 2560, height: 1600))]
     }

@@ -51,8 +51,8 @@ final class WhatsNewWindowController: NSObject, NSWindowDelegate {
     }
 
     /// Brings it forward: the user started this launch, asked
-    /// for it from the quick menu or Home, or came back from
-    /// Settings — where a hidden window keeps its place, tab and
+    /// for it from the quick menu or Settings, or came back from
+    /// Settings, where a hidden window keeps its place, tab and
     /// scroll.
     func present() {
         let window: NSWindow

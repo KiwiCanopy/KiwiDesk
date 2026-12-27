@@ -37,7 +37,7 @@ paths:
   - "Sources/KiwiDeskCore/Commands/Reference/APIRecords+Layouts*.swift"
   - "Sources/KiwiDesk/Settings/Components/Colors/**"
   - "Sources/KiwiDesk/Settings/SettingsDestination*.swift"
-  - "Sources/KiwiDesk/Settings/HomeCardContent*.swift"
+  - "Sources/KiwiDesk/Settings/PageSummary*.swift"
   - "Sources/KiwiDesk/Settings/HeaderSearch*.swift"
   - "site/src/i18n/**"
   - "docs/user-guide*"

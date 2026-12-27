@@ -2,9 +2,9 @@ import CoreGraphics
 import KiwiDeskCore
 import SwiftUI
 
-/// Bar strip view component for Home plate bars tile (`HomeCardBarsTile`).
+/// One bar's strip in a desk picture (`DeskBarsPicture`).
 struct BarStripView: View {
-    let spec: HomeCardBarsTile.BarSpec
+    let spec: DeskBarsPicture.BarSpec
     let edge: AppBarEdge
     let vertical: Bool
     let scale: CGFloat
@@ -109,7 +109,7 @@ struct BarStripView: View {
     /// Renders individual bar item with active indicator and optional boxing.
     @ViewBuilder
     private func pip(
-        _ item: HomeCardBarsTile.BarItem
+        _ item: DeskBarsPicture.BarItem
     ) -> some View {
         if spec.boxed {
             // Boxed: each item wears its own box in the fill
@@ -139,7 +139,7 @@ struct BarStripView: View {
 
     @ViewBuilder
     private func pipBody(
-        _ item: HomeCardBarsTile.BarItem
+        _ item: DeskBarsPicture.BarItem
     ) -> some View {
         if item.label != nil || item.glyph != nil || item.art != nil {
             // Icon and name together when the item carries
@@ -160,9 +160,9 @@ struct BarStripView: View {
             .foregroundStyle(Color(kiwiHex: item.color))
             .padding(
                 .horizontal,
-                HomeCardBarsTile.pipPad.horizontal * scale
+                DeskBarsPicture.pipPad.horizontal * scale
             )
-            .padding(.vertical, HomeCardBarsTile.pipPad.vertical * scale)
+            .padding(.vertical, DeskBarsPicture.pipPad.vertical * scale)
             // Rounded ends pad the axis, as the live item (#1763).
             .padding(
                 vertical ? .vertical : .horizontal,
@@ -185,7 +185,7 @@ struct BarStripView: View {
     /// An item's icon and title; `slotHolder` swaps the title for
     /// its empty fixed slot, the real title drawing up to it.
     private func iconAndTitle(
-        _ item: HomeCardBarsTile.BarItem,
+        _ item: DeskBarsPicture.BarItem,
         slotHolder: Bool
     ) -> some View {
         HStack(spacing: 2 * scale) {
@@ -214,7 +214,7 @@ struct BarStripView: View {
 
     @ViewBuilder
     private func indicatorMark(
-        _ item: HomeCardBarsTile.BarItem
+        _ item: DeskBarsPicture.BarItem
     ) -> some View {
         if item.active {
             switch spec.indicator {
@@ -257,7 +257,7 @@ struct BarStripView: View {
     }
 }
 
-extension HomeCardBarsTile.BarSpec {
+extension DeskBarsPicture.BarSpec {
     /// The along-axis inset a labelled pip owes each rounded end of
     /// its box (#1763) — drawn by `BarStripView`, measured by
     /// `ShelfStripPreview`'s need; the content sits `3 * scale` in

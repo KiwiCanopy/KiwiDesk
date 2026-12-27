@@ -274,11 +274,12 @@ family's shared rules and its index.
   binding hears the press, with nothing said (#1126, measured
   2026-09-03) — save what `SystemShortcut.answer(on:)`
   answers for the row's press path, a leader, a step key, a
-  sided row and a `MacOSChords` row being the keyboard tap's ([gui-home.md](gui-home.md) ▸ the tier
-  bullet, #3239, #3311). **Judge a row and a step key by that one
-  rule, through the path `KeybindingConflicts` stamps from
-  `KeyboardTapArming`, never a second verdict**, and move a case
-  only from a measurement on its path: a posted press reaches the tap
+  sided row and a `MacOSChords` row being the keyboard tap's
+  ([gui-shell.md](gui-shell.md) ▸ the tier bullet, #3239, #3311).
+  **Judge a row and a step key by that one rule, through the path
+  `KeybindingConflicts` stamps from `KeyboardTapArming`, never a
+  second verdict**, and move a case only from a measurement on its
+  path: a posted press reaches the tap
   but never Carbon, so it proves nothing about a Carbon row, and a
   chord a posted press cannot fire is unmeasured on both
   (`PressPathConflictTests`). **A hand measurement logs what macOS

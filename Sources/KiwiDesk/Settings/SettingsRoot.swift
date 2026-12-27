@@ -1,7 +1,7 @@
 import Foundation
 
 /// Which Settings root shows (#2737): Simple's one page or
-/// Advanced's Home grid and its pages. Advanced is the whole of
+/// Advanced's sidebar and its pages. Advanced is the whole of
 /// Settings; Simple only hides.
 enum SettingsRoot: String, CaseIterable, Sendable {
     case simple

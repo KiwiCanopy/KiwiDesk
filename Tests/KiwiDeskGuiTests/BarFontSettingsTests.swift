@@ -22,7 +22,7 @@ struct BarFontSettingsTests {
         var settings = TilingSettings()
         settings.kiwishelf.fontFamily = "Menlo"
         settings.kiwishelf.fontWeight = 540
-        let tile = HomeCardBarsTile(
+        let tile = DeskBarsPicture(
             settings: settings,
             pocketStands: false,
             scale: 1.8
@@ -63,11 +63,11 @@ struct BarFontSettingsTests {
     private static func labelInkWidth(_ family: String) throws -> Int {
         var shelf = KiwiShelf()
         shelf.fontFamily = family
-        let spec = HomeCardBarsTile.BarSpec(
+        let spec = DeskBarsPicture.BarSpec(
             fill: "#333333",
             highlight: "#88BB44",
             items: [
-                HomeCardBarsTile.BarItem(
+                DeskBarsPicture.BarItem(
                     color: "#FFFFFF",
                     length: 80,
                     label: "Window 1234"

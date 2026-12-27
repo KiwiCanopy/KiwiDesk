@@ -640,7 +640,7 @@ def check_guide_routes(dist: pathlib.Path) -> None:
     """Every guide and gallery route the APP links is one the site
     serves (#1019, #1740).
 
-    The tour's closing card and Home's first-run banner point at
+    The tour's closing card and Settings' first-run banner point at
     `/guide/`, and Browse looks… at `/looks/`, in the reader's own
     language where the site has that route.
     `SupportLinks.guideRoutes` and `SupportLinks.looksRoutes` are

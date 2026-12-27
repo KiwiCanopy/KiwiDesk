@@ -5,13 +5,13 @@ import Testing
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// The Home cards' answers (#678 turn 9): the subtitles derive
-/// from the draft, not from constants — a card is an answer,
+/// The page summaries' answers (#678 turn 9): the lines derive
+/// from the draft, not from constants — a summary is an answer,
 /// and an answer must move when the data does. Asserted on the
 /// derivations through a real model over the test core.
 @MainActor
-@Suite("Home card content")
-struct HomeCardContentTests {
+@Suite("Page summary")
+struct PageSummaryTests {
     /// Every subtitle here comes back through `L()`, so each test
     /// pins the shared manager as its FIRST line — "System
     /// default" resolves the HOST's language (#740).
@@ -54,7 +54,7 @@ struct HomeCardContentTests {
         model.config.spaceModes = [
             "a": .grid, "b": .grid, "c": .monocle,
         ]
-        let line = HomeCardContent.subtitle(
+        let line = PageSummary.subtitle(
             for: .spaces,
             model: model
         )
@@ -64,7 +64,7 @@ struct HomeCardContentTests {
         // default, so an explicit bsp elsewhere collapses into
         // it rather than counting a third mode.
         model.config.spaceModes = ["a": .bsp, "b": .monocle]
-        let defaulted = HomeCardContent.subtitle(
+        let defaulted = PageSummary.subtitle(
             for: .spaces,
             model: model
         )
@@ -79,7 +79,7 @@ struct HomeCardContentTests {
         model.config.settings.gapsGlobal.inner.horizontal = 7
         model.config.settings.borderStyle.width = 3
         model.config.settings.borderStyle.enabled = true
-        let line = HomeCardContent.subtitle(
+        let line = PageSummary.subtitle(
             for: .gapsAndBorders,
             model: model
         )
@@ -103,7 +103,7 @@ struct HomeCardContentTests {
         }
         // Border off swaps the frame, not just a number.
         model.config.settings.borderStyle.enabled = false
-        let off = HomeCardContent.subtitle(
+        let off = PageSummary.subtitle(
             for: .gapsAndBorders,
             model: model
         )
@@ -115,7 +115,7 @@ struct HomeCardContentTests {
     @Test("the shortcuts subtitle names the two parts")
     func shortcutsAnswer() {
         pinEnglish()
-        let line = HomeCardContent.subtitle(
+        let line = PageSummary.subtitle(
             for: .shortcuts,
             model: model()
         )
@@ -132,7 +132,7 @@ struct HomeCardContentTests {
         pinEnglish()
         let model = model()
         func line() -> String {
-            HomeCardContent.subtitle(for: .mouseTrackpad, model: model)
+            PageSummary.subtitle(for: .mouseTrackpad, model: model)
         }
         model.config.layers.append(KeyLayer(name: "Coding"))
         model.nav.shortcutsLayer = "Coding"
@@ -160,7 +160,7 @@ struct HomeCardContentTests {
         ]
         model.config.layers = [layer]
         #expect(
-            HomeCardContent.conflictShout(
+            PageSummary.conflictShout(
                 for: .shortcuts,
                 model: model
             ) == nil
@@ -174,7 +174,7 @@ struct HomeCardContentTests {
             )
         )
         model.config.layers = [layer]
-        let shout = HomeCardContent.conflictShout(
+        let shout = PageSummary.conflictShout(
             for: .shortcuts,
             model: model
         )
@@ -182,7 +182,7 @@ struct HomeCardContentTests {
         // Only Shortcuts may shout — the card grid's one
         // permitted alarm surface.
         #expect(
-            HomeCardContent.conflictShout(
+            PageSummary.conflictShout(
                 for: .bars,
                 model: model
             ) == nil
@@ -195,14 +195,14 @@ struct HomeCardContentTests {
         let model = model()
         model.config.appRules = ["Safari": "web"]
         model.config.floatRules = ["Info", "Copy"]
-        let line = HomeCardContent.subtitle(
+        let line = PageSummary.subtitle(
             for: .appRules,
             model: model
         )
         #expect(line.contains("3"))
         model.config.appRules = [:]
         model.config.floatRules = []
-        let none = HomeCardContent.subtitle(
+        let none = PageSummary.subtitle(
             for: .appRules,
             model: model
         )
@@ -214,24 +214,24 @@ struct HomeCardContentTests {
     @Test("the screens answer invites a second screen")
     func screensAnswer() {
         pinEnglish()
-        let single = HomeCardContent.screensSubtitle(
+        let single = PageSummary.screensSubtitle(
             displayCount: 1,
             pinCount: 0
         )
         #expect(single.contains("One screen"))
-        let pinned = HomeCardContent.screensSubtitle(
+        let pinned = PageSummary.screensSubtitle(
             displayCount: 1,
             pinCount: 2
         )
         #expect(pinned.contains("1") && pinned.contains("2"))
         #expect(pinned != single)
-        let two = HomeCardContent.screensSubtitle(
+        let two = PageSummary.screensSubtitle(
             displayCount: 2,
             pinCount: 0
         )
         #expect(two.contains("2") && two != single)
         // No screen detected is not "One screen".
-        let none = HomeCardContent.screensSubtitle(
+        let none = PageSummary.screensSubtitle(
             displayCount: 0,
             pinCount: 0
         )
@@ -256,17 +256,17 @@ struct HomeCardContentTests {
             )
         )
         model.config.spacePins = [:]
-        let single = HomeCardContent.screensSubtitle(
+        let single = PageSummary.screensSubtitle(
             displayCount: 1,
             pinCount: 0
         )
         #expect(
-            HomeCardContent.subtitle(for: .screens, model: model)
+            PageSummary.subtitle(for: .screens, model: model)
                 == single
         )
         model.config.spacePins = ["2": ScreenSlotKey(count: 1, number: 1)!]
         #expect(
-            HomeCardContent.subtitle(for: .screens, model: model)
+            PageSummary.subtitle(for: .screens, model: model)
                 != single
         )
     }

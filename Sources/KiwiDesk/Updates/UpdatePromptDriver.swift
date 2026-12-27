@@ -67,11 +67,11 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
     /// Told whenever `menuStep` may have changed, so the quick
     /// menu's open row follows (#4305).
     var onMenuStepChanged: () -> Void = {}
-    /// Told as the answer opens and closes, so Home narrates it
+    /// Told as the answer opens and closes, so Settings narrates it
     /// while Sparkle's session waits on the window's Done.
     var onAnswerOpen: (Bool) -> Void = { _ in }
-    /// Told as a failed check's window opens (#3903), so Home stops
-    /// narrating a check while Sparkle waits on its OK.
+    /// Told as a failed check's window opens (#3903), so Settings
+    /// stops narrating a check while Sparkle waits on its OK.
     var onCheckFailed: (any Error) -> Void = { _ in }
     /// Replaces Sparkle's modal error alert in a test, which would
     /// otherwise block the run; nil is Sparkle's own.

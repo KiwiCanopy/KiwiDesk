@@ -109,7 +109,7 @@ struct OnboardingLooksStep: View {
             "onboarding.looks.hint_ai",
             "Change either later under %1$@ ▸ %2$@ — or "
                 + "connect your AI and ask it to make you a new look.",
-            L("home.title", "Settings"),
+            L("settings.title", "Settings"),
             SettingsDestination.looks.title
         )
     }

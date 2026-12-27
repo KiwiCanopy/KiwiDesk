@@ -1,6 +1,6 @@
 /// Placement vocabulary of the settings census (#678).
 
-/// A Home-level area card in the Settings window.
+/// A page-level area in the Settings window.
 enum SettingsArea: CaseIterable, Hashable {
     case gapsAndBorders
     case layoutDefaults

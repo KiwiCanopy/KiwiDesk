@@ -12,11 +12,11 @@ import Testing
 struct GlyphSizePreviewTests {
     private static let scale: CGFloat = 1.8
 
-    private static func tile(glyphSize: CGFloat) -> HomeCardBarsTile {
+    private static func tile(glyphSize: CGFloat) -> DeskBarsPicture {
         var settings = TilingSettings()
         settings.kiwishelf.thickness = 40
         settings.kiwishelf.glyphSize = glyphSize
-        return HomeCardBarsTile(
+        return DeskBarsPicture(
             settings: settings,
             pocketStands: false,
             scale: scale
@@ -24,8 +24,8 @@ struct GlyphSizePreviewTests {
     }
 
     private static func specs(
-        _ tile: HomeCardBarsTile
-    ) -> [HomeCardBarsTile.BarSpec] {
+        _ tile: DeskBarsPicture
+    ) -> [DeskBarsPicture.BarSpec] {
         [
             tile.spaceSpec(tile.settings.spaceBarLook, vertical: false),
             tile.appSpec(

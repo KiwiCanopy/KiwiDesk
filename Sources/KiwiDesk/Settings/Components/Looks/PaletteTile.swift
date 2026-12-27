@@ -77,7 +77,7 @@ struct PaletteTile<Plate: View>: View {
         if desktopPlate {
             Color.clear
                 .aspectRatio(
-                    HomeCardBarsTile.screenAspect,
+                    DeskBarsPicture.screenAspect,
                     contentMode: .fit
                 )
                 .overlay { plate() }

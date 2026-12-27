@@ -93,7 +93,7 @@ struct OnboardingProgressTests {
     /// from the `.grant` door, and this is what reds it.
     ///
     /// A door that opens past a screen never counts it (#331's
-    /// resumed tour, and Home's "Show me around" on a trusted
+    /// resumed tour, and the strip's "Show me around" on a trusted
     /// Mac): a row counting from `.grant` there would open
     /// reading "2 of 4" on the tour's own first screen.
     @Test("steps before the entry door are not counted")

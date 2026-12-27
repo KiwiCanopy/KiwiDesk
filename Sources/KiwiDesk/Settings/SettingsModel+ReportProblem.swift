@@ -2,7 +2,7 @@ import AppKit
 import KiwiDeskCore
 
 /// Report a problem (#3214, #3544): the footer's door to the bug
-/// form, on Home and in Simple alike. It asks first whether to
+/// form, on General and in Simple alike. It asks first whether to
 /// export a log, because Simple has no Log row; nothing is
 /// uploaded, and the user's drag into the form stays the consent.
 /// The log goes where the user's save panel puts it, and the form
