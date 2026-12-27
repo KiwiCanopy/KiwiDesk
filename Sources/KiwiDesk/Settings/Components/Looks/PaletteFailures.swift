@@ -27,9 +27,10 @@ enum PaletteFailures {
     }
 
     /// Runs `write`, answering nil when it went through, else the
-    /// sentence for its error: `fallback`, or the library's.
+    /// sentence for its error: `sentence`, or that a file is no
+    /// palette.
     static func reason(
-        or fallback: String? = nil,
+        _ sentence: String,
         _ write: () throws -> some Any
     ) -> String? {
         do {
@@ -38,7 +39,7 @@ enum PaletteFailures {
         } catch PaletteStore.StoreError.invalidFile {
             return notAPalette
         } catch {
-            return fallback ?? library
+            return sentence
         }
     }
 }

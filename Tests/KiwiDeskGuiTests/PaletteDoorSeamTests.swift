@@ -13,16 +13,18 @@ struct PaletteDoorSeamTests {
         "Sources/KiwiDesk"
     )
 
+    /// Store spellings a GUI file may name, each holding no store.
+    private static let readOnly = ["PaletteStore.StoreError"]
+
     @Test("no GUI file holds the palette store")
     func guiNeverHoldsTheStore() throws {
         let files = try SourceScan.censusSources(under: Self.gui)
         #expect(files.count > 100)
         for url in files {
-            let source = try SourceScan.strippedSource(at: url)
-                .replacingOccurrences(
-                    of: "PaletteStore.StoreError",
-                    with: ""
-                )
+            var source = try SourceScan.strippedSource(at: url)
+            for spelling in Self.readOnly {
+                source = source.replacingOccurrences(of: spelling, with: "")
+            }
             for token in ["PaletteStore", "paletteLibrary"] {
                 #expect(
                     !source.contains(token),

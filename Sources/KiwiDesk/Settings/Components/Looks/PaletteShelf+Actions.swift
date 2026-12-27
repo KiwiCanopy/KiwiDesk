@@ -67,7 +67,7 @@ extension PaletteShelf {
 
     /// Saves under `name`, answering why it was not saved, or nil.
     func saveFailure(_ name: String) -> String? {
-        PaletteFailures.reason {
+        PaletteFailures.reason(PaletteFailures.library) {
             try core.savePalette(
                 named: name,
                 from: model.config.settings
@@ -105,17 +105,18 @@ extension PaletteShelf {
     func renamePalette(_ typed: String, from oldName: String) {
         let name = trimmed(typed)
         guard canRename(name, from: oldName) else { return }
-        // Core's door re-points the looks drawn in it (#1684); a
-        // refusal leaves the popover open on the name typed.
         failure = renameFailure(name, from: oldName)
-        if failure == nil { renameRequest = nil }
+        // A refusal keeps the popover open on the name typed, and
+        // the tile it stands on: a re-read may drop that tile.
+        guard failure == nil else { return }
+        renameRequest = nil
         model.refreshLooks()
         reload()
     }
 
     /// Renames, answering why it was not renamed, or nil.
     func renameFailure(_ name: String, from oldName: String) -> String? {
-        PaletteFailures.reason {
+        PaletteFailures.reason(PaletteFailures.library) {
             try core.renamePalette(from: oldName, to: name)
         }
     }
@@ -131,7 +132,9 @@ extension PaletteShelf {
 
     /// Deletes, answering why it was not deleted, or nil.
     func deleteFailure(_ name: String) -> String? {
-        PaletteFailures.reason { try core.deletePalette(name) }
+        PaletteFailures.reason(PaletteFailures.library) {
+            try core.deletePalette(name)
+        }
     }
 
     func neighbourAfterDeleting(_ name: String) -> String? {
@@ -154,7 +157,7 @@ extension PaletteShelf {
 
     /// Writes the file, answering why it was not written, or nil.
     func exportFailure(_ palette: ColorPalette, to url: URL) -> String? {
-        PaletteFailures.reason(or: PaletteFailures.export) {
+        PaletteFailures.reason(PaletteFailures.export) {
             try core.exportPalette(palette, to: url)
         }
     }
@@ -172,6 +175,8 @@ extension PaletteShelf {
 
     /// Imports the file, answering why it was not taken, or nil.
     func importFailure(from url: URL) -> String? {
-        PaletteFailures.reason { try core.importPalette(from: url) }
+        PaletteFailures.reason(PaletteFailures.library) {
+            try core.importPalette(from: url)
+        }
     }
 }

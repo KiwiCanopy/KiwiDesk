@@ -136,7 +136,8 @@ struct PaletteShelf: View {
                 }
                 addTile
             }
-            if let failure {
+            // An open name popover says it itself.
+            if let failure, saveRequest == nil, renameRequest == nil {
                 Text(failure)
                     .font(.caption)
                     .foregroundStyle(SettingsTheme.ink2)
@@ -156,6 +157,10 @@ struct PaletteShelf: View {
             }
         }
         .padding(.top, SettingsMetrics.shelfGroupGap)
+        .onChange(of: failure) { _, reason in
+            guard let reason else { return }
+            AccessibilityNotification.Announcement(reason).post()
+        }
     }
 
     /// Reveals the Focus-border card where Glow lives.
@@ -232,6 +237,7 @@ struct PaletteShelf: View {
         switch key {
         case .colours(.paletteRename):
             Button(L("palettes.rename", "Rename…")) {
+                failure = nil
                 renameRequest = NameEditRequest(
                     seed: palette.name,
                     subject: palette.name
@@ -264,6 +270,7 @@ struct PaletteShelf: View {
             label: saveCurrentLabel,
             ground: SettingsTheme.card
         ) {
+            failure = nil
             saveRequest = NameEditRequest(seed: nextUserName())
         }
         .searchAnchored(

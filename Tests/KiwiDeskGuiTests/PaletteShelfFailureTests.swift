@@ -4,8 +4,8 @@ import Testing
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// A palette or look action that did nothing says why, and the save
-/// popover stays open (#4387).
+/// A palette action or a look export that did nothing says why, and
+/// a name popover stays open and says it itself (#4387).
 @Suite("Palette shelf failures (#4387)")
 @MainActor
 struct PaletteShelfFailureTests {
@@ -110,7 +110,7 @@ struct PaletteShelfFailureTests {
         for needle in [
             "failure=saveFailure(name)iffailure==nil{saveRequest=nil}",
             "failure=renameFailure(name,from:oldName)"
-                + "iffailure==nil{renameRequest=nil}",
+                + "guardfailure==nilelse{return}renameRequest=nil",
             "failure=deleteFailure(name)",
             "failure=exportFailure(palette,to:url)",
             "failure=importFailure(from:url)",
@@ -118,9 +118,19 @@ struct PaletteShelfFailureTests {
             #expect(actions.contains(needle), "\(needle)")
         }
         #expect(!actions.contains("try?"))
+        let shelf = try flat("PaletteShelf.swift")
+        for needle in [
+            "ifletfailure,saveRequest==nil,renameRequest==nil"
+                + "{Text(failure)",
+            "failure=nilsaveRequest=NameEditRequest(",
+            "failure=nilrenameRequest=NameEditRequest(",
+            "Announcement(reason).post()",
+        ] {
+            #expect(shelf.contains(needle), "\(needle)")
+        }
         #expect(
-            try flat("PaletteShelf.swift")
-                .contains("ifletfailure{Text(failure)")
+            try flat("PaletteShelf+Popovers.swift")
+                .occurrences(of: "problem:{_infailure}") == 2
         )
         let look = try flat("LooksShelf+Actions.swift")
         #expect(look.contains("failure=exportFailure(look,to:url,"))
