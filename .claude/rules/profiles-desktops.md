@@ -5,6 +5,8 @@ paths:
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+Desktops.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+DesktopEvents.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+DesktopSpaces.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+DesktopSwitchScreens.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+DesktopAreaSpaces.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+DesktopFocusMemory.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+ShownDesktop.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+AwayMoveVerdict.swift"
@@ -205,3 +207,16 @@ fullscreen/system space AND "no SkyLight", the conflation
 the fullscreen verdict is `isUser`, per display
 (`DesktopSnapshot.currentSpaceIsUser(on:)`). `SecondarySwitchTests`
 holds the secondary-switch decision including its nil case.
+
+**File and move a Desktop switch per SCREEN, whichever arm runs
+(#4348).** File a departure's Space from the screen the Desktop left
+lives on (`departedScreen(of:in:)`), taking the active Space, which
+is the focused screen's, only where no screen resolves. File every
+other switched screen through `rememberSwitchedScreens` before the
+profile binding, whose load may change what a screen shows, and show
+its arrival through `showSwitchedScreens` after the binding and
+before `activateArriving`, so the main screen's Space ends active. A
+main screen in full screen stands down the profile and its own Space,
+never another screen's (`DesktopSwitchScreensTests`). File and move
+nothing around a returning screen (#3860), nor for a screen with no
+earlier reading.

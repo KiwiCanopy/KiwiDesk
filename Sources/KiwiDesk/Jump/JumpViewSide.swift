@@ -11,6 +11,8 @@ struct JumpViewSide: View {
     /// this body alone (#4016).
     let input: JumpInput
     let layer: JumpLayerKeys
+    /// The field names a profile and keeps the digits (#2359).
+    let isNaming: Bool
     /// An item was clicked: the model selects it and its one apply
     /// door decides what it does.
     let onApply: (ViewPickList.Item) -> Void
@@ -66,7 +68,7 @@ struct JumpViewSide: View {
     }
 
     private var caption: String {
-        if list.selection == nil, !list.query.isEmpty {
+        if list.selection == nil, !JumpSearch.isBlank(list.query) {
             return ViewPickText.noMatch(list.query)
         }
         if let reason = list.items(.layout).first?.inertReason {
@@ -128,10 +130,11 @@ struct JumpViewSide: View {
         .padding(.vertical, 2)
     }
 
-    /// The selected line's ⌘ numbers, save one a shortcut takes
-    /// (#4269).
+    /// The selected line's ⌘ numbers, while a digit picks (#4274),
+    /// save one a shortcut takes (#4269).
     func showsNumber(_ line: ViewPickList.Line, _ index: Int) -> Bool {
-        input.commandHeld && selectedLine == line
+        !isNaming && selectedLine == line
+            && input.number(on: .view) != nil
             && layer.shown(
                 list.number(line, index),
                 under: input.pressedModifiers

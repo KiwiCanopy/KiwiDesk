@@ -103,13 +103,11 @@ struct ViewPickList: Equatable {
     /// The items of `line` the query matches, in drawn order:
     /// every item while the query is empty.
     func matches(_ line: Line) -> [Int] {
-        let typed = query.trimmingCharacters(in: .whitespaces)
-            .lowercased()
         let all = items(line)
-        guard !typed.isEmpty else { return Array(all.indices) }
+        guard !JumpSearch.isBlank(query) else { return Array(all.indices) }
         return all.indices.filter { index in
             ([all[index].name] + all[index].spellings).contains {
-                $0.lowercased().contains(typed)
+                JumpSearch.nameMatch(query, in: $0) != nil
             }
         }
     }
@@ -157,7 +155,7 @@ struct ViewPickList: Equatable {
     mutating func setQuery(_ query: String) {
         let line = selection?.line ?? lines.first ?? .layout
         self.query = query
-        guard !query.isEmpty else {
+        guard !JumpSearch.isBlank(query) else {
             selection = resting(on: line)
             return
         }
@@ -172,13 +170,11 @@ struct ViewPickList: Equatable {
 
     /// The line's first match by prefix, else by substring.
     private func firstMatch(_ line: Line) -> Int? {
-        let typed = query.trimmingCharacters(in: .whitespaces)
-            .lowercased()
         let found = matches(line)
         let all = items(line)
         return found.first { index in
             ([all[index].name] + all[index].spellings).contains {
-                $0.lowercased().hasPrefix(typed)
+                JumpSearch.nameMatch(query, in: $0)?.tier == 0
             }
         } ?? found.first
     }

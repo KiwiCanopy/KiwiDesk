@@ -57,8 +57,12 @@ extension JumpFooter {
     ]
 
     /// The hint `held` picks, read off `JumpKey` as the lit hint is:
-    /// the digits where they answer the chord, else ↩'s pick.
+    /// the digits where they answer the chord, the opener's ⌘ beside
+    /// a fresh ⇧ or ⌥ counted (#4353), else ↩'s pick.
     func windowsPick(_ held: NSEvent.ModifierFlags) -> WindowsHint? {
+        if digitsThroughOpener, !held.isDisjoint(with: [.shift, .option]) {
+            return .digits
+        }
         switch JumpKey.of(
             keyCode: UInt16(JumpKey.digitRows[0]),
             modifiers: held,
@@ -154,7 +158,9 @@ extension JumpFooter {
             JumpFooterSlot(
                 text: text,
                 keycap: keycap,
-                held: keycap != nil && hint == worded
+                held: keycap != nil
+                    && (hint == worded
+                        || (hint == .digits && digitsThroughOpener))
             )
         }
             // At `WindowsHint.newWindow`'s place, which the collapse

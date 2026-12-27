@@ -61,7 +61,9 @@ free of a default, so a new key path must state it. A new list — the
 Desktop list included — takes the same door
 (`JumpListTests`, `JumpScopeModelTests` ▸
 `viewWrapsOnAFreshPress`, `JumpPanelEventTests` ▸
-`controllerPassesTheRepeat`); the argument is
+`controllerPassesTheRepeat`). A key that picks or changes something
+acts on its fresh press alone: `JumpKey.repeats` decides, at `handle`
+(#4343, `JumpHeldKeyTests`); the argument is
 `docs/design-decisions.md` ▸ *A KiwiHub list wraps on a fresh
 press and stops on a held key*.
 
@@ -70,7 +72,12 @@ does not dim** (#3135, #2309, #3624): a step filters on the one
 predicate the side dims by, and a step from a dimmed selection
 lands on the nearest undimmed item in its direction, wrapping
 through `JumpList.stepped` (`DesktopsSearchTests` ▸ `matchOnly`,
-`DesktopsSearchSettleTests` ▸ `offStopSteps`). Each side rules its
+`DesktopsSearchSettleTests` ▸ `offStopSteps`). A filter over names
+asks `JumpSearch.nameMatch`, never a match of its own — the Shortcuts
+side alone reads its labels through `ShortcutsSheet.matchRange`, which
+Settings shares — and a query that `JumpSearch.isBlank` calls blank
+filters nothing, though Esc still clears it (#4344,
+`DesktopsSearchTests` ▸ `foldsAccents`, `blankDuringACarry`). Each side rules its
 own click: the strip and the View side refuse a dimmed item, and
 the Desktops side takes one, a click there being an act on a place
 (`DesktopsSearchSettleTests` ▸ `clickSkipsTheBeep`).
@@ -156,8 +163,9 @@ through `JumpModel.latchOpener`** (#3168): a modifier still held
 from the opener counts for nothing until it is let go, so ↩ under
 the ⌥ of ⌥⇥ jumps. The built-in ← → take the same read, so they
 step under the opener's ⌥ as ↑ ↓ do (`JumpStaleModifierTests` ▸ `arrowsUnderTheOpener`).
-⌘Q, ⌘H and ⌘W, the overview's ⌘← ⌘→ and ⌘1–9 (#4229) and the
-Clipboard side's ⌘D, ⌘Z, ⌘⌫ and ⌘1–9 (#4167,
+⌘Q, ⌘H and ⌘W, ⌘1–9 on every side (#4353, `JumpOpenerCommandTests`),
+the overview's ⌘← ⌘→ (#4229) and ⌘S (#4234), and the
+Clipboard side's ⌘D, ⌘Z and ⌘⌫ (#4167,
 `ClipboardSideKeyTests` ▸ `stale`) are the one exception: read a ⌘ still held from the opener as held, and any other
 stale modifier as let go (#3951, `JumpActKeyTests` ▸
 `heldFromTheOpener`, `DesktopsLineupKeysTests` ▸
@@ -199,7 +207,8 @@ through `JumpPick`, the opener through `JumpKey.isOpener` and
 `isBack` — never a modifier test beside them; a bare key lights
 only as ↩'s pick. **A hint reads the set its key's press reads
 in `JumpPanel.key(for:)`** (#3677): the latched `modifiers` where
-the key is in `JumpKey.picks`, is Esc or is a built-in ← →, the footer's
+the key is in `JumpKey.picks`, is Esc or is a built-in ← →, with the
+opener's ⌘ added where `JumpKey.readsHeldCommand` says so (#4353), the footer's
 `now`, ⌃ counted, otherwise; both sets come from one
 `noteModifiers` call, and every footer mount passes both
 (`JumpFooterReadingTests` ▸ `readsAsThePanel`, `mountsPassBoth`).
@@ -207,7 +216,9 @@ the key is in `JumpKey.picks`, is Esc or is a built-in ← →, the footer's
 shortcut of the current layer runs ahead of the panel (#4267,
 `JumpFooterTakenKeyTests`). A new ⌘ number asks the same
 `JumpLayerKeys`, through `shown`, and is hidden where it is taken
-(#4269, `JumpTakenNumberTests`).
+(#4269, `JumpTakenNumberTests`), and asks `JumpInput.number(on:)`,
+never whether ⌘ is held, so it shows only where its digit acts
+(#4274, `JumpNumberActsTests`).
 **The side switch is the last hint on every side**, lit wherever
 `JumpKey` reads Tab as a side step, so a hint added after it takes
 its light. A line fits on every state in

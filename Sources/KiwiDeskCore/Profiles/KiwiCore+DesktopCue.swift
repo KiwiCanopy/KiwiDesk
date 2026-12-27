@@ -29,7 +29,7 @@ extension KiwiCore {
         loadedProfile: String?
     ) {
         guard let owed = desktopCue.owed else { return }
-        let display = cueDisplay(owed.displayUUID, in: snapshot)
+        let display = desktopScreen(owed.displayUUID, in: snapshot)
         let verdict = DesktopCueLedger.verdict(
             for: owed,
             in: snapshot,
@@ -47,31 +47,6 @@ extension KiwiCore {
             !shelfStandsDown(on: cue.display)
         else { return }
         desktopCue.onCue(cue)
-    }
-
-    /// The screen a switched Desktop lives on. With "Displays have
-    /// separate Spaces" off every Desktop is shared and its
-    /// managed-display identifier names no screen, so the cue
-    /// draws on the main one.
-    func cueDisplay(
-        _ uuid: String,
-        in snapshot: DesktopSnapshot
-    ) -> DisplayID? {
-        if let display = display(forUUID: uuid) { return display }
-        return sharedDesktopKey(in: snapshot) != nil
-            ? display(forUUID: snapshot.mainUUID) : nil
-    }
-
-    /// The shared managed-display id every Desktop sits under with
-    /// "Displays have separate Spaces" off: the snapshot's sole key,
-    /// and one neither a tracked screen nor the main screen's UUID
-    /// answers to, so a screen not tracked yet is no shared key
-    /// (#2770).
-    func sharedDesktopKey(in snapshot: DesktopSnapshot) -> String? {
-        guard let key = snapshot.soleDisplayKey,
-            display(forUUID: key) == nil, key != snapshot.mainUUID
-        else { return nil }
-        return key
     }
 
     /// `KiwiDesk.set_desktop_cue(bool)` (#2142): turns the plate
