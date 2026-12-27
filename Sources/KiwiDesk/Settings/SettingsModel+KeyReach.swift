@@ -89,21 +89,34 @@ extension SettingsModel {
         let id = binding.id
         var edits = reachEdits
         edits.dropRows([id])
-        if cleanConfig.layers.contains(where: { layer in
-            layer.bindings.contains { $0.id == id }
-        }) {
+        // An own row leaves this page alone without a word on it.
+        let isShared = encodedReach?.keyReach.rows[id]?.standard.isShared
+        if wasOpened(id), removal == .everywhere || isShared != false {
             edits.removal[.key, default: [:]][id.uuidString] = removal
         }
         if edits != reachEdits { reachEdits = edits }
     }
 
+    /// Whether the page was opened with the row `id`.
+    private func wasOpened(_ id: UUID) -> Bool {
+        cleanConfig.layers.contains { layer in
+            layer.bindings.contains { $0.id == id }
+        }
+    }
+
     /// The checklist a shortcut's trash asks with, nil where it only
-    /// takes the row from this page: nobody else has it, or the draft
-    /// added it.
+    /// takes the row from this page: nobody else's file has it, whatever
+    /// a tick still to be saved says, or the draft added it.
     func keyRemovalReach(_ binding: KeyBinding) -> RuleReachReading? {
-        guard offersReachColumn, let row = keyReach(binding.id),
-            row.users.count > 1
+        guard offersReachColumn, wasOpened(binding.id),
+            let row = keyReach(binding.id), row.users.count > 1,
+            let standing = encodedReach?.keyReach.rows[binding.id]
         else { return nil }
+        if case .listed(let holders) = standing.standard,
+            holders.count < 2
+        {
+            return nil
+        }
         return row
     }
 }

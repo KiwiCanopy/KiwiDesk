@@ -116,11 +116,11 @@ struct LayerReachLifecycleTests {
     @Test("a renamed layer's row picks follow the new name")
     func renameMovesRowPicks() throws {
         let model = try makeModel()
-        model.setAllProfiles(.key, model.rowID(key("Gaming", up)), false)
+        let row = model.rowID(key("Gaming", up))
+        model.setAllProfiles(.key, row, false)
         model.renameLayer("Gaming", to: "Play")
-        let picks = model.reachEdits.reach[.key] ?? [:]
-        #expect(picks[key("Play", up)] != nil)
-        #expect(picks[key("Gaming", up)] == nil)
+        #expect(model.rowID(key("Play", up)) == row)
+        #expect(model.reachEdits.reach[.key]?[row] != nil)
     }
 
     @Test("unticking a profile trims a row pick that listed it")

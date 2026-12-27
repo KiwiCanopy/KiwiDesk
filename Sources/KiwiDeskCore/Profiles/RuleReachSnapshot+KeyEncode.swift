@@ -14,14 +14,17 @@ extension RuleReachSnapshot {
     }
 
     /// The rows that left `page` since it was opened, by the id it had
-    /// for each, and the ones it gained.
+    /// for each, whether each stood for a shared one, and the rows it
+    /// gained.
     public func keyPageChange(_ page: KeyPageDraft)
-        -> (gone: [UUID: KeyRow], added: [KeyRow])
+        -> (gone: [UUID: (row: KeyRow, isShared: Bool)], added: [KeyRow])
     {
         let link = keyPageLink(page)
-        var gone: [UUID: KeyRow] = [:]
+        var gone: [UUID: (row: KeyRow, isShared: Bool)] = [:]
         for left in link.gone {
-            if let id = left.openedID { gone[id] = left.row }
+            if let id = left.openedID {
+                gone[id] = (left.row, left.sharedID != nil)
+            }
         }
         return (gone, link.rows.filter { $0.ref == nil }.map(\.row))
     }

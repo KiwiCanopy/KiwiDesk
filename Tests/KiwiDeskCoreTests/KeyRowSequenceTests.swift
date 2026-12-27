@@ -84,6 +84,24 @@ struct KeyRowSequenceTests {
         #expect(sequences(desk, "Home") == [other])
     }
 
+    @Test("a stored page's sequence reaches the profile it ticks")
+    func storedTick() throws {
+        var desk = desk([])
+        var page = desk.page("Home", isLoaded: false)
+        page.add(tree(), to: KeyLayer.defaultName)
+        desk.save(page)
+        #expect(sequences(desk, "Home") == [tree()])
+        #expect(sequences(desk, "Work").isEmpty)
+
+        page = desk.page("Home", isLoaded: false)
+        let row = try #require(page.layers.first?.sequences.first)
+        page.picks[row.id] = .listed(["Work", "Home"])
+        desk.save(page)
+        #expect(sequences(desk, "Work") == [tree()])
+        #expect(sequences(desk, "Home") == [tree()])
+        #expect(sequences(desk, nil).isEmpty)
+    }
+
     @Test(
         "a profile's own row on the leader keeps it, ticked or not",
         arguments: [

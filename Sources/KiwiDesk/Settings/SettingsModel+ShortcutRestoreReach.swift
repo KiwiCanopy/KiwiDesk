@@ -30,8 +30,9 @@ extension SettingsModel {
         edits.pruneRows(to: config.layers)
         let sharing = reach == .everyProfile ? seeds : [:]
         let change = stored.keyPageChange(keyPageDraft(of: editing))
-        for (id, row) in change.gone {
-            let isReplaced = row.key.map { sharing[$0] != nil } ?? false
+        for (id, left) in change.gone {
+            let isReplaced = left.row.key.map { sharing[$0] != nil } ?? false
+            guard isReplaced || left.isShared else { continue }
             edits.removal[.key, default: [:]][id.uuidString] =
                 isReplaced ? .everywhere : .here
         }

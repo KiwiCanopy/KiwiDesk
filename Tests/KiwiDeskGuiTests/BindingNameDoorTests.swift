@@ -69,7 +69,7 @@ struct BindingNameDoorTests {
             "a sequence's or a branch's own name, typed in its field"
                 + " (#4152)"
         ),
-        "RuleReach+KeyRows.swift": (
+        "KeyRowTable+Edits.swift": (
             3,
             "compares a page row's stored label with the shared row's,"
                 + " to keep the shared words; none is shown (#4302)"
@@ -333,7 +333,7 @@ struct BindingNameDoorTests {
         let start = try #require(text.range(of: "var body: some View"))
         let rest = start.upperBound..<text.endIndex
         let end = try #require(
-            text.range(of: "var key: String", range: rest)
+            text.range(of: "static func reading(", range: rest)
         )
         let body = text[start.upperBound..<end.lowerBound]
         #expect(body.contains("RuleReachControl("))

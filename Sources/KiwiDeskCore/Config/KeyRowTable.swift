@@ -79,7 +79,7 @@ public struct KeyRowTable: Equatable, Sendable {
         let left = marks[profile] ?? []
         return shared.filter { row in
             !out.contains(row.layer) && !left.contains(row.id)
-                && !mine.contains { Self.covers($0, row) }
+                && !mine.contains { Self.answers($0, for: row) }
         }.map { Held(row: $0, isOwn: false) }
             + mine.map { Held(row: $0, isOwn: true) }
     }
@@ -91,7 +91,7 @@ public struct KeyRowTable: Equatable, Sendable {
     /// Whether a profile's own `row` answers in place of `shared`:
     /// `KeyLayerOverride.resolved(onto:)`'s rule. Derived, never
     /// stored, so the shared row is back once the own one moves.
-    static func covers(_ row: KeyRow, _ shared: KeyRow) -> Bool {
+    static func answers(_ row: KeyRow, for shared: KeyRow) -> Bool {
         row.layer == shared.layer
             && row.binding.combo == shared.binding.combo
             && (!row.binding.combo.isEmpty

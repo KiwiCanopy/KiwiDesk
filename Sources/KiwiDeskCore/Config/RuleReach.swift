@@ -188,6 +188,11 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
         }
     }
 
+    /// Leaves `left` out of the shared `key`.
+    private mutating func leaveOut(_ key: String, _ left: Set<String>) {
+        for profile in left { setEntry(key, for: profile, .some(nil)) }
+    }
+
     private mutating func remove(
         _ key: String,
         old: Value?,
@@ -199,19 +204,27 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
             if base[key] == nil {
                 setEntry(key, for: editing, .none)
             } else {
-                setEntry(key, for: editing, .some(nil))
+                leaveOut(key, [editing])
             }
         case .everywhere:
             if base[key] == old { setBase(key, nil) }
+            // Where another shared value survives, a holder of this
+            // one is left out of it rather than handed it.
+            var holders: Set<String> = []
             for profile in profiles {
                 let entry = entries[profile]?[key]
-                if entry == .some(old)
-                    || (entry == .some(nil) && base[key] == nil)
-                {
+                if entry == .some(old) {
+                    if base[key] == nil {
+                        setEntry(key, for: profile, .none)
+                    } else {
+                        holders.insert(profile)
+                    }
+                } else if entry == .some(nil) && base[key] == nil {
                     // A left-out mark goes with the rule it left out.
                     setEntry(key, for: profile, .none)
                 }
             }
+            if !holders.isEmpty { leaveOut(key, holders) }
         }
     }
 

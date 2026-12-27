@@ -246,7 +246,7 @@ struct RuleReachIdentityTests {
             "SettingsModel+TilingOffReach.swift",
             "SettingsModel+RuleReachDiff.swift",
             "SettingsModel+KeyEncode.swift",
-            "SettingsModel+KeyRowRemoval.swift",
+            "SettingsModel+KeyReach.swift",
             "RuleReachDraft.swift",
         ]
         for name in names {

@@ -212,12 +212,11 @@ struct KeyOwnRowPageTests {
     @Test("a shared key removed here alone keeps the own one")
     func deleteSharedHere() throws {
         let model = try makeModel([Self.shared], work: [Self.row])
-        model.config.layers[0].bindings.removeAll { $0.combo == "alt+j" }
-        let key = RuleReachTable<String>.keyID(
-            layer: KeyLayer.defaultName,
-            lua: Self.row.lua
+        let row = try #require(
+            model.config.layers[0].bindings.first { $0.combo == "alt+j" }
         )
-        model.recordRemoval(.key, key, .here)
+        model.recordKeyRemoval(row, .here)
+        model.config.layers[0].bindings.removeAll { $0.id == row.id }
         save(model)
         #expect(shared(model) == ["alt+j"])
         #expect(try chords(model, "Work") == ["alt+h"])

@@ -95,7 +95,7 @@ struct RuleReachKeyModelTests {
     @Test("Remove from Work leaves Work out of a shared shortcut")
     func removeHereLeavesOut() throws {
         let model = try makeModel()
-        model.recordRemoval(.key, key(focus), .here)
+        model.recordRemoval(.key, model.rowID(key(focus)), .here)
         let at = try #require(
             model.config.layers.firstIndex { $0.name == KeyLayer.defaultName }
         )
@@ -117,7 +117,7 @@ struct RuleReachKeyModelTests {
     func storedRemoveHereLeavesOut() throws {
         let model = try makeModel()
         model.selectEditTarget("Home")
-        model.recordRemoval(.key, key(focus), .here)
+        model.recordRemoval(.key, model.rowID(key(focus)), .here)
         let at = try #require(
             model.config.layers.firstIndex { $0.name == KeyLayer.defaultName }
         )

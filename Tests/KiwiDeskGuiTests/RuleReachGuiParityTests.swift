@@ -48,7 +48,9 @@ struct RuleReachGuiParityTests {
     private static let skips: [String: Set<String>] = [
         // A stored page's shortcut diff is the tiling write's
         // (`adoptRuleHalf`'s own comment), never adopted here.
-        "adoptRuleHalf": ["layers"]
+        "adoptRuleHalf": ["layers"],
+        // The page goes in as a draft of rows (`keyPageDraft`, #4312).
+        "encodeReach": ["layers"],
     ]
 
     private func families() throws -> [String] {
@@ -57,8 +59,10 @@ struct RuleReachGuiParityTests {
         let snapshot = try #require(core.ruleReachSnapshot())
         return Mirror(reflecting: snapshot).children.compactMap {
             child in
-            String(describing: type(of: child.value))
-                .hasPrefix("RuleReachTable") ? child.label : nil
+            let type = String(describing: type(of: child.value))
+            // The shortcuts' table is one of rows (#4312).
+            return type.hasPrefix("RuleReachTable") || type == "KeyRowTable"
+                ? child.label : nil
         }
     }
 
@@ -136,7 +140,9 @@ struct RuleReachGuiParityTests {
         )
         for family in try families() {
             #expect(
-                text.contains("snapshot.\(family) ="),
+                text.contains("snapshot.\(family) =")
+                    || family == "keyLayers"
+                        && text.contains("snapshot.encodeKeys("),
                 "encodeReach never encodes \(family)"
             )
         }

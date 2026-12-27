@@ -157,7 +157,9 @@ struct SecondKeyMoveTests {
         let row = try #require(model.keyReach(id, value: "alt+m"))
         #expect(row.takenBy["Home"] == Self.other)
         #expect(row.leftOut == ["Home"])
-        if ticked { model.setProfile(.key, model.rowID(id), "Home", true) }
+        if ticked {
+            model.setProfile(.key, model.rowID(id, "alt+m"), "Home", true)
+        }
         save(model)
         let kept = old == "alt+j" ? "alt+l" : "alt+j"
         #expect(
