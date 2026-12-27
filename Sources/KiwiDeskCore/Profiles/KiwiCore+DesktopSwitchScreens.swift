@@ -15,9 +15,34 @@ extension KiwiCore {
         in snapshot: DesktopSnapshot
     ) -> DisplayID? {
         if leaving.isIdentity, let left = snapshot.space(for: leaving) {
-            return cueDisplay(left.displayUUID, in: snapshot)
+            return desktopScreen(left.displayUUID, in: snapshot)
         }
         return display(forUUID: snapshot.mainUUID)
+    }
+
+    /// The screen a Desktop's managed-display identifier names. With
+    /// "Displays have separate Spaces" off every Desktop is shared
+    /// and that identifier names no screen, so the main one answers:
+    /// a departure files there, and the Desktop cue draws there.
+    func desktopScreen(
+        _ uuid: String,
+        in snapshot: DesktopSnapshot
+    ) -> DisplayID? {
+        if let display = display(forUUID: uuid) { return display }
+        return sharedDesktopKey(in: snapshot) != nil
+            ? display(forUUID: snapshot.mainUUID) : nil
+    }
+
+    /// The shared managed-display id every Desktop sits under with
+    /// "Displays have separate Spaces" off: the snapshot's sole key,
+    /// and one neither a tracked screen nor the main screen's UUID
+    /// answers to, so a screen not tracked yet is no shared key
+    /// (#2770).
+    func sharedDesktopKey(in snapshot: DesktopSnapshot) -> String? {
+        guard let key = snapshot.soleDisplayKey,
+            display(forUUID: key) == nil, key != snapshot.mainUUID
+        else { return nil }
+        return key
     }
 
     /// The departure half: what every switched screen but the main

@@ -145,6 +145,26 @@ struct DesktopSwitchScreensTests {
         #expect(core.profiles.currentName == profile)
     }
 
+    @Test("moving the focused second screen beside full screen is announced")
+    func movedActiveSpaceIsAnnounced() {
+        let core = makeCore()
+        core.state.workspaces.activate(SpaceID(3))
+        core.desktopMemory.virtualSpaces[.number(4)] = SpaceID(4)
+        file(
+            core,
+            last: nil,
+            main: 12,
+            spaces: ["UUID-A": 12, "UUID-B": 20]
+        )
+        let sent = core.spaceHistory.spaceChangesSent
+        arrive(core, covered(secondary: 21))
+        #expect(core.state.workspaces.activeSpace == SpaceID(4))
+        #expect(core.spaceHistory.spaceChangesSent == sent + 1)
+        // Nothing moved, so nothing is announced.
+        arrive(core, covered(secondary: 21))
+        #expect(core.spaceHistory.spaceChangesSent == sent + 1)
+    }
+
     /// Both screens switch in one reading, and the main one's
     /// arriving Desktop loads a profile without the Space B showed:
     /// B's departure is what it showed before that load.
