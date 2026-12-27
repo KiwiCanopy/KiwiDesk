@@ -11,7 +11,8 @@ public struct HeldOrigin: Codable, Equatable, Sendable {
     /// The area key it lived in (`ScreenAreaKey`): the screen's
     /// fingerprint, with `#id` for a split screen's other areas.
     /// A merge leaves it alone: the split merged may be another
-    /// arrangement's than the one the Space left (#4337).
+    /// arrangement's than the one the Space left. An id its own
+    /// split no longer has lands in area 0 (#4337).
     public let screen: String
     /// The identifier icon it carried there.
     public let icon: String?

@@ -5094,10 +5094,10 @@ space_bar.set_show_front_app(false)
 **Expects:** boolean (default `true`).
 
 **Does:** shows the current lineup in a cell beside the Spaces, on
-every bar: its icon, else its name shortened as a Space's is. The
-cell is there only while a lineup for the number of screens
-connected exists, a temporary one included. Click it to pick
-another lineup.
+every bar: its icon, else its name shortened as a Space's is, and
+an hourglass for a temporary lineup. The cell is there only while
+a lineup for the number of screens connected exists, a temporary
+one included. Click it to pick another lineup.
 
 **Example:**
 

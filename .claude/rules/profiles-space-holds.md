@@ -69,8 +69,8 @@ incoming arrangement does not name*. The obligations:
   (`SwitchHoldTests` ▸ `loadHoldsAndReturns`, `SwitchHoldTests` ▸
   `emptyUnnamedDrops`, `SwitchHoldTests` ▸ `standardHoldsLeftovers`,
   `SwitchHoldTests` ▸ `undeclaredSpaceIsForwarded`). Ask whether a
-  screen is connected through `KiwiCore.isConnected(screenKey:)`
-  alone: a pin and `HeldOrigin.screen` are area keys (#4337,
+  screen is connected through `ScreenAreaKey.isConnected` alone,
+  in Core and in Settings: a pin and `HeldOrigin.screen` are area keys (#4337,
   `HeldSpaceAreaTests`). The screen is its pin, else
   `StateCoordinator.settlingScreens` — recorded by the event arm
   at the first report of a screen-count change, before that
