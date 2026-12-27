@@ -80,7 +80,7 @@ struct HeldSpaceMemoryTests {
         #expect(Array(core.spaceHistory.lastSwitch.before.values) == [held])
     }
 
-    @Test("an up away window keeps its rank and loses its break")
+    @Test("an up away window keeps its rank and its break")
     func upAwayWindowKeepsItsRank() throws {
         let core = try desk.docked()
         let away = WindowID(22)
@@ -92,13 +92,18 @@ struct HeldSpaceMemoryTests {
             nativeSpace: 4
         )
         core.state.rememberedSpaces[away] = .departed(SpaceID(3))
-        core.state.departedSlots[away] = .init(rank: 2, trackBreak: .head)
+        core.state.departedSlots[away] = .init(
+            rank: 2,
+            trackBreak: .head,
+            handedTo: WindowID(11)
+        )
         core.handle(.displaysChanged([desk.builtIn]))
         #expect(core.state.rememberedSpaces[away] == .departed(SpaceID(5)))
         #expect(core.state.departedSlots[away]?.rank == 2)
-        // The move drops the live members' breaks; a returning head
-        // must not rebuild half of them.
-        #expect(core.state.departedSlots[away]?.trackBreak == .member)
+        // The live members' breaks move too (#4338), so its own
+        // still fits the row it returns to.
+        #expect(core.state.departedSlots[away]?.trackBreak == .head)
+        #expect(core.state.departedSlots[away]?.handedTo == WindowID(11))
     }
 
     @Test("a renumber skips a number a stale memory still names")
