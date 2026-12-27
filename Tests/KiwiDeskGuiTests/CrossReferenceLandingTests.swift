@@ -70,4 +70,62 @@ struct CrossReferenceLandingTests {
             }
         }
     }
+
+    /// A Space's greyed override rows name a Layout Defaults switch of
+    /// the Space's own layout.
+    @Test("an override row's remote link picks the Space's layout")
+    func remoteGateLinks() throws {
+        #expect(!SpacesGateHelp.remote.isEmpty)
+        for reason in SpacesGateHelp.remote {
+            let link = try #require(
+                SpaceOverrideRows.remoteGateLink(reason, in: .grid)
+            )
+            let model = try follow(link)
+            #expect(model.destination == .layoutDefaults)
+            #expect(model.nav.layoutModeTab == .grid)
+        }
+    }
+
+    /// Layout Defaults opens on the most-used layout, so a link there
+    /// without a row shows another layout's card. Reads the literal
+    /// `destination: .layoutDefaults`; one passed through a variable
+    /// is outside it.
+    @Test("every link to Layout Defaults names its row")
+    func layoutLinksNameARow() throws {
+        let tree = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDesk")
+        let needle = Array("CrossReferenceRow(")
+        var found = 0
+        for file in try SourceScan.censusSources(under: tree) {
+            let text = Array(
+                try SourceScan.strippedSource(at: file)
+                    .filter { !$0.isWhitespace }
+            )
+            var at = 0
+            while at + needle.count <= text.count {
+                guard text[at..<(at + needle.count)].elementsEqual(needle)
+                else {
+                    at += 1
+                    continue
+                }
+                at += needle.count - 1
+                let call =
+                    SourceScan.balanced(
+                        text,
+                        from: &at,
+                        open: "(",
+                        close: ")"
+                    ) ?? ""
+                let parts = SourceScan.topLevelArguments(of: call)
+                guard parts.contains("destination:.layoutDefaults")
+                else { continue }
+                found += 1
+                #expect(
+                    parts.contains { $0.hasPrefix("row:") },
+                    "\(file.lastPathComponent) links to no layout"
+                )
+            }
+        }
+        #expect(found >= 6)
+    }
 }
