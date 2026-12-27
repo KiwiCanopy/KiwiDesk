@@ -1485,7 +1485,8 @@ ruling:
    disclosures, search, previews, "Show me" links and dismissing an
    offer; also copying a text, opening a web page, and showing a
    file in its editor or in Finder. They move the reader, not the
-   desk, and change nothing KiwiDesk stores.
+   desk, and change no setting; at most KiwiDesk remembers that an
+   offer was answered.
 2. **Acts that need consent outside KiwiDesk**: privacy grants, the
    login-item approval, Sparkle's download, install and
    authorization, and another app's own install dialog. A verb
@@ -1504,8 +1505,9 @@ user cannot get back joins `APIReference.destructive`, and the
 MCP server then sends it only through `run_destructive` (▸ *A
 command that cannot be undone has its own MCP tool*). The scope is
 Settings and the status item's menu both, since Check for Updates
-lives in that menu. A test maps every such action to its verb, its
-exemption or the issue that owes the verb (#4188).
+lives in that menu. `ActionVerbParityTests` holds the rows and calls
+it can scan to a verb or an exemption, and lists the verbs still
+owed (#4188).
 
 ### A command that cannot be undone has its own MCP tool
 

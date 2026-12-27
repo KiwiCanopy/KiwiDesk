@@ -8,9 +8,9 @@ enum ActionRoute {
     /// The dispatched verb that makes the same change.
     case verb(String)
     case exempt(ExemptClass, reason: String)
-    /// No verb yet: the issue that owes it, and the verb, or the
-    /// argument an existing verb still lacks.
-    case gap(issue: Int, verb: String, argument: String? = nil)
+    /// No verb yet: the planned one, or the argument an existing
+    /// verb still lacks. `ActionRoutes.owed` has its issue.
+    case gap(String, argument: String? = nil)
     /// A scanned name that is no action of the user's.
     case notAnAction(reason: String)
 
@@ -20,12 +20,14 @@ enum ActionRoute {
     enum ExemptClass {
         case presentation
         case outsideConsent
+        /// The entry's fourth class; no action takes it today.
         case ruledOut
     }
 
-    var isGap: Bool {
-        if case .gap = self { return true }
-        return false
+    /// The `ActionRoutes.owed` key of a gap, nil for the rest.
+    var owes: String? {
+        guard case .gap(let verb, let argument) = self else { return nil }
+        return argument.map { "\(verb) \($0)" } ?? verb
     }
 
     /// What is wrong with this route, nil while it holds.
@@ -36,8 +38,7 @@ enum ActionRoute {
                 ? nil : "\(verb) is not a dispatched verb"
         case .exempt(_, let reason), .notAnAction(let reason):
             return reason.isEmpty ? "gives no reason" : nil
-        case .gap(let issue, let verb, let argument):
-            guard issue > 0 else { return "names no issue" }
+        case .gap(let verb, let argument):
             return Self.hasShipped(verb, argument)
                 ? "\(verb) has shipped: make this a .verb" : nil
         }

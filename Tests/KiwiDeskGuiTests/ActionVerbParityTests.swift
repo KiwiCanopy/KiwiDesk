@@ -4,19 +4,22 @@ import Testing
 
 @testable import KiwiDesk
 
-/// Every action in Settings and the status item's menu names its
-/// dispatched verb, its exemption or the issue that owes the verb
-/// (#4188; `docs/design-decisions.md` ▸ *What the GUI can do, the
-/// CLI can do*). Three rosters, each held to its map both ways: the
-/// census, the act-word calls Settings makes on its model and on
-/// Core, and the status menu's selectors.
+/// The actions of Settings and the status item's menu against the
+/// dispatched verbs (#4188; `docs/design-decisions.md` ▸ *What the
+/// GUI can do, the CLI can do*). Three rosters, each held to its
+/// map both ways: the census rows that act, the act-word calls
+/// Settings makes on its model and on Core, and the status menu's
+/// selectors. `ActionRoutes.unscanned` lists the known gaps none of
+/// them reaches.
 ///
 /// Stated limits. It cannot see an edit of `config` written inline,
 /// an action named outside `actWords`, or a method handed over
 /// without a call. `set…`, `save…` and `write…` are left out, since
-/// most are ordinary setting writes. That a verb does what its
-/// button does is the verb's own suite's, and the KiwiHub panel's
-/// and the bars' own menus are outside the rule's scope.
+/// most are ordinary setting writes, and a `config` or `appWide`
+/// row is taken to have a setter. A gap goes red only when its verb
+/// ships under the planned name. That a verb does what its button
+/// does is the verb's own suite's, and the KiwiHub panel's and the
+/// bars' own menus are outside the rule's scope.
 @Suite("Every GUI action has a verb", .tags(.census))
 struct ActionVerbParityTests {
     private static let app = SourceScan.repoRoot(from: #filePath)
@@ -24,16 +27,18 @@ struct ActionVerbParityTests {
 
     /// First words that name an act rather than a setting's write.
     private static let actWords: Set = [
-        "add", "apply", "choose", "claim", "clear", "copy", "delete",
-        "discard", "even", "export", "follow", "forget", "import",
-        "keep", "merge", "move", "remove", "rename", "reorder",
-        "report", "reset", "restore", "split", "use",
+        "add", "adopt", "apply", "choose", "claim", "clear", "copy",
+        "delete", "discard", "even", "export", "follow", "forget",
+        "import", "keep", "load", "merge", "move", "overwrite",
+        "paint", "remove", "rename", "reorder", "report", "reset",
+        "restore", "retry", "revert", "split", "step", "take", "turn",
+        "use",
     ]
 
-    /// Row ids a setter owns, or that offer nothing to press.
+    /// Row ids taken to have a setter, or that only show something.
     private static let plainRow =
         #"^(settings|config|appWide|keybinding|profile)\b"#
-        + #"|^\((readonly|rows|state|link)\)"#
+        + #"|^\((readonly|rows|state)\)"#
 
     @Test("Every census row that acts has a route")
     func censusRows() {
@@ -85,27 +90,28 @@ struct ActionVerbParityTests {
 
     @Test("Every route holds")
     func routesHold() {
-        let named =
-            ActionRoutes.census.map { ($0.key.id, $0.value) }
-            + ActionRoutes.calls.map { ($0.key, $0.value) }
-            + ActionRoutes.statusMenu.map { ($0.key, $0.value) }
-        for (action, route) in named {
+        for (action, route) in Self.routes {
             let fault = route.fault
             #expect(fault == nil, "\(action): \(fault ?? "")")
         }
     }
 
-    /// The known gaps, which only go down: a verb that ships turns
-    /// its gap red in `routesHold`. A new action needs its verb or
-    /// a ruled exemption, never a higher number here.
-    @Test("The known gaps only shrink")
-    func gapsOnlyShrink() {
-        func gaps(_ routes: some Sequence<ActionRoute>) -> Int {
-            routes.filter(\.isGap).count
-        }
-        #expect(gaps(ActionRoutes.census.values) == 33)
-        #expect(gaps(ActionRoutes.calls.values) == 40)
-        #expect(gaps(ActionRoutes.statusMenu.values) == 4)
+    /// `owed` is the one list of missing verbs, so a gap added or
+    /// closed is a line in the diff. It only shrinks: a new action
+    /// needs its verb or a ruled exemption, never a line there.
+    @Test("The gaps and the verbs owed are the same")
+    func gapsAreOwed() {
+        expectSame(
+            Set(Self.routes.compactMap(\.route.owes)),
+            Set(ActionRoutes.owed.keys)
+        )
+    }
+
+    private static var routes: [(action: String, route: ActionRoute)] {
+        ActionRoutes.census.map { ($0.key.id, $0.value) }
+            + ActionRoutes.calls.map { ($0.key, $0.value) }
+            + ActionRoutes.statusMenu.map { ($0.key, $0.value) }
+            + ActionRoutes.unscanned.map { ($0.key, $0.value) }
     }
 
     private func expectSame(_ found: Set<String>, _ routed: Set<String>) {

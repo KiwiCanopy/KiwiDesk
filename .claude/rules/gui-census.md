@@ -303,10 +303,10 @@ socket cannot send it. An action that fits no class waits for a
 ruling in its issue before it ships GUI-only. Being destructive
 exempts nothing: the verb ships, and
 [core-boundaries.md](core-boundaries.md) routes it.
-`ActionVerbParityTests` holds it: a new action joins the
-`ActionRoutes` maps with its verb, its exemption and reason, or the
-issue that owes the verb, and a verb that ships turns its gap into
-a `.verb` in the same change. Never raise a gap count to land an
-action (`ActionVerbParityTests` ▸ `gapsOnlyShrink`, #4188); no test
-can refuse that, so review does. The suite's own doc says what it
-cannot see.
+A new
+action joins the `ActionRoutes` maps with its verb, or with its
+exemption and reason (`ActionVerbParityTests`, whose doc says what
+it cannot see). `.gap` is only for what #4188's audit found: never
+add a line to `ActionRoutes.owed` to land an action, which no test
+can refuse. A change that ships an owed verb deletes its line and
+makes the gap a `.verb`, under whatever name it ships.
