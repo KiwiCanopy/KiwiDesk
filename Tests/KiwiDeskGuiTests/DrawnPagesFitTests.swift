@@ -20,7 +20,12 @@ struct DrawnPagesFitTests {
     func measureSeesAnOverflow() {
         let page = ScrollView {
             SettingsPageColumn(spacing: 16) {
-                Color.clear.frame(width: PageFit.column + 40, height: 20)
+                SettingsSection(SettingsCatalog.screens.spacePlacement) {
+                    Color.clear.frame(
+                        width: PageFit.column + 40,
+                        height: 20
+                    )
+                }
             }
         }
         #expect(PageFit.document(page).width > PageFit.column + 20)

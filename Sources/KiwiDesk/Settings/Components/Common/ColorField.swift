@@ -21,9 +21,11 @@ struct HexColorField: View {
 
     var body: some View {
         HStack(spacing: 8) {
+            // Wraps rather than cuts, as `SettingsRowLabel` does (#4152).
             Text(label)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(width: labelWidth, alignment: .leading)
-                .lineLimit(1)
             ColorSwatch(
                 label: a11yLabel ?? label,
                 automatic: automatic,

@@ -1,0 +1,84 @@
+import AppKit
+import SwiftUI
+import Testing
+
+@testable import KiwiDesk
+@testable import KiwiDeskCore
+
+/// A colour row shows its words whole in every catalog (#4152): cut
+/// text never widens a page, so `EveryPageFitsTests` cannot see it.
+/// Main-actor spend: a few unhosted measures per catalog.
+@Suite("Color rows show their words whole (#4152)")
+@MainActor
+struct ColorRowFitTests {
+    /// Every colour the drawer names, by its key and English.
+    static func names() throws -> [(key: String, english: String)] {
+        let root = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent(
+                "Sources/KiwiDesk/Settings/Components/Colors"
+            )
+        let pattern = /HexColorField\(\s*label: L\(\s*"([^"]+)",\s*"([^"]+)"/
+        return try ["Structure", "Bars"].flatMap { part in
+            let file = root.appendingPathComponent(
+                "ColorsAndGlassRow+\(part).swift"
+            )
+            return try String(contentsOf: file, encoding: .utf8)
+                .matches(of: pattern).map { (String($0.1), String($0.2)) }
+        }
+    }
+
+    @Test("a color's name fits its two lines")
+    func namesFit() throws {
+        defer { LocalizationManager.shared.select("en") }
+        let keys = try Self.names()
+        #expect(keys.count > 14)
+        let width = SettingsMetrics.colorLabelColumn
+        let room = Self.height("X\nX", width: width)
+        for code in PageFit.codes {
+            LocalizationManager.shared.select(code)
+            for (key, english) in keys {
+                let name = L(key, english)
+                #expect(
+                    Self.height(name, width: width) <= room + 0.5,
+                    "\(code) \(key): \(name)"
+                )
+            }
+        }
+    }
+
+    private static func height(_ text: String, width: CGFloat) -> CGFloat {
+        NSHostingController(rootView: Text(text))
+            .sizeThatFits(in: CGSize(width: width, height: 999)).height
+    }
+
+    @Test("a well's own words fit its field")
+    func fieldWordsFit() {
+        defer { LocalizationManager.shared.select("en") }
+        // The rounded border's insets at both ends.
+        let room = SettingsMetrics.colorHexColumn - 14
+        for code in PageFit.codes {
+            LocalizationManager.shared.select(code)
+            for word in [
+                L("color_field.hex.automatic", "Automatic"),
+                L("color_field.no_color", "No Color"),
+            ] {
+                let width = PageFit.natural(
+                    Text(word).font(.system(.caption, design: .monospaced))
+                )
+                #expect(width > 10 && width <= room, "\(code) \(word)")
+            }
+        }
+    }
+
+    /// The drawn row wraps a long name instead of cutting it.
+    @Test("a long name makes its row taller")
+    func rowWraps() {
+        let heights = ["Handle", "Windows that are not in focus"].map {
+            NSHostingView(
+                rootView: HexColorField(label: $0, hex: .constant("#FF0000"))
+                    .environmentObject(LocalizationManager.shared)
+            ).fittingSize.height
+        }
+        #expect(heights[1] > heights[0] + 4, "\(heights)")
+    }
+}

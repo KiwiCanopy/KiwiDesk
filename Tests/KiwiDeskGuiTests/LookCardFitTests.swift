@@ -45,6 +45,34 @@ struct LookCardFitTests {
         }
     }
 
+    @Test("a bundled look's caption is whole on its tile")
+    func captionsFit() throws {
+        defer { LocalizationManager.shared.select("en") }
+        let looks = makeTestModel().core.bundledLooks.map(\.name)
+        #expect(looks.count > 4)
+        let width =
+            LooksShelf.tileMinimum - PaletteTile<EmptyView>.inset * 2
+        let room = Self.height("X\nX", width: width)
+        for code in LocaleCatalog.availableLocales() + ["en"] {
+            LocalizationManager.shared.select(code)
+            for look in looks {
+                let caption = try #require(LookDescriptions.caption(for: look))
+                let height = Self.height(caption, width: width)
+                #expect(height <= room + 0.5, "\(code) \(look): \(caption)")
+            }
+        }
+    }
+
+    private static func height(
+        _ text: String,
+        width: CGFloat
+    ) -> CGFloat {
+        NSHostingController(
+            rootView: Text(text).font(.caption2)
+        )
+        .sizeThatFits(in: CGSize(width: width, height: 999)).height
+    }
+
     /// A desktop's 16:10 at whatever width the grid gives, and the
     /// palettes' plate its own height.
     @Test("a look's plate keeps a desktop's shape")

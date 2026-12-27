@@ -22,8 +22,16 @@ struct LooksShelf: View {
     /// The look a picture file is dragged over (#3478).
     @State var dropTarget: String?
 
+    /// The narrowest a tile gets: a bundled look's caption is whole on
+    /// its two lines there (`LookCardFitTests`).
+    static let tileMinimum: CGFloat = 132
+
     private let columns = [
-        GridItem(.adaptive(minimum: 132), spacing: 12, alignment: .top)
+        GridItem(
+            .adaptive(minimum: Self.tileMinimum),
+            spacing: 12,
+            alignment: .top
+        )
     ]
 
     var body: some View {

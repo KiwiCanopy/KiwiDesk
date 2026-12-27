@@ -102,8 +102,10 @@ enum SettingsMetrics {
     /// Label column for color swatch inside `OverrideChrome` (#2, #135).
     static let overrideColorLabelColumn: CGFloat = 80
 
-    /// Fixed inline hex `TextField` column beside each color swatch.
-    static let colorHexColumn: CGFloat = 84
+    /// Fixed inline hex `TextField` column beside each color swatch:
+    /// its "Automatic" and "No Color" whole in every catalog
+    /// (`ColorRowFitTests`).
+    static let colorHexColumn: CGFloat = 104
 
     /// Trailing override column in per-space override editor (#678).
     static let overrideStateColumn: CGFloat = 88

@@ -102,7 +102,12 @@ struct EveryPageFitsTests {
         LocalizationManager.shared.select("en")
         let model = DrawnPagesFixture.model()
         let parts: [AnyView] = [
-            AnyView(SimpleLookCard(model: model)),
+            // The look card itself shrinks: its tiles scroll sideways.
+            AnyView(
+                SimpleCard(title: "") {
+                    Color.clear.frame(width: 700, height: 20)
+                }
+            ),
             AnyView(LuaEditorTab(model: model)),
             AnyView(
                 HomeFirstRunBanner(model: model, visible: .constant(true))
@@ -221,16 +226,18 @@ struct EveryPageFitsTests {
     }
 
     /// The walk sees each page too wide, or `pagesFit` proves nothing:
-    /// a column no page can take.
+    /// a column no page can take. Screens wraps its words and scales
+    /// its picture, so only its insets hold their width.
     @Test("a column too narrow for a page shows in the walk")
     func walkSeesAnOverflow() throws {
         let models = try Self.models()
         LocalizationManager.shared.select("en")
         for page in SettingsDestination.allCases {
             let model = try #require(models[page])
-            let walk = SettingsPageWalk(page, model: model, width: 120)
+            let width: CGFloat = page == .screens ? 40 : 120
+            let walk = SettingsPageWalk(page, model: model, width: width)
             defer { walk.close() }
-            #expect(walk.document.width > 122, "\(page)")
+            #expect(walk.document.width > width + 2, "\(page)")
         }
     }
 }

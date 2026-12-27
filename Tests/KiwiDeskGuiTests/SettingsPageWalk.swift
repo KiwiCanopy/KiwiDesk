@@ -44,6 +44,9 @@ final class SettingsPageWalk {
         width: CGFloat
     ) {
         self.destination = destination
+        // A lazy stack takes the width it is offered, whatever its rows
+        // need, and would hide one too wide.
+        if destination == .shortcuts { model.nav.shortcutsWholePage = true }
         host = NSHostingView(
             rootView: AnyView(
                 Page(model: model, destination: destination, reveal: reveal)
