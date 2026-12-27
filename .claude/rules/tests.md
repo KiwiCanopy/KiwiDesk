@@ -201,7 +201,7 @@ bite large test PRs:
     drift risk alone: harden a walker in one copy and not the
     other and the over-matching copy swallows the very call
     sites its guard exists to catch, so the guard passes for
-    the wrong reason. `SettingsCatalogFiles.swift` belongs to
+    the wrong reason. `SourceScan+CatalogFiles.swift` belongs to
     this family rather than counting as a further exception —
     it is the *which files* half of the same machinery, and the
     named harm is identical: narrow the predicate in one copy

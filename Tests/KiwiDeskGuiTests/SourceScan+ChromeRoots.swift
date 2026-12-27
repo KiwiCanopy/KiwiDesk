@@ -9,7 +9,7 @@ import Foundation
 /// the button-style convention. A sixth tree would have to join
 /// five registers to be covered, and a tree missing from one of
 /// them is not partly covered — it is silently exempt from a
-/// fail-open guard, which is the `SettingsCatalogFiles` admission
+/// fail-open guard, which is the `SourceScan+CatalogFiles` admission
 /// ground in `.claude/rules/tests.md` exactly.
 ///
 /// **What belongs here.** A directory under `Sources/KiwiDesk`
