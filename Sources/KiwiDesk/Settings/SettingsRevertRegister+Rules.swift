@@ -56,15 +56,21 @@ extension SettingsRevertRegister {
         ).then { model, _ in settle(model, .wrap, nil) },
         .shortcuts(.modeCycle): RevertWriter.leaf(\.modeCycle)
             .then { model, _ in settle(model, .cycle, nil) },
-        .shortcuts(.scrollLongSwipes): scroll(\.scrollGesture.longSwipes),
-        .shortcuts(.scrollStepLength): scroll(
+        .shortcuts(.scrollLongSwipes): scroll(
+            \.scrollGesture.longSwipes,
+            .longSwipes
+        ),
+        // Every profile's, so it has no reach to settle (#3505).
+        .shortcuts(.scrollStepLength): .leaf(
             \.scrollGesture.stepLength
         ),
         .shortcuts(.scrollNaturalTrackpad): scroll(
-            \.scrollGesture.naturalTrackpad
+            \.scrollGesture.naturalTrackpad,
+            .naturalTrackpad
         ),
         .shortcuts(.scrollNaturalMouse): scroll(
-            \.scrollGesture.naturalMouse
+            \.scrollGesture.naturalMouse,
+            .naturalMouse
         ),
         .shortcuts(.gestureBindings): gestureRow,
         .kiwishelf(.pocketEdge): pocketEdge,
@@ -241,10 +247,11 @@ extension SettingsRevertRegister {
     }
 
     private static func scroll<V>(
-        _ path: WritableKeyPath<GuiConfig, V>
+        _ path: WritableKeyPath<GuiConfig, V>,
+        _ field: ScrollGestureField
     ) -> RevertWriter {
         RevertWriter.leaf(path).then { model, _ in
-            settle(model, .scroll, nil)
+            settle(model, .scroll, field.rawValue)
         }
     }
 
@@ -307,6 +314,10 @@ extension SettingsRevertRegister {
                 subject == RuleReachTable<Bool>.offHidesBordersKey
                 ? toggle.offHidesBorders : toggle.offHidesBars
             return [value.map { "\($0)" } ?? "follows"]
+        case .scroll:
+            let field = ScrollGestureField(rawValue: subject)
+            return field.map { ["\($0.value(in: config.scrollGesture))"] }
+                ?? []
         default:
             return []
         }

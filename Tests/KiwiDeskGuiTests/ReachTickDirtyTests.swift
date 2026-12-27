@@ -84,6 +84,9 @@ struct ReachTickDirtyTests {
         for name in ["Home", "Away"] {
             try core.profiles.write(profile(name))
         }
+        // Live runs what the loaded profile holds, or the pill's live
+        // rows narrate the difference.
+        core.tiler.settings.tiling = loaded.settings.tiling
         let model = makeTestModel(core: core)
         model.reload()
         return model

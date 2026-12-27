@@ -12,14 +12,35 @@ extension SettingsValueReadout {
         new: GuiConfig
     ) -> [SettingsDiffRow] {
         guard let read = own(key) else { return [] }
-        return [
-            .change(
-                census,
-                label: label(for: census),
-                old: tilingValue(read(old.settings.tiling), base(key, old)),
-                new: tilingValue(read(new.settings.tiling), base(key, new))
+        var row = SettingsDiffRow.change(
+            census,
+            label: label(for: census),
+            old: tilingValue(read(old.settings.tiling), base(key, old)),
+            new: tilingValue(read(new.settings.tiling), base(key, new))
+        )
+        row.subject = tilingSubject(key)
+        return [row]
+    }
+
+    /// The checklist a Tiling off key's row belongs to; nil for any
+    /// other key.
+    static func tilingSubject(_ key: BehaviourKey) -> ReachSubject? {
+        typealias Table = RuleReachTable<Bool>
+        return switch key {
+        case .tilingStart:
+            ReachSubject(family: .tilingStart, key: Table.tilingStartKey)
+        case .tilingOffHidesBorders:
+            ReachSubject(
+                family: .tilingOffHides,
+                key: Table.offHidesBordersKey
             )
-        ]
+        case .tilingOffHidesBars:
+            ReachSubject(
+                family: .tilingOffHides,
+                key: Table.offHidesBarsKey
+            )
+        default: nil
+        }
     }
 
     /// `own` On or Off, or the follow and the value it resolves to.

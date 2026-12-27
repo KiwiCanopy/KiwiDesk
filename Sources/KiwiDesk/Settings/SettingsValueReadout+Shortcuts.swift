@@ -75,33 +75,8 @@ extension SettingsValueReadout {
                     new: ShortcutBaseWords.glyphs(new.shortcutBase)
                 )
             ]
-        case .spaceHistory:
-            return [
-                .change(
-                    census,
-                    label: SpaceHistoryWords.title,
-                    old: SpaceHistoryWords.value(old.spaceHistory),
-                    new: SpaceHistoryWords.value(new.spaceHistory)
-                )
-            ]
-        case .focusWrap:
-            return [
-                .change(
-                    census,
-                    label: FocusWrapWords.title,
-                    old: FocusWrapWords.value(old.focusWrap),
-                    new: FocusWrapWords.value(new.focusWrap)
-                )
-            ]
-        case .modeCycle:
-            return [
-                .change(
-                    census,
-                    label: LayoutCycleWords.title,
-                    old: LayoutCycleWords.readout(old.modeCycle),
-                    new: LayoutCycleWords.readout(new.modeCycle)
-                )
-            ]
+        case .spaceHistory, .focusWrap, .modeCycle:
+            return shortcutsSettingRows(key, census, old: old, new: new)
         }
     }
 
