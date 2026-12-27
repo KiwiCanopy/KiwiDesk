@@ -196,4 +196,41 @@ extension EmptySizeRowTests {
         core.reclaimHeldNames(declared: [held], into: .profile("Here"))
         #expect(core.state.heldSpaces.keys.map(\.raw) == ["5"])
     }
+
+    /// Space 2 is empty but for the pocket window that left it, so
+    /// the next number would be 2.
+    @Test("and so does a Space held as its screen goes")
+    func holdAvoidsPocketSpace() {
+        let core = makeCore()
+        core.markAsPocketWindow(second, retiling: false)
+        core.state.pocketWindow(second)
+        core.state.pocket[0].place?.space = two
+        core.spacePins[one] = "gone"
+        core.holdDepartingSpaces(
+            declared: [one],
+            icons: [:],
+            temporaries: []
+        )
+        #expect(core.state.heldSpaces.keys.map(\.raw) == ["3"])
+    }
+
+    /// The pocket is adopted after the holds, so only the snapshot
+    /// names the place.
+    @Test("and one renumbered as KiwiDesk starts")
+    func bootAvoidsPocketSpace() throws {
+        let old = makeCore()
+        old.state.heldSpaces[one] = HeldOrigin(
+            name: one,
+            screen: "gone",
+            icon: nil,
+            arrangement: .profile("Other")
+        )
+        var snapshot = old.state.snapshot()
+        try #require(snapshot.spaces.contains { $0.held != nil })
+        var slot = PocketSlot(window: WindowID(9), phase: .pocketed)
+        slot.place = .init(space: SpaceID("3"), rank: 0)
+        snapshot.pocket = [slot]
+        let plan = makeCore().restoreHeldSpaces(from: snapshot)
+        #expect(plan.remembered.keys.map(\.raw) == ["4"])
+    }
 }

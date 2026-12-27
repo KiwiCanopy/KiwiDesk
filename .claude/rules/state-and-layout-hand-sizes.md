@@ -92,7 +92,7 @@ family's shared rules and its index.
   and a prune of windows closed while away. A new store of checks joins `DesktopMemory.mapSizeChecks`,
   and a new holder of a `RowPlace` joins
   `StateCoordinator.mapRowPlaces`, so a renumber, a rename and a drop
-  reach it (`SpaceStoreDoorParityTests`). A new Space number avoids
+  reach it (`SpaceStoreDoorParityTests`). A held renumber avoids
   `KiwiCore.expectingSpaces`, or a pocket window counts in the row
   that reuses its Space's (`EmptySizeRowTests` ▸
   `renumberAvoidsPocketSpace`).
