@@ -72,6 +72,10 @@ struct ProfileActWarningTests {
             model.setDefaultProfile("Other", count: 1)
             return defaults() == [1]
         case .clearDefault:
+            // A default to clear, set past the model.
+            try core.setDefaultProfile("Other", count: 1)
+            model.refreshProfiles()
+            try #require(defaults() == [1])
             model.setDefaultProfile(nil, count: 1)
             return defaults() == []
         case .forget:
