@@ -44,6 +44,7 @@ struct JumpOpenerCommandTests {
             scope: .windows,
             modifiers: model.heldModifiers,
             heldNow: model.pressedModifiers,
+            opensNewWindow: true,
             lastAppCombo: KeyCombo.parse("option+tab")
         )
     }
@@ -100,6 +101,16 @@ struct JumpOpenerCommandTests {
         // ⌃ pressed afresh makes the digit no pick.
         model.noteModifiers([.option, .command, .control])
         #expect(!footer(model).lit.contains(digits))
+        // A fresh ⌥ beside the opener's ⌘ reads as ⌥⌘ does.
+        model.latchOpener([.control, .command])
+        model.noteModifiers([.command, .option])
+        let swaps = footer(model).lit
+        #expect(swaps.contains(digits))
+        #expect(!swaps.contains(WindowsHint.swapHere.rawValue))
+        // The control: a fresh ⌘ lights New window.
+        model.noteModifiers([])
+        model.noteModifiers(.command)
+        #expect(footer(model).lit.contains(WindowsHint.newWindow.rawValue))
         let view = JumpFooter(
             scope: .view,
             modifiers: [],

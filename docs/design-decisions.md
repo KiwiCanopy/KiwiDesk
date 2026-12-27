@@ -19689,7 +19689,8 @@ on every side, and any other modifier still held from the opener does
 not. #3168 keeps a leftover key from changing what a pick does; for a
 digit, ⌘ changes nothing about the pick and only tells it from typing.
 So the ⌘ numbers show while the opener's ⌘ is held, the footer lights
-the digits beside ↩, and ⌥⌘ then 1 picks the first row, never swaps.
+the digits beside ↩ Jump, or alone with a fresh ⇧ or ⌥ as under ⇧⌘
+and ⌥⌘, and ⌥⌘ then 1 picks the first row, never swaps.
 The side switch keeps its symbols until ⌘ is pressed afresh. The
 runner-up, the digit going to the search field on Windows and View,
 would have taken away ⌘⇥ then 1.
@@ -19704,8 +19705,8 @@ the same way. Fixed keys, with no setting and no Lua or CLI verb:
 they are the Mac's own chords, and a quit is never a pick.
 
 - **They act at once, ⌘ still held from ⌘⇥ included.** This
-  amends #3168's latch for these three alone: a ⌘ held from the
-  opener counts, since letting go of ⌘ to press ⌘Q again is no
+  amends #3168's latch for these three, and #4353 for ⌘1–9: a ⌘ held
+  from the opener counts, since letting go of ⌘ to press ⌘Q again is no
   safety the user asked for, and a guard delay was dropped as one
   more thing to learn. A held key acts once; repeating would walk
   down the list quitting.

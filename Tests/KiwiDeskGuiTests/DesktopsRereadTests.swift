@@ -132,6 +132,45 @@ struct DesktopsRereadTests {
         #expect(state.selectedLine?.space == "3")
     }
 
+    @Test("the last line gone, the selection keeps its screen")
+    func refreshClampsToItsScreen() throws {
+        var overview = DesktopsStateTests.overview()
+        let model = JumpModel(
+            snapshot: JumpSnapshot(entries: [], here: nil, hereIcon: nil),
+            icons: [:],
+            rowCap: 6
+        )
+        let studio = { (names: [String]) in
+            DesktopOverview.Screen(
+                display: DisplayID(3),
+                name: "Studio",
+                isMain: false,
+                isHere: false,
+                spaces: names.map {
+                    DesktopsStateTests.line($0, [])
+                }
+            )
+        }
+        let rest = overview.screens
+        overview = DesktopOverview(
+            screens: rest + [studio(["7", "8"])],
+            yours: overview.yours
+        )
+        model.desktopsDoors.load = { overview }
+        model.setScope(.desktops)
+        let screen = rest.count
+        model.desktops?.state.select(DesktopsPlace(screen: screen, line: 1))
+        overview = DesktopOverview(
+            screens: rest + [studio(["7"])],
+            yours: overview.yours
+        )
+        model.refreshDesktops()
+        #expect(
+            model.desktops?.state.place
+                == DesktopsPlace(screen: screen, line: 0)
+        )
+    }
+
     @Test("without a Space to follow, the selection keeps its screen")
     func placeKeepsItsScreen() {
         let old = DesktopsStateTests.overview()

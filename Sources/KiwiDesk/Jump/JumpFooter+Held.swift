@@ -24,12 +24,17 @@ extension JumpFooter {
     /// several lights only where each of them acts.
     func isTaken(_ keys: [UInt16]) -> Bool { keys.contains(where: isTaken) }
 
-    /// The Windows or View digits' hint, lit beside ↩'s where the
-    /// digits pick through a ⌘ still held from the opener (#4353).
+    /// Whether the digits pick through a ⌘ still held from the
+    /// opener (#4353).
+    var digitsThroughOpener: Bool {
+        !naming && !modifiers.contains(.command)
+            && JumpKey.number(on: scope, fresh: modifiers, held: now) != nil
+    }
+
+    /// The Windows or View digits' hint, lit beside ↩'s where
+    /// `digitsThroughOpener`.
     var openerDigits: Int? {
-        guard !naming, !modifiers.contains(.command),
-            JumpKey.number(on: scope, fresh: modifiers, held: now) != nil
-        else { return nil }
+        guard digitsThroughOpener else { return nil }
         switch scope {
         case .windows:
             return isTaken(Self.digitKeys())

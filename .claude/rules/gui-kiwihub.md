@@ -164,7 +164,7 @@ from the opener counts for nothing until it is let go, so ↩ under
 the ⌥ of ⌥⇥ jumps. The built-in ← → take the same read, so they
 step under the opener's ⌥ as ↑ ↓ do (`JumpStaleModifierTests` ▸ `arrowsUnderTheOpener`).
 ⌘Q, ⌘H and ⌘W, ⌘1–9 on every side (#4353, `JumpOpenerCommandTests`),
-the overview's ⌘← ⌘→ (#4229) and the
+the overview's ⌘← ⌘→ and ⌘S (#4229) and the
 Clipboard side's ⌘D, ⌘Z and ⌘⌫ (#4167,
 `ClipboardSideKeyTests` ▸ `stale`) are the one exception: read a ⌘ still held from the opener as held, and any other
 stale modifier as let go (#3951, `JumpActKeyTests` ▸

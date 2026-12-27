@@ -8844,7 +8844,9 @@ never a row you pick: the arrows, the digits and search skip it.
 
 A modifier still held from the shortcut that opened KiwiHub, or
 from a step of `kiwihub.show_last_app`, counts for nothing until
-you let it go: **Return** under the **⌥** of **⌥⇥** jumps.
+you let it go: **Return** under the **⌥** of **⌥⇥** jumps. A **⌘**
+still held does count for **⌘1–9**, so **⌘⇥** then **1** jumps to the
+first row.
 
 Letting go of the shortcut that ran `kiwihub.show_last_app`
 [switches](#kiwihubshow_last_app).

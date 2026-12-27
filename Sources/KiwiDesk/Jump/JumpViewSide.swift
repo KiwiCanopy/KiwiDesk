@@ -68,7 +68,7 @@ struct JumpViewSide: View {
     }
 
     private var caption: String {
-        if list.selection == nil, !list.query.isEmpty {
+        if list.selection == nil, !JumpSearch.isBlank(list.query) {
             return ViewPickText.noMatch(list.query)
         }
         if let reason = list.items(.layout).first?.inertReason {

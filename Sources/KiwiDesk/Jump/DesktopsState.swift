@@ -93,7 +93,10 @@ struct DesktopsState: Equatable {
         let line =
             space == nil
             ? screens[screen].spaces.firstIndex { $0.space == nil } : nil
-        return DesktopsPlace(screen: screen, line: line ?? old.line)
+        // The last line can be the one that went.
+        let last = screens[screen].spaces.count - 1
+        guard last >= 0 else { return nil }
+        return DesktopsPlace(screen: screen, line: line ?? min(old.line, last))
     }
 
     /// Where `space` is on any screen.
