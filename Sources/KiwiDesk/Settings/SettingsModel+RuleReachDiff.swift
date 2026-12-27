@@ -182,7 +182,17 @@ extension SettingsModel {
             }
             let wasShared = stored.shared[app] != nil
             let isShared = encoded.shared[app] != nil
-            if wasShared != isShared {
+            // The base's value moved and no profile's did: "All
+            // profiles" ticked where each holds its own (#4381).
+            let baseAlone =
+                appRows.isEmpty && own.old == own.new
+                && stored.shared[app] != encoded.shared[app]
+                && !allExplained(
+                    stored.shared[app] ?? [],
+                    encoded.shared[app] ?? [],
+                    by: explained
+                )
+            if wasShared != isShared || baseAlone {
                 appRows.append(
                     .note(
                         key,

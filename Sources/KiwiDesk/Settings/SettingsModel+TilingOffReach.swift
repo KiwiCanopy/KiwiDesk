@@ -67,16 +67,24 @@ extension SettingsModel {
     }
 
     /// The page's values as the tables key them, each over the
-    /// stored base, so a page that follows reads as the base.
+    /// stored base, so a page that follows reads as the base. A
+    /// start value nobody edited or picked reads as stored: the page
+    /// follows live (`followLive`), and `tiling.set_start` is the
+    /// session's, never a change to other profiles (#4381).
     func tilingStartPage(
         _ toggle: TilingToggleSettings,
-        over table: TilingTable
+        over table: TilingTable,
+        for profile: String
     ) -> [String: Bool] {
         let key = TilingTable.tilingStartKey
-        return [
-            key: toggle.start
-                ?? table.tilingBase(key, fallback: tilingStartBase)
-        ]
+        let base = table.tilingBase(key, fallback: tilingStartBase)
+        let untouched =
+            toggle.start == cleanConfig.settings.tiling.start
+            && reachEdits.reach[.tilingStart]?[key] == nil
+        guard !untouched else {
+            return [key: table.resolved(key, for: profile) ?? base]
+        }
+        return [key: toggle.start ?? base]
     }
 
     /// The hide family's page values, as `tilingStartPage`.

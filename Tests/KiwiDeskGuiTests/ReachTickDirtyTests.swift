@@ -70,7 +70,8 @@ struct ReachTickDirtyTests {
 
     private func model(
         base: (inout GuiConfig) -> Void = { _ in },
-        work: (inout Profile) -> Void = { _ in }
+        work: (inout Profile) -> Void = { _ in },
+        others: (inout Profile) -> Void = { _ in }
     ) throws -> SettingsModel {
         LocalizationManager.shared.select("en")
         let core = makeTestCore()
@@ -82,7 +83,9 @@ struct ReachTickDirtyTests {
         work(&loaded)
         try core.profiles.save(loaded)
         for name in ["Home", "Away"] {
-            try core.profiles.write(profile(name))
+            var stored = profile(name)
+            others(&stored)
+            try core.profiles.write(stored)
         }
         // Live runs what the loaded profile holds, or the pill's live
         // rows narrate the difference.
@@ -235,7 +238,11 @@ struct ReachTickDirtyTests {
     func everyFamilyIsHere() {
         #expect(
             Set(Self.rows.map(\.family))
-                == Set(RuleFamilyField.all.map(\.family))
+                == Set(RuleFamily.allCases)
+        )
+        #expect(
+            Set(RuleFamilyField.all.map(\.family))
+                == Set(RuleFamily.allCases)
         )
     }
 
@@ -264,6 +271,39 @@ struct ReachTickDirtyTests {
         model.revert(listed)
         #expect(!model.isDirty)
         #expect(SettingsDiffRowSource.rows(for: model).isEmpty)
+    }
+
+    /// Every profile holds the value itself, so only the shared one
+    /// moves: a profile made later is the sole one it reaches.
+    @Test("All profiles alone is one unsaved change", arguments: rows)
+    func allProfilesIsDirty(_ row: Row) throws {
+        let model = try model(
+            work: { ownValue(row, &$0) },
+            others: { ownValue(row, &$0) }
+        )
+        #expect(!model.isDirty)
+        model.setAllProfiles(row.family, subject(row, in: model), true)
+        #expect(model.isDirty)
+        let listed = SettingsDiffRowSource.rows(for: model)
+        #expect(listed.count == 1, "\(listed.map(\.label))")
+        model.revert(try #require(listed.first))
+        #expect(!model.isDirty)
+    }
+
+    /// `tiling.set_start` lasts the session: the page follows it, and
+    /// no other profile's value moves with it.
+    @Test("a session start value reaches no other profile")
+    func sessionStartIsNoReach() throws {
+        let model = try model()
+        #expect(
+            model.core.execute("tiling.set_start", args: [.bool(false)])
+                .isSuccess
+        )
+        model.liveSettingsMoved()
+        // Vacuity: the page did follow live.
+        #expect(model.config.settings.tiling.start == false)
+        #expect(model.reachDiffRows().isEmpty)
+        #expect(!model.isDirty)
     }
 
     @Test("an edit every profile follows is one row", arguments: rows)

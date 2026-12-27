@@ -114,7 +114,8 @@ extension SettingsModel {
             .shortcuts(.scrollNaturalMouse):
             SettingsRevertRegister.writers[key]?.apply(self, nil)
         default:
-            break
+            // A dead ↺: `canRevert` offers one on every reach row.
+            assertionFailure("no reach revert for \(key)")
         }
     }
 }

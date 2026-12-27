@@ -189,6 +189,12 @@ extension SettingsModel {
         if auto != old.floatAutomatically {
             config.floatAutomatically = auto
         }
+        let wrap =
+            stored.focusWrap.resolved(
+                RuleReachTable<FocusWrap>.focusWrapKey,
+                for: page
+            ) ?? stored.focusWrap.focusWrapBase
+        if wrap != old.focusWrap { config.focusWrap = wrap }
     }
 
     /// Appends `rows` to the default layer, skipping a row whose

@@ -126,8 +126,9 @@ extension SettingsRevertRegister {
                 config.gesture[key.layer][key.key] =
                     saved[key.layer][key.key]
             }
-        default:
-            break
+        case .key, .scroll, .history, .wrap, .cycle, .autoFloat,
+            .tilingStart, .tilingOffHides:
+            assertionFailure("\(family) goes back through its writer")
         }
         model.config = config
         settle(model, family, subject)
@@ -318,7 +319,14 @@ extension SettingsRevertRegister {
             let field = ScrollGestureField(rawValue: subject)
             return field.map { ["\($0.value(in: config.scrollGesture))"] }
                 ?? []
-        default:
+        case .history: return ["\(config.spaceHistory)"]
+        case .wrap: return ["\(config.focusWrap)"]
+        case .cycle: return config.modeCycle.map { "\($0)" }
+        case .autoFloat: return ["\(config.floatAutomatically)"]
+        case .tilingStart:
+            return [config.settings.tiling.start.map { "\($0)" } ?? "follows"]
+        case .key:
+            assertionFailure("a shortcut settles in `revertBinding`")
             return []
         }
     }

@@ -294,8 +294,8 @@ producer taking it as a required argument (`ReachRowFoldTests`,
 and `ReachRowFoldFamilyTests` per family, which reds on a reach
 row left unfolded). **A rule family draws its reach rows in
 `reachDiffRows`, with an arm in `revertRuleReach`**: the draft sees
-a tick on another profile only there, so a family without them
-loses the tick (`ReachTickDirtyTests`, #4381).
+a checklist pick, "All profiles" included, only there, so a
+family without them loses it (`ReachTickDirtyTests`, #4381).
 
 **A diff row narrates its value through `SettingsValueReadout`**,
 whose totality net covers every model-path census key

@@ -37,6 +37,7 @@ extension SettingsModel {
             tileRules: config.tileRules,
             floatAutomatically: config.floatAutomatically,
             tilingStart: config.settings.tiling.start,
+            openedTilingStart: cleanConfig.settings.tiling.start,
             tilingOffHides: [
                 config.settings.tiling.offHidesBorders,
                 config.settings.tiling.offHidesBars,
@@ -174,7 +175,8 @@ extension SettingsModel {
             snapshot.tilingStart,
             current: tilingStartPage(
                 config.settings.tiling,
-                over: snapshot.tilingStart
+                over: snapshot.tilingStart,
+                for: editing
             ),
             editing: editing,
             isLoaded: reachIsLoaded,
