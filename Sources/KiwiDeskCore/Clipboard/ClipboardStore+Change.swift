@@ -20,6 +20,14 @@ extension ClipboardStore {
         try evict(&index, settings: settings)
     }
 
+    func favoritesFill(_ limit: Int?) throws -> Bool {
+        guard let opened else { throw NotOpen() }
+        return try opened.index.favoritesFill(
+            limit,
+            overhead: ClipboardSeal.overhead
+        )
+    }
+
     /// What a cleanup by `to` deletes and one by `from` keeps: an
     /// item already due is no loss of the change.
     func tally(

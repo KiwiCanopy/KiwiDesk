@@ -7,7 +7,7 @@ import Foundation
 ///
 /// Split out of `ScriptFixture.swift` on the file-size ceiling
 /// (AGENTS.md §2.1), not because it is a second concern: it is
-/// the same `RepoShapedFixture`, and `.claude/rules/tests.md`'s
+/// the same `RepoShapedFixture`, and `.claude/rules/tests-helpers.md`'s
 /// script-spawn exception covers it unchanged.
 ///
 /// The accessors here deliberately say *worksheet* in their

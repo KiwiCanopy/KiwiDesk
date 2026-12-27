@@ -3,7 +3,7 @@ import Foundation
 
 /// The two live seams a held resize glide needs (#1082), wired at
 /// bootstrap like every other seam. Both are INERT by default on
-/// `HoldGlide` — the inverted-seam shape tests.md rules — because
+/// `HoldGlide` — the inverted-seam shape tests-machine.md rules — because
 /// the live frame clock is a `CADisplayLink` on a real screen and
 /// a live default would build one in every suite that arms a
 /// hold. `HoldGlideSeamTests` guards the inversion from both

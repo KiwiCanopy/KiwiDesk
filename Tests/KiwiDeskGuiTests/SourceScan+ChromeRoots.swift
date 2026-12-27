@@ -10,7 +10,7 @@ import Foundation
 /// five registers to be covered, and a tree missing from one of
 /// them is not partly covered — it is silently exempt from a
 /// fail-open guard, which is the `SourceScan+CatalogFiles` admission
-/// ground in `.claude/rules/tests.md` exactly.
+/// ground in `.claude/rules/tests-helpers.md` exactly.
 ///
 /// **What belongs here.** A directory under `Sources/KiwiDesk`
 /// that draws chrome the app owns: surfaces, inks, borders,

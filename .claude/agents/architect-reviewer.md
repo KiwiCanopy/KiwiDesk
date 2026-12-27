@@ -58,8 +58,9 @@ drifts out of sync with the original.
   obligation, not a state claim (`.claude/rules/rule-authoring.md`).
 - **Testability.** Did the change make a subsystem reachable only
   through the machine (real hotkeys, real menu bar, real screens)
-  where an injected seam was available? `.claude/rules/tests.md`
-  owns which seams exist.
+  where an injected seam was available?
+  `.claude/rules/tests-machine.md` owns which seams exist, and
+  `.claude/rules/tests.md` ▸ Pin the display the screen ones.
 
 ## What not to flag
 

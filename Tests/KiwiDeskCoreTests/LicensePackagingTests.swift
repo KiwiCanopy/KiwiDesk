@@ -105,7 +105,7 @@ struct LicensePackagingTests {
         // The SHAPE: composed from the three reads and NOTHING
         // else. A literal agreeing with LICENSE today would pass
         // the run below until the day LICENSE moved, and a phrase
-        // added here is English no catalog sees (localization.md).
+        // added here is English no catalog sees (localization-core-names.md).
         var residue = String(assignment.dropFirst("COPYRIGHT=".count))
         for atom in ["$LICENSE_YEAR", "$LICENSOR", "$LICENSE_NAME"] {
             #expect(

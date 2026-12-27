@@ -16,7 +16,7 @@ import Testing
 /// and made shared rather than an extension when that same
 /// change gave it a second consumer.
 ///
-/// It is admitted on the DIVERGENCE ground `tests.md` names for
+/// It is admitted on the DIVERGENCE ground `tests-helpers.md` names for
 /// a shared test helper: both suites assert floors on the
 /// number this returns, so a hand-copied linearisation that
 /// drifted would move a threshold a guard rests on without

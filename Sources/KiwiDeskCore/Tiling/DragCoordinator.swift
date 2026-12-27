@@ -111,7 +111,7 @@ public final class DragCoordinator {
 
     #if DEBUG
         /// Pending settle task for async test synchronization
-        /// (#994; tests.md ▸ Async tests). Awaiting it does NOT
+        /// (#994; tests-timing.md). Awaiting it does NOT
         /// mean the drag ended: a settle finding the button still
         /// down reschedules itself, and after the drop it is nil,
         /// whose await returns at once. Assert on `onDragEnd`.

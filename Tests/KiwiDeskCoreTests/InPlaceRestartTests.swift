@@ -8,7 +8,7 @@ import Testing
 /// inferred; consumed by the next stop; honoured only within its
 /// bound; and for `service restart` only when the program launchd
 /// will start passes the identity gate. The clock is pinned per
-/// test (tests.md, #1456).
+/// test (tests-timing.md, #1456).
 @Suite("In-place restart intent (#930)", .serialized)
 @MainActor
 struct InPlaceRestartTests {

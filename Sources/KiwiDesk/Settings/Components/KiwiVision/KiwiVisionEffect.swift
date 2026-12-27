@@ -29,7 +29,7 @@ struct KiwiVisionEffect: Equatable {
         )
     }
 
-    /// One VoiceOver element, the number last (localization.md).
+    /// One VoiceOver element, the number last (localization-labels.md).
     func spoken(dimPercent: Double) -> String {
         guard haze != nil else {
             return L(

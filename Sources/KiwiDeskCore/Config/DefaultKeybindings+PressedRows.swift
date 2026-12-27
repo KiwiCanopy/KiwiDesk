@@ -59,6 +59,19 @@ extension DefaultKeybindings {
         )
     }
 
+    /// The clipboard history on `⌃⌥B` (#4167), B for clipboard. macOS
+    /// and other apps keep the chord while the history is off
+    /// (`KiwiHubDoors`). Free in `SystemShortcuts.map` and macOS's
+    /// symbolic hotkeys (read 2026-12-26).
+    public static func clipboardHistoryRow() -> KeyBinding {
+        KeyBinding(
+            combo: "control+option+b",
+            lua: KiwiHubSide.clipboard.lua,
+            kind: .navigation,
+            label: "Show clipboard history"
+        )
+    }
+
     /// KiwiVision on `⌃⌥V` (#2103), V for vision. Free in
     /// `SystemShortcuts.map` and macOS's symbolic hotkeys
     /// (read 2026-10-14).

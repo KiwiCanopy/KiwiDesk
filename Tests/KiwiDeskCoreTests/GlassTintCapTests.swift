@@ -23,7 +23,7 @@ import Testing
 /// Every clause derives its expectation from
 /// `GlassTint.maxAlpha` rather than restating today's number, so
 /// a deliberate retune moves one constant and reds nothing
-/// (tests.md ▸ #1021).
+/// (tests-guards.md ▸ #1021).
 @Suite("Liquid Glass tint cap (#1297)")
 @MainActor
 struct GlassTintCapTests {
@@ -79,7 +79,7 @@ struct GlassTintCapTests {
     /// only "above the cap" while the cap is under 0.70: a
     /// `guard-prover` round set `maxAlpha` to 0.75 and this clause
     /// redded having caught no regression, which is the retune tax
-    /// tests.md ▸ #1021 refuses. The shipped-palette fact lives in
+    /// tests-guards.md ▸ #1021 refuses. The shipped-palette fact lives in
     /// `GlassTint.maxAlpha`'s docstring instead.
     @Test("A Fill above the cap lands at the cap, not above it")
     func aboveTheCapIsClamped() throws {
@@ -121,7 +121,7 @@ struct GlassTintCapTests {
     /// The floor is a share of the ANCHOR, not of the raw Fill:
     /// a Fill above the cap fades to the share of the cap, so the
     /// clamp governs the whole surface rather than one end of it.
-    /// Derived from `floorShare` and `maxAlpha` (tests.md ▸ #1021).
+    /// Derived from `floorShare` and `maxAlpha` (tests-guards.md ▸ #1021).
     @Test(
         "The far end is floorShare of the anchor",
         arguments: [1.0, 0.5]

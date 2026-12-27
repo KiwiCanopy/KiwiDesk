@@ -79,8 +79,9 @@ struct DestinationNameCollisionTests {
     }
 
     /// Every shipped locale — and this suite DECODES each one, so
-    /// it may not skip a stray by name. `localization.md` ▸ "Only
-    /// catalogs live in the catalog directory" is explicit: a
+    /// it may not skip a stray by name.
+    /// `localization-catalog-files.md` ▸ "Only catalogs live in the
+    /// catalog directory" is explicit: a
     /// reader that would decode a file names the one it cannot,
     /// because skipping is how a misplaced worksheet survives and
     /// the skip is invisible in a green run. The name-filtering

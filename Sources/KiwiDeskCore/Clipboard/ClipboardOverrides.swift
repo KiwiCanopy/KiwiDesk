@@ -55,6 +55,9 @@ struct ClipboardOverrides: Equatable, Sendable {
 /// stored one and the next cleanup delete what it kept.
 struct ClipboardOverrideLoads {
     private(set) var inForce = ClipboardOverrides()
+    /// What the last whole load set. A choice of the user's ends its
+    /// value in force, and the next load brings it back.
+    private(set) var declared = ClipboardOverrides()
     private var loading: ClipboardOverrides?
     private var hasLoaded = false
     /// `init.lua` failed and has not run whole since the launch, so
@@ -72,16 +75,22 @@ struct ClipboardOverrideLoads {
     mutating func finish() {
         guard let loading else { return }
         inForce = loading
+        declared = loading
         self.loading = nil
         hasLoaded = true
         isUnknown = false
     }
 
-    /// Sets one for the load that runs, or at once: a callback that
-    /// `init.lua` left may run after `finish`.
+    /// Sets one for the load that runs, and nothing outside one.
     mutating func set(_ change: ClipboardSettingChange) {
-        guard loading != nil else { return inForce.set(change) }
         loading?.set(change)
+    }
+
+    /// Whether `init.lua` sets what `change` changes.
+    func declares(_ change: ClipboardSettingChange) -> Bool {
+        var others = declared
+        others.drop(change)
+        return others != declared
     }
 
     /// The user chose a stored value over the one in force.

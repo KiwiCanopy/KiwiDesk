@@ -43,7 +43,7 @@ struct BootArrangeWiringTests {
         )
     }
 
-    /// The POSITION, not a list of forbidden spellings (tests.md,
+    /// The POSITION, not a list of forbidden spellings (tests-guards.md,
     /// #1021): the arrangement is the tail's first statement
     /// after the scan's clock stamp and the deferral's release,
     /// so no pass — however spelled, or hidden in a callee — can

@@ -45,6 +45,9 @@ enum SettingsValueReadout {
         case .ai:
             // Copy buttons only — nothing in the draft.
             return []
+        case .clipboard:
+            // This Mac's own file, written at once (#4167).
+            return []
         case .kiwiVision:
             // App-wide rows write at once; the lens page's draft
             // narrates through `lensDiffRows` (#2103).

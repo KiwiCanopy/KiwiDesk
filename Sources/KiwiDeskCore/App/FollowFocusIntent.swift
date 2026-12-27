@@ -24,7 +24,7 @@ final class FollowFocusIntent {
 
     /// The one clock the debt is stamped and aged on — the core's
     /// `wallClock`, wired in `KiwiCore+Bootstrap`, which
-    /// `makeTestCore` freezes (#2341, tests.md ▸ age-bounded
+    /// `makeTestCore` freezes (#2341, tests-timing.md ▸ age-bounded
     /// ledgers). No method takes a time of its own, so a stamp
     /// and its read cannot come from two clocks (#1852).
     var clock: () -> Date = Date.init

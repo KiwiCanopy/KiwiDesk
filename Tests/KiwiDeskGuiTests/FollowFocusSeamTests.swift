@@ -77,7 +77,7 @@ struct FollowFocusSeamTests {
     /// outcome, so there is no refused switch to retire, and a
     /// forget on this instance would drop a debt the reveal is
     /// about to pay. A count over the tree, the fail-open-safe
-    /// form of a negative clause (tests.md, #1021).
+    /// form of a negative clause (tests-guards.md, #1021).
     @Test("the follow never forgets its debt")
     func theFollowNeverForgets() throws {
         let sites = try SourceScan.identifierSites(

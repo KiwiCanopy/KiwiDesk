@@ -63,15 +63,14 @@ each sibling below holds one topic and loads only for the files its
 - Use **one `DisplayLink` per screen** (mixed refresh rates).
   Never drive animations from a single global timer.
 - Env levers for device QA of this subsystem are **listed and
-  explained in [tests.md](tests.md)**, which owns that table.
-  Named here only because that file is scoped to `Tests/**` and
-  so will not load while you are editing this directory. One
-  thing from it is repeated because it changes what you are
-  looking at rather than merely adding output:
-  **`KIWIDESK_NO_WS_TRACKING` kills a production fast path**,
-  forcing the overlays onto their AX fallback for the whole run
-  (#596). `KIWIDESK_STRAND_LOG` is inert by comparison — it only
-  logs (#47).
+  explained in [tests-device-checks.md](tests-device-checks.md)**,
+  which owns that table. Named here only because that file loads for
+  almost nothing you edit in this directory. One thing from it is
+  repeated because it changes what you are looking at rather than merely
+  adding output: **`KIWIDESK_NO_WS_TRACKING` kills a production fast
+  path**, forcing the overlays onto their AX fallback for the whole run
+  (#596). `KIWIDESK_STRAND_LOG` is inert by comparison — it only logs
+  (#47).
 - **A drag, scroll gesture or hold-glide step is user motion
   (#804)**, and the motion gate reads mouse quiet and buttons
   through seams `makeTestCore` pins — state-and-layout-passes.md ▸

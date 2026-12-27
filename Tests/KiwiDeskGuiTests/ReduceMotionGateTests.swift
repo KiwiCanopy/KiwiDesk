@@ -110,7 +110,7 @@ struct ReduceMotionGateTests {
         // the live count — the number of animations in the app
         // is a value every deliberate addition moves, and
         // pinning it would bill a guard-prover round per
-        // animation while catching no regression (tests.md ▸
+        // animation while catching no regression (tests-guards.md ▸
         // a drawn VALUE).
         for entry in Self.entryPoints {
             #expect(

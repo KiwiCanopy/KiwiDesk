@@ -93,7 +93,7 @@ struct SpaceSwitchReissueTests {
         core.execute("focus_space", args: [.string("1")])
         // The ledger's clock is frozen by `makeTestCore`, so the
         // bound cannot pass between the stamp and this read
-        // (tests.md, #1456).
+        // (tests-timing.md, #1456).
         let issued = { (id: WindowID) in
             core.tiler.placements.recent(id)
         }
