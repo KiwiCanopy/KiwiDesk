@@ -14,16 +14,14 @@ extension RuleReachTable where Value == String {
     /// one whose own action holds the chord keeps it unless `picks`
     /// ticked it, and the shared rival loses it. `stored` is the table
     /// the page was opened on, since an earlier write may have taken
-    /// the old chord. A key added on a stored page is that profile's
-    /// alone, so only the loaded page adds one.
+    /// the old chord.
     public mutating func applySharedMoves(
         _ moves: [SharedKeyMove],
         stored: Self,
         picks: [String: RuleReach],
-        editing: String,
-        isLoaded: Bool
+        editing: String
     ) {
-        for move in moves where move.old != nil || isLoaded {
+        for move in moves {
             var ticked: Set<String> = []
             if case .shared(let joining) = picks[move.key] {
                 ticked = joining
@@ -54,11 +52,18 @@ extension RuleReachTable where Value == String {
                     .updateValue(nil, forKey: key)
             }
         }
-        table.applyKey(
-            key,
-            value: move.value,
-            reach: .shared(joining: ticked),
-            editing: editing
+        var before = stored
+        before.base[key] = move.old
+        table.applyKeys(
+            [
+                KeyWrite(
+                    key: key,
+                    value: move.value,
+                    reach: .shared(joining: ticked)
+                )
+            ],
+            editing: editing,
+            before: before
         )
         let holders = profiles.filter {
             $0 == editing || table.resolved(key, for: $0) == move.value
@@ -82,6 +87,7 @@ extension RuleReachTable where Value == String {
                     ? move.value
                     : further.isEmpty ? nil : further.removeFirst()
                 table.entries[profile]?.updateValue(next, forKey: key)
+                table.touched[profile, default: []].insert(key)
             } else {
                 if let filed {
                     table.entries[profile, default: [:]]

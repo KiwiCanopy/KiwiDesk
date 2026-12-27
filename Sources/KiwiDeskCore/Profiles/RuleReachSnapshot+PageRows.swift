@@ -23,11 +23,13 @@ extension RuleReachSnapshot {
     /// `extras` lists. A further row in `picked` was given a reach of
     /// its own once the shared one was gone: that one leaves by its
     /// `removal` first, and the further row is filed instead. A shared
-    /// key past the filed one that changed is in `moves`.
+    /// key past the filed one that changed is in `moves`; `isLoaded`
+    /// says whether a key added here is shared.
     public mutating func readPage(
         _ page: [KeyLayer],
         opened: [UUID: KeyBinding],
         editing: String,
+        isLoaded: Bool,
         picked: [String: UUID],
         removal: [String: RuleRemoval]
     ) -> KeyPageValues {
@@ -94,19 +96,36 @@ extension RuleReachSnapshot {
                         : .listed([editing])
                 }
             }
-            if mine == nil, let first = inBase.first {
-                for row in split.sharedRows
+            var shared = split.sharedRows
+            if mine == nil, inBase.count > 1,
+                storedPage[key]?.contains(inBase[0]) == true,
+                shared.contains(where: { $0.was != nil }),
+                !shared.contains(where: { $0.was == inBase[0] })
+            {
+                // The filed one left the page: the next is filed, and a
+                // profile that left that one out keeps out of it.
+                keyLayers.giveUpShared(key) { $0 == inBase[0] }
+            }
+            if !isLoaded, storedPage[key]?.isEmpty == false {
+                // One added on a stored page is that profile's alone.
+                own += shared.filter { $0.was == nil }.map(\.value)
+                shared.removeAll { $0.was == nil }
+            }
+            if mine == nil, let first = keyLayers.base[key] {
+                for row in shared
                 where row.was != first && row.was != row.value {
                     moves.append(
                         SharedKeyMove(key: key, old: row.was, value: row.value)
                     )
+                    // This profile leaves the filed one out: the move
+                    // is its write.
                     if filed[key] == row.value, row.was != nil {
                         filed[key] = row.was
                     }
                 }
             }
-            let shared = split.shared.filter { $0 != filed[key] }
-            if !shared.isEmpty { alsoShared[key] = shared }
+            let alsoHeld = shared.map(\.value).filter { $0 != filed[key] }
+            if !alsoHeld.isEmpty { alsoShared[key] = alsoHeld }
             if !own.isEmpty { further[key] = own }
         }
         keyLayers.extras[editing] = further.isEmpty ? nil : further

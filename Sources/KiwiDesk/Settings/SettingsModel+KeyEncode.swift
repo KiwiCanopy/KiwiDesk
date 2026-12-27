@@ -20,6 +20,7 @@ extension SettingsModel {
             page,
             opened: opened,
             editing: editing,
+            isLoaded: reachIsLoaded,
             picked: reachEdits.ownKeyRows,
             removal: reachEdits.removal[.key] ?? [:]
         )
@@ -63,8 +64,7 @@ extension SettingsModel {
             read.moves,
             stored: stored,
             picks: reach,
-            editing: editing,
-            isLoaded: reachIsLoaded
+            editing: editing
         )
         snapshot.keyPage = KeyPage(
             profile: editing,

@@ -68,7 +68,7 @@ struct KeySequenceGuiReaderCensusTests {
         "Settings/SettingsModel+KeyReach.swift":
             (1, "the row a pick was made on, by its key and value"),
         "Settings/SettingsModel+KeyRowRemoval.swift":
-            (5, "a trashed row by its id: a sequence's is guarded out"),
+            (6, "a trashed row by its id: a sequence's is guarded out"),
         "Settings/RuleReachDraft.swift":
             (1, "row ids alone: a row back on the page is not removed"),
         "Settings/SettingsModel+LayerPass.swift":

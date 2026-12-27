@@ -30,13 +30,19 @@ extension SettingsModel {
         guard !edits.rowRemovals.isEmpty else { return }
         let onPage = Set(config.layers.flatMap(\.bindings).map(\.id))
         let opened = Set(cleanConfig.layers.flatMap(\.bindings).map(\.id))
-        // A new row on a trashed one's chord puts it back.
+        // A new row on a trashed one's chord puts it back; a staged
+        // base switch moved that chord too (#2460).
+        let switched = revertBaseline.flatMap(\.bindings)
         func isBack(_ row: KeyBinding, _ layer: String) -> Bool {
-            config.layers.contains { page in
+            let chords =
+                [row.combo]
+                + switched.filter { $0.id == row.id }
+                .map(\.combo)
+            return config.layers.contains { page in
                 savedLayerName(page.name) == layer
                     && page.bindings.contains {
                         !opened.contains($0.id) && $0.lua == row.lua
-                            && $0.combo == row.combo
+                            && chords.contains($0.combo)
                     }
             }
         }

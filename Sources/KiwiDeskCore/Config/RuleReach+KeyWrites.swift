@@ -43,7 +43,16 @@ extension RuleReachTable where Value == String {
     /// take from a rival what it is about to give up (#4312); of two
     /// writes on one combo the later keeps it.
     public mutating func applyKeys(_ writes: [KeyWrite], editing: String) {
-        let before = self
+        applyKeys(writes, editing: editing, before: self)
+    }
+
+    /// `before` is the table the page was opened on, which a rival's
+    /// old combo is read from.
+    mutating func applyKeys(
+        _ writes: [KeyWrite],
+        editing: String,
+        before: Self
+    ) {
         for write in writes {
             apply(
                 write.key,

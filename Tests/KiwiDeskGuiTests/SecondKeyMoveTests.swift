@@ -263,4 +263,19 @@ struct SecondKeyMoveTests {
         #expect(try Set(chords(model, "Home")) == ["alt+j", "alt+k"])
         #expect(try chords(model, "Work") == ["alt+k"])
     }
+
+    @Test("a second key added on a stored page is that profile's")
+    func addedOnAStoredPage() throws {
+        let model = try makeModel([Self.j])
+        model.selectEditTarget("Home")
+        model.config.layers[0].bindings.append(
+            KeyBinding(combo: "alt+m", lua: Self.lua)
+        )
+        let row = try #require(model.keyReach(key(Self.lua), value: "alt+m"))
+        #expect(!row.shared)
+        #expect(row.users == ["Home"])
+        save(model)
+        #expect(try chords(model) == ["alt+j"])
+        #expect(try chords(model, "Home") == ["alt+j", "alt+m"])
+    }
 }

@@ -67,6 +67,18 @@ extension RuleReachTable {
         // its file will read — while a removal is re-written onto the
         // new combo, since the file stores it by combo.
         guard base[key] == value, previous != combo else { return }
+        // A mark left on the rival that held this combo would hide `key`
+        // instead, so that profile's file is written again (#4312).
+        for profile in profiles
+        where profile != editing && follows(key, profile)
+            && rivals.contains(where: { rival in
+                before.baseValues(rival).contains {
+                    chord(rival, $0) == combo
+                } && !holds(rival, profile, combo, in: before)
+            })
+        {
+            touched[profile, default: []].insert(key)
+        }
         // One holding another value has the old combo left out by its
         // own mark or row, so its file is written again too (#4312).
         for profile in profiles
@@ -94,7 +106,7 @@ extension RuleReachTable {
     /// The base's `key` without its values `gone` names; a further
     /// shared one is filed in place of the first. A profile keeps the
     /// shared ones it held and gains none.
-    private mutating func giveUpShared(
+    mutating func giveUpShared(
         _ key: String,
         _ gone: (Value) -> Bool
     ) {

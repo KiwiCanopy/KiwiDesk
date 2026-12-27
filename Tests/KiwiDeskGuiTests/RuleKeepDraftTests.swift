@@ -171,6 +171,7 @@ struct RuleKeepDraftTests {
             [
                 key("KiwiDesk.focus_space(1)"): MovedShortcut(
                     filed: "control+option+2",
+                    gone: ["control+option+1"],
                     added: ["control+option+2"]
                 ),
                 key("KiwiDesk.focus(\"left\")"): MovedShortcut(

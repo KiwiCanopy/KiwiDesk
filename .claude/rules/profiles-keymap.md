@@ -315,7 +315,8 @@ chord, takes `values(_:for:)` and `baseValues(_:)`, never `base` or
 chords is told by the chord, through `removeKeyRow`, and in the draft
 by the row (`recordRowRemoval`), never by the action
 (`SecondKeyEditTests`, `SecondKeyDraftTests`). An "Applies to" pick is
-filed by the action: never read one as a second shared chord's. A
+filed by the action, not the row: read a tick as every shared chord's
+that the page changed. A
 page's change to a further shared chord goes through
 `applySharedMoves`, so it reaches a profile as a change to the first
 does (`SecondKeyMoveTests`), and a page's writes go in through one
