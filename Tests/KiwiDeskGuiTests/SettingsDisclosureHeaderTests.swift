@@ -33,7 +33,7 @@ struct SettingsDisclosureHeaderTests {
 
     /// The files that build a `DisclosureGroup`, held EXACTLY:
     /// `SettingsDisclosure` is the wrapper every drawer goes
-    /// through, and the Overrides popover's dormant drawer is
+    /// through, and the Space settings' dormant drawer is
     /// the one allowed to sit outside it
     /// (`SettingsAnchorPrimitiveTests` owns that exemption and
     /// its reason). A third builder joins this list in the same

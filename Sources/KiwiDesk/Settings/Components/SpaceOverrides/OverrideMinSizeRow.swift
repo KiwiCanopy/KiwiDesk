@@ -17,13 +17,23 @@ struct OverrideMinSizeRow: View {
             OverrideChrome(
                 isOn: overrideToggle($value, global: followed),
                 inherited: (Self.label, size(followed)),
+                stacks: true,
                 help: Self.help,
                 subject: Self.label,
                 inheritsName: followedName
             ) {
-                SettingsRowShape(controlTrails: true) {
-                    Text(Self.label)
-                        .fixedSize(horizontal: false, vertical: true)
+                // The fields leave the label no room beside them.
+                SettingsRowShape(alwaysStacks: true) {
+                    // Not `SettingsRowLabel`, which VoiceOver skips:
+                    // the fields say only their axis.
+                    HStack(spacing: 4) {
+                        Text(Self.label)
+                            .fixedSize(horizontal: false, vertical: true)
+                        HelpButton(
+                            explanation: Self.help,
+                            subject: Self.label
+                        )
+                    }
                 } control: {
                     MinSizeFields(
                         name: Self.axisName,
@@ -74,7 +84,7 @@ struct OverrideMinSizeRow: View {
     }
 
     private func size(_ size: MinSize) -> String {
-        SettingsValueReadout.minSize(size)
+        unbroken(SettingsValueReadout.minSize(size))
     }
 
     private static func axisName(_ axis: MinSizeAxis) -> String {

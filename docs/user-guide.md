@@ -81,10 +81,13 @@ reloads the config, which ends temporary layouts.
 
 KiwiDesk checks for updates on its own in the background, and a
 found update shows as a dot on the menu-bar icon and an
-**Update Available…** row, never a pop-up.
+**Update Available…** row; nothing opens until you ask.
 
 :::unreleased
-**Download** loads the update, and you can close its window
+The first time you click the icon after the dot reports a new
+version, what's new opens right below it; after that, the menu's
+row opens it.
+**Download** loads the update, and you can close the popup
 meanwhile: the menu's row shows how far it is. KiwiDesk restarts
 only when you press **Install and Relaunch**. An update that is
 ready to install also installs when you quit KiwiDesk, without
@@ -464,12 +467,16 @@ Defaults.
 
 Every space row carries a **Customize** button; its badge counts
 that space's overrides, dimmed while a Floating space keeps them
-for when it tiles again. **Customize…** is also on the row's
-right-click menu.
+for when it tiles again. The row's right-click menu
+has it too.
+
+:::unreleased
+The editor opens under the row; Escape closes it.
+:::
 
 Changing a space's layout never deletes overrides; each layout
-keeps its own, and a **Saved for _N_ other layouts** card at the
-foot lists them. **Reset All Layout Overrides** there clears
+keeps its own, and **Saved for _N_ other layouts** at the foot
+lists them. **Reset All Layout Overrides** there clears
 every layout's, after a confirmation.
 
 ## Screens

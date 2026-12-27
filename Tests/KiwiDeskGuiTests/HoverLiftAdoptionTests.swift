@@ -199,12 +199,6 @@ struct HoverLiftAdoptionTests {
             )
         )
         #expect(spotlight.occurrences(of: ".linkHover()") == 1)
-        let crumb = try squashed(
-            "Settings/Sections/SpacesSection+Overrides.swift"
-        )
-        #expect(
-            crumb.contains("systemImage:\"chevron.backward\").linkHover()")
-        )
         for path in [
             "Updates/UpdateNotesScroll.swift",
             "Updates/UpdateSpotlightRows.swift",

@@ -15,10 +15,13 @@ struct SliderPresetRow<Presets: View>: View {
     let readout: String
     let spokenValue: String
     var sliderInert: String? = nil
+    /// Under its label: an override row leaves the slider no track
+    /// beside it (#4152).
+    var stacks = false
     @ViewBuilder let presets: Presets
 
     var body: some View {
-        SettingsRowShape {
+        SettingsRowShape(alwaysStacks: stacks) {
             SettingsRowLabel(label: label, help: help)
         } control: {
             VStack(alignment: .leading, spacing: 6) {

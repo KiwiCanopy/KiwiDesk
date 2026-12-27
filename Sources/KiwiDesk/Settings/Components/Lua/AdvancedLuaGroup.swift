@@ -11,7 +11,7 @@ struct AdvancedLuaGroup: View {
     /// Runs after Add binding appends its row, which is last.
     let onAdd: () -> Void
     /// Asks the page to keep a row's line in place as its well opens.
-    let onScroll: (ShortcutRowScroll) -> Void
+    let onScroll: (OpeningRowScroll) -> Void
     @Environment(\.systemShortcutState)
     var systemShortcutState
     @Environment(\.keybindingLayerName)

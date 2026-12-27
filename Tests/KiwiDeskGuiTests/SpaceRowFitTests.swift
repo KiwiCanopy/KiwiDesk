@@ -16,11 +16,11 @@ struct SpaceRowFitTests {
     private static var column: CGFloat {
         SettingsShellWidth.goalColumn - LegacyScrollerGutter.width
     }
-    private static var interior: CGFloat {
+    static var interior: CGFloat {
         column - SettingsMetrics.paneInset * 2
             - SettingsMetrics.sectionPlateInset * 2
     }
-    private static var codes: [String] {
+    static var codes: [String] {
         LocaleCatalog.availableLocales() + ["en"]
     }
 
@@ -117,15 +117,16 @@ struct SpaceRowFitTests {
         }
     }
 
-    @Test("the page fits with every chip and a full lineup drawn")
+    @Test("the page fits with every chip, a lineup and a Space open")
     func pageFits() {
         defer { LocalizationManager.shared.select("en") }
         for code in Self.codes {
             // The fixture picks English.
             let model = Self.model()
+            model.nav.openSpace = "1"
             LocalizationManager.shared.select(code)
             let size = Self.size(model)
-            #expect(size.height > 500, "\(code) drew nothing")
+            #expect(size.height > 900, "\(code) drew nothing")
             #expect(size.width <= Self.column, "\(code): \(size.width)")
             let columns = SpaceRowFit(
                 chips: model.config.spaces.map(
@@ -213,19 +214,32 @@ struct SpaceRowFitTests {
     /// narrowed to the goal's: a row too wide for the page widens the
     /// scroll view's document.
     private static func size(_ model: SettingsModel) -> CGSize {
+        size(at: column) { page(model, width: $0) }
+    }
+
+    /// The same for any view that scrolls, `content` given its width.
+    static func size(
+        at width: CGFloat,
+        _ content: (CGFloat) -> some View
+    ) -> CGSize {
+        func framed(_ width: CGFloat) -> some View {
+            content(width)
+                .frame(width: width, height: 400)
+                .environmentObject(LocalizationManager.shared)
+        }
         // A legacy scroller takes its own gutter from the page, but
         // shows only where the page scrolls, so the window is short.
         let gutter =
             NSScroller.preferredScrollerStyle == .legacy
             ? LegacyScrollerGutter.width : 0
         let host = NSHostingController(
-            rootView: page(model, width: SettingsTheme.contentMaxWidth)
+            rootView: framed(SettingsTheme.contentMaxWidth)
         )
         let window = NSWindow(contentViewController: host)
         window.isReleasedWhenClosed = false
         defer { window.close() }
         settle(host.view)
-        host.rootView = page(model, width: column + gutter)
+        host.rootView = framed(width + gutter)
         settle(host.view)
         return document(in: host.view)?.frame.size ?? .zero
     }

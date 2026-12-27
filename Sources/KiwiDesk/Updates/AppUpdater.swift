@@ -47,6 +47,10 @@ protocol AppUpdating: AnyObject {
     /// `updateStep` may have changed, download progress included.
     var onUpdateStepChanged: () -> Void { get set }
 
+    /// The popup under the menu bar icon (#4305); nil where the
+    /// channel holds no offer to draw.
+    var popup: (any UpdatePopupChannel)? { get }
+
     /// What the channel last said (#1536) — an inert updater's
     /// store stays `unavailable`.
     var updates: UpdateStateStore { get }
@@ -99,6 +103,7 @@ final class SparkleUpdater: AppUpdating {
         // launch reads, and the feed is the one Sparkle resolved.
         let record = WhatsNewRecord()
         driver.seenRecord = record
+        driver.shownRecord = UpdateShownRecord()
         driver.fetchNext = { [updater] in
             guard let feed = updater.feedURL else { return nil }
             return await NextOnMyList.fetch(besideFeed: feed)
@@ -188,7 +193,9 @@ final class SparkleUpdater: AppUpdating {
         canStart: Bool,
         activate: () -> Void
     ) -> UpdateCheckAnswer {
-        UpdateCheckSteps.run(
+        // This door's check is the window's (#4305).
+        driver.checksFromIcon = false
+        return UpdateCheckSteps.run(
             canStart: canStart,
             activate: activate,
             // A parked scheduled offer may be stale: its check
@@ -216,6 +223,8 @@ final class SparkleUpdater: AppUpdating {
     }
 
     var updateStep: UpdateMenuStep? { driver.menuStep }
+
+    var popup: (any UpdatePopupChannel)? { driver }
 
     var onUpdateStepChanged: () -> Void {
         get { driver.onMenuStepChanged }
@@ -265,6 +274,7 @@ final class NoUpdater: AppUpdating {
     var whatsNew: WhatsNewCoordinator? { nil }
     let autoInstall = AutoInstallSetting.inert()
     var updateStep: UpdateMenuStep? { nil }
+    var popup: (any UpdatePopupChannel)? { nil }
     var onUpdateStepChanged: () -> Void = {}
     var onWillRelaunch: () -> Void = {}
 }

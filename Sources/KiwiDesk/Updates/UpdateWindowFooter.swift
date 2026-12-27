@@ -7,25 +7,73 @@ import SwiftUI
 /// never cancels a download.
 struct UpdateWindowFooter: View {
     @ObservedObject var session: UpdateSession
+    /// The popup's width (#4305): the status over the buttons.
+    var stacked = false
     /// The pressed button leaves with its phase; VoiceOver moves
     /// to the one that replaces it.
     @AccessibilityFocusState private var answerFocused: Bool
     /// With keyboard navigation on, the window rests on its
     /// answer rather than on the first link in the notes.
     @FocusState private var primaryFocused: Bool
+    /// Later or Cancel, whichever is drawn.
+    @FocusState private var otherFocused: Bool
+    /// Cancel had the focus when it went: a Space meant for it must
+    /// not press the next filled button.
+    @State private var cancelLeft = false
+    @State private var ring = FocusRingWindow.Reader()
 
     var body: some View {
-        HStack(spacing: 12) {
-            status
-                .frame(maxWidth: .infinity, alignment: .leading)
-            buttons
+        layout
+            .updateFooterBar()
+            .background {
+                FocusRingWindow(reader: ring).frame(width: 0, height: 0)
+            }
+            // Before the buttons change: a removed button's focus
+            // jumps to the first link (#4305). Every step removes
+            // one or disables Cancel.
+            .onReceive(session.$phase) { next in
+                guard next.step != session.phase.step else { return }
+                if primaryFocused { primaryFocused = false }
+                guard otherFocused else { return }
+                cancelLeft = !session.phase.hasPrimary
+                otherFocused = false
+            }
+            .onChange(of: session.phase.step) {
+                answerFocused = true
+                guard session.phase.hasPrimary else { return }
+                if ring.isFree, !cancelLeft { primaryFocused = true }
+                cancelLeft = false
+            }
+            .onAppear { primaryFocused = true }
+    }
+
+    @ViewBuilder private var layout: some View {
+        if stacked {
+            VStack(alignment: .leading, spacing: 10) {
+                if hasStatus { status }
+                HStack(spacing: 12) {
+                    Spacer(minLength: 0)
+                    buttons
+                }
+            }
+        } else {
+            HStack(spacing: 12) {
+                status
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                buttons
+            }
         }
-        .updateFooterBar()
-        .onChange(of: session.phase.step) { answerFocused = true }
-        .onAppear { primaryFocused = true }
     }
 
     // MARK: - Status
+
+    private var hasStatus: Bool {
+        switch session.phase {
+        case .found: return false
+        case .ready: return session.installsAtQuit
+        default: return true
+        }
+    }
 
     @ViewBuilder private var status: some View {
         switch session.phase {
@@ -179,6 +227,7 @@ struct UpdateWindowFooter: View {
             Button(L("update.window.cancel", "Cancel"), action: session.cancel)
                 .settingsActionButton()
                 .disabled(!session.canCancel)
+                .focused($otherFocused)
                 .accessibilityFocused($answerFocused)
                 .background { escapeRoute }
         case .failed:
@@ -205,6 +254,7 @@ struct UpdateWindowFooter: View {
         Button(L("update.window.later", "Later"), action: session.later)
             .settingsActionButton()
             .keyboardShortcut(.cancelAction)
+            .focused($otherFocused)
     }
 
     private func primary(

@@ -37,14 +37,16 @@ struct MoreBelowFade: ViewModifier {
         fades && moreBelow ? 0 : 1
     }
 
-    private var fade: some View {
-        // A mask reads alpha alone; `.primary` is any opaque ink.
+    /// Internal so a test reads its pixels.
+    var fade: some View {
+        // A mask reads alpha alone, and `.primary` in a gradient is
+        // the 85 % label ink, which dims the edge at rest (#4305).
         VStack(spacing: 0) {
-            Rectangle().fill(.primary)
+            Rectangle().fill(SettingsTheme.ink)
             LinearGradient(
                 colors: [
-                    .primary,
-                    .primary.opacity(
+                    SettingsTheme.ink,
+                    SettingsTheme.ink.opacity(
                         Self.edgeOpacity(fades: fades, moreBelow: moreBelow)
                     ),
                 ],

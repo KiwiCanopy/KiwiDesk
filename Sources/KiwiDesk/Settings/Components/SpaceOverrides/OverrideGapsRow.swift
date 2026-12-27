@@ -13,6 +13,7 @@ struct OverrideGapsRow: View {
         OverrideChrome(
             isOn: overrideToggle($value, global: global),
             inherited: (Self.label, Self.summary(global)),
+            stacks: true,
             inheritsName: SettingsDestination.gapsAndBorders.title
         ) {
             VStack(alignment: .leading, spacing: 6) {
@@ -20,6 +21,7 @@ struct OverrideGapsRow: View {
                     label: L("gaps.outer", "Outer gap"),
                     value: current.outer.top,
                     mixed: GapsBordersGates.outerDiffers(current),
+                    stacks: true,
                     set: { v in
                         update {
                             $0.outer = Gaps.Outer(
@@ -35,6 +37,7 @@ struct OverrideGapsRow: View {
                     label: L("gaps.inner", "Inner gap"),
                     value: current.inner.horizontal,
                     mixed: GapsBordersGates.innerDiffers(current),
+                    stacks: true,
                     set: { v in
                         update {
                             $0.inner = Gaps.Inner(horizontal: v, vertical: v)
