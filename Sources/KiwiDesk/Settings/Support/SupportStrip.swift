@@ -35,7 +35,7 @@ struct SupportStrip: View {
         SupportLinkRow(
             mark: BrandAssets.markDiscord,
             title: L(
-                "home.support.discord",
+                "support.discord",
                 "Join the Discord server"
             ),
             caption: discordCaption,
@@ -43,13 +43,13 @@ struct SupportStrip: View {
         )
         SupportLinkRow(
             mark: BrandAssets.markGitHub,
-            title: L("home.support.github", "View on GitHub"),
+            title: L("support.github", "View on GitHub"),
             caption: gitHubCaption,
             url: SupportLinks.gitHub
         )
         SupportLinkRow(
             mark: BrandAssets.markKofi,
-            title: L("home.support.kofi", "Support KiwiDesk"),
+            title: L("support.kofi", "Support KiwiDesk"),
             caption: koFiCaption,
             url: SupportLinks.koFi
         )
@@ -59,7 +59,7 @@ struct SupportStrip: View {
     // is the type-checker shape gui-swiftui.md warns about.
     private var discordCaption: String {
         L(
-            "home.support.discord.caption",
+            "support.discord.caption",
             "Questions, ideas and polls — the discussions that "
                 + "shape KiwiDesk."
         )
@@ -67,14 +67,14 @@ struct SupportStrip: View {
 
     private var gitHubCaption: String {
         L(
-            "home.support.github.caption",
+            "support.github.caption",
             "Feature requests, bug reports, source code."
         )
     }
 
     private var koFiCaption: String {
         L(
-            "home.support.kofi.caption",
+            "support.kofi.caption",
             "A one-time tip or monthly support, via Ko-fi."
         )
     }
@@ -133,7 +133,7 @@ struct SupportStrip: View {
     @ViewBuilder private var links: some View {
         Group {
             Button(action: { model.updater.whatsNew?.browse() }) {
-                Text(L("home.footer.whats_new", "What's new")).underline()
+                Text(L("support.footer.whats_new", "What's new")).underline()
             }
             .buttonStyle(.plain)
             .font(.system(size: 12))
@@ -142,7 +142,7 @@ struct SupportStrip: View {
             .disabled(model.updater.whatsNew == nil)
             separator
             Button(action: { model.onShowTour() }) {
-                Text(L("home.footer.tour", "Show me around")).underline()
+                Text(L("support.footer.tour", "Show me around")).underline()
             }
             .buttonStyle(.plain)
             .font(.system(size: 12))
@@ -150,7 +150,7 @@ struct SupportStrip: View {
             .searchAnchored(SettingsCatalog.general.tour)
             separator
             Button(action: { Task { await model.reportProblem() } }) {
-                Text(L("home.footer.report", "Report a problem"))
+                Text(L("support.footer.report", "Report a problem"))
                     .underline()
             }
             .buttonStyle(.plain)
@@ -159,7 +159,7 @@ struct SupportStrip: View {
             .disabled(model.isExportingLog)
             separator
             Button(action: openAbout) {
-                Text(L("home.footer.about", "About KiwiDesk")).underline()
+                Text(L("support.footer.about", "About KiwiDesk")).underline()
             }
             .buttonStyle(.plain)
             .font(.system(size: 12))

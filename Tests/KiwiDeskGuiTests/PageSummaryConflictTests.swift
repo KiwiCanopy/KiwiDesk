@@ -84,7 +84,7 @@ struct PageSummaryConflictTests {
             PageSummary.conflictShout(
                 for: .shortcuts,
                 model: model
-            ) == L("home.card.conflict_one", "1 conflict")
+            ) == L("page_summary.conflict_one", "1 conflict")
         )
     }
 }

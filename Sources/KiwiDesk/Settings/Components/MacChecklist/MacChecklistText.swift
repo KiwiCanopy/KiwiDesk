@@ -180,12 +180,12 @@ enum MacChecklistText {
     static func cardProgress(done: Int, total: Int) -> String {
         guard done < total else {
             return L(
-                "home.card.mac_checklist.all",
+                "page_summary.mac_checklist.all",
                 "All essentials done"
             )
         }
         return L(
-            "home.card.mac_checklist.subtitle",
+            "page_summary.mac_checklist.subtitle",
             "Essentials done: %1$d of %2$d",
             done,
             total

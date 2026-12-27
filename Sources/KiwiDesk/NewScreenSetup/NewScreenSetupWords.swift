@@ -232,7 +232,7 @@ enum NewScreenSetupWords {
                 + "it, or a screen\u{2019}s number, in %3$@ ▸ %4$@.",
             useButton,
             later,
-            L("home.title", "Settings"),
+            L("settings.title", "Settings"),
             L("destination.monitors", "Screens")
         )
     }

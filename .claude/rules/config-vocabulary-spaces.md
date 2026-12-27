@@ -97,9 +97,9 @@ names for it.
   **A LABEL naming either relation carries its object**, because
   a label is read with nothing around it: "Screen pin", never a
   bare "Pin". A SENTENCE may lean on its subject instead, which
-  is why `home.card.app_rules.subtitle`'s "%1$d apps pinned or
+  is why `page_summary.app_rules.subtitle`'s "%1$d apps pinned or
   floating" (the app→Space sense) and
-  `home.card.monitors.subtitle`'s "%2$d Spaces pinned" (the
+  `page_summary.monitors.subtitle`'s "%2$d Spaces pinned" (the
   Screen sense) are both correct as they stand — the thing being
   pinned is already named in each.
 

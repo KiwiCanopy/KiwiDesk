@@ -57,7 +57,7 @@ struct AboutSheet: View {
         .background(SettingsTheme.card)
         .background(escapeRoute)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(L("home.footer.about", "About KiwiDesk"))
+        .accessibilityLabel(L("support.footer.about", "About KiwiDesk"))
         .sheet(item: $licenseRequest) { request in
             LicenseSheet(request: request) { licenseRequest = nil }
         }

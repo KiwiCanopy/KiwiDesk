@@ -63,7 +63,7 @@ extension NewScreenSetupWords {
             "new_screen_setup.caption.known",
             "Once %1$@ is in use, you can move its Spaces in %2$@ ▸ %3$@.",
             profile,
-            L("home.title", "Settings"),
+            L("settings.title", "Settings"),
             L("destination.monitors", "Screens")
         )
     }

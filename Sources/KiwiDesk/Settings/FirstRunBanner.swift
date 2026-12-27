@@ -39,7 +39,7 @@ struct FirstRunBanner: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(
                     L(
-                        "home.firstrun.title",
+                        "first_run.title",
                         "You are already set up"
                     )
                 )
@@ -52,7 +52,7 @@ struct FirstRunBanner: View {
             }
             Spacer()
             Button(
-                L("home.firstrun.tour", "Show me around")
+                L("first_run.tour", "Show me around")
             ) {
                 model.onShowTour()
             }
@@ -69,7 +69,7 @@ struct FirstRunBanner: View {
             }
             .buttonStyle(.borderless)
             .iconButtonAffordance(
-                L("home.firstrun.dismiss", "Dismiss")
+                L("first_run.dismiss", "Dismiss")
             )
         }
         .padding(12)
@@ -90,7 +90,7 @@ struct FirstRunBanner: View {
     private var lede: String {
         if let profile = model.activeProfile {
             return L(
-                "home.firstrun.lede_profile",
+                "first_run.lede_profile",
                 "%1$d Spaces, keys bound, saved as %2$@. "
                     + "Nothing needs your attention — come back "
                     + "to Settings when you want something "
@@ -100,7 +100,7 @@ struct FirstRunBanner: View {
             )
         }
         return L(
-            "home.firstrun.lede",
+            "first_run.lede",
             "%1$d Spaces are set up and your keys are "
                 + "bound. Nothing needs your attention — come "
                 + "back to Settings when you want something "
