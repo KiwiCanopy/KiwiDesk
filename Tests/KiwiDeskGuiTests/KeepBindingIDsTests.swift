@@ -61,6 +61,17 @@ struct KeepBindingIDsTests {
         #expect(new[0].bindings[0].lua == "coffee()")
     }
 
+    @Test("a binding with new words alone keeps its id, not its words")
+    func rewordedKeepsItsID() {
+        let old = [KeyLayer(name: Self.layer, bindings: [Self.tea()])]
+        var row = Self.tea()
+        row.desc = "Coffee timer"
+        var new = [KeyLayer(name: Self.layer, bindings: [row])]
+        new.keepIDs(of: old)
+        #expect(new[0].bindings[0].id == old[0].bindings[0].id)
+        #expect(new[0].bindings[0].desc == "Coffee timer")
+    }
+
     @Test("two equal bindings keep two ids")
     func twins() {
         let old = [

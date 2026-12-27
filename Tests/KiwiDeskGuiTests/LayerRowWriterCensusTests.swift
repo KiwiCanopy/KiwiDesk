@@ -62,11 +62,10 @@ struct LayerRowWriterCensusTests {
             ),
         "KiwiDesk/Settings/SettingsModel+LiveShortcuts.swift":
             (
-                1,
-                "an outside shortcut write's rows, per action by"
-                    + " sameAction: a row on a chord that went takes the"
-                    + " gained one, which leaves any other action's row"
-                    + " (RuleKeepDraftTests, SecondKeyKeepTests)"
+                2,
+                "an outside write's rows, by sameAction, a gained chord"
+                    + " leaving any other row; a sequence's id"
+                    + " (RuleKeepDraftTests, DraftRowIDTests)"
             ),
         "KiwiDesk/Settings/SettingsModel+Reset.swift":
             (
@@ -95,7 +94,10 @@ struct LayerRowWriterCensusTests {
                     + " (#4294)"
             ),
         "KiwiDesk/Settings/KeyLayer+KeepIDs.swift":
-            (1, "a reload's own row under its old id, equal in content"),
+            (
+                2,
+                "a reload's row, or a reworded one's id (KeepBindingIDsTests)"
+            ),
         "KiwiDesk/Settings/Sections/ShortcutsSection.swift":
             (1, "layer editor: writes back the rows it was handed"),
         "KiwiDesk/Settings/Components/Simple/SimpleShortcutCards.swift":

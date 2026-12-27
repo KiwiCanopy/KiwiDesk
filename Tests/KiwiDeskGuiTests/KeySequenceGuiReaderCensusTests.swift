@@ -60,7 +60,11 @@ struct KeySequenceGuiReaderCensusTests {
         "Settings/Components/Simple/SimpleShortcutCards.swift":
             (2, "the apps card's rows: a sequence rides whole"),
         "Settings/KeyLayer+KeepIDs.swift":
-            (4, "ids across a reload: a leader keeps its steps' too"),
+            (
+                6,
+                "ids across a reload: an equal leader keeps its steps'"
+                    + " too, one with new words its own id"
+            ),
         "Settings/Sections/ShortcutsSection.swift":
             (2, "the page's editable rows: a sequence rides whole"),
         "Settings/SettingsModel+AppWide.swift":
@@ -82,7 +86,11 @@ struct KeySequenceGuiReaderCensusTests {
         "Settings/SettingsModel+OpenRow.swift":
             (3, "the open row by its id, or a key inside a sequence"),
         "Settings/SettingsModel+LiveShortcuts.swift":
-            (4, "a written chord takes a leader's chord as a row's"),
+            (
+                6,
+                "a written chord takes a leader's chord as a row's; a"
+                    + " written sequence is found whole, by its leader"
+            ),
         "Settings/SettingsModel+LiveWrite.swift":
             (2, "a top-up's rows, added beside whatever is there"),
         "Settings/DesktopCapability.swift":

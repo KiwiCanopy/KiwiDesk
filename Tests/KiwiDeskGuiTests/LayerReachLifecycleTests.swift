@@ -169,8 +169,9 @@ struct LayerReachLifecycleTests {
         )
         let reading = try #require(model.keyReach(key("Gaming", chat)))
         #expect(!reading.layerShared)
-        model.setAllProfiles(.key, model.rowID(key("Gaming", chat)), true)
-        #expect(model.reachEdits.reach[.key]?[key("Gaming", chat)] == nil)
+        let row = model.rowID(key("Gaming", chat))
+        model.setAllProfiles(.key, row, true)
+        #expect(model.reachEdits.reach[.key]?[row] == nil)
         model.updateActiveProfile()
 
         let base = model.core.guiConfigStore.load()?.layers ?? []
