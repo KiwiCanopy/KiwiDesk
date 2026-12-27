@@ -1943,6 +1943,7 @@
   "lua_editor.adopt.message": "你当前的 init.lua 会作为注释掉的备份保留。",
   "lua_editor.adopt.message_dirty": "你当前的 init.lua 会作为注释掉的备份保留，但“%1$@”会从磁盘读取该文件，因此你尚未存储的修改会被丢弃。",
   "lua_editor.adopt.title": "以“%1$@”将此配置带入可视化编辑器？",
+  "lua_editor.adopt_failed": "采用 init.lua 失败：%1$@",
   "lua_editor.adopt_help.body": "init.lua 不会被删除：它会作为注释掉的备份保留在新文件中。间距、布局、规则和键位绑定都会导入；无法回读的快捷键会留在备份中，请到“%1$@”中重新添加。",
   "lua_editor.adopt_into_visual": "采用到可视化编辑器…",
   "lua_editor.back_to_visual": "返回可视化编辑器",
