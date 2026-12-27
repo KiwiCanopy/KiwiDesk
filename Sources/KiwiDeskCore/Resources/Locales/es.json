@@ -2048,7 +2048,7 @@
   "monitor_card.split.stacked.ax": "Áreas: %1$d, de arriba abajo",
   "monitor_chip.help_full": "%1$@\n%2$@",
   "monitor_chip.hint.main": "Sigue a la pantalla principal — arrástralo a una pantalla para fijarlo",
-  "monitor_chip.hint.pinned": "Fijado a esta pantalla — arrastra para mover, o elige «Sigue a la pantalla principal» en su menú para dejar de fijarlo",
+  "monitor_chip.hint.pinned": "Fijado a esta pantalla — arrastra para mover, o elige «%1$@» en su menú para dejar de fijarlo",
   "monitor_chip.move_to": "Mover a %1$@",
   "monitor_chip.pin_to": "Fijar a %1$@",
   "monitors.advanced.caption": "Los perfiles se reasignan automáticamente cuando se vuelve a conectar un conjunto de pantallas conocido.",

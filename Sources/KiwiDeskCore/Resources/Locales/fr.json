@@ -2048,7 +2048,7 @@
   "monitor_card.split.stacked.ax": "Secteurs : %1$d, de haut en bas",
   "monitor_chip.help_full": "%1$@\n%2$@",
   "monitor_chip.hint.main": "Suit l'écran principal — faites-le glisser sur un écran pour l'épingler",
-  "monitor_chip.hint.pinned": "Épinglé à cet écran — faites glisser pour déplacer, ou choisissez « Suit l'écran principal » dans son menu pour désépingler",
+  "monitor_chip.hint.pinned": "Épinglé à cet écran — faites glisser pour déplacer, ou choisissez « %1$@ » dans son menu pour désépingler",
   "monitor_chip.move_to": "Déplacer vers %1$@",
   "monitor_chip.pin_to": "Épingler à %1$@",
   "monitors.advanced.caption": "Les profils se rattachent automatiquement lorsqu'un ensemble d'écrans connu est reconnecté.",

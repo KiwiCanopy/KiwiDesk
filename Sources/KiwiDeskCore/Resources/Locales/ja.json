@@ -2048,7 +2048,7 @@
   "monitor_card.split.stacked.ax": "エリア数：%1$d、上下に分割",
   "monitor_chip.help_full": "%1$@\n%2$@",
   "monitor_chip.hint.main": "メイン画面に追従 — 画面にドラッグして固定",
-  "monitor_chip.hint.pinned": "この画面に固定中 — ドラッグして移動、またはメニューで「メイン画面に追従」を選んで固定を解除",
+  "monitor_chip.hint.pinned": "この画面に固定中 — ドラッグして移動、またはメニューで「%1$@」を選んで固定を解除",
   "monitor_chip.move_to": "%1$@へ移動",
   "monitor_chip.pin_to": "%1$@に固定",
   "monitors.advanced.caption": "既知の画面構成が再接続されると、プロファイルが自動的に再適用されます。",

@@ -2048,7 +2048,7 @@
   "monitor_card.split.stacked.ax": "分區數：%1$d，上下分割",
   "monitor_chip.help_full": "%1$@\n%2$@",
   "monitor_chip.hint.main": "跟隨主螢幕 — 拖移至螢幕即可釘選",
-  "monitor_chip.hint.pinned": "已釘選至此螢幕 — 拖移以移動，或在其選單中選擇「跟隨主螢幕」以取消釘選",
+  "monitor_chip.hint.pinned": "已釘選至此螢幕 — 拖移以移動，或在其選單中選擇「%1$@」以取消釘選",
   "monitor_chip.move_to": "移至 %1$@",
   "monitor_chip.pin_to": "釘選至 %1$@",
   "monitors.advanced.caption": "重新接上已知的螢幕組態時，描述檔會自動重新附掛。",
