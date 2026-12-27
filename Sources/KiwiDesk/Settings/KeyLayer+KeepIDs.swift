@@ -7,48 +7,51 @@ extension Array where Element == KeyLayer {
     /// one that only reads otherwise the id of the row it runs as. One
     /// on another chord takes the id of the one row left of its action.
     /// Ids are the draft's own: decoding mints new ones, and equality
-    /// ignores them.
+    /// ignores them. A row left over whose id another took here gets a
+    /// new one, so no two rows share one (#4312).
     mutating func keepIDs(of drafted: [KeyLayer]) {
+        var given: Set<KeyBinding.ID> = []
+        var loose: [(layer: Int, row: Int)] = []
         for index in indices {
-            guard let old = drafted.first(where: { $0.id == self[index].id })
-            else { continue }
-            var left = old.bindings
-            var reworded: [Int] = []
-            for row in self[index].bindings.indices {
-                guard
-                    let match = left.firstIndex(
-                        of: self[index].bindings[row]
-                    )
-                else {
-                    reworded.append(row)
-                    continue
-                }
-                // Each id once: two equal bindings stay two rows.
-                self[index].bindings[row] = left.remove(at: match)
+            var rows = self[index].bindings
+            var left =
+                drafted.first { $0.id == self[index].id }?.bindings ?? []
+            var open = [Int](rows.indices)
+            // Each id once: two equal bindings stay two rows.
+            open.removeAll { row in
+                guard let match = left.firstIndex(of: rows[row])
+                else { return false }
+                rows[row] = left.remove(at: match)
+                given.insert(rows[row].id)
+                return true
             }
-            var moved: [Int] = []
-            for row in reworded {
-                let binding = self[index].bindings[row]
-                if let match = left.firstIndex(where: binding.sameAction) {
-                    self[index].bindings[row].id = left.remove(at: match).id
-                } else {
-                    moved.append(row)
-                }
+            open.removeAll { row in
+                guard
+                    let match = left.firstIndex(where: rows[row].sameAction)
+                else { return false }
+                rows[row].id = left.remove(at: match).id
+                given.insert(rows[row].id)
+                return true
             }
             let name = self[index].name
             func key(_ row: KeyBinding) -> String? {
                 RuleReachTable<String>.key(of: row, layer: name)
             }
-            let new = moved.map {
-                (row: $0, key: key(self[index].bindings[$0]))
+            let keys = open.map { key(rows[$0]) }
+            for (row, action) in zip(open, keys) {
+                let gone = left.filter { action != nil && key($0) == action }
+                if gone.count == 1, keys.filter({ $0 == action }).count == 1 {
+                    rows[row].id = gone[0].id
+                    given.insert(gone[0].id)
+                } else {
+                    loose.append((index, row))
+                }
             }
-            for one in new where one.key != nil {
-                let gone = left.filter { key($0) == one.key }
-                guard gone.count == 1, let id = gone.first?.id,
-                    new.filter({ $0.key == one.key }).count == 1
-                else { continue }
-                self[index].bindings[one.row].id = id
-            }
+            self[index].bindings = rows
+        }
+        for (layer, row) in loose
+        where given.contains(self[layer].bindings[row].id) {
+            self[layer].bindings[row].id = UUID()
         }
     }
 }

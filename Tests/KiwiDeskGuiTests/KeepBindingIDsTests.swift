@@ -90,6 +90,28 @@ struct KeepBindingIDsTests {
         #expect(ids.isDisjoint(with: both[0].bindings.map(\.id)))
     }
 
+    /// A sync reads the draft's ids first, then the opened page's.
+    @Test("ids taken twice over never put one on two rows")
+    func keptTwiceStaysUnique() throws {
+        func layer(_ rows: [KeyBinding]) -> [KeyLayer] {
+            [KeyLayer(name: Self.layer, bindings: rows)]
+        }
+        let opened = layer([Self.tea()])
+        // The draft gave that key another action; the other Mac added
+        // a key of that action and left this one alone.
+        var drafted = opened
+        drafted[0].bindings[0].lua = "coffee()"
+        var theirs = layer([
+            KeyBinding(combo: "ctrl+alt+p", lua: "coffee()"), Self.tea(),
+        ])
+        theirs.keepIDs(of: drafted)
+        let id = opened[0].bindings[0].id
+        try #require(theirs[0].bindings[0].id == id)
+        theirs.keepIDs(of: opened)
+        #expect(theirs[0].bindings[1].id == id)
+        #expect(theirs[0].bindings[0].id != id)
+    }
+
     @Test("two equal bindings keep two ids")
     func twins() {
         let old = [

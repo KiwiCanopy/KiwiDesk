@@ -95,7 +95,7 @@ struct LayerRowWriterCensusTests {
             ),
         "KiwiDesk/Settings/KeyLayer+KeepIDs.swift":
             (
-                3,
+                2,
                 "a reload's row, or a changed one's id (KeepBindingIDsTests)"
             ),
         "KiwiDesk/Settings/Sections/ShortcutsSection.swift":

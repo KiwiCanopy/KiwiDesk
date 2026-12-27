@@ -99,17 +99,11 @@ extension KiwiCore {
         keysLeftOut: [String: [String]]? = nil
     ) throws -> String {
         var copy = try profiles.read(name: name)
-        // The shared shortcuts stay as they are, so a mark the draft
-        // lost with its key is still one here.
-        let kept = copy.layers?.stillLeftOut(
-            of: guiConfigStore.load()?.layers ?? [],
-            on: config.layers
-        )
         applyProfileEdits(
             from: config,
             onto: &copy,
-            keysLeftOut: (keysLeftOut ?? [:])
-                .merging(kept ?? [:]) { $0 + $1 }
+            keysLeftOut: keysLeftOut,
+            isCopy: true
         )
         return try writeCopy(&copy, requested: requested)
     }
@@ -151,7 +145,8 @@ extension KiwiCore {
     private func applyProfileEdits(
         from config: GuiConfig,
         onto profile: inout Profile,
-        keysLeftOut: [String: [String]]? = nil
+        keysLeftOut: [String: [String]]? = nil,
+        isCopy: Bool = false
     ) {
         profile.settings = config.settings
         // Capture the display order from the GUI model (#75):
@@ -201,13 +196,21 @@ extension KiwiCore {
             )
         } else {
             let base = sidecar ?? guiConfigSeed()
+            var leaving = keysLeftOut ?? profile.layers?.removed ?? [:]
+            if isCopy, let own = profile.layers {
+                // The shared shortcuts stay as they are, so a mark the
+                // draft lost with its key is still one here (#4312).
+                leaving.merge(
+                    own.stillLeftOut(of: base.layers, on: config.layers)
+                ) { $0 + $1 }
+            }
             // A base layer the page lacks is a lasting left-out
             // mark, not a pass-through (#2022).
             profile.layers = KeyLayerOverride.diff(
                 base: base.layers,
                 edited: config.layers,
                 // The file's own marks for a caller with no draft.
-                leaving: keysLeftOut ?? profile.layers?.removed ?? [:]
+                leaving: leaving
             )
             profile.appRules = AppRuleOverride.diff(
                 base: sidecar?.appRules ?? globalRuleBase.appRules,
