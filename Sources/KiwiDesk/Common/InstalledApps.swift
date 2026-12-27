@@ -101,7 +101,7 @@ enum InstalledApps {
 
     #if DEBUG
         /// The walk, for `AppScanDepthTests`. `#if DEBUG` so a
-        /// production read reds the release build (tests.md).
+        /// production read reds the release build (tests-timing.md).
         static func appPathsForTesting(
             under root: String
         ) -> [String] {

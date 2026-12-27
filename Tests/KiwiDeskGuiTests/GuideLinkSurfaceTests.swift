@@ -15,7 +15,7 @@ import Testing
 /// the other, every catalog key is still used, and nothing else
 /// in the tree notices.
 ///
-/// The shape, not the words (`.claude/rules/tests.md`): that the
+/// The shape, not the words (`.claude/rules/tests-guards.md`): that the
 /// two surfaces mount the ONE view, and that nothing reaches the
 /// URL around it. What the sentence says is the catalog's, and
 /// retuning it must not red this suite.
@@ -50,7 +50,7 @@ struct GuideLinkSurfaceTests {
         // FIRST modifier on the mount, so a modifier inserted
         // between them reds this — move the anchor back to the
         // front rather than widening the needle, which is what
-        // keeps the pair contiguous (tests.md).
+        // keeps the pair contiguous (tests-guards.md).
         (
             "Settings/Sections/MacChecklistSection.swift",
             "GuideLink().searchAnchored("
@@ -135,7 +135,7 @@ struct GuideLinkSurfaceTests {
     /// Nothing else can see this. `placeholder_drift` compares
     /// specifiers, the residue guard reads one value at a time,
     /// and both keys are well-formed however they drift — which
-    /// is `localization.md`'s one-concept-one-word failure in its
+    /// is `localization-labels.md`'s one-concept-one-word failure in its
     /// exact-collision shape, and a later round touching one key
     /// and not the other is exactly how it arrives.
     ///

@@ -15,7 +15,7 @@ import Testing
 ///
 /// A SOURCE guard, deliberately. The behaviour needs two real OS
 /// notifications and a live window, which a unit test may not
-/// reach (tests.md: a test touches the machine only through an
+/// reach (tests-machine.md: a test touches the machine only through an
 /// injected seam) — and the whole method was deletable green
 /// before this existed (guard-prover, 2026-08-04). What is
 /// pinned is that the observation exists, watches BOTH facts,

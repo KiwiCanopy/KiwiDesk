@@ -5,7 +5,7 @@ import Testing
 
 /// `SourceScan.segmentedPickerSource` decides what every picker
 /// scan sees, so it owes a canary measured from outside its walk
-/// (tests.md ▸ source-scanning primitives): every GUI file that
+/// (tests-helpers.md ▸ source-scanning primitives): every GUI file that
 /// declares the picker or extends it is one the helper reads,
 /// whatever the file is named or where it sits.
 @Suite("Segmented picker scan canary", .tags(.census))

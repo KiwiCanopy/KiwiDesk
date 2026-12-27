@@ -9,7 +9,7 @@ import Testing
 /// real Desktop id on the host — Desktop 1 is id 1 — and the
 /// write is one macOS PERSISTS, so an unpinned suite that boots a
 /// core would leave a KiwiDesk identity on the developer's own
-/// Desktop and nothing would say so (tests.md ▸ machine touch).
+/// Desktop and nothing would say so (tests-machine.md ▸ machine touch).
 /// `MachineTouchTests` holds the twins identical, which makes a
 /// pin dropped from ONE of them red; only this pins that the pin
 /// exists at all.

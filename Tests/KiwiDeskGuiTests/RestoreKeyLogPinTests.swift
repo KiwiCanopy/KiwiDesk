@@ -3,7 +3,7 @@ import Testing
 
 /// Both `makeTestCore` twins pin the #1385 measurement's opt-in
 /// read off, so a developer's `defaults write -g RestoreKeyLog`
-/// never reaches a test run (tests.md, host state). A sibling of
+/// never reaches a test run (tests-machine.md, host state). A sibling of
 /// `KeyWindowStreamPinTests`; removed with the measurement.
 @Suite("Restore-key opt-in pin (#1385)")
 struct RestoreKeyLogPinTests {

@@ -10,7 +10,7 @@ import Testing
 /// Shared by `ZOrderDrainTests` (#684) and
 /// `ZOrderTeardownDrainTests` (#688) rather than copied into
 /// each. It is a ratified exception to tests.md's
-/// per-file-helper convention, and **tests.md owns that list and
+/// per-file-helper convention, and **tests-helpers.md owns that list and
 /// the grounds it was admitted on** — do not restate them here.
 final class FakeWindowServer: @unchecked Sendable {
     /// Front-to-back, the `CGWindowListCopyWindowInfo` order.

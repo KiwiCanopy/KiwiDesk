@@ -31,7 +31,8 @@ extension EnvironmentValues {
 }
 
 /// Standard "lives elsewhere" row embedding a linked destination inline
-/// (`localization.md`, `CrossReferenceRowSlotTests`, `LinkedCaption`).
+/// (`localization-call-sites.md`, `CrossReferenceRowSlotTests`,
+/// `LinkedCaption`).
 struct CrossReferenceRow: View {
     /// Formatted sentence carrying ``linkSlot`` for destination placement.
     let prose: String

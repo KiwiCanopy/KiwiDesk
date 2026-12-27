@@ -49,6 +49,25 @@ struct KiwiHubKeyActTests {
         #expect(core.typoIssues == nil)
     }
 
+    @Test("⌘D and ⌘⌫ are refused, whether the history is on or off")
+    func clipboardKeys() {
+        let core = makeTestCore()
+        func set(_ combo: String) -> Bool {
+            core.execute(
+                "kiwihub.set_key",
+                args: [.string("left"), .string(combo)]
+            ).isSuccess
+        }
+        #expect(!set("cmd+d"))
+        #expect(!set("cmd+delete"))
+        #expect(set("alt+cmd+d"))
+        #expect(set("ctrl+d"))
+        core.setAppWide(persisting: false) {
+            $0.kiwiHubKeys.down = "command+d"
+        }
+        #expect(core.appWide.kiwiHubKeys.taken.map(\.key) == [.down])
+    }
+
     @Test("a key gui.json still holds is named too")
     func storedKey() {
         let core = makeTestCore(

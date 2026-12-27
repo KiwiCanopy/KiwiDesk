@@ -13,7 +13,7 @@ import Testing
 ///
 /// So this pins the ROUTE rather than the text: each reader
 /// names the constant. Retuning the sentence moves one line and
-/// stays green, which is the calibration tests.md ▸ #1021 asks
+/// stays green, which is the calibration tests-guards.md ▸ #1021 asks
 /// for — a value pin here would red on every deliberate reword
 /// and catch no regression.
 @Suite("The stand-down sentence has one home (#1336)", .tags(.census))

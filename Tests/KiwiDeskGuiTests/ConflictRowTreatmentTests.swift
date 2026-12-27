@@ -22,7 +22,7 @@ struct ConflictRowTreatmentTests {
             // The dead outline is drawn on the REST shape only,
             // in `danger`, gated on the flag. The geometry in
             // this needle is GLUE holding it contiguous through
-            // the gate AND the stroke (tests.md ▸ a drawn
+            // the gate AND the stroke (tests-guards.md ▸ a drawn
             // VALUE) — not an assertion about the radius, and
             // `lineWidth` is deliberately outside it.
             "}elseifdead{RoundedRectangle(cornerRadius:5)"

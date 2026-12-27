@@ -177,7 +177,7 @@ ring's frames, which heals
 the very drift the fallback path exists to expose. The startup log
 line names the lever, so a QA run cannot mistake it for a real
 WindowServer failure. Device QA procedure is in
-[tests.md](tests.md).
+[tests-device-checks.md](tests-device-checks.md).
 
 ## Which file owns this door
 

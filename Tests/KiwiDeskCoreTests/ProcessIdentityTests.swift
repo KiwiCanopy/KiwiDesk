@@ -9,7 +9,7 @@ import Testing
 /// Orion's second profile is a LaunchServices child: listed with
 /// pid -1, its activation announced under its parent's pid, while
 /// the WindowServer files its windows under its real one. Driven
-/// through the injected machine seams (tests.md); an AX app
+/// through the injected machine seams (tests-machine.md); an AX app
 /// element appears only as an inert dictionary value.
 @MainActor
 @Suite("Process identity (#1785)")

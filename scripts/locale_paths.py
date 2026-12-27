@@ -9,7 +9,7 @@ written.
 
 A worksheet is a NESTED `{key: {"source", "translation"}}` map,
 which is why it may not sit beside the flat catalogs it was
-computed from — `.claude/rules/localization.md` carries that
+computed from — `.claude/rules/localization-catalog-files.md` carries that
 argument and the readers it protects. This module owns the
 worksheet's **path and name, and the env overrides that move
 them** — not the rejection of one found among the catalogs, which
@@ -105,7 +105,7 @@ def merge_override_conflict() -> str | None:
     its sanctioned harness is the repo-shaped fixture, which
     needs no env hook — so refusal makes a half-redirect
     unrepresentable (#1107; the argument is in
-    `.claude/rules/localization.md`).
+    `.claude/rules/localization-catalog-files.md`).
     """
     live = _live_overrides()
     if not live:

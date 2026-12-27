@@ -3,7 +3,7 @@ import KiwiDeskCore
 
 /// The sheen's signed wording (#1644): the readout, the spoken
 /// value and the diff pill read it alike. Each direction is its
-/// own key, the number last (localization.md).
+/// own key, the number last (localization-labels.md).
 extension SettingsValueReadout {
     /// "+50%", "−50%" or "Off".
     static func sheen(_ strength: CGFloat) -> String {

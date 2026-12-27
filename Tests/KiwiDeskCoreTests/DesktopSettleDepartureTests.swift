@@ -155,7 +155,7 @@ struct DesktopSettleDepartureTests {
     /// A record older than the switch is not this switch's: the
     /// filing is stamped, and a later switch's settle re-asserts
     /// the same still-focused window. Backdated past the grace
-    /// rather than waited out (tests.md: no tight deadlines).
+    /// rather than waited out (tests-timing.md, #1364).
     @Test("a departure filed before the switch grace is not this switch's")
     func olderDepartureIsNotThisSwitch() {
         let (core, box) = makeCore()

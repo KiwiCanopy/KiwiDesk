@@ -13,7 +13,7 @@ import Testing
 /// their Mac while `swift test` ran changed the verdict of
 /// whichever test happened to be running. They now read
 /// `MouseTracker.pressedButtons`, which `makeTestCore` pins;
-/// `.claude/rules/tests.md` carries the measurements.
+/// `.claude/rules/tests-machine.md` carries the measurements.
 ///
 /// A sibling of `MachineTouchTests` rather than a needle inside
 /// it: that file is at the §2.1 ceiling, and this is the same

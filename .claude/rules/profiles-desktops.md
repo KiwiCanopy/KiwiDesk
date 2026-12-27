@@ -105,7 +105,7 @@ The obligations that fall on a change here:
   production and pinned to a refusal by both `makeTestCore`
   twins: a fixture space id IS a real Desktop id on the host, and
   the write is one macOS persists
-  (`DesktopStampSeamTests`, tests.md ▸ machine touch).
+  (`DesktopStampSeamTests`, tests-machine.md ▸ machine touch).
 
 ## The active Desktop is the MAIN display's (#888)
 

@@ -30,7 +30,7 @@ struct PlacementLedger {
 
     /// The clock the echo window is measured on, in seconds.
     /// Required, so a fresh ledger cannot drop a test's freeze
-    /// (#1456, tests.md ▸ age-bounded ledgers).
+    /// (#1456, tests-timing.md ▸ age-bounded ledgers).
     var clock: () -> TimeInterval
 
     /// Called at each stamp, before the frame is written: the

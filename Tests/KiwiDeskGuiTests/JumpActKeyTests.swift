@@ -42,7 +42,7 @@ struct JumpActKeyTests {
 
     @Test("the three act on Windows and Desktops, ⌘ alone held")
     func scopes() {
-        for scope in JumpScope.allCases + [.clipboard] {
+        for scope in JumpScope.allCases {
             let panel = panel(scope)
             let acts = scope == .windows || scope == .desktops
             #expect(

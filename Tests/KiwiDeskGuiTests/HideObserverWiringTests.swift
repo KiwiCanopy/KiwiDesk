@@ -8,7 +8,7 @@ import Testing
 /// stays green while `registerWorkspaceObservers` stops
 /// registering either notification, because every lifecycle
 /// suite sets `registersWorkspaceObservers = false` to keep a
-/// live workspace observer from outliving a test (tests.md).
+/// live workspace observer from outliving a test (tests-machine.md).
 /// So the funnel is pinned there and its trigger here — the
 /// shape `StartupSweepWiringTests` uses for the same class of
 /// gap.

@@ -32,7 +32,7 @@ extension JumpPanelController {
         doors.isPastLimit = { [core] in core.isPastClipboardLimit($0) }
         doors.delete = { [core] in await core.deleteClipboardItem($0) }
         doors.undo = { [core] in await core.undoClipboardDelete() }
-        doors.retry = { [core] in await core.retryClipboard() }
+        doors.retry = { [core] in await core.retryClipboard().value }
         model.clipboardDoors = doors
         presence.onOrderOut = { [weak model] in model?.dropClipboard() }
     }

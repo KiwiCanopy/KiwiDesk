@@ -7,7 +7,7 @@ import Foundation
 /// Every one of them is nil or inert until here on purpose: a
 /// unit test constructing a `KiwiCore` must not read the host's
 /// frontmost app, move the developer's pointer or touch its real
-/// windows (tests.md — a test reaches the machine only through a
+/// windows (tests-machine.md — a test reaches the machine only through a
 /// seam it injects). They are armed in one place so a new one is
 /// missing from a run of near-identical lines rather than from a
 /// hundred-line boot function; `ClickProvenanceWiringTests` and

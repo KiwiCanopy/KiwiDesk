@@ -60,7 +60,7 @@ enum ShortcutBaseWords {
         )
     }
 
-    /// The list's header; the count last (localization.md).
+    /// The list's header; the count last (localization-labels.md).
     static func leftHeader(_ count: Int) -> String {
         L("shortcuts.base.left", "Still on ⌃⌥: %1$d", count)
     }

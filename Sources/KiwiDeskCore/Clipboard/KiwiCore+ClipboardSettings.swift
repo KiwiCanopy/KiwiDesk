@@ -7,6 +7,12 @@ extension KiwiCore {
     /// What holds now, this session's values included.
     public var clipboardSettings: ClipboardSettings { clipboard.settings }
 
+    /// Whether `init.lua` sets what `change` changes, so that a choice
+    /// made in Settings holds only until it loads again.
+    public func luaSetsClipboard(_ change: ClipboardSettingChange) -> Bool {
+        clipboard.loads.declares(change)
+    }
+
     /// Why the settings file cannot be changed, nil where it can.
     public var clipboardSettingsProblem: ClipboardSettingsFailure? {
         switch clipboard.file.readBesideHistory() {
@@ -15,6 +21,10 @@ extension KiwiCore {
         case .newer: .newerFormat
         }
     }
+
+    /// False where `clipboardSettings` are only the defaults, because
+    /// the file has not read in this run.
+    public var knowsClipboardSettings: Bool { clipboard.knowsStored }
 
     public var isDeletingClipboard: Bool { clipboard.isDeleting }
 
@@ -51,6 +61,15 @@ extension KiwiCore {
         _ change: ClipboardSettingChange
     ) async -> ClipboardTally? {
         await clipboard.preview(change)
+    }
+
+    /// Whether the favorites alone would fill a history limit of
+    /// `megabytes`, so that no new copy is kept. False where the
+    /// history cannot be read.
+    public func clipboardFavoritesFill(megabytes: Int) async -> Bool {
+        await clipboard.favoritesFill(
+            ClipboardSettings.bytes(megabytes: megabytes)
+        )
     }
 
     public func changeClipboard(

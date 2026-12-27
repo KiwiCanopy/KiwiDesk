@@ -15,7 +15,7 @@ import Testing
 /// verdict, not that the drawing tells the truth.
 ///
 /// Pinned here as arithmetic rather than through the overlay,
-/// which needs a screen (tests.md ▸ reach the machine only
+/// which needs a screen (tests-machine.md ▸ reach the machine only
 /// through injected seams).
 @Suite("Size limit pill width")
 struct SizeLimitPillWidthTests {
