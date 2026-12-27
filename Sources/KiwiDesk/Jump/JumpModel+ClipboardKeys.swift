@@ -31,13 +31,7 @@ extension JumpModel {
         }
     }
 
-    /// A held ⌘⌫ would empty the list, and a held ⌘D or ↩ do its
-    /// work twice.
     private func handle(_ key: ClipboardKey, repeated: Bool) {
-        if case .span(let delta) = key {
-            return filterClipboard { $0.stepSpan(delta, wrap: !repeated) }
-        }
-        guard !repeated else { return }
         switch key {
         case .pick(let press):
             if clipboard?.retries == true { return retryClipboard() }
@@ -57,7 +51,8 @@ extension JumpModel {
             guard clipboard?.isWaiting == false else { return onDeadKey() }
             key == .delete ? deleteClipboard() : favoriteClipboard()
         case .undo: undoClipboard()
-        case .span: break
+        case .span(let delta):
+            filterClipboard { $0.stepSpan(delta, wrap: !repeated) }
         }
     }
 

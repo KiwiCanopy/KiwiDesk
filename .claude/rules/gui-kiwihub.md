@@ -61,7 +61,9 @@ free of a default, so a new key path must state it. A new list — the
 Desktop list included — takes the same door
 (`JumpListTests`, `JumpScopeModelTests` ▸
 `viewWrapsOnAFreshPress`, `JumpPanelEventTests` ▸
-`controllerPassesTheRepeat`); the argument is
+`controllerPassesTheRepeat`). A key that picks or changes something
+acts on its fresh press alone: `JumpKey.repeats` decides, at `handle`
+(#4343, `JumpHeldKeyTests`); the argument is
 `docs/design-decisions.md` ▸ *A KiwiHub list wraps on a fresh
 press and stops on a held key*.
 
