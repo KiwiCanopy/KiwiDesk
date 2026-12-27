@@ -4990,6 +4990,22 @@ insert ahead moves it to the depth the window now holds, and a
 move to another Space ends it, as a close does. A float, a hide or
 a Desktop vanish keeps it for the window's return.
 
+*Amended (#4236, owner 2026-12-22): a size lasts while it divides
+windows.* A split's ratio ends when one of its sides is empty, not
+only when its owner closes, and the same rule covers every layout:
+the master ratio, a Stack or Track weight, a Track width, the Grid's
+sizes and the Scrolling slot each end when nothing is left on one side
+of them. Without it a 60/40 split outlived the window that asked for
+it, so two new windows opened at 60/40. Ending sizes only once the
+Space is empty was refused, since that example stays 60/40. The cost:
+a terminal opened and closed beside a 70% editor starts at the default
+each time, and a lasting 70% belongs in Settings. A window that is
+away but comes back — hidden, floated by hand, in the pocket, in full
+screen, or left behind by a Desktop switch — counts as there, and a
+Stack or Track share waits on its departure record. The check runs where a window
+leaves for good or changes Space, never on a layout pass, so a size
+written on a Space with one window stands.
+
 **Stack resize is focus-aware, and its zone weights are
 ephemeral by design.** Both axes act on the *focused* window:
 the split axis (`x` for a left/right stack zone, `y` for
@@ -7460,7 +7476,9 @@ belongs to the place, like a spreadsheet's column width, and a
 track can only leave from the end. *Truncating* the list when the
 count drops would make opening and closing one window a lossy
 round trip, and an auto-size grid crossing a screen change the
-same; a writer therefore never shortens it. *Applying weights only
+same; a writer therefore never shortens it. (Since #4236 the list
+ends whole when a close leaves one window, which nothing divides; any
+other close keeps it.) *Applying weights only
 to a rigid grid* is cheaper and defensible, but makes one drag
 work or not depending on a setting the user set once and forgot.
 A resize moves the edge between two adjacent tracks: the
@@ -9908,6 +9926,15 @@ Space. The owner's rulings
 - **A Space with no screen** — held, or not yet placed — resets on
   every Desktop when `reset_layout_sizing` names it; it has no
   Desktop of its own to name.
+
+*Amended (#4236):* a size also ends once it divides no windows, on the
+Desktop its last window left, shown or not. A window moved to another
+Desktop counts where it was until macOS shows it elsewhere, so a move
+that never lands holds nothing for ever *(architect-reviewer)*. A
+profile that is not live is checked at its next apply, against the
+windows it then has. Track widths left the ordinary snapshot, so after
+a quit or a crash every layout starts from its set sizes; an in-place
+restart and a wake keep them.
 
 ### A Desktop switch is not a close (#1207)
 

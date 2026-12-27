@@ -9941,6 +9941,25 @@ flowchart LR
     S -->|"reset_layout_sizing"| E["this Space here;<br/>all: everything"]
 ```
 
+:::unreleased
+A size also ends once it no longer divides windows. When a window
+closes, or moves to another Space or Desktop, KiwiDesk drops each size
+that has windows on one side only, and the value from your profile
+applies again:
+
+| Layout | The size ends when |
+|---|---|
+| BSP | one side of the split is empty |
+| Stack | the master or the stack area is empty; a window's weight ends when it is alone in its area |
+| Track | one track is left; a window's weight ends when it is alone in its track |
+| Grid | one window is left |
+| Scrolling | one window is left |
+
+With one window left in a Space, every size set by `resize` is gone. A
+window that is hidden, floated by hand, in the pocket or in full
+screen still counts as there, and has its own size when it returns.
+Switching Desktops ends nothing. An app that quits closes its windows.
+:::
 
 **Example:**
 

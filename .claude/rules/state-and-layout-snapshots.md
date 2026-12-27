@@ -40,8 +40,8 @@ family's shared rules and its index.
   carries the session memory a relaunch otherwise starts fresh,
   because a restart that lays the desk out differently is
   visible after all; it is written by the in-place stop's
-  capture ALONE, so a quit, a crash and a wake still start sizing
-  fresh, and a boot more than `CrashRecovery.inPlaceSessionBound`
+  capture ALONE, so a quit and a crash still start sizing fresh,
+  while a wake keeps the live sizes (#4236, `SizeCarryTests`), and a boot more than `CrashRecovery.inPlaceSessionBound`
   after the capture drops it. A store that changes what a layout
   draws rides it, or is named with its reason in a register:
   `SnapshotCarryCensusTests` round-trips every field of `Space`

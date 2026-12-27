@@ -157,7 +157,8 @@ family's shared rules and its index.
   restart by `rankRestoredRow`, `seatTrackedPending` and
   `refilePending` alone, whose
   ranks order the restored row and then the carried list and
-  carry no break provenance or hand-off link, so
+  carry no break provenance or hand-off link, an in-place restart
+  adding the share alone (`adoptDepartedShares`), so
   `forgetRestoredFiling` retires one with nothing to promote
   (#2907; the residue is `docs/accepted-limitations.md`'s).
   Write a `.restored` filing only through `remember` or
