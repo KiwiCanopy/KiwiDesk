@@ -452,7 +452,7 @@ bite large test PRs:
   **It is not only English literals.** An assertion on argument
   *order* reads a localized frame just as much, and positional
   specifiers exist so that a locale may reorder them
-  ([localization.md](localization.md)) — `HomeCardContentTests`'
+  ([localization-call-sites.md](localization-call-sites.md)) — `HomeCardContentTests`'
   gaps case asserts outer-before-inner and passed on a German
   host for no better reason than `de` keeping English's order.
   Ask what the assertion *reads*, not whether it looks like

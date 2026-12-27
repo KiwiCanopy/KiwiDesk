@@ -31,7 +31,7 @@ enum HyperKeyWords {
 
     /// The key as the row names it: "Caps Lock", "Right ⌘", "F13".
     /// One key per sided modifier: the side is an adjective that
-    /// agrees with each key's own noun (localization.md).
+    /// agrees with each key's own noun (localization-call-sites.md).
     static func name(_ key: HyperSourceKey) -> String {
         switch key {
         case .capsLock:

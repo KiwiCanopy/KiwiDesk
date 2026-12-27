@@ -3,7 +3,7 @@ import KiwiDeskCore
 
 /// What stopped a log export (#1209) — Core's cases, the GUI's
 /// sentences (#96). `writeFailed` shares `common.error.write_failed`
-/// with the backup export (localization.md ▸ shared keys).
+/// with the backup export (localization-call-sites.md ▸ shared keys).
 enum LogExportProblem: Equatable {
     /// The store answered no KiwiDesk line for the range.
     case empty

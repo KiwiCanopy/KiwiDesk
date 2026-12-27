@@ -8,7 +8,7 @@ import KiwiDeskCore
 @MainActor
 enum SettingsWindowTitle {
     /// The title for `destination`, nil being Simple. Computed per
-    /// read, so it follows the language (localization.md).
+    /// read, so it follows the language (localization-call-sites.md).
     static func of(_ destination: SettingsDestination?) -> String {
         destination?.title ?? L("home.title", "Settings")
     }

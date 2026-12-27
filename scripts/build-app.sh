@@ -381,7 +381,7 @@ if [ -z "$LOCALE_KEYS" ]; then
 fi
 # NSHumanReadableCopyright is read off LICENSE — `Licensor:`, the
 # `(c)` year, the title line — never typed (#1407). Atoms only: a
-# phrase added here is English no catalog sees (localization.md).
+# phrase added here is English no catalog sees (localization-core-names.md).
 # `|| true`: a no-match grep exits 1, which `set -e` would turn
 # into a silent exit ahead of the refusal below.
 LICENSE_FILE="$ROOT/LICENSE"

@@ -135,7 +135,7 @@ struct GuideLinkSurfaceTests {
     /// Nothing else can see this. `placeholder_drift` compares
     /// specifiers, the residue guard reads one value at a time,
     /// and both keys are well-formed however they drift — which
-    /// is `localization.md`'s one-concept-one-word failure in its
+    /// is `localization-labels.md`'s one-concept-one-word failure in its
     /// exact-collision shape, and a later round touching one key
     /// and not the other is exactly how it arrives.
     ///
