@@ -42,32 +42,103 @@ struct EveryPageFitsTests {
         return out
     }
 
+    /// A page in one of its states. A page with more than one part or
+    /// card to pick is walked in each.
+    struct Scene {
+        let name: String
+        let page: SettingsDestination
+        let model: SettingsModel
+        var prepare: @MainActor () -> Void = {}
+    }
+
+    static func scenes() throws -> [Scene] {
+        let models = try Self.models()
+        var out: [Scene] = []
+        for page in SettingsDestination.allCases {
+            let model = try #require(models[page])
+            switch page {
+            case .layoutDefaults:
+                for mode in LayoutMode.allCases {
+                    out.append(
+                        Scene(
+                            name: "\(page) \(mode)",
+                            page: page,
+                            model: model
+                        ) { model.nav.layoutModeTab = mode }
+                    )
+                }
+            case .shortcuts:
+                let id = try Self.addLuaBinding(to: model)
+                for part in ShortcutsSegment.allCases {
+                    out.append(
+                        Scene(
+                            name: "\(page) \(part)",
+                            page: page,
+                            model: model
+                        ) {
+                            model.nav.shortcutsSegment = part
+                            if part == .personal { model.openLuaWell(id) }
+                        }
+                    )
+                }
+            case .kiwiVision:
+                for lens in [nil, DrawnPagesFixture.lens] {
+                    out.append(
+                        Scene(
+                            name: "\(page) \(lens ?? "Default")",
+                            page: page,
+                            model: model
+                        ) { model.nav.kiwiVisionLens = lens }
+                    )
+                }
+            default:
+                out.append(Scene(name: "\(page)", page: page, model: model))
+            }
+        }
+        return out
+    }
+
+    private static func addLuaBinding(to model: SettingsModel) throws -> UUID {
+        let binding = KeyBinding(
+            combo: "lctrl+lalt+lcmd+lshift+h",
+            lua: "KiwiDesk.reload_config(); KiwiDesk.focus(\"left\")",
+            kind: .custom,
+            desc: "Reload the config and go left"
+        )
+        let layer = try #require(
+            model.config.layers.firstIndex { $0.name == KeyLayer.defaultName }
+        )
+        model.config.layers[layer].bindings.append(binding)
+        return binding.id
+    }
+
     @Test("every page keeps to its column, every drawer open")
     func pagesFit() throws {
         defer { LocalizationManager.shared.select("en") }
         #expect(PageFit.codes.count >= 11)
-        let models = try Self.models()
+        let scenes = try Self.scenes()
         for code in PageFit.codes {
             LocalizationManager.shared.select(code)
             var shut: Set<String> = []
-            for page in SettingsDestination.allCases {
-                let model = try #require(models[page])
+            for scene in scenes {
+                let name = scene.name
+                scene.prepare()
                 let walk = SettingsPageWalk(
-                    page,
-                    model: model,
+                    scene.page,
+                    model: scene.model,
                     width: PageFit.column
                 )
                 defer { walk.close() }
                 shut.formUnion(walk.openDrawers())
                 let size = walk.document
-                #expect(size.height > 300, "\(code) \(page) drew nothing")
+                #expect(size.height > 300, "\(code) \(name) drew nothing")
                 #expect(
                     size.width <= PageFit.column + 0.5,
-                    "\(code) \(page): \(size.width)"
+                    "\(code) \(name): \(size.width)"
                 )
                 #expect(
                     walk.leastWidth <= PageFit.column + 0.5,
-                    "\(code) \(page) asks \(walk.leastWidth)"
+                    "\(code) \(name) asks \(walk.leastWidth)"
                 )
             }
             #expect(shut == Self.quiet, "\(code)")
@@ -108,6 +179,29 @@ struct EveryPageFitsTests {
                     size.width <= width + 0.5,
                     "\(code) \(name): \(size.width) in \(width)"
                 )
+            }
+        }
+    }
+
+    /// The Lua editor draws no sidebar either; its button keeps its
+    /// words and the sentence wraps beside it.
+    @Test("the Lua editor's header fits the narrowest window")
+    func luaEditorFits() {
+        defer { LocalizationManager.shared.select("en") }
+        let model = makeTestModel()
+        for code in PageFit.codes {
+            LocalizationManager.shared.select(code)
+            for forced in [false, true] {
+                model.forcedLuaEditor = forced
+                let size = NSHostingController(
+                    rootView: LuaEditorTab(model: model)
+                        .environmentObject(LocalizationManager.shared)
+                )
+                .sizeThatFits(
+                    in: CGSize(width: SettingsShellWidth.minimum, height: 400)
+                )
+                #expect(size.height > 60, "\(code) drew nothing")
+                #expect(size.width <= SettingsShellWidth.minimum, "\(code)")
             }
         }
     }

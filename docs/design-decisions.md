@@ -14932,8 +14932,15 @@ above.
 - **The save pill floats at every width.** See the amendment to
   *One draft, three views* above: the docked bar's reason ended
   with #2688, and its crossing was the one place a resize dropped
-  the user's work.
-- **The header is the one surface that gives way, in a fixed
+  the user's work. Where one line is too narrow it grows to two, the
+  count over the buttons, before any word is cut (#4152 ▸ lane 8e,
+  `ui-designer`): the buttons are controls and the name says where an
+  edit lands, so height gives way first. Then the name alone is cut in
+  its middle, never the sentence, since some languages put the count
+  last. Both forms are one set of views, so a resize keeps the open
+  list open. Runner-up: shorten the name on one line first, which cuts
+  it while there is free height.
+- **Besides the pill, the header alone gives way, in a fixed
   order.** The summary wraps first, since it is a sentence, down to
   a floor beside the chip, past which its words would be cut; the
   profile name then shortens to a floor, as #4094 ruled; the chip

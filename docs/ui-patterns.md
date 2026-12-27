@@ -1573,7 +1573,10 @@ floating pill.
 
 :::unreleased
 The pill floats at every width; every page ends with room for it,
-so its last row scrolls clear (#4152).
+so its last row scrolls clear (#4152). Where one line is too narrow
+the count goes over the buttons, and only then is the profile's name
+cut in its middle, whole in the tooltip and to VoiceOver. The buttons
+never shorten. The copy button now reads **Save as New Profile…**.
 :::
 
 The pill's list also carries a **Live, not saved** section: each
@@ -1594,9 +1597,9 @@ a title and its Lua do not both fit, no row draws its Lua, and a
 key sequences card that narrow shows its action count as the number
 alone. An App Rules card puts every rule under its app's name where
 its widest rule does not fit beside it (`AppRuleRowFit`).
-Otherwise only the page header yields,
-in order: the summary wraps to no less than `summaryFloor` beside
-the chip, the profile name shortens, the chip
+Otherwise only the save pill (above) and the page header yield,
+the header in order: the summary wraps, to no less than
+`summaryFloor` beside the chip, the profile name shortens, the chip
 drops under the summary, the title steps down a size, and last
 the title truncates, its whole text in the tooltip; the Simple |
 Advanced switch never moves. Below

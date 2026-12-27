@@ -720,7 +720,7 @@
   "footer.default_profile_name": "Mon profil",
   "footer.name_your_profile": "Nommez votre profil",
   "footer.profile_name": "Nom du profil",
-  "footer.revert": "Annuler les modifications",
+  "footer.revert": "Tout annuler",
   "footer.save": "Enregistrer",
   "footer.save.globals_only": "La disposition et les écrans restent en pause ; « %1$@ » couvre tout le reste.",
   "footer.save_a_copy_as": "Enregistrer comme nouveau profil…",

@@ -101,8 +101,11 @@ capped at 720 pt*; the obligations that fall on a change here:
 - **The save pill is one floating `SettingsFooter`, at every
   width.** It overlays the page and reserves no layout space;
   a page's `SettingsPageColumn` ends with the pill's room, so its
-  last row scrolls clear of the pill.
-  A second, docked container is the 17a form #4152 retired, and
+  last row scrolls clear of the pill. It gives way through
+  `SavePillLayout` and `SavePillFit` alone, one set of views at every
+  width: never `ViewThatFits`, whose rungs would close the count's open
+  popover (`SavePillFitTests`). A new or longer button owes
+  `SavePillFitTests` ▸ `buttonsFit`. A second, docked container is the 17a form #4152 retired, and
   two views describing one draft are two places for them to
   disagree (`HomeSurfacingTests` needles the overlay and the
   `hasWork` gate).

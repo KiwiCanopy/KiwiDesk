@@ -27,14 +27,19 @@ extension SettingsFooter {
 
     /// Button opening the unsaved-changes popover.
     private func countButton(count: Int) -> some View {
-        Button {
+        let whole = countLine(count: count)
+        let drawn = countLine(count: count, fitted: true)
+        return Button {
             unsavedPopoverShown = true
         } label: {
-            HStack(spacing: 5) {
-                Text(countLine(count: count))
+            HStack(spacing: SavePillFit.chevronGap) {
+                Text(drawn)
+                    .lineLimit(1)
                     .foregroundStyle(SettingsTheme.savePillInk)
                 Image(systemName: "chevron.up")
-                    .font(.system(size: 9, weight: .semibold))
+                    .font(
+                        .system(size: SavePillFit.chevron, weight: .semibold)
+                    )
                     .foregroundStyle(
                         SettingsTheme.savePillInk.opacity(0.65)
                     )
@@ -43,18 +48,18 @@ extension SettingsFooter {
         }
         .buttonStyle(.plain)
         .pillHoverWash()
-        .help(
-            L(
-                "footer.unsaved.help",
-                "Click for the list of changes."
-            )
-        )
+        .accessibilityLabel(whole)
+        .help(drawn == whole ? Self.listHelp : whole + "\n" + Self.listHelp)
         .popover(
             isPresented: $unsavedPopoverShown,
             arrowEdge: .top
         ) {
             unsavedPopover
         }
+    }
+
+    private static var listHelp: String {
+        L("footer.unsaved.help", "Click for the list of changes.")
     }
 
     /// Popover listing individual uncommitted setting diffs
@@ -83,7 +88,8 @@ extension SettingsFooter {
             )
     }
 
-    func countLine(count: Int) -> String {
+    /// With `fitted`, the profile's name is cut to the pill's room.
+    func countLine(count: Int, fitted: Bool = false) -> String {
         guard count > 0 else {
             // The retired docked footer's key: identical English,
             // ten shipped translations (review 2026-08-10).
@@ -93,19 +99,12 @@ extension SettingsFooter {
             )
         }
         if let target = editTargetName {
-            return count == 1
-                ? L(
-                    "footer.unsaved.count_one_to",
-                    "%1$d unsaved change to %2$@",
-                    count,
-                    target
-                )
-                : L(
-                    "footer.unsaved.count_to",
-                    "%1$d unsaved changes to %2$@",
-                    count,
-                    target
-                )
+            let line = { Self.countLine(count, to: $0) }
+            return line(
+                fitted
+                    ? SavePillFit.name(target, column: column, line: line)
+                    : target
+            )
         }
         return count == 1
             ? L(
@@ -117,6 +116,22 @@ extension SettingsFooter {
                 "footer.unsaved.count",
                 "%1$d unsaved changes",
                 count
+            )
+    }
+
+    static func countLine(_ count: Int, to target: String) -> String {
+        count == 1
+            ? L(
+                "footer.unsaved.count_one_to",
+                "%1$d unsaved change to %2$@",
+                count,
+                target
+            )
+            : L(
+                "footer.unsaved.count_to",
+                "%1$d unsaved changes to %2$@",
+                count,
+                target
             )
     }
 

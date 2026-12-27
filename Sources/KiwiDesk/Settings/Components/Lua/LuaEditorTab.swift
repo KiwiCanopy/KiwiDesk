@@ -71,7 +71,7 @@ struct LuaEditorTab: View {
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 Spacer()
-                adoptButton
+                adoptButton.fixedSize()
                 HelpButton(explanation: adoptHelpBody)
             }
         } else {
@@ -107,6 +107,7 @@ struct LuaEditorTab: View {
                     }
                 }
                 .settingsActionButton()
+                .fixedSize()
             }
             .font(.callout)
         }

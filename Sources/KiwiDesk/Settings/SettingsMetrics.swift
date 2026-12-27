@@ -41,9 +41,9 @@ enum SettingsMetrics {
 
     /// Room a page ends with while the save pill floats, so its
     /// last row can scroll clear of the pill (#2688): the lift, the
-    /// pill's height (content-sized; 44 pt is its height as drawn
-    /// on device, 2026-10-27) and a row gap.
-    static let savePillClearance: CGFloat = savePillLift + 44 + paneInset
+    /// pill's height on two lines, at every width, so no draft changes
+    /// a page's length (#4152 ▸ lane 8e), and a row gap.
+    static let savePillClearance: CGFloat = savePillLift + 68 + paneInset
 
     /// Inset between the pane's content and its arrival focus
     /// ring (#996). The ring is the platform's and is drawn at
