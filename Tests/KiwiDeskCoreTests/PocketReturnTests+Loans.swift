@@ -11,7 +11,7 @@ extension PocketReturnTests {
         let core = sharedColumn()
         pocket(core, first)
         pocket(core, second)
-        #expect(core.state.pocketForRestart()[0].place?.handedTo == second)
+        #expect(carried(core)[0].place?.handedTo == second)
     }
 
     /// Window 3 is hidden, and window 2 behind it holds its column.

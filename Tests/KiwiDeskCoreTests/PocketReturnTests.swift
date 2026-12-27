@@ -221,11 +221,20 @@ struct PocketReturnTests {
         #expect(row(core) == [second, third, first])
     }
 
+    /// The pocket as the in-place stop writes it.
+    func carried(_ core: KiwiCore) -> [PocketSlot] {
+        let snapshot = core.state.inPlaceSnapshot(
+            monocleShown: [:],
+            ratios: { _ in .init(entries: [:], drawn: SessionRatios()) }
+        )
+        return snapshot.pocket
+    }
+
     @Test("an in-place restart keeps the lent column lent")
     func restartKeepsTheLoan() {
         let core = sharedColumn()
         pocket(core, first)
-        let slots = core.state.pocketForRestart()
+        let slots = carried(core)
         core.state.workspaces.withSpace(one) { $0.handedBreaks = [] }
         core.state.adoptPocket(slots)
         core.unmarkPocketWindow(first)
@@ -239,7 +248,7 @@ struct PocketReturnTests {
         core.state.workspaces.withSpace(one) {
             $0.promoteHandedBreak(of: self.second)
         }
-        #expect(core.state.pocketForRestart()[0].place?.handedTo == nil)
+        #expect(carried(core)[0].place?.handedTo == nil)
     }
 
     @Test("a wake keeps the lent column lent")
