@@ -1481,16 +1481,21 @@ nothing to cite against the gap.
 Four classes are exempt, and an action outside them needs its own
 ruling:
 
-1. **Presentation inside a window**: tabs, disclosures, search,
-   previews and "Show me" links. They move the reader, not the
-   desk.
-2. **Acts that need the OS's own consent or gesture**: privacy
-   grants, the login-item approval, and Sparkle's download,
-   install and authorization. A verb could only open the prompt
-   the user must answer anyway.
-3. **Draft editing**: what a draft changes, the CLI changes live
-   with the `set_*` verbs, and keeps or drops with `keep_settings`
-   and `revert_settings`.
+1. **Presentation inside a window, and hand-offs**: tabs,
+   disclosures, search, previews, "Show me" links and dismissing an
+   offer; also copying a text, opening a web page, and showing a
+   file in its editor or in Finder. They move the reader, not the
+   desk, and change no setting; at most KiwiDesk remembers that an
+   offer was answered.
+2. **Acts that need consent outside KiwiDesk**: privacy grants, the
+   login-item approval, Sparkle's download, install and
+   authorization, and another app's own install dialog. A verb
+   could only open the prompt the user must answer anyway. A switch
+   KiwiDesk sets itself is not in this class.
+3. **Draft editing**: staging, reverting and saving a draft in the
+   Settings window. The exemption covers the draft, never the
+   change: a dispatched verb must make the same change, live or
+   stored. Where none does, the action is a gap.
 4. **Switches ruled not to exist**, such as the background update
    check (▸ *Background update checks are on, and there is no
    switch*). A verb would be the switch the ruling refused.
@@ -1500,7 +1505,9 @@ user cannot get back joins `APIReference.destructive`, and the
 MCP server then sends it only through `run_destructive` (▸ *A
 command that cannot be undone has its own MCP tool*). The scope is
 Settings and the status item's menu both, since Check for Updates
-lives in that menu.
+lives in that menu. `ActionVerbParityTests` holds the rows and calls
+it can scan to a verb or an exemption, and lists the verbs still
+owed (#4188).
 
 ### A command that cannot be undone has its own MCP tool
 
