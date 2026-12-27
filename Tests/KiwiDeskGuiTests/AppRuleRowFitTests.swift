@@ -141,7 +141,7 @@ struct AppRuleRowFitTests {
         )
         #expect(
             fit.contains(
-                "varcardInterior:CGFloat?{pageWidth.map{"
+                "varcardInterior:CGFloat?{(scrollerBound??pageWidth).map{"
                     + "SettingsShellWidth.cardInterior(page:$0)}}"
             )
         )

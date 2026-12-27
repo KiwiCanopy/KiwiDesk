@@ -29,6 +29,8 @@ struct AppRulesSection: View {
     /// The page's width, read outside its scroll view: a row too wide
     /// for the page widens that view and all it holds.
     @State var pageWidth: CGFloat?
+    /// That width less an always-visible scroll bar.
+    @State var scrollerBound: CGFloat?
     /// The row an add just made, scrolled to and focused once it is
     /// drawn, since the live sort moves it away from the picker
     /// (#3450).
@@ -62,6 +64,7 @@ struct AppRulesSection: View {
                 }
             }
             .scrollPageWidth($pageWidth)
+            .legacyScrollerGutter($scrollerBound)
             .task(id: revealedRow) {
                 guard let reveal = revealedRow else { return }
                 await self.reveal(reveal, proxy)
