@@ -90,12 +90,18 @@ translation may place it wherever its own word order wants;
 end and forces every key to be authored dangling ("… — edit
 them in"), the same defect as a `+`-concatenated fragment.
 
-Resting style is an underline in `SettingsTheme.ink2`, the ink
-of the sentence around it — never the system link blue, since
-these are prose the reader may follow rather than calls to action —
-lifting to `ink` under the pointer, `linkHover()`'s treatment for
-the tree's other text links (the make-default link, the About
-links). A `CrossReferenceRow` renders through `LinkedCaption`,
+Resting style is an underline in the ink of the sentence around
+it — never the system link blue, since these are prose the reader
+may follow rather than calls to action — lifting under the pointer,
+`linkHover()`'s treatment for the tree's other text links (the
+make-default link, the About links).
+
+:::unreleased
+The resting ink is `SettingsTheme.ink2` and the hover ink is
+`SettingsTheme.ink`, for both.
+:::
+
+A `CrossReferenceRow` renders through `LinkedCaption`,
 an `NSTextView` bridge: SwiftUI's `Text` gives a `.link` run no
 pointing-hand cursor, and `NSLayoutManager` breaks lines
 correctly around a name mid-sentence in a language that does

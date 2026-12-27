@@ -27,8 +27,9 @@ extension KiwiCore {
         if let action = APIReference.barAction(of: command) {
             return shelfRevealCommand(action)
         }
-        // So does the pocket's list key: its trailing forced pass would
-        // drop learned bounds and re-lay the Space (#2974, device).
+        // So does the pocket's list key, which draws for itself: a
+        // forced pass would drop learned bounds and re-lay the Space
+        // (#2974, device).
         if command == "pocket.toggle_list" {
             return pocketToggleListCommand()
         }
@@ -100,13 +101,13 @@ extension KiwiCore {
     }
 
     /// Namespaces whose setters change a look, or a bar whose strip
-    /// the reservation compare judges.
+    /// the reservation compare judges. A setter in one of them that
+    /// moves a window joins `repaints`' false arm
+    /// (`CommandTrailerTests` ▸ `repaintedLooks`).
     private static let repaintPrefixes = [
         "app_bar.", "space_bar.", "kiwishelf.", "border.", "sticky.",
         "floating.", "pocket.", "tiling.set_off_hides_",
         "monocle.set_app_bar_", "scroll.set_app_bar_",
-        // Its focus axis, and the edge its bar takes.
-        "monocle.set_orientation",
     ]
 
     /// Whether `command` repaints and moves no window by itself

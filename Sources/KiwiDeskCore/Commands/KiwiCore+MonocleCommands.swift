@@ -60,9 +60,7 @@ extension KiwiCore {
     /// `monocle.set_orientation_override(space, value)` — the
     /// per-space sibling of the global orientation setter (#17).
     /// Parses the same value, writes it into that space's
-    /// override, and clears the entry when it becomes empty. The
-    /// bar edge re-resolves against the merged orientation via
-    /// `resolvedMonocle(for:)`.
+    /// override, and clears the entry when it becomes empty.
     private func applyMonocleOverride(
         _ args: [JSONValue]
     ) -> CommandResponse {
