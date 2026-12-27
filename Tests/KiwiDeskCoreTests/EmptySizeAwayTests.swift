@@ -240,6 +240,29 @@ struct EmptySizeAwayTests {
         #expect(core.desktopMemory.owedSizeChecks.isEmpty)
     }
 
+    /// A check owed with no Desktop named waits when window 3 closes
+    /// on the one shown, whose steps must still lose the weight.
+    @Test("a check with no Desktop named holds no step back")
+    func unnamedCheckHoldsNoStep() throws {
+        let core = makeCore()
+        core.setSpaceMode(one, .stack, keepingSizes: false)
+        core.state.apply(.windowCreated(window(3)))
+        core.state.workspaces.focus(WindowID(1), in: one)
+        core.state.workspaces.withSpace(one) {
+            $0.stackWeights = [self.away: 2]
+        }
+        try #require(core.execute("swap", args: [.string("right")]).isSuccess)
+        core.desktopMemory.owedSizeChecks = [
+            SizeCheck(owner: nil, space: one, desktop: nil)
+        ]
+        core.desktopMemory.readWindowSpace = { _ in .gone }
+        core.handle(.windowDestroyed(WindowID(3), wasMinimized: false))
+        #expect(core.state.workspaces[one]?.stackWeights == [:])
+        let row = core.state.workspaces[one]?.windows
+        #expect(core.execute("undo_layout").isSuccess)
+        #expect(core.state.workspaces[one]?.windows != row)
+    }
+
     @Test("a check follows its profile's rename and ends with it")
     func checksFollowTheProfile() {
         let core = makeCore()
@@ -258,6 +281,7 @@ struct EmptySizeAwayTests {
         #expect(core.desktopMemory.owedSizeChecks == [renamed])
         #expect(core.desktopMemory.sizesLeft == [away: renamed])
         core.forgetArrangementSession(.profile("C"))
+        #expect(core.state.pocketSlot(of: away)?.place == nil)
         #expect(core.desktopMemory.owedSizeChecks.isEmpty)
         #expect(core.desktopMemory.sizesLeft.isEmpty)
     }

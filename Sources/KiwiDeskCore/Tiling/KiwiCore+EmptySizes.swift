@@ -68,12 +68,10 @@ extension KiwiCore {
         var named = check
         named.desktop = check.desktop ?? sizesDesktop(of: check.space)
         let shown = showsRow(of: check.space, on: named.desktop)
-        guard shown || named.desktop != nil else {
-            // A full-screen Space covers a Desktop nothing named.
-            desktopMemory.owedSizeChecks.insert(check)
-            return
-        }
         desktopMemory.owedSizeChecks.remove(check)
+        // A full-screen Space covers a Desktop nothing named: the
+        // next departure there checks it, never a Desktop shown later.
+        guard shown || named.desktop != nil else { return }
         guard let space = state.workspaces[check.space] else { return }
         // A full-screen member is on no Desktop, so it says nothing
         // about a switch.
@@ -89,6 +87,10 @@ extension KiwiCore {
             return
         }
         if shown {
+            // The same row, owed with no Desktop named.
+            var unnamed = named
+            unnamed.desktop = nil
+            desktopMemory.owedSizeChecks.remove(unnamed)
             endEmptySizes(named, of: space, members: space.windows)
             return
         }

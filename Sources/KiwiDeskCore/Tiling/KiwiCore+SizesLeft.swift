@@ -124,5 +124,9 @@ extension KiwiCore {
     /// A deleted or rebuilt arrangement leaves no check behind.
     func forgetSizeChecks(under owner: HeldOrigin.Arrangement) {
         desktopMemory.mapSizeChecks { $0.owner == owner ? nil : $0 }
+        for index in state.pocket.indices
+        where state.pocket[index].place?.arrangement == owner {
+            state.pocket[index].place = nil
+        }
     }
 }

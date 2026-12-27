@@ -28,6 +28,10 @@ extension StateCoordinator {
     /// #1387): the slot it held and the break it had — one value,
     /// so every ender and the re-key carry both or neither.
     struct DepartedSlot: Sendable, Equatable {
+        /// Past every row, and safe to count on from
+        /// (`nextSlotRank`).
+        static let last = Int.max / 2
+
         var rank: Int
         /// Read off `Space.breakProvenance` at each departure of
         /// the Space; for a window no longer in the row, the one
@@ -214,7 +218,8 @@ extension StateCoordinator {
     /// renumber counts remembered ids taken.
     mutating func renameRememberedSpace(
         _ old: SpaceID,
-        to new: SpaceID
+        to new: SpaceID,
+        under arrangement: HeldOrigin.Arrangement?
     ) {
         for (id, memory) in rememberedSpaces where memory.space == old {
             switch memory {
@@ -222,7 +227,10 @@ extension StateCoordinator {
             case .restored: rememberedSpaces[id] = .restored(new)
             }
         }
-        for index in pocket.indices where pocket[index].place?.space == old {
+        for index in pocket.indices
+        where pocket[index].place?.space == old
+            && pocket[index].place?.arrangement == arrangement
+        {
             pocket[index].place?.space = new
         }
     }
@@ -243,7 +251,7 @@ extension StateCoordinator {
         let shareless = departedSlots[id]?.shareless == true
         retireDepartureRecord(of: id)
         guard shareless else { return }
-        departedSlots[id] = DepartedSlot(rank: .max)
+        departedSlots[id] = DepartedSlot(rank: DepartedSlot.last)
         departedSlots[id]?.shareless = true
     }
 

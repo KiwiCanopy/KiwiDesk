@@ -52,8 +52,12 @@ extension StateSnapshot {
         copy.spaces = spaces.map { $0.renamed(to: renamed($0.id)) }
         copy.activeSpace = activeSpace.map(renamed)
         for index in copy.pocket.indices {
-            guard let old = copy.pocket[index].place?.space,
-                let new = renames[old]
+            // Another arrangement's Space of that name stays.
+            guard let place = copy.pocket[index].place,
+                let new = renames[place.space],
+                let record = spaces.first(where: {
+                    $0.id == place.space.raw
+                }), record.held?.origin.arrangement == place.arrangement
             else { continue }
             copy.pocket[index].place?.space = new
         }

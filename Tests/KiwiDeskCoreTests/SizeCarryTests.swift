@@ -159,9 +159,17 @@ struct SizeCarryTests {
         var slot = PocketSlot(window: second, phase: .pocketed)
         slot.place = .init(space: one, rank: 1)
         var snapshot = makeCore([first], mode: .stack).state.snapshot()
-        snapshot.pocket = [slot]
+        var other = PocketSlot(window: third, phase: .pocketed)
+        other.place = .init(
+            space: one,
+            arrangement: .profile("Other"),
+            rank: 1
+        )
+        snapshot.pocket = [slot, other]
         let renamed = snapshot.renamingSpaces([one: SpaceID("2")])
-        #expect(renamed.pocket.first?.place?.space == SpaceID("2"))
+        #expect(
+            renamed.pocket.map(\.place?.space) == [SpaceID("2"), one]
+        )
     }
 
     @Test("a wake keeps no width of a column its replay merged")
