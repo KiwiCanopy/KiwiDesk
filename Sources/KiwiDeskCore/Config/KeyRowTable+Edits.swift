@@ -12,14 +12,9 @@ public struct KeyPageReach: Equatable, Sendable {
         /// elsewhere, shared or picked: no other profile's to tick
         /// (#4302).
         public var isFurther = false
-        /// The row this shared one takes the chord from in other
-        /// profiles, and the profiles that lose its action (#4382).
-        public var evicted: Evicted?
-    }
-
-    public struct Evicted: Equatable, Sendable {
-        public var row: KeyRow
-        public var profiles: Set<String>
+        /// The row each other profile loses to this one, which takes
+        /// its chord there (#4382).
+        public var evicted: [String: KeyRow] = [:]
     }
 
     /// By the page row's id.

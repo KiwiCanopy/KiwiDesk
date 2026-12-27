@@ -55,7 +55,7 @@ extension KeyPageEdit {
         guard !was.binding.combo.isEmpty else { return false }
         return link.rows.contains { taker in
             guard taker.row.layer == was.layer,
-                !taker.row.sharesAction(with: was),
+                !Self.isSame(taker.row, was),
                 KeyCombo.equivalent(
                     taker.row.binding.combo,
                     was.binding.combo
@@ -70,46 +70,62 @@ extension KeyPageEdit {
         }
     }
 
-    /// Names, on the shared row that took its chord, each row other
-    /// profiles lose by it unasked: one this page alone gave up, or a
-    /// shared one it leaves out and so never drew.
+    /// Whether two rows do one thing, on whatever chord. Two sequences
+    /// share a key by their leader alone, so they compare whole.
+    private static func isSame(_ row: KeyRow, _ other: KeyRow) -> Bool {
+        guard row.binding.isSequence || other.binding.isSequence else {
+            return row.sharesAction(with: other)
+        }
+        var other = other
+        other.binding.combo = row.binding.combo
+        return row.runsAs(other)
+    }
+
+    /// Names, on the row that took its chord, each row other profiles
+    /// lose by it unasked: one this page alone gave up, or a shared one
+    /// it leaves out and so never drew.
     mutating func noteEvicted() {
         let drawn = Set(
             link.rows.compactMap(\.sharedID) + link.gone.compactMap(\.sharedID)
         )
-        let given =
-            link.rows.filter { page.released.contains($0.row.id) }
-            .compactMap { $0.ref.flatMap(before.row) }
-            + link.gone.filter { gone in
-                removal(of: gone) == .here
-                    || gone.openedID.map(page.released.contains) == true
-            }.map(\.row)
-        for was in given + before.shared.filter({ !drawn.contains($0.id) })
-        where !was.binding.combo.isEmpty {
-            guard
-                let taker = link.rows.indices.first(where: { at in
-                    let row = link.rows[at].row
-                    return isShared(at) && row.layer == was.layer
-                        && !row.sharesAction(with: was)
-                        && KeyCombo.equivalent(
-                            row.binding.combo,
-                            was.binding.combo
-                        )
-                })
-            else { continue }
-            let losers = before.profiles.filter { profile in
-                profile != editing
-                    && before.rows(for: profile).contains {
-                        $0.sharesAction(with: was) && $0.sharesChord(with: was)
-                    }
-                    && !table.rows(for: profile).contains {
-                        $0.sharesAction(with: was)
-                            && !$0.binding.combo.isEmpty
-                    }
+        let released = link.rows.filter {
+            page.released.contains($0.row.id)
+        }.compactMap { $0.ref.flatMap(before.row) }
+        let left = link.gone.filter { gone in
+            removal(of: gone) == .here
+                || gone.openedID.map(page.released.contains) == true
+        }.map(\.row)
+        let hidden = before.shared.filter { !drawn.contains($0.id) }
+        for was in released + left + hidden {
+            guard let taker = taker(of: was) else { continue }
+            for profile in before.profiles where loses(was, profile) {
+                let known = reach.rows[taker]?.evicted[profile]
+                reach.rows[taker]?.evicted[profile] = known ?? was
             }
-            guard !losers.isEmpty else { continue }
-            reach.rows[link.rows[taker].row.id]?.evicted =
-                KeyPageReach.Evicted(row: was, profiles: Set(losers))
         }
+    }
+
+    /// The page row on the chord of `was` that reaches past the page
+    /// with no tick: a ticked profile was warned as it was ticked.
+    private func taker(of was: KeyRow) -> UUID? {
+        guard !was.binding.combo.isEmpty else { return nil }
+        return link.rows.indices.first { at in
+            let row = link.rows[at].row
+            return (isShared(at) || page.picks[row.id] == nil)
+                && row.layer == was.layer && !Self.isSame(row, was)
+                && KeyCombo.equivalent(row.binding.combo, was.binding.combo)
+        }.map { link.rows[$0].row.id }
+    }
+
+    /// Whether `profile`, not the page's, ran `was` and now has it on
+    /// no chord.
+    private func loses(_ was: KeyRow, _ profile: String) -> Bool {
+        profile != editing
+            && before.rows(for: profile).contains {
+                $0.sharesChord(with: was) && Self.isSame($0, was)
+            }
+            && !table.rows(for: profile).contains {
+                !$0.binding.combo.isEmpty && Self.isSame($0, was)
+            }
     }
 }

@@ -66,12 +66,8 @@ extension SettingsModel {
                 reading.clashing.insert(profile)
             }
         }
-        if let evicted = standing.evicted {
-            let name = KeybindingCatalog.localizedName(
-                of: evicted.row.binding,
-                config: config
-            )
-            for profile in evicted.profiles { reading.evicted[profile] = name }
+        reading.evicted = standing.evicted.mapValues {
+            KeybindingCatalog.localizedName(of: $0.binding, config: config)
         }
         if let layer = layerReach(row.layer) {
             reading.lacking = Set(reading.profiles).subtracting(layer.users)
