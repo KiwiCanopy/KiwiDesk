@@ -203,7 +203,7 @@ struct WakeFocusRestoreTests {
         core.frontmostPIDProvider = { own }
         core.trustedFrontmostProvider = { WindowID(2) }
         // Just past the window, derived from the shipped bound
-        // rather than restating it (tests.md — number pins).
+        // rather than restating it (rule-authoring.md — number pins).
         core.wakeFocusHealArmedAt = Date(
             timeIntervalSinceNow: -KiwiCore.wakeFocusHealWindow - 1
         )

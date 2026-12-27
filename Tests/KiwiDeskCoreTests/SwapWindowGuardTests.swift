@@ -66,7 +66,7 @@ struct SwapWindowGuardTests {
         #expect(core.state.workspaces.space(of: mine) == Self.two)
         // The latch ages on the wall clock, so ask at a fixed past
         // instant: only a stamp's presence answers, never how long
-        // the runner took to get here (tests.md, #1456).
+        // the runner took to get here (tests-timing.md, #1456).
         let past = Date.distantPast
         #expect(core.moveLatch.isLatched(mine, at: past))
         #expect(core.moveLatch.isLatched(WindowID(900_101), at: past))

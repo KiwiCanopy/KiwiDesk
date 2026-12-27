@@ -737,7 +737,13 @@ failed update. A missing permission, a config issue, the starting
 phase and Start Tiling keep the menu, because what they report
 comes before an update. Which version was shown is stored per Mac,
 apart from what What's New has read, so a relaunch does not take
-the click again for the same offer.
+the click again for the same offer. When a scheduled check finds a
+version this Mac has already shown and not yet downloaded, KiwiDesk
+answers Later for it instead of holding it (#4342): Sparkle checks
+on schedule only while no offer is open, so a held one would keep
+the next version from being announced. The menu's row stays and
+checks again when it is opened, so offline it shows a failed check
+instead of the offer.
 :::
 
 A user notification was ruled out. KiwiDesk's one notification
@@ -2003,7 +2009,7 @@ qualifier is a noun rather than a verb, for the reason the
 ladder's own step 3 gives and this entry does not re-argue. That
 difference is measured in points on a button, which is why the
 width half of it is an obligation in
-`.claude/rules/localization.md` rather than advice here.
+`.claude/rules/localization-labels.md` rather than advice here.
 
 The ladder, the escape and the counted legitimate uses are in
 [Feature name policy](localization-naming.md) ▸ Family C.
@@ -12378,11 +12384,15 @@ write of changes never confirmed. A second quit while the
 question is up brings it forward rather than slipping past it.
 An in-place restart intent is withdrawn while the question waits
 and re-armed with the same source on the answer, so a Cancel
-leaves none armed and a late answer still restarts in place. A
-Cancel followed by a second Install and Relaunch and then an
-answer does not restart in place: Sparkle tells the app it is
-about to relaunch once per install, so the second quit arrives
-unannounced, gathers the windows, and Sparkle still relaunches.
+leaves none armed and a late answer still restarts in place.
+
+:::unreleased
+After a Cancel, Try Again restarts in place too (#4345). Sparkle
+tells the app that it is about to relaunch once per install, so
+KiwiDesk announces the restart again before Try Again sends the
+quit.
+:::
+
 A quit event from another app or a logout that arrives while the
 question's naming prompt is open finds an alert AppKit closes on
 its own: the quit is aborted, the draft is kept, and Settings is
@@ -18585,6 +18595,11 @@ The Desktop overview's opener, seeded on ⌃⌥O (#1229, #3167), is a fourth
 and is dropped the same way; the side switch prints it beside the
 Desktops title.
 
+:::unreleased
+The clipboard history's opener, seeded on ⌃⌥B (#4167), is a fifth and
+is dropped the same way.
+:::
+
 *Amended (#3695, owner, 2026-11-27): the suppression is the
 Shortcuts side's alone.* Its home is the side switch, which the key
 sequence hint panel lacks, so a step's end key that opens KiwiHub —
@@ -19774,6 +19789,32 @@ the page: a row that vanished would hide a key that returns with the
 side. They report no macOS conflict, since macOS has the key back and
 there is nothing to fix. Simple shows only the first three sides that
 are on, in the user's order, so its keys stay one row.
+
+*The clipboard history on that page (#4167, 2026-12-26).* Its switch is
+the Clipboard row, and its settings are a card below the sides, drawn
+while it is off too, so how long copies are kept can be read before
+anyone turns it on. Both belong to this Mac's own file: the switch never
+reaches `gui.json`, whose synced copy would start recording on another
+Mac, and it stays live where `init.lua` owns every other side, since
+those users would have no switch in Settings. Clipboard never counts as
+the last side, because turning it off deletes a history and must always
+be possible. **Whatever deletes asks first, and names what goes** (owner,
+2026-12-25): turning off asks every time, a shorter time or a smaller
+limit only where items would go or cannot be counted, and until the
+answer the menu shows the value that holds. A history that cannot be
+read is never counted as empty.
+
+*Its commands (#4167, 2026-12-26).* Every act of that page is a command
+too, and the ones that delete are marked destructive (owner,
+2026-12-25). A command does not ask: the mark is what lets an AI app ask
+before it runs one. A setter called from the command line is saved at
+once, unlike most: as a value for the session, a longer keep time would
+end at the next save, and the cleanup after it would delete what it had
+kept. A line of `init.lua` may set a value for the session but may not
+switch, clear or open the history, since it runs again at every reload
+and, synced, on every Mac. An event's callback may do neither: many
+events come with every start, some long after the load, so asking
+whether a load is under way let them through.
 :::
 
 **A query never brings the strip in (#3704, owner ruling
@@ -28324,7 +28365,7 @@ translator's.** Such a sentence is one localized frame with
 positional specifiers, split on those specifiers and emitted in
 whatever order the translation put them — never connectives
 authored as their own keys between fixed stack positions. That
-shortcut is the harm `.claude/rules/localization.md` names by
+shortcut is the harm `.claude/rules/localization-call-sites.md` names by
 title, and it was not theoretical on the row that produced this
 ruling: ja and ko are verb-final, so no catalog edit could have
 made that row grammatical. `SentenceFrame` is the split,

@@ -11,7 +11,7 @@ import Testing
 /// read and the Desktop switch's retire are invisible to it.
 /// Both seams default INERT — the callback a no-op, the press
 /// read nil — so a deleted wiring silently turns the feature off
-/// with every suite green, which is tests.md's inverted-seam
+/// with every suite green, which is tests-machine.md's inverted-seam
 /// case: each needle is pinned by EXACT count and to its file.
 @Suite("The launch follow stays wired (#1599)", .tags(.census))
 struct LaunchFollowSeamTests {

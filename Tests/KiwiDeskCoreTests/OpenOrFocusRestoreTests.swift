@@ -51,7 +51,7 @@ struct OpenOrFocusRestoreTests {
     /// every touch. Both branches of `launch` are seamed — the
     /// running one and the LaunchServices fall-through — so a
     /// test can neither activate nor start a real app, whatever
-    /// bundle id it names (`tests.md`: a test reaches the machine
+    /// bundle id it names (`tests-machine.md`: a test reaches the machine
     /// only through a seam it injects).
     private func wire(
         _ core: KiwiCore,

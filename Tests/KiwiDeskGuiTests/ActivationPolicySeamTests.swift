@@ -35,7 +35,7 @@ import Testing
 ///   promotion and there is nothing left to demote. A test
 ///   asserting the same thing was written here and deleted — it
 ///   restated a compiler guarantee, and no mutation that broke it
-///   also compiled, which is the shape `tests.md` names as not
+///   also compiled, which is the shape `tests-guards.md` names as not
 ///   owed. If that signature ever loses `Never`, this entry is
 ///   what stops being true.
 ///

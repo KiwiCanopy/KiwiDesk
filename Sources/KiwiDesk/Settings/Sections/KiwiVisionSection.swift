@@ -77,7 +77,7 @@ struct KiwiVisionPointer: View {
         )
     }
 
-    /// Each segment as this locale renders it (localization.md).
+    /// Each segment as this locale renders it (localization-labels.md).
     static var linkTitle: String {
         L(
             "kiwivision.xref_link",

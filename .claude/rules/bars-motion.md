@@ -23,7 +23,7 @@ every one of them lives (#1078). `Sources/KiwiDesk`'s gate
 is spelled per call, in the argument, because a SwiftUI
 animation carries one to name; an AppKit frame write does not
 (`view.animator().frame = f` takes no animation argument at
-all), so the bars take the other shape tests.md sanctions — one
+all), so the bars take the other shape tests-guards.md sanctions — one
 home, routed through the seam, applied exactly once.
 
 Obligations:

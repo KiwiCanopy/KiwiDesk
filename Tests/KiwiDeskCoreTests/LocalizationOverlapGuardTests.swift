@@ -165,7 +165,7 @@ struct LocalizationOverlapGuardTests {
 /// catalogs, via the `KIWIDESK_EXTRACT_*` overrides.
 ///
 /// Deliberately a second, smaller fixture rather than a shared
-/// harness: `.claude/rules/tests.md` keeps per-file helpers the
+/// harness: `.claude/rules/tests-helpers.md` keeps per-file helpers the
 /// convention and blesses this exact duplication (the env-var
 /// scoped `extract-keys` suites lay out their own flat dirs). This
 /// one writes *bulk* catalogs from dictionaries and needs no

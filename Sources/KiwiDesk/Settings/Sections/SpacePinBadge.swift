@@ -10,15 +10,19 @@ enum SpacePinBadge: Equatable {
     case pinned(displayName: String)
     case offline
 
-    /// Resolves display pin status against connected display fingerprints.
+    /// Resolves display pin status against connected display
+    /// fingerprints; `pin` is an area key, and `name` takes the
+    /// fingerprint of the screen it names (#4337).
     static func resolve(
         pin: String?,
         connectedFingerprints: Set<String>,
         name: (String) -> String
     ) -> SpacePinBadge {
         guard let pin, !pin.isEmpty else { return .none }
-        return connectedFingerprints.contains(pin)
-            ? .pinned(displayName: name(pin))
+        return ScreenAreaKey.isConnected(pin, among: connectedFingerprints)
+            ? .pinned(
+                displayName: name(ScreenAreaKey(parsing: pin).fingerprint)
+            )
             : .offline
     }
 }

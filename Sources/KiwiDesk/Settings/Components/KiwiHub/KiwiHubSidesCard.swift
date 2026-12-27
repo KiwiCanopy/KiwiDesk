@@ -1,8 +1,9 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// The KiwiHub page's one card (#4166): its sides, on or off and in
-/// order, applied at once. Greyed where `init.lua` owns the config.
+/// The KiwiHub page's first card (#4166): its sides, on or off and in
+/// order, applied at once. Where `init.lua` owns the config the list
+/// greys row by row, since the Clipboard switch stays live (#4167).
 struct KiwiHubSidesCard: View {
     @ObservedObject var model: SettingsModel
 
@@ -14,14 +15,8 @@ struct KiwiHubSidesCard: View {
             liveNote: luaOwned ? nil : LiveSettingNote.text
         ) {
             KiwiHubSideList(model: model)
-                .modifier(
-                    GreyOut(
-                        active: luaOwned,
-                        help: GeneralGateHelp.sentence(for: .luaOwned)
-                    )
-                )
             if luaOwned {
-                Text(GeneralGateHelp.sentence(for: .luaOwned))
+                Text(KiwiHubSideWords.luaOwned)
                     .font(.caption)
                     .foregroundStyle(SettingsTheme.ink3)
                     .fixedSize(horizontal: false, vertical: true)

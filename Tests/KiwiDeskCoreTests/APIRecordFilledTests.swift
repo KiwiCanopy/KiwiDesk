@@ -15,7 +15,7 @@ import Testing
 /// It is deliberately ONE test. The earlier per-group clauses —
 /// the exemplar groups, the Lua-only entries, the named Desktop
 /// verbs — were subsets that could not fail without this one
-/// failing first, which `tests.md` does not owe a second test
+/// failing first, which `tests-guards.md` does not owe a second test
 /// at another altitude. What they were for (keeping the worked
 /// examples worked while most records were placeholders) ended
 /// when the last placeholder did.

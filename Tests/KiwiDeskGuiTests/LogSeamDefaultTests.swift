@@ -74,7 +74,7 @@ struct LogSeamDefaultTests {
 
     /// The canary over the collection these tests consume.
     ///
-    /// A narrowed file predicate, the harm `tests.md` names for
+    /// A narrowed file predicate, the harm `tests-helpers.md` names for
     /// this helper family, leaves the loops above asserting
     /// nothing at all (a missing root throws).
     ///
@@ -89,7 +89,7 @@ struct LogSeamDefaultTests {
     /// narrowed scan: drop one subsystem from the walk and both
     /// sides fall by one together, so `>=` would hold and the
     /// seam would go unchecked by either guard. That is the
-    /// `tests.md` harm exactly, so the strict bound stays.
+    /// `tests-helpers.md` harm exactly, so the strict bound stays.
     ///
     /// What it is **not**: a law that declarations always exceed
     /// receivers. A receiver is not declared — its *type* is — so

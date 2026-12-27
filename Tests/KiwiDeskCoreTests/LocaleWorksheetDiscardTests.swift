@@ -7,7 +7,7 @@ import Testing
 /// this owns what does not. Every case here is a path that
 /// *removes* a translator's text — the worksheet is rewritten or
 /// unlinked — and the rule is that none of them may happen in
-/// silence (`.claude/rules/localization.md` ▸ "A re-mint must
+/// silence (`.claude/rules/localization-worksheets.md` ▸ "A re-mint must
 /// never silently discard drafted work").
 ///
 /// The first draft of the carry-over shipped several such paths

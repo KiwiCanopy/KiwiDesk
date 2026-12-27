@@ -445,7 +445,7 @@ to stop, so the escape is ranked too. Take the first that fits.
    phrase** wherever the site is a control whose width is
    measured. A verb phrase can only grow; a qualified noun
    collapses back to the bare noun the moment step 1 frees it.
-   `.claude/rules/localization.md` ▸ *an ACTION label must fit
+   `.claude/rules/localization-labels.md` ▸ *an ACTION label must fit
    its control* owns the width half, including the obligation to
    re-measure a pair when a control joins a row.
 4. **Never coin a second bare noun for the concept.** Step 2 is

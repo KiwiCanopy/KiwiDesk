@@ -20,6 +20,12 @@ extension KiwiCore {
         state.workspaces.allDisplays.map(\.fingerprint)
     }
 
+    /// Whether the screen `key` names — a pin, a held Space's
+    /// origin: an area key — is connected (#4337).
+    func isConnected(screenKey key: String) -> Bool {
+        ScreenAreaKey.isConnected(key, among: liveFingerprints)
+    }
+
     /// The live Screen pins, numbered as the draft stores them —
     /// what a pick onto the loaded profile leaves live, for the
     /// draft to follow (#3647).

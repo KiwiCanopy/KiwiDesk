@@ -12,7 +12,7 @@ import Testing
 /// cost an evening and three wrong hypotheses before this
 /// existed. The decision is pure so it can be held here: `fire`
 /// needs a real `CADisplayLink` on a real screen, which a suite
-/// must not take (tests.md).
+/// must not take (tests-machine.md).
 @Suite("Frame-clock stall report (#1084)")
 struct DisplayLinkStallTests {
     @Test("A healthy frame at any rate reports nothing")
