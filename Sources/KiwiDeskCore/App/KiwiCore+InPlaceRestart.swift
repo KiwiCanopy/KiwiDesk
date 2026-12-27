@@ -26,7 +26,7 @@ struct InPlaceRestartState {
     /// Who announced it, so a withdrawn intent comes back as the
     /// same source (#2049).
     var source: InPlaceRestartSource?
-    /// The clock the bound is measured on (tests.md, #1456).
+    /// The clock the bound is measured on (tests-timing.md, #1456).
     var now: () -> TimeInterval = {
         ProcessInfo.processInfo.systemUptime
     }

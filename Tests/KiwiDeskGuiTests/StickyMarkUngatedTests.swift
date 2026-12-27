@@ -17,7 +17,7 @@ import Testing
 /// the fact moved into the row's `?` help; the argument is in
 /// `docs/design-decisions.md` under "Sticky has no native cue".
 ///
-/// So this is a **retired-coupling** scan (tests.md, Removal):
+/// So this is a **retired-coupling** scan (tests-guards.md, Removal):
 /// nothing else would notice the gate coming back. Three ways
 /// it could, one assertion each — the census declaration, the
 /// greying in the editor itself, and the write-through that used

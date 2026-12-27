@@ -32,7 +32,7 @@ struct SettingsDisclosureSizeTests {
     /// every type-level docstring leaked in as scannable source
     /// (code review, 2026-08-26). `SourceScan.stripComments` is
     /// the ratified walker and the sibling suite's; a second,
-    /// weaker copy beside it is the exact drift `tests.md`
+    /// weaker copy beside it is the exact drift `tests-helpers.md`
     /// ratifies that family against.
     private func squashed(_ repoRelative: String) throws -> String {
         let raw = try String(

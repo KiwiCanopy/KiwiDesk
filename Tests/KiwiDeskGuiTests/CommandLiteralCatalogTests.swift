@@ -25,7 +25,7 @@ import Testing
 /// with the suite green. Left unguarded deliberately — the
 /// census IS the declaration, so a test naming which tags a row
 /// declares would restate it and agree with nothing else
-/// (`tests.md` ▸ a drawn VALUE). The greying it drives is
+/// (`tests-guards.md` ▸ a drawn VALUE). The greying it drives is
 /// behaviour, and `GeneralGateTests` owns that.
 ///
 /// The needle is the INVOCATION shape — the binary name followed

@@ -26,7 +26,7 @@ struct DesktopMemoryTests {
         // stale takes the same exit as missing. Asserted as that
         // EQUIVALENCE rather than against a value: #1230 changed
         // what the exit answers, and the rule it must keep is
-        // that both take it (tests.md ▸ pin the shape).
+        // that both take it (tests-guards.md ▸ pin the shape).
         #expect(
             core.virtualSpaceTarget(for: .number(3), in: snapshot)
                 == core.virtualSpaceTarget(

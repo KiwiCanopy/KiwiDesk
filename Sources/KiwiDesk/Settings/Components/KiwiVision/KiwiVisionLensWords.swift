@@ -4,7 +4,7 @@ import SwiftUI
 
 /// The lens page's words (#2103 rulings 29, 46–54), one home so a
 /// drawn and a spoken form cannot drift. A count goes last
-/// (localization.md).
+/// (localization-labels.md).
 @MainActor
 enum KiwiVisionLensWords {
     /// The base settings' chip, KiwiHub's word for it (#2103

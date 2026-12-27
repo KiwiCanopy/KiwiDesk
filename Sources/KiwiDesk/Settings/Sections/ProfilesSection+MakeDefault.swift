@@ -54,7 +54,7 @@ extension ProfilesSection {
     }
 
     /// A default is per screen count, so the badge says which
-    /// (#1530) — the counts last, behind a label (localization.md).
+    /// (#1530) — the counts last, behind a label (localization-labels.md).
     func defaultBadge(_ counts: Set<Int>) -> String {
         L(
             "profiles.badge.default_for",

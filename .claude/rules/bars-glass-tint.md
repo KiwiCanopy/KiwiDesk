@@ -135,7 +135,7 @@ Obligations:
   `BarMotion` clause exists to close.
 - **The number is retuned against a ground with STRUCTURE in
   it**, and the argument lives in `GlassTint.maxAlpha`'s
-  docstring rather than here (tests.md ▸ #1021). A flat wallpaper
+  docstring rather than here (tests-guards.md ▸ #1021). A flat wallpaper
   shows no refraction at any alpha, so it cannot answer the
   question it looks like it is answering; and what actually binds
   the cap is the bar's own ink, which is fixed palette hex with

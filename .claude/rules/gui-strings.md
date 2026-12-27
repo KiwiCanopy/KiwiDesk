@@ -89,7 +89,7 @@ authoring rules apply here even though the catalogs live in Core:
   site.
 - **The AI page's setup prompt is not this carve-out** — it is
   never drawn, only copied for an AI app's model, and is ruled
-  in [localization.md](localization.md) ▸ Call sites.
+  in [localization-call-sites.md](localization-call-sites.md).
 - **One carve-out, and it is CLOSED: the four modifier
   abbreviations the tour draws.** `OnboardingModifierNames` draws
   `ctrl` / `opt` / `shift` / `cmd` under `⌃ ⌥ ⇧ ⌘` with no catalog
@@ -140,13 +140,20 @@ authoring rules apply here even though the catalogs live in Core:
   `NSViewRepresentable` reads on its own. `LinkedCaption` and
   `LinkedCaptionHitTests` are the worked example, and the first
   cut of it shipped none of the four.
-- A frame interpolating a **count** is authored so nothing has
-  to agree with it — put the number last behind a label ("Keys
-  taken: %1$d"), in the English too. The argument, and what the
-  app's two-form picking can and cannot express, is
-  [localization.md](localization.md) ▸ a frame interpolating a
-  COUNT; it is repeated here because that file never loads while
-  you are authoring a call site in this tree.
+- **A word that would have to AGREE with its sentence** — an
+  adjective, a participle, a noun in a case the frame sets — is
+  never interpolated as a shared value: author one key per
+  resulting sentence. A name or a number is fine. The argument is in
+  [localization-call-sites.md](localization-call-sites.md),
+  which does not load for most of this tree, and nothing scans for
+  it.
+- A frame interpolating a **count** is authored so nothing has to
+  agree with it — put the number last behind a label ("Keys taken:
+  %1$d"), in the English too. The argument, and what the app's
+  two-form picking can and cannot express, is
+  [localization-labels.md](localization-labels.md) ▸ a frame
+  interpolating a COUNT; it is repeated here because that file never
+  loads while you are authoring a call site in this tree.
 - **A sentence that names another control INTERPOLATES that
   control's label key; it never spells the label out** (#818,
   `InterpolatedLabelTests`). Repeated here for the same reason
@@ -174,10 +181,13 @@ authoring rules apply here even though the catalogs live in Core:
   a **meaning** change runs `scripts/drop-key <key>` in the same
   change set.
 
-The tooling, the content guards and the "Core names, the
-GUI narrates" seam (#96) are in
-[localization.md](localization.md).
+The tooling, the content guards and the "Core names, the GUI
+narrates" seam (#96) are in the files
+[localization.md](localization.md) indexes. Before you store a
+localized value, share a key under `common.`, or pass a frame an
+argument that may be empty, read the row for it there; before you
+render a census label away from its row, read that file itself.
 
 Naming a `KeyBinding` for display has one door; the obligation
-and its guard are in [localization.md](localization.md) ▸ *Core
-names, the GUI narrates* (#2111).
+and its guard are in
+[localization-core-names.md](localization-core-names.md) (#2111).

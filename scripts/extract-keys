@@ -185,7 +185,7 @@ EN_JSON = LOCALES_DIR / "en.json"
 # Where `missing_<locale>.json` worksheets are written — outside
 # every tree a target ships from. `scripts/locale_paths.py` owns
 # the path (`merge-keys` reads the same one) and
-# `.claude/rules/localization.md` owns why.
+# `.claude/rules/localization-catalog-files.md` owns why.
 WORKSHEETS_DIR = worksheets_dir(ROOT)
 
 # The marketing site's flat i18n manifests (issue #63 / Wave 10).
@@ -1037,7 +1037,7 @@ def write_missing(locale: str, mapping: dict[str, str]) -> int:
     `translation` in it is carried into the one this writes, and
     a draft that cannot be carried is echoed with its text.**
     Never weaken that to a silent drop —
-    `.claude/rules/localization.md` ▸ "A re-mint must never
+    `.claude/rules/localization-worksheets.md` ▸ "A re-mint must never
     silently discard drafted work" argues why, and
     `LocaleWorksheetCarryTests`, `LocaleWorksheetDiscardTests`
     and `LocaleWorksheetRefusalTests` hold it.

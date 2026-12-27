@@ -7,7 +7,7 @@ import Foundation
 ///
 /// Shared by `UnreleasedStripTests` and
 /// `UnreleasedStripGrammarTests`, which the §2.1 ceiling split.
-/// `.claude/rules/tests.md`'s script-spawn bullet names this
+/// `.claude/rules/tests-helpers.md`'s script-spawn bullet names this
 /// file's family explicitly — it spawns and lays out a temp
 /// tree, asserts nothing, and carries no state between calls.
 ///

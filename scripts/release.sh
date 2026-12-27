@@ -292,7 +292,7 @@ else
 
     # The verify-gate skill's steps, all of them when CI could not
     # be asked. One `swift test`: the old two-command split died
-    # with the #494 tail-hang fix — see .claude/rules/tests.md.
+    # with the #494 tail-hang fix — see .claude/rules/tests-machine.md.
     echo "==> swift build"
     swift build
     if [ "$FULL_GATE" -eq 1 ]; then
