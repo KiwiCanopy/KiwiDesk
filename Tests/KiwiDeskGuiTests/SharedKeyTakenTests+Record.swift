@@ -83,7 +83,7 @@ extension SharedKeyTakenTests {
         model.config.layers[0].bindings.removeAll { $0.id == gone }
         let back = add(model, Self.safari.lua)
         try record(model, back, "alt+s")
-        #expect(!model.isDirty)
+        #expect(model.keyReach(back)?.shared == true)
         try clear(model, .everywhere)
         save(model)
         #expect(try chords(model, "Home") == ["alt+s"])

@@ -13,7 +13,7 @@ struct KeyRowEvictedTests {
     }
 
     private func sequence(_ leader: String, _ lua: String) -> KeyBinding {
-        KeyBinding(combo: leader, steps: [row("a", lua)])
+        KeyBinding(combo: leader, kind: .sequence, steps: [row("a", lua)])
     }
 
     private func layers(_ rows: [KeyBinding]) -> [KeyLayer] {
