@@ -20,8 +20,9 @@ extension KiwiCore {
         forgetGoneWindow(id, pid: pid)
         crash.noteDeparture(closed: false)  // #1385
         // Its app may quit while another Desktop shows (#4236).
-        state.departedOwners[id]?.desktop =
-            effects.removedWindow?.space.flatMap(sizesDesktop(of:))
+        // Read first: the write holds `state` open.
+        let desktop = effects.removedWindow?.space.flatMap(sizesDesktop(of:))
+        state.departedOwners[id]?.desktop = desktop
         emitWindowDestroyed(
             id,
             app: effects.removedWindow?.app,

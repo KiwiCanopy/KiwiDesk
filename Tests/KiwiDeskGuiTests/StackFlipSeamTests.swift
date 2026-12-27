@@ -27,7 +27,7 @@ struct StackFlipSeamTests {
 
     /// Config-only reads of the master count alone.
     private static let masterCountOnly: [String: Int] = [
-        "KiwiCore+EmptySizes.swift": 3,
+        "KiwiCore+EmptySizes.swift": 1,
         "KiwiCore+ZOrder.swift": 1,
         "KiwiCore+StackCommands.swift": 1,
         "KiwiCore+SwapBoundary.swift": 1,
