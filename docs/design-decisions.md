@@ -14914,6 +14914,11 @@ above.
   only where it leaves at least that column — and one
   widest, the cap, so a fit check measures two widths rather than
   one per band.
+  The minimum window is 600 × 480 pt (#4152 ▸ lane 8e), which makes
+  that column 508 pt. It replaces the 720 pt floor of *The detail view
+  is two columns*, above: a page fits it because its rows stack or
+  wrap by their own choice, and `EveryPageFitsTests` walks every page
+  with its drawers open.
   A row may still stack by its own choice, at every width, as the
   Speed strip does. Two cards give way, each once for all its
   rows: a gesture card draws symbols without their words where its
@@ -14929,7 +14934,8 @@ above.
   with #2688, and its crossing was the one place a resize dropped
   the user's work.
 - **The header is the one surface that gives way, in a fixed
-  order.** The summary wraps first, since it is a sentence; the
+  order.** The summary wraps first, since it is a sentence, down to
+  a floor beside the chip, past which its words would be cut; the
   profile name then shortens to a floor, as #4094 ruled; the chip
   drops under the summary; the title steps down a size; and last
   the title truncates, whole in its tooltip and to VoiceOver. The

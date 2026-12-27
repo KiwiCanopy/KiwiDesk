@@ -5,18 +5,20 @@ import SwiftUI
 @testable import KiwiDeskCore
 
 /// Measures a Settings page or a part of one at the narrowest column
-/// the 600 pt goal leaves (#4152). `DrawnPagesFitTests` ▸
+/// the least window leaves (#4152). `DrawnPagesFitTests` ▸
 /// `measureSeesAnOverflow` is its control.
 @MainActor
 enum PageFit {
-    /// The goal's page column beside an always-visible scroll bar.
+    /// The narrowest page column beside an always-visible scroll bar.
     static var column: CGFloat {
-        SettingsShellWidth.goalColumn - LegacyScrollerGutter.width
+        SettingsShellWidth.narrowestColumn - LegacyScrollerGutter.width
     }
 
     /// A card's inside at that column.
     static var interior: CGFloat {
-        SettingsShellWidth.cardInterior(page: SettingsShellWidth.goalColumn)
+        SettingsShellWidth.cardInterior(
+            page: SettingsShellWidth.narrowestColumn
+        )
     }
 
     static var codes: [String] {

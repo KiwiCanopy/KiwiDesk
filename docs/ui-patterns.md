@@ -174,10 +174,9 @@ argues both.
 :::unreleased
 A segmented strip must fit a full-width row at the narrowest
 page column (`SettingsShellWidth.narrowestColumn`, the minimum
-window beside the rail) in all ten locales (#95, #4152), and at
-`goalColumn` where it already fits that 600 pt goal. Measure a
-strip there before adding a segment to it;
-`ChoiceStripFitTests` is the worked check.
+window beside the rail) in all ten locales (#95, #4152). Measure
+a strip there before adding a segment to it; `ChoiceStripFitTests`
+is the worked check.
 :::
 
 **The per-Space override rows keep menus, not segmented
@@ -1596,7 +1595,8 @@ key sequences card that narrow shows its action count as the number
 alone. An App Rules card puts every rule under its app's name where
 its widest rule does not fit beside it (`AppRuleRowFit`).
 Otherwise only the page header yields,
-in order: the summary wraps, the profile name shortens, the chip
+in order: the summary wraps to no less than `summaryFloor` beside
+the chip, the profile name shortens, the chip
 drops under the summary, the title steps down a size, and last
 the title truncates, its whole text in the tooltip; the Simple |
 Advanced switch never moves. Below

@@ -67,7 +67,7 @@ struct MaximizeColumnFitTests {
         let codes = LocaleCatalog.availableLocales() + ["en"]
         #expect(codes.count >= 11, "the catalogs did not list")
         let card =
-            SettingsShellWidth.goalColumn
+            SettingsShellWidth.narrowestColumn
             - LegacyScrollerGutter.width
             - SettingsMetrics.paneInset * 2
             - SettingsMetrics.sectionPlateInset * 2

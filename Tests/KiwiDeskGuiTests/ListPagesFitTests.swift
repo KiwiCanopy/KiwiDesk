@@ -5,14 +5,14 @@ import Testing
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// App Rules, Profiles, General, AI and Mac Checklist fit the 600 pt
-/// goal's column beside an always-visible scroll bar, in every catalog
+/// App Rules, Profiles, General, AI and Mac Checklist fit the narrowest
+/// column beside an always-visible scroll bar, in every catalog
 /// (#4152 ▸ lane 8d). It sees a row that widens the page; a word cut
 /// inside its row is the parts' tests'.
 ///
 /// Main-actor spend: five pages mounted per catalog, each settled by a
 /// short run-loop spin.
-@Suite("List pages fit the goal's column (#4152)", .serialized)
+@Suite("List pages fit the narrowest column (#4152)", .serialized)
 @MainActor
 struct ListPagesFitTests {
     private typealias Fixture = ListPagesFixture

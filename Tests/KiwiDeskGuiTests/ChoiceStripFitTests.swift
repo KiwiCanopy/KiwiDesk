@@ -70,7 +70,7 @@ struct ChoiceStripFitTests {
         let codes = LocaleCatalog.availableLocales() + ["en"]
         #expect(codes.count >= 11)
         let interior =
-            SettingsShellWidth.goalColumn
+            SettingsShellWidth.narrowestColumn
             - SettingsMetrics.paneInset * 2
             - SettingsMetrics.sectionPlateInset * 2
         for code in codes {
@@ -110,7 +110,7 @@ struct ChoiceStripFitTests {
     func statusLinesFit() {
         defer { LocalizationManager.shared.select("en") }
         let interior =
-            SettingsShellWidth.goalColumn
+            SettingsShellWidth.narrowestColumn
             - SettingsMetrics.paneInset * 2
             - SettingsMetrics.sectionPlateInset * 2
         for code in LocaleCatalog.availableLocales() + ["en"] {

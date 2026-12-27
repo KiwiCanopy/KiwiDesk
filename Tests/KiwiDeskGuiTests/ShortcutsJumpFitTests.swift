@@ -13,10 +13,10 @@ import Testing
 @Suite("Shortcuts chips fit two lines (#4152)", .serialized)
 @MainActor
 struct ShortcutsJumpFitTests {
-    @Test("at most two lines at the goal's column, in every catalog")
+    @Test("at most two lines at the narrowest column, in every catalog")
     func twoLines() {
         defer { LocalizationManager.shared.select("en") }
-        let column = SettingsShellWidth.goalColumn
+        let column = SettingsShellWidth.narrowestColumn
         for code in LocaleCatalog.availableLocales() + ["en"] {
             LocalizationManager.shared.select(code)
             let one = height([.focus], width: column)

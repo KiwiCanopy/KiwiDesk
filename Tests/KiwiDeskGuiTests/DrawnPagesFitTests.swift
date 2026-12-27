@@ -4,14 +4,14 @@ import Testing
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// Gaps & Borders, KiwiVision and Screens fit the 600 pt goal's
+/// Gaps & Borders, KiwiVision and Screens fit the narrowest
 /// column beside an always-visible scroll bar, in every catalog
 /// (#4152 ▸ lane 8c). It sees a row that widens the page; a word cut
 /// inside its row is the parts' tests' below.
 ///
 /// Main-actor spend: four pages mounted per catalog, each settled by
 /// a short run-loop spin.
-@Suite("Drawn pages fit the goal's column (#4152)", .serialized)
+@Suite("Drawn pages fit the narrowest column (#4152)", .serialized)
 @MainActor
 struct DrawnPagesFitTests {
     private typealias Fixture = DrawnPagesFixture

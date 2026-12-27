@@ -13,7 +13,7 @@ import Testing
 @MainActor
 struct LookCardFitTests {
     private static let interior =
-        SettingsShellWidth.goalColumn
+        SettingsShellWidth.narrowestColumn
         - (SettingsMetrics.paneInset + SettingsMetrics.sectionPlateInset) * 2
 
     private static func width(_ view: some View) -> CGFloat {

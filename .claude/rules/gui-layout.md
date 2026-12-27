@@ -58,15 +58,15 @@ capped at 720 pt*; the obligations that fall on a change here:
   a line with the label column stacks by its own choice,
   `SettingsRowShape`'s `alwaysStacks`, at every width. A strip
   of choices has its own row ([gui-strips.md](gui-strips.md)).
-- **A fit check measures at `SettingsShellWidth.goalColumn`, the
-  600 pt goal's, where the row fits there, else at
-  `narrowestColumn`**, and at `SettingsTheme.contentMaxWidth` where
+- **A fit check measures at `SettingsShellWidth.narrowestColumn`**,
+  and at `SettingsTheme.contentMaxWidth` where
   the widest column matters too — never at a window width or a
   literal (`HeaderProfileNameFitTests`, `MaximizeColumnFitTests` and,
-  for a row of worded segments, `ChoiceStripFitTests`). A
-  check moved to the goal stays there, so the goal loses no row it
-  already holds. A segment, a label or a control added
-  to a row owes that check in every catalog, since nothing
+  for a row of worded segments, `ChoiceStripFitTests`).
+  `EveryPageFitsTests` ▸ `pagesFit` walks every page with its drawers
+  open: a new page joins its `models()`, and a page's controls never
+  raise `SettingsShellWidth.minimum`. A segment, a label or a control
+  added to a row owes that check in every catalog, since nothing
   narrower than its widest locale may set the page's width.
 - **The header gives way in its ruled order, in one ladder**
   (#4152 ▸ 2b, the page header): the summary wraps (its shout
