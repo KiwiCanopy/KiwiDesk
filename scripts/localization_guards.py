@@ -205,6 +205,10 @@ GLOSSARY = {
     # rendering a non-Latin locale has, which is what keeps
     # those keys English in ja/ko/ru/zh-Hans/zh-Hant.
     "github",
+    # Apple's devices, named where the clipboard history records
+    # their copies (#4167): product names no locale translates.
+    "ipad",
+    "iphone",
     # The two other services Home's support strip links (#1536),
     # the same class as `github`. `_WORD` splits "Ko-fi" on its
     # hyphen, so the brand is carried as its two halves.

@@ -94,13 +94,9 @@ struct ClipboardSide {
         }
     }
 
-    /// Whether "Try Again" is offered: the reasons an act of the
-    /// user may end.
     var retries: Bool {
-        switch content {
-        case .unavailable(.key), .unavailable(.files): true
-        default: false
-        }
+        guard case .unavailable(let reason) = content else { return false }
+        return ClipboardText.retries(reason)
     }
 }
 

@@ -66,8 +66,7 @@ struct GateReasonPlacementTests {
                 // General, so each draws its sentence.
                 .general(.refusalSound),
                 .general(.quitGridTargetDepth),
-                // #2144: the layout plate's switch, the same
-                // shape on Shortcuts ▸ Layout.
+                // #2144: the layout plate's switch, the same shape.
                 .shortcuts(.modeCue),
                 // #2142: the app-wide Desktop switch cue, the same
                 // shape on Shortcuts ▸ macOS Desktops (#2655).
@@ -78,6 +77,10 @@ struct GateReasonPlacementTests {
                 .shortcuts(.shortcutBase),
                 .shortcuts(.modifierSides),  // #2601, the same card
                 .shortcuts(.kiwiHubSides),  // #4166
+                // #4167: off by a row of the card above.
+                .clipboard(.removeAfter), .clipboard(.historyLimit),
+                .clipboard(.skipLargerThan),
+                .clipboard(.recordRemoteCopies), .clipboard(.clear),
                 // #3089: the Tiling off hide rows, greyed by the
                 // focus border switch and the bars' Show values,
                 // both on other pages, so each links there.
@@ -87,8 +90,7 @@ struct GateReasonPlacementTests {
                 // #3346: greyed by the bars' and the Pocket's Show.
                 .kiwishelf(.maximizedVisibility),
                 // #2524, #2971: the Space switch pickers, the same
-                // shape on Colors ▸ Animations, one sentence for the
-                // group under its first row.
+                // shape on Colors ▸ Animations, one sentence for both.
                 .colours(.spaceTransition),
                 .colours(.spaceScrollTransition),
                 // #3238: the speed preset, the same shape.
@@ -104,14 +106,12 @@ struct GateReasonPlacementTests {
                 // sidecar to file into — is visible nowhere on
                 // this page.
                 .profiles(.profileBindings),
-                // The same shape since #1360: Fit layout gaps
-                // sits on the Gaps card and reads the focus
-                // border switch on the Focus Border card.
+                // The same shape since #1360: Fit layout gaps reads
+                // the focus border switch on another card.
                 .borders(.borderFitGaps),
                 .borders(.borderFitGapsExtraSpacing),
-                // #1775: a Space's own gaps grey while it floats;
-                // its layout is picked in the Space list, not in
-                // the overrides box, so the row draws its reason.
+                // #1775: a Space's own gaps grey while it floats,
+                // which the Space list picks, not the overrides box.
                 .gaps(.perSpaceOverride),
                 // #2422: its own minimum size greys on Monocle,
                 // picked in the Space list too.

@@ -149,6 +149,12 @@ extension SettingsButtonStyleConventionTests {
                 "Invisible zero-size shortcut sink — Escape, "
                     + "focus-independently"
             ),
+            // And on Clear Clipboard History (#4167).
+            "ClipboardClearSheet.swift": (
+                1, "escapeRoute",
+                "Invisible zero-size shortcut sink — Escape, "
+                    + "focus-independently"
+            ),
             // And on Compare and Copy (#2324).
             "SyncCompareSheet.swift": (
                 1, "escapeRoute",
