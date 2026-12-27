@@ -130,7 +130,7 @@ extension SettingsModel {
         let shared = edit.members?.shared ?? before?.shared ?? true
         LayerRowPicks.keep(
             &edits,
-            layer: name,
+            rows: config.layers.first { $0.name == name }?.bindings ?? [],
             holders: holders,
             shared: shared
         )

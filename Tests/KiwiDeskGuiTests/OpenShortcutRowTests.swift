@@ -207,7 +207,9 @@ struct OpenShortcutRowTests {
         #expect(model.nav.openRow == nil)
     }
 
-    @Test("a reload keeps an unchanged sequence open, a changed one shuts")
+    /// The keys of a changed sequence come back as new ones, so a well
+    /// over one shuts (#4312).
+    @Test("a reload keeps a sequence open and shuts a changed key's well")
     func reload() throws {
         let page = try Self.page()
         let model = page.model
@@ -219,14 +221,30 @@ struct OpenShortcutRowTests {
         model.nav.foldedBranches = [page.other]
         let held = model.heldGlobals
         model.reload()
-        #expect(model.nav.openRow == nil)
-        #expect(model.nav.foldedBranches.isEmpty)
+        #expect(page.stored == nil)
+        #expect(model.nav.openRow == .sequence(page.sequence, key: nil))
+        model.nav.foldedBranches = []
         model.restoreGlobals(held)
         #expect(model.nav.foldedBranches == [page.other])
         #expect(model.nav.openRow?.id == page.sequence)
         #expect(model.nav.luaWell?.id == page.key)
         model.cancelLuaWell()
         #expect(page.stored?.lua == "old()")
+    }
+
+    @Test("a reload without the open sequence closes it")
+    func reloadWithoutIt() throws {
+        let page = try Self.page()
+        let model = page.model
+        model.openSequence(page.sequence)
+        var stored = try #require(model.core.guiConfigStore.load())
+        for at in stored.layers.indices {
+            stored.layers[at].bindings.removeAll { $0.combo == "ctrl+k" }
+        }
+        try model.core.guiConfigStore.save(stored)
+        model.reload()
+        #expect(model.shortcutRow(page.sequence) == nil)
+        #expect(model.nav.openRow == nil)
     }
 
     @Test("a row's button opens it, then closes it")

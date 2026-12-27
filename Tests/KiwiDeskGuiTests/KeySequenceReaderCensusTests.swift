@@ -29,7 +29,7 @@ struct KeySequenceReaderCensusTests {
                     + " the sequences built (KeySequenceInstallTests)"
             ),
         "KiwiDeskCore/Commands/KiwiCore+ShortcutCommands.swift":
-            (1, "shortcut.list: an entry carries its steps whole"),
+            (1, "the row on a chord, a sequence by its leader"),
         "KiwiDeskCore/Config/DesktopBindingsFile.swift":
             (1, "a MachineConfig destination case, no layer"),
         "KiwiDeskCore/Config/MachineConfig.swift":
@@ -57,26 +57,23 @@ struct KeySequenceReaderCensusTests {
             ),
         "KiwiDeskCore/Config/NavigationChords.swift":
             (2, "the dedupe: it groups navigation rows alone"),
-        "KiwiDeskCore/Config/RuleReach+KeyRows.swift":
-            (4, "shared rows take words and order back: a sequence whole"),
         "KiwiDeskCore/Profiles/RuleReachSnapshot+LoadedPage.swift":
-            (2, "rows by id, and sorted to compare: a sequence rides whole"),
+            (1, "rows sorted to compare: a sequence rides whole"),
         "KiwiDeskCore/Profiles/RuleReachSnapshot+HiddenKeys.swift":
             (1, "drops navigation rows alone, taken from pressBindings"),
         "KiwiDeskCore/Config/RuleReach+KeySequences.swift":
             (
                 5,
                 "the key table names a sequence by its leader and"
-                    + " writes its tree whole (RuleReachSequenceKeyTests);"
+                    + " writes its tree whole (KeyRowSequenceTests);"
                     + " a page's tree takes the stored spelling whole"
                     + " (FiledSequenceStaysCleanTests)"
             ),
         "KiwiDeskCore/Config/RuleReach+Keys.swift":
             (
-                4,
-                "key reach keys a row by Lua, a sequence by its leader"
-                    + " (keyedRows), and sameShortcuts reads its tree"
-                    + " (KeySequenceReaderTests ▸ shapeSeesSteps)"
+                1,
+                "sameShortcuts reads a tree (KeySequenceReaderTests ▸"
+                    + " shapeSeesSteps)"
             ),
         "KiwiDeskCore/Config/LineupLuaArg.swift":
             (
@@ -113,6 +110,12 @@ struct KeySequenceReaderCensusTests {
             (1, "names(_:) walks a sequence's end keys"),
         "KiwiDeskCore/Profiles/RuleReachSnapshot+ShortcutBase.swift":
             (2, "a profile following the base switch, by chord"),
+        "KiwiDeskCore/Config/KeyPageLink.swift":
+            (5, "rows by id, a sequence whole (KeyRowSequenceTests)"),
+        "KiwiDeskCore/Config/KeyRowTable+Files.swift":
+            (2, "every row in and out of the table, a sequence whole"),
+        "KiwiDeskCore/Profiles/RuleReachSnapshot+KeyEncode.swift":
+            (2, "a layer kept whole, and whether a chord is held"),
     ]
 
     /// A `.bindings` read, not the manager's `bindings(for:)`.

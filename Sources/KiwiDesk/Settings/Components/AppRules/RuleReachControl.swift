@@ -18,8 +18,6 @@ struct RuleReachControl: View {
     let reading: RuleReachReading
     /// The row's value in words, for the popover's top line.
     let value: String
-    /// Which row of a shortcut's action (`SettingsModel.keyReach`).
-    var keyValue: String?
     @State private var request: RuleReachRequest?
 
     var body: some View {
@@ -47,8 +45,7 @@ struct RuleReachControl: View {
                 family: family,
                 app: app,
                 subject: subject,
-                value: value,
-                keyValue: keyValue
+                value: value
             )
             .settingsPopoverChrome()
         }

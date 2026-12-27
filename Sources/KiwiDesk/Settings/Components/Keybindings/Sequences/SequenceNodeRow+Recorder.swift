@@ -157,13 +157,6 @@ extension SequenceNodeRow {
     }
 
     func record(_ combo: String) {
-        if isLeader {
-            model.carrySequenceReach(
-                layer: layerName,
-                from: node.combo,
-                to: combo
-            )
-        }
         editing.update(node.id) { $0.combo = combo }
         if tree.fresh == node.id { tree.fresh = nil }
         if isLeader, let root = editing.root {

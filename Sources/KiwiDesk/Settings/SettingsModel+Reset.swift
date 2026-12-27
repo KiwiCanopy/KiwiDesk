@@ -34,12 +34,10 @@ extension SettingsModel {
             }),
             let restore = shortcutRestore
         else { return }
-        let stored = layeredReach?.keyLayers
-        config.layers[index].bindings = restoredDefaultRows(
-            config.layers[index].bindings
-        )
+        let before = config.layers[index].bindings
+        config.layers[index].bindings = restoredDefaultRows(before)
         droppedChords = []
-        stageRestore(.key, restore, stored: stored, reach: reach)
+        stageShortcutRestore(restore, over: before, reach: reach)
     }
 
     /// The default layer's rows once restored: the seed, then the

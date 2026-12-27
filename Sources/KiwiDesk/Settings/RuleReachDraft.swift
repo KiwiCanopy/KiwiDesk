@@ -8,8 +8,8 @@ enum RuleFamily: Hashable {
     /// `AppTitleRule.normalizedRule` (#3341).
     case titledSpace
     case float
-    /// A shortcut: one action in one layer, keyed by
-    /// `RuleReachTable.keyID`.
+    /// A shortcut row, keyed by its id (`KeyBinding.id`): an action
+    /// can have several (#4312).
     case key
     /// A scroll-gesture setting, keyed by `ScrollGestureField`
     /// (#1656).
@@ -40,7 +40,7 @@ enum RuleFamily: Hashable {
 
     /// How a row's subject keys its table: app rules by the
     /// lowercased bundle id — a float rule's app by the engine's
-    /// own `AppTitleRule.appKey` (#2345) — a shortcut's action and a
+    /// own `AppTitleRule.appKey` (#2345) — a shortcut's row and a
     /// scroll setting verbatim.
     func key(_ subject: String) -> String {
         switch self {
@@ -60,19 +60,8 @@ enum RuleFamily: Hashable {
 /// only who they reach, so a later value edit lands on the same
 /// profiles.
 struct RuleReachEdits: Equatable {
-    var reach: [RuleFamily: [String: RuleReach]] = [:] {
-        didSet {
-            guard !ownKeyRows.isEmpty else { return }
-            ownKeyRows = ownKeyRows.filter { reach[.key]?[$0.key] != nil }
-        }
-    }
+    var reach: [RuleFamily: [String: RuleReach]] = [:]
     var removal: [RuleFamily: [String: RuleRemoval]] = [:]
-    /// The row a shortcut's pick was made on where that is the
-    /// profile's own key, by the pick's key: a pick is filed under
-    /// its action, which the shared key shares (#4302). It goes with
-    /// the pick, whoever drops that, since a revert brings the row
-    /// back under its old id.
-    var ownKeyRows: [String: UUID] = [:]
     /// Layer edits (#2022), keyed by the layer's name on the page.
     var layers: [String: LayerEdit] = [:]
     /// Stored layers the draft deleted, and how far.
@@ -171,13 +160,7 @@ enum RuleReachDraft {
         editing: String,
         isLoaded: Bool,
         reach: [String: RuleReach],
-        removal: [String: RuleRemoval],
-        apply: (
-            inout RuleReachTable<V>, String, V?, RuleReach, RuleRemoval,
-            String
-        ) -> Void = {
-            $0.apply($1, value: $2, reach: $3, removal: $4, editing: $5)
-        }
+        removal: [String: RuleRemoval]
     ) -> RuleReachTable<V> {
         var table = stored
         let keys = Set(current.keys)
@@ -191,19 +174,18 @@ enum RuleReachDraft {
                 picked != nil || removal[key] != nil
                     || value != stored.resolved(key, for: editing)
             else { continue }
-            apply(
-                &table,
+            table.apply(
                 key,
-                value,
-                picked
+                value: value,
+                reach: picked
                     ?? defaultReach(
                         of: key,
                         in: stored,
                         editing: editing,
                         isLoaded: isLoaded
                     ),
-                removal[key] ?? .everywhere,
-                editing
+                removal: removal[key] ?? .everywhere,
+                editing: editing
             )
         }
         return table

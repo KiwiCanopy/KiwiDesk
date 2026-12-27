@@ -64,7 +64,9 @@ extension SettingsModel {
         let previous = sync.conflicts
         let previousTaken = sync.taken
         reload()
-        let theirs = cleanConfig
+        // Told by the draft's own row ids, which its removals name.
+        var theirs = cleanConfig
+        theirs.layers.keepIDs(of: base.layers)
         let theirsLua = cleanLuaSource
         let mine = SettingsDraftDiff.between(config: yours, cleanConfig: base)
             .changedSettings

@@ -124,12 +124,7 @@ struct LayerReachSnapshotTests {
     func passAfterRowEncodeThrows() throws {
         let core = try makeCore()
         var snapshot = try #require(core.ruleReachSnapshot())
-        snapshot.keyLayers.applyKey(
-            RuleReachTable<String>.keyID(layer: "Gaming", lua: "up()"),
-            value: "s",
-            reach: .shared(joining: []),
-            editing: "Desk"
-        )
+        snapshot.encodeKeys(try movedUp(snapshot))
         #expect(throws: LayerPassError.afterRowEncode) {
             try snapshot.rewriteLayers(["Desk": dropping("Gaming")])
         }
@@ -142,13 +137,12 @@ struct LayerReachSnapshotTests {
         }
         // A row edit reaching one profile alone, base untouched.
         var listed = try #require(core.ruleReachSnapshot())
-        listed.keyLayers.applyKey(
-            RuleReachTable<String>.keyID(layer: "Gaming", lua: "up()"),
-            value: "s",
-            reach: .listed(["Desk"]),
-            editing: "Desk"
-        )
-        #expect(listed.keyLayers.baseTouched.isEmpty)
+        var page = try movedUp(listed)
+        for id in page.layers.flatMap(\.bindings).map(\.id) {
+            page.picks[id] = .listed(["Desk"])
+        }
+        listed.encodeKeys(page)
+        #expect(!listed.keyBaseMoved)
         #expect(throws: LayerPassError.afterRowEncode) {
             try listed.rewriteLayers(["Desk": dropping("Gaming")])
         }
@@ -168,59 +162,33 @@ struct LayerReachSnapshotTests {
         #expect(try core.profiles.read(name: "Desk").layers == nil)
     }
 
-    /// The base's layer set is the stored base's, never re-derived
-    /// from the page: a page missing a layer its profile still
-    /// holds does not take it out of the base.
-    @Test("the page never decides the base's layer set")
-    func pageBaseSetIsStored() {
-        let table = RuleReachTable<String>.keyLayers(
-            base: base,
-            overrides: [("Desk", nil)]
+    /// Desk's page with Gaming's `up()` on another chord.
+    private func movedUp(_ snapshot: RuleReachSnapshot) throws
+        -> KeyPageDraft
+    {
+        let opened = snapshot.storedKeyLayers(for: "Desk")
+        var page = KeyPageDraft(
+            profile: "Desk",
+            isLoaded: true,
+            layers: opened,
+            opened: opened
         )
-        let derived = table.keyLayerBase(
-            page: [base[0]],
-            editing: "Desk",
-            storedPage: base,
-            storedBase: base,
-            templates: [:]
-        )
-        #expect(derived.map(\.name) == ["default", "Gaming"])
-    }
-
-    /// Nor does the page put a layer INTO the base, even one a
-    /// shared row lives in: joining is the layer pass's alone.
-    @Test("the page never joins a layer to the base")
-    func pageNeverJoinsLayer() {
-        let table = RuleReachTable<String>.keyLayers(
-            base: base,
-            overrides: [("Desk", nil)]
-        )
-        let derived = table.keyLayerBase(
-            page: base,
-            editing: "Desk",
-            storedPage: base,
-            storedBase: [base[0]],
-            templates: [:]
-        )
-        #expect(derived.map(\.name) == ["default"])
+        page.edit(try #require(page.id("up()", "w"))) { $0.combo = "s" }
+        return page
     }
 
     /// The loaded page lacks a shared layer its profile leaves out;
     /// the base the page derives must keep it, in its place.
     @Test("the loaded page's base keeps a layer its profile left out")
     func pageBaseKeepsLeftOut() {
-        let table = RuleReachTable<String>.keyLayers(
+        var desk = KeyDesk(
             base: base,
             overrides: [("Desk", KeyLayerOverride(leftOut: ["Gaming"]))]
         )
-        let page = [base[0]]
-        let derived = table.keyLayerBase(
-            page: page,
-            editing: "Desk",
-            storedPage: page,
-            storedBase: base,
-            templates: [:]
-        )
-        #expect(derived == base)
+        let page = desk.page("Desk")
+        #expect(page.layers.map(\.name) == ["default"])
+        let snapshot = desk.save(page)
+        #expect(!snapshot.keyBaseMoved)
+        #expect(desk.runs(nil) == ["alt+g go()", "w up()"])
     }
 }

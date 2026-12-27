@@ -13,8 +13,6 @@ struct RuleReachChecklist: View {
     /// shortcut's action.
     let subject: String
     let value: String
-    /// Which row of a shortcut's action (`SettingsModel.keyReach`).
-    var keyValue: String?
 
     var body: some View {
         if let reading {
@@ -38,7 +36,7 @@ struct RuleReachChecklist: View {
         case .titledSpace: model.titledSpaceReach(app)
         case .float:
             model.floatReach(app, describe: SettingsModel.floatWords)
-        case .key: model.keyReach(app, value: keyValue)
+        case .key: UUID(uuidString: app).flatMap(model.keyReach)
         case .scroll: model.scrollReach(app)
         case .gesture: model.gestureReach(app)
         case .history: model.historyReach()
@@ -91,8 +89,7 @@ struct RuleReachChecklist: View {
                         model.setAllProfiles(
                             family,
                             app,
-                            $0,
-                            keyValue: keyValue
+                            $0
                         )
                     }
                 )
@@ -126,8 +123,7 @@ struct RuleReachChecklist: View {
                             family,
                             app,
                             profile,
-                            $0,
-                            keyValue: keyValue
+                            $0
                         )
                     }
                 )
@@ -146,9 +142,7 @@ struct RuleReachChecklist: View {
             .help(hint(locked: locked, follows: follows))
             if lacking {
                 caption(
-                    LayerReachWords.lacking(
-                        RuleReachTable<String>.keyParts(app).layer
-                    ),
+                    LayerReachWords.lacking(reading.layer),
                     warning: true
                 )
             } else if clashing, let taker = reading.takenBy[profile] {
