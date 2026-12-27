@@ -72,7 +72,7 @@ struct ExternalUpdatesWiringTests {
     @Test("the footer draws the managed sentence")
     func footerDrawsTheManagedSentence() throws {
         let source = try Self.squeezed(
-            "Sources/KiwiDesk/Settings/Home/UpdateStateRow.swift"
+            "Sources/KiwiDesk/Settings/Support/UpdateStateRow.swift"
         )
         let branch =
             "case.managed(letmanager):"

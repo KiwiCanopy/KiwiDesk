@@ -401,9 +401,6 @@ own look, so nothing changes on screen.
 How fast the animations play is the same in every profile and no
 look carries it.
 
-The General section leaves the grid while you edit a stored
-profile without switching to it.
-
 **Two hybrids.** Shortcuts and app rules are global, but a profile
 can carry a sparse override of its own: shortcuts can add or
 change specific bindings ([Shortcut Layers](#shortcut-layers)),

@@ -38,7 +38,7 @@ capped at 720 pt*; the obligations that fall on a change here:
 - **`SettingsShellWidth` is the one derivation.** The window's
   minimums, the rail breakpoint, the sidebar's and the rail's
   spans and the page column are its; the shell reads the window's
-  width once, for the rail (`HomeSurfacingTests` needles the
+  width once, for the rail (`SettingsShellSurfacingTests` needles the
   read). A site comparing a width of its own, or a second literal
   of one of those numbers, is the drift the type exists to end —
   a stray copy of the minimum is how a window comes to resize
@@ -81,7 +81,7 @@ capped at 720 pt*; the obligations that fall on a change here:
   never reads it, and keeps the switch's room in its rungs
   through `SettingsRootSwitch.Room` (`SettingsShellLayersTests`).
   The switch never moves and the chip
-  never loses its name (`HomeSurfacingTests` needles the rungs;
+  never loses its name (`SettingsShellSurfacingTests` needles the rungs;
   `HeaderProfileNameFitTests`).
 - **A page's scroll view holds one `SettingsPageColumn`.** It
   carries the page's side room and the pill's, and numbers each
@@ -107,7 +107,7 @@ capped at 720 pt*; the obligations that fall on a change here:
   popover (`SavePillFitTests`). A new or longer button owes
   `SavePillFitTests` ▸ `buttonsFit`. A second, docked container is the
   17a form #4152 retired, and two views describing one draft are two
-  places for them to disagree (`HomeSurfacingTests` needles the
+  places for them to disagree (`SettingsShellSurfacingTests` needles the
   overlay and the `hasWork` gate).
 - **A gesture that moves a live preview owns no build of it.**
   The `@GestureState` goes in a view that takes the preview as
@@ -283,7 +283,7 @@ claim; the obligations a change here takes on:
   return to restore (`KeyboardActionParityTests` ▸
   `shellStatesItsFocusDestinations`) — save the sidebar's
   arrows, whose destination is the sidebar itself
-  ([gui-home.md](gui-home.md) ▸ The shell); a sub-view the shell
+  ([gui-shell.md](gui-shell.md) ▸ The shell); a sub-view the shell
   cannot see states its own, and a deletion
   reads its
   neighbour through the one `DeletionFocus.neighbour` rule

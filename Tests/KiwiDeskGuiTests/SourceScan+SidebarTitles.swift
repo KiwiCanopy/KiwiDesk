@@ -4,7 +4,7 @@ import Foundation
 // `SettingsDestination.swift` rather than re-listed in a suite —
 // a hand-listed key set is one more place to forget a new
 // destination. (The `Sidebar` in these names is historical; the
-// titles now front Home cards and back chips, keys
+// titles front the sidebar and page headers, keys
 // `destination.*` since the #678 turn 9 rename.)
 //
 // Its one caller today is `SidebarCrossReferenceTests` (the

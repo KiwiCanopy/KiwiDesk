@@ -75,7 +75,7 @@ struct SimpleMacChecklist: View {
     private var title: String { SettingsDestination.macChecklist.title }
 
     private var progress: String {
-        MacChecklistText.cardProgress(
+        MacChecklistText.essentialsProgress(
             done: model.macChecklistDone,
             total: model.macChecklistTotal
         )

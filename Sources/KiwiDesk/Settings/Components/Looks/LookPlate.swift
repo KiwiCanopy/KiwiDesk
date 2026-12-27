@@ -74,7 +74,7 @@ struct LookPlate: View {
     var body: some View {
         ZStack {
             ground
-            HomeCardBarsTile(
+            DeskBarsPicture(
                 settings: barSettings,
                 pocketStands: pocketRest == .section,
                 spaceCount: spaceLabels.count,
@@ -87,7 +87,7 @@ struct LookPlate: View {
             .padding(2)
             .environment(
                 \.schematicPalette,
-                HomeCardPlate.darkPalette(settings)
+                DeskPlate.darkPalette(settings)
             )
             if pocketRest == .mark {
                 lonePocket

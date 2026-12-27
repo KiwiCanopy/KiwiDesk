@@ -80,7 +80,7 @@ struct SettingsAnchorIdentityTests {
         // destination, clearing its query and closing the
         // result panel — restored focus was re-opening stale
         // suggestions over every navigation (owner, 2026-08-10;
-        // `HomeSurfacingTests` pins the wire). Not a reveal
+        // `SettingsShellSurfacingTests` pins the wire). Not a reveal
         // target: the field is chrome, and nothing inside the
         // remounted subtree anchors. Its second keys each page's
         // row for the list's `scrollTo` (#4152), a row, not an

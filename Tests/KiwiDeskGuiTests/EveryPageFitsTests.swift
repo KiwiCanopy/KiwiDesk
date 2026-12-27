@@ -77,7 +77,7 @@ struct EveryPageFitsTests {
                 ("spaces", AnyView(SimpleSpacesCard(model: model))),
                 ("apps", AnyView(SimpleShortcutCards(model: model))),
                 ("checklist", AnyView(SimpleMacChecklist(model: checklist))),
-                ("support", AnyView(HomeSupportStrip(model: model))),
+                ("support", AnyView(SupportStrip(model: model))),
             ]
             for (name, card) in cards {
                 let size = NSHostingController(
@@ -113,7 +113,7 @@ struct EveryPageFitsTests {
                 Self.areaEditor(model, split: DrawnPagesFixture.displays[1])
             ),
             AnyView(
-                HomeFirstRunBanner(model: model, visible: .constant(true))
+                FirstRunBanner(model: model, visible: .constant(true))
             ),
         ]
         for (index, part) in parts.enumerated() {
@@ -179,7 +179,7 @@ struct EveryPageFitsTests {
         for code in PageFit.codes {
             LocalizationManager.shared.select(code)
             let editor = Self.areaEditor(model, split: split)
-            let banner = HomeFirstRunBanner(
+            let banner = FirstRunBanner(
                 model: model,
                 visible: .constant(true)
             )

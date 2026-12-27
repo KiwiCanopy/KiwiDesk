@@ -86,7 +86,7 @@ extension OnboardingView {
         L(
             "onboarding.starter_spaces.layouts_differ",
             "Change a Space's layout later under %1$@ ▸ %2$@.",
-            L("home.title", "Settings"),
+            L("settings.title", "Settings"),
             SettingsDestination.spaces.title
         )
     }

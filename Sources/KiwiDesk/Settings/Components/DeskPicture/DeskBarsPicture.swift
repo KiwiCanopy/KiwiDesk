@@ -9,7 +9,7 @@ import SwiftUI
 /// this scale — the identifier tint
 /// flag, a schematic dims nothing (#1538), and a second host's
 /// own App Bar look: the frame draws the first host's.
-struct HomeCardBarsTile: View {
+struct DeskBarsPicture: View {
     let settings: TilingSettings
     /// Whether the pocket stands on the shelf, Core's
     /// `pocketStands` at rest: its Show is not Hidden (#2978).
@@ -92,7 +92,7 @@ struct HomeCardBarsTile: View {
         var contentShare: CGFloat = 1
         /// The shelf the text is drawn from (#1681): the strip asks
         /// its own `textFont`, as the live bar does
-        /// (`HomeCardPlate+BarFont.swift`).
+        /// (`DeskBarsPicture+BarFont.swift`).
         var shelf: KiwiShelf
         /// Whether the sheen paints the indicator and the border
         /// (#1644) — its own value, no other gate.

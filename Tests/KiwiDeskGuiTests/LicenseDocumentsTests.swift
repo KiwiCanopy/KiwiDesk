@@ -134,7 +134,7 @@ struct LicenseDocumentsTests {
         let about = SourceScan.stripComments(
             try String(
                 contentsOf: tree.appendingPathComponent(
-                    "Settings/Home/AboutSheet.swift"
+                    "Settings/Support/AboutSheet.swift"
                 ),
                 encoding: .utf8
             )

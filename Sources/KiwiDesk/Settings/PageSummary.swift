@@ -1,19 +1,20 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// Subtitle and readout derivation for Home navigation cards (#678 turn 9).
+/// The answer a page's summary line gives, derived from the draft
+/// (#678 turn 9, #4152).
 @MainActor
-enum HomeCardContent {
-    /// Formats current-value summary line for destination card.
+enum PageSummary {
+    /// Formats current-value summary line for a destination.
     static func subtitle(
         for destination: SettingsDestination,
         model: SettingsModel
     ) -> String {
-        let settings = model.homeSettings
+        let settings = model.mainScreenSettings
         switch destination {
         case .spaces:
             return L(
-                "home.card.spaces.subtitle",
+                "page_summary.spaces.subtitle",
                 "%1$d Spaces · %2$d layouts in use",
                 model.config.spaces.count,
                 layoutsInUse(model)
@@ -25,7 +26,7 @@ enum HomeCardContent {
             )
             if settings.borderStyle.enabled {
                 return L(
-                    "home.card.gaps.subtitle",
+                    "page_summary.gaps.subtitle",
                     "Outer %1$d · inner %2$d · border %3$d pt",
                     outer,
                     inner,
@@ -33,7 +34,7 @@ enum HomeCardContent {
                 )
             }
             return L(
-                "home.card.gaps.subtitle_border_off",
+                "page_summary.gaps.subtitle_border_off",
                 "Outer %1$d · inner %2$d · border off",
                 outer,
                 inner
@@ -46,7 +47,7 @@ enum HomeCardContent {
             )
             if settings.bothBarsCanShow, settings.sharedBarEdge == nil {
                 return L(
-                    "home.card.bars.split_subtitle",
+                    "page_summary.bars.split_subtitle",
                     "Space Bar: %1$@ · App Bar: %2$@",
                     edgeName(settings.spaceBarStyle.edge),
                     edgeName(settings.appBarStyle.edge)
@@ -54,26 +55,26 @@ enum HomeCardContent {
             }
             if spaceShown {
                 return L(
-                    "home.card.bars.shelf_subtitle",
+                    "page_summary.bars.shelf_subtitle",
                     "KiwiShelf · %1$@",
                     edge
                 )
             }
             return L(
-                "home.card.bars.shelf_subtitle_space_hidden",
+                "page_summary.bars.shelf_subtitle_space_hidden",
                 "KiwiShelf · %1$@ · Space Bar hidden",
                 edge
             )
         case .looks:
             if settings.animations.anyEnabled {
                 return L(
-                    "home.card.colors.subtitle",
+                    "page_summary.colors.subtitle",
                     "Animations on · %1$d ms",
                     model.appWide.animationDurationMS
                 )
             }
             return L(
-                "home.card.colors.subtitle_window_off",
+                "page_summary.colors.subtitle_window_off",
                 "Window animations off"
             )
         case .layoutDefaults:
@@ -96,21 +97,21 @@ enum HomeCardContent {
             let summaries = model.profiles.summaries
             guard !summaries.isEmpty else {
                 return L(
-                    "home.card.profiles.none",
+                    "page_summary.profiles.none",
                     "No profiles yet — start here"
                 )
             }
             // The connected count's default on this Mac (#3648).
             if let fallback = model.countDefault {
                 return L(
-                    "home.card.profiles.subtitle",
+                    "page_summary.profiles.subtitle",
                     "%1$d saved · %2$@ is default",
                     summaries.count,
                     fallback
                 )
             }
             return L(
-                "home.card.profiles.subtitle_no_default",
+                "page_summary.profiles.subtitle_no_default",
                 "%1$d saved",
                 summaries.count
             )
@@ -118,12 +119,12 @@ enum HomeCardContent {
             let rules = model.appRuleCount
             guard rules > 0 else {
                 return L(
-                    "home.card.app_rules.none",
+                    "page_summary.app_rules.none",
                     "No rules — every app tiles"
                 )
             }
             return L(
-                "home.card.app_rules.subtitle",
+                "page_summary.app_rules.subtitle",
                 "%1$d apps pinned or floating",
                 rules
             )
@@ -133,20 +134,20 @@ enum HomeCardContent {
             // Fixed: KiwiDesk cannot know what an AI app has
             // configured, and a status line is ruled out (#1685).
             return L(
-                "home.card.ai.subtitle",
+                "page_summary.ai.subtitle",
                 "Set up and control KiwiDesk with your own AI app"
             )
         case .general:
             if model.autoStart.status.level != .off {
                 return L(
-                    "home.card.general.subtitle",
+                    "page_summary.general.subtitle",
                     "%1$@ · starts at login",
                     languageName
                 )
             }
             return languageName
         case .macChecklist:
-            return MacChecklistText.cardProgress(
+            return MacChecklistText.essentialsProgress(
                 done: model.macChecklistDone,
                 total: model.macChecklistTotal
             )
@@ -163,10 +164,10 @@ enum HomeCardContent {
         let count = model.actionableConflicts().count
         guard count > 0 else { return nil }
         guard count > 1 else {
-            return L("home.card.conflict_one", "1 conflict")
+            return L("page_summary.conflict_one", "1 conflict")
         }
         return L(
-            "home.card.conflict_many",
+            "page_summary.conflict_many",
             "%1$d conflicts",
             count
         )
@@ -211,7 +212,7 @@ extension AnimationSettings {
     }
 }
 
-extension HomeCardContent {
+extension PageSummary {
     /// The running state, so the card is worth reading (#2103):
     /// off with the chord that turns it on, or on with its values.
     @MainActor static func kiwiVisionSubtitle(
@@ -225,12 +226,12 @@ extension HomeCardContent {
                 )
             else {
                 return L(
-                    "home.card.kiwivision.off_no_shortcut",
+                    "page_summary.kiwivision.off_no_shortcut",
                     "Off · no shortcut yet"
                 )
             }
             return L(
-                "home.card.kiwivision.off",
+                "page_summary.kiwivision.off",
                 "Off · %1$@ turns it on",
                 chord
             )
@@ -241,19 +242,19 @@ extension HomeCardContent {
         // The blur as drawn: Reduce transparency stands it down.
         return model.core.kiwiVisionDrawsBlur
             ? L(
-                "home.card.kiwivision.on_blur",
+                "page_summary.kiwivision.on_blur",
                 "On · Dim %1$@, blur on",
                 dim
             )
             : L(
-                "home.card.kiwivision.on_no_blur",
+                "page_summary.kiwivision.on_no_blur",
                 "On · Dim %1$@, blur off",
                 dim
             )
     }
 }
 
-extension HomeCardContent {
+extension PageSummary {
     /// How many gestures each device binds on the selected layer.
     static func mouseTrackpadSubtitle(_ model: SettingsModel) -> String {
         func count(_ device: GestureInput.Device) -> Int {
@@ -264,7 +265,7 @@ extension HomeCardContent {
             ).count
         }
         return L(
-            "home.card.mouse_trackpad.subtitle",
+            "page_summary.mouse_trackpad.subtitle",
             "Mouse: %1$d · Trackpad: %2$d",
             count(.mouse),
             count(.trackpad)

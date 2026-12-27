@@ -94,7 +94,7 @@ struct OnboardingBarsStep: View {
         L(
             "onboarding.bars.hint",
             "Set each bar on its own later under %1$@ ▸ %2$@.",
-            L("home.title", "Settings"),
+            L("settings.title", "Settings"),
             SettingsDestination.bars.title
         )
     }

@@ -2,8 +2,8 @@ import Combine
 import Foundation
 import Sparkle
 
-/// What the update channel last said (#1536) — read by the Home
-/// footer and the About sheet through the one `UpdateStateRow`.
+/// What the update channel last said (#1536) — read by the
+/// support strip and the About sheet through the one `UpdateStateRow`.
 enum UpdateState: Equatable {
     /// No channel: an unbundled run, or no feed in the bundle.
     case unavailable

@@ -43,7 +43,7 @@ enum SettingsTheme {
     /// Disclosure interiors and filled chips.
     static let sunken = token(light: 0xF4_F7_F1, dark: 0x0F_1B_13)
 
-    /// Desktop-dark plate behind Home card picture (#786).
+    /// Desktop-dark plate behind a desk picture (#786).
     static let previewPlate = token(
         light: 0x12_25_1A,
         dark: 0x12_25_1A
@@ -76,7 +76,7 @@ enum SettingsTheme {
     // MARK: - Light plate (#2859)
 
     /// The light plate a picture draws on in light mode, and the
-    /// plate's own paint. Fixed in both modes: `HomeCardPlate.palette`
+    /// plate's own paint. Fixed in both modes: `DeskPlate.palette`
     /// picks the plate, the token never repaints.
     static let lightPlate = token(light: 0xDF_E6_DC, dark: 0xDF_E6_DC)
     static let lightEdge = token(light: 0xC6_CF_C4, dark: 0xC6_CF_C4)

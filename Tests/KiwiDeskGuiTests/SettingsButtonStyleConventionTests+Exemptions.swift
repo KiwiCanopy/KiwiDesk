@@ -191,11 +191,11 @@ extension SettingsButtonStyleConventionTests {
         [
             // `Link`s taking plain style: a `Link` is not a
             // `Button` and cannot take the seal (#1407). Since
-            // #1536 they live on Home's support strip and in the
+            // #1536 they live on the support strip and in the
             // About sheet, not on a General card.
             "SupportLinkRow.swift": (
                 1, ".buttonStyle(.plain)",
-                "One Link taking plain style — the row Home's "
+                "One Link taking plain style — the row the "
                     + "support strip draws for Discord, GitHub "
                     + "and Ko-fi"
             ),

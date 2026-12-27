@@ -208,7 +208,7 @@ extension KiwiCore {
         L(
             "bar.menu.pocket_keyed",
             "Its Pocket key keeps it — %1$@ ▸ %2$@ ▸ %3$@ ▸ %4$@",
-            L("home.title", "Settings"),
+            L("settings.title", "Settings"),
             L("destination.shortcuts", "Shortcuts"),
             L("shortcuts.segment.built_in", "Built-in"),
             L("shortcuts.section.pocket", "Pocket")

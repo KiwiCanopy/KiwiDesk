@@ -78,7 +78,7 @@ enum SettingsSidebarOrder {
     }
 }
 
-/// A sidebar group's title, the old Home groups' keys.
+/// A sidebar group's title.
 enum SettingsSidebarGroupTitle: Hashable {
     case thisProfile
     case wholeApp
@@ -86,8 +86,8 @@ enum SettingsSidebarGroupTitle: Hashable {
     @MainActor var text: String {
         switch self {
         case .thisProfile:
-            return L("home.group.this_profile", "This Profile")
-        case .wholeApp: return L("home.group.whole_app", "Whole App")
+            return L("sidebar.group.this_profile", "This Profile")
+        case .wholeApp: return L("sidebar.group.whole_app", "Whole App")
         }
     }
 }

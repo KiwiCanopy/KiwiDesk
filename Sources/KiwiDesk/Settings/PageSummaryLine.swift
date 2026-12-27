@@ -2,8 +2,8 @@ import KiwiDeskCore
 import SwiftUI
 
 /// The page's live one-line summary under its title (#4152 ▸
-/// Ruling 4) — Home's card answer, moved — and the Shortcuts
-/// conflict shout, glyph and text, never hue alone.
+/// Ruling 4), and the Shortcuts conflict shout, glyph and text,
+/// never hue alone.
 struct PageSummaryLine: View {
     @ObservedObject var model: SettingsModel
     let destination: SettingsDestination
@@ -38,11 +38,11 @@ struct PageSummaryLine: View {
     }
 
     private var summary: String {
-        HomeCardContent.subtitle(for: destination, model: model)
+        PageSummary.subtitle(for: destination, model: model)
     }
 
     private var shout: String? {
-        HomeCardContent.conflictShout(for: destination, model: model)
+        PageSummary.conflictShout(for: destination, model: model)
     }
 
     /// The shout's badge, warning ink.

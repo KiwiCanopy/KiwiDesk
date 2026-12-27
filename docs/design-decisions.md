@@ -12129,8 +12129,8 @@ already makes the window's focus home. Escape means "stop
 searching", Tab means "start from the top"; sending focus into the
 page instead would move it somewhere the user was not looking
 (owner eyeball 2026-09-14, keyboard navigation on, wide and
-narrow). `HomeSurfacingTests` needles the query-only panel and the
-collapse.
+narrow). `SettingsShellSurfacingTests` needles the query-only panel and
+the collapse.
 
 :::unreleased
 *Amended (#4152 ▸ Ruling 1):* the field sits at the top of the
@@ -13134,7 +13134,7 @@ undo:
   essential is set, and a second count puts two numbers on one
   card face. Nor does a habit take a "got it" checkbox that
   counts — a pledge is not a fact, and a count built partly on
-  pledges is a card that is not an answer (gui-home.md ▸ The shell).
+  pledges is a card that is not an answer (gui-shell.md ▸ The shell).
   `MacChecklistProgress` is the one home of the count; the card
   face and the section header both read it. The card face draws the
   essentials as the rows' own ticks — the filled check and the
@@ -13330,7 +13330,7 @@ beside a working link is worse than the browser's own error page.
 KiwiDesk cannot see what an AI app has configured without reading
 another app's files, so the AI page offers setup and claims no
 state: no "configured" line, and a fixed subtitle — the one
-card that is not an answer (gui-home.md ▸ The shell), since a status built
+card that is not an answer (gui-shell.md ▸ The shell), since a status built
 on a guess is wrong exactly when it is read. Nor is there a
 KiwiDesk switch: configuring the AI app is the activation, that
 app's per-server switch is the off, and a KiwiDesk gate would stop
@@ -14153,7 +14153,7 @@ launcher rather than on a setting. A sidebar keeps every page one
 click from every other. What the cards answered moves rather than
 leaves: a page's header carries its title and a live one-line
 summary from the derivations the cards used (`PageSummaryLine`
-over `HomeCardContent`), and the Shortcuts conflict keeps its
+over `PageSummary`), and the Shortcuts conflict keeps its
 shout there, glyph and text. Home's scope groups stay as the
 sidebar's two headers, This Profile and Whole App, and Whole App
 splits into clusters by a gap rather than by more headers. The
@@ -14269,7 +14269,7 @@ rulings, both 2026-08-09:
   legible on its own bar yet invisible on this ground — so a
   user colour that sinks into the plate swaps for a theme
   fallback rather than drawing dark-on-dark, guarded by
-  `HomeCardPaletteWiringTests` ▸ `paletteFoldFloors`.
+  `DeskPlatePaletteWiringTests` ▸ `paletteFoldFloors`.
 
 :::unreleased
 *Amended (#4152 ▸ Ruling 1):* Home's cards are gone, and the two
@@ -14294,7 +14294,7 @@ luma floor on its own bar fill composited over the plate, and
 its `border.focused_color` clears the floor on the plate,
 out-contrasts the unfocused outline there and separates from it
 by `ColorVision.separationFloor` under protan simulation
-(`HomeCardPlate.holdsLightPlate`, `PlateGroundTests`). Of the
+(`DeskPlate.holdsLightPlate`, `PlateGroundTests`). Of the
 bundled palettes True Dark and Monochrome fail and keep the
 dark plate; Sunset's ring is the tightest that passes, at 72.9.
 With borders off no ring draws, and the look's active item

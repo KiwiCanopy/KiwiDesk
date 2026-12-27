@@ -190,7 +190,7 @@ struct ReportProblemTests {
         let source = try SourceScan.blankedSource(
             at: SourceScan.repoRoot(from: #filePath)
                 .appendingPathComponent(
-                    "Sources/KiwiDesk/Settings/Home/HomeSupportStrip.swift"
+                    "Sources/KiwiDesk/Settings/Support/SupportStrip.swift"
                 )
         )
         .split(whereSeparator: \.isWhitespace).joined()

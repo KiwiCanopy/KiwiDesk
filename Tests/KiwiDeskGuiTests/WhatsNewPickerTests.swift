@@ -7,7 +7,7 @@ import Testing
 
 /// What's new's release menu in its window (#2308): a "Show me"
 /// hands off the rows of the release on screen, Back and a
-/// Settings close return to Home's window, the window is as tall
+/// Settings close return to the browsed window, the window is as tall
 /// as the tallest release, and the view wiring that carries a
 /// pick holds.
 @MainActor
@@ -90,7 +90,7 @@ struct WhatsNewPickerTests {
         #expect(log.fronted.count == 2)
     }
 
-    @Test("A Settings close brings Home's window back")
+    @Test("A Settings close brings the browsed window back")
     func settingsCloseReturns() async throws {
         let (coordinator, controller, log) = try await Self.browsing()
         let row = try #require(controller.shown.digest?.spotlight.first)

@@ -70,7 +70,7 @@ Obligations:
   approach is cut on its end facing the slot, as at a sibling
   (`PocketHandleBesideRevealTests` ▸ `approachesApart`); the Settings
   preview keeps that slot and draws no section there
-  (`HomeCardPocketSectionTests`).
+  (`DeskBarsPicturePocketTests`).
   An edge where no bar rests, drawn or as a handle
   (`ShelfEdge.restsAny(hover:)`), asks no pocket slot, and keeps its
   handle at Position, where a Hidden bar's shortcut reveal may run

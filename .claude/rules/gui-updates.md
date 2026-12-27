@@ -10,7 +10,7 @@ paths:
   - "Sources/KiwiDesk/Settings/WhatsNewTrailBanner*.swift"
   - "Sources/KiwiDesk/Settings/SettingsView+Reveal*.swift"
   - "Sources/KiwiDesk/Settings/SimpleScreen*.swift"
-  - "Sources/KiwiDesk/Settings/Home/**"
+  - "Sources/KiwiDesk/Settings/Support/**"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+UpdateCommands.swift"
   - "Sources/KiwiDeskCore/Service/ServiceManager*.swift"
 ---
@@ -209,7 +209,7 @@ hold (`UpdateReminderReadNotStoredTests`, `SyncStoppedMarkTests`).
 click and answers nothing (#2308).** It goes through
 `WhatsNewCoordinator.browse()` alone, from the strip alone;
 `open_whats_new` reaches `browse(at:)` from the app delegate's hook
-alone and takes the same rank (#4185, `HomeSupportStripTests` ▸
+alone and takes the same rank (#4185, `SupportStripTests` ▸
 `notesHaveOneDoor`, `WhatsNewVersionTests`): an update offer on
 screen comes forward instead and owed notes open as owed, through
 `show()`, which then

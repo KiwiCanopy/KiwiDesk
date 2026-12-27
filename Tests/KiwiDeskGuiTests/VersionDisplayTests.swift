@@ -101,7 +101,7 @@ struct VersionDisplayTests {
         #expect(
             framed.sorted() == [
                 "AboutSheet.swift",
-                "HomeSupportStrip.swift",
+                "SupportStrip.swift",
             ]
         )
     }

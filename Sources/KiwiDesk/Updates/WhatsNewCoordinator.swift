@@ -6,9 +6,9 @@ import Sparkle
 /// update). The one home of whether it waits: a launch the user
 /// started opens it, a login launch leaves the status item's mark
 /// and a quick-menu row, in #1013's shape — the status item reads
-/// `waiting` at render and never keeps a copy. Home's "What's new"
-/// opens the same window on any release and answers nothing
-/// (#2308); one window is up at a time.
+/// `waiting` at render and never keeps a copy. The support strip's
+/// "What's new" opens the same window on any release and answers
+/// nothing (#2308); one window is up at a time.
 @MainActor
 final class WhatsNewCoordinator {
     private let record: WhatsNewRecord
@@ -22,7 +22,7 @@ final class WhatsNewCoordinator {
     var fetchNext: (URL) async -> NextOnMyList? = {
         await NextOnMyList.fetch(besideFeed: $0)
     }
-    /// Reads it for Home's window, which caches the answer and so
+    /// Reads it for the browsed window, which caches the answer and so
     /// must tell an emptied section from a failed read; a test
     /// hands one in.
     var readNext: (URL) async -> NextOnMyList.Read = {
@@ -49,8 +49,8 @@ final class WhatsNewCoordinator {
     /// answer do not hold it back.
     var updateOfferOpen: () -> Bool = { false }
     /// Brings a waiting update offer forward, false when there is
-    /// none — Home's "What's new" yields to it, since it outranks
-    /// the notes (#1542, #2308).
+    /// none — the strip's "What's new" yields to it, since it
+    /// outranks the notes (#1542, #2308).
     var frontsUpdateOffer: () -> Bool = { false }
     /// Nudged whenever `waiting` changes.
     var onWaitingChanged: () -> Void = {}
@@ -60,14 +60,14 @@ final class WhatsNewCoordinator {
     private(set) var waiting: UpdateOffer? {
         didSet { onWaitingChanged() }
     }
-    /// The one What's new window: the owed notes' or Home's.
+    /// The one What's new window: the owed notes' or a browsed one.
     private(set) var window: WhatsNewWindowController?
     /// Whether `window` holds the owed notes, whose Done answers.
     private var windowIsOwed = false
     /// The release menu beside the owed notes; nil for a 1.x
     /// upgrade, whose range has no recorded start.
     private var releases: WhatsNewReleases?
-    /// The feed read behind Home's What's new; a test awaits it.
+    /// The feed read behind a browsed What's new; a test awaits it.
     private(set) var browseFetch: Task<Void, Never>?
     /// Feed reads not yet ended, a cancelled one included.
     private var browseReads = 0
@@ -175,8 +175,8 @@ final class WhatsNewCoordinator {
     }
 
     /// Opens the owed notes: at a user-started launch, from the
-    /// quick menu's row, or from Home's "What's new" while they
-    /// wait — replacing Home's window, so one is up at a time.
+    /// quick menu's row, or from the strip's "What's new" while they
+    /// wait — replacing a browsed window, so one is up at a time.
     /// The one door that puts the owed notes in front — so it is
     /// where a trail back to them ends (#2038).
     func show() {
@@ -292,7 +292,7 @@ final class WhatsNewCoordinator {
         front(controller)
     }
 
-    /// Home's window closed; it answers nothing. A no-op once the
+    /// The browsed window closed; it answers nothing. A no-op once the
     /// owed notes replaced it.
     private func browseClosed() {
         guard !windowIsOwed else { return }
