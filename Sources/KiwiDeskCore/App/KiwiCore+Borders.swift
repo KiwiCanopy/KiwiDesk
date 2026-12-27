@@ -198,7 +198,7 @@ extension KiwiCore {
             let uuid = desktopMemory.readDisplayUUID(display)
         else { return nil }
         // Shared Spaces answer through their synthetic key here;
-        // `cueDisplay` detects that mode from its own reading.
+        // `desktopScreen` detects that mode from its own reading.
         return shownDesktop(onScreen: uuid)
     }
 
