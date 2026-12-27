@@ -980,7 +980,8 @@ what macOS tells about a copy:
   script or `pbcopy`, shows that app's icon.
 - While **Secure Input** is on (a password field has the focus, or
   Terminal's Secure Keyboard Entry is on), no copy from any app is
-  kept, since it could be a password.
+  kept, since it could be a password. KiwiDesk looks twice a second, so
+  it can miss a field that had the focus for only a moment.
 - A copy from another device names no app at all. A password copied on
   your iPhone is left out only where the copy is marked as one. Turn off
   **Record copies from other devices** to keep them all out.

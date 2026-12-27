@@ -46,6 +46,8 @@ struct ClipboardClearWaitingTests {
         bench.fire()
         let read = try #require(recorder.captureInFlight)
         await read.value
+        // Or `settle` would wait on it for ever.
+        try #require(recorder.captureInFlight == nil)
         await bench.tick()
         #expect(try await previews().isEmpty)
         // The read given up holds up no later one.
@@ -53,6 +55,18 @@ struct ClipboardClearWaitingTests {
         bench.copy("after")
         await bench.tick()
         #expect(try await previews() == ["after"])
+    }
+
+    @Test("A clear while reads are refused records nothing made then")
+    func refusedReads() async throws {
+        await bench.recorder.start(bench.settings)
+        bench.isDenied = true
+        await bench.tick()
+        #expect(await bench.recorder.clear(all, includingFavorites: false))
+        bench.copy("meanwhile")
+        bench.isDenied = false
+        await bench.tick()
+        #expect(try await previews().isEmpty)
     }
 
     @Test("Clearing past days keeps the copy that waits")
