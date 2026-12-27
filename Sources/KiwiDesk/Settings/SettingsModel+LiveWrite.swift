@@ -32,6 +32,9 @@ extension SettingsModel {
         suppressDirty = true
         config.apply(edit)
         cleanConfig.apply(edit)
+        // An unedited start value encodes from the stored table, which
+        // this write may have moved (#4381).
+        rereadRuleReach()
         suppressDirty = false
         recomputeDirty()
         // A keep or a menu row may have saved a live row (#2262).

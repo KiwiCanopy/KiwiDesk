@@ -64,7 +64,9 @@ struct ReachSessionStartTests {
             true
         )
         #expect(model.isDirty)
-        #expect(model.reachDiffRows().count == 1)
+        let rows = model.reachDiffRows()
+        #expect(rows.count == 1)
+        #expect(rows.first?.newValue == "Off")
     }
 
     @Test("an edited start value is what the checklist names")
@@ -73,5 +75,42 @@ struct ReachSessionStartTests {
         #expect(!model.tilingStartReached)
         model.config.settings.tiling.start = true
         #expect(model.tilingStartReached)
+    }
+
+    @Test("a start value kept under a dirty draft is what a tick hands on")
+    func keptValueIsReached() throws {
+        let model = try model(own: false)
+        // The app delegate's wiring, which a test model lacks.
+        model.core.onLiveProfileWritten = { [weak model] edit, persisted in
+            model?.adoptLiveWrite(edit, persisted: persisted)
+        }
+        setStart(true, in: model)
+        model.config.settings.resizeStep += 10
+        model.refreshUnsavedLive()
+        let ids = SettingsDiffRowSource.rows(for: model)
+            .filter { $0.section == .live }.flatMap(\.keepIDs)
+        #expect(model.keepLive(ids)?.refused.isEmpty == true)
+        let work = try model.core.profiles.read(name: "Work")
+        #expect(work.settings.tiling.start == true)
+        // Vacuity: a clean draft would have re-read whole.
+        #expect(model.isDirty)
+        #expect(model.tilingStartReached)
+    }
+
+    @Test("the start row's checklist reads the reached value")
+    func checklistReadsTheReachedValue() throws {
+        let source = try SourceScan.blankedSource(
+            at: SourceScan.repoRoot(from: #filePath)
+                .appendingPathComponent(
+                    "Sources/KiwiDesk/Settings/Components/Keybindings/"
+                        + "TilingOffRows.swift"
+                )
+        ).split(whereSeparator: \.isWhitespace).joined()
+        #expect(
+            source.contains(
+                "reading:model.tilingStartReach(),"
+                    + "on:model.tilingStartReached)"
+            )
+        )
     }
 }
