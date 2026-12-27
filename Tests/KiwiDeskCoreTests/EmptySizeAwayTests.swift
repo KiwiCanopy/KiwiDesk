@@ -184,4 +184,69 @@ struct EmptySizeAwayTests {
         #expect(ratio(core) == nil)
         #expect(core.desktopMemory.owedSizeChecks.isEmpty)
     }
+
+    @Test("a filing given up at boot ends them")
+    func filingGivenUp() {
+        let core = makeCore()
+        let lost = WindowID(9)
+        core.state.workspaces.remove(away)
+        core.state.windows.remove(away)
+        core.state.refilePending([lost], in: one)
+        core.endEmptySizes(of: one)
+        #expect(ratio(core) == 0.6)
+        core.desktopMemory.readWindowSpace = { _ in .gone }
+        core.retireGoneRestoredFilings()
+        #expect(ratio(core) == nil)
+    }
+
+    /// Profile B filed windows 1 and 2 in its Space 1 and split them;
+    /// window 2 closes while another arrangement is live.
+    @Test("a profile that is not live is checked when it is applied")
+    func otherProfileIsOwed() {
+        let core = makeCore()
+        let other = HeldOrigin.Arrangement.profile("B")
+        core.state.profilePartitioning.record(
+            [Space(id: one, windows: [WindowID(1), away])],
+            as: other
+        )
+        core.desktopMemory.readWindowSpace = { _ in .gone }
+        core.handle(.windowDestroyed(away, wasMinimized: false))
+        #expect(
+            core.desktopMemory.owedArrangementChecks[other]
+                == [SizeCheck(space: one, desktop: 10)]
+        )
+        core.payOwedSizeChecks()
+        #expect(core.desktopMemory.owedArrangementChecks[other] != nil)
+    }
+
+    @Test("a master count that takes every window ends the ratio")
+    func masterCountEndsRatio() {
+        let core = makeCore()
+        core.setSpaceMode(one, .stack, keepingSizes: false)
+        core.writeMasterRatio(0.7, for: one)
+        #expect(
+            core.execute("stack.set_master_count", args: [.number(1)])
+                .isSuccess
+        )
+        #expect(core.sessionRatios(of: one).masterRatio == 0.7)
+        #expect(
+            core.execute("stack.set_master_count", args: [.number(2)])
+                .isSuccess
+        )
+        #expect(core.sessionRatios(of: one).masterRatio == nil)
+    }
+
+    @Test("an app's exit keeps the undo steps it still can")
+    func exitKeepsHistory() {
+        let core = makeCore()
+        core.state.apply(.windowCreated(window(3)))
+        core.state.workspaces.focus(WindowID(1), in: one)
+        core.handle(.windowHidden(away))
+        #expect(core.execute("swap", args: [.string("right")]).isSuccess)
+        core.handle(.appTerminated(pid: 2))
+        #expect(!core.layoutHistory.history.isEmpty)
+        let row = core.state.workspaces[one]?.windows
+        #expect(core.execute("undo_layout").isSuccess)
+        #expect(core.state.workspaces[one]?.windows != row)
+    }
 }

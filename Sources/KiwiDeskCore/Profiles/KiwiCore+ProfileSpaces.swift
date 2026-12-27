@@ -106,6 +106,16 @@ extension KiwiCore {
         return true
     }
 
+    /// Every arrangement's Space whose record names `window` (#4236).
+    func arrangementsRemembering(
+        _ window: WindowID
+    ) -> [(HeldOrigin.Arrangement, SpaceID)] {
+        state.profilePartitioning.records.flatMap { arrangement, spaces in
+            spaces.filter { $0.value.contains(window) }
+                .map { (arrangement, $0.key) }
+        }
+    }
+
     /// A saved profile's entry to the two calls around it.
     func recordOutgoingPartitioning(before profile: Profile) -> Bool {
         recordOutgoingPartitioning(before: .profile(profile.name))

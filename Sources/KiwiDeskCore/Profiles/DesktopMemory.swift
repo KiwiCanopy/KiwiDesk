@@ -86,6 +86,9 @@ final class DesktopMemory {
     /// Spaces whose empty-size check a Desktop switch held back
     /// (`KiwiCore.endEmptySizes(_:)`, #4236).
     var owedSizeChecks: Set<SizeCheck> = []
+    /// The same for arrangements not live, paid at their next apply.
+    var owedArrangementChecks: [HeldOrigin.Arrangement: Set<SizeCheck>] =
+        [:]
     /// The row each window left by a Desktop move, until a reading
     /// shows it elsewhere (`KiwiCore.paySizesLeft`, #4236).
     var sizesLeft: [WindowID: SizeCheck] = [:]

@@ -189,12 +189,7 @@ extension KiwiCore {
         let space = state.rememberedSpace(of: entry.id)
         state.forgetGoneForGood(entry.id)
         retireAwayDebts(of: entry.id)
-        paySizesLeft(by: entry.id, seenOn: nil)
-        if let space {
-            endEmptySizes(
-                SizeCheck(space: space, desktop: entry.nativeSpace)
-            )
-        }
+        endSizesLeft(by: entry.id, from: space, on: entry.nativeSpace)
         onLog(
             "away: w\(entry.id.raw) (\(entry.appName)) closed "
                 + "while its Desktop was away"

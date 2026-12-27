@@ -147,7 +147,11 @@ extension KiwiCore {
             of: filed.filter { !gone.contains($0) } + pocketed
         )
         guard !gone.isEmpty else { return }
-        for id in gone { state.forgetRestoredFiling(of: id) }
+        for id in gone {
+            let space = state.rememberedSpace(of: id)
+            state.forgetRestoredFiling(of: id)
+            endSizesLeft(by: id, from: space)  // #4236
+        }
         onLog("restart: \(gone.count) held window(s) did not come back")
         retile()
     }
