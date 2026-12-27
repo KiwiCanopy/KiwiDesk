@@ -157,10 +157,7 @@ extension SettingsModel {
             let row = keyReach(id), row.users.count > 1,
             let standing = encodedReach?.keyReach.rows[id]
         else { return nil }
-        // A released row ticked back is still in the others' files.
-        if case .listed(let holders) = standing.standard,
-            holders.count < 2, !reachEdits.releasedKeys.contains(id)
-        {
+        if case .listed(let holders) = standing.standard, holders.count < 2 {
             return nil
         }
         return row
