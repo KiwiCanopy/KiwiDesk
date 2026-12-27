@@ -131,6 +131,9 @@ family's shared rules and its index.
   (Sparkle's relaunch) or `prepare_restart` (`service restart`,
   identity-gated), and only `stop()` consumes it, within its
   bound (`InPlaceRestartTests`, `InPlaceRestartWiringTests`).
+  Announce again before a quit is sent again, since Sparkle
+  announces once and the quit question withdraws the intent
+  (#4345, `UpdateSessionTests` ▸ `retryAnnouncesFirst`).
 - **A snapshot write honours the logout freeze through
   `CrashRecovery.isFrozenForLogout` (#1385).** On the macOS 27.0
   restart measured on 2026-10-07, macOS closed the other apps'

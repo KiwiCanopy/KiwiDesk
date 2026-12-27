@@ -100,6 +100,30 @@ struct UpdatePopupDoorsTests {
         #expect(other.prompts.updatePending && other.popupOwed)
     }
 
+    /// Sparkle checks on schedule only while no session is open, so a
+    /// held offer nobody will be told about hides the next version.
+    @Test("a shown version found again leaves the next one its dot")
+    func shownLetsTheNextOneIn() throws {
+        let record = UpdateShownRecord(makeScratchDefaults().defaults)
+        record.mark("9999.1.0")
+        let (driver, log) = driver(record)
+        try find(driver, log)
+        #expect(log.replies == [.dismiss])
+        #expect(driver.held == nil && !driver.prompts.updatePending)
+        try find(driver, log, "9999.2.0")
+        #expect(driver.prompts.updatePending && driver.popupOwed)
+        #expect(log.replies == [.dismiss])
+    }
+
+    @Test("a shown version the user asked for is held")
+    func shownAndAskedForStays() throws {
+        let record = UpdateShownRecord(makeScratchDefaults().defaults)
+        record.mark("9999.1.0")
+        let (driver, log) = driver(record)
+        try find(driver, log, userInitiated: true)
+        #expect(log.replies.isEmpty && driver.held != nil)
+    }
+
     /// Downloaded in the background: the dot says that step, and the
     /// click stays the menu's.
     @Test("a shown version that is ready takes the dot alone")
@@ -109,6 +133,7 @@ struct UpdatePopupDoorsTests {
         let (driver, log) = driver(record)
         try find(driver, log, stage: .installing)
         #expect(driver.prompts.updatePending && !driver.popupOwed)
+        #expect(log.replies.isEmpty && driver.held != nil)
     }
 
     @Test("a press outside answers Later")
