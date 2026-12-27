@@ -90,12 +90,18 @@ translation may place it wherever its own word order wants;
 end and forces every key to be authored dangling ("… — edit
 them in"), the same defect as a `+`-concatenated fragment.
 
-Resting style is an underline in the caption's own secondary
-grey — never the system link blue, since these are prose the
-reader may follow rather than calls to action — lifting to
-primary under the pointer, `linkHover()`'s treatment for the
-tree's other inline links (the make-default link, the rename
-pencil). A `CrossReferenceRow` renders through `LinkedCaption`,
+Resting style is an underline in the ink of the sentence around
+it — never the system link blue, since these are prose the reader
+may follow rather than calls to action — lifting under the pointer,
+`linkHover()`'s treatment for the tree's other text links (the
+make-default link, the About links).
+
+:::unreleased
+The resting ink is `SettingsTheme.ink2` and the hover ink is
+`SettingsTheme.ink`, for both.
+:::
+
+A `CrossReferenceRow` renders through `LinkedCaption`,
 an `NSTextView` bridge: SwiftUI's `Text` gives a `.link` run no
 pointing-hand cursor, and `NSLayoutManager` breaks lines
 correctly around a name mid-sentence in a language that does
@@ -174,10 +180,9 @@ argues both.
 :::unreleased
 A segmented strip must fit a full-width row at the narrowest
 page column (`SettingsShellWidth.narrowestColumn`, the minimum
-window beside the rail) in all ten locales (#95, #4152), and at
-`goalColumn` where it already fits that 600 pt goal. Measure a
-strip there before adding a segment to it;
-`ChoiceStripFitTests` is the worked check.
+window beside the rail) in all ten locales (#95, #4152). Measure
+a strip there before adding a segment to it; `ChoiceStripFitTests`
+is the worked check.
 :::
 
 **The per-Space override rows keep menus, not segmented
@@ -549,15 +554,17 @@ proposed to it) and sits there as a compact control (#3262).
 A `ChoiceStripRow` never fills it, and its segments are not
 equal-width: each is as wide as its own word. Three or more choices
 sit under the label; two stay on the label column unless some
-catalog cannot fit them there (Order), which then stacks in every
-language. Every strip on Bars & Pocket and in Layout Defaults is
-one, the *Custom…* popover's `% | pt` switch aside, and so are
-Animation speed, Gaps & Borders' Corners, KiwiVision's Maximize and
-General's Appearance (#4152). In *Each bar and Pocket*, with a screen
-or area picked, its label line ends in what the value follows
-(`FollowStatus`): a caption and, where the row holds a value of its
-own, the ↺ that drops it. A layout's App Bar Show takes no ↺,
-Inherit being that button.
+catalog cannot fit them there, which then stacks in every language
+(Looks and animations' Shared look). On Bars & Pocket every strip
+stacks, so the page keeps one shape, and a choice whose words outgrow
+a whole row is a menu (App glyph style, Order). Every strip on Bars &
+Pocket and in Layout Defaults is one, the *Custom…* popover's `% | pt`
+switch aside, and so are Animation speed, Gaps & Borders' Corners,
+KiwiVision's Maximize and General's Appearance (#4152). In *Each bar
+and Pocket*, with a screen or area picked, its label line ends in what
+the value follows (`FollowStatus`): a caption and, where the row holds
+a value of its own, the ↺ that drops it. A layout's App Bar Show takes
+no ↺, Inherit being that button.
 :::
 
 One switch takes a neutral pill: `SegmentedPicker(neutral: true)`
@@ -1574,7 +1581,10 @@ floating pill.
 
 :::unreleased
 The pill floats at every width; every page ends with room for it,
-so its last row scrolls clear (#4152).
+so its last row scrolls clear (#4152). Where one line is too narrow
+the count goes over the buttons, and only then is the profile's name
+cut in its middle, whole in the tooltip and to VoiceOver. The buttons
+never shorten. The copy button reads **Save as new profile…**.
 :::
 
 The pill's list also carries a **Live, not saved** section: each
@@ -1595,8 +1605,9 @@ a title and its Lua do not both fit, no row draws its Lua, and a
 key sequences card that narrow shows its action count as the number
 alone. An App Rules card puts every rule under its app's name where
 its widest rule does not fit beside it (`AppRuleRowFit`).
-Otherwise only the page header yields,
-in order: the summary wraps, the profile name shortens, the chip
+Otherwise only the save pill (above) and the page header yield,
+the header in order: the summary wraps, to no less than
+`summaryFloor` beside the chip, the profile name shortens, the chip
 drops under the summary, the title steps down a size, and last
 the title truncates, its whole text in the tooltip; the Simple |
 Advanced switch never moves. Below

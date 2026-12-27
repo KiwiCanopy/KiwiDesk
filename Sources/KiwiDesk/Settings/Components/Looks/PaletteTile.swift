@@ -46,6 +46,7 @@ struct PaletteTile<Plate: View>: View {
             if captionLines > 0 {
                 Text(caption ?? " ")
                     .font(.caption2)
+                    .neverHyphenated()
                     .foregroundStyle(SettingsTheme.ink3)
                     .lineLimit(captionLines, reservesSpace: true)
             }

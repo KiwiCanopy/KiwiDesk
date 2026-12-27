@@ -16,16 +16,6 @@ extension SettingsModel {
         return value
     }
 
-    /// The page's rows as it was opened, by id, on the chords a
-    /// staged base switch gives the shared ones (#4302).
-    var openedKeyRows: [UUID: KeyBinding] {
-        KeyPage.rows(
-            cleanConfig.layers,
-            following: ruleReachStored?.storedKeyBase ?? [],
-            to: layeredReach?.storedKeyBase ?? []
-        )
-    }
-
     /// Every draft input the layer pass reads.
     var layeredReachKey: LayeredReachCache.Key {
         LayeredReachCache.Key(
@@ -39,14 +29,14 @@ extension SettingsModel {
         )
     }
 
-    /// The draft's shortcut rivals, built once per encode: every
-    /// shortcut row asks them (#2783).
-    var encodedKeyRivals: KeyRivals? {
+    /// The draft's shortcuts by chord and action, built once per
+    /// encode: every shortcut row asks them (#2783).
+    var encodedKeyRows: KeyRowIndex? {
         guard let reach = encodedReach else { return nil }
-        if let rivals = encodedCache?.rivals { return rivals }
-        let rivals = KeyRivals(reach.keyLayers)
-        encodedCache?.rivals = rivals
-        return rivals
+        if let rows = encodedCache?.keyRows { return rows }
+        let rows = KeyRowIndex(reach.keyLayers)
+        encodedCache?.keyRows = rows
+        return rows
     }
 
     /// Drops every reach memo when a stored input moves.
@@ -300,9 +290,9 @@ struct EncodedReachCache {
 
     let key: Key
     let value: RuleReachSnapshot?
-    /// The value's shortcut rivals, built at the first row's ask
-    /// (`encodedKeyRivals`, #2783).
-    var rivals: KeyRivals?
+    /// The value's shortcuts by chord and action, built at the first
+    /// row's ask (`encodedKeyRows`, #2783).
+    var keyRows: KeyRowIndex?
     /// The Shortcuts page's profile column by layer
     /// (`shortcutReachWidth(layer:)`), asked on every page pass.
     var shortcutWidths: [String: CGFloat] = [:]

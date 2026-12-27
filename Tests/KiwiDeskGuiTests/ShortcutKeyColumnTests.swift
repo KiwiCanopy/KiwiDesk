@@ -179,18 +179,18 @@ struct ShortcutKeyColumnTests {
         #expect(keys.count == 1, "\(keys.sorted())")
     }
 
-    /// The 600 pt goal's column, where a row that cannot hold its
+    /// The narrowest column, where a row that cannot hold its
     /// line pushes its well out first (#4152 ▸ 2b). Personal's app
     /// rows still pass it; lane 5c fits them.
-    @Test("Built-in's wells stay inside the goal's column")
+    @Test("Built-in's wells stay inside the narrowest column")
     func builtInFitsTheGoal() async {
         LocalizationManager.shared.select("en")
-        let goal = SettingsShellWidth.goalColumn
+        let least = SettingsShellWidth.narrowestColumn
         let keys = Set(
-            await wellEnds(.builtIn, least: 10, scrolls: true, width: goal)
+            await wellEnds(.builtIn, least: 10, scrolls: true, width: least)
         )
         #expect(keys.count == 1, "\(keys.sorted())")
-        #expect(keys.allSatisfy { $0 < goal - SettingsMetrics.paneInset })
+        #expect(keys.allSatisfy { $0 < least - SettingsMetrics.paneInset })
     }
 
     /// A page that fits under a legacy scroller lays out at the

@@ -41,9 +41,10 @@ enum SettingsMetrics {
 
     /// Room a page ends with while the save pill floats, so its
     /// last row can scroll clear of the pill (#2688): the lift, the
-    /// pill's height (content-sized; 44 pt is its height as drawn
-    /// on device, 2026-10-27) and a row gap.
-    static let savePillClearance: CGFloat = savePillLift + 44 + paneInset
+    /// pill's height on two lines, at every width, so no draft changes
+    /// a page's length (#4152 ▸ lane 8e), and a row gap.
+    @MainActor static let savePillClearance: CGFloat =
+        savePillLift + SavePillFit.twoLineHeight + paneInset
 
     /// Inset between the pane's content and its arrival focus
     /// ring (#996). The ring is the platform's and is drawn at
@@ -98,11 +99,10 @@ enum SettingsMetrics {
     /// field stay close to the name.
     static let colorLabelColumn: CGFloat = 140
 
-    /// Label column for color swatch inside `OverrideChrome` (#2, #135).
-    static let overrideColorLabelColumn: CGFloat = 80
-
-    /// Fixed inline hex `TextField` column beside each color swatch.
-    static let colorHexColumn: CGFloat = 84
+    /// Fixed inline hex `TextField` column beside each color swatch:
+    /// its "Automatic" and "No Color" whole in every catalog
+    /// (`ColorRowFitTests`).
+    static let colorHexColumn: CGFloat = 104
 
     /// Trailing override column in per-space override editor (#678).
     static let overrideStateColumn: CGFloat = 88

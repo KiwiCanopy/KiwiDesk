@@ -24,7 +24,7 @@ struct AppRowOneLineTests {
         ) - LegacyScrollerGutter.width - SettingsMetrics.paneInset * 2
     }
     private static var narrow: CGFloat {
-        SettingsShellWidth.goalColumn - LegacyScrollerGutter.width
+        SettingsShellWidth.narrowestColumn - LegacyScrollerGutter.width
             - SettingsMetrics.paneInset * 2
     }
 

@@ -16,7 +16,8 @@ extension KiwiShelfCard {
             label: Self.revealLabel,
             selection: shelf.revealStyle,
             options: AppBarOptions.revealStyle.map { ($0.1, $0.0) },
-            help: Self.revealHelp
+            help: Self.revealHelp,
+            stacks: AppBarOptions.stripsStack
         )
         .modifier(GreyOut(active: reason != nil || animationsOff))
         .searchAnchored(SettingsCatalog.bars.kiwishelfRevealStyle)

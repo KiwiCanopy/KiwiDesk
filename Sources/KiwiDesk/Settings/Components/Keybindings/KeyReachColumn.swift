@@ -2,10 +2,10 @@ import KiwiDeskCore
 import SwiftUI
 
 /// A shortcut row's "Applies to" column (#1393): the App Rules
-/// checklist behind the small profile button, keyed by the row's
-/// layer and action — a key sequence's by its leader, on the leader's
-/// row (#3124). Drawn only for a bound action or a recorded leader,
-/// where there is a rule to reach.
+/// checklist behind the small profile button, asked by the row's id
+/// (#4312) — a key sequence's on its leader's row (#3124). Drawn only
+/// for a bound action or a recorded leader, where there is a rule to
+/// reach.
 ///
 /// It reads what it draws at init, in its parent's render, and
 /// observes nothing, so a row that skips its render skips this
@@ -51,19 +51,14 @@ struct KeyReachColumn: View, Equatable {
             RuleReachControl(
                 model: model,
                 family: .key,
-                app: key,
+                app: binding.id.uuidString,
                 subject: subject,
                 reading: reading,
                 value: binding.combo.isEmpty
                     ? L("app_rules.dash", "—")
-                    : ShortcutsReferenceBuilder.glyphs(binding.combo),
-                keyValue: RuleReachTable<String>.value(of: binding)
+                    : ShortcutsReferenceBuilder.glyphs(binding.combo)
             )
         }
-    }
-
-    var key: String {
-        RuleReachTable<String>.key(of: binding, layer: layer) ?? ""
     }
 
     /// The checklist a row's column draws: a bound action, on a
@@ -74,12 +69,9 @@ struct KeyReachColumn: View, Equatable {
         binding: KeyBinding
     ) -> RuleReachReading? {
         guard model.offersReachColumn,
-            let key = RuleReachTable<String>.key(of: binding, layer: layer)
+            RuleReachTable<String>.key(of: binding, layer: layer) != nil
         else { return nil }
-        return model.keyReach(
-            key,
-            value: RuleReachTable<String>.value(of: binding)
-        )
+        return model.keyReach(binding.id)
     }
 
     static func subject(of binding: KeyBinding, model: SettingsModel)
@@ -110,9 +102,9 @@ struct KeyReachTrash: View {
     var body: some View {
         AppRuleDeleteButton(
             help: L("shortcuts.remove_binding", "Remove shortcut"),
-            sharedFrom: model.keyRemovalReach(binding, layer: layer)
+            sharedFrom: model.keyRemovalReach(binding)
         ) { removal in
-            model.recordKeyRemoval(binding, layer: layer, removal)
+            model.recordKeyRemoval(binding, removal)
             onRemove()
         }
     }

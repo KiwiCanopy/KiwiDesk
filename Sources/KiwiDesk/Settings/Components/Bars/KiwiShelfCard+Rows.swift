@@ -191,7 +191,8 @@ extension KiwiShelfCard {
                     + "box per item and no plate.",
                 L("app_bar.background_style.plain", "Plain"),
                 L("app_bar.background_style.boxed", "Boxed")
-            )
+            ),
+            stacks: AppBarOptions.stripsStack
         )
         .searchAnchored(
             SettingsCatalog.bars.kiwishelfStyle.children
@@ -216,7 +217,8 @@ extension KiwiShelfCard {
                     + "its own fill.",
                 L("app_bar.background_fit.hug", "Hug"),
                 L("app_bar.background_fit.full", "Full")
-            )
+            ),
+            stacks: AppBarOptions.stripsStack
         )
         .modifier(
             GreyOut(

@@ -108,18 +108,11 @@ extension KiwiCore {
             return .fail("no default layer")
         }
         let table = snapshot.keyLayers
-        let map = table.resolved(for: page)
-        let key: String
         let root: KeyBinding
-        if let held = RuleReachTable<String>.sequenceKey(
-            on: leader,
-            layer: layer,
-            in: map
-        ),
-            let tree = map[held].flatMap(RuleReachTable<String>.sequenceTree)
+        if let held = Self.row(on: leader, layer: layer, snapshot, page),
+            held.isSequence
         {
-            key = held
-            root = tree
+            root = held
         } else {
             guard creating else {
                 return .fail("no key sequence on \(leader)")
@@ -127,10 +120,6 @@ extension KiwiCore {
             if let taken = Self.chordTaken(leader, in: table, layer: layer) {
                 return .fail(taken)
             }
-            key = RuleReachTable<String>.sequenceID(
-                layer: layer,
-                leader: leader
-            )
             root = .sequence(combo: leader)
         }
         let tree: KeyBinding
@@ -138,14 +127,9 @@ extension KiwiCore {
         case .failure(let refusal): return .fail(refusal.reason)
         case .success(let edited): tree = edited
         }
-        snapshot.keyTemplates[key] = tree
-        snapshot.keyLayers.applyKey(
-            key,
-            value: RuleReachTable<String>.sequenceValue(tree),
-            reach: table.defaultReach(of: key, editing: page, isLoaded: true),
-            editing: page
-        )
-        return writeShortcuts(snapshot)
+        return writeShortcuts(&snapshot, page) {
+            $0.replace(root.id, with: tree, in: layer)
+        }
     }
 
     private static var noPath: CommandResponse {

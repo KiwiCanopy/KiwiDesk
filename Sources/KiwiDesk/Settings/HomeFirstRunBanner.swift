@@ -48,7 +48,7 @@ struct HomeFirstRunBanner: View {
                 Text(lede)
                     .font(.caption)
                     .foregroundStyle(SettingsTheme.ink2)
-                GuideLink(ink: SettingsTheme.ink2)
+                GuideLink()
             }
             Spacer()
             Button(
@@ -58,6 +58,7 @@ struct HomeFirstRunBanner: View {
             }
             .settingsActionButton()
             .controlSize(.small)
+            .fixedSize()
             Button {
                 HomeFirstRunState.retire(
                     model.preferences

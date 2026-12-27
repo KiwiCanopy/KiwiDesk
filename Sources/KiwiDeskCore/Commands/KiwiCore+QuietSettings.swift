@@ -12,6 +12,8 @@ extension KiwiCore {
         "set_fallback_space", "set_mouse_resize",
         "set_new_window_placement_override",
         "maximize.set_follow_focus",
+        // Which way a focus or a swap steps; Monocle draws one window.
+        "monocle.set_orientation", "monocle.set_orientation_override",
     ]
 
     /// Each layout's rule for a window that arrives, read as it does;
@@ -46,6 +48,8 @@ extension KiwiCore {
             return dragCommand(command, args)
         case let arrival where Self.arrivalSettings.contains(arrival):
             return arrivalSettingCommand(command, args)
+        case "monocle.set_orientation", "monocle.set_orientation_override":
+            return monocleCommand(command, args)
         case "enable_wake_restore":
             guard let enabled = args.first?.boolValue else {
                 return .fail("expected boolean")

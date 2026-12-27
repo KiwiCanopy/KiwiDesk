@@ -68,7 +68,7 @@ enum LayerGesturePicks {
         edits.reach[.gesture] = picks
     }
 
-    /// The gesture picks the encode takes, as `LayerRowPicks.scoped`
+    /// The gesture picks the encode takes, as Core's `KeyPageEdit`
     /// for keys: in a layer the base does not share, a new row
     /// starts on the layer's holders and a shared pick is theirs, so
     /// no row writes the layer's map into the shared base.

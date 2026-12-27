@@ -60,35 +60,48 @@ struct KeySequenceGuiReaderCensusTests {
         "Settings/Components/Simple/SimpleShortcutCards.swift":
             (2, "the apps card's rows: a sequence rides whole"),
         "Settings/KeyLayer+KeepIDs.swift":
-            (4, "ids across a reload: a leader keeps its steps' too"),
+            (
+                5,
+                "ids across a reload: an equal leader keeps its steps'"
+                    + " too, a changed one its own id"
+            ),
         "Settings/Sections/ShortcutsSection.swift":
             (2, "the page's editable rows: a sequence rides whole"),
         "Settings/SettingsModel+AppWide.swift":
             (1, "sided chords: a leader keeps a side as a row does"),
         "Settings/SettingsModel+KeyReach.swift":
-            (1, "the row a pick was made on, by its key and value"),
+            (2, "the row a checklist asks about, by its id"),
         "Settings/SettingsModel+LayerPass.swift":
             (1, "the base pass keeps rows by chord: a sequence whole"),
         "Settings/SettingsModel+LayerReach.swift":
-            (1, "sameRows compares a sequence's whole tree"),
+            (
+                2,
+                "sameRows compares a sequence's whole tree; a layer's"
+                    + " row ids"
+            ),
         "Settings/SettingsModel+LayerReachEdit.swift":
             (2, "a delete counts the layer's own rows whole"),
         "Settings/SettingsModel+LuaWell.swift":
             (1, "Cancel on a new Lua binding takes its own row"),
         "Settings/SettingsModel+OpenRow.swift":
             (3, "the open row by its id, or a key inside a sequence"),
+        "Settings/SettingsModel+LiveShortcuts.swift":
+            (
+                6,
+                "a written chord takes a leader's chord as a row's; a"
+                    + " written sequence is found whole, by its leader"
+            ),
         "Settings/SettingsModel+LiveWrite.swift":
-            (6, "a written chord takes a leader's chord as a row's"),
+            (2, "a top-up's rows, added beside whatever is there"),
         "Settings/DesktopCapability.swift":
             (1, "bound Desktop moves by exact Lua; a leader is none"),
         "Settings/SettingsModel+Reset.swift":
             (5, "reset keeps a sequence unless the seed takes its leader"),
         "Settings/SettingsModel+ShortcutRestoreReach.swift":
             (
-                4,
+                2,
                 "restore keying (#3248): local copies of the default"
-                    + " layer keyed for the reach; a sequence keys by its"
-                    + " leader like any row"
+                    + " layer; a sequence keys by its leader like any row"
             ),
         "Settings/SettingsModel+RevealLanding.swift":
             (1, "a reveal finds a sequence by id: its card"),
@@ -116,6 +129,8 @@ struct KeySequenceGuiReaderCensusTests {
             (1, "build() strips sequences first: press rows alone"),
         "Shortcuts/ShortcutsReference.swift":
             (4, "strips openers; sequences list by path (#1871)"),
+        "Settings/KeyRowEdits.swift":
+            (1, "row ids alone: which picks still have a row"),
     ]
 
     /// A `.bindings` read, not a `bindings(for:)` call.

@@ -68,21 +68,6 @@ extension RuleReachSnapshot {
             ?? storedKeyBase
     }
 
-    /// Whether `name`'s shortcut override must be written: a change
-    /// reached it, or the shared rows moved under a copy its file
-    /// still holds, which would go on answering with the old ones
-    /// (#4299).
-    public func keyOverrideMoved(_ name: String) -> Bool {
-        let stored = storedKeyOverrides[name]
-        guard stored == fileKeyOverrides[name] else { return true }
-        guard let file = fileKeyCopies[name] else { return false }
-        let base = keyBase
-        return !file.resolved(onto: base).elementsEqual(
-            stored?.resolved(onto: base) ?? base,
-            by: Self.sameRows
-        )
-    }
-
     /// `withoutCopies`' measure: a copy it would keep beside `other`
     /// has moved, a sequence step's own label included.
     static func sameRows(_ layer: KeyLayer, _ other: KeyLayer)

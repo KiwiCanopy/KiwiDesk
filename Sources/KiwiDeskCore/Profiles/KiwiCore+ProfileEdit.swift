@@ -24,18 +24,25 @@ extension KiwiCore {
     /// (#1393). The shortcut
     /// override is always this diff, against the base as stored
     /// now, so a caller writes the base first.
+    /// `keysLeftOut` is what the profile leaves out of the shared
+    /// shortcuts once they are saved (`keysLeftOut(by:)`, #4312).
     public func overwriteProfile(
         named name: String,
         with config: GuiConfig,
         writingRules: Bool,
         screenOrder: ScreenOrder? = nil,
-        renamedSpaces: [SpaceID: SpaceID] = [:]
+        renamedSpaces: [SpaceID: SpaceID] = [:],
+        keysLeftOut: [String: [String]]? = nil
     ) throws {
         var existing = try profiles.read(name: name)
         try refuseStarterSave(existing)  // #3644 ▸ newcomers ruling 5
         let stored = existing
         existing.carryPins(renamed: renamedSpaces)
-        applyProfileEdits(from: config, onto: &existing)
+        applyProfileEdits(
+            from: config,
+            onto: &existing,
+            keysLeftOut: keysLeftOut
+        )
         // A renumber of the connected setup it holds (#3647 ▸ lane 2).
         if let screenOrder,
             existing.set(matching: liveFingerprints) != nil,
@@ -88,10 +95,16 @@ extension KiwiCore {
     public func copyProfile(
         named name: String,
         to requested: String,
-        with config: GuiConfig
+        with config: GuiConfig,
+        keysLeftOut: [String: [String]]? = nil
     ) throws -> String {
         var copy = try profiles.read(name: name)
-        applyProfileEdits(from: config, onto: &copy)
+        applyProfileEdits(
+            from: config,
+            onto: &copy,
+            keysLeftOut: keysLeftOut,
+            isCopy: true
+        )
         return try writeCopy(&copy, requested: requested)
     }
 
@@ -131,7 +144,9 @@ extension KiwiCore {
     /// list would drift (AGENTS.md §5).
     private func applyProfileEdits(
         from config: GuiConfig,
-        onto profile: inout Profile
+        onto profile: inout Profile,
+        keysLeftOut: [String: [String]]? = nil,
+        isCopy: Bool = false
     ) {
         profile.settings = config.settings
         // Capture the display order from the GUI model (#75):
@@ -181,11 +196,23 @@ extension KiwiCore {
             )
         } else {
             let base = sidecar ?? guiConfigSeed()
+            // The file's own marks for a caller with no draft; a copy
+            // takes those the draft has not put back.
+            let stored = isCopy ? nil : profile.layers?.removed
+            var leaving = keysLeftOut ?? stored ?? [:]
+            if isCopy, let own = profile.layers {
+                // The shared shortcuts stay as they are, so a mark the
+                // draft lost with its key is still one here (#4312).
+                leaving.merge(
+                    own.stillLeftOut(of: base.layers, on: config.layers)
+                ) { $0 + $1 }
+            }
             // A base layer the page lacks is a lasting left-out
             // mark, not a pass-through (#2022).
             profile.layers = KeyLayerOverride.diff(
                 base: base.layers,
-                edited: config.layers
+                edited: config.layers,
+                leaving: leaving
             )
             profile.appRules = AppRuleOverride.diff(
                 base: sidecar?.appRules ?? globalRuleBase.appRules,

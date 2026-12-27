@@ -169,10 +169,33 @@ struct RuleKeepDraftTests {
         }
         SettingsModel.takeShortcuts(
             [
-                key("KiwiDesk.focus_space(1)"): .some("control+option+2"),
-                key("KiwiDesk.focus(\"left\")"): .some("control+option+h"),
+                key("KiwiDesk.focus_space(1)"): MovedShortcut(
+                    filed: "control+option+2",
+                    gone: ["control+option+1"],
+                    added: ["control+option+2"]
+                ),
+                key("KiwiDesk.focus(\"left\")"): MovedShortcut(
+                    filed: "control+option+h",
+                    added: ["control+option+h"]
+                ),
             ],
-            page: [],
+            page: [
+                KeyLayer(
+                    name: KeyLayer.defaultName,
+                    bindings: [
+                        KeyBinding(
+                            combo: "control+option+2",
+                            lua: "KiwiDesk.focus_space(1)"
+                        ),
+                        KeyBinding(
+                            combo: "control+option+h",
+                            lua: "KiwiDesk.focus(\"left\")"
+                        ),
+                    ]
+                )
+            ],
+            opened: layers,
+            drafted: layers,
             into: &layers
         )
         let rows = layers[0].bindings.map { "\($0.combo) \($0.lua)" }

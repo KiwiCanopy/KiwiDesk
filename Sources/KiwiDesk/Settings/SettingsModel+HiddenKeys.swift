@@ -1,3 +1,4 @@
+import Foundation
 import KiwiDeskCore
 
 /// The second chord of a built-in action, which no row draws, leaves
@@ -15,16 +16,16 @@ extension SettingsModel {
             let stored = layeredReach, let page = reachProfile
         else { return save(&landed) }
         let drop = stored.droppingHiddenKeys(
-            config.layers,
-            of: page,
-            opened: openedKeyRows,
+            keyPageDraft(of: page),
             liveSpaces: Set(config.spaces)
         )
         guard !drop.dropped.isEmpty else { return save(&landed) }
         let before = config.layers
         let removals = reachEdits.removal[.key]
         config.layers = drop.layers
-        for key in drop.leftOut { recordRemoval(.key, key, .here) }
+        for id in drop.leftOut {
+            recordRemoval(.key, id.uuidString, .here)
+        }
         save(&landed)
         if landed {
             droppedChords = drop.dropped

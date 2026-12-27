@@ -15,8 +15,7 @@ extension SharedLookRow {
         )
     }
 
-    /// Each segment at its own label's width: equal ones outgrow the
-    /// column beside the label (`LookCardFitTests`).
+    /// Each segment at its own label's width (`LookCardFitTests`).
     static func strip(selection: Binding<Bool>) -> some View {
         SegmentedPicker(
             spokenLabel: choiceTitle,

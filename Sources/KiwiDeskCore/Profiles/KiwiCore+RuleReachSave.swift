@@ -89,12 +89,7 @@ extension KiwiCore {
             pending.append(profile)
         }
         var sidecar: GuiConfig?
-        let keysMoved =
-            !snapshot.keyLayers.baseTouched.isEmpty
-            || !RuleReachTable<String>.sameShortcuts(
-                snapshot.keyBase,
-                snapshot.fileKeyBase
-            )
+        let keysMoved = snapshot.keyBaseMoved
         if !app.baseTouched.isEmpty || !float.baseTouched.isEmpty
             || !titled.baseTouched.isEmpty
             || !scroll.baseTouched.isEmpty
@@ -149,8 +144,9 @@ extension KiwiCore {
         refreshConfigIssues()
         let keysChanged =
             keysMoved
-            || snapshot.keyLayers.touched.values.contains { !$0.isEmpty }
-            || snapshot.storedKeyOverrides != snapshot.fileKeyOverrides
+            || snapshot.keyLayers.profiles.contains(
+                where: snapshot.keyOverrideMoved
+            )
             || snapshot.loadedPageMoved
         guard origin == .settings else {
             // Keys load only from files, so a written shortcut

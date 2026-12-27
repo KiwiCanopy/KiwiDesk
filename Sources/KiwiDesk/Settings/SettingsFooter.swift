@@ -13,6 +13,8 @@ struct SettingsFooter: View {
     @State var profileCopyName = ""
     /// Unsaved changes popover state (owner 2026-08-10).
     @State var unsavedPopoverShown = false
+    /// The column the pill is centred in (`SavePillFit`).
+    @State var column: CGFloat?
     /// Delayed VoiceOver appearance announcement (#812).
     @State private var pendingAnnouncement: DispatchWorkItem?
 
@@ -30,9 +32,18 @@ struct SettingsFooter: View {
     }
 
     var body: some View {
-        Group {
+        VStack(spacing: 0) {
+            // The column's width, measured clear of the pill's own.
+            Color.clear
+                .frame(maxWidth: .infinity, maxHeight: 0)
+                .onGeometryChange(for: CGFloat.self) {
+                    $0.size.width
+                } action: {
+                    column = $0
+                }
             if hasWork {
                 pill
+                    .padding(.horizontal, SavePillFit.air)
                     .transition(
                         .opacity.combined(
                             with: .move(edge: .bottom)
@@ -131,12 +142,17 @@ struct SettingsFooter: View {
     }
 
     private var verbs: some View {
-        HStack(spacing: 12) {
+        SavePillLayout {
             leadingReadout
-            Text(verbatim: "|")
-                .foregroundStyle(
-                    SettingsTheme.savePillInk.opacity(0.4)
-                )
+            SettingsTheme.savePillInk.opacity(0.4)
+            actions
+        }
+        .font(.callout)
+    }
+
+    /// Whole at every width (`SavePillFitTests`).
+    var actions: some View {
+        HStack(spacing: SavePillLayout.spacing) {
             Button(L("footer.revert", "Revert")) {
                 model.revertAll()
             }
@@ -149,13 +165,14 @@ struct SettingsFooter: View {
             copySlot
             primarySlot
         }
-        .font(.callout)
+        .lineLimit(1)
+        .fixedSize()
     }
 
     private var pill: some View {
         verbs
-            .padding(.leading, 18)
-            .padding(.trailing, 10)
+            .padding(.leading, SavePillFit.leading)
+            .padding(.trailing, SavePillFit.trailing)
             .padding(.vertical, 9)
             .background(
                 RoundedRectangle(

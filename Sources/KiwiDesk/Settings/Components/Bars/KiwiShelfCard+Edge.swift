@@ -27,7 +27,8 @@ extension KiwiShelfCard {
                 label: L("kiwishelf.edge.label", "Position"),
                 selection: model.barEdgeMaster,
                 options: AppBarOptions.edge.map { ($0.1, $0.0) },
-                help: edgeMasterHelp
+                help: edgeMasterHelp,
+                stacks: AppBarOptions.stripsStack
             )
             BarMasterNote(split: model.edgeMasterSplit)
         }
