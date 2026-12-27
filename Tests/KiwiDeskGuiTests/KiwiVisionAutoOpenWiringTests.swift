@@ -146,6 +146,14 @@ struct KiwiVisionAutoOpenWiringTests {
         #expect(Self.count("$0.setOpensApp(app,on)", in: card) == 1)
         #expect(Self.count("$0.removeApp(app)", in: card) == 1)
         #expect(Self.count("$0.titles[app]=nil", in: card) == 0)
+        // The reason is drawn, never hover alone.
+        #expect(
+            Self.count(
+                "ifletblock=lens.autoOpenBlock(app){NeedsCaption("
+                    + "text:KiwiVisionLensAutoOpenWords.blocked(block))",
+                in: card
+            ) == 1
+        )
         let toggle = try Self.flat(
             "Sources/KiwiDesk/Settings/Components/KiwiVision/"
                 + "KiwiVisionLensAutoOpen.swift"
@@ -210,5 +218,6 @@ struct KiwiVisionAutoOpenWiringTests {
         #expect(!titled.isEmpty)
         #expect(!unnamed.isEmpty)
         #expect(titled != unnamed)
+        #expect(titled.contains(KiwiVisionLensWords.allWindows))
     }
 }
