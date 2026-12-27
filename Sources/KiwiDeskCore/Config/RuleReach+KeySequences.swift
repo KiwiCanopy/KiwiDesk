@@ -22,31 +22,9 @@ extension RuleReachTable where Value == String {
         return String(lua.dropFirst(sequenceMark.count))
     }
 
-    /// The key of the sequence `leader` opens in `layer` among `map`'s
-    /// keys, matched by chord, not spelling; nil where none does —
-    /// the one lookup every `shortcut.*` verb takes (#3174).
-    public static func sequenceKey(
-        on leader: String,
-        layer: String,
-        in map: [String: String]
-    ) -> String? {
-        map.keys.sorted().first {
-            keyParts($0).layer == layer
-                && Self.leader(of: $0).map {
-                    KeyCombo.equivalent($0, leader)
-                } ?? false
-        }
-    }
-
     /// Whether `key` names a key sequence.
     public static func isSequenceKey(_ key: String) -> Bool {
         leader(of: key) != nil
-    }
-
-    /// The chord `key` holds at `value`: an action's combo, or a
-    /// sequence's leader, which its key carries.
-    public static func chord(of key: String, value: String) -> String {
-        leader(of: key) ?? value
     }
 
     /// The key a layer row is filed under, nil for a row the table
@@ -135,23 +113,6 @@ extension RuleReachTable where Value == String {
             } ?? []
         )
     }
-
-    /// Whether `key` taking `rival`'s chord in a profile is a clash
-    /// the reach refuses rather than a takeover: a key sequence on
-    /// either side (#3124 ▸ Ruling 1).
-    public static func clashes(_ key: String, _ rival: String) -> Bool {
-        isSequenceKey(key) || isSequenceKey(rival)
-    }
-
-    /// Whether two of `key`'s values hold the same chord in rival
-    /// keys — what a takeover compares.
-    static func holdsChord(
-        _ rival: String,
-        _ value: String?,
-        _ chord: String
-    ) -> Bool {
-        value.map { Self.chord(of: rival, value: $0) } == chord
-    }
 }
 
 extension Array where Element == KeyLayer {
@@ -169,7 +130,11 @@ extension Array where Element == KeyLayer {
             var layer = layer
             layer.bindings = layer.bindings.map { row in
                 guard row.isSequence else { return row }
-                return trees.first { row.sameAction(as: $0) } ?? row
+                guard var tree = trees.first(where: row.sameAction)
+                else { return row }
+                // A pick names the page's row (#4312).
+                tree.id = row.id
+                return tree
             }
             return layer
         }

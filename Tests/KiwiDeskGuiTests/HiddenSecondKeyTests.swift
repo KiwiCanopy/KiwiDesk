@@ -147,7 +147,7 @@ struct HiddenSecondKeyTests {
             layer: KeyLayer.defaultName,
             lua: lua
         )
-        model.setAllProfiles(.key, key, false, keyValue: "alt+j")
+        model.setAllProfiles(.key, model.rowID(key, "alt+j"), false)
         try editOwn(model)
         save(model)
         #expect(try chords(model, "Work", lua) == ["alt+1"])

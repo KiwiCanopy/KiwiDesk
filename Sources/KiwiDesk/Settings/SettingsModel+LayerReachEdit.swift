@@ -20,17 +20,17 @@ extension SettingsModel {
     /// switching to it, its edit and its picks.
     func dropDraftLayer(_ name: String, in edits: inout RuleReachEdits) {
         edits.layers[name] = nil
-        LayerRowPicks.deleted(&edits, layer: name)
         config.layers = KeybindingCatalog.deleteLayer(
             in: config.layers,
             named: name
         )
+        edits.pruneRows(to: config.layers)
         config.gesture = config.gesture.removing(name)
         LayerGesturePicks.deleted(&edits, layer: name)
     }
 
     /// Renames the page's layer, and its switch rows, in every
-    /// profile that has it. A row's own pick follows the new name.
+    /// profile that has it. A row's own pick stays on it.
     func renameLayer(_ old: String, to new: String) {
         guard old != KeyLayer.defaultName, old != new else { return }
         var edits = reachEdits
@@ -38,7 +38,6 @@ extension SettingsModel {
             edits.layers.removeValue(forKey: old)
             ?? LayerEdit(stored: storedLayer(old))
         if !edit.isInert(at: new) { edits.layers[new] = edit }
-        LayerRowPicks.renamed(&edits, from: old, to: new)
         config.layers = KeybindingCatalog.renameLayer(
             in: config.layers,
             from: old,
