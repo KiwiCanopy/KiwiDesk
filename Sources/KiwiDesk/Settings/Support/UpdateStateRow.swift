@@ -2,7 +2,7 @@ import KiwiDeskCore
 import SwiftUI
 
 /// The update channel's state as one sentence and one control —
-/// drawn by the Home footer and the About sheet alike, so the two
+/// drawn by the support strip and the About sheet alike, so the two
 /// cannot say different things (#1536). Grey, don't hide: the
 /// checking state dims the arrow in place; a failed check keeps
 /// its control enabled, since that failure is retryable.

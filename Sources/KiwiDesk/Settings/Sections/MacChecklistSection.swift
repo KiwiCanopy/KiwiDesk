@@ -5,7 +5,7 @@ import SwiftUI
 /// read live — essentials counted, optionals stated — and the
 /// habits no setting can hold. The card edits no draft. The
 /// read itself is the shell's (`SettingsView`), one snapshot for
-/// this section and the Home card alike.
+/// this section and the page summary alike.
 struct MacChecklistSection: View {
     @ObservedObject var model: SettingsModel
     @EnvironmentObject private var localization: LocalizationManager

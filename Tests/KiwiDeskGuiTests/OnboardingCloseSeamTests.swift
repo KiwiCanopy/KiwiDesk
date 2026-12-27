@@ -5,7 +5,7 @@ import Testing
 
 /// The tour's close seam and its one voluntary entry, pinned by
 /// needles on the USE sites — the same shape as
-/// `HomeSurfacingTests`, split out of it at the §2.1 ceiling.
+/// `SettingsShellSurfacingTests`, split out of it at the §2.1 ceiling.
 ///
 /// They belong together as a subject: both are `AppDelegate`
 /// wiring that Home depends on, and both are one-line decisions
@@ -13,7 +13,7 @@ import Testing
 /// the needles name their CONDITION and not only the calls
 /// inside it — an earlier cut watched the calls while the
 /// condition above them was a hand-written list of terminal
-/// steps, so reordering the steps would have killed Home's
+/// steps, so reordering the steps would have killed the
 /// first-run banner with the whole suite green.
 @Suite("Onboarding close seam")
 struct OnboardingCloseSeamTests {
@@ -38,7 +38,7 @@ struct OnboardingCloseSeamTests {
             "ifonboardingModel.reachedEnd{"
                 + "OnboardingDiscovery.markShown()"
                 + "SwitcherQuestion.settle()"
-                + "HomeFirstRunState.seed(AppDefaults.store)}",
+                + "FirstRunState.seed(AppDefaults.store)}",
             // …and the flag is CONSUMED, so it scopes to this
             // presentation rather than to a model that outlives
             // every window. Deleting the line reds nothing

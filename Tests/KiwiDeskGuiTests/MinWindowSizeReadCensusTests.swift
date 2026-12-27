@@ -30,7 +30,7 @@ struct MinWindowSizeReadCensusTests {
             "a row's revert writes it back",
         "SettingsValueReadout+Behaviour.swift":
             "the unsaved-changes rows compare it",
-        "HomeCardContent+Subtitles.swift":
+        "PageSummary+Subtitles.swift":
             "the card names the stored value",
     ]
 

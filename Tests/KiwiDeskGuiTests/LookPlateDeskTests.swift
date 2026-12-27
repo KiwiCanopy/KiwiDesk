@@ -59,7 +59,7 @@ import UniformTypeIdentifiers
     @MainActor
     func appBarTakesTheArt() throws {
         let settings = TilingSettings()
-        let tile = HomeCardBarsTile(
+        let tile = DeskBarsPicture(
             settings: settings,
             pocketStands: false,
             appArt: LookPlate.appArt(.appFont)
@@ -104,7 +104,7 @@ import UniformTypeIdentifiers
     @MainActor
     func artLengthIsDrawn() throws {
         let settings = TilingSettings()
-        let tile = HomeCardBarsTile(
+        let tile = DeskBarsPicture(
             settings: settings,
             pocketStands: false,
             scale: 0.62,
@@ -115,7 +115,7 @@ import UniformTypeIdentifiers
             settings.appBarLook(for: host),
             vertical: false
         )
-        let pad = HomeCardBarsTile.pipPad.horizontal * 0.62
+        let pad = DeskBarsPicture.pipPad.horizontal * 0.62
         #expect(
             spec.items.allSatisfy {
                 abs($0.length - (spec.artSide + 2 * pad)) < 0.001
@@ -180,12 +180,13 @@ import UniformTypeIdentifiers
     func pipBodyReadsThePad() throws {
         let url = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk/Settings")
-            .appendingPathComponent("HomeCardPlate+BarStrip.swift")
+            .appendingPathComponent("Components/DeskPicture")
+            .appendingPathComponent("BarStripView.swift")
         let source = try SourceScan.strippedSource(at: url)
             .filter { !$0.isWhitespace }
         #expect(!source.isEmpty)
-        #expect(source.contains("HomeCardBarsTile.pipPad.horizontal*scale"))
-        #expect(source.contains("HomeCardBarsTile.pipPad.vertical*scale"))
+        #expect(source.contains("DeskBarsPicture.pipPad.horizontal*scale"))
+        #expect(source.contains("DeskBarsPicture.pipPad.vertical*scale"))
     }
 
     /// A light shelf colour only tints the picture's night, or the

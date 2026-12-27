@@ -48,7 +48,7 @@ struct SettingsView: View {
         .background(KeyboardSaveButton(model: model))
         .environment(\.settingsCommitScope, ObjectIdentifier(model))
         // About (#1536) is hosted by the shell, whose identity
-        // outlives Home's reflow (`SheetPresentationSeamTests`).
+        // outlives a page's reflow (`SheetPresentationSeamTests`).
         .environment(\.openAbout) { aboutRequest = AboutRequest() }
         .sheet(item: $aboutRequest) { _ in
             AboutSheet(
@@ -100,13 +100,13 @@ struct SettingsView: View {
             }
         }
         // The Mac Checklist's one read (#1365), at the shell so
-        // the Home card and the section count the same snapshot:
+        // the page summary and the section count the same snapshot:
         // on appear, and whenever the window comes back forward
-        // from System Settings (`HomeSurfacingTests`).
+        // from System Settings (`SettingsShellSurfacingTests`).
         .onAppear {
             model.refreshMacChecklist()
             model.refreshScreenOffer()
-            firstRunVisible = HomeFirstRunState.shouldShow(
+            firstRunVisible = FirstRunState.shouldShow(
                 model.preferences
             )
             // Warm icon cache for ruled apps (#786).

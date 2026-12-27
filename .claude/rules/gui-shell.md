@@ -32,7 +32,7 @@ conventions a shell change must keep:
   guard, search and the reveal all consult; a hand-negated copy
   is the drift #18's one-predicate rule exists to prevent
   (`SettingsSidebarOrderTests` ▸ `membership`, `landing`;
-  `HomeSurfacingTests`). Gate no
+  `SettingsShellSurfacingTests`). Gate no
   destination on the screen count: Screens shows on one screen
   too (#2690; `SettingsSearchTests` ▸
   `screensSearchableOnOneScreen`). **A page's row joins its
@@ -49,7 +49,7 @@ conventions a shell change must keep:
   so any row drawn before one pops over the page on every open
   (#1468), and `results("")` stays empty so a bare Return
   cannot navigate somewhere unnamed (`SettingsSearchTests` ▸
-  `emptyQuery`; `HomeSurfacingTests` needles the query-only
+  `emptyQuery`; `SettingsShellSurfacingTests` needles the query-only
   panel). A "recent destinations" list under the field is a
   second navigator.
 - **The sidebar is one Tab stop, and its arrows browse** (#4152
@@ -61,20 +61,20 @@ conventions a shell change must keep:
   `SettingsModel.browse(to:)`, which is `navigate(to:)` with
   `navigationMovesFocus` cleared, so focus stays in the list as a
   source list keeps it — a press that moved focus into the page
-  would end the walk at its first step (`HomeSurfacingTests`
+  would end the walk at its first step (`SettingsShellSurfacingTests`
   needles the step and the clear). The list wears the platform's
   focus ring, never one of its own, and speaks as one container,
   `sidebar.label`.
 - **A page's summary is an answer**: the header's
   `PageSummaryLine` draws its line from the draft through
-  `HomeCardContent` (`HomeCardContentTests` holds the
-  derivations), save AI's, which is fixed because KiwiDesk
-  cannot read an AI app's state (`docs/design-decisions.md` ▸
-  The AI page sets an AI app up and never reports on it), and
-  Shortcuts', which names its page's segments from
-  `ShortcutsSegment`'s titles while its conflicts take the shout
-  (#3184, `HomeCardConflictShoutTests`). Only the Shortcuts
-  conflict may shout — glyph + text, never hue alone.
+  `PageSummary` (`PageSummaryTests` holds the derivations), save
+  AI's, which is fixed because KiwiDesk cannot read an AI app's
+  state (`docs/design-decisions.md` ▸ The AI page sets an AI app
+  up and never reports on it), and Shortcuts', which names its
+  page's segments from `ShortcutsSegment`'s titles while its
+  conflicts take the shout (#3184, `PageSummaryConflictTests`).
+  Only the Shortcuts conflict may shout — glyph + text, never hue
+  alone.
 - **A desk picture takes its plate through `deskPlate` /
   `platePaint`, the picture's one palette writer, and never
   names `SettingsTheme.previewPlate` itself**
@@ -100,7 +100,7 @@ conventions a shell change must keep:
   register with its reason (#2871). On the dark
   plate the fold floors against it; on the light one a failing
   ring darkens (`lightRingHex`, #3041) and bars keep the look's own
-  colours, with no ink floor. `HomeCardPaletteWiringTests` pins
+  colours, with no ink floor. `DeskPlatePaletteTests` pins
   the per-struct palette consults, the floor and the shared
   border-width remap; `PlateGroundTests` the ring over the
   bundled looks.
@@ -185,7 +185,7 @@ conventions a shell change must keep:
   (`MacOSDesktopsPredicateTests` ▸ `movesFollowTheExactCommand`,
   `clearedRowStays`).
 - **A new surfacing branch or one-line wiring decision in the
-  shell joins `HomeSurfacingTests` in the same change**, keyed
+  shell joins `SettingsShellSurfacingTests` in the same change**, keyed
   on its use site — the Monitors lesson, which this shell
   inherits whole.
 - The save pill's unsaved count (the header carries none — the

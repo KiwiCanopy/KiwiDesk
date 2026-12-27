@@ -59,7 +59,7 @@ struct LicenseSheetTests {
 
     private func squashed(_ path: String) throws -> String {
         let url = SourceScan.repoRoot(from: #filePath)
-            .appendingPathComponent("Sources/KiwiDesk/Settings/Home")
+            .appendingPathComponent("Sources/KiwiDesk/Settings/Support")
             .appendingPathComponent(path)
         return SourceScan.stripComments(
             try String(contentsOf: url, encoding: .utf8)

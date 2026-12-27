@@ -4,12 +4,12 @@ import SwiftUI
 /// Simple's one page (#2737, #2777): KiwiHub, Look, the speed
 /// preset (#3238), a card per Space, Open applications and the Mac
 /// Checklist's open essentials (#3290), ended by the support strip
-/// and Home's footer, in one centred column at every width. Simple
+/// and its footer, in one centred column at every width. Simple
 /// owns
 /// layout only — every control it draws is Advanced's own.
 struct SimpleScreen: View {
     @ObservedObject var model: SettingsModel
-    /// The one top gutter, Home's (#1536).
+    /// The one top gutter (#1536).
     private static let topGutter: CGFloat = 24
     /// The column's widest, and the room it keeps from the window's
     /// edges below that (#2777 ruling 1).
@@ -42,7 +42,7 @@ struct SimpleScreen: View {
                 SimpleSpacesCard(model: model)
                 SimpleShortcutCards(model: model)
                 SimpleMacChecklist(model: model)
-                HomeSupportStrip(model: model)
+                SupportStrip(model: model)
             }
             .frame(
                 width: max(
@@ -54,7 +54,7 @@ struct SimpleScreen: View {
                 )
             )
             // The strip's footer reaches the window's bottom
-            // inset, as on Home.
+            // inset.
             .frame(
                 minHeight: geo.size.height - Self.topGutter
                     - SettingsMetrics.savePillClearance,

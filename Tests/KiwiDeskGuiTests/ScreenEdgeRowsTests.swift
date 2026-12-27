@@ -231,12 +231,12 @@ struct ScreenEdgeRowsTests {
         )
     }
 
-    @Test("the Home cards read the main screen's edges")
-    func homeIsTheMainScreen() {
+    @Test("the page summaries read the main screen's edges")
+    func summariesReadTheMainScreen() {
         let model = model()
         model.screenEdge(\.spaceBarStyle, on: "2/1")
             .wrappedValue = .bottom
-        #expect(model.homeSettings.spaceBarStyle.edge == .bottom)
-        #expect(model.homeSettings.appBarStyle.edge == .top)
+        #expect(model.mainScreenSettings.spaceBarStyle.edge == .bottom)
+        #expect(model.mainScreenSettings.appBarStyle.edge == .top)
     }
 }

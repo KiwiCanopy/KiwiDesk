@@ -3,7 +3,7 @@ import CoreText
 import KiwiDeskCore
 import SwiftUI
 
-extension HomeCardBarsTile.BarSpec {
+extension DeskBarsPicture.BarSpec {
     /// The bar text face at `size`: the shelf's own `textFont`,
     /// the accessor every live bar text site asks (#1681).
     @MainActor func textFont(size: CGFloat) -> Font {
@@ -25,7 +25,7 @@ extension HomeCardBarsTile.BarSpec {
     /// The along-axis length of the glyph `BarStripView.iconAndTitle`
     /// draws for an icon item, padding excluded.
     @MainActor func glyphLength(
-        _ item: HomeCardBarsTile.BarItem,
+        _ item: DeskBarsPicture.BarItem,
         vertical: Bool
     ) -> CGFloat {
         guard let glyph = item.glyph else { return item.length }
@@ -38,7 +38,7 @@ extension HomeCardBarsTile.BarSpec {
     /// text label in the bar's own face (#2890). Assumes one of
     /// label or glyph and no title slot, as a `SpaceGlyph` gives.
     @MainActor func labelledLength(
-        _ item: HomeCardBarsTile.BarItem,
+        _ item: DeskBarsPicture.BarItem,
         vertical: Bool
     ) -> CGFloat {
         guard let text = item.label else {

@@ -42,7 +42,7 @@ paths:
   - "Sources/KiwiDeskCore/Bar/SpaceBarItemView+Marker*.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingSettings+Coding*.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+SpacePin*.swift"
-  - "Sources/KiwiDesk/Settings/HomeCardContent*.swift"
+  - "Sources/KiwiDesk/Settings/PageSummary*.swift"
   - "Sources/KiwiDesk/Settings/Components/General/SyncText*.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+Root*.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+ForgetSetup*.swift"

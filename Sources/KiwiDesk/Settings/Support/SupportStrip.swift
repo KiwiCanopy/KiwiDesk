@@ -5,7 +5,7 @@ import SwiftUI
 /// name, version, update state, the tour's replay door (#1754) and
 /// About (#1536) — at the foot of General and Simple (#4152). A
 /// quiet strip: no container, no rule, marks in secondary ink.
-struct HomeSupportStrip: View {
+struct SupportStrip: View {
     @ObservedObject var model: SettingsModel
     @Environment(\.openAbout) private var openAbout
 

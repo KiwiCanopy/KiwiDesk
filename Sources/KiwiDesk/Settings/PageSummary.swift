@@ -1,15 +1,16 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// Subtitle and readout derivation for Home navigation cards (#678 turn 9).
+/// The answer a page's summary line gives, derived from the draft
+/// (#678 turn 9, #4152).
 @MainActor
-enum HomeCardContent {
-    /// Formats current-value summary line for destination card.
+enum PageSummary {
+    /// Formats current-value summary line for a destination.
     static func subtitle(
         for destination: SettingsDestination,
         model: SettingsModel
     ) -> String {
-        let settings = model.homeSettings
+        let settings = model.mainScreenSettings
         switch destination {
         case .spaces:
             return L(
@@ -211,7 +212,7 @@ extension AnimationSettings {
     }
 }
 
-extension HomeCardContent {
+extension PageSummary {
     /// The running state, so the card is worth reading (#2103):
     /// off with the chord that turns it on, or on with its values.
     @MainActor static func kiwiVisionSubtitle(
@@ -253,7 +254,7 @@ extension HomeCardContent {
     }
 }
 
-extension HomeCardContent {
+extension PageSummary {
     /// How many gestures each device binds on the selected layer.
     static func mouseTrackpadSubtitle(_ model: SettingsModel) -> String {
         func count(_ device: GestureInput.Device) -> Int {

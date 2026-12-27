@@ -149,7 +149,7 @@ struct HeaderProfileNameFitTests {
             LocalizationManager.shared.select(code)
             for page in SettingsDestination.allCases {
                 let model = try #require(models[page])
-                let text = HomeCardContent.subtitle(for: page, model: model)
+                let text = PageSummary.subtitle(for: page, model: model)
                 #expect(!text.isEmpty, "\(code) \(page)")
                 let row =
                     Self.leastColumn - 2 * SettingsHeaderBar.gutter - 24

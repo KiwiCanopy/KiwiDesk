@@ -6,12 +6,12 @@ import Testing
 
 /// The Shortcuts card's conflict shout against the live
 /// symbolic-hotkeys verdict (#1094/#1105) — split from
-/// `HomeCardContentTests` before the 350-line ceiling. Locale is
+/// `PageSummaryTests` before the 350-line ceiling. Locale is
 /// pinned in each body (#740); main-actor spend is one English
 /// pin plus model construction, no scans.
 @MainActor
-@Suite("Home card conflict shout")
-struct HomeCardConflictShoutTests {
+@Suite("Page summary conflict shout")
+struct PageSummaryConflictTests {
     private func pinEnglish() {
         LocalizationManager.shared.select("en")
     }
@@ -60,7 +60,7 @@ struct HomeCardConflictShoutTests {
         // `makeTestModel`'s reader answers nil, so the shipped
         // default (Invert Colors OFF) rules the verdict.
         #expect(
-            HomeCardContent.conflictShout(
+            PageSummary.conflictShout(
                 for: .shortcuts,
                 model: model
             ) == nil
@@ -81,7 +81,7 @@ struct HomeCardConflictShoutTests {
             id == invert ? SymbolicHotkeyEntry(enabled: true) : nil
         }
         #expect(
-            HomeCardContent.conflictShout(
+            PageSummary.conflictShout(
                 for: .shortcuts,
                 model: model
             ) == L("home.card.conflict_one", "1 conflict")

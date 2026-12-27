@@ -21,7 +21,7 @@ import Testing
 ///
 /// Membership is STEM-derived, not a file list — the §2.1
 /// ceiling keeps splitting exactly these families
-/// (`HomeCardPlate+X`, `SettingsFooter+Y`), and a hand list let
+/// (`DeskPlate+X`, `SettingsFooter+Y`), and a hand list let
 /// the next split land outside the ban silently
 /// (architect review 2026-08-10; the dark-pass branch split
 /// `+SpacesTile` off and had to remember the entry).
@@ -50,7 +50,10 @@ struct SettingsFixedGroundTests {
     }
 
     private let fixedGroundStems = [
-        "SettingsFooter", "HomeCardPlate",
+        "SettingsFooter",
+        // The desk picture and its strips, drawn on that plate.
+        "DeskPlate", "DeskBarsPicture", "BarStripView",
+        "PreviewPlateEdge", "ShelfStripPreview",
         // The Mouse & trackpad pictures, drawn wholly on the
         // plate (#1726); `GestureEntry`'s sentence is not.
         "GestureInk", "GesturePictures",

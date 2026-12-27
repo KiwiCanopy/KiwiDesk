@@ -59,7 +59,7 @@ struct SpaceLabelListTests {
     @Test("The tile draws a symbol as a glyph and text as a label")
     func tileConsumesTheVerdict() {
         let settings = TilingSettings()
-        let items = HomeCardBarsTile(
+        let items = DeskBarsPicture(
             settings: settings,
             pocketStands: false,
             spaceCount: 3,

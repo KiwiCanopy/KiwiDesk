@@ -15,7 +15,7 @@ struct SimpleSpacePicture: View {
         let shown = settings.barVisibilities(in: mode)
         let shape = RoundedRectangle(cornerRadius: 8)
         GeometryReader { geo in
-            HomeCardBarsTile(
+            DeskBarsPicture(
                 settings: settings,
                 pocketStands: model.pocketStandsAtRest
                     && !settings.maximizesWindows(in: mode),

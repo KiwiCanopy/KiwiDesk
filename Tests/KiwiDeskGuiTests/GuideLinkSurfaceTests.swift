@@ -7,7 +7,7 @@ import Testing
 /// Where the guide pointer is drawn, and that it is drawn from
 /// one place (#1019, #1470).
 ///
-/// Two sites, and neither stands in for the other: Home's
+/// Two sites, and neither stands in for the other: the
 /// first-run banner reaches a new user once, and the Mac
 /// Checklist's foot is the permanent route — the tour lands on
 /// that card, so its own copy and About's went with #1470.
@@ -42,7 +42,7 @@ struct GuideLinkSurfaceTests {
     /// Each site's needle is what proves THAT file draws the
     /// pointer: both mount the one view.
     private static let surfaces = [
-        ("Settings/HomeFirstRunBanner.swift", "GuideLink("),
+        ("Settings/FirstRunBanner.swift", "GuideLink("),
         // The permanent route, and the one search reaches: the
         // mount AND its catalog anchor, since a `GuideLink()`
         // without the anchor is a pointer nobody can find by
@@ -84,7 +84,7 @@ struct GuideLinkSurfaceTests {
         }
         #expect(
             mounts.sorted() == [
-                "HomeFirstRunBanner.swift×1",
+                "FirstRunBanner.swift×1",
                 "MacChecklistSection.swift×1",
             ],
             Comment(rawValue: "guide link mounts: \(mounts)")
@@ -93,7 +93,7 @@ struct GuideLinkSurfaceTests {
     }
 
     /// **The checklist's foot is the one that still works on
-    /// day 30.** The banner is one-shot — `HomeFirstRunState
+    /// day 30.** The banner is one-shot — `FirstRunState
     /// .retire` ends it for good on dismiss or on the first save
     /// — so without a permanent route a user who dismissed the
     /// welcome had no way to the guide at all, which is the gap

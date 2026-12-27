@@ -78,7 +78,7 @@ enum SettingsSidebarOrder {
     }
 }
 
-/// A sidebar group's title, the old Home groups' keys.
+/// A sidebar group's title.
 enum SettingsSidebarGroupTitle: Hashable {
     case thisProfile
     case wholeApp

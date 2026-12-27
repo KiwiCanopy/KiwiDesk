@@ -2,11 +2,11 @@ import Foundation
 import KiwiDeskCore
 
 /// The plates' legibility floor and the light plate's ring
-/// (`HomeCardPaletteWiringTests`, `PlateGroundTests`; #786,
+/// (`DeskPlatePaletteTests`, `PlateGroundTests`; #786,
 /// #2859, #3041). The grounds' hexes are their tokens'
 /// (`previewPlate`, `lightPlate`, `lightOutline`), pinned equal
 /// by those suites.
-extension HomeCardPlate {
+extension DeskPlate {
     static let darkGround = "#12251A"
     static let lightGround = "#DFE6DC"
     static let lightOutline = "#BCC5BA"

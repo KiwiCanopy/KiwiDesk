@@ -5,7 +5,7 @@ import Testing
 
 /// Where a layout thumbnail may play its story (#1750). Only a
 /// surface that is READ rather than compared hosts one — the
-/// Layouts chooser, its detail panel and the Home cards stay at
+/// Layouts chooser, its detail panel and the desk pictures stay at
 /// rest, since they restage as feedback on a changing draft and a
 /// playing tile there would pull the eye to whichever one moves
 /// (`docs/design-decisions.md` ▸ *A thumbnail that is read

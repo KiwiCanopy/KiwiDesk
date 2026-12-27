@@ -13,7 +13,7 @@ extension LookPlate {
 
     /// The layout the picture's App Bar is drawn from.
     var mode: LayoutMode {
-        HomeCardBarsTile.appBarMode(settings) ?? .bsp
+        DeskBarsPicture.appBarMode(settings) ?? .bsp
     }
 
     /// The edge the whole mark reserves its strip on, where Core's
@@ -27,7 +27,7 @@ extension LookPlate {
 
     /// The whole mark's strip on the picture: the bars' own depth.
     var lonePocketDepth: CGFloat {
-        HomeCardBarsTile(
+        DeskBarsPicture(
             settings: settings,
             pocketStands: false,
             scale: size.barScale

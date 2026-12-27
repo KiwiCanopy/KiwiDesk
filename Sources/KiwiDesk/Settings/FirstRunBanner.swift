@@ -5,7 +5,7 @@ import SwiftUI
 
 /// First-run onboarding banner state management
 /// (`OnboardingDiscovery.markShown()`).
-enum HomeFirstRunState {
+enum FirstRunState {
     static let seededKey = "home.firstRunSeeded"
     static let retiredKey = "home.firstRunRetired"
 
@@ -27,7 +27,7 @@ enum HomeFirstRunState {
 }
 
 /// First-run banner at the head of the shown page (`GuideLink`, #1019).
-struct HomeFirstRunBanner: View {
+struct FirstRunBanner: View {
     @ObservedObject var model: SettingsModel
     @Binding var visible: Bool
 
@@ -60,7 +60,7 @@ struct HomeFirstRunBanner: View {
             .controlSize(.small)
             .fixedSize()
             Button {
-                HomeFirstRunState.retire(
+                FirstRunState.retire(
                     model.preferences
                 )
                 visible = false

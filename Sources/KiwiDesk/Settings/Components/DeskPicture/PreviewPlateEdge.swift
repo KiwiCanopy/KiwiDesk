@@ -6,7 +6,7 @@ import SwiftUI
 /// border where the draft draws one (#1679), else the schematic's
 /// own hairline, so a plate still reads against the well.
 struct PreviewPlateEdge: View {
-    let spec: HomeCardBarsTile.BarSpec
+    let spec: DeskBarsPicture.BarSpec
     let corner: CGFloat
     /// The active indicator drawn over this edge, nil where none
     /// is; the border stands down under one that strokes the

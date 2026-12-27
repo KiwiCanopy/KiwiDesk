@@ -29,7 +29,7 @@ paths:
   # The Settings preview asks ShelfArrangement and the hard floor
   # like the live plan does; a hand placement there is
   # bars-placement.md's defect, not gui.md's.
-  - "Sources/KiwiDesk/Settings/HomeCardPlate+ShelfStrip.swift"
+  - "Sources/KiwiDesk/Settings/Components/DeskPicture/ShelfStripPreview.swift"
   # The Show and Reveal verdict and its readers (#3066).
   - "Sources/KiwiDeskCore/Commands/*SettingEffect*.swift"
   - "Sources/KiwiDesk/Settings/Census/SettingEffectCoverage.swift"

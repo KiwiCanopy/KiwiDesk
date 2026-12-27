@@ -212,14 +212,14 @@ struct ScreenSetupModelTests {
         let model = makeTestModel(core: core)
         model.refreshProfiles()
         #expect(
-            HomeCardContent.subtitle(for: .profiles, model: model)
+            PageSummary.subtitle(for: .profiles, model: model)
                 == "2 saved"
         )
         #expect(model.countDefault == nil)
         try core.profiles.setDefault(name: "Resting", count: 1)
         model.refreshProfiles()
         #expect(
-            HomeCardContent.subtitle(for: .profiles, model: model)
+            PageSummary.subtitle(for: .profiles, model: model)
                 == "2 saved · Resting is default"
         )
         #expect(model.countDefault == "Resting")

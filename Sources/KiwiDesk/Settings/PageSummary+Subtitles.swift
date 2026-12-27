@@ -1,8 +1,8 @@
 import KiwiDeskCore
 
-/// Home card subtitles derived from plain values, so
-/// `HomeCardContentTests` can drive them without a model.
-extension HomeCardContent {
+/// Summary lines derived from plain values, so
+/// `PageSummaryTests` can drive them without a model.
+extension PageSummary {
     /// Layout Standards' line: the minimum window size every layout
     /// shares, or that layouts differ (#2237).
     static func layoutSubtitle(_ settings: TilingSettings) -> String {
@@ -47,7 +47,7 @@ extension HomeCardContent {
     }
 }
 
-extension HomeCardContent {
+extension PageSummary {
     /// How many of KiwiHub's sides are on (#4166).
     static func kiwiHubSubtitle(_ model: SettingsModel) -> String {
         L(

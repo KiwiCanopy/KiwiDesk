@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The shapes every gesture picture is drawn from (#1726), in the
-/// plate's paint (`HomeCardPlate.palette(_:in:)`, #2859). A moved
+/// plate's paint (`DeskPlate.palette(_:in:)`, #2859). A moved
 /// or dropped-on thing is told apart by outline and weight, never
 /// by hue alone.
 struct GestureInk {

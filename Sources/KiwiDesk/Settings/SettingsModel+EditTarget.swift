@@ -101,7 +101,7 @@ extension SettingsModel {
         KeybindingImportClassifier.classify(&drafted)
         state.config.layers.keepIDs(of: drafted.layers)
         if isDirty {
-            HomeFirstRunState.retire(preferences)
+            FirstRunState.retire(preferences)
         }
         suppressDirty = true
         config = state.config

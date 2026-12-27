@@ -12,7 +12,7 @@ import Testing
 struct SimpleSpaceCardBarTests {
     @Test("a card past the eighth Space lights itself")
     func ninthSpaceIsLit() {
-        let tile = HomeCardBarsTile(
+        let tile = DeskBarsPicture(
             settings: TilingSettings(),
             pocketStands: false,
             spaceCount: 9,

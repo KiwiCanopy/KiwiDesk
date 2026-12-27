@@ -12,10 +12,10 @@ import Testing
 @Suite("Title slot in the Bars preview")
 @MainActor
 struct TitleSlotPreviewTests {
-    private static func appSpec(titleCap: Int) -> HomeCardBarsTile.BarSpec {
+    private static func appSpec(titleCap: Int) -> DeskBarsPicture.BarSpec {
         var settings = TilingSettings()
         settings.appBarStyle.titleCap = titleCap
-        let tile = HomeCardBarsTile(
+        let tile = DeskBarsPicture(
             settings: settings,
             pocketStands: false,
             scale: 1.8
@@ -44,7 +44,7 @@ struct TitleSlotPreviewTests {
 
     @Test("The Space Bar's spec carries no title slot")
     func spaceSpecHasNone() {
-        let tile = HomeCardBarsTile(
+        let tile = DeskBarsPicture(
             settings: TilingSettings(),
             pocketStands: false,
             scale: 1.8
@@ -95,7 +95,8 @@ struct TitleSlotPreviewTests {
     func stripFramesTheTitle() throws {
         let file = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent(
-                "Sources/KiwiDesk/Settings/HomeCardPlate+BarStrip.swift"
+                "Sources/KiwiDesk/Settings/"
+                    + "Components/DeskPicture/BarStripView.swift"
             )
         let source = try SourceScan.strippedSource(at: file)
         #expect(source.occurrences(of: "frame(width: spec.titleSlot") == 1)

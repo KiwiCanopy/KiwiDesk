@@ -115,12 +115,12 @@ struct ShelfBorderColorGateTests {
 struct ShelfBorderPreviewTests {
     private static let scale: CGFloat = 1.8
 
-    private static func tile(border: Bool) -> HomeCardBarsTile {
+    private static func tile(border: Bool) -> DeskBarsPicture {
         var settings = TilingSettings()
         settings.kiwishelf.border = border
         settings.kiwishelf.borderWidth = 3
         settings.kiwishelf.borderColor = "#1C1C1E"
-        return HomeCardBarsTile(
+        return DeskBarsPicture(
             settings: settings,
             pocketStands: false,
             scale: scale
@@ -128,8 +128,8 @@ struct ShelfBorderPreviewTests {
     }
 
     private static func specs(
-        _ tile: HomeCardBarsTile
-    ) -> [HomeCardBarsTile.BarSpec] {
+        _ tile: DeskBarsPicture
+    ) -> [DeskBarsPicture.BarSpec] {
         [
             tile.spaceSpec(tile.settings.spaceBarLook, vertical: false),
             tile.appSpec(
@@ -143,7 +143,7 @@ struct ShelfBorderPreviewTests {
 
     @Test("Both bars' specs carry the draft's border")
     func specsFollowTheDraft() {
-        let unit = HomeCardBarsTile.indicatorPerPoint * Self.scale
+        let unit = DeskBarsPicture.indicatorPerPoint * Self.scale
         for spec in Self.specs(Self.tile(border: true)) {
             #expect(spec.borderWidth == 3 * unit)
             #expect(spec.borderColor == "#1C1C1E")
@@ -176,7 +176,7 @@ struct ShelfBorderPreviewTests {
     func outlinedEdgeStandsDown() throws {
         let on = try #require(Self.specs(Self.tile(border: true)).first)
         func edge(
-            _ spec: HomeCardBarsTile.BarSpec,
+            _ spec: DeskBarsPicture.BarSpec,
             _ under: AppBarStyle.ActiveIndicator?
         ) -> PreviewPlateEdge {
             PreviewPlateEdge(spec: spec, corner: 4, under: under)
@@ -194,7 +194,8 @@ struct ShelfBorderPreviewTests {
     func pipHandsItsIndicator() throws {
         let url = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk/Settings")
-            .appendingPathComponent("HomeCardPlate+BarStrip.swift")
+            .appendingPathComponent("Components/DeskPicture")
+            .appendingPathComponent("BarStripView.swift")
         let source = try SourceScan.strippedSource(at: url)
         let needle = "under: item.active ? spec.indicator : nil"
         let hits = source.components(separatedBy: needle).count - 1
@@ -210,13 +211,14 @@ struct ShelfBorderPreviewTests {
     @Test(
         "Every preview plate and box takes the edge",
         arguments: [
-            ("HomeCardPlate+BarStrip.swift", 2),
-            ("HomeCardPlate+ShelfStrip.swift", 1),
+            ("BarStripView.swift", 2),
+            ("ShelfStripPreview.swift", 1),
         ]
     )
     func stripsTakeTheEdge(file: String, sites: Int) throws {
         let url = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk/Settings")
+            .appendingPathComponent("Components/DeskPicture")
             .appendingPathComponent(file)
         let source = try SourceScan.strippedSource(at: url)
         let pieces = source.components(separatedBy: "PreviewPlateEdge(")

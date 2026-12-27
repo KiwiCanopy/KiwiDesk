@@ -5,7 +5,7 @@ import Testing
 
 /// What reserving ⌃Space for macOS's previous-input-source shortcut
 /// does to an existing install (#3331): no seed binds the chord, so
-/// Home's count is unchanged; a user's own row on it counts while
+/// the conflict count is unchanged; a user's own row on it counts while
 /// hotkey 60 is on; and the keyboard board marks Space as macOS's
 /// under a ⌃ layer.
 @Suite("Reserving ⌃Space on an existing install (#3331)")

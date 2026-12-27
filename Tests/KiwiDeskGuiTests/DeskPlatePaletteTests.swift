@@ -14,7 +14,7 @@ import Testing
 /// consult leaves everything drawing, in brand, on a plate
 /// that promised the user's desktop.
 @Suite("Desk plate palette wiring")
-struct HomeCardPaletteWiringTests {
+struct DeskPlatePaletteTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath
     )
@@ -28,10 +28,11 @@ struct HomeCardPaletteWiringTests {
     func paletteIsWired() throws {
         // The one writer behind every plate.
         #expect(
-            try squashed("HomeCardPlate+Ground.swift").contains(
-                "content.environment(\\.schematicPalette,"
-                    + "HomeCardPlate.palette(settings,in:scheme))"
-            )
+            try squashed("Components/DeskPicture/DeskPlate+Ground.swift")
+                .contains(
+                    "content.environment(\\.schematicPalette,"
+                        + "DeskPlate.palette(settings,in:scheme))"
+                )
         )
         let kit = try squashed(
             "Components/Layouts/LayoutSchematicKit.swift"
@@ -133,9 +134,9 @@ struct HomeCardPaletteWiringTests {
     @MainActor
     func floorGroundMatchesTheToken() throws {
         let grounds: [(Color, String)] = [
-            (SettingsTheme.previewPlate, HomeCardPlate.darkGround),
-            (SettingsTheme.lightPlate, HomeCardPlate.lightGround),
-            (SettingsTheme.lightOutline, HomeCardPlate.lightOutline),
+            (SettingsTheme.previewPlate, DeskPlate.darkGround),
+            (SettingsTheme.lightPlate, DeskPlate.lightGround),
+            (SettingsTheme.lightOutline, DeskPlate.lightOutline),
         ]
         for (token, hex) in grounds {
             let resolved = try #require(
@@ -146,7 +147,7 @@ struct HomeCardPaletteWiringTests {
                 + 0.7152 * Double(resolved.greenComponent)
                 + 0.0722 * Double(resolved.blueComponent)
             #expect(
-                abs(lum - HomeCardPlate.plateLuminance(hex)) < 0.002,
+                abs(lum - DeskPlate.plateLuminance(hex)) < 0.002,
                 Comment(rawValue: "\(hex) drifted from its token")
             )
         }
@@ -161,21 +162,23 @@ struct HomeCardPaletteWiringTests {
     @Test("the palette fold floors against the plate")
     @MainActor
     func paletteFoldFloors() throws {
-        let dark = HomeCardPlate.darkGround
-        #expect(HomeCardPlate.plateLegible("#8DB354", on: dark))
-        #expect(HomeCardPlate.plateLegible("#EAF3EE", on: dark))
-        #expect(!HomeCardPlate.plateLegible("#12251A", on: dark))
-        #expect(!HomeCardPlate.plateLegible("#000000", on: dark))
-        #expect(!HomeCardPlate.plateLegible("#14201CB3", on: dark))
-        #expect(!HomeCardPlate.plateLegible("not-a-hex", on: dark))
+        let dark = DeskPlate.darkGround
+        #expect(DeskPlate.plateLegible("#8DB354", on: dark))
+        #expect(DeskPlate.plateLegible("#EAF3EE", on: dark))
+        #expect(!DeskPlate.plateLegible("#12251A", on: dark))
+        #expect(!DeskPlate.plateLegible("#000000", on: dark))
+        #expect(!DeskPlate.plateLegible("#14201CB3", on: dark))
+        #expect(!DeskPlate.plateLegible("not-a-hex", on: dark))
         // The ground is a parameter: the same hex sinks into the
         // light plate it stands out from on the dark one.
-        let light = HomeCardPlate.lightGround
-        #expect(!HomeCardPlate.plateLegible("#EAF3EE", on: light))
-        #expect(HomeCardPlate.plateLegible("#12251A", on: light))
+        let light = DeskPlate.lightGround
+        #expect(!DeskPlate.plateLegible("#EAF3EE", on: light))
+        #expect(DeskPlate.plateLegible("#12251A", on: light))
         // And the fold consults it on both colours — a floor
         // nothing reads is the dead-resolver trap.
-        let plate = try squashed("HomeCardPlate+Ground.swift")
+        let plate = try squashed(
+            "Components/DeskPicture/DeskPlate+Ground.swift"
+        )
         #expect(
             plate.contains(
                 "plateLegible(accent,on:darkGround)"

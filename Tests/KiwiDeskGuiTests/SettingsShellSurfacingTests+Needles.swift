@@ -2,10 +2,10 @@ import Foundation
 
 @testable import KiwiDesk
 
-/// The needle map behind `HomeSurfacingTests`, split off at the
+/// The needle map behind `SettingsShellSurfacingTests`, split off at the
 /// §2.1 ceiling (#1365) — one file per concern, the test in the
 /// suite's own file and the register here.
-extension HomeSurfacingTests {
+extension SettingsShellSurfacingTests {
     /// file (under Sources/KiwiDesk) → needles that must
     /// survive in its comment-stripped, whitespace-squashed
     /// source.
@@ -40,7 +40,7 @@ extension HomeSurfacingTests {
             "GeometryReader{geoinshell(rail:SettingsShellWidth"
                 + ".drawsRail(window:geo.size.width))}",
             // The Mac Checklist's one read (#1365) is the
-            // shell's, so the Home card and the section count
+            // shell's, so the page summary and the section count
             // one snapshot: on appear, and again when the window
             // comes forward from System Settings. Either line
             // alone leaves a card that never updates.
@@ -49,7 +49,7 @@ extension HomeSurfacingTests {
             // shell's, so Screens and both checklists ask one.
             ".onAppear{model.refreshMacChecklist()"
                 + "model.refreshScreenOffer()"
-                + "firstRunVisible=HomeFirstRunState.shouldShow(",
+                + "firstRunVisible=FirstRunState.shouldShow(",
             ".onReceive(NotificationCenter.default.publisher("
                 + "for:NSApplication.didBecomeActiveNotification"
                 + ")){_inmodel.refreshMacChecklist()"
@@ -76,7 +76,7 @@ extension HomeSurfacingTests {
             // (#4152 ▸ Ruling 5).
             "vardetailPane:someView{contentColumn}",
             // The 14c banner heads whatever page shows (#4152).
-            "iffirstRunVisible{HomeFirstRunBanner(",
+            "iffirstRunVisible{FirstRunBanner(",
         ],
         "Settings/SettingsFooter.swift": [
             // The pill exists only while the draft does —
@@ -111,8 +111,7 @@ extension HomeSurfacingTests {
                 + "else{return}model.navigate(to:resolved.destination)"
         ],
         "Settings/SettingsHeaderBar+Fit.swift": [
-            // A page's header names it and answers it: Home's
-            // card summary, moved (#4152 ▸ Ruling 4).
+            // A page's header names it and answers it (#4152 ▸ Ruling 4).
             "Text(destination.title)",
             "PageSummaryLine(model:model,destination:destination)",
             // Every rung draws the chip, inline or under the
@@ -219,7 +218,7 @@ extension HomeSurfacingTests {
             ".onExitCommand{iftext.isEmpty{focus.wrappedValue=false}"
                 + "else{text=\"\"}}"
         ],
-        "Settings/Home/HomeSupportStrip.swift": [
+        "Settings/Support/SupportStrip.swift": [
             // The footer draws the ONE update-state view (#1536).
             "UpdateStateRow(store:model.updater.updates",
             // A search hit lands on the link itself (#4152).
@@ -227,20 +226,20 @@ extension HomeSurfacingTests {
             ".searchAnchored(SettingsCatalog.general.tour)",
             ".searchAnchored(SettingsCatalog.general.about)",
         ],
-        "Settings/Home/UpdateStateRow.swift": [
+        "Settings/Support/UpdateStateRow.swift": [
             // The open answer says why the check is greyed, in the
             // line, and offers the window first (#1849).
             "case.answering:sentence(Self.closeAnswerFirst)showWindow"
                 + "checkAgain(enabled:false,"
         ],
-        "Settings/Home/AboutSheet.swift": [
+        "Settings/Support/AboutSheet.swift": [
             // …and so does About, so the two cannot drift.
             "UpdateStateRow(store:store,check:check)"
         ],
         "Settings/Sections/GeneralSection.swift": [
             // The support strip and footer sit at General's foot
             // (#1536, #4152 ▸ Ruling 1).
-            "HomeSupportStrip(model:model)"
+            "SupportStrip(model:model)"
         ],
         // The checklist's ticks DRAW the one `verdicts` value the
         // count reads (#1365) — a face assembling its own ticks
@@ -261,7 +260,7 @@ extension HomeSurfacingTests {
             // retires the first-run banner (through the
             // injected-domain seam).
             "ifisDirty{"
-                + "HomeFirstRunState.retire(preferences)}"
+                + "FirstRunState.retire(preferences)}"
         ],
         "Settings/SettingsWindowController.swift": ["model.prepareToShow("],
         // A FRESH open lands on the last page, repaired to one
@@ -284,9 +283,9 @@ extension HomeSurfacingTests {
             // A sidebar arrow keeps focus in the list (#4152 2b).
             "navigate(to:destination)nav.navigationMovesFocus=false",
         ],
-        "Settings/HomeFirstRunBanner.swift": [
+        "Settings/FirstRunBanner.swift": [
             // Dismiss retires permanently and unmounts.
-            "HomeFirstRunState.retire(model.preferences)"
+            "FirstRunState.retire(model.preferences)"
                 + "visible=false"
         ],
     ]

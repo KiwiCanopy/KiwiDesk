@@ -3,7 +3,7 @@ import SwiftUI
 
 /// One tick per essential in the rows' own vocabulary, off the one
 /// `SettingsModel.macChecklistVerdicts` list the count reads (#1365):
-/// the Home card's preview and Simple's checklist header (#3290).
+/// Simple's checklist header (#3290).
 /// Hidden from VoiceOver; the count beside it speaks.
 struct MacChecklistTicks: View {
     let verdicts: [Bool]

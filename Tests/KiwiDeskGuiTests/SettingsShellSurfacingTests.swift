@@ -14,17 +14,17 @@ import Testing
 ///
 /// Stated limit: these are existence pins, not behavior — the
 /// behavior halves live in `SettingsSidebarOrderTests`,
-/// and `HomeCardContentTests`.
+/// and `PageSummaryTests`.
 /// What only these can see is a branch or a wiring line being
 /// deleted whole with the suite green
 /// (`ZOrderSequenceWiringTests` is the precedent).
 @Suite("Shell surfacing branches")
-struct HomeSurfacingTests {
+struct SettingsShellSurfacingTests {
     private static let root = SourceScan.repoRoot(
         from: #filePath
     )
 
-    // The needle map lives in `HomeSurfacingTests+Needles.swift`.
+    // The needle map lives in `SettingsShellSurfacingTests+Needles.swift`.
     @Test("every surfacing branch is drawn where it decides")
     func branchesAreDrawn() throws {
         for (path, wanted) in Self.needles {
