@@ -10,7 +10,9 @@ struct RowPlace: Sendable, Equatable, Codable {
     var desktop: SkyLight.SpaceID?
     /// Nil until it first leaves the row.
     var rank: Int?
-    /// Whether it left as the only window of a Track column.
+    /// Whether it left as the head of a Track column.
     var heads = false
+    /// The member that column went to, as `DepartedSlot.handedTo`.
+    var handedTo: WindowID?
     var share: WindowShare?
 }

@@ -319,5 +319,9 @@ extension StateCoordinator {
         for slot in slots where readoptPocketWindow(slot.window) {
             workspaces.remove(slot.window)
         }
+        // The replay's breaks carry no hand-off (#4236).
+        for case let place? in slots.map(\.place) {
+            markColumnHandedOver(of: place)
+        }
     }
 }

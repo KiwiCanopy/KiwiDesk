@@ -7990,6 +7990,16 @@ pocket is a return to the layout, so it ends where a Tile ends it,
 and a window a float rule or detection floats stays a float.
 
 :::unreleased
+*Amended (#4236): unmarked in the Space, profile and Desktop it was
+put away from, a window goes back to its old place in the row and its
+own Track column.* A Tile leaves a hand-floated window where it
+stands, and #4236 has a pocketed window get its own share back, which
+a BSP split and a Track column's width cannot do from the end of the
+row. The place follows the rank rule every returning window takes, so
+windows opened or closed meanwhile change it as they do there. A
+column it headed is lent to the next window until then. Unmarked
+anywhere else, or marked while it floated, it joins the end as before.
+
 **A pocketed window is parked on the screen it was put away from**
 (#4233, retiring the one waiting screen that followed the active
 Space). Parking it on another screen's corner is a Desktop move by

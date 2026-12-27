@@ -68,7 +68,11 @@ extension StateCoordinator {
         in space: SpaceID,
         away: [WindowID]
     ) -> HeldRow {
-        var row = arrangement.windows
+        // One out of the pocket floats at the row's end, and counts
+        // where it left.
+        var row = arrangement.windows.filter {
+            !(away.contains($0) && pocketSlot(of: $0)?.place?.rank != nil)
+        }
         var breaks = arrangement.trackBreaks
         var ranks = departedRanks
         for id in away { ranks[id] = heldRank(of: id) }
@@ -85,15 +89,13 @@ extension StateCoordinator {
                     ranks: ranks
                 )
             )
-            if let place = pocketSlot(of: id)?.place, place.rank != nil {
-                if place.heads { breaks.insert(id) }
-                continue
-            }
-            guard let slot = departedSlots[id], slot.trackBreak == .head
+            let place = pocketSlot(of: id)?.place
+            let slot = place == nil ? departedSlots[id] : nil
+            guard place?.heads ?? (slot?.trackBreak == .head)
             else { continue }
             breaks.insert(id)
             // Its holder heads the column only until it is back.
-            if let holder = slot.handedTo,
+            if let holder = place?.handedTo ?? slot?.handedTo,
                 arrangement.handedBreaks.contains(holder)
             {
                 breaks.remove(holder)

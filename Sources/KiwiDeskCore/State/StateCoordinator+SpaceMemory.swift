@@ -99,9 +99,10 @@ extension StateCoordinator {
             windows[entry.key] == nil
                 && rememberedSpaces[entry.key]?.space == space
         }.values.map(\.rank)
+        // One out of the pocket keeps its old place vacant too.
         let pocketed = pocket.compactMap {
             $0.place?.space == space && $0.window != id
-                && !members.contains($0.window) ? $0.place?.rank : nil
+                ? $0.place?.rank : nil
         }
         let vacated = (departed + pocketed).sorted()
         for (index, member) in members.enumerated() {
@@ -182,9 +183,13 @@ extension StateCoordinator {
     mutating func promoteHandedSuccessor(of id: WindowID) {
         guard let holder = departedSlots[id]?.handedTo else { return }
         departedSlots[id]?.handedTo = nil
-        // The column goes to the holder, its width with it (#4236).
-        if windows[holder] == nil, let share = departedSlots[id]?.share,
-            share.trackWeight != nil,
+        handColumnOver(to: holder, share: departedSlots[id]?.share)
+    }
+
+    /// The column goes to `holder` for good, its width with it where
+    /// the head's `share` kept that for an away holder (#4236).
+    mutating func handColumnOver(to holder: WindowID, share: WindowShare?) {
+        if windows[holder] == nil, let share, share.trackWeight != nil,
             departedSlots[holder]?.trackBreak == .handed
         {
             var owed =

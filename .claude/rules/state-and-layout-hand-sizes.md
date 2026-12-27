@@ -14,7 +14,7 @@ paths:
   - "Sources/KiwiDeskCore/Models/StateSnapshot*.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+HeldRow.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+SpaceMemory.swift"
-  - "Sources/KiwiDeskCore/State/StateCoordinator+Pocket.swift"
+  - "Sources/KiwiDeskCore/State/StateCoordinator+Pocket*.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+GoneAtExit.swift"
   - "Sources/KiwiDeskCore/State/PocketSlot.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+WindowCreated.swift"
@@ -61,7 +61,12 @@ family's shared rules and its index.
   keeps a window's place records its share and its Desktop beside the
   rank (`DepartedSlot`, `DepartedOwner.desktop`, `RowPlace`), and its
   return takes the share back (`DepartedShareTests`,
-  `EmptySizeRowTests`). Count a full-screen window, a member or an
+  `EmptySizeRowTests`). A pocket window goes back to its place by the
+  same rank rule through `StateCoordinator.returnToRow`, and its slot
+  names the member its Track column was lent to: an unmark takes the
+  place out of the slot (`takeRowPlace`), then returns the window to it
+  or gives it up (`giveUpColumn`), and never drops it
+  (`PocketReturnTests`). Count a full-screen window, a member or an
   absent one, wherever it is hosted: its Space names no Desktop.
 - **The check runs where a window leaves a row or an act takes a side
   away, never on a layout pass.** A path that ends a window for good

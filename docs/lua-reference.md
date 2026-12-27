@@ -8147,6 +8147,13 @@ floating.
 A window a float rule floats is tiled too, as `make_tiled` tiles
 it.
 
+:::unreleased
+Unmarked in the Space it was put in the pocket from, with the same
+profile and on the same Desktop, it goes back to its old place in the
+layout, with its own size and Track column. Anywhere else it joins the
+end of the Space, as does a window that floated when you marked it.
+:::
+
 A
 pocketed window is never the focused one, so take it out
 with [`pocket`](#pocket) before unmarking it. Fails on a window in

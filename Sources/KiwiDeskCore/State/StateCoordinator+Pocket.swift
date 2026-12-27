@@ -99,8 +99,9 @@ extension StateCoordinator {
         windows.setSticky(id, .none)
         userFloated.remove(id)
         tiledOverRule[id] = nil
-        notePocketPlace(of: id)
+        let left = notePocketPlace(of: id)
         workspaces.remove(id)
+        if let left { markColumnHandedOver(of: left) }
         // In no Space now: a Space it left before would list it as a
         // member once its Desktop is hidden (#4233).
         rememberedSpaces[id] = nil
@@ -146,15 +147,6 @@ extension StateCoordinator {
         }
         markPocketOut(id, cameFrom: nil)
         return true
-    }
-
-    /// Rewrites the row each pocket window left (#4236); nil drops
-    /// it, and the window counts nowhere. The one door a Space's or
-    /// an arrangement's lifecycle takes.
-    mutating func mapRowPlaces(_ body: (RowPlace) -> RowPlace?) {
-        for index in pocket.indices {
-            pocket[index].place = pocket[index].place.flatMap(body)
-        }
     }
 
     /// Empties `id`'s slot, leaving the window the user's plain
@@ -209,6 +201,9 @@ extension StateCoordinator {
             if pocket[index].cameFrom == old {
                 pocket[index].cameFrom = new
             }
+            if pocket[index].place?.handedTo == old {
+                pocket[index].place?.handedTo = new
+            }
         }
     }
 
@@ -218,7 +213,8 @@ extension StateCoordinator {
     mutating func emptyPocket(_ id: WindowID) {
         guard let index = pocketIndex(of: id) else { return }
         if pocket[index].phase == .out { windows.setSticky(id, .none) }
-        pocket.remove(at: index)
+        let place = pocket.remove(at: index).place
+        if let place { giveUpColumn(of: place) }
     }
 
     /// `id` re-tracked (#913's unhide, a boot scan, a replay): a
@@ -232,41 +228,7 @@ extension StateCoordinator {
         return phase == .pocketed
     }
 
-    /// Records where `id` stood as it first leaves its row for the
-    /// pocket; a later put-back leaves from no layout.
-    private mutating func notePocketPlace(of id: WindowID) {
-        guard let index = pocketIndex(of: id),
-            let place = pocket[index].place, place.rank == nil,
-            workspaces.space(of: id) == place.space
-        else { return }
-        rememberDepartedSlot(of: id, in: place.space)
-        guard let slot = departedSlots[id] else { return }
-        pocket[index].place = .init(
-            space: place.space,
-            arrangement: place.arrangement,
-            desktop: place.desktop,
-            rank: slot.rank,
-            heads: slot.trackBreak == .head && slot.handedTo == nil,
-            share: slot.share
-        )
-        retireDepartureRecord(of: id)
-    }
-
-    /// Gives a window released from the pocket the sizes it had,
-    /// where it was filed back into that Space (#4236).
-    mutating func returnPocketShare(
-        _ place: RowPlace,
-        to id: WindowID
-    ) {
-        guard let share = place.share,
-            workspaces.space(of: id) == place.space
-        else { return }
-        workspaces.withSpace(place.space) {
-            $0.takeShareBack(share, for: id)
-        }
-    }
-
-    private func pocketIndex(of id: WindowID) -> Int? {
+    func pocketIndex(of id: WindowID) -> Int? {
         pocket.firstIndex { $0.window == id }
     }
 }

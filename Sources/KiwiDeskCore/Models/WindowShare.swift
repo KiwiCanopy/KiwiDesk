@@ -86,18 +86,42 @@ extension StateCoordinator {
     mutating func rememberShare(of id: WindowID, in space: SpaceID) {
         guard let row = workspaces[space] else { return }
         var share = row.departingShare(of: id)
-        if share.trackWeight != nil, row.breakProvenance(of: id) == .handed,
-            let head = departedSlots.first(where: {
-                $0.value.handedTo == id
-            })?.key
+        if let width = share.trackWeight,
+            row.breakProvenance(of: id) == .handed,
+            returnWidth(width, toHeadOf: id, mode: row.mode)
         {
-            var owed =
-                departedSlots[head]?.share ?? WindowShare(mode: row.mode)
-            owed.trackWeight = share.trackWeight
-            departedSlots[head]?.share = owed
             share.trackWeight = nil
         }
         departedSlots[id]?.share = share.isEmpty ? nil : share
+    }
+
+    /// Gives `width` back to the record of the head that lent its
+    /// column to `holder`; false where none did.
+    private mutating func returnWidth(
+        _ width: Double,
+        toHeadOf holder: WindowID,
+        mode: LayoutMode
+    ) -> Bool {
+        func owed(_ share: WindowShare?) -> WindowShare {
+            var out = share ?? WindowShare(mode: mode)
+            out.trackWeight = width
+            return out
+        }
+        if let head = departedSlots.first(where: {
+            $0.value.handedTo == holder
+        })?.key {
+            let share = owed(departedSlots[head]?.share)
+            departedSlots[head]?.share = share
+            return true
+        }
+        guard
+            let index = pocket.firstIndex(where: {
+                $0.place?.handedTo == holder
+            })
+        else { return false }
+        let share = owed(pocket[index].place?.share)
+        pocket[index].place?.share = share
+        return true
     }
 
     /// Drops the sizes of every window away from `space`, as

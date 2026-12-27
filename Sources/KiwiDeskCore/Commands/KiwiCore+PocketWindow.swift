@@ -60,8 +60,12 @@ extension KiwiCore {
     /// Empties `id`'s slot and tiles it on the active Space, as a
     /// Tile does (owner, #2680); a window a Tile refuses stays a
     /// float. Only an out window holds the focus the verb reads.
+    ///
+    /// Back in the Space, arrangement and Desktop it left, it takes
+    /// its old place in the row and its sizes (#4236); anywhere else
+    /// it joins the end.
     func unmarkPocketWindow(_ id: WindowID) {
-        let place = state.pocketSlot(of: id)?.place
+        let place = state.takeRowPlace(of: id)
         state.releasePocketWindow(id)
         // Out, it drew on every Space; it stays on the one shown.
         let home = state.workspaces.space(of: id)
@@ -69,8 +73,13 @@ extension KiwiCore {
             fileMembership(id, into: active, from: home)
         }
         if let place {
-            if sizingOwner(of: place.space) == place.arrangement {
-                state.returnPocketShare(place, to: id)
+            if state.workspaces.space(of: id) == place.space,
+                sizingOwner(of: place.space) == place.arrangement,
+                sizesDesktop(of: place.space) == place.desktop
+            {
+                state.returnToRow(place, of: id)
+            } else {
+                state.giveUpColumn(of: place)
             }
             endEmptySizes(leaving: place)  // #4236
         }
