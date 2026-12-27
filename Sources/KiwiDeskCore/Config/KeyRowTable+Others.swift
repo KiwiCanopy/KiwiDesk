@@ -71,7 +71,10 @@ extension KeyPageEdit {
             taken.filter { $0.joins == nil && isEdit($0.linked) }
                 .flatMap(\.gone)
         )
-        let held = table.rows(for: profile).filter {
+        // An own row that moves uncovers the shared one under it.
+        var left = table
+        left.own[profile]?.removeAll { moving.contains($0.id) }
+        let held = left.rows(for: profile).filter {
             !moving.contains($0.id)
         }
         for at in taken.indices where taken[at].joins == nil {
@@ -115,15 +118,18 @@ extension KeyPageEdit {
             let kept = leaving.subtracting(gone)
             let before = taken.count
             taken.removeAll { one in
-                !one.has
-                    && held.contains { row in
-                        !gone.contains(row.id)
-                            && row.sharesChord(with: one.linked.row)
-                            && !row.runsAs(one.linked.row)
-                            && (one.joins == nil || mine.contains(row.id))
-                            && (kept.contains(row.id)
-                                || KeyRowTable.clashes(row, one.linked.row))
-                    }
+                held.contains { row in
+                    !gone.contains(row.id)
+                        && row.sharesChord(with: one.linked.row)
+                        && !row.runsAs(one.linked.row)
+                        && (one.joins == nil || mine.contains(row.id))
+                        && (kept.contains(row.id)
+                            || !one.has
+                                && KeyRowTable.clashes(
+                                    row,
+                                    one.linked.row
+                                ))
+                }
             }
             if taken.count == before { return }
         }
