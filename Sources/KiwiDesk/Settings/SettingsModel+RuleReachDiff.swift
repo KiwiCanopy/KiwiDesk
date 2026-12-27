@@ -9,12 +9,13 @@ extension SettingsModel {
     func reachDiffRows() -> [SettingsDiffRow] {
         // The layered snapshot is what the row edits encoded against:
         // a layer edit is the layer rows' (#2022), never a row's.
-        // The lenses are app-wide and need no page (#2103).
-        let lenses = lensDiffRows()
+        // The lenses are app-wide and need no page (#2103), nor does a
+        // shared layer's rename or delete (#4371).
+        let pageless = layerDiffRows() + lensDiffRows()
         guard let stored = layeredReach, let encoded = encodedReach,
             let editing = reachProfile
-        else { return lenses }
-        return layerDiffRows() + lenses
+        else { return pageless }
+        return pageless
             + rows(
                 .appRules(.appRules),
                 .space,
