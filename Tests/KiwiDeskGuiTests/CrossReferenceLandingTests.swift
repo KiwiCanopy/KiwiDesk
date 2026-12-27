@@ -7,7 +7,7 @@ import Testing
 /// A link lands on what its sentence names (#4388), and a changed row
 /// on its layout (#4399), driven through the one reveal consumer,
 /// `SettingsView.apply`.
-@Suite("Cross-reference landings (#4388)")
+@Suite("Cross-reference landings (#4388)", .tags(.census))
 @MainActor
 struct CrossReferenceLandingTests {
     /// Follows `link` from a window whose Layout Defaults last showed
