@@ -116,11 +116,29 @@ extension LooksShelf {
         include?.state = .off
         panel.accessoryView = include
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        try? core.exportLook(
+        failure = exportFailure(
             look,
             to: url,
             includingWallpaper: include?.state == .on
         )
+    }
+
+    /// Writes the file, answering why it was not written, or nil.
+    func exportFailure(
+        _ look: ShelfLook,
+        to url: URL,
+        includingWallpaper: Bool
+    ) -> String? {
+        do {
+            try core.exportLook(
+                look,
+                to: url,
+                includingWallpaper: includingWallpaper
+            )
+            return nil
+        } catch {
+            return LookFailures.export
+        }
     }
 
     func importLook() {

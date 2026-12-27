@@ -10,6 +10,8 @@ struct PaletteShelf: View {
     /// Presentations for save and rename popovers (#843).
     @State var saveRequest: NameEditRequest?
     @State var renameRequest: NameEditRequest?
+    /// Why the last palette action did nothing (#4387).
+    @State var failure: String?
     /// Focus target after tile deletion (#816).
     @FocusState var returningTile: String?
 
@@ -133,6 +135,11 @@ struct PaletteShelf: View {
                         .rowActions { userMenu(palette) }
                 }
                 addTile
+            }
+            if let failure {
+                Text(failure)
+                    .font(.caption)
+                    .foregroundStyle(SettingsTheme.ink2)
             }
             if userPalettes.isEmpty {
                 // Explains what user palettes are for (#678).

@@ -56,15 +56,23 @@ extension PaletteShelf {
         return nil
     }
 
+    /// Saves the draft's colors; a refusal keeps the popover open.
     func saveCurrent(_ typed: String) {
         let name = trimmed(typed)
         guard canSave(name) else { return }
-        _ = try? core.savePalette(
-            named: name,
-            from: model.config.settings
-        )
-        saveRequest = nil
+        failure = saveFailure(name)
+        if failure == nil { saveRequest = nil }
         reload()
+    }
+
+    /// Saves under `name`, answering why it was not saved, or nil.
+    func saveFailure(_ name: String) -> String? {
+        PaletteFailures.reason {
+            try core.savePalette(
+                named: name,
+                from: model.config.settings
+            )
+        }
     }
 
     /// The next free "My Palette N" for the save field's default.
@@ -99,19 +107,31 @@ extension PaletteShelf {
         guard canRename(name, from: oldName) else { return }
         // Core's door re-points the looks drawn in it (#1684); a
         // refusal leaves the popover open on the name typed.
-        if (try? core.renamePalette(from: oldName, to: name)) != nil {
-            renameRequest = nil
-        }
+        failure = renameFailure(name, from: oldName)
+        if failure == nil { renameRequest = nil }
         model.refreshLooks()
         reload()
+    }
+
+    /// Renames, answering why it was not renamed, or nil.
+    func renameFailure(_ name: String, from oldName: String) -> String? {
+        PaletteFailures.reason {
+            try core.renamePalette(from: oldName, to: name)
+        }
     }
 
     /// Deletes a palette and directs focus to the neighbouring tile (#816).
     func deletePalette(_ name: String) {
         let neighbour = neighbourAfterDeleting(name)
-        try? core.deletePalette(name)
+        failure = deleteFailure(name)
         reload()
+        guard failure == nil else { return }
         returningTile = neighbour
+    }
+
+    /// Deletes, answering why it was not deleted, or nil.
+    func deleteFailure(_ name: String) -> String? {
+        PaletteFailures.reason { try core.deletePalette(name) }
     }
 
     func neighbourAfterDeleting(_ name: String) -> String? {
@@ -129,7 +149,14 @@ extension PaletteShelf {
         panel.nameFieldStringValue = "\(palette.name).json"
         guard panel.runModal() == .OK, let url = panel.url
         else { return }
-        try? core.exportPalette(palette, to: url)
+        failure = exportFailure(palette, to: url)
+    }
+
+    /// Writes the file, answering why it was not written, or nil.
+    func exportFailure(_ palette: ColorPalette, to url: URL) -> String? {
+        PaletteFailures.reason(or: PaletteFailures.export) {
+            try core.exportPalette(palette, to: url)
+        }
     }
 
     func importPalette() {
@@ -137,9 +164,14 @@ extension PaletteShelf {
         panel.allowedContentTypes = [.json]
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
-        guard panel.runModal() == .OK, let url = panel.url,
-            (try? core.importPalette(from: url)) != nil
+        guard panel.runModal() == .OK, let url = panel.url
         else { return }
+        failure = importFailure(from: url)
         reload()
+    }
+
+    /// Imports the file, answering why it was not taken, or nil.
+    func importFailure(from url: URL) -> String? {
+        PaletteFailures.reason { try core.importPalette(from: url) }
     }
 }
