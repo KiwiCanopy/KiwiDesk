@@ -71,10 +71,24 @@ struct KeyRemovalDoorTests {
             )
             guard source.contains("KeyRecorderField(") else { continue }
             mounts += 1
+            let name = file.lastPathComponent
+            let flat = source.filter { !$0.isWhitespace }
+            // One mount a file, so its arguments are the file's.
             #expect(
-                source.contains("model.keyRemovalReach("),
-                "\(file.lastPathComponent)"
+                flat.components(separatedBy: "KeyRecorderField(").count == 2,
+                "\(name)"
             )
+            #expect(
+                flat.contains(/sharedFrom:\{(isLeader\?)?model\.keyRemov/)
+                    || flat.contains("sharedFrom:sharedFrom,"),
+                "\(name)"
+            )
+            #expect(
+                flat.contains(/onClear:\{(ifisLeader\{)?model\.recordKeyC/)
+                    || flat.contains("onClear:clear)"),
+                "\(name)"
+            )
+            #expect(flat.contains("release:model.releaseKey,"), "\(name)")
         }
         #expect(mounts > 5)
     }

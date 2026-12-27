@@ -211,6 +211,7 @@ struct NavRow: View, Equatable {
             },
             bindings: rows.binding,
             config: model.config,
+            release: model.releaseKey,
             commit: { record($0) }
         )
     }

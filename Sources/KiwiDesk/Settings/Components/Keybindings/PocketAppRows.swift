@@ -72,6 +72,7 @@ struct PocketAppRows: View {
                         excluding: { [id = current.id] in $0.id == id },
                         bindings: $bindings,
                         config: model.config,
+                        release: model.releaseKey,
                         commit: { record($0, id: current.id) }
                     )
                 },

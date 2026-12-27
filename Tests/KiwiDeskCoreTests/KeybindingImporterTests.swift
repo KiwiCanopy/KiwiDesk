@@ -179,6 +179,15 @@ struct KeybindingMergeTests {
         #expect(bindings.map(\.lua) == ["new()", "x()", "y()"])
     }
 
+    @Test("A chord an earlier import left twice is one row again (#4384)")
+    func upsertHealsADouble() {
+        var bindings = [
+            row("cmd+alt+t", "old()"), row("alt+cmd+t", "older()"),
+        ]
+        KeybindingMerge.upsert(row("alt+cmd+t", "new()"), into: &bindings)
+        #expect(bindings.map(\.lua) == ["new()"])
+    }
+
     @Test("A combo-less recovered row is ignored")
     func ignoresComboless() {
         var bindings = [row("alt+h", "keep()")]

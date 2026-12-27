@@ -12,9 +12,14 @@ public struct KeyPageReach: Equatable, Sendable {
         /// elsewhere, shared or picked: no other profile's to tick
         /// (#4302).
         public var isFurther = false
-        /// Whether a row that is not everyone's took its chord here, so
-        /// it lost the chord only where that row is (#4382).
-        public var isTaken = false
+        /// A shared row the page leaves out that this one takes the
+        /// chord from, and the profiles that lose it (#4382).
+        public var evicted: Evicted?
+    }
+
+    public struct Evicted: Equatable, Sendable {
+        public var row: KeyRow
+        public var profiles: Set<String>
     }
 
     /// By the page row's id.
@@ -34,7 +39,7 @@ struct KeyPageEdit {
     /// base's.
     let holders: [String: Set<String>]
     let sharedLayers: Set<String>
-    private(set) var reach = KeyPageReach()
+    var reach = KeyPageReach()
     /// The shared row each shared page row is written as, by its place
     /// on the page.
     private(set) var written: [Int: UUID] = [:]
@@ -100,13 +105,13 @@ struct KeyPageEdit {
         table.marks[editing] = marks
     }
 
-    private func isShared(_ at: Int) -> Bool {
+    func isShared(_ at: Int) -> Bool {
         reach.rows[link.rows[at].row.id]?.written.isShared == true
     }
 
     // MARK: - Rows that left
 
-    private func removal(of gone: KeyPageLink.Gone) -> RuleRemoval? {
+    func removal(of gone: KeyPageLink.Gone) -> RuleRemoval? {
         gone.openedID.flatMap { page.removals[$0] }
     }
 
@@ -134,7 +139,9 @@ struct KeyPageEdit {
         let covered = link.rows.indices.contains { at in
             !isShared(at) && link.rows[at].row.sharesChord(with: gone.row)
         }
-        if !covered { table.shared.removeAll { $0.id == id } }
+        if !covered && !isReleased(gone) {
+            table.shared.removeAll { $0.id == id }
+        }
     }
 
     // MARK: - Reaches
@@ -148,6 +155,7 @@ struct KeyPageEdit {
                 written: scoped(page.picks[linked.row.id] ?? standard, linked)
             )
         }
+        settleReleased()
         for at in link.rows.indices {
             let row = link.rows[at].row
             guard page.picks[row.id] == nil, !isShared(at) else { continue }
@@ -158,37 +166,6 @@ struct KeyPageEdit {
             }
             reach.rows[row.id]?.isFurther = isFurther
         }
-        for at in link.rows.indices { settleTaken(at) }
-    }
-
-    /// A row Replace emptied, with no pick, keeps its chord in every
-    /// profile the row that took it does not reach (#4382).
-    private mutating func settleTaken(_ at: Int) {
-        let linked = link.rows[at]
-        guard page.picks[linked.row.id] == nil,
-            linked.row.binding.combo.isEmpty,
-            let standing = reach.rows[linked.row.id],
-            let was = linked.ref.flatMap(before.row),
-            !was.binding.combo.isEmpty,
-            let taker = link.rows.first(where: {
-                $0.row.layer == was.layer
-                    && KeyCombo.equivalent(
-                        $0.row.binding.combo,
-                        was.binding.combo
-                    )
-            }),
-            case .listed(let takers)? = reach.rows[taker.row.id]?.written
-        else { return }
-        var left: Set<String> = [editing]
-        if case .listed(let members) = standing.written {
-            left.formUnion(members.intersection(takers))
-        }
-        guard standing.written != .listed(left) else { return }
-        reach.rows[linked.row.id] = KeyPageReach.Row(
-            standard: .listed(left),
-            written: .listed(left),
-            isTaken: true
-        )
     }
 
     /// In a layer the base does not have, "shared" is the layer's
@@ -310,10 +287,13 @@ struct KeyPageEdit {
     /// no edit named, which goes everywhere.
     private mutating func settleSharedChords() {
         let winners = table.shared.filter { moved.contains($0.id) }
-        let moved = moved
-        table.shared.removeAll { row in
-            !moved.contains(row.id)
-                && winners.contains { $0.sharesChord(with: row) }
+        for row in table.shared where !moved.contains(row.id) {
+            guard
+                let winner = winners.first(where: { $0.sharesChord(with: row) }
+                )
+            else { continue }
+            noteEvicted(row, by: winner)
+            table.shared.removeAll { $0.id == row.id }
         }
     }
 }

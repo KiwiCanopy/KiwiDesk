@@ -66,36 +66,18 @@ extension SettingsModel {
                 reading.clashing.insert(profile)
             }
         }
-        reading.evicted = evicted(by: row, isShared, in: table)
+        if let evicted = standing.evicted {
+            let name = KeybindingCatalog.localizedName(
+                of: evicted.row.binding,
+                config: config
+            )
+            for profile in evicted.profiles { reading.evicted[profile] = name }
+        }
         if let layer = layerReach(row.layer) {
             reading.lacking = Set(reading.profiles).subtracting(layer.users)
             reading.layerShared = layer.shared
         }
         return reading
-    }
-
-    /// The profiles that lose a shared shortcut to `row`, each with its
-    /// name, where this page leaves that one out and so never drew it
-    /// (#4382): one shared row holds a chord.
-    private func evicted(
-        by row: KeyRow,
-        _ isShared: Bool,
-        in table: KeyRowTable
-    ) -> [String: String] {
-        guard isShared, let editing = reachProfile,
-            let before = layeredReach?.keyLayers,
-            let lost = before.shared.first(where: { old in
-                old.sharesChord(with: row) && !old.sharesAction(with: row)
-                    && !table.shared.contains { $0.id == old.id }
-            }), let key = lost.key
-        else { return [:] }
-        func had(_ profile: String) -> Bool {
-            before.rows(for: profile).contains { $0.id == lost.id }
-        }
-        guard !had(editing) else { return [:] }
-        let name = keyName(key, in: before)
-        return table.profiles.filter { $0 != editing && had($0) }
-            .reduce(into: [:]) { $0[$1] = name }
     }
 
     /// The page's row `id`, in its layer.
@@ -118,39 +100,41 @@ extension SettingsModel {
         let standing = encodedReach?.keyReach.rows[id]
         // The draft made the row this page's alone, so nothing asked:
         // the others keep what their files have (#4382).
+        let isReleased = reachEdits.releasedKeys.contains(id)
         let alone = RuleReach.listed([reachProfile ?? ""])
         if let standing, standing.written == alone,
-            standing.isTaken || standing.standard != alone
+            isReleased || standing.standard != alone
         {
             removal = .here
         }
         // An own row leaves this page alone without a word on it, and
         // a further one is nobody else's.
         let isSilent =
-            standing?.isFurther == true
-            || removal == .here && standing?.standard.isShared == false
-                && standing?.isTaken == false
+            !isReleased
+            && (standing?.isFurther == true
+                || removal == .here && standing?.standard.isShared == false)
         if wasOpened(id), !isSilent {
             edits.removal[.key, default: [:]][id.uuidString] = removal
         }
         if edits != reachEdits { reachEdits = edits }
     }
 
-    /// Records how far emptying the keys of the row `id` goes, before
-    /// the row is written (#4382). One nobody else shares needs no word.
+    /// Records that the row `id` gave up its key here alone, before it
+    /// is written (#4382): Replace took it, whose row then decides for
+    /// the other profiles, or × was answered for this profile. A tick
+    /// made earlier spoke of the key it had.
+    func releaseKey(_ id: UUID) {
+        guard reachProfile != nil, wasOpened(id) else { return }
+        var edits = reachEdits
+        edits.dropRows([id])
+        edits.releasedKeys.insert(id)
+        reachEdits = edits
+    }
+
+    /// Records how far a row's × goes. Everywhere is as far as the row
+    /// itself reaches, which needs no word.
     func recordKeyClear(_ id: UUID, _ removal: RuleRemoval) {
-        guard let reading = keyRemovalReach(id) else { return }
-        switch removal {
-        case .here:
-            setReach(.key, id.uuidString, .listed([reading.editing]))
-        case .everywhere:
-            // A pick of its own, or a row taking the chord later would
-            // narrow it (`KeyPageEdit.settleTaken`).
-            guard reachEdits.keyPicks[id] == nil,
-                let standard = encodedReach?.keyReach.rows[id]?.standard
-            else { return }
-            setReach(.key, id.uuidString, standard)
-        }
+        if removal == .here { releaseKey(id) }
     }
 
     /// Whether the page was opened with the row `id`.

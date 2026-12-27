@@ -57,6 +57,11 @@ public enum KeybindingMerge {
             // A profile's own row answers a shared one by its spelling.
             replaced.combo = bindings[index].combo
             bindings[index] = replaced
+            // An earlier import may have left the chord twice.
+            bindings.removeAll {
+                $0.id != replaced.id
+                    && KeyCombo.equivalent($0.combo, row.combo)
+            }
         } else {
             bindings.append(row)
         }

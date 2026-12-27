@@ -133,6 +133,7 @@ extension AdvancedLuaGroup {
                     },
                     bindings: $bindings,
                     config: model.config,
+                    release: model.releaseKey,
                     // Id-based: Replace mutates the array (removing
                     // a navigation holder shifts indices) before
                     // committing — an element binding captured by

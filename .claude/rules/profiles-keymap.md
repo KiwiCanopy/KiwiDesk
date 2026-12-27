@@ -320,7 +320,13 @@ asking which chords an action holds takes `values(_:for:)` or
 removal are filed under the row's id, so a rename or a new action
 carries them; a view asks `keyReach` by that id, and a trash goes
 through `recordKeyRemoval` (`SecondKeyRowTests`,
-`KeyExtraRowReachTests`, `KeyRemovalDoorTests`). Write the loaded
+`KeyExtraRowReachTests`, `KeyRemovalDoorTests`). A row that gives up
+its key and stays, or that Replace takes off the page, says so by id
+before it is written: Replace through `releaseKey`, a × through
+`recordKeyClear` once it has asked (`KeyRemovalDoorTests`). Core never
+infers it from an empty chord, since the row that took the chord can
+move on in the same draft (`KeyRowTakenTests`, `SharedKeyTakenTests`,
+#4382). Write the loaded
 page's own shortcuts from the page (`keyPage`), never from the table
 (`KeyOwnRowPageTests`). A Save drops a second chord no row draws,
 through `droppingHiddenKeys`

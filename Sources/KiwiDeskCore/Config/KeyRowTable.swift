@@ -29,13 +29,13 @@ public struct KeyRow: Equatable, Sendable {
     }
 
     /// Whether both sit on one chord of one layer.
-    public func sharesChord(with other: KeyRow) -> Bool {
+    func sharesChord(with other: KeyRow) -> Bool {
         layer == other.layer && !binding.combo.isEmpty
             && binding.combo == other.binding.combo
     }
 
     /// Whether both run one action, on whatever chord.
-    public func sharesAction(with other: KeyRow) -> Bool {
+    func sharesAction(with other: KeyRow) -> Bool {
         key != nil && key == other.key
     }
 }

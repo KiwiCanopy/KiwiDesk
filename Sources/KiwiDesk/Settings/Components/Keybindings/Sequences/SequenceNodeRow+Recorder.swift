@@ -130,6 +130,7 @@ extension SequenceNodeRow {
                 excluding: { [id = node.id] in $0.id == id },
                 bindings: editing.bindings,
                 config: model.config,
+                release: model.releaseKey,
                 commit: record
             )
         }

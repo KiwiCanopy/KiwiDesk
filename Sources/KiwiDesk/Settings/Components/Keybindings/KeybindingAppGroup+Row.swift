@@ -75,6 +75,7 @@ extension ApplicationsGroup {
                         },
                         bindings: $bindings,
                         config: model.config,
+                        release: model.releaseKey,
                         commit: {
                             record(
                                 $0,

@@ -97,16 +97,21 @@ struct SharedKeyTakenTests {
     }
 
     /// The recorder's Replace: ⌥S recorded on the row `lua` runs.
-    private func replace(_ model: SettingsModel, on lua: String) throws {
+    private func replace(
+        _ model: SettingsModel,
+        on lua: String,
+        as combo: String = "alt+s"
+    ) throws {
         let taker = try id(model, lua)
         let offer = RecorderPreflight.rejection(
-            combo: "alt+s",
+            combo: combo,
             excluding: { $0.id == taker },
             bindings: Binding(
                 get: { model.config.layers[0].bindings },
                 set: { model.config.layers[0].bindings = $0 }
             ),
             config: model.config,
+            release: model.releaseKey,
             commit: { try? write(model, taker, $0) }
         )
         try #require(offer).replace()
@@ -154,6 +159,31 @@ struct SharedKeyTakenTests {
         #expect(try chords(model, "Home") == ["alt+s"])
     }
 
+    @Test("a tick made before Replace does not take the key along")
+    func earlierTick() throws {
+        let model = try makeModel(work: [Self.mine])
+        let row = try id(model).uuidString
+        model.setAllProfiles(.key, row, false)
+        model.setProfile(.key, row, "Travel", false)
+        try replace(model, on: Self.mine.lua)
+        save(model)
+        #expect(try chords(model, "Home") == ["alt+s"])
+        #expect(try chords(model, "Travel") == ["alt+s"])
+    }
+
+    /// The files compare a chord as text.
+    @Test("Replace takes the chord as its holder spells it")
+    func holderSpelling() throws {
+        let model = try makeModel(work: [Self.mine])
+        try replace(model, on: Self.mine.lua, as: "option+s")
+        let taker = try id(model, Self.mine.lua).uuidString
+        model.setProfile(.key, taker, "Home", true)
+        save(model)
+        #expect(try chords(model, "Home", Self.mine.lua) == ["alt+s"])
+        #expect(try chords(model, "Home").isEmpty)
+        #expect(try chords(model, "Travel") == ["alt+s"])
+    }
+
     // MARK: - Clear
 
     @Test("× asks while others share the row, and here is here")
@@ -186,6 +216,15 @@ struct SharedKeyTakenTests {
         try write(model, id(model, Self.mine.lua), "alt+s")
         save(model)
         #expect(try chords(model, "Home") == [""])
+    }
+
+    @Test("a row cleared here and given its key again is as it was")
+    func clearThenBack() throws {
+        let model = try makeModel()
+        try clear(model, .here)
+        try write(model, id(model), "alt+s")
+        #expect(!model.isDirty)
+        #expect(try model.keyReach(id(model))?.shared == true)
     }
 
     @Test("everywhere keeps to the profiles a tick names")
