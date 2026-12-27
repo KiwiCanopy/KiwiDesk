@@ -10,14 +10,14 @@ import Testing
 @Suite("Who a hand-set size still divides (#4236)", .serialized)
 @MainActor
 struct EmptySizeRowTests {
-    private let one = SpaceID("1")
-    private let two = SpaceID("2")
-    private let second = WindowID(2)
-    private let third = WindowID(3)
+    let one = SpaceID("1")
+    let two = SpaceID("2")
+    let second = WindowID(2)
+    let third = WindowID(3)
 
     /// Windows 1–3 of three apps in Space 1 on Desktop 10, the split
     /// resized, and an empty Space 2.
-    private func makeCore(_ mode: LayoutMode = .bsp) -> KiwiCore {
+    func makeCore(_ mode: LayoutMode = .bsp) -> KiwiCore {
         let core = makeTestCore(
             configDirectory:
                 testTemporaryDirectory
@@ -42,12 +42,12 @@ struct EmptySizeRowTests {
         return core
     }
 
-    private func window(_ id: UInt32) -> ManagedWindow {
+    func window(_ id: UInt32) -> ManagedWindow {
         ManagedWindow(id: WindowID(id), pid: pid_t(id), appName: "A\(id)")
     }
 
     /// The screen shows `desktop`, or full-screen Space 50 in front.
-    private func show(_ core: KiwiCore, _ desktop: SkyLight.SpaceID) {
+    func show(_ core: KiwiCore, _ desktop: SkyLight.SpaceID) {
         core.desktopMemory.shownSpaces = ["Main": desktop]
         core.desktopMemory.shownUserSpaces = ["Main": desktop != 50]
         core.desktopMemory.topology.pinnedSpaces = [
@@ -62,7 +62,7 @@ struct EmptySizeRowTests {
         ]
     }
 
-    private func ratio(
+    func ratio(
         _ core: KiwiCore,
         of space: SpaceID? = nil,
         on desktop: SkyLight.SpaceID = 10
@@ -72,13 +72,13 @@ struct EmptySizeRowTests {
         ]?.splitRatioH
     }
 
-    private func close(_ core: KiwiCore, _ id: UInt32) {
+    func close(_ core: KiwiCore, _ id: UInt32) {
         core.desktopMemory.readWindowSpace = { _ in .gone }
         core.handle(.windowDestroyed(WindowID(id), wasMinimized: false))
     }
 
     /// `id` leaves with its Desktop, which another one replaces.
-    private func vanish(
+    func vanish(
         _ core: KiwiCore,
         _ id: UInt32,
         onto host: SkyLight.SpaceID
@@ -188,7 +188,7 @@ struct EmptySizeRowTests {
     }
 
     /// Windows 4 and 5 in Space 2, their split resized.
-    private func fillSpaceTwo(_ core: KiwiCore) {
+    func fillSpaceTwo(_ core: KiwiCore) {
         core.state.workspaces.activate(two)
         for id: UInt32 in 4...5 {
             core.state.apply(.windowCreated(window(id)))
@@ -223,7 +223,7 @@ struct EmptySizeRowTests {
 }
 
 /// A census of `ids` up on one Desktop, 10 of the two shown elsewhere.
-private struct AwayHosts {
+struct AwayHosts {
     let census: DesktopCensus
 
     init(_ host: SkyLight.SpaceID, _ ids: [UInt32]) {

@@ -130,6 +130,40 @@ struct SizeCarryTests {
         #expect(row.trackWeights == [second: 1.5])
     }
 
+    /// Windows 2 and 3 share a column, and both are away.
+    @Test("an in-place restart keeps a column all of whose windows left")
+    func inPlaceKeepsAbsentColumn() throws {
+        let old = makeCore([first, second, third], mode: .track)
+        old.state.workspaces.withSpace(one) {
+            $0.trackBreaks = [self.first, self.second]
+            $0.trackWeights = [self.second: 1.5]
+        }
+        old.handle(.windowHidden(second))
+        old.handle(.windowHidden(third))
+        let snapshot = try crossed(
+            try #require(old.crash.stopCapture(inPlace: true))
+        )
+        let new = makeCore([first], mode: .track)
+        new.restore(snapshot)
+        for id in [third, second] {
+            new.handle(.windowCreated(window(id)))
+        }
+        let row = try #require(new.state.workspaces[one])
+        #expect(row.windows == [first, second, third])
+        #expect(row.trackBreaks == [first, second])
+        #expect(row.trackWeights == [second: 1.5])
+    }
+
+    @Test("a renumbered Space takes its pocket windows' place along")
+    func renumberMovesThePocketPlace() {
+        var slot = PocketSlot(window: second, phase: .pocketed)
+        slot.place = .init(space: one, rank: 1)
+        var snapshot = makeCore([first], mode: .stack).state.snapshot()
+        snapshot.pocket = [slot]
+        let renamed = snapshot.renamingSpaces([one: SpaceID("2")])
+        #expect(renamed.pocket.first?.place?.space == SpaceID("2"))
+    }
+
     @Test("a wake keeps no width of a column its replay merged")
     func wakeDropsMergedWidth() throws {
         let core = makeCore([first, second, third], mode: .track)

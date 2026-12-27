@@ -146,7 +146,7 @@ extension StateCoordinator {
         case .departed: rememberedSpaces[id] = .departed(space)
         case .restored: rememberedSpaces[id] = .restored(space)
         }
-        retireDepartureRecord(of: id)
+        retireRefiledRecord(of: id)
         return true
     }
 
@@ -162,7 +162,7 @@ extension StateCoordinator {
     ) {
         let current = rememberedSpaces[id]?.space
         guard let space = named ?? current ?? home else { return }
-        if current != space { retireDepartureRecord(of: id) }
+        if current != space { retireRefiledRecord(of: id) }
         rememberedSpaces[id] = .departed(space)
         if restoredFrames[id]?.floating != true { restoredFrames[id] = nil }
     }
@@ -234,6 +234,17 @@ extension StateCoordinator {
     mutating func retireDepartureRecord(of id: WindowID) {
         promoteHandedSuccessor(of: id)
         departedSlots[id] = nil
+    }
+
+    /// Retires the record of an away window filed in another Space:
+    /// the rank means nothing there, but a float no user made still
+    /// holds no share of the row (#4236).
+    private mutating func retireRefiledRecord(of id: WindowID) {
+        let shareless = departedSlots[id]?.shareless == true
+        retireDepartureRecord(of: id)
+        guard shareless else { return }
+        departedSlots[id] = DepartedSlot(rank: .max)
+        departedSlots[id]?.shareless = true
     }
 
     /// Marks a departure as a CLOSE (#1414), on the gone handler's

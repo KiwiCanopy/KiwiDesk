@@ -78,7 +78,11 @@ family's shared rules and its index.
   filed under**, read when the window leaves (`sizeCheck(of:on:)`),
   since it may run after a profile or a Desktop switch
   (`EmptySizeRowTests` ▸ `owedCheckKeepsItsProfile`,
-  `hiddenExitElsewhere`). One that cannot run yet — its arrangement is
+  `hiddenExitElsewhere`). A nil Desktop is one nothing named, never a
+  hidden one: a screen no switch filed draws the Desktop-less sizes
+  (`unfiledScreenKeepsSizes`). The stored undo steps are the shown
+  row's, so they end sizes only with it (`hiddenCloseKeepsSteps`,
+  `owedCheckKeepsTheStep`). One that cannot run yet — its arrangement is
   not live, its Space is held, or the row still mixes two Desktops —
   waits in `DesktopMemory.owedSizeChecks`, which
   `payOwedSizeChecks` walks after a switch, an apply and each

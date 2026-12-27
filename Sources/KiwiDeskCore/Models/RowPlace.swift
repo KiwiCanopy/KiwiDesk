@@ -4,6 +4,8 @@ import Foundation
 /// (#4236), for a departure `DepartedSlot` does not record.
 struct RowPlace: Sendable, Equatable, Codable {
     var space: SpaceID
+    /// The arrangement that Space belongs to.
+    var arrangement: HeldOrigin.Arrangement?
     /// The Desktop that row is on, where one was read.
     var desktop: SkyLight.SpaceID?
     /// Nil until it first leaves the row.

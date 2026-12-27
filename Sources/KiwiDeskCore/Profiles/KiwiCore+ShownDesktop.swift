@@ -42,6 +42,16 @@ extension KiwiCore {
         return isUser ? .shown(native) : .none
     }
 
+    /// Whether `space`'s screen shows a full-screen Space, as against
+    /// one no switch filed, which `.none` names too.
+    func fullScreenCovers(_ space: SpaceID) -> Bool {
+        guard shownDesktop(of: space) == .none else { return false }
+        let uuid =
+            state.workspaces.display(of: space)
+            .flatMap { desktopMemory.readDisplayUUID($0) } ?? ""
+        return shownDesktop(onScreen: uuid) != nil
+    }
+
     /// The Desktop the live Spaces of `display` hold while its
     /// screen shows a full-screen Space in `snapshot` (#3486): the
     /// one the tiling toggle's filing kept through it

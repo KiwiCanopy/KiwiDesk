@@ -76,6 +76,7 @@ extension KiwiCore {
         let marked = fittingPlates(in: home.map { [$0] } ?? []) {
             state.markPocketWindow(
                 id,
+                arrangement: home.flatMap(sizingOwner(of:)),
                 desktop: home.flatMap(sizesDesktop(of:))
             )
         }

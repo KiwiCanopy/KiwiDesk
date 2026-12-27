@@ -28,11 +28,25 @@ extension KiwiCore {
 
     /// The Desktop `space`'s row is on: the one its screen shows, or
     /// the last one it showed while a full-screen Space is in front.
+    /// Nil where neither was read, as on a screen no switch filed.
     func sizesDesktop(of space: SpaceID) -> SkyLight.SpaceID? {
         if case .shown(let desktop) = shownDesktop(of: space) {
             return desktop
         }
+        guard fullScreenCovers(space) else { return nil }
         return desktopMemory.tilingToggleDesktop[space] ?? nil
+    }
+
+    /// Whether `space`'s live members are its row on `desktop`. A
+    /// screen no switch filed draws the Desktop-less sizes.
+    private func showsRow(
+        of space: SpaceID,
+        on desktop: SkyLight.SpaceID?
+    ) -> Bool {
+        if case .shown(let shown) = shownDesktop(of: space) {
+            return shown == desktop
+        }
+        return desktop == nil && !fullScreenCovers(space)
     }
 
     /// Ends `space`'s empty sizes on the Desktop its row is on.
@@ -51,6 +65,14 @@ extension KiwiCore {
             desktopMemory.owedSizeChecks.insert(check)
             return
         }
+        var named = check
+        named.desktop = check.desktop ?? sizesDesktop(of: check.space)
+        let shown = showsRow(of: check.space, on: named.desktop)
+        guard shown || named.desktop != nil else {
+            // A full-screen Space covers a Desktop nothing named.
+            desktopMemory.owedSizeChecks.insert(check)
+            return
+        }
         desktopMemory.owedSizeChecks.remove(check)
         guard let space = state.workspaces[check.space] else { return }
         // A full-screen member is on no Desktop, so it says nothing
@@ -66,21 +88,24 @@ extension KiwiCore {
             desktopMemory.owedSizeChecks.insert(check)
             return
         }
-        if shownDesktop(of: check.space) == .shown(check.desktop) {
-            endEmptySizes(check, of: space, members: space.windows)
-        } else if !hidesUnfiled(check.desktop) {
-            // On a Desktop no screen shows, every window is away but
-            // the full-screen ones.
-            endEmptySizes(check, of: space, members: covering)
+        if shown {
+            endEmptySizes(named, of: space, members: space.windows)
+            return
         }
+        // On a Desktop no screen shows, every window is away but the
+        // full-screen ones. The undo steps are the shown row's.
+        guard !hidesUnfiled(named.desktop) else { return }
+        endEmptySizes(named, of: space, members: covering, steps: false)
     }
 
     /// Judges `members` and the windows away from them, and writes
-    /// what ended to the row, the records and the session sizes.
+    /// what ended to the row, the records, the session sizes and,
+    /// with `steps`, the stored undo steps.
     private func endEmptySizes(
         _ check: SizeCheck,
         of space: Space,
-        members: [WindowID]
+        members: [WindowID],
+        steps: Bool = true
     ) {
         var before = SpaceArrangement(
             space,
@@ -90,7 +115,7 @@ extension KiwiCore {
             )
         )
         before.windows = members
-        let away = awayFromRow(of: check.space, on: check.desktop)
+        let away = awayFromRow(check)
         let row = state.heldRow(of: before, in: check.space, away: away)
         let masters = masterCount(of: check.space)
         state.endAwayShares(
@@ -98,26 +123,30 @@ extension KiwiCore {
             of: away
         )
         let after = before.endingEmptySizes(row: row, masterCount: masters)
-        guard after != before else { return }
-        let sat = layoutArrangements()[check.space].map {
-            layoutHistory.history.sits(check.space, at: $0)
-        }
-        onLog("space \(check.space.raw): sizes dividing no windows ended")
-        state.workspaces.withSpace(check.space) {
-            for id in members {
-                $0.stackWeights[id] = after.stackWeights[id]
-                $0.runSizes[id] = after.runSizes[id]
-                $0.trackWeights[id] = after.trackWeights[id]
+        let sat =
+            steps && layoutHistory.pending == nil
+            && layoutArrangements()[check.space].map {
+                layoutHistory.history.sits(check.space, at: $0)
+            } == true
+        if after != before {
+            onLog("space \(check.space.raw): sizes dividing no windows ended")
+            state.workspaces.withSpace(check.space) {
+                for id in members {
+                    $0.stackWeights[id] = after.stackWeights[id]
+                    $0.runSizes[id] = after.runSizes[id]
+                    $0.trackWeights[id] = after.trackWeights[id]
+                }
             }
+            setSizes(
+                after.sessionSizes.ratios,
+                of: check.space,
+                on: check.desktop
+            )
         }
-        setSizes(
-            after.sessionSizes.ratios,
-            of: check.space,
-            on: check.desktop
-        )
         // The stored steps drop the same sizes, or the next undo
-        // finds a change it never saw and clears them all.
-        guard sat == true, layoutHistory.pending == nil else { return }
+        // finds a change it never saw and clears them all. A step can
+        // hold a size the live row no longer has.
+        guard sat else { return }
         let ending = endingEmptySizes(of: check.space)
         layoutHistory.history.rebase { id, side in
             id == check.space ? ending(side) : side
@@ -129,7 +158,7 @@ extension KiwiCore {
     func endingEmptySizes(
         of space: SpaceID
     ) -> (SpaceArrangement) -> SpaceArrangement {
-        let away = awayFromRow(of: space, on: sizesDesktop(of: space))
+        let away = awayFromRow(sizeCheck(of: space))
         let masters = masterCount(of: space)
         let state = state
         return { step in
@@ -144,12 +173,19 @@ extension KiwiCore {
         tiler.settings.resolvedStack(for: space).masterCount
     }
 
-    /// The windows away from `space`'s row on `desktop`. One hosted
-    /// on a full-screen Space names no Desktop, so it counts.
-    private func awayFromRow(
-        of space: SpaceID,
-        on desktop: SkyLight.SpaceID?
-    ) -> [WindowID] {
+    /// Whether a check of `space`'s row waits, so its stored steps
+    /// keep the sizes the live row does.
+    func owesSizeCheck(of space: SpaceID) -> Bool {
+        let row = sizeCheck(of: space)
+        return desktopMemory.owedSizeChecks.contains {
+            $0.space == space && $0.owner == row.owner
+                && ($0.desktop == nil || $0.desktop == row.desktop)
+        }
+    }
+
+    /// The windows away from the row `check` names. One hosted on a
+    /// full-screen Space names no Desktop, so it counts.
+    private func awayFromRow(_ check: SizeCheck) -> [WindowID] {
         let covers =
             state.awayWindows.isEmpty
             ? []
@@ -157,7 +193,12 @@ extension KiwiCore {
                 desktopMemory.topology.allSpaces()
                     .filter { !$0.isUser }.map(\.id)
             )
-        return state.heldAway(from: space, on: desktop, covers: covers)
+        return state.heldAway(
+            from: check.space,
+            under: check.owner,
+            on: check.desktop,
+            covers: covers
+        )
     }
 
     /// Whether a window on `desktop` belongs to no Space: it may be

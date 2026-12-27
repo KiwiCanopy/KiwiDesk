@@ -47,6 +47,7 @@ extension KiwiCore {
             state.markPocketWindow(
                 id,
                 owner: owner,
+                arrangement: home.flatMap(sizingOwner(of:)),
                 desktop: home.flatMap(sizesDesktop(of:))
             )
         }
@@ -68,7 +69,9 @@ extension KiwiCore {
             fileMembership(id, into: active, from: home)
         }
         if let place {
-            state.returnPocketShare(place, to: id)
+            if sizingOwner(of: place.space) == place.arrangement {
+                state.returnPocketShare(place, to: id)
+            }
             endEmptySizes(leaving: place)  // #4236
         }
         onLog("pocket: w\(id.raw) unmarked")

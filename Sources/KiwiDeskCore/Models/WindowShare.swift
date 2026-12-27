@@ -126,11 +126,12 @@ extension StateCoordinator {
         }
     }
 
-    /// The windows away from `space` that were the only one of a
-    /// Track column, for the in-place capture.
+    /// The windows away from `space` that headed a Track column no
+    /// live window heads now, for the in-place capture.
     func departedHeads(in space: SpaceID) -> [WindowID] {
         departedSlots.filter {
-            $0.value.trackBreak == .head && $0.value.handedTo == nil
+            $0.value.trackBreak == .head
+                && ($0.value.handedTo.map { windows[$0] == nil } ?? true)
                 && windows[$0.key] == nil
                 && rememberedSpaces[$0.key]?.space == space
         }.keys.sorted { $0.raw < $1.raw }

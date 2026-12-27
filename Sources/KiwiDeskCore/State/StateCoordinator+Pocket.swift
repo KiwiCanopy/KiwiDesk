@@ -112,12 +112,13 @@ extension StateCoordinator {
 
     /// Marks `id` a pocket window where it is (#2675): out, its
     /// membership kept, never pocketed yet. False for an untracked
-    /// or already marked window. `desktop` is the one its row is on,
-    /// where the caller read it.
+    /// or already marked window. `arrangement` and `desktop` name
+    /// its row, where the caller read them.
     @discardableResult
     mutating func markPocketWindow(
         _ id: WindowID,
         owner: String? = nil,
+        arrangement: HeldOrigin.Arrangement? = nil,
         desktop: SkyLight.SpaceID? = nil
     ) -> Bool {
         guard pocketIndex(of: id) == nil, windows[id] != nil
@@ -137,7 +138,11 @@ extension StateCoordinator {
             )
         )
         if let held, let index = pocketIndex(of: id) {
-            pocket[index].place = .init(space: held, desktop: desktop)
+            pocket[index].place = .init(
+                space: held,
+                arrangement: arrangement,
+                desktop: desktop
+            )
         }
         markPocketOut(id, cameFrom: nil)
         return true
@@ -229,6 +234,7 @@ extension StateCoordinator {
         guard let slot = departedSlots[id] else { return }
         pocket[index].place = .init(
             space: place.space,
+            arrangement: place.arrangement,
             desktop: place.desktop,
             rank: slot.rank,
             heads: slot.trackBreak == .head && slot.handedTo == nil,

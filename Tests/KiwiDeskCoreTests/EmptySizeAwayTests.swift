@@ -246,7 +246,14 @@ struct EmptySizeAwayTests {
         let check = SizeCheck(owner: .profile("B"), space: one, desktop: 10)
         core.desktopMemory.owedSizeChecks = [check]
         core.desktopMemory.sizesLeft = [away: check]
+        var slot = PocketSlot(window: away, phase: .pocketed)
+        slot.place = .init(space: one, arrangement: .profile("B"))
+        core.state.pocket = [slot]
         core.rekeySizeChecks(profile: "B", to: "C")
+        #expect(
+            core.state.pocketSlot(of: away)?.place?.arrangement
+                == .profile("C")
+        )
         let renamed = SizeCheck(owner: .profile("C"), space: one, desktop: 10)
         #expect(core.desktopMemory.owedSizeChecks == [renamed])
         #expect(core.desktopMemory.sizesLeft == [away: renamed])

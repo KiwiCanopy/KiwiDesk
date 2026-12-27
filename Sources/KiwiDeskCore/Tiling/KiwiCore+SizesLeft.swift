@@ -28,7 +28,13 @@ extension KiwiCore {
     /// Ends the empty sizes of the row a pocket window left, once it
     /// counts there no more.
     func endEmptySizes(leaving place: RowPlace) {
-        endEmptySizes(sizeCheck(of: place.space, on: place.desktop))
+        endEmptySizes(
+            SizeCheck(
+                owner: place.arrangement,
+                space: place.space,
+                desktop: place.desktop
+            )
+        )
     }
 
     /// Empties the slot of a pocket window that is gone or untied,
@@ -88,8 +94,13 @@ extension KiwiCore {
         }
     }
 
-    /// A renamed profile keeps its checks.
+    /// A renamed profile keeps its checks, and its rows the pocket
+    /// windows put in from them.
     func rekeySizeChecks(profile old: String, to new: String) {
+        for index in state.pocket.indices
+        where state.pocket[index].place?.arrangement == .profile(old) {
+            state.pocket[index].place?.arrangement = .profile(new)
+        }
         desktopMemory.mapSizeChecks {
             guard $0.owner == .profile(old) else { return $0 }
             return SizeCheck(

@@ -72,8 +72,10 @@ extension KiwiCore {
                 let left = closed.reduce(side) {
                     $0.removing($1, keepingSplits: keepsSplits)
                 }
-                // A close ends the live sizes too (#4236).
-                guard !keepsSplits, left != side else { return left }
+                // A close ends the live sizes too (#4236), or owes it.
+                guard !keepsSplits, left != side,
+                    !self.owesSizeCheck(of: space)
+                else { return left }
                 let end = ending[space] ?? self.endingEmptySizes(of: space)
                 ending[space] = end
                 return end(left)
