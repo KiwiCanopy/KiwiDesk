@@ -49,7 +49,7 @@ extension Space {
         guard trackBreaks.remove(window) != nil else { return }
         // Clear the departing head's weight FIRST, so a head at
         // the array's end (no successor) cannot leave a stale
-        // weight a later edge-open would resurrect (review).
+        // weight a later edge-open would resurrect.
         let weight = trackWeights.removeValue(forKey: window)
         guard let successor else { return }
         trackBreaks.insert(successor)

@@ -71,7 +71,7 @@ extension KiwiCore {
         // beside one: flip a case to `false` and it stops being
         // exported, stops being discarded and stops being written,
         // which is what "does not travel" has to mean to be worth
-        // recording (`architect-reviewer`, 2026-08-17).
+        // recording.
         let config =
             ConfigArtifact.guiConfig.travelsInABackup ? gui.load() : nil
         let stored =

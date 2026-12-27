@@ -37,8 +37,8 @@ extension TilingEngine {
     /// nor one inside its ask's echo grace counts — two rapid
     /// retiles re-asking one target before any echo lands
     /// would otherwise read the stale pre-ask frame as the
-    /// same refusal twice and confirm a false bound (review,
-    /// 2026-08-18). Deferring costs nothing but time: the echo
+    /// same refusal twice and confirm a false bound.
+    /// Deferring costs nothing but time: the echo
     /// channel below is the primary learner now, and this pass
     /// only mops up answers whose echoes were missed.
     /// Returns whether the gate passed — i.e. `current` is an

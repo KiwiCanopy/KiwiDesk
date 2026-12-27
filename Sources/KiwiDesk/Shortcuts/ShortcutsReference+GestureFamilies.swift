@@ -12,7 +12,7 @@ extension ShortcutsReferenceBuilder {
         case .swap: foldIcon(for: .swapDirections) ?? "arrow.triangle.swap"
         case .space: spaceGroupIcon
         case .lineup: "rectangle.split.2x2"
-        case .display: "display.2"
+        case .display: ConceptSymbol.screens
         case .track: "arrow.forward.to.line"
         case .walk: CustomGlyph.walk.name
         case .layout: layoutCycle.drawn

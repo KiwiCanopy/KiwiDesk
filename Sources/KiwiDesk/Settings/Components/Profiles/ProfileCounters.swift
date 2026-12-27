@@ -23,8 +23,8 @@ struct ProfileCounters: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            count(screenCountDigits(screens), symbol: "display")
-            count(String(spaces), symbol: "squares.below.rectangle")
+            count(screenCountDigits(screens), symbol: ConceptSymbol.screen)
+            count(String(spaces), symbol: ConceptSymbol.space)
         }
         .font(.subheadline)
         .monospacedDigit()

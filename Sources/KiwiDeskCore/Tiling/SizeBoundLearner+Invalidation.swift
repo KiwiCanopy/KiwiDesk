@@ -166,7 +166,7 @@ extension SizeBoundLearner {
     /// cheap; the alternative, keeping an entry a compliance
     /// contradicts, risks pinning a window at a size its app
     /// stopped insisting on, which is the stale-skip failure
-    /// this ledger must never ship (review, 2026-08-18).
+    /// this ledger must never ship.
     /// Returns whether the performed ask was a pending
     /// corroboration probe's (#1439), the one site that retires
     /// a probe on a compliance — the caller then owes the

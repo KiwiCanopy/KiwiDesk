@@ -50,7 +50,7 @@ extension ProfilesSection {
 
     /// Validates uniqueness case-insensitively (APFS: "a" → "B"
     /// collides with "b") while permitting case-only self-renames.
-    /// One optimistic mirror is the limit (review 2026-07): a
+    /// One optimistic mirror is the limit: a
     /// second GUI consumer gets a read-only query on the KiwiCore
     /// facade instead of a copy.
     func canRename(_ typed: String, of old: String) -> Bool {
@@ -78,7 +78,7 @@ extension ProfilesSection {
         // dismissing the NSPopover and requesting the confirm
         // sheet in one update can DROP the sheet mid-animation —
         // Rename becomes a dead click that silently keeps the
-        // edits (both reviewers flagged it independently).
+        // edits.
         // Ordering only; the draft and old name are captured.
         let draft = typed
         renameRequest = nil

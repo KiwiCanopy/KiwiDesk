@@ -76,8 +76,8 @@ extension KiwiCore {
         // `loadConfig` would take the `applyConfigGlobals` branch,
         // so the written `gui.json`'s rules and keybindings would
         // never be read while the profile-scoped half applied
-        // anyway — a half-landed restore reporting success
-        // (`architect-reviewer`, 2026-08-17). Checked here rather
+        // anyway — a half-landed restore reporting success.
+        // Checked here rather
         // than in `readBackup` because it is a property of the
         // DESTINATION, not of the file: the same backup restores
         // cleanly onto a GUI-managed Mac, so it must not be
@@ -103,7 +103,7 @@ extension KiwiCore {
         // every space back to `.bsp`, app rules gone, shortcuts
         // back to the starter set, all persisted. A restore that
         // supplied no settings would have silently destroyed the
-        // ones already there (`code-reviewer`, 2026-08-17).
+        // ones already there.
         // **A removal that failed is a failed restore, not a
         // footnote.** If the profiles directory survives both the
         // trash and the hard delete, the bundle's profiles are
@@ -112,7 +112,7 @@ extension KiwiCore {
         // logged. Converting this function to throwing dropped the
         // Bool that used to carry that outcome, so the answer is
         // now to refuse before anything is written rather than to
-        // report it afterwards (`architect-reviewer`, 2026-08-17).
+        // report it afterwards.
         // Reads `travelsInABackup` as well as the payload, which
         // is what makes that property load-bearing rather than
         // documentation with a test attached: a case flipped to
@@ -256,8 +256,8 @@ extension KiwiCore {
     /// The one phase worth extracting from the sequence above: its
     /// internal order does not matter relative to the rest, it
     /// either lands or throws, and pulling it out is what gives
-    /// the skipped-profile information somewhere to live
-    /// (`architect-reviewer`, 2026-08-17). The rest of
+    /// the skipped-profile information somewhere to live.
+    /// The rest of
     /// `restoreSetup` stays one ordered transaction on purpose —
     /// five private phases would make calling them out of order
     /// expressible, which is the hazard three separate defects

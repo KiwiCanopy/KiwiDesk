@@ -65,7 +65,8 @@ struct SecondaryDisplaySpaceTests {
         // Display B shows Space 3 while on its first Desktop.
         core.state.workspaces.show(SpaceID(3), on: DisplayID(2))
         let arriving = snapshot(core, secondaryCurrent: 21)
-        core.moveSwitchedDisplaySpaces(
+        switchScreens(
+            core,
             DisplaySwitch(
                 changed: ["UUID-B"],
                 previous: ["UUID-A": 10, "UUID-B": 20]
@@ -88,7 +89,8 @@ struct SecondaryDisplaySpaceTests {
         let core = makeCore()
         core.state.workspaces.show(SpaceID(4), on: DisplayID(2))
         let arriving = snapshot(core, secondaryCurrent: 21)
-        core.moveSwitchedDisplaySpaces(
+        switchScreens(
+            core,
             DisplaySwitch(
                 changed: ["UUID-B"],
                 previous: ["UUID-A": 10, "UUID-B": 20]
@@ -110,7 +112,8 @@ struct SecondaryDisplaySpaceTests {
     func picksOnlyItsOwnDisplaysSpaces() {
         let core = makeCore()
         let arriving = snapshot(core, secondaryCurrent: 21)
-        core.moveSwitchedDisplaySpaces(
+        switchScreens(
+            core,
             DisplaySwitch(
                 changed: ["UUID-B"],
                 previous: ["UUID-A": 10, "UUID-B": 20]
@@ -130,7 +133,8 @@ struct SecondaryDisplaySpaceTests {
     func mainDisplayIsSkipped() {
         let core = makeCore()
         let arriving = snapshot(core, secondaryCurrent: 20)
-        core.moveSwitchedDisplaySpaces(
+        switchScreens(
+            core,
             DisplaySwitch(
                 changed: ["UUID-A"],
                 previous: ["UUID-A": 11, "UUID-B": 20]
@@ -157,7 +161,8 @@ struct SecondaryDisplaySpaceTests {
             ] == nil
         )
         let arriving = snapshot(core, secondaryCurrent: 21)
-        core.moveSwitchedDisplaySpaces(
+        switchScreens(
+            core,
             DisplaySwitch(
                 changed: ["UUID-B"],
                 previous: ["UUID-A": 10, "UUID-B": 20]

@@ -199,7 +199,7 @@ struct LuaSourceEditor: NSViewRepresentable {
         // An AppKit view re-earns what SwiftUI gives free
         // (gui-layout.md, #812). The FILENAME verbatim, not a new noun:
         // a translatable third name for the config file is
-        // Family C drift (localization audit 2026-08-24).
+        // Family C drift.
         textView.setAccessibilityLabel(spokenName)
         textView.setAccessibilityPlaceholderValue(placeholder)
         if takesFocus {

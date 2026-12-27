@@ -106,8 +106,7 @@ struct SettingsFooter: View {
                 L("footer.profile_name", "Profile name"),
                 text: $newProfileName
             )
-            // Interpolated as verb in de/ja/ko frames
-            // (localization audit, 2026-08-29).
+            // Interpolated as verb in de/ja/ko frames.
             Button(L("footer.save", "Save")) {
                 model.saveAsNewProfile(named: newProfileName)
                 newProfileName = ""

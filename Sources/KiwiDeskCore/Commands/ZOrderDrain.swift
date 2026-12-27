@@ -49,7 +49,7 @@ struct ZOrderDrain: Sendable {
     func run() -> [WindowID] {
         let deadline = now() + policy.budget
         // The caller names a window once; a repeat is dropped, never
-        // raised twice (review 2026-08-02).
+        // raised twice.
         var seenIDs = Set<WindowID>()
         var raised: [WindowID] = []
         for pass in passes {
@@ -76,7 +76,7 @@ struct ZOrderDrain: Sendable {
         // nothing at all (the list otherwise always carries the
         // menu bar) — never a screen with no windows. Diffing
         // against it would drop every raise silently for as long
-        // as the read failed (architect review, 2026-08-02).
+        // as the read failed.
         guard !observed.isEmpty else {
             guard isCurrent() else { return [] }
             order.forEach(raise)

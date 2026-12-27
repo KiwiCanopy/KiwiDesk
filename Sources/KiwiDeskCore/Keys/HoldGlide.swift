@@ -14,8 +14,8 @@ final class HoldGlide {
     /// Force-end bound if release event is lost (#611).
     static let maxRunSeconds: TimeInterval = 30
 
-    /// One glide step: command name, args, delta factor (architect review,
-    /// 2026-08-29). Returns success. Inert by default; wired in KiwiCore.
+    /// One glide step: command name, args, delta factor.
+    /// Returns success. Inert by default; wired in KiwiCore.
     var applyGlideStep: @MainActor (String, [JSONValue], Double) -> Bool = {
         _,
         _,
@@ -80,8 +80,7 @@ final class HoldGlide {
     /// True from frame-clock start until run end.
     var isGliding = false
 
-    /// True during one glide step write (review 2026-08-29,
-    /// `HoldGlideSeamTests`).
+    /// True during one glide step write (`HoldGlideSeamTests`).
     var isApplyingGlideStep = false
 
     var cancelPending: (() -> Void)?

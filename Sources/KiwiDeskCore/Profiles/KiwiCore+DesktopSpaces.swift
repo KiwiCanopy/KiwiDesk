@@ -55,8 +55,8 @@ import Foundation
 /// reading the topology.** A switch handler holds a
 /// `DesktopSnapshot` and asks it for the key, so the Space a
 /// Desktop is remembered under and the Desktop that was
-/// authoritative come from one reading (review round 2,
-/// 2026-08-18). Since #1147 that key is the Desktop's own stamp
+/// authoritative come from one reading.
+/// Since #1147 that key is the Desktop's own stamp
 /// where it carries one, so an entry survives a renumber — which
 /// is what the memory was silently losing.
 extension KiwiCore {
@@ -203,46 +203,6 @@ extension KiwiCore {
         profiles.active?.declaredSpaces
     }
 
-    /// Moves a display that switched Desktop onto the Space that
-    /// Desktop should show (#1230, ruling 3).
-    ///
-    /// Measured 2026-09-04 on two screens: before this, a swipe on
-    /// a secondary display emitted `desktop_change` for that
-    /// monitor and moved no Space at all, so the screen kept
-    /// showing the Space its PREVIOUS Desktop had — the confusion
-    /// this issue removes, one screen over.
-    ///
-    /// The profile deliberately stands down: it stays the main
-    /// screen's (#888). Only the Space this screen shows moves.
-    ///
-    /// The departing Desktop is resolved from the reading
-    /// `switchedDisplays` already took, never a second one — that
-    /// function stamps the memory as it diffs, so asking again
-    /// would compare against what the first call just wrote.
-    func moveSwitchedDisplaySpaces(
-        _ diff: DisplaySwitch,
-        in snapshot: DesktopSnapshot
-    ) {
-        for uuid in diff.changed where uuid != snapshot.mainUUID {
-            guard let display = display(forUUID: uuid) else {
-                continue
-            }
-            if let left = diff.previous[uuid],
-                let leaving = snapshot.key(of: left)
-            {
-                rememberLeaving(display, leaving: leaving)
-            }
-            guard let arriving = snapshot.currentKey(on: uuid),
-                let target = virtualSpaceTarget(
-                    for: arriving,
-                    among: state.workspaces.spaces(on: display),
-                    in: snapshot
-                )
-            else { continue }
-            showArriving(target, on: display, as: arriving, in: snapshot)
-        }
-    }
-
     /// Re-keys the session's Desktop-keyed state onto this
     /// topology's keys, on the same reading the bindings re-key
     /// on (#1147's `keyMoves`, which that lane made generic FOR
@@ -254,8 +214,8 @@ extension KiwiCore {
     /// defect one holder over: the next switch compares
     /// `.identity(x)` against `.number(n)` for ONE Desktop,
     /// reads a secondary swipe as a main one, files a phantom
-    /// departure and lands the main display on the wrong Space
-    /// (code review, 2026-09-04). A new holder of a `DesktopKey`
+    /// departure and lands the main display on the wrong Space.
+    /// A new holder of a `DesktopKey`
     /// owes itself a line here — and a holder is not always a
     /// FIELD: the settle's pending closure captured one, which a
     /// search for declarations does not see, so it carries the

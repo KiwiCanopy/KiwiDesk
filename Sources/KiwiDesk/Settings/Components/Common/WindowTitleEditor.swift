@@ -69,8 +69,8 @@ struct WindowTitleEditor<Preview: View>: View {
     /// Deduplicated, because the chips are identified by VALUE.
     /// `addPattern` refuses a duplicate, but a store decoded
     /// straight from JSON can repeat one — which under value
-    /// identity is two `ForEach` children claiming one id (code
-    /// review, 2026-08-04). Order is the store's; only the repeat
+    /// identity is two `ForEach` children claiming one id.
+    /// Order is the store's; only the repeat
     /// is dropped.
     private var shown: [String] {
         var seen: Set<String> = []

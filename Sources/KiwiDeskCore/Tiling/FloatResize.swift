@@ -109,8 +109,8 @@ public enum FloatResize {
                 refusal: .blocked
             )
         }
-        // Deliberately NOT pre-capped at `roomLow + roomHigh`
-        // (guard-prover, 2026-08-29). Each side is capped by its
+        // Deliberately NOT pre-capped at `roomLow + roomHigh`.
+        // Each side is capped by its
         // own room below and the spill is capped by what is
         // left, so a total cap here is arithmetically redundant
         // — and a line no mutation can red reads as load-bearing

@@ -12,7 +12,7 @@ extension ShelfOverlay {
         let divider: ShelfArrangement.Divider?
         /// The pocket's view and slot (#2678).
         let pocket: ShelfPocketPiece.Mount?
-        /// The panel's Cocoa frame is flipped against it. Review's:
+        /// The panel's Cocoa frame is flipped against it. Unguarded:
         /// `GeometryUtils.primaryHeight` has no seam a test can move.
         let primaryHeight: CGFloat
         /// Its glass bit repeats `shelf`'s, which arrives already

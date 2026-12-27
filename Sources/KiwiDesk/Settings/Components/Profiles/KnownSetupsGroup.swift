@@ -115,7 +115,7 @@ struct KnownSetupsGroup: View {
         label: String
     ) -> some View {
         HStack(alignment: .center, spacing: 10) {
-            Image(systemName: "display")
+            Image(systemName: ConceptSymbol.screen)
                 .foregroundStyle(.secondary)
                 .frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {

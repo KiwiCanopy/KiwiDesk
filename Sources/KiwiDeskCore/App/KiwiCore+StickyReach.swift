@@ -73,8 +73,8 @@ extension KiwiCore {
     /// run for yet. The removal gate reads it through
     /// `EventLoop.reachAwaitsCarry`. "Unshown" alone is not the
     /// reading: a move verb's hand-off and a Mission Control drag
-    /// park a window on an unshown Desktop with no switch pending
-    /// (review, 2026-09-21). Answered from the gone classifier's
+    /// park a window on an unshown Desktop with no switch pending.
+    /// Answered from the gone classifier's
     /// own door (`gonePresence`) against ONE topology reading; a
     /// shown host, a fullscreen Space (the #1272 arm's), `gone`,
     /// an unreadable or unlisted host and a display never filed

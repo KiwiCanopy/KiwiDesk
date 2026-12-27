@@ -75,9 +75,9 @@ enum SettingsDestination: String, CaseIterable, Identifiable {
     /// SF Symbol icon name for navigation item (§6.1).
     var symbol: String {
         switch self {
-        case .spaces: return "squares.below.rectangle"
-        case .layoutDefaults: return "rectangle.3.group"
-        case .screens: return "display.2"
+        case .spaces: return ConceptSymbol.space
+        case .layoutDefaults: return ConceptSymbol.layout
+        case .screens: return ConceptSymbol.screens
         case .looks: return "paintbrush.fill"
         case .gapsAndBorders: return "square.dashed.inset.filled"
         case .bars: return "menubar.rectangle"

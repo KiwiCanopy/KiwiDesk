@@ -127,7 +127,7 @@ extension KiwiCore {
         // clamped SMALLER mid-translation, possibly before the
         // cursor ever crosses the seam (a trailing-side grab),
         // and the latched size delta must not cost the gesture
-        // its crossing (review rounds 1–3). A genuine edge pull
+        // its crossing. A genuine edge pull
         // is excluded either way: an enlarge-pull GROWS, and a
         // shrink-pull walks the cursor into the window's own
         // body — the home display — so it feeds a dwell that

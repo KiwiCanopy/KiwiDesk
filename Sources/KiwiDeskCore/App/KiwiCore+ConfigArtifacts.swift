@@ -3,13 +3,8 @@ import Foundation
 /// The files a KiwiDesk setup is made of, and the one policy for
 /// removing them.
 ///
-/// Two paths clear config artifacts — `resetAllSettings` and
-/// `restoreSetup` — and before this type they each carried their
-/// own copy of the same list and the same trash-then-delete
-/// policy. Both reviewers called it: not the small readable
-/// duplication §2.4 protects, but a **failure-mode policy** whose
-/// copies can diverge, and they already had (different log
-/// prefixes, one inlined and one extracted, only one callable).
+/// `resetAllSettings` and `restoreSetup` both clear them, and their
+/// trash-then-delete failure policy must not diverge.
 public enum ConfigArtifact: CaseIterable, Sendable {
     /// The GUI's settings sidecar.
     case guiConfig

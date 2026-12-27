@@ -66,9 +66,9 @@ extension KiwiCore {
         // restore and refocus stand down (#670) — the refocus
         // would AX-raise the desktop's focused window behind
         // the fullscreen app. The bars must still sync: the
-        // panels join every Space by construction, the switch
-        // handler skipped its retile on the nil number, so
-        // this sync is what retires them (review 2026-08-03).
+        // panels join every Space by construction, and the
+        // switch handler retiled only where another screen
+        // moved (#4348), so this sync is what retires them.
         guard desktopMemory.readActiveSpaceIsUser() else {
             updateBars()
             return
