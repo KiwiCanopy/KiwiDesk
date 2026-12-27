@@ -48,7 +48,7 @@ extension StateCoordinator {
     mutating func rememberShare(of id: WindowID, in space: SpaceID) {
         guard let row = workspaces[space] else { return }
         var share = row.departingShare(of: id)
-        if row.breakProvenance(of: id) == .handed,
+        if share.trackWeight != nil, row.breakProvenance(of: id) == .handed,
             let head = departedSlots.first(where: {
                 $0.value.handedTo == id
             })?.key

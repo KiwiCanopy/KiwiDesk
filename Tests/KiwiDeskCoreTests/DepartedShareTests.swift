@@ -30,10 +30,14 @@ struct DepartedShareTests {
         core.state.workspaces.ensureSpace(one)
         core.state.workspaces.setMode(one, mode)
         core.state.trackParams.newWindow = .ownTrack
+        core.state.trackParams.newWindowPosition = .last
         for id: UInt32 in 1...4 {
             core.state.apply(.windowCreated(window(id)))
         }
         core.state.workspaces.focus(WindowID(1), in: one)
+        core.state.workspaces.withSpace(one) {
+            $0.windows = (1...4).map { WindowID(UInt32($0)) }
+        }
         return core
     }
 
