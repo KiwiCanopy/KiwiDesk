@@ -20,6 +20,10 @@ struct SizeCarryTests {
         mode: LayoutMode
     ) -> KiwiCore {
         let core = makeTestCore()
+        // Wide enough that no retile shaves a width to fit (#944).
+        core.tiler.visibleBounds = { _ in
+            CGRect(x: 0, y: 0, width: 2400, height: 1600)
+        }
         core.state.workspaces.ensureSpace(one)
         core.state.workspaces.activate(one)
         core.setSpaceMode(one, mode, keepingSizes: false)
