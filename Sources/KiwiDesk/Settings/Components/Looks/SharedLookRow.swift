@@ -31,7 +31,13 @@ struct SharedLookRow: View {
                 )
             } control: {
                 choice
-                    .disabled(greyReason != nil || model.lookSwitchHeld)
+                    // The strip alone: the label's `?` and the lines
+                    // under it say why.
+                    .modifier(
+                        GreyOut(
+                            active: greyReason != nil || model.lookSwitchHeld
+                        )
+                    )
             }
             .searchAnchored(SettingsCatalog.colors.sharedLook)
             if let greyReason {

@@ -28,8 +28,6 @@ struct DependentIndentScanTests {
         "SpaceBarCard+Rows.swift": 1,
         // Drawn pictures and chips: geometry, not rows.
         "SpaceAssignmentChip.swift": 1,
-        // The footer pill's own inset.
-        "SettingsFooter.swift": 1,
         // A sidebar group's heading, on its rows' label edge.
         "SettingsSidebar.swift": 1,
         // Lines listed under their header, not under a parent row.

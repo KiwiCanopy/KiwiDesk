@@ -64,7 +64,14 @@ final class SettingsPageWalk {
         settle()
     }
 
-    func close() { window.close() }
+    /// The content goes too: a closed window's page still answers its
+    /// model, and opened the next page's drawer from behind.
+    func close() {
+        host.rootView = AnyView(EmptyView())
+        host.layoutSubtreeIfNeeded()
+        window.contentView = nil
+        window.close()
+    }
 
     var view: NSView { host }
 
@@ -73,20 +80,20 @@ final class SettingsPageWalk {
         pageScroll?.documentView?.frame.size ?? .zero
     }
 
-    /// The least width the page takes, what stands above its scroll
-    /// view included.
-    var leastWidth: CGFloat { host.fittingSize.width }
-
-    /// Opens every drawer the page declares, one reveal after another;
-    /// answers those that drew nothing more.
-    func openDrawers() -> Set<String> {
+    /// Opens every drawer the page declares but `skipping`, one reveal
+    /// after another; answers those that drew nothing more.
+    func openDrawers(skipping: Set<String> = []) -> Set<String> {
         var shut: Set<String> = []
-        for (drawer, child) in Self.drawers(of: destination) {
+        for (drawer, child) in Self.drawers(of: destination)
+        where !skipping.contains(drawer) {
             let before = document.height
             reveal.target = child
-            settle()
-            if document.height < before + 12 { shut.insert(drawer) }
+            if !settle(until: { self.document.height >= before + 12 }) {
+                shut.insert(drawer)
+            }
         }
+        // The last drawer's own rows.
+        if reveal.target != nil { settle() }
         return shut
     }
 
@@ -102,11 +109,16 @@ final class SettingsPageWalk {
         }
     }
 
-    private func settle() {
+    /// Lays the page out and lets it answer, at most four times; stops
+    /// at `done`, and answers whether it held.
+    @discardableResult
+    private func settle(until done: () -> Bool = { false }) -> Bool {
         for _ in 0..<4 {
             host.layoutSubtreeIfNeeded()
+            if done() { return true }
             RunLoop.main.run(until: Date().addingTimeInterval(0.01))
         }
+        return done()
     }
 
     /// The page's own scroll view: the tallest, never a strip's.

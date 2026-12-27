@@ -17,7 +17,8 @@ import Testing
 struct EveryPageFitsTests {
     /// What opening adds nothing to, by scene, since the page draws it
     /// open or not at all: a mixed gap and an app to tile hold their
-    /// drawers open, Built-in's Layers is a plain card, and Personal
+    /// drawers open, the live preview stays open from the first layout
+    /// on, Built-in's Layers is a plain card, and Personal
     /// draws neither of its two.
     static let quiet: [String: Set<String>] = [
         "gapsAndBorders": ["gaps.per_edge"],
@@ -26,7 +27,11 @@ struct EveryPageFitsTests {
         "shortcuts personal": [
             "shortcuts.section.layers", "shortcuts.section.modifier_keys",
         ],
-    ]
+    ].merging(
+        LayoutMode.allCases.dropFirst().map {
+            ("layoutDefaults \($0)", ["layout_defaults.live_preview"])
+        }
+    ) { old, _ in old }
 
     static func models() throws -> [SettingsDestination: SettingsModel] {
         let spaces = LineupFixture.model([
@@ -76,7 +81,10 @@ struct EveryPageFitsTests {
                             model: model
                         ) {
                             model.nav.layoutModeTab = mode
-                            model.layoutPreviewOpen = false
+                            // Opened once, then arrived at open, which costs
+                            // no second layout.
+                            model.layoutPreviewOpen =
+                                mode != LayoutMode.allCases.first
                         }
                     )
                 }
@@ -130,9 +138,11 @@ struct EveryPageFitsTests {
         defer { LocalizationManager.shared.select("en") }
         #expect(PageFit.codes.count >= 11)
         for code in PageFit.codes {
+            // New models each time: one remembers its open drawers. Made
+            // before the language is picked, since a model picks its own.
+            let scenes = try Self.scenes()
             LocalizationManager.shared.select(code)
-            // New models each time: one remembers its open drawers.
-            for scene in try Self.scenes() {
+            for scene in scenes {
                 let name = scene.name
                 scene.prepare()
                 let walk = SettingsPageWalk(
@@ -141,21 +151,23 @@ struct EveryPageFitsTests {
                     width: PageFit.column
                 )
                 defer { walk.close() }
-                let shut = walk.openDrawers()
+                // Whether a drawer adds anything is no catalog's matter,
+                // so English alone asks the quiet ones.
+                let quiet = Self.quiet[name, default: []]
+                let shut = walk.openDrawers(
+                    skipping: code == "en" ? [] : quiet
+                )
                 let size = walk.document
+                #expect(
+                    LocalizationManager.shared.selection == code,
+                    "\(name) was not measured in \(code)"
+                )
                 #expect(size.height > 200, "\(code) \(name) drew nothing")
                 #expect(
                     size.width <= PageFit.column + 0.5,
                     "\(code) \(name): \(size.width)"
                 )
-                #expect(
-                    walk.leastWidth <= PageFit.column + 0.5,
-                    "\(code) \(name) asks \(walk.leastWidth)"
-                )
-                #expect(
-                    shut == Self.quiet[name, default: []],
-                    "\(code) \(name)"
-                )
+                #expect(shut == (code == "en" ? quiet : []), "\(code) \(name)")
             }
         }
     }

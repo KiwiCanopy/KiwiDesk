@@ -87,13 +87,44 @@ struct SavePillFitTests {
         let two = Self.size(long, Self.column)
         #expect(two.height > one.height + 15)
         #expect(Self.size(long, 1200).height == one.height)
-        // The page's end clears the pill at its tallest.
+        // The page's last row clears the pill by a row gap.
         #expect(
             two.height + SettingsMetrics.savePillLift
-                <= SettingsMetrics.savePillClearance
+                + SettingsMetrics.paneInset
+                <= SettingsMetrics.savePillClearance + 0.5
         )
         LocalizationManager.shared.select("de")
         #expect(Self.size(short, Self.column).height == two.height)
+    }
+
+    /// The pill at its tallest, a line on what stays paused under the
+    /// count, still clears the page's end.
+    @Test("the paused pill fits its room in every catalog")
+    func pausedPillFits() throws {
+        defer { LocalizationManager.shared.select("en") }
+        let core = makeTestCore()
+        try core.saveGuiConfig(GuiConfig(), keepingLiveModesExcept: [])
+        let model = makeTestModel(core: core)
+        model.coreHold = .permissionMissing
+        model.config.appRules["com.example.app"] = SpaceID("2")
+        #expect(model.primarySaveAction == .saveGlobalsOnly)
+        let room =
+            Self.column - 2 * SavePillFit.air - SavePillFit.leading
+            - SavePillFit.trailing
+        for code in PageFit.codes {
+            LocalizationManager.shared.select(code)
+            let line = PageFit.natural(
+                SettingsFooter(model: model).leadingReadout.font(.callout)
+            )
+            #expect(line > 150, "\(code) drew no caption")
+            #expect(line <= room, "\(code): \(line)")
+            let size = Self.size(model, Self.column)
+            #expect(
+                size.height + SettingsMetrics.savePillLift
+                    <= SettingsMetrics.savePillClearance,
+                "\(code): \(size.height)"
+            )
+        }
     }
 
     /// The popover hangs off the count, so a flip may never rebuild it.
