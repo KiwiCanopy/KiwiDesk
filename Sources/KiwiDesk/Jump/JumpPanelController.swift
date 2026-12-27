@@ -32,6 +32,8 @@ final class JumpPanelController: NSObject {
     private(set) var presence = PanelPresence(reduceMotion: true)
     /// The bus sink a Desktop switch is seen through (#4233).
     var desktopSink: UUID?
+    /// The overview is read again on the next main turn (#4347).
+    var owesDesktopRead = false
     /// Watches ⌘Q, ⌘H and ⌘W land while the panel is open (#3951).
     var actWatch: Task<Void, Never>?
     /// Seam for KiwiDesk's Reduce Motion (#565, #3252), read once

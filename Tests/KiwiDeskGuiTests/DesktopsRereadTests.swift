@@ -200,7 +200,7 @@ struct DesktopsRereadTests {
             ).split(whereSeparator: \.isWhitespace).joined()
         }
         let desktops = try squash("JumpPanelController+Desktops.swift")
-        #expect(desktops.occurrences(of: "watchDesktops(model)") == 1)
+        #expect(desktops.occurrences(of: "watchDesktops()") == 1)
         let controller = try squash("JumpPanelController.swift")
         #expect(
             controller.contains(
@@ -211,7 +211,8 @@ struct DesktopsRereadTests {
         let watch = try squash("JumpPanelController+DesktopSwitch.swift")
         #expect(
             watch.contains(
-                "funcendDesktopWatch(){core.onDesktopsRead={}"
+                "funcendDesktopWatch(){owesDesktopRead=false"
+                    + "core.onDesktopsRead={}"
                     + "guardlettoken=desktopSinkelse{return}"
                     + "core.bus.removeSink(token)desktopSink=nil}"
             )
@@ -219,22 +220,9 @@ struct DesktopsRereadTests {
         // A second watch drops the first one's sink.
         #expect(
             watch.contains(
-                "funcwatchDesktops(_model:JumpModel){endDesktopWatch()"
+                "funcwatchDesktops(){endDesktopWatch()"
             )
         )
-        #expect(
-            watch.contains(
-                "core.onDesktopsRead={[weakself,weakmodel]inswitched=true"
-                    + "guardletself,letmodel,self.isUpelse{return}"
-                    + "model.refreshDesktops()}"
-            )
-        )
-        #expect(
-            watch.contains(
-                "guardself.isUp,Self.changesLineups(event)"
-                    + "||switched&&Self.movesWindows(event)"
-                    + "else{return}model.refreshDesktops()"
-            )
-        )
+        // What the events do: `JumpDesktopReadTests`.
     }
 }

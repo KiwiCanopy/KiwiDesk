@@ -6,28 +6,42 @@ import KiwiDeskCore
 /// Desktop's windows come in (#4233), and when the lineup shown or
 /// the screens change (#4229). A lineup defined or deleted unshown
 /// raises nothing: a press of it is refused, and reads again.
+/// Windows arrive several to a turn, so a turn's events owe one read
+/// together (#4347).
 extension JumpPanelController {
-    /// `isUp`, not `isOpen`: a switch's reads can land before the
-    /// panel's turn to come up, and it draws what was read first.
-    func watchDesktops(_ model: JumpModel) {
+    func watchDesktops() {
         endDesktopWatch()
         var switched = false
-        core.onDesktopsRead = { [weak self, weak model] in
+        core.onDesktopsRead = { [weak self] in
             switched = true
-            guard let self, let model, self.isUp else { return }
-            model.refreshDesktops()
+            self?.oweDesktopRead()
         }
-        desktopSink = core.bus.addSink { [weak self, weak model] event, _ in
-            guard let self, let model else { return }
-            guard self.isUp,
+        desktopSink = core.bus.addSink { [weak self] event, _ in
+            guard
                 Self.changesLineups(event)
                     || switched && Self.movesWindows(event)
             else { return }
-            model.refreshDesktops()
+            self?.oweDesktopRead()
+        }
+    }
+
+    /// `isUp`, not `isOpen`: a switch's reads can land before the
+    /// panel's turn to come up.
+    private func oweDesktopRead() {
+        guard isUp, !owesDesktopRead else { return }
+        owesDesktopRead = true
+        // The model up by then, so a read owed across a close and a
+        // reopening lands once, on the new one.
+        after(0) { [weak self] in
+            guard let self, owesDesktopRead else { return }
+            owesDesktopRead = false
+            guard isUp else { return }
+            currentModel?.refreshDesktops()
         }
     }
 
     func endDesktopWatch() {
+        owesDesktopRead = false
         core.onDesktopsRead = {}
         guard let token = desktopSink else { return }
         core.bus.removeSink(token)
