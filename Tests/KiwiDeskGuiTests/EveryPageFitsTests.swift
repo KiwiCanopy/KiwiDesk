@@ -8,10 +8,10 @@ import Testing
 /// every drawer open, stays in the column that window leaves, beside an
 /// always-visible scroll bar and in every catalog (#4152 ▸ lane 8e).
 /// It sees a row that widens the page; a word cut inside its row is the
-/// parts' tests'. Two drawers no search hit opens are measured alone:
-/// Screen fingerprints (`DrawnPagesFitTests`) and Other screen shapes
-/// (`MaximizeColumnFitTests`). An open key sequence is
-/// `KeySequenceFitTests`'.
+/// parts' tests'. How each drawer is opened or measured:
+/// `DrawerCoverTests`. A lazy grid hides a cell wider than its
+/// column: `LookCardFitTests` and `loosePartsFit` ask those. An open
+/// key sequence is `KeySequenceFitTests`'.
 ///
 /// Main-actor spend: every page mounted once per catalog, each settled
 /// by short run-loop spins.
@@ -110,6 +110,9 @@ struct EveryPageFitsTests {
             ),
             AnyView(LuaEditorTab(model: model)),
             AnyView(
+                Self.areaEditor(model, split: DrawnPagesFixture.displays[1])
+            ),
+            AnyView(
                 HomeFirstRunBanner(model: model, visible: .constant(true))
             ),
         ]
@@ -145,34 +148,58 @@ struct EveryPageFitsTests {
         }
     }
 
+    private static func areaEditor(
+        _ model: SettingsModel,
+        split: Display
+    ) -> ScreenAreaEditor {
+        ScreenAreaEditor(
+            model: model,
+            display: split,
+            area: model.editableSplit(of: split).areas.first?.id,
+            rename: .constant(nil),
+            sizes: .constant(nil),
+            givingWay: .constant([]),
+            percent: .constant(true),
+            select: { _ in }
+        )
+    }
+
     /// What stands over a page or opens on a click, asked alone.
     @Test("the area editor, the first-run banner and the part switch fit")
-    func loosePartsFit() throws {
+    func loosePartsFit() {
         defer { LocalizationManager.shared.select("en") }
         let model = DrawnPagesFixture.model()
         let split = DrawnPagesFixture.displays[1]
-        let areas = model.editableSplit(of: split).areas
-        #expect(areas.count > 1, "the fixture split no screen")
-        let first = try #require(areas.first)
+        #expect(
+            model.editableSplit(of: split).areas.count > 1,
+            "the fixture split no screen"
+        )
         // Its label and a few letters of the filter beside the switch.
         let filter: CGFloat = 140
         for code in PageFit.codes {
             LocalizationManager.shared.select(code)
-            let editor = ScreenAreaEditor(
-                model: model,
-                display: split,
-                area: first.id,
-                rename: .constant(nil),
-                sizes: .constant(nil),
-                givingWay: .constant([]),
-                percent: .constant(true),
-                select: { _ in }
-            )
+            let editor = Self.areaEditor(model, split: split)
             let banner = HomeFirstRunBanner(
                 model: model,
                 visible: .constant(true)
             )
+            // The longest thing a lineup's cell says, at its grid's least.
+            let cell = LineupCellPicker(
+                model: model,
+                lineup: LineupFixture.lineup(
+                    "Work",
+                    [LineupFixture.left: "1"]
+                ),
+                cell: LineupCell(
+                    slot: LineupFixture.left,
+                    space: SpaceID("1"),
+                    state: .moved(to: LineupFixture.left)
+                ),
+                places: model.lineupPlaces,
+                editable: true
+            )
             let parts: [(String, AnyView, CGFloat)] = [
+                ("lineup cell", AnyView(cell), LineupRow.cellMinimum),
                 ("editor", AnyView(editor), PageFit.interior),
                 (
                     "banner", AnyView(banner),
@@ -206,23 +233,6 @@ struct EveryPageFitsTests {
                 "\(code) part switch: \(picker)"
             )
         }
-    }
-
-    /// A drawer the catalog stops describing would go unopened.
-    @Test("the walk knows every drawer a page declares")
-    func drawersAreKnown() {
-        var counts: [SettingsDestination: Int] = [:]
-        for page in SettingsDestination.allCases {
-            let count = SettingsPageWalk.drawers(of: page).count
-            if count > 0 { counts[page] = count }
-        }
-        #expect(
-            counts == [
-                .layoutDefaults: 2, .looks: 3, .gapsAndBorders: 3, .bars: 4,
-                .profiles: 1, .shortcuts: 2, .mouseTrackpad: 1, .appRules: 1,
-                .general: 1,
-            ]
-        )
     }
 
     /// The walk sees each page too wide, or `pagesFit` proves nothing:

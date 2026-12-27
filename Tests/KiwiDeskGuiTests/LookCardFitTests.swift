@@ -51,7 +51,8 @@ struct LookCardFitTests {
         let looks = makeTestModel().core.bundledLooks.map(\.name)
         #expect(looks.count > 4)
         let width =
-            LooksShelf.tileMinimum - PaletteTile<EmptyView>.inset * 2
+            PaletteTile<EmptyView>.minimum
+            - PaletteTile<EmptyView>.inset * 2
         let room = Self.height("X\nX", width: width)
         for code in LocaleCatalog.availableLocales() + ["en"] {
             LocalizationManager.shared.select(code)
@@ -59,6 +60,10 @@ struct LookCardFitTests {
                 let caption = try #require(LookDescriptions.caption(for: look))
                 let height = Self.height(caption, width: width)
                 #expect(height <= room + 0.5, "\(code) \(look): \(caption)")
+                #expect(
+                    PageFit.widestWord(of: caption, .caption2) <= width,
+                    "\(code) \(look) breaks a word"
+                )
             }
         }
     }

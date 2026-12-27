@@ -88,6 +88,14 @@ extension EveryPageFitsTests {
                 }
             case .shortcuts:
                 let id = try Self.addLuaBinding(to: model)
+                // Bound, so both drawers a search cannot open are
+                // open on arrival.
+                #expect(ShortcutsGates(config: model.config).trackInUse)
+                #expect(
+                    MacOSDesktopsGroup.movesHaveRows(
+                        .ofDraft(model, layer: KeyLayer.defaultName)
+                    )
+                )
                 for part in ShortcutsSegment.allCases {
                     out.append(
                         Scene(
@@ -101,7 +109,7 @@ extension EveryPageFitsTests {
                     )
                 }
             case .gapsAndBorders:
-                for on in [true, false] {
+                for on in [false, true] {
                     out.append(
                         Scene(
                             name: on ? "\(page)" : "\(page) ring off",
@@ -111,6 +119,18 @@ extension EveryPageFitsTests {
                     )
                 }
             case .profiles:
+                // A bound Desktop opens the card, which no search does.
+                model.config.profileBindings[DesktopBindingFixture.live] =
+                    DesktopBinding(
+                        entries: [
+                            .init(
+                                id: .legacy(name: "Reading corner"),
+                                name: "Reading corner",
+                                count: 1
+                            )
+                        ],
+                        desktop: 1
+                    )
                 // One known count: Make Default is a link, not a menu.
                 let one = ListPagesFixture.profiles()
                 one.profiles.summaries = [
@@ -136,18 +156,20 @@ extension EveryPageFitsTests {
                     )
                 }
             case .kiwiVision:
-                // Off, so what needs a dim says so.
-                model.setAppWide {
-                    $0.visionDim = 0
-                    $0.visionBlur = false
-                }
                 for lens in [nil, DrawnPagesFixture.lens] {
                     out.append(
                         Scene(
                             name: "\(page) \(lens ?? "Default")",
                             page: page,
                             model: model
-                        ) { model.nav.kiwiVisionLens = lens }
+                        ) {
+                            // Off, so what needs a dim says so.
+                            model.setAppWide {
+                                $0.visionDim = 0
+                                $0.visionBlur = false
+                            }
+                            model.nav.kiwiVisionLens = lens
+                        }
                     )
                 }
             default:
@@ -167,7 +189,21 @@ extension EveryPageFitsTests {
         let layer = try #require(
             model.config.layers.firstIndex { $0.name == KeyLayer.defaultName }
         )
+        let track = try #require(KeybindingCatalog.trackRows.first)
+        let move = try #require(
+            KeybindingCatalog.moveToDesktopRows([2]).first
+        )
         model.config.layers[layer].bindings.append(binding)
+        for (key, row) in [("j", track), ("k", move)] {
+            model.config.layers[layer].bindings.append(
+                KeyBinding(
+                    combo: "lctrl+lalt+lcmd+lshift+" + key,
+                    lua: row.lua,
+                    kind: .navigation,
+                    desc: row.label
+                )
+            )
+        }
         return binding.id
     }
 }

@@ -11,20 +11,25 @@ import Testing
 @Suite("Color rows show their words whole (#4152)")
 @MainActor
 struct ColorRowFitTests {
-    /// Every colour the drawer names, by its key and English.
+    /// Every colour row's name, by its key and English.
     static func names() throws -> [(key: String, english: String)] {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Components/Colors"
             )
-        let pattern = /HexColorField\(\s*label: L\(\s*"([^"]+)",\s*"([^"]+)"/
-        return try ["Structure", "Bars"].flatMap { part in
-            let file = root.appendingPathComponent(
-                "ColorsAndGlassRow+\(part).swift"
+        let pattern =
+            /HexColorField\(\s*label: L\(\s*"([^"]+)",\s*"([^"]+)"/
+        var out: [(key: String, english: String)] = []
+        for file in try SourceScan.swiftSources(under: root) {
+            let source = try String(contentsOf: file, encoding: .utf8)
+            let found = source.matches(of: pattern)
+            #expect(
+                found.count == source.occurrences(of: "HexColorField("),
+                "\(file.lastPathComponent) names a color some other way"
             )
-            return try String(contentsOf: file, encoding: .utf8)
-                .matches(of: pattern).map { (String($0.1), String($0.2)) }
+            out += found.map { (String($0.1), String($0.2)) }
         }
+        return out
     }
 
     @Test("a color's name fits its two lines")
@@ -41,6 +46,10 @@ struct ColorRowFitTests {
                 #expect(
                     Self.height(name, width: width) <= room + 0.5,
                     "\(code) \(key): \(name)"
+                )
+                #expect(
+                    PageFit.widestWord(of: name, .body) <= width,
+                    "\(code) \(key) breaks a word: \(name)"
                 )
             }
         }

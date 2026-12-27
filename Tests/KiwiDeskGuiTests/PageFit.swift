@@ -52,6 +52,20 @@ enum PageFit {
         return view.subviews.lazy.compactMap(vertical(in:)).first
     }
 
+    /// The widest word of `text`, which a narrower column breaks
+    /// inside. By words, since Japanese and Chinese set no spaces.
+    static func widestWord(of text: String, _ font: Font) -> CGFloat {
+        var widest: CGFloat = 0
+        text.enumerateSubstrings(
+            in: text.startIndex...,
+            options: .byWords
+        ) { word, _, _, _ in
+            guard let word else { return }
+            widest = max(widest, natural(Text(word).font(font)))
+        }
+        return widest
+    }
+
     static func natural(_ view: some View) -> CGFloat {
         NSHostingView(
             rootView: view.environmentObject(LocalizationManager.shared)

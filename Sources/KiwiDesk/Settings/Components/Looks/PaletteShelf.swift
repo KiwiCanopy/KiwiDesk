@@ -21,7 +21,11 @@ struct PaletteShelf: View {
     }
 
     private let columns = [
-        GridItem(.adaptive(minimum: 132), spacing: 12, alignment: .top)
+        GridItem(
+            .adaptive(minimum: PaletteTile<EmptyView>.minimum),
+            spacing: 12,
+            alignment: .top
+        )
     ]
 
     var body: some View {

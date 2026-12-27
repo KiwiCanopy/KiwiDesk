@@ -19,6 +19,10 @@ struct LineupRow: View {
         gates.editsCells(count: lineup.count, connected: places.count)
     }
 
+    /// The narrowest a cell gets (`EveryPageFitsTests` ▸
+    /// `loosePartsFit`).
+    static let cellMinimum: CGFloat = 170
+
     /// The row's scroll anchor.
     static func anchor(_ name: String) -> String { "lineups.row.\(name)" }
 
@@ -28,7 +32,10 @@ struct LineupRow: View {
             if let notice { SpaceNameNoticeCaption(notice: notice) }
             LazyVGrid(
                 columns: [
-                    GridItem(.adaptive(minimum: 170), alignment: .topLeading)
+                    GridItem(
+                        .adaptive(minimum: Self.cellMinimum),
+                        alignment: .topLeading
+                    )
                 ],
                 alignment: .leading,
                 spacing: 8
