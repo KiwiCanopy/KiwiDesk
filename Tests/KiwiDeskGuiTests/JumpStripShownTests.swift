@@ -62,6 +62,21 @@ struct JumpStripShownTests {
         #expect(list.selection == 0)
     }
 
+    @Test("spaces alone are no query: the current window stays (#4344)")
+    func spacesKeepTheCurrentWindow() {
+        LocalizationManager.shared.select("en")
+        var list = JumpList(snapshot: Self.snapshot())
+        list.setQuery("  ")
+        #expect(list.yours == Self.yours)
+        let empty = JumpModel(
+            snapshot: JumpSnapshot(entries: [], here: nil, hereIcon: nil),
+            icons: [:],
+            rowCap: 9
+        )
+        empty.query = "  "
+        #expect(empty.emptyText == "No other windows")
+    }
+
     @Test("a query hides the current window and shows no strip")
     func typingKeepsTheStripOut() {
         var list = JumpList(snapshot: Self.snapshot())

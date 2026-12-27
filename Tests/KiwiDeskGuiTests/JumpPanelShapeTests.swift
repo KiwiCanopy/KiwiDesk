@@ -128,7 +128,6 @@ struct JumpPanelShapeTests {
         func shows(
             selected: Bool,
             number: Int?,
-            command: Bool,
             shift: Bool
         ) -> Bool {
             JumpRowFacts(
@@ -137,20 +136,14 @@ struct JumpPanelShapeTests {
                 isSelected: selected,
                 ownsShift: selected,
                 number: number,
-                commandHeld: command,
                 shiftHeld: shift,
                 wayHere: here
             ).showsWayHere
         }
-        #expect(shows(selected: true, number: 1, command: false, shift: true))
-        #expect(
-            !shows(selected: false, number: 2, command: false, shift: true)
-        )
-        #expect(shows(selected: false, number: 2, command: true, shift: true))
-        #expect(
-            !shows(selected: false, number: nil, command: true, shift: true)
-        )
-        #expect(!shows(selected: true, number: 1, command: true, shift: false))
+        #expect(shows(selected: true, number: nil, shift: true))
+        #expect(!shows(selected: false, number: nil, shift: true))
+        #expect(shows(selected: false, number: 2, shift: true))
+        #expect(!shows(selected: true, number: 1, shift: false))
     }
 
     /// A click acts on the hovered row, so it takes the held

@@ -208,6 +208,7 @@ struct JumpPanelView: View {
                     settings: model.settings,
                     input: model.input,
                     layer: model.layerKeys,
+                    isNaming: model.isNaming,
                     onApply: { model.clickItem($0) },
                     onHover: {
                         model.hoverItem($0, pointer: model.currentPointer())
