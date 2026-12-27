@@ -41,6 +41,7 @@ extension StateCoordinator {
         defer {
             departedSlots[window.id]?.handedTo = nil
             departedSlots[window.id]?.share = nil
+            departedSlots[window.id]?.heldShare = false
         }
         windows.upsert(window)
         // A pocket window's flags are the slot's (#2446).

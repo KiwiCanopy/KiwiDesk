@@ -40,6 +40,8 @@ extension StateCoordinator {
         var handedTo: WindowID?
         /// The sizes it left with (#4236); none on a member's record.
         var share: WindowShare?
+        /// Whether it had a share of the row as it left.
+        var heldShare = false
 
         init(
             rank: Int,
@@ -108,6 +110,7 @@ extension StateCoordinator {
         // the record names the holder ahead of it.
         departedSlots[id]?.handedTo =
             workspaces[space]?.handOffTarget(of: id)
+        departedSlots[id]?.heldShare = holdsShare(id)
         rememberShare(of: id, in: space)
     }
 
