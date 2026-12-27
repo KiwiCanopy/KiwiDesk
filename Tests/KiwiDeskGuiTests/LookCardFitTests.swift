@@ -56,17 +56,31 @@ struct LookCardFitTests {
                 - 2 * SettingsMetrics.sectionPlateInset
         )
         #expect(width > 100 && width < 140, "\(width)")
-        let room = Self.height("X\nX", width: width)
+        let tour =
+            OnboardingLookRow.tileWidth - 2 * PaletteTile<EmptyView>.inset
+        let places = [
+            (width, LookTile.captionRoom),
+            (tour, OnboardingLookRow.captionLines),
+        ]
         for code in LocaleCatalog.availableLocales() + ["en"] {
             LocalizationManager.shared.select(code)
             for look in looks {
                 let caption = try #require(LookDescriptions.caption(for: look))
-                let height = Self.height(caption, width: width)
-                #expect(height <= room + 0.5, "\(code) \(look): \(caption)")
-                #expect(
-                    PageFit.widestWord(of: caption, .caption2) <= width,
-                    "\(code) \(look) breaks a word"
-                )
+                for (width, lines) in places {
+                    let room = Self.height(
+                        Array(repeating: "X", count: lines)
+                            .joined(separator: "\n"),
+                        width: width
+                    )
+                    #expect(
+                        Self.height(caption, width: width) <= room + 0.5,
+                        "\(code) \(look) at \(width): \(caption)"
+                    )
+                    #expect(
+                        PageFit.widestWord(of: caption, .caption2) <= width,
+                        "\(code) \(look) breaks a word"
+                    )
+                }
             }
         }
     }
