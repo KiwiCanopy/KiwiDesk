@@ -13,8 +13,9 @@ struct JumpRowFacts {
     let ownsShift: Bool
     /// The row ⌥ acts on, by the same rule (#2885).
     var ownsOption = false
-    /// The ⌘ number this row takes, nil from row 10 on and where
-    /// a shortcut takes it (#4269).
+    /// The ⌘ number this row takes, nil from row 10 on, where the
+    /// held keys make its digit no pick (#4274) and where a shortcut
+    /// takes it (#4269).
     let number: Int?
     let commandHeld: Bool
     /// ⌘↩ acts on this row now: its label names it, as ⇧ and ⌥

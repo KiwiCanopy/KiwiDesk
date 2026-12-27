@@ -212,7 +212,9 @@ the key is in `JumpKey.picks`, is Esc or is a built-in ← →, the footer's
 shortcut of the current layer runs ahead of the panel (#4267,
 `JumpFooterTakenKeyTests`). A new ⌘ number asks the same
 `JumpLayerKeys`, through `shown`, and is hidden where it is taken
-(#4269, `JumpTakenNumberTests`).
+(#4269, `JumpTakenNumberTests`), and asks `JumpInput.number(on:)`,
+never whether ⌘ is held, so it shows only where its digit acts
+(#4274, `JumpNumberActsTests`).
 **The side switch is the last hint on every side**, lit wherever
 `JumpKey` reads Tab as a side step, so a hint added after it takes
 its light. A line fits on every state in

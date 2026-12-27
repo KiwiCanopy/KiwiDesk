@@ -72,12 +72,14 @@ extension JumpModel {
         _ app: JumpAppMatch,
         acted: Int?
     ) -> JumpAppRowDrawn {
-        JumpAppRowDrawn(
+        // No window to move or swap, so no other chord acts (#3704).
+        let opens = input.number(on: .windows) == .quick(0, moveHere: false)
+        return JumpAppRowDrawn(
             match: app,
             icon: AppIconCache.shared.icon(forBundleID: app.app.bundleID),
             isSelected: index == list.selection,
             isLifted: lifts(index),
-            digit: commandHeld
+            digit: opens
                 ? number(ofRow: index).map {
                     JumpRowView.digitChord($0, false, false)
                 } : nil,
@@ -91,10 +93,12 @@ extension JumpModel {
         )
     }
 
-    /// The row's ⌘ number, nil where a shortcut takes it (#4269):
-    /// its digit, its route and its reason go together.
+    /// The row's ⌘ number, nil where the held keys make its digit no
+    /// pick (#4274) or a shortcut takes it (#4269): its digit, its
+    /// route and its reason go together.
     private func number(ofRow index: Int) -> Int? {
-        layerKeys.shown(
+        guard input.number(on: .windows) != nil else { return nil }
+        return layerKeys.shown(
             JumpList.number(ofRow: index),
             under: pressedModifiers
         )

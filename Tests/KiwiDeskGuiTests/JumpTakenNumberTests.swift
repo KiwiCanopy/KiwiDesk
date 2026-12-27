@@ -72,7 +72,7 @@ struct JumpTakenNumberTests {
             list.select(list.items(line)[0].pick)
             let input = JumpInput()
             input.pressedModifiers = held
-            input.commandHeld = true
+            input.staleModifiers = held.intersection(Self.opener)
             let side = JumpViewSide(
                 list: list,
                 settings: TilingSettings(),
