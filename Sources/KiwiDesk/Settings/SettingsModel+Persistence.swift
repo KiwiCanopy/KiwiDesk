@@ -52,8 +52,7 @@ extension SettingsModel {
     /// session's, not the draft's, so Revert has nothing to say
     /// about it — ending a temporary layout is the quick menu's
     /// job (switch back, or Keep). A failed Save's warning goes with
-    /// the draft; `reload` keeps it, since it runs after a Save sets
-    /// one (#4383).
+    /// the draft.
     func revert() {
         profileWarning = nil
         reload()

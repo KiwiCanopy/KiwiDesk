@@ -185,6 +185,20 @@ struct SaveWarningTests {
         #expect(model.profileWarning == nil)
     }
 
+    /// Load, a new edit target and the other "Discard & …" doors.
+    @Test("a confirmed discard dialog takes it away")
+    func discardDialogClears() throws {
+        let model = try makeFailed()
+        model.discardingEdits(message: "", confirmLabel: "") {
+            model.reload()
+        }
+
+        model.confirmPendingDiscard(try #require(model.pendingDiscard))
+
+        #expect(!model.isDirty)
+        #expect(model.profileWarning == nil)
+    }
+
     @Test("a Lua Save that can't be written says so, then goes")
     func luaSaveWarns() throws {
         let model = try makeLua()
