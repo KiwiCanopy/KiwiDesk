@@ -11,6 +11,7 @@ extension SettingsModel {
             in: .whitespacesAndNewlines
         )
         guard !trimmed.isEmpty else { return }
+        profileWarning = nil
         do {
             let created = try core.copyProfile(
                 named: source,
