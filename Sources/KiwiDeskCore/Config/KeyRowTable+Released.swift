@@ -105,14 +105,13 @@ extension KeyPageEdit {
         }
     }
 
-    /// The page row on the chord of `was` that reaches past the page
-    /// with no tick: a ticked profile was warned as it was ticked.
+    /// The page row on the chord of `was`. How far it reaches is
+    /// `loses`'s to say; a tick may be older than the chord.
     private func taker(of was: KeyRow) -> UUID? {
         guard !was.binding.combo.isEmpty else { return nil }
         return link.rows.indices.first { at in
             let row = link.rows[at].row
-            return (isShared(at) || page.picks[row.id] == nil)
-                && row.layer == was.layer && !Self.isSame(row, was)
+            return row.layer == was.layer && !Self.isSame(row, was)
                 && KeyCombo.equivalent(row.binding.combo, was.binding.combo)
         }.map { link.rows[$0].row.id }
     }

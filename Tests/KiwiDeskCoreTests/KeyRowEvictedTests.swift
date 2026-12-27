@@ -27,6 +27,7 @@ struct KeyRowEvictedTests {
         holder: Int,
         taker: Int,
         leaves: Bool = false,
+        pick: RuleReach? = nil,
         removed: [String: [String]] = [:]
     ) throws -> [String: String] {
         let desk = KeyDesk(
@@ -47,6 +48,7 @@ struct KeyRowEvictedTests {
         page.released = [rows[holder].id]
         page.edit(rows[holder].id) { $0.combo = "" }
         page.edit(rows[taker].id) { $0.combo = chord }
+        page.picks[rows[taker].id] = pick
         if leaves { page.drop(rows[holder].id) }
         var snapshot = desk.snapshot
         snapshot.encodeKeys(page)
@@ -80,6 +82,30 @@ struct KeyRowEvictedTests {
             taker: 1
         )
         #expect(found == ["Home": "safari()"])
+    }
+
+    /// The tick was made while the row was on a key nobody used.
+    @Test("a ticked row takes it from the ticked profile")
+    func tickedBefore() throws {
+        let found = try evicted(
+            base: [row("alt+s", "safari()")],
+            own: ["Work": [row("alt+m", "mine()")]],
+            holder: 0,
+            taker: 1,
+            pick: .listed(["Work", "Home"])
+        )
+        #expect(found == ["Home": "safari()"])
+    }
+
+    @Test("a row of this page alone takes nothing from others")
+    func ownRow() throws {
+        let found = try evicted(
+            base: [row("alt+s", "safari()")],
+            own: ["Work": [row("alt+m", "mine()")]],
+            holder: 0,
+            taker: 1
+        )
+        #expect(found.isEmpty)
     }
 
     @Test("two sequences on one leader are two actions")
