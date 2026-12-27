@@ -95,6 +95,7 @@ struct EmptySizeAwayTests {
     }
 
     /// It shares its area: alone there a weight divides nothing.
+    /// Marked with no Desktop read, as on a screen just plugged in.
     @Test("a pocketed window released into its Space has its share")
     func pocketReturnsShare() {
         let core = makeCore()

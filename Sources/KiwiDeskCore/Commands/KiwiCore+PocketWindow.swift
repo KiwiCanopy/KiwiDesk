@@ -73,9 +73,12 @@ extension KiwiCore {
             fileMembership(id, into: active, from: home)
         }
         if let place {
+            // A Desktop nobody read rules nothing out, as `heldAway`
+            // counts it.
+            let desktop = sizesDesktop(of: place.space) ?? place.desktop
             if state.workspaces.space(of: id) == place.space,
                 sizingOwner(of: place.space) == place.arrangement,
-                sizesDesktop(of: place.space) == place.desktop
+                desktop == place.desktop || place.desktop == nil
             {
                 state.returnToRow(place, of: id)
             } else {

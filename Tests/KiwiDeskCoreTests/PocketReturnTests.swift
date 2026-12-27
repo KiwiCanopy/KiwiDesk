@@ -215,6 +215,8 @@ struct PocketReturnTests {
         let core = makeCore(.bsp, count: 3)
         pocket(core, first)
         core.state.pocket[0].place?.desktop = 99
+        core.desktopMemory.shownSpaces = ["Main": 10]
+        core.desktopMemory.shownUserSpaces = ["Main": true]
         core.unmarkPocketWindow(first)
         #expect(row(core) == [second, third, first])
     }
