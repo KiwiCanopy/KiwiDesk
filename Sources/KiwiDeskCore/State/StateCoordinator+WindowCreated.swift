@@ -37,7 +37,11 @@ extension StateCoordinator {
         // read once for the departed return below, then spent on
         // every arrival, since a restore or a re-home returns a
         // window outside that branch.
-        defer { departedSlots[window.id]?.handedTo = nil }
+        // The sizes it left with are spent there too (#4236).
+        defer {
+            departedSlots[window.id]?.handedTo = nil
+            departedSlots[window.id]?.share = nil
+        }
         windows.upsert(window)
         // A pocket window's flags are the slot's (#2446).
         if pocketPhase(of: window.id) == nil, restored?.floating == true {
@@ -144,6 +148,11 @@ extension StateCoordinator {
                         for: window.id,
                         from: slot.handedTo
                     )
+                }
+            }
+            if let share = slot.share {
+                workspaces.withSpace(target) {
+                    $0.takeShareBack(share, for: window.id)
                 }
             }
         } else if let track, !tilingOff, !window.isFloating {

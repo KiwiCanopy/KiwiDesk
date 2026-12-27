@@ -38,15 +38,19 @@ extension StateCoordinator {
         /// take-back and by the promotion, both of which refuse a
         /// holder that dropped the break meanwhile.
         var handedTo: WindowID?
+        /// The sizes it left with (#4236); none on a member's record.
+        var share: WindowShare?
 
         init(
             rank: Int,
             trackBreak: Space.BreakProvenance = .member,
-            handedTo: WindowID? = nil
+            handedTo: WindowID? = nil,
+            share: WindowShare? = nil
         ) {
             self.rank = rank
             self.trackBreak = trackBreak
             self.handedTo = handedTo
+            self.share = share
         }
     }
 
@@ -104,6 +108,7 @@ extension StateCoordinator {
         // the record names the holder ahead of it.
         departedSlots[id]?.handedTo =
             workspaces[space]?.handOffTarget(of: id)
+        rememberShare(of: id, in: space)
     }
 
     /// Re-points an AWAY window's remembered Space at the one the
@@ -167,6 +172,16 @@ extension StateCoordinator {
     mutating func promoteHandedSuccessor(of id: WindowID) {
         guard let holder = departedSlots[id]?.handedTo else { return }
         departedSlots[id]?.handedTo = nil
+        // The column goes to the holder, its width with it (#4236).
+        if windows[holder] == nil, let share = departedSlots[id]?.share,
+            share.trackWeight != nil,
+            departedSlots[holder]?.trackBreak == .handed
+        {
+            var owed =
+                departedSlots[holder]?.share ?? WindowShare(mode: share.mode)
+            owed.trackWeight = share.trackWeight
+            departedSlots[holder]?.share = owed
+        }
         promoteHandedBreak(heldBy: holder)
     }
 

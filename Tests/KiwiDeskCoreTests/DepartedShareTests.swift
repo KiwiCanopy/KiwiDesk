@@ -108,4 +108,49 @@ struct DepartedShareTests {
             core.sessionRatios(of: one).bspSplits?.horizontal == [two: 0.6]
         )
     }
+
+    /// The column's head and the window holding its width leave
+    /// together; the width waits on the head's record.
+    @Test("a whole hidden column keeps its width", arguments: [true, false])
+    func hiddenColumn(_ headFirst: Bool) throws {
+        let core = makeCore(.track)
+        let three = WindowID(3)
+        core.state.workspaces.withSpace(one) {
+            $0.trackBreaks = [WindowID(1), two, WindowID(4)]
+            $0.trackWeights = [two: 1.5]
+        }
+        core.handle(.windowHidden(two))
+        try #require(
+            core.state.workspaces[one]?.trackWeights == [three: 1.5]
+        )
+        core.handle(.windowHidden(three))
+        #expect(core.state.workspaces[one]?.trackWeights == [:])
+        for id: UInt32 in headFirst ? [2, 3] : [3, 2] {
+            core.handle(.windowCreated(window(id)))
+        }
+        let space = try #require(core.state.workspaces[one])
+        #expect(space.trackBreaks == [WindowID(1), two, WindowID(4)])
+        #expect(space.trackWeights == [two: 1.5])
+    }
+
+    @Test("a reset drops a hidden window's share")
+    func resetDropsIt() {
+        let core = makeCore(.stack)
+        core.state.workspaces.withSpace(one) { $0.stackWeights = [two: 1.5] }
+        core.handle(.windowHidden(two))
+        #expect(core.execute("reset_layout_sizing").isSuccess)
+        core.handle(.windowCreated(window(2)))
+        #expect(core.state.workspaces[one]?.stackWeights == [:])
+    }
+
+    @Test("a layout change drops a hidden window's share")
+    func layoutChangeDropsIt() {
+        let core = makeCore(.stack)
+        core.state.workspaces.withSpace(one) { $0.stackWeights = [two: 1.5] }
+        core.handle(.windowHidden(two))
+        core.setSpaceMode(one, .bsp, keepingSizes: false)
+        core.setSpaceMode(one, .stack, keepingSizes: false)
+        core.handle(.windowCreated(window(2)))
+        #expect(core.state.workspaces[one]?.stackWeights == [:])
+    }
 }
