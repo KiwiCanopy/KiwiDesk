@@ -68,23 +68,25 @@ incoming arrangement does not name*. The obligations:
   instead, since the next load re-creates it empty from `init.lua`
   (`SwitchHoldTests` ▸ `loadHoldsAndReturns`, `SwitchHoldTests` ▸
   `emptyUnnamedDrops`, `SwitchHoldTests` ▸ `standardHoldsLeftovers`,
-  `SwitchHoldTests` ▸ `undeclaredSpaceIsForwarded`). The screen is its
-  pin, else `StateCoordinator.settlingScreens` — recorded by the
-  event arm at the first report of a screen-count change, before
-  that report's resolve moves an unpinned Space, and cleared by
-  the settle and by `supersedeMonitorSettle` — else the screen it
-  lays out on now, so an unpinned Space is held too
-  (`HeldSpaceTests` ▸ `unpinnedSpaceIsHeld`). The hold runs ahead
-  of the prune and of any pin adoption, while `spacePins`, the
-  icons and `liveArrangement` are still the departing
-  arrangement's (`HeldSpaceTests` ▸ `unplugHolds`,
-  `HeldSpaceTests` ▸ `heldIconIsTheDepartingOne`,
-  `SwitchHoldTests` ▸ `standardHoldsTheGoneScreen`); a door tops
-  up the digit rows only for a hold it renumbered, since the
-  top-up writes `gui.json` (`SwitchHoldTests` ▸
-  `unrenumberedHoldWritesNoRow`). Which apply switches is
-  `recordOutgoingPartitioning`'s answer, which both doors read,
-  and a new apply door owes the same hold on it.
+  `SwitchHoldTests` ▸ `undeclaredSpaceIsForwarded`). Ask whether a
+  screen is connected through `ScreenAreaKey.isConnected` alone,
+  in Core and in Settings: a pin and `HeldOrigin.screen` are area keys (#4337,
+  `HeldSpaceAreaTests`). The screen is its pin, else
+  `StateCoordinator.settlingScreens` — recorded by the event arm
+  at the first report of a screen-count change, before that
+  report's resolve moves an unpinned Space, and cleared by the
+  settle and by `supersedeMonitorSettle` — else the screen it lays
+  out on now, so an unpinned Space is held too (`HeldSpaceTests` ▸
+  `unpinnedSpaceIsHeld`). The hold runs ahead of the prune and of
+  any pin adoption, while `spacePins`, the icons and
+  `liveArrangement` are still the departing arrangement's
+  (`HeldSpaceTests` ▸ `unplugHolds`, `HeldSpaceTests` ▸
+  `heldIconIsTheDepartingOne`, `SwitchHoldTests` ▸
+  `standardHoldsTheGoneScreen`); a door tops up the digit rows
+  only for a hold it renumbered, since the top-up writes
+  `gui.json` (`SwitchHoldTests` ▸ `unrenumberedHoldWritesNoRow`).
+  Which apply switches is `recordOutgoingPartitioning`'s answer,
+  which both doors read, and a new apply door owes the same hold.
 - **A held id is never a declared one.** Every door that makes a
   Space set authoritative — `apply(profile:)`,
   `apply(composed:)`, `returnHeldSpacesWithoutApply` — calls
@@ -185,19 +187,19 @@ incoming arrangement does not name*. The obligations:
   or up-away members, since a remembered-only Space may hold
   nothing but a stale `.restored` filing and would sit empty in
   the bar (`HeldSpaceMemoryTests` ▸ `rememberedOnlySpaceIsNotHeld`).
-- **A renumber carries every remembered window (#1669).**
+- **A renumber carries every remembered window (#1669), and the
+  row's columns and shares (#4338, `HeldSpaceTrackTests`).**
   `moveMembers` re-points each `rememberedSpaces` entry naming the
   old id through `renameRememberedSpace` — up or not, a hidden
-  app's included — keeping the kind and the #1207 rank and
-  resetting the break provenance, never through `refileAway`,
-  which spends the rank on a one-window move; and both renumbers
-  count remembered ids as taken, so the new number names no
-  remembered row (`HeldSpaceMemoryTests` ▸
-  `holdCarriesTheHiddenWindow`, `HeldSpaceMemoryTests` ▸
-  `reclaimCarriesTheHiddenWindow`, `HeldSpaceMemoryTests` ▸
-  `upAwayWindowKeepsItsRank`, `HeldSpaceMemoryTests` ▸
-  `renumberSkipsARememberedNumber`, `HeldSpaceMemoryTests` ▸
-  `reclaimSkipsARememberedNumber`).
+  app's included — keeping the kind, the #1207 rank and the break
+  provenance, never through `refileAway`, which spends the rank on
+  a one-window move; and both renumbers count remembered ids as
+  taken, so the new number names no remembered row
+  (`HeldSpaceMemoryTests` ▸ `holdCarriesTheHiddenWindow`,
+  `HeldSpaceMemoryTests` ▸ `reclaimCarriesTheHiddenWindow`,
+  `HeldSpaceMemoryTests` ▸ `upAwayWindowKeepsItsRank`,
+  `HeldSpaceMemoryTests` ▸ `renumberSkipsARememberedNumber`,
+  `HeldSpaceMemoryTests` ▸ `reclaimSkipsARememberedNumber`).
 - **A hold crosses a restart in every snapshot, and boot holds
   it again ahead of the replay (#1646).** The record rides its own
   `SpaceRecord.held` — the origin and the windows it holds that

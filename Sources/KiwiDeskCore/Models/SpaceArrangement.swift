@@ -6,9 +6,16 @@ import Foundation
 public struct SpaceSizing: Sendable, Equatable {
     public var key: SessionSizingKey
     public var ratios: SessionRatios
+
+    /// For a caller that restores the row alone.
+    static let none = SpaceSizing(
+        key: SessionSizingKey(desktop: nil, arrangement: nil),
+        ratios: SessionRatios()
+    )
 }
 
-/// The part of a Space a layout undo puts back (#3515): order,
+/// The part of a Space a layout undo puts back (#3515) and a held
+/// Space's renumber carries (`KiwiCore.moveMembers`, #4338): order,
 /// mode and sizing, plus its session sizes and where they are
 /// filed. Focus, the scroll rest and the run ends are left out —
 /// a retile rewrites them, so a step holding them would never
