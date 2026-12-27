@@ -151,10 +151,11 @@ extension KiwiCore {
         // closes.
         //
         // Around a returning screen no Desktop was left (#3860).
-        if !rearranged, let leaving = lastDesktop, leaving != key,
-            let active = state.workspaces.activeSpace
-        {
-            rememberDeparture(of: active, leaving: leaving, in: snapshot)
+        if !rearranged {
+            if let leaving = lastDesktop, leaving != key {
+                rememberDeparture(leaving: leaving, in: snapshot)
+            }
+            rememberSwitchedScreens(diff, in: snapshot)
         }
         lastDesktop = key
         desktopMemory.lastDesktopSpace = snapshot.mainCurrentSpace
@@ -173,7 +174,7 @@ extension KiwiCore {
             // fullscreen arrival retires that display's panels
             // (#670's per-display verdicts).
             let before = state.workspaces.activeSpace
-            moveSwitchedDisplaySpaces(diff, in: snapshot)
+            _ = showSwitchedScreens(diff, in: snapshot)
             tiler.motionGate.exemptingSwitch {
                 retile(animated: false, pass: .reissue)
             }
@@ -188,6 +189,10 @@ extension KiwiCore {
             }
         } else {
             loaded = applyBindingDeferringRuleSweep(in: snapshot)
+            // Another screen may have switched in the same reading, or
+            // beside a main one in full screen (#4348).
+            let before = state.workspaces.activeSpace
+            let moved = showSwitchedScreens(diff, in: snapshot)
             if let key,
                 let target = virtualSpaceTarget(
                     for: key,
@@ -206,26 +211,34 @@ extension KiwiCore {
                     retile(animated: false, pass: .reissue)
                 }
                 emitSpaceChange()
-            } else if !snapshot.currentSpaceIsUser(
-                on: snapshot.mainUUID
-            ) {
-                // Arrived on a fullscreen/system space (#670):
-                // the nil number skipped the retile above and
-                // the settle stands down, so sync the bars
-                // directly — the per-display verdict retires
-                // them instead of leaving the panels painted
-                // over the fullscreen app for the 600 ms until
-                // the settle's own sync.
-                //
-                // The verdict is read for the MAIN display, the
-                // one `snapshot.mainUUID` names (review,
-                // 2026-08-18): the global-focus read could
-                // answer for a secondary display, so a
-                // fullscreen main display with focus on a
-                // secondary user space skipped both branches
-                // and left the bars painted over the
-                // fullscreen app — not held for the batch (#2347).
-                updateBars(holdingForSwitch: false)
+            } else {
+                if moved {
+                    tiler.motionGate.exemptingSwitch {
+                        retile(animated: false, pass: .reissue)
+                    }
+                }
+                if state.workspaces.activeSpace != before {
+                    emitSpaceChange()
+                }
+                if !snapshot.currentSpaceIsUser(on: snapshot.mainUUID) {
+                    // Arrived on a fullscreen/system space (#670):
+                    // the nil number skipped the retile above and
+                    // the settle stands down, so sync the bars
+                    // directly — the per-display verdict retires
+                    // them instead of leaving the panels painted
+                    // over the fullscreen app for the 600 ms until
+                    // the settle's own sync.
+                    //
+                    // The verdict is read for the MAIN display, the
+                    // one `snapshot.mainUUID` names (review,
+                    // 2026-08-18): the global-focus read could
+                    // answer for a secondary display, so a
+                    // fullscreen main display with focus on a
+                    // secondary user space skipped both branches
+                    // and left the bars painted over the
+                    // fullscreen app — not held for the batch (#2347).
+                    updateBars(holdingForSwitch: false)
+                }
             }
         }
         // #1145: carry the sticky windows onto the Desktop this

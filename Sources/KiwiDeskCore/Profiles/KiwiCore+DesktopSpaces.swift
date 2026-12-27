@@ -203,46 +203,6 @@ extension KiwiCore {
         profiles.active?.declaredSpaces
     }
 
-    /// Moves a display that switched Desktop onto the Space that
-    /// Desktop should show (#1230, ruling 3).
-    ///
-    /// Measured 2026-09-04 on two screens: before this, a swipe on
-    /// a secondary display emitted `desktop_change` for that
-    /// monitor and moved no Space at all, so the screen kept
-    /// showing the Space its PREVIOUS Desktop had — the confusion
-    /// this issue removes, one screen over.
-    ///
-    /// The profile deliberately stands down: it stays the main
-    /// screen's (#888). Only the Space this screen shows moves.
-    ///
-    /// The departing Desktop is resolved from the reading
-    /// `switchedDisplays` already took, never a second one — that
-    /// function stamps the memory as it diffs, so asking again
-    /// would compare against what the first call just wrote.
-    func moveSwitchedDisplaySpaces(
-        _ diff: DisplaySwitch,
-        in snapshot: DesktopSnapshot
-    ) {
-        for uuid in diff.changed where uuid != snapshot.mainUUID {
-            guard let display = display(forUUID: uuid) else {
-                continue
-            }
-            if let left = diff.previous[uuid],
-                let leaving = snapshot.key(of: left)
-            {
-                rememberLeaving(display, leaving: leaving)
-            }
-            guard let arriving = snapshot.currentKey(on: uuid),
-                let target = virtualSpaceTarget(
-                    for: arriving,
-                    among: state.workspaces.spaces(on: display),
-                    in: snapshot
-                )
-            else { continue }
-            showArriving(target, on: display, as: arriving, in: snapshot)
-        }
-    }
-
     /// Re-keys the session's Desktop-keyed state onto this
     /// topology's keys, on the same reading the bindings re-key
     /// on (#1147's `keyMoves`, which that lane made generic FOR

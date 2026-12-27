@@ -21,12 +21,12 @@ struct AreaDesktopSwitchSeamTests {
             "KiwiCore+Desktops.swift"
         ),
         (
-            "rememberLeaving(display, leaving: leaving)",
-            "KiwiCore+DesktopSpaces.swift"
+            "rememberLeaving(screen.display, leaving: leaving)",
+            "KiwiCore+DesktopSwitchScreens.swift"
         ),
         (
             "showArriving(target, on: display, as: arriving, in: snapshot)",
-            "KiwiCore+DesktopSpaces.swift"
+            "KiwiCore+DesktopSwitchScreens.swift"
         ),
         (
             "remapAreaSpaces(from: old, to: shares)",

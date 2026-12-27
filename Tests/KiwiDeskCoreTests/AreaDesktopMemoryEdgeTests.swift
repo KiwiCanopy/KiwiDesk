@@ -56,7 +56,8 @@ struct AreaDesktopMemoryEdgeTests {
         to arriving: UInt64
     ) -> DesktopSnapshot {
         let snapshot = authoritySnapshot(core, secondaryCurrent: arriving)
-        core.moveSwitchedDisplaySpaces(
+        switchScreens(
+            core,
             DisplaySwitch(
                 changed: ["UUID-B"],
                 previous: ["UUID-A": 10, "UUID-B": left]
@@ -97,7 +98,6 @@ struct AreaDesktopMemoryEdgeTests {
         let left = DesktopKey.number(3)
         try #require(snapshot.space(for: left)?.displayUUID == "UUID-B")
         core.rememberDeparture(
-            of: SpaceID(1),
             leaving: left,
             in: snapshot
         )

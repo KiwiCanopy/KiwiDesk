@@ -166,11 +166,11 @@ public struct DesktopSnapshot: Sendable {
     /// True if the current space on the display is a user space
     /// (#670). True for an unknown screen: standing down needs
     /// positive evidence of a fullscreen/system space, never a
-    /// lookup miss.
+    /// lookup miss. A shared Desktop answers for every screen (#4348).
     public func currentSpaceIsUser(on uuid: String?) -> Bool {
-        guard let uuid, let id = currentSpaces[uuid] else {
-            return true
-        }
+        guard let uuid,
+            let id = NativeSpaces.shownEntry(currentSpaces, screen: uuid)
+        else { return true }
         return NativeSpaces.isUserSpace(id, in: spaces)
     }
 
