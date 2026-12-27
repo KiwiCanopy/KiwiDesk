@@ -2,14 +2,15 @@ import Foundation
 import Testing
 
 /// Every trash of a shortcut records its removal through
-/// `recordKeyRemoval`, which knows a profile's own further key from
-/// the shared one (#4302). A row recording under the action itself
-/// would take the shared key from every profile.
+/// `recordKeyRemoval`, which takes the row itself (#4302, #4312). A
+/// row recording under its action could take another key of it.
 @Suite("a shortcut's removal has one door (#4302)", .tags(.census))
 struct KeyRemovalDoorTests {
     private static let allowed: [String: String] = [
         "SettingsModel+KeyReach.swift": "the door",
         "SettingsModel+HiddenKeys.swift": "the Save's drop, `.here` only",
+        "SettingsModel+ShortcutRestoreReach.swift":
+            "a restore's rows, by the id the page had for each",
     ]
 
     @Test("no view records a shortcut's removal by its action")
@@ -21,7 +22,9 @@ struct KeyRemovalDoorTests {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
-            if source.contains(/recordRemoval\(\s*\.key\b/) {
+            if source.contains(/recordRemoval\(\s*\.key\b/)
+                || source.contains(/removal\[\s*\.key\s*,/)
+            {
                 found.insert(file.lastPathComponent)
             }
         }

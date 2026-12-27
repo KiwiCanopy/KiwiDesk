@@ -43,13 +43,14 @@ extension SettingsModel {
 
     /// The layered snapshot with no page. Its shared rows go to
     /// gui.json beside it, so it carries them only where a profile
-    /// still holds a copy of one that moved (#4299).
+    /// still holds a copy of one that moved (#4299) or leaves one out
+    /// that did (#4312).
     private var pagelessReach: RuleReachSnapshot? {
         guard let layered = layeredReach, target == .live else {
             return layeredReach
         }
         var moved = layered
-        moved.pageKeyBase = config.layers
+        moved.encodeSharedKeys(config.layers, opened: cleanConfig.layers)
         return layered.keyLayers.profiles.contains(where: {
             moved.keyOverrideMoved($0) && !layered.keyOverrideMoved($0)
         }) ? moved : layered

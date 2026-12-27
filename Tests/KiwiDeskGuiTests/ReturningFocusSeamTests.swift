@@ -81,12 +81,12 @@ struct ReturningFocusSeamTests {
         // follow's precedence, paid by the settle, or deferred
         // there to the window's arrival (#4233).
         (
-            "rememberDeparture(of: active, leaving: leaving, in: snapshot)",
+            "rememberDeparture(leaving: leaving, in: snapshot)",
             "KiwiCore+Desktops.swift"
         ),
         // ...which files the cursor and the areas (#3517).
         (
-            "rememberDeparture(of: active, leaving: leaving)",
+            "rememberDeparture(of: left, leaving: leaving)",
             "KiwiCore+DesktopAreaSpaces.swift"
         ),
         ("oweStickyReturn(native: native)", memoryFile),

@@ -81,7 +81,7 @@ struct KeySequenceReachSaveTests {
 
         // A tick reaches only through the key table, which must name
         // the page's sequence for Work to get it.
-        model.setProfile(.key, key(), "Work", true)
+        model.setProfile(.key, model.rowID(key()), "Work", true)
         model.saveEditedProfile()
         #expect(try own(model, "Work") == [tree()])
         #expect(base(model).isEmpty)
@@ -91,8 +91,8 @@ struct KeySequenceReachSaveTests {
     func listedReachesBoth() throws {
         let model = try makeModel()
         model.config.layers[0].bindings.append(tree())
-        model.setAllProfiles(.key, key(), false)
-        model.setProfile(.key, key(), "Home", true)
+        model.setAllProfiles(.key, model.rowID(key()), false)
+        model.setProfile(.key, model.rowID(key()), "Home", true)
         model.updateActiveProfile()
 
         #expect(base(model).isEmpty)
@@ -115,10 +115,10 @@ struct KeySequenceReachSaveTests {
         try model.core.profiles.write(home)
         model.reload()
         model.config.layers[0].bindings.append(tree())
-        model.setAllProfiles(.key, key(), false)
+        model.setAllProfiles(.key, model.rowID(key()), false)
         let reading = try #require(model.keyReach(key()))
         #expect(reading.clashing == ["Home"])
-        model.setProfile(.key, key(), "Home", true)
+        model.setProfile(.key, model.rowID(key()), "Home", true)
         #expect(model.keyReach(key())?.users.contains("Home") == false)
         model.updateActiveProfile()
 
@@ -134,16 +134,11 @@ struct KeySequenceReachSaveTests {
     func reRecordCarriesTheReach() throws {
         let model = try makeModel()
         model.config.layers[0].bindings.append(tree())
-        model.setAllProfiles(.key, key(), false)
-        model.setProfile(.key, key(), "Home", true)
+        model.setAllProfiles(.key, model.rowID(key()), false)
+        model.setProfile(.key, model.rowID(key()), "Home", true)
         model.updateActiveProfile()
 
         let moved = "ctrl+alt+b"
-        model.carrySequenceReach(
-            layer: KeyLayer.defaultName,
-            from: leader,
-            to: moved
-        )
         let found = model.config.layers[0].bindings.firstIndex {
             $0.isSequence
         }
@@ -195,13 +190,8 @@ struct KeySequenceReachSaveTests {
         try model.core.profiles.write(home)
         model.reload()
         model.config.layers[0].bindings.append(tree())
-        model.setAllProfiles(.key, key(), false)
-        model.setProfile(.key, key(), "Home", true)
-        model.carrySequenceReach(
-            layer: KeyLayer.defaultName,
-            from: leader,
-            to: moved
-        )
+        model.setAllProfiles(.key, model.rowID(key()), false)
+        model.setProfile(.key, model.rowID(key()), "Home", true)
         let found = model.config.layers[0].bindings.firstIndex {
             $0.isSequence
         }

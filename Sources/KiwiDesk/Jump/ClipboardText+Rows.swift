@@ -109,33 +109,13 @@ extension ClipboardText {
         _ template: String,
         _ calendar: Calendar
     ) -> String {
-        let formatter = formatter(calendar)
-        formatter.setLocalizedDateFormatFromTemplate(template)
-        return formatter.string(from: date)
+        ClipboardDateFormats.formatter(.template(template), calendar)
+            .string(from: date)
     }
 
     /// The date in full, for the tooltip and VoiceOver.
     static func fullDate(_ date: Date, calendar: Calendar) -> String {
-        let formatter = formatter(calendar)
-        formatter.formattingContext = .middleOfSentence
-        formatter.doesRelativeDateFormatting = true
-        formatter.dateStyle = .long
-        formatter.timeStyle = .short
-        return formatter.string(from: date)
-    }
-
-    private static func formatter(_ calendar: Calendar) -> DateFormatter {
-        let formatter = DateFormatter()
-        // KiwiDesk's language words and orders the date; the Mac
-        // says only whether its clock counts to 12 or 24.
-        var parts = Locale.Components(
-            identifier: LocalizationManager.shared.effectiveLocale ?? "en"
-        )
-        parts.hourCycle = (calendar.locale ?? .current).hourCycle
-        formatter.locale = Locale(components: parts)
-        formatter.calendar = calendar
-        formatter.timeZone = calendar.timeZone
-        return formatter
+        ClipboardDateFormats.formatter(.full, calendar).string(from: date)
     }
 
     // MARK: VoiceOver

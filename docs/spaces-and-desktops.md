@@ -435,10 +435,24 @@ same macOS Desktop, still in the same KiwiDesk Space, still
 listed in `get_state`. Parking is how a Space is hidden; it is
 never how a window changes Desktop.
 
-The only things that move a window between Desktops are macOS
-itself and the two verbs that ask it to: `move_to_desktop` and
-`move_to_desktop_and_follow`. A window
-sent to another Desktop leaves KiwiDesk's view and rejoins its
+A window changes Desktop only when macOS moves it, or when you ask
+KiwiDesk to:
+
+- [`move_to_desktop`](lua-reference.md#move_to_desktop) and
+  [`move_to_desktop_and_follow`](lua-reference.md#move_to_desktop_and_follow)
+  move one window.
+- [`open_in_background`](lua-reference.md#open_in_background) with a
+  Desktop named sends the windows the app opens there.
+- [`sticky.set_desktop_reach`](lua-reference.md#stickyset_desktop_reach),
+  while on, brings your sticky windows along to each Desktop you
+  switch to, and
+  [`override_sticky_reach`](lua-reference.md#override_sticky_reach)
+  turns that on or off for one window.
+- With *Displays have separate Spaces* on, each screen has Desktops of
+  its own, so a window you put on another screen joins the Desktop
+  that screen is showing.
+
+A window sent to another Desktop leaves KiwiDesk's view and rejoins its
 Space when that Desktop is next shown — a tiled window on another
 screen, the Space that screen shows then — or the Space you named,
 when you named one. It is reported gone with `reason: vanished`,

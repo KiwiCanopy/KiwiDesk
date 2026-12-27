@@ -18,43 +18,43 @@ extension SettingsModel {
             + rows(
                 .appRules(.appRules),
                 .space,
-                stored.appRules,
-                encoded.appRules,
+                ReachValues(stored.appRules),
+                ReachValues(encoded.appRules),
                 editing: editing
             ) { $0.raw }
             + rows(
                 .appRules(.titledAppRules),
                 .titledSpace,
-                stored.titledAppRules,
-                encoded.titledAppRules,
+                ReachValues(stored.titledAppRules),
+                ReachValues(encoded.titledAppRules),
                 editing: editing
             ) { $0.raw }
             + rows(
                 .appRules(.floatRules),
                 .float,
-                stored.floatRules,
-                encoded.floatRules,
+                ReachValues(stored.floatRules),
+                ReachValues(encoded.floatRules),
                 editing: editing,
                 describe: Self.floatWords
             )
             + rows(
                 .shortcuts(.layers),
                 .key,
-                stored.keyLayers,
-                encoded.keyLayers,
+                ReachValues(stored.keyLayers),
+                ReachValues(encoded.keyLayers),
                 editing: editing,
                 // A key sequence's edit has no ↺ of its own (#1871),
                 // so its reach has none either (#3124).
                 revertable: { !RuleReachTable<String>.isSequenceKey($0) },
                 explained: explainedBySwitch,
-                name: { keyName($0, templates: encoded.keyTemplates) },
+                name: { keyName($0, in: encoded.keyLayers, stored.keyLayers) },
                 describe: Self.keyValueWords
             )
             + rows(
                 .shortcuts(.gestureBindings),
                 .gesture,
-                stored.gestures,
-                encoded.gestures,
+                ReachValues(stored.gestures),
+                ReachValues(encoded.gestures),
                 editing: editing,
                 name: Self.gestureName
             ) { GestureListWords.value($0) }
@@ -90,8 +90,8 @@ extension SettingsModel {
     private func rows<V>(
         _ key: SettingKey,
         _ family: RuleFamily,
-        _ stored: RuleReachTable<V>,
-        _ encoded: RuleReachTable<V>,
+        _ stored: ReachValues<V>,
+        _ encoded: ReachValues<V>,
         editing: String,
         revertable: (String) -> Bool = { _ in true },
         explained: (V?, V?) -> Bool = { _, _ in false },
@@ -100,35 +100,39 @@ extension SettingsModel {
         },
         describe: (V) -> String
     ) -> [SettingsDiffRow] {
-        let apps = Set(encoded.touched.values.flatMap { $0 })
-            .union(encoded.baseTouched)
+        let apps = stored.keys.union(encoded.keys)
         let loaded = reachLoaded
         let none = L("app_rules.reach.diff.none", "No rule")
+        func words(_ values: [V]) -> String {
+            values.isEmpty
+                ? none : values.map(describe).joined(separator: ", ")
+        }
         var result: [SettingsDiffRow] = []
         for app in apps.sorted() {
             let name = name(app)
             let subject = ReachSubject(family: family, key: app)
             let own = (
-                old: stored.resolved(app, for: editing),
-                new: encoded.resolved(app, for: editing)
+                old: stored.held(app, editing),
+                new: encoded.held(app, editing)
             )
             var appRows: [SettingsDiffRow] = []
             // Profiles that changed alike are one row (owner
             // 2026-10-18); the loaded one keeps its own, since it
             // applies at once.
-            var groups: [(old: V?, new: V?, profiles: [String])] = []
+            var groups: [(old: [V], new: [V], profiles: [String])] = []
             for profile in encoded.profiles where profile != editing {
-                let old = stored.resolved(app, for: profile)
-                let new = encoded.resolved(app, for: profile)
-                guard old != new, !explained(old, new) else { continue }
+                let old = stored.held(app, profile)
+                let new = encoded.held(app, profile)
+                guard old != new, !allExplained(old, new, by: explained)
+                else { continue }
                 guard profile != loaded else {
                     appRows.append(
                         .change(
                             key,
                             instance: "reach.\(profile).\(app)",
                             label: loadedLabel(profile, name),
-                            old: old.map(describe) ?? none,
-                            new: new.map(describe) ?? none
+                            old: words(old),
+                            new: words(new)
                         )
                     )
                     continue
@@ -155,8 +159,8 @@ extension SettingsModel {
                         name,
                         RuleReachWords.group(group.profiles)
                     ),
-                    old: group.old.map(describe) ?? none,
-                    new: group.new.map(describe) ?? none
+                    old: words(group.old),
+                    new: words(group.new)
                 )
                 row.subject = subject
                 if own.old != own.new, group.old == own.old,
@@ -165,14 +169,14 @@ extension SettingsModel {
                     row.reach = foldWords(
                         [editing] + group.profiles,
                         of: encoded.profiles,
-                        shared: encoded.base[app] != nil
-                            && encoded.base[app] == own.new
+                        shared: encoded.shared[app] != nil
+                            && encoded.shared[app] == own.new
                     )
                 }
                 appRows.append(row)
             }
-            let wasShared = stored.base[app] != nil
-            let isShared = encoded.base[app] != nil
+            let wasShared = stored.shared[app] != nil
+            let isShared = encoded.shared[app] != nil
             if wasShared != isShared {
                 appRows.append(
                     .note(
@@ -190,6 +194,19 @@ extension SettingsModel {
             }
         }
         return result
+    }
+
+    /// Whether every value that moved is `explained`.
+    private func allExplained<V: Equatable>(
+        _ old: [V],
+        _ new: [V],
+        by explained: (V?, V?) -> Bool
+    ) -> Bool {
+        guard old.count == new.count else {
+            return old.count < 2 && new.count < 2
+                && explained(old.first, new.first)
+        }
+        return zip(old, new).allSatisfy { $0 == $1 || explained($0, $1) }
     }
 
     private func loadedLabel(_ profile: String, _ app: String) -> String {
@@ -273,9 +290,11 @@ extension SettingsModel {
 
 extension SettingsModel {
     /// A shortcut key's name in the reach rows and checklists: its
-    /// row's, or a key sequence's (#3124).
-    func keyName(_ key: String, templates: [String: KeyBinding]) -> String {
-        guard let row = templates[key] else {
+    /// row's in the first of `tables` that has one, or a key sequence's
+    /// (#3124).
+    func keyName(_ key: String, in tables: KeyRowTable...) -> String {
+        guard let row = tables.lazy.compactMap({ $0.row(for: key) }).first
+        else {
             return RuleReachTable<String>.leader(of: key)
                 .map(ShortcutsReferenceBuilder.glyphs)
                 ?? RuleReachTable<String>.keyParts(key).lua

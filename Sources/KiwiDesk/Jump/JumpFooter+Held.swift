@@ -8,15 +8,11 @@ extension JumpFooter {
     /// The keys Tab, the opener and its back chord read.
     var now: NSEvent.ModifierFlags { heldNow ?? modifiers }
 
-    /// What `key` presses on this side, read as `JumpPanel.key(for:)`
-    /// reads it: the latched set where that read picks or is Esc, else the
-    /// keys held now.
+    /// What `key` presses on this side, read as the panel reads it.
     func press(_ key: UInt16) -> JumpKey? {
-        let lineup = read(key, modifiers.union(now.intersection(.command)))
-        if lineup?.readsHeldCommand(on: scope) == true { return lineup }
-        let latched = read(key, modifiers)
-        if latched?.picks == true || latched == .escape { return latched }
-        return read(key, now)
+        JumpKey.press(on: scope, fresh: modifiers, held: now) {
+            read(key, $0)
+        }
     }
 
     /// The keys a "⌘1–`count`" hint names.
@@ -27,6 +23,28 @@ extension JumpFooter {
     /// Whether a shortcut takes any of `keys`: a hint that names
     /// several lights only where each of them acts.
     func isTaken(_ keys: [UInt16]) -> Bool { keys.contains(where: isTaken) }
+
+    /// Whether the digits pick through a ⌘ still held from the
+    /// opener (#4353).
+    var digitsThroughOpener: Bool {
+        !naming && !modifiers.contains(.command)
+            && JumpKey.number(on: scope, fresh: modifiers, held: now) != nil
+    }
+
+    /// The Windows or View digits' hint, lit beside ↩'s where
+    /// `digitsThroughOpener`.
+    var openerDigits: Int? {
+        guard digitsThroughOpener else { return nil }
+        switch scope {
+        case .windows:
+            return isTaken(Self.digitKeys())
+                ? nil : WindowsHint.digits.rawValue
+        case .view:
+            return quickCount == 0 || isTaken(Self.digitKeys(quickCount))
+                ? nil : 1
+        case .shortcuts, .desktops, .clipboard: return nil
+        }
+    }
 
     /// Whether a shortcut takes ⌘ with the letter of `act`, which the
     /// layout places (#3951).

@@ -28,15 +28,20 @@ extension KiwiCore {
             }
     }
 
-    /// Whether `id` is a sticky window focused on `active` with its
-    /// home elsewhere. A fast app's window has left state before the
-    /// handler runs, so the away ledger answers for it.
+    /// Whether `id` is a sticky window focused on `active`, the Space
+    /// the departed screen showed, with its home elsewhere. One whose
+    /// home holds the focus on another screen is no visitor: a shared
+    /// Desktop is left from there too (#4348). A fast app's window has
+    /// left state before the handler runs, so the away ledger answers
+    /// for it.
     private func visitorLeft(
         _ id: WindowID,
         on active: SpaceID,
         native: SkyLight.SpaceID
     ) -> Bool {
-        guard desktopMemory.honoredFocus[active]?[native] != id
+        let focused = state.workspaces.activeSpace ?? active
+        guard desktopMemory.honoredFocus[active]?[native] != id,
+            desktopMemory.honoredFocus[focused]?[native] != id
         else { return false }
         if let window = state.windows[id] { return window.isSticky }
         return state.awayWindows[id].map(awayIsSticky) ?? false

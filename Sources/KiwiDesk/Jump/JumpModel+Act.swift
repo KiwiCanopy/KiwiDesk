@@ -32,9 +32,7 @@ extension JumpModel {
         actTarget.map { actDoors.refusal(act, $0.target) == nil } ?? false
     }
 
-    /// A held key acts once, or it would walk down the list quitting.
-    func act(_ act: JumpAct, repeated: Bool) {
-        guard !repeated else { return }
+    func act(_ act: JumpAct) {
         if scope == .desktops { endDesktopsRefusal() }
         guard let (target, app) = actTarget else { return onDeadKey() }
         if let block = actDoors.refusal(act, target) {
