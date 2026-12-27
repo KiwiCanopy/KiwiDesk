@@ -35,9 +35,9 @@ review's — while the shelf's plan states the pocket by
 `PocketListKeyTests` ▸ `oneWindowStandsAndCloses`); it waits out a
 Desktop switch's read, which holds that pass
 (`PocketListKeyTests` ▸ `waitsForTheSwitchFold`). **A verb that
-draws and moves no window returns ahead of the setters' forced pass
-in `layoutCommand`'s dispatch**, as `toggle_reveal` does, or a press
-re-lays the Space (`PocketListKeyTests` ▸ `runsNoPass`). **Where it is is the one
+draws for itself and moves no window returns ahead of the setters'
+trailer in `layoutCommand`'s dispatch**, as `toggle_reveal` does,
+since a forced pass there re-lays the Space on a press (`PocketListKeyTests` ▸ `runsNoPass`). **Where it is is the one
 `pocketPlace(on:)`, which the drawing and `pocketLanding(on:)` both
 read** (`PocketPlaceTests` ▸ `landingIsTheDrawing`): its slot on a
 bar edge while it rests, read off `ShelfArrangement.arrange(…pocket:)`;

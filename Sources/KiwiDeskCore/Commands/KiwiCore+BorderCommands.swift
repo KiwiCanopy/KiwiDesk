@@ -1,9 +1,8 @@
 import Foundation
 
 /// `border.*` sub-API (#278): the focus-window border look. Each
-/// setter writes one `BorderStyle` field; `layoutCommand` retiles
-/// (forced) on success, and `updateBorders()` runs inside that
-/// retile, so the trailer IS the apply path.
+/// setter writes one `BorderStyle` field, and `layoutCommand`'s
+/// repaint draws it with no layout pass (#4327).
 ///
 /// Every field but the colours parses through the one
 /// `BorderCommandSetting` a look shares (#1739).
@@ -19,7 +18,7 @@ extension KiwiCore {
             // not a persisted setting; the zero-argument form
             // stays valid. Shares BorderStyle.fittingGaps with
             // the GUI action; layoutCommand's forced retile
-            // applies it.
+            // applies it, unlike the setters' repaint.
             var remaining: CGFloat = 0
             if let first = args.first {
                 guard

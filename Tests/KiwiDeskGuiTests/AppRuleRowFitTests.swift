@@ -136,12 +136,16 @@ struct AppRuleRowFitTests {
         )
         #expect(list.contains("letinterior=cardInterior"))
         #expect(list.contains("fit.stacks(in:cardInterior)"))
+        let section = try ListPagesFitTests.source(
+            "Sections/AppRulesSection.swift"
+        )
+        #expect(section.contains(".legacyScrollerGutter($scrollerBound)"))
         let fit = try ListPagesFitTests.source(
             "Components/AppRules/AppRuleRowFit.swift"
         )
         #expect(
             fit.contains(
-                "varcardInterior:CGFloat?{pageWidth.map{"
+                "varcardInterior:CGFloat?{(scrollerBound??pageWidth).map{"
                     + "SettingsShellWidth.cardInterior(page:$0)}}"
             )
         )

@@ -228,30 +228,13 @@ enum ClipboardSizes {
             by: 1_000_000
         )
         // Exact: a value in between never rounds to a step's name.
-        return written(
-            overflow ? Int.max : bytes,
+        return LocalizedByteCount.string(
+            Int64(overflow ? Int.max : bytes),
             in: value.isMultiple(of: 1_000) ? .gb : .mb
         )
     }
 
     @MainActor static func bytes(_ count: Int) -> String {
-        written(count, in: .all)
-    }
-
-    /// In the app's language, never the Mac's, as `LocalizedList` is.
-    @MainActor private static func written(
-        _ bytes: Int,
-        in units: ByteCountFormatStyle.Units
-    ) -> String {
-        Int64(bytes).formatted(
-            ByteCountFormatStyle(
-                style: .file,
-                allowedUnits: units,
-                locale: Locale(
-                    identifier:
-                        LocalizationManager.shared.effectiveLocale ?? "en"
-                )
-            )
-        )
+        LocalizedByteCount.string(Int64(count))
     }
 }

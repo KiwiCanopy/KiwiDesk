@@ -32,7 +32,7 @@ struct SpaceRuleMatchPreview: View {
                     L("app_rules.matches.title", "What this rule matches")
                 )
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(SettingsTheme.ink3)
                 ForEach(titles, id: \.self) { title in
                     verdictRow(title)
                 }
@@ -67,7 +67,7 @@ struct SpaceRuleMatchPreview: View {
                 .lineLimit(1)
             Text(Self.label(verdict))
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(SettingsTheme.ink2)
         }
     }
 
