@@ -2,12 +2,22 @@ import AppKit
 import KiwiDeskCore
 import SwiftUI
 
+/// What draws a user's running check: the window, or the popup
+/// (#4305).
+@MainActor
+protocol UpdateCheckSurface: AnyObject {
+    func present()
+    func close()
+}
+
 /// "Checking for updates…" in the update window rather than
 /// Sparkle's panel (#1849): an alert with a bar and one Cancel,
 /// replaced by the offer or the up-to-date answer. Escape and ⌘W
 /// cancel the check.
 @MainActor
-final class UpdateCheckingWindowController: NSObject, NSWindowDelegate {
+final class UpdateCheckingWindowController: NSObject, NSWindowDelegate,
+    UpdateCheckSurface
+{
     private let cancel: () -> Void
     private var window: NSWindow?
 

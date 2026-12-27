@@ -11,6 +11,19 @@ import Testing
 private final class FakeStatusItem: StatusItemHandle {
     let button: NSStatusBarButton? = NSStatusBarButton()
     var menu: NSMenu?
+    var onPress: () -> Void = {}
+    var onPressEnded: () -> Void = {}
+    var pressRuns: Bool { false }
+    func setPopupShown(_ shown: Bool) {}
+}
+
+@MainActor
+private final class Channel: UpdatePopupChannel {
+    var opened = 0
+    let popupOwed = false
+    var popupDoor = UpdatePopupDoor()
+    func openFromIcon() { opened += 1 }
+    func closeFromIcon() {}
 }
 
 /// An updater that answers what the test tells it to and records
@@ -24,6 +37,8 @@ private final class FakeUpdater: AppUpdating {
     private(set) var checks = 0
     var updatePending = false { didSet { onUpdatePendingChanged() } }
     var onUpdatePendingChanged: () -> Void = {}
+    let channel = Channel()
+    var popup: (any UpdatePopupChannel)? { channel }
     var updateStep: UpdateMenuStep?
     var onUpdateStepChanged: () -> Void = {}
     var onWillRelaunch: () -> Void = {}
@@ -108,7 +123,7 @@ struct UpdatesRowTests {
         #expect(item.target === controller)
         #expect(
             item.action
-                == #selector(StatusItemController.checkForUpdates(_:))
+                == #selector(StatusItemController.openUpdate(_:))
         )
     }
 
@@ -133,8 +148,8 @@ struct UpdatesRowTests {
     @Test("clicking an enabled row asks the updater once")
     func clickChecks() {
         let (item, controller, updater) = row(canCheck: true)
-        controller.checkForUpdates(item)
-        #expect(updater.checks == 1)
+        controller.openUpdate(item)
+        #expect(updater.channel.opened == 1)
     }
 
     /// The menu is built on open and can be up while a scheduled
@@ -145,8 +160,8 @@ struct UpdatesRowTests {
     func clickRereadsTheAnswer() {
         let (item, controller, updater) = row(canCheck: true)
         updater.canCheckForUpdates = false
-        controller.checkForUpdates(item)
-        #expect(updater.checks == 0)
+        controller.openUpdate(item)
+        #expect(updater.channel.opened == 0)
     }
 
     /// Nothing else pins that the row is actually ADDED. Delete

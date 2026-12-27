@@ -12,6 +12,10 @@ import Testing
 private final class FakeStatusItem: StatusItemHandle {
     let button: NSStatusBarButton? = nil
     var menu: NSMenu?
+    var onPress: () -> Void = {}
+    var onPressEnded: () -> Void = {}
+    var pressRuns: Bool { false }
+    func setPopupShown(_ shown: Bool) {}
 }
 
 /// The quick menu's chord rows (#2309 ruling 8, #3485): KiwiHub's

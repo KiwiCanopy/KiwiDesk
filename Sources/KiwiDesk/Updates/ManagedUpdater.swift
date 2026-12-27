@@ -18,6 +18,7 @@ final class ManagedUpdater: AppUpdating {
     let whatsNew: WhatsNewCoordinator?
     let autoInstall: AutoInstallSetting
     var updateStep: UpdateMenuStep? { nil }
+    var popup: (any UpdatePopupChannel)? { nil }
     var onUpdateStepChanged: () -> Void = {}
     var onWillRelaunch: () -> Void = {}
 

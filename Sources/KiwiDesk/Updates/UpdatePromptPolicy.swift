@@ -57,9 +57,10 @@ final class UpdatePromptPolicy: NSObject,
 
     /// KiwiDesk's own window got an offer (#1542): the same answer
     /// as above — a scheduled one waits behind the mark, a user's
-    /// own check shows now. True when it shows.
-    func offerArrived(userInitiated: Bool) -> Bool {
-        updatePending = !userInitiated
+    /// own check shows now. One already `shown` on this Mac takes
+    /// no mark again (#4305). True when it shows.
+    func offerArrived(userInitiated: Bool, shown: Bool = false) -> Bool {
+        updatePending = !userInitiated && !shown
         return userInitiated
     }
 
