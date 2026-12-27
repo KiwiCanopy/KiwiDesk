@@ -257,7 +257,7 @@ struct NavRow: View, Equatable {
     /// The edited profile, where another profile shares this row.
     private var sharedFrom: RuleReachReading? {
         index.flatMap {
-            model.keyRemovalReach(bindings[$0], layer: layerName)
+            model.keyRemovalReach(bindings[$0])
         }
     }
 
@@ -271,7 +271,7 @@ struct NavRow: View, Equatable {
 
     private func clear(_ removal: RuleRemoval) {
         guard let index else { return }
-        model.recordKeyRemoval(bindings[index], layer: layerName, removal)
+        model.recordKeyRemoval(bindings[index], removal)
         bindings.remove(at: index)
     }
 }

@@ -61,6 +61,57 @@ struct KeepBindingIDsTests {
         #expect(new[0].bindings[0].lua == "coffee()")
     }
 
+    @Test("a binding with new words alone keeps its id, not its words")
+    func rewordedKeepsItsID() {
+        let old = [KeyLayer(name: Self.layer, bindings: [Self.tea()])]
+        var row = Self.tea()
+        row.desc = "Coffee timer"
+        var new = [KeyLayer(name: Self.layer, bindings: [row])]
+        new.keepIDs(of: old)
+        #expect(new[0].bindings[0].id == old[0].bindings[0].id)
+        #expect(new[0].bindings[0].desc == "Coffee timer")
+    }
+
+    @Test("a binding on a new chord keeps its id, but not two of them")
+    func movedKeepsItsID() {
+        func on(_ chords: [String]) -> [KeyLayer] {
+            let rows = chords.map { KeyBinding(combo: $0, lua: "tea()") }
+            return [KeyLayer(name: Self.layer, bindings: rows)]
+        }
+        let old = on(["ctrl+alt+t", "ctrl+alt+u"])
+        var one = on(["ctrl+alt+t", "ctrl+alt+v"])
+        one.keepIDs(of: old)
+        #expect(one[0].bindings.map(\.id) == old[0].bindings.map(\.id))
+        #expect(one[0].bindings.map(\.combo) == ["ctrl+alt+t", "ctrl+alt+v"])
+        // Which is which cannot be told, so neither is either.
+        var both = on(["ctrl+alt+v", "ctrl+alt+w"])
+        both.keepIDs(of: old)
+        let ids = Set(old[0].bindings.map(\.id))
+        #expect(ids.isDisjoint(with: both[0].bindings.map(\.id)))
+    }
+
+    /// A sync reads the draft's ids first, then the opened page's.
+    @Test("ids taken twice over never put one on two rows")
+    func keptTwiceStaysUnique() throws {
+        func layer(_ rows: [KeyBinding]) -> [KeyLayer] {
+            [KeyLayer(name: Self.layer, bindings: rows)]
+        }
+        let opened = layer([Self.tea()])
+        // The draft gave that key another action; the other Mac added
+        // a key of that action and left this one alone.
+        var drafted = opened
+        drafted[0].bindings[0].lua = "coffee()"
+        var theirs = layer([
+            KeyBinding(combo: "ctrl+alt+p", lua: "coffee()"), Self.tea(),
+        ])
+        theirs.keepIDs(of: drafted)
+        let id = opened[0].bindings[0].id
+        try #require(theirs[0].bindings[0].id == id)
+        theirs.keepIDs(of: opened)
+        #expect(theirs[0].bindings[1].id == id)
+        #expect(theirs[0].bindings[0].id != id)
+    }
+
     @Test("two equal bindings keep two ids")
     func twins() {
         let old = [

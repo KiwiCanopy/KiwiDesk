@@ -123,6 +123,37 @@ struct ClipboardTextTests {
         LocalizationManager.shared.select("en")
     }
 
+    /// One formatter per wording, never one per row (#4347).
+    @Test("two dates in one wording build one formatter")
+    func formattersAreKept() {
+        LocalizationManager.shared.select("en")
+        var calendar = ClipboardSideRig.calendar
+        // A time zone no other test asks for, so nothing is kept yet.
+        calendar.timeZone = TimeZone(secondsFromGMT: 7 * 60)!
+        let date = ClipboardSideRig.now
+        let before = ClipboardDateFormats.builtForTesting
+        func built() -> Int {
+            ClipboardDateFormats.builtForTesting - before
+        }
+        let first = ClipboardText.fullDate(date, calendar: calendar)
+        let second = ClipboardText.fullDate(
+            date.addingTimeInterval(3_600),
+            calendar: calendar
+        )
+        #expect(first.hasSuffix("3:07\u{202F}PM"))
+        #expect(second.hasSuffix("4:07\u{202F}PM"))
+        #expect(built() == 1)
+        // The Mac's clock and its time zone each word it anew.
+        calendar.locale = Locale(identifier: "de_DE")
+        let day = ClipboardText.fullDate(date, calendar: calendar)
+        #expect(day.hasSuffix("15:07"))
+        #expect(built() == 2)
+        calendar.timeZone = TimeZone(secondsFromGMT: 67 * 60)!
+        let away = ClipboardText.fullDate(date, calendar: calendar)
+        #expect(away.hasSuffix("16:07"))
+        #expect(built() == 3)
+    }
+
     @Test("VoiceOver hears the kind, the app and the date")
     func spoken() throws {
         let words = ClipboardText.spoken(

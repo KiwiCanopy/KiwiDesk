@@ -102,6 +102,27 @@ struct ProfileCopyTests {
         #expect(copy.id != sourceProfile().id)
     }
 
+    /// Asked with no marks of a draft, as where `init.lua` owns the
+    /// setup, the copy reads them off the page it is given (#4312).
+    @Test("A copy leaves out what the page does, not what it put back")
+    func copyReadsMarksOffThePage() throws {
+        let core = try makeGuiCore()
+        var source = sourceProfile()
+        source.layers = KeyLayerOverride(
+            layers: [],
+            removed: [KeyLayer.defaultName: ["alt+h"]]
+        )
+        try core.profiles.save(source)
+        var page = try core.loadGuiConfig(editing: "Dock")
+        try core.copyProfile(named: "Dock", to: "Without", with: page)
+        page.layers = try #require(core.guiConfigStore.load()).layers
+        try core.copyProfile(named: "Dock", to: "With", with: page)
+
+        let without = try core.profiles.read(name: "Without").layers
+        #expect(without == source.layers)
+        #expect(try core.profiles.read(name: "With").layers == nil)
+    }
+
     @Test("Copy of the Starter ladder is not the baseline (#485)")
     func copyClearsStarterSetupFlag() throws {
         let core = try makeGuiCore()

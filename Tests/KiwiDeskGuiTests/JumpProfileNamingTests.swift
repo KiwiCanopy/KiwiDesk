@@ -118,6 +118,22 @@ struct JumpProfileNamingTests {
         #expect(spoken.lines.last == ViewPickText.invalidName)
     }
 
+    @Test("↩ held from the chip saves nothing until pressed again")
+    func heldReturnSavesNothing() {
+        let (model, _) = model()
+        var saves = 0
+        model.onSaveProfile = { _ in
+            saves += 1
+            return true
+        }
+        startNaming(model)
+        model.handle(.pick(moveHere: false), repeated: true)
+        #expect(saves == 0)
+        #expect(model.isNaming)
+        model.handle(.pick(moveHere: false), repeated: false)
+        #expect(saves == 1)
+    }
+
     @Test("a save that does not land keeps the field, saying so")
     func failedSaveStays() {
         LocalizationManager.shared.select("en")

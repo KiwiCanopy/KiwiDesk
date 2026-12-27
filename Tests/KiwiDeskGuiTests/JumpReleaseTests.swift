@@ -116,6 +116,19 @@ struct JumpReleaseTests {
         #expect(stays.picks.isEmpty && stays.closes == 0)
     }
 
+    @Test("staying open counts a key of the shortcut pressed again")
+    func stayingOpenReadsTheKeysAgain() {
+        let rig = Rig("option+cmd+tab")
+        let model = rig.model
+        model.latchOpener([.option, .command])
+        model.noteModifiers(.command)
+        model.noteModifiers([.option, .command])
+        #expect(model.input.pickModifiers.isEmpty)
+        model.stayOpen()
+        #expect(model.heldModifiers == .option)
+        #expect(model.input.pickModifiers == .option && model.optionHeld)
+    }
+
     @Test("with nothing selected letting go closes")
     func nothingSelected() {
         let rig = Rig(

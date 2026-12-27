@@ -127,9 +127,9 @@ extension KiwiCore {
     /// (state-and-layout-sticky-fullscreen.md: the fullscreen
     /// verdict is `isUser`, never the nil Desktop). Without it, a
     /// fullscreen main display took this arm and force-retiled
-    /// where the pre-#888 handler — and `desktopSettle` —
-    /// deliberately stand down, and a host without SkyLight
-    /// force-retiled on every switch.
+    /// with nothing moved, where `desktopSettle` deliberately
+    /// stands down, and a host without SkyLight force-retiled on
+    /// every switch.
     static func isSecondarySwitch(
         authority: DesktopKey?,
         lastAuthority: DesktopKey?,

@@ -132,3 +132,15 @@ func authoritySnapshot(
     core.desktopMemory.topology.pinnedSpaces = spaces
     return core.desktopMemory.topology.desktopSnapshot()
 }
+
+/// Both halves of the switched screens' move, as the handler's arms
+/// call them, without the retile that needs a host screen.
+@MainActor
+func switchScreens(
+    _ core: KiwiCore,
+    _ diff: DisplaySwitch,
+    in snapshot: DesktopSnapshot
+) {
+    core.rememberSwitchedScreens(diff, in: snapshot)
+    _ = core.showSwitchedScreens(diff, in: snapshot)
+}

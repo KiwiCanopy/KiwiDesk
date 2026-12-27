@@ -63,7 +63,6 @@ struct LuaActionsLink: View {
         }
         .buttonStyle(.plain)
         .font(.caption)
-        .foregroundStyle(SettingsTheme.ink2)
         .linkHover()
     }
 }

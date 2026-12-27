@@ -31,6 +31,7 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/TilingEngine+ScreenSlot.swift"
   - "Sources/KiwiDeskCore/Tiling/TilingEngine.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+DesktopAreaSpaces*.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+DesktopSwitchScreens.swift"
 ---
 
 # Screen areas

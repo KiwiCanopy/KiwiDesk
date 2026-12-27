@@ -30,13 +30,19 @@ extension RuleReachSnapshot {
         }
         if let base { storedKeyBase = base(storedKeyBase) }
         let baseNames = Set(storedKeyBase.map(\.name))
+        let shared = KeyRowTable.rows(storedKeyBase)
         for profile in profiles {
             let old = before[profile] ?? storedKeyBase
+            let leftOut = KeyRowTable.chords(
+                of: keyLayers.marks[profile] ?? [],
+                in: shared
+            )
             let original = storedKeyOverrides[profile]
             if let transform = transforms[profile] {
                 storedKeyOverrides[profile] = KeyLayerOverride.diff(
                     base: storedKeyBase,
-                    edited: transform(old)
+                    edited: transform(old),
+                    leaving: leftOut
                 )
                 continue
             }
@@ -58,7 +64,8 @@ extension RuleReachSnapshot {
             }
             storedKeyOverrides[profile] = KeyLayerOverride.diff(
                 base: storedKeyBase,
-                edited: old
+                edited: old,
+                leaving: leftOut
             )
         }
         rebuildKeyTable()
@@ -66,29 +73,16 @@ extension RuleReachSnapshot {
 
     /// Refuses a structural pass once the key table holds row edits.
     func refuseAfterRowEncode() throws {
-        guard keyLayers.baseTouched.isEmpty,
-            keyLayers.touched.values.allSatisfy(\.isEmpty)
-        else { throw LayerPassError.afterRowEncode }
+        guard keyPage == nil else { throw LayerPassError.afterRowEncode }
     }
 
-    /// Rebuilds the key table and its templates from the layered
-    /// base and overrides, after a pass rewrote them.
+    /// Rebuilds the key table from the layered base and overrides,
+    /// after a pass rewrote them; the rows keep their ids.
     mutating func rebuildKeyTable() {
-        let profiles = keyLayers.profiles
-        keyLayers = .keyLayers(
+        keyLayers = KeyRowTable(
             base: storedKeyBase,
-            overrides: profiles.map { ($0, storedKeyOverrides[$0]) }
+            overrides: keyLayers.profiles.map { ($0, storedKeyOverrides[$0]) }
         )
-        RuleReachTable<String>.collectTemplates(
-            storedKeyBase,
-            into: &keyTemplates
-        )
-        for profile in profiles {
-            RuleReachTable<String>.collectTemplates(
-                storedKeyLayers(for: profile),
-                into: &keyTemplates
-            )
-        }
     }
 
     /// Which profiles hold each layer, as a reach table keyed by

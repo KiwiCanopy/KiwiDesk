@@ -105,7 +105,8 @@ struct NavRowEqualityTests {
             layer: KeyLayer.defaultName,
             lua: focus
         )
-        model.reachEdits.reach[.key, default: [:]][key] = .listed(["Work"])
+        // As the popover does it: told by the row (#4312).
+        model.setAllProfiles(.key, model.rowID(key), false)
         #expect(row(model) != before)
     }
 

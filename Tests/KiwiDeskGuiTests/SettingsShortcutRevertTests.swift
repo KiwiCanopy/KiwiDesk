@@ -113,9 +113,11 @@ struct SettingsShortcutRevertTests {
             layer: KeyLayer.defaultName,
             lua: left
         )
-        model.reachEdits.reach[.key] = [key: .listed(["Work"])]
+        let row = model.rowID(key)
+        model.reachEdits.reach[.key] = [row: .listed(["Work"])]
         model.revertBinding(layer: KeyLayer.defaultName, lua: left)
-        #expect(model.reachEdits.reach[.key]?[key] == nil)
+        #expect(model.rowID(key) == row)
+        #expect(model.reachEdits.reach[.key]?[row] == nil)
     }
 
     @Test("a layer added in the draft goes, asking first")

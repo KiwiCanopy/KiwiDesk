@@ -7,7 +7,8 @@ import Testing
 /// A Desktop switch on a split screen switches every area of it
 /// (#3517 ruling 17): each area shows the Space it showed on the
 /// arriving Desktop, or a free one, and files what it showed under
-/// the Desktop it left. Driven through `moveSwitchedDisplaySpaces`,
+/// the Desktop it left. Driven through the two halves
+/// the handler calls (`switchScreens`),
 /// as `SecondaryDisplaySpaceTests` drives it, since the handler's
 /// arm retiles and a retile needs a host screen.
 @Suite("Desktop memory per area (#3517)", .serialized)
@@ -56,7 +57,8 @@ struct AreaDesktopMemoryTests {
         to arriving: UInt64
     ) -> DesktopSnapshot {
         let snapshot = authoritySnapshot(core, secondaryCurrent: arriving)
-        core.moveSwitchedDisplaySpaces(
+        switchScreens(
+            core,
             DisplaySwitch(
                 changed: ["UUID-B"],
                 previous: ["UUID-A": 10, "UUID-B": left]
@@ -218,7 +220,6 @@ struct AreaDesktopMemoryTests {
         let left = try #require(snapshot.key(of: 20))
         try #require(left.isIdentity)
         core.rememberDeparture(
-            of: SpaceID(1),
             leaving: left,
             in: snapshot
         )

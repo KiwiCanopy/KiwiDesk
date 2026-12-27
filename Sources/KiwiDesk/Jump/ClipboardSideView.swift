@@ -126,8 +126,7 @@ struct ClipboardList: View {
 
     var body: some View {
         // Read here, not in a lazy row: this body draws them.
-        let digits = model.commandHeld
-        let plain = model.optionHeld
+        let press = Self.press(model.input)
         let hover = model.hover
         let held = model.pressedModifiers
         FadingColumn(
@@ -141,12 +140,13 @@ struct ClipboardList: View {
                         if row.opensGroup { heading(row.group) }
                         view(
                             row,
-                            number: digits
-                                ? model.layerKeys.shown(
+                            number: press.flatMap { _ in
+                                model.layerKeys.shown(
                                     list.number(of: row.id),
                                     under: held
-                                ) : nil,
-                            plain: plain,
+                                )
+                            },
+                            plain: press?.plain == true,
                             hover: hover
                         )
                     }
@@ -154,6 +154,16 @@ struct ClipboardList: View {
             }
             .padding(.horizontal, KeyPanelStyle.selectionInset)
         }
+    }
+
+    /// What the rows' numbers pick, nil while a digit picks nothing
+    /// (#4274).
+    static func press(_ input: JumpInput) -> ClipboardPress? {
+        guard
+            case .clipboard(.quick(_, let plain)) =
+                input.number(on: .clipboard)
+        else { return nil }
+        return ClipboardPress(plain: plain)
     }
 
     private func heading(_ group: ClipboardGroup) -> some View {
