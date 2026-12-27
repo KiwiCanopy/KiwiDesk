@@ -21,11 +21,12 @@ struct PagelessLayerEditTests {
         KeyBinding(combo: combo, lua: lua)
     }
 
-    /// gui.json shares `nav`, with `a()` on H and `b()` on J; Home is
-    /// stored and nothing is loaded.
+    /// gui.json shares `nav`, with `a()` on H and `b()` on J, or `base`;
+    /// Home is stored and nothing is loaded.
     private func makeModel(
         _ override: KeyLayerOverride?,
-        gesture: LayerGestures? = nil
+        gesture: LayerGestures? = nil,
+        base: [KeyLayer]? = nil
     ) throws -> SettingsModel {
         LocalizationManager.shared.select("en")
         let core = makeTestCore()
@@ -35,21 +36,22 @@ struct PagelessLayerEditTests {
         core.eventLoop.ownKeyWindow = { nil }
         var config = GuiConfig()
         config.spaces = [SpaceID("1")]
-        config.layers = [
-            KeyLayer(
-                name: KeyLayer.defaultName,
-                bindings: [
-                    row(
-                        "alt+n",
-                        KeybindingCatalog.switchLayerCommand("nav").lua
-                    )
-                ]
-            ),
-            KeyLayer(
-                name: "nav",
-                bindings: [row("h", "a()"), row("j", "b()")]
-            ),
-        ]
+        config.layers =
+            base ?? [
+                KeyLayer(
+                    name: KeyLayer.defaultName,
+                    bindings: [
+                        row(
+                            "alt+n",
+                            KeybindingCatalog.switchLayerCommand("nav").lua
+                        )
+                    ]
+                ),
+                KeyLayer(
+                    name: "nav",
+                    bindings: [row("h", "a()"), row("j", "b()")]
+                ),
+            ]
         try core.guiConfigStore.save(config)
         var home = Profile(
             name: "Home",
@@ -221,6 +223,15 @@ struct PagelessLayerEditTests {
         #expect(!reach.writesProfile("Travel"))
     }
 
+    @Test("a delete from one profile is refused where there is none")
+    func deleteHereIsRefused() throws {
+        let model = try makeModel(ownKey)
+        model.deleteLayer("nav", .here)
+        #expect(model.config == model.cleanConfig)
+        #expect(model.reachEdits.isEmpty)
+        #expect(!model.isDirty)
+    }
+
     // MARK: Save as New Profile, the door while the core runs
 
     @Test("a rename saved as a new profile reaches the others")
@@ -275,9 +286,21 @@ struct PagelessLayerEditTests {
     /// The page reads as it did, yet a Save takes Home's own key.
     @Test("a layer deleted and added again is still named")
     func pillAfterReAdd() throws {
-        let model = try makeModel(ownKey)
+        let model = try makeModel(
+            ownKey,
+            base: [
+                KeyLayer(name: KeyLayer.defaultName),
+                KeyLayer(
+                    name: "nav",
+                    bindings: DefaultKeybindings.appChromeRows()
+                ),
+            ]
+        )
+        // Home's own key there is why it asks.
+        #expect(model.layerDeleteAsks("nav"))
         model.deleteLayer("nav", .everywhere)
         #expect(model.addLayer("nav"))
+        #expect(model.config == model.cleanConfig)
         #expect(
             model.reachDiffRows().map(\.revert)
                 == [.layer(stored: "nav", page: nil)]

@@ -5,9 +5,13 @@ import KiwiDeskCore
 /// "Applies to" reading lists and never forks.
 extension SettingsModel {
     /// Deletes the page's layer `name`, and every row switching to
-    /// it, from this profile alone or from every profile.
+    /// it, from this profile alone or from every profile. With no page
+    /// there is no such profile, and that delete is refused: the page
+    /// is the shared layers (#4371).
     func deleteLayer(_ name: String, _ removal: RuleRemoval) {
-        guard name != KeyLayer.defaultName else { return }
+        guard name != KeyLayer.defaultName,
+            removal == .everywhere || reachProfile != nil
+        else { return }
         let stored = storedLayer(name)
         var edits = reachEdits
         if let stored { edits.deletedLayers[stored] = removal }

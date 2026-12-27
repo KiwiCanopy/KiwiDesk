@@ -124,8 +124,8 @@ extension SettingsModel {
     }
 
     /// A delete reaches the edited profile, or every file holding
-    /// the layer or a row switching to it, and the base. With no page
-    /// a delete from this profile names none, so it does nothing.
+    /// the layer or a row switching to it, and the base; with no page
+    /// always the latter (`deleteLayer`).
     private func deletePass(
         _ snapshot: inout RuleReachSnapshot,
         _ edits: RuleReachEdits,
@@ -136,7 +136,6 @@ extension SettingsModel {
         }) {
             let drop = { KeybindingCatalog.deleteLayer(in: $0, named: name) }
             let switchTo = KeybindingCatalog.switchLayerCommand(name).lua
-            if removal == .here, editing == nil { continue }
             let alone = removal == .here ? editing : nil
             let reached =
                 alone.map { [$0] }
