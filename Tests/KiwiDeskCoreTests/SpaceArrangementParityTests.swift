@@ -7,7 +7,9 @@ import Testing
 /// layout undo (#3515, parity-tests.md): every field is copied, or
 /// ruled out here with its reason, `Space.restore` writes back
 /// every field it copied, and an undo rebase carries every
-/// window-keyed field for a window it inserts (#3601).
+/// window-keyed field for a window it inserts (#3601). A held
+/// Space's renumber carries the same fields (#4338), so a reason
+/// here must hold for it too.
 @Suite("Space arrangement parity (#3515)")
 struct SpaceArrangementParityTests {
     /// `Space` fields a step leaves out, each with why.

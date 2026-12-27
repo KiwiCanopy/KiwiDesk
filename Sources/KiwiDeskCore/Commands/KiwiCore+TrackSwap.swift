@@ -65,7 +65,7 @@ extension KiwiCore {
         // context (no screen, headless) degrades to the
         // fixed-limit cap.
         let partition =
-            (tiler.layoutInput(state: state)?.context)
+            (tiler.layoutInput(state: state, mode: .track)?.context)
             .map { TrackLayout.renderPartition(of: tiled, in: $0) }
             ?? TrackLayout.foldedPartition(
                 of: tiled,
