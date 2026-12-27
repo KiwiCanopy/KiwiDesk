@@ -177,11 +177,15 @@ below: a window whose cell is too small for it shows a
 is whole on screen only while it has focus, over part of its
 neighbours ([#3808](https://github.com/KiwiCanopy/KiwiDesk/issues/3808)).
 So a Grid or Track no longer gives a large app a wider column or
-one track fewer, and KiwiDesk's own Settings window, at least
-720 pt wide, plates in a narrower cell like any other app's. To
+one track fewer, and KiwiDesk's own Settings window plates in a
+cell narrower than its minimum, like any other app's. To
 keep an app whole in its cell, give its layout a
 `min_window_size` the app accepts, or float it with a
 `float_rules` entry.
+
+:::unreleased
+The Settings window is at least 600 pt wide.
+:::
 
 In BSP a plated window borrows room across its own cuts only when
 a window opens, closes, hides, minimizes or comes back, leaves full
@@ -978,6 +982,10 @@ what macOS tells about a copy:
 - macOS does not say which app made a copy, so an item carries the icon
   of the app in front at that moment. A copy made in the background, by a
   script or `pbcopy`, shows that app's icon.
+- While **Secure Input** is on (a password field has the focus, or
+  Terminal's Secure Keyboard Entry is on), no copy from any app is
+  kept, since it could be a password. KiwiDesk looks twice a second, so
+  it can miss a field that had the focus for only a moment.
 - A copy from another device names no app at all. A password copied on
   your iPhone is left out only where the copy is marked as one. Turn off
   **Record copies from other devices** to keep them all out.

@@ -85,6 +85,50 @@ struct LayerReachWordsTests {
         )
     }
 
+    @Test("with no profile loaded, both name every profile they reach")
+    func noPage() {
+        LocalizationManager.shared.select("en")
+        defer { LocalizationManager.shared.select(nil) }
+        func words(_ count: Int, of total: Int) -> [String?] {
+            let holders = LayerHolders(
+                names: Array(names.prefix(count)),
+                total: total
+            )
+            return [
+                LayerReachWords.others(holders),
+                LayerReachWords.renameReach(holders),
+            ]
+        }
+        #expect(words(0, of: 0) == [nil, nil])
+        #expect(words(0, of: 4) == [nil, nil])
+        #expect(
+            words(1, of: 1)
+                == ["It's also in Desk.", "Renames it in every profile."]
+        )
+        #expect(
+            words(1, of: 4)
+                == ["It's also in Desk.", "Renames it in profiles: 1."]
+        )
+        #expect(
+            words(2, of: 4) == [
+                "It's also in Desk and Laptop.",
+                "Renames it in Desk and Laptop.",
+            ]
+        )
+        #expect(
+            words(3, of: 4) == [
+                "Other profiles that have it: 3.",
+                "Renames it in profiles: 3.",
+            ]
+        )
+        #expect(
+            words(4, of: 4) == [
+                "Every profile has this layer.",
+                "Renames it in every profile.",
+            ]
+        )
+    }
+
     @Test("the edited profile, loaded, is marked both")
     func markBoth() {
         LocalizationManager.shared.select("en")

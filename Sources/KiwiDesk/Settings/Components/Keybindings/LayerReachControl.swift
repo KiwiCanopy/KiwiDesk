@@ -78,18 +78,20 @@ enum LayerReachWords {
         )
     }
 
-    static func deleteMessage(_ count: Int, _ reading: RuleReachReading?)
-        -> String
-    {
+    /// `holders` stands in for the reading with no profile loaded.
+    static func deleteMessage(
+        _ count: Int,
+        _ reading: RuleReachReading?,
+        holders: LayerHolders? = nil
+    ) -> String {
         let first = L(
             "shortcuts.layer_delete.message",
             "This removes its shortcuts and every shortcut that "
                 + "switches to it, %1$d in all.",
             count
         )
-        guard let reading, let second = others(reading) else {
-            return first
-        }
+        guard let second = reading.flatMap(others) ?? holders.flatMap(others)
+        else { return first }
         return L(
             "shortcuts.layer_delete.message_pair",
             "%1$@ %2$@",
@@ -137,7 +139,13 @@ enum LayerReachWords {
 
     /// Where a rename reaches; nil while it is the page's alone.
     static func renameReach(_ reading: RuleReachReading) -> String? {
-        switch RuleReachWords.ladder(reading) {
+        let ladder = RuleReachWords.ladder(reading)
+        if case .count(let count) = ladder, count < 2 { return nil }
+        return renames(ladder)
+    }
+
+    static func renames(_ ladder: RuleReachWords.Ladder) -> String {
+        switch ladder {
         case .every:
             return L(
                 "shortcuts.layer_rename.everywhere",
@@ -151,7 +159,6 @@ enum LayerReachWords {
                 second
             )
         case .count(let count):
-            guard count > 1 else { return nil }
             return L(
                 "shortcuts.layer_rename.count",
                 "Renames it in profiles: %1$d.",
@@ -225,7 +232,13 @@ enum LayerReachWords {
         let users = reading.profiles.filter(reading.users.contains)
         let others = users.filter { $0 != reading.editing }
         if others.isEmpty { return nil }
-        if users.count >= reading.profiles.count {
+        return also(others, isEvery: users.count >= reading.profiles.count)
+    }
+
+    /// Whom the delete also reaches; `isEvery` where that leaves no
+    /// profile out.
+    static func also(_ others: [String], isEvery: Bool) -> String {
+        if isEvery {
             return L(
                 "shortcuts.layer_delete.every_profile",
                 "Every profile has this layer."

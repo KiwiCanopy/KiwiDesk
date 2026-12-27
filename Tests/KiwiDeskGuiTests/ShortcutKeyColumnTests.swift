@@ -12,7 +12,7 @@ import Testing
 /// holds. Measured on the hosted page at `roomyColumn`,
 /// each well found by its focus ring at the well's own width.
 ///
-/// Main-actor spend: five hosted Shortcuts pages in an offscreen
+/// Main-actor spend: six hosted Shortcuts pages in an offscreen
 /// window, each polled by awaited 50 ms sleeps until its wells have
 /// settled.
 @Suite("Shortcuts key column (#3491)", .serialized)
@@ -25,9 +25,7 @@ struct ShortcutKeyColumnTests {
     /// The app rows Personal draws, each with a trash; more than any
     /// other control the page repeats.
     private static let apps = 8
-    /// A column every language's rows fit. While these tests wait,
-    /// another suite may change the language, and a row that
-    /// overflows ends its well where its words push it.
+    /// A column every language's rows fit.
     private static let roomyColumn: CGFloat = 900
 
     /// The wells' trailing edges on `segment`, at least `least`,
@@ -55,7 +53,7 @@ struct ShortcutKeyColumnTests {
                 label: "App \($0)"
             )
         }
-        let window = NSWindow(
+        let window = StandardScaleWindow(
             contentRect: NSRect(x: 0, y: 0, width: width, height: height),
             styleMask: [.titled],
             backing: .buffered,
@@ -63,9 +61,14 @@ struct ShortcutKeyColumnTests {
         )
         defer { window.orderOut(nil) }
         let host = NSHostingView(
-            rootView: ShortcutsSection(model: model)
-                .environment(\.scrollerStyleForced, style)
-                .frame(width: width, height: height, alignment: .top)
+            // A switch of language rebuilds the page: another suite's
+            // German must not outlast it in a drawn row (#4334).
+            rootView: LocaleScopedRoot {
+                ShortcutsSection(model: model)
+                    .environment(\.scrollerStyleForced, style)
+                    .frame(width: width, height: height, alignment: .top)
+            }
+            .environmentObject(LocalizationManager.shared)
         )
         window.contentView = host
         var ends: [CGFloat] = []
@@ -73,6 +76,14 @@ struct ShortcutKeyColumnTests {
         // Awaited, never a run-loop spin: the page builds its parts
         // in tasks on the main actor this test would otherwise hold.
         let settled = await pollUntil(every: .milliseconds(50)) {
+            // Another suite may have left German selected, whose
+            // "Restore…" button counts as a well (#4334): read
+            // English polls only.
+            guard LocalizationManager.shared.selection == "en" else {
+                LocalizationManager.shared.select("en")
+                steady = 0
+                return false
+            }
             let now = wells(in: host).map(\.maxX).sorted()
             steady = now == ends && now.count >= least ? steady + 1 : 0
             ends = now
@@ -157,6 +168,17 @@ struct ShortcutKeyColumnTests {
         )
     }
 
+    /// German's "Restore…" button is as wide as a well on a 1x
+    /// screen, so a page drawn in German must be measured in
+    /// English (#4334). `wellEnds` selects English again before it
+    /// first suspends, so no other suite sees German.
+    @Test("a page first drawn in German is measured in English")
+    func germanPageKeepsOneColumn() async {
+        LocalizationManager.shared.select("de")
+        let keys = Set(await wellEnds(.builtIn, least: 10, scrolls: true))
+        #expect(keys.count == 1, "\(keys.sorted())")
+    }
+
     /// The narrowest column, where a row that cannot hold its
     /// line pushes its well out first (#4152 ▸ 2b). Personal's app
     /// rows still pass it; lane 5c fits them.
@@ -201,4 +223,10 @@ struct ShortcutKeyColumnTests {
             "legacy wells at \(legacy.sorted()), overlay \(overlay)"
         )
     }
+}
+
+/// A window at one pixel per point, CI's scale: a Retina Mac rounds
+/// widths to half points and tells apart two that CI cannot (#4334).
+private final class StandardScaleWindow: NSWindow {
+    override var backingScaleFactor: CGFloat { 1 }
 }
