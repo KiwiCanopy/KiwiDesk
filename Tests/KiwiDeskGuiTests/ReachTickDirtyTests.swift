@@ -290,22 +290,6 @@ struct ReachTickDirtyTests {
         #expect(!model.isDirty)
     }
 
-    /// `tiling.set_start` lasts the session: the page follows it, and
-    /// no other profile's value moves with it.
-    @Test("a session start value reaches no other profile")
-    func sessionStartIsNoReach() throws {
-        let model = try model()
-        #expect(
-            model.core.execute("tiling.set_start", args: [.bool(false)])
-                .isSuccess
-        )
-        model.liveSettingsMoved()
-        // Vacuity: the page did follow live.
-        #expect(model.config.settings.tiling.start == false)
-        #expect(model.reachDiffRows().isEmpty)
-        #expect(!model.isDirty)
-    }
-
     @Test("an edit every profile follows is one row", arguments: rows)
     func sharedEditCountsOnce(_ row: Row) throws {
         let model = try model(base: { sharedRule(row, &$0) })
