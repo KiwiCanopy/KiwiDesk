@@ -211,10 +211,13 @@ struct DraftLeaveTests {
         var quits = 0
         model.askBeforeQuit { quits += 1 }
         #expect(core.inPlaceRestart.announcedAt == nil)
-        // A re-entry leaves the question up rather than a second.
+        // A re-entry leaves the question up rather than a second, and
+        // the announcement Try Again sent with it goes (#4345).
         let shown = try #require(model.pendingDiscard)
+        core.announceUpdateRelaunch()
         model.askBeforeQuit { quits += 10 }
         #expect(model.pendingDiscard?.id == shown.id)
+        #expect(core.inPlaceRestart.announcedAt == nil)
         model.cancelPendingDiscard()
         #expect(core.inPlaceRestart.announcedAt == nil)
         #expect(quits == 0)
@@ -238,6 +241,34 @@ struct DraftLeaveTests {
         model.confirmPendingDiscard(try #require(model.pendingDiscard))
         #expect(quits == 1)
         #expect(!core.takeInPlaceRestart())
+    }
+
+    /// Install and Relaunch pressed under an ordinary Quit's question.
+    @Test("a relaunch announced under the question goes with its answer")
+    func announcedUnderTheQuestion() throws {
+        let model = try makeDirtyModel()
+        let core = model.core
+        model.askBeforeQuit {}
+        core.announceUpdateRelaunch()
+        model.askBeforeQuit {}
+        #expect(core.inPlaceRestart.announcedAt == nil)
+        // A second re-entry with nothing announced drops nothing.
+        model.askBeforeQuit {}
+        model.confirmPendingDiscard(try #require(model.pendingDiscard))
+        #expect(core.inPlaceRestart.source == .update)
+        #expect(core.takeInPlaceRestart())
+    }
+
+    /// Its answer closes the window and never quits.
+    @Test("a close's question leaves an announced relaunch armed")
+    func closeQuestionLeavesItArmed() throws {
+        let model = try makeDirtyModel()
+        let core = model.core
+        model.leavingDraft(.close, proceed: {}, cancel: {})
+        core.announceUpdateRelaunch()
+        model.askBeforeQuit {}
+        #expect(model.draftLeave?.intent == .close)
+        #expect(core.takeInPlaceRestart())
     }
 
     @Test("a withdrawn service restart comes back as a service one")
