@@ -122,6 +122,36 @@ struct JumpFooterKeycapTests {
         #expect(rest[0].keycap == nil)
     }
 
+    /// The same over every pair of keys the panel can draw: the
+    /// opener's ⌘ lights the digits too (#4353).
+    @Test("no lit hint draws as a bare key, the opener's keys held")
+    func litIsWordedUnderTheOpener() {
+        LocalizationManager.shared.select("en")
+        let footer = JumpFooter(
+            scope: .windows,
+            opensNewWindow: true,
+            lastAppCombo: KeyCombo.parse("option+tab")
+        )
+        var throughOpener = 0
+        for state in JumpFooter.fittingStates {
+            let held = NSEvent.ModifierFlags(rawValue: state.latched)
+            let line = footer.holding(state)
+            let all = line.windowsSlots(held: held)
+            let lit = line.lit
+            if line.openerDigits != nil { throughOpener += 1 }
+            for level in 0...JumpFooter.collapseOrder.count {
+                for slot in line.windowsDrawnSlots(held: held, level: level)
+                where lit.contains(slot.index) {
+                    #expect(
+                        slot.text == all[slot.index].text,
+                        "\(state) at \(level)"
+                    )
+                }
+            }
+        }
+        #expect(throughOpener > 0)
+    }
+
     /// The Windows line picks its keycaps on its widest held state,
     /// then sheds; a source scan, since a `ViewThatFits` candidate
     /// leaves no trace a headless test can read.

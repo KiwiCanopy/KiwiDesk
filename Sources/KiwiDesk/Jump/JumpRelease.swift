@@ -97,7 +97,12 @@ extension JumpModel {
     }
 
     /// From here on letting go does nothing and ↩ picks.
-    func stayOpen() { release = nil }
+    func stayOpen() {
+        guard release != nil else { return }
+        release = nil
+        // A key of the shortcut pressed again counts from here on.
+        readPickModifiers()
+    }
 
     /// Says a refusal. The panel stays for the user to read it.
     func noteRefusal(_ spoken: String) {

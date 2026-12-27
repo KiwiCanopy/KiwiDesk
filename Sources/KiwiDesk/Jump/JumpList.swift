@@ -212,7 +212,7 @@ extension JumpList {
     /// its app's tile (#3168); nil under a query, which never
     /// matches it, and where KiwiDesk tracks none.
     var yours: JumpEntry? {
-        guard query.isEmpty, let yours = snapshot.yours,
+        guard JumpSearch.isBlank(query), let yours = snapshot.yours,
             tile == 0 || stripApp?.pid == yours.pid
         else { return nil }
         return yours

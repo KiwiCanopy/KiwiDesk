@@ -24,6 +24,19 @@ extension JumpModel {
         pressedModifiers.subtracting(openerModifiers)
     }
 
+    /// Writes what a pick reads of the keys held now, owed after any
+    /// change to them or to the opener's.
+    func readPickModifiers() {
+        let flags = heldModifiers
+        if flags != input.pickModifiers { input.pickModifiers = flags }
+        let command = flags.contains(.command)
+        let shift = flags.contains(.shift)
+        let option = flags.contains(.option)
+        if command != commandHeld { input.commandHeld = command }
+        if shift != shiftHeld { input.shiftHeld = shift }
+        if option != optionHeld { input.optionHeld = option }
+    }
+
     /// Whether the field names a profile rather than filtering.
     var isNaming: Bool { scope == .view && naming != nil }
 

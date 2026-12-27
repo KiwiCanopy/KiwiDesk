@@ -158,7 +158,6 @@ struct JumpNewWindowModelTests {
                 isSelected: true,
                 ownsShift: true,
                 number: 1,
-                commandHeld: true,
                 shiftHeld: shift,
                 wayHere: nil,
                 refusal: JumpRowRefusal(newWindow: "Not found"),
