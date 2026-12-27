@@ -45,34 +45,48 @@ struct ChoiceStripFitTests {
         [
             table("edge", AppBarOptions.edge),
             table("alignment", AppBarOptions.alignment),
-            table("backgroundStyle", AppBarOptions.backgroundStyle),
-            table("backgroundFit", AppBarOptions.backgroundFit),
-            table("activeIndicator", AppBarOptions.activeIndicator),
-            table("inactiveContent", AppBarOptions.inactiveContent),
+            table(
+                "backgroundStyle",
+                AppBarOptions.backgroundStyle,
+                stacks: AppBarOptions.stripsStack
+            ),
+            table(
+                "backgroundFit",
+                AppBarOptions.backgroundFit,
+                stacks: AppBarOptions.stripsStack
+            ),
+            table(
+                "activeIndicator",
+                AppBarOptions.activeIndicator,
+                stacks: AppBarOptions.stripsStack
+            ),
+            table(
+                "inactiveContent",
+                AppBarOptions.inactiveContent,
+                stacks: AppBarOptions.stripsStack
+            ),
             table("visibility", AppBarOptions.visibility),
             table("pocketVisibility", AppBarOptions.pocketVisibility),
-            table("itemLabel", AppBarOptions.itemLabel),
-            table("revealStyle", AppBarOptions.revealStyle),
             table(
-                "order",
-                AppBarOptions.order,
-                stacks: KiwiShelfCard.orderStacks
+                "itemLabel",
+                AppBarOptions.itemLabel,
+                stacks: AppBarOptions.stripsStack
             ),
+            table("revealStyle", AppBarOptions.revealStyle),
         ]
     }
 
     /// The tables a pop-up draws, which no width cuts.
-    private static let menus: Set<String> = ["iconSource", "menuBarIcon"]
+    private static let menus: Set<String> = [
+        "iconSource", "menuBarIcon", "order",
+    ]
 
     @Test("every strip fits the narrowest card in every catalog")
     func stripsFit() {
         defer { LocalizationManager.shared.select("en") }
         let codes = LocaleCatalog.availableLocales() + ["en"]
         #expect(codes.count >= 11)
-        let interior =
-            SettingsShellWidth.goalColumn
-            - SettingsMetrics.paneInset * 2
-            - SettingsMetrics.sectionPlateInset * 2
+        let interior = PageFit.interior
         for code in codes {
             LocalizationManager.shared.select(code)
             let own = [
@@ -109,10 +123,7 @@ struct ChoiceStripFitTests {
     @Test("every label line fits with its longest status")
     func statusLinesFit() {
         defer { LocalizationManager.shared.select("en") }
-        let interior =
-            SettingsShellWidth.goalColumn
-            - SettingsMetrics.paneInset * 2
-            - SettingsMetrics.sectionPlateInset * 2
+        let interior = PageFit.interior
         for code in LocaleCatalog.availableLocales() + ["en"] {
             LocalizationManager.shared.select(code)
             let model = FollowStatusFixture.model()
@@ -166,6 +177,7 @@ struct ChoiceStripFitTests {
     func barRowsTakeTheRow() throws {
         let folder = Self.settings.appendingPathComponent("Components/Bars")
         var rows = 0
+        var stacked = 0
         for file in try SourceScan.censusSources(under: folder) {
             let source = try SourceScan.strippedSource(at: file)
             #expect(
@@ -173,8 +185,12 @@ struct ChoiceStripFitTests {
                 "\(file.lastPathComponent)"
             )
             rows += source.occurrences(of: "ChoiceStripRow(")
+            stacked += source.occurrences(
+                of: "stacks: AppBarOptions.stripsStack"
+            )
         }
         #expect(rows > 10)
+        #expect(stacked == rows, "a strip left the page's one shape")
         // The speed strip was cut the same way (#3254).
         let speed = try Self.flat("Components/Looks/AnimationSpeedRow.swift")
         #expect(speed.occurrences(of: "ChoiceStripRow(") == 1)

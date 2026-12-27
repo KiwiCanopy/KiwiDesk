@@ -2,8 +2,8 @@ import Foundation
 
 /// `floating.*` sub-API (#429, #1799): the floating-window mark
 /// settings — the on-window mark's switch and the tint it shares
-/// with the Space Bar badge; `layoutCommand`'s forced retile
-/// applies both (the marks sync inside the retile path).
+/// with the Space Bar badge; `layoutCommand`'s repaint draws both
+/// (#4327).
 ///
 /// Applies unconditionally (Lua is open; the `dim_factor`
 /// precedent). `set_color` shares `setMarkColor` with

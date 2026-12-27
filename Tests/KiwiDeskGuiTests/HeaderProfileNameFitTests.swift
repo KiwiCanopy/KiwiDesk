@@ -17,8 +17,8 @@ struct HeaderProfileNameFitTests {
     private static let titleRows: CGFloat = 44
     /// A name the widest column shows whole beside the title.
     private static let medium = "Test mit langem Namen"
-    /// The 600 pt goal's page column (#4152).
-    private static let leastColumn = SettingsShellWidth.goalColumn
+    /// The narrowest page column (#4152).
+    private static let leastColumn = SettingsShellWidth.narrowestColumn
 
     private func header(
         _ name: String,
@@ -132,6 +132,37 @@ struct HeaderProfileNameFitTests {
             rows: Self.titleRows
         )
         #expect(long == short)
+    }
+
+    /// Beside the chip the summary keeps `summaryFloor`, under the title
+    /// the whole row, and either shows every word in its two lines.
+    @Test("no page's summary is cut, in any catalog")
+    func summariesShowWhole() throws {
+        defer { LocalizationManager.shared.select("en") }
+        let models = try EveryPageFitsTests.models()
+        func height(_ text: String, _ width: CGFloat) -> CGFloat {
+            NSHostingController(rootView: Text(text).font(.callout))
+                .sizeThatFits(in: CGSize(width: width, height: 400)).height
+        }
+        let twoLines = height("a\nb", 400)
+        for code in PageFit.codes {
+            LocalizationManager.shared.select(code)
+            for page in SettingsDestination.allCases {
+                let model = try #require(models[page])
+                let text = HomeCardContent.subtitle(for: page, model: model)
+                #expect(!text.isEmpty, "\(code) \(page)")
+                let row =
+                    Self.leastColumn - 2 * SettingsHeaderBar.gutter - 24
+                    - PageFit.natural(SettingsRootSwitch(model: model))
+                #expect(height(text, row) <= twoLines, "\(code): \(text)")
+                guard page.showsProfileContext else { continue }
+                #expect(
+                    height(text, SettingsHeaderBar.summaryFloor)
+                        <= twoLines,
+                    "\(code): \(text)"
+                )
+            }
+        }
     }
 
     /// Where a long name fits beside the title only once capped, the

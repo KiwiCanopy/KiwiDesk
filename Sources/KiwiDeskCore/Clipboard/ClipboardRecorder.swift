@@ -118,7 +118,7 @@ final class ClipboardRecorder {
 
     // MARK: Recording
 
-    private func sighting() -> ClipboardWatch.Sighting {
+    func sighting() -> ClipboardWatch.Sighting {
         ClipboardWatch.Sighting(
             count: machine.pasteboard.changeCount,
             app: machine.frontApp(),

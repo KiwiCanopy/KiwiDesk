@@ -17,17 +17,14 @@ struct SettingsShellWidthTests {
     /// to derive from, so a retune has to edit a test that says so.
     @Test("the widths are the ruled ones")
     func widthsAreRuled() {
-        #expect(SettingsShellWidth.minimum == 720)
-        #expect(SettingsShellWidth.goalMinimum == 600)
+        #expect(SettingsShellWidth.minimum == 600)
         #expect(SettingsShellWidth.minimumHeight == 480)
-        #expect(SettingsShellWidth.railBreakpoint == 844)
+        #expect(SettingsShellWidth.railBreakpoint == 724)
         #expect(SettingsShellWidth.sidebarSpan == 216)
         #expect(SettingsShellWidth.railSpan == 92)
         #expect(SettingsTheme.contentMaxWidth == 720)
-        // The 628 pt column every strip is measured at, and the
-        // 508 pt goal the rows that fit it already hold.
-        #expect(SettingsShellWidth.narrowestColumn == 628)
-        #expect(SettingsShellWidth.goalColumn == 508)
+        // The column every fit check is measured at.
+        #expect(SettingsShellWidth.narrowestColumn == 508)
     }
 
     /// The column is the window less what the shell draws beside
@@ -36,12 +33,12 @@ struct SettingsShellWidthTests {
     @Test("the column is what the window draws")
     func columnIsDrawn() {
         let col = SettingsShellWidth.column
-        #expect(col(720, false) == 628)
-        #expect(col(843, false) == 720)
-        #expect(col(844, false) == 628)
+        #expect(col(600, false) == 508)
+        #expect(col(723, false) == 631)
+        #expect(col(724, false) == 508)
         #expect(col(900, false) == 684)
         #expect(col(2000, false) == 720)
-        #expect(col(720, true) == 720)
+        #expect(col(600, true) == 600)
         #expect(col(2000, true) == 720)
         let low = SettingsShellWidth.minimum
         for window in stride(from: low, through: 1600, by: 1) {
@@ -67,11 +64,8 @@ struct SettingsShellWidthTests {
         let bp = shell.railBreakpoint
         #expect(col(bp) == shell.narrowestColumn)
         #expect(col(bp - 1) > shell.narrowestColumn)
-        // Retire goal* once the minimum reaches it.
-        #expect(shell.goalMinimum < shell.minimum)
         let derived = shell.breakpoint(minimum: shell.minimum)
         #expect(shell.railBreakpoint == derived)
-        #expect(shell.goalColumn == shell.goalMinimum - shell.railSpan)
     }
 
     /// A window with no saved frame opens with the sidebar, never

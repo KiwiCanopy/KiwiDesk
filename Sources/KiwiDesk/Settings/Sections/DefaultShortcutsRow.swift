@@ -44,21 +44,21 @@ struct DefaultShortcutsRow: View {
     private func container(
         _ reason: ShortcutsGates.InertReason?
     ) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        let imports = model.hasCustomLua && !model.editingStoredProfile
+        return VStack(alignment: .leading, spacing: 8) {
             SettingsActionRow(
                 title: Self.title,
                 caption: caption(reason),
                 help: restoreExplain,
-                helpSubject: restoreName
+                helpSubject: restoreName,
+                // Two buttons leave the title no room beside them.
+                stacks: imports
             ) {
                 HStack(spacing: 8) {
-                    if model.hasCustomLua,
-                        !model.editingStoredProfile
-                    {
-                        importButton
-                    }
+                    if imports { importButton }
                     resetButton(reason)
                 }
+                .fixedSize()
             }
             .padding(12)
             .background(SettingsCardPlate())

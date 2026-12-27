@@ -56,6 +56,10 @@ struct KiwiVisionLensAppsCard: View {
                 controls(app, titled: titled)
             }
         }
+        if let block = lens.autoOpenBlock(app) {
+            NeedsCaption(text: KiwiVisionLensAutoOpenWords.blocked(block))
+                .padding(.leading, LensAppRowFit.nameInset)
+        }
         if titled {
             WindowTitleEditor(
                 model: model,

@@ -30,7 +30,7 @@ struct AppRuleMatchPreview: View {
                     )
                 )
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(SettingsTheme.ink3)
                 ForEach(windows, id: \.self) { window in
                     verdictRow(window)
                 }
@@ -55,7 +55,7 @@ struct AppRuleMatchPreview: View {
                 .lineLimit(1)
             Text(label(for: verdict))
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(SettingsTheme.ink2)
         }
     }
 

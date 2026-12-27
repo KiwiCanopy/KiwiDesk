@@ -150,8 +150,8 @@ struct PocketListKeyTests {
         #expect(core.shelves.peek.shown == nil)
     }
 
-    /// A setter's dispatch ends in a forced pass, which drops learned
-    /// bounds and re-laid a tiled Space on every press (device).
+    /// A forced pass drops learned bounds, and re-laid a tiled Space
+    /// on every press (device).
     @Test("opening and closing the list runs no layout pass")
     func runsNoPass() throws {
         let fixture = try PocketListFixture()

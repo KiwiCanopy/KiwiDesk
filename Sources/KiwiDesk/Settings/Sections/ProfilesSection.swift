@@ -112,7 +112,7 @@ struct ProfilesSection: View {
         // Centred: the counters belong to the whole text block
         // (owner eye-confirm, 2026-08-16; #1624).
         HStack(alignment: .center) {
-            counters(summary)
+            counters(summary).inColumn(orderedSummaries.map(counters))
             VStack(alignment: .leading, spacing: 3) {
                 rowTitle(summary)
                 screenSetupsLine(summary)

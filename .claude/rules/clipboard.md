@@ -99,6 +99,10 @@ code owes.
   any stretch in which nothing could be recorded
   (`ClipboardWatchTests` ▸ `baseline`, `ClipboardRecorderTests` ▸
   `denied`).
+- **A clear whose range reaches now takes the copies not recorded
+  yet**: take the change count as a tick does, then cancel the read.
+  Never reset the watch there, or a copy made just after the clear is
+  lost (`ClipboardClearWaitingTests`).
 - **Ask an unavailable history again only at a launch or an act of
   the user**, never on a timer or a tick: a locked keychain may
   answer each ask with a prompt (`ClipboardRecorderTests` ▸

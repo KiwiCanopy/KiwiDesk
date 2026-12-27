@@ -69,7 +69,8 @@ struct OwedReleaseParityTests {
         let source = try slice(
             "App/KiwiCore+Retile.swift",
             from: "if paying {",
-            to: "private func"
+            // The declaration after `retile`, which ends it.
+            to: "func repaintBarsAndFloatNet("
         )
         let calls = source.components(separatedBy: "tiler.retile(")
             .dropFirst()

@@ -83,7 +83,9 @@ struct ShortcutsJumpChip: View {
         .accessibilityAddTraits(marked ? .isSelected : [])
     }
 
-    static let side: CGFloat = 10
+    /// Two lines at the narrowest column, beside an always-visible
+    /// scroll bar too (`ShortcutsJumpFitTests`).
+    static let side: CGFloat = 8
 
     /// The semibold width is reserved under either weight.
     private var label: some View {
