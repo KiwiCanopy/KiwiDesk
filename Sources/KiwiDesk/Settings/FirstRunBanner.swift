@@ -6,6 +6,8 @@ import SwiftUI
 /// First-run onboarding banner state management
 /// (`OnboardingDiscovery.markShown()`).
 enum FirstRunState {
+    // Stored in every install's defaults, so the old prefix stays
+    // (#4231).
     static let seededKey = "home.firstRunSeeded"
     static let retiredKey = "home.firstRunRetired"
 
