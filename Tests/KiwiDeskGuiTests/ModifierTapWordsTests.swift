@@ -121,18 +121,23 @@ struct ModifierTapWordsTests {
     /// Every edit the ruling names ends the note; focus does not.
     @Test("the caption lasts until the field's next edit")
     func tapOnceNoteWiring() throws {
-        let url = SourceScan.repoRoot(from: #filePath)
+        let recorder = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Components/Keybindings/"
-                    + "Recorder/KeyRecorderField.swift"
+                    + "Recorder"
             )
-        let field = SourceScan.stripComments(
-            try String(contentsOf: url, encoding: .utf8)
-        ).filter { !$0.isWhitespace }
+        let field = try ["", "+Clear"].map { part in
+            let url = recorder.appendingPathComponent(
+                "KeyRecorderField\(part).swift"
+            )
+            return SourceScan.stripComments(
+                try String(contentsOf: url, encoding: .utf8)
+            ).filter { !$0.isWhitespace }
+        }.joined()
         for needle in [
             // A new recording, Clear, a generation change, leaving.
             "privatefuncstart(){tapOnceNote=nil",
-            "Button{tapOnceNote=nilonClear()}",
+            "{tapOnceNote=nilonClear(removal)}",
             ".onChange(of:coordinator.generation){_,_intapOnceNote=nil",
             ".onDisappear{stop()tapOnceNote=nil}",
             // An outside change of the value.

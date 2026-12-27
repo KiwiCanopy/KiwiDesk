@@ -159,7 +159,7 @@ struct IconHoverChipTests {
         )
         for path in [
             "Components/Common/AppRuleIdentity.swift",
-            "Components/Keybindings/KeybindingNavRow.swift",
+            "Components/Keybindings/Recorder/KeyRecorderField+Clear.swift",
         ] {
             #expect(
                 try source(path).contains("RuleReachWords.removeEverywhere("),
