@@ -147,7 +147,7 @@ enum PageSummary {
             }
             return languageName
         case .macChecklist:
-            return MacChecklistText.cardProgress(
+            return MacChecklistText.essentialsProgress(
                 done: model.macChecklistDone,
                 total: model.macChecklistTotal
             )

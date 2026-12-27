@@ -176,8 +176,8 @@ enum MacChecklistText {
         )
     }
 
-    /// The page's summary line.
-    static func cardProgress(done: Int, total: Int) -> String {
+    /// The page summary's line, and Simple's checklist header.
+    static func essentialsProgress(done: Int, total: Int) -> String {
         guard done < total else {
             return L(
                 "page_summary.mac_checklist.all",

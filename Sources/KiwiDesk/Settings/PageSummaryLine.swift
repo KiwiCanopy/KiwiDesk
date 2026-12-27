@@ -2,8 +2,8 @@ import KiwiDeskCore
 import SwiftUI
 
 /// The page's live one-line summary under its title (#4152 ▸
-/// Ruling 4), and the Shortcuts
-/// conflict shout, glyph and text, never hue alone.
+/// Ruling 4), and the Shortcuts conflict shout, glyph and text,
+/// never hue alone.
 struct PageSummaryLine: View {
     @ObservedObject var model: SettingsModel
     let destination: SettingsDestination

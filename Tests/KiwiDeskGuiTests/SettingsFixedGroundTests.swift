@@ -140,10 +140,7 @@ struct SettingsFixedGroundTests {
         for file in try chromeSources() {
             let name = file.lastPathComponent
             guard
-                let stem = fixedGroundStems.first(where: {
-                    name == "\($0).swift"
-                        || name.hasPrefix("\($0)+")
-                })
+                let stem = stem(of: name)
             else { continue }
             result.append(
                 (
@@ -155,6 +152,27 @@ struct SettingsFixedGroundTests {
             )
         }
         return result
+    }
+
+    private func stem(of name: String) -> String? {
+        fixedGroundStems.first {
+            name == "\($0).swift" || name.hasPrefix("\($0)+")
+        }
+    }
+
+    /// The folder's files share no prefix, so a new one joins the
+    /// stems by hand or draws outside the ban unseen (#4231).
+    @Test("every desk picture file is under the ban")
+    func deskPicturesAreCovered() throws {
+        let files = try SourceScan.censusSources(
+            under: Self.root.appendingPathComponent(
+                "Sources/KiwiDesk/Settings/Components/DeskPicture"
+            )
+        )
+        #expect(!files.isEmpty)
+        let missed = files.map(\.lastPathComponent)
+            .filter { stem(of: $0) == nil }
+        #expect(missed.isEmpty, "add their stems: \(missed)")
     }
 
     /// PER STEM, not an aggregate floor: a hand-restated total

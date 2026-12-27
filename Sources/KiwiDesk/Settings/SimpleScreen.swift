@@ -5,8 +5,7 @@ import SwiftUI
 /// preset (#3238), a card per Space, Open applications and the Mac
 /// Checklist's open essentials (#3290), ended by the support strip
 /// and its footer, in one centred column at every width. Simple
-/// owns
-/// layout only — every control it draws is Advanced's own.
+/// owns layout only — every control it draws is Advanced's own.
 struct SimpleScreen: View {
     @ObservedObject var model: SettingsModel
     /// The one top gutter (#1536).
