@@ -196,7 +196,10 @@ extension KiwiCore {
             )
         } else {
             let base = sidecar ?? guiConfigSeed()
-            var leaving = keysLeftOut ?? profile.layers?.removed ?? [:]
+            // The file's own marks for a caller with no draft; a copy
+            // takes those the draft has not put back.
+            let stored = isCopy ? nil : profile.layers?.removed
+            var leaving = keysLeftOut ?? stored ?? [:]
             if isCopy, let own = profile.layers {
                 // The shared shortcuts stay as they are, so a mark the
                 // draft lost with its key is still one here (#4312).
@@ -209,7 +212,6 @@ extension KiwiCore {
             profile.layers = KeyLayerOverride.diff(
                 base: base.layers,
                 edited: config.layers,
-                // The file's own marks for a caller with no draft.
                 leaving: leaving
             )
             profile.appRules = AppRuleOverride.diff(
