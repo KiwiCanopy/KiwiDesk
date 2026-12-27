@@ -54,6 +54,48 @@ struct CommandTrailerTests {
         #expect(counts.retiles + counts.passesHeld == 0)
     }
 
+    private nonisolated static let repaintCalls: [(String, [JSONValue])] = [
+        ("set_space_icon", [.string("1"), .string("star")]),
+        ("border.set_width", [.number(6)]),
+        ("border.set_focused_color", [.string("#112233")]),
+        ("sticky.set_mark", [.bool(false)]),
+        ("sticky.set_color", [.string("#112233")]),
+        ("sticky.set_liquid_glass", [.bool(false)]),
+        ("sticky.set_desktop_reach", [.bool(false)]),
+        ("floating.set_mark", [.bool(false)]),
+        ("floating.set_color", [.string("#112233")]),
+        ("pocket.set_color", [.string("#112233")]),
+        ("tiling.set_off_hides_borders", [.bool(true)]),
+        ("tiling.set_off_hides_bars", [.bool(true)]),
+    ]
+
+    /// A forced pass opens every plated window until it settles.
+    @Test(
+        "a setter that changes a look repaints with no pass (#4327)",
+        arguments: repaintCalls
+    )
+    func repaintsWithoutAPass(command: String, args: [JSONValue]) {
+        let core = makeTestCore()
+        let meter = WorkMeter(now: { 0 })
+        core.tiler.meter = meter
+        let response = core.execute(command, args: args)
+        #expect(response.isSuccess, "\(response.error ?? "")")
+        let counts = meter.snapshot(reset: false).counts
+        #expect(counts.retiles + counts.passesHeld == 0)
+        #expect(counts.barRenders > 0)
+        #expect(counts.borderSyncs > 0)
+    }
+
+    @Test("fitting the gaps to the ring still runs its pass")
+    func fitGapsRunsAPass() {
+        let core = makeTestCore()
+        let meter = WorkMeter(now: { 0 })
+        core.tiler.meter = meter
+        #expect(core.execute("border.fit_gaps", args: []).isSuccess)
+        let counts = meter.snapshot(reset: false).counts
+        #expect(counts.retiles + counts.passesHeld > 0)
+    }
+
     /// The control: `maximize.*` splits between the two doors, so a
     /// prefix routed whole would drop this setter's pass (#4321).
     @Test("a setter that moves windows still runs its pass")

@@ -109,9 +109,11 @@ row its doors fall under, and add the file to each sibling's
   nothing). Every retile triggered by an explicit `set_*` from
   Lua/CLI applies — `applyProfileScopedState`, `set_gap_*`,
   `set_min_window_size`, `set_mode`, the whole `layoutCommand`
-  dispatch — save that a `space_bar.*`, `app_bar.*` or `kiwishelf.*` write may
-  skip the pass, running the one `repaintBarsAndFloatNet` tail
-  (the bars, then every strip reader) instead, only while it leaves every layout's
+  dispatch — save that a write `KiwiCore.repaints` answers for (the
+  bars' and the shelf's namespaces, the rings', the marks' and the
+  pocket's looks, #4327) may skip the pass, running the one
+  `repaintBarsAndFloatNet` tail (the bars, the rings and marks, then
+  every strip reader) instead, only while it leaves every layout's
   `TilingSettings.shelfReservation(in:on:pocketAtRest:)` on every
   connected screen — the whole input
   `layoutBounds(from:mode:on:pocketAtRest:)` reads — unchanged (#1524, #1948,
@@ -119,8 +121,10 @@ row its doors fall under, and add the file to each sibling's
   A setter that moves no window dispatches outside
   `layoutCommand`'s trailer, which is for setters that change
   placement, since its pass probes past learned size bounds
-  (#4003). Nothing scans for one left on the trailer: a new one
-  joins `CommandTrailerTests`' arguments by hand.
+  (#4003): through `quietSettingCommand` where its value is read
+  later, and through `repaints` where it is drawn at once. Nothing
+  scans for one left on the trailer: a new one joins
+  `CommandTrailerTests`' arguments by hand.
   Event-driven retiles stay on the `.event` default so
   echo lag can't wobble windows. Profile applies classify
   themselves: see [profiles.md](profiles.md). **A Space or
