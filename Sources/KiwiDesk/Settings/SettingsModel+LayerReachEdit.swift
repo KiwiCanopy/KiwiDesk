@@ -5,9 +5,13 @@ import KiwiDeskCore
 /// "Applies to" reading lists and never forks.
 extension SettingsModel {
     /// Deletes the page's layer `name`, and every row switching to
-    /// it, from this profile alone or from every profile.
+    /// it, from this profile alone or from every profile. With no page
+    /// there is no such profile, and that delete is refused: the page
+    /// is the shared layers (#4371).
     func deleteLayer(_ name: String, _ removal: RuleRemoval) {
-        guard name != KeyLayer.defaultName else { return }
+        guard name != KeyLayer.defaultName,
+            removal == .everywhere || reachProfile != nil
+        else { return }
         let stored = storedLayer(name)
         var edits = reachEdits
         if let stored { edits.deletedLayers[stored] = removal }
@@ -92,7 +96,22 @@ extension SettingsModel {
         let switches = config.layers.contains { layer in
             layer.actionBindings.contains { $0.lua == switchTo }
         }
-        let others = layerReach(name).map { $0.users.count > 1 } ?? false
+        let others =
+            layerReach(name).map { $0.users.count > 1 }
+            ?? (layerHolders(name) != nil)
         return others || switches || rows.contains { !chrome.contains($0.lua) }
+    }
+
+    /// The profiles that have `name` while none is on the page, nil for
+    /// no such profile: a rename or a delete rewrites each one's file,
+    /// its own keys there too (#4371).
+    func layerHolders(_ name: String) -> LayerHolders? {
+        guard reachProfile == nil, let table = layeredReach?.layerTable
+        else { return nil }
+        let names = profileMenuOrder.filter {
+            table.profiles.contains($0) && table.resolved(name, for: $0) != nil
+        }
+        return names.isEmpty
+            ? nil : LayerHolders(names: names, total: table.profiles.count)
     }
 }

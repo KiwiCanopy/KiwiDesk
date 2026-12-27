@@ -64,9 +64,11 @@ extension SettingsModel {
             if let lenses = edits.lenses {
                 try lensPass(&snapshot, lenses)
             }
+            // A delete and a rename of a shared layer do likewise
+            // (#4371).
+            try deletePass(&snapshot, edits, editing: reachProfile)
+            try renamePass(&snapshot, edits)
             if let editing = reachProfile {
-                try deletePass(&snapshot, edits, editing: editing)
-                try renamePass(&snapshot, edits)
                 for (page, edit) in edits.layers.sorted(by: {
                     $0.key < $1.key
                 }) {
@@ -122,21 +124,22 @@ extension SettingsModel {
     }
 
     /// A delete reaches the edited profile, or every file holding
-    /// the layer or a row switching to it, and the base.
+    /// the layer or a row switching to it, and the base; with no page
+    /// always the latter (`deleteLayer`).
     private func deletePass(
         _ snapshot: inout RuleReachSnapshot,
         _ edits: RuleReachEdits,
-        editing: String
+        editing: String?
     ) throws {
         for (name, removal) in edits.deletedLayers.sorted(by: {
             $0.key < $1.key
         }) {
             let drop = { KeybindingCatalog.deleteLayer(in: $0, named: name) }
             let switchTo = KeybindingCatalog.switchLayerCommand(name).lua
+            let alone = removal == .here ? editing : nil
             let reached =
-                removal == .here
-                ? [editing]
-                : snapshot.keyLayers.profiles.filter { profile in
+                alone.map { [$0] }
+                ?? snapshot.keyLayers.profiles.filter { profile in
                     snapshot.storedKeyLayers(for: profile).contains {
                         $0.name == name
                             || $0.actionBindings.contains {
@@ -146,14 +149,14 @@ extension SettingsModel {
                 }
             try snapshot.rewriteLayers(
                 Dictionary(uniqueKeysWithValues: reached.map { ($0, drop) }),
-                base: removal == .here ? nil : drop
+                base: alone == nil ? drop : nil
             )
             // Every profile on a delete everywhere: one holding the
             // layer's gestures alone too (#3535).
             try snapshot.dropGestureLayer(
                 name,
-                profiles: removal == .here ? [editing] : nil,
-                base: removal != .here
+                profiles: alone.map { [$0] },
+                base: alone == nil
             )
         }
     }

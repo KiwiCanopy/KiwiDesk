@@ -41,7 +41,13 @@ struct LayerDeleteDialog: ViewModifier {
             ) {}
             .keyboardShortcut(.defaultAction)
         } message: { request in
-            Text(LayerReachWords.deleteMessage(request.count, request.reading))
+            Text(
+                LayerReachWords.deleteMessage(
+                    request.count,
+                    request.reading,
+                    holders: request.holders
+                )
+            )
         }
     }
 }
@@ -52,4 +58,6 @@ struct LayerDeleteRequest: Identifiable {
     let layer: String
     let count: Int
     let reading: RuleReachReading?
+    /// Who has it with no profile loaded (#4371).
+    let holders: LayerHolders?
 }
