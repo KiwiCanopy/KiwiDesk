@@ -49,6 +49,7 @@ extension ActionRoutes {
         "set_language": 4366,
         "set_open_at_login": 4366,
         "set_reach": 4369,
+        "set_shortcut_base": 4363,
         "set_sync_folder": 4370,
         "set_sync_following": 4370,
         "shift_screens": 4366,
@@ -71,6 +72,7 @@ extension ActionRoutes {
         "switch to a layer": .gap("switch_layer"),
         "a shortcut in any layer": .gap("shortcut.set", argument: "layer"),
         "the profiles a row applies to": .gap("set_reach"),
+        "Shortcuts use": .gap("set_shortcut_base"),
         "the setup tour": .gap("open_tour"),
         "the sync status": .gap("get_sync_status"),
     ]

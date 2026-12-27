@@ -16,10 +16,12 @@ import Testing
 /// an action named outside `actWords`, or a method handed over
 /// without a call. `set…`, `save…` and `write…` are left out, since
 /// most are ordinary setting writes, and a `config` or `appWide`
-/// row is taken to have a setter. A gap goes red only when its verb
-/// ships under the planned name. That a verb does what its button
-/// does is the verb's own suite's, and the KiwiHub panel's and the
-/// bars' own menus are outside the rule's scope.
+/// row is taken to have a setter: all were read against the verbs
+/// on 2026-12-27, and those without one are in `unscanned`. A gap
+/// goes red only when its verb ships under the planned name. That a
+/// verb does what its button does is the verb's own suite's, and
+/// the KiwiHub panel's and the bars' own menus are outside the
+/// rule's scope.
 @Suite("Every GUI action has a verb", .tags(.census))
 struct ActionVerbParityTests {
     private static let app = SourceScan.repoRoot(from: #filePath)
@@ -103,7 +105,9 @@ struct ActionVerbParityTests {
     func gapsAreOwed() {
         expectSame(
             Set(Self.routes.compactMap(\.route.owes)),
-            Set(ActionRoutes.owed.keys)
+            Set(ActionRoutes.owed.keys),
+            missing: "a gap not in owed",
+            stale: "owed, but no gap waits for it"
         )
     }
 
@@ -114,10 +118,15 @@ struct ActionVerbParityTests {
             + ActionRoutes.unscanned.map { ($0.key, $0.value) }
     }
 
-    private func expectSame(_ found: Set<String>, _ routed: Set<String>) {
-        let missing = found.subtracting(routed).sorted()
-        let stale = routed.subtracting(found).sorted()
-        #expect(missing.isEmpty, "no route: \(missing)")
-        #expect(stale.isEmpty, "routed, but gone: \(stale)")
+    private func expectSame(
+        _ found: Set<String>,
+        _ listed: Set<String>,
+        missing: String = "no route",
+        stale: String = "routed, but gone"
+    ) {
+        let new = found.subtracting(listed).sorted()
+        let old = listed.subtracting(found).sorted()
+        #expect(new.isEmpty, "\(missing): \(new)")
+        #expect(old.isEmpty, "\(stale): \(old)")
     }
 }

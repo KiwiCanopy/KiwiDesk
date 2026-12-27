@@ -39,6 +39,9 @@ enum ActionRoute {
         case .exempt(_, let reason), .notAnAction(let reason):
             return reason.isEmpty ? "gives no reason" : nil
         case .gap(let verb, let argument):
+            if argument != nil, !Self.isDispatched(verb) {
+                return "\(verb) is not a dispatched verb"
+            }
             return Self.hasShipped(verb, argument)
                 ? "\(verb) has shipped: make this a .verb" : nil
         }

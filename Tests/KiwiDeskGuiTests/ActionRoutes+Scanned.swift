@@ -74,6 +74,7 @@ extension ActionRoutes {
     private static let app: [String: ActionRoute] = [
         "adoptIntoGui": .gap("adopt_config"),
         "adoptConfigIntoGui": .gap("adopt_config"),
+        "loadConfig": .verb("reload_config"),
         "loadProfile": .verb("load_profile"),
         "deleteProfile": .verb("delete_profile"),
         "renameProfile": .gap("rename_profile"),
@@ -130,7 +131,6 @@ extension ActionRoutes {
         "overwriteProfile": draftOnly,
         "discardDialogDismissed": reads,
         "followStatus": reads,
-        "loadConfig": reads,
         "loadGuiConfig": reads,
         "mergeNeighbours": reads,
         "restoreChoices": reads,
@@ -145,7 +145,7 @@ extension ActionRoutes {
         reason: "brings the open draft up to another door's write"
     )
     private static let draftOnly = ActionRoute.notAnAction(
-        reason: "drops or saves the draft; each edit has its verb"
+        reason: "drops or saves the draft; each edit answers for itself"
     )
     private static let reads = ActionRoute.notAnAction(
         reason: "reads, or hears a dialog close; changes nothing"
