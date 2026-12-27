@@ -163,7 +163,9 @@ struct KiwiHubSideRowNameTests {
     func rowValues() throws {
         let model = try makeModel()
         model.setKiwiHubSide(.view, on: false)
-        let on = KiwiHubSide.allCases.map { $0 != .view }
+        let on = KiwiHubSide.allCases.map {
+            $0 != .view && $0 != .clipboard
+        }
         #expect(try rows(model).map(\.isOn) == on)
     }
 }

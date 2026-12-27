@@ -11,7 +11,7 @@ import Testing
 struct KiwiHubShowVerbTests {
     @Test(
         "each side reaches the UI hook from Lua",
-        arguments: KiwiHubSide.allCases
+        arguments: KiwiHubSides().shown
     )
     func luaOpensTheSide(side: KiwiHubSide) throws {
         let core = makeTestCore()

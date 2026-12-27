@@ -29,6 +29,7 @@ struct APIKindCensusTests {
     /// Commands the net catches that keep their derived kind, each
     /// with its reason.
     static let ruledDerived: [String: String] = [
+        "clipboard.clear_history": "deletes items, sets nothing (#4167)",
         "debug_log": "writes a line to the log, settles nothing "
             + "(owner, #2610)",
         "save_profile": "a key that saves the arrangement acts "

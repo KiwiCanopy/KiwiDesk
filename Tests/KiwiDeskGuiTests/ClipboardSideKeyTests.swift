@@ -163,7 +163,7 @@ struct ClipboardSideKeyTests {
     ) -> JumpFooter {
         JumpFooter(
             scope: .clipboard,
-            sides: JumpScope.allCases + [.clipboard],
+            sides: JumpScope.allCases,
             modifiers: held,
             clipboard: state,
             letterKey: { _ in 2 }
