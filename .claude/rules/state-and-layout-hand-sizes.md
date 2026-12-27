@@ -1,10 +1,13 @@
 ---
 paths:
   - "Sources/KiwiDeskCore/Tiling/KiwiCore+EmptySizes.swift"
+  - "Sources/KiwiDeskCore/Tiling/KiwiCore+SizesLeft.swift"
   - "Sources/KiwiDeskCore/Tiling/KiwiCore+SessionRatioWrite.swift"
   - "Sources/KiwiDeskCore/Tiling/KiwiCore+DragRelocate.swift"
   - "Sources/KiwiDeskCore/Models/HeldRow.swift"
   - "Sources/KiwiDeskCore/Models/WindowShare.swift"
+  - "Sources/KiwiDeskCore/Models/RowPlace.swift"
+  - "Sources/KiwiDeskCore/Models/Space+TrackState.swift"
   - "Sources/KiwiDeskCore/Models/SessionRatios.swift"
   - "Sources/KiwiDeskCore/Models/BspSplitRatios.swift"
   - "Sources/KiwiDeskCore/Models/Space+Sizing.swift"
@@ -14,16 +17,26 @@ paths:
   - "Sources/KiwiDeskCore/State/StateCoordinator+Pocket.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+GoneAtExit.swift"
   - "Sources/KiwiDeskCore/State/PocketSlot.swift"
+  - "Sources/KiwiDeskCore/State/StateCoordinator+WindowCreated.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+ApplySettlePass.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+Events.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+GoneReason.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+PocketClaim.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+TrackSeed.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+AppExit.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+AwayWindows.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+LayoutHistory.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+LayoutUndoRebase.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ResetLayoutSizing.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+StackCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopMove*.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Pocket*.swift"
-  - "Sources/KiwiDeskCore/Profiles/KiwiCore+HeldSpaceBoot.swift"
+  - "Sources/KiwiDeskCore/Profiles/DesktopMemory*.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+DesktopFocusMemory.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+HeldSpace*.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileRename.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileSpaces.swift"
 ---
 
 # When a size set by hand ends
@@ -37,29 +50,46 @@ family's shared rules and its index.
   alike, so an undo brings no ended size back (`EmptySizeRuleTests`,
   `EmptySizeCloseTests` ▸ `undoKeepsItEnded`, `EmptySizeAwayTests` ▸
   `exitKeepsHistory`). A new size field joins it, and one keyed by
-  window joins `WindowShare` too.
-- **A window that comes back counts as there.** Who counts is
-  `StateCoordinator.heldRow(of:away:)`: the members that ever had a
-  share and the windows away from the row, each at the place it left.
-  A departure that keeps a window's place records its share beside the
-  rank (`DepartedSlot.share`, `PocketSlot.Place`), and its return
-  takes it back (`DepartedShareTests`).
-- **The check runs where a window leaves a row, never on a layout
-  pass.** A path that ends a window for good calls
-  `KiwiCore.endSizesLeft`; one that files a window into another Space
-  calls `endEmptySizes(of:)` for the Space it left. A prune, a mode
-  change and a profile restore call neither, and a pass that did would
-  drop a size written on a Space with one window. A new caller joins
-  `EmptySizeSeamTests`' register; a departure that forgets the door is
-  review's.
+  window joins `WindowShare` and `WindowShare.without` too, or an
+  absent window brings an ended size back (`EmptySizeRowTests` ▸
+  `hiddenWeightEnds`).
+- **A window that comes back counts as there, in one Space.** Who
+  counts is `StateCoordinator.heldRow(of:in:away:)`: the members that
+  ever had a share of that row and the windows away from it, each at
+  the place it left, one with no recorded place last. A departure that
+  keeps a window's place records its share and its Desktop beside the
+  rank (`DepartedSlot`, `DepartedOwner.desktop`, `RowPlace`), and its
+  return takes the share back (`DepartedShareTests`,
+  `EmptySizeRowTests`). Count a full-screen window, a member or an
+  absent one, wherever it is hosted: its Space names no Desktop.
+- **The check runs where a window leaves a row or an act takes a side
+  away, never on a layout pass.** A path that ends a window for good
+  calls `KiwiCore.endSizesLeft`; one that files a window into another
+  Space calls `endEmptySizes(of:)` for the Space it left; one that
+  empties a pocket slot takes `emptyPocketSlot`; a master-count verb
+  writes through `settingMasterCount`; a Track column merge is checked
+  at the act's commit (`endSizesOfMergedTracks`). Keep the check out
+  of a prune, a mode change, a profile restore and every pass: it
+  would drop a size written on a Space with one window. A new caller
+  joins `EmptySizeSeamTests`' register; a departure that forgets the
+  door is review's. Accepted: a window left alone in a Track column by
+  a move within the Space keeps its weight until the next check.
+- **A check names the arrangement, Space and Desktop its sizes are
+  filed under**, read when the window leaves (`sizeCheck(of:on:)`),
+  since it may run after a profile or a Desktop switch
+  (`EmptySizeRowTests` ▸ `owedCheckKeepsItsProfile`,
+  `hiddenExitElsewhere`). One that cannot run yet — its arrangement is
+  not live, its Space is held, or the row still mixes two Desktops —
+  waits in `DesktopMemory.owedSizeChecks`, which
+  `payOwedSizeChecks` walks after a switch, an apply and each
+  departure. A new store of checks joins `DesktopMemory.mapSizeChecks`,
+  so a renumber, a rename and a drop reach it
+  (`SpaceStoreDoorParityTests`).
 - **A move to another Desktop is judged by a reading, not by the
   verb.** `noteSizesLeft` names the row at the send and `paySizesLeft`
   checks it once the window is seen on another Desktop, so a move that
   never lands keeps the window counted where it is
-  (`EmptySizeAwayTests` ▸ `unfinishedMove`). A check met inside a
-  Desktop switch, whose row still mixes two Desktops, is owed to the
-  pass after it; one for an arrangement that is not live, to that
-  arrangement's next apply.
+  (`EmptySizeAwayTests` ▸ `unfinishedMove`, `returnSettlesTheMove`).
 - **Only an in-place restart carries sizes across a process.** A new
   size rides `StateSnapshot.SpaceSession`, never `SpaceRecord`, which
   a quit and a crash replay too; a wake replays that record as well,

@@ -4990,6 +4990,7 @@ insert ahead moves it to the depth the window now holds, and a
 move to another Space ends it, as a close does. A float, a hide or
 a Desktop vanish keeps it for the window's return.
 
+:::unreleased
 *Amended (#4236, owner 2026-12-22): a size lasts while it divides
 windows.* A split's ratio ends when one of its sides is empty, not
 only when its owner closes, and the same rule covers every layout:
@@ -5001,10 +5002,12 @@ Space is empty was refused, since that example stays 60/40. The cost:
 a terminal opened and closed beside a 70% editor starts at the default
 each time, and a lasting 70% belongs in Settings. A window that is
 away but comes back — hidden, floated by hand, in the pocket, in full
-screen, or left behind by a Desktop switch — counts as there, and a
-Stack or Track share waits on its departure record. The check runs where a window
+screen, or left behind by a Desktop switch — counts as there. Its own
+share, a Track width included, waits on its departure record and ends
+there too once it divides nothing. The check runs where a window
 leaves for good or changes Space, never on a layout pass, so a size
 written on a Space with one window stands.
+:::
 
 **Stack resize is focus-aware, and its zone weights are
 ephemeral by design.** Both axes act on the *focused* window:
@@ -5016,12 +5019,14 @@ focused zone's own axis grows the focused window's share of its
 zone via **per-window weights** — a `[WindowID: Double]` map
 in `Space`, parallel to the flat window array (a map, not a
 tree: it adds no structure the flat-array guardrail forbids).
-The weights are **session-scoped and never serialized**: a
+The weights are **session-scoped and never saved to a profile**: a
 `WindowID` is an OS window handle, unstable across app and
 window relaunches, so there is nothing durable to persist a
 weight against — persisting them would at best restore sizes to
-the wrong windows. They are pruned when a window leaves the
-space. When a weighted share drops below `min_window_size`, the
+the wrong windows. Only an in-place restart, where the ids stand,
+carries them (#930). They leave the map when their window leaves
+the row; what an absent window gets back is the #4236 amendment
+above. When a weighted share drops below `min_window_size`, the
 zone no longer draws the weighted shares ([When windows no
 longer fit](lua-reference.md#when-windows-no-longer-fit)), and
 the resize command
@@ -7476,9 +7481,7 @@ belongs to the place, like a spreadsheet's column width, and a
 track can only leave from the end. *Truncating* the list when the
 count drops would make opening and closing one window a lossy
 round trip, and an auto-size grid crossing a screen change the
-same; a writer therefore never shortens it. (Since #4236 the list
-ends whole when a close leaves one window, which nothing divides; any
-other close keeps it.) *Applying weights only
+same; a writer therefore never shortens it. *Applying weights only
 to a rigid grid* is cheaper and defensible, but makes one drag
 work or not depending on a setting the user set once and forgot.
 A resize moves the edge between two adjacent tracks: the
@@ -7499,6 +7502,11 @@ after a re-dock. Under `fill_empty_cells` the short last row keeps
 the grid's columns and its last cell spans the rest, so the
 columns line up in every row; re-dividing the short row would give
 its cells widths no column carries.
+
+:::unreleased
+Since #4236 the list ends whole once a departure leaves one window,
+which it no longer divides; a departure that leaves more keeps it.
+:::
 
 ### Maximize is one window for a while, not a layout (#2448)
 
@@ -9927,14 +9935,16 @@ Space. The owner's rulings
   every Desktop when `reset_layout_sizing` names it; it has no
   Desktop of its own to name.
 
+:::unreleased
 *Amended (#4236):* a size also ends once it divides no windows, on the
-Desktop its last window left, shown or not. A window moved to another
-Desktop counts where it was until macOS shows it elsewhere, so a move
-that never lands holds nothing for ever *(architect-reviewer)*. A
-profile that is not live is checked at its next apply, against the
+Desktop its last window left, shown or not. A window KiwiDesk moves to
+another Desktop counts where it was until macOS shows it elsewhere, so
+a move that never lands holds nothing for ever *(architect-reviewer)*.
+A profile that is not live is checked at its next apply, against the
 windows it then has. Track widths left the ordinary snapshot, so after
 a quit or a crash every layout starts from its set sizes; an in-place
 restart and a wake keep them.
+:::
 
 ### A Desktop switch is not a close (#1207)
 

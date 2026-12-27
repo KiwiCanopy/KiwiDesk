@@ -6812,8 +6812,8 @@ pocket, a plated
 window may take the room it needs across its own cuts, the one
 after it first and then the one before it, where every window
 beyond them keeps its own minimum, so windows beyond a cut grow or
-shrink with it; a split keeps that ratio until you resize it or
-`reset_layout_sizing` clears it
+shrink with it; a split keeps that ratio as it keeps one you set
+([resize](#resize))
 ([#3822](https://github.com/KiwiCanopy/KiwiDesk/issues/3822)). A window whose
 app's minimum its cell cannot hold — in a cell or shown in a
 line — shows a **cell plate** there instead: a panel in KiwiShelf's
@@ -9738,9 +9738,9 @@ run), then the other end's once that side has none waiting. A next
 window that cannot fit refuses the shrink. Beside a shown window a shrink widens that window, and a
 waiting window comes back when you focus it or when every window
 fits. The window keeps its length, like the stack and
-track weights, while windows wait in its run, until
-[`reset_layout_sizing`](#reset_layout_sizing), a layout change, or
-the window moving between a Stack's zones clears it. Across the
+track weights, while windows wait in its run, until it ends as any
+size set by hand does (*What ends them* below) or the window moves
+between a Stack's zones. Across the
 run, in a Grid's last track while it draws its cells and in BSP's
 halved splits a grow still stops at the neighbour's minimum.
 
@@ -9866,10 +9866,10 @@ What the `delta` adjusts depends on the layout:
   stops at the bound that keeps both zones at their effective
   minimums (per zone, #933) within the area the layout fills
   (#44). `"y"` grows or shrinks the focused window's vertical
-  share of its column via per-window weights — session-scoped,
-  never saved to a profile, and reset when a window leaves the
-  space or KiwiDesk quits. If the focused window is alone in
-  its column, `"y"` reports an error.
+  share of its column via per-window weights — session-scoped and
+  never saved to a profile; *What ends them* below says how long
+  one lasts. If the focused window is alone in its column, `"y"`
+  reports an error.
 
 - **scrolling** — adjusts the slot size in real points along
   the layout's own scroll axis (columns for horizontal, rows for
@@ -9943,9 +9943,11 @@ flowchart LR
 
 :::unreleased
 A size also ends once it no longer divides windows. When a window
-closes, or moves to another Space or Desktop, KiwiDesk drops each size
-that has windows on one side only, and the value from your profile
-applies again:
+closes, or you move it to another Space, or to another Desktop with
+[`move_to_desktop`](#move_to_desktop), KiwiDesk drops each size that
+has windows on one side only, and the configured value applies again.
+`stack.set_master_count` and its override do the same where the new
+count leaves a side empty.
 
 | Layout | The size ends when |
 |---|---|
@@ -9955,10 +9957,12 @@ applies again:
 | Grid | one window is left |
 | Scrolling | one window is left |
 
-With one window left in a Space, every size set by `resize` is gone. A
-window that is hidden, floated by hand, in the pocket or in full
-screen still counts as there, and has its own size when it returns.
-Switching Desktops ends nothing. An app that quits closes its windows.
+When that leaves one window in a Space, every size `resize` set there
+is gone. A window that is hidden, floated by hand, in the pocket or in
+full screen still counts as there, and has its own size when it
+returns, unless that size ended meanwhile. Switching Desktops, or
+moving a window in Mission Control, ends nothing by itself. An app
+that quits closes its windows.
 :::
 
 **Example:**
