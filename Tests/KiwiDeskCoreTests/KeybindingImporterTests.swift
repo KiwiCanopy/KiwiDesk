@@ -164,6 +164,21 @@ struct KeybindingMergeTests {
         #expect(rows.contains { $0.combo == "alt+j" })
     }
 
+    /// The stored spelling stays: a profile's own row on the chord
+    /// answers the shared one by its text.
+    @Test("One chord spelled two ways is one row (#4384)")
+    func upsertByChord() {
+        var bindings = [
+            row("cmd+alt+t", "old()"), row("not a chord", "x()"),
+        ]
+        KeybindingMerge.upsert(row("alt+cmd+t", "new()"), into: &bindings)
+        KeybindingMerge.upsert(row("nor this", "y()"), into: &bindings)
+        #expect(
+            bindings.map(\.combo) == ["cmd+alt+t", "not a chord", "nor this"]
+        )
+        #expect(bindings.map(\.lua) == ["new()", "x()", "y()"])
+    }
+
     @Test("A combo-less recovered row is ignored")
     func ignoresComboless() {
         var bindings = [row("alt+h", "keep()")]
