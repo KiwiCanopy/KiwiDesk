@@ -7,7 +7,7 @@ import Testing
 /// Every settings drawer is open in `EveryPageFitsTests` or measured
 /// by a suite of its own (#4152). A drawer missing here would stay
 /// shut in the walk with nothing to say so.
-@Suite("Every drawer is measured open (#4152)")
+@Suite("Every drawer is measured open (#4152)", .tags(.census))
 @MainActor
 struct DrawerCoverTests {
     private enum Cover {
@@ -54,7 +54,7 @@ struct DrawerCoverTests {
         let pattern =
             /(?:SettingsDisclosure|SettingsCollapsibleSection)\(([A-Za-z.]+),/
         var found: [String] = []
-        for file in try SourceScan.swiftSources(
+        for file in try SourceScan.censusSources(
             under: root.appendingPathComponent("Sources/KiwiDesk")
         ) {
             let source = try SourceScan.strippedSource(at: file)

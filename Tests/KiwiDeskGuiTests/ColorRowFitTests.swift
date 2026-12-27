@@ -8,7 +8,7 @@ import Testing
 /// A colour row shows its words whole in every catalog (#4152): cut
 /// text never widens a page, so `EveryPageFitsTests` cannot see it.
 /// Main-actor spend: a few unhosted measures per catalog.
-@Suite("Color rows show their words whole (#4152)")
+@Suite("Color rows show their words whole (#4152)", .tags(.census))
 @MainActor
 struct ColorRowFitTests {
     /// Every colour row's name, by its key and English.
@@ -20,7 +20,7 @@ struct ColorRowFitTests {
         let pattern =
             /HexColorField\(\s*label: L\(\s*"([^"]+)",\s*"([^"]+)"/
         var out: [(key: String, english: String)] = []
-        for file in try SourceScan.swiftSources(under: root) {
+        for file in try SourceScan.censusSources(under: root) {
             let source = try String(contentsOf: file, encoding: .utf8)
             let found = source.matches(of: pattern)
             #expect(
