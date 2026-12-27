@@ -22,7 +22,7 @@ extension SpaceStoreDoorParityTests {
         "core.spacePins",
         "state.appRules", "state.heldSpaces",
         "state.owedShortcutDrops", "state.placeholderSpace",
-        "state.spawnOverride", "state.temporaryArmed",
+        "state.pocket", "state.spawnOverride", "state.temporaryArmed",
         "state.tilingToggles", "state.trackCapacities",
         "tiler.cellPlates", "tiler.monocleShownMembers",
         "tiler.runCovers",

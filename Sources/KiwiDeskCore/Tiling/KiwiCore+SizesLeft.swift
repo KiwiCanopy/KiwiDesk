@@ -97,9 +97,11 @@ extension KiwiCore {
     /// A renamed profile keeps its checks, and its rows the pocket
     /// windows put in from them.
     func rekeySizeChecks(profile old: String, to new: String) {
-        for index in state.pocket.indices
-        where state.pocket[index].place?.arrangement == .profile(old) {
-            state.pocket[index].place?.arrangement = .profile(new)
+        state.mapRowPlaces {
+            guard $0.arrangement == .profile(old) else { return $0 }
+            var place = $0
+            place.arrangement = .profile(new)
+            return place
         }
         desktopMemory.mapSizeChecks {
             guard $0.owner == .profile(old) else { return $0 }
@@ -119,14 +121,14 @@ extension KiwiCore {
         desktopMemory.mapSizeChecks {
             $0.space == space && $0.owner == owner ? nil : $0
         }
+        state.mapRowPlaces {
+            $0.space == space && $0.arrangement == owner ? nil : $0
+        }
     }
 
     /// A deleted or rebuilt arrangement leaves no check behind.
     func forgetSizeChecks(under owner: HeldOrigin.Arrangement) {
         desktopMemory.mapSizeChecks { $0.owner == owner ? nil : $0 }
-        for index in state.pocket.indices
-        where state.pocket[index].place?.arrangement == owner {
-            state.pocket[index].place = nil
-        }
+        state.mapRowPlaces { $0.arrangement == owner ? nil : $0 }
     }
 }

@@ -227,11 +227,12 @@ extension StateCoordinator {
             case .restored: rememberedSpaces[id] = .restored(new)
             }
         }
-        for index in pocket.indices
-        where pocket[index].place?.space == old
-            && pocket[index].place?.arrangement == arrangement
-        {
-            pocket[index].place?.space = new
+        mapRowPlaces {
+            guard $0.space == old, $0.arrangement == arrangement
+            else { return $0 }
+            var place = $0
+            place.space = new
+            return place
         }
     }
 

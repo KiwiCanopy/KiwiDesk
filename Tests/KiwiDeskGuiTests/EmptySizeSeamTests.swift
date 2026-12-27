@@ -42,16 +42,21 @@ struct EmptySizeSeamTests {
     @Test("a row is checked only where a window left it")
     func checkedRows() throws {
         #expect(
-            try callers(" endEmptySizes(of:") == [
+            try callers(" endEmptySizes(") == [
                 // A move to another Space, by a command or a drag.
                 "KiwiCore+SpaceCommands.swift": 1,
                 "KiwiCore+DragRelocate.swift": 1,
+                // Released from the pocket.
+                "KiwiCore+PocketWindow.swift": 1,
+                // The pure rule's own declaration.
+                "HeldRow.swift": 1,
             ]
         )
         #expect(
-            try callers("endEmptySizes(leaving:") == [
-                // Released from the pocket.
-                "KiwiCore+PocketWindow.swift": 1
+            try callers("owedSizeChecks") == [
+                // The store and its lifecycle door.
+                "DesktopMemory.swift": 1,
+                "DesktopMemory+SessionRatios.swift": 2,
             ]
         )
         #expect(
@@ -66,6 +71,25 @@ struct EmptySizeSeamTests {
                 // departure.
                 "KiwiCore+ApplySettlePass.swift": 1,
                 "KiwiCore+Events.swift": 1,
+            ]
+        )
+    }
+
+    /// The raw drop checks nothing, so each caller but the helper in
+    /// a door file says who does.
+    @Test("a pocket slot is emptied where its row is checked")
+    func emptiedSlots() throws {
+        #expect(
+            try callers("emptyPocket(") == [
+                // A close: `endSizesLeft` after the records end.
+                "KiwiCore+GoneReason.swift": 1,
+                // An app's exit, read ahead by `goneAtExit`.
+                "StateCoordinator.swift": 1,
+                "StateCoordinator+SpaceMemory.swift": 1,
+                // A minimize, open in #4236.
+                "StateCoordinator+WindowDestroyed.swift": 1,
+                // Its declaration, and the release its verb checks.
+                "StateCoordinator+Pocket.swift": 2,
             ]
         )
     }

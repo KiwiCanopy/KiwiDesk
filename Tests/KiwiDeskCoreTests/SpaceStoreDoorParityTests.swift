@@ -26,9 +26,10 @@ struct SpaceStoreDoorParityTests {
     )
 
     private func roster(_ core: KiwiCore) -> [String: Any] {
-        // `SizeCheck` names its Space inside, where the type of the
-        // store does not show it.
-        ["SpaceID", "SizeCheck"].reduce(into: [:]) { found, name in
+        // `SizeCheck` and `PocketSlot` name their Space inside, where
+        // the type of the store does not show it.
+        let names = ["SpaceID", "SizeCheck", "PocketSlot"]
+        return names.reduce(into: [:]) { found, name in
             found.merge(
                 storeRoster(
                     owners: [
@@ -94,6 +95,13 @@ struct SpaceStoreDoorParityTests {
         )
         memory.owedSizeChecks = [check]
         memory.sizesLeft = [shown: check]
+        var slot = PocketSlot(window: WindowID(2), phase: .pocketed)
+        slot.place = .init(
+            space: old,
+            arrangement: .profile("Other"),
+            rank: 0
+        )
+        core.state.pocket = [slot]
         return core
     }
 

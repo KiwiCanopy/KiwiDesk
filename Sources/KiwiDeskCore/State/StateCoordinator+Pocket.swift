@@ -148,6 +148,15 @@ extension StateCoordinator {
         return true
     }
 
+    /// Rewrites the row each pocket window left (#4236); nil drops
+    /// it, and the window counts nowhere. The one door a Space's or
+    /// an arrangement's lifecycle takes.
+    mutating func mapRowPlaces(_ body: (RowPlace) -> RowPlace?) {
+        for index in pocket.indices {
+            pocket[index].place = pocket[index].place.flatMap(body)
+        }
+    }
+
     /// Empties `id`'s slot, leaving the window the user's plain
     /// float with no sticky scope; filing it is the caller's. The
     /// window, where it is still tracked.

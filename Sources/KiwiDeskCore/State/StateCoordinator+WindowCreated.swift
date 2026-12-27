@@ -24,6 +24,10 @@ extension StateCoordinator {
             retireDepartureRecord(of: window.id)
             effects.closedReturnPlacedAsNew = true
         }
+        // A re-filed float has no place to return to (#4236).
+        if departedSlots[window.id]?.rank == DepartedSlot.last {
+            retireDepartureRecord(of: window.id)
+        }
         effects.hadRememberedSpace =
             rememberedSpaces[window.id] != nil
         effects.returnedToPocket = pocketPhase(of: window.id) != nil

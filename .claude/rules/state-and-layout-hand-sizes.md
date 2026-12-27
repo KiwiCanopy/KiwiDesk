@@ -18,6 +18,7 @@ paths:
   - "Sources/KiwiDeskCore/State/StateCoordinator+GoneAtExit.swift"
   - "Sources/KiwiDeskCore/State/PocketSlot.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+WindowCreated.swift"
+  - "Sources/KiwiDeskCore/State/StateCoordinator+Minimize.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ApplySettlePass.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Events.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+GoneReason.swift"
@@ -66,7 +67,8 @@ family's shared rules and its index.
   away, never on a layout pass.** A path that ends a window for good
   calls `KiwiCore.endSizesLeft`; one that files a window into another
   Space calls `endEmptySizes(of:)` for the Space it left; one that
-  empties a pocket slot takes `emptyPocketSlot`; a master-count verb
+  empties a pocket slot takes `emptyPocketSlot`, or passes
+  `endSizesLeft` the row the slot named, as a close and an exit do; a master-count verb
   writes through `settingMasterCount`; a Track column merge is checked
   at the act's commit (`endSizesOfMergedTracks`). Keep the check out
   of a prune, a mode change, a profile restore and every pass: it
@@ -83,12 +85,14 @@ family's shared rules and its index.
   (`unfiledScreenKeepsSizes`). The stored undo steps are the shown
   row's, so they end sizes only with it (`hiddenCloseKeepsSteps`,
   `owedCheckKeepsTheStep`). One that cannot run yet — its arrangement is
-  not live, its Space is held, or the row still mixes two Desktops —
+  not live, its Space is held, the row still mixes two Desktops, or a
+  window filed in no Space is on its Desktop —
   waits in `DesktopMemory.owedSizeChecks`, which
   `payOwedSizeChecks` walks after a switch, an apply and each
   departure. A new store of checks joins `DesktopMemory.mapSizeChecks`,
-  so a renumber, a rename and a drop reach it
-  (`SpaceStoreDoorParityTests`).
+  and a new holder of a `RowPlace` joins
+  `StateCoordinator.mapRowPlaces`, so a renumber, a rename and a drop
+  reach it (`SpaceStoreDoorParityTests`).
 - **A move to another Desktop is judged by a reading, not by the
   verb.** `noteSizesLeft` names the row at the send and `paySizesLeft`
   checks it once the window is seen on another Desktop, so a move that

@@ -135,4 +135,33 @@ extension EmptySizeRowTests {
         close(core, 5)
         #expect(ratio(core, of: two) == nil)
     }
+
+    /// The profile that re-filed it may tile it.
+    @Test("a re-filed float comes back placed as new")
+    func refiledFloatIsPlacedAsNew() {
+        let core = makeCore()
+        core.state.windows.setFloating(second, true)
+        core.handle(.windowHidden(second))
+        fillSpaceTwo(core)
+        let refiled = core.state.refileAway(of: second, to: two)
+        #expect(refiled)
+        core.state.spawnOverride[two] = .first
+        core.state.apply(.windowCreated(window(2)))
+        #expect(core.state.workspaces[two]?.windows.first == second)
+    }
+
+    /// Window 3 is away on Desktop 10 with no Space: it may be one
+    /// of the row's.
+    @Test("a check held by an unfiled window is still owed")
+    func unfiledWindowOwesTheCheck() throws {
+        let core = makeCore()
+        show(core, 11)
+        for id: UInt32 in 1...3 { try vanish(core, id, onto: 10) }
+        core.state.rememberedSpaces[third] = nil
+        core.fold(AwayHosts(10, [1, 3]).census, pruning: true)
+        #expect(ratio(core) == 0.6)
+        core.fold(AwayHosts(10, [1]).census, pruning: true)
+        core.payOwedSizeChecks()
+        #expect(ratio(core) == nil)
+    }
 }

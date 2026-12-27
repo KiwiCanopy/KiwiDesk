@@ -96,7 +96,10 @@ extension KiwiCore {
         }
         // On a Desktop no screen shows, every window is away but the
         // full-screen ones. The undo steps are the shown row's.
-        guard !hidesUnfiled(named.desktop) else { return }
+        guard !hidesUnfiled(named.desktop) else {
+            desktopMemory.owedSizeChecks.insert(named)
+            return
+        }
         endEmptySizes(named, of: space, members: covering, steps: false)
     }
 
