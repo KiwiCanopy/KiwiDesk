@@ -312,7 +312,7 @@
   "border.options.glow_unfocused": "Glow, unfocused",
   "border.options.off": "Off",
   "border.options.unfocused": "Unfocused",
-  "border.shared.caption": "%1$@ sets the focus ring; %2$@ also shape the drag ghost and the drop zone.",
+  "border.shared.caption": "%1$@ sets the focus border; %2$@ also shape the drag ghost and the drop zone.",
   "border.shared.title": "Shared by all borders",
   "border.title": "Focus border",
   "border.unfocused_color.a11y": "Unfocused window border color",

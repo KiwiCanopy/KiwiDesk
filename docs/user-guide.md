@@ -514,9 +514,9 @@ A new window of a running app follows its app rule the same way.
 
 ### Shared by all borders
 
-**Width** and **Corners** at the top set the focus ring; the drag
-markers take the corners too. Keep gaps at least twice the width
-so two neighbouring rings do not touch.
+**Width** and **Corners** at the top set the focus border; the
+drag markers take the corners too. Keep gaps at least twice the
+width so two neighbouring borders do not touch.
 
 ### Focus Border
 
@@ -1346,7 +1346,7 @@ A combo can also be a modifier tapped alone, `cmd+cmd` or `rcmd`
   A floating window grows around its centre;
   an edge against the screen edge or a bar stays put and the
   whole step goes to the other side. Floats are held clear of a
-  bar and the screen edge by the focus ring's width.
+  bar and the screen edge by the focus border's width.
 - **Applications** — *Open or Focus* focuses a running app's
   window or launches the app, and pressing again cycles its
   windows; which window each press reaches is in
