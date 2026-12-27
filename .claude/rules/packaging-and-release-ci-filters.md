@@ -23,9 +23,9 @@ closed, small set, so naming them is safe. The app's are open, and
 an include list there fails *open* — add a directory, forget to
 map it, and its suites stop running while CI stays green.
 Excluding is the failure this repo can afford: a missing entry
-costs runner minutes, not correctness. Those minutes are the
-reason the filter exists at all, macOS runners billing at a 10x
-multiplier against the free allowance while the repo is private.
+costs runner time, not correctness. That time is the reason the
+filter exists: the macOS runners are few, and every pull request
+waits for one.
 
 **Gate the expensive jobs, never the trigger.** A workflow filtered
 out by `paths-ignore` never reports a check run at all — not

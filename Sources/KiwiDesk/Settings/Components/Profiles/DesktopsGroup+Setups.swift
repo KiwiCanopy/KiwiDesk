@@ -24,7 +24,7 @@ extension DesktopsGroup {
         let label = model.setupLabels([setup])[0]
         return HStack {
             HStack(spacing: 4) {
-                Image(systemName: "display")
+                Image(systemName: ConceptSymbol.screen)
                 Text(label)
                     .fixedSize(horizontal: false, vertical: true)
             }

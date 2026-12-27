@@ -112,21 +112,11 @@ extension SettingsModel {
     }
 
     /// Take Core's re-keyed bindings into an UNEDITED draft
-    /// (#1147).
+    /// (#1147): a draft seeded before a renumber would Save the old
+    /// number keys back, and bind the wrong Desktop.
     ///
-    /// Core rewrites the sidecar's `profile_bindings` when a
-    /// renumber moves a binding onto its Desktop's stamp. A
-    /// Settings window open across that rewrite holds a draft
-    /// seeded from the OLD sidecar, and its Save would put the
-    /// number keys back — where the next snapshot re-keys them to
-    /// whichever Desktop now holds that number, which is the
-    /// silent wrong-Desktop this lane removes, arriving through
-    /// the GUI instead.
-    ///
-    /// Only an UNTOUCHED draft is re-seeded: a user who has
-    /// edited a binding owns that value, and their edit must
-    /// survive a refresh. The clean baseline moves with it, so
-    /// adopting Core's rewrite never reads as a pending change.
+    /// An edited binding keeps the user's value. The clean baseline
+    /// moves too, so the adoption never reads as a pending change.
     private func adoptRekeyedBindings() {
         guard let saved = core.guiConfigStore.load(),
             Set(saved.profileBindings.keys)
@@ -138,12 +128,8 @@ extension SettingsModel {
                     )
                 })
         else { return }
-        // PER ENTRY, not per map: ownership is per binding, so a
-        // user who edited ONE row while Core re-keyed another
-        // would otherwise Save every untouched entry back under
-        // its old number key — the wrong-Desktop this closes,
-        // re-entering through the GUI (architect review,
-        // 2026-09-04).
+        // PER ENTRY, not per map: one edited row must not Save the
+        // untouched ones back under their old number keys.
         var adopted = saved.profileBindings
         bindingEdits.apply(to: &adopted)
         let wasSuppressed = suppressDirty

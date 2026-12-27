@@ -52,18 +52,12 @@ extension SettingsModel {
         persist(named: free, keysLanded: &landed)
     }
 
-    /// A Settings Save is a DRAFT COMMIT, and the two lines
-    /// below are what that means (#1179).
-    ///
-    /// It writes the DRAFT's modes to the file — never live's — and
-    /// then applies only the modes the draft actually edited. A
-    /// whole-profile re-apply here is Revert semantics wearing a
-    /// Save label: it destroys a standing quick-menu layout the
-    /// save pill never counted, which is the bug this closes,
-    /// and capturing live instead would silently adopt that same
-    /// temporary layout into the file, which is its mirror. The
-    /// capture-live path is `save_profile`, and Keep keeps layouts
-    /// alone; both stay separate (#1790).
+    /// A Settings Save is a DRAFT COMMIT (#1179): it writes the
+    /// draft's modes to the file, never live's, then applies only
+    /// the modes the draft edited. Re-applying the whole profile
+    /// would destroy a standing quick-menu layout, and capturing
+    /// live would save it. The capture-live path is `save_profile`,
+    /// and Keep keeps layouts alone (#1790).
     ///
     /// "Edited" is `SettingsDraftDiff`'s answer, the same seam
     /// the pill count and the unsaved popover read — never a

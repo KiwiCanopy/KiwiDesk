@@ -1,8 +1,7 @@
 import CoreGraphics
 import Foundation
 
-/// Single snapshot of desktop topology across displays
-/// (#888, review 2026-08-18).
+/// Single snapshot of desktop topology across displays (#888).
 public struct DesktopSnapshot: Sendable {
     /// Mission Control number of main screen's desktop (nil if fullscreen).
     public let authority: Int?
@@ -81,13 +80,9 @@ public struct DesktopSnapshot: Sendable {
     /// and the Mission Control number it was filed at before the
     /// re-key moved it — most specific first.
     ///
-    /// The two coexist for one reading. A Desktop stamped this
-    /// instant answers by number until the write is confirmed,
-    /// and the records filed against it move at that same call —
-    /// so between the boot stamp and the first switch, the plist
-    /// says identity while the config still says number. Every
-    /// reader of a per-Desktop record asks for both, or it misses
-    /// a binding that exists (architect review, 2026-09-04).
+    /// Between the boot stamp and the first switch the plist says
+    /// identity while the config still says number, so every reader
+    /// of a per-Desktop record asks for both.
     public func keys(of space: SkyLight.SpaceID) -> [DesktopKey] {
         guard let native = spaces.first(where: { $0.id == space }),
             native.isUser
@@ -102,10 +97,8 @@ public struct DesktopSnapshot: Sendable {
     /// Every key this topology answers to — the presence half of
     /// `space(for:)`, as DATA a consumer can be handed.
     ///
-    /// A consumer asking "is this record dormant" takes this
-    /// rather than re-deriving the verdict per key shape at its
-    /// own call site: that copy diverged once, and #1230 moves
-    /// the rule here without touching a copy in a row builder.
+    /// A consumer asking "is this record dormant" takes this, never
+    /// a verdict of its own per key shape (#1230).
     public var presentKeys: Set<DesktopKey> {
         var out: Set<DesktopKey> = []
         for space in spaces where space.isUser {
@@ -166,11 +159,11 @@ public struct DesktopSnapshot: Sendable {
     /// True if the current space on the display is a user space
     /// (#670). True for an unknown screen: standing down needs
     /// positive evidence of a fullscreen/system space, never a
-    /// lookup miss.
+    /// lookup miss. A shared Desktop answers for every screen (#4348).
     public func currentSpaceIsUser(on uuid: String?) -> Bool {
-        guard let uuid, let id = currentSpaces[uuid] else {
-            return true
-        }
+        guard let uuid,
+            let id = NativeSpaces.shownEntry(currentSpaces, screen: uuid)
+        else { return true }
         return NativeSpaces.isUserSpace(id, in: spaces)
     }
 
@@ -208,7 +201,7 @@ extension NativeSpaces {
         return isUserSpace(id, in: topology.allSpaces())
     }
 
-    /// UUID of the main display (with menu bar) (review 2026-08-18).
+    /// UUID of the main display (with menu bar).
     public static func mainDisplayUUID() -> String? {
         return displayUUID(for: DisplayID(CGMainDisplayID()))
     }

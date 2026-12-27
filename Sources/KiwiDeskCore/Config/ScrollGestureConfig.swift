@@ -15,10 +15,11 @@ public struct ScrollGestureBase: Equatable, Sendable {
     /// 2026-09-29): macOS's choice followed live, or pinned (#3200).
     public var naturalTrackpad: NaturalScrolling
     public var naturalMouse: NaturalScrolling
-    /// A trackpad swipe moves one window; with this on, one more
-    /// every `stepLength` of further finger travel.
+    /// With this off, a trackpad swipe moves one window; with it on,
+    /// one window every `stepLength` of net finger travel, the first
+    /// included (#1873).
     public var longSwipes: Bool
-    /// Finger travel on the pad per extra window, in mm (#1873 ▸
+    /// Finger travel on the pad per window, in mm (#1873 ▸
     /// Ruling 2026-11-16). Global only: no profile overrides it.
     public var stepLength: Double
 

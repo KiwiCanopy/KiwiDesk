@@ -18,10 +18,6 @@ public final class CrashRecovery {
     public var stopCarry: @MainActor (StateSnapshot) -> StateSnapshot =
         { $0 }
     public var onLog: @MainActor (String) -> Void = CoreLog.write
-    /// The #1385 measurement and its hook after each autosave
-    /// write (`RestoreKeyLog`), removed with it.
-    let restoreKeys = RestoreKeyLog()
-    var onAutosaved: @MainActor () -> Void = {}
 
     /// Boot time provider to discard stale pre-boot window IDs (#633).
     public var bootTime: () -> Date = SystemBoot.time
@@ -231,7 +227,6 @@ public final class CrashRecovery {
         // The file a logout's freeze writes back is a stop's: its
         // copy carries the hand floats, the crash file none (#1864).
         rollback.noteAutosave(stopCarry(snapshot), at: now())
-        onAutosaved()
     }
 
     /// Writes `snapshot` stamped with this login session (#1385);

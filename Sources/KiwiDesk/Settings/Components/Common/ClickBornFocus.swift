@@ -4,20 +4,17 @@ import AppKit
 ///
 /// macOS 26 gives a `.focusable()` custom view keyboard focus on
 /// a click, where the platform's own controls take none — so a
-/// ring appears for a user who never asked for one (#991's
-/// defect; owner eye-confirm on the Settings pane, 2026-09-01).
+/// ring appears for a user who never asked for one (#991).
 /// Refuse the focus and there is nothing to ring, which is the
 /// direction `docs/design-decisions.md` ▸ *a focus ring is the
 /// platform's* requires.
 ///
 /// The PREDICATE is shared; a leaf spells the `onChange` that
 /// consults it at its own site on purpose, and a container with
-/// controls inside hosts `ClickRingRefusal`. Folded into a
-/// `ViewModifier` taking the `FocusState` binding it silently
-/// never fires —
-/// reading `wrappedValue` there establishes no dependency, so
-/// the refusal compiles, reads correctly, and does nothing
-/// (measured 2026-09-01: zero firings, keyboard path included).
+/// controls inside hosts `ClickRingRefusal`. Never fold it into a
+/// `ViewModifier` taking the `FocusState` binding: reading
+/// `wrappedValue` there establishes no dependency, so it never
+/// fires (measured, #991).
 ///
 /// Distinct from `SettingsInputSource`: "the mouse caused this"
 /// and "the event being dispatched is a key press" answer

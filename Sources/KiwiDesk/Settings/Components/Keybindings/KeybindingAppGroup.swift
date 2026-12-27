@@ -49,7 +49,7 @@ struct ApplicationsGroup: View {
                 // Worded FROM `shortcuts.app_behavior.help` (#678
                 // Phase 4 pass 9): crossing SPACES is the
                 // distinguishing behaviour, and the two verbs
-                // differ in ten languages (l10n audit 2026-08-11).
+                // differ in ten languages.
                 Text(
                     L(
                         "shortcuts.apps.empty",

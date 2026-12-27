@@ -40,7 +40,7 @@ extension KiwiCore {
         // overflow fold included — or a step "along" a track walks
         // across the ones the fold merged (#1488, #2235).
         let counts =
-            (tiler.layoutInput(state: state)?.context)
+            (tiler.layoutInput(state: state, mode: .track)?.context)
             .map { TrackLayout.renderPartition(of: tiled, in: $0) }?
             .counts
             ?? TrackLayout.counts(

@@ -173,6 +173,7 @@ extension JumpFooter {
             case .clipboard: lit = clipboardLit
             case .shortcuts: break
             }
+            if let digits = openerDigits { lit.insert(digits) }
         }
         if scope == .windows {
             lit.formUnion(windowsOpenerLit)

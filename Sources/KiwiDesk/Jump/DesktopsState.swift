@@ -75,19 +75,28 @@ struct DesktopsState: Equatable {
         return screens[place.screen].spaces[place.line]
     }
 
-    /// Where `space` is now on `place`'s screen, else that place's
-    /// own line: a Space gone above it moved it up (#3951).
+    /// Where the line that stood at `old` on `display` is now: its
+    /// Space on any screen, else the same line of that screen (#3951,
+    /// #4346). A screen that joined moves the columns.
     func place(
         of space: SpaceID?,
-        near place: DesktopsPlace
+        near old: DesktopsPlace,
+        on display: DisplayID
     ) -> DesktopsPlace? {
-        guard overview.screens.indices.contains(place.screen) else {
-            return nil
-        }
-        let spaces = overview.screens[place.screen].spaces
-        guard let line = spaces.firstIndex(where: { $0.space == space })
-        else { return place }
-        return DesktopsPlace(screen: place.screen, line: line)
+        if let space, let place = place(of: space) { return place }
+        let screens = overview.screens
+        guard
+            let screen = screens.firstIndex(where: { $0.display == display })
+                ?? (screens.indices.contains(old.screen) ? old.screen : nil)
+        else { return nil }
+        // The windows no Space holds have a line of their own.
+        let line =
+            space == nil
+            ? screens[screen].spaces.firstIndex { $0.space == nil } : nil
+        // The last line can be the one that went.
+        let last = screens[screen].spaces.count - 1
+        guard last >= 0 else { return nil }
+        return DesktopsPlace(screen: screen, line: line ?? min(old.line, last))
     }
 
     /// Where `space` is on any screen.
@@ -103,14 +112,6 @@ struct DesktopsState: Equatable {
     }
 
     var selectedLine: DesktopOverview.SpaceLine? { place.flatMap(line) }
-
-    /// Whether `window` matches what is typed; everything does while
-    /// nothing is.
-    func matches(_ window: DesktopOverview.Window) -> Bool {
-        guard !query.isEmpty else { return true }
-        return window.app.localizedCaseInsensitiveContains(query)
-            || window.title.localizedCaseInsensitiveContains(query)
-    }
 
     /// A line's windows as drawn: matches first, each part in its
     /// Space's order (#1229, #3624).

@@ -13,13 +13,10 @@ public enum GlassTint {
     /// budget. A Fill at or below it renders exactly as picked
     /// there; only what cannot render as glass is bent.
     ///
-    /// **Measured and KEPT at 0.65, 2026-09-07, macOS 26.6.2**
-    /// (#1297). The retune the issue expected was not needed: the
-    /// plate read as a slab because `tintColor` was dimming it
-    /// beside this cap, and closing that bypass alone moved the
-    /// composite over a bright busy ground from RGB ~(104,106,95)
-    /// to ~(122,124,110) — the ground's structure legible through
-    /// it, which is the whole of what "reads as glass" meant here.
+    /// **Measured at 0.65, macOS 26.6.2** (#1297). Never set
+    /// `tintColor` beside it: `tintColor` dims (#390), and moved the
+    /// composite over a bright busy ground from RGB ~(122,124,110)
+    /// to ~(104,106,95).
     ///
     /// Every bundled palette ships its bar fills at `…B3` (0.70),
     /// so on a default install this cap is what the plate actually

@@ -35,7 +35,7 @@ extension KiwiCore {
             // longer one synchronous block: holding the deferral
             // across the whole pass leaves a window created
             // seconds after boot untiled while the mark already
-            // says ready (code review, 2026-08-12). A chunk is the
+            // says ready. A chunk is the
             // shortest batch that still collapses the burst.
             self.defersEventRetiles = true
             self.driveChunkedPass(
@@ -60,8 +60,7 @@ extension KiwiCore {
     /// whole span, seconds after the mark went bright.
     /// "Harmless, it re-raises the same order" is exactly the
     /// argument state-and-layout-raise-order.md ▸ "Arm narrowly"
-    /// rejects, so the single arm stays in the epilogue (architect
-    /// review, 2026-08-12).
+    /// rejects, so the single arm stays in the epilogue.
     private func foldSweepChunk() {
         defersEventRetiles = false
         retile()
@@ -287,8 +286,7 @@ extension KiwiCore {
         // Keyed on the LATCH, not on `phase`: this stop is about
         // to publish `.idle`, so a second stop — quitting after a
         // mid-boot revoke — would read as "not starting" and
-        // write the partial desk the first stop just protected
-        // (code review, 2026-08-12).
+        // write the partial desk the first stop just protected.
         if !boot.reachedReady {
             crash.shutdownCleanly(preservingSession: true)
             onLog("stopped before ready; previous session kept")

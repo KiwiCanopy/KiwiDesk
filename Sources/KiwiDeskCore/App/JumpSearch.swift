@@ -23,8 +23,8 @@ public enum JumpSearch {
         _ entries: [JumpEntry],
         query: String
     ) -> [Match] {
-        let needle = query.trimmingCharacters(in: .whitespaces)
-        guard !needle.isEmpty else {
+        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !isBlank(query) else {
             return entries.enumerated().sorted {
                 let left = section($0.element)
                 let right = section($1.element)
@@ -84,6 +84,12 @@ public enum JumpSearch {
         )
     }
 
+    /// Whether `query` searches for nothing: empty, or spaces alone
+    /// (#4344).
+    public static func isBlank(_ query: String) -> Bool {
+        query.allSatisfy(\.isWhitespace)
+    }
+
     /// How an app name matches `query`: tier 0 where it starts the
     /// name, 1 where it is inside it, with the matched range; nil
     /// for no match or a blank query. KiwiHub's Applications rows
@@ -92,8 +98,8 @@ public enum JumpSearch {
         _ query: String,
         in name: String
     ) -> (tier: Int, range: Range<String.Index>)? {
-        let needle = query.trimmingCharacters(in: .whitespaces)
-        guard !needle.isEmpty, let range = find(needle, in: name) else {
+        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !isBlank(query), let range = find(needle, in: name) else {
             return nil
         }
         return (range.lowerBound == name.startIndex ? 0 : 1, range)

@@ -104,6 +104,136 @@ struct DesktopsRereadTests {
         #expect(state.query == "App")
     }
 
+    @Test("a screen that joins leaves the selection on its Space")
+    func refreshFollowsItsSpace() throws {
+        var overview = DesktopsStateTests.overview()
+        let model = JumpModel(
+            snapshot: JumpSnapshot(entries: [], here: nil, hereIcon: nil),
+            icons: [:],
+            rowCap: 6
+        )
+        model.desktopsDoors.load = { overview }
+        model.setScope(.desktops)
+        model.desktops?.state.select(target)
+        let joined = DesktopOverview.Screen(
+            display: DisplayID(3),
+            name: "Studio",
+            isMain: false,
+            isHere: false,
+            spaces: [DesktopsStateTests.line("7", [])]
+        )
+        overview = DesktopOverview(
+            screens: [joined] + overview.screens,
+            yours: overview.yours
+        )
+        model.refreshDesktops()
+        let state = try #require(model.desktops?.state)
+        #expect(state.place == DesktopsPlace(screen: 2, line: 2))
+        #expect(state.selectedLine?.space == "3")
+    }
+
+    @Test("the selection follows its Space to another screen")
+    func placeFollowsItsSpace() {
+        let old = DesktopsStateTests.overview()
+        let here = old.screens[1].spaces
+        let other = old.screens[0]
+        let state = DesktopsStateTests.state(
+            DesktopOverview(
+                screens: [
+                    DesktopOverview.Screen(
+                        display: other.display,
+                        name: other.name,
+                        isMain: other.isMain,
+                        isHere: other.isHere,
+                        spaces: other.spaces + [here[2]]
+                    ),
+                    DesktopsStateTests.screen([here[0], here[1], here[3]]),
+                ],
+                yours: nil
+            )
+        )
+        #expect(
+            state.place(of: "3", near: target, on: DisplayID(1))
+                == DesktopsPlace(screen: 0, line: 1)
+        )
+    }
+
+    @Test("the last line gone, the selection keeps its screen")
+    func refreshClampsToItsScreen() throws {
+        var overview = DesktopsStateTests.overview()
+        let model = JumpModel(
+            snapshot: JumpSnapshot(entries: [], here: nil, hereIcon: nil),
+            icons: [:],
+            rowCap: 6
+        )
+        let studio = { (names: [String]) in
+            DesktopOverview.Screen(
+                display: DisplayID(3),
+                name: "Studio",
+                isMain: false,
+                isHere: false,
+                spaces: names.map {
+                    DesktopsStateTests.line($0, [])
+                }
+            )
+        }
+        let rest = overview.screens
+        overview = DesktopOverview(
+            screens: rest + [studio(["7", "8"])],
+            yours: overview.yours
+        )
+        model.desktopsDoors.load = { overview }
+        model.setScope(.desktops)
+        let screen = rest.count
+        model.desktops?.state.select(DesktopsPlace(screen: screen, line: 1))
+        overview = DesktopOverview(
+            screens: rest + [studio(["7"])],
+            yours: overview.yours
+        )
+        model.refreshDesktops()
+        #expect(
+            model.desktops?.state.place
+                == DesktopsPlace(screen: screen, line: 0)
+        )
+    }
+
+    @Test("without a Space to follow, the selection keeps its screen")
+    func placeKeepsItsScreen() {
+        let old = DesktopsStateTests.overview()
+        let unfiled = DesktopOverview.SpaceLine(
+            space: nil,
+            mode: nil,
+            isShown: false,
+            marker: nil,
+            windows: [DesktopsStateTests.window(30, "Loose")],
+            lastFocused: nil
+        )
+        let state = DesktopsStateTests.state(
+            DesktopOverview(
+                screens: [
+                    DesktopOverview.Screen(
+                        display: DisplayID(3),
+                        name: "Studio",
+                        isMain: false,
+                        isHere: false,
+                        spaces: [DesktopsStateTests.line("7", [])]
+                    ),
+                    old.screens[0],
+                    DesktopsStateTests.screen(
+                        old.screens[1].spaces + [unfiled]
+                    ),
+                ],
+                yours: nil
+            )
+        )
+        let was = DesktopsPlace(screen: 1, line: 1)
+        func now(_ space: SpaceID?) -> DesktopsPlace? {
+            state.place(of: space, near: was, on: DisplayID(1))
+        }
+        #expect(now("gone") == DesktopsPlace(screen: 2, line: 1))
+        #expect(now(nil) == DesktopsPlace(screen: 2, line: 4))
+    }
+
     @Test("a re-read leaves a carry alone and comes as it ends")
     func refreshWaitsOutACarry() throws {
         var overview = DesktopsStateTests.overview()
@@ -172,7 +302,7 @@ struct DesktopsRereadTests {
             ).split(whereSeparator: \.isWhitespace).joined()
         }
         let desktops = try squash("JumpPanelController+Desktops.swift")
-        #expect(desktops.occurrences(of: "watchDesktops(model)") == 1)
+        #expect(desktops.occurrences(of: "watchDesktops()") == 1)
         let controller = try squash("JumpPanelController.swift")
         #expect(
             controller.contains(
@@ -183,7 +313,8 @@ struct DesktopsRereadTests {
         let watch = try squash("JumpPanelController+DesktopSwitch.swift")
         #expect(
             watch.contains(
-                "funcendDesktopWatch(){core.onDesktopsRead={}"
+                "funcendDesktopWatch(){owesDesktopRead=false"
+                    + "core.onDesktopsRead={}"
                     + "guardlettoken=desktopSinkelse{return}"
                     + "core.bus.removeSink(token)desktopSink=nil}"
             )
@@ -191,22 +322,9 @@ struct DesktopsRereadTests {
         // A second watch drops the first one's sink.
         #expect(
             watch.contains(
-                "funcwatchDesktops(_model:JumpModel){endDesktopWatch()"
+                "funcwatchDesktops(){endDesktopWatch()"
             )
         )
-        #expect(
-            watch.contains(
-                "core.onDesktopsRead={[weakself,weakmodel]inswitched=true"
-                    + "guardletself,letmodel,self.isUpelse{return}"
-                    + "model.refreshDesktops()}"
-            )
-        )
-        #expect(
-            watch.contains(
-                "guardself.isUp,Self.changesLineups(event)"
-                    + "||switched&&Self.movesWindows(event)"
-                    + "else{return}model.refreshDesktops()"
-            )
-        )
+        // What the events do: `JumpDesktopReadTests`.
     }
 }

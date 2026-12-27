@@ -71,8 +71,7 @@ final class ShelfRevealer {
     /// from the pointer's entry into the approach until the bar
     /// opens or the pointer leaves.
     /// Written only by the revealer's own files (+Approach), as
-    /// is every approach member below; a writer elsewhere is
-    /// review's.
+    /// is every approach member below; no guard holds that.
     var fills: [Key: ShelfHandleSpec.Fill] = [:]
     /// Approaches handed to macOS: the pointer touched the outermost
     /// row of an edge macOS owns, so nothing of KiwiDesk's runs

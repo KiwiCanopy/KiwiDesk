@@ -7,11 +7,8 @@ import Foundation
 /// `app_bar` override. One crossing per key, whatever the value:
 /// a dropped key needs no spelling fixed first.
 ///
-/// Like `resize.feedback`'s (#1255), this step changes no VALUE:
-/// `AppBarStyle` no longer declares the key, so a stored one is
-/// ignored with or without this run. It ends the file in the new
-/// shape, since a dead entry left in a saved config reads as a
-/// choice somebody made. Reaches a profile's `settings` and a
+/// Like `resize.feedback`'s (#1255), this step changes no VALUE;
+/// it ends the file in the new shape. Reaches a profile's `settings` and a
 /// bundle's inline profiles — the readers
 /// `ConfigMigrationRoutingTests` counts.
 extension ConfigMigration {

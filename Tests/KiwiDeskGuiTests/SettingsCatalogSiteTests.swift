@@ -33,47 +33,109 @@ struct SettingsCatalogSiteTests {
 
     /// A declaration nobody references is a dead search entry — a
     /// reveal on it scrolls nowhere and flashes nothing. Every
-    /// catalog property name must appear (dotted) somewhere under
-    /// `Settings/` outside the catalog files.
+    /// catalog property must be reached through its own container
+    /// somewhere under `Settings/` outside the catalog files; a
+    /// setting of the same name is no reference (#4315). A reference
+    /// inside a view nothing mounts still passes.
     @Test("every catalog declaration is referenced by a view")
     func catalogDeclarationsAreReferenced() throws {
-        var rendered = ""
+        let containers = Self.containers
+        #expect(containers.count == SettingsDestination.allCases.count)
+        var reached: [String: Set<String>] = [:]
         for file in try SourceScan.censusSources(under: settingsDir)
         where !SourceScan.isCatalogFile(file.lastPathComponent)
             && !registryOnly.contains(file.lastPathComponent)
         {
-            rendered += try SourceScan.strippedSource(at: file)
-        }
-        let names = SettingsDestination.allCases
-            .flatMap { SettingsCatalog.entries(of: $0) }
-            .compactMap { $0.propertyPath.last }
-        #expect(!names.isEmpty)
-        // `memmem`: a Swift or Foundation substring search per name
-        // over the whole tree took seconds in a debug build.
-        let bytes = Array(rendered.utf8)
-        for name in names {
-            #expect(
-                Self.contains(bytes, Array(".\(name)".utf8)),
-                Comment(
-                    rawValue:
-                        "\(name) is declared in the catalog but "
-                        + "referenced by no view — a search hit "
-                        + "on it reveals nothing"
+            let source = try SourceScan.strippedSource(at: file)
+            guard source.contains("SettingsCatalog") else { continue }
+            reached.merge(
+                SourceScan.catalogReferences(
+                    in: source,
+                    containers: Set(containers.values)
                 )
-            )
+            ) { $0.union($1) }
         }
-    }
-
-    private static func contains(
-        _ haystack: [UInt8],
-        _ needle: [UInt8]
-    ) -> Bool {
-        haystack.withUnsafeBytes { hay in
-            needle.withUnsafeBytes { pin in
-                memmem(hay.baseAddress, hay.count, pin.baseAddress, pin.count)
-                    != nil
+        var names = 0
+        for destination in SettingsDestination.allCases {
+            let container = try #require(containers[destination])
+            for name in SettingsCatalog.entries(of: destination)
+                .compactMap({ $0.propertyPath.last })
+            {
+                names += 1
+                #expect(
+                    reached[container]?.contains(name) == true,
+                    Comment(
+                        rawValue:
+                            "\(container).\(name) is declared in the "
+                            + "catalog but referenced by no view — a "
+                            + "search hit on it reveals nothing"
+                    )
+                )
             }
         }
+        #expect(names > 200)
+    }
+
+    /// Each destination's property on `SettingsCatalog`, by the
+    /// declaration struct both hold.
+    private static var containers: [SettingsDestination: String] {
+        let source =
+            (try? SourceScan.strippedSource(
+                at: SourceScan.repoRoot(from: #filePath)
+                    .appendingPathComponent(
+                        "Sources/KiwiDesk/Settings/SettingsCatalog.swift"
+                    )
+            )) ?? ""
+        var byType: [String: String] = [:]
+        for match in SourceScan.allMatchGroups(
+            in: source,
+            pattern: #"static let (\w+) = (\w+)\(\)"#,
+            groups: [1, 2]
+        ) {
+            guard let name = match[1], let type = match[2] else { continue }
+            byType[type] = name
+        }
+        var out: [SettingsDestination: String] = [:]
+        for destination in SettingsDestination.allCases {
+            let container = SettingsCatalog.container(of: destination)
+            out[destination] =
+                byType[String(describing: type(of: container))]
+        }
+        return out
+    }
+
+    @Test("a setting or a longer name is no reference")
+    func onlyTheContainerCounts() {
+        func reached(_ source: String) -> Set<String> {
+            SourceScan.catalogReferences(
+                in: source,
+                containers: ["gapsAndBorders"]
+            )["gapsAndBorders"] ?? []
+        }
+        #expect(
+            !reached("$model.config.settings.dragGhost.enabled")
+                .contains("dragGhost")
+        )
+        #expect(
+            !reached("SettingsCatalog.gapsAndBorders.dragGhostWide")
+                .contains("dragGhost")
+        )
+        #expect(
+            !reached("SettingsCatalog.bars.dragGhost").contains("dragGhost")
+        )
+        #expect(
+            reached("SettingsCatalog.gapsAndBorders\n    .dragGhost.text")
+                .contains("dragGhost")
+        )
+        #expect(
+            reached(
+                "let c = SettingsCatalog.gapsAndBorders\nrow(c.dragGhost)"
+            ).contains("dragGhost")
+        )
+        #expect(
+            !reached("let c = SettingsCatalog.gapsAndBorders\nx.c.dragGhost")
+                .contains("dragGhost")
+        )
     }
 
     /// Catalog controls must be **stored** (`let` / stored

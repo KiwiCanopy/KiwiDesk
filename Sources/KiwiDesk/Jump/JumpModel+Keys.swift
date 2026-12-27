@@ -5,14 +5,15 @@ import KiwiDeskCore
 /// each side's own keys, and the Windows side's list keys.
 extension JumpModel {
     /// `repeated` is a key held down: a step then stops at an end
-    /// rather than wrapping past it (#2897).
+    /// rather than wrapping past it (#2897), and a key that does not
+    /// repeat does nothing (#4343).
     func handle(_ key: JumpKey, repeated: Bool) {
-        guard !leaving else { return }
+        guard !leaving, !repeated || key.repeats else { return }
         restPointer()
         endActNotice()
         if key.keepsOpen { stayOpen() }
         if case .act(let act) = key {
-            self.act(act, repeated: repeated)
+            self.act(act)
             return
         }
         if case .stepScope(let forward) = key {

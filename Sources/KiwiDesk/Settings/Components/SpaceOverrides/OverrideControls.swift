@@ -134,8 +134,7 @@ struct OverrideChrome<Content: View>: View {
         _ inherited: (label: String, value: String)
     ) -> some View {
         // Through the shared shape so an inheriting row stacks
-        // with its live siblings below the row breakpoint (code
-        // review, 2026-08-11).
+        // with its live siblings below the row breakpoint.
         // Every inheriting value trails, one column down the
         // list whatever the live control's kind (#2439).
         SettingsRowShape(controlTrails: true) {

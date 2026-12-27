@@ -94,12 +94,9 @@ extension KiwiCore {
     /// The Desktop that counts is the MAIN display's (#888,
     /// `SpaceTopology.activeDesktopNumber`). With "Displays have
     /// separate Spaces" on, a swipe on a secondary display fires
-    /// this handler too — that arm reconciles and retiles the
-    /// arrived windows and moves THAT display onto the Space its
-    /// arriving Desktop should show (#1230), while the profile
-    /// still stands down. Shared mode and a single display never
-    /// reach that arm, so their flow is exactly the pre-#888
-    /// one.
+    /// this handler too, and either arm files and moves THAT display
+    /// (#1230, #4348); alone, it leaves the profile standing. Shared
+    /// mode and a single display never reach the secondary arm.
     func handleDesktopChange() {
         // Stamped at the first switch that shows a new Desktop, and
         // the ONE reading every question below asks (#1147).
@@ -127,8 +124,7 @@ extension KiwiCore {
         // unavailable, which is exactly the conflation #670 bans
         // deciding on (state-and-layout-sticky-fullscreen.md — the
         // verdict is `isUser`, never the nil Desktop). Nil falls through to
-        // the main arm, whose fullscreen branch stands down the
-        // way it did before #888 (review, 2026-08-18).
+        // the main arm, which stands the main screen alone down.
         noteReturning(in: snapshot)
         let rearranged = desktopsRearranged(in: snapshot)
         let diff = switchedDisplays(in: snapshot)
@@ -141,8 +137,7 @@ extension KiwiCore {
         )
         // Every question below is answered from `snapshot`, so
         // the Space a Desktop is remembered under and the Desktop
-        // that was authoritative come from ONE reading (review
-        // round 2).
+        // that was authoritative come from ONE reading.
         //
         // The Desktop being LEFT is not resolved here at all: its
         // key was taken from the snapshot of the switch that
@@ -151,10 +146,11 @@ extension KiwiCore {
         // closes.
         //
         // Around a returning screen no Desktop was left (#3860).
-        if !rearranged, let leaving = lastDesktop, leaving != key,
-            let active = state.workspaces.activeSpace
-        {
-            rememberDeparture(of: active, leaving: leaving, in: snapshot)
+        if !rearranged {
+            if let leaving = lastDesktop, leaving != key {
+                rememberDeparture(leaving: leaving, in: snapshot)
+            }
+            rememberSwitchedScreens(diff, in: snapshot)
         }
         lastDesktop = key
         desktopMemory.lastDesktopSpace = snapshot.mainCurrentSpace
@@ -173,7 +169,7 @@ extension KiwiCore {
             // fullscreen arrival retires that display's panels
             // (#670's per-display verdicts).
             let before = state.workspaces.activeSpace
-            moveSwitchedDisplaySpaces(diff, in: snapshot)
+            _ = showSwitchedScreens(diff, in: snapshot)
             tiler.motionGate.exemptingSwitch {
                 retile(animated: false, pass: .reissue)
             }
@@ -188,6 +184,10 @@ extension KiwiCore {
             }
         } else {
             loaded = applyBindingDeferringRuleSweep(in: snapshot)
+            // Another screen may have switched in the same reading, or
+            // beside a main one in full screen (#4348).
+            let before = state.workspaces.activeSpace
+            let moved = showSwitchedScreens(diff, in: snapshot)
             if let key,
                 let target = virtualSpaceTarget(
                     for: key,
@@ -206,26 +206,23 @@ extension KiwiCore {
                     retile(animated: false, pass: .reissue)
                 }
                 emitSpaceChange()
-            } else if !snapshot.currentSpaceIsUser(
-                on: snapshot.mainUUID
-            ) {
-                // Arrived on a fullscreen/system space (#670):
-                // the nil number skipped the retile above and
-                // the settle stands down, so sync the bars
-                // directly — the per-display verdict retires
-                // them instead of leaving the panels painted
-                // over the fullscreen app for the 600 ms until
-                // the settle's own sync.
-                //
-                // The verdict is read for the MAIN display, the
-                // one `snapshot.mainUUID` names (review,
-                // 2026-08-18): the global-focus read could
-                // answer for a secondary display, so a
-                // fullscreen main display with focus on a
-                // secondary user space skipped both branches
-                // and left the bars painted over the
-                // fullscreen app — not held for the batch (#2347).
-                updateBars(holdingForSwitch: false)
+            } else {
+                if moved {
+                    tiler.motionGate.exemptingSwitch {
+                        retile(animated: false, pass: .reissue)
+                    }
+                }
+                if state.workspaces.activeSpace != before {
+                    emitSpaceChange()
+                }
+                if !snapshot.currentSpaceIsUser(on: snapshot.mainUUID) {
+                    // The main screen arrived on a fullscreen/system
+                    // space (#670), where the settle stands down, so
+                    // retire its bars now, not held for the batch
+                    // (#2347). Asked of the MAIN screen: the global
+                    // focus may be another's.
+                    updateBars(holdingForSwitch: false)
+                }
             }
         }
         // #1145: carry the sticky windows onto the Desktop this
