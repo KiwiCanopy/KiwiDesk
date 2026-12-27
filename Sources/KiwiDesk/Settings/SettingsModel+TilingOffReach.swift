@@ -142,14 +142,24 @@ extension SettingsModel {
     /// `committing` with the tiling-off values live holds now: with
     /// a checklist those are the tables', which `saveRuleReach`
     /// writes and live then follows, so the commit takes none of the
-    /// page's (#3089).
+    /// page's (#3089). An edited or ticked start value commits the
+    /// page's table entry instead: a page whose stored value stays
+    /// touches no table, so live's session value would land (#4398).
     func keepingLiveTilingToggle(
         _ committing: TilingToggleSettings
     ) -> TilingToggleSettings {
-        guard encodedReach != nil else { return committing }
+        guard let reach = encodedReach else { return committing }
         let live = core.tiler.settings.tiling
         var toggle = committing
-        toggle.start = live.start
+        let key = TilingTable.tilingStartKey
+        let edited =
+            config.settings.tiling.start != cleanConfig.settings.tiling.start
+            || reachEdits.reach[.tilingStart]?[key] != nil
+        if edited, let page = reachProfile {
+            toggle.start = reach.tilingStart.tilingOwn(key, for: page)
+        } else {
+            toggle.start = live.start
+        }
         toggle.offHidesBorders = live.offHidesBorders
         toggle.offHidesBars = live.offHidesBars
         return toggle

@@ -113,4 +113,59 @@ struct ReachSessionStartTests {
             )
         )
     }
+
+    @Test(
+        "saving an edit back over a session value lands the edit (#4398)",
+        arguments: [nil, true]
+    )
+    func editBackIsSaved(own: Bool?) throws {
+        let model = try model(own: own)
+        setStart(false, in: model)
+        model.config.settings.tiling.start = true
+        #expect(model.isDirty)
+        model.updateActiveProfile()
+        let core = model.core
+        let work = try core.profiles.read(name: "Work")
+        #expect(work.settings.tiling.start == own)
+        #expect(core.tiler.settings.tiling.start == own)
+        #expect(core.state.tilingStart.startsTiled(SpaceID("1")))
+        #expect(model.tilingStartOn)
+        #expect(!model.isDirty)
+    }
+
+    @Test("an All profiles edit over a session value lands live (#4398)")
+    func sharedEditIsSaved() throws {
+        let model = try model(own: nil)
+        let core = model.core
+        core.setAppWide(persisting: true) { $0.tilingStartGlobal = false }
+        model.reload()
+        setStart(false, in: model)
+        model.config.settings.tiling.start = true
+        model.updateActiveProfile()
+        #expect(core.appWideSettled.tilingStartGlobal)
+        let work = try core.profiles.read(name: "Work")
+        #expect(work.settings.tiling.start == nil)
+        #expect(core.state.tilingStart.startsTiled(SpaceID("1")))
+        #expect(model.tilingStartOn)
+    }
+
+    @Test("a saved tick leaves both profiles on the value it named (#4398)")
+    func savedTickMatches() throws {
+        let model = try model(own: false)
+        setStart(true, in: model)
+        model.setProfile(
+            .tilingStart,
+            RuleReachTable<Bool>.tilingStartKey,
+            "Home",
+            true
+        )
+        model.updateActiveProfile()
+        let core = model.core
+        for name in ["Work", "Home"] {
+            let stored = try core.profiles.read(name: name)
+            #expect(stored.settings.tiling.start == false)
+        }
+        #expect(core.tiler.settings.tiling.start == false)
+        #expect(!model.isDirty)
+    }
 }
