@@ -192,7 +192,7 @@ extension KiwiCore {
     /// The windows away from the row `check` names. One hosted on a
     /// full-screen Space names no Desktop, so it counts.
     private func awayFromRow(_ check: SizeCheck) -> [WindowID] {
-        let covers =
+        let fullScreens =
             state.awayWindows.isEmpty
             ? []
             : Set(
@@ -203,7 +203,7 @@ extension KiwiCore {
             from: check.space,
             under: check.owner,
             on: check.desktop,
-            covers: covers
+            fullScreens: fullScreens
         )
     }
 

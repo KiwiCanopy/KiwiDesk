@@ -19,17 +19,17 @@ extension StateCoordinator {
     /// it, by the place they left, one with no recorded place last.
     /// Where `desktop` is known, one that left on another Desktop is
     /// not among them, so a window moved there stops counting once a
-    /// reading shows it; `covers` are the full-screen Spaces, which
+    /// reading shows it; `fullScreens` are the full-screen Spaces, which
     /// name no Desktop.
     func heldAway(
         from space: SpaceID,
         under owner: HeldOrigin.Arrangement?,
         on desktop: SkyLight.SpaceID?,
-        covers: Set<SkyLight.SpaceID> = []
+        fullScreens: Set<SkyLight.SpaceID> = []
     ) -> [WindowID] {
         func counts(_ host: SkyLight.SpaceID?) -> Bool {
             guard let desktop, let host else { return true }
-            return host == desktop || covers.contains(host)
+            return host == desktop || fullScreens.contains(host)
         }
         let pocketed = pocket.filter {
             $0.place?.space == space && $0.place?.arrangement == owner
