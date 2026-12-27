@@ -75,6 +75,9 @@ final class UpdateSession: ObservableObject {
     /// one point a relaunch is coming, so the notes count as read
     /// and the relaunch narrates itself (#1667, #4305).
     var onInstalling: () -> Void = {}
+    /// Try Again is about to re-send the quit. Sparkle announces its
+    /// relaunch once, and a cancelled quit withdrew that (#4345).
+    var onRetryQuit: () -> Void = {}
     /// Speaks a phase Sparkle moved to on its own — never one the
     /// user's own press caused.
     var announce: (UpdateWindowPhase) -> Void = { _ in }
@@ -317,6 +320,7 @@ final class UpdateSession: ObservableObject {
             acknowledge()
         case .failed(.quit):
             phase = .installing
+            onRetryQuit()
             retryTermination?()
             watchQuit()
         default:

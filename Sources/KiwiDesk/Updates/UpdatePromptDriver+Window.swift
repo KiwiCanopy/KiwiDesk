@@ -34,7 +34,13 @@ extension UpdatePromptDriver {
         let session = UpdateSession(reply: reply, stage: stage)
         // The feed a parked offer came from may be days old (#3139).
         session.rechecksAtDownload = !userInitiated
-        let held = makeOffer(for: item, session: session)
+        let held = makeOffer(
+            for: item,
+            session: session,
+            inPopup: current?.isPopup == true
+                || (userInitiated && checksFromIcon)
+        )
+        if userInitiated { checksFromIcon = false }
         shows = prompts.offerArrived(userInitiated: shows)
         replace(with: .offer(held), presenting: shows)
         if shows { offerSeen(held) }
@@ -43,7 +49,8 @@ extension UpdatePromptDriver {
 
     func makeOffer(
         for item: SUAppcastItem,
-        session: UpdateSession
+        session: UpdateSession,
+        inPopup: Bool
     ) -> HeldUpdateOffer {
         let offer = UpdateOffer.make(
             item: item,
@@ -53,13 +60,14 @@ extension UpdatePromptDriver {
         let held = HeldUpdateOffer(
             offer: offer,
             session: session,
-            surface: takesPopup(current?.isPopup ?? false)
+            surface: takesPopup(inPopup)
                 ? makePopup(offer, session)
                 : UpdateWindowController(offer: offer, session: session)
         )
         session.startCheck = { [weak self] in self?.startCheck() }
         session.hide = { [weak held] in held?.hide() }
         session.end = { [weak self] in self?.closeWindow() }
+        session.onRetryQuit = { [weak self] in self?.onRetryQuit() }
         let relaunch = Self.relaunch(
             installing: item,
             loaded: loadedItems,

@@ -41,8 +41,11 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
     var shownRecord: UpdateShownRecord?
     /// The popup's one panel, and the icon it hangs from.
     let popupHost = UpdatePopupHost()
-    /// The next check's window is the popup; one-shot.
+    /// The next check's window, or the offer Sparkle resumes without
+    /// one, is the popup; one-shot, and gone with its cycle.
     var checksFromIcon = false
+    /// Told as Try Again re-sends a quit (`UpdateSession.onRetryQuit`).
+    var onRetryQuit: () -> Void = {}
     /// Fetches "Next on my list" while an offer is open, so the
     /// relaunch carries it (#1813). `SparkleUpdater` wires it; nil
     /// keeps a test's driver offline.
@@ -196,6 +199,7 @@ final class UpdatePromptDriver: SPUStandardUserDriver {
             checksAtCycleEnd = false
             return startCheck()
         }
+        checksFromIcon = false
         held?.session.cycleEnded()
     }
 
