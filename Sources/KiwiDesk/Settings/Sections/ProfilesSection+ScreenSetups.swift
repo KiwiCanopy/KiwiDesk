@@ -65,7 +65,6 @@ extension ProfilesSection {
                 .truncationMode(.middle)
         }
         .font(.caption2)
-        .frame(maxWidth: 180, alignment: .leading)
         .chipSurface()
         .help(label)
         .accessibilityElement(children: .ignore)

@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 
 @testable import KiwiDesk
@@ -113,6 +114,27 @@ struct ProfileCountersTests {
         // spelling of a caption is a second use (guard-prover).
         #expect(row.occurrences(of: "counters(summary).sentence") == 1)
         #expect(!row.contains("ProfileCounters.sentence"))
+    }
+
+    /// "1 or 3" outgrows the column's floor, which used to push its
+    /// own row's name alone.
+    @Test("a gap in the screens widens every row alike")
+    func columnTakesTheWidest() throws {
+        let plain = ProfileCounters(screens: [1], spaces: 4)
+        let gap = ProfileCounters(screens: [1, 3], spaces: 10)
+        func width(_ counters: ProfileCounters) -> CGFloat {
+            NSHostingView(rootView: counters).fittingSize.width
+        }
+        #expect(width(plain) < width(gap))
+        let column = [plain, gap]
+        #expect(width(plain.inColumn(column)) == width(gap))
+        #expect(width(gap.inColumn(column)) == width(gap))
+        let row = try squashed("Sections/ProfilesSection.swift")
+        #expect(
+            row.contains(
+                "counters(summary).inColumn(orderedSummaries.map(counters))"
+            )
+        )
     }
 
     /// `display` beside a number is the row's screen count; the
