@@ -140,16 +140,15 @@ restated `20...80` satisfies on the day it is written.
   chip is a draft like any other) — and keep the sheet
   read-only, a sheet that grows a commit being a dialog wearing
   the wrong chrome — save Compare and Copy, whose two Keeps run
-  through the closures its row hands it (#2324 ruling 14), and
-  the sync sheet at Save,
-  whose one Save runs through the closure the shell hands it
-  (#2450), and the switch-to-Shared prompt, whose answer runs
-  through the closure the Shared look row hands it (#2820), and
-  Clear History…, whose one clear runs through the closures its card
-  hands it (#4167 ▸ Settings; a further one is a ruling too). A read-only sheet also
-  answers the keyboard both ways:
-  Return on its one dismissal, and Escape, which a
-  `Button` cannot carry beside `.defaultAction` so the content
+  through the closures its row hands it (#2324 ruling 14), and the sync
+  sheet at Save, whose one Save runs through the closure the shell hands
+  it (#2450), and the switch-to-Shared prompt, whose answer runs through
+  the closure the Shared look row hands it (#2820), and Clear History…,
+  whose one clear runs through the closures its card hands it (#4167 ▸
+  Settings; a further one is a ruling too). A read-only sheet also
+  answers the keyboard both ways: Return on its one dismissal, and
+  Escape, which a `Button` cannot carry beside `.defaultAction` so the
+  content
   view takes `.onExitCommand`. `SheetPresentationSeamTests` is the
   register of which files may host one and holds the dismissal
   contract, including the structural half that matters most —
