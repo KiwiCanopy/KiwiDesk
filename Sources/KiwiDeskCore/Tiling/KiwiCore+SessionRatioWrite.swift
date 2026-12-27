@@ -280,22 +280,24 @@ extension KiwiCore {
             -> Void
     ) {
         desktopMemory.sessionRatios = desktopMemory.sessionRatios
-            .mapValues { byArrangement in
-                var kept:
-                    [HeldOrigin.Arrangement?: DesktopMemory.SpaceRatios] =
-                        [:]
-                for (arrangement, sizes) in byArrangement {
-                    var out: DesktopMemory.SpaceRatios = [:]
-                    for (space, ratios) in sizes {
-                        var ratios = ratios
-                        body(arrangement, space, &ratios)
-                        if ratios != SessionRatios() { out[space] = ratios }
-                    }
-                    if !out.isEmpty { kept[arrangement] = out }
-                }
-                return kept
-            }
+            .mapValues { $0.mappingRatios(body) }
             .filter { !$0.value.isEmpty }
+    }
+
+    /// Ends `space`'s empty sizes on `desktop`, one no screen shows,
+    /// where they divide `row` alone (#4236).
+    func endEmptySessionRatios(
+        of space: SpaceID,
+        on desktop: SkyLight.SpaceID?,
+        row: [WindowID],
+        masterCount: Int
+    ) {
+        let key = sizingKey(of: space, shown: .shown(desktop))
+        guard var ratios = sizes(at: key)[space] else { return }
+        ratios.endEmptySizes(row: row, masterCount: masterCount)
+        setSizes(at: key) {
+            $0[space] = ratios == SessionRatios() ? nil : ratios
+        }
     }
 
     // MARK: - The in-place restart's carry (#930)
@@ -316,13 +318,11 @@ extension KiwiCore {
         for (desktop, byArrangement) in desktopMemory.sessionRatios {
             for (arrangement, sizes) in byArrangement {
                 if let ratios = sizes[space] {
-                    out[
-                        SessionSizingKey(
-                            desktop: desktop,
-                            arrangement: arrangement
-                        )
-                    ] =
-                        ratios
+                    let key = SessionSizingKey(
+                        desktop: desktop,
+                        arrangement: arrangement
+                    )
+                    out[key] = ratios
                 }
             }
         }

@@ -35,6 +35,8 @@ extension StateCoordinator {
         let app: String
         let bundleID: String?
         let space: SpaceID?
+        /// The Desktop hosting it, where the away ledger knows one.
+        var desktop: SkyLight.SpaceID?
     }
 
     /// The departed windows `pid`'s exit ends: away, hidden,
@@ -66,6 +68,7 @@ extension StateCoordinator {
         for entry in awayWindows.values where entry.pid == pid {
             let space = rememberedSpace(of: entry.id)
             add(entry.id, entry.appName, entry.appBundleID, in: space)
+            gone[entry.id]?.desktop = entry.nativeSpace
         }
         return gone.values.sorted { $0.id.raw < $1.id.raw }
     }

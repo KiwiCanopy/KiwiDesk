@@ -179,6 +179,7 @@ extension KiwiCore {
         // A restore's filing touches no focus and tells no one,
         // like the boot replay it completes (#1385).
         guard let takesFocus else { return }
+        if let from, from != target { endEmptySizes(of: from) }  // #4236
         if takesFocus {
             state.workspaces.focus(window, in: target)
         } else {

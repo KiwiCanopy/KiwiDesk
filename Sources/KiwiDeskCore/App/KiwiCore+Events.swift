@@ -95,6 +95,12 @@ extension KiwiCore {
                 break
             }
             stampArrivalFocus(pid: window.pid, effects: effects)
+            // Back on a shown Desktop, the move it made is over (#4236).
+            if let space = state.workspaces.space(of: window.id),
+                case .shown(let desktop?) = shownDesktop(of: space)
+            {
+                paySizesLeft(by: window.id, seenOn: desktop)
+            }
             // The Pocket key's window, ahead of its event (#2612).
             if pocketClaim == .claimed(window.id) {
                 takePocketClaim(window.id, retiling: false)

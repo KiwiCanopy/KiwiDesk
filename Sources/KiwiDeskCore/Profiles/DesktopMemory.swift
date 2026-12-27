@@ -82,10 +82,13 @@ final class DesktopMemory {
     /// `KiwiCore+SessionRatioWrite.swift` alone, through
     /// `KiwiCore.sessionRatios(of:)`.
     var sessionRatios: [SkyLight.SpaceID?: ArrangementRatios] = [:]
-    /// Spaces whose empty-size check a Desktop switch held back
-    /// (`KiwiCore.endEmptySizes(of:)`, #4236).
-    var owedSizeChecks: Set<SpaceID> = []
     typealias ArrangementRatios = [HeldOrigin.Arrangement?: SpaceRatios]
+    /// Spaces whose empty-size check a Desktop switch held back
+    /// (`KiwiCore.endEmptySizes(_:)`, #4236).
+    var owedSizeChecks: Set<SizeCheck> = []
+    /// The row each window left by a Desktop move, until a reading
+    /// shows it elsewhere (`KiwiCore.paySizesLeft`, #4236).
+    var sizesLeft: [WindowID: SizeCheck] = [:]
     /// The arrangement an apply in flight is installing, which that
     /// apply's own pass draws and heals under (#2921); nil outside
     /// one. Never a second answer to whose arrangement is live —

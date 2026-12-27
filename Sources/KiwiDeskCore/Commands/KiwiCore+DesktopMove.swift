@@ -95,6 +95,14 @@ extension KiwiCore {
                     to: target.space
                 )
             else { return .fail(Self.noDesktopRoute) }
+            if let from, case .shown(let left) = shownDesktop(of: from) {
+                noteSizesLeft(
+                    by: window,
+                    from: from,
+                    on: left,
+                    to: target.space
+                )
+            }
             // An explicit Space outranks the screen-home rule:
             // the user named the destination (#1150).
             if let explicit {

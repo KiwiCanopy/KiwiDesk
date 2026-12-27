@@ -101,6 +101,7 @@ extension KiwiCore {
             if let space = effects.removedWindow?.space {
                 endEmptySizes(of: space)  // #4236
             }
+            paySizesLeft(by: id, seenOn: nil)
             // Quit while its Desktop is away, it joins no ledger a
             // prune would end these debts from (#4002).
             if quitsNow(effects.removedWindow?.pid) {

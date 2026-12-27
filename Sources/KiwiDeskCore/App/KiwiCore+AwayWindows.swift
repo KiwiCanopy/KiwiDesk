@@ -96,6 +96,7 @@ extension KiwiCore {
             title: removed.title ?? "",
             nativeSpace: nativeSpace
         )
+        paySizesLeft(by: id, seenOn: nativeSpace)  // #4236
         scheduleAwayCensus()
     }
 
@@ -150,6 +151,7 @@ extension KiwiCore {
             }
             state.awayWindows[entry.id]?.nativeSpace = host.space
             state.awayWindows[entry.id]?.isUp = host.isUp
+            paySizesLeft(by: entry.id, seenOn: host.space)  // #4236
         }
     }
 
@@ -187,6 +189,12 @@ extension KiwiCore {
         let space = state.rememberedSpace(of: entry.id)
         state.forgetGoneForGood(entry.id)
         retireAwayDebts(of: entry.id)
+        paySizesLeft(by: entry.id, seenOn: nil)
+        if let space {
+            endEmptySizes(
+                SizeCheck(space: space, desktop: entry.nativeSpace)
+            )
+        }
         onLog(
             "away: w\(entry.id.raw) (\(entry.appName)) closed "
                 + "while its Desktop was away"
