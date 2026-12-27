@@ -7998,7 +7998,8 @@ a BSP split and a Track column's width cannot do from the end of the
 row. The place follows the rank rule every returning window takes, so
 windows opened or closed meanwhile change it as they do there. A
 column it headed is lent to the next window until then. Unmarked
-anywhere else, or marked while it floated, it joins the end as before.
+anywhere else it joins the end as before, as does a window that a float
+rule or detection floated when it was marked.
 
 **A pocketed window is parked on the screen it was put away from**
 (#4233, retiring the one waiting screen that followed the active

@@ -127,6 +127,9 @@ extension KiwiCore {
         // drove fits nothing.
         let reshaped: Set<SpaceID> =
             restoring ? [] : Set([target, from].compactMap { $0 })
+        if let home = state.workspaces.space(of: window), home != target {
+            state.returnLentWidth(heldBy: window, in: home)  // #4236
+        }
         fittingPlates(in: reshaped) {
             addFocusedToSpace(
                 window,

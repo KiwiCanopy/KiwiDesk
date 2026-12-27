@@ -191,7 +191,11 @@ extension StateCoordinator {
     /// The column goes to `holder` for good, its width with it where
     /// the head's `share` kept that for an away holder (#4236).
     mutating func handColumnOver(to holder: WindowID, share: WindowShare?) {
-        if let index = pocketIndex(of: holder),
+        // Out of the pocket it can hold a second loan, in its row.
+        let holdsLive =
+            workspaces.space(of: holder).flatMap { workspaces[$0] }?
+            .breakProvenance(of: holder) == .handed
+        if !holdsLive, let index = pocketIndex(of: holder),
             pocket[index].place?.trackBreak == .handed
         {
             pocket[index].place?.trackBreak = .head

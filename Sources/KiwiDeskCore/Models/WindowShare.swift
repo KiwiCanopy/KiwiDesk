@@ -98,14 +98,20 @@ extension StateCoordinator {
         departedSlots[id]?.share = share.isEmpty ? nil : share
     }
 
-    /// Gives a width `holder` only had on loan back to its head,
-    /// ahead of a move that drops the break.
+    /// Ends the loan `holder` had in `space`, ahead of a move that
+    /// drops the break: the width goes back to its head.
     mutating func returnLentWidth(heldBy holder: WindowID, in space: SpaceID) {
-        guard let row = workspaces[space],
-            row.breakProvenance(of: holder) == .handed,
-            let width = row.trackWeights[holder]
-        else { return }
-        _ = returnWidth(width, toHeadOf: holder, mode: row.mode)
+        guard let row = workspaces[space] else { return }
+        returnLentWidth(heldBy: holder, in: row)
+    }
+
+    /// As above, from the row as it was before the move.
+    mutating func returnLentWidth(heldBy holder: WindowID, in row: Space) {
+        guard row.breakProvenance(of: holder) == .handed else { return }
+        if let width = row.trackWeights[holder] {
+            _ = returnWidth(width, toHeadOf: holder, mode: row.mode)
+        }
+        forgetLoans(to: holder)
     }
 
     /// Gives `width` back to the record of the head that lent its

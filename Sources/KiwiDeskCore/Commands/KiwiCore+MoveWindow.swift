@@ -270,6 +270,8 @@ extension KiwiCore {
             )
         }
         for filing in filings { state.stampUserFiling(filing.window) }
+        state.returnLentWidth(heldBy: a, in: from)  // #4236
+        state.returnLentWidth(heldBy: b, in: to)
         state.workspaces.trade(a, b)
         for filing in filings {
             settleFiling(

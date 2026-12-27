@@ -78,11 +78,11 @@ extension KiwiCore {
                 sizesDesktop(of: place.space) == place.desktop
             {
                 state.returnToRow(place, of: id)
-                // No step holds the slot this empties.
-                layoutHistory.raise(.clear)
             } else {
                 state.giveUpColumn(of: place)
             }
+            // No step holds the slot this empties.
+            layoutHistory.raise(.clear)
             endEmptySizes(leaving: place)  // #4236
         }
         onLog("pocket: w\(id.raw) unmarked")

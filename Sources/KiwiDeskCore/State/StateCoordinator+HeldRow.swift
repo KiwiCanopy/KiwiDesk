@@ -89,7 +89,9 @@ extension StateCoordinator {
                     ranks: ranks
                 )
             )
-            let place = pocketSlot(of: id)?.place
+            // Only marked, a pocket window left its row another way.
+            let noted = pocketSlot(of: id)?.place
+            let place = noted?.rank == nil ? nil : noted
             let slot = place == nil ? departedSlots[id] : nil
             guard (place?.trackBreak ?? slot?.trackBreak) == .head
             else { continue }

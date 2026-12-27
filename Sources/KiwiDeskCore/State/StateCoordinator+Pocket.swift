@@ -100,7 +100,8 @@ extension StateCoordinator {
         userFloated.remove(id)
         tiledOverRule[id] = nil
         let left = notePocketPlace(of: id)
-        if let home = workspaces.space(of: id) {
+        // The first time its place carries the loan on.
+        if left == nil, let home = workspaces.space(of: id) {
             returnLentWidth(heldBy: id, in: home)
         }
         workspaces.remove(id)

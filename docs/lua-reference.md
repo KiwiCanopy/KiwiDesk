@@ -8151,7 +8151,7 @@ it.
 Unmarked in the Space it was put in the pocket from, with the same
 profile and on the same Desktop, it goes back to its old place in the
 layout, with its own size and Track column. Anywhere else it joins the
-end of the Space, as does a window that floated when you marked it.
+end of the Space, as does a window that a float rule or detection floated.
 :::
 
 A

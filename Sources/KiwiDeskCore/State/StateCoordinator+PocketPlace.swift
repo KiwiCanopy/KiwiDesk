@@ -24,6 +24,8 @@ extension StateCoordinator {
             share: slot.share
         )
         pocket[index].place = left
+        // The place keeps the link, so the record promotes nobody.
+        departedSlots[id]?.handedTo = nil
         retireDepartureRecord(of: id)
         return left
     }
@@ -49,12 +51,13 @@ extension StateCoordinator {
 
     /// The pocket as an in-place restart carries it: a link whose
     /// column is no longer lent goes, or the replay would lend the
-    /// holder's own.
+    /// holder's own. A holder in the pocket has the loan in its place.
     func pocketForRestart() -> [PocketSlot] {
         pocket.map { slot in
             guard let place = slot.place, let holder = place.handedTo,
                 workspaces[place.space]?.handedBreaks.contains(holder)
-                    != true
+                    != true,
+                pocketSlot(of: holder)?.place?.trackBreak != .handed
             else { return slot }
             var out = slot
             out.place?.handedTo = nil
