@@ -99,10 +99,17 @@ extension KiwiCore {
         keysLeftOut: [String: [String]]? = nil
     ) throws -> String {
         var copy = try profiles.read(name: name)
+        // The shared shortcuts stay as they are, so a mark the draft
+        // lost with its key is still one here.
+        let kept = copy.layers?.stillLeftOut(
+            of: guiConfigStore.load()?.layers ?? [],
+            on: config.layers
+        )
         applyProfileEdits(
             from: config,
             onto: &copy,
-            keysLeftOut: keysLeftOut
+            keysLeftOut: (keysLeftOut ?? [:])
+                .merging(kept ?? [:]) { $0 + $1 }
         )
         return try writeCopy(&copy, requested: requested)
     }

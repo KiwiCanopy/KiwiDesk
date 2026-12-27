@@ -61,9 +61,9 @@ struct KeySequenceGuiReaderCensusTests {
             (2, "the apps card's rows: a sequence rides whole"),
         "Settings/KeyLayer+KeepIDs.swift":
             (
-                6,
+                8,
                 "ids across a reload: an equal leader keeps its steps'"
-                    + " too, one with new words its own id"
+                    + " too, a changed one its own id"
             ),
         "Settings/Sections/ShortcutsSection.swift":
             (2, "the page's editable rows: a sequence rides whole"),

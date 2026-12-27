@@ -72,6 +72,24 @@ struct KeepBindingIDsTests {
         #expect(new[0].bindings[0].desc == "Coffee timer")
     }
 
+    @Test("a binding on a new chord keeps its id, but not two of them")
+    func movedKeepsItsID() {
+        func on(_ chords: [String]) -> [KeyLayer] {
+            let rows = chords.map { KeyBinding(combo: $0, lua: "tea()") }
+            return [KeyLayer(name: Self.layer, bindings: rows)]
+        }
+        let old = on(["ctrl+alt+t", "ctrl+alt+u"])
+        var one = on(["ctrl+alt+t", "ctrl+alt+v"])
+        one.keepIDs(of: old)
+        #expect(one[0].bindings.map(\.id) == old[0].bindings.map(\.id))
+        #expect(one[0].bindings.map(\.combo) == ["ctrl+alt+t", "ctrl+alt+v"])
+        // Which is which cannot be told, so neither is either.
+        var both = on(["ctrl+alt+v", "ctrl+alt+w"])
+        both.keepIDs(of: old)
+        let ids = Set(old[0].bindings.map(\.id))
+        #expect(ids.isDisjoint(with: both[0].bindings.map(\.id)))
+    }
+
     @Test("two equal bindings keep two ids")
     func twins() {
         let old = [

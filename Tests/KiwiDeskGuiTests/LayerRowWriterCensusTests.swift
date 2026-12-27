@@ -95,8 +95,8 @@ struct LayerRowWriterCensusTests {
             ),
         "KiwiDesk/Settings/KeyLayer+KeepIDs.swift":
             (
-                2,
-                "a reload's row, or a reworded one's id (KeepBindingIDsTests)"
+                3,
+                "a reload's row, or a changed one's id (KeepBindingIDsTests)"
             ),
         "KiwiDesk/Settings/Sections/ShortcutsSection.swift":
             (1, "layer editor: writes back the rows it was handed"),

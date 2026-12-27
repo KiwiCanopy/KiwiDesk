@@ -106,10 +106,10 @@ struct DraftRowIDTests {
 
     private func syncIn(
         _ model: SettingsModel,
-        rewording: Bool = false
+        changing first: (inout KeyBinding) -> Void = { _ in }
     ) throws {
         var stored = try #require(model.core.guiConfigStore.load())
-        if rewording { stored.layers[0].bindings[0].desc = "Theirs" }
+        first(&stored.layers[0].bindings[0])
         stored.floatRules.append("com.elsewhere")
         try model.core.guiConfigStore.save(stored)
         model.adoptSyncedChange(
@@ -129,7 +129,7 @@ struct DraftRowIDTests {
         let row = try #require(model.config.layers[0].bindings.first)
         trash(model, row, .here)
         // Also where the other Mac gave that key new words.
-        try syncIn(model, rewording: true)
+        try syncIn(model) { $0.desc = "Theirs" }
         save(model)
         let other = page == "Work" ? "Home" : "Work"
         #expect(try chords(model, page) == ["alt+l"])
@@ -264,6 +264,24 @@ struct DraftRowIDTests {
         model.selectEditTarget("Home")
         #expect(model.pendingReach == nil)
         #expect(!model.isDirty)
+    }
+
+    @Test("a copy keeps out a key the draft put another in place of")
+    func copyKeepsACoveredMark() throws {
+        let other = KeyBinding(combo: "alt+k", lua: "print(3)")
+        let model = try makeModel(
+            [layer([Self.j, other])],
+            leavingOut: ["Home": ["alt+j"]]
+        )
+        model.selectEditTarget("Home")
+        model.config.layers[0].bindings[0].combo = "alt+j"
+        model.saveEditedProfileCopy(named: "Copy")
+        #expect(model.profileWarning == nil)
+        let copy = try model.core.profiles.read(name: "Copy").layers
+        #expect(
+            copy?.removed[KeyLayer.defaultName]?.contains("alt+j") == true
+        )
+        #expect(try chords(model, "Copy", "print(3)") == ["alt+j"])
     }
 
     @Test("a copy leaves out what the draft does, not what the file did")

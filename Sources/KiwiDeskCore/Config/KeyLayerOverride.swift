@@ -107,6 +107,23 @@ public struct KeyLayerOverride: Sendable, Equatable {
 }
 
 extension KeyLayerOverride {
+    /// The chords this leaves out of `base` whose row `page` has not
+    /// put back, by layer.
+    func stillLeftOut(of base: [KeyLayer], on page: [KeyLayer])
+        -> [String: [String]]
+    {
+        let shared = KeyRowTable.rows(base)
+        let shown = KeyRowTable.rows(page)
+        return removed.reduce(into: [:]) { result, entry in
+            result[entry.key] = entry.value.filter { chord in
+                !shared.contains { row in
+                    row.layer == entry.key && row.binding.combo == chord
+                        && shown.contains(where: row.runsAs)
+                }
+            }
+        }
+    }
+
     /// Inverse of `resolved(onto:)` — nil when nothing diverges.
     /// A base combo `edited` no longer binds in a layer it keeps
     /// is left out (#1393), and a base layer `edited` drops
