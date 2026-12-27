@@ -12129,8 +12129,8 @@ already makes the window's focus home. Escape means "stop
 searching", Tab means "start from the top"; sending focus into the
 page instead would move it somewhere the user was not looking
 (owner eyeball 2026-09-14, keyboard navigation on, wide and
-narrow). `HomeSurfacingTests` needles the query-only panel and the
-collapse.
+narrow). `SettingsShellSurfacingTests` needles the query-only panel and
+the collapse.
 
 :::unreleased
 *Amended (#4152 ▸ Ruling 1):* the field sits at the top of the
@@ -13134,7 +13134,7 @@ undo:
   essential is set, and a second count puts two numbers on one
   card face. Nor does a habit take a "got it" checkbox that
   counts — a pledge is not a fact, and a count built partly on
-  pledges is a card that is not an answer (gui-home.md ▸ The shell).
+  pledges is a card that is not an answer (gui-shell.md ▸ The shell).
   `MacChecklistProgress` is the one home of the count; the card
   face and the section header both read it. The card face draws the
   essentials as the rows' own ticks — the filled check and the
@@ -13330,7 +13330,7 @@ beside a working link is worse than the browser's own error page.
 KiwiDesk cannot see what an AI app has configured without reading
 another app's files, so the AI page offers setup and claims no
 state: no "configured" line, and a fixed subtitle — the one
-card that is not an answer (gui-home.md ▸ The shell), since a status built
+card that is not an answer (gui-shell.md ▸ The shell), since a status built
 on a guess is wrong exactly when it is read. Nor is there a
 KiwiDesk switch: configuring the AI app is the activation, that
 app's per-server switch is the off, and a KiwiDesk gate would stop
@@ -14153,7 +14153,7 @@ launcher rather than on a setting. A sidebar keeps every page one
 click from every other. What the cards answered moves rather than
 leaves: a page's header carries its title and a live one-line
 summary from the derivations the cards used (`PageSummaryLine`
-over `HomeCardContent`), and the Shortcuts conflict keeps its
+over `PageSummary`), and the Shortcuts conflict keeps its
 shout there, glyph and text. Home's scope groups stay as the
 sidebar's two headers, This Profile and Whole App, and Whole App
 splits into clusters by a gap rather than by more headers. The
@@ -14269,7 +14269,7 @@ rulings, both 2026-08-09:
   legible on its own bar yet invisible on this ground — so a
   user colour that sinks into the plate swaps for a theme
   fallback rather than drawing dark-on-dark, guarded by
-  `HomeCardPaletteWiringTests` ▸ `paletteFoldFloors`.
+  `DeskPlatePaletteWiringTests` ▸ `paletteFoldFloors`.
 
 :::unreleased
 *Amended (#4152 ▸ Ruling 1):* Home's cards are gone, and the two
@@ -14294,7 +14294,7 @@ luma floor on its own bar fill composited over the plate, and
 its `border.focused_color` clears the floor on the plate,
 out-contrasts the unfocused outline there and separates from it
 by `ColorVision.separationFloor` under protan simulation
-(`HomeCardPlate.holdsLightPlate`, `PlateGroundTests`). Of the
+(`DeskPlate.holdsLightPlate`, `PlateGroundTests`). Of the
 bundled palettes True Dark and Monochrome fail and keep the
 dark plate; Sunset's ring is the tightest that passes, at 72.9.
 With borders off no ring draws, and the look's active item
@@ -14977,10 +14977,10 @@ above.
   widest, the cap, so a fit check measures two widths rather than
   one per band.
   The minimum window is 600 × 480 pt (#4152 ▸ lane 8e), which makes
-  that column 508 pt. It replaces the 720 pt floor of *The detail view
-  is two columns*, above: a page fits it because its rows stack or
-  wrap by their own choice, and `EveryPageFitsTests` walks every page
-  with its drawers open.
+  that column 508 pt. It replaces the 720 pt floor of *Narrow
+  windows drop the preview before they drop a control*, above: a page
+  fits it because its rows stack or wrap by their own choice, and
+  `EveryPageFitsTests` walks every page with its drawers open.
   A row may still stack by its own choice, at every width, as the
   Speed strip does. Two cards give way, each once for all its
   rows: a gesture card draws symbols without their words where its
@@ -18961,6 +18961,7 @@ has not followed — with the switch to that Space after the trade.
 *Amended* (#3572): "your window" is the focus of the Space shown in
 the area KiwiHub opened over, the same "here" Move here reads.
 
+:::unreleased
 *Amended* (owner, #4233, retiring #2884's swap across Desktops): a
 window on a Desktop no screen shows stays there, for `gather`,
 `move_here`, Move here and Swap here alike. Each of them says "bring it
@@ -18976,6 +18977,7 @@ pocket, of sticky and of a minimize, since each of those answers leads to
 a window that would open somewhere else. A hidden app is the one row that
 goes ahead without an answer, because macOS names no Desktop for its
 window until the app is shown.
+:::
 
 *Amended* (#2884, minimized): a swap with a minimized window trades
 states, by owner ruling: the minimized window comes back into your
@@ -19105,6 +19107,7 @@ reaches the whole row. The header click still lands in the
 column of the screen or area KiwiHub opened over, and the header
 is no keyboard stop.
 
+:::unreleased
 *Retired (#4229, 2026-12-23):* the overview shows one Desktop per
 screen and draws no Desktop title, so nothing is left to ring, and
 every KiwiHub hover keeps the grey lift.
@@ -19115,6 +19118,7 @@ Spaces' lines takes the 2 pt selection ring with no fill, and no line
 is filled. The fill means "↩ acts here" and only the chip has it; the
 rings say which lines ↩ on that chip would put on the screens, so two
 shapes keep the two meanings apart.
+:::
 
 Under *Tint KiwiHub and plates* (#2569) the panel wears the bars'
 look (▸ the shortcuts panel entry), so its marks take the look's
@@ -19259,6 +19263,7 @@ column. One screen, or separate Spaces on, keeps the columns
 above: there each screen's Desktops are its own, and a row would
 pair Desktops that share nothing but a number.
 
+:::unreleased
 *Amended* (owner, 2026-12-23, #4229, #4233): **the overview shows
 only the Desktop each screen is on.** Windows stay on their Desktop,
 so a list of the other Desktops offered drops that no longer exist,
@@ -19297,7 +19302,6 @@ number of screens are left out rather than dimmed: nothing the user
 does on this desk could make one fit, while a dead one is fixed by
 moving a Space back.
 
-:::unreleased
 A temporary lineup (#4234) wears the hourglass its Spaces wear, and ⌘S
 while it is selected adds it to the profile with them, the chord that
 keeps a layout on the View side. It is a key and no button, as every
@@ -19306,12 +19310,12 @@ its new name there and an add moves nothing on the screens.
 :::
 
 KiwiDesk keeps no Space set per Desktop (state-and-layout-spaces.md), so
-every Desktop of a screen lists that screen's live Spaces: a
-hidden Desktop's windows come from the away ledger, each in the
-Space it will return to. Colour carries nothing alone: a check,
-the shown-Space capsule, an underline for each Space's
-last-focused window, a dashed outline for a picked window and a
-solid stroke for a target.
+a screen's column holds that screen's live Spaces, and the windows
+the screen is not showing come from the away ledger, each in the
+Space it will return to. Colour carries nothing alone: a check, the
+shown-Space capsule, an underline for each Space's last-focused
+window, a dashed outline for a picked window and a solid stroke for
+a target.
 
 The keyboard picks places before windows. Arrows move between
 Space lines; ⌘↓ opens one, as Finder's pair does, and ⌘↑ goes back.
@@ -19365,12 +19369,14 @@ or hidden window, an app with more windows where macOS moves whole
 apps (#3943), no Desktop bridge — is asked of it before the move and
 shown in the panel.
 
+:::unreleased
 *Amended* (owner, 2026-12-23, #4233): a move here crosses no Desktop.
 Every drop is `move_to_space`'s, and a window whose Desktop no screen
 shows, which a switch under the open panel or a full-screen app in
 front can leave in the list, is refused with that reason, a swap
 included. `move_to_desktop` stays the one way to send a window away,
 because its name says so.
+:::
 
 A window a screen shows is asked before its move too, through the
 gates of the verb that move takes: `move_to_space` into a Space on a
@@ -19432,20 +19438,18 @@ past the area's edge, since a panel squeezed to a narrow area's
 width cannot hold its field row.
 
 On the Desktops side a split screen adds no columns (#3517 ruling
-11): each Desktop groups its Space lines under the area's name, in
-reading order, Left → Right, Top → Bottom. A column per area
-would put one screen's Desktops in several places and break the
+11): the screen's column groups its Space lines under the area's
+name, in reading order, Left → Right, Top → Bottom. A column per area
+would put one screen in several places and break the
 column-per-screen reading the side is built on. The header is the
 area name alone, because the screen's name heads the column above
 it. Each group marks its own shown Space, since every area shows
 one. Headers take no keyboard stop, so the lines stay one list to
 walk, and VoiceOver names the area on each line, so a line read
 alone still says where it is. The unfiled line stays last under no
-header, because its windows belong to no area yet. A title click
-and the opening selection land on one line, the "here" area's
-shown Space, so a click never lands where the panel did not open.
-Since #4229 the groups stand in the screen's own column, and the
-opening selection alone lands there.
+header, because its windows belong to no area yet. The opening
+selection lands on the "here" area's shown Space, so the keys start
+where the panel opened.
 
 **A KiwiHub list wraps on a fresh press and stops on a held key
 (#2897, owner ruling 2026-11-01).** This reverses #1875's

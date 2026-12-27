@@ -82,7 +82,7 @@ struct KiwiHubSidesPageTests {
         let model = makeModel()
         model.setKiwiHubSide(.windows, on: false)
         #expect(
-            HomeCardContent.subtitle(for: .kiwiHub, model: model)
+            PageSummary.subtitle(for: .kiwiHub, model: model)
                 == "Sides on: 3 of 5"
         )
     }

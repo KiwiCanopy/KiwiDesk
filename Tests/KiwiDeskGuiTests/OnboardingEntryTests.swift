@@ -15,7 +15,7 @@ import Testing
 @MainActor
 struct OnboardingEntryTests {
     /// Deleting `.welcome` made the grant step the tour's first
-    /// screen, and Home's "Show me around" is the one entry point
+    /// screen, and the support strip's "Show me around" is the one entry point
     /// where nothing is broken. Without this, the person who ASKED
     /// for the tour opens on a permission screen reading
     /// "Permission granted" — the exact repair the pass owed.

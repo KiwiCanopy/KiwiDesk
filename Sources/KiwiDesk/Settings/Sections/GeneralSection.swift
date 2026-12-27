@@ -24,7 +24,7 @@ struct GeneralSection: View {
                 advancedSection
                 // About, support and What's new, at the foot of the
                 // app's own page (#4152 ▸ Ruling 1, ui-designer).
-                HomeSupportStrip(model: model)
+                SupportStrip(model: model)
                     .padding(.top, 12)
             }
         }

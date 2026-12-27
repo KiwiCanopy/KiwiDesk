@@ -125,7 +125,7 @@ struct LookCardFitTests {
             }
             let plate = width - PaletteTile<EmptyView>.inset * 2
             let taller =
-                plate / HomeCardBarsTile.screenAspect
+                plate / DeskBarsPicture.screenAspect
                 - PaletteTile<EmptyView>.plateHeight
             #expect(abs(heights[0] - heights[1] - taller) <= 1, "\(width)")
         }

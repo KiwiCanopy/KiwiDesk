@@ -67,7 +67,7 @@ struct LookCardScene: View {
 
     /// The schematic bars, where Core has no desk for the card.
     private var schematicBars: some View {
-        HomeCardBarsTile(
+        DeskBarsPicture(
             settings: settings,
             pocketStands: false,
             spaceCount: spaceLabels.count,
@@ -80,7 +80,7 @@ struct LookCardScene: View {
         )
         .environment(
             \.schematicPalette,
-            HomeCardPlate.darkPalette(settings)
+            DeskPlate.darkPalette(settings)
         )
     }
 

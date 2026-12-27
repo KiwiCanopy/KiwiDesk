@@ -33,8 +33,8 @@ struct PlateGroundTests {
         for palette in palettes {
             let settings = painted(palette)
             let own = settings.borderStyle.focusedColor
-            let ring = try #require(HomeCardPlate.lightRingHex(settings))
-            #expect(HomeCardPlate.holdsLightRing(ring))
+            let ring = try #require(DeskPlate.lightRingHex(settings))
+            #expect(DeskPlate.holdsLightRing(ring))
             #expect(
                 (ring != own) == Self.darkPalettes.contains(palette.name),
                 Comment(rawValue: "\(palette.name): \(ring)")
@@ -50,7 +50,7 @@ struct PlateGroundTests {
         for look in looks {
             var settings = TilingSettings()
             look.apply(to: &settings)
-            let paint = HomeCardPlate.palette(settings, in: .light)
+            let paint = DeskPlate.palette(settings, in: .light)
             #expect(paint.ground == .light, Comment(rawValue: look.name))
         }
     }
@@ -58,9 +58,9 @@ struct PlateGroundTests {
     /// The first of `steps` darkenings of `hex` that holds.
     private func firstHolding(_ hex: String, steps: Int = 40) -> String? {
         (1..<steps).lazy.compactMap {
-            HomeCardPlate.scaled(hex, by: 1 - Double($0) / Double(steps))
+            DeskPlate.scaled(hex, by: 1 - Double($0) / Double(steps))
         }
-        .first(where: HomeCardPlate.holdsLightRing)
+        .first(where: DeskPlate.holdsLightRing)
     }
 
     /// Adjusting scales the look's own colour, so a blue stays that
@@ -69,8 +69,8 @@ struct PlateGroundTests {
     func adjustedRingIsMinimal() throws {
         var settings = TilingSettings()
         settings.borderStyle.focusedColor = "#64D2FF"
-        #expect(!HomeCardPlate.holdsLightRing("#64D2FF"))
-        let ring = try #require(HomeCardPlate.lightRingHex(settings))
+        #expect(!DeskPlate.holdsLightRing("#64D2FF"))
+        let ring = try #require(DeskPlate.lightRingHex(settings))
         #expect(ring == firstHolding("#64D2FF"))
     }
 
@@ -80,8 +80,8 @@ struct PlateGroundTests {
     func malformedRing() {
         var settings = TilingSettings()
         settings.borderStyle.focusedColor = "not-a-hex"
-        #expect(HomeCardPlate.lightRingHex(settings) == nil)
-        let paint = HomeCardPlate.palette(settings, in: .light)
+        #expect(DeskPlate.lightRingHex(settings) == nil)
+        let paint = DeskPlate.palette(settings, in: .light)
         #expect(paint.focus == SettingsTheme.lightInk)
     }
 
@@ -100,11 +100,11 @@ struct PlateGroundTests {
             let ring = try #require(
                 ColorVision.composite(
                     settings.borderStyle.focusedColor,
-                    over: HomeCardPlate.lightGround
+                    over: DeskPlate.lightGround
                 )
             )
             let separation = try #require(
-                ColorVision.separation(ring, HomeCardPlate.lightOutline)
+                ColorVision.separation(ring, DeskPlate.lightOutline)
             )
             #expect(
                 separation >= ColorVision.separationFloor,
@@ -126,7 +126,7 @@ struct PlateGroundTests {
         let adjusted = painted(
             try #require(palettes.first { $0.name == "True Dark" })
         )
-        let lit = HomeCardPlate.palette(holder, in: .light)
+        let lit = DeskPlate.palette(holder, in: .light)
         #expect(lit.ground == .light)
         #expect(lit.base == SettingsTheme.lightPlate)
         #expect(lit.ink == SettingsTheme.lightInk)
@@ -134,13 +134,13 @@ struct PlateGroundTests {
         #expect(
             lit.focus == Color(kiwiHex: holder.borderStyle.focusedColor)
         )
-        let ring = try #require(HomeCardPlate.lightRingHex(adjusted))
-        let moved = HomeCardPlate.palette(adjusted, in: .light)
+        let ring = try #require(DeskPlate.lightRingHex(adjusted))
+        let moved = DeskPlate.palette(adjusted, in: .light)
         #expect(moved.ground == .light)
         #expect(moved.focus == Color(kiwiHex: ring))
         for settings in [holder, adjusted] {
-            let paint = HomeCardPlate.palette(settings, in: .dark)
-            #expect(paint == HomeCardPlate.darkPalette(settings))
+            let paint = DeskPlate.palette(settings, in: .dark)
+            #expect(paint == DeskPlate.darkPalette(settings))
             #expect(paint.ground == .dark)
             #expect(paint.focus == nil)
         }
@@ -150,11 +150,11 @@ struct PlateGroundTests {
     /// adjusted until it holds.
     @Test("a sunk ring fails and is adjusted")
     func sunkRingsFail() {
-        for sunk in [HomeCardPlate.lightGround, HomeCardPlate.lightOutline] {
-            #expect(!HomeCardPlate.holdsLightRing(sunk))
+        for sunk in [DeskPlate.lightGround, DeskPlate.lightOutline] {
+            #expect(!DeskPlate.holdsLightRing(sunk))
             var settings = TilingSettings()
             settings.borderStyle.focusedColor = sunk
-            #expect(HomeCardPlate.lightRingHex(settings) == firstHolding(sunk))
+            #expect(DeskPlate.lightRingHex(settings) == firstHolding(sunk))
         }
     }
 
@@ -162,9 +162,9 @@ struct PlateGroundTests {
     /// fails only that one, so deleting any clause reds.
     @Test("each ring clause fails alone")
     func ringClausesFailAlone() throws {
-        let plate = HomeCardPlate.lightGround
-        let outline = HomeCardPlate.lightOutline
-        let floor = HomeCardPlate.legibilityFloor
+        let plate = DeskPlate.lightGround
+        let outline = DeskPlate.lightOutline
+        let floor = DeskPlate.legibilityFloor
         let outlineContrast = try #require(
             ColorVision.contrast(outline, plate)
         )
@@ -200,7 +200,7 @@ struct PlateGroundTests {
         #expect(faintly.separation >= ColorVision.separationFloor)
         for ring in [flat, twin, faint] {
             #expect(
-                !HomeCardPlate.holdsLightRing(ring),
+                !DeskPlate.holdsLightRing(ring),
                 Comment(rawValue: "\(ring) held the light plate")
             )
         }
@@ -214,11 +214,11 @@ struct PlateGroundTests {
         var settings = TilingSettings()
         settings.borderStyle.enabled = true
         settings.borderStyle.focusedColor = ring
-        #expect(HomeCardPlate.holdsLightRing(ring))
+        #expect(DeskPlate.holdsLightRing(ring))
         #expect(
-            !HomeCardPlate.plateLegible(ring, on: HomeCardPlate.darkGround)
+            !DeskPlate.plateLegible(ring, on: DeskPlate.darkGround)
         )
-        let paint = HomeCardPlate.palette(settings, in: .light)
+        let paint = DeskPlate.palette(settings, in: .light)
         #expect(
             LayoutSchematicView.focusStroke(settings, on: paint)
                 == Color(kiwiHex: ring)
@@ -231,8 +231,8 @@ struct PlateGroundTests {
     func bordersOffUseTheActiveColour() {
         var settings = TilingSettings()
         settings.borderStyle.enabled = false
-        settings.borderStyle.focusedColor = HomeCardPlate.lightGround
-        let paint = HomeCardPlate.palette(settings, in: .light)
+        settings.borderStyle.focusedColor = DeskPlate.lightGround
+        let paint = DeskPlate.palette(settings, in: .light)
         #expect(
             paint.focus
                 == Color(kiwiHex: settings.kiwishelf.activeItemColor)
@@ -241,10 +241,10 @@ struct PlateGroundTests {
             LayoutSchematicView.focusStroke(settings, on: paint) == nil
         )
         settings.borderStyle.focusedColor = "#0000FF"
-        settings.kiwishelf.activeItemColor = HomeCardPlate.lightGround
+        settings.kiwishelf.activeItemColor = DeskPlate.lightGround
         #expect(
-            HomeCardPlate.lightRingHex(settings)
-                == firstHolding(HomeCardPlate.lightGround)
+            DeskPlate.lightRingHex(settings)
+                == firstHolding(DeskPlate.lightGround)
         )
     }
 }

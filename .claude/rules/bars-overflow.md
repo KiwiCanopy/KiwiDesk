@@ -15,7 +15,7 @@ paths:
   - "Sources/KiwiDeskCore/Layouts/ShelfArrangement+Divider.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ShelfDivider.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ShelfPlan.swift"
-  - "Sources/KiwiDesk/Settings/HomeCardPlate+ShelfStrip.swift"
+  - "Sources/KiwiDesk/Settings/Components/DeskPicture/ShelfStripPreview.swift"
   - "Sources/KiwiDeskCore/Bar/SpaceBarOverlay+Lineup.swift"
 ---
 

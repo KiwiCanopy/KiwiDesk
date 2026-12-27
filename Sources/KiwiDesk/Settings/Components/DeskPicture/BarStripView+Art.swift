@@ -6,7 +6,7 @@ import SwiftUI
 /// the bar's own font size as the live bar's glyph.
 extension BarStripView {
     @ViewBuilder
-    func artView(_ art: HomeCardBarsTile.BarArt) -> some View {
+    func artView(_ art: DeskBarsPicture.BarArt) -> some View {
         let side = spec.artSide
         switch art {
         case .icon(let image):
@@ -28,7 +28,7 @@ extension BarStripView {
     }
 }
 
-extension HomeCardBarsTile.BarSpec {
+extension DeskBarsPicture.BarSpec {
     /// An art item's side: the App Bar glyph's slot at the bar's
     /// font size, so an icon sits at the digits' height.
     var artSide: CGFloat {

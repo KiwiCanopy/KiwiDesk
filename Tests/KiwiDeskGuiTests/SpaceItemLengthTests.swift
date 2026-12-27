@@ -18,8 +18,8 @@ struct SpaceItemLengthTests {
     private static func spaceSpec(
         _ labels: [SpaceGlyph],
         vertical: Bool
-    ) -> HomeCardBarsTile.BarSpec {
-        let tile = HomeCardBarsTile(
+    ) -> DeskBarsPicture.BarSpec {
+        let tile = DeskBarsPicture(
             settings: TilingSettings(),
             pocketStands: false,
             spaceCount: labels.count,
@@ -32,8 +32,8 @@ struct SpaceItemLengthTests {
     /// The drawn length of a run holding `item` alone, less the
     /// run's own padding, measured from the rendered strip.
     private static func drawnLength(
-        _ item: HomeCardBarsTile.BarItem,
-        spec: HomeCardBarsTile.BarSpec,
+        _ item: DeskBarsPicture.BarItem,
+        spec: DeskBarsPicture.BarSpec,
         vertical: Bool
     ) -> CGFloat {
         var one = spec

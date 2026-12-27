@@ -5,7 +5,7 @@ import Testing
 
 @testable import KiwiDesk
 
-/// The update channel's state (#1536): what the Home footer and
+/// The update channel's state (#1536): what the support strip and
 /// the About sheet read through one store, how Sparkle's cycle
 /// outcomes fold into it, and the sentences each state draws.
 ///
@@ -124,11 +124,11 @@ struct UpdateStateTests {
         )
     }
 
-    @Test("A scheduled check that was never narrated does not fail Home")
+    @Test("A scheduled check that was never narrated does not show as failed")
     func unnarratedCycleEndLeavesTheStateAlone() {
         let dated = UpdateState.notChecked(lastChecked: checked)
         // Sparkle aborts a failed scheduled check FIRST, then
-        // finishes the cycle: neither may narrate on Home.
+        // finishes the cycle: neither may narrate in Settings.
         #expect(dated.after(.aborted(offline), lastChecked: checked) == dated)
         #expect(dated.after(.finished(offline), lastChecked: checked) == dated)
         #expect(
@@ -185,7 +185,7 @@ struct UpdateStateTests {
     }
 
     /// The up-to-date answer's open window is a state of its own
-    /// (#1849): Home narrates it, and closing it returns to "up to
+    /// (#1849): Settings narrates it, and closing it returns to "up to
     /// date" with the same check date.
     @Test("the open answer folds in and out")
     func answerFolds() {

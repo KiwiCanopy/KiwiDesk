@@ -401,9 +401,6 @@ own look, so nothing changes on screen.
 How fast the animations play is the same in every profile and no
 look carries it.
 
-The General section leaves the grid while you edit a stored
-profile without switching to it.
-
 **Two hybrids.** Shortcuts and app rules are global, but a profile
 can carry a sparse override of its own: shortcuts can add or
 change specific bindings ([Shortcut Layers](#shortcut-layers)),
@@ -1556,8 +1553,13 @@ instance forward and exits with `already running`.
 clears the remembered arrangement without changing settings.
 **All settings ▸ Reset…** below it is the last resort: it deletes every
 profile, your spaces, layouts and keybindings and reseeds the
-defaults, keeping `init.lua`, your palettes, the display language,
-the login item and onboarding; the old files go to the Trash.
+defaults, keeping `init.lua`, your palettes, your saved looks, the
+display language, the login item and onboarding; the old files go to
+the Trash.
+
+:::unreleased
+**All settings ▸ Reset…** keeps the clipboard history too.
+:::
 
 **Reporting a bug?**  
 **General ▸ Files & Reset ▸ Log**: pick a time range and press

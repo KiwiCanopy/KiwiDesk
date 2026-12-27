@@ -133,7 +133,7 @@ struct BarEdgeWriteCensusTests {
             1,
             "`updateBars()` hands it each display's onScreen copy"
         ),
-        "HomeCardPlate+Bars.swift": (1, pictureDeferral),
+        "DeskBarsPicture.swift": (1, pictureDeferral),
         "TilingSettings+PocketRest.swift": (
             2,
             "`pocketRest` and `pocketReservation` over onScreen (#2784)"
@@ -155,11 +155,11 @@ struct BarEdgeWriteCensusTests {
         "SettingKey+KiwiShelf.swift": (3, keySpelling),
         "SettingKeyMasterWrites.swift": (2, keySpelling),
         "SettingsRevertRegister.swift": (2, revertCopy),
-        "HomeCardPlate+Bars.swift": (2, pictureDeferral),
-        "HomeCardContent.swift": (
+        "DeskBarsPicture.swift": (2, pictureDeferral),
+        "PageSummary.swift": (
             5,
-            "the Home card names the main screen's edges, read "
-                + "from `homeSettings` (#1948)"
+            "the page summary names the main screen's edges, read "
+                + "from `mainScreenSettings` (#1948)"
         ),
         "SettingsModel+ScreenEdges.swift": (
             1,
@@ -184,8 +184,8 @@ struct BarEdgeWriteCensusTests {
     ]
 
     private static let pictureDeferral =
-        "the Home card pictures the main screen's edges, read "
-        + "from `homeSettings` (#1948)"
+        "the desk picture draws the settings its host hands it, "
+        + "and names no screen itself (#1948)"
     private static let keySpelling = "a census key's spelling"
 
     private static let guiReader = regexes([

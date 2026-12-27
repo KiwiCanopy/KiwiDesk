@@ -12,10 +12,10 @@ import Testing
 struct HighlightWidthPreviewTests {
     private static let scale: CGFloat = 1.8
 
-    private static func tile(width: CGFloat) -> HomeCardBarsTile {
+    private static func tile(width: CGFloat) -> DeskBarsPicture {
         var settings = TilingSettings()
         settings.kiwishelf.highlightWidth = width
-        return HomeCardBarsTile(
+        return DeskBarsPicture(
             settings: settings,
             pocketStands: false,
             scale: scale
@@ -25,7 +25,7 @@ struct HighlightWidthPreviewTests {
     @Test("Both bars' specs follow the draft width", arguments: [2.0, 5.0])
     func specsFollowWidth(width: CGFloat) {
         let tile = Self.tile(width: width)
-        let unit = HomeCardBarsTile.indicatorPerPoint * Self.scale
+        let unit = DeskBarsPicture.indicatorPerPoint * Self.scale
         let shelf = tile.settings.kiwishelf
         let specs = [
             tile.spaceSpec(tile.settings.spaceBarLook, vertical: false),

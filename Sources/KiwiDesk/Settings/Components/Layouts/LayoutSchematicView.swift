@@ -29,9 +29,9 @@ struct LayoutSchematicView: View {
         guard style.enabled else { return nil }
         if let ring = palette?.focus { return ring }
         if palette != nil,
-            !HomeCardPlate.plateLegible(
+            !DeskPlate.plateLegible(
                 style.focusedColor,
-                on: HomeCardPlate.darkGround
+                on: DeskPlate.darkGround
             )
         {
             return nil

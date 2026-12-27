@@ -4,7 +4,7 @@ import KiwiDeskCore
 
 extension AppDelegate {
     /// Every GUI reader of KiwiVision's state or its lenses: the
-    /// page, its picture, the Home subtitle and KiwiHub's chips.
+    /// page, its picture, the page summary and KiwiHub's chips.
     /// A new reader joins here, never one trigger's closure.
     func visionReadersChanged() {
         dashboardIfCreated?.model.objectWillChange.send()

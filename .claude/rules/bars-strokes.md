@@ -25,7 +25,7 @@ paths:
   - "Sources/KiwiDeskCore/Layouts/KiwiShelf+EmptyInk.swift"
   - "Sources/KiwiDeskCore/Layouts/AppBarStyle+Enums.swift"
   - "Sources/KiwiDeskCore/Layouts/ShelfArrangement+Divider.swift"
-  - "Sources/KiwiDesk/Settings/HomeCardPlate+ShelfStrip.swift"
+  - "Sources/KiwiDesk/Settings/Components/DeskPicture/ShelfStripPreview.swift"
 ---
 
 # Dividers, ink, badges, indicators and borders
@@ -102,12 +102,12 @@ mark the current Space or focused window reads it.
   `HighlightWidthTests` builds both bars' item views and the
   drop ring and holds their strokes to the width.
 - **A preview of the bar draws the draft's width**, scaled from
-  those two readings: the Settings bar picture (`HomeCardBarsTile`) carries them on
-  its `BarSpec` (`HighlightWidthPreviewTests` holds the spec).
-  That the strip then strokes with the spec's widths rather
-  than a literal is review's — no clause renders it. A new
-  indicator surface owes one of those suites a clause, since
-  neither reads a list of sites.
+  those two readings: the Settings bar picture (`DeskBarsPicture`)
+  carries them on its `BarSpec` (`HighlightWidthPreviewTests` holds the
+  spec). That the strip then strokes with the spec's widths rather than
+  a literal is review's — no clause renders it. A new indicator surface
+  owes one of those suites a clause, since neither reads a list of
+  sites.
 
 ## The shelf's border is painted in one place
 

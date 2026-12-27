@@ -29,8 +29,8 @@ struct SchematicFocusStrokeTests {
             // …and floors a dark plate mount's colour against
             // that plate before showing it there.
             "ifpalette!=nil,"
-                + "!HomeCardPlate.plateLegible(style.focusedColor,"
-                + "on:HomeCardPlate.darkGround)",
+                + "!DeskPlate.plateLegible(style.focusedColor,"
+                + "on:DeskPlate.darkGround)",
         ],
         "Components/Layouts/LayoutSchematicKit.swift": [
             // Both tile shapes CONSULT it on their active arm.

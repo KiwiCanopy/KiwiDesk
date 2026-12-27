@@ -65,7 +65,7 @@ struct SimpleMacChecklistTests {
             screen.contains(
                 "SimpleShortcutCards(model:model)"
                     + "SimpleMacChecklist(model:model)"
-                    + "HomeSupportStrip(model:model)"
+                    + "SupportStrip(model:model)"
             )
         )
         #expect(

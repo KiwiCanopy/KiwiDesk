@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// One link of Home's support strip (#1536): the service's mark in
+/// One link of the support strip (#1536): the service's mark in
 /// secondary ink, an underlined title that opens the URL, one line
 /// of what it is.
 struct SupportLinkRow: View {

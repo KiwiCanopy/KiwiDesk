@@ -26,7 +26,7 @@ paths:
   - "Sources/KiwiDesk/Settings/SettingsModel+SaveAction*.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+Root*.swift"
   - "Sources/KiwiDesk/Settings/SimpleScreen*.swift"
-  - "Sources/KiwiDesk/Settings/Home/**"
+  - "Sources/KiwiDesk/Settings/Support/**"
 ---
 
 # GUI: the app's windows, their raise, close and quit

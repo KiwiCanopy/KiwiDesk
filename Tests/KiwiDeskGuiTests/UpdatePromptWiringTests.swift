@@ -174,7 +174,7 @@ struct UpdatePromptWiringTests {
                     + "self?.startOwnCheck() }"
             )
         )
-        // The open answer reaches Home through the pinned fold.
+        // The open answer reaches Settings through the pinned fold.
         #expect(live.contains("updates.state.after("))
         #expect(live.contains(".answered(open: open),"))
     }

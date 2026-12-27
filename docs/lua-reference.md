@@ -8849,6 +8849,10 @@ you let it go: **Return** under the **⌥** of **⌥⇥** jumps. A **⌘**
 still held does count for **⌘1–9**, so **⌘⇥** then **1** jumps to the
 first row.
 
+:::unreleased
+With **⌥⌘** held from the shortcut, **1** jumps there too.
+:::
+
 Letting go of the shortcut that ran `kiwihub.show_last_app`
 [switches](#kiwihubshow_last_app).
 
@@ -9204,13 +9208,12 @@ kiwihub.show`. A shortcut made in Settings is updated for you.
 **Expects:** nothing.
 
 **Does:** opens the **Settings** window and brings it to the
-front. It never closes the window: pressing the key with
-Settings already open brings it forward on the page you are
-reading, unsaved edits kept, the same as opening Settings from
-the menu bar.
+front, the same as opening Settings from the menu bar. It never
+closes the window, and unsaved edits are kept.
 
 :::unreleased
-Settings opens on the page you last visited since KiwiDesk
+With Settings already open, it stays on the page you are reading.
+Otherwise it opens on the page you last visited since KiwiDesk
 started, else Spaces.
 :::
 
@@ -9239,9 +9242,10 @@ end)
 **Expects:** an optional version string, such as `"6.4.0"`.
 
 **Does:** opens the **What's new** window on that release, or on
-the running one when none is given, as Home's **What's new**
-does. An update offer on screen, in its window or the icon's
-popup, comes forward in the update window instead, and so do release notes you have not read yet. A version the
+the running one when none is given, as **What's new** at the
+foot of General does. An update offer on screen, in its window
+or the icon's popup, comes forward in the update window instead,
+and so do release notes you have not read yet. A version the
 window's release menu does not list fails, and so does any
 version while KiwiDesk holds no notes for the release it is
 running; the call starts reading them, so a retry once they
@@ -10210,6 +10214,10 @@ another Lua-only verb, so the binding cannot run other Lua. A
 chord another action holds, or a command already bound to another
 chord, is refused; remove the old binding first. A chord that only
 another profile binds counts too: load that profile to remove it.
+
+:::unreleased
+That includes a key another profile adds beside a shared shortcut's own.
+:::
 
 #### shortcut.remove
 

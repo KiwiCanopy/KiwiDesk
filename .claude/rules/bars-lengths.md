@@ -19,7 +19,7 @@ paths:
   - "Sources/KiwiDeskCore/Layouts/AppBarStyle+Metrics.swift"
   - "Sources/KiwiDeskCore/Layouts/SpaceBarStyle+Metrics.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+SpaceBarItems.swift"
-  - "Sources/KiwiDesk/Settings/HomeCardPlate+ShelfStrip.swift"
+  - "Sources/KiwiDesk/Settings/Components/DeskPicture/ShelfStripPreview.swift"
   - "Sources/KiwiDeskCore/Bar/SpaceBarLineup*.swift"
   - "Sources/KiwiDeskCore/Bar/SpaceBarOverlay+Lineup.swift"
 ---

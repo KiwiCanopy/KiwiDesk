@@ -55,7 +55,7 @@ struct NextOnMyListTests {
         }
     }
 
-    /// Home's cache clears only on a section the owner emptied, so
+    /// The What's new cache clears only on a section the owner emptied, so
     /// an emptied one must read apart from one that never arrived.
     @Test("an emptied section reads apart from an unreadable one")
     func emptiedReadsApart() {
@@ -201,11 +201,11 @@ struct NextOnMyListTests {
         #expect(!markdown.contains("L("))
     }
 
-    /// The Next pane names Discord and Ko-fi with the marks Home's
+    /// The Next pane names Discord and Ko-fi with the marks the
     /// support strip draws, through the one `BrandMark` both take,
     /// so the two surfaces cannot drift (#1863).
-    @Test("the Next pane's links wear Home's brand marks")
-    func linksWearHomesMarks() throws {
+    @Test("the Next pane's links wear the strip's brand marks")
+    func linksWearTheStripsMarks() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
         let panel = try SourceScan.strippedSource(
@@ -221,7 +221,7 @@ struct NextOnMyListTests {
         #expect(link.contains("if let mark { BrandMark(image: mark"))
         let home = try SourceScan.strippedSource(
             at: root.appendingPathComponent(
-                "Settings/Home/SupportLinkRow.swift"
+                "Settings/Support/SupportLinkRow.swift"
             )
         )
         #expect(home.contains("BrandMark(image: mark)"))

@@ -237,7 +237,7 @@ final class SettingsModel: ObservableObject {
     var readAutoStart: () async -> AutoStartStatus =
         AutoStartManager.current
 
-    /// The checklist's last read, one snapshot so the Home card
+    /// The checklist's last read, one snapshot so the page summary
     /// and the section count the same rows
     /// (`SettingsModel+MacChecklist`).
     @Published var macChecklistStates: [MacSetting: MacSettingState] = [:]
@@ -270,7 +270,7 @@ final class SettingsModel: ObservableObject {
     var onWindowTitle: ((String) -> Void)? {
         didSet { onWindowTitle?(SettingsWindowTitle.of(titledPage)) }
     }
-    /// The update channel the Home footer and About read (#1536);
+    /// The update channel the support strip and About read (#1536);
     /// inert until `AppDelegate` hands over the status item's.
     var updater: any AppUpdating = NoUpdater()
 

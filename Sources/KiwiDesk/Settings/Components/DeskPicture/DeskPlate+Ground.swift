@@ -3,9 +3,8 @@ import SwiftUI
 
 /// The plate paint a desk picture resolves: the light plate where
 /// the window is light, with a ring that reads on it (#2859, #3041),
-/// else the dark plate (#786). Home's cards keep the dark plate
-/// (#3040).
-extension HomeCardPlate {
+/// else the dark plate (#786).
+extension DeskPlate {
     /// The one paint a picture of `settings` draws in `scheme`.
     static func palette(
         _ settings: TilingSettings,
@@ -26,7 +25,7 @@ extension HomeCardPlate {
 
     /// The dark plate's paint, the user's colours folded against
     /// it (ui-designer 2026-08-09). The look tiles (`LookPlate`,
-    /// #1740) and Home's cards (#3040) keep it in both modes.
+    /// #1740) keep it in both modes.
     static func darkPalette(
         _ settings: TilingSettings
     ) -> SchematicPalette {
@@ -66,7 +65,7 @@ private struct PlatePaintWriter: ViewModifier {
     func body(content: Content) -> some View {
         content.environment(
             \.schematicPalette,
-            HomeCardPlate.palette(settings, in: scheme)
+            DeskPlate.palette(settings, in: scheme)
         )
     }
 }

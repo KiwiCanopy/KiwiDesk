@@ -4,10 +4,10 @@ import Testing
 
 /// The destination ↔ census-area bridge (#678 turn 9). The two
 /// enums are hand-kept mirrors — navigation identity on one
-/// side, placement vocabulary on the other — and Home joins
-/// them (a card is offered per AREA rule and opens a
-/// DESTINATION), so past two mirrors the map owes a
-/// forget-proof parity test (parity-tests.md).
+/// side, placement vocabulary on the other — and the sidebar
+/// joins them (a row is offered per AREA rule and opens a
+/// DESTINATION), so past two mirrors the map owes a forget-proof
+/// parity test (parity-tests.md).
 @Suite("Destination ↔ area parity")
 struct DestinationAreaParityTests {
     /// Round-tripping every destination through its area comes

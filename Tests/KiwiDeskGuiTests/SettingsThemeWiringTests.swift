@@ -38,12 +38,12 @@ struct SettingsThemeWiringTests {
         "hoverEdge": "ScreenCardFrame.swift",
         "hoverRiseShadow": "HoverRise.swift",
         "sunken": "Chips.swift",
-        "previewPlate": "HomeCardPlate+Ground.swift",
-        "plateInk": "HomeCardPlate+Ground.swift",
+        "previewPlate": "DeskPlate+Ground.swift",
+        "plateInk": "DeskPlate+Ground.swift",
         // The light plate (#2859): the resolver paints the plate
         // and its ink, the palette every other value of it.
-        "lightPlate": "HomeCardPlate+Ground.swift",
-        "lightInk": "HomeCardPlate+Ground.swift",
+        "lightPlate": "DeskPlate+Ground.swift",
+        "lightInk": "DeskPlate+Ground.swift",
         "lightEdge": "SchematicPalette.swift",
         "lightWell": "SchematicPalette.swift",
         "lightWindow": "SchematicPalette.swift",
