@@ -242,7 +242,7 @@ extension StateCoordinator {
             }
             return record
         }
-        snapshot.pocket = pocket
+        snapshot.pocket = pocketForRestart()
         return snapshot
     }
 

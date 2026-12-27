@@ -100,6 +100,9 @@ extension StateCoordinator {
         userFloated.remove(id)
         tiledOverRule[id] = nil
         let left = notePocketPlace(of: id)
+        if let home = workspaces.space(of: id) {
+            returnLentWidth(heldBy: id, in: home)
+        }
         workspaces.remove(id)
         if let left { markColumnHandedOver(of: left) }
         // In no Space now: a Space it left before would list it as a

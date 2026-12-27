@@ -91,7 +91,7 @@ extension StateCoordinator {
             )
             let place = pocketSlot(of: id)?.place
             let slot = place == nil ? departedSlots[id] : nil
-            guard place?.heads ?? (slot?.trackBreak == .head)
+            guard (place?.trackBreak ?? slot?.trackBreak) == .head
             else { continue }
             breaks.insert(id)
             // Its holder heads the column only until it is back.

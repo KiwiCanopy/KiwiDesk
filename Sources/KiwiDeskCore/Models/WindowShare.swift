@@ -70,6 +70,9 @@ extension Space {
         let members = Set(windows)
         stackWeights = other.stackWeights.filter { members.contains($0.key) }
         runSizes = other.runSizes.filter { members.contains($0.key) }
+        handedBreaks = other.handedBreaks.filter {
+            members.contains($0) && trackBreaks.contains($0)
+        }
         trackWeights = other.trackWeights.filter {
             members.contains($0.key)
                 && (trackBreaks.contains($0.key)
@@ -93,6 +96,16 @@ extension StateCoordinator {
             share.trackWeight = nil
         }
         departedSlots[id]?.share = share.isEmpty ? nil : share
+    }
+
+    /// Gives a width `holder` only had on loan back to its head,
+    /// ahead of a move that drops the break.
+    mutating func returnLentWidth(heldBy holder: WindowID, in space: SpaceID) {
+        guard let row = workspaces[space],
+            row.breakProvenance(of: holder) == .handed,
+            let width = row.trackWeights[holder]
+        else { return }
+        _ = returnWidth(width, toHeadOf: holder, mode: row.mode)
     }
 
     /// Gives `width` back to the record of the head that lent its

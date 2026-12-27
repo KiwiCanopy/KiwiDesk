@@ -78,6 +78,8 @@ extension KiwiCore {
                 sizesDesktop(of: place.space) == place.desktop
             {
                 state.returnToRow(place, of: id)
+                // No step holds the slot this empties.
+                layoutHistory.raise(.clear)
             } else {
                 state.giveUpColumn(of: place)
             }

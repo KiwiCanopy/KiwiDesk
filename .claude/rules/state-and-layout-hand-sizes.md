@@ -65,7 +65,9 @@ family's shared rules and its index.
   same rank rule through `StateCoordinator.returnToRow`, and its slot
   names the member its Track column was lent to: an unmark takes the
   place out of the slot (`takeRowPlace`), then returns the window to it
-  or gives it up (`giveUpColumn`), and never drops it
+  or gives it up (`giveUpColumn`). A writer that drops a lent break
+  first gives its head the width back (`returnLentWidth`), and a new
+  loan ends every older link to its holder (`forgetLoans`)
   (`PocketReturnTests`). Count a full-screen window, a member or an
   absent one, wherever it is hosted: its Space names no Desktop.
 - **The check runs where a window leaves a row or an act takes a side

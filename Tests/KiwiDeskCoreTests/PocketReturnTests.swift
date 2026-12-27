@@ -223,10 +223,106 @@ struct PocketReturnTests {
     func restartKeepsTheLoan() {
         let core = sharedColumn()
         pocket(core, first)
-        let slots = core.state.pocket
+        let slots = core.state.pocketForRestart()
         core.state.workspaces.withSpace(one) { $0.handedBreaks = [] }
         core.state.adoptPocket(slots)
         core.unmarkPocketWindow(first)
         #expect(core.state.workspaces[one]?.trackBreaks == [first, third])
+    }
+
+    @Test("but lends no column the holder made its own")
+    func restartLendsNothingNew() {
+        let core = sharedColumn()
+        pocket(core, first)
+        core.state.workspaces.withSpace(one) {
+            $0.promoteHandedBreak(of: self.second)
+        }
+        #expect(core.state.pocketForRestart()[0].place?.handedTo == nil)
+    }
+
+    @Test("a wake keeps the lent column lent")
+    func wakeKeepsTheLoan() {
+        let core = sharedColumn()
+        pocket(core, first)
+        core.restore(core.state.snapshot().droppingPending())
+        core.unmarkPocketWindow(first)
+        let space = core.state.workspaces[one]
+        #expect(space?.trackBreaks == [first, third])
+        #expect(space?.trackWeights == [first: 1.5])
+    }
+
+    /// Window 1's column goes to window 2, then window 2 goes into
+    /// the pocket too, and window 1 closes.
+    @Test("a holder in the pocket inherits the column")
+    func pocketedHolderInherits() {
+        let core = sharedColumn()
+        core.state.workspaces.withSpace(one) {
+            $0.windows = [self.third, self.first, self.second]
+        }
+        pocket(core, first)
+        pocket(core, second)
+        core.handle(.windowDestroyed(first, wasMinimized: false))
+        core.unmarkPocketWindow(second)
+        let space = core.state.workspaces[one]
+        #expect(space?.windows == [third, second])
+        #expect(space?.trackBreaks == [third, second])
+        #expect(space?.trackWeights == [second: 1.5])
+    }
+
+    /// Out at the row's end, window 1 is lent window 3's column while
+    /// window 3 is hidden.
+    @Test("leaving a lent column gives its head the width back")
+    func lentWidthGoesBack() {
+        let core = makeCore(.track, count: 3)
+        core.state.workspaces.withSpace(one) {
+            $0.trackWeights = [self.third: 1.5]
+        }
+        pocket(core, first)
+        #expect(core.takePocketOut(first))
+        core.state.workspaces.withSpace(one) {
+            $0.trackBreaks.remove(self.first)
+        }
+        core.handle(.windowHidden(third))
+        core.unmarkPocketWindow(first)
+        open(core, 3)
+        let space = core.state.workspaces[one]
+        #expect(space?.windows == [first, second, third])
+        #expect(space?.trackBreaks == [first, second, third])
+        #expect(space?.trackWeights == [third: 1.5])
+    }
+
+    @Test("one member holds one loan")
+    func newLoanEndsTheOld() {
+        let core = sharedColumn()
+        pocket(core, first)
+        core.state.workspaces.withSpace(one) {
+            $0.windows = [self.third, self.second]
+            $0.trackBreaks = [self.third]
+            $0.handedBreaks = []
+            $0.trackWeights = [:]
+        }
+        core.handle(.windowHidden(third))
+        #expect(core.state.departedSlots[third]?.handedTo == second)
+        core.unmarkPocketWindow(first)
+        #expect(core.state.workspaces[one]?.handedBreaks == [second])
+        #expect(
+            core.state.workspaces[one]?.trackBreaks == [first, second]
+        )
+    }
+
+    @Test("undo has no step across the return")
+    func returnClearsTheHistory() {
+        let core = makeCore(.stack, count: 3)
+        pocket(core, first)
+        #expect(core.takePocketOut(first))
+        #expect(
+            core.execute(
+                "toggle_pocket_window",
+                args: [.string("1")]
+            ).isSuccess
+        )
+        #expect(row(core) == [first, second, third])
+        _ = core.execute("undo_layout")
+        #expect(row(core) == [first, second, third])
     }
 }

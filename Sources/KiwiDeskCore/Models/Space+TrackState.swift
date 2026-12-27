@@ -5,7 +5,7 @@ import Foundation
 extension Space {
     /// What a member's break is (#1387): the departure record
     /// keeps it for a window no longer in the row.
-    public enum BreakProvenance: Sendable, Equatable {
+    public enum BreakProvenance: String, Codable, Sendable {
         /// No break: a member of some head's track.
         case member
         /// Heads a track by a break of its own.

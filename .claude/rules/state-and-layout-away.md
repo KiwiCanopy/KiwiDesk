@@ -13,6 +13,7 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+Reset.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+WakeFocus.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+SpaceMemory.swift"
+  - "Sources/KiwiDeskCore/State/StateCoordinator+PocketPlace.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+DepartureRedirect.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+WindowCreated.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+WindowDestroyed.swift"

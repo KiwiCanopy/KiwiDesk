@@ -118,8 +118,10 @@ extension StateCoordinator {
         }
         // The removal about to follow hands `id`'s own break on;
         // the record names the holder ahead of it.
-        departedSlots[id]?.handedTo =
-            workspaces[space]?.handOffTarget(of: id)
+        let holder = workspaces[space]?.handOffTarget(of: id)
+        // Free to take it, so any older loan to it is over (#4236).
+        if let holder { forgetLoans(to: holder) }
+        departedSlots[id]?.handedTo = holder
         let shareless = !holdsShare(id, in: space)
         departedSlots[id]?.shareless = shareless
         rememberShare(of: id, in: space)
@@ -189,6 +191,19 @@ extension StateCoordinator {
     /// The column goes to `holder` for good, its width with it where
     /// the head's `share` kept that for an away holder (#4236).
     mutating func handColumnOver(to holder: WindowID, share: WindowShare?) {
+        if let index = pocketIndex(of: holder),
+            pocket[index].place?.trackBreak == .handed
+        {
+            pocket[index].place?.trackBreak = .head
+            guard let width = share?.trackWeight,
+                let mode = share?.mode
+            else { return }
+            var owed =
+                pocket[index].place?.share ?? WindowShare(mode: mode)
+            owed.trackWeight = width
+            pocket[index].place?.share = owed
+            return
+        }
         if windows[holder] == nil, let share, share.trackWeight != nil,
             departedSlots[holder]?.trackBreak == .handed
         {

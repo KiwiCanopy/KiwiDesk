@@ -19,7 +19,7 @@ extension StateCoordinator {
             arrangement: place.arrangement,
             desktop: place.desktop,
             rank: slot.rank,
-            heads: slot.trackBreak == .head,
+            trackBreak: slot.trackBreak,
             handedTo: slot.handedTo,
             share: slot.share
         )
@@ -34,6 +34,31 @@ extension StateCoordinator {
         guard let holder = place.handedTo else { return }
         workspaces.withSpace(place.space) {
             $0.markHandedBreak(of: holder)
+        }
+    }
+
+    /// Drops every link that names `holder`: it holds no lent column.
+    mutating func forgetLoans(to holder: WindowID) {
+        let heads = departedSlots.filter { $0.value.handedTo == holder }.keys
+        for id in heads { departedSlots[id]?.handedTo = nil }
+        for index in pocket.indices
+        where pocket[index].place?.handedTo == holder {
+            pocket[index].place?.handedTo = nil
+        }
+    }
+
+    /// The pocket as an in-place restart carries it: a link whose
+    /// column is no longer lent goes, or the replay would lend the
+    /// holder's own.
+    func pocketForRestart() -> [PocketSlot] {
+        pocket.map { slot in
+            guard let place = slot.place, let holder = place.handedTo,
+                workspaces[place.space]?.handedBreaks.contains(holder)
+                    != true
+            else { return slot }
+            var out = slot
+            out.place?.handedTo = nil
+            return out
         }
     }
 
@@ -71,12 +96,13 @@ extension StateCoordinator {
             workspaces.space(of: id) == place.space
         else { return }
         let ranks = departedRanks
+        returnLentWidth(heldBy: id, in: place.space)
         workspaces.withSpace(place.space) {
             // A column lent to it while it was out stays behind.
             $0.handTrackBreakToSuccessor(of: id)
             $0.windows.removeAll { $0 == id }
             $0.insert(id, rank: rank, ranks: ranks)
-            if $0.mode == .track, place.heads {
+            if $0.mode == .track, place.trackBreak == .head {
                 $0.takeTrackBreakBack(for: id, from: place.handedTo)
             }
             if let share = place.share { $0.takeShareBack(share, for: id) }
