@@ -210,11 +210,11 @@ struct DesktopSwitchCueTests {
         }
         core.desktopMemory.topology.pinnedSpaces = shared
         let snapshot = core.desktopMemory.topology.desktopSnapshot()
-        #expect(core.cueDisplay("Main", in: snapshot) == DisplayID(1))
+        #expect(core.desktopScreen("Main", in: snapshot) == DisplayID(1))
         // The control: with each screen's own Desktops, an
         // identifier no screen answers to names none.
         let split = authoritySnapshot(core, mainCurrent: 11)
-        #expect(core.cueDisplay("Main", in: split) == nil)
+        #expect(core.desktopScreen("Main", in: split) == nil)
     }
 
     /// The payer takes the shared-mode screen too: a switch in
