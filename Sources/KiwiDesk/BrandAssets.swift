@@ -5,7 +5,8 @@ import KiwiDeskCore
 /// fall back to SF Symbol placeholders at call sites.
 @MainActor
 enum BrandAssets {
-    /// KiwiDesk's stand-in where a brand image is missing.
+    /// KiwiDesk's stand-in where a brand image is missing, and the
+    /// icon picker's sample while no icon is set.
     nonisolated static let fallbackSymbol = "rectangle.3.group"
 
     /// Template menu-bar mark from `MenuBarIcon` resource.

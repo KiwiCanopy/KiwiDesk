@@ -18,7 +18,8 @@ extension TrackLayout {
     ///   where no member has a corroborated one; empty means none.
     /// - A floor-bound track lands `margin` above its floor, the
     ///   `minSizeMargin` the #944 shave uses, so the two passes
-    ///   agree. A ceiling-bound one lands at its ceiling, or at the
+    ///   agree and the exact check (#925) never reads a share at
+    ///   the floor. A ceiling-bound one lands at its ceiling, or at the
     ///   margined floor where the ceiling sits under it.
     /// - Ceilings that together cannot fill the span bind nothing.
     ///

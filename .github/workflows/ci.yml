@@ -60,9 +60,8 @@ concurrency:
 jobs:
   changes:
     name: Detect relevant changes
-    # ubuntu, not macOS: this runs on every push and bills at 1x.
-    # It exists to stop the 10x jobs below, so it has to be
-    # cheap enough that the trade is never in question.
+    # ubuntu, not macOS: this runs on every push to spare the scarce
+    # macOS runners the jobs below, so it must never wait for one.
     runs-on: ubuntu-latest
     permissions:
       # The last two are `ci-passed`'s reads.

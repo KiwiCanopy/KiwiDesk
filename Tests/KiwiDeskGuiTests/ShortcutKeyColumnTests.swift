@@ -61,9 +61,14 @@ struct ShortcutKeyColumnTests {
         )
         defer { window.orderOut(nil) }
         let host = NSHostingView(
-            rootView: ShortcutsSection(model: model)
-                .environment(\.scrollerStyleForced, style)
-                .frame(width: width, height: height, alignment: .top)
+            // A switch of language rebuilds the page: another suite's
+            // German must not outlast it in a drawn row (#4334).
+            rootView: LocaleScopedRoot {
+                ShortcutsSection(model: model)
+                    .environment(\.scrollerStyleForced, style)
+                    .frame(width: width, height: height, alignment: .top)
+            }
+            .environmentObject(LocalizationManager.shared)
         )
         window.contentView = host
         var ends: [CGFloat] = []

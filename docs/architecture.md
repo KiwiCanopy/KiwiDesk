@@ -26,7 +26,8 @@ graph LR
     PL --> OSq
     KEY[Keys / Gestures] --> LUA[Lua]
     LUA --> CMD[Commands: set_* verbs]
-    IPC[IPC / GUI] --> CMD
+    IPC[IPC / some GUI actions] --> CMD
+    GUI[GUI: clicks, drags, Save] --> ST
     CMD --> ST
     CFG[Config / Profiles] --> RES[resolve] --> TI
     AN[Animation: per-screen DisplayLink] --> PL
@@ -74,12 +75,12 @@ flowchart TD
    window's `CGWindowID` is **not** stable. A reconcile does not
    remove a window the on-screen census still shows (#1157,
    `accessibility-removals.md`).
-3. **`State`** — `KiwiCore.handle` first folds the event into the
-   flat `[WindowID]`-per-space array, then runs that event's side
-   effects, then the retile the event earns, then the close-return
-   tail and the layout-undo rebase. An ambient pass waits until the
-   user's hand rests (the motion gate, #804,
-   `state-and-layout-passes.md`).
+3. **`State`** — `KiwiCore.handle` first reads what the fold will
+   erase and stages an arrival, then folds the event into the flat
+   `[WindowID]`-per-space array, then runs that event's side effects,
+   then the retile the event earns, then the close-return tail and
+   the layout-undo rebase. An ambient pass waits until the user's
+   hand rests (the motion gate, #804, `state-and-layout-passes.md`).
 4. **`Tiling`** — lays out **one space per screen area** (each
    area's `activeSpace(on:)`) onto that area's bounds; a screen
    that is not split is one area (`state-and-layout-areas.md`). It
@@ -182,7 +183,7 @@ flowchart TD
     L --> X["KiwiCore.execute"]
     I["CLI, MCP"] --> A["IPC: socket, KiwiCore.answer"]
     A --> X
-    U["menu bar, bars, KiwiHub"] --> X
+    U["some menu, bar, KiwiHub actions"] --> X
     X --> P["preflight: focused-window verbs"]
     P --> CMD["Commands: the verb's arm"]
     CMD --> ST["State or settings mutate"]
@@ -195,12 +196,14 @@ flowchart TD
    (`MacOSChords`), a modifier tap or a key sequence, one keyboard
    tap; `input-and-animation-keyboard.md`) and gestures run the
    bound **`Lua`**, whose command verbs call `KiwiCore.execute`; a
-   focus or walk pan instead steps without `execute`
+   focus or walk pan and a Space swipe instead step without `execute`
    (`input-and-animation-gestures.md`). **`IPC`** (CLI and MCP,
    over one socket) reaches `KiwiCore.answer`, which calls
    `execute` and adds a change report where the request asks
-   (#1685). The menu bar, the bar menus and KiwiHub call `execute`
-   directly.
+   (#1685). Some menu bar, bar menu and KiwiHub actions call
+   `execute` directly. Every other one, a bar click, a window drag
+   and a Settings save call Core without it, so one that rearranges
+   opens its own undo step (`state-and-layout-undo.md`).
 2. **`execute`** — the one entry to command dispatch. It records a
    command as a layout undo step, save a query, undo and redo
    (`state-and-layout-undo.md`). It tallies what a held key's press
@@ -329,7 +332,8 @@ hands each frame to the `OS` placement path of pipeline 1's final
 step; position-only frames are applied per app. The ring and the
 window marks follow each applied frame (`onFrameApplied`). One
 signal, the last animation ending, pays the owed z-order restore
-and raises and schedules a ring resync. The slide and the pocket
+and raises and schedules a ring resync; an owed pass that animates
+nothing pays the restore itself. The slide and the pocket
 **hold** a window's writes, which leave from its app's queue when
 the drawn motion lands (`input-and-animation-space-motion.md`).
 A pass or direct write the motion gate holds is re-derived when the
