@@ -132,6 +132,32 @@ struct DesktopsRereadTests {
         #expect(state.selectedLine?.space == "3")
     }
 
+    @Test("the selection follows its Space to another screen")
+    func placeFollowsItsSpace() {
+        let old = DesktopsStateTests.overview()
+        let here = old.screens[1].spaces
+        let other = old.screens[0]
+        let state = DesktopsStateTests.state(
+            DesktopOverview(
+                screens: [
+                    DesktopOverview.Screen(
+                        display: other.display,
+                        name: other.name,
+                        isMain: other.isMain,
+                        isHere: other.isHere,
+                        spaces: other.spaces + [here[2]]
+                    ),
+                    DesktopsStateTests.screen([here[0], here[1], here[3]]),
+                ],
+                yours: nil
+            )
+        )
+        #expect(
+            state.place(of: "3", near: target, on: DisplayID(1))
+                == DesktopsPlace(screen: 0, line: 1)
+        )
+    }
+
     @Test("the last line gone, the selection keeps its screen")
     func refreshClampsToItsScreen() throws {
         var overview = DesktopsStateTests.overview()
