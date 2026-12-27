@@ -103,9 +103,6 @@ func makeTestCore(
     // `prepare_restart` reads the developer's real LaunchAgent
     // plist otherwise (#930); a suite that means one injects it.
     core.inPlaceRestart.serviceProgram = { nil }
-    // The #1385 measurement reads a real user default otherwise,
-    // which `defaults write -g` reaches; a suite opts in itself.
-    core.crash.restoreKeys.isOptedIn = { false }
     // The snapshot's login-session stamp reads the host's audit
     // session (#1385); a session suite states its own.
     core.crash.loginSession = { 1 }
