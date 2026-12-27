@@ -43,16 +43,6 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
 {
     public var base: [String: Value]
     public var entries: [String: [String: Value?]]
-    /// Values a profile's own rows hold beside its entry — the key
-    /// table's alone (`RuleReach+KeyRows`, #4302).
-    public internal(set) var extras: [String: [String: [Value]]] = [:]
-    /// The shared values of a key past the one `base` files, and those
-    /// each profile holds beside its own filed one (`RuleReach+Values`,
-    /// #4312) — the key table's alone. A profile's are the part of
-    /// `baseValues` it has not left out; one it holds in its own words
-    /// is in `extras` too, and `values` lists it once.
-    var baseExtras: [String: [Value]] = [:]
-    var sharedExtras: [String: [String: [Value]]] = [:]
     /// Every profile, in listing order.
     public let profiles: [String]
     /// Keys a change touched — the only ones re-encoded.
@@ -183,12 +173,6 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
             // what it resolved — taking a rule away is the removal's.
             for profile in profiles {
                 if members.contains(profile) || profile == editing {
-                    // One of its shared values already (#4312).
-                    if profile != editing,
-                        sharedExtras[profile]?[key]?.contains(value) == true
-                    {
-                        continue
-                    }
                     setEntry(
                         key,
                         for: profile,
@@ -204,11 +188,6 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
         }
     }
 
-    /// Leaves `left` out of the shared `key`.
-    private mutating func leaveOut(_ key: String, _ left: Set<String>) {
-        for profile in left { setEntry(key, for: profile, .some(nil)) }
-    }
-
     private mutating func remove(
         _ key: String,
         old: Value?,
@@ -220,27 +199,19 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
             if base[key] == nil {
                 setEntry(key, for: editing, .none)
             } else {
-                leaveOut(key, [editing])
+                setEntry(key, for: editing, .some(nil))
             }
         case .everywhere:
             if base[key] == old { setBase(key, nil) }
-            // Where another shared value survives, a holder of this
-            // one is left out of it rather than handed it.
-            var holders: Set<String> = []
             for profile in profiles {
                 let entry = entries[profile]?[key]
-                if entry == .some(old) {
-                    if base[key] == nil {
-                        setEntry(key, for: profile, .none)
-                    } else {
-                        holders.insert(profile)
-                    }
-                } else if entry == .some(nil) && base[key] == nil {
+                if entry == .some(old)
+                    || (entry == .some(nil) && base[key] == nil)
+                {
                     // A left-out mark goes with the rule it left out.
                     setEntry(key, for: profile, .none)
                 }
             }
-            if !holders.isEmpty { leaveOut(key, holders) }
         }
     }
 

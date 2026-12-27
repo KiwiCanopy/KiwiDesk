@@ -65,7 +65,6 @@ extension SettingsModel {
             from: old,
             to: new
         )
-        rekeyLensPicks(from: old, to: new)
         return nil
     }
 
@@ -92,55 +91,8 @@ extension SettingsModel {
             in: config.layers,
             named: page
         )
-        let lua = KeybindingCatalog.toggleLens(page).lua
-        let mine = { (key: String) in
-            RuleReachTable<String>.keyParts(key).lua == lua
-        }
         var edits = reachEdits
-        for key in (edits.reach[.key] ?? [:]).keys where mine(key) {
-            edits.reach[.key]?[key] = nil
-        }
-        for key in (edits.removal[.key] ?? [:]).keys where mine(key) {
-            edits.removal[.key]?[key] = nil
-        }
-        if edits != reachEdits { reachEdits = edits }
-    }
-
-    /// A lens's toggle picks follow its rename, as a layer's switch
-    /// picks do (`LayerRowPicks.renamed`).
-    private func rekeyLensPicks(from old: String, to new: String) {
-        rekeyPicks(
-            from: KeybindingCatalog.toggleLens(old).lua,
-            to: KeybindingCatalog.toggleLens(new).lua
-        )
-    }
-
-    /// Every checklist pick of the chords running `was`, filed under
-    /// `now`: what a renamed lens or lineup (#3821) owes its chords.
-    func rekeyPicks(from was: String, to now: String) {
-        func moved<V>(_ map: [String: V]?) -> [String: V]? {
-            map.map { map in
-                Dictionary(
-                    map.map { key, value in
-                        let parts = RuleReachTable<String>.keyParts(key)
-                        guard parts.lua == was else { return (key, value) }
-                        return (
-                            RuleReachTable<String>.keyID(
-                                layer: parts.layer,
-                                lua: now
-                            ),
-                            value
-                        )
-                    },
-                    uniquingKeysWith: { _, renamed in renamed }
-                )
-            }
-        }
-        var edits = reachEdits
-        let ownRows = moved(edits.ownKeyRows) ?? [:]
-        edits.reach[.key] = moved(edits.reach[.key])
-        edits.ownKeyRows = ownRows
-        edits.removal[.key] = moved(edits.removal[.key])
+        edits.pruneRows(to: config.layers)
         if edits != reachEdits { reachEdits = edits }
     }
 

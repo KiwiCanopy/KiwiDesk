@@ -11,9 +11,8 @@ paths:
   - "Sources/KiwiDeskCore/Config/NavigationChords.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Key*.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Seeds.swift"
-  - "Sources/KiwiDeskCore/Config/RuleReach+SharedMoves.swift"
-  - "Sources/KiwiDeskCore/Config/RuleReach+TakeOver.swift"
-  - "Sources/KiwiDeskCore/Config/RuleReach+Values.swift"
+  - "Sources/KiwiDeskCore/Config/KeyRow*.swift"
+  - "Sources/KiwiDeskCore/Config/KeyPageLink.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Gesture*.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+ShortcutBase.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+Gesture*.swift"
@@ -26,11 +25,11 @@ paths:
   - "Sources/KiwiDeskCore/Commands/ShortcutCall.swift"
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDeskCore/App/KiwiCore+StarterSeed.swift"
-  - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+PageRows.swift"
-  - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+KeyRowRemoval.swift"
+  - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+KeyEncode.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+KeyEncode.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+KeyReach.swift"
-  - "Sources/KiwiDesk/Settings/SettingsModel+KeyRowRemoval.swift"
+  - "Sources/KiwiDesk/Settings/KeyRowEdits.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+LiveShortcuts.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+RuleReachEdit.swift"
   - "Sources/KiwiDesk/Settings/RuleReachDraft.swift"
   - "Sources/KiwiDesk/Settings/Components/Keybindings/KeyReachColumn.swift"
@@ -267,14 +266,13 @@ its `steps` with it. A new reader classifies itself in
 `KeySequenceReaderCensusTests` (Core) or
 `KeySequenceGuiReaderCensusTests` (the GUI tree). A profile holds
 or overrides a whole sequence, never a key inside one
-(`KeySequenceReaderTests`). A reader of the
-key reach table asking what chord a key holds, or whether a key is a
-sequence, goes through `RuleReach+KeySequences` (`chord(of:value:)`,
-`leader(of:)`, `key(of:layer:)`, `clashes`) — a sequence is keyed
-there by its layer and leader chord, its value the whole tree
-(#3124) — never `keyParts(…).lua` read as an action or a value read
+(`KeySequenceReaderTests`). A reader asking
+which action a row runs, or whether a key names a sequence, goes
+through `RuleReach+KeySequences` (`key(of:layer:)`, `leader(of:)`) —
+a sequence is keyed by its layer and leader chord, its value the
+whole tree (#3124) — never `keyParts(…).lua` read as an action or a value read
 as a combo; a new `keyParts(` reader classifies itself in
-`KeyPartsReaderCensusTests` (`RuleReachSequenceKeyTests` holds the
+`KeyPartsReaderCensusTests` (`KeyRowSequenceTests` holds the
 helpers). A Save of a page keeps a sequence the profile's own
 override holds out of the shared base (`KeySequenceCardSaveTests` ▸
 `ownSequenceStaysOwn`), and a stored page's sequence lands in that
@@ -290,52 +288,43 @@ stored overrides that a write follows takes them
 through `saveRuleReach`, which clears the copy; a row in its own
 words is the profile's, and stays (`KeyOverrideCopyTests`,
 `KeyOverrideOwnRowTests`, #4299).
-A profile may hold further rows of an action beside the one value
-the table files. On the edited page `KeyRowSplit` alone decides
-which row stands for a shared one, by what the row was when the page
-opened, never by its value alone; `RuleReachTable.extras` holds the
-further rows: the other profiles' as their files have them, the
-edited one's as its page does (`readPage`). Never hand one to the
-shared rows or another profile, and write the loaded page's own
-shortcuts from the page (`keyPage`), never from the table
-(`KeyOwnRowPageTests`). A view asking about one row passes its value
-beside the key (`keyReach(_:value:)`), and its trash goes through
-`recordKeyRemoval`, or a further row answers as the shared one
-(`KeyExtraRowReachTests`, `KeyRemovalDoorTests`). A pick made on a
-further row is tied to that row by id (`RuleReachEdits.ownKeyRows`):
-a writer that moves a pick to another key moves the id with it
-(`OwnKeyRowPickTests`). A second chord no row draws goes with such a
-write, through `droppingHiddenKeys` (`HiddenSecondKeyTests`), never
-with a copy of the profile, which nobody edited (#4302).
-The table files one chord per action, and an action can have more
-(#4312). A reader asking which chords an action holds, or who holds a
-chord, takes `values(_:for:)` and `baseValues(_:)`, never `base` or
-`resolved` alone (`RuleReachValuesTests`,
-`ShortcutSecondKeyCommandsTests`). A removal of one of several shared
-chords is told by the chord, through `removeKeyRow`, and in the draft
-by the row (`recordRowRemoval`), never by the action
-(`SecondKeyEditTests`, `SecondKeyDraftTests`). An "Applies to" pick is
-filed by the action, not the row: read a tick as every shared chord's
-that the page changed. A
-page's change to a further shared chord goes through
-`applySharedMoves`, so it reaches a profile as a change to the first
-does (`SecondKeyMoveTests`), and a page's writes go in through one
-`applyKeys`, whose takeovers wait for all of them
-(`RuleReachValuesTests`).
+Address a shortcut row by its id (`KeyBinding.id`), never by its
+action, its chord or its place: an action can have several rows, and
+none of them is the first (#4312). `KeyRowTable` holds the shared rows,
+each profile's own, and a left-out mark on the shared row's id; that a
+profile's own row covers a shared one is derived, never stored. Match
+rows by content in three places alone: `KeyPageLink`, which ties a page
+to the files as it was opened; `twins`, since two files share no id;
+and the merge of an outside write (`SettingsModel+LiveShortcuts`). An
+edited page, from the draft or a verb, goes in through the one
+`RuleReachSnapshot.encodeKeys`, which settles contested chords once,
+after every edit (`KeyReachModelTests`, `KeyRowEditTests`). A reader
+asking which chords an action holds takes `values(_:for:)` or
+`sharedValues(_:)` (`KeyRowTableTests`). In the draft a pick and a
+removal are filed under the row's id, so a rename or a new action
+carries them; a view asks `keyReach` by that id, and a trash goes
+through `recordKeyRemoval` (`SecondKeyRowTests`,
+`KeyExtraRowReachTests`, `KeyRemovalDoorTests`). Write the loaded
+page's own shortcuts from the page (`keyPage`), never from the table
+(`KeyOwnRowPageTests`). A second chord no row draws goes with a write
+its reader never saw, through `droppingHiddenKeys`
+(`HiddenSecondKeyTests`), never with a copy of the profile, which
+nobody edited (#4302). A mark names a row by its chord in the file, so
+a row without a chord cannot be left out.
 A tick where a sequence and a
 row would share a chord is refused, never a takeover
-(`KeySequenceReachSaveTests` ▸ `clashingTickIsRefused`); a writer
-that changes a leader's chord carries its reach through
-`carrySequenceReach` (`KeySequenceReachSaveTests` ▸
-`reRecordCarriesTheReach`); a CLI or Lua removal of a sequence is
+(`KeySequenceReachSaveTests` ▸ `clashingTickIsRefused`); a leader's
+new chord keeps its reach, being the same row
+(`KeySequenceReachSaveTests` ▸ `reRecordCarriesTheReach`); a CLI or
+Lua removal of a sequence is
 `shortcut.remove_sequence`, and `shortcut.remove` refuses a leader
 by naming it (`ShortcutSequenceCommandsTests`). A door that adds a
 key at a step asks Core's one sibling rule, `KeyBinding.stepKey`,
 never a chord compare over `steps` of its own
 (`KeySequenceCardTests` ▸ `siblingRuleIsCores`); a verb finds a
-sequence by its leader through `RuleReachTable.sequenceKey(on:)`,
+sequence by its leader through the page's one `row(on:layer:)`,
 and the `shortcut.*` key verbs edit the tree the loaded page
-resolves and write it whole at that key's `defaultReach`, never a
+resolves and write it whole at that row's standard reach, never a
 key inside a profile's override (#3174,
 `ShortcutSequenceKeyCommandsTests`). The argument is
 `docs/design-decisions.md`'s #1871 and #3124 amendments.

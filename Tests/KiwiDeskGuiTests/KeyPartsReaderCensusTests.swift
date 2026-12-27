@@ -17,45 +17,19 @@ struct KeyPartsReaderCensusTests {
     /// File → (reads, why a sequence key is read right there).
     private static let readers: [String: (Int, String)] = [
         "KiwiDeskCore/Config/RuleReach+Keys.swift":
-            (
-                4,
-                "the declaration, rivals by layer, and setRows, which"
-                    + " branches on leader(of:) first"
-            ),
+            (1, "the declaration"),
         "KiwiDeskCore/Config/RuleReach+KeySequences.swift":
-            (
-                3,
-                "the seam itself: leader(of:), the layer it writes and"
-                    + " sequenceKey(on:), the verbs' one lookup (#3174)"
-            ),
-        "KiwiDeskCore/Config/RuleReach+KeyRivals.swift":
-            (2, "the layer only; chords read through chord(of:value:)"),
-        "KiwiDeskCore/Commands/KiwiCore+ShortcutCommands.swift":
-            (
-                2,
-                "a layer, and rows(of:), which skips a sequence key"
-                    + " (ShortcutSequenceCommandsTests)"
-            ),
+            (2, "the seam itself: leader(of:) and the layer beside it"),
         "KiwiDesk/Settings/SettingsModel+ShortcutRevert.swift":
             (1, "a reach row's binding; a sequence key is guarded out"),
         "KiwiDesk/Settings/SettingsModel+RowRevert.swift":
             (1, "a reach row's ↺; a sequence key is guarded out"),
         "KiwiDesk/Settings/SettingsModel+LiveShortcuts.swift":
             (1, "an outside write; a sequence key lands whole first"),
-        "KiwiDesk/Settings/SettingsModel+KeyReach.swift":
-            (1, "the layer only"),
         "KiwiDesk/Settings/SettingsModel+RuleReachDiff.swift":
             (1, "keyName's last fallback, after a leader is named"),
-        "KiwiDesk/Settings/SettingsModel+Lenses.swift":
-            (2, "compares to a lens toggle's Lua, which no mark equals"),
-        "KiwiDesk/Settings/LayerRowPicks.swift":
-            (
-                4,
-                "layers, and a switch row's Lua, which no mark equals;"
-                    + " a rename rebuilds the key with its slot whole"
-            ),
-        "KiwiDesk/Settings/Components/AppRules/RuleReachChecklist.swift":
-            (1, "the layer only"),
+        "KiwiDeskCore/Config/RuleReach+Seeds.swift":
+            (1, "a seed as a row: its value is asked for a tree first"),
     ]
 
     @Test("every keyParts reader in both trees is classified")

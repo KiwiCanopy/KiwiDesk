@@ -88,11 +88,7 @@ extension SettingsModel {
             reach: reachEdits.reach[.float] ?? [:],
             removal: reachEdits.removal[.float] ?? [:]
         )
-        snapshot.keyLayers = encodeKeys(
-            &snapshot,
-            page: config.layers,
-            editing: editing
-        )
+        snapshot.encodeKeys(keyPageDraft(of: editing))
         snapshot.scrollGestures = RuleReachDraft.encode(
             snapshot.scrollGestures,
             current: config.scrollGesture.fields,

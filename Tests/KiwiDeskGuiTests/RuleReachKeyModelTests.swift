@@ -84,7 +84,7 @@ struct RuleReachKeyModelTests {
     @Test("Ticking Home writes Work's own shortcut into Home's file")
     func tickHome() throws {
         let model = try makeModel()
-        model.setProfile(.key, key(reload), "Home", true)
+        model.setProfile(.key, model.rowID(key(reload)), "Home", true)
         model.updateActiveProfile()
 
         #expect(try combos(model, "Home")[key(reload)] == "ctrl+alt+r")
@@ -152,10 +152,10 @@ struct RuleReachKeyModelTests {
         model.config.layers[at].bindings.append(
             KeyBinding(combo: "ctrl+alt+f", lua: lua, kind: .custom)
         )
-        model.setAllProfiles(.key, key(lua), false)
+        model.setAllProfiles(.key, model.rowID(key(lua)), false)
         // The rule write reads Home (ticked onto Work's reload), and
         // Home cannot be read — the tiling save never touches it.
-        model.setProfile(.key, key(reload), "Home", true)
+        model.setProfile(.key, model.rowID(key(reload)), "Home", true)
         model.config.ignoreRules = ["com.example.ignored"]
         let url = try model.core.profiles.fileURL(name: "Home")
         try Data("not json".utf8).write(to: url)

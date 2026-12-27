@@ -1,3 +1,4 @@
+import Foundation
 import KiwiDeskCore
 
 extension SettingsModel {
@@ -94,14 +95,12 @@ extension SettingsModel {
     }
 
     /// Ticks or unticks "All profiles" on a row.
-    /// `keyValue` says which row of a shortcut (`keyReach`).
     func setAllProfiles(
         _ family: RuleFamily,
         _ app: String,
-        _ on: Bool,
-        keyValue: String? = nil
+        _ on: Bool
     ) {
-        guard let row = reading(family, app, keyValue), !row.extraKey
+        guard let row = reading(family, app), !row.extraKey
         else { return }
         // A row of a layer only some profiles have stays theirs: its
         // All profiles would bring the layer back everywhere (#2022).
@@ -110,8 +109,7 @@ extension SettingsModel {
         setReach(
             family,
             app,
-            on ? .shared(joining: others) : .listed(row.users),
-            ownKey: row.ownKey ? keyValue : nil
+            on ? .shared(joining: others) : .listed(row.users)
         )
     }
 
@@ -122,10 +120,9 @@ extension SettingsModel {
         _ family: RuleFamily,
         _ app: String,
         _ profile: String,
-        _ on: Bool,
-        keyValue: String? = nil
+        _ on: Bool
     ) {
-        guard let row = reading(family, app, keyValue), !row.extraKey,
+        guard let row = reading(family, app), !row.extraKey,
             profile != row.editing
         else { return }
         // A box greyed for a missing layer, or for a chord a key
@@ -141,11 +138,7 @@ extension SettingsModel {
             let now =
                 on
                 ? joining.union([profile]) : joining.subtracting([profile])
-            // The default is the shared key's, never a row's of the
-            // profile's own (#4302).
-            let isOwn =
-                family == .key && encodedReach?.filesOwnRow(app) == true
-            if !isOwn, storedDefault(family, app) == .shared(joining: now) {
+            if storedDefault(family, app) == .shared(joining: now) {
                 reachEdits.reach[family]?[family.key(app)] = nil
             } else {
                 setReach(family, app, .shared(joining: now))
@@ -156,8 +149,7 @@ extension SettingsModel {
             setReach(
                 family,
                 app,
-                .listed(users),
-                ownKey: row.ownKey ? keyValue : nil
+                .listed(users)
             )
         }
     }
@@ -197,14 +189,13 @@ extension SettingsModel {
 
     private func reading(
         _ family: RuleFamily,
-        _ app: String,
-        _ keyValue: String? = nil
+        _ app: String
     ) -> RuleReachReading? {
         switch family {
         case .space: spaceReach(app)
         case .titledSpace: titledSpaceReach(app)
         case .float: floatReach(app) { $0.joined(separator: ", ") }
-        case .key: keyReach(app, value: keyValue)
+        case .key: UUID(uuidString: app).flatMap(keyReach)
         case .scroll: scrollReach(app)
         case .gesture: gestureReach(app)
         case .history: historyReach()
@@ -222,12 +213,11 @@ extension SettingsModel {
         _ app: String,
         _ unreadable: [String],
         picked: RuleReach?,
-        held: V? = nil,
         _ describe: (V) -> String
     ) -> RuleReachReading? {
         guard let editing = reachProfile else { return nil }
         let key = app
-        let value = held ?? table.resolved(key, for: editing)
+        let value = table.resolved(key, for: editing)
         var own: [String: String] = [:]
         var ownIsShared: Set<String> = []
         for profile in table.profiles where profile != editing {
@@ -274,8 +264,7 @@ extension SettingsModel {
         _ app: String,
         row: RuleReachReading
     ) -> RuleReach {
-        if !row.ownKey, let picked = reachEdits.reach[family]?[family.key(app)]
-        {
+        if let picked = reachEdits.reach[family]?[family.key(app)] {
             return picked
         }
         return row.shared ? .shared(joining: []) : .listed(row.users)
@@ -284,18 +273,8 @@ extension SettingsModel {
     func setReach(
         _ family: RuleFamily,
         _ app: String,
-        _ reach: RuleReach,
-        ownKey: String? = nil
+        _ reach: RuleReach
     ) {
-        // A pick made on another row takes the place of an own row's.
-        // `ownKeyRows` ties promoted rows alone, so it asks for those.
-        let staysOwn = encodedReach?.promotedKeys.contains(app) == true
         reachEdits.reach[family, default: [:]][family.key(app)] = reach
-        guard family == .key else { return }
-        if let ownKey {
-            noteOwnKeyRow(app, value: ownKey)
-        } else if !staysOwn {
-            reachEdits.ownKeyRows[app] = nil
-        }
     }
 }

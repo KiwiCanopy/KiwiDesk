@@ -27,32 +27,49 @@ extension RuleReachTable {
     }
 }
 
-extension RuleReachTable where Value == String {
+extension KeyRowTable {
+    /// `RuleReachTable.profilesAway` for shortcuts: a profile is away
+    /// where a seed's chord is not among the action's (#4312).
+    public func profilesAway(
+        from seeds: [String: String],
+        editing: String
+    ) -> [String] {
+        profiles.filter { profile in
+            profile != editing
+                && seeds.contains {
+                    !values($0.key, for: profile).contains($0.value)
+                }
+        }
+    }
+
     /// What sharing `seeds` with every profile takes from the others
     /// (#3248): per profile other than `editing`, the count of its
-    /// own rows outside the seeds that it holds now and no longer
-    /// once each seed is written as a Save writes it — a row on a
-    /// chord a seed takes over, an action's further one too (#4312).
-    /// Profiles that lose nothing are absent.
+    /// rows outside the seeds on a chord a seed takes over. Profiles
+    /// that lose nothing are absent.
     public func lostSharing(
         _ seeds: [String: String],
         editing: String
     ) -> [String: Int] {
-        var after = self
-        for (key, value) in seeds {
-            after.applyKey(
-                key,
-                value: value,
-                reach: .everyProfile(profiles),
-                editing: editing
+        let taking = seeds.map { key, value in
+            let parts = RuleReachTable<String>.keyParts(key)
+            return KeyRow(
+                layer: parts.layer,
+                binding: RuleReachTable<String>.sequenceTree(value)
+                    ?? KeyBinding(combo: value, lua: parts.lua)
             )
         }
         var lost: [String: Int] = [:]
         for profile in profiles where profile != editing {
-            let gone = allKeys.filter { seeds[$0] == nil }.map {
-                Set(values($0, for: profile))
-                    .subtracting(after.values($0, for: profile)).count
-            }.reduce(0, +)
+            let gone = held(by: profile).filter { held in
+                guard let key = held.row.key, seeds[key] == nil else {
+                    return false
+                }
+                return taking.contains {
+                    // A key sequence of its own is refused, not taken.
+                    $0.sharesChord(with: held.row)
+                        && !(held.isOwn && Self.clashes($0, held.row))
+                }
+            }.count
             if gone > 0 { lost[profile] = gone }
         }
         return lost

@@ -65,11 +65,14 @@ extension SettingsModel {
     func revertBinding(layer: String, lua: String) {
         let actions = revertActions(layer: layer, lua: lua)
         var edits = reachEdits
-        Self.dropKeyPicks(
-            actions.map {
-                RuleReachTable<String>.keyID(layer: layer, lua: $0)
-            },
-            in: &edits
+        edits.dropRows(
+            BindingRevertSet.rowIDs(
+                actions,
+                layer: layer,
+                saved: savedLayerName(layer),
+                draft: config.layers,
+                baseline: revertBaseline
+            )
         )
         config.layers = BindingRevertSet.restore(
             actions,
@@ -78,7 +81,7 @@ extension SettingsModel {
             draft: config.layers,
             baseline: revertBaseline
         )
-        edits.keepRows(of: config.layers)
+        edits.pruneRows(to: config.layers)
         reachEdits = edits
     }
 
@@ -132,21 +135,11 @@ extension SettingsModel {
                 config.gesture[stored] =
                     cleanConfig.onShortcutBase(config.shortcutBase)
                     .gesture[stored]
-                Self.dropKeyPicks(back.keys, in: &edits)
+                edits.dropRows(back.rows)
             }
         }
-        edits.keepRows(of: config.layers)
+        edits.pruneRows(to: config.layers)
         reachEdits = edits
-    }
-
-    /// Drops the reach picks of `keys`, as a binding's revert takes
-    /// its picks with it.
-    static func dropKeyPicks(_ keys: [String], in edits: inout RuleReachEdits)
-    {
-        for key in keys {
-            edits.reach[.key]?[key] = nil
-            edits.removal[.key]?[key] = nil
-        }
     }
 
     /// One profile's membership of `page` — or the shared base's,

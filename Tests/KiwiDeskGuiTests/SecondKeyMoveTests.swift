@@ -157,7 +157,7 @@ struct SecondKeyMoveTests {
         let row = try #require(model.keyReach(id, value: "alt+m"))
         #expect(row.takenBy["Home"] == Self.other)
         #expect(row.leftOut == ["Home"])
-        if ticked { model.setProfile(.key, id, "Home", true) }
+        if ticked { model.setProfile(.key, model.rowID(id), "Home", true) }
         save(model)
         let kept = old == "alt+j" ? "alt+l" : "alt+j"
         #expect(
@@ -255,7 +255,7 @@ struct SecondKeyMoveTests {
         let row = try #require(
             model.config.layers[0].bindings.first { $0.combo == "alt+j" }
         )
-        model.recordKeyRemoval(row, layer: KeyLayer.defaultName, .here)
+        model.recordKeyRemoval(row, .here)
         model.config.layers[0].bindings.removeAll { $0.id == row.id }
         try record(model, "alt+l", "alt+k")
         save(model)

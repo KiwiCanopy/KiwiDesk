@@ -185,11 +185,11 @@ struct BindingNameDoorTests {
     ]
 
     /// A file is in scope when it can hold a binding: it names the
-    /// type, the reach templates, or a binding. Lookaheads, not
+    /// type, the row table, or a binding. Lookaheads, not
     /// `\b`: Swift's Unicode word boundary does not break inside
     /// `label.count`.
     private let scope =
-        /KeyBinding|keyTemplates|binding|\.kept(?!\w)|\.dropped(?!\w)/
+        /KeyBinding|KeyRowTable|binding|\.kept(?!\w)|\.dropped(?!\w)/
 
     /// A `.label` member read — `x.label`, `$0.label`, `x?.label`,
     /// `t[k]?.label` — but not an assignment to one.
@@ -276,8 +276,8 @@ struct BindingNameDoorTests {
         // A write is no read, and neither is a longer member.
         #expect(self.reads(in: "binding.label = command.lua") == 0)
         #expect(self.reads(in: "view.labelsHidden()") == 0)
-        // Scope admits a file that only reaches templates.
-        #expect("reach.keyTemplates[rival]".firstMatch(of: scope) != nil)
+        // Scope admits a file that only reaches the row table.
+        #expect("in tables: KeyRowTable...".firstMatch(of: scope) != nil)
         #expect("entry.dropped.combo".firstMatch(of: scope) != nil)
     }
 

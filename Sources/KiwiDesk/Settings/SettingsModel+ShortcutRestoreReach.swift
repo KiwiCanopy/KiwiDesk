@@ -1,27 +1,52 @@
+import Foundation
 import KiwiDeskCore
 
 /// Shortcuts' Restore Defaults as the key reach table sees it
 /// (#3248): the default layer's rows keyed by `layer␟lua`, so the
 /// Save writes the restore as far as the dialog's answer.
 extension SettingsModel {
-    /// The default layer's shared seeds and its page values before
-    /// and after a restore; nil without a default layer. A seed row
+    /// The default layer's shared seeds, by action; nil without a
+    /// default layer. A seed row
     /// a profile's own Spaces or resize step spell otherwise — a
     /// digit row, a resize row — is that profile's, so only the rows
     /// every profile's seed agrees on are shared or asked about.
-    var shortcutRestore: RestoreSeeds<String>? {
+    var shortcutRestore: [String: String]? {
         guard
             let layer = config.layers.first(where: {
                 $0.name == KeyLayer.defaultName
             })
         else { return nil }
-        var restored = layer
-        restored.bindings = restoredDefaultRows(layer.bindings)
-        return RestoreSeeds(
-            seeds: sharedShortcutSeeds(layer),
-            before: RuleReachTable<String>.combos([layer]),
-            after: RuleReachTable<String>.combos([restored])
-        )
+        return sharedShortcutSeeds(layer)
+    }
+
+    /// Records the reach of a restore the page already shows: a seed
+    /// every profile's agrees on goes as far as the answer, every other
+    /// new row to this profile alone, and a row that went leaves this
+    /// page alone, save one a shared seed replaces everywhere.
+    func stageShortcutRestore(_ seeds: [String: String], reach: RestoreReach) {
+        guard let stored = layeredReach, let editing = reachProfile
+        else { return }
+        var edits = reachEdits
+        edits.pruneRows(to: config.layers)
+        let sharing = reach == .everyProfile ? seeds : [:]
+        let change = stored.keyPageChange(keyPageDraft(of: editing))
+        for (id, row) in change.gone {
+            let isReplaced = row.key.map { sharing[$0] != nil } ?? false
+            edits.removal[.key, default: [:]][id.uuidString] =
+                isReplaced ? .everywhere : .here
+        }
+        for row in change.added {
+            edits.reach[.key, default: [:]][row.id.uuidString] =
+                .listed([editing])
+        }
+        for row in KeyRowTable.rows(config.layers) {
+            guard let key = row.key, sharing[key] == row.value else {
+                continue
+            }
+            edits.reach[.key, default: [:]][row.id.uuidString] =
+                .everyProfile(stored.keyLayers.profiles)
+        }
+        reachEdits = edits
     }
 
     /// The other profiles that changed a shared seed row of the
@@ -32,7 +57,7 @@ extension SettingsModel {
             let restore = shortcutRestore
         else { return [] }
         return reach.keyLayers.profilesAway(
-            from: restore.seeds,
+            from: restore,
             editing: editing
         )
     }
@@ -44,7 +69,7 @@ extension SettingsModel {
         guard let reach = encodedReach, let editing = reachProfile,
             let restore = shortcutRestore
         else { return 0 }
-        return reach.keyLayers.lostSharing(restore.seeds, editing: editing)
+        return reach.keyLayers.lostSharing(restore, editing: editing)
             .values.reduce(0, +)
     }
 

@@ -7,8 +7,8 @@ public struct RuleReachSnapshot: Equatable, Sendable {
     /// The titled Space rules, one `app:title` key each (#3341).
     public var titledAppRules: RuleReachTable<SpaceID>
     public var floatRules: RuleReachTable<[String]>
-    /// Shortcuts, one action per layer (#1393's second half).
-    public var keyLayers: RuleReachTable<String>
+    /// Shortcuts, by row (#4312).
+    public internal(set) var keyLayers: KeyRowTable
     /// The scroll gestures, one field per key (#1656).
     public var scrollGestures: RuleReachTable<ScrollGestureValue>
     public let storedScrollBase: ScrollGestureBase
@@ -56,9 +56,6 @@ public struct RuleReachSnapshot: Equatable, Sendable {
     /// The files' overrides that also repeat shared rows, whole; both
     /// stores above hold them `withoutCopies` (#4299).
     public internal(set) var fileKeyCopies: [String: KeyLayerOverride] = [:]
-    /// A row to write for each key, from the stored layers; the
-    /// Settings draft adds its own before saving.
-    public var keyTemplates: [String: KeyBinding]
     /// The stored bases and float overrides, re-encoded only
     /// where a change reached (`appRuleBase`, `floatRuleOverride`).
     public let storedAppBase: [String: SpaceID]
@@ -83,7 +80,7 @@ public struct RuleReachSnapshot: Equatable, Sendable {
         appRules: RuleReachTable<SpaceID>,
         titledAppRules: RuleReachTable<SpaceID>,
         floatRules: RuleReachTable<[String]>,
-        keyLayers: RuleReachTable<String>,
+        keyLayers: KeyRowTable,
         scrollGestures: RuleReachTable<ScrollGestureValue>,
         storedScrollBase: ScrollGestureBase,
         gestures: RuleReachTable<GestureAction>,
@@ -109,7 +106,6 @@ public struct RuleReachSnapshot: Equatable, Sendable {
         storedTileOverrides: [String: RuleListOverride],
         storedKeyBase: [KeyLayer],
         storedKeyOverrides: [String: KeyLayerOverride],
-        keyTemplates: [String: KeyBinding],
         storedAppBase: [String: SpaceID],
         storedTitledAppBase: [String: SpaceID],
         storedFloatBase: [String],
@@ -141,7 +137,6 @@ public struct RuleReachSnapshot: Equatable, Sendable {
         self.storedKeyOverrides = storedKeyOverrides
         self.fileKeyBase = storedKeyBase
         self.fileKeyOverrides = storedKeyOverrides
-        self.keyTemplates = keyTemplates
         self.storedAppBase = storedAppBase
         self.storedTitledAppBase = storedTitledAppBase
         self.storedFloatBase = storedFloatBase
@@ -155,7 +150,6 @@ public struct RuleReachSnapshot: Equatable, Sendable {
     public var isEdited: Bool {
         !appRules.baseTouched.isEmpty || !floatRules.baseTouched.isEmpty
             || !titledAppRules.baseTouched.isEmpty
-            || !keyLayers.baseTouched.isEmpty
             || !scrollGestures.baseTouched.isEmpty
             || !gestures.baseTouched.isEmpty
             || !spaceHistory.baseTouched.isEmpty
@@ -165,15 +159,14 @@ public struct RuleReachSnapshot: Equatable, Sendable {
             || !tilingOffHides.baseTouched.isEmpty
             || !tileRules.baseTouched.isEmpty
             || !floatAutomatically.baseTouched.isEmpty
-            || !RuleReachTable<String>.sameShortcuts(keyBase, fileKeyBase)
-            || storedKeyOverrides != fileKeyOverrides
+            || keyBaseMoved
             || storedGestureBase != fileGestureBase
             || gestureShortcutBase != fileShortcutBase
             || !movedGestureProfiles.isEmpty
             || appRules.touched.values.contains { !$0.isEmpty }
             || titledAppRules.touched.values.contains { !$0.isEmpty }
             || floatRules.touched.values.contains { !$0.isEmpty }
-            || keyLayers.touched.values.contains { !$0.isEmpty }
+            || keyLayers.profiles.contains(where: keyOverrideMoved)
             || scrollGestures.touched.values.contains { !$0.isEmpty }
             || gestures.touched.values.contains { !$0.isEmpty }
             || spaceHistory.touched.values.contains { !$0.isEmpty }
@@ -186,19 +179,17 @@ public struct RuleReachSnapshot: Equatable, Sendable {
             || lensReach != fileLensReach || loadedPageMoved
     }
 
-    /// The loaded page's gui.json layers, when the draft is that
-    /// page (`keyLayerBase(page:)`) — set by the Settings draft so
-    /// the rule write and the globals write read ONE base.
+    /// The gui.json layers the draft leaves, derived once with the
+    /// key encode so the rule write and the globals write read ONE
+    /// base.
     public var pageKeyBase: [KeyLayer]?
     /// The draft's page (#4302), which the loaded profile's file is
-    /// written from whole: the key table files one value per action.
-    public var keyPage: KeyPage?
-    /// The keys whose filed row is the profile's own, picked a reach
-    /// once the shared one was gone (`readPage`).
-    public internal(set) var promotedKeys: Set<String> = []
-    /// The reach of a key whose filed row was the profile's own under
-    /// another action: the one that row had (`readPage`, #4312).
-    public internal(set) var carriedReach: [String: RuleReach] = [:]
+    /// written from whole; set by `encodeKeys`, once.
+    public internal(set) var keyPage: KeyPage?
+    /// How far each row of that page reaches, by its id.
+    public internal(set) var keyReach = KeyPageReach()
+    /// The other profiles' overrides as the encode leaves them.
+    var encodedKeyOverrides: [String: KeyLayerOverride] = [:]
 }
 
 extension KiwiCore {
@@ -242,11 +233,7 @@ extension KiwiCore {
         var tiles: [String: RuleListOverride] = [:]
         var keys: [String: KeyLayerOverride] = [:]
         var copies = keys
-        var templates: [String: KeyBinding] = [:]
         let keyBase = sidecar.layers
-        // The base's own rows first, so a row the save writes takes
-        // the shared label and kind over any one profile's.
-        RuleReachTable<String>.collectTemplates(keyBase, into: &templates)
         for profile in stored {
             floats[profile.name] = profile.floatRules
             tiles[profile.name] = profile.tileRules
@@ -254,10 +241,6 @@ extension KiwiCore {
             if keys[profile.name] != profile.layers {
                 copies[profile.name] = profile.layers
             }
-            RuleReachTable<String>.collectTemplates(
-                profile.layers?.resolved(onto: keyBase) ?? keyBase,
-                into: &templates
-            )
         }
         var snapshot = RuleReachSnapshot(
             appRules: .appRules(
@@ -272,7 +255,7 @@ extension KiwiCore {
                 base: sidecar.floatRules,
                 overrides: stored.map { ($0.name, $0.floatRules) }
             ),
-            keyLayers: .keyLayers(
+            keyLayers: KeyRowTable(
                 base: keyBase,
                 overrides: stored.map { ($0.name, keys[$0.name]) }
             ),
@@ -323,7 +306,6 @@ extension KiwiCore {
             storedTileOverrides: tiles,
             storedKeyBase: keyBase,
             storedKeyOverrides: keys,
-            keyTemplates: templates,
             storedAppBase: sidecar.appRules,
             storedTitledAppBase: sidecar.titledAppRules,
             storedFloatBase: sidecar.floatRules,

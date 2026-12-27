@@ -173,8 +173,8 @@ struct KeyOwnRowPageTests {
             lua: Self.row.lua
         )
         let table = try #require(model.encodedReach?.keyLayers)
-        #expect(table.follows(key, "Home"))
-        #expect(table.extras["Home"] == [key: ["alt+h"]])
+        #expect(table.values(key, for: "Home") == ["alt+j", "alt+h"])
+        #expect(table.values(key, for: "Work") == ["alt+j"])
     }
 
     /// Two shared chords of one action, and the profile's own third.

@@ -101,7 +101,7 @@ struct SecondKeyEditTests {
     ) throws {
         let rows = model.config.layers[0].bindings
         let row = try #require(rows.first { $0.combo == combo })
-        model.recordKeyRemoval(row, layer: KeyLayer.defaultName, removal)
+        model.recordKeyRemoval(row, removal)
         model.config.layers[0].bindings.removeAll { $0.id == row.id }
     }
 
@@ -155,7 +155,7 @@ struct SecondKeyEditTests {
         #expect(row.takenBy["Home"] == Self.lua)
         #expect(row.leftOut == ["Home"])
         #expect(row.clashing.isEmpty)
-        model.setProfile(.key, key(Self.other), "Home", true)
+        model.setProfile(.key, model.rowID(key(Self.other)), "Home", true)
         save(model)
         #expect(try chords(model, "Home") == ["alt+j"])
         #expect(try chords(model, "Home", Self.other) == ["alt+h"])
@@ -187,7 +187,7 @@ struct SecondKeyEditTests {
             leader: "alt+h"
         )
         #expect(model.keyReach(id)?.clashing == ["Home"])
-        model.setProfile(.key, id, "Home", true)
+        model.setProfile(.key, model.rowID(id), "Home", true)
         save(model)
         #expect(try chords(model, "Home") == ["alt+j", "alt+h"])
     }

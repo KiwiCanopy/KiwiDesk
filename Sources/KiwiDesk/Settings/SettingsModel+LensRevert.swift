@@ -82,7 +82,8 @@ extension SettingsModel {
         )
         config.layers = back.layers
         var edits = reachEdits
-        Self.dropKeyPicks(back.keys, in: &edits)
+        edits.dropRows(back.rows)
+        edits.pruneRows(to: config.layers)
         if edits != reachEdits { reachEdits = edits }
     }
 

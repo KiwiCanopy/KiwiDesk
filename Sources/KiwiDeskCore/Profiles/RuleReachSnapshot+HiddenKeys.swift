@@ -5,9 +5,9 @@ import Foundation
 public struct HiddenKeyDrop: Equatable, Sendable {
     public var layers: [KeyLayer]
     public var dropped: [NavigationChords.Dropped] = []
-    /// Keys whose shared row went, a Space verb keeping its own digit:
-    /// this profile leaves them out.
-    public var leftOut: [String] = []
+    /// The shared rows that went, by the page's id, a Space verb
+    /// keeping its own digit: this profile leaves them out.
+    public var leftOut: [UUID] = []
 }
 
 extension RuleReachSnapshot {
@@ -17,45 +17,35 @@ extension RuleReachSnapshot {
     /// settle, and a shared chord the draft moved waits for the next
     /// Save.
     public func droppingHiddenKeys(
-        _ page: [KeyLayer],
-        of profile: String,
-        opened: [UUID: KeyBinding],
+        _ page: KeyPageDraft,
         liveSpaces: Set<SpaceID>
     ) -> HiddenKeyDrop {
-        typealias Table = RuleReachTable<String>
-        let storedPage = Table.allCombos(storedKeyLayers(for: profile))
-        let storedBase = Table.allCombos(storedKeyBase)
-        let paged = Table.pageRows(
-            page,
-            opened: opened,
-            storedPage: storedPage,
-            storedBase: storedBase
-        )
-        var result = HiddenKeyDrop(layers: page)
-        for at in page.indices {
-            let name = page[at].name
-            func key(_ row: KeyBinding) -> String {
-                Table.key(of: row, layer: name) ?? ""
+        var shared: Set<UUID> = []
+        // A shared row the page moved is on no shared chord yet.
+        var unmoved: Set<UUID> = []
+        for linked in keyPageLink(page).rows {
+            guard let id = linked.sharedID,
+                let stored = keyLayers.row(.shared(id))
+            else { continue }
+            shared.insert(linked.row.id)
+            if stored.runsAs(linked.row) { unmoved.insert(linked.row.id) }
+        }
+        var result = HiddenKeyDrop(layers: page.layers)
+        for at in page.layers.indices {
+            let rows = page.layers[at].pressBindings.filter {
+                !$0.combo.isEmpty
             }
-            func isShared(_ row: KeyBinding) -> Bool {
-                KeyRowSplit(
-                    page: paged[key(row)] ?? [],
-                    storedPage: storedPage[key(row)] ?? [],
-                    storedBase: storedBase[key(row)] ?? []
-                ).shared.contains(row.combo)
-            }
-            let rows = page[at].pressBindings.filter { !$0.combo.isEmpty }
             let pairs = NavigationChords.deduplicated(
-                rows.filter(isShared) + rows.filter { !isShared($0) },
+                rows.filter { shared.contains($0.id) }
+                    + rows.filter { !shared.contains($0.id) },
                 liveSpaces: liveSpaces
             ).dropped
             for pair in pairs {
-                if isShared(pair.dropped) {
-                    guard !isShared(pair.kept),
-                        storedBase[key(pair.dropped)]?
-                            .contains(pair.dropped.combo) == true
+                if shared.contains(pair.dropped.id) {
+                    guard !shared.contains(pair.kept.id),
+                        unmoved.contains(pair.dropped.id)
                     else { continue }
-                    result.leftOut.append(key(pair.dropped))
+                    result.leftOut.append(pair.dropped.id)
                 }
                 result.layers[at].bindings.removeAll {
                     $0.id == pair.dropped.id

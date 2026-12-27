@@ -104,7 +104,7 @@ struct KeyExtraRowReachTests {
     ) throws {
         let rows = model.config.layers[0].bindings
         let row = try #require(rows.first { $0.combo == combo })
-        model.recordKeyRemoval(row, layer: KeyLayer.defaultName, removal)
+        model.recordKeyRemoval(row, removal)
         model.config.layers[0].bindings.removeAll { $0.id == row.id }
     }
 
@@ -144,8 +144,8 @@ struct KeyExtraRowReachTests {
     @Test("a tick on the further key is refused")
     func ticksAreRefused() throws {
         let model = try opened()
-        model.setAllProfiles(.key, key, true, keyValue: "alt+h")
-        model.setProfile(.key, key, "Home", true, keyValue: "alt+h")
+        model.setAllProfiles(.key, model.rowID(key, "alt+h"), true)
+        model.setProfile(.key, model.rowID(key, "alt+h"), "Home", true)
         #expect(model.reachEdits.isEmpty)
     }
 
@@ -168,7 +168,7 @@ struct KeyExtraRowReachTests {
         #expect(!alone.extraKey)
         #expect(!alone.shared)
         #expect(alone.users == ["Work"])
-        model.setAllProfiles(.key, key, true, keyValue: "alt+h")
+        model.setAllProfiles(.key, model.rowID(key, "alt+h"), true)
         #expect(model.keyReach(key, value: "alt+h")?.shared == true)
         save(model)
         #expect(shared(model) == ["alt+h"])
@@ -180,7 +180,7 @@ struct KeyExtraRowReachTests {
     func listedAfterTheRemoval() throws {
         let model = try opened()
         try trash(model, "alt+j")
-        model.setProfile(.key, key, "Home", true, keyValue: "alt+h")
+        model.setProfile(.key, model.rowID(key, "alt+h"), "Home", true)
         save(model)
         #expect(shared(model).isEmpty)
         #expect(try chords(model, "Work") == ["alt+h"])
@@ -190,7 +190,7 @@ struct KeyExtraRowReachTests {
     @Test("a pick made for the shared key never moves to the further one")
     func sharedPickStays() throws {
         let model = try opened()
-        model.setAllProfiles(.key, key, false, keyValue: "alt+j")
+        model.setAllProfiles(.key, model.rowID(key, "alt+j"), false)
         try trash(model, "alt+j")
         #expect(model.keyReach(key, value: "alt+h")?.users == ["Work"])
         save(model)
@@ -212,7 +212,7 @@ struct KeyExtraRowReachTests {
         try trash(model, "alt+j", .here)
         let left = try #require(model.config.layers[0].bindings.first)
         #expect(
-            model.keyRemovalReach(left, layer: KeyLayer.defaultName) == nil
+            model.keyRemovalReach(left) == nil
         )
         try trash(model, "alt+h")
         save(model)
@@ -225,7 +225,7 @@ struct KeyExtraRowReachTests {
     func pickAfterRemovalHere() throws {
         let model = try opened()
         try trash(model, "alt+j", .here)
-        model.setProfile(.key, key, "Home", true, keyValue: "alt+h")
+        model.setProfile(.key, model.rowID(key, "alt+h"), "Home", true)
         save(model)
         #expect(shared(model) == ["alt+j"])
         #expect(try chords(model, "Work") == ["alt+h"])
@@ -236,9 +236,9 @@ struct KeyExtraRowReachTests {
     func untickKeepsAllProfiles() throws {
         let model = try opened()
         try trash(model, "alt+j")
-        model.setAllProfiles(.key, key, true, keyValue: "alt+h")
-        model.setProfile(.key, key, "Home", true, keyValue: "alt+h")
-        model.setProfile(.key, key, "Home", false, keyValue: "alt+h")
+        model.setAllProfiles(.key, model.rowID(key, "alt+h"), true)
+        model.setProfile(.key, model.rowID(key, "alt+h"), "Home", true)
+        model.setProfile(.key, model.rowID(key, "alt+h"), "Home", false)
         #expect(model.keyReach(key, value: "alt+h")?.shared == true)
         save(model)
         #expect(shared(model) == ["alt+h"])
@@ -248,10 +248,10 @@ struct KeyExtraRowReachTests {
     func trashOfAPickedKey(_ first: RuleRemoval) throws {
         let model = try opened()
         try trash(model, "alt+j", first)
-        model.setProfile(.key, key, "Home", true, keyValue: "alt+h")
+        model.setProfile(.key, model.rowID(key, "alt+h"), "Home", true)
         let row = try #require(model.config.layers[0].bindings.first)
         #expect(
-            model.keyRemovalReach(row, layer: KeyLayer.defaultName) == nil
+            model.keyRemovalReach(row) == nil
         )
         try trash(model, "alt+h")
         save(model)
@@ -264,7 +264,7 @@ struct KeyExtraRowReachTests {
     @Test("a pick stays with its row when the shared one runs another")
     func sharedRowChangesItsAction() throws {
         let model = try opened()
-        model.setAllProfiles(.key, key, false, keyValue: "alt+j")
+        model.setAllProfiles(.key, model.rowID(key, "alt+j"), false)
         let at = try #require(
             model.config.layers[0].bindings.firstIndex {
                 $0.combo == "alt+j"
@@ -280,7 +280,7 @@ struct KeyExtraRowReachTests {
     func addedAfterThePick() throws {
         let model = try opened()
         try trash(model, "alt+j")
-        model.setAllProfiles(.key, key, true, keyValue: "alt+h")
+        model.setAllProfiles(.key, model.rowID(key, "alt+h"), true)
         model.config.layers[0].bindings.append(
             KeyBinding(combo: "alt+k", lua: Self.row.lua)
         )
@@ -310,7 +310,7 @@ struct KeyExtraRowReachTests {
     func revertDropsThePick() throws {
         let model = try opened()
         try trash(model, "alt+j")
-        model.setProfile(.key, key, "Home", true, keyValue: "alt+h")
+        model.setProfile(.key, model.rowID(key, "alt+h"), "Home", true)
         model.revertBinding(layer: KeyLayer.defaultName, lua: Self.row.lua)
         #expect(model.config.layers[0].bindings.count == 2)
         try trash(model, "alt+j", .here)
@@ -325,24 +325,24 @@ struct KeyExtraRowReachTests {
         let model = try makeModel([Self.shared], home: [Self.row])
         model.selectEditTarget("Home")
         try trash(model, "alt+j", .here)
-        model.setProfile(.key, key, "Work", true, keyValue: "alt+h")
+        model.setProfile(.key, model.rowID(key, "alt+h"), "Work", true)
         model.saveEditedProfile()
         #expect(shared(model) == ["alt+j"])
         #expect(try chords(model, "Home") == ["alt+h"])
         #expect(try chords(model, "Work") == ["alt+h"])
     }
 
-    @Test("a picked key given another action is that action's further one")
+    @Test("a pick follows its key to another action")
     func pickedRowChangesItsAction() throws {
         let other = KeyBinding(combo: "alt+n", lua: "print(2)")
         let model = try makeModel([Self.shared], work: [Self.row, other])
         try trash(model, "alt+j")
-        model.setProfile(.key, key, "Home", true, keyValue: "alt+h")
+        model.setProfile(.key, model.rowID(key, "alt+h"), "Home", true)
         let rows = model.config.layers[0].bindings
         let at = try #require(rows.firstIndex { $0.combo == "alt+h" })
         model.config.layers[0].bindings[at].lua = other.lua
         save(model)
-        #expect(try chords(model, "Home", other.lua).isEmpty)
+        #expect(try chords(model, "Home", other.lua) == ["alt+h"])
         #expect(try chords(model, "Work", other.lua).count == 2)
     }
 }

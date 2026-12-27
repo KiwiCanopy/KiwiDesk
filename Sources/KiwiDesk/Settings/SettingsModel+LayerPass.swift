@@ -16,16 +16,6 @@ extension SettingsModel {
         return value
     }
 
-    /// The page's rows as it was opened, by id, on the chords a
-    /// staged base switch gives the shared ones (#4302).
-    var openedKeyRows: [UUID: KeyBinding] {
-        KeyPage.rows(
-            cleanConfig.layers,
-            following: ruleReachStored?.storedKeyBase ?? [],
-            to: layeredReach?.storedKeyBase ?? []
-        )
-    }
-
     /// Every draft input the layer pass reads.
     var layeredReachKey: LayeredReachCache.Key {
         LayeredReachCache.Key(
@@ -35,19 +25,18 @@ extension SettingsModel {
             switchedBase: switchedShortcutBase,
             // The switch's gesture pass reads the draft's map (#3444).
             gesture: switchedShortcutBase == nil ? nil : config.gesture,
-            spaces: config.spaces,
-            opened: reachEdits.rowRemovals.isEmpty ? [] : cleanConfig.layers
+            spaces: config.spaces
         )
     }
 
-    /// The draft's shortcut rivals, built once per encode: every
-    /// shortcut row asks them (#2783).
-    var encodedKeyRivals: KeyRivals? {
+    /// The draft's shortcuts by chord and action, built once per
+    /// encode: every shortcut row asks them (#2783).
+    var encodedKeyRows: KeyRowIndex? {
         guard let reach = encodedReach else { return nil }
-        if let rivals = encodedCache?.rivals { return rivals }
-        let rivals = KeyRivals(reach.keyLayers)
-        encodedCache?.rivals = rivals
-        return rivals
+        if let rows = encodedCache?.keyRows { return rows }
+        let rows = KeyRowIndex(reach.keyLayers)
+        encodedCache?.keyRows = rows
+        return rows
     }
 
     /// Drops every reach memo when a stored input moves.
@@ -65,15 +54,11 @@ extension SettingsModel {
         guard
             !edits.layers.isEmpty || !edits.deletedLayers.isEmpty
                 || edits.lenses != nil || switched != nil
-                || !edits.rowRemovals.isEmpty
         else {
             return stored
         }
         var snapshot = stored
         do {
-            if let editing = reachProfile {
-                try rowRemovalPass(&snapshot, edits, editing: editing)
-            }
             // The lens crossings reach every file and need no page:
             // a built-in live has none (#2103).
             if let lenses = edits.lenses {
@@ -270,8 +255,6 @@ struct LayeredReachCache {
         let switchedBase: ShortcutBase?
         let gesture: LayerGestures?
         let spaces: [SpaceID]
-        /// The rows a trashed one is looked up in (#4312).
-        let opened: [KeyLayer]
     }
 
     let key: Key
@@ -307,9 +290,9 @@ struct EncodedReachCache {
 
     let key: Key
     let value: RuleReachSnapshot?
-    /// The value's shortcut rivals, built at the first row's ask
-    /// (`encodedKeyRivals`, #2783).
-    var rivals: KeyRivals?
+    /// The value's shortcuts by chord and action, built at the first
+    /// row's ask (`encodedKeyRows`, #2783).
+    var keyRows: KeyRowIndex?
     /// The Shortcuts page's profile column by layer
     /// (`shortcutReachWidth(layer:)`), asked on every page pass.
     var shortcutWidths: [String: CGFloat] = [:]

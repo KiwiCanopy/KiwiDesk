@@ -76,34 +76,23 @@ struct LayerRowWriterCensusTests {
             ),
         "KiwiDesk/Settings/SettingsModel+ShortcutRestoreReach.swift":
             (
-                3,
+                2,
                 "restore keying (#3248): local copies of the default"
-                    + " layer — restored, the page's seed, each other"
-                    + " profile's seed — read for their keys and never"
-                    + " stored"
+                    + " layer, the page's seed and each other profile's, read"
+                    + " for their keys and never stored"
             ),
         "KiwiDeskCore/App/KiwiCore+GuiConfigSeed.swift":
             (1, "first-run seed: one row per action by construction"),
-        "KiwiDeskCore/Config/RuleReach+KeyRows.swift":
-            (2, "gives shared rows their words and order, adding none"),
         "KiwiDeskCore/Profiles/RuleReachSnapshot+HiddenKeys.swift":
             (1, "takes the dedupe, and only removes rows (#4302)"),
-        "KiwiDeskCore/Profiles/RuleReachSnapshot+KeyRowRemoval.swift":
-            (1, "only removes rows (#4312)"),
         "KiwiDeskCore/Config/RuleReach+KeySequences.swift":
             (
                 2,
-                "key reach: a key sequence's trees become exactly the"
-                    + " table's on its leader, adding no action row"
-                    + " (#3124, RuleReachSequenceKeyTests); a page's"
-                    + " tree swaps for the stored one that runs the"
-                    + " same, row for row (#4294)"
-            ),
-        "KiwiDeskCore/Config/RuleReach+Keys.swift":
-            (
-                3,
-                "key reach: an action's rows become exactly the"
-                    + " draft's, after removing every row of that action"
+                "an outside write's tree lands whole on its leader,"
+                    + " adding no action row (#3124,"
+                    + " KeyRowSequenceTests); a page's tree swaps for"
+                    + " the stored one that runs the same, row for row"
+                    + " (#4294)"
             ),
         "KiwiDesk/Settings/KeyLayer+KeepIDs.swift":
             (1, "a reload's own row under its old id, equal in content"),
@@ -178,6 +167,20 @@ struct LayerRowWriterCensusTests {
                 1,
                 "a lens's header (#2103): the NavRow's binding setter,"
                     + " writing back the rows the row itself edited"
+            ),
+        "KiwiDeskCore/Config/KeyPageLink.swift":
+            (
+                3,
+                "the shortcut.* verbs on the page: a row added, removed"
+                    + " or replaced by its id; shortcut.set refuses an"
+                    + " action already bound"
+                    + " (ShortcutSecondKeyCommandsTests)"
+            ),
+        "KiwiDeskCore/Config/KeyRowTable+Files.swift":
+            (
+                1,
+                "the shared rows laid back into their layers"
+                    + " (KeyRowEditTests)"
             ),
     ]
 

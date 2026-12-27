@@ -100,7 +100,7 @@ struct SecondKeyKeepTests {
     ) throws {
         let rows = model.config.layers[0].bindings
         let row = try #require(rows.first { $0.combo == combo })
-        model.recordKeyRemoval(row, layer: KeyLayer.defaultName, removal)
+        model.recordKeyRemoval(row, removal)
         model.config.layers[0].bindings.removeAll { $0.id == row.id }
     }
 
@@ -139,9 +139,9 @@ struct SecondKeyKeepTests {
         )
         model.config.layers[0].bindings[at].lua = Self.other
         let id = key(Self.other)
-        model.setAllProfiles(.key, id, true)
-        model.setProfile(.key, id, "Home", true)
-        model.setProfile(.key, id, "Home", false)
+        model.setAllProfiles(.key, model.rowID(id), true)
+        model.setProfile(.key, model.rowID(id), "Home", true)
+        model.setProfile(.key, model.rowID(id), "Home", false)
         #expect(model.keyReach(id)?.shared == true)
         save(model)
         #expect(try chords(model, nil, Self.other) == ["alt+h"])
@@ -165,7 +165,7 @@ struct SecondKeyKeepTests {
         let gone = try #require(
             model.config.layers[0].bindings.first { $0.combo == "alt+o" }
         )
-        model.recordKeyRemoval(gone, layer: KeyLayer.defaultName, .here)
+        model.recordKeyRemoval(gone, .here)
         model.config.layers[0].bindings.removeAll { $0.id == gone.id }
         let at = try #require(
             model.config.layers[0].bindings.firstIndex { $0.combo == "alt+h" }
@@ -189,12 +189,20 @@ struct SecondKeyKeepTests {
         throws
     {
         var snapshot = try #require(model.core.ruleReachSnapshot())
-        try snapshot.removeKeyRow(
-            key(Self.lua),
-            value: combo,
-            removal: .everywhere,
-            editing: "Work"
+        let opened = snapshot.storedKeyLayers(for: "Work")
+        var page = KeyPageDraft(
+            profile: "Work",
+            isLoaded: true,
+            layers: opened,
+            opened: opened
         )
+        let rows = opened.flatMap(\.bindings)
+        page.remove(
+            try #require(
+                rows.first { $0.lua == Self.lua && $0.combo == combo }?.id
+            )
+        )
+        snapshot.encodeKeys(page)
         try model.core.saveRuleReach(snapshot, origin: .outside)
         model.adoptRuleKeep()
     }

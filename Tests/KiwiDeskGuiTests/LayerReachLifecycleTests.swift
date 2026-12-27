@@ -107,7 +107,7 @@ struct LayerReachLifecycleTests {
         let row = try #require(
             model.config.layers.first { $0.name == "Fresh" }?.bindings.first
         )
-        model.setAllProfiles(.key, key("Fresh", row.lua), false)
+        model.setAllProfiles(.key, model.rowID(key("Fresh", row.lua)), false)
         model.deleteLayer("Fresh", .everywhere)
         #expect(model.reachEdits.isEmpty)
         #expect(!model.copyWaitsOnReach)
@@ -116,7 +116,7 @@ struct LayerReachLifecycleTests {
     @Test("a renamed layer's row picks follow the new name")
     func renameMovesRowPicks() throws {
         let model = try makeModel()
-        model.setAllProfiles(.key, key("Gaming", up), false)
+        model.setAllProfiles(.key, model.rowID(key("Gaming", up)), false)
         model.renameLayer("Gaming", to: "Play")
         let picks = model.reachEdits.reach[.key] ?? [:]
         #expect(picks[key("Play", up)] != nil)
@@ -126,7 +126,7 @@ struct LayerReachLifecycleTests {
     @Test("unticking a profile trims a row pick that listed it")
     func untickTrimsRowPick() throws {
         let model = try makeModel()
-        model.setAllProfiles(.key, key("Gaming", up), false)
+        model.setAllProfiles(.key, model.rowID(key("Gaming", up)), false)
         model.setLayerProfile("Gaming", "Home", false)
         model.updateActiveProfile()
 
@@ -169,7 +169,7 @@ struct LayerReachLifecycleTests {
         )
         let reading = try #require(model.keyReach(key("Gaming", chat)))
         #expect(!reading.layerShared)
-        model.setAllProfiles(.key, key("Gaming", chat), true)
+        model.setAllProfiles(.key, model.rowID(key("Gaming", chat)), true)
         #expect(model.reachEdits.reach[.key]?[key("Gaming", chat)] == nil)
         model.updateActiveProfile()
 

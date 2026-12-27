@@ -66,15 +66,15 @@ struct KeySequenceGuiReaderCensusTests {
         "Settings/SettingsModel+AppWide.swift":
             (1, "sided chords: a leader keeps a side as a row does"),
         "Settings/SettingsModel+KeyReach.swift":
-            (1, "the row a pick was made on, by its key and value"),
-        "Settings/SettingsModel+KeyRowRemoval.swift":
-            (6, "a trashed row by its id: a sequence's is guarded out"),
-        "Settings/RuleReachDraft.swift":
-            (1, "row ids alone: a row back on the page is not removed"),
+            (2, "the row a checklist asks about, by its id"),
         "Settings/SettingsModel+LayerPass.swift":
             (1, "the base pass keeps rows by chord: a sequence whole"),
         "Settings/SettingsModel+LayerReach.swift":
-            (1, "sameRows compares a sequence's whole tree"),
+            (
+                2,
+                "sameRows compares a sequence's whole tree; a layer's"
+                    + " row ids"
+            ),
         "Settings/SettingsModel+LayerReachEdit.swift":
             (2, "a delete counts the layer's own rows whole"),
         "Settings/SettingsModel+LuaWell.swift":
@@ -91,10 +91,9 @@ struct KeySequenceGuiReaderCensusTests {
             (5, "reset keeps a sequence unless the seed takes its leader"),
         "Settings/SettingsModel+ShortcutRestoreReach.swift":
             (
-                4,
+                2,
                 "restore keying (#3248): local copies of the default"
-                    + " layer keyed for the reach; a sequence keys by its"
-                    + " leader like any row"
+                    + " layer; a sequence keys by its leader like any row"
             ),
         "Settings/SettingsModel+RevealLanding.swift":
             (1, "a reveal finds a sequence by id: its card"),
@@ -122,6 +121,8 @@ struct KeySequenceGuiReaderCensusTests {
             (1, "build() strips sequences first: press rows alone"),
         "Shortcuts/ShortcutsReference.swift":
             (4, "strips openers; sequences list by path (#1871)"),
+        "Settings/KeyRowEdits.swift":
+            (1, "row ids alone: which picks still have a row"),
     ]
 
     /// A `.bindings` read, not a `bindings(for:)` call.

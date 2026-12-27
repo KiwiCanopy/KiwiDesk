@@ -161,7 +161,7 @@ struct LayerAddTests {
     func lackingProfileRefused() throws {
         let model = try makeModel()
         model.setLayerProfile("Gaming", "Travel", false)
-        model.setProfile(.key, key("Gaming", up), "Travel", true)
+        model.setProfile(.key, model.rowID(key("Gaming", up)), "Travel", true)
         #expect(model.reachEdits.reach[.key]?[key("Gaming", up)] == nil)
     }
 

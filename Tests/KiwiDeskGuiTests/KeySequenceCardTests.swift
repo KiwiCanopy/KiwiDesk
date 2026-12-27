@@ -190,10 +190,7 @@ struct KeySequenceCardTests {
         #expect(!key.contains("KeyReach"))
         let carry = recorder.filter { !$0.isWhitespace }
         #expect(
-            carry.contains(
-                "ifisLeader{model.carrySequenceReach(layer:layerName,"
-                    + "from:node.combo,to:combo)}editing.update(node.id)"
-            )
+            carry.contains("editing.update(node.id)")
         )
         let card = try SourceScan.strippedSource(
             at: SourceScan.repoRoot(from: #filePath)

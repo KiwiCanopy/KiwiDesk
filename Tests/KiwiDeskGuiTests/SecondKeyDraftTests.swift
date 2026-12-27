@@ -101,7 +101,7 @@ struct SecondKeyDraftTests {
     ) throws {
         let rows = model.config.layers[0].bindings
         let row = try #require(rows.first { $0.combo == combo })
-        model.recordKeyRemoval(row, layer: KeyLayer.defaultName, removal)
+        model.recordKeyRemoval(row, removal)
         model.config.layers[0].bindings.removeAll { $0.id == row.id }
     }
 
@@ -136,7 +136,7 @@ struct SecondKeyDraftTests {
         let model = try makeModel([Self.j, Self.l])
         try trash(model, "alt+j", .here)
         let second = try row(model, "alt+l")
-        let asks = model.keyRemovalReach(second, layer: KeyLayer.defaultName)
+        let asks = model.keyRemovalReach(second)
         #expect(asks?.users == ["Work", "Home"])
         try trash(model, "alt+l", .here)
         save(model)
@@ -175,7 +175,7 @@ struct SecondKeyDraftTests {
         model.config.layers[0].bindings.append(
             KeyBinding(combo: "alt+h", lua: Self.other)
         )
-        model.setProfile(.key, key(Self.other), "Home", true)
+        model.setProfile(.key, model.rowID(key(Self.other)), "Home", true)
         let names = reaches(model).map(\.instance)
         #expect(names.contains("reach.Home.\(key(Self.lua))"))
     }
@@ -198,7 +198,6 @@ struct SecondKeyDraftTests {
         )
         model.recordKeyRemoval(
             model.config.layers[0].bindings[at],
-            layer: KeyLayer.defaultName,
             .here
         )
         model.config.layers[0].bindings[at] = KeyBinding(
@@ -206,10 +205,10 @@ struct SecondKeyDraftTests {
             lua: Self.other
         )
         let id = key(Self.other)
-        model.setAllProfiles(.key, id, false)
-        model.setProfile(.key, id, "Home", false)
+        model.setAllProfiles(.key, model.rowID(id), false)
+        model.setProfile(.key, model.rowID(id), "Home", false)
         #expect(model.keyReach(id)?.takenBy["Home"] == Self.lua)
-        model.setProfile(.key, id, "Home", true)
+        model.setProfile(.key, model.rowID(id), "Home", true)
         save(model)
         #expect(try chords(model) == ["alt+j", "alt+l"])
         for name in ["Work", "Home"] {

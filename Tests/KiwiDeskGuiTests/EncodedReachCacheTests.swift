@@ -92,7 +92,7 @@ struct EncodedReachCacheTests {
             KeyBinding(combo: "ctrl+alt+r", lua: reload, kind: .custom)
         )
         let before = try #require(model.encodedReach)
-        model.reachEdits.reach[.key, default: [:]][key(reload)] =
+        model.reachEdits.reach[.key, default: [:]][model.rowID(key(reload))] =
             .listed(["Work", "Home"])
         let after = try #require(model.encodedReach)
         #expect(after != before)
@@ -102,17 +102,17 @@ struct EncodedReachCacheTests {
     @Test("The rivals are built once per encode, from its table")
     func rivalsFollowTheEncode() throws {
         let model = try makeModel()
-        let first = try #require(model.encodedKeyRivals)
-        #expect(model.encodedCache?.rivals == first)
+        let first = try #require(model.encodedKeyRows)
+        #expect(model.encodedCache?.keyRows == first)
         model.config.layers[0].bindings.append(
             KeyBinding(combo: "alt+h", lua: reload, kind: .custom)
         )
         // The new encode starts with no rivals of its own.
         let table = try #require(model.encodedReach?.keyLayers)
-        #expect(model.encodedCache?.rivals == nil)
-        let after = try #require(model.encodedKeyRivals)
-        #expect(after == KeyRivals(table))
-        #expect(model.encodedCache?.rivals == after)
+        #expect(model.encodedCache?.keyRows == nil)
+        let after = try #require(model.encodedKeyRows)
+        #expect(after == KeyRowIndex(table))
+        #expect(model.encodedCache?.keyRows == after)
     }
 
     @Test("A stored-table re-read drops the memo")
@@ -126,11 +126,11 @@ struct EncodedReachCacheTests {
     }
 
     /// Rivals from a table where reload holds focus's combo too.
-    private func plantedRivals() throws -> KeyRivals {
+    private func plantedRivals() throws -> KeyRowIndex {
         let other = try makeModel([
             KeyBinding(combo: "alt+h", lua: reload, kind: .custom)
         ])
-        return try #require(other.encodedKeyRivals)
+        return try #require(other.encodedKeyRows)
     }
 
     @Test("A read takes the stored rivals, and a row's takers follow them")
@@ -138,10 +138,10 @@ struct EncodedReachCacheTests {
         let model = try makeModel()
         let planted = try plantedRivals()
         _ = model.encodedReach
-        #expect(model.encodedKeyRivals != planted)
+        #expect(model.encodedKeyRows != planted)
         #expect(model.keyReach(key(focus))?.takenBy["Home"] == nil)
-        model.encodedCache?.rivals = planted
-        #expect(model.encodedKeyRivals == planted)
+        model.encodedCache?.keyRows = planted
+        #expect(model.encodedKeyRows == planted)
         #expect(model.keyReach(key(focus))?.takenBy["Home"] != nil)
     }
 }
