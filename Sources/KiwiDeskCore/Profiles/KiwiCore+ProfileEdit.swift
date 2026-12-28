@@ -148,6 +148,7 @@ extension KiwiCore {
         keysLeftOut: [String: [String]]? = nil,
         isCopy: Bool = false
     ) {
+        let source = profile
         profile.settings = config.settings
         // Capture the display order from the GUI model (#75):
         // the config's `spaces` list is the profile's new
@@ -259,6 +260,7 @@ extension KiwiCore {
             profile.floatAutomatically =
                 config.floatAutomatically == base.floatAutomatically
                 ? nil : config.floatAutomatically
+            profile.keepOwnValues(of: source, on: config)
             // `ignoreRules` is deliberately untouched: the GUI has
             // no ignore editor, so even an inert hidden tombstone must
             // survive overwrite/copy until an external edit removes it.
