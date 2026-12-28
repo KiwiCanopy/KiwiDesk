@@ -6,7 +6,7 @@ import Testing
 /// The scroll gestures as an "Applies to" family (#1656): a row is
 /// one field, the base holds every field, and a save writes only
 /// the files a change reached — the base to `gui.json`, a profile's
-/// divergence to its sparse `scroll_gesture` override.
+/// own values to its sparse `scroll_gesture` override.
 @Suite("Scroll gesture reach (#1656)", .serialized)
 @MainActor
 struct ScrollGestureReachTests {
@@ -44,10 +44,10 @@ struct ScrollGestureReachTests {
         var expected = ScrollGestureBase.defaults
         expected.naturalMouse = .off
         #expect(t.scrollGestureBase(original: .defaults) == expected)
-        // Work's own `.off` now equals the base: it follows.
+        // Equal to the base now, and still Work's own, as its file is.
         #expect(
-            t.scrollGestureOverride(for: "Work", original: .defaults)
-                == nil
+            t.scrollGestureOverride(for: "Work")
+                == ScrollGestureOverride(naturalMouse: .off)
         )
     }
 
@@ -85,6 +85,32 @@ struct ScrollGestureReachTests {
         // Off: the default is on (#1873), so on would prove nothing.
         #expect(core.guiConfigStore.load()?.scrollGesture.longSwipes == false)
         #expect(!core.mouse.scroll.resolved.longSwipes)
+    }
+
+    @Test("editing one setting keeps another's own value (#4415)")
+    func editKeepsAnotherOwnValue() throws {
+        let core = try makeCore()
+        var work = try core.profiles.read(name: "Work")
+        // Long swipes on, as the shared one is: Work's own all the same.
+        work.scrollGesture = ScrollGestureOverride(
+            longSwipes: ScrollGestureBase.defaults.longSwipes
+        )
+        try core.profiles.write(work)
+        var snapshot = try #require(core.ruleReachSnapshot())
+        snapshot.scrollGestures.apply(
+            natural,
+            value: .natural(.off),
+            reach: .listed(["Work"]),
+            editing: "Work"
+        )
+        try core.saveRuleReach(snapshot)
+        #expect(
+            try core.profiles.read(name: "Work").scrollGesture
+                == ScrollGestureOverride(
+                    naturalMouse: .off,
+                    longSwipes: ScrollGestureBase.defaults.longSwipes
+                )
+        )
     }
 
     @Test("a stored page resolves the override and diffs it back")

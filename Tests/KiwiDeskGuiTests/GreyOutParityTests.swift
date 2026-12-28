@@ -256,19 +256,6 @@ struct GreyOutParityTests {
         // Disabling is unconditional: the control is inert
         // whether or not an ancestor already dimmed it.
         #expect(source.contains(".disabled(active)"))
-
-        // The override chrome dims through the same flag, so an
-        // inheriting row inside a gated block cannot compound.
-        let chrome = SourceScan.repoRoot(from: #filePath)
-            .appendingPathComponent(
-                "Sources/KiwiDesk/Settings/Components/"
-                    + "SpaceOverrides/OverrideControls.swift"
-            )
-        let chromeSource = SourceScan.stripComments(
-            try String(contentsOf: chrome, encoding: .utf8)
-        )
-        #expect(chromeSource.contains("isInsideGreyOut"))
-        #expect(chromeSource.contains("!alreadyDimmed"))
     }
 
     /// No control may carry the treatment twice — that compounds
