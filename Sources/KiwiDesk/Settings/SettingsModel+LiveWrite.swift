@@ -32,6 +32,9 @@ extension SettingsModel {
         suppressDirty = true
         config.apply(edit)
         cleanConfig.apply(edit)
+        // An unedited start value encodes from the stored table, which
+        // this write may have moved (#4381).
+        rereadRuleReach()
         suppressDirty = false
         recomputeDirty()
         // A keep or a menu row may have saved a live row (#2262).
@@ -189,6 +192,12 @@ extension SettingsModel {
         if auto != old.floatAutomatically {
             config.floatAutomatically = auto
         }
+        let wrap =
+            stored.focusWrap.resolved(
+                RuleReachTable<FocusWrap>.focusWrapKey,
+                for: page
+            ) ?? stored.focusWrap.focusWrapBase
+        if wrap != old.focusWrap { config.focusWrap = wrap }
     }
 
     /// Appends `rows` to the default layer, skipping a row whose

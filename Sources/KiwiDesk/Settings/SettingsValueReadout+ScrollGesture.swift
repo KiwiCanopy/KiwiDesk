@@ -19,7 +19,8 @@ extension SettingsValueReadout {
                 .shortcuts(key),
                 label: ScrollGestureWords.label(field),
                 old: ScrollGestureWords.value(before),
-                new: ScrollGestureWords.value(after)
+                new: ScrollGestureWords.value(after),
+                subject: ReachSubject(family: .scroll, key: field.rawValue)
             )
         ]
     }

@@ -32,6 +32,16 @@ extension SettingsModel {
         config.settings.tiling.start ?? tilingStartBase
     }
 
+    /// The value the start row's checklist hands on: the switch's
+    /// once edited, else the stored one (`tilingStartPage`).
+    var tilingStartReached: Bool {
+        guard let page = reachProfile else { return tilingStartOn }
+        return encodedReach?.tilingStart.resolved(
+            TilingTable.tilingStartKey,
+            for: page
+        ) ?? tilingStartOn
+    }
+
     /// A hide row's switch, as `tilingStartOn`.
     func tilingOffHidesOn(_ key: String) -> Bool {
         let own =
@@ -67,16 +77,21 @@ extension SettingsModel {
     }
 
     /// The page's values as the tables key them, each over the
-    /// stored base, so a page that follows reads as the base.
+    /// stored base, so a page that follows reads as the base. A
+    /// start value nobody edited reads as stored, a pick or none:
+    /// the page follows live (`followLive`), and `tiling.set_start`
+    /// is the session's, never what a tick hands on (#4381).
     func tilingStartPage(
         _ toggle: TilingToggleSettings,
-        over table: TilingTable
+        over table: TilingTable,
+        for profile: String
     ) -> [String: Bool] {
         let key = TilingTable.tilingStartKey
-        return [
-            key: toggle.start
-                ?? table.tilingBase(key, fallback: tilingStartBase)
-        ]
+        let base = table.tilingBase(key, fallback: tilingStartBase)
+        guard toggle.start != cleanConfig.settings.tiling.start else {
+            return [key: table.resolved(key, for: profile) ?? base]
+        }
+        return [key: toggle.start ?? base]
     }
 
     /// The hide family's page values, as `tilingStartPage`.

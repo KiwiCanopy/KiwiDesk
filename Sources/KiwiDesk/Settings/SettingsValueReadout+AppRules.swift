@@ -61,7 +61,11 @@ extension SettingsValueReadout {
                     census,
                     label: label(for: census),
                     old: AutoFloatWords.value(old.floatAutomatically),
-                    new: AutoFloatWords.value(new.floatAutomatically)
+                    new: AutoFloatWords.value(new.floatAutomatically),
+                    subject: ReachSubject(
+                        family: .autoFloat,
+                        key: RuleReachTable<Bool>.floatAutomaticallyKey
+                    )
                 )
             ]
         case .tileRules:

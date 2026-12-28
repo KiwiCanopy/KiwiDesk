@@ -98,8 +98,24 @@ extension SettingsModel {
             guard !RuleReachTable<String>.isSequenceKey(app) else { break }
             let parts = RuleReachTable<String>.keyParts(app)
             revertBinding(layer: parts.layer, lua: parts.lua)
+        case .shortcuts(.gestureBindings):
+            SettingsRevertRegister.revertSubject(self, .gesture, app)
+        case .appRules(.tileRules):
+            SettingsRevertRegister.revertSubject(self, .tile, app)
+        // One value a profile holds: the key's writer takes it back
+        // with its reach (#4381).
+        case .appRules(.floatAutomatically):
+            SettingsRevertRegister.writers[key]?.apply(self, nil)
+        case .behaviour(.tilingStart), .behaviour(.tilingOffHidesBorders),
+            .behaviour(.tilingOffHidesBars),
+            .shortcuts(.spaceHistory), .shortcuts(.focusWrap),
+            .shortcuts(.modeCycle), .shortcuts(.scrollLongSwipes),
+            .shortcuts(.scrollNaturalTrackpad),
+            .shortcuts(.scrollNaturalMouse):
+            SettingsRevertRegister.writers[key]?.apply(self, nil)
         default:
-            break
+            // A dead ↺: `canRevert` offers one on every reach row.
+            assertionFailure("no reach revert for \(key)")
         }
     }
 }

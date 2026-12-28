@@ -2,7 +2,7 @@ import Foundation
 import KiwiDeskCore
 
 /// The rule families an "Applies to" checklist edits (#1393).
-enum RuleFamily: Hashable {
+enum RuleFamily: CaseIterable {
     case space
     /// A titled Space rule, keyed `app:title` through
     /// `AppTitleRule.normalizedRule` (#3341).
