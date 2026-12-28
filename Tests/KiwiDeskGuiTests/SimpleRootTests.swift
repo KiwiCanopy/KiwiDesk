@@ -16,14 +16,14 @@ struct SimpleRootTests {
 
     /// A model whose stored root is Simple, and its defaults.
     private func onSimple() -> (UserDefaults, SettingsModel) {
-        let defaults = makeScratchDefaults().defaults
+        let defaults = makeScratchDefaults()
         SettingsRootPreference.write(.simple, to: defaults)
         return (defaults, makeTestModel(defaults: defaults))
     }
 
     @Test("an absent or unknown choice opens the first-open root")
     func defaultIsFirstOpen() {
-        let defaults = makeScratchDefaults().defaults
+        let defaults = makeScratchDefaults()
         let first = SettingsRootPreference.firstOpen
         #expect(SettingsRootPreference.read(from: defaults) == first)
         #expect(makeTestModel(defaults: defaults).settingsRoot == first)
@@ -43,7 +43,7 @@ struct SimpleRootTests {
     func retiredKeyIgnored() {
         let first = SettingsRootPreference.firstOpen
         for old in ["simple", "powerUser", "advanced"] {
-            let defaults = makeScratchDefaults().defaults
+            let defaults = makeScratchDefaults()
             defaults.set(old, forKey: "settingsMode")
             #expect(SettingsRootPreference.read(from: defaults) == first)
             #expect(makeTestModel(defaults: defaults).settingsRoot == first)
@@ -52,7 +52,7 @@ struct SimpleRootTests {
 
     @Test("the switch's pick survives a new model")
     func choicePersists() {
-        let defaults = makeScratchDefaults().defaults
+        let defaults = makeScratchDefaults()
         let model = makeTestModel(defaults: defaults)
         model.pickRoot(.simple)
         #expect(model.settingsRoot == .simple)
@@ -99,7 +99,7 @@ struct SimpleRootTests {
     private func withStoredProfile() throws -> SettingsModel {
         let core = makeTestCore()
         try core.guiConfigStore.save(GuiConfig())
-        let defaults = makeScratchDefaults().defaults
+        let defaults = makeScratchDefaults()
         SettingsRootPreference.write(.simple, to: defaults)
         let model = makeTestModel(core: core, defaults: defaults)
         _ = try core.profiles.write(

@@ -9,7 +9,7 @@ struct BordersCard: View {
     private var caption: String {
         L(
             "border.shared.caption",
-            "%1$@ sets the focus ring; %2$@ also shape the drag "
+            "%1$@ sets the focus border; %2$@ also shape the drag "
                 + "ghost and the drop zone.",
             L("border.width", "Width"),
             L("border.corner_style", "Corners")

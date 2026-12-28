@@ -2,7 +2,7 @@ import Foundation
 import KiwiDeskCore
 
 /// The rule families an "Applies to" checklist edits (#1393).
-enum RuleFamily: Hashable {
+enum RuleFamily: CaseIterable {
     case space
     /// A titled Space rule, keyed `app:title` through
     /// `AppTitleRule.normalizedRule` (#3341).
@@ -62,6 +62,11 @@ enum RuleFamily: Hashable {
 struct RuleReachEdits: Equatable {
     var reach: [RuleFamily: [String: RuleReach]] = [:]
     var removal: [RuleFamily: [String: RuleRemoval]] = [:]
+    /// The shortcut rows whose key the page alone gave up (#4382), by
+    /// id. They stay on the page, so neither `isEmpty` nor `keepsTo`
+    /// counts them. An answer or a revert takes an id out, never what
+    /// the row looks like: Core judges that at the Save.
+    var releasedKeys: Set<UUID> = []
     /// Layer edits (#2022), keyed by the layer's name on the page.
     var layers: [String: LayerEdit] = [:]
     /// Stored layers the draft deleted, and how far.

@@ -102,7 +102,8 @@ struct SettingsDiffRow: Identifiable, Hashable {
         instance: String? = nil,
         label: String,
         old: String?,
-        new: String?
+        new: String?,
+        subject: ReachSubject? = nil
     ) -> SettingsDiffRow {
         SettingsDiffRow(
             id: rowID(key, instance: instance),
@@ -111,7 +112,8 @@ struct SettingsDiffRow: Identifiable, Hashable {
             oldValue: old,
             newValue: new,
             changeNote: nil,
-            instance: instance
+            instance: instance,
+            subject: subject
         )
     }
 

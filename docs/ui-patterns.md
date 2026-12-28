@@ -67,8 +67,8 @@ editor the `?` is rendered by `OverrideChrome` itself, not the
 wrapped row, so it stays clickable while the row inherits; it
 therefore sits at the chrome row's trailing edge, consistently
 for every override row — the one exception to label-adjacent
-placement. Do not move it back inside the row: that re-enters
-the disabled scope.
+placement. Do not move it into the wrapped row alone: that row's
+control is not drawn while it inherits.
 
 :::unreleased
 A checked row that puts its label over its control draws the `?`
@@ -195,13 +195,16 @@ override surface sits in a bounded column. Restore a
 required-style parameter only if a genuinely *full-width*
 override surface arrives. The inherited (unchecked) state
 collapses to a quiet "follows `<Layout>` defaults · `<value>`"
-readout (the slot-size pair keeps its live control instead,
-dimmed via the chrome's `.disabled` + `.opacity(0.5)`). App
-Bar Content ("Icon &amp; name" → German "Symbol &amp; Name") is
+readout. App Bar Content ("Icon &amp; name" → German "Symbol &amp; Name") is
 the one segmented label tight at minimum width; it stays
 segmented by width headroom and is re-checked for truncation
 when each new locale ships (#95), as the help-glyph labels
 are.
+
+:::unreleased
+Every override row collapses that way, the slot size too: a dimmed
+control is never the inheriting state (#4416).
+:::
 
 :::unreleased
 The editor opens in its Space's row (#4152), so its rows share
@@ -235,6 +238,13 @@ over a "Per layout" drawer, one row per layout. The master takes
 the gap masters' acknowledging shape over an axis that reads
 "Mixed" ([Interaction states](#interaction-states)), and the
 drawer stays open while any axis is mixed.
+
+:::unreleased
+A drawer held open by values that differ, this one or a gap
+drawer, greys its chevron while held. Once the values agree it
+stays open until it is closed, or it would close under the pointer
+that made them agree (#4386).
+:::
 
 The stepper runs 100–1700 pt (#3461), a third of a 5120 pt
 screen. A caption under the master names the main screen and

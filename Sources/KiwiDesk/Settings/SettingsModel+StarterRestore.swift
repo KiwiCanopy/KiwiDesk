@@ -51,6 +51,7 @@ extension SettingsModel {
     /// Restores through Core's one door and narrates a failure from
     /// its case (core-boundaries.md).
     func restoreStarter(named name: String) {
+        profileWarning = nil
         do {
             try core.withUserMotion {
                 try core.restoreStarter(named: name)

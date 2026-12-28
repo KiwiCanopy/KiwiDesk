@@ -73,19 +73,12 @@ struct SilentDimTests {
             "not a gate: the whole window fades while it is not "
             + "the key window, so nothing is being withheld and "
             + "there is no per-control reason to give",
-        "OverrideControls.swift":
-            "override mode's no-value branch, which cannot use "
-            + "GreyOut because it must not compound inside a "
-            + "gated block; it carries its own accessibilityHint "
-            + "on the single control (`space_override.off.help`), "
-            + "which is the LEAF case the backed-out block hint "
-            + "was not",
         "KeybindingOverrideEnvironment.swift":
             "inheritance, not a gate: the row still works and the "
             + "dim says the value comes from the base. It carries "
             + "its own accessibilityHint on the row "
-            + "(`shortcuts.row.inherited.axhint`), the same leaf "
-            + "case as the entry above",
+            + "(`shortcuts.row.inherited.axhint`), a leaf "
+            + "case",
         "SettingsSlider.swift":
             "the shared slider's own disabled fade, which rides "
             + "`isEnabled` — set by whatever gate disabled it, so "

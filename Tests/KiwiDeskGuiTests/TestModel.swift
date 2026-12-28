@@ -4,7 +4,7 @@ import Foundation
 @testable import KiwiDeskCore
 
 /// The one way a GUI test builds a `SettingsModel` (#678
-/// turn 9): the `preferences` seam gets a scratch domain, so a
+/// turn 9): the `preferences` seam gets a scratch store, so a
 /// suite that drives the model dirty→clean (which retires the
 /// first-run banner), flips the Settings mode or touches the
 /// appearance never writes the developer's real defaults.
@@ -17,7 +17,7 @@ import Foundation
 /// pinned identical.
 ///
 /// Pass `defaults:` to keep a handle for asserting persistence;
-/// omitted, a fresh scratch domain is minted per model. Pass
+/// omitted, a fresh scratch store is minted per model. Pass
 /// `root:` to store a Settings root first: a suite asserting the
 /// save pill's per-setting rows names `.advanced`, since Simple
 /// folds a look's rows into one (#2745).
@@ -27,7 +27,7 @@ func makeTestModel(
     defaults: UserDefaults? = nil,
     root: SettingsRoot? = nil
 ) -> SettingsModel {
-    let domain = defaults ?? makeScratchDefaults().defaults
+    let domain = defaults ?? makeScratchDefaults()
     if let root { SettingsRootPreference.write(root, to: domain) }
     let core = core ?? makeTestCore()
     // Settings reads the stored default, not the test core's Hidden

@@ -135,7 +135,7 @@ extension SettingsModel {
                 config.gesture[stored] =
                     cleanConfig.onShortcutBase(config.shortcutBase)
                     .gesture[stored]
-                edits.dropRows(back.rows)
+                edits.dropRows(back.rows + saved.bindings.map(\.id))
             }
         }
         edits.pruneRows(to: config.layers)

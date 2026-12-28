@@ -12,18 +12,16 @@ import SwiftUI
 /// (#68, #678).
 struct OverrideChrome<Content: View>: View {
     let isOn: Binding<Bool>
-    /// The collapse target when inheriting; nil keeps the live
-    /// control visible-but-disabled — the slot-size pair, whose
-    /// value has no one-line form (#290).
-    var inherited: (label: String, value: String)? = nil
-    var alignment: VerticalAlignment = .center
+    /// What an inheriting row collapses to. Every row has one, so no
+    /// `?` ever sits in a dimmed control (#4416).
+    let inherited: (label: String, value: String)
     /// The set row draws its label over its control: the checkbox then
     /// keeps the label's level, and the content draws `help` beside
     /// that label itself (#4152).
     var stacks = false
-    /// Rendered by the chrome, not the wrapped row, so it escapes
-    /// the inherit-state dim — help stays clickable while the user
-    /// decides whether to override (#94).
+    /// Drawn by the chrome, since the wrapped row is not drawn while
+    /// it inherits: help stays clickable while the user decides
+    /// whether to override (#94).
     var help: String? = nil
     var subject: String? = nil
     /// What an inheriting row follows instead of the layout's
@@ -35,7 +33,6 @@ struct OverrideChrome<Content: View>: View {
     /// (#3090). It outranks `inheritsName`.
     var inheritedLine: String? = nil
     @ViewBuilder let content: Content
-    @Environment(\.isInsideGreyOut) private var alreadyDimmed
     @Environment(\.settingsLabelColumn) private var labelColumn
     @Environment(\.overrideLayoutName) private var layoutName
 
@@ -43,7 +40,7 @@ struct OverrideChrome<Content: View>: View {
 
     var body: some View {
         HStack(
-            alignment: isStacked ? .top : alignment,
+            alignment: isStacked ? .top : .center,
             spacing: SettingsMetrics.overrideRowInset
         ) {
             // Fill a bounded width: a long inheriting readout
@@ -77,41 +74,14 @@ struct OverrideChrome<Content: View>: View {
     @ViewBuilder private var leadingContent: some View {
         if isOn.wrappedValue {
             HStack(
-                alignment: isStacked ? .top : alignment,
+                alignment: isStacked ? .top : .center,
                 spacing: SettingsMetrics.overrideRowInset
             ) {
                 liveControl
                 if !isStacked { helpButton }
             }
-        } else if let inherited {
-            inheritedReadout(inherited)
         } else {
-            // `alignment`, not `.center`: the multi-row slot-size
-            // pair floats a centred `?` between its rows (owner,
-            // on device, 2026-08-16).
-            HStack(
-                alignment: alignment,
-                spacing: SettingsMetrics.overrideRowInset
-            ) {
-                liveControl
-                    .disabled(true)
-                    // Same single-dim rule as `GreyOut` (#520):
-                    // inside a gated block this would compound
-                    // to 0.25.
-                    .opacity(!alreadyDimmed ? 0.5 : 1)
-                    // A dim is not a sentence: this branch has no
-                    // inherited value to narrate, so without the
-                    // hint the row announces a disabled control
-                    // and no reason at all.
-                    .accessibilityHint(
-                        L(
-                            "space_override.off.help",
-                            "Inheriting the global value"
-                        )
-                    )
-                    .environment(\.isInsideGreyOut, true)
-                helpButton
-            }
+            inheritedReadout
         }
     }
 
@@ -130,9 +100,7 @@ struct OverrideChrome<Content: View>: View {
     }
 
     /// Renders label with inherited summary string.
-    private func inheritedReadout(
-        _ inherited: (label: String, value: String)
-    ) -> some View {
+    private var inheritedReadout: some View {
         // Through the shared shape so an inheriting row stacks
         // with its live siblings below the row breakpoint.
         // Every inheriting value trails, one column down the

@@ -136,7 +136,7 @@ struct NextOnMyListWiringTests {
         )
         driver.presents = { _ in }
         driver.seenRecord = WhatsNewRecord(
-            makeScratchDefaults().defaults
+            makeScratchDefaults()
         )
         driver.sparkleError = { _, _ in }
         driver.sparkleReadyToInstall = { .dismiss }

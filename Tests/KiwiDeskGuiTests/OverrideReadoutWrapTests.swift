@@ -14,7 +14,7 @@ struct OverrideReadoutWrapTests {
             )
         let source = try SourceScan.strippedSource(at: url)
         let start = try #require(
-            source.range(of: "func inheritedReadout(")
+            source.range(of: "var inheritedReadout:")
         )
         let tail = source[start.upperBound...]
         let end = try #require(tail.range(of: "\n    }\n")).lowerBound

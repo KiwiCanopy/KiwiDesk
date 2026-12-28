@@ -39,8 +39,8 @@ struct UpdatePopupClosingTests {
         }
         driver.startCheck = { log.checks += 1 }
         driver.shownRecord =
-            record ?? UpdateShownRecord(makeScratchDefaults().defaults)
-        driver.seenRecord = WhatsNewRecord(makeScratchDefaults().defaults)
+            record ?? UpdateShownRecord(makeScratchDefaults())
+        driver.seenRecord = WhatsNewRecord(makeScratchDefaults())
         driver.popupHost.addOutsideMonitors = {
             let live = $0
             log.press = { live($0, log.plain) }

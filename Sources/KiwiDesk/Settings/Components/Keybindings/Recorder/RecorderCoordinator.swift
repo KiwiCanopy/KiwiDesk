@@ -119,12 +119,16 @@ enum RecorderPreflight {
     /// runs from chord previews and render passes, so it must
     /// never mutate the bindings (#181 review H2 — a preview
     /// keystroke deleted a row). `commit` must look its row up at
-    /// write time, because Replace mutates the array first.
+    /// write time, because Replace mutates the array first. `release`
+    /// hears of the holder before it loses its key
+    /// (`SettingsModel.releaseKey`), and the chord is committed as the
+    /// holder spells it, which is how the files compare it (#4382).
     @MainActor static func rejection(
         combo: String,
         excluding isOwn: @escaping (KeyBinding) -> Bool,
         bindings: Binding<[KeyBinding]>,
         config: GuiConfig,
+        release: @escaping (UUID) -> Void,
         commit: @escaping (String) -> Void
     ) -> RecorderRejection? {
         guard
@@ -143,6 +147,7 @@ enum RecorderPreflight {
             holder: label,
             holderRowID: rowID(holder),
             replace: {
+                release(holder.id)
                 var rows = bindings.wrappedValue
                 if let index = rows.firstIndex(where: {
                     $0.id == holder.id
@@ -154,7 +159,7 @@ enum RecorderPreflight {
                     }
                     bindings.wrappedValue = rows
                 }
-                commit(combo)
+                commit(holder.combo)
             }
         )
     }

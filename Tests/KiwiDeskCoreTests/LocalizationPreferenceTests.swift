@@ -5,37 +5,25 @@ import Testing
 
 /// Pins the language pick's storage contract (issue #9): app
 /// preferences (`UserDefaults`), not `gui.json` — writing a
-/// language must never create or touch a sidecar. Uses a
-/// throwaway, suite-scoped `UserDefaults` domain so these tests
-/// can't pollute (or be polluted by) the real app preferences.
+/// language must never create or touch a sidecar.
 @Suite("LocalizationPreference (UserDefaults)")
 struct LocalizationPreferenceTests {
-    private func makeDefaults() -> (
-        defaults: UserDefaults, cleanup: () -> Void
-    ) {
-        let (defaults, domain) = makeScratchDefaults()
-        return (defaults, { TestScratch.remove(domain) })
-    }
-
     @Test("an absent key reads back as nil (System default)")
     func absentKeyReadsNil() {
-        let (defaults, cleanup) = makeDefaults()
-        defer { cleanup() }
+        let defaults = makeScratchDefaults()
         #expect(LocalizationPreference.read(from: defaults) == nil)
     }
 
     @Test("write then read round-trips an explicit language")
     func writeThenReadRoundTrips() {
-        let (defaults, cleanup) = makeDefaults()
-        defer { cleanup() }
+        let defaults = makeScratchDefaults()
         LocalizationPreference.write("de", to: defaults)
         #expect(LocalizationPreference.read(from: defaults) == "de")
     }
 
     @Test("writing nil removes the key (back to System default)")
     func writingNilRemovesKey() {
-        let (defaults, cleanup) = makeDefaults()
-        defer { cleanup() }
+        let defaults = makeScratchDefaults()
         LocalizationPreference.write("de", to: defaults)
         LocalizationPreference.write(nil, to: defaults)
         #expect(LocalizationPreference.read(from: defaults) == nil)

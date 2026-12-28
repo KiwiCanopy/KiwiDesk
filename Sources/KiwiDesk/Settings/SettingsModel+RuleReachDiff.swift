@@ -16,21 +16,21 @@ extension SettingsModel {
             let editing = reachProfile
         else { return pageless }
         return pageless
-            + rows(
+            + reachRows(
                 .appRules(.appRules),
                 .space,
                 ReachValues(stored.appRules),
                 ReachValues(encoded.appRules),
                 editing: editing
             ) { $0.raw }
-            + rows(
+            + reachRows(
                 .appRules(.titledAppRules),
                 .titledSpace,
                 ReachValues(stored.titledAppRules),
                 ReachValues(encoded.titledAppRules),
                 editing: editing
             ) { $0.raw }
-            + rows(
+            + reachRows(
                 .appRules(.floatRules),
                 .float,
                 ReachValues(stored.floatRules),
@@ -38,7 +38,7 @@ extension SettingsModel {
                 editing: editing,
                 describe: Self.floatWords
             )
-            + rows(
+            + reachRows(
                 .shortcuts(.layers),
                 .key,
                 ReachValues(stored.keyLayers),
@@ -51,7 +51,7 @@ extension SettingsModel {
                 name: { keyName($0, in: encoded.keyLayers, stored.keyLayers) },
                 describe: Self.keyValueWords
             )
-            + rows(
+            + reachRows(
                 .shortcuts(.gestureBindings),
                 .gesture,
                 ReachValues(stored.gestures),
@@ -59,6 +59,7 @@ extension SettingsModel {
                 editing: editing,
                 name: Self.gestureName
             ) { GestureListWords.value($0) }
+            + settingReachRows(stored, encoded, editing: editing)
     }
 
     /// A gesture key's row name in the reach rows (#3225).
@@ -88,12 +89,15 @@ extension SettingsModel {
             : L("app_rules.float.scope.titled.resting", "Windows titled")
     }
 
-    private func rows<V>(
+    /// One family's rows under `key`; `only` keeps them to the
+    /// subjects that key names, where a family spans several.
+    func reachRows<V>(
         _ key: SettingKey,
         _ family: RuleFamily,
         _ stored: ReachValues<V>,
         _ encoded: ReachValues<V>,
         editing: String,
+        only: Set<String>? = nil,
         revertable: (String) -> Bool = { _ in true },
         explained: (V?, V?) -> Bool = { _, _ in false },
         name: (String) -> String = {
@@ -101,7 +105,7 @@ extension SettingsModel {
         },
         describe: (V) -> String
     ) -> [SettingsDiffRow] {
-        let apps = stored.keys.union(encoded.keys)
+        let apps = only ?? stored.keys.union(encoded.keys)
         let loaded = reachLoaded
         let none = L("app_rules.reach.diff.none", "No rule")
         func words(_ values: [V]) -> String {
@@ -178,7 +182,17 @@ extension SettingsModel {
             }
             let wasShared = stored.shared[app] != nil
             let isShared = encoded.shared[app] != nil
-            if wasShared != isShared {
+            // The base's value moved and no profile's did: "All
+            // profiles" ticked where each holds its own (#4381).
+            let baseAlone =
+                appRows.isEmpty && own.old == own.new
+                && stored.shared[app] != encoded.shared[app]
+                && !allExplained(
+                    stored.shared[app] ?? [],
+                    encoded.shared[app] ?? [],
+                    by: explained
+                )
+            if wasShared != isShared || baseAlone {
                 appRows.append(
                     .note(
                         key,

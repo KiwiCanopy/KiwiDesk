@@ -110,6 +110,8 @@ import Testing
         "SettingsHeaderBar+Fit.swift": 1,
         // #1655: the Space history group's heading.
         "SpaceHistoryRow.swift": 1,
+        // Go to Space and Move to Space, headed the same (#4390).
+        "KeybindingGroups.swift": 1,
         // A lens's name and the Every lens rule (#2103 PR 7).
         "KiwiVisionLensHeader.swift": 1,
         "KiwiVisionLensPage.swift": 1,
