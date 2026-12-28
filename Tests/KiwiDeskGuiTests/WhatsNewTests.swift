@@ -12,7 +12,7 @@ import Testing
 @Suite("What's new (#1542)", .serialized)
 struct WhatsNewTests {
     private static func defaults() -> UserDefaults {
-        makeScratchDefaults().defaults
+        makeScratchDefaults()
     }
 
     private static func compare(_ a: String, _ b: String)

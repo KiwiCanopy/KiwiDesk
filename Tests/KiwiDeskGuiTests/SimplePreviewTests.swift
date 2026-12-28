@@ -13,7 +13,7 @@ import Testing
 @Suite("Simple preview", .tags(.census))
 struct SimplePreviewTests {
     private func model(_ spaces: [String]) -> SettingsModel {
-        let defaults = makeScratchDefaults().defaults
+        let defaults = makeScratchDefaults()
         SettingsRootPreference.write(.simple, to: defaults)
         let model = makeTestModel(defaults: defaults)
         model.config.spaces = spaces.map { SpaceID($0) }

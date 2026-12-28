@@ -32,8 +32,8 @@ struct RuleReachReading: Equatable {
     /// Of `takenBy`, the profiles where a key sequence is on either
     /// side: the tick is refused, its box greys (#3124).
     var clashing: Set<String> = []
-    /// Profiles that lose a shared shortcut this page leaves out to the
-    /// row, by that shortcut's name: a warning, no refusal (#4382).
+    /// Profiles that lose a shortcut to the row unasked, by that
+    /// shortcut's name: a warning, no refusal (#4382, #4400).
     var evicted: [String: String] = [:]
     /// Profiles without a shortcut's layer (#2022) — their box
     /// greys.
