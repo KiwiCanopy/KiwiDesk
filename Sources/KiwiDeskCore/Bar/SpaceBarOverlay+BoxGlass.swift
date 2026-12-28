@@ -91,9 +91,46 @@ extension SpaceBarOverlay {
         )
     }
 
+    /// Lays the lineup cell's glass box beneath the cell, which it
+    /// never hosts, so the cell's strokes draw above the glass's rim
+    /// (#2595); nil hides it (#4230).
+    func updateLineupGlass(
+        _ cell: CGRect?,
+        depth: CGFloat,
+        style: SpaceBarLook,
+        animated: Bool
+    ) {
+        guard let cell, wantsBoxGlass(style) else {
+            lineupGlass.map { GlassBox.host(of: $0.glass)?.isHidden = true }
+            return
+        }
+        guard
+            let box = lineupGlass
+                ?? GlassBox.make(in: root, below: lineupView)
+        else { return }
+        lineupGlass = box
+        GlassBox.place(
+            box.glass,
+            tint: box.tint,
+            at: cell,
+            cornerRadius: SpaceBarItemView.boxRadius(
+                look: style,
+                depth: depth,
+                size: cell.size
+            ),
+            fill: style.glassFill,
+            edge: style.edge,
+            visible: true,
+            animated: animated,
+            move: moveFrame
+        )
+    }
+
     /// Restores hosted items to itemRun and tears down glass boxes.
     func teardownBoxGlasses() {
         frontGlass?.isHidden = true
+        lineupGlass.map { GlassBox.drop($0.glass, $0.tint) }
+        lineupGlass = nil
         guard !boxGlasses.isEmpty else { return }
         for (glass, tint) in zip(boxGlasses, boxTints) {
             for item in itemViews where GlassPlate.holds(glass, item) {

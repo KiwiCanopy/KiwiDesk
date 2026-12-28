@@ -36,6 +36,7 @@ extension SpaceBarOverlay {
             lineupView.isHidden = true
             lineupView.setHovered(false)
             lineupDivider.isHidden = true
+            updateLineupGlass(nil, depth: depth, style: style, animated: false)
             return
         }
         let gap = style.itemGap
@@ -66,6 +67,12 @@ extension SpaceBarOverlay {
         )
         BarMotion.runLayout {
             moveFrame(lineupView, cell, glides && !joins)
+            updateLineupGlass(
+                cell,
+                depth: depth,
+                style: style,
+                animated: glides && !joins
+            )
             moveFrame(lineupDivider, ruleFrame, glides && !joins)
         }
         lineupView.glyphActions = glyphActions

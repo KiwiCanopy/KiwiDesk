@@ -16,6 +16,11 @@ final class SpaceBarLineupView: NSView {
     }()
     /// The hover on glass, fading with the Fill (#2645).
     let hoverFill = GlassBackdrop()
+    /// The rim of its Boxed plate, as an idle Space's (#1679).
+    let boxBorder = ShelfBorder.make()
+    /// The mark a current lineup wears, as a current Space does.
+    let accent = SheenRimView()
+    let accentClip = AppBarOverlay.PassThroughFlippedView()
     private(set) var isHovered = false
     private var horizontal = true
     private var style = SpaceBarLook()
@@ -30,8 +35,12 @@ final class SpaceBarLineupView: NSView {
         isHidden = true
         image.setAccessibilityElement(false)
         addSubview(hoverFill)
+        addSubview(boxBorder)
         addSubview(image)
         addSubview(label)
+        accentClip.wantsLayer = true
+        accentClip.addSubview(accent)
+        addSubview(accentClip)
         setAccessibilityElement(true)
         setAccessibilityRole(.button)
     }
@@ -112,7 +121,8 @@ final class SpaceBarLineupView: NSView {
             shelf: style.shelf,
             first: !lineup.atEnd,
             last: lineup.atEnd,
-            outlined: false,
+            // Always, so the corners hold still with no lineup.
+            outlined: style.activeIndicator.drawsOutline,
             horizontal: horizontal
         )
         layer?.cornerRadius = radius
@@ -127,11 +137,40 @@ final class SpaceBarLineupView: NSView {
             cornerRadius: radius,
             corners: corners
         )
-        layer?.backgroundColor =
-            isHovered && !glass
-            ? NSColor(kiwiHex: style.hoverFillColor).cgColor
-            : NSColor.clear.cgColor
+        layer?.backgroundColor = (glass ? .clear : fillColor).cgColor
+        boxBorder.frame = bounds
+        ShelfBorder.paint(
+            boxBorder,
+            shelf: style.shelf,
+            surface: .box,
+            under: lineup.name == nil ? nil : style.activeIndicator,
+            cornerRadius: radius,
+            sheen: style.sheen
+        )
+        styleAccent(radius: radius, corners: corners)
         styleGlyph()
+    }
+
+    /// The flat hover, else an idle Space's box under solid Boxed;
+    /// on glass the overlay lays the box beneath the cell
+    /// (`updateLineupGlass`).
+    private var fillColor: NSColor {
+        if isHovered { return NSColor(kiwiHex: style.hoverFillColor) }
+        return style.hasBox ? NSColor(kiwiFill: style.fillColor) : .clear
+    }
+
+    /// The current Space's indicator; none while no lineup shows.
+    private func styleAccent(radius: CGFloat, corners: CACornerMask) {
+        accentClip.isHidden = lineup.name == nil
+        accentClip.frame = bounds
+        BarAccent.paintIndicator(
+            accent,
+            in: accentClip,
+            hex: style.highlightColor,
+            style: style,
+            radius: radius,
+            corners: corners
+        )
     }
 
     private var ink: NSColor {

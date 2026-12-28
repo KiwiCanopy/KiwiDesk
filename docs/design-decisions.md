@@ -24865,6 +24865,16 @@ chip always — gives up the round idle chip, which the owner ruled
 the calmer state. A symbol too large for the round box pads both
 ends instead, a centred pill.
 
+:::unreleased
+
+**Amended by #4230 (owner ruling 2026-12-28): the lineup cell
+wears `highlight_color` too.** It does not compete with the active
+Space for that signal: both say what is showing, the lineup across
+the screens and the Space on this one. The front-app segment says
+where the focus is, so it keeps its own colour.
+
+:::
+
 **Space Bar content is fixed in v1.** (#293.) Identifier plus
 app glyphs — no content chooser, which the App Bar has none of
 either (#1528). The identifier is structural and the
@@ -24882,6 +24892,17 @@ in place while no lineup shows, for the same reason. A thin rule
 alone sets it apart from a Space. It replaces the 2026-12-22 ruling,
 where the name stood beside the bar, and #3821's, which kept lineup
 names out of the Space Bar.
+
+While a lineup is current its cell wears the current Space's indicator
+(owner ruling 2026-12-28). The symbol for no lineup reads as an icon
+someone gave a lineup, and ink alone did not tell the two apart. Under
+Boxed the cell stands on an idle Space's box, with a lineup or without
+one, so nothing comes and goes on a switch (owner ruling 2026-12-28,
+on a render): without it the highlighted text could not be read on a
+busy wallpaper. The Plain shelf's own plate is behind it already, so
+it gets none there. Drawing nothing while no lineup is current was
+refused: the empty place reads as a hole that still takes a click, and
+closing it would move the Spaces.
 
 :::
 
