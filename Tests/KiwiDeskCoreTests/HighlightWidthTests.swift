@@ -218,4 +218,32 @@ struct HighlightWidthDrawingTests {
                 == Self.width * KiwiShelf.edgeMarkRatio
         )
     }
+
+    private func lineupCell(
+        _ indicator: SpaceBarStyle.ActiveIndicator
+    ) -> SpaceBarLineupView {
+        var look = SpaceBarLook()
+        look.highlightWidth = Self.width
+        look.activeIndicator = indicator
+        let view = SpaceBarLineupView()
+        view.frame = CGRect(x: 0, y: 0, width: 44, height: 40)
+        view.configure(
+            SpaceBarLineup(name: "1", glyph: .text("1", tinted: true)),
+            horizontal: true,
+            style: look
+        )
+        view.layoutSubtreeIfNeeded()
+        return view
+    }
+
+    @Test("The lineup cell's indicator takes the width (#4230)")
+    func lineupMark() {
+        #expect(
+            lineupCell(.outline).accent.layer?.borderWidth == Self.width
+        )
+        #expect(
+            markDepth(lineupCell(.edgeMark).accent.frame, SpaceBarLook().edge)
+                == Self.width * KiwiShelf.edgeMarkRatio
+        )
+    }
 }

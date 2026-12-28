@@ -10,6 +10,8 @@ struct PaletteShelf: View {
     /// Presentations for save and rename popovers (#843).
     @State var saveRequest: NameEditRequest?
     @State var renameRequest: NameEditRequest?
+    /// Why the last palette action did nothing (#4387).
+    @State var failure: String?
     /// Focus target after tile deletion (#816).
     @FocusState var returningTile: String?
 
@@ -134,6 +136,12 @@ struct PaletteShelf: View {
                 }
                 addTile
             }
+            // An open name popover says it itself.
+            if let failure, saveRequest == nil, renameRequest == nil {
+                Text(failure)
+                    .font(.caption)
+                    .foregroundStyle(SettingsTheme.ink2)
+            }
             if userPalettes.isEmpty {
                 // Explains what user palettes are for (#678).
                 Text(
@@ -225,6 +233,7 @@ struct PaletteShelf: View {
         switch key {
         case .colours(.paletteRename):
             Button(L("palettes.rename", "Rename…")) {
+                failure = nil
                 renameRequest = NameEditRequest(
                     seed: palette.name,
                     subject: palette.name
@@ -257,6 +266,7 @@ struct PaletteShelf: View {
             label: saveCurrentLabel,
             ground: SettingsTheme.card
         ) {
+            failure = nil
             saveRequest = NameEditRequest(seed: nextUserName())
         }
         .searchAnchored(

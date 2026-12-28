@@ -179,6 +179,7 @@ extension KiwiCore {
         // A restore's filing touches no focus and tells no one,
         // like the boot replay it completes (#1385).
         guard let takesFocus else { return }
+        if let from, from != target { endEmptySizes(of: from) }  // #4236
         if takesFocus {
             state.workspaces.focus(window, in: target)
         } else {
@@ -217,6 +218,9 @@ extension KiwiCore {
         restoring: Bool = false
     ) {
         if !restoring { state.stampUserFiling(window) }
+        if let home = state.workspaces.space(of: window), home != target {
+            state.returnLentWidth(heldBy: window, in: home)  // #4236
+        }
         let floating = state.windows[window]?.isFloating == true
         guard !floating,
             state.workspaces[target]?.mode == .track

@@ -153,7 +153,7 @@ extension KiwiCore {
                     + "w\(slot.window.raw) untied"
             )
             guard state.windows[slot.window] != nil else {
-                state.emptyPocket(slot.window)
+                emptyPocketSlot(slot)
                 continue
             }
             unmarkPocketWindow(slot.window)

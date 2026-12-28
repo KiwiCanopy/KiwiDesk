@@ -51,6 +51,7 @@ extension KiwiCore {
             oweApplySettlePass(until: deadline, restedAtLastLook: rests)
             return
         }
+        payOwedSizeChecks()  // #4236
         retile()
     }
 

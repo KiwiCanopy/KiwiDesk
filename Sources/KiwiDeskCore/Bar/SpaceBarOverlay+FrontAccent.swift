@@ -16,48 +16,20 @@ extension SpaceBarOverlay {
     ) {
         frontAccentClip.isHidden = false
         frontAccentClip.frame = rect
-        frontAccentClip.layer?.masksToBounds = true
-        frontAccentClip.layer?.cornerRadius = radius
-        // The run's last place, as `chipEndPad` reads it.
-        frontAccentClip.layer?.maskedCorners = ItemCornerMask.mask(
-            shelf: style.shelf,
-            first: false,
-            last: true,
-            outlined: style.activeIndicator.drawsOutline,
-            horizontal: horizontal
-        )
-        let hex = style.resolvedFocusedHighlightColor
-        let outline = style.activeIndicator.drawsOutline
-        let bounds = frontAccentClip.bounds
-        frontAccent.paint = BarAccent.sheen(
-            hex,
-            outline: outline ? style.resolvedHighlightWidth : nil,
-            strength: style.sheen,
-            drawn: true
-        )
-        let ink = BarAccent.flatInk(hex, sheen: style.sheen)
-        guard let layer = frontAccent.layer else { return }
-        if outline {
-            let ring = BarAccent.outline(
-                in: bounds,
-                radius: radius,
-                shelf: style.shelf
+        BarAccent.paintIndicator(
+            frontAccent,
+            in: frontAccentClip,
+            hex: style.resolvedFocusedHighlightColor,
+            style: style,
+            radius: radius,
+            // The run's last place, as `chipEndPad` reads it.
+            corners: ItemCornerMask.mask(
+                shelf: style.shelf,
+                first: false,
+                last: true,
+                outlined: style.activeIndicator.drawsOutline,
+                horizontal: horizontal
             )
-            frontAccent.frame = ring.frame
-            layer.backgroundColor = nil
-            layer.borderColor = ink
-            layer.borderWidth = style.resolvedHighlightWidth
-            layer.cornerRadius = ring.radius
-        } else {
-            frontAccent.frame = BarAccent.edgeMarkFrame(
-                in: bounds,
-                edge: style.edge,
-                thickness: style.edgeMarkThickness
-            )
-            layer.borderWidth = 0
-            layer.cornerRadius = 0
-            layer.backgroundColor = ink
-        }
+        )
     }
-
 }
