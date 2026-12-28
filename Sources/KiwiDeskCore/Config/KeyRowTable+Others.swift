@@ -29,7 +29,7 @@ extension KeyPageEdit {
     }
 
     /// The other profiles the page's row `at` is written in.
-    private func reached(_ at: Int) -> Set<String> {
+    func reached(_ at: Int) -> Set<String> {
         let row = link.rows[at].row
         let members: Set<String>
         switch reach.rows[row.id]?.written {
@@ -59,7 +59,7 @@ extension KeyPageEdit {
         return taken
     }
 
-    private func isEdit(_ linked: KeyPageLink.Row) -> Bool {
+    func isEdit(_ linked: KeyPageLink.Row) -> Bool {
         linked.ref.flatMap(before.row).map { !$0.runsAs(linked.row) } ?? true
     }
 

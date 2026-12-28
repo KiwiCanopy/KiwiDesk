@@ -125,18 +125,30 @@ struct KeyPageEdit {
         }
     }
 
+    private mutating func settleUnrecorded(_ gone: KeyPageLink.Gone) {
+        guard let id = gone.sharedID, isDropped(gone) else { return }
+        table.shared.removeAll { $0.id == id }
+    }
+
     /// A shared row that left with no word on how far goes everywhere,
     /// unless a row that is not everyone's took its chord here, or the
     /// page has no such layer, whose rows are the layer pass's (#2022).
-    private mutating func settleUnrecorded(_ gone: KeyPageLink.Gone) {
-        guard let id = gone.sharedID,
+    private func isDropped(_ gone: KeyPageLink.Gone) -> Bool {
+        guard gone.sharedID != nil,
             page.layers.contains(where: { $0.name == gone.row.layer })
-        else { return }
+        else { return false }
         let covered = link.rows.indices.contains { at in
             !isShared(at) && link.rows[at].row.sharesChord(with: gone.row)
         }
-        if !covered && !isReleased(gone) {
-            table.shared.removeAll { $0.id == id }
+        return !covered && !isReleased(gone)
+    }
+
+    /// Whether a row that left the page leaves `profile` with it.
+    func removes(_ gone: KeyPageLink.Gone, from profile: String) -> Bool {
+        switch removal(of: gone) {
+        case .everywhere?: true
+        case .here?: false
+        case nil: isDropped(gone)
         }
     }
 
