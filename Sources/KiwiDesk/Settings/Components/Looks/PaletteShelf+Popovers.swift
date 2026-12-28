@@ -14,7 +14,8 @@ extension PaletteShelf {
             placeholder: Self.namePlaceholder,
             confirmLabel: saveLabel,
             isValid: canSave,
-            notice: saveNotice
+            notice: saveNotice,
+            problem: { _ in failure }
         ) { name in
             saveCurrent(name)
         }
@@ -31,7 +32,8 @@ extension PaletteShelf {
             confirmLabel: { _ in
                 L("palettes.rename_confirm", "Rename")
             },
-            isValid: { canRename($0, from: old) }
+            isValid: { canRename($0, from: old) },
+            problem: { _ in failure }
         ) { name in
             renamePalette(name, from: old)
         }

@@ -4,7 +4,7 @@ import SwiftUI
 /// Stack zone schematic slot geometry (#222, #2235).
 extension StackSchematic {
     /// The stack zone's slots, placed by the engine's own run
-    /// (`ZoneRun`, gui-conventions.md #702): `shownRows` windows fit,
+    /// (`ZoneRun`, gui-pictures.md #702): `shownRows` windows fit,
     /// the run shows the incoming window — the focus it takes — or else
     /// rests at the zone's head, and every other window waits
     /// exactly behind the edge slot.

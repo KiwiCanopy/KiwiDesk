@@ -62,6 +62,11 @@ enum RuleFamily: CaseIterable {
 struct RuleReachEdits: Equatable {
     var reach: [RuleFamily: [String: RuleReach]] = [:]
     var removal: [RuleFamily: [String: RuleRemoval]] = [:]
+    /// The shortcut rows whose key the page alone gave up (#4382), by
+    /// id. They stay on the page, so neither `isEmpty` nor `keepsTo`
+    /// counts them. An answer or a revert takes an id out, never what
+    /// the row looks like: Core judges that at the Save.
+    var releasedKeys: Set<UUID> = []
     /// Layer edits (#2022), keyed by the layer's name on the page.
     var layers: [String: LayerEdit] = [:]
     /// Stored layers the draft deleted, and how far.
@@ -105,6 +110,14 @@ struct RuleReachEdits: Equatable {
                 }
             }
         }
+        edits.removal = removal.mapValues { rules in
+            rules.mapValues { removal in
+                guard case .from(let names) = removal else {
+                    return removal
+                }
+                return .from(swap(names))
+            }
+        }
         edits.layers = layers.mapValues { edit in
             var edit = edit
             if let held = edit.members?.profiles {
@@ -114,6 +127,24 @@ struct RuleReachEdits: Equatable {
         }
         edits.lenses?.reach = (lenses?.reach ?? [:]).mapValues(swap)
         return edits
+    }
+}
+
+extension RuleRemoval {
+    /// The trash's answer for every profile its label names
+    /// (`RuleReachWords.removeEverywhere`): the ticked ones, where the
+    /// draft picked a list.
+    static func naming(
+        ticked: RuleReach?,
+        editing: String,
+        of profiles: [String]
+    ) -> Self {
+        guard case .listed(let members)? = ticked else {
+            return .everywhere
+        }
+        let named = members.union([editing])
+        if named == [editing] { return .here }
+        return named.isSuperset(of: profiles) ? .everywhere : .from(named)
     }
 }
 

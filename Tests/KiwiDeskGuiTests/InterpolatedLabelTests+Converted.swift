@@ -135,7 +135,8 @@ extension InterpolatedLabelTests {
         // Its Bars-page twin joins the register for the same
         // change.
         "kiwishelf.icon_source.help": 1,
-        "scroll_grid.app_bar_xref_link": 2,
+        // Its card title comes from the catalog, so uncounted (#4388).
+        "scroll_grid.app_bar_xref_link": 1,
         "colors.border_off.help": 1,
         // #1307: the one Liquid Glass row names the Fill it
         // says tints the glass, rather than quoting the word.

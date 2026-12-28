@@ -66,6 +66,7 @@ struct BindingNameLocalizationTests {
             excluding: { $0.id == own.id },
             bindings: bindings,
             config: config,
+            release: { _ in },
             commit: { _ in }
         )
         #expect(try #require(rejection).holder == localized)

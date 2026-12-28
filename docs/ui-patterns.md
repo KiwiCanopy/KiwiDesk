@@ -67,8 +67,8 @@ editor the `?` is rendered by `OverrideChrome` itself, not the
 wrapped row, so it stays clickable while the row inherits; it
 therefore sits at the chrome row's trailing edge, consistently
 for every override row — the one exception to label-adjacent
-placement. Do not move it back inside the row: that re-enters
-the disabled scope.
+placement. Do not move it into the wrapped row alone: that row's
+control is not drawn while it inherits.
 
 :::unreleased
 A checked row that puts its label over its control draws the `?`
@@ -82,6 +82,8 @@ where the sentence puts it.** Prose that names another tab
 ("configured in the App Bar tab") is a dead end; such pointers
 are `CrossReferenceRow`s, jumping the pushed-area selection
 through an injected `settingsNavigate` environment action.
+A link whose sentence names a layout or a row passes that `row:`
+and lands on it.
 
 The destination's name is a **positional specifier** in the
 prose key, filled with `CrossReferenceRow.linkSlot`, so a
@@ -195,13 +197,16 @@ override surface sits in a bounded column. Restore a
 required-style parameter only if a genuinely *full-width*
 override surface arrives. The inherited (unchecked) state
 collapses to a quiet "follows `<Layout>` defaults · `<value>`"
-readout (the slot-size pair keeps its live control instead,
-dimmed via the chrome's `.disabled` + `.opacity(0.5)`). App
-Bar Content ("Icon &amp; name" → German "Symbol &amp; Name") is
+readout. App Bar Content ("Icon &amp; name" → German "Symbol &amp; Name") is
 the one segmented label tight at minimum width; it stays
 segmented by width headroom and is re-checked for truncation
 when each new locale ships (#95), as the help-glyph labels
 are.
+
+:::unreleased
+Every override row collapses that way, the slot size too: a dimmed
+control is never the inheriting state (#4416).
+:::
 
 :::unreleased
 The editor opens in its Space's row (#4152), so its rows share
@@ -948,7 +953,7 @@ tear down (the rule `SettingsView` follows for the one discard
 dialog), and it is presented by `item:` over an `Identifiable`
 request — the rule for any presentation whose content is built
 from one row, stated as that in
-`.claude/rules/gui-conventions.md`. Its
+`.claude/rules/gui-presentations.md`. Its
 **one dismissal answers Return and Escape both**: a `Button`
 carries only one shortcut, so `.defaultAction` rides the
 visible Done and Escape is a second, hidden button carrying

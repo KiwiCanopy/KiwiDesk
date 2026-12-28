@@ -66,6 +66,9 @@ extension SettingsModel {
                 reading.clashing.insert(profile)
             }
         }
+        reading.evicted = standing.evicted.mapValues {
+            KeybindingCatalog.localizedName(of: $0.binding, config: config)
+        }
         if let layer = layerReach(row.layer) {
             reading.lacking = Set(reading.profiles).subtracting(layer.users)
             reading.layerShared = layer.shared
@@ -88,17 +91,51 @@ extension SettingsModel {
     func recordKeyRemoval(_ binding: KeyBinding, _ removal: RuleRemoval) {
         let id = binding.id
         var edits = reachEdits
+        var removal = named(removal, ticked: edits.keyPicks[id])
         edits.dropRows([id])
         let standing = encodedReach?.keyReach.rows[id]
+        // The draft made the row this page's alone, so nothing asked:
+        // the others keep what their files have (#4382).
+        let isReleased = reachEdits.releasedKeys.contains(id)
+        let alone = RuleReach.listed([reachProfile ?? ""])
+        if let standing, standing.written == alone,
+            isReleased || standing.standard != alone
+        {
+            removal = .here
+        }
         // An own row leaves this page alone without a word on it, and
         // a further one is nobody else's.
         let isSilent =
-            standing?.isFurther == true
-            || removal == .here && standing?.standard.isShared == false
+            !isReleased
+            && (standing?.isFurther == true
+                || removal == .here && standing?.standard.isShared == false)
         if wasOpened(id), !isSilent {
             edits.removal[.key, default: [:]][id.uuidString] = removal
         }
         if edits != reachEdits { reachEdits = edits }
+    }
+
+    /// Records that the row `id` gave up its key here alone, before it
+    /// is written (#4382): Replace took it, whose row then decides for
+    /// the other profiles, or × was answered for this profile. A tick
+    /// made earlier spoke of the key it had.
+    func releaseKey(_ id: UUID) {
+        guard reachProfile != nil, wasOpened(id) else { return }
+        var edits = reachEdits
+        edits.dropRows([id])
+        edits.releasedKeys.insert(id)
+        reachEdits = edits
+    }
+
+    /// Records how far a row's × goes. Everywhere is as far as the row
+    /// itself reaches, which needs no word.
+    func recordKeyClear(_ id: UUID, _ removal: RuleRemoval) {
+        if removal == .here {
+            releaseKey(id)
+        } else if keyRemovalReach(id) != nil {
+            // The answer to a question, not the default of none.
+            reachEdits.releasedKeys.remove(id)
+        }
     }
 
     /// Whether the page was opened with the row `id`.
@@ -112,13 +149,15 @@ extension SettingsModel {
     /// takes the row from this page: nobody else's file has it, whatever
     /// a tick still to be saved says, or the draft added it.
     func keyRemovalReach(_ binding: KeyBinding) -> RuleReachReading? {
-        guard offersReachColumn, wasOpened(binding.id),
-            let row = keyReach(binding.id), row.users.count > 1,
-            let standing = encodedReach?.keyReach.rows[binding.id]
+        keyRemovalReach(binding.id)
+    }
+
+    private func keyRemovalReach(_ id: UUID) -> RuleReachReading? {
+        guard offersReachColumn, wasOpened(id),
+            let row = keyReach(id), row.users.count > 1,
+            let standing = encodedReach?.keyReach.rows[id]
         else { return nil }
-        if case .listed(let holders) = standing.standard,
-            holders.count < 2
-        {
+        if case .listed(let holders) = standing.standard, holders.count < 2 {
             return nil
         }
         return row

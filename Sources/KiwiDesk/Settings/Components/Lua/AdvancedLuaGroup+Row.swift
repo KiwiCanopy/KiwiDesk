@@ -133,6 +133,7 @@ extension AdvancedLuaGroup {
                     },
                     bindings: $bindings,
                     config: model.config,
+                    release: model.releaseKey,
                     // Id-based: Replace mutates the array (removing
                     // a navigation holder shifts indices) before
                     // committing — an element binding captured by
@@ -144,7 +145,9 @@ extension AdvancedLuaGroup {
                 )
             },
             onRecord: { record($0, into: binding) },
+            sharedFrom: { model.keyRemovalReach(binding.wrappedValue) },
             onClear: {
+                model.recordKeyClear(binding.wrappedValue.id, $0)
                 binding.wrappedValue.combo = ""
             }
         )

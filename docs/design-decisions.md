@@ -11234,8 +11234,15 @@ readout that trailed only for a menu or stepper left that column
 ragged on any Space mixing row kinds (owner, on device,
 2026-10-19). Ticking a menu or stepper row moves nothing; ticking
 a slider row moves the value onto the axis, and a toggle row's
-value becomes its checkbox. The slot-size pair has no one-line
-readout and keeps its dimmed live control instead (#290).
+value becomes its checkbox.
+
+:::unreleased
+The slot size reads as one line there too, "Column width" beside
+its percentage or points (#4416). **Windows on screen** is a second
+reading of that value, so it waits for the tick with the size's own
+controls. A dimmed control is never the inheriting state: its `?`
+would be dimmed with it.
+:::
 
 Two exceptions are ruled. The **Windows on screen** stepper
 sits on its slider's control axis, since the count is the
@@ -15454,8 +15461,24 @@ one action in one layer, its value the combo:
   key over**, and the warning names the action that loses it
   (⚠ Key is used for …); the takeover is written into the table,
   so the save pill and that action's own row see it.
+
+  :::unreleased
+  The same words, on the closed profile button too, name a
+  shortcut other profiles lose to the row that takes its chord:
+  one this profile leaves out, one it alone gave up, by Replace,
+  × or the trash (#4382), or one only the other profile has
+  (#4400). Replace names the action, not who else loses it.
+  :::
+
 - **Clearing a shortcut other profiles share asks**, as the trash
   does, rather than removing it from every profile.
+
+  :::unreleased
+  Replace does not ask: the row that takes the chord decides, and
+  one that is not shared leaves the shared shortcut to the others
+  (#4382).
+  :::
+
 - **A profile can move a shared action to another combo** — its
   override removes the shared combo and binds the new one, and
   neither reaches the shared base (`RuleReachKeyLeftOutTests` ▸
@@ -25776,8 +25799,8 @@ that change. Neither keeps a hidden copy of what it replaces: a
 kept last-own copy would be stored state no surface shows, so an
 own look survives only through the library, which the prompt
 offers to write first. The prompt is a sheet with commits by this
-ruling (gui-conventions.md ▸ A picture whose object is NOT the draft): it
-shows both looks, which a dialog cannot.
+ruling (gui-presentations.md ▸ A picture whose object is NOT the
+draft): it shows both looks, which a dialog cannot.
 
 **The switch writes at once, and only over a clean draft** (owner,
 2026-10-30). Staged in the draft, a Use had to paint the shared
