@@ -126,18 +126,28 @@ struct RuleTrashReachTests {
         #expect(try has(model, .space, "Travel"))
     }
 
+    /// A stored gesture: the first seed's.
+    private func seedKey(_ model: SettingsModel) throws -> String {
+        let seeds = GestureSeeds.seeds(
+            on: model.config.shortcutBase,
+            layer: KeyLayer.defaultName
+        )
+        return model.gestureReachKey(try #require(seeds.keys.min()))
+    }
+
     @Test("a gesture's trash records the ticked profiles")
     func gesture() throws {
         let model = try makeModel()
-        model.reachEdits.reach[.gesture] = ["a": .listed(["Work", "Home"])]
-        model.recordRemoval(.gesture, "a", .everywhere)
+        let key = try seedKey(model)
+        model.reachEdits.reach[.gesture] = [key: .listed(["Work", "Home"])]
+        model.recordRemoval(.gesture, key, .everywhere)
         #expect(
-            model.reachEdits.removal[.gesture]?["a"]
+            model.reachEdits.removal[.gesture]?[key]
                 == .from(["Work", "Home"])
         )
         // One made for this profile stays so.
-        model.recordRemoval(.gesture, "a", .here)
-        #expect(model.reachEdits.removal[.gesture]?["a"] == .here)
+        model.recordRemoval(.gesture, key, .here)
+        #expect(model.reachEdits.removal[.gesture]?[key] == .here)
     }
 
     /// A new gesture that can't take the row's action, on a row ticked
@@ -145,9 +155,10 @@ struct RuleTrashReachTests {
     @Test("a dropped gesture goes only where it was ticked")
     func droppedGesture() throws {
         let model = try makeModel()
-        model.reachEdits.reach[.gesture] = ["a": .listed(["Work"])]
-        model.dropGesturePick("a", shared: false)
-        #expect(model.reachEdits.removal[.gesture]?["a"] == .here)
-        #expect(model.reachEdits.reach[.gesture]?["a"] == nil)
+        let key = try seedKey(model)
+        model.reachEdits.reach[.gesture] = [key: .listed(["Work"])]
+        model.dropGesturePick(key, shared: false)
+        #expect(model.reachEdits.removal[.gesture]?[key] == .here)
+        #expect(model.reachEdits.reach[.gesture]?[key] == nil)
     }
 }

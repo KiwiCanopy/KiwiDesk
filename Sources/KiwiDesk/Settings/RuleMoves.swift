@@ -65,22 +65,23 @@ extension SettingsModel {
         }
         for row in released where pageHolds(row) {
             let names = snapshot.appRules.profiles
-            switch moves.picks[row.family]?[row.key] {
-            case .shared(let joining)?:
-                // Whoever lost the old rule here gets a shared one.
-                let lost = names.filter {
-                    opened.holds(row, for: $0) && !snapshot.holds(row, for: $0)
-                }
-                moves.picks[row.family]?[row.key] =
-                    .shared(joining: joining.union(lost))
-            case .listed?: break
             // A new rule starts on this page alone while another
             // profile still has the old one.
-            case nil where names.contains { snapshot.holds(row, for: $0) }:
-                moves.picks[row.family, default: [:]][row.key] =
-                    .listed([editing])
-            case nil: break
+            let isLeft = names.contains { snapshot.holds(row, for: $0) }
+            let start: RuleReach =
+                isLeft || !reachIsLoaded
+                ? .listed([editing]) : .shared(joining: [])
+            let pick = moves.picks[row.family]?[row.key] ?? start
+            guard case .shared(let joining) = pick else {
+                moves.picks[row.family, default: [:]][row.key] = pick
+                continue
             }
+            // Whoever lost the old rule here gets a shared one.
+            let lost = names.filter {
+                opened.holds(row, for: $0) && !snapshot.holds(row, for: $0)
+            }
+            moves.picks[row.family, default: [:]][row.key] =
+                .shared(joining: joining.union(lost))
         }
         return moves
     }
