@@ -79,15 +79,19 @@ struct ColorRowFitTests {
         }
     }
 
-    /// The drawn row wraps a long name instead of cutting it.
-    @Test("a long name makes its row taller")
+    /// The drawn row wraps a long name instead of cutting it. Measured
+    /// against the name itself, never a short-named row: that one is as
+    /// tall as its hex field, whose height varies between runs (#4406).
+    @Test("a row is as tall as its long name")
     func rowWraps() {
-        let heights = ["Handle", "Windows that are not in focus"].map {
-            NSHostingView(
-                rootView: HexColorField(label: $0, hex: .constant("#FF0000"))
-                    .environmentObject(LocalizationManager.shared)
-            ).fittingSize.height
-        }
-        #expect(heights[1] > heights[0] + 4, "\(heights)")
+        let name = "Windows that are not in focus"
+        let width = SettingsMetrics.colorLabelColumn
+        let whole = Self.height(name, width: width)
+        #expect(whole > Self.height("X", width: width) * 1.5)
+        let row = NSHostingView(
+            rootView: HexColorField(label: name, hex: .constant("#FF0000"))
+                .environmentObject(LocalizationManager.shared)
+        ).fittingSize.height
+        #expect(row >= whole - 0.5, "row \(row), name \(whole)")
     }
 }

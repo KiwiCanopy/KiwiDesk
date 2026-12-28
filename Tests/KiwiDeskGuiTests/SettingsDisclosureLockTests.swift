@@ -3,7 +3,7 @@ import Testing
 
 /// A drawer held open by its `locked:` (#3445): content shown, deaf
 /// to a press, its chevron greyed. The minimum size per layout drawer
-/// is the caller.
+/// and the two gap drawers are the callers.
 @Suite("Locked disclosure (#3445)")
 struct SettingsDisclosureLockTests {
     private func squashed(_ file: String) throws -> String {
@@ -23,6 +23,10 @@ struct SettingsDisclosureLockTests {
     func lockedDrawersGreyTheirChevron() throws {
         let caller = try squashed("Layouts/MinWindowSizeRows.swift")
         #expect(count("locked:model.minSizesDiffer", in: caller) == 1)
+        let gaps = try squashed("GapsAndBorders/GapsEditor.swift")
+        for held in ["outerMixed", "innerMixed"] {
+            #expect(count("locked:\(held)", in: gaps) == 1, "\(held)")
+        }
         let wrapper = try squashed("Common/SettingsDisclosure.swift")
         // The hop from the drawer into its style.
         #expect(

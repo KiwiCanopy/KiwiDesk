@@ -191,9 +191,9 @@ struct ReduceTransparencySeamTests {
         "GlassChrome.swift": "gates the glass branch",
         "PanelGlass.swift": "takes the panels' Fill inks down (#2569)",
         "GlassCard.swift": "greys the Liquid Glass row (#1418)",
-        // The knob's rim and shadow only where glass draws (#1527).
-        "SettingsSlider.swift": "stands the knob's edge down under glass",
+        "SettingsSlider.swift": "drops the knob's edge under glass (#1527)",
         "KiwiVisionLevelsCard.swift": "greys Blur with its reason",
+        "KiwiVisionLensOverrides.swift": "greys a lens's Blur (#4390)",
         "KiwiVisionPicture.swift": "redraws on a flip (#2103)",
         "HeaderSearch.swift": "shadows the search card's fallback (#2399)",
         "LookPickerView.swift": "keeps the wave's rim alone (#3038)",

@@ -174,15 +174,7 @@ struct KiwiVisionLevelsCard: View {
         if let reason = gates.inertReason(for: key) {
             KiwiVisionCopy.reason(KiwiVisionGates.sentence(for: reason))
         } else if reduceTransparency, key == .kiwiVision(.blur) {
-            KiwiVisionCopy.reason(
-                L(
-                    "kiwivision.blur.reduce_transparency.help",
-                    "System Settings ▸ Accessibility ▸ Display ▸ "
-                        + "Reduce transparency is on, so the windows "
-                        + "behind are dimmed but not blurred, "
-                        + "regardless of this setting."
-                )
-            )
+            KiwiVisionCopy.blurStopped
         } else if key == .kiwiVision(.fadeCurve), nothingFades {
             NeedsCaption(text: Self.fadeNeeds)
         }
@@ -199,5 +191,19 @@ enum KiwiVisionCopy {
             .font(.caption)
             .foregroundStyle(SettingsTheme.ink3)
             .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Why Reduce transparency greys a Blur row, Default's or a
+    /// lens's (#4390).
+    static var blurStopped: some View {
+        reason(
+            L(
+                "kiwivision.blur.reduce_transparency.help",
+                "System Settings ▸ Accessibility ▸ Display ▸ "
+                    + "Reduce transparency is on, so the windows "
+                    + "behind are dimmed but not blurred, "
+                    + "regardless of this setting."
+            )
+        )
     }
 }
