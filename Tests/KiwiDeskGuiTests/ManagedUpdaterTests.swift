@@ -13,7 +13,7 @@ struct ManagedUpdaterTests {
         current: String,
         lastRun: String
     ) throws -> ManagedUpdater {
-        let record = WhatsNewRecord(makeScratchDefaults().defaults)
+        let record = WhatsNewRecord(makeScratchDefaults())
         record.markAnswered(lastRun)
         return ManagedUpdater(
             manager: "Home Manager",
@@ -52,8 +52,7 @@ struct ManagedUpdaterTests {
     @Test("the feed is the default's, else the bundle's")
     func feedResolvesLikeSparkle() throws {
         let host = try FeedFixture.host(version: "4.2.0")
-        let (defaults, name) = makeScratchDefaults()
-        defer { defaults.removePersistentDomain(forName: name) }
+        let defaults = makeScratchDefaults()
         #expect(
             ManagedUpdater.feedURL(of: host, defaults: defaults)
                 == URL(string: "https://example.invalid/appcast.xml")
@@ -69,8 +68,7 @@ struct ManagedUpdaterTests {
     /// owe 4.2's notes a second time.
     @Test("a rollback and roll forward owes nothing twice")
     func rollbackKeepsTheRecord() async throws {
-        let (defaults, name) = makeScratchDefaults()
-        defer { defaults.removePersistentDomain(forName: name) }
+        let defaults = makeScratchDefaults()
         let record = WhatsNewRecord(defaults)
         record.markAnswered("4.2.0")
         for version in ["4.1.0", "4.2.0"] {

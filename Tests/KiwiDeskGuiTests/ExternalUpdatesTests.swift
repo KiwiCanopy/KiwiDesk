@@ -120,7 +120,7 @@ struct ExternalUpdatesTests {
         let updater = ManagedUpdater(
             manager: "Home Manager",
             host: .main,
-            record: WhatsNewRecord(makeScratchDefaults().defaults)
+            record: WhatsNewRecord(makeScratchDefaults())
         )
         #expect(!updater.canCheckForUpdates)
         #expect(updater.updates.state == .managed(by: "Home Manager"))
@@ -142,8 +142,7 @@ struct ExternalUpdatesTests {
     /// moves that module in step.
     @Test("the running copy reads the keys the module writes")
     func currentReadsTheModulesKeys() {
-        let (defaults, name) = makeScratchDefaults()
-        defer { defaults.removePersistentDomain(forName: name) }
+        let defaults = makeScratchDefaults()
         defaults.set("Home Manager", forKey: "KiwiDeskUpdatesManagedBy")
         defaults.set(
             Self.folder,

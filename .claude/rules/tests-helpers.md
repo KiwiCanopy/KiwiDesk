@@ -13,6 +13,7 @@ paths:
   - "Tests/**/TestCore*.swift"
   - "Tests/**/TestModel*.swift"
   - "Tests/**/TestScratch*.swift"
+  - "Tests/**/HostedSettingsFields*.swift"
   - "Tests/**/PollUntil*.swift"
   - "Tests/**/PollBlocking*.swift"
   - "Tests/**/WorkflowSource*.swift"
@@ -129,6 +130,17 @@ WindowServer *stateless primitives*:
   timeout suite runs its rounds through `firstThatRan`, which
   retries a missed one with a longer timeout, and judges the stub
   it answers.
+- *the hosted Settings fields* in `HostedSettingsFields.swift` —
+  rows in an offscreen window that a test types into and asks to
+  commit (#4426: `StepperRowCommitTests`,
+  `SaveCommitsFocusedFieldTests`, `CommitsOnSaveOnceTests`).
+  Admitted on the divergence ground: a copy that only waits for the
+  focus passes "writes nothing" on a field that never listened.
+  State is per instance, and its two checks are of the setup. A
+  test that asks a hosted field to commit proves the focus by a
+  commit, asks in the same run loop turn, proves it again after a
+  pass, and starts over through `retrying` only when nothing
+  answered.
 - *the blocking poll* in `PollBlocking.swift` — `pollBlocking`, the
   prune and mutate suites' wait for a spawned process (#4114),
   extracted at the **third** file that polled for one. Its guard counts
@@ -234,10 +246,14 @@ WindowServer *stateless primitives*:
   where the seam runs off the main actor, and a copy that only
   silenced the compiler would let a fixture race unseen.
 - *test scratch* in `TestScratch.swift` —
-  `testTemporaryDirectory`, the run's private temp root, and
-  `makeScratchDefaults`, both named by the run's pid, removed
-  at its exit and swept by the next run when the process died
-  first. Twinned like `TestCore.swift` and admitted on its
+  `testTemporaryDirectory`, the run's private temp root, named by
+  the run's pid, removed at its exit and swept by the next run
+  when the process died first, and `makeScratchDefaults`, a
+  `UserDefaults` held in memory. Never write or remove a real
+  suite in a test: removing one per test at a run's end opens dozens of files
+  at once in the user's `cfprefsd` (measured 2026-12-28), and at
+  that process's limit no app on the Mac can save a setting
+  (#4413). Twinned like `TestCore.swift` and admitted on its
   OMISSION ground: one test reading the user temp dir or
   minting its own defaults suite leaves litter every run, which
   once slowed the Core target 7–15× (#2518).
@@ -245,7 +261,7 @@ WindowServer *stateless primitives*:
   (each root a random suffix too, since a build system may load
   both test modules into one process), so nothing couples one
   suite or one run to another.
-  A test takes its scratch folder and defaults domain from it,
+  A test takes its scratch folder and defaults from it,
   and the two script-spawn primitives hand their children its
   root as `TMPDIR` — `TestScratchCensusTests` holds
   the spellings, and its `literalTmp` map names the `/tmp`

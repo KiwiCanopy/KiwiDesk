@@ -120,8 +120,7 @@ struct OnboardingSwitcherTests {
             (false, false, true), (false, true, false),
             (true, false, false), (true, true, false),
         ] {
-            let (defaults, suite) = makeScratchDefaults()
-            defer { TestScratch.remove(suite) }
+            let defaults = makeScratchDefaults()
             TilingConsent.seedAtLaunch(
                 isTrusted: trusted,
                 hasSetup: setup,
