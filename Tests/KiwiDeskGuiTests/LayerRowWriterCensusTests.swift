@@ -37,7 +37,7 @@ struct LayerRowWriterCensusTests {
                     + " the dedupe (driven)"
             ),
         "KiwiDesk/Settings/SettingsModel+LayerAdd.swift":
-            (1, "import: merges, then takes the dedupe (driven)"),
+            (2, "import: merges, takes the dedupe (driven), hands on an id"),
         "KiwiDeskCore/Profiles/KiwiCore+ShortcutTopUp.swift":
             (
                 1,

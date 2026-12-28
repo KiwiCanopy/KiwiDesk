@@ -255,8 +255,11 @@ builds whole layers (`.layers =`, a `KeyLayer(` built with rows,
 the adoption's seed among them) is outside its scan and is
 review's — and a writer
 that can merge joins `NavigationChordWriterTests`, which drives
-each against a duplicate-counting oracle of its own
-(`DigitTopUpOverrideTests` holds the top-up's cross-profile
+each against a duplicate-counting oracle of its own; a Settings
+writer whose dedupe drops a row the page was opened with gives the new
+row its id, or records the drop for this page alone, since a shared row
+gone without a word goes everywhere (`ImportReplacedKeyTests`, #4421;
+`DigitTopUpOverrideTests` holds the top-up's cross-profile
 reading). Lua itself is uncapped — the
 argument is `docs/design-decisions.md` ▸ *Nothing KiwiDesk writes
 may give an action a second chord in a layer*.
