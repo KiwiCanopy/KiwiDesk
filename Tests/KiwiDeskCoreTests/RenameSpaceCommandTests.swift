@@ -205,8 +205,26 @@ struct RenameSpaceCommandTests {
         #expect(
             reply.error?.contains("written by a newer KiwiDesk") == true
         )
+        let move = core.execute(
+            "move_space",
+            args: [.string("3"), .number(1)]
+        )
+        #expect(move.error?.hasPrefix("nothing was moved: ") == true)
         #expect(try files(core) == before)
         #expect(core.state.workspaces[SpaceID(3)] != nil)
+    }
+
+    @Test("another profile's newer file stops a rename, not a move")
+    func anotherNewerProfile() throws {
+        let core = try managed()
+        var other = try core.profiles.read(name: "desk")
+        other.name = "newer"
+        try core.profiles.write(other)
+        try stampNewer(try core.profiles.fileURL(name: "newer"))
+        #expect(!rename(core, "3", "mail").isSuccess)
+        #expect(core.state.workspaces[mail] == nil)
+        let args: [JSONValue] = [.string("3"), .number(1)]
+        #expect(core.execute("move_space", args: args).isSuccess)
     }
 
     private func stampNewer(_ file: URL) throws {

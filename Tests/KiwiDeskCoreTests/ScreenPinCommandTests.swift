@@ -147,13 +147,7 @@ struct ScreenPinCommandTests {
         let core = try loaded(on: [a, b])
         try #require(core.screenNumber(of: a.id) == 1)
         core.tiler.settings.displayAreas["2/1"] = halves
-        let nine = SpaceID("9")
-        let window = ManagedWindow(id: WindowID(90), pid: 1, appName: "App")
-        core.state.workspaces.ensureSpace(nine)
-        core.state.windows.upsert(window)
-        core.state.workspaces.add(window.id, to: nine)
-        core.spacePins[nine] = "\(a.fingerprint)#1"
-        core.resolveSpaceDisplays(of: [nine])
+        addNine(core, pinnedTo: "\(a.fingerprint)#1")
         let area = PlacementID(display: a.id, area: 1)
         try #require(core.isTemporary(nine))
         try #require(core.state.workspaces.placement(of: nine) == area)
@@ -178,6 +172,42 @@ struct ScreenPinCommandTests {
         } else {
             #expect(core.state.workspaces.spaces(on: area) == [nine])
         }
+    }
+
+    /// A keeps its second area under both numbers and gains a third,
+    /// which Space 9 is pinned to; a hand put it in the second.
+    @Test("a renumber leaves a Space in the area a hand put it")
+    func renumberKeepsAHandMovedArea() throws {
+        let a = wide(11, "A", x: 0)
+        let core = try loaded(on: [a, wide(12, "B", x: 3000)])
+        core.tiler.settings.displayAreas["2/1"] = halves
+        core.tiler.settings.displayAreas["2/2"] = ScreenShares(
+            areas: [
+                ScreenArea(id: 0, x: 0, y: 0, w: 300, h: 1000),
+                ScreenArea(id: 1, x: 300, y: 0, w: 300, h: 1000),
+                ScreenArea(id: 2, x: 600, y: 0, w: 400, h: 1000),
+            ]
+        )
+        addNine(core, pinnedTo: "\(a.fingerprint)#2")
+        let second = PlacementID(display: a.id, area: 1)
+        core.state.workspaces.assign(nine, to: second)
+        try #require(core.state.workspaces.placement(of: nine) == second)
+        let args: [JSONValue] = [.string("A"), .number(2)]
+        #expect(core.execute("renumber_screen", args: args) == .ok())
+        try #require(core.state.workspaces.placements(of: a.id).count == 3)
+        #expect(core.state.workspaces.placement(of: nine) == second)
+    }
+
+    private let nine = SpaceID("9")
+
+    /// Temporary Space 9, a window in it, laid out by its pin.
+    private func addNine(_ core: KiwiCore, pinnedTo pin: String) {
+        let window = ManagedWindow(id: WindowID(90), pid: 1, appName: "App")
+        core.state.workspaces.ensureSpace(nine)
+        core.state.windows.upsert(window)
+        core.state.workspaces.add(window.id, to: nine)
+        core.spacePins[nine] = pin
+        core.resolveSpaceDisplays(of: [nine])
     }
 
     private func wide(_ id: UInt32, _ name: String, x: CGFloat) -> Display {

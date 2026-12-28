@@ -7,14 +7,13 @@ import Foundation
 extension KiwiCore {
     /// The files as the rename leaves them, for `saveRuleReach`, and
     /// the profiles whose rules, shortcuts or gestures it changes.
-    /// Writes nothing, and throws where one of those files cannot be
-    /// written, so the caller asks before its own first write. Live
+    /// Writes nothing, so the caller asks before its own first write,
+    /// and asks `refuseNewerFiles` before that. Live
     /// rules and gestures are the caller's
     /// (`RuleWriteOrigin.outside`).
     func carryRename(
         _ rename: (inout GuiConfig) -> Void
     ) throws -> (snapshot: RuleReachSnapshot, reached: [String]) {
-        try refuseNewerFiles()
         guard var snapshot = ruleReachSnapshot(),
             let page = profiles.currentName
         else { throw SidecarError.unreadable }

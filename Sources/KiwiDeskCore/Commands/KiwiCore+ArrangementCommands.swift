@@ -22,6 +22,7 @@ extension KiwiCore {
         guard isGuiManaged else {
             return .fail("init.lua owns the settings; edit it instead")
         }
+        if let refusal = newerFileRefusal(command) { return refusal }
         guard let name = profiles.currentName,
             let profile = try? profiles.read(name: name)
         else { return .fail(ProfileScopeRefusal.noProfile.description) }
@@ -47,6 +48,22 @@ extension KiwiCore {
         return command == Self.renameSpaceCommand
             ? renameSpace(SpaceID(old), to: SpaceID(new), in: profile)
             : renameLineup(old, to: new, in: profile)
+    }
+
+    /// Asked ahead of the live profile's read, which a newer file
+    /// fails as if no profile were live. A move needs that one alone.
+    private func newerFileRefusal(_ command: String) -> CommandResponse? {
+        let moves = [Self.moveSpaceCommand, Self.moveLineupCommand]
+        guard moves.contains(command) else {
+            do { try refuseNewerFiles() } catch {
+                return .fail("nothing was renamed: \(error)")
+            }
+            return nil
+        }
+        guard let live = profiles.currentName,
+            let latch = profileWriteLatch(live)
+        else { return nil }
+        return .fail("nothing was moved: \(latch)")
     }
 
     /// Why a rename refuses beside unsaved edits.
