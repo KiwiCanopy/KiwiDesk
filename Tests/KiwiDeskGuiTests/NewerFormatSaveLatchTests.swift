@@ -84,6 +84,9 @@ struct NewerFormatSaveLatchTests {
         model.performPrimarySave()
         #expect(!model.newProfileNamingRequested)
         #expect(model.writeLatch?.artifact == .guiConfig)
+        // The press was refused, so it says why (#4383).
+        #expect(model.profileWarning == model.primarySaveBlockedReason)
+        #expect(model.profileWarning != nil)
     }
 
     /// The naming prompt outlives the button's read: a newer file

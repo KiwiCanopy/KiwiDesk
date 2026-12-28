@@ -11,7 +11,8 @@ extension SettingsModel {
             layers: config.layers,
             opened: cleanConfig.layers,
             picks: reachEdits.keyPicks,
-            removals: reachEdits.keyRemovals
+            removals: reachEdits.keyRemovals,
+            released: reachEdits.releasedKeys
         )
     }
 }

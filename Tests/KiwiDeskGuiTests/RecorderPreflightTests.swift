@@ -26,6 +26,7 @@ struct RecorderPreflightTests {
             excluding: { $0.id == own.id },
             bindings: bindings,
             config: GuiConfig(),
+            release: { _ in },
             commit: { _ in }
         )
 

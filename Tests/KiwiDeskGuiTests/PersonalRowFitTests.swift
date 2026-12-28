@@ -129,7 +129,8 @@ struct PersonalRowFitTests {
                     reading: reading,
                     narrowing: nil,
                     onRecord: { _ in },
-                    onClear: {}
+                    sharedFrom: { nil },
+                    onClear: { _ in }
                 )
                 .environment(\.recorderMarksOnDemand, onDemand)
                 .environmentObject(RecorderCoordinator())

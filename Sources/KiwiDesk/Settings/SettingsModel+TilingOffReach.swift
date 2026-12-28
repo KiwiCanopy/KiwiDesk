@@ -32,6 +32,16 @@ extension SettingsModel {
         config.settings.tiling.start ?? tilingStartBase
     }
 
+    /// The value the start row's checklist hands on: the switch's
+    /// once edited, else the stored one (`tilingStartPage`).
+    var tilingStartReached: Bool {
+        guard let page = reachProfile else { return tilingStartOn }
+        return encodedReach?.tilingStart.resolved(
+            TilingTable.tilingStartKey,
+            for: page
+        ) ?? tilingStartOn
+    }
+
     /// A hide row's switch, as `tilingStartOn`.
     func tilingOffHidesOn(_ key: String) -> Bool {
         let own =
@@ -67,16 +77,21 @@ extension SettingsModel {
     }
 
     /// The page's values as the tables key them, each over the
-    /// stored base, so a page that follows reads as the base.
+    /// stored base, so a page that follows reads as the base. A
+    /// start value nobody edited reads as stored, a pick or none:
+    /// the page follows live (`followLive`), and `tiling.set_start`
+    /// is the session's, never what a tick hands on (#4381).
     func tilingStartPage(
         _ toggle: TilingToggleSettings,
-        over table: TilingTable
+        over table: TilingTable,
+        for profile: String
     ) -> [String: Bool] {
         let key = TilingTable.tilingStartKey
-        return [
-            key: toggle.start
-                ?? table.tilingBase(key, fallback: tilingStartBase)
-        ]
+        let base = table.tilingBase(key, fallback: tilingStartBase)
+        guard startEdited(toggle) else {
+            return [key: table.resolved(key, for: profile) ?? base]
+        }
+        return [key: toggle.start ?? base]
     }
 
     /// The hide family's page values, as `tilingStartPage`.
@@ -124,10 +139,29 @@ extension SettingsModel {
         return toggle
     }
 
+    /// Whether the draft edits the page's own start value.
+    private func startEdited(_ toggle: TilingToggleSettings) -> Bool {
+        toggle.start != cleanConfig.settings.tiling.start
+    }
+
+    /// Whether a Save ends a session `tiling.set_start`: the draft
+    /// edits the start value or whom it reaches. A pick that changes
+    /// no table counts as none (#4398).
+    var savesStoredStart: Bool {
+        guard let stored = ruleReachStored?.tilingStart,
+            let encoded = encodedReach?.tilingStart
+        else { return false }
+        return startEdited(config.settings.tiling)
+            || encoded.base != stored.base
+            || encoded.entries != stored.entries
+    }
+
     /// `committing` with the tiling-off values live holds now: with
     /// a checklist those are the tables', which `saveRuleReach`
     /// writes and live then follows, so the commit takes none of the
-    /// page's (#3089).
+    /// page's (#3089). Where `savesStoredStart`, the start value is
+    /// the page's STORED entry (#4398) — never the encoded one, whose
+    /// base moves only after this commit is live.
     func keepingLiveTilingToggle(
         _ committing: TilingToggleSettings
     ) -> TilingToggleSettings {
@@ -135,6 +169,12 @@ extension SettingsModel {
         let live = core.tiler.settings.tiling
         var toggle = committing
         toggle.start = live.start
+        if savesStoredStart, let page = reachProfile {
+            toggle.start = ruleReachStored?.tilingStart.tilingOwn(
+                TilingTable.tilingStartKey,
+                for: page
+            )
+        }
         toggle.offHidesBorders = live.offHidesBorders
         toggle.offHidesBars = live.offHidesBars
         return toggle

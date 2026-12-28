@@ -74,7 +74,8 @@ struct ShortcutKeyRowLayoutTests {
                 )
             },
             onRecord: { _ in },
-            onClear: {}
+            sharedFrom: { nil },
+            onClear: { _ in }
         )
         field.commitsOnAppear = commits
         return field

@@ -77,7 +77,8 @@ struct RecorderCaptionLayoutTests {
                 reading: reading,
                 narrowing: nil,
                 onRecord: { _ in },
-                onClear: {}
+                sharedFrom: { nil },
+                onClear: { _ in }
             )
             .onGeometryChange(for: CGRect.self) {
                 $0.frame(in: .named("host"))

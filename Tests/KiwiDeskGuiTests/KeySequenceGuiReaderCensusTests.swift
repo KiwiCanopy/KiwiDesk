@@ -115,6 +115,8 @@ struct KeySequenceGuiReaderCensusTests {
             (4, "a leader left on ⌃⌥ is listed by its chord"),
         "Settings/SettingsRevertRegister+Rules.swift":
             (3, "the base revert takes a leader's saved spelling alone"),
+        "Settings/SettingsModel+ShortcutRevert.swift":
+            (1, "a layer back whole: its rows' picks go, by id"),
         "Settings/SettingsValueReadout+ShortcutsGlyphs.swift":
             (1, "the naming roster's Desktops: a leader names none"),
         "Settings/SettingsModel+SwitcherRestore.swift":

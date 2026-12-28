@@ -3,8 +3,8 @@ import SwiftUI
 
 /// The small profile button of a rule's row (#1393, #4152): an icon,
 /// filled while the row is not in every profile, with a ⚠ beside it
-/// where a profile differs, and the checklist popover. Its words are
-/// in the hover and the spoken value alone.
+/// where a profile differs or loses a shortcut, and the checklist
+/// popover. Its words are in the hover and the spoken value alone.
 ///
 /// It draws only what it is handed and observes nothing; the model
 /// rides along for the checklist, which observes it while open
@@ -26,7 +26,7 @@ struct RuleReachControl: View {
         } label: {
             HStack(spacing: 4) {
                 Image(systemName: Self.icon(everywhere: reading.shared))
-                if RuleReachWords.differing(reading) != nil {
+                if !RuleReachWords.warnings(reading).isEmpty {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.caption)
                         .foregroundStyle(SettingsTheme.warningInk)
@@ -239,13 +239,28 @@ enum RuleReachWords {
     /// The control's announced value and its tooltip: the label, and
     /// what its ⚠ stands for, whose names each locale joins itself.
     static func spoken(_ reading: RuleReachReading) -> String {
-        guard let differs = differing(reading) else { return label(reading) }
-        return L(
-            "app_rules.reach.spoken_differs",
-            "%1$@; %2$@",
-            label(reading),
-            differs
-        )
+        warnings(reading).reduce(label(reading)) { said, warning in
+            L(
+                "app_rules.reach.spoken_differs",
+                "%1$@; %2$@",
+                said,
+                warning
+            )
+        }
+    }
+
+    /// What the closed button's ⚠ stands for.
+    static func warnings(_ reading: RuleReachReading) -> [String] {
+        [
+            differing(reading),
+            reading.profiles.lazy.compactMap { reading.evicted[$0] }.first
+                .map(keyTaken),
+        ].compactMap { $0 }
+    }
+
+    /// The shortcut that loses its key to the row.
+    static func keyTaken(_ name: String) -> String {
+        L("app_rules.reach.key_taken", "⚠ Key is used for %1$@", name)
     }
 
     /// The popover's closing notes: what a tick does from here.

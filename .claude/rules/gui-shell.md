@@ -292,7 +292,10 @@ gesture move, #3225) — and a producer whose rows another
 profile's reach can name states the subject's family, the list
 producer taking it as a required argument (`ReachRowFoldTests`,
 and `ReachRowFoldFamilyTests` per family, which reds on a reach
-row left unfolded).
+row left unfolded). **A rule family draws its reach rows in
+`reachDiffRows`, with an arm in `revertRuleReach`**: the draft sees
+a checklist pick, "All profiles" included, only there, so a
+family without them loses it (`ReachTickDirtyTests`, #4381).
 
 **A diff row narrates its value through `SettingsValueReadout`**,
 whose totality net covers every model-path census key

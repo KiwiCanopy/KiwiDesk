@@ -43,8 +43,9 @@ struct GapsEditor: View {
             SettingsDisclosure(
                 perEdge,
                 chrome: .attached,
-                isExpanded: outerDisclosure,
-                scrollHoisted: true
+                isExpanded: $outerExpanded,
+                scrollHoisted: true,
+                locked: outerMixed
             ) {
                 VStack(alignment: .leading, spacing: 6) {
                     GapRow(
@@ -79,8 +80,9 @@ struct GapsEditor: View {
             SettingsDisclosure(
                 perAxis,
                 chrome: .attached,
-                isExpanded: innerDisclosure,
-                scrollHoisted: true
+                isExpanded: $innerExpanded,
+                scrollHoisted: true,
+                locked: innerMixed
             ) {
                 VStack(alignment: .leading, spacing: 6) {
                     GapRow(
@@ -163,21 +165,6 @@ struct GapsEditor: View {
                         vertical: value
                     )
             }
-        )
-    }
-
-    /// Automatically expands disclosure when edge values differ.
-    private var outerDisclosure: Binding<Bool> {
-        Binding(
-            get: { outerExpanded || outerMixed },
-            set: { outerExpanded = $0 }
-        )
-    }
-
-    private var innerDisclosure: Binding<Bool> {
-        Binding(
-            get: { innerExpanded || innerMixed },
-            set: { innerExpanded = $0 }
         )
     }
 }

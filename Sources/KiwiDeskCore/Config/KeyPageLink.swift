@@ -14,6 +14,9 @@ public struct KeyPageDraft: Equatable, Sendable {
     public var picks: [UUID: RuleReach]
     /// How far a row that left the page goes, by the id it had.
     public var removals: [UUID: RuleRemoval]
+    /// The rows whose key this page alone gave up, by the ids they had
+    /// (#4382): another row took it, or it was cleared here.
+    public var released: Set<UUID>
 
     public init(
         profile: String,
@@ -21,7 +24,8 @@ public struct KeyPageDraft: Equatable, Sendable {
         layers: [KeyLayer],
         opened: [KeyLayer],
         picks: [UUID: RuleReach] = [:],
-        removals: [UUID: RuleRemoval] = [:]
+        removals: [UUID: RuleRemoval] = [:],
+        released: Set<UUID> = []
     ) {
         self.profile = profile
         self.isLoaded = isLoaded
@@ -29,6 +33,7 @@ public struct KeyPageDraft: Equatable, Sendable {
         self.opened = opened
         self.picks = picks
         self.removals = removals
+        self.released = released
     }
 }
 

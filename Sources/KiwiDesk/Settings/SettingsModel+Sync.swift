@@ -113,7 +113,7 @@ extension SettingsModel {
         }
     }
 
-    /// Replaces this Mac's setup with `folder`'s. Reloads — which
+    /// Replaces this Mac's setup with `folder`'s. Reverts — which
     /// drops the draft, as the sheet said — only once this Mac's
     /// setup was touched; a refusal before that keeps the edits.
     func keepFoldersSetup(from folder: URL) -> SyncRefusal? {
@@ -125,11 +125,11 @@ extension SettingsModel {
                     trash: KiwiCore.moveToTrash
                 )
             }
-            reload()
+            revert()
             lastRestoreOutcome = outcome.isClean ? nil : outcome
             return nil
         } catch {
-            if case .copy(.couldNotWrite) = error { reload() }
+            if case .copy(.couldNotWrite) = error { revert() }
             return error
         }
     }
