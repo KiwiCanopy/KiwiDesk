@@ -17,6 +17,14 @@ extension LooksShelf {
         text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// Keeps why an action did nothing, or nil, and speaks it: at
+    /// the write, so a retry refused the same way speaks again.
+    func note(_ reason: String?) {
+        failure = reason
+        guard let reason else { return }
+        AccessibilityNotification.Announcement(reason).post()
+    }
+
     // MARK: - Save current
 
     /// Core's one verdict on the typed name (#2953).
@@ -45,10 +53,10 @@ extension LooksShelf {
         guard canSave(name) else { return }
         do {
             try core.saveLook(named: name, from: model.config.settings)
-            failure = nil
+            note(nil)
             saveRequest = nil
         } catch {
-            failure = LookFailures.library
+            note(LookFailures.library)
         }
         reload()
     }
@@ -76,7 +84,9 @@ extension LooksShelf {
 
     func renameLook(_ typed: String, from oldName: String) {
         guard canRename(typed, from: oldName) else { return }
-        model.renameUserLook(from: oldName, to: typed)
+        note(model.renameUserLook(from: oldName, to: typed))
+        // A refusal keeps the popover open on the name typed.
+        guard failure == nil else { return }
         renameRequest = nil
         reload()
     }
@@ -87,8 +97,9 @@ extension LooksShelf {
             after: name,
             in: model.userLooks.map(\.name)
         )
-        model.deleteUserLook(name)
+        note(model.deleteUserLook(name))
         reload()
+        guard failure == nil else { return }
         returningTile = neighbour
     }
 
@@ -116,10 +127,12 @@ extension LooksShelf {
         include?.state = .off
         panel.accessoryView = include
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        failure = exportFailure(
-            look,
-            to: url,
-            includingWallpaper: include?.state == .on
+        note(
+            exportFailure(
+                look,
+                to: url,
+                includingWallpaper: include?.state == .on
+            )
         )
     }
 
@@ -158,20 +171,24 @@ extension LooksShelf {
                 fallbackName: defaultName,
                 withWallpaper: withWallpaper
             )
-            failure = nil
+            note(nil)
         } catch LookStore.StoreError.invalidFile {
-            failure = L(
-                "looks.import_failed",
-                "That file isn't a KiwiDesk look."
+            note(
+                L(
+                    "looks.import_failed",
+                    "That file isn't a KiwiDesk look."
+                )
             )
         } catch LookStore.StoreError.newerLookFile {
-            failure = L(
-                "looks.import_newer",
-                "This look was made by a newer KiwiDesk. "
-                    + "Update KiwiDesk to import it."
+            note(
+                L(
+                    "looks.import_newer",
+                    "This look was made by a newer KiwiDesk. "
+                        + "Update KiwiDesk to import it."
+                )
             )
         } catch {
-            failure = LookFailures.library
+            note(LookFailures.library)
         }
         reload()
     }

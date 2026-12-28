@@ -134,7 +134,7 @@ struct PaletteShelfFailureTests {
                 .occurrences(of: "problem:{_infailure}") == 2
         )
         let look = try flat("LooksShelf+Actions.swift")
-        #expect(look.contains("failure=exportFailure(look,to:url,"))
+        #expect(look.contains("note(exportFailure(look,to:url,"))
         #expect(!look.contains("try?"))
     }
 }
