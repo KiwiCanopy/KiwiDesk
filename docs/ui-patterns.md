@@ -82,6 +82,8 @@ where the sentence puts it.** Prose that names another tab
 ("configured in the App Bar tab") is a dead end; such pointers
 are `CrossReferenceRow`s, jumping the pushed-area selection
 through an injected `settingsNavigate` environment action.
+A link whose sentence names a layout or a row passes that `row:`
+and lands on it.
 
 The destination's name is a **positional specifier** in the
 prose key, filled with `CrossReferenceRow.linkSlot`, so a

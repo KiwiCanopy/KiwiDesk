@@ -43,18 +43,29 @@ extension SettingsModel {
         core.lookNameVerdict(typed, renaming: old).isAllowed
     }
 
-    /// Renames a user look; it keeps its place in My looks (#2860).
-    func renameUserLook(from old: String, to typed: String) {
+    /// Renames a user look, which keeps its place in My looks (#2860),
+    /// and answers why it was not renamed, or nil (#4403). A refusal
+    /// re-reads nothing: the tile its popover stands on stays.
+    func renameUserLook(from old: String, to typed: String) -> String? {
         let name = typed.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard canRenameUserLook(name, from: old) else { return }
-        _ = try? core.renameLook(from: old, to: name)
+        do {
+            _ = try core.renameLook(from: old, to: name)
+        } catch {
+            return LookFailures.library
+        }
         refreshLooks()
+        return nil
     }
 
-    /// Deletes a user look.
-    func deleteUserLook(_ name: String) {
-        try? core.deleteLook(name)
-        refreshLooks()
+    /// Deletes a user look, answering why it was not deleted, or nil.
+    func deleteUserLook(_ name: String) -> String? {
+        defer { refreshLooks() }
+        do {
+            try core.deleteLook(name)
+            return nil
+        } catch {
+            return LookFailures.library
+        }
     }
 
     /// Re-reads the user looks from Core's door.

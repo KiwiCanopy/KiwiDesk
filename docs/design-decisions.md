@@ -15465,9 +15465,9 @@ one action in one layer, its value the combo:
   :::unreleased
   The same words, on the closed profile button too, name a
   shortcut other profiles lose to the row that takes its chord:
-  one this profile leaves out, or one it alone gave up, by
-  Replace, × or the trash. Replace names the action, not who
-  else loses it (#4382).
+  one this profile leaves out, one it alone gave up, by Replace,
+  × or the trash (#4382), or one only the other profile has
+  (#4400). Replace names the action, not who else loses it.
   :::
 
 - **Clearing a shortcut other profiles share asks**, as the trash

@@ -1,7 +1,7 @@
 import Foundation
 
 /// The rows whose key only this page gave up (`KeyPageDraft.released`,
-/// #4382), and the shared rows an edit takes a chord from unseen.
+/// #4382).
 extension KeyPageEdit {
     /// A released row nothing is picked for is this page's alone,
     /// whatever chord it has now, unless the row that took its chord
@@ -72,59 +72,12 @@ extension KeyPageEdit {
 
     /// Whether two rows do one thing, on whatever chord. Two sequences
     /// share a key by their leader alone, so they compare whole.
-    private static func isSame(_ row: KeyRow, _ other: KeyRow) -> Bool {
+    static func isSame(_ row: KeyRow, _ other: KeyRow) -> Bool {
         guard row.binding.isSequence || other.binding.isSequence else {
             return row.sharesAction(with: other)
         }
         var other = other
         other.binding.combo = row.binding.combo
         return row.runsAs(other)
-    }
-
-    /// Names, on the row that took its chord, each row other profiles
-    /// lose by it unasked: one this page alone gave up, or a shared one
-    /// it leaves out and so never drew.
-    mutating func noteEvicted() {
-        let drawn = Set(
-            link.rows.compactMap(\.sharedID) + link.gone.compactMap(\.sharedID)
-        )
-        let released = link.rows.filter {
-            page.released.contains($0.row.id)
-        }.compactMap { $0.ref.flatMap(before.row) }
-        let left = link.gone.filter { gone in
-            removal(of: gone) == .here
-                || gone.openedID.map(page.released.contains) == true
-        }.map(\.row)
-        let hidden = before.shared.filter { !drawn.contains($0.id) }
-        for was in released + left + hidden {
-            guard let taker = taker(of: was) else { continue }
-            for profile in before.profiles where loses(was, profile) {
-                let known = reach.rows[taker]?.evicted[profile]
-                reach.rows[taker]?.evicted[profile] = known ?? was
-            }
-        }
-    }
-
-    /// The page row on the chord of `was`. How far it reaches is
-    /// `loses`'s to say; a tick may be older than the chord.
-    private func taker(of was: KeyRow) -> UUID? {
-        guard !was.binding.combo.isEmpty else { return nil }
-        return link.rows.indices.first { at in
-            let row = link.rows[at].row
-            return row.layer == was.layer && !Self.isSame(row, was)
-                && KeyCombo.equivalent(row.binding.combo, was.binding.combo)
-        }.map { link.rows[$0].row.id }
-    }
-
-    /// Whether `profile`, not the page's, ran `was` and now has it on
-    /// no chord.
-    private func loses(_ was: KeyRow, _ profile: String) -> Bool {
-        profile != editing
-            && before.rows(for: profile).contains {
-                $0.sharesChord(with: was) && Self.isSame($0, was)
-            }
-            && !table.rows(for: profile).contains {
-                !$0.binding.combo.isEmpty && Self.isSame($0, was)
-            }
     }
 }

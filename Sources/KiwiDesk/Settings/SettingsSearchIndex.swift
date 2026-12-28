@@ -273,20 +273,16 @@ enum SettingsSearchIndex {
         )
     }
 
-    /// Derives layout tab surface for anchorless layout mode settings.
-    private static func fallbackSurface(
+    /// The layout whose Layout Defaults card draws `key`, which no
+    /// anchor of its own names; the unsaved changes list's jump reads
+    /// it too (#4399).
+    static func fallbackSurface(
         for key: SettingKey
     ) -> SettingsSurface {
-        guard case .layout = key else { return .main }
-        let segments = key.id.split(separator: ".")
-        guard segments.count >= 2,
-            segments[0] == "settings",
-            let mode = LayoutMode(
-                rawValue: String(segments[1])
-            ),
-            LayoutMode.placementTabs.contains(mode)
-        else { return .main }
-        return .layoutMode(mode)
+        LayoutMode.placementTabs.first {
+            LayoutDefaultsRowOrder.rows(for: $0).contains(key)
+        }
+        .map(SettingsSurface.layoutMode) ?? .main
     }
 }
 

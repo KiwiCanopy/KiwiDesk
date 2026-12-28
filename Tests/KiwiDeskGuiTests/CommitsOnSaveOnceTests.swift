@@ -8,7 +8,8 @@ import Testing
 /// and the leave it calls both ask, and a second commit in one turn
 /// would re-commit a renamed Space against its old name.
 ///
-/// Main-actor spend: one hosted field and two short spins.
+/// Main-actor spend: one or two hosted fields per attempt,
+/// run-loop spins until each awaited state.
 @Suite("A commit request goes out once per turn (#2584)")
 @MainActor
 struct CommitsOnSaveOnceTests {
@@ -46,59 +47,59 @@ struct CommitsOnSaveOnceTests {
 
     @Test("A request commits the focused field alone")
     func onlyTheFocusedField() throws {
-        let focused = Count()
-        let other = Count()
-        let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 200, height: 80),
-            styleMask: [.titled],
-            backing: .buffered,
-            defer: false
-        )
-        defer { window.orderOut(nil) }
-        window.contentView = NSHostingView(
-            rootView: Pair(focused: focused, other: other)
-        )
-        window.contentView?.layoutSubtreeIfNeeded()
-        spin()
-        let field = try #require(
-            window.contentView.flatMap(Self.textField(in:))
-        )
-        #expect(window.makeFirstResponder(field))
-        spin()
-        makeTestModel().commitFocusedField()
+        let (focused, other) = try HostedSettingsFields.retrying {
+            wait -> (Count, Count)? in
+            let focused = Count()
+            let other = Count()
+            let hosted = try HostedSettingsFields(
+                // Unscoped, so it answers any model.
+                Pair(focused: focused, other: other)
+                    .environment(\.settingsCommitScope, nil),
+                count: 2,
+                model: makeTestModel()
+            )
+            defer { hosted.window.orderOut(nil) }
+            hosted.focus(wait: wait)
+            hosted.request()
+            guard focused.commits > 0 else { return nil }
+            focused.commits = 0
+            makeTestModel().commitFocusedField()
+            return (focused, other)
+        }
         #expect(focused.commits == 1)
         #expect(other.commits == 0)
     }
 
-    private func spin() {
-        RunLoop.main.run(until: Date().addingTimeInterval(0.15))
-    }
-
     @Test("Two requests in one chain commit once; the next turn again")
     func oncePerTurn() throws {
-        let count = Count()
-        let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 200, height: 40),
-            styleMask: [.titled],
-            backing: .buffered,
-            defer: false
-        )
-        defer { window.orderOut(nil) }
-        window.contentView = NSHostingView(rootView: Probe(count: count))
-        window.contentView?.layoutSubtreeIfNeeded()
-        spin()
-        let field = try #require(
-            window.contentView.flatMap(Self.textField(in:))
-        )
-        #expect(window.makeFirstResponder(field))
-        spin()
-        let model = makeTestModel()
-        model.commitFocusedField()
-        model.commitFocusedField()
-        #expect(count.commits == 1)
-        spin()
-        model.commitFocusedField()
-        #expect(count.commits == 2)
+        let (chain, next) = try HostedSettingsFields.retrying {
+            wait -> (Int, Int)? in
+            let count = Count()
+            let model = makeTestModel()
+            let hosted = try HostedSettingsFields(
+                Probe(count: count),
+                model: model
+            )
+            defer { hosted.window.orderOut(nil) }
+            @MainActor func answered() -> Bool {
+                count.commits = 0
+                hosted.request()
+                defer { count.commits = 0 }
+                return count.commits > 0
+            }
+            hosted.focus(wait: wait)
+            guard answered() else { return nil }
+            model.commitFocusedField()
+            model.commitFocusedField()
+            let chain = count.commits
+            // The next turn; the focus is proven again after it.
+            HostedSettingsFields.pass()
+            guard answered() else { return nil }
+            model.commitFocusedField()
+            return (chain, count.commits)
+        }
+        #expect(chain == 1)
+        #expect(next == 1)
     }
 
     /// Freed inside the turn, a model leaves its address to another,
@@ -122,13 +123,5 @@ struct CommitsOnSaveOnceTests {
         #expect(idle() == nil, "something else holds the model")
         let committed = maker(true)
         #expect(committed() != nil)
-    }
-
-    private static func textField(in view: NSView) -> NSTextField? {
-        if let field = view as? NSTextField, field.isEditable { return field }
-        for sub in view.subviews {
-            if let found = textField(in: sub) { return found }
-        }
-        return nil
     }
 }

@@ -106,7 +106,7 @@ struct TestScratchSweepTests {
     }
 
     /// The names the sweep reads are the names the helpers mint.
-    @Test("the run's root and domains carry its pid")
+    @Test("the run's root and backing suite carry its pid")
     func mintedNamesCarryThePID() {
         let own = getpid()
         let root = testTemporaryDirectory
@@ -120,11 +120,11 @@ struct TestScratchSweepTests {
             root.deletingLastPathComponent().standardizedFileURL
                 == TestScratch.systemTemp.standardizedFileURL
         )
-        let (_, name) = makeScratchDefaults()
-        defer { TestScratch.remove(name) }
         #expect(
-            TestScratch.owner(of: name, prefix: TestScratch.defaultsPrefix)
-                == own
+            TestScratch.owner(
+                of: TestScratch.defaultsBacking,
+                prefix: TestScratch.defaultsPrefix
+            ) == own
         )
     }
 }
