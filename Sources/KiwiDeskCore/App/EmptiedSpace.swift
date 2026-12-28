@@ -57,18 +57,18 @@ extension KiwiCore {
     static let focusFollowDwell: TimeInterval = 0.25
 
     /// Arms the record for a removal whose return has nothing to
-    /// raise; `pid` owned the window. A focus reported ahead of the
-    /// removal is macOS's pick, taken back here, or it stands and
-    /// nothing is armed: its app may report it again.
-    func noteEmptiedSpace(closing pid: pid_t?) {
+    /// raise; `pid` owned the window, which closed at `closed`. A focus
+    /// reported ahead of the removal is macOS's pick, taken back here,
+    /// or it stands and nothing is armed: its app may report it again.
+    func noteEmptiedSpace(closing pid: pid_t?, at closed: Date) {
         guard activeSpace != nil, focusedWindowID == nil else { return }
         let report = desktopYield.followed
         desktopYield.followed = nil
-        let early = ranAhead(report, ofClosing: pid) ? report : nil
+        let early = ranAhead(report, ofClosing: pid, at: closed) ? report : nil
         guard early != nil || (newerKey == nil && !followPending(report))
         else { return }
         desktopYield.emptied = EmptiedSpace(
-            at: wallClock(),
+            at: closed,
             keyWrites: state.workspaces.keyWrites,
             known: Set(state.windows.all.map(\.id))
         )
@@ -179,16 +179,16 @@ extension KiwiCore {
     /// first window went ahead and its close-return took the focus.
     private func ranAhead(
         _ report: EmptiedSpace.Followed?,
-        ofClosing pid: pid_t?
+        ofClosing pid: pid_t?,
+        at closed: Date
     ) -> Bool {
         guard let report, let pid else { return false }
-        let now = wallClock()
         return (newerKey == nil || newerKey == report.window)
-            && now.timeIntervalSince(report.at) < Self.emptiedSpaceLead
+            && closed.timeIntervalSince(report.at) < Self.emptiedSpaceLead
             && isHiddenWindow(report.window)
             && (state.windows[report.window]?.pid == pid
                 || !eventLoop.processIdentity.runs(pid))
-            && !userPressed(since: report.at, now: now)
+            && !userPressed(since: report.at, now: wallClock())
     }
 
     /// Undoes such a report: the follow and the trackers. The focus

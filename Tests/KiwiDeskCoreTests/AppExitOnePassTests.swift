@@ -129,13 +129,118 @@ struct AppExitOnePassTests {
         #expect(core.focusedWindowID == moved)
     }
 
+    /// Row [10, 11, 12, 1, 2]: 12 closes at slot 2 and hands the focus
+    /// to its neighbour, whose slot is 0 once the other two are gone.
+    @Test("the slot counts only the windows still ahead of it")
+    func slotCountsWhatIsLeft() throws {
+        let (core, _, _) = makeCore()
+        core.setSpaceMode(one, .scrolling, keepingSizes: false)
+        for id in UInt32(10)..<13 {
+            add(id, pid: Self.quitter, to: one, in: core)
+        }
+        add(1, pid: Self.other, to: one, in: core)
+        add(2, pid: Self.other, to: one, in: core)
+        core.state.workspaces.focus(WindowID(12), in: one)
+        var first: CloseReturnDebt?
+        core.foldingResync(.reconcile) {
+            for id: UInt32 in [12, 10, 11] {
+                core.handle(
+                    .windowDestroyed(WindowID(id), wasMinimized: false)
+                )
+                first = first ?? core.resyncFold?.closeReturns.plain
+            }
+        }
+        let debt = try #require(first)
+        #expect(debt.slot(in: [10, 11, 1, 2].map(WindowID.init)) == 2)
+        let row = core.state.workspaces[one]?.windows ?? []
+        #expect(row == [1, 2].map(WindowID.init))
+        #expect(debt.slot(in: row) == 0)
+    }
+
+    /// One read that lists neither window: no quit, so nothing else
+    /// tells the first close that its pick goes too.
+    @Test("two closes in one read hand the focus on once")
+    func oneReturnPerFold() {
+        let (core, _, log) = makeCore()
+        for id: UInt32 in [10, 11, 1] {
+            add(id, pid: Self.other, to: one, in: core)
+        }
+        core.state.workspaces.focus(WindowID(10), in: one)
+        core.foldingResync(.reconcile) {
+            for _ in 0..<2 {
+                guard let id = core.focusedWindowID else { return }
+                core.handle(.windowDestroyed(id, wasMinimized: false))
+            }
+        }
+        #expect(log.raised.count == 1)
+        #expect(log.raised.first == core.focusedWindowID.map { "w\($0.raw)" })
+    }
+
+    /// The close dates the record, so a press during the rest of the
+    /// quit still reads as made since (#3932).
+    @Test("an emptied Space is dated at its close, not after the pass")
+    func emptiedIsDated() throws {
+        let (core, _, _) = makeCore()
+        add(10, pid: Self.quitter, to: one, in: core)
+        add(11, pid: Self.quitter, to: two, in: core)
+        core.state.workspaces.focus(WindowID(10), in: one)
+        let closed = Date(timeIntervalSince1970: 1000)
+        var now = closed
+        core.wallClock = { now }
+        core.bus.addSink { event, data in
+            guard event == .windowDestroyed,
+                case .object(let payload) = data,
+                payload["window_id"] == .number(11)
+            else { return }
+            now += 1
+        }
+        core.quitApp(Self.quitter)
+        #expect(now > closed)
+        #expect(try #require(core.desktopYield.emptied).at == closed)
+    }
+
     /// The owed Space's own focus quits too, and that Space is not in
-    /// front, so nothing else would hand its focus on.
+    /// front, so nothing else would hand its focus on. The successor's
+    /// close loses the focus as well, which one return answers.
     @Test(
-        "a delayed close's return lands on a window that stays",
+        "a delayed close's return lands once, on a window that stays",
         arguments: [true, false]
     )
     func owedReturnSkipsTheDead(hasSurvivor: Bool) {
+        let (fx, core, log) = owedQuit(hasSurvivor: hasSurvivor)
+        let bystander = fx.addBystander(core)
+        core.quitApp(fx.app)
+        #expect(log.has("return owed in space 1"))
+        let raised = log.lines.filter {
+            $0.hasPrefix("close-return: raising")
+        }
+        let landed = hasSurvivor ? WindowID(9) : bystander
+        #expect(raised == ["close-return: raising w\(landed.raw)"])
+        #expect(
+            core.state.workspaces.activeSpace == (hasSurvivor ? "1" : "2")
+        )
+    }
+
+    @Test("a Space a handler shows during the quit outranks the return")
+    func owedReturnLapses() {
+        let (fx, core, log) = owedQuit(hasSurvivor: true)
+        core.bus.addSink { [weak core] event, data in
+            guard event == .windowDestroyed,
+                case .object(let payload) = data,
+                payload["window_id"]
+                    == .number(Double(fx.successor.raw))
+            else { return }
+            core?.state.workspaces.activate("3")
+        }
+        core.quitApp(fx.app)
+        #expect(log.has("return owed in space 1"))
+        #expect(core.state.workspaces.activeSpace == "3")
+    }
+
+    /// A delayed close whose Space's fallback quits with it.
+    private func owedQuit(
+        hasSurvivor: Bool
+    ) -> (DelayedCloseFixture, KiwiCore, DelayedCloseFixture.Log) {
         let fx = DelayedCloseFixture()
         let (core, log) = fx.makeCore()
         add(UInt32(fx.fallback.raw), pid: fx.app, to: "1", in: core)
@@ -144,13 +249,7 @@ struct AppExitOnePassTests {
         core.state.workspaces.focus(fx.closing, in: "1")
         fx.refuse(core)
         fx.keySuccessor(core)
-        core.quitApp(fx.app)
-        #expect(log.has("return owed in space 1"))
-        #expect(!log.has("close-return: raising w\(fx.fallback.raw)"))
-        #expect(log.has("close-return: raising w9") == hasSurvivor)
-        #expect(
-            core.state.workspaces.activeSpace == (hasSurvivor ? "1" : "2")
-        )
+        return (fx, core, log)
     }
 
     /// The pass retires an emptied held Space (#1507), and only then

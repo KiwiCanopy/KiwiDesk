@@ -97,16 +97,21 @@ struct ResyncFoldSeamTests {
         let source = try Self.squeezed(
             "Sources/KiwiDeskCore/App/KiwiCore+CloseReturn.swift"
         )
-        #expect(source.contains("afterResync{[self]inreturnFocus(facts)}"))
-        // The pick is made there too, never handed in (#4433).
-        let raise = [
-            "funcreturnFocus(_facts:CloseReturnFacts){",
-            "letremoved=facts.effects.removedWindow",
-            "guardletnext=closeReturnPick(owed:facts.owedSpace),",
-        ].joined()
-        #expect(source.contains(raise))
+        #expect(source.contains("oweCloseReturn(facts)"))
+        // The pick is made when it is paid, never handed in (#4433).
         #expect(
-            source.components(separatedBy: "returnFocus(").count == 3
+            source.contains(
+                "funcreturnFocus(_debt:CloseReturnDebt)->Bool{"
+                    + "guardletnext=closeReturnPick(owed:debt.owedSpace),"
+            )
+        )
+        let debts = try Self.squeezed(
+            "Sources/KiwiDeskCore/App/KiwiCore+CloseReturnDebt.swift"
+        )
+        #expect(
+            debts.contains(
+                "ifresyncFold!=nil{resyncFold?.closeReturns.note(debt)}"
+            )
         )
         #expect(
             source.contains(

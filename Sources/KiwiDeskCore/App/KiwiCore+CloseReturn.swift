@@ -61,12 +61,9 @@ extension KiwiCore {
                 // close loses the focus and hands it on (#4002).
                 onLog("close-return: w\(next.raw) is quitting too")
             } else {
-                // Inside a re-sync or a quit the raise and its restack
-                // wait for the one pass that places the row, and the
-                // pick with them: a later close can end the window
-                // picked here, a handler can move the focus on, and
-                // the pass can retire the emptied Space (#4433).
-                afterResync { [self] in returnFocus(facts) }
+                // Inside a fold it waits for the pass that places the
+                // row, and picks its window there (#4433).
+                oweCloseReturn(facts)
             }
         }
         // A structural change in a track space (spawn, close) can
@@ -112,26 +109,27 @@ extension KiwiCore {
         return activeSpace?.focused
     }
 
-    /// Hands a lost focus to the pick, or to macOS where there is none
-    /// (#3932).
-    private func returnFocus(_ facts: CloseReturnFacts) {
-        let removed = facts.effects.removedWindow
+    /// Hands a lost focus to the pick; false where there is none to
+    /// raise.
+    func returnFocus(_ debt: CloseReturnDebt) -> Bool {
         // Belt to the fold's re-pick (#670): never raise a fullscreen
         // fallback — it would switch the user to its Space on a plain
         // window close.
-        guard let next = closeReturnPick(owed: facts.owedSpace),
+        guard let next = closeReturnPick(owed: debt.owedSpace),
             state.windows[next]?.isFullscreen != true
-        else { return noteEmptiedSpace(closing: removed?.pid) }
+        else { return false }
         onLog("close-return: raising w\(next.raw)")
         // The owed return's switch, on the raise's branch alone, takes
         // the one follow-shaped switch: its retile places the Space and
         // lifts its floats (#11, #412, #2002).
-        if let owedSpace = facts.owedSpace {
-            takeBack(facts.ownSwitch)
+        if let owedSpace = debt.owedSpace {
+            takeBack(debt.ownSwitch)
             followSwitch(to: owedSpace, focusing: next, byUser: false)
         } else {
             focusWindow(next, warp: true)
         }
-        armCloseReturnRestack(to: next, fromRemovedSlot: removed?.tiledSlot)
+        let row = activeSpace.map(state.effectiveTiledMembers(of:)) ?? []
+        armCloseReturnRestack(to: next, fromRemovedSlot: debt.slot(in: row))
+        return true
     }
 }
