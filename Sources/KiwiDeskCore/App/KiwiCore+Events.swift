@@ -12,6 +12,7 @@ extension KiwiCore {
         // A Tile over a rule, ahead of every reader (#2975).
         guard let event = applyingTileOverRule(event) else { return }
         noteVisionMaskEvent(event)
+        endClosedMinimizedPlaces(before: event)  // #4236
         // `state.apply` folds the event in and hands back the
         // facts the write erases — the gone window's app / space /
         // focus, the pre-echo focus, a float flip, and the appear

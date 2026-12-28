@@ -166,5 +166,54 @@ struct MinimizedPlaceTests {
         core.retireGoneRestoredFilings()
         #expect(core.state.minimizedFrom(master) == nil)
         #expect(core.state.minimizedFrom(WindowID(3)) == one)
+        #expect(ratio(core) == 0.7)
+        core.desktopMemory.readWindowSpace = { _ in .gone }
+        core.retireGoneRestoredFilings()
+        #expect(ratio(core) == nil)
+    }
+
+    /// The close of a window in the Dock sends no event, so the next
+    /// arrival finds it out, before the new window is placed.
+    @Test("closed in the Dock, it stops counting at the next arrival")
+    func closedInTheDock() {
+        for reading in [WindowSpaceReading.gone, .unavailable, .hosted(10)] {
+            let core = makeCore()
+            minimize(core, 3)
+            minimize(core, 1)
+            core.desktopMemory.readWindowSpace = { _ in reading }
+            #expect(ratio(core) == 0.7)
+            core.handle(.windowCreated(window(4)))
+            #expect((ratio(core) == nil) == (reading == .gone))
+            #expect(
+                (core.state.minimizedFrom(master) == nil)
+                    == (reading == .gone)
+            )
+        }
+    }
+
+    /// The other profile's record names the master in Space 2.
+    @Test("a profile switch leaves its place where it was")
+    func switchKeepsThePlace() {
+        let core = makeCore()
+        core.state.profilePartitioning.record(
+            [Space(id: two, windows: [master])],
+            as: .profile("other")
+        )
+        minimize(core, 1)
+        _ = core.restorePartitioning(
+            of: .profile("other"),
+            declaring: [one, two]
+        )
+        #expect(core.state.minimizedFrom(master) == one)
+        core.handle(.windowCreated(window(1)))
+        #expect(row(core, one) == [1, 2, 3])
+    }
+
+    @Test("it names no Space it will come back to")
+    func promisesNoReturn() {
+        let core = makeCore()
+        minimize(core, 1)
+        #expect(core.state.rememberedSpace(of: master) == nil)
+        #expect(core.state.rememberedSpaces[master]?.space == one)
     }
 }

@@ -59,7 +59,6 @@ extension KiwiCore {
     func returningSpace(of window: WindowID) -> SpaceID? {
         state.workspaces.space(of: window)
             ?? (state.closedDepartures.contains(window)
-                || state.minimizedFrom(window) != nil
                 ? nil : state.rememberedSpace(of: window))
     }
 

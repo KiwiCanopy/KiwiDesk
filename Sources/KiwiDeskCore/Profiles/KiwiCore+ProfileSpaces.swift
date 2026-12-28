@@ -195,6 +195,7 @@ extension KiwiCore {
         forgetStackFlips(of: space)  // #2771
         forgetDroppedSessionRatios(of: space)  // #2921
         forgetSizeChecks(of: space)  // #4236
+        forgetMinimizedPlaces(of: space)  // #4236
         layoutHistory.history.clear(space)  // #3515
         heldScreenCalls.removeAll { $0.pinnedSpace == space }  // #3631
         forgetHealSeed(space)  // #3807
@@ -279,7 +280,11 @@ extension KiwiCore {
                     // and that memory answers once across every
                     // profile — so re-point it, or the profile's
                     // record loses to it (#1248).
-                    if state.refileAway(of: window, to: space) {
+                    // A minimized one's place stays where it left it
+                    // (#4236).
+                    if state.minimizedFrom(window) == nil,
+                        state.refileAway(of: window, to: space)
+                    {
                         refiled += 1
                     }
                     continue

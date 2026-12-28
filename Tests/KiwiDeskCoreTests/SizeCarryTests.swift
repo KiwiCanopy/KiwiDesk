@@ -158,6 +158,20 @@ struct SizeCarryTests {
         #expect(new.state.workspaces[one]?.stackWeights == [second: 2])
     }
 
+    /// A rule floated window 2, so it never divided the row.
+    @Test("an in-place restart carries no place that held no share")
+    func inPlaceDropsShareless() throws {
+        let old = makeCore([first, second, third], mode: .stack)
+        old.state.windows.setFloating(second, true)
+        old.handle(.windowDestroyed(second, wasMinimized: true))
+        try #require(old.state.minimizedFrom(second) == one)
+        let new = makeCore([first, third], mode: .stack)
+        new.restore(
+            try crossed(try #require(old.crash.stopCapture(inPlace: true)))
+        )
+        #expect(new.state.minimizedFrom(second) == nil)
+    }
+
     @Test("a wake keeps the place of a window minimized since")
     func wakeKeepsMinimizedPlace() {
         let core = makeCore([first, second, third], mode: .stack)

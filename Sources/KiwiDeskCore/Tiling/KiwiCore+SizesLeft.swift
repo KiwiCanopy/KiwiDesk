@@ -97,6 +97,32 @@ extension KiwiCore {
         endEmptySizes(sizeCheck(of: row.space, on: row.desktop))
     }
 
+    /// Ends the place of each window closed while in the Dock, ahead
+    /// of a fold that changes a row: that close sends no event, so
+    /// the row would count the window until its app quits. A window
+    /// in the Dock reads hosted (`retireGoneRestoredFilings`), and an
+    /// unanswered read judges nothing.
+    func endClosedMinimizedPlaces(before event: KiwiEvent) {
+        let arriving: WindowID?
+        switch event {
+        case .windowCreated(let window): arriving = window.id
+        case .windowDestroyed, .windowHidden: arriving = nil
+        default: return
+        }
+        let closed = state.rememberedSpaces.keys.filter {
+            $0 != arriving && state.windows[$0] == nil
+                && state.minimizedFrom($0) != nil
+                && desktopMemory.readWindowSpace($0) == .gone
+        }
+        for id in closed.sorted(by: { $0.raw < $1.raw }) {
+            let space = state.minimizedFrom(id)
+            let desktop = state.departedOwners[id]?.desktop
+            state.forgetRestoredFiling(of: id)
+            endSizesLeft(by: id, from: space, on: desktop)
+            onLog("minimized: w\(id.raw) closed in the Dock")
+        }
+    }
+
     // MARK: - The stores' lifecycle
 
     /// A renumbered or held Space keeps its checks under `owner`, as
@@ -150,6 +176,13 @@ extension KiwiCore {
         state.mapRowPlaces {
             $0.space == space && $0.arrangement == owner ? nil : $0
         }
+    }
+
+    /// A dropped Space ends the places minimized windows left in it.
+    /// A Desktop switch's prune keeps them: the Space comes back with
+    /// its arrangement.
+    func forgetMinimizedPlaces(of space: SpaceID) {
+        guard desktopMemory.installing?.switching != true else { return }
         state.forgetMinimizedPlaces(in: space)
     }
 

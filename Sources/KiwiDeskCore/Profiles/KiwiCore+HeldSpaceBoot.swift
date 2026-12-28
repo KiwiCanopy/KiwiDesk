@@ -148,7 +148,7 @@ extension KiwiCore {
         )
         guard !gone.isEmpty else { return }
         for id in gone {
-            let space = state.rememberedSpace(of: id)
+            let space = state.rememberedSpaces[id]?.space
             state.forgetRestoredFiling(of: id)
             endSizesLeft(by: id, from: space)  // #4236
         }

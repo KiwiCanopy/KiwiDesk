@@ -31,8 +31,7 @@ extension StateCoordinator {
         if departedSlots[window.id]?.rank == DepartedSlot.last {
             retireDepartureRecord(of: window.id)
         }
-        effects.hadRememberedSpace =
-            rememberedSpaces[window.id] != nil && minimizedFrom == nil
+        effects.hadRememberedSpace = rememberedSpace(of: window.id) != nil
         effects.returnedToPocket = pocketPhase(of: window.id) != nil
         // Once: the restore's debt is the FIRST arrival's (#1362).
         let restored = restoredFrames.removeValue(forKey: window.id)

@@ -8,35 +8,6 @@ extension StateCoordinator {
         departedSlots.mapValues(\.rank)
     }
 
-    /// Tracks origin and provenance of remembered window space associations
-    /// (`StateSnapshot.adopt`, #1010).
-    enum SpaceMemory: Sendable, Equatable {
-        /// Window departure observed by destroy fold.
-        case departed(SpaceID)
-        /// Filed from session snapshot before window discovery.
-        case restored(SpaceID)
-        /// Put in the Dock from this row (#4236): a place, no
-        /// promise to come back to the Space.
-        case minimized(SpaceID)
-
-        var space: SpaceID {
-            switch self {
-            case .departed(let space), .restored(let space),
-                .minimized(let space):
-                return space
-            }
-        }
-
-        /// The same kind of memory, naming another Space.
-        func moved(to space: SpaceID) -> Self {
-            switch self {
-            case .departed: .departed(space)
-            case .restored: .restored(space)
-            case .minimized: .minimized(space)
-            }
-        }
-    }
-
     /// What a departed window takes back on its return (#1207,
     /// #1387): the slot it held and the break it had — one value,
     /// so every ender and the re-key carry both or neither.
@@ -343,8 +314,9 @@ extension StateCoordinator {
         awayWindows = [:]
     }
 
-    /// Retrieves remembered space identifier for untracked window.
+    /// The Space an untracked window will come back to; none for a
+    /// minimized one, whose row `minimizedFrom` names (#4236).
     func rememberedSpace(of id: WindowID) -> SpaceID? {
-        rememberedSpaces[id]?.space
+        rememberedSpaces[id]?.returnsTo
     }
 }

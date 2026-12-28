@@ -1563,11 +1563,15 @@ Desktop, a window Track's new-window rule places, or a window
 opening or closing while a drag or a held key is still going,
 still clears the history.
 
-A minimize keeps the history the way a close does. A window coming
-back from the Dock to its old place takes it in every earlier step
-too, and in another space it joins them the way a new window does. So
-after KiwiHub's swap with a minimized window, undo takes back the
-change made before the swap.
+A minimize keeps the history the way a close does, and a window
+coming back from the Dock joins each earlier step the way a new
+window does. So after KiwiHub's swap with a minimized window, undo
+takes back the change made before the swap.
+
+:::unreleased
+A window coming back to the space it was minimized in takes its old
+place in every earlier step instead.
+:::
 
 Hiding an app (⌘H, or Hide Others) keeps the history too: its
 windows leave every stored step. When the app comes back, each
@@ -2252,9 +2256,11 @@ unhiding returns its windows to the space they came from.
 
 :::unreleased
 A window restored in the space it was minimized in takes its old place
-in the layout, with its own size and Track column, however long it was
-in the Dock: a Stack master takes the master area back. In any other
-space it opens as a new window.
+in the layout, with its own size and Track column: a Stack master takes
+the master area back. In any other space it opens as a new window. When
+KiwiDesk restarts itself meanwhile, as for an update, the window comes
+back behind the others, with its own size. After a quit or a crash it
+opens as a new one.
 :::
 
 With **multiple screens**, how to arrange them so parked
@@ -9981,9 +9987,10 @@ count leaves a side empty.
 When that leaves one window in a Space, every size `resize` set there
 is gone. A window that is minimized, hidden, floated by hand, in the
 pocket or in full screen still counts as there, and has its own size
-when it returns, unless that size ended meanwhile. Switching Desktops, or moving a window in
-Mission Control, ends nothing by itself. An app that quits closes
-its windows.
+when it returns, unless that size ended meanwhile. A minimized window
+restored in another Space stops counting in the one it left. Switching
+Desktops, or moving a window in Mission Control, ends nothing by
+itself. An app that quits closes its windows.
 :::
 
 **Example:**
@@ -11013,10 +11020,13 @@ screens, a reconnect only places spaces, and a held space stays
 held.
 
 :::unreleased
-Its windows come home in the order, Track columns and sizes they have
-in the held space, behind any window the space with its original name
-already holds. If the profile gives that space another layout, the
-order stays and the columns and sizes go.
+When a held space goes home, its windows keep the order, Track columns
+and sizes they have in it, behind any window the space with its
+original name already holds. If the profile gives that space another
+layout, the order stays and the columns and sizes go. If the held space
+took another number meanwhile, a window that is hidden, minimized or on
+another macOS Desktop at that moment comes back without its place,
+column and size.
 :::
 
 A window the incoming profile remembers in one of its own spaces

@@ -5026,7 +5026,9 @@ used to land as a new window, so minimizing the first of two windows at
 60/40 swapped them. The yellow button puts a window away, and on a plain
 Mac it returns where it was *(ui-designer)*. There is no time limit and
 no "only if resized" condition, since both would hang on history the
-user cannot see. The accepted surprise: a minimized Stack master takes
+user cannot see. The place lasts as long as the session's sizes do: an
+in-place restart carries it, behind the row, and a quit or a crash does
+not. The accepted surprise: a minimized Stack master takes
 the master area back, even much later. The place belongs to the row it
 left. Restored in another Space the window is a new one, since the Dock
 brings a window to where you are, so a minimize keeps no Space open and
@@ -27854,17 +27856,18 @@ returns from memory may come back in another order than a held
 Space would have kept.
 
 :::unreleased
-*Amended (#4422, `architect-reviewer` 2026-12-27): a held Space's own
-row comes home whole.* Where the record and the hold name the same
-Space, only its number changed while it was held, so its row is still
-the order the user left. It goes home as one block with its columns and
+*Amended (#4422, owner 2026-12-28, on `architect-reviewer`'s pick): a
+held Space's own row comes home whole.* Where the record and the hold
+name the same Space, only its number changed while it was held, so its
+row is still the order the user left. It goes home as one block with its columns and
 shares, behind any window the origin number already holds, which keeps
 its own. In Track the block opens a column. The layout is the returning
 profile's, and a different one drops the held sizing as any layout
 change does. A window the record names in another Space still leaves the
-hold first. Two things are still lost: a window absent at the return
-comes back unordered, since its rank meant a place in the held row, and
-one moved out of the held Space is appended where it goes.
+hold first. Two things are still lost: a window hidden, minimized or
+away at the return comes back without its place, column and share, which
+meant something only in the held row, and one moved out of the held Space
+is appended where it goes.
 :::
 
 **It goes home only into the arrangement it left.** A held Space

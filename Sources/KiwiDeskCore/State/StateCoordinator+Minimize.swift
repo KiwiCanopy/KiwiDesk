@@ -68,11 +68,13 @@ extension StateCoordinator {
     }
 
     /// The windows minimized from `space`, in row order, for the
-    /// in-place capture.
+    /// in-place capture. One that held no share has no place worth
+    /// carrying.
     func minimizedWindows(in space: SpaceID) -> [WindowID] {
         rememberedSpaces.keys.filter {
             windows[$0] == nil && minimizedFrom($0) == space
                 && !unjudgedFilings.contains($0)
+                && departedSlots[$0]?.shareless != true
         }.sorted(by: slotOrder)
     }
 

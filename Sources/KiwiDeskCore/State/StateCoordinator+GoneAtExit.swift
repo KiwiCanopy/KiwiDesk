@@ -69,11 +69,9 @@ extension StateCoordinator {
         }
         // A pocketed window can still remember a Space it left before.
         for (id, owner) in departedOwners where owner.pid == pid {
-            let left = minimizedFrom(id)
-            let space =
-                isPocketed(id) || left != nil ? nil : rememberedSpace(of: id)
+            let space = isPocketed(id) ? nil : rememberedSpace(of: id)
             add(id, owner.app, owner.bundleID, in: space)
-            gone[id]?.minimizedFrom = left
+            gone[id]?.minimizedFrom = minimizedFrom(id)
             gone[id]?.desktop = owner.desktop
         }
         for entry in awayWindows.values where entry.pid == pid {
