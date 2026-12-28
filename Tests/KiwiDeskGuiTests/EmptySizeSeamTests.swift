@@ -123,7 +123,9 @@ struct EmptySizeSeamTests {
     func actsWithoutDeparture() throws {
         #expect(
             try callers("settingMasterCount") == [
-                "KiwiCore+StackCommands.swift": 2
+                "KiwiCore+StackCommands.swift": 2,
+                // A revert can put another count back.
+                "KiwiCore+RevertSettings.swift": 1,
             ]
         )
         #expect(

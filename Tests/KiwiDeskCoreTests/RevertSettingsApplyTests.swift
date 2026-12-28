@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import Testing
 
@@ -49,6 +50,40 @@ struct RevertSettingsApplyTests {
         let ratios = core.sessionRatios(of: space)
         #expect(ratios.splitRatioH == nil)
         #expect(ratios.splitRatioV == 0.4)
+    }
+
+    /// Two masters take both windows, so the hand-set width between
+    /// master and stack divides nothing (#4236).
+    @Test("a reverted master count ends the sizes it empties")
+    func masterCountEndsRatio() throws {
+        let core = try KeepFixture.core()
+        var profile = KeepFixture.profile("Odd")
+        profile.settings.stack.masterCount = 2
+        try core.profiles.save(profile)
+        KeepFixture.load("Odd", core)
+        core.tiler.visibleBounds = { _ in
+            CGRect(x: 0, y: 0, width: 2400, height: 1600)
+        }
+        let space = SpaceID("1")
+        core.state.workspaces.activate(space)
+        core.setSpaceMode(space, .stack, keepingSizes: false)
+        for id: UInt32 in 1...2 {
+            core.state.apply(
+                .windowCreated(
+                    ManagedWindow(id: WindowID(id), pid: 1, appName: "A")
+                )
+            )
+        }
+        try #require(core.state.workspaces[space]?.windows.count == 2)
+        _ = core.execute("stack.set_master_count", args: [.number(1)])
+        core.writeMasterRatio(0.7, for: space)
+        try #require(core.sessionRatios(of: space).masterRatio == 0.7)
+        let ids = try #require(core.unsavedLiveSettings()).leaves.keys
+        try #require(ids.count == 1)
+        let outcome = core.revertUnsavedLive(Array(ids))
+        #expect(outcome.reverted.count == 1)
+        #expect(core.tiler.settings.stack.masterCount == 2)
+        #expect(core.sessionRatios(of: space).masterRatio == nil)
     }
 
     /// Every field, set, for a clear to find.
