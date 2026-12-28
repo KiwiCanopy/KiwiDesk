@@ -54,10 +54,12 @@ extension KiwiCore {
     }
 
     /// The Space `window` is in, or will come back to — a closed
-    /// window comes back as a new one, so it names none.
+    /// window comes back as a new one and a minimized one opens where
+    /// the user is, so neither names one.
     func returningSpace(of window: WindowID) -> SpaceID? {
         state.workspaces.space(of: window)
             ?? (state.closedDepartures.contains(window)
+                || state.minimizedFrom(window) != nil
                 ? nil : state.rememberedSpace(of: window))
     }
 
@@ -69,11 +71,14 @@ extension KiwiCore {
     }
 
     /// The numbers a held Space's renumber avoids: the Spaces of the
-    /// windows coming back and of the pocket's, which would count in
+    /// windows coming back, of the minimized and of the pocket's,
+    /// which would count in
     /// the held row and go home with it (#4236). Any arrangement's,
     /// since only a held Space shows the number.
     var expectingSpaces: Set<SpaceID> {
-        returningSpaces.union(state.pocket.compactMap(\.place?.space))
+        returningSpaces
+            .union(state.rememberedSpaces.keys.compactMap(state.minimizedFrom))
+            .union(state.pocket.compactMap(\.place?.space))
     }
 
     /// Whether nothing is in `id` any more — no live member, no

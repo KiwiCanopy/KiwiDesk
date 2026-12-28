@@ -79,6 +79,24 @@ extension KiwiCore {
         desktopMemory.sizesLeft[window] = nil
     }
 
+    // MARK: - A window back from the Dock
+
+    /// Checks the row `window` was minimized from, unless it is back
+    /// in it: another Space or Desktop's row has it now.
+    func settleMinimizedRow(
+        _ row: AppliedEffects.MinimizedRow,
+        of window: WindowID
+    ) {
+        let space = state.workspaces.space(of: window)
+        let desktop = space.flatMap(sizesDesktop(of:))
+        guard
+            space != row.space
+                || (row.desktop != nil && desktop != nil
+                    && desktop != row.desktop)
+        else { return }
+        endEmptySizes(sizeCheck(of: row.space, on: row.desktop))
+    }
+
     // MARK: - The stores' lifecycle
 
     /// A renumbered or held Space keeps its checks under `owner`, as
@@ -132,6 +150,7 @@ extension KiwiCore {
         state.mapRowPlaces {
             $0.space == space && $0.arrangement == owner ? nil : $0
         }
+        state.forgetMinimizedPlaces(in: space)
     }
 
     /// A deleted or rebuilt arrangement leaves no check behind.

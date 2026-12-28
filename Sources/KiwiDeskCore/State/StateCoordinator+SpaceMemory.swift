@@ -15,11 +15,24 @@ extension StateCoordinator {
         case departed(SpaceID)
         /// Filed from session snapshot before window discovery.
         case restored(SpaceID)
+        /// Put in the Dock from this row (#4236): a place, no
+        /// promise to come back to the Space.
+        case minimized(SpaceID)
 
         var space: SpaceID {
             switch self {
-            case .departed(let space), .restored(let space):
+            case .departed(let space), .restored(let space),
+                .minimized(let space):
                 return space
+            }
+        }
+
+        /// The same kind of memory, naming another Space.
+        func moved(to space: SpaceID) -> Self {
+            switch self {
+            case .departed: .departed(space)
+            case .restored: .restored(space)
+            case .minimized: .minimized(space)
             }
         }
     }
@@ -149,10 +162,7 @@ extension StateCoordinator {
         guard let current = rememberedSpaces[id],
             current.space != space
         else { return false }
-        switch current {
-        case .departed: rememberedSpaces[id] = .departed(space)
-        case .restored: rememberedSpaces[id] = .restored(space)
-        }
+        rememberedSpaces[id] = current.moved(to: space)
         retireRefiledRecord(of: id)
         return true
     }
@@ -245,10 +255,7 @@ extension StateCoordinator {
         to new: SpaceID
     ) {
         for (id, memory) in rememberedSpaces where memory.space == old {
-            switch memory {
-            case .departed: rememberedSpaces[id] = .departed(new)
-            case .restored: rememberedSpaces[id] = .restored(new)
-            }
+            rememberedSpaces[id] = memory.moved(to: new)
         }
     }
 
@@ -310,10 +317,12 @@ extension StateCoordinator {
         retireDepartureRecord(of: id)
     }
 
-    /// Drops a `.restored` filing whose window is gone for good
-    /// (#1646): the memory and the frame owed at its arrival.
+    /// Drops a `.restored` or `.minimized` filing whose window is
+    /// gone for good (#1646): the memory and the frame owed at its
+    /// arrival.
     mutating func forgetRestoredFiling(of id: WindowID) {
-        guard case .restored? = rememberedSpaces[id] else { return }
+        guard let memory = rememberedSpaces[id] else { return }
+        if case .departed = memory { return }
         rememberedSpaces[id] = nil
         restoredFrames[id] = nil
         unjudgedFilings.remove(id)

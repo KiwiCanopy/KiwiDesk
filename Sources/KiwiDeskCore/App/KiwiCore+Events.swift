@@ -101,6 +101,9 @@ extension KiwiCore {
             {
                 settleSizesLeft(by: window.id, arrivedOn: desktop)
             }
+            if let row = effects.minimizedFrom {
+                settleMinimizedRow(row, of: window.id)
+            }
             // The Pocket key's window, ahead of its event (#2612).
             if pocketClaim == .claimed(window.id) {
                 takePocketClaim(window.id, retiling: false)

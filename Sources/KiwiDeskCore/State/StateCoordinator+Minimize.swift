@@ -41,6 +41,64 @@ extension StateCoordinator {
         return minimizeOrder.count != before
     }
 
+    /// Files the place `id` leaves for the Dock (#4236), as a hide's
+    /// departure is, and answers the member that takes its Track
+    /// column; a window in no Space leaves no place.
+    mutating func rememberMinimizedPlace(of id: WindowID) -> WindowID? {
+        guard let window = windows[id],
+            let space = workspaces.space(of: id)
+        else { return nil }
+        rememberedSpaces[id] = .minimized(space)
+        rememberDepartedSlot(of: id, in: space)
+        departedOwners[id] = DepartedOwner(
+            pid: window.pid,
+            app: window.appName,
+            bundleID: window.appBundleID,
+            kind: .minimized
+        )
+        return departedSlots[id]?.handedTo
+    }
+
+    /// The Space whose row `id` was minimized from, while it is in
+    /// the Dock.
+    func minimizedFrom(_ id: WindowID) -> SpaceID? {
+        guard case .minimized(let space)? = rememberedSpaces[id]
+        else { return nil }
+        return space
+    }
+
+    /// The windows minimized from `space`, in row order, for the
+    /// in-place capture.
+    func minimizedWindows(in space: SpaceID) -> [WindowID] {
+        rememberedSpaces.keys.filter {
+            windows[$0] == nil && minimizedFrom($0) == space
+                && !unjudgedFilings.contains($0)
+        }.sorted(by: slotOrder)
+    }
+
+    /// Files a replayed Space's minimized windows back, behind every
+    /// slot it ranks.
+    mutating func adoptMinimized(_ ids: [WindowID], in space: SpaceID) {
+        let first = nextSlotRank(in: space)
+        for (offset, id) in ids.enumerated()
+        where windows[id] == nil && rememberedSpaces[id] == nil {
+            retireDepartureRecord(of: id)
+            rememberedSpaces[id] = .minimized(space)
+            departedSlots[id] = DepartedSlot(rank: first + offset)
+        }
+    }
+
+    /// A dropped Space takes the places its minimized windows left;
+    /// they come back as new windows.
+    mutating func forgetMinimizedPlaces(in space: SpaceID) {
+        for id in rememberedSpaces.keys
+        where minimizedFrom(id) == space {
+            rememberedSpaces[id] = nil
+            departedOwners[id] = nil
+            retireDepartureRecord(of: id)
+        }
+    }
+
     /// Clears all minimize records for a terminated process.
     mutating func forgetMinimized(pid: pid_t) {
         minimizeOrder.removeAll { $0.pid == pid }

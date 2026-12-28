@@ -28,7 +28,9 @@ extension StateCoordinator {
         rememberedSpaces.filter {
             guard $0.value.space == id,
                 windows[$0.key] == nil,
-                !closedDepartures.contains($0.key)
+                !closedDepartures.contains($0.key),
+                // Only an in-place restart carries it (#4236).
+                minimizedFrom($0.key) == nil
             else { return false }
             // An unjudged restored filing is not carried again.
             if case .restored = $0.value {
