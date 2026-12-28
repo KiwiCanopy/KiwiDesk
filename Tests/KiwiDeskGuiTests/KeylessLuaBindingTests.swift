@@ -104,4 +104,26 @@ struct KeylessLuaBindingTests {
         #expect(rows.map(\.kind) == [.navigation, .custom, .sequence])
         #expect(rows[2].steps?.map(\.kind) == [.navigation])
     }
+
+    /// These cards draw a row per binding and read the Lua, so a row
+    /// left in Lua bindings would be drawn twice.
+    @Test(
+        "one whose card draws every binding is filed without a key",
+        arguments: [
+            KeybindingCatalog.pocketApp("com.example.app").lua,
+            AppleShortcutAction.binding("Notes").lua,
+            KeybindingCatalog.appCommand("com.example.app"),
+        ]
+    )
+    func perBindingCardsKeepTheirs(lua: String) {
+        var config = GuiConfig()
+        config.layers = [
+            KeyLayer(
+                name: KeyLayer.defaultName,
+                bindings: [KeyBinding(lua: lua)]
+            )
+        ]
+        KeybindingImportClassifier.classify(&config)
+        #expect(!config.layers[0].bindings.contains { $0.kind == .custom })
+    }
 }

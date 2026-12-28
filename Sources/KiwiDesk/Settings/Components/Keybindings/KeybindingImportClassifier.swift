@@ -18,17 +18,16 @@ enum KeybindingImportClassifier {
         var recoveredStep: Int?
         // A key sequence's end keys are filed as its rows are (#1871).
         config.layers = config.layers.map { layer in
-            // A row without a key stays the Lua binding it was added
-            // as: its action's one row may draw another (#4431). A
-            // sequence draws each of its keys, so those are filed.
             let keyless = Set(
                 layer.pressBindings.filter(\.combo.isEmpty).map(\.id)
             )
-            return layer.mappingActions { row in
-                guard !keyless.contains(row.id) else { return row }
-                var row = row
+            return layer.mappingActions { original in
+                var row = original
                 if let step = reclassify(&row, navigation: navigation) {
                     recoveredStep = step
+                }
+                if keyless.contains(row.id), sharesOneRow(row) {
+                    return original
                 }
                 return row
             }
@@ -36,6 +35,15 @@ enum KeybindingImportClassifier {
         if recoverResizeStep, let recoveredStep {
             config.settings.resizeStep = CGFloat(recoveredStep)
         }
+    }
+
+    /// Whether `row`'s card draws one row for the action, which may
+    /// draw another binding: one without a key stays the Lua binding it
+    /// was added as (#4431). Every other card draws a row per binding,
+    /// the Pocket's apps too.
+    private static func sharesOneRow(_ row: KeyBinding) -> Bool {
+        row.kind == .navigation
+            && PocketAppLuaArg.bundleID(of: row.lua) == nil
     }
 
     /// Maps Lua actions to labels (`stepFreeCommands`, #91, #221).
