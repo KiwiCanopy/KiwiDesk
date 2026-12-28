@@ -114,8 +114,8 @@ reads it.
 ## The shelf's border is painted in one place
 
 `kiwishelf.border` (#1679) rims the plate under Plain, and each
-box — both bars' items and the Space Bar's front-app chip — under
-Boxed.
+box — both bars' items, the Space Bar's front-app chip and its
+lineup cell — under Boxed.
 
 - **Every rim goes through `ShelfBorder.paint`**, handed the
   SURFACE it rims (`.plate` or `.box`) and never a verdict: which
@@ -150,7 +150,8 @@ Boxed.
   indicator's and a badge's rim (`BarBadgeFace`).
   `ShelfBorderPlateTests` builds the
   plate (solid, glass, under Reduce transparency) and
-  `ShelfBorderDrawingTests` both bars' boxes and the chip; they
+  `ShelfBorderDrawingTests` both bars' boxes, the chip and the
+  lineup cell; they
   hold the stroke, its place in the order, and its absence while
   off, and a new rimmed surface owes one of them a clause.
 - **A preview of the shelf draws the draft's border**: the

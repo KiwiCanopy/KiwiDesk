@@ -160,11 +160,16 @@ may be the layer. Obligations:
   `repaints`); a settled current lineup owes none, since the switch
   that showed it drew the bars (▸ `alikeLineups`).
 - **It wears the current Space's indicator while a lineup is
-  current, and never a fill**, through the one
+  current**, through the one
   `BarAccent.paintIndicator` the front chip paints with
-  (`SpaceBarLineupMarkTests` ▸ `outline`,
-  `SpaceBarLineupMarkTests` ▸ `edgeMark` and
-  `SpaceBarLineupMarkTests` ▸ `boxedHasNoFill`;
+  (`SpaceBarLineupMarkTests` ▸ `outline` and
+  `SpaceBarLineupMarkTests` ▸ `edgeMark`;
   `ShelfBorderSeamTests` ▸ `noSecondRim` holds the one painter).
+- **Under Boxed it stands on an idle Space's box, whether or not a
+  lineup is current, and under Plain on none**
+  (`SpaceBarLineupMarkTests` ▸ `boxedHasIdlePlate` and
+  `SpaceBarLineupMarkTests` ▸ `plainHasNoPlate`). On glass the box
+  is a `GlassBox` beneath the cell and never hosts it, so its
+  strokes draw above the glass's rim (`SpaceBarLineupGlassTests`).
 - **It draws only where its list has a row**, so a click never
   opens nothing (`SpaceBarLineupTests` ▸ `temporaryElsewhere`).

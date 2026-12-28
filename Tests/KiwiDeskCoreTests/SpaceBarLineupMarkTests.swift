@@ -5,8 +5,9 @@ import Testing
 
 /// The lineup cell wears the current Space's indicator while a
 /// lineup is current (#4230): the shape, colour and edge the bar's
-/// settings name, and never a fill. Its width is
-/// `HighlightWidthTests`'.
+/// settings name. Under Boxed it stands on an idle Space's box,
+/// whichever lineup shows. The mark's width is
+/// `HighlightWidthTests`', the glass box `SpaceBarLineupGlassTests`'.
 @Suite("Space Bar lineup cell mark (#4230)")
 @MainActor
 struct SpaceBarLineupMarkTests {
@@ -134,15 +135,29 @@ struct SpaceBarLineupMarkTests {
         #expect(fill < mark)
     }
 
-    @Test("Boxed gives a current lineup its mark and no fill")
-    func boxedHasNoFill() {
-        let look = Self.look(boxed: true)
+    @Test(
+        "solid Boxed gives it an idle Space's box, lineup or none",
+        arguments: [true, false]
+    )
+    func boxedHasIdlePlate(current: Bool) {
+        var look = Self.look(boxed: true)
+        look.fillColor = "#665544"
         #expect(look.hasBox)
-        let view = Self.cell(Self.current, look)
-        #expect(!view.accentClip.isHidden)
-        #expect(view.layer?.backgroundColor?.alpha == 0)
+        let view = Self.cell(current ? Self.current : .none, look)
+        #expect(Self.same(view.layer?.backgroundColor, "#665544"))
+        #expect(view.accentClip.isHidden == !current)
+        // No active fill: the mark is a stroke alone.
         #expect(view.accentClip.layer?.backgroundColor == nil)
         #expect(view.accent.layer?.backgroundColor == nil)
-        #expect(view.hoverFill.isHidden)
+        view.setHovered(true)
+        #expect(Self.same(view.layer?.backgroundColor, "#445566"))
+    }
+
+    @Test("Plain draws the cell no plate")
+    func plainHasNoPlate() {
+        for lineup in [Self.current, SpaceBarLineup.none] {
+            let view = Self.cell(lineup)
+            #expect(view.layer?.backgroundColor?.alpha == 0)
+        }
     }
 }

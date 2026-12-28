@@ -24848,8 +24848,11 @@ names out of the Space Bar.
 While a lineup is current its cell wears the current Space's
 indicator (owner ruling 2026-12-28). The symbol for no lineup reads
 as an icon someone gave a lineup, and ink alone did not tell the two
-apart. It has no fill, under Boxed too, so the cell is no second
-Space chip. Drawing nothing while no lineup is current was refused:
+apart. Under Boxed the cell stands on an idle Space's box, with a
+lineup or without one, so nothing comes and goes on a switch (owner
+ruling 2026-12-28, on a render): without it the highlighted text
+could not be read on a busy wallpaper. The Plain shelf's own plate is
+behind it already, so it gets none there. Drawing nothing while no lineup is current was refused:
 the empty place reads as a hole that still takes a click, and
 closing it would move the Spaces.
 
