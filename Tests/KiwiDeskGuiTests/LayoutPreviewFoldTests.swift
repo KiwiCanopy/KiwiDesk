@@ -20,7 +20,7 @@ struct LayoutPreviewFoldTests {
 
     @Test("absent or of another type reads shut, and open is kept")
     func reads() {
-        let defaults = makeScratchDefaults().defaults
+        let defaults = makeScratchDefaults()
         #expect(!LayoutPreviewPreference.read(from: defaults))
         defaults.set("bogus", forKey: LayoutPreviewPreference.key)
         #expect(!LayoutPreviewPreference.read(from: defaults))
@@ -30,7 +30,7 @@ struct LayoutPreviewFoldTests {
 
     @Test("a fold reaches the next model and leaves the draft clean")
     func survivesAFreshModel() {
-        let defaults = makeScratchDefaults().defaults
+        let defaults = makeScratchDefaults()
         let first = makeTestModel(defaults: defaults)
         #expect(!first.layoutPreviewOpen)
         #expect(!first.isDirty)

@@ -81,7 +81,7 @@ struct TilingOffRows<Key: View>: View {
                     key: Table.tilingStartKey,
                     subject: TilingOffWords.start,
                     reading: model.tilingStartReach(),
-                    on: model.tilingStartOn
+                    on: model.tilingStartReached
                 )
             }
         )

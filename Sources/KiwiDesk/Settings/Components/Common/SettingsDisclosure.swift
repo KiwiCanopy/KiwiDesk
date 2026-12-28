@@ -29,7 +29,9 @@ struct SettingsDisclosure<Content: View, Accessory: View>: View {
     @State private var internalExpansion = false
     /// Summary phrase displayed while collapsed (#1028).
     private let summary: String?
-    /// Held open by what it shows (#1948): the chevron greys.
+    /// Held open by what it shows (#1948): the chevron greys, and
+    /// the drawer stays open once released, or it would close under
+    /// the pointer whose drag released it (#4386).
     private let locked: Bool
     @ViewBuilder private let content: () -> Content
     @ViewBuilder private let accessory: () -> Accessory
@@ -165,6 +167,9 @@ struct SettingsDisclosure<Content: View, Accessory: View>: View {
             expand(revealing: target)
         }
         .onAppear { expand(revealing: revealTarget) }
+        .onChange(of: locked, initial: true) { _, held in
+            if held { expansion.wrappedValue = true }
+        }
     }
 
     private var expansion: Binding<Bool> {

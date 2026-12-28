@@ -34,7 +34,7 @@ struct UpdateWindowRoutingTests {
         driver.isOpen = { _ in log.open }
         driver.isInSight = { _ in log.open }
         driver.seenRecord = WhatsNewRecord(
-            makeScratchDefaults().defaults
+            makeScratchDefaults()
         )
         // Sparkle's alert is modal: a routing regression must red
         // on the record, never block on the real thing.

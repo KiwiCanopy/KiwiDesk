@@ -27,7 +27,7 @@ struct UpdateParkedOfferTests {
         driver.presents = { _ in log.presented += 1 }
         driver.startCheck = { log.checks += 1 }
         driver.seenRecord = WhatsNewRecord(
-            makeScratchDefaults().defaults
+            makeScratchDefaults()
         )
         return (driver, log)
     }

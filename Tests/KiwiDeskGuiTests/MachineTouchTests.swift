@@ -124,7 +124,7 @@ struct MachineTouchTests {
     /// first-run banner — a persistent real-domain write from
     /// any suite that constructs one bare (#678 turn 9). Same
     /// omission class as `makeTestCore`; `TestModel.swift`'s
-    /// factory mints scratch domains. GUI tree only — the Core
+    /// factory mints scratch stores. GUI tree only — the Core
     /// target cannot see `SettingsModel`.
     ///
     /// Stated residue (this family's usual cut): the needle is
