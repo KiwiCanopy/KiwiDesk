@@ -35,7 +35,7 @@ enum WhatsNewFixture {
         feed: [WhatsNewFeed.Item]?
     ) throws -> (WhatsNewCoordinator, WhatsNewRecord, Log) {
         let record = WhatsNewRecord(
-            makeScratchDefaults().defaults
+            makeScratchDefaults()
         )
         if let lastRun { record.markAnswered(lastRun) }
         let host = try FeedFixture.host(version: current)

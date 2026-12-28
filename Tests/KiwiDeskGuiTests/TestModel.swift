@@ -27,7 +27,7 @@ func makeTestModel(
     defaults: UserDefaults? = nil,
     root: SettingsRoot? = nil
 ) -> SettingsModel {
-    let domain = defaults ?? makeScratchDefaults().defaults
+    let domain = defaults ?? makeScratchDefaults()
     if let root { SettingsRootPreference.write(root, to: domain) }
     let core = core ?? makeTestCore()
     // Settings reads the stored default, not the test core's Hidden

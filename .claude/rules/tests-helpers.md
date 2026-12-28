@@ -234,10 +234,14 @@ WindowServer *stateless primitives*:
   where the seam runs off the main actor, and a copy that only
   silenced the compiler would let a fixture race unseen.
 - *test scratch* in `TestScratch.swift` —
-  `testTemporaryDirectory`, the run's private temp root, and
-  `makeScratchDefaults`, both named by the run's pid, removed
-  at its exit and swept by the next run when the process died
-  first. Twinned like `TestCore.swift` and admitted on its
+  `testTemporaryDirectory`, the run's private temp root, named by
+  the run's pid, removed at its exit and swept by the next run
+  when the process died first, and `makeScratchDefaults`, a
+  `UserDefaults` held in memory. Never open a real suite in a
+  test: removing one per test at a run's end opens dozens of files
+  at once in the user's `cfprefsd` (measured 2026-12-28), and at
+  that process's limit no app on the Mac can save a setting
+  (#4413). Twinned like `TestCore.swift` and admitted on its
   OMISSION ground: one test reading the user temp dir or
   minting its own defaults suite leaves litter every run, which
   once slowed the Core target 7–15× (#2518).

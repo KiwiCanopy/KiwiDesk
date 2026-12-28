@@ -31,7 +31,11 @@ struct TestScratchCensusTests {
     static let needles: [Needle] = [
         Needle(text: "temporary" + "Directory", allowed: []),
         Needle(text: "NSTemporary" + "Directory", allowed: [home]),
-        Needle(text: "UserDefaults(" + "suiteName", allowed: [home]),
+        Needle(text: "UserDefaults(" + "suiteName", allowed: []),
+        Needle(text: "ScratchDefaults(" + "suiteName", allowed: [home]),
+        // Either would reach cfprefsd, which a run must not (#4413).
+        Needle(text: "removePersistent" + "Domain", allowed: []),
+        Needle(text: "setPersistent" + "Domain", allowed: []),
         Needle(text: "UserDefaults.init(" + "suiteName", allowed: []),
         Needle(text: "itemReplacement" + "Directory", allowed: []),
         Needle(text: "mkd" + "temp", allowed: []),

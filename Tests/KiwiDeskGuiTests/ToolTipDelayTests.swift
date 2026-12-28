@@ -13,7 +13,7 @@ import Testing
 struct ToolTipDelayTests {
     /// Removed at the run's exit (`makeScratchDefaults`).
     private func scratchDefaults() -> UserDefaults {
-        makeScratchDefaults().defaults
+        makeScratchDefaults()
     }
 
     private func value(_ defaults: UserDefaults) -> Int? {
