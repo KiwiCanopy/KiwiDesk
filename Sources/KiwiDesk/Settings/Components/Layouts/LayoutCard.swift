@@ -26,25 +26,34 @@ struct LayoutCard: View {
     /// Cross-reference link to Bars settings for hosting layouts
     /// (`SidebarCrossReferenceTests`).
     @ViewBuilder private var appBarCrossReference: some View {
-        if let host = model.config.settings.appBarHost(for: mode),
-            let appBarProse = LayoutCardText.appBarState(
+        if let host = model.config.settings.appBarHost(for: mode) {
+            Self.appBarLink(
                 mode,
                 on: host.appBar.visibility.showsUnprompted
             )
-        {
-            CrossReferenceRow(
-                prose: appBarProse,
-                // The switch is on the KiwiShelf card; both segments
-                // are their own labels (#818).
-                linkTitle: L(
-                    "scroll_grid.app_bar_xref_link",
-                    "%1$@ ▸ %2$@",
-                    SettingsDestination.bars.title,
-                    L("bars.switch.kiwishelf", "KiwiShelf")
-                ),
-                destination: .bars
-            )
         }
+    }
+
+    /// The layout's App Bar state, linking to that layout's own Show
+    /// row: the KiwiShelf card's Show is every bar's (#4388).
+    static func appBarLink(
+        _ mode: LayoutMode,
+        on: Bool
+    ) -> CrossReferenceRow? {
+        guard let appBarProse = LayoutCardText.appBarState(mode, on: on)
+        else { return nil }
+        return CrossReferenceRow(
+            prose: appBarProse,
+            // Both segments are their own labels (#818).
+            linkTitle: L(
+                "scroll_grid.app_bar_xref_link",
+                "%1$@ ▸ %2$@",
+                SettingsDestination.bars.title,
+                SettingsCatalog.bars.kiwishelfEach.text
+            ),
+            destination: .bars,
+            row: LayoutCardText.appBarShowRow(mode)
+        )
     }
 
     /// Points at the Spaces a change here does not reach.
@@ -167,6 +176,15 @@ enum LayoutCardText {
                 count,
                 CrossReferenceRow.linkSlot
             )
+    }
+
+    /// The Show row of `mode`'s App Bar, nil where it hosts none.
+    static func appBarShowRow(_ mode: LayoutMode) -> SettingsControl? {
+        switch mode {
+        case .monocle: SettingsCatalog.bars.monocleShowIn
+        case .scrolling: SettingsCatalog.bars.scrollingShowIn
+        case .bsp, .stack, .grid, .track, .floating: nil
+        }
     }
 
     /// App Bar cross-reference prose (`CrossReferenceRowSlotTests`).
