@@ -18,7 +18,14 @@ enum KeybindingImportClassifier {
         var recoveredStep: Int?
         // A key sequence's end keys are filed as its rows are (#1871).
         config.layers = config.layers.map { layer in
-            layer.mappingActions { row in
+            // A row without a key stays the Lua binding it was added
+            // as: its action's one row may draw another (#4431). A
+            // sequence draws each of its keys, so those are filed.
+            let keyless = Set(
+                layer.pressBindings.filter(\.combo.isEmpty).map(\.id)
+            )
+            return layer.mappingActions { row in
+                guard !keyless.contains(row.id) else { return row }
                 var row = row
                 if let step = reclassify(&row, navigation: navigation) {
                     recoveredStep = step
