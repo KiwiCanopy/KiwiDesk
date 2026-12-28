@@ -16,10 +16,11 @@ extension SettingsModel {
 
     /// A row whose new gesture refuses its action loses it: the old
     /// key's pick goes, and its removal is `.here` where another
-    /// profile holds the row, `.everywhere` otherwise.
+    /// profile holds the row or its ticks name this one alone.
     func dropGesturePick(_ key: String, shared: Bool) {
-        reachEdits.reach[.gesture]?[key] = nil
+        // Reads the ticks, so ahead of dropping them (#4418).
         recordRemoval(.gesture, key, shared ? .here : .everywhere)
+        reachEdits.reach[.gesture]?[key] = nil
     }
 }
 

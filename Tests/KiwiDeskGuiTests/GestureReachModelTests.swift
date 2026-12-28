@@ -180,8 +180,7 @@ struct GestureReachModelTests {
         #expect(map[click] == nil)
         #expect(map[GestureKey(.rotate, own.chord)] == nil)
         #expect(
-            model.reachEdits.removal[.gesture]?[click.spelling]
-                == .everywhere
+            model.reachEdits.removal[.gesture]?[click.spelling] == .here
         )
     }
 
