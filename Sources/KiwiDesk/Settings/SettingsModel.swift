@@ -170,7 +170,9 @@ final class SettingsModel: ObservableObject {
         verdict: .none,
         screens: 0
     )
-    /// Dismissible warning from profile actions (e.g. screen overlap).
+    /// The latest act's failure, on every page (#4383). An act that
+    /// can set it clears it as it starts (#4391); `reload()` never
+    /// does, since it runs after a Save set one.
     @Published var profileWarning: String?
 
     /// The Desktops the last profile refresh read (#4010).

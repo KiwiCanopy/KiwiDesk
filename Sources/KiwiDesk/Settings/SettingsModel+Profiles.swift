@@ -48,6 +48,7 @@ extension SettingsModel {
         guard let free = core.profiles.newProfileName(typed: name) else {
             return
         }
+        profileWarning = nil
         var landed = false
         persist(named: free, keysLanded: &landed)
     }
@@ -196,6 +197,7 @@ extension SettingsModel {
     }
 
     func loadProfile(named name: String) {
+        profileWarning = nil
         do {
             try core.withUserMotion { _ = try core.loadProfile(named: name) }
         } catch {
@@ -212,6 +214,7 @@ extension SettingsModel {
     }
 
     func deleteProfile(named name: String) {
+        profileWarning = nil
         do {
             try core.withUserMotion { try core.deleteProfile(named: name) }
         } catch {
@@ -226,6 +229,7 @@ extension SettingsModel {
     /// leaves the count with none for nil; a refusal warns. Every
     /// Settings control naming a count comes here (#4088).
     func setDefaultProfile(_ name: String?, count: Int) {
+        profileWarning = nil
         do {
             try core.setDefaultProfile(name, count: count)
         } catch {
@@ -243,6 +247,7 @@ extension SettingsModel {
     func renameProfile(from old: String, to new: String) {
         let name = new.trimmed
         guard name != old, !name.isEmpty else { return }
+        profileWarning = nil
         do {
             try core.renameProfile(from: old, to: name)
         } catch {

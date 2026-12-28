@@ -169,9 +169,10 @@ extension SettingsModel {
     /// contract whether dismissal-clear runs before the button
     /// action, and a lost race would make Discard a silent no-op
     /// (`SpacesSection+Customize` uses the capture for the same
-    /// reason).
+    /// reason). The dropped draft's warning goes with it (#4383).
     func confirmPendingDiscard(_ pending: PendingDiscard) {
         pendingDiscard = nil
+        profileWarning = nil
         pending.perform()
     }
 
