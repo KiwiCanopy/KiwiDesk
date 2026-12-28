@@ -87,6 +87,12 @@ extension KiwiCore {
         guard sendToDesktop(away.id, pid: away.pid, to: target.space)
         else { return .fail(Self.noDesktopRoute) }
         if let explicit { state.workspaces.ensureSpace(explicit) }
+        noteSizesLeft(
+            by: away.id,
+            from: state.rememberedSpace(of: away.id),
+            on: away.nativeSpace,
+            to: target.space
+        )
         // Arriving now, an unfiled window takes the Space its screen
         // shows, or the fold would grant it a new window's focus. A
         // hidden Desktop's reveal decides that Space itself (#1010).

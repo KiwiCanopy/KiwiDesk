@@ -320,7 +320,7 @@ These apply everywhere, whatever you touch:
 | [bars](.claude/rules/bars.md) | `Bar`, bar drivers, shelf layouts, glass hosts | Index of the `bars-*.md` files: KiwiShelf, App Bar, Space Bar, reveal, peek, glass |
 | [borders](.claude/rules/borders.md) | `Borders`, `Vision`, and the files its family's `paths:` list | Index of the `borders-*.md` files: ring, ring panel, marks, cell plate, pocket, KiwiVision |
 | [clipboard](.claude/rules/clipboard.md) | `Clipboard`, its KiwiHub side, Settings card and commands | The history's privacy, its stored format and key, what an open or a delete may drop, what Settings asks first |
-| [gui](.claude/rules/gui.md) | `Sources/KiwiDesk` | Index of the `gui-*.md` files: Settings conventions, census, the shell, layout and keyboard, colour and glass, Shortcuts, KiwiHub, windows, updates, SwiftUI traps, strings, the CLI |
+| [gui](.claude/rules/gui.md) | `Sources/KiwiDesk` | Index of the `gui-*.md` files: Settings conventions, pictures, presentations, census, the shell, layout and keyboard, colour and glass, Shortcuts, KiwiHub, windows, updates, SwiftUI traps, strings, the CLI |
 | [localization](.claude/rules/localization.md) | `Localization`, `Resources/Locales`, the key scripts, and the files its family's `paths:` list | Index of the `localization-*.md` files: `L()` call sites, the Core/GUI seam, worksheets, catalog files, content guards, label wording |
 | [tests](.claude/rules/tests.md) | `Tests/**`, and the files its family's `paths:` list | Index of the `tests-*.md` files: what every test owes, shared helpers, machine seams, clocks and awaits, guard proving, device checks |
 | [parity-tests](.claude/rules/parity-tests.md) | hand-mirrored field lists | Reflection parity past two mirrors |

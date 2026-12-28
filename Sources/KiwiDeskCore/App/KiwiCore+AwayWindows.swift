@@ -68,6 +68,7 @@ extension KiwiCore {
             }
             pruneAwayWindow(entry)
         }
+        payOwedSizeChecks()  // the pruned one may have held it (#4236)
     }
 
     /// The element KiwiDesk kept of an away window, nil for one away
@@ -96,6 +97,7 @@ extension KiwiCore {
             title: removed.title ?? "",
             nativeSpace: nativeSpace
         )
+        paySizesLeft(by: id, seenOn: nativeSpace)  // #4236
         scheduleAwayCensus()
     }
 
@@ -127,17 +129,12 @@ extension KiwiCore {
         fold(census, pruning: false)
     }
 
-    /// Folds ONE census into the ledger — the reading every
-    /// consumer of the ledger then sees, so a keystroke and
-    /// `get_state` never disagree about a window's Desktop or
-    /// parking.
-    /// `pruning: false` updates hosts and parking only: a prune
-    /// emits a `window_destroyed` synchronously, which a command
-    /// in flight must not do mid-dispatch (a Lua handler may
-    /// `execute` back in) — the settle and the task prune.
-    /// Nothing here redraws: no bar reads the ledger (#1228),
-    /// and a prune's own `window_destroyed` is what a consumer
-    /// hears.
+    /// Folds ONE census into the ledger, the reading every
+    /// consumer then sees. `pruning: false` updates hosts and
+    /// parking only: a prune emits a `window_destroyed`
+    /// synchronously, which a command in flight must not do (a Lua
+    /// handler may `execute` back in). Nothing here redraws: no bar
+    /// reads the ledger (#1228).
     func fold(_ census: DesktopCensus, pruning: Bool) {
         for entry in state.awayWindows.values.sorted(by: {
             $0.id.raw < $1.id.raw
@@ -150,7 +147,9 @@ extension KiwiCore {
             }
             state.awayWindows[entry.id]?.nativeSpace = host.space
             state.awayWindows[entry.id]?.isUp = host.isUp
+            paySizesLeft(by: entry.id, seenOn: host.space)  // #4236
         }
+        if pruning { payOwedSizeChecks() }
     }
 
     /// Whether the compositor still hosts `entry` on one of the
@@ -184,15 +183,23 @@ extension KiwiCore {
     }
 
     private func pruneAwayWindow(_ entry: AwayWindow) {
-        let space = state.rememberedSpace(of: entry.id)
-        state.forgetGoneForGood(entry.id)
-        retireAwayDebts(of: entry.id)
+        let id = entry.id
+        let space = state.rememberedSpace(of: id)
+        let place = state.pocketSlot(of: id)?.place  // the forget drops it
+        state.forgetGoneForGood(id)
+        retireAwayDebts(of: id)
+        endSizesLeft(
+            by: id,
+            from: space,
+            on: entry.nativeSpace,
+            pocketedFrom: place
+        )
         onLog(
-            "away: w\(entry.id.raw) (\(entry.appName)) closed "
+            "away: w\(id.raw) (\(entry.appName)) closed "
                 + "while its Desktop was away"
         )
         emitWindowDestroyed(
-            entry.id,
+            id,
             app: entry.appName,
             bundleID: entry.appBundleID,
             space: space,

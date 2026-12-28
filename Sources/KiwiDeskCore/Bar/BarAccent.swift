@@ -28,9 +28,8 @@ public enum BarAccent {
     }
 
     /// The outline's frame and corner radius in an item's
-    /// `bounds` rounded at `radius`, per `hugsBox` — both bars'
-    /// items' and the front chip's. The Space item's drop ring
-    /// draws its own path, morphing into this one.
+    /// `bounds` rounded at `radius`, per `hugsBox`. The Space
+    /// item's drop ring draws its own path, morphing into this one.
     public static func outline(
         in bounds: CGRect,
         radius: CGFloat,
@@ -44,7 +43,7 @@ public enum BarAccent {
     }
 
     /// The edge mark's frame on an item's window-facing side, in
-    /// its flipped `bounds` — a Space item's and the front chip's.
+    /// its flipped `bounds`.
     public static func edgeMarkFrame(
         in bounds: CGRect,
         edge: AppBarEdge,

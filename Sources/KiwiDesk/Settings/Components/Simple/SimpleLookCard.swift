@@ -12,6 +12,9 @@ struct SimpleLookCard: View {
     @ObservedObject var model: SettingsModel
     @FocusState private var focusedTile: String?
     @State private var renameRequest: NameEditRequest?
+    /// Why the last rename or delete did nothing (#4403), until the
+    /// next one.
+    @State private var failure: String?
 
     /// One thing on the line, in order.
     enum Entry: Identifiable {
@@ -47,6 +50,12 @@ struct SimpleLookCard: View {
                 ) {
                     line(entries)
                 }
+            }
+            // An open rename popover says it itself.
+            if let failure, renameRequest == nil {
+                Text(failure)
+                    .font(.caption)
+                    .foregroundStyle(SettingsTheme.ink2)
             }
             CrossReferenceRow(
                 prose: Self.hintProse,
@@ -167,6 +176,7 @@ struct SimpleLookCard: View {
     @ViewBuilder
     private func menu(_ look: ShelfLook, in entries: [Entry]) -> some View {
         Button(L("looks.rename", "Rename…")) {
+            failure = nil
             renameRequest = NameEditRequest(
                 seed: look.name,
                 subject: look.name
@@ -178,9 +188,17 @@ struct SimpleLookCard: View {
                 after: Entry.mine(look).id,
                 in: Self.lookIDs(in: entries)
             )
-            model.deleteUserLook(look.name)
+            note(model.deleteUserLook(look.name))
+            guard failure == nil else { return }
             focusedTile = neighbour
         }
+    }
+
+    /// Keeps why an act did nothing, or nil, and speaks it.
+    private func note(_ reason: String?) {
+        failure = reason
+        guard let reason else { return }
+        AccessibilityNotification.Announcement(reason).post()
     }
 
     private func renameBinding(_ name: String) -> Binding<NameEditRequest?> {
@@ -191,9 +209,13 @@ struct SimpleLookCard: View {
     }
 
     private func renamePopover(_ request: NameEditRequest) -> some View {
-        LooksShelf.renamePopover(request, model: model) { name, old in
-            model.renameUserLook(from: old, to: name)
-            renameRequest = nil
+        LooksShelf.renamePopover(
+            request,
+            model: model,
+            failure: failure
+        ) { name, old in
+            note(model.renameUserLook(from: old, to: name))
+            if failure == nil { renameRequest = nil }
         }
     }
 

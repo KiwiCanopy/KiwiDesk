@@ -81,7 +81,7 @@ struct RestoreTests {
         }
         // Entering track mode seeds a default partition; the
         // adopt that follows must overwrite it with the
-        // snapshot's own breaks/weights — modes-after-adopt
+        // snapshot's own breaks — modes-after-adopt
         // would wipe the restored partition with the seed.
         let snapshot = StateSnapshot(
             windows: [],
@@ -92,8 +92,7 @@ struct RestoreTests {
                         mode: .track,
                         windows: [WindowID(1), WindowID(2)],
                         focused: nil,
-                        trackBreaks: [WindowID(1)],
-                        trackWeights: [WindowID(1): 2.0]
+                        trackBreaks: [WindowID(1)]
                     )
                 )
             ],
@@ -103,7 +102,6 @@ struct RestoreTests {
         let space = core.state.workspaces[SpaceID(1)]
         #expect(space?.mode == .track)
         #expect(space?.trackBreaks == Set([WindowID(1)]))
-        #expect(space?.trackWeights == [WindowID(1): 2.0])
     }
 
     @Test("A single-track space restores without the entry seed")

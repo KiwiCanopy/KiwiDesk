@@ -5,7 +5,7 @@ import Foundation
 extension Space {
     /// What a member's break is (#1387): the departure record
     /// keeps it for a window no longer in the row.
-    public enum BreakProvenance: Sendable, Equatable {
+    public enum BreakProvenance: String, Codable, Sendable {
         /// No break: a member of some head's track.
         case member
         /// Heads a track by a break of its own.
@@ -39,8 +39,8 @@ extension Space {
     /// successor (#128) as a break of the successor's OWN — or
     /// drops them where the break was only handed (#1387), so
     /// every writer that removes a member honours the ruling
-    /// through this one door. A dropped weight is session state
-    /// the head's return does not recover.
+    /// through this one door. The departure record keeps a weight
+    /// dropped here (`departingShare`, #4236).
     mutating func handTrackBreakToSuccessor(
         of window: WindowID
     ) {

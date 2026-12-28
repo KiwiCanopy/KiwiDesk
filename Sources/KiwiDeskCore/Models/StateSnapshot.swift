@@ -83,13 +83,12 @@ public struct StateSnapshot: Codable, Sendable, Equatable {
         public let mode: LayoutMode
         public let windows: [UInt32]
         public let focused: UInt32?
-        /// Track breaks and weights preserved across restore
-        /// (#128). The per-window `stackWeights` ride only the
-        /// in-place `session` (#930): an even re-split degrades
-        /// gracefully, while a lost partition restructures the
-        /// space.
+        /// Track breaks preserved across restore (#128). Sizes set
+        /// by hand, a column's width among them, ride only the
+        /// in-place `session` (#930, #4236): an even re-split
+        /// degrades gracefully, while a lost partition restructures
+        /// the space.
         public let trackBreaks: [UInt32]
-        public let trackWeights: [UInt32: Double]
         /// In-place restarts only (#930, `StateSnapshot+InPlace`).
         public var session: SpaceSession?
         /// The Space's hold, in every snapshot (#1646,
@@ -119,17 +118,16 @@ public struct StateSnapshot: Codable, Sendable, Equatable {
             self.windows = space.windows.map(\.raw)
             self.focused = space.focused?.raw
             self.trackBreaks = space.trackBreaks.map(\.raw)
-            self.trackWeights = Dictionary(
-                uniqueKeysWithValues: space.trackWeights.map {
-                    ($0.key.raw, $0.value)
-                }
-            )
         }
 
         private enum CodingKeys: String, CodingKey {
             case id, mode, windows, focused, session, held, temporary
             case pending
             case trackBreaks = "track_breaks"
+        }
+
+        /// Where a build before #4236 kept the Track widths.
+        private enum LegacyKeys: String, CodingKey {
             case trackWeights = "track_weights"
         }
 
@@ -152,16 +150,17 @@ public struct StateSnapshot: Codable, Sendable, Equatable {
                     [UInt32].self,
                     forKey: .trackBreaks
                 ) ?? []
-            trackWeights =
-                try c.decodeIfPresent(
-                    [UInt32: Double].self,
-                    forKey: .trackWeights
-                ) ?? [:]
             // On its own, as `WindowRecord`'s (#930).
             session = try? c.decodeIfPresent(
                 SpaceSession.self,
                 forKey: .session
             )
+            // An update relaunch from a build before #4236.
+            if session != nil, session?.trackWeights == nil {
+                session?.trackWeights = try? decoder.container(
+                    keyedBy: LegacyKeys.self
+                ).decode([UInt32: Double].self, forKey: .trackWeights)
+            }
             // On its own too: an unreadable hold costs itself.
             held = try? c.decodeIfPresent(HeldRecord.self, forKey: .held)
             temporary = try? c.decodeIfPresent(
@@ -272,7 +271,7 @@ extension StateCoordinator {
     public mutating func adopt(_ snapshot: StateSnapshot) {
         for record in snapshot.spaces {
             let space = SpaceID(record.id)
-            guard workspaces[space] != nil else { continue }
+            guard let live = workspaces[space] else { continue }
             for raw in record.windows {
                 let id = WindowID(raw)
                 if windows[id] != nil {
@@ -296,20 +295,16 @@ extension StateCoordinator {
             // mode-entry seed back to the captured single track.
             if record.mode == .track
                 || !record.trackBreaks.isEmpty
-                || !record.trackWeights.isEmpty
             {
                 workspaces.withSpace(space) {
                     $0.trackBreaks = Set(
                         record.trackBreaks.map(WindowID.init)
                     )
-                    $0.trackWeights = Dictionary(
-                        uniqueKeysWithValues:
-                            record.trackWeights.map {
-                                (WindowID($0.key), $0.value)
-                            }
-                    )
                 }
             }
+            // Re-filing dropped the sizes. A wake's replay is no
+            // departure, so the live ones stand (#4236).
+            workspaces.withSpace(space) { $0.keepWindowSizes(of: live) }
             let row = record.windows.map(WindowID.init)
             rankRestoredRow(row, in: space)
             let pending = record.pending.map(WindowID.init)
