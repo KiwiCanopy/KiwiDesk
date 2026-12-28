@@ -13,7 +13,7 @@ import Testing
 @Suite("Shell motion")
 struct ShellMotionTests {
     private func model(_ root: SettingsRoot = .simple) -> SettingsModel {
-        let defaults = makeScratchDefaults().defaults
+        let defaults = makeScratchDefaults()
         SettingsRootPreference.write(root, to: defaults)
         return makeTestModel(defaults: defaults)
     }
