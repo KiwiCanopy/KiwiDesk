@@ -16,8 +16,8 @@ struct LooksShelf: View {
     /// Whether the row's own tick made the latest draft write.
     @State var keepColorsWrote = false
     @FocusState var returningTile: String?
-    /// Why the last save or import wrote nothing, until the next
-    /// one succeeds.
+    /// Why the last action did nothing, until the next one or until
+    /// a name popover opens.
     @State var failure: String?
     /// The look a picture file is dragged over (#3478).
     @State var dropTarget: String?
@@ -149,7 +149,8 @@ struct LooksShelf: View {
                 addTile
             }
             wallpaperHint
-            if let failure {
+            // An open name popover says it itself.
+            if let failure, saveRequest == nil, renameRequest == nil {
                 Text(failure)
                     .font(.caption)
                     .foregroundStyle(SettingsTheme.ink2)
@@ -256,6 +257,7 @@ struct LooksShelf: View {
         switch key {
         case .colours(.lookRename):
             Button(L("looks.rename", "Rename…")) {
+                failure = nil
                 renameRequest = NameEditRequest(
                     seed: look.name,
                     subject: look.name
@@ -324,6 +326,7 @@ struct LooksShelf: View {
             captionLines: userCaptionLines,
             desktopPlate: true
         ) {
+            failure = nil
             saveRequest = NameEditRequest(seed: nextUserName())
         }
         .popover(item: $saveRequest) { request in

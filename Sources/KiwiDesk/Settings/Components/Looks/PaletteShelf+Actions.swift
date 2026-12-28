@@ -15,6 +15,14 @@ extension PaletteShelf {
         text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// Keeps why an action did nothing, or nil, and speaks it: at
+    /// the write, so a retry refused the same way speaks again.
+    func note(_ reason: String?) {
+        failure = reason
+        guard let reason else { return }
+        AccessibilityNotification.Announcement(reason).post()
+    }
+
     // MARK: - Save current
 
     /// Validation evaluated on typed name string (#843), Core's
@@ -56,15 +64,23 @@ extension PaletteShelf {
         return nil
     }
 
+    /// Saves the draft's colors; a refusal keeps the popover open.
     func saveCurrent(_ typed: String) {
         let name = trimmed(typed)
         guard canSave(name) else { return }
-        _ = try? core.savePalette(
-            named: name,
-            from: model.config.settings
-        )
-        saveRequest = nil
+        note(saveFailure(name))
+        if failure == nil { saveRequest = nil }
         reload()
+    }
+
+    /// Saves under `name`, answering why it was not saved, or nil.
+    func saveFailure(_ name: String) -> String? {
+        PaletteFailures.reason(PaletteFailures.library) {
+            try core.savePalette(
+                named: name,
+                from: model.config.settings
+            )
+        }
     }
 
     /// The next free "My Palette N" for the save field's default.
@@ -97,21 +113,36 @@ extension PaletteShelf {
     func renamePalette(_ typed: String, from oldName: String) {
         let name = trimmed(typed)
         guard canRename(name, from: oldName) else { return }
-        // Core's door re-points the looks drawn in it (#1684); a
-        // refusal leaves the popover open on the name typed.
-        if (try? core.renamePalette(from: oldName, to: name)) != nil {
-            renameRequest = nil
-        }
+        note(renameFailure(name, from: oldName))
+        // A refusal keeps the popover open on the name typed, and
+        // the tile it stands on: a re-read may drop that tile.
+        guard failure == nil else { return }
+        renameRequest = nil
         model.refreshLooks()
         reload()
+    }
+
+    /// Renames, answering why it was not renamed, or nil.
+    func renameFailure(_ name: String, from oldName: String) -> String? {
+        PaletteFailures.reason(PaletteFailures.library) {
+            try core.renamePalette(from: oldName, to: name)
+        }
     }
 
     /// Deletes a palette and directs focus to the neighbouring tile (#816).
     func deletePalette(_ name: String) {
         let neighbour = neighbourAfterDeleting(name)
-        try? core.deletePalette(name)
+        note(deleteFailure(name))
         reload()
+        guard failure == nil else { return }
         returningTile = neighbour
+    }
+
+    /// Deletes, answering why it was not deleted, or nil.
+    func deleteFailure(_ name: String) -> String? {
+        PaletteFailures.reason(PaletteFailures.library) {
+            try core.deletePalette(name)
+        }
     }
 
     func neighbourAfterDeleting(_ name: String) -> String? {
@@ -129,7 +160,14 @@ extension PaletteShelf {
         panel.nameFieldStringValue = "\(palette.name).json"
         guard panel.runModal() == .OK, let url = panel.url
         else { return }
-        try? core.exportPalette(palette, to: url)
+        note(exportFailure(palette, to: url))
+    }
+
+    /// Writes the file, answering why it was not written, or nil.
+    func exportFailure(_ palette: ColorPalette, to url: URL) -> String? {
+        PaletteFailures.reason(PaletteFailures.export) {
+            try core.exportPalette(palette, to: url)
+        }
     }
 
     func importPalette() {
@@ -137,9 +175,16 @@ extension PaletteShelf {
         panel.allowedContentTypes = [.json]
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
-        guard panel.runModal() == .OK, let url = panel.url,
-            (try? core.importPalette(from: url)) != nil
+        guard panel.runModal() == .OK, let url = panel.url
         else { return }
+        note(importFailure(from: url))
         reload()
+    }
+
+    /// Imports the file, answering why it was not taken, or nil.
+    func importFailure(from url: URL) -> String? {
+        PaletteFailures.reason(PaletteFailures.library) {
+            try core.importPalette(from: url)
+        }
     }
 }
