@@ -217,6 +217,26 @@ struct ReachSessionStartTests {
         #expect(model.core.tiler.settings.tiling.start == true)
     }
 
+    @Test("unticking All profiles on an equal own value is no edit (#4398)")
+    func equalOwnValueStays() throws {
+        let model = try model(own: true)
+        setStart(false, in: model)
+        model.refreshUnsavedLive()
+        model.setAllProfiles(
+            .tilingStart,
+            RuleReachTable<Bool>.tilingStartKey,
+            false
+        )
+        // Vacuity: the untick was recorded.
+        #expect(!model.reachEdits.isEmpty)
+        #expect(!model.isDirty)
+        #expect(startLiveRows(model).count == 1)
+        model.config.settings.resizeStep += 10
+        model.updateActiveProfile()
+        // As any unrelated Save, it keeps the session value.
+        #expect(model.core.tiler.settings.tiling.start == false)
+    }
+
     private func startLiveRows(_ model: SettingsModel) -> [SettingsDiffRow] {
         SettingsDiffRowSource.rows(for: model).filter {
             $0.section == .live && $0.key == .behaviour(.tilingStart)

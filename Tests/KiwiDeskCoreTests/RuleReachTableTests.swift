@@ -72,6 +72,25 @@ struct RuleReachTableTests {
         #expect(t.touched.isEmpty && t.baseTouched.isEmpty)
     }
 
+    @Test("Unticking keeps an entry equal to the base; ticking drops it")
+    func equalEntryIsDroppedByATickAlone() {
+        let stored = RuleReachTable<SpaceID>.appRules(
+            base: ["slack": 2],
+            overrides: [("Work", AppRuleOverride(rules: ["slack": 2]))]
+        )
+        var t = stored
+        t.apply("slack", value: 2, reach: .listed(["Work"]), editing: "Work")
+        #expect(t == stored)
+        t.apply(
+            "slack",
+            value: 2,
+            reach: .shared(joining: []),
+            editing: "Work"
+        )
+        #expect(t.entries["Work"]?["slack"] == nil)
+        #expect(t.touched == ["Work": ["slack"]])
+    }
+
     @Test("Ticking a profile with its own value under All drops it")
     func sharedJoinsOwnRule() {
         var t = table
