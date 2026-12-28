@@ -86,7 +86,9 @@ struct ReplugSharedDesktopTests {
         desk.current = 0
         desk.connect(core, docked: true)
         core.handleDesktopChange()
-        let on = { core.state.workspaces.activeSpace(on: $0) }
+        let on = { (id: DisplayID) in
+            core.state.workspaces.activeSpace(on: id)
+        }
         #expect(on(desk.lg.id) == SpaceID("Code"))
         #expect(on(desk.builtIn.id) == SpaceID("Docs"))
         desk.unplug(core)
@@ -217,7 +219,9 @@ struct ReplugSharedDesktopTests {
             arriving: Self.first,
             except: core.state.workspaces.placement(of: SpaceID(1))
         )
-        let on = { core.state.workspaces.activeSpace(on: $0) }
+        let on = { (id: DisplayID) in
+            core.state.workspaces.activeSpace(on: id)
+        }
         #expect(on(displays[1].id) == SpaceID(4))
         #expect(on(displays[2].id) == SpaceID(6))
     }
