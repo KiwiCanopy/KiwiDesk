@@ -320,8 +320,9 @@ claim; the obligations a change here takes on:
   dispatch — so a test that must see a key press states nothing
   for a screen-reader user, whose cursor follows focus onto a
   view the navigation just destroyed. The predicate fails toward
-  stating a destination for that reason. The input source is
-  read in ONE place — the
+  stating a destination for that reason. A navigation's input source is
+  read in ONE place (`FocusSource` below answers a container's
+  refusal and a page's follow, never a navigation) — the
   `destination` write every navigation path already passes
   through — because the risk is not that a READER forgets the
   condition (there are two, and `SettingsInputSourceSeamTests`
@@ -347,22 +348,25 @@ claim; the obligations a change here takes on:
   and reds on a focusable control that rules neither value. A
   leaf passes `false`, which keeps #991's ring reachable for it
   rather than merely likely.
-- **A container with focusable controls inside refuses a click
-  through a `ClickRingRefusal` in it, never through an `onChange`
-  on its own focus binding.** With focus on a control inside, that
-  binding is already true, so a click that hands the container the
-  focus changes nothing and its ring stays. A popover hands focus
-  back about half a second after it closes (macOS 27.3, 2026-12-28),
-  so the refusal reads `FocusSource`, whether the pointer was the last
-  thing to move the user, and drops the focus again a turn later; an
-  app statement that focuses such a container calls
-  `FocusSource.stated()` first (#4427, `ClickRingRefusalTests`;
-  `ClickBornFocusTests` ▸ `everyConsumerStatesTheChoice` lets no
-  other file answer for a container).
+- **A focusable container refuses a click through a
+  `ClickRingRefusal` in it, never through an `onChange` on its own
+  focus binding** (#4427, `ClickRingRefusalTests`). With focus on a
+  control inside, that binding is already true, so a click that hands
+  the container the focus changes nothing and its ring stays. A
+  popover hands focus back about half a second after it closes (macOS
+  27.3, 2026-12-28), when the current event no longer says a click
+  opened it, so keep the refusal on `FocusSource`, which holds
+  whether the pointer or Tab moved the user last. Call
+  `FocusSource.shared.stated()` right before focusing such a container
+  from code. `ClickBornFocusTests` ▸
+  `everyConsumerStatesTheChoice` lets no other file answer for a
+  container.
 - **A page scrolls to its focused control through `FocusInView`
   alone** (#4429). SwiftUI's `ScrollView` does not follow keyboard
   focus on macOS (27.3, 2026-12-28), and neither content margins nor a
   safe area makes it. End a page's scroll content with
   `settingsPageBottom()`, which mounts it with the save pill's room
-  (`SettingsPageBottomTests`, `FocusInViewTests`), and write no
-  `scrollTo` for a control that takes focus itself.
+  (`SettingsPageBottomTests`, `FocusInViewTests`), and the focus
+  section that lets Tab finish the page before it enters the pill. Give no
+  `scrollTo` a clearance of its own; a reveal may still centre a row
+  before it focuses it.

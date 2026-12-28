@@ -57,17 +57,10 @@ struct SettingsSidebar: View {
         // Room inside the focus ring above the first heading.
         .padding(.top, 5)
         .padding(.bottom, 10)
+        // A click takes no keyboard focus (#991).
+        .background { ClickRingRefusal { listFocused = false } }
         .focusable()
         .focused($listFocused)
-        .onChange(of: listFocused) { _, now in
-            // A click takes no keyboard focus (#991).
-            let click = ClickBornFocus.isClickBorn(
-                focusMayBeADescendant: false
-            )
-            if now, click {
-                listFocused = false
-            }
-        }
         .onMoveCommand(perform: step)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(L("sidebar.label", "Settings pages"))
@@ -188,7 +181,12 @@ struct SettingsSidebar: View {
                 model.land(on: $0)
             },
             inline: inline,
-            onTab: inline ? nil : { listFocused = true }
+            onTab: inline
+                ? nil
+                : {
+                    FocusSource.shared.stated()
+                    listFocused = true
+                }
         )
         // A navigation clears the query and shuts the panel.
         .id(model.destination)
