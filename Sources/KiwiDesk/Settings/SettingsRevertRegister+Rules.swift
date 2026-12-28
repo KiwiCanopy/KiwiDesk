@@ -166,6 +166,7 @@ extension SettingsRevertRegister {
     ]).then { model, _ in
         model.reachEdits.reach[.key] = nil
         model.reachEdits.removal[.key] = nil
+        model.reachEdits.releasedKeys = []
         model.reachEdits.layers = [:]
         model.reachEdits.deletedLayers = [:]
     }.grouped()

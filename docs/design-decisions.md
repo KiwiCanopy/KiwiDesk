@@ -15454,8 +15454,24 @@ one action in one layer, its value the combo:
   key over**, and the warning names the action that loses it
   (⚠ Key is used for …); the takeover is written into the table,
   so the save pill and that action's own row see it.
+
+  :::unreleased
+  The same words, on the closed profile button too, name a
+  shortcut other profiles lose to the row that takes its chord:
+  one this profile leaves out, or one it alone gave up, by
+  Replace, × or the trash. Replace names the action, not who
+  else loses it (#4382).
+  :::
+
 - **Clearing a shortcut other profiles share asks**, as the trash
   does, rather than removing it from every profile.
+
+  :::unreleased
+  Replace does not ask: the row that takes the chord decides, and
+  one that is not shared leaves the shared shortcut to the others
+  (#4382).
+  :::
+
 - **A profile can move a shared action to another combo** — its
   override removes the shared combo and binds the new one, and
   neither reaches the shared base (`RuleReachKeyLeftOutTests` ▸

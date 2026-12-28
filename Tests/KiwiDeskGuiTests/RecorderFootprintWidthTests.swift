@@ -34,7 +34,8 @@ struct RecorderFootprintWidthTests {
                 reading: nil,
                 narrowing: nil,
                 onRecord: { _ in },
-                onClear: {}
+                sharedFrom: { nil },
+                onClear: { _ in }
             )
             .environmentObject(coordinator)
             let footprint = try width(
