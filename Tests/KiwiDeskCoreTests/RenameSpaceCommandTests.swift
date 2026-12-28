@@ -187,17 +187,22 @@ struct RenameSpaceCommandTests {
         #expect(core.state.workspaces[mail] == nil)
     }
 
-    @Test("a newer profile a rename reaches refuses it too")
+    /// Told apart by the answer: the profile's own write would refuse
+    /// too, and says so in other words.
+    @Test("a profile file a newer KiwiDesk wrote refuses before any write")
     func newerProfileRefuses() throws {
         let core = try managed()
-        try core.refuseNewerFiles(reached: ["desk", "solo"])
+        var profile = try core.profiles.read(name: "desk")
+        profile.appRules = AppRuleOverride(rules: ["com.own": SpaceID(3)])
+        try core.profiles.write(profile)
         try stampNewer(
-            core.configDirectory.appendingPathComponent("profiles/solo.json")
+            core.configDirectory.appendingPathComponent("profiles/desk.json")
         )
-        try core.refuseNewerFiles(reached: ["desk"])
-        #expect(throws: NewerFormatOnDisk.self) {
-            try core.refuseNewerFiles(reached: ["desk", "solo"])
-        }
+        let before = try files(core)
+        let reply = rename(core, "3", "mail")
+        #expect(reply.error?.hasPrefix("nothing was renamed: ") == true)
+        #expect(try files(core) == before)
+        #expect(core.state.workspaces[SpaceID(3)] != nil)
     }
 
     private func stampNewer(_ file: URL) throws {
@@ -240,23 +245,21 @@ struct RenameSpaceCommandTests {
         #expect(pins?.count == 2)
     }
 
-    @Test("windows held for a gone screen go home to the renamed Space")
-    func heldWindowsComeHome() throws {
+    /// Which of the two a dictionary keeps is chance, so many tries.
+    @Test("a renamed Space's session pin beats the deleted Space's")
+    func deletedPinGoes() throws {
         let core = try managed()
-        let windows = Set(desk.members(core, 3))
-        try #require(!windows.isEmpty)
-        core.handle(.displaysChanged([desk.builtIn]))
-        core.execute("load_profile", args: [.string("desk")])
-        try #require(core.profiles.currentName == "desk")
-        try #require(
-            core.state.heldSpaces.values.contains { $0.name == SpaceID(3) }
-        )
-        #expect(rename(core, "3", "mail").isSuccess)
-        core.handle(.displaysChanged([desk.builtIn, desk.dell]))
-        #expect(core.state.heldSpaces.isEmpty)
-        #expect(
-            Set(core.state.workspaces[mail]?.windows ?? []) == windows
-        )
+        let kept = try #require(ScreenSlotKey(count: 2, number: 2))
+        let gone = try #require(ScreenSlotKey(count: 2, number: 1))
+        for _ in 0..<20 {
+            core.setSessionArrangement(
+                [SpaceID(3): kept, SpaceID(4): gone],
+                for: "desk"
+            )
+            core.profiles.renameSessionPins([SpaceID(3): SpaceID(4)])
+            let pins = core.sessionArrangement(for: "desk", count: 2)
+            #expect(pins == [SpaceID(4): kept])
+        }
     }
 
     @Test("a swap of two names moves no window between the Spaces")

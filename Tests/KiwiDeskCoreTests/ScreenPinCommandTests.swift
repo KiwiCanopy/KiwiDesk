@@ -98,8 +98,11 @@ struct ScreenPinCommandTests {
     func renumber() throws {
         let core = try loaded()
         core.spacePins["3"] = "Gone:1x1"
+        var told: [ProfilesChange] = []
+        core.settingsLink.onProfilesChanged = { told.append($0) }
         let args: [JSONValue] = [.string("B"), .number(1)]
         #expect(core.execute("renumber_screen", args: args) == .ok())
+        #expect(told == [.listed])
         #expect(core.screenNumber(of: right.id) == 1)
         #expect(core.screenNumber(of: left.id) == 2)
         #expect(core.spacePins["2"] == "A:400x400")

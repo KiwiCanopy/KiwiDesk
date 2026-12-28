@@ -58,15 +58,17 @@ extension KiwiCore {
             }
         }
         let reached = Self.profilesReached(by: snapshot, from: before)
-        try refuseNewerFiles(reached: reached)
+        try refuseNewerFiles(writing: snapshot)
         return (snapshot, reached)
     }
 
-    /// Throws where a newer KiwiDesk wrote `gui.json` or a reached
-    /// profile: that write would refuse after others had landed.
-    func refuseNewerFiles(reached: [String]) throws {
+    /// Throws where a newer KiwiDesk wrote `gui.json` or a profile
+    /// `saveRuleReach` would rewrite, by that save's own verdict: the
+    /// write would refuse after others had landed.
+    func refuseNewerFiles(writing snapshot: RuleReachSnapshot) throws {
         if let latch = guiConfigWriteLatch() { throw latch }
-        for name in reached {
+        for name in snapshot.appRules.profiles
+        where snapshot.writesProfile(name) {
             if let latch = profileWriteLatch(name) { throw latch }
         }
     }

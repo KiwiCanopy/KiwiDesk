@@ -60,9 +60,7 @@ extension KiwiCore {
                         )
                     )
                 }
-                try refuseNewerFiles(
-                    reached: Self.profilesReached(by: snapshot, from: before)
-                )
+                try refuseNewerFiles(writing: snapshot)
                 try saveRuleReach(snapshot, origin: .outside)
                 isStored = setAppWide(
                     persisting: true,

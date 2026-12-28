@@ -102,21 +102,29 @@ struct RenameLineupCommandTests {
         #expect(try names(core) == ["Work", "Dock", "Home", "Mail"])
     }
 
+    /// `new_lineup` needs two areas, so this desk has two screens.
     @Test("a temporary lineup is neither renamed nor moved")
     func temporaryRefuses() throws {
-        let core = try managed()
+        let core = try HeldSpaceDesk().docked()
+        try core.guiConfigStore.save(GuiConfig())
+        try #require(core.isGuiManaged)
         try #require(run(core, "new_lineup", []).isSuccess)
-        let made = try #require(
-            core.lineups.effective.map(\.name).first {
-                !["Work", "Dock", "Home", "Mail"].contains($0)
-            }
-        )
+        let made = try #require(core.lineups.temporary.first?.name)
         let name = JSONValue.string(made)
         #expect(
             !run(core, "rename_lineup", [name, .string("Office")]).isSuccess
         )
         #expect(!run(core, "move_lineup", [name, .number(1)]).isSuccess)
-        #expect(try names(core) == ["Work", "Dock", "Home", "Mail"])
+        #expect(core.lineups.temporary.map(\.name) == [made])
+    }
+
+    @Test("an unsaved Settings draft never refuses a move")
+    func draftAllowsMove() throws {
+        let core = try managed()
+        core.settingsLink.isDraftDirty = { true }
+        #expect(
+            run(core, "move_lineup", [.string("Mail"), .number(1)]) == .ok()
+        )
     }
 
     @Test("a move counts the lineups of its own screen count")

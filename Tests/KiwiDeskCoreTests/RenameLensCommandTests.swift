@@ -103,6 +103,34 @@ struct RenameLensCommandTests {
         #expect(!rename(core, "Writing", "Draft").isSuccess)
     }
 
+    /// "Work" would be written ahead of "Zoo", whose write refuses.
+    @Test("a profile a newer KiwiDesk wrote refuses before any write")
+    func newerProfileRefuses() throws {
+        let core = try managed()
+        var work = try core.profiles.read(name: "Work")
+        work.lensReach = ["Writing": true]
+        try core.profiles.write(work)
+        var zoo = KeepFixture.profile("Zoo")
+        zoo.lensReach = ["Writing": true]
+        try core.profiles.write(zoo)
+        let file = try core.profiles.fileURL(name: "Zoo")
+        var root = try #require(
+            try JSONSerialization.jsonObject(with: Data(contentsOf: file))
+                as? [String: Any]
+        )
+        root["format"] = 9999
+        try JSONSerialization.data(withJSONObject: root).write(to: file)
+        let files = [
+            core.guiConfigStore.url, try core.profiles.fileURL(name: "Work"),
+        ]
+        let before = try files.map { try Data(contentsOf: $0) }
+        #expect(!rename(core, "Writing", "Draft").isSuccess)
+        #expect(try files.map { try Data(contentsOf: $0) } == before)
+        #expect(
+            core.kiwiVisionStoredLenses.map(\.name) == ["Writing", "Mail"]
+        )
+    }
+
     @Test("a new spelling of its own name is no clash")
     func respelled() throws {
         let core = try managed()

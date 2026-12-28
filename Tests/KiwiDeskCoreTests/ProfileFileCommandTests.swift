@@ -105,7 +105,10 @@ struct ProfileFileCommandTests {
     @Test("a claim moves a stored setup and names who lost it")
     func claim() throws {
         let core = try twoProfiles()
-        let reply = run(core, "claim_monitor_set", "Desk", "B:100x100")
+        var told: [ProfilesChange] = []
+        core.settingsLink.onProfilesChanged = { told.append($0) }
+        let reply = run(core, "claim_monitor_set", "dESK", "B:100x100")
+        #expect(told == [.claimed])
         #expect(reply.isSuccess)
         #expect(
             reply.data?.objectValue?["taken_from"] == .array([.string("Den")])
@@ -115,6 +118,37 @@ struct ProfileFileCommandTests {
             try sets(core, "Desk").sorted { $0[0] < $1[0] }
                 == [["A:100x100"], ["B:100x100"]]
         )
+    }
+
+    /// The claimant's file has changed all the same.
+    @Test("a claim another profile's file stops still tells Settings")
+    func stoppedClaimTells() throws {
+        let core = try twoProfiles()
+        var told: [ProfilesChange] = []
+        core.settingsLink.onProfilesChanged = { told.append($0) }
+        try locked("Den", core) {
+            let reply = run(core, "claim_monitor_set", "Desk", "B:100x100")
+            #expect(reply.error?.hasPrefix("claimed: ") == true)
+        }
+        #expect(told == [.claimed])
+    }
+
+    /// `body` while the file of `name` refuses every write.
+    private func locked(
+        _ name: String,
+        _ core: KiwiCore,
+        _ body: () -> Void
+    ) throws {
+        let path = try core.profiles.fileURL(name: name).path
+        let lock = { (on: Bool) in
+            try FileManager.default.setAttributes(
+                [.immutable: on],
+                ofItemAtPath: path
+            )
+        }
+        try lock(true)
+        defer { try? lock(false) }
+        body()
     }
 
     @Test("a setup nobody holds, or none, is refused and writes nothing")
@@ -166,6 +200,16 @@ struct ProfileFileCommandTests {
         #expect(reply.data?.objectValue?["profile"] == .string(name))
         #expect(try core.profiles.read(name: name).spaces == spaces)
         #expect(reread == 1)
+        // Rebuilt all the same where another file keeps the screens.
+        var other = try core.profiles.read(name: name)
+        other.name = "Other"
+        other.isStarterSetup = false
+        try core.profiles.write(other)
+        try locked("Other", core) {
+            let stopped = run(core, "restore_starter")
+            #expect(stopped.error?.hasPrefix("restored: ") == true)
+        }
+        #expect(reread == 2)
     }
 
     @Test("with no Starter the restore refuses, and Lua has no such verb")
