@@ -130,6 +130,7 @@ extension SettingsModel {
         let refused =
             row.lacking.contains(profile) || row.clashing.contains(profile)
         if on && refused { return }
+        settleAgain(ReachSubject(family: family, key: family.key(app)))
         switch reach(family, app, row: row) {
         case .shared(let joining):
             // A tick under All profiles is a join the Save has not made
@@ -138,12 +139,7 @@ extension SettingsModel {
             let now =
                 on
                 ? joining.union([profile]) : joining.subtracting([profile])
-            // A rule added back after its trash starts elsewhere at
-            // another value, so its pick stays (#4419).
-            let waits =
-                family.canMove
-                && reachEdits.removal[family]?[family.key(app)] != nil
-            if !waits, storedDefault(family, app) == .shared(joining: now) {
+            if storedDefault(family, app) == .shared(joining: now) {
                 reachEdits.reach[family]?[family.key(app)] = nil
             } else {
                 setReach(family, app, .shared(joining: now))
@@ -176,11 +172,10 @@ extension SettingsModel {
         let carried = reach(family, old, row: row)
         let from = ReachSubject(family: family, key: family.key(old))
         let to = ReachSubject(family: target, key: target.key(new))
+        settleAgain(from)
         let origin = storedRule(of: from)
         reachEdits.reach[family]?[from.key] = nil
         reachEdits.origins[from] = nil
-        // The stored rule moves on, so it is not trashed after all.
-        if origin == from { reachEdits.removal[family]?[from.key] = nil }
         let isHome = origin == to
         if !isHome, origin != nil || isStored(to) {
             reachEdits.origins[to] = .some(origin)

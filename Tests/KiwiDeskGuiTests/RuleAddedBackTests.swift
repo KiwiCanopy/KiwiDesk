@@ -114,14 +114,27 @@ struct RuleAddedBackTests {
         #expect(held(model, "Travel") == "1")
     }
 
-    @Test("a pick on it outlasts a new value")
-    func pickStays() throws {
+    /// The ticks came after the trash, so they decide.
+    @Test("an unticked profile keeps its rule through a new value")
+    func untickedAfterwards() throws {
+        let model = try Fixture.makeModel()
+        trash(model, thenAdd: "1")
+        model.setAllProfiles(.titledSpace, Self.key, false)
+        model.setProfile(.titledSpace, Self.key, "Travel", false)
+        model.config.titledAppRules[Self.key] = "2"
+        #expect(held(model, "Work") == "2")
+        #expect(held(model, "Home") == "2")
+        #expect(held(model, "Travel") == "1")
+    }
+
+    @Test("a tick alone makes it the stored rule for good")
+    func tickedAfterwards() throws {
         let model = try Fixture.makeModel()
         model.removeSpaceRule(Fixture.work, .here)
         model.config.titledAppRules[Self.key] = "1"
-        model.setAllProfiles(.titledSpace, Self.key, true)
         model.setProfile(.titledSpace, Self.key, "Travel", true)
         model.setProfile(.titledSpace, Self.key, "Travel", false)
+        #expect(model.reachEdits.isEmpty)
         model.config.titledAppRules[Self.key] = "2"
         for name in ["Work", "Home", "Travel"] {
             #expect(held(model, name) == "2")

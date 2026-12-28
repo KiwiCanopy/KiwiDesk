@@ -49,6 +49,13 @@ extension SettingsModel {
         }
     }
 
+    /// A tick or a move on a rule added back as it was answers for the
+    /// stored rule, so its trash goes.
+    func settleAgain(_ row: ReachSubject) {
+        guard row.family.canMove, isAgain(row) else { return }
+        reachEdits.removal[row.family]?[row.key] = nil
+    }
+
     /// The draft's edits less each trash that waits (`isAgain`).
     var standingEdits: RuleReachEdits {
         var edits = reachEdits
