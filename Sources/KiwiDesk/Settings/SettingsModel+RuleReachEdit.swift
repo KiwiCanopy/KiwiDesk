@@ -166,16 +166,22 @@ extension SettingsModel {
         in target: RuleFamily? = nil
     ) {
         let target = target ?? family
+        assert(family.canMove && target.canMove)
         guard let row = reading(family, old) else { return }
         let carried = reach(family, old, row: row)
-        reachEdits.reach[family]?[family.key(old)] = nil
-        reachEdits.removal[family]?[family.key(old)] = nil
-        carryOrigin(
-            from: ReachSubject(family: family, key: family.key(old)),
-            to: ReachSubject(family: target, key: target.key(new))
-        )
-        if storedDefault(target, new) == carried {
-            reachEdits.reach[target]?[target.key(new)] = nil
+        let from = ReachSubject(family: family, key: family.key(old))
+        let to = ReachSubject(family: target, key: target.key(new))
+        let origin = storedRule(of: from)
+        reachEdits.reach[family]?[from.key] = nil
+        reachEdits.origins[from] = nil
+        let isHome = origin == to
+        if !isHome, origin != nil || isStored(to) {
+            reachEdits.origins[to] = .some(origin)
+        }
+        // A list stays a pick on another key, where the ticks would
+        // read every profile with an equal value there.
+        if storedDefault(target, new) == carried, isHome || carried.isShared {
+            reachEdits.reach[target]?[to.key] = nil
         } else {
             setReach(target, new, carried)
         }
@@ -193,10 +199,11 @@ extension SettingsModel {
             removal,
             ticked: reachEdits.reach[family]?[row.key]
         )
-        let origin = reachEdits.origins.removeValue(forKey: row)
-        if origin != nil { reachEdits.reach[family]?[row.key] = nil }
-        let gone = origin ?? row
-        reachEdits.removal[gone.family, default: [:]][gone.key] = named
+        guard isForeign(row) || reachEdits.origins[row] != nil else {
+            reachEdits.removal[family, default: [:]][row.key] = named
+            return
+        }
+        leave(row, named)
     }
 
     /// `removal` for the profiles the trash's label named: the ticked

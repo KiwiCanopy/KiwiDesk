@@ -48,10 +48,10 @@ extension RuleReachTable {
 
     /// Gives `profile` back what it had on `key` before a shared rule
     /// took it: `value`, or the rule left out.
-    public mutating func keep(
+    public mutating func restore(
         _ key: String,
         for profile: String,
-        at value: Value?
+        to value: Value?
     ) {
         guard resolved(key, for: profile) != value else { return }
         setEntry(key, for: profile, .some(value))

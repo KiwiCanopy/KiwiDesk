@@ -68,8 +68,7 @@ extension SettingsModel {
             editing: editing,
             isLoaded: reachIsLoaded,
             reach: moves.picks[.space] ?? [:],
-            removal: reachEdits.removal[.space] ?? [:],
-            released: moves.released[.space] ?? []
+            removal: reachEdits.removal[.space] ?? [:]
         )
         snapshot.titledAppRules = RuleReachDraft.encode(
             snapshot.titledAppRules,
@@ -80,8 +79,7 @@ extension SettingsModel {
             editing: editing,
             isLoaded: reachIsLoaded,
             reach: moves.picks[.titledSpace] ?? [:],
-            removal: reachEdits.removal[.titledSpace] ?? [:],
-            released: moves.released[.titledSpace] ?? []
+            removal: reachEdits.removal[.titledSpace] ?? [:]
         )
         snapshot.floatRules = RuleReachDraft.encode(
             snapshot.floatRules,
@@ -116,8 +114,7 @@ extension SettingsModel {
                 over: snapshot,
                 editing: editing
             ),
-            removal: reachEdits.removal[.gesture] ?? [:],
-            released: moves.released[.gesture] ?? []
+            removal: reachEdits.removal[.gesture] ?? [:]
         )
         snapshot.spaceHistory = RuleReachDraft.encode(
             snapshot.spaceHistory,

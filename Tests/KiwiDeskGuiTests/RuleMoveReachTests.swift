@@ -64,19 +64,19 @@ struct RuleMoveReachTests {
         )
     }
 
-    private func save(_ model: SettingsModel) {
+    func save(_ model: SettingsModel) {
         model.updateActiveProfile()
         model.reload()
     }
 
-    private func titled(
+    func titled(
         _ model: SettingsModel,
         _ name: String
     ) -> [String: SpaceID] {
         model.encodedReach?.titledAppRules.resolved(for: name) ?? [:]
     }
 
-    private func gesture(
+    func gesture(
         _ model: SettingsModel,
         _ key: GestureKey,
         _ name: String
@@ -87,7 +87,7 @@ struct RuleMoveReachTests {
         )
     }
 
-    private func rename(
+    func rename(
         _ model: SettingsModel,
         from: SpaceRuleRow = work,
         to: SpaceRuleRow = job
@@ -98,7 +98,7 @@ struct RuleMoveReachTests {
     }
 
     /// All profiles and Travel unticked, Home left ticked.
-    private func untickTravel(
+    func untickTravel(
         _ model: SettingsModel,
         _ family: RuleFamily,
         _ key: String
@@ -179,13 +179,14 @@ struct RuleMoveReachTests {
     @Test("a rename and back leaves nothing to save")
     func renamedBack() throws {
         let model = try Self.makeModel()
+        let clean = model.encodedReach
         let third = SpaceRuleRow(app: Self.app, fragment: "Third")
         rename(model)
         rename(model, from: Self.job, to: third)
         #expect(model.reachEdits.origins.count == 1)
         rename(model, from: third, to: Self.work)
         #expect(model.reachEdits == RuleReachEdits())
-        #expect(model.encodedReach == model.layeredReach)
+        #expect(model.encodedReach == clean)
     }
 
     @Test("the trash of a renamed rule takes the old from the ticked")
@@ -280,6 +281,7 @@ struct RuleMoveReachTests {
     @Test("the new row's revert leaves the old gone where it was ticked")
     func revertedNewRow() throws {
         let model = try Self.makeModel()
+        let clean = model.encodedReach
         untickTravel(model, .titledSpace, Self.work.key)
         rename(model)
         SettingsRevertRegister.revertSubject(
@@ -295,12 +297,13 @@ struct RuleMoveReachTests {
             .titledSpace,
             Self.work.key
         )
-        #expect(model.encodedReach == model.layeredReach)
+        #expect(model.encodedReach == clean)
     }
 
     @Test("a re-keyed gesture's revert leaves nothing to save")
     func revertedGesture() throws {
         let model = try Self.makeModel()
+        let clean = model.encodedReach
         #expect(model.rekeyGesture(Self.click, to: Self.third))
         for key in [Self.third, Self.click] {
             SettingsRevertRegister.revertSubject(
@@ -310,7 +313,7 @@ struct RuleMoveReachTests {
             )
         }
         #expect(model.reachEdits.origins.isEmpty)
-        #expect(model.encodedReach == model.layeredReach)
+        #expect(model.encodedReach == clean)
     }
 
     // MARK: - Rules gone with no answer

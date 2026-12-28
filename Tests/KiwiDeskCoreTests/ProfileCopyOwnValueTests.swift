@@ -71,6 +71,26 @@ struct ProfileCopyOwnValueTests {
         #expect(copy.floatAutomatically == work.floatAutomatically)
     }
 
+    /// A new optional field is either kept here and compared above, or
+    /// named as one no diff writes.
+    @Test("every optional field of a profile has an answer")
+    func everyFieldIsAnswered() throws {
+        let kept: Set<String> = [
+            "appRules", "titledAppRules", "floatRules", "tileRules",
+            "scrollGesture", "gesture", "spaceHistory", "modeCycle",
+            "focusWrap", "floatAutomatically",
+        ]
+        // Shortcuts follow what they copy (#4299); the rest are no diff.
+        let others: Set<String> = [
+            "layers", "ignoreRules", "look", "lensReach", "lineups",
+            "fallbackSpace", "dormantScreenCounts",
+        ]
+        let fields = Mirror(reflecting: try makeCore().1).children.filter {
+            Mirror(reflecting: $0.value).displayStyle == .optional
+        }.compactMap(\.label)
+        #expect(Set(fields) == kept.union(others))
+    }
+
     @Test("a value the page changed or dropped is not put back")
     func editedCopy() throws {
         let (core, _) = try makeCore()

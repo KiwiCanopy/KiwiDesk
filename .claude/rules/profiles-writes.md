@@ -14,6 +14,7 @@ paths:
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+RuleReachSave.swift"
   - "Sources/KiwiDeskCore/Profiles/Profile+OwnValues.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Move.swift"
+  - "Sources/KiwiDesk/Settings/RuleMoves.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+RuleMove.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+RuleReachEdit.swift"
   # Doors these clauses bind past the family's old paths (#3983).
@@ -123,7 +124,9 @@ diff, a copy's, puts those values back through `Profile.keepOwnValues`,
 and a family new to it joins there (`ProfileCopyOwnValueTests`, #4417).
 Move a row to another key through `carryPick`, which records the stored
 rule it was opened as; the encode takes that rule from the profiles
-ticked at the Save (`RuleMoveOracleTests`, #4419). Call the door BEFORE
+ticked at the Save. A key can hold one stored rule and another row, so
+ask `storedRule(of:)` or `isForeign`, never the key alone, what a row is
+(`RuleMoveOracleTests`, `RuleMoveChainTests`, #4419). Call the door BEFORE
 any `gui.json` write in the same Save that reloads the config, which
 re-reads the loaded profile's rules (`commitDraft`'s Space mirror
 reloads nothing). Its profile writes stay non-adopting

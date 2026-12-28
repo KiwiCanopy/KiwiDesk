@@ -52,10 +52,13 @@ extension SettingsModel {
         guard let stored, let editing = reachProfile else { return }
         let alone = RuleReach.listed([editing])
         let sharing = reach == .everyProfile ? restore.seeds : [:]
-        // A restored row is the stored rule again, so no moved row is.
-        let back = restore.moved.union(sharing.keys)
-        reachEdits.origins = reachEdits.origins.filter {
-            $0.value.family != family || !back.contains($0.value.key)
+        // A restored row is its key's stored rule again. A row that had
+        // moved off it stays, on this page alone.
+        for key in restore.moved.union(sharing.keys) {
+            for row in putBack(ReachSubject(family: family, key: key))
+            where restore.after[row.key] != nil {
+                reachEdits.reach[row.family, default: [:]][row.key] = alone
+            }
         }
         for key in restore.moved where sharing[key] == nil {
             // A pick the stored reach already answers is cleared, so

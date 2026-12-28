@@ -28,7 +28,7 @@ enum LayerGesturePicks {
         edits.reach[.gesture] = rekey(edits.reach[.gesture])
         edits.removal[.gesture] = rekey(edits.removal[.gesture])
         edits.origins = Dictionary(
-            edits.origins.map { (moved($0.key), moved($0.value)) }
+            edits.origins.map { (moved($0.key), $0.value.map(moved)) }
         ) { $1 }
     }
 

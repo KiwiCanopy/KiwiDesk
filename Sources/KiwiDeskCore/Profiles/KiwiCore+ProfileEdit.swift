@@ -85,8 +85,9 @@ extension KiwiCore {
     /// combination belongs to one profile, so the copy starts
     /// dormant and claims one on its first load (#1530) —
     /// and its sparse keybinding and window-rule overrides
-    /// re-diffed with the edits; the count-default flag is NOT
-    /// copied (two defaults per count would be ambiguous).
+    /// re-diffed with the edits, an own value equal to the shared
+    /// one kept (#4417); the count-default flag is NOT copied (two
+    /// defaults per count would be ambiguous).
     /// Built on `profiles.read` — deliberately NOT
     /// `buildProfile`, which snapshots live tiling and would
     /// drop its behavior overrides. Returns the name actually
@@ -179,7 +180,8 @@ extension KiwiCore {
         // the seed resolved onto (`baseKeyLayers()` /
         // `baseAppRules()`) — a base row the page lacks is
         // stored as removed, so a drifted base writes a lasting
-        // removal (#1393). nil when nothing diverges — an
+        // removal (#1393). An own value equal to the base stays
+        // one (`keepOwnValues`, #4417). nil when nothing is own — an
         // empty override is never persisted (O3), and
         // gui.json itself is NOT written here. A sidecar that
         // exists but fails to decode gives no trustworthy
