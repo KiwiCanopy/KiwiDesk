@@ -150,7 +150,10 @@ struct StepperRow: View {
         return .handled
     }
 
+    /// Writes only an edit: a value stored past `range` (Lua, the
+    /// CLI) survives the field losing focus (#4385).
     private func commit() {
+        guard text != shown else { return }
         if let parsed = Int(text) {
             value = min(max(parsed, range.lowerBound), range.upperBound)
         }

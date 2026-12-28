@@ -514,13 +514,13 @@ A new window of a running app follows its app rule the same way.
 
 ### Shared by all borders
 
-**Width** and **Corners** at the top set the focus ring; the drag
-markers take the corners too. Keep gaps at least twice the width
-so two neighbouring rings do not touch.
+**Width** and **Corners** at the top set the focus border; the
+drag markers take the corners too. Keep gaps at least twice the
+width so two neighbouring borders do not touch.
 
 ### Focus Border
 
-The ring's colours are in **Looks & Animations ▸ Colors &
+The border's colours are in **Looks & Animations ▸ Colors &
 glass**: the focused one
 under **Accent**, the unfocused one under **Window marks**, each
 dimmed while the matching switch here is off.
@@ -533,10 +533,10 @@ raise targets it, and its space tiles as if it were away; it
 keeps its slot and tiles back when it leaves fullscreen.
 
 **The pills.** Focusing or swapping toward an edge with no window
-there bounces the ring; the window never moves.
+there bounces the border; the window never moves.
 
 With Wrap around set to This screen or All screens, focus and
-swap go round instead; the ring bounces only where there is
+swap go round instead; the border bounces only where there is
 nowhere to go — with Wrap around Off, or across a Scrolling or
 Monocle row.
 
@@ -1346,7 +1346,7 @@ A combo can also be a modifier tapped alone, `cmd+cmd` or `rcmd`
   A floating window grows around its centre;
   an edge against the screen edge or a bar stays put and the
   whole step goes to the other side. Floats are held clear of a
-  bar and the screen edge by the focus ring's width.
+  bar and the screen edge by the focus border's width.
 - **Applications** — *Open or Focus* focuses a running app's
   window or launches the app, and pressing again cycles its
   windows; which window each press reaches is in

@@ -51,6 +51,29 @@ struct KiwiVisionLensHelpTests {
         }
     }
 
+    /// macOS stops a lens's Blur as it stops Default's (#4390): the
+    /// control greys inside the chrome, whose checkbox stays live,
+    /// and the reason stands under the row, outside the grey. Source
+    /// only: no test can set the environment's flag.
+    @Test("Reduce transparency greys a lens's Blur and says why")
+    func blurSaysWhatStopsIt() throws {
+        let source = try Self.squashed()
+        #expect(
+            source.occurrences(of: ".modifier(GreyOut(active:stopped))")
+                == 1
+        )
+        let row = try #require(
+            source.components(separatedBy: "varblurRow:someView{").dropFirst()
+                .first?.components(separatedBy: "privatevar").first
+        )
+        #expect(row.contains("stopped:reduceTransparency"))
+        #expect(
+            row.contains(
+                "ifreduceTransparency{KiwiVisionCopy.blurStopped}"
+            )
+        )
+    }
+
     @Test("the follows caption heads the form, on no one card")
     func captionHeadsTheForm() throws {
         let source = try Self.squashed()
