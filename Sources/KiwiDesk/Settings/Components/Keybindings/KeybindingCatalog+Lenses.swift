@@ -8,8 +8,8 @@ extension KeybindingCatalog {
     /// off, any other turns that lens on (ruling 11).
     static func toggleLens(_ name: String) -> NavCommand {
         NavCommand(
-            label: "Toggle \(name) lens",
-            lua: "kiwivision.toggle(\(quote(name)))",
+            label: LensLuaArg.label(name),
+            lua: LensLuaArg.toggle(name),
             displayLabel: {
                 L("keybinding.toggle_lens", "Toggle %1$@ lens", name)
             },
@@ -44,69 +44,7 @@ extension KeybindingCatalog {
     /// `toggle('Writing')` is Custom Lua, outside the rows, the
     /// chips' chords and the crossings.
     static func lensTarget(of lua: String) -> String? {
-        let prefix = "kiwivision.toggle("
-        guard lua.hasPrefix(prefix), lua.hasSuffix(")") else {
-            return nil
-        }
-        return LuaLiteral.parseString(
-            String(lua.dropFirst(prefix.count).dropLast(1))
-        )
-    }
-
-    /// Re-keys every binding that toggles `old` — ignoring case,
-    /// as lens names compare (ruling 39) — to toggle `new`, its
-    /// label following (`renameLenses`).
-    static func renameLens(
-        in layers: [KeyLayer],
-        from old: String,
-        to new: String
-    ) -> [KeyLayer] {
-        renameLenses(in: layers, [old: new])
-    }
-
-    /// Every rename in `map` (old → new) at once, so a chain or a
-    /// swap cannot merge two lenses' chords, each label following
-    /// only where the catalog wrote it. A stale row for a new
-    /// name, in a layer that holds the renamed lens's own, is
-    /// dropped, so no lens gains a second chord (profiles-keymap.md ▸ one
-    /// chord per navigation action).
-    static func renameLenses(
-        in layers: [KeyLayer],
-        _ map: [String: String]
-    ) -> [KeyLayer] {
-        func renamed(_ lens: String) -> String? {
-            map.first { AppWideSettings.sameLens($0.key, lens) }?.value
-        }
-        return layers.map { layer in
-            var layer = layer
-            let targets = map.filter { old, _ in
-                layer.bindings.contains { names($0, old) }
-            }.values
-            // A stale row of a new name gives way to the renamed
-            // lens's own chord.
-            layer.bindings.removeAll { binding in
-                guard let lens = lensTarget(of: binding.lua),
-                    renamed(lens) == nil
-                else { return false }
-                return targets.contains {
-                    AppWideSettings.sameLens($0, lens)
-                }
-            }
-            // A sequence's end keys follow too (#1871).
-            return layer.mappingActions { binding in
-                guard let lens = lensTarget(of: binding.lua),
-                    let new = renamed(lens)
-                else { return binding }
-                var binding = binding
-                binding.lua = toggleLens(new).lua
-                // A label the catalog wrote follows; the user's own
-                // stays.
-                if binding.label == toggleLens(lens).label {
-                    binding.label = toggleLens(new).label
-                }
-                return binding
-            }
-        }
+        LensLuaArg.target(of: lua)
     }
 
     /// Drops every binding that toggles `name`: a deleted lens's
@@ -130,8 +68,6 @@ extension KeybindingCatalog {
     /// Whether `binding` toggles `lens`, by the one lens
     /// comparison (`AppWideSettings.sameLens`).
     static func names(_ binding: KeyBinding, _ lens: String) -> Bool {
-        lensTarget(of: binding.lua).map {
-            AppWideSettings.sameLens($0, lens)
-        } ?? false
+        LensLuaArg.names(binding, lens)
     }
 }

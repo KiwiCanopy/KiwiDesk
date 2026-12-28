@@ -46,6 +46,7 @@ public enum APIReference {
             ("set_display_area_name", "set_display_area_name"),
             ("create_space", "create_space"),
             ("delete_space", "delete_space"),
+            ("reset_space_overrides", "reset_space_overrides"),
             ("define_lineup", "define_lineup"),
             ("delete_lineup", "delete_lineup"),
             ("new_lineup", "new_lineup"),
@@ -309,6 +310,7 @@ public enum APIReference {
             "set_fade_curve", "set_appearance",
             "set_clear_wallpaper", "set_clear_app", "set_never_dimmed",
             "set_maximize", "define_lens", "delete_lens",
+            "rename_lens",
         ],
         "kiwihub": [
             "show", "show_last_app", "set_key", "set_side",

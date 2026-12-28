@@ -656,6 +656,16 @@ are gone. `renumber_screen <screen> <number>` gives a connected screen
 another Screen number, and the screen that had it takes the old one.
 Pins and per-screen values follow their number. It lasts for the
 session; `save_profile` stores it. CLI only — Lua cannot call them.
+
+`rename_space <old> <new>` and `rename_lineup <old> <new>` rename a
+Space or a lineup of the live profile, as Settings does: its windows
+stay, and the app rules, shortcuts and gestures naming it follow. The
+reply's `rule_profiles` lists every profile this changed. Both refuse
+a taken name, and while Settings has unsaved changes. `move_space <space> <position>` and
+`move_lineup <name> <position>` give it another place in the list,
+counted from 1; a lineup counts among those for as many screens. All
+four write the profile at once and refuse where `init.lua` owns the
+config. CLI only — Lua cannot call them.
 :::
 
 `get_config_status` returns the Config Issues and the sync

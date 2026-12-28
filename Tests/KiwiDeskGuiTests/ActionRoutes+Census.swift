@@ -71,8 +71,8 @@ enum ActionRoutes {
 
         .spaces(.spacesDelete): .verb("delete_space"),
         .spaces(.spacesAddToProfile): .verb("create_space"),
-        .spaces(.spaceOverrideResetActive): .gap("reset_space_overrides"),
-        .spaces(.spaceOverrideResetAll): .gap("reset_space_overrides"),
+        .spaces(.spaceOverrideResetActive): .verb("reset_space_overrides"),
+        .spaces(.spaceOverrideResetAll): .verb("reset_space_overrides"),
     ].merging(looks) { _, second in second }
 
     private static let copiesText = ActionRoute.exempt(

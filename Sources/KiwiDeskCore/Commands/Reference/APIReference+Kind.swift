@@ -58,6 +58,11 @@ extension APIReference {
         "pin_space_to_display": .setting,
         "unpin_space": .setting,
         KiwiCore.renumberScreenCommand: .setting,
+        KiwiCore.renameSpaceCommand: .setting,
+        KiwiCore.moveSpaceCommand: .setting,
+        KiwiCore.renameLineupCommand: .setting,
+        KiwiCore.moveLineupCommand: .setting,
+        "reset_space_overrides": .setting,
         // Config-time declarations: they do nothing on a key.
         "bind": .setting,
         "on": .setting,
@@ -79,6 +84,7 @@ extension APIReference {
         "look.delete": .setting,
         "kiwivision.define_lens": .setting,
         "kiwivision.delete_lens": .setting,
+        "kiwivision.rename_lens": .setting,
         "app_rule.remove_space": .setting,
         "app_rule.remove_float": .setting,
     ]

@@ -87,6 +87,10 @@ extension KiwiCore {
             return createSpace(args)
         case "delete_space":
             return deleteSpace(args)
+        case "reset_space_overrides", Self.renameSpaceCommand,
+            Self.moveSpaceCommand, Self.renameLineupCommand,
+            Self.moveLineupCommand:
+            return arrangementCommand(command, args)
         case Self.defineLineupCommand, Self.deleteLineupCommand:
             return lineupCommand(command, args)
         case Self.newLineupCommand:

@@ -37,7 +37,10 @@ extension AppDelegate {
         core.onLookLibraryChanged = { [weak self] in
             self?.dashboardIfCreated?.refreshLooks()
         }
-        core.onProfilesChanged = { [weak self] change in
+        core.settingsLink.isDraftDirty = { [weak self] in
+            self?.dashboardIfCreated?.model.isDirty ?? false
+        }
+        core.settingsLink.onProfilesChanged = { [weak self] change in
             self?.dashboardIfCreated?.adoptProfilesChange(change)
         }
         core.onRulesKept = { [weak self] in

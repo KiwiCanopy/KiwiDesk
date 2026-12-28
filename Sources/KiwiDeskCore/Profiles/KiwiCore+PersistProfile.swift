@@ -171,6 +171,9 @@ extension KiwiCore {
             renamedSpaces: renamedSpaces
         ) {
             landed = true
+            // Ahead of the prune, which would drop a renamed Space
+            // and send its windows to the fallback (#4362).
+            renameLiveSpaces(renamedSpaces)
             applyProfileScopedState(
                 from: config,
                 applyingModesFor: edited,

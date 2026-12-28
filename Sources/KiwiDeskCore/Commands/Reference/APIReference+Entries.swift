@@ -133,6 +133,7 @@ extension APIReference {
     /// (#4186): `reset_all_settings` and `discard_saved_arrangement`.
     /// `restore_starter` (#4360) would rebuild the Starter on every
     /// load, and `renumber_screen` swap two screens back.
+    /// The rename and move verbs (#4362) write the live profile.
     public static let cliOnly: [String] = [
         socketOnlyCommand,
         ServiceManager.prepareRestartCommand,
@@ -147,5 +148,9 @@ extension APIReference {
         KiwiCore.discardSavedArrangementCommand,
         KiwiCore.restoreStarterCommand,
         KiwiCore.renumberScreenCommand,
+        KiwiCore.renameSpaceCommand,
+        KiwiCore.moveSpaceCommand,
+        KiwiCore.renameLineupCommand,
+        KiwiCore.moveLineupCommand,
     ]
 }

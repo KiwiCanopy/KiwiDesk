@@ -25,7 +25,8 @@ extension KiwiCore {
             return toggleCommand(args.first?.stringValue)
         case "kiwivision.current":
             return .ok(visionCurrent())
-        case "kiwivision.define_lens", "kiwivision.delete_lens":
+        case "kiwivision.define_lens", "kiwivision.delete_lens",
+            "kiwivision.rename_lens":
             return lensCommand(command, args)
         case "kiwivision.set_dim":
             // Lua's whole range, as the GUI's (ruling 10, amended).

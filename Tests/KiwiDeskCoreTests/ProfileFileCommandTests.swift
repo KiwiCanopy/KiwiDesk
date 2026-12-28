@@ -63,7 +63,7 @@ struct ProfileFileCommandTests {
     func rename() throws {
         let core = try twoProfiles()
         var told: [ProfilesChange] = []
-        core.onProfilesChanged = { told.append($0) }
+        core.settingsLink.onProfilesChanged = { told.append($0) }
         #expect(!run(core, "rename_profile", "Desk", "Den").isSuccess)
         #expect(!run(core, "rename_profile", "Desk").isSuccess)
         #expect(!run(core, "rename_profile", "Desk", " ").isSuccess)
@@ -150,7 +150,7 @@ struct ProfileFileCommandTests {
         edited.spaces.append(SpaceID("extra"))
         try core.profiles.write(edited)
         var reread = 0
-        core.onProfilesChanged = { _ in reread += 1 }
+        core.settingsLink.onProfilesChanged = { _ in reread += 1 }
         let reply = run(core, "restore_starter")
         #expect(reply.data?.objectValue?["profile"] == .string(name))
         #expect(try core.profiles.read(name: name).spaces == spaces)

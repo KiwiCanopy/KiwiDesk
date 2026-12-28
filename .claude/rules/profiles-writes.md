@@ -5,7 +5,11 @@ paths:
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+KeepLayouts.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+Tour*.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+SpaceReplace.swift"
-  - "Sources/KiwiDeskCore/Config/LiveProfileEdit.swift"
+  - "Sources/KiwiDeskCore/Config/LiveProfileEdit*.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ArrangementCommands.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+VisionLensRename.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+RenameReach.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+SpaceRename.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ShelfPaint.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+TourWallpaper.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceLifecycleCommands.swift"
@@ -69,6 +73,19 @@ to are not the same verb. Keep them apart, in both directions:
   must stay equal (`DraftCaptureTests`). Let `commitDraft` mirror
   the Space list into `gui.json` itself, so no later refusal leaves a
   deleted Space to the next boot (#4071, `DraftSpaceMirrorTests`).
+
+- **A rename re-ids what is live, and never drops it to make another
+  (#4362).** Take a live Space through `renameLiveSpaces` ahead of any
+  prune, in a Settings Save and in `rename_space` alike, or its windows
+  go to the fallback Space (`RenameSpaceCommandTests`,
+  `RenameVerbDraftTests` ▸ `saveKeepsWindows`). A verb that renames
+  carries the rules, shortcuts and gestures at each entry's own reach
+  through `carryRename`, and refuses before any write while Settings
+  holds an unsaved draft (`SettingsLink.isDraftDirty`), which logs its
+  own renames alone. `kiwivision.rename_lens` is the one lens verb that
+  writes `gui.json`, since what it takes along lives in files, and it
+  stores the name alone (`RenameLensCommandTests` ▸
+  `storesTheNameAlone`).
 
 **The stored-profile Save is the third verb, and it is NOT a
 draft commit.** Editing a stored profile seeds the draft from

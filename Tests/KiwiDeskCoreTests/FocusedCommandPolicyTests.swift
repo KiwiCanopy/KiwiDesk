@@ -35,6 +35,13 @@ struct FocusedCommandPolicyTests {
         "pin_space_to_display",
         "unpin_space",
         "renumber_screen",
+        // Rename, move or reset by name, never the focused window's
+        // Space (#4362).
+        "rename_space",
+        "move_space",
+        "rename_lineup",
+        "move_lineup",
+        "reset_space_overrides",
         "create_space",
         "delete_space",
         // Session declarations, moving no window (#3821).
@@ -76,6 +83,7 @@ struct FocusedCommandPolicyTests {
         "kiwivision.toggle",
         "kiwivision.define_lens",
         "kiwivision.delete_lens",
+        "kiwivision.rename_lens",
         // Opens a KiwiHub side, moving no window (#2265); a focus
         // command here would refuse ⌃⌥J/K/L under an ignored panel.
         "kiwihub.show",

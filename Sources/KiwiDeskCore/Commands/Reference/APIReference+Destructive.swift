@@ -40,6 +40,9 @@ extension APIReference {
         "reload_config",
         "bind_profile_to_desktop",
         "reset_layout_sizing",
+        // Every layout value of the Space's own, unsaved ones too
+        // (#4362).
+        "reset_space_overrides",
         // A saved look is gone; nothing brings it back (#1685).
         "look.delete",
         // Saved at once, and a shared shortcut leaves every profile

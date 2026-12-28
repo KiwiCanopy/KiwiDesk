@@ -43,10 +43,10 @@ extension KiwiCore {
         do {
             if command == "rename_profile" {
                 try renameProfile(from: name, to: new)
-                onProfilesChanged(.renamed(from: name, to: new))
+                settingsLink.onProfilesChanged(.renamed(from: name, to: new))
             } else {
                 try duplicateProfile(named: name, as: new)
-                onProfilesChanged(.listed)
+                settingsLink.onProfilesChanged(.listed)
             }
             return .ok()
         } catch {
@@ -85,14 +85,14 @@ extension KiwiCore {
         }
         do {
             let released = try claimMonitorSet(monitors, for: name)
-            onProfilesChanged(.claimed)
+            settingsLink.onProfilesChanged(.claimed)
             return Self.claimResponse(
                 released,
                 claimant: name,
                 connected: connected
             )
         } catch let claim as ProfileClaimFailed {
-            onProfilesChanged(.claimed)
+            settingsLink.onProfilesChanged(.claimed)
             return .fail("claimed: \(claim)")
         } catch {
             return .fail("\(error)")
@@ -113,12 +113,12 @@ extension KiwiCore {
         do {
             try restoreStarter(named: starter)
         } catch let claim as ProfileClaimFailed {
-            onProfilesChanged(.listed)
+            settingsLink.onProfilesChanged(.listed)
             return .fail("restored: \(claim)")
         } catch {
             return .fail("\(error)")
         }
-        onProfilesChanged(.listed)
+        settingsLink.onProfilesChanged(.listed)
         return .ok(.object(["profile": .string(starter)]))
     }
 }

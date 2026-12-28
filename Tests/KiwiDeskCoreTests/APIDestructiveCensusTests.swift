@@ -41,6 +41,12 @@ struct APIDestructiveCensusTests {
             + "back, and only a keep writes (#1685 ▸ Ruling 6c)",
         "rename_profile": "refuses a taken name, and a second rename "
             + "puts the name back (#4360)",
+        "rename_space": "refuses a taken name, and a second rename "
+            + "puts the name back (#4362)",
+        "rename_lineup": "refuses a taken name, and a second rename "
+            + "puts the name back (#4362)",
+        "kiwivision.rename_lens": "refuses a taken name, and a second "
+            + "rename puts the name back (#4362)",
         "unbind_profile_from_desktop": "a session value that loads "
             + "nothing: a bind or a reload puts it back (#4360)",
         "kiwivision.delete_lens": "a session value: a reload or a "

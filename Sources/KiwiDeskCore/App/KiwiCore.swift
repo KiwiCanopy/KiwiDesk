@@ -313,7 +313,7 @@ public final class KiwiCore {
     public var onLiveProfileWritten: LiveProfileWrite = { _, _ in }
     public var onShortcutsDropped: ShortcutsDropped = { _ in }
     public var onShortcutsAdded: ShortcutsAdded = { _ in }
-    public var onProfilesChanged: ProfilesChanged = { _ in }
+    public var settingsLink = SettingsLink()
     /// A screen change owes a New Screen Setup answer (#3648).
     public var onNewScreenSetup: NewScreenSetupAsked = { _, _ in }
     /// A verb saved or deleted a look (#1685): Settings re-reads.

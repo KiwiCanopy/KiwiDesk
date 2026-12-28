@@ -15,7 +15,7 @@ struct ProfilesChangeDraftTests {
         try core.persistProfile(named: "Desk", modes: nil)
         let model = makeTestModel(core: core)
         model.reload()
-        core.onProfilesChanged = { model.adoptProfilesChange($0) }
+        core.settingsLink.onProfilesChanged = { model.adoptProfilesChange($0) }
         return (model, core)
     }
 
@@ -75,7 +75,7 @@ struct ProfilesChangeDraftTests {
         ).filter { !$0.isWhitespace }
         #expect(
             source.contains(
-                "core.onProfilesChanged={[weakself]changein"
+                "core.settingsLink.onProfilesChanged={[weakself]changein"
                     + "self?.dashboardIfCreated?.adoptProfilesChange("
                     + "change)}"
             )

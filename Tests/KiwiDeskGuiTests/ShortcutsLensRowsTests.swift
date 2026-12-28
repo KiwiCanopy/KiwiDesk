@@ -128,10 +128,9 @@ struct ShortcutsLensRowsTests {
                 ]
             )
         ]
-        let renamed = KeybindingCatalog.renameLens(
+        let renamed = LensLuaArg.renamed(
             in: layers,
-            from: "Writing",
-            to: "Draft"
+            ["Writing": "Draft"]
         )
         #expect(
             renamed[0].bindings.map(\.lua) == [
@@ -161,10 +160,9 @@ struct ShortcutsLensRowsTests {
                 ]
             )
         ]
-        let renamed = KeybindingCatalog.renameLens(
+        let renamed = LensLuaArg.renamed(
             in: layers,
-            from: "Writing",
-            to: "Draft"
+            ["Writing": "Draft"]
         )
         #expect(renamed[0].bindings.map(\.combo) == ["control+w"])
         #expect(
@@ -172,10 +170,9 @@ struct ShortcutsLensRowsTests {
                 == [KeybindingCatalog.toggleLens("Draft").lua]
         )
         // A new spelling of the same name keeps its row.
-        let respelled = KeybindingCatalog.renameLens(
+        let respelled = LensLuaArg.renamed(
             in: layers,
-            from: "Writing",
-            to: "WRITING"
+            ["Writing": "WRITING"]
         )
         #expect(
             respelled[0].bindings.first?.lua
@@ -197,10 +194,9 @@ struct ShortcutsLensRowsTests {
             )
         ]
         #expect(
-            KeybindingCatalog.renameLens(
+            LensLuaArg.renamed(
                 in: layers,
-                from: "Writing",
-                to: "Draft"
+                ["Writing": "Draft"]
             ) == layers
         )
     }

@@ -1287,8 +1287,28 @@ KiwiDesk.delete_space("scratch")
 ```
 
 > **Renaming a space** has no Lua verb. Rename in the Settings
-> app ([Space Identity](#space-identity)), or — with a Lua
-> config — change the id in `init.lua` and reload.
+> app ([Space Identity](#space-identity)) or with the CLI's
+> [`rename_space`](cli.md), or — with a Lua config — change the id in
+> `init.lua` and reload.
+
+### reset_space_overrides
+
+:::unreleased
+**Expects:** a space identifier, and optionally a layout: `"bsp"`,
+`"stack"`, `"scrolling"`, `"monocle"`, `"grid"` or `"track"`.
+
+**Does:** drops the layout values the Space sets for itself, that
+layout's or every layout's, so it follows the shared ones again. A
+size you dragged there goes too. The Space's own gaps, minimum window
+size and Maximize values stay. It lasts for the session;
+`keep_settings` or `save_profile` stores it.
+
+**Example:**
+
+```lua
+KiwiDesk.reset_space_overrides("3", "stack")
+```
+:::
 
 ### move_to_track
 
@@ -5799,6 +5819,27 @@ kiwivision.define_lens({
 
 **Does:** removes the lens for this session; KiwiVision turns off
 if it was the one on.
+
+### kiwivision.rename_lens
+
+:::unreleased
+**Expects:** a saved lens's name and its new name.
+
+**Does:** renames the lens in `gui.json` at once, with the shortcuts
+that toggle it and the profiles it applies to; other unsaved changes to
+the lens stay unsaved. It returns a table whose `rule_profiles` lists
+the profiles whose shortcuts or reach changed.
+
+It refuses a name another lens has, a lens that is only defined for
+this session, a config `init.lua` owns, and while Settings has unsaved
+changes.
+
+**Example:**
+
+```lua
+KiwiDesk.kiwivision.rename_lens("Writing", "Draft")
+```
+:::
 
 ### kiwivision.set_dim
 

@@ -70,7 +70,7 @@ extension KiwiCore {
         resolveSpaceDisplays()
         retile(pass: .apply)
         emitSpaceChange()
-        onProfilesChanged(.listed)
+        settingsLink.onProfilesChanged(.listed)
         return .ok()
     }
 
