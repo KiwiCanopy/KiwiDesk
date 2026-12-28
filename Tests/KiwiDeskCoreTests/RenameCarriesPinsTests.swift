@@ -102,7 +102,8 @@ struct RenameCarriesPinsTests {
             config,
             toProfile: "Desk",
             applyingModesFor: [],
-            renamedSpaces: [a: renamed]
+            renamedSpaces: [a: renamed],
+            liveRenames: [a: renamed]
         )
         let saved = try core.profiles.read(name: "Desk")
         #expect(saved.spaceMonitorMap.view(count: 2)[renamed] == key("2/1"))

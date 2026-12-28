@@ -142,7 +142,7 @@ extension KiwiCore {
         applyingModesFor edited: Set<SpaceID>,
         screenOrder: ScreenOrder? = nil,
         renamedSpaces: [SpaceID: SpaceID] = [:],
-        liveRenames: [SpaceID: SpaceID] = [:]
+        liveRenames: [SpaceID: SpaceID]
     ) throws -> [String] {
         // The draft's pins are numbered in its own order, so the
         // order stands for the write. The screens' splits follow it

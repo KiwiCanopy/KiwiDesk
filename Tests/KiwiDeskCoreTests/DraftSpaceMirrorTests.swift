@@ -37,7 +37,8 @@ struct DraftSpaceMirrorTests {
         try core.commitDraft(
             config,
             toProfile: "Desk",
-            applyingModesFor: []
+            applyingModesFor: [],
+            liveRenames: [:]
         )
     }
 
@@ -74,7 +75,8 @@ struct DraftSpaceMirrorTests {
         try core.commitDraft(
             core.guiConfigSeed(),
             toProfile: name,
-            applyingModesFor: []
+            applyingModesFor: [],
+            liveRenames: [:]
         )
 
         let stored = try #require(core.guiConfigStore.load()).spaces

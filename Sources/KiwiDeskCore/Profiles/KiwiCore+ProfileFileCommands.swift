@@ -32,7 +32,7 @@ extension KiwiCore {
         guard let typed = args.first?.stringValue, !typed.isEmpty else {
             return .fail("expected profile name")
         }
-        let name = storedProfileName(typed)
+        let name = profiles.storedName(typed)
         if command == "claim_monitor_set" {
             return claimSetCommand(name, args.dropFirst())
         }
@@ -53,16 +53,6 @@ extension KiwiCore {
         } catch {
             return .fail("\(error)")
         }
-    }
-
-    /// The stored spelling of `typed`: the disk finds a file whatever
-    /// its letter case, and all that is keyed by name does not.
-    private func storedProfileName(_ typed: String) -> String {
-        let stored = profiles.list()
-        guard !stored.contains(typed) else { return typed }
-        return stored.first {
-            $0.caseInsensitiveCompare(typed) == .orderedSame
-        } ?? typed
     }
 
     /// Copies the stored profile `name`, file for file, as the
