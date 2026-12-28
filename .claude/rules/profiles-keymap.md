@@ -38,6 +38,7 @@ paths:
   - "Sources/KiwiDesk/Settings/SettingsModel+RuleReachEdit.swift"
   - "Sources/KiwiDesk/Settings/RuleReachDraft.swift"
   - "Sources/KiwiDesk/Settings/Components/Keybindings/KeyReachColumn.swift"
+  - "Sources/KiwiDesk/Settings/Components/Keybindings/KeybindingImportClassifier.swift"
   - "Sources/KiwiDesk/Settings/Components/Keybindings/KeybindingNavRow.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+RestoreReach.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+SwitcherRestore.swift"
@@ -259,6 +260,12 @@ each against a duplicate-counting oracle of its own
 reading). Lua itself is uncapped — the
 argument is `docs/design-decisions.md` ▸ *Nothing KiwiDesk writes
 may give an action a second chord in a layer*.
+
+**File a loaded row under an action only where a card then draws
+it (#4431).** A navigation action's one row draws the first binding
+that runs it, so `KeybindingImportClassifier` leaves a Lua binding
+without a key where it was added; a card that draws a row per binding
+takes its own, key or not (`KeylessLuaBindingTests`).
 
 **A key sequence is one row, keyed by its leader (#1871).** A
 reader of a layer's rows that registers or runs them takes
