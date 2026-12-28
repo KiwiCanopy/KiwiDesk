@@ -67,6 +67,17 @@ extension ProfileManager {
         set { screenOrders.arrangement = newValue }
     }
 
+    /// Moves the live profile's Later pins to the renamed Spaces,
+    /// all at once, so a swap is no collision (#4362).
+    func renameSessionPins(_ names: [SpaceID: SpaceID]) {
+        guard let later = sessionArrangement, later.profile == currentName
+        else { return }
+        screenOrders.arrangement?.pins = Dictionary(
+            later.pins.map { (names[$0.key] ?? $0.key, $0.value) },
+            uniquingKeysWith: { first, _ in first }
+        )
+    }
+
     /// The order an apply installs while it runs.
     var screenOrderInFlight: ScreenOrder? {
         get { screenOrders.inFlight }

@@ -9,6 +9,8 @@ extension KiwiCore {
     /// under a new name was deleted in the same write, so its windows
     /// join the renamed one.
     func renameLiveSpaces(_ names: [SpaceID: SpaceID]) {
+        renameHeldHomes(names)
+        profiles.renameSessionPins(names)
         let moves = names.filter {
             $0.key != $0.value && state.workspaces[$0.key] != nil
                 && state.heldSpaces[$0.key] == nil
@@ -43,7 +45,13 @@ extension KiwiCore {
         let area = state.workspaces.placement(of: old)
         let isShown = state.workspaces.visibleSpaces.contains(old)
         let isActive = state.workspaces.activeSpace == old
+        let row = state.workspaces[old]
         moveMembers(of: old, to: new, under: liveArrangement)
+        // The same Space still, so what a renumber drops stands.
+        state.workspaces.withSpace(new) {
+            $0.scrollRest = row?.scrollRest
+            $0.maximized = row?.maximized
+        }
         focus.spaceFocus[new] = focus.spaceFocus[old]
         if let area { state.workspaces.assign(new, to: area) }
         // Ahead of the drop, which would show another Space.

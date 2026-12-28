@@ -273,6 +273,13 @@ extension KiwiCore {
         return retired
     }
 
+    /// The Spaces the live arrangement's holds go home into, renamed.
+    func renameHeldHomes(_ names: [SpaceID: SpaceID]) {
+        state.heldSpaces = state.heldSpaces.mapValues {
+            $0.arrangement == liveArrangement ? $0.renamed(names) : $0
+        }
+    }
+
     /// Ends every held Space's record, the Space untouched (a reset).
     func forgetHeldSpaces() {
         state.heldSpaces = [:]

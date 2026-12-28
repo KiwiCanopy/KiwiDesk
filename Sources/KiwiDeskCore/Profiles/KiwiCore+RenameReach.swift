@@ -5,12 +5,15 @@ import Foundation
 /// it changed is written by the encoders a Settings Save uses, which
 /// alone decide the other profiles a shared entry reaches (#4441).
 extension KiwiCore {
-    /// Answers the profiles whose rules, shortcuts or gestures the
-    /// rename changed. Live rules and gestures are the caller's:
-    /// this door leaves them alone (`RuleWriteOrigin.outside`).
+    /// The files as the rename leaves them, for `saveRuleReach`, and
+    /// the profiles whose rules, shortcuts or gestures it changes.
+    /// Writes nothing, and throws where one of those files cannot be
+    /// written, so the caller asks before its own first write. Live
+    /// rules and gestures are the caller's
+    /// (`RuleWriteOrigin.outside`).
     func carryRename(
         _ rename: (inout GuiConfig) -> Void
-    ) throws -> [String] {
+    ) throws -> (snapshot: RuleReachSnapshot, reached: [String]) {
         guard var snapshot = ruleReachSnapshot(),
             let page = profiles.currentName
         else { throw SidecarError.unreadable }
@@ -54,8 +57,18 @@ extension KiwiCore {
                 snapshot.gestures.keep(key, value: action, editing: page)
             }
         }
-        try saveRuleReach(snapshot, origin: .outside)
-        return Self.profilesReached(by: snapshot, from: before)
+        let reached = Self.profilesReached(by: snapshot, from: before)
+        try refuseNewerFiles(reached: reached)
+        return (snapshot, reached)
+    }
+
+    /// Throws where a newer KiwiDesk wrote `gui.json` or a reached
+    /// profile: that write would refuse after others had landed.
+    func refuseNewerFiles(reached: [String]) throws {
+        if let latch = guiConfigWriteLatch() { throw latch }
+        for name in reached {
+            if let latch = profileWriteLatch(name) { throw latch }
+        }
     }
 
     /// The profiles a rename's write changed, whatever the family.

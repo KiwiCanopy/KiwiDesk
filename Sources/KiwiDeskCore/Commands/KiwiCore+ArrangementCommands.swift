@@ -224,16 +224,19 @@ extension KiwiCore {
         carrying: (inout GuiConfig) -> Void,
         settling: () -> Void
     ) -> CommandResponse {
-        guard ruleReachSnapshot() != nil else {
-            return .fail("gui.json does not read; nothing was renamed")
+        let carried: (snapshot: RuleReachSnapshot, reached: [String])
+        do {
+            carried = try carryRename(carrying)
+        } catch {
+            return .fail("nothing was renamed: \(error)")
         }
         guard writeThroughLiveProfile(edit, applying: applying) else {
             return .fail(ProfileScopeRefusal.notWritten.description)
         }
         defer { settling() }
         do {
-            let reached = try carryRename(carrying)
-            return Self.renamed(reaching: reached)
+            try saveRuleReach(carried.snapshot, origin: .outside)
+            return Self.renamed(reaching: carried.reached)
         } catch {
             return .fail(
                 "renamed, but its rules and shortcuts still name the old "

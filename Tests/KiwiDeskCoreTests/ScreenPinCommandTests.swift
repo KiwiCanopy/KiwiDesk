@@ -114,6 +114,38 @@ struct ScreenPinCommandTests {
         #expect(try stored(core)["2"]?.number == 2)
     }
 
+    /// Screen 2 is split in halves, which only the wide screen fits
+    /// at `floor`; Settings greys the same number.
+    @Test(
+        "a number too small a screen is refused, unless no order fits",
+        arguments: [(800.0, false), (2000.0, true)]
+    )
+    func renumberFits(_ floor: Double, _ isTaken: Bool) {
+        let core = makeTestCore()
+        let wide = Display(
+            id: DisplayID(3),
+            name: "Wide",
+            frame: CGRect(x: 400, y: 0, width: 3000, height: 1000)
+        )
+        core.handle(.displaysChanged([left, wide]))
+        core.tiler.settings.minWindowSizes = MinWindowSizes(
+            all: .square(floor)
+        )
+        core.tiler.settings.displayAreas["2/2"] = ScreenShares(
+            areas: [
+                ScreenArea(id: 0, x: 0, y: 0, w: 500, h: 1000),
+                ScreenArea(id: 1, x: 500, y: 0, w: 500, h: 1000),
+            ]
+        )
+        #expect(core.screenNumber(of: wide.id) == 2)
+        let reply = core.execute(
+            "renumber_screen",
+            args: [.string("Wide"), .number(1)]
+        )
+        #expect(reply.isSuccess == isTaken)
+        #expect(core.screenNumber(of: wide.id) == (isTaken ? 1 : 2))
+    }
+
     @Test("a number no connected screen holds is refused")
     func renumberRefusals() throws {
         let core = try loaded()

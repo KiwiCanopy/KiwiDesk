@@ -74,6 +74,17 @@ struct ProfileFileCommandTests {
         #expect(told == [.renamed(from: "Desk", to: "Studio")])
     }
 
+    /// The disk finds the file whatever its letter case.
+    @Test("a name in another letter case is the stored profile's")
+    func anotherLetterCase() throws {
+        let core = try twoProfiles()
+        var told: [ProfilesChange] = []
+        core.settingsLink.onProfilesChanged = { told.append($0) }
+        #expect(run(core, "rename_profile", "dESK", "Studio") == .ok())
+        #expect(core.profiles.currentName == "Studio")
+        #expect(told == [.renamed(from: "Desk", to: "Studio")])
+    }
+
     @Test("a copy is a dormant profile of its own; a taken name refuses")
     func copy() throws {
         let core = try twoProfiles()

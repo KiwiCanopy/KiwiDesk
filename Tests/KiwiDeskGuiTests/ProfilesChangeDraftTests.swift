@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import Testing
 
@@ -65,6 +66,26 @@ struct ProfilesChangeDraftTests {
         #expect(!model.isDirty)
     }
 
+    /// Its Save would write the old pins back over the claimed ones.
+    @Test("a dirty draft takes the pins a claim put back")
+    func claimedPins() throws {
+        let (model, core) = try seeded()
+        model.config.settings.minWindowSizes = MinWindowSizes(all: 321)
+        let space = try #require(model.config.spaces.first)
+        let screen = Display(
+            id: DisplayID(1),
+            name: "A",
+            frame: CGRect(x: 0, y: 0, width: 100, height: 100)
+        )
+        core.state.workspaces.upsertDisplay(screen)
+        core.spacePins = [space: screen.fingerprint]
+        try #require(core.livePins != model.config.spacePins)
+        model.adoptProfilesChange(.claimed)
+        #expect(model.config.spacePins == core.livePins)
+        #expect(model.cleanConfig.spacePins == core.livePins)
+        #expect(model.isDirty)
+    }
+
     @Test("the app routes the change to the draft")
     func wiring() throws {
         let source = try SourceScan.strippedSource(
@@ -78,6 +99,13 @@ struct ProfilesChangeDraftTests {
                 "core.settingsLink.onProfilesChanged={[weakself]changein"
                     + "self?.dashboardIfCreated?.adoptProfilesChange("
                     + "change)}"
+            )
+        )
+        // Unwired, the renames would never refuse (#4362).
+        #expect(
+            source.contains(
+                "core.settingsLink.isDraftDirty={[weakself]in"
+                    + "self?.dashboardIfCreated?.model.isDirty"
             )
         )
     }

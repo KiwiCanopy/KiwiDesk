@@ -12,8 +12,9 @@ import Testing
 /// with its Space (`forwardWindows(of:to:)`), or says why not in
 /// `left` and `stays`. The roster's limitation is that suite's: a
 /// store wrapped in a type of its own (`spaceHistory`,
-/// `layoutHistory`, `tiler.settings`) is invisible, and its doors
-/// are not checked here.
+/// `layoutHistory`, `tiler.settings`) is invisible, `profiles`
+/// (Later's session pins, `RenameSpaceCommandTests`) included, and
+/// its doors are not checked here.
 @Suite("Space store door parity (#4001)", .serialized)
 @MainActor
 struct SpaceStoreDoorParityTests {

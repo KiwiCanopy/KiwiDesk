@@ -1287,9 +1287,12 @@ KiwiDesk.delete_space("scratch")
 ```
 
 > **Renaming a space** has no Lua verb. Rename in the Settings
-> app ([Space Identity](#space-identity)) or with the CLI's
-> [`rename_space`](cli.md), or — with a Lua config — change the id in
-> `init.lua` and reload.
+> app ([Space Identity](#space-identity)), or — with a Lua
+> config — change the id in `init.lua` and reload.
+
+:::unreleased
+The CLI's [`rename_space`](cli.md#commands) renames one too.
+:::
 
 ### reset_space_overrides
 
@@ -5830,9 +5833,9 @@ that toggle it and the profiles it applies to; other unsaved changes to
 the lens stay unsaved. It returns a table whose `rule_profiles` lists
 the profiles whose shortcuts or reach changed.
 
-It refuses a name another lens has, a lens that is only defined for
-this session, a config `init.lua` owns, and while Settings has unsaved
-changes.
+It refuses a name another lens has or one over 40 characters, a lens
+that is only defined for this session, a config `init.lua` owns, and
+while Settings has unsaved changes.
 
 **Example:**
 
@@ -10837,7 +10840,8 @@ profile itself.
 in Settings follow; a `bind_profile_to_desktop` call in `init.lua`
 still names the old one. `copy_profile` saves a copy of the profile's
 file under the new name, without loading it; the copy holds no screen
-setup until you load it or give it one. Both refuse a name another
+setup until you load it with a screen count it knows, or give it one.
+Both refuse a name another
 profile has.
 
 **Example:**
@@ -10989,8 +10993,8 @@ KiwiDesk.bind_profile_to_desktop(2, "Creator Studio")
 **Does:** removes the Desktop's bindings: all of them, only the one
 for that screen count, or only those for that screen setup. A count
 leaves bindings for a single screen setup in place. The profile that
-is loaded stays. Under a GUI-managed config a reload brings back the
-bindings set in Settings.
+is loaded stays. It fails where the Desktop has no such binding. A
+reload brings back the bindings set in Settings or in `init.lua`.
 
 **Example:**
 
@@ -11278,6 +11282,10 @@ for as many screens, and creating a profile hand the connected set
 to that profile and remove it from every other
 profile.
 
+:::unreleased
+[`claim_monitor_set`](#claim_monitor_set) hands one over too.
+:::
+
 A set a profile takes keeps the order its previous owner stored and
 carries none of that owner's pins; the profile that takes it applies
 its own.
@@ -11365,8 +11373,8 @@ as adding it on the Profiles page does. A setup belongs to one
 profile, so the profile that had it loses it, and the returned
 `taken_from` names that profile. A profile that did not know the
 setup's screen count learns it and keeps it. Claiming the connected
-setup for the loaded profile puts its saved pins and screen numbers
-back. A setup no profile holds is refused
+setup ends unsaved screen numbers, and claiming it for the loaded
+profile puts its saved pins back. A setup no profile holds is refused
 (`reason: "unknown_setup"`).
 
 **Example:**

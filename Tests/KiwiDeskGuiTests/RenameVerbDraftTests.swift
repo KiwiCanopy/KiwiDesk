@@ -50,6 +50,18 @@ struct RenameVerbDraftTests {
         #expect(core.state.workspaces.activeSpace == "mail")
     }
 
+    @Test("so does one that takes a deleted Space's name")
+    func saveKeepsWindowsUnderAFreedName() throws {
+        let (model, core) = try seeded()
+        core.state.workspaces.activate("a")
+        model.removeSpace("c")
+        #expect(model.renameSpace(from: "b", to: "c"))
+        model.updateActiveProfile()
+        #expect(try core.profiles.read(name: "Desk").spaces == ["a", "c"])
+        #expect(core.state.workspaces["c"]?.windows == [window])
+        #expect(core.state.workspaces["b"] == nil)
+    }
+
     @Test("a clean draft reads the new name")
     func cleanDraft() throws {
         let (model, core) = try seeded()

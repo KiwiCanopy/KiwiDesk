@@ -22,24 +22,27 @@ extension KiwiCore {
             })
         else { return .fail("no saved lens named \(typed)") }
         let new = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !new.isEmpty else { return .fail("expected a new name") }
-        guard new.count <= AppWideSettings.lensNameLimit else {
+        let others = (stored + appWide.visionLenses.map(\.name)).filter {
+            !AppWideSettings.sameLens($0, old)
+        }
+        switch LensNameRefusal.of(new, among: others) {
+        case .empty: return .fail("expected a new name")
+        case .tooLong:
             return .fail(
                 "a lens name has at most \(AppWideSettings.lensNameLimit) "
                     + "characters"
             )
+        case .taken(let holder):
+            return .fail("a lens named \(holder) already exists")
+        case nil: break
         }
-        let others = (stored + appWide.visionLenses.map(\.name)).filter {
-            !AppWideSettings.sameLens($0, old)
-        }
-        guard !others.contains(where: { AppWideSettings.sameLens($0, new) })
-        else { return .fail("a lens named \(new) already exists") }
         guard new != old else { return .ok() }
         guard var snapshot = ruleReachSnapshot() else {
             return .fail("gui.json does not read; nothing was renamed")
         }
         let before = snapshot
         var failure: (any Error)?
+        var isStored = false
         withLensReachHeld {
             do {
                 try snapshot.rewriteLensHolders(naming: [old]) {
@@ -57,8 +60,11 @@ extension KiwiCore {
                         )
                     )
                 }
+                try refuseNewerFiles(
+                    reached: Self.profilesReached(by: snapshot, from: before)
+                )
                 try saveRuleReach(snapshot, origin: .outside)
-                setAppWide(
+                isStored = setAppWide(
                     persisting: true,
                     renamingLens: (from: old, to: new)
                 ) { settings in
@@ -77,6 +83,12 @@ extension KiwiCore {
         if let failure { return .fail("lens not renamed: \(failure)") }
         // The rule write told Settings ahead of the lens write.
         onRulesKept()
+        guard isStored else {
+            return .fail(
+                "its shortcuts and profiles name \(new) now, but gui.json "
+                    + "did not take the lens's own name"
+            )
+        }
         return Self.renamed(
             reaching: Self.profilesReached(by: snapshot, from: before)
         )

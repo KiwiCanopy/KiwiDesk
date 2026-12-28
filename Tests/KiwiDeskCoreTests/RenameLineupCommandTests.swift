@@ -102,6 +102,23 @@ struct RenameLineupCommandTests {
         #expect(try names(core) == ["Work", "Dock", "Home", "Mail"])
     }
 
+    @Test("a temporary lineup is neither renamed nor moved")
+    func temporaryRefuses() throws {
+        let core = try managed()
+        try #require(run(core, "new_lineup", []).isSuccess)
+        let made = try #require(
+            core.lineups.effective.map(\.name).first {
+                !["Work", "Dock", "Home", "Mail"].contains($0)
+            }
+        )
+        let name = JSONValue.string(made)
+        #expect(
+            !run(core, "rename_lineup", [name, .string("Office")]).isSuccess
+        )
+        #expect(!run(core, "move_lineup", [name, .number(1)]).isSuccess)
+        #expect(try names(core) == ["Work", "Dock", "Home", "Mail"])
+    }
+
     @Test("a move counts the lineups of its own screen count")
     func move() throws {
         let core = try managed()

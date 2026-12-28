@@ -176,6 +176,89 @@ struct RenameSpaceCommandTests {
         #expect(moved.isSuccess)
     }
 
+    @Test("a file a newer KiwiDesk wrote refuses before any write")
+    func newerFilesRefuse() throws {
+        let core = try managed()
+        try stampNewer(core.guiConfigStore.url)
+        let before = try files(core)
+        #expect(!rename(core, "3", "mail").isSuccess)
+        #expect(try files(core) == before)
+        #expect(core.state.workspaces[SpaceID(3)] != nil)
+        #expect(core.state.workspaces[mail] == nil)
+    }
+
+    @Test("a newer profile a rename reaches refuses it too")
+    func newerProfileRefuses() throws {
+        let core = try managed()
+        try core.refuseNewerFiles(reached: ["desk", "solo"])
+        try stampNewer(
+            core.configDirectory.appendingPathComponent("profiles/solo.json")
+        )
+        try core.refuseNewerFiles(reached: ["desk"])
+        #expect(throws: NewerFormatOnDisk.self) {
+            try core.refuseNewerFiles(reached: ["desk", "solo"])
+        }
+    }
+
+    private func stampNewer(_ file: URL) throws {
+        var root = try #require(
+            try JSONSerialization.jsonObject(with: Data(contentsOf: file))
+                as? [String: Any]
+        )
+        root["format"] = 9999
+        try JSONSerialization.data(withJSONObject: root).write(to: file)
+    }
+
+    @Test("a Maximize and the scroll position stand")
+    func keepsTheViewport() throws {
+        let core = try managed()
+        let maximize = Maximize(window: WindowID(10))
+        let rest = ScrollRest(offset: 120)
+        core.state.workspaces.withSpace(SpaceID(3)) {
+            $0.maximized = maximize
+            $0.scrollRest = rest
+        }
+        core.renameLiveSpaces([SpaceID(3): mail])
+        let renamed = core.state.workspaces[mail]
+        #expect(renamed?.maximized == maximize)
+        #expect(renamed?.scrollRest == rest)
+    }
+
+    @Test("the pins Later runs for the session follow")
+    func sessionPinsFollow() throws {
+        let core = try managed()
+        let slot = try #require(ScreenSlotKey(count: 2, number: 2))
+        let first = try #require(ScreenSlotKey(count: 2, number: 1))
+        core.setSessionArrangement(
+            [SpaceID(3): slot, SpaceID(1): first],
+            for: "desk"
+        )
+        #expect(rename(core, "3", "mail").isSuccess)
+        let pins = core.sessionArrangement(for: "desk", count: 2)
+        #expect(pins?[mail] == slot)
+        #expect(pins?[SpaceID(3)] == nil)
+        #expect(pins?.count == 2)
+    }
+
+    @Test("windows held for a gone screen go home to the renamed Space")
+    func heldWindowsComeHome() throws {
+        let core = try managed()
+        let windows = Set(desk.members(core, 3))
+        try #require(!windows.isEmpty)
+        core.handle(.displaysChanged([desk.builtIn]))
+        core.execute("load_profile", args: [.string("desk")])
+        try #require(core.profiles.currentName == "desk")
+        try #require(
+            core.state.heldSpaces.values.contains { $0.name == SpaceID(3) }
+        )
+        #expect(rename(core, "3", "mail").isSuccess)
+        core.handle(.displaysChanged([desk.builtIn, desk.dell]))
+        #expect(core.state.heldSpaces.isEmpty)
+        #expect(
+            Set(core.state.workspaces[mail]?.windows ?? []) == windows
+        )
+    }
+
     @Test("a swap of two names moves no window between the Spaces")
     func swap() throws {
         let core = try managed()
@@ -190,6 +273,22 @@ struct RenameSpaceCommandTests {
         #expect(
             core.state.workspaces.allSpaces.map(\.id)
                 == [1, 2, 4, 3].map { SpaceID($0) }
+        )
+    }
+
+    @Test(
+        "a config init.lua owns refuses each verb that writes a file",
+        arguments: [
+            "rename_space", "move_space", "rename_lineup", "move_lineup",
+            "kiwivision.rename_lens",
+        ]
+    )
+    func luaOwnedRefuses(_ command: String) throws {
+        let core = try KeepFixture.core(gui: false)
+        try #require(!core.isGuiManaged)
+        let reply = core.execute(command, args: [.string("1"), .string("2")])
+        #expect(
+            reply == .fail("init.lua owns the settings; edit it instead")
         )
     }
 

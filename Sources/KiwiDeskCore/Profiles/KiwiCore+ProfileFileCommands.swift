@@ -29,14 +29,15 @@ extension KiwiCore {
         if command == Self.restoreStarterCommand {
             return runRestoreStarter()
         }
-        guard let name = args.first?.stringValue, !name.isEmpty else {
+        guard let typed = args.first?.stringValue, !typed.isEmpty else {
             return .fail("expected profile name")
         }
+        let name = storedProfileName(typed)
         if command == "claim_monitor_set" {
             return claimSetCommand(name, args.dropFirst())
         }
-        let typed = args.count > 1 ? args[1].stringValue : nil
-        let new = typed?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let raw = args.count > 1 ? args[1].stringValue : nil
+        let new = raw?.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let new, !new.isEmpty else {
             return .fail("expected new profile name")
         }
@@ -52,6 +53,16 @@ extension KiwiCore {
         } catch {
             return .fail("\(error)")
         }
+    }
+
+    /// The stored spelling of `typed`: the disk finds a file whatever
+    /// its letter case, and all that is keyed by name does not.
+    private func storedProfileName(_ typed: String) -> String {
+        let stored = profiles.list()
+        guard !stored.contains(typed) else { return typed }
+        return stored.first {
+            $0.caseInsensitiveCompare(typed) == .orderedSame
+        } ?? typed
     }
 
     /// Copies the stored profile `name`, file for file, as the

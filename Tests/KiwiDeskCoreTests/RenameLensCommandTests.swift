@@ -93,6 +93,16 @@ struct RenameLensCommandTests {
         )
     }
 
+    @Test("a lens name gui.json did not take is no success")
+    func unwrittenNameFails() throws {
+        let core = try managed()
+        // Told between the shortcuts' write and the lens's own.
+        core.onRulesKept = { [url = core.guiConfigStore.url] in
+            try? Data("{".utf8).write(to: url)
+        }
+        #expect(!rename(core, "Writing", "Draft").isSuccess)
+    }
+
     @Test("a new spelling of its own name is no clash")
     func respelled() throws {
         let core = try managed()
