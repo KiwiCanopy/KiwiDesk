@@ -10,23 +10,26 @@ enum LayerGesturePicks {
         from old: String,
         to new: String
     ) {
+        func moved(_ spelling: String) -> String {
+            guard let key = LayerGestureKey(spelling: spelling),
+                key.layer == old
+            else { return spelling }
+            return LayerGestureKey(new, key.key).spelling
+        }
         func rekey<V>(_ map: [String: V]?) -> [String: V]? {
             map.map { map in
-                var result: [String: V] = [:]
-                for (spelling, value) in map {
-                    guard let key = LayerGestureKey(spelling: spelling),
-                        key.layer == old
-                    else {
-                        result[spelling] = value
-                        continue
-                    }
-                    result[LayerGestureKey(new, key.key).spelling] = value
-                }
-                return result
+                Dictionary(map.map { (moved($0.key), $0.value) }) { $1 }
             }
+        }
+        func moved(_ row: ReachSubject) -> ReachSubject {
+            guard row.family == .gesture else { return row }
+            return ReachSubject(family: .gesture, key: moved(row.key))
         }
         edits.reach[.gesture] = rekey(edits.reach[.gesture])
         edits.removal[.gesture] = rekey(edits.removal[.gesture])
+        edits.origins = Dictionary(
+            edits.origins.map { (moved($0.key), moved($0.value)) }
+        ) { $1 }
     }
 
     /// A deleted layer takes its gesture rows' picks.
@@ -38,6 +41,9 @@ enum LayerGesturePicks {
             edits.reach[.gesture]?.filter { !gone($0.key) }
         edits.removal[.gesture] =
             edits.removal[.gesture]?.filter { !gone($0.key) }
+        edits.origins = edits.origins.filter {
+            $0.key.family != .gesture || !gone($0.key.key)
+        }
     }
 
     /// A gesture pick on a layer other than `default` names only

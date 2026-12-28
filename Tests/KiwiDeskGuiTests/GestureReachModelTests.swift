@@ -179,9 +179,9 @@ struct GestureReachModelTests {
         map = model.config.gesture[KeyLayer.defaultName]
         #expect(map[click] == nil)
         #expect(map[GestureKey(.rotate, own.chord)] == nil)
-        #expect(
-            model.reachEdits.removal[.gesture]?[click.spelling] == .here
-        )
+        // The stored row is the one that goes (#4419).
+        #expect(model.reachEdits.removal[.gesture]?[own.spelling] == .here)
+        #expect(model.reachEdits.origins.isEmpty)
     }
 
     @Test("a shared row that drops its action leaves the others theirs")

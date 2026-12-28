@@ -12,6 +12,10 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceCreation.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+KeepSettings.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+RuleReachSave.swift"
+  - "Sources/KiwiDeskCore/Profiles/Profile+OwnValues.swift"
+  - "Sources/KiwiDeskCore/Config/RuleReach+Move.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+RuleMove.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+RuleReachEdit.swift"
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDeskCore/App/KiwiCore+TourBars.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+LiveWrite.swift"
@@ -114,7 +118,12 @@ is not rewritten (`RuleReachTableTests` ▸
 table's own entries, never as a difference of resolved values: an
 own value equal to the shared one is still the profile's (#4415,
 `ScrollGestureReachTests` ▸ `editKeepsAnotherOwnValue`), save a
-shortcut's copy, which profiles-keymap.md drops. Call the door BEFORE
+shortcut's copy, which profiles-keymap.md drops. A write that does
+diff, a copy's, puts those values back through `Profile.keepOwnValues`,
+and a family new to it joins there (`ProfileCopyOwnValueTests`, #4417).
+Move a row to another key through `carryPick`, which records the stored
+rule it was opened as; the encode takes that rule from the profiles
+ticked at the Save (`RuleMoveOracleTests`, #4419). Call the door BEFORE
 any `gui.json` write in the same Save that reloads the config, which
 re-reads the loaded profile's rules (`commitDraft`'s Space mirror
 reloads nothing). Its profile writes stay non-adopting

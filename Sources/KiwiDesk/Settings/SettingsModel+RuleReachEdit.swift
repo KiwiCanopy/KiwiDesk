@@ -155,7 +155,8 @@ extension SettingsModel {
     }
 
     /// Moves the reach `old` has now — picked or stored — to `new`,
-    /// a pick equal to `new`'s own default being no pick (#3124);
+    /// a pick equal to `new`'s own default being no pick (#3124), and
+    /// remembers the stored rule the row is (#4419);
     /// `target` is `new`'s family where the move changes family
     /// (#3341).
     func carryPick(
@@ -169,6 +170,10 @@ extension SettingsModel {
         let carried = reach(family, old, row: row)
         reachEdits.reach[family]?[family.key(old)] = nil
         reachEdits.removal[family]?[family.key(old)] = nil
+        carryOrigin(
+            from: ReachSubject(family: family, key: family.key(old)),
+            to: ReachSubject(family: target, key: target.key(new))
+        )
         if storedDefault(target, new) == carried {
             reachEdits.reach[target]?[target.key(new)] = nil
         } else {
@@ -176,17 +181,22 @@ extension SettingsModel {
         }
     }
 
-    /// Records how a removal the trash is about to make reaches.
+    /// Records how a removal the trash is about to make reaches; a
+    /// moved row's is its stored rule's (#4419).
     func recordRemoval(
         _ family: RuleFamily,
         _ app: String,
         _ removal: RuleRemoval
     ) {
-        let key = family.key(app)
-        reachEdits.removal[family, default: [:]][key] = named(
+        let row = ReachSubject(family: family, key: family.key(app))
+        let named = named(
             removal,
-            ticked: reachEdits.reach[family]?[key]
+            ticked: reachEdits.reach[family]?[row.key]
         )
+        let origin = reachEdits.origins.removeValue(forKey: row)
+        if origin != nil { reachEdits.reach[family]?[row.key] = nil }
+        let gone = origin ?? row
+        reachEdits.removal[gone.family, default: [:]][gone.key] = named
     }
 
     /// `removal` for the profiles the trash's label named: the ticked

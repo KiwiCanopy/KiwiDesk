@@ -67,6 +67,10 @@ struct RuleReachEdits: Equatable {
     /// counts them. An answer or a revert takes an id out, never what
     /// the row looks like: Core judges that at the Save.
     var releasedKeys: Set<UUID> = []
+    /// Which stored rule a moved row was opened as (#4419), keyed by
+    /// the row it is now. A move is a value edit, so neither `isEmpty`
+    /// nor `keepsTo` counts it.
+    var origins: [ReachSubject: ReachSubject] = [:]
     /// Layer edits (#2022), keyed by the layer's name on the page.
     var layers: [String: LayerEdit] = [:]
     /// Stored layers the draft deleted, and how far.
@@ -184,14 +188,17 @@ enum RuleReachDraft {
     }
 
     /// `stored` with the draft applied: `current` is the edited
-    /// profile's values as the page holds them.
+    /// profile's values as the page holds them. A new rule on a key in
+    /// `released`, which a moved rule gave up, starts on this page alone
+    /// while others still share the old one (#4419).
     static func encode<V>(
         _ stored: RuleReachTable<V>,
         current: [String: V],
         editing: String,
         isLoaded: Bool,
         reach: [String: RuleReach],
-        removal: [String: RuleRemoval]
+        removal: [String: RuleRemoval],
+        released: Set<String> = []
     ) -> RuleReachTable<V> {
         var table = stored
         let keys = Set(current.keys)
@@ -200,7 +207,10 @@ enum RuleReachDraft {
             .union(removal.keys)
         for key in keys.sorted() {
             let value = current[key]
-            let picked = reach[key]
+            let isTaken = released.contains(key) && stored.base[key] != nil
+            let picked =
+                reach[key]
+                ?? (isTaken && value != nil ? .listed([editing]) : nil)
             guard
                 picked != nil || removal[key] != nil
                     || value != stored.resolved(key, for: editing)
@@ -215,7 +225,12 @@ enum RuleReachDraft {
                         editing: editing,
                         isLoaded: isLoaded
                     ),
-                removal: removal[key] ?? .everywhere,
+                removal: removal[key]
+                    ?? .naming(
+                        ticked: picked,
+                        editing: editing,
+                        of: stored.profiles
+                    ),
                 editing: editing
             )
         }
