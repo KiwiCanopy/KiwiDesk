@@ -91,10 +91,15 @@ families, whose base is `gui.json`'s `tiling` group: it stores a
 touched base with `setAppWide(persisting: true)`, after the files,
 and the live profile's own values follow the file it wrote there,
 never a GUI commit, which keeps live's values while a checklist
-reads (`keepingLiveTilingToggle`). The draft decides nothing of its
-own: the sidecar reads the encoded tables' entries
-(`TilingOffRowsTests`, `TilingOffReachTests`). A further such
-family takes the same door.
+reads (`keepingLiveTilingToggle`), so an unrelated Save keeps a
+session `tiling.set_start`. Where the draft edits the start value or
+whom it reaches (`savesStoredStart`), commit the page's stored entry
+instead, never the encoded one: its base moves only in
+`settleTilingToggle`, after the commit is live (#4398,
+`ReachSessionStartTests` ▸ `editBackIsSaved`, `rewrittenValueWaits`).
+The draft decides nothing of its own: the sidecar reads the encoded
+tables' entries (`TilingOffRowsTests`, `TilingOffReachTests`). A
+further such family takes the same door.
 
 **A Settings Save may write OTHER profiles' files and the shared
 base (#1393).** An App Rules row's "Applies to" checklist

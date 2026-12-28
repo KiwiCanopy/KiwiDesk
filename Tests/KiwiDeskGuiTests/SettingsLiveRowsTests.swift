@@ -132,7 +132,7 @@ struct SettingsLiveRowsTests {
                 "(isDirty||profileDirty||liveUnsaved)"
             ],
             "SettingsDiffRowSource.swift": [
-                "rows+=liveRows(for:model,leaving:diff.changedSettings)"
+                "rows+=liveRows(for:model,leaving:diff.changedSettings+ended)"
             ],
         ]
         // A live write from outside reaches an open window that is
