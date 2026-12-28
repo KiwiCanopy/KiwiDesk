@@ -51,6 +51,29 @@ struct ResetSpaceOverridesTests {
         #expect(core.sessionRatios(of: "1").masterRatio == nil)
     }
 
+    /// Its own count of one gave window 2 the other side; the shared
+    /// count of two leaves that side empty (#4236).
+    @Test("a size the shared master count empties goes")
+    func masterCount() throws {
+        let core = try KeepFixture.core()
+        core.desktopMemory.readWindowSpace = { _ in .gone }
+        for id: UInt32 in 1...2 {
+            core.state.windows.upsert(
+                ManagedWindow(id: WindowID(id), pid: 7, appName: "App")
+            )
+            core.state.workspaces.add(WindowID(id), to: "1")
+        }
+        core.setSpaceMode("1", .stack, keepingSizes: false)
+        core.tiler.settings.stack.masterCount = 2
+        var stack = StackOverride()
+        stack.masterCount = 1
+        core.tiler.settings.stack.override["1"] = stack
+        core.writeMasterRatio(0.6, for: "1")
+        try #require(core.sessionRatios(of: "1").masterRatio == 0.6)
+        #expect(reset(core, "1", "stack"))
+        #expect(core.sessionRatios(of: "1").masterRatio == nil)
+    }
+
     @Test("the reset is unsaved until a keep")
     func unsaved() throws {
         let core = try seeded()

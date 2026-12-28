@@ -52,7 +52,7 @@ extension KiwiCore {
                 state.workspaces.allSpaces.map(\.id)
                     .filter { !spaceHoldsNothing($0) }
             )
-            .union(returningSpaces)
+            .union(expectingSpaces)
         let names = Self.orderedHeldNames(
             candidates.map(\.0.id),
             taken: taken,
@@ -118,7 +118,7 @@ extension KiwiCore {
             )
         }
         var taken = declared.union(state.heldSpaces.keys).union(live)
-            .union(returningSpaces)
+            .union(expectingSpaces)
             .union(state.owedShortcutDrops)
         let names = held.map { id -> SpaceID in
             guard declared.contains(id) else { return id }
@@ -341,6 +341,7 @@ extension KiwiCore {
         rekeyHonoredFocus(space: source, to: target)  // #4001
         rekeyStackFlips(source, to: target)  // #2771
         rekeySessionRatios(source, to: target, under: owner)
+        rekeySizeChecks(source, to: target, under: owner)
         lineups.rekeyTemporaryCells(source, to: target)  // #4234
     }
 }

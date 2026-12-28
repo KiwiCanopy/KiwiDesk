@@ -1,7 +1,7 @@
 ---
 paths:
   - "Sources/KiwiDeskCore/State/PocketSlot.swift"
-  - "Sources/KiwiDeskCore/State/StateCoordinator+Pocket.swift"
+  - "Sources/KiwiDeskCore/State/StateCoordinator+Pocket*.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+WindowCreated.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+KeptIntents.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+EffectiveMembers.swift"

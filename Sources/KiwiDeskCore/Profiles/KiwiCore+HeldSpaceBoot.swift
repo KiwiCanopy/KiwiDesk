@@ -53,7 +53,8 @@ extension KiwiCore {
         }
         var taken = declared.union(state.workspaces.allSpaces.map(\.id))
             .union(snapshot.spaces.map { SpaceID($0.id) })
-            .union(returningSpaces)
+            .union(expectingSpaces)
+            .union(snapshot.pocket.compactMap(\.place?.space))
         if let active = snapshot.activeSpace { taken.insert(SpaceID(active)) }
         let names = Self.orderedHeldNames(
             walked.map(\.id),
@@ -84,6 +85,10 @@ extension KiwiCore {
         guard !plan.remembered.isEmpty else { return }
         for (space, windows) in plan.remembered {
             state.refilePending(windows, in: space)
+        }
+        for record in plan.snapshot.spaces
+        where plan.remembered[SpaceID(record.id)] != nil {
+            state.adoptDepartedShares(of: record, in: SpaceID(record.id))
         }
         // With no arrangement live (a hand-written config) nothing
         // goes home and nothing is pinned, as at a reconnect.
@@ -143,7 +148,11 @@ extension KiwiCore {
             of: filed.filter { !gone.contains($0) } + pocketed
         )
         guard !gone.isEmpty else { return }
-        for id in gone { state.forgetRestoredFiling(of: id) }
+        for id in gone {
+            let space = state.rememberedSpace(of: id)
+            state.forgetRestoredFiling(of: id)
+            endSizesLeft(by: id, from: space)  // #4236
+        }
         onLog("restart: \(gone.count) held window(s) did not come back")
         retile()
     }

@@ -15,7 +15,7 @@ extension KiwiCore {
         case "stack.set_master_count":
             guard let count = Self.parseMasterCount(args.first)
             else { return Self.masterCountError }
-            tiler.settings.stack.masterCount = count
+            settingMasterCount { tiler.settings.stack.masterCount = count }
         case "stack.set_master_ratio":
             guard let ratio = Self.parseMasterRatio(args.first)
             else { return Self.masterRatioError }
@@ -119,8 +119,10 @@ extension KiwiCore {
                 "unknown command: stack.set_\(field)_override"
             )
         }
-        tiler.settings.stack.override[SpaceID(space)] =
-            over.isEmpty ? nil : over
+        settingMasterCount {
+            tiler.settings.stack.override[SpaceID(space)] =
+                over.isEmpty ? nil : over
+        }
         return .ok()
     }
 

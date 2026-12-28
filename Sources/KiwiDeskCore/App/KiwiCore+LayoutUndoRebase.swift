@@ -66,10 +66,19 @@ extension KiwiCore {
         let keepsSplits = reason.map { !$0.endsWindowRecords } ?? false
         let rebase: (SpaceID, SpaceArrangement) -> SpaceArrangement
         if !closed.isEmpty, opened.isEmpty, leaves {
-            rebase = { _, side in
-                closed.reduce(side) {
+            var ending: [SpaceID: (SpaceArrangement) -> SpaceArrangement] =
+                [:]
+            rebase = { space, side in
+                let left = closed.reduce(side) {
                     $0.removing($1, keepingSplits: keepsSplits)
                 }
+                // A close ends the live sizes too (#4236), or owes it.
+                guard !keepsSplits, left != side,
+                    !self.owesSizeCheck(of: space)
+                else { return left }
+                let end = ending[space] ?? self.endingEmptySizes(of: space)
+                ending[space] = end
+                return end(left)
             }
         } else if closed.isEmpty, opened.count == 1,
             let spawn = effects.spawnPlaced,

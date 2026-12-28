@@ -80,7 +80,7 @@ struct LookLinkWearTests {
             LookBody(of: model.config.settings).named("Mine")
         )
         model.refreshLooks()
-        model.renameUserLook(from: "Dusk", to: "Dawn")
+        #expect(model.renameUserLook(from: "Dusk", to: "Dawn") == nil)
         #expect(
             SimpleLookCard.mine(in: model).map(\.name) == ["Mine", "Dawn"]
         )
@@ -90,7 +90,7 @@ struct LookLinkWearTests {
     func deleteDropsTheLook() throws {
         let model = makeTestModel()
         model.wearLinkedLook(try linked(model))
-        model.deleteUserLook("Dusk")
+        #expect(model.deleteUserLook("Dusk") == nil)
         #expect(SimpleLookCard.mine(in: model).isEmpty)
     }
 

@@ -39,6 +39,7 @@ extension KiwiCore {
         }
         for space in targets {
             if !everyDesktop { resetSessionRatios(of: space) }
+            state.forgetDepartedShares(in: space)
             state.workspaces.withSpace(space) {
                 $0.resetSizing()
                 // The slots it re-divides are hidden under a

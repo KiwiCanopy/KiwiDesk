@@ -68,6 +68,14 @@ extension KiwiCore {
         Set(state.rememberedSpaces.keys.compactMap(returningSpace(of:)))
     }
 
+    /// The numbers a held Space's renumber avoids: the Spaces of the
+    /// windows coming back and of the pocket's, which would count in
+    /// the held row and go home with it (#4236). Any arrangement's,
+    /// since only a held Space shows the number.
+    var expectingSpaces: Set<SpaceID> {
+        returningSpaces.union(state.pocket.compactMap(\.place?.space))
+    }
+
     /// Whether nothing is in `id` any more — no live member, no
     /// away member, no window remembered there that will come
     /// back (a hidden app's). The one answer for a held Space's

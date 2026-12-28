@@ -12,6 +12,13 @@ enum LookFailures {
         )
     }
 
+    @MainActor static var export: String {
+        L(
+            "looks.export_failed",
+            "KiwiDesk couldn't export this look."
+        )
+    }
+
     @MainActor static var wallpaper: String {
         L(
             "looks.wallpaper.unreadable",

@@ -57,6 +57,8 @@ struct ScrollSlotReleaseSeamTests {
         "App/DesktopOverview.swift": 1,
         // The look picker card's snapshot value, not a Space (#3719).
         "App/KiwiCore+LookCardDesk.swift": 1,
+        // The empty-size check's own copy of an arrangement (#4236).
+        "Tiling/KiwiCore+EmptySizes.swift": 1,
     ]
 
     /// Occurrences of `needle` in `source` that are writes: a

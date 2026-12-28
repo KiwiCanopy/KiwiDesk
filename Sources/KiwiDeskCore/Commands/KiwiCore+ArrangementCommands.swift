@@ -299,7 +299,7 @@ extension KiwiCore {
             new.resetAllLayoutOverrides(for: space)
         }
         guard new != old else { return .ok() }
-        tiler.settings = new
+        settingMasterCount { tiler.settings = new }  // #4236
         // A dragged size would hide the reset (#2411).
         clearSessionShadows(from: old, to: new)
         retile(pass: .apply)
