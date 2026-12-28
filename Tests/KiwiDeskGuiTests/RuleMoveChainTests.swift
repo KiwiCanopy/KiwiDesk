@@ -273,14 +273,22 @@ struct RuleMoveChainTests {
                 return desk.base[key] == nil || desk.held(key, "Work") != nil
             }
             guard let to = open.randomElement(using: &random) else { return }
-            let value = SpaceID("\(90 + desk.log.count)")
-            desk.log.append("add \(to)")
+            let key = Self.row(to).key
+            // A trashed rule added back as it was is that rule again.
+            let isAgain = desk.gone[key] != nil && Bool.random(using: &random)
+            let value =
+                (isAgain ? desk.held(key, "Work") : nil)
+                ?? SpaceID("\(90 + desk.log.count)")
+            desk.log.append("add \(to) again \(isAgain)")
+            if isAgain { desk.gone[key] = nil }
+            let follows = desk.own["Work"]?[key] == nil
             desk.rows.append(
                 Row(
-                    stored: nil,
+                    stored: isAgain ? key : nil,
                     key: Self.row(to).key,
                     value: value,
-                    reach: .shared(joining: [])
+                    reach: isAgain && !follows
+                        ? .listed(["Work"]) : .shared(joining: [])
                 )
             )
             model.config.titledAppRules[Self.row(to).key] = value

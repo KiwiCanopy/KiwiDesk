@@ -16,7 +16,48 @@ extension SettingsModel {
         reachEdits.origins.values.contains(row)
             || reachEdits.origins[row] != nil && isStored(row)
             || reachEdits.removal[row.family]?[row.key] != nil
-                && pageHolds(row)
+                && pageHolds(row) && !isAgain(row)
+    }
+
+    /// Whether `row` is a trashed rule added back as it was: the stored
+    /// rule again, its trash waiting for another value (#4419).
+    func isAgain(_ row: ReachSubject) -> Bool {
+        guard reachEdits.origins[row] == nil,
+            !reachEdits.origins.values.contains(row),
+            let stored = layeredReach, let editing = reachProfile
+        else { return false }
+        func same<V: Equatable>(_ page: V?, _ table: RuleReachTable<V>)
+            -> Bool
+        {
+            page != nil && page == table.resolved(row.key, for: editing)
+        }
+        let holds = { row.family.key($0) == row.key }
+        switch row.family {
+        case .space:
+            let page = config.appRules.first { holds($0.key) }
+            return same(page?.value, stored.appRules)
+        case .titledSpace:
+            let page = config.titledAppRules.first { holds($0.key) }
+            return same(page?.value, stored.titledAppRules)
+        case .gesture:
+            let page = RuleReachTable<GestureAction>.gestureSeedsUnder(
+                config.gesture,
+                shortcutBase: config.shortcutBase
+            )
+            return same(page[row.key], stored.gestures)
+        default: return false
+        }
+    }
+
+    /// The draft's edits less each trash that waits (`isAgain`).
+    var standingEdits: RuleReachEdits {
+        var edits = reachEdits
+        for (family, removals) in edits.removal where family.canMove {
+            edits.removal[family] = removals.filter {
+                !isAgain(ReachSubject(family: family, key: $0.key))
+            }
+        }
+        return edits
     }
 
     /// Whether the page's profile has a stored rule on `row`'s key.

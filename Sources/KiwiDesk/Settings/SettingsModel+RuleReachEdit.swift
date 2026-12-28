@@ -138,7 +138,12 @@ extension SettingsModel {
             let now =
                 on
                 ? joining.union([profile]) : joining.subtracting([profile])
-            if storedDefault(family, app) == .shared(joining: now) {
+            // A rule added back after its trash starts elsewhere at
+            // another value, so its pick stays (#4419).
+            let waits =
+                family.canMove
+                && reachEdits.removal[family]?[family.key(app)] != nil
+            if !waits, storedDefault(family, app) == .shared(joining: now) {
                 reachEdits.reach[family]?[family.key(app)] = nil
             } else {
                 setReach(family, app, .shared(joining: now))
@@ -174,6 +179,8 @@ extension SettingsModel {
         let origin = storedRule(of: from)
         reachEdits.reach[family]?[from.key] = nil
         reachEdits.origins[from] = nil
+        // The stored rule moves on, so it is not trashed after all.
+        if origin == from { reachEdits.removal[family]?[from.key] = nil }
         let isHome = origin == to
         if !isHome, origin != nil || isStored(to) {
             reachEdits.origins[to] = .some(origin)

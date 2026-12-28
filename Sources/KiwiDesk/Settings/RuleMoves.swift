@@ -6,6 +6,8 @@ struct RuleMoves {
     /// another rule's filled in: the release may take what it is read
     /// from.
     var picks: [RuleFamily: [String: RuleReach]]
+    /// The trashes that stand, one that waits left out (`isAgain`).
+    var removals: [RuleFamily: [String: RuleRemoval]]
     /// The profiles each new key passes by.
     var kept: [ReachSubject: Set<String>] = [:]
 }
@@ -18,9 +20,12 @@ extension SettingsModel {
         in snapshot: inout RuleReachSnapshot,
         editing: String
     ) -> RuleMoves {
-        var moves = RuleMoves(picks: reachEdits.reach)
+        var moves = RuleMoves(
+            picks: reachEdits.reach,
+            removals: standingEdits.removal
+        )
         var rows = reachEdits.origins.filter { pageHolds($0.key) }
-        for (family, removals) in reachEdits.removal {
+        for (family, removals) in moves.removals {
             for key in removals.keys {
                 let row = ReachSubject(family: family, key: key)
                 if rows[row] == nil, pageHolds(row) {
@@ -51,7 +56,7 @@ extension SettingsModel {
         // The encode reads a page with a rule on the key as an edit of
         // the one removed.
         for row in rows.keys {
-            guard let removal = reachEdits.removal[row.family]?[row.key]
+            guard let removal = moves.removals[row.family]?[row.key]
             else { continue }
             snapshot.remove(row, removal, editing: editing)
             released.insert(row)

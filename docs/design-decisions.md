@@ -15411,7 +15411,9 @@ new keys for a gesture, moves the row in every profile it is written
 in; every other profile keeps exactly what it had, the old rule or
 none. The ticks at the Save decide, not the ones at the rename.
 Recording a removal of the old rule at the rename is rejected: it is
-wrong as soon as a tick changes after it.
+wrong as soon as a tick changes after it. A rule trashed and added
+again with the same value is likewise the stored rule, so nothing is
+saved; with another value it is a new rule, and the trash applies.
 :::
 
 :::unreleased
