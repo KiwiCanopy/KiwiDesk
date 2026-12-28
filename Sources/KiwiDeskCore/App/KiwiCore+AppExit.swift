@@ -35,6 +35,12 @@ extension KiwiCore {
     /// (#4046).
     func reportClosedAtExit(_ effects: AppliedEffects) {
         for departed in effects.closedAtExit {
+            endSizesLeft(  // #4236
+                by: departed.id,
+                from: departed.space,
+                on: departed.desktop,
+                pocketedFrom: departed.pocketedFrom
+            )
             emitWindowDestroyed(
                 departed.id,
                 app: departed.app,

@@ -70,8 +70,9 @@ family's shared rules and its index.
   readers above — reads a `RunCover` (the recorded one, or
   `RunCover.of` on a pass that records none), never a list of
   layout modes; a mode write clears every sizing store — the
-  session ratios and `Space.resetSizing`'s set
-  (`SpaceSizingCensusTests`), which every run reads — never a
+  session ratios, `Space.resetSizing`'s set
+  (`SpaceSizingCensusTests`) and the shares on departure records
+  (`forgetDepartedShares`), which every run reads — never a
   list of the modes it leaves or
   enters (#2541, the #458 reseed). A layout whose stored ratios
   sit beside a run — BSP's chain (#2542) — routes every ratio door

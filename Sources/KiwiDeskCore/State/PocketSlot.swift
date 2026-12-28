@@ -33,6 +33,9 @@ public struct PocketSlot: Sendable, Equatable, Codable {
     /// take-out puts back on the active Space (#3408); nil for a
     /// window pocketed plain. Absent in an older snapshot.
     public var returnMaximized: MaximizeShape?
+    /// The place it had in a layout when it was marked, which it
+    /// still counts in (#4236); nil for a window that had none.
+    var place: RowPlace?
 
     public init(
         window: WindowID,
@@ -60,6 +63,7 @@ public struct PocketSlot: Sendable, Equatable, Codable {
         case cameFrom = "came_from"
         case keyedApp = "owner"
         case returnMaximized = "return_maximized"
+        case place
     }
 }
 

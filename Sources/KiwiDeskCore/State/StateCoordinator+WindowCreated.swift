@@ -24,6 +24,10 @@ extension StateCoordinator {
             retireDepartureRecord(of: window.id)
             effects.closedReturnPlacedAsNew = true
         }
+        // A re-filed float has no place to return to (#4236).
+        if departedSlots[window.id]?.rank == DepartedSlot.last {
+            retireDepartureRecord(of: window.id)
+        }
         effects.hadRememberedSpace =
             rememberedSpaces[window.id] != nil
         effects.returnedToPocket = pocketPhase(of: window.id) != nil
@@ -37,7 +41,12 @@ extension StateCoordinator {
         // read once for the departed return below, then spent on
         // every arrival, since a restore or a re-home returns a
         // window outside that branch.
-        defer { departedSlots[window.id]?.handedTo = nil }
+        // The sizes it left with are spent there too (#4236).
+        defer {
+            departedSlots[window.id]?.handedTo = nil
+            departedSlots[window.id]?.share = nil
+            departedSlots[window.id]?.shareless = false
+        }
         windows.upsert(window)
         // A pocket window's flags are the slot's (#2446).
         if pocketPhase(of: window.id) == nil, restored?.floating == true {
@@ -136,14 +145,17 @@ extension StateCoordinator {
                 rank: slot.rank,
                 ranks: departedRanks
             )
-            if mode == .track, slot.trackBreak == .head,
-                case .departed? = remembered
-            {
+            if mode == .track, slot.trackBreak == .head {
                 workspaces.withSpace(target) {
                     $0.takeTrackBreakBack(
                         for: window.id,
                         from: slot.handedTo
                     )
+                }
+            }
+            if let share = slot.share {
+                workspaces.withSpace(target) {
+                    $0.takeShareBack(share, for: window.id)
                 }
             }
         } else if let track, !tilingOff, !window.isFloating {
