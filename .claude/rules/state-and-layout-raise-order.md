@@ -134,9 +134,13 @@ family's shared rules and its index.
   follow its retile — an arm, the close-return raise — goes
   through `afterResync`, never beside it (`ResyncFoldTests`,
   `ResyncFoldSeamTests`). An apply of one app's listed windows
-  goes through `foldsResync(.reconcile)`, and a fold's pass owes
+  goes through `foldsResync(.reconcile)`, as an app's quit does at
+  its one door, `retireExited` (#4433), and a fold's pass owes
   what the per-event retiles it replaces carried: the press they
-  answer and the newest arrival (`AppActMotionTests`). A
+  answer and the newest arrival (`AppActMotionTests`). Work that
+  waits for that pass picks its window when it runs, never from
+  inside the fold: a later close can end the one picked there, and
+  the pass can retire its Space (`AppExitOnePassTests`). A
   synchronous `reconcile(` — the AX notification arms, the heal,
   the launch reach, `reconcileAll`, the boot scan — folds only on
   a ruling (#4017).

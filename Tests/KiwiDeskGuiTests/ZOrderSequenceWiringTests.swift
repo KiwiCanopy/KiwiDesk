@@ -247,9 +247,9 @@ struct ZOrderSequenceWiringTests {
             in: "KiwiCore+CloseReturn.swift",
             under: "App"
         )
-        #expect(tail.contains("raiseCloseReturn("))
+        #expect(tail.contains("returnFocus(facts)"))
         let raise = try body(
-            of: "raiseCloseReturn",
+            of: "returnFocus",
             in: "KiwiCore+CloseReturn.swift",
             under: "App"
         )

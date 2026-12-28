@@ -23,10 +23,15 @@ struct ResyncFoldSeamTests {
             "Sources/KiwiDeskCore", ["EventLoop+SwitchReconcile.swift": 1]
         ),
         // One app's reconcile applies its read through it too
-        // (#4017, V1-13).
+        // (#4017, V1-13), and its quit closes its windows in it
+        // (#4433).
         (
             "foldsResync(.reconcile) {",
-            "Sources/KiwiDeskCore", ["EventLoop+ReconcileOffMain.swift": 1]
+            "Sources/KiwiDeskCore",
+            [
+                "EventLoop+AppObservation.swift": 1,
+                "EventLoop+ReconcileOffMain.swift": 1,
+            ]
         ),
         // Bootstrap wires the seam to the fold.
         (
@@ -92,16 +97,17 @@ struct ResyncFoldSeamTests {
         let source = try Self.squeezed(
             "Sources/KiwiDeskCore/App/KiwiCore+CloseReturn.swift"
         )
+        #expect(source.contains("afterResync{[self]inreturnFocus(facts)}"))
+        // The pick is made there too, never handed in (#4433).
         let raise = [
-            "afterResync{[self]iniflet",
-            "owedSpace=facts.owedSpace{takeBack(facts.ownSwitch)",
-            "followSwitch(to:owedSpace,focusing:next,",
-            "byUser:false)}",
-            "else{focusWindow(next,warp:true)}",
-            "armCloseReturnRestack(to:next,",
-            "fromRemovedSlot:removedSlot)}",
+            "funcreturnFocus(_facts:CloseReturnFacts){",
+            "letremoved=facts.effects.removedWindow",
+            "guardletnext=closeReturnPick(owed:facts.owedSpace),",
         ].joined()
         #expect(source.contains(raise))
+        #expect(
+            source.components(separatedBy: "returnFocus(").count == 3
+        )
         #expect(
             source.contains(
                 "afterResync{[self]in"
@@ -120,6 +126,21 @@ struct ResyncFoldSeamTests {
         #expect(
             source.contains(
                 "foldsResync(.reconcile){answered=reconcile(pid:pid,"
+            )
+        )
+    }
+
+    /// The app's own event is inside too: it retiles as each close
+    /// does (#4433).
+    @Test("a quit closes its windows and ends the app inside one fold")
+    func quitIsInsideTheFold() throws {
+        let source = try Self.squeezed(
+            "Sources/KiwiDeskCore/Events/EventLoop+AppObservation.swift"
+        )
+        #expect(
+            source.contains(
+                "foldsResync(.reconcile){detach(pid:pid,as:.exited)"
+                    + "onEvent(.appTerminated(pid:pid))}"
             )
         )
     }

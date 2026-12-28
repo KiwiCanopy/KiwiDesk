@@ -5,7 +5,8 @@ enum ResyncKind {
     /// A Desktop switch's bulk re-sync: its pass snaps.
     case desktopResync
     /// One app's reconcile (⌘H, unhide, a launch's listed
-    /// windows): its pass moves as the act it answers.
+    /// windows) or its quit (#4433): its pass moves as the act it
+    /// answers.
     case reconcile
 }
 
