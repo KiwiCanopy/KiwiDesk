@@ -17,8 +17,7 @@ extension StateCoordinator {
         let bundleID: String?
         let kind: Kind
         /// The Desktop a hidden or minimized window left (#4236);
-        /// the away ledger
-        /// has a vanished one's.
+        /// the away ledger has a vanished one's.
         var desktop: SkyLight.SpaceID?
 
         static func hidden(_ window: ManagedWindow) -> Self {
