@@ -8668,10 +8668,10 @@ change's own retile draws.
 2026-12-28). With "Displays have separate Spaces" off, one Desktop
 covers all screens, and only the main one used to come back. A
 Desktop never visited gives each screen a Space no other Desktop
-shows. One visited before, with nothing remembered for a screen,
-leaves that screen as it is: a free Space there would move the screen
-off the Space holding that Desktop's windows, on the first switch
-after an update.
+shows, where one is free. One visited before, with nothing remembered
+for a screen other than the main one, leaves that screen as it is: a
+free Space there would move the screen off the Space holding that
+Desktop's windows, on the first switch after an update.
 
 **Profiles may override *behavior* settings, never *routing*
 ones.** A profile owns tiling, and may also carry a sparse

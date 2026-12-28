@@ -118,10 +118,11 @@ extension KiwiCore {
             (onMain?.isEmpty == false)
             ? onMain! : state.workspaces.allSpaces.map(\.id)
         // A screen that became the main one shows what this Desktop
-        // filed for it, since the cursor names the former main's.
+        // filed for it: the cursor names the former main's, or none
+        // where an unplug alone filed the Desktop.
+        let cursor = desktopMemory.virtualSpaces[desktop]
         if let main, sharedDesktopKey(in: snapshot) != nil,
-            let cursor = desktopMemory.virtualSpaces[desktop],
-            !candidates.contains(cursor),
+            cursor.map(candidates.contains) != true,
             let own = filedSharedSpace(for: desktop, on: main)
         {
             return own
@@ -187,14 +188,17 @@ extension KiwiCore {
         // A split screen's other areas are in use too (#3517); an
         // entry its screen's stored split no longer holds is
         // dormant, judged on the split, never on what is connected.
-        // A shared Desktop files whole screens beside them (#4423).
-        let slots =
-            sharedDesktopKey(in: snapshot) == nil ? [] : connectedAreaSlots
+        // A shared Desktop files whole screens beside them, the ones
+        // not connected included (#4423). Separate Spaces refile no
+        // whole screen, so one a former split left is not in use.
+        let shared = sharedDesktopKey(in: snapshot) != nil
         for (key, shown) in desktopMemory.areaSpaces
         where key != desktop && present.contains(key) {
             taken.formUnion(
                 shown.filter {
-                    isStoredArea($0.key) || slots.contains($0.key)
+                    isStoredArea($0.key)
+                        || shared
+                            && ScreenSlotKey(parsing: $0.key)?.areaID == 0
                 }.values
             )
         }

@@ -45,6 +45,8 @@ struct ReplugDesk {
     /// "Displays have separate Spaces" off: one Desktop covers both
     /// screens and stays shown through the change.
     var shared = false
+    /// The shared Desktop shown, of two.
+    var current = 0
     /// The two-screen pins beside `Comms`.
     var pins: [String: String] = [:]
     var settings = TilingSettings()
@@ -165,10 +167,19 @@ struct ReplugDesk {
                 identity: desktops[index]
             )
         }
-        core.desktopMemory.topology.pinnedActiveSpace = shared ? 50 : nil
+        core.desktopMemory.topology.pinnedActiveSpace =
+            shared ? UInt64(50 + current) : nil
         core.desktopMemory.topology.pinnedSpaces =
             switch (docked, topology) {
-            case _ where shared: [desktop(0, "Main")]
+            case _ where shared:
+                (0..<2).map { index in
+                    authoritySpace(
+                        UInt64(50 + index),
+                        display: "Main",
+                        current: index == current,
+                        identity: desktops[index]
+                    )
+                }
             case (false, _): [desktop(0, "UUID-B")]
             case (true, .mainTakesDesktop):
                 [desktop(0, "UUID-LG"), desktop(1, "UUID-B")]

@@ -13,7 +13,7 @@ extension KiwiCore {
     /// stay for its return. A lone unsplit screen has the cursor and
     /// files nothing.
     func rememberSharedScreens(leaving desktop: DesktopKey) {
-        let areas = connectedAreas
+        let areas = state.workspaces.allPlacements
         guard areas.count > 1 else { return }
         let order = liveScreenOrder
         var shown = (desktopMemory.areaSpaces[desktop] ?? [:])
@@ -43,7 +43,8 @@ extension KiwiCore {
             desktopMemory.virtualSpaces[desktop] != nil
             || desktopMemory.areaSpaces[desktop] != nil
         var taken = spacesShownElsewhere(excluding: desktop, in: snapshot)
-        for area in connectedAreas where area.display != main {
+        for area in state.workspaces.allPlacements
+        where area.display != main {
             guard
                 let target = filedSpace(
                     for: desktop,
@@ -58,15 +59,22 @@ extension KiwiCore {
 
     /// Shows a returned screen's areas on what the shared Desktop
     /// filed for them, save the one holding the active Space; an area
-    /// with nothing filed keeps what the resolve placed (#3860).
+    /// with nothing filed keeps what the resolve placed (#3860). An
+    /// area of a screen that stayed takes its memory only where the
+    /// Space it showed went home with the return: any other is what
+    /// the user has there now.
     func showSharedReturn(
-        on display: DisplayID,
+        _ returned: ReturnedScreens,
         arriving desktop: DesktopKey,
         except active: PlacementID?
     ) {
-        for area in state.workspaces.placements(of: display)
+        let back = Set(returned.uuids.compactMap(display(forUUID:)))
+        for area in state.workspaces.allPlacements
         where area.id != active {
-            guard
+            let left = returned.shown[area.id].map {
+                state.workspaces.placement(of: $0) != area.id
+            }
+            guard back.contains(area.display) || left == true,
                 let filed = filedSpace(
                     for: desktop,
                     in: area,
@@ -78,8 +86,8 @@ extension KiwiCore {
     }
 
     /// The Space the shared `desktop` filed for the screen `display`,
-    /// where it still lays out there: what a screen that became the
-    /// main one shows, since the cursor names the former main's.
+    /// where it still lays out there: what the main screen shows where
+    /// the cursor names no Space of its own.
     func filedSharedSpace(
         for desktop: DesktopKey,
         on display: DisplayID
@@ -89,17 +97,6 @@ extension KiwiCore {
         }.first
     }
 
-    /// The slots a shared Desktop files now. One left by a former
-    /// split under separate Spaces, which refile no whole screen, is
-    /// not in use, so a caller asks for them in shared mode alone.
-    var connectedAreaSlots: Set<String> {
-        Set(
-            connectedAreas.compactMap {
-                areaSlot($0, shared: true)?.description
-            }
-        )
-    }
-
     /// The stored slot of `area`. A shared Desktop files every screen
     /// in one entry, so identical screens go by their own number;
     /// separate Spaces keep a Desktop per screen and the lower one.
@@ -107,13 +104,6 @@ extension KiwiCore {
         guard shared else { return liveScreenOrder.slot(of: area.key) }
         return screenNumber(of: area.display).flatMap {
             liveScreenOrder.key(number: $0, areaID: area.key.areaID)
-        }
-    }
-
-    /// Every connected screen's areas, screen by screen.
-    private var connectedAreas: [Placement] {
-        state.workspaces.allDisplays.flatMap {
-            state.workspaces.placements(of: $0.id)
         }
     }
 }

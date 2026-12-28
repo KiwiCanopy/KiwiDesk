@@ -228,7 +228,10 @@ earlier reading.
 through the one `rememberSharedScreens`, which replaces only the live
 screen count's slots, and number them through `areaSlot(_:shared:)`,
 since `ScreenOrder.slot(of:)` gives identical screens one slot. Count
-a whole screen's slot as in use only in shared mode: separate Spaces
-never refile one. Give a screen a free Space only on a Desktop never
-visited, and never on a replug, which shows filed slots alone
+a whole screen's slot as in use only in shared mode, connected or
+not: separate Spaces never refile one. Give a screen other than the
+main one a free Space only on a Desktop never visited, and none on a
+replug, which shows filed slots alone and leaves a screen that stayed
+connected on a Space still laid out there. File nothing at an unplug
+while a connected screen is owed its memory
 (`SharedDesktopSpacesTests`, `ReplugSharedDesktopTests`).

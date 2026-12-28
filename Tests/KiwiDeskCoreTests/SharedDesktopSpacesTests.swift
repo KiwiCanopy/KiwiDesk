@@ -117,6 +117,34 @@ struct SharedDesktopSpacesTests {
         #expect(!taken.contains(SpaceID(3)))
     }
 
+    /// Undocked, the other screen's Space is remembered still.
+    @Test("a first visit avoids what an absent screen remembers")
+    func firstVisitAvoidsAnAbsentScreen() {
+        let core = makeAuthorityCore()
+        connectAuthority(core, [authorityDisplay(1, "A")])
+        pinTwoDisplays(core)
+        for space in [4, 5, 6] { place(core, space, on: 1) }
+        core.state.workspaces.activate(SpaceID(5))
+        core.lastDesktop = Self.first
+        core.desktopMemory.lastDesktopSpace = 10
+        core.desktopMemory.lastDisplaySpaces = ["Main": 10]
+        core.desktopMemory.areaSpaces[Self.first] = ["2/2": SpaceID(4)]
+        arrive(core, on: 11)
+        #expect(shown(core, 1) == SpaceID(6))
+    }
+
+    /// An unplug files the slots of a Desktop never left before.
+    @Test("the main screen reads its slot where no cursor is filed")
+    func mainReadsItsSlotWithoutACursor() {
+        let core = makeCore()
+        core.desktopMemory.areaSpaces[Self.second] = [
+            "2/1": SpaceID(2), "2/2": SpaceID(7),
+        ]
+        arrive(core, on: 11)
+        #expect(shown(core, 1) == SpaceID(2))
+        #expect(shown(core, 2) == SpaceID(7))
+    }
+
     /// Separate Spaces never refile a whole screen's slot, so one left
     /// by a former split would take its Space for good.
     @Test("a whole screen's slot is not in use with separate Spaces")
