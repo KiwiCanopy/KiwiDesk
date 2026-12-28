@@ -54,9 +54,17 @@ extension SettingsModel {
         let sharing = reach == .everyProfile ? restore.seeds : [:]
         // A restored row is its key's stored rule again. A row that had
         // moved off it stays, on this page alone.
-        for key in restore.moved.union(sharing.keys) {
-            for row in putBack(ReachSubject(family: family, key: key))
-            where restore.after[row.key] != nil {
+        let back = restore.moved.union(
+            restore.seeds.keys.filter {
+                restore.after[$0] == restore.seeds[$0]
+            }
+        ).map { ReachSubject(family: family, key: $0) }
+        for row in back where reachEdits.origins[row] != nil {
+            leave(row, .here)
+        }
+        for stored in back {
+            reachEdits.removal[family]?[stored.key] = nil
+            for row in putBack(stored) where restore.after[row.key] != nil {
                 reachEdits.reach[row.family, default: [:]][row.key] = alone
             }
         }

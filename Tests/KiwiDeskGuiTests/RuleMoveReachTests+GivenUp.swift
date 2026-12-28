@@ -149,3 +149,75 @@ extension RuleMoveReachTests {
         #expect(gesture(model, new, "Travel") == nil)
     }
 }
+
+/// Restore Defaults over a seed that moved, its keys taken by a
+/// gesture of the user's.
+extension RuleMoveReachTests {
+    @Test(
+        "a restore over a taken seed leaves the others their gestures",
+        arguments: [RestoreReach.here, .everyProfile]
+    )
+    func restoredTakenSeed(_ reach: RestoreReach) throws {
+        let model = try Self.makeModel()
+        let seeds = GestureSeeds.seeds(
+            on: model.config.shortcutBase,
+            layer: KeyLayer.defaultName
+        )
+        let (seed, action) = try #require(seeds.min { $0.key < $1.key })
+        let free = [ScrollChord.command, .shift, .option, .control]
+            .map { GestureKey(seed.input, $0) }
+            .filter { seeds[$0] == nil }
+        let (own, away) = (free[0], free[1])
+        var config = try #require(model.core.guiConfigStore.load())
+        config.gesture[KeyLayer.defaultName][own] = .bound(Self.one)
+        try model.core.guiConfigStore.save(config)
+        model.reload()
+        #expect(model.rekeyGesture(seed, to: away))
+        #expect(model.rekeyGesture(own, to: seed))
+        model.restoreGestureDefaults(on: seed.input.device, reach: reach)
+        #expect(gesture(model, seed, "Work") == action)
+        #expect(gesture(model, own, "Work") == nil)
+        for name in ["Home", "Travel"] {
+            #expect(gesture(model, seed, name) == action, "\(name)")
+            #expect(gesture(model, own, name) == Self.one, "\(name)")
+            #expect(gesture(model, away, name) == nil, "\(name)")
+        }
+        // The seed is the stored one again, so a trash is its own.
+        model.recordRemoval(.gesture, model.gestureReachKey(seed), .here)
+        model.config.gesture[KeyLayer.defaultName][seed] = .unbound
+        #expect(gesture(model, seed, "Work") == nil)
+        #expect(gesture(model, seed, "Home") == action)
+    }
+
+    @Test("a rename and back leaves the draft clean", arguments: [0, 1])
+    func thereAndBack(_ page: Int) throws {
+        let model = try Self.makeModel(editing: page == 0 ? nil : "Work")
+        let opened = try #require(model.ruleReachStored)
+        let (a, b) = (Self.work, Self.job)
+        // Travel's own rule on the other key has the same value.
+        var stored = opened
+        stored.titledAppRules = .titledAppRules(
+            base: [:],
+            overrides: [
+                ("Work", AppRuleOverride(rules: [a.key: "1"])),
+                ("Home", nil),
+                ("Travel", AppRuleOverride(rules: [b.key: "1"])),
+            ]
+        )
+        model.ruleReachStored = stored
+        model.config.titledAppRules = [a.key: "1"]
+        let clean = model.encodedReach
+        for (from, to) in [(a, b), (b, a)] {
+            model.moveSpaceRule(from: from, to: to) {
+                SpaceRuleEdit.setFragment(to.fragment ?? "", of: from, in: &$0)
+            }
+            #expect(
+                model.encodedReach?.titledAppRules.resolved(for: "Travel")
+                    == [b.key: "1"]
+            )
+        }
+        #expect(model.reachEdits.isEmpty)
+        #expect(model.reachEdits.origins.isEmpty)
+        #expect(model.encodedReach == clean)
+    }
+}

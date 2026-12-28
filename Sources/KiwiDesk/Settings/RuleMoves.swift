@@ -19,13 +19,22 @@ extension SettingsModel {
         editing: String
     ) -> RuleMoves {
         var moves = RuleMoves(picks: reachEdits.reach)
-        let rows = reachEdits.origins.filter { pageHolds($0.key) }
+        var rows = reachEdits.origins.filter { pageHolds($0.key) }
+        for (family, removals) in reachEdits.removal {
+            for key in removals.keys {
+                let row = ReachSubject(family: family, key: key)
+                if rows[row] == nil, pageHolds(row) {
+                    rows[row] = .some(nil)
+                }
+            }
+        }
         guard !rows.isEmpty else { return moves }
         moves.picks[.gesture] = gesturePicks(
             moves.picks[.gesture] ?? [:],
             over: snapshot,
             editing: editing
         )
+        let opened = snapshot
         var released: Set<ReachSubject> = []
         var reaches: [(ReachSubject, ReachSubject, RuleReach)] = []
         for (row, origin) in rows {
@@ -54,16 +63,24 @@ extension SettingsModel {
                 editing: editing
             )
         }
-        // A new rule on such a key starts on this page alone while
-        // another profile still has the old one.
-        for row in released
-        where pageHolds(row) && moves.picks[row.family]?[row.key] == nil
-            && snapshot.appRules.profiles.contains(where: {
-                snapshot.holds(row, for: $0)
-            })
-        {
-            moves.picks[row.family, default: [:]][row.key] =
-                .listed([editing])
+        for row in released where pageHolds(row) {
+            let names = snapshot.appRules.profiles
+            switch moves.picks[row.family]?[row.key] {
+            case .shared(let joining)?:
+                // Whoever lost the old rule here gets a shared one.
+                let lost = names.filter {
+                    opened.holds(row, for: $0) && !snapshot.holds(row, for: $0)
+                }
+                moves.picks[row.family]?[row.key] =
+                    .shared(joining: joining.union(lost))
+            case .listed?: break
+            // A new rule starts on this page alone while another
+            // profile still has the old one.
+            case nil where names.contains { snapshot.holds(row, for: $0) }:
+                moves.picks[row.family, default: [:]][row.key] =
+                    .listed([editing])
+            case nil: break
+            }
         }
         return moves
     }

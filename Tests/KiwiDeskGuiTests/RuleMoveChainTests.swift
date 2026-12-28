@@ -115,7 +115,10 @@ struct RuleMoveChainTests {
         }
     }
 
-    private func expected(_ desk: Desk) -> [String: [String: SpaceID]] {
+    /// What the files hold once every rule that went or moved is out.
+    private func released(
+        _ desk: Desk
+    ) -> (base: [String: SpaceID], own: [String: Own]) {
         var base = desk.base
         var own = desk.own
         func lose(_ key: String, _ name: String) {
@@ -148,8 +151,22 @@ struct RuleMoveChainTests {
             if row.reach.isShared || losing.count == 3 { dropBase(key) }
             for name in losing { lose(key, name) }
         }
-        let before = base
-        let left = own
+        return (base, own)
+    }
+
+    /// A new rule nobody picked for starts on Work alone where the key
+    /// was a rule of Work's that another profile still has.
+    private func startingReach(_ row: Row, _ desk: Desk) -> RuleReach {
+        let (base, own) = released(desk)
+        let isLeft = Self.names.contains { name in
+            (own[name]?[row.key] ?? base[row.key]) != nil
+        }
+        return isLeft && desk.held(row.key, "Work") != nil
+            ? .listed(["Work"]) : .shared(joining: [])
+    }
+
+    private func expected(_ desk: Desk) -> [String: [String: SpaceID]] {
+        let (before, left) = released(desk)
         func has(_ key: String, _ name: String) -> SpaceID? {
             if let entry = left[name]?[key] { return entry }
             return before[key]
@@ -165,21 +182,19 @@ struct RuleMoveChainTests {
         for row in desk.rows
         where row.isPicked || row.stored != row.key {
             var reach = row.reach
-            // A new rule nobody picked for starts here alone while
-            // another profile still has one on its key.
             if row.stored == nil, !row.isPicked {
-                let taken = Self.names.contains { has(row.key, $0) != nil }
-                reach = taken ? .listed(["Work"]) : .shared(joining: [])
+                reach = startingReach(row, desk)
             }
             for name in Self.names {
                 let gets: Bool
                 switch reach {
                 case .listed(let members): gets = members.contains(name)
                 case .shared(let joining):
-                    let entry = left[name]?[row.key]
+                    // Left out by the user, or an own rule that stays.
+                    let isOut = desk.own[name]?[row.key] == .some(nil)
+                    let own = (left[name]?[row.key] ?? nil)
                     let keeps =
-                        entry.map { $0 == nil || $0 != before[row.key] }
-                        ?? false
+                        isOut || own != nil && own != before[row.key]
                     let isPassed =
                         row.stored != nil && row.stored != row.key
                         && !written(row, desk).contains(name)
@@ -214,9 +229,7 @@ struct RuleMoveChainTests {
             desk.log.append("move \(from) to \(to)")
             // The page's reading settles a new row's reach at a move.
             if desk.rows[at].stored == nil, !desk.rows[at].isPicked {
-                desk.rows[at].reach =
-                    model.titledSpaceReach(desk.rows[at].key)?.shared == true
-                    ? .shared(joining: []) : .listed(["Work"])
+                desk.rows[at].reach = startingReach(desk.rows[at], desk)
                 desk.rows[at].isPicked = true
             }
             model.moveSpaceRule(from: Self.row(from), to: Self.row(to)) {
@@ -252,15 +265,12 @@ struct RuleMoveChainTests {
             guard let page else { return }
             model.removeSpaceRule(page, isHere ? .here : .everywhere)
         default:
-            // Only on a key no stored rule was trashed from: that one
-            // reads as an edit of it.
-            let open = free.filter { desk.gone[Self.row($0).key] == nil }
-            guard let to = open.randomElement(using: &random),
-                desk.base[Self.row(to).key] == nil
-                    || desk.rows.contains(where: {
-                        $0.stored == Self.row(to).key
-                    })
-            else { return }
+            // Not on a shared rule Work leaves out: that one is edited.
+            let open = free.filter { fragment in
+                let key = Self.row(fragment).key
+                return desk.base[key] == nil || desk.held(key, "Work") != nil
+            }
+            guard let to = open.randomElement(using: &random) else { return }
             let value = SpaceID("\(90 + desk.log.count)")
             desk.log.append("add \(to)")
             desk.rows.append(
@@ -281,6 +291,7 @@ struct RuleMoveChainTests {
         let opened = try #require(model.ruleReachStored)
         var random = Generator(state: 4419)
         var moved = 0
+        var wrong = 0
         for _ in 0..<1500 {
             var desk = desk(&random)
             var stored = opened
@@ -311,40 +322,10 @@ struct RuleMoveChainTests {
                     \(desk.log.joined(separator: "; "))
                     """
                 )
-                return
+                wrong += 1
+                if wrong == 6 { return }
             }
         }
         #expect(moved > 3000)
-    }
-
-    @Test("a rename and back leaves the draft clean", arguments: [0, 1])
-    func thereAndBack(_ page: Int) throws {
-        let model = try Fixture.makeModel(editing: page == 0 ? nil : "Work")
-        let opened = try #require(model.ruleReachStored)
-        let (a, b) = (Self.row("A"), Self.row("B"))
-        // Travel's own rule on the other key has the same value.
-        var stored = opened
-        stored.titledAppRules = .titledAppRules(
-            base: [:],
-            overrides: [
-                ("Work", AppRuleOverride(rules: [a.key: "1"])),
-                ("Home", nil),
-                ("Travel", AppRuleOverride(rules: [b.key: "1"])),
-            ]
-        )
-        model.ruleReachStored = stored
-        model.config.titledAppRules = [a.key: "1"]
-        let clean = model.encodedReach
-        for (from, to) in [(a, b), (b, a)] {
-            model.moveSpaceRule(from: from, to: to) {
-                SpaceRuleEdit.setFragment(to.fragment ?? "", of: from, in: &$0)
-            }
-            #expect(
-                model.encodedReach?.titledAppRules.resolved(for: "Travel")
-                    == [b.key: "1"]
-            )
-        }
-        #expect(model.reachEdits == RuleReachEdits())
-        #expect(model.encodedReach == clean)
     }
 }

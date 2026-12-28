@@ -7,24 +7,22 @@ extension SettingsModel {
     /// The stored rule `row` is, nil for one the draft added.
     func storedRule(of row: ReachSubject) -> ReachSubject? {
         if let origin = reachEdits.origins[row] { return origin }
-        return isStored(row) && !isClaimed(row)
-            && reachEdits.removal[row.family]?[row.key] == nil ? row : nil
+        return isStored(row) && !isForeign(row) ? row : nil
     }
 
-    /// Whether the files have a rule on `row`'s key that is not `row`.
+    /// Whether the files have a rule on `row`'s key that is not `row`:
+    /// one another row is, or one that was trashed.
     func isForeign(_ row: ReachSubject) -> Bool {
-        isClaimed(row) || reachEdits.origins[row] != nil && isStored(row)
+        reachEdits.origins.values.contains(row)
+            || reachEdits.origins[row] != nil && isStored(row)
+            || reachEdits.removal[row.family]?[row.key] != nil
+                && pageHolds(row)
     }
 
     /// Whether the page's profile has a stored rule on `row`'s key.
     func isStored(_ row: ReachSubject) -> Bool {
         guard let editing = reachProfile else { return false }
         return layeredReach?.holds(row, for: editing) == true
-    }
-
-    /// Whether another row is the stored rule on `row`'s key.
-    private func isClaimed(_ row: ReachSubject) -> Bool {
-        reachEdits.origins.values.contains(row)
     }
 
     /// `row` goes off the page. Its stored rule, on another key, goes
@@ -34,10 +32,6 @@ extension SettingsModel {
         reachEdits.reach[row.family]?[row.key] = nil
         guard let origin else { return }
         reachEdits.removal[origin.family, default: [:]][origin.key] = removal
-        // The row the page has there now is not the one that went.
-        if reachEdits.origins[origin] == nil, pageHolds(origin) {
-            reachEdits.origins[origin] = .some(nil)
-        }
     }
 
     /// `stored` is on its own key again, so the rows that were it are
