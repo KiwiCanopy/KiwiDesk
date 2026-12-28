@@ -127,14 +127,11 @@ extension KiwiCore {
     /// A window leaving while a returned screen is owed its memory
     /// left ahead of the retile that takes it home: its Space went
     /// with the report, so it is noted as one away through it (#4451).
-    func noteReturningDeparture(of event: KiwiEvent) {
-        guard let owed = desktopMemory.returnedScreens else { return }
-        let id: WindowID
-        switch event {
-        case .windowDestroyed(let gone, _), .windowHidden(let gone):
-            id = gone
-        default: return
-        }
+    /// Not a move verb's own departure, which follows its screen.
+    func noteReturningDeparture(of id: WindowID) {
+        guard let owed = desktopMemory.returnedScreens,
+            !desktopMoveDeparting(id)
+        else { return }
         state.noteScreenChange(
             of: id,
             left: [],

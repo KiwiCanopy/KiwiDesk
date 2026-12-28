@@ -68,16 +68,60 @@ struct ReplugAwayWindowTests {
 
     /// Its Space goes home with the report, the window with the
     /// settle's retile.
-    @Test("gone away before the replug settled", arguments: [true, false])
-    func awayWhileSettling(shared: Bool) throws {
+    @Test(
+        "gone away before the replug settled",
+        arguments: [true, false],
+        [true, false]
+    )
+    func awayWhileSettling(shared: Bool, hidden: Bool) throws {
         let desk = desk(shared: shared)
         defer { desk.reset() }
         let core = try docked(desk)
         desk.unplug(core)
         try desk.replug(core, order: .settledFirst) {
-            core.handle(.windowHidden(desk.window(of: "Docs")))
+            let id = desk.window(of: "Docs")
+            if hidden {
+                core.handle(.windowHidden(id))
+            } else {
+                vanish(id, in: core)
+            }
         }
         #expect(arrive(core, desk) == "Docs")
+    }
+
+    @Test("a Desktop move before the replug settled follows its screen")
+    func movedWhileSettling() throws {
+        let desk = desk(shared: true)
+        defer { desk.reset() }
+        let core = try docked(desk)
+        desk.unplug(core)
+        try desk.replug(core, order: .settledFirst) {
+            let id = desk.window(of: "Docs")
+            core.recordDesktopMoveDeparture(id, targetIsCurrent: false)
+            vanish(id, in: core)
+        }
+        #expect(arrive(core, desk) == "Code")
+    }
+
+    @Test("a window closed before the replug settled is not noted")
+    func closedWhileSettling() throws {
+        let desk = desk(shared: true)
+        defer { desk.reset() }
+        let core = try docked(desk)
+        desk.unplug(core)
+        try desk.replug(core, order: .settledFirst) {
+            core.desktopMemory.readWindowSpace = { _ in .gone }
+            core.handle(
+                .windowDestroyed(desk.window(of: "Docs"), wasMinimized: false)
+            )
+        }
+        #expect(core.state.screenChangePlacements.isEmpty)
+    }
+
+    /// Leaves with a Desktop no screen shows.
+    private func vanish(_ id: WindowID, in core: KiwiCore) {
+        core.desktopMemory.readWindowSpace = { _ in .hosted(99) }
+        core.handle(.windowDestroyed(id, wasMinimized: false))
     }
 
     @Test("gone away while unplugged", arguments: [true, false])

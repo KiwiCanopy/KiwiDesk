@@ -122,6 +122,17 @@ struct ScreenChangeArrivalTests {
         #expect(home(state) == SpaceID("5"))
     }
 
+    /// macOS moves a window onto a screen that came back.
+    @Test("another screen's return keeps the note")
+    func otherScreensReturnKeeps() {
+        var state = departed()
+        state.noteScreenChange(left: [second], arrived: []) { _ in main }
+        state.workspaces.assign(SpaceID("5"), to: main)
+        state.noteScreenChange(left: [], arrived: [third]) { _ in third }
+        arrive(&state, on: third)
+        #expect(home(state) == SpaceID("5"))
+    }
+
     @Test("the note ends at the arrival")
     func arrivalConsumes() {
         var state = departed()
