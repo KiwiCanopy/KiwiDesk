@@ -332,7 +332,8 @@ move on in the same draft (`KeyRowTakenTests`, `SharedKeyTakenTests`,
 a row looks as it did: whether it still applies is Core's to judge at
 the Save (`KeyRowTable+Released.swift`). Record a trash's answer with
 the profiles its label names (`RuleRemoval.naming`), since the ticks go
-with the row (`SharedKeyTakenTests` ▸ `trashKeepsToTheTicked`, #4393),
+with the row (`SharedKeyTakenTests` ▸ `trashKeepsToTheTicked`, #4393;
+`RuleTrashReachTests` for the app rules and gestures, #4418),
 and tell a new way for a page to take a row from another profile on
 purpose to `noteEvicted`, which warns of every loss it does not know
 (`KeyRowEvictedTests`, #4400). Write the loaded
