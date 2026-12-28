@@ -8,8 +8,6 @@ extension ActionRoutes {
         "adopt_config": 4372,
         "app_rule.remove_tile": 4363,
         "app_rule.set_tile": 4363,
-        "claim_monitor_set": 4360,
-        "copy_profile": 4360,
         "export_log": 4364,
         "gesture.restore_defaults": 4363,
         "get_sync_status": 4370,
@@ -38,12 +36,9 @@ extension ActionRoutes {
         "palette.save": 4361,
         "quit_app": 4365,
         "rename_lineup": 4362,
-        "rename_profile": 4360,
         "rename_space": 4362,
-        "renumber_screen": 4360,
         "report_problem": 4365,
         "reset_space_overrides": 4362,
-        "restore_starter": 4360,
         "set_app_appearance": 4366,
         "set_install_updates_automatically": 4366,
         "set_language": 4366,
@@ -59,15 +54,13 @@ extension ActionRoutes {
         "switch_layer": 4367,
         "sync_from_folder": 4370,
         "sync_from_this_mac": 4370,
-        "unbind_profile_from_desktop": 4360,
-        "unpin_space": 4360,
     ]
 
     /// Known gaps outside the three scans: a stored row or a call
     /// the patterns leave out, or an action whose verb covers more
     /// than one control.
     static let unscanned: [String: ActionRoute] = [
-        "unbind a Desktop's profile": .gap("unbind_profile_from_desktop"),
+        "unbind a Desktop's profile": .verb("unbind_profile_from_desktop"),
         "a layer's icon": .gap("layer.set_icon"),
         "switch to a layer": .gap("switch_layer"),
         "a shortcut in any layer": .gap("shortcut.set", argument: "layer"),

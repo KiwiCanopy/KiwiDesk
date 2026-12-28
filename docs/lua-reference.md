@@ -1093,6 +1093,23 @@ A screen this pin leaves with no space is seeded one — see
 KiwiDesk.pin_space_to_display("mail", 2)
 ```
 
+:::unreleased
+### unpin_space
+
+**Expects:** a space identifier.
+
+**Does:** takes the space's pin away, so it follows the main screen
+again. A pin to a screen that is not connected goes too, and a space
+with no pin stays as it is. Like the pin, this lasts for the session
+under a GUI-managed config; `save_profile` stores it.
+
+**Example:**
+
+```lua
+KiwiDesk.unpin_space("mail")
+```
+:::
+
 ### set_display_areas
 
 **Expects:** a screen reference (same forms as
@@ -10770,6 +10787,26 @@ when GUI-managed, or in your hand-written `init.lua` otherwise.
 per-profile tier; profile bindings do not, since they select the
 profile itself.
 
+### rename_profile, copy_profile
+
+:::unreleased
+**Expects:** the name of a saved profile and a new name.
+
+**Does:** `rename_profile` renames the profile. Desktop bindings made
+in Settings follow; a `bind_profile_to_desktop` call in `init.lua`
+still names the old one. `copy_profile` saves a copy of the profile's
+file under the new name, without loading it; the copy holds no screen
+setup until you load it or give it one. Both refuse a name another
+profile has.
+
+**Example:**
+
+```lua
+KiwiDesk.rename_profile("Desk", "Studio")
+KiwiDesk.copy_profile("Studio", "Studio 2")
+```
+:::
+
 ### set_fallback_space
 
 **Expects:** a space identifier (or `""` to clear back to the first
@@ -10898,6 +10935,29 @@ match what Mission Control shows.
 KiwiDesk.bind_profile_to_desktop(1, "Developer Rig")
 KiwiDesk.bind_profile_to_desktop(2, "Creator Studio")
 ```
+
+:::unreleased
+### unbind_profile_from_desktop
+
+**Expects:**
+
+- A Desktop number, as `bind_profile_to_desktop` takes it.
+- Optionally, a screen count, or the fingerprint of every screen in
+  one screen setup.
+
+**Does:** removes the Desktop's bindings: all of them, only the one
+for that screen count, or only those for that screen setup. A count
+leaves bindings for a single screen setup in place. The profile that
+is loaded stays. Under a GUI-managed config a reload brings back the
+bindings set in Settings.
+
+**Example:**
+
+```lua
+KiwiDesk.unbind_profile_from_desktop(2)
+KiwiDesk.unbind_profile_from_desktop(2, 1)  -- for one screen
+```
+:::
 
 ### Space Reconciliation
 
@@ -11252,6 +11312,28 @@ they belong to its screen numbers, which its other setups share.
 KiwiDesk.forget_monitor_set("Built-in Retina Display:1512x982",
     "BenQ GW2480:1920x1080")
 ```
+
+#### claim_monitor_set
+
+:::unreleased
+**Expects:** a profile's name, then every screen fingerprint of one
+setup, in any order.
+
+**Does:** gives a stored setup, or the connected one, to that profile,
+as adding it on the Profiles page does. A setup belongs to one
+profile, so the profile that had it loses it, and the returned
+`taken_from` names that profile. A profile that did not know the
+setup's screen count learns it and keeps it. Claiming the connected
+setup for the loaded profile puts its saved pins and screen numbers
+back. A setup no profile holds is refused
+(`reason: "unknown_setup"`).
+
+**Example:**
+
+```lua
+KiwiDesk.claim_monitor_set("Desk", "BenQ GW2480:1920x1080")
+```
+:::
 
 ### Profile JSON Format
 

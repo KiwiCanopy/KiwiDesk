@@ -50,11 +50,14 @@ extension APIReference {
         PrivatePathSelfTest.command: .query,
         "enable_wake_restore": .setting,
         "bind_profile_to_desktop": .setting,
+        "unbind_profile_from_desktop": .setting,
         // A gesture's binding, stored as a shortcut is (#3199).
         "gesture.bind": .setting,
         "gesture.unbind": .setting,
         // The Screen pin, stored as the Desktop binding is.
         "pin_space_to_display": .setting,
+        "unpin_space": .setting,
+        KiwiCore.renumberScreenCommand: .setting,
         // Config-time declarations: they do nothing on a key.
         "bind": .setting,
         "on": .setting,

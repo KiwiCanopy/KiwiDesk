@@ -131,6 +131,8 @@ extension APIReference {
     /// backup from the command line; a config restoring a backup
     /// on every load is a loop, and so is a config resetting
     /// (#4186): `reset_all_settings` and `discard_saved_arrangement`.
+    /// `restore_starter` (#4360) would rebuild the Starter on every
+    /// load, and `renumber_screen` swap two screens back.
     public static let cliOnly: [String] = [
         socketOnlyCommand,
         ServiceManager.prepareRestartCommand,
@@ -143,5 +145,7 @@ extension APIReference {
         KiwiCore.restoreSetupCommand,
         KiwiCore.resetAllSettingsCommand,
         KiwiCore.discardSavedArrangementCommand,
+        KiwiCore.restoreStarterCommand,
+        KiwiCore.renumberScreenCommand,
     ]
 }

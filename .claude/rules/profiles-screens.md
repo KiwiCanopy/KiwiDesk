@@ -11,6 +11,7 @@ paths:
   - "Sources/KiwiDeskCore/Config/GuiConfig+ScreenArea*.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+DisplayAreaCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceDisplayCommands.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ScreenPinCommands.swift"
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDeskCore/App/KiwiCore+ScreenAreas.swift"
 ---

@@ -33,6 +33,8 @@ struct FocusedCommandPolicyTests {
         // so they skip the foreground preflight (like focus_space).
         "move_space_to_display",
         "pin_space_to_display",
+        "unpin_space",
+        "renumber_screen",
         "create_space",
         "delete_space",
         // Session declarations, moving no window (#3821).
@@ -138,6 +140,13 @@ struct FocusedCommandPolicyTests {
         "list_monitor_sets",
         "forget_monitor_set",
         "bind_profile_to_desktop",
+        // Write profile files or a binding, never acting on the
+        // focused window (#4360).
+        "rename_profile",
+        "copy_profile",
+        "claim_monitor_set",
+        "restore_starter",
+        "unbind_profile_from_desktop",
         "enable_wake_restore",
         // Acts on a Space's stored sizing, never the focused
         // window (#764).

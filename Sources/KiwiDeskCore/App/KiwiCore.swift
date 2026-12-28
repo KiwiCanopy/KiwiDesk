@@ -313,6 +313,7 @@ public final class KiwiCore {
     public var onLiveProfileWritten: LiveProfileWrite = { _, _ in }
     public var onShortcutsDropped: ShortcutsDropped = { _ in }
     public var onShortcutsAdded: ShortcutsAdded = { _ in }
+    public var onProfilesChanged: ProfilesChanged = { _ in }
     /// A screen change owes a New Screen Setup answer (#3648).
     public var onNewScreenSetup: NewScreenSetupAsked = { _, _ in }
     /// A verb saved or deleted a look (#1685): Settings re-reads.
@@ -322,8 +323,7 @@ public final class KiwiCore {
     /// A restore or reset replaced the files (#2517, #4186).
     public var onSetupReplaced: @MainActor () -> Void = {}
 
-    /// The UI-bridge verbs' GUI hooks (#330, #678 item 18), argued
-    /// as a bundle in `KiwiCore+LuaAPI`, the `openOrFocus` shape.
+    /// The UI-bridge verbs' GUI hooks, argued in `KiwiCore+LuaAPI`.
     public var uiBridge = UIBridgeHooks()
     /// `~/.config/KiwiDesk/` (created on demand).
     public let configDirectory: URL

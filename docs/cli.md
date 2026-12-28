@@ -649,8 +649,13 @@ go to the Trash, the config reloads, unsaved edits in an open
 Settings window are dropped, and this Mac stops following a sync
 folder ([Sync](user-guide.md#the-guijson-file)).
 `discard_saved_arrangement` does what **General ▸ Files & Reset ▸
-Saved window arrangement ▸ Discard** does. CLI only — Lua cannot
-call them.
+Saved window arrangement ▸ Discard** does. `restore_starter` rebuilds
+the Starter for the connected screens and loads it, as **Restore…**
+on the Profiles page does, with no confirmation; edits to the Starter
+are gone. `renumber_screen <screen> <number>` gives a connected screen
+another Screen number, and the screen that had it takes the old one.
+Pins and per-screen values follow their number. It lasts for the
+session; `save_profile` stores it. CLI only — Lua cannot call them.
 :::
 
 `get_config_status` returns the Config Issues and the sync
@@ -1274,6 +1279,15 @@ screen setup, as `list_monitor_sets` prints them
 "BenQ GW2480:1920x1080"`). A refusal prints its `reason` code,
 writes the reason to stderr and exits 1
 ([Lua reference](lua-reference.md#list_monitor_sets-forget_monitor_set)).
+
+:::unreleased
+`claim_monitor_set` gives a stored or the connected screen setup to a
+profile, named first
+(`kiwidesk claim_monitor_set Desk "BenQ GW2480:1920x1080"`). The reply
+names the profile that lost it, and a setup no profile holds is
+refused
+([Lua reference](lua-reference.md#list_monitor_sets-forget_monitor_set)).
+:::
 
 ¹ placement: `first\|last\|before_focused\|after_focused`
 

@@ -14,7 +14,8 @@ extension APIReference {
     /// The tables `coreRecords` merges, read by the duplicate check
     /// too, so a table added here is checked.
     static let coreRecordTables = [
-        coreWindowRecords, coreSettingRecords, lineupRecords,
+        coreWindowRecords, coreSettingRecords, profileRecords,
+        lineupRecords,
     ]
 
     /// Duplicate core record keys detected by `APIRecordCensusTests`.

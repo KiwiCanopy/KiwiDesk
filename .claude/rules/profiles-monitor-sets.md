@@ -13,6 +13,8 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Diagnostics.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ScreenVisibilityArgs.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceDisplayCommands.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ScreenPinCommands.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileFileCommands.swift"
   - "Sources/KiwiDeskCore/Profiles/ProfileManager+Default.swift"
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDesk/Settings/SettingsModel+Profiles.swift"
@@ -33,7 +35,8 @@ loaded with it. The obligations:
 
 - **Claim only at the ruled doors.** A save or create of the live
   arrangement (through `saveProfile`'s tail), an explicit load
-  (`loadProfile`) and the Profiles page's pick (`claimMonitorSet`)
+  (`loadProfile`) and the Profiles page's pick or its verb
+  `claim_monitor_set` (`claimMonitorSet`, #4360)
   hand the set over and strip it from every other profile,
   whatever counts it knows (#3644), the
   load and the pick through the one `handOver`, which hands over
@@ -122,7 +125,9 @@ loaded with it. The obligations:
   switch to another profile on the same screens never reads it. A
   Save hands it to the profile it adopts (`settleSessionScreenOrder`),
   a rename carries it with its owner and a delete of its owner
-  drops it (`SessionScreenOrderTests`).
+  drops it (`SessionScreenOrderTests`). `renumber_screen` sets it
+  live, reading the pins under the old order first, so they follow
+  their numbers (`ScreenPinCommandTests`).
 - **The fit's order sits under that override, chosen only where
   the setup is decided (#3647 ▸ lane 3b).** `fittedScreenOrder` is
   the session's for one profile on one set of screens, read under
