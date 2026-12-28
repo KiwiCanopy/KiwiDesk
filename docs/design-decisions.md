@@ -24801,16 +24801,6 @@ reader. The segment's two ends also pad alike, the rounded end's
 clearance at the title's end as at the icon's, and so do the App
 Bar's items: a ring makes an uneven pair the first thing read.
 
-:::unreleased
-
-**Amended by #4230 (owner ruling 2026-12-28): the lineup cell
-wears `highlight_color` too.** It does not compete with the active
-Space for that signal: both say what is showing, the lineup across
-the screens and the Space on this one. The front-app segment says
-where the focus is, so it keeps its own colour.
-
-:::
-
 The same argument reaches the Space chips, which wear that ring
 when active: a chip pads every rounded end by the same clearance
 once an icon sits at either end, so its content centres, where
@@ -24826,6 +24816,16 @@ growing for that app anyway, and the alternative — padding every
 chip always — gives up the round idle chip, which the owner ruled
 the calmer state. A symbol too large for the round box pads both
 ends instead, a centred pill.
+
+:::unreleased
+
+**Amended by #4230 (owner ruling 2026-12-28): the lineup cell
+wears `highlight_color` too.** It does not compete with the active
+Space for that signal: both say what is showing, the lineup across
+the screens and the Space on this one. The front-app segment says
+where the focus is, so it keeps its own colour.
+
+:::
 
 **Space Bar content is fixed in v1.** (#293.) Identifier plus
 app glyphs — no content chooser, which the App Bar has none of

@@ -162,7 +162,9 @@ may be the layer. Obligations:
 - **It wears the current Space's indicator while a lineup is
   current, and never a fill**, through the one
   `BarAccent.paintIndicator` the front chip paints with
-  (`SpaceBarLineupMarkTests` ▸ `followsTheLineup` and
-  `SpaceBarLineupMarkTests` ▸ `boxedHasNoFill`).
+  (`SpaceBarLineupMarkTests` ▸ `outline`,
+  `SpaceBarLineupMarkTests` ▸ `edgeMark` and
+  `SpaceBarLineupMarkTests` ▸ `boxedHasNoFill`;
+  `ShelfBorderSeamTests` ▸ `noSecondRim` holds the one painter).
 - **It draws only where its list has a row**, so a click never
   opens nothing (`SpaceBarLineupTests` ▸ `temporaryElsewhere`).

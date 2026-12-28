@@ -19,6 +19,7 @@ paths:
   - "Sources/KiwiDeskCore/Bar/SpaceBarOverlay+LayerDivider.swift"
   - "Sources/KiwiDeskCore/Bar/SpaceBarOverlay+FrontAccent.swift"
   - "Sources/KiwiDeskCore/Bar/SpaceBarOverlay+FrontAppBox.swift"
+  - "Sources/KiwiDeskCore/Bar/SpaceBarLineup*.swift"
   - "Sources/KiwiDeskCore/Bar/ShelfOverlay+Plate.swift"
   - "Sources/KiwiDeskCore/Bar/ShelfOverlay+Drawn.swift"
   - "Sources/KiwiDeskCore/Layouts/KiwiShelf.swift"
@@ -92,7 +93,8 @@ disc vanished into the glass (#2722, owner, device 2026-10-28;
 
 `kiwishelf.highlight_width` (#1680) is the weight of both bars'
 active indicator, so every stroke drawn in `highlight_color` to
-mark the current Space or focused window reads it.
+mark the current Space, the current lineup or the focused window
+reads it.
 
 - **A drawing takes `KiwiShelf.resolvedHighlightWidth` for an
   outline and `edgeMarkThickness` for an edge mark**, never the
