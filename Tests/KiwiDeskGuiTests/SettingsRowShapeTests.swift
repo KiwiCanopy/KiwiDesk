@@ -244,7 +244,7 @@ struct SettingsRowShapeTests {
             ),
             (
                 "SpaceOverrides/OverrideSlotSizeRow",
-                "help:value==nil?nil:LayoutHelp.slotSize", 1
+                "unitStyle:.menu,help:LayoutHelp.slotSize", 1
             ),
             ("SpaceOverrides/OverrideSlotSizeRow", "unitStyle:.menu", 1),
             ("SpaceOverrides/OverrideMinSizeRow", "(alwaysStacks:true){", 1),
