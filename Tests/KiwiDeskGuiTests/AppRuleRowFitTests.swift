@@ -203,7 +203,9 @@ struct AppRuleRowFitTests {
         let control = try ListPagesFitTests.source(
             "Components/AppRules/RuleReachControl.swift"
         )
-        #expect(!control.contains("compact"))
+        // The parameter, declared or passed; `compactMap` is not it.
+        #expect(!control.contains("compact:"))
+        #expect(!control.contains("compact="))
         #expect(!control.contains("AppRuleMenuLabel("))
     }
 

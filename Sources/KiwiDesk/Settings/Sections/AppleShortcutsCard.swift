@@ -151,11 +151,16 @@ struct AppleShortcutsCard: View {
                     excluding: { [id = binding.id] in $0.id == id },
                     bindings: $bindings,
                     config: model.config,
+                    release: model.releaseKey,
                     commit: { record($0, id: binding.id) }
                 )
             },
             onRecord: { record($0, id: binding.id) },
-            onClear: { record("", id: binding.id) }
+            sharedFrom: { model.keyRemovalReach(binding) },
+            onClear: {
+                model.recordKeyClear(binding.id, $0)
+                record("", id: binding.id)
+            }
         )
     }
 

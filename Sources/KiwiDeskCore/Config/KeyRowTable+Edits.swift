@@ -12,6 +12,9 @@ public struct KeyPageReach: Equatable, Sendable {
         /// elsewhere, shared or picked: no other profile's to tick
         /// (#4302).
         public var isFurther = false
+        /// The row each other profile loses to this one, which takes
+        /// its chord there (#4382).
+        public var evicted: [String: KeyRow] = [:]
     }
 
     /// By the page row's id.
@@ -31,7 +34,7 @@ struct KeyPageEdit {
     /// base's.
     let holders: [String: Set<String>]
     let sharedLayers: Set<String>
-    private(set) var reach = KeyPageReach()
+    var reach = KeyPageReach()
     /// The shared row each shared page row is written as, by its place
     /// on the page.
     private(set) var written: [Int: UUID] = [:]
@@ -59,7 +62,7 @@ struct KeyPageEdit {
         // Which rows stay needs the reach of the ones on the page, and
         // an added one's reach needs what a recorded removal left.
         for gone in link.gone where removal(of: gone) != nil {
-            remove(gone, removal(of: gone) ?? .here)
+            remove(gone)
         }
         decideReaches()
         for gone in link.gone where removal(of: gone) == nil {
@@ -76,6 +79,7 @@ struct KeyPageEdit {
         for profile in table.profiles {
             table.marks[profile]?.formIntersection(live)
         }
+        noteEvicted()
     }
 
     /// What the page's own profile leaves out: what it did, less a row
@@ -91,47 +95,71 @@ struct KeyPageEdit {
                 && before.row(.shared(id))?.runsAs(link.rows[at].row) == false
             if isLeft { marks.insert(id) } else { marks.remove(id) }
         }
-        for gone in link.gone where removal(of: gone) == .here {
+        for gone in link.gone where removal(of: gone) != nil {
             if let id = gone.sharedID { marks.insert(id) }
         }
         table.marks[editing] = marks
     }
 
-    private func isShared(_ at: Int) -> Bool {
+    func isShared(_ at: Int) -> Bool {
         reach.rows[link.rows[at].row.id]?.written.isShared == true
     }
 
     // MARK: - Rows that left
 
-    private func removal(of gone: KeyPageLink.Gone) -> RuleRemoval? {
+    func removal(of gone: KeyPageLink.Gone) -> RuleRemoval? {
         gone.openedID.flatMap { page.removals[$0] }
     }
 
-    private mutating func remove(
-        _ gone: KeyPageLink.Gone,
-        _ removal: RuleRemoval
-    ) {
-        guard removal == .everywhere else { return }
-        if let id = gone.sharedID {
-            table.shared.removeAll { $0.id == id }
-        } else {
-            for (other, twin) in before.twins(of: gone.row, in: editing) {
+    private mutating func remove(_ gone: KeyPageLink.Gone) {
+        guard let id = gone.sharedID else {
+            for (other, twin) in before.twins(of: gone.row, in: editing)
+            where removes(gone, from: other) {
                 table.own[other]?.removeAll { $0.id == twin }
             }
+            return
         }
+        if removal(of: gone) == .everywhere {
+            table.shared.removeAll { $0.id == id }
+        }
+        for other in table.profiles
+        where other != editing && removes(gone, from: other)
+            && before.rows(for: other).contains(where: {
+                $0.runsAs(gone.row)
+            })
+        {
+            // One it repeats in its own words goes too.
+            table.own[other]?.removeAll { $0.runsAs(gone.row) }
+            table.marks[other, default: []].insert(id)
+        }
+    }
+
+    private mutating func settleUnrecorded(_ gone: KeyPageLink.Gone) {
+        guard let id = gone.sharedID, isDropped(gone) else { return }
+        table.shared.removeAll { $0.id == id }
     }
 
     /// A shared row that left with no word on how far goes everywhere,
     /// unless a row that is not everyone's took its chord here, or the
     /// page has no such layer, whose rows are the layer pass's (#2022).
-    private mutating func settleUnrecorded(_ gone: KeyPageLink.Gone) {
-        guard let id = gone.sharedID,
+    private func isDropped(_ gone: KeyPageLink.Gone) -> Bool {
+        guard gone.sharedID != nil,
             page.layers.contains(where: { $0.name == gone.row.layer })
-        else { return }
+        else { return false }
         let covered = link.rows.indices.contains { at in
             !isShared(at) && link.rows[at].row.sharesChord(with: gone.row)
         }
-        if !covered { table.shared.removeAll { $0.id == id } }
+        return !covered && !isReleased(gone)
+    }
+
+    /// Whether a row that left the page leaves `profile` with it.
+    func removes(_ gone: KeyPageLink.Gone, from profile: String) -> Bool {
+        switch removal(of: gone) {
+        case .everywhere?: true
+        case .here?: false
+        case .from(let names)?: names.contains(profile)
+        case nil: isDropped(gone)
+        }
     }
 
     // MARK: - Reaches
@@ -145,6 +173,7 @@ struct KeyPageEdit {
                 written: scoped(page.picks[linked.row.id] ?? standard, linked)
             )
         }
+        settleReleased()
         for at in link.rows.indices {
             let row = link.rows[at].row
             guard page.picks[row.id] == nil, !isShared(at) else { continue }
@@ -275,8 +304,8 @@ struct KeyPageEdit {
     /// One shared row per chord: a row an edit put there wins over one
     /// no edit named, which goes everywhere.
     private mutating func settleSharedChords() {
-        let winners = table.shared.filter { moved.contains($0.id) }
         let moved = moved
+        let winners = table.shared.filter { moved.contains($0.id) }
         table.shared.removeAll { row in
             !moved.contains(row.id)
                 && winners.contains { $0.sharesChord(with: row) }

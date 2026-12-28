@@ -284,6 +284,7 @@ struct EncodedReachCache {
         let tileRules: [String]
         let floatAutomatically: Bool
         let tilingStart: Bool?
+        let openedTilingStart: Bool?
         let tilingOffHides: [Bool?]
         let profile: String?
         let isLoaded: Bool

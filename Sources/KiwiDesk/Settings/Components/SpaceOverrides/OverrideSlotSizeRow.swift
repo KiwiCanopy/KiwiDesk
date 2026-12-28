@@ -15,15 +15,25 @@ struct OverrideSlotSizeRow: View {
     /// so checking never jumps.
     let global: ScrollSize
 
+    private var label: String {
+        SettingsValueReadout.layoutSlotLabel(vertical: isVertical)
+    }
+
     var body: some View {
         OverrideChrome(
             isOn: overrideToggle($value, global: global),
-            alignment: .top,
+            inherited: (
+                label,
+                unbroken(
+                    SettingsValueReadout.layoutSlotValue(
+                        global,
+                        vertical: isVertical
+                    )
+                )
+            ),
             stacks: true,
             help: LayoutHelp.slotSize,
-            subject: isVertical
-                ? L("slot_size.row_height", "Row height")
-                : L("slot_size.column_width", "Column width")
+            subject: label
         ) {
             // Tighter than the ~8pt gap between separate override
             // rows: proximity alone reads the unit + value pair as
@@ -40,9 +50,7 @@ struct OverrideSlotSizeRow: View {
                     // override rows on this narrow surface (#291
                     // compact-surface exception).
                     unitStyle: .menu,
-                    // Unset, this content is disabled and the chrome
-                    // draws the `?`.
-                    help: value == nil ? nil : LayoutHelp.slotSize
+                    help: LayoutHelp.slotSize
                 )
             }
         }

@@ -91,10 +91,15 @@ families, whose base is `gui.json`'s `tiling` group: it stores a
 touched base with `setAppWide(persisting: true)`, after the files,
 and the live profile's own values follow the file it wrote there,
 never a GUI commit, which keeps live's values while a checklist
-reads (`keepingLiveTilingToggle`). The draft decides nothing of its
-own: the sidecar reads the encoded tables' entries
-(`TilingOffRowsTests`, `TilingOffReachTests`). A further such
-family takes the same door.
+reads (`keepingLiveTilingToggle`), so an unrelated Save keeps a
+session `tiling.set_start`. Where the draft edits the start value or
+whom it reaches (`savesStoredStart`), commit the page's stored entry
+instead, never the encoded one: its base moves only in
+`settleTilingToggle`, after the commit is live (#4398,
+`ReachSessionStartTests` ▸ `editBackIsSaved`, `rewrittenValueWaits`).
+The draft decides nothing of its own: the sidecar reads the encoded
+tables' entries (`TilingOffRowsTests`, `TilingOffReachTests`). A
+further such family takes the same door.
 
 **A Settings Save may write OTHER profiles' files and the shared
 base (#1393).** An App Rules row's "Applies to" checklist
@@ -105,11 +110,15 @@ which rewrites only the rules a change reached — an untouched
 rule is written back as stored, and a profile no change reached
 is not rewritten (`RuleReachTableTests` ▸
 `untouchedStaysAsStored`, `RuleReachSaveTests` ▸
-`uneditedWritesNothing`) — and call it BEFORE any `gui.json`
-write in the same Save that reloads the config, which re-reads the
-loaded profile's rules (`commitDraft`'s Space mirror reloads
-nothing). Its profile writes
-stay non-adopting (`ProfileManager.write`), so reaching another
+`uneditedWritesNothing`). Encode a family of several keys from the
+table's own entries, never as a difference of resolved values: an
+own value equal to the shared one is still the profile's (#4415,
+`ScrollGestureReachTests` ▸ `editKeepsAnotherOwnValue`), save a
+shortcut's copy, which profiles-keymap.md drops. Call the door BEFORE
+any `gui.json` write in the same Save that reloads the config, which
+re-reads the loaded profile's rules (`commitDraft`'s Space mirror
+reloads nothing). Its profile writes stay non-adopting
+(`ProfileManager.write`), so reaching another
 profile never moves `currentName` (#1249). **A rule write from
 outside Settings takes the same door with the `.outside` origin
 (#1685)**, never `writeThroughLiveProfile`, whose one

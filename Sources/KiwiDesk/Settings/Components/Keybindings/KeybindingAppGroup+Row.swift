@@ -75,6 +75,7 @@ extension ApplicationsGroup {
                         },
                         bindings: $bindings,
                         config: model.config,
+                        release: model.releaseKey,
                         commit: {
                             record(
                                 $0,
@@ -84,7 +85,9 @@ extension ApplicationsGroup {
                     )
                 },
                 onRecord: { record($0, into: binding) },
+                sharedFrom: { model.keyRemovalReach(binding.wrappedValue) },
                 onClear: {
+                    model.recordKeyClear(binding.wrappedValue.id, $0)
                     binding.wrappedValue.combo = ""
                 }
             )

@@ -29,6 +29,9 @@ public enum RuleRemoval: Hashable, Sendable {
     case here
     /// Every profile holding this rule's value, and the base.
     case everywhere
+    /// The named profiles that hold it, the edited one among them; the
+    /// others and the base keep theirs (#4393).
+    case from(Set<String>)
 }
 
 /// One rule family across the shared base and every profile's
@@ -142,7 +145,9 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
     }
 
     /// Writes `value` for `key` from `editing`'s page at `reach`,
-    /// or removes it (`value == nil`) per `removal`.
+    /// or removes it (`value == nil`) per `removal`. A listed
+    /// profile that already holds `value` as its own keeps it, equal
+    /// to the base or not (#4398); a shared pick drops it.
     public mutating func apply(
         _ key: String,
         value: Value?,
@@ -173,6 +178,8 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
             // what it resolved — taking a rule away is the removal's.
             for profile in profiles {
                 if members.contains(profile) || profile == editing {
+                    guard entries[profile]?[key] != .some(value)
+                    else { continue }
                     setEntry(
                         key,
                         for: profile,
@@ -205,6 +212,17 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
                 setEntry(key, for: editing, .none)
             } else {
                 leaveOut(key, [editing])
+            }
+        case .from(let names):
+            for profile in profiles
+            where names.contains(profile)
+                && resolved(key, for: profile) == old
+            {
+                if base[key] == nil {
+                    setEntry(key, for: profile, .none)
+                } else {
+                    leaveOut(key, [profile])
+                }
             }
         case .everywhere:
             if base[key] == old { setBase(key, nil) }

@@ -80,7 +80,7 @@ struct SpaceSettingsFitTests {
             // The chips' 181 pt and the chrome's 112 are its width.
             #expect(ratio > 280 && ratio + 90 <= width, "\(code): \(ratio)")
             let fields = ideal(
-                OverrideChrome(isOn: .constant(true)) {
+                OverrideChrome(isOn: .constant(true), inherited: ("", "")) {
                     MinSizeFields(
                         name: { _ in "" },
                         width: 1200,

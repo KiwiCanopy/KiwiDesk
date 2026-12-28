@@ -14,7 +14,7 @@ import Testing
 @Suite("Simple sections", .tags(.census))
 struct SimpleSectionsTests {
     private func onSimple() -> SettingsModel {
-        let defaults = makeScratchDefaults().defaults
+        let defaults = makeScratchDefaults()
         SettingsRootPreference.write(.simple, to: defaults)
         return makeTestModel(defaults: defaults)
     }

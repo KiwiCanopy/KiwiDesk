@@ -63,7 +63,7 @@ struct TestDeskTests {
 
     @Test("a test desk follows no sync folder")
     func followsNoSyncFolder() {
-        let (defaults, _) = makeScratchDefaults()
+        let defaults = makeScratchDefaults()
         let folder = URL(fileURLWithPath: "/kd-sync", isDirectory: true)
         SyncFolderLocation.store(folder, in: defaults)
         SyncFolderLocation.storeFollows(true, in: defaults)

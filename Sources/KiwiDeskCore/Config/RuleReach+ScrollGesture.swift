@@ -32,16 +32,14 @@ extension RuleReachTable where Value == ScrollGestureValue {
         original.writing(base)
     }
 
-    /// `profile`'s override against the table's base; nil where
-    /// nothing diverges.
+    /// `profile`'s own fields as the table holds them, one equal to
+    /// the base included (#4415); nil where it has none.
     public func scrollGestureOverride(
-        for profile: String,
-        original: ScrollGestureBase
+        for profile: String
     ) -> ScrollGestureOverride? {
-        let shared = scrollGestureBase(original: original)
-        return ScrollGestureOverride.diff(
-            base: shared,
-            edited: shared.writing(resolved(for: profile))
+        let override = ScrollGestureOverride(
+            fields: (entries[profile] ?? [:]).compactMapValues { $0 }
         )
+        return override.isEmpty ? nil : override
     }
 }

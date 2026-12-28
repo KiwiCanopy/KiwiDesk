@@ -40,14 +40,7 @@ struct MotionCard: View {
                 // Signposts stay outside the Reduce Motion gate
                 // (#171; `LinkedCaption`).
                 VStack(alignment: .leading, spacing: 2) {
-                    CrossReferenceRow(
-                        prose: Self.scrollingXrefProse,
-                        linkTitle: L(
-                            "behavior.animations.scrolling_xref_link",
-                            "Layout Defaults ▸ Scrolling"
-                        ),
-                        destination: .layoutDefaults
-                    )
+                    Self.scrollingXref
                     CrossReferenceRow(
                         prose: Self.barsXrefProse,
                         // The destination's own title, which is the
@@ -154,6 +147,19 @@ struct MotionCard: View {
                 }
                 model.config.settings.animations = a
             }
+        )
+    }
+
+    /// Lands on Layout Defaults with Scrolling picked (#4388).
+    static var scrollingXref: CrossReferenceRow {
+        CrossReferenceRow(
+            prose: Self.scrollingXrefProse,
+            linkTitle: L(
+                "behavior.animations.scrolling_xref_link",
+                "Layout Defaults ▸ Scrolling"
+            ),
+            destination: .layoutDefaults,
+            row: SettingsCatalog.layoutMode(.scrolling)
         )
     }
 

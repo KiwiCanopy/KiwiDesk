@@ -133,6 +133,12 @@ authoring rules apply here even though the catalogs live in Core:
   `CrossReferenceRowSlotTests` holds the cross-reference family;
   a second family of stitched sentence owes its own guard, since
   that one is scoped to `CrossReferenceRow(` call sites.
+- **A link lands on what its sentence names (#4388).** Pass the
+  `row:` wherever the sentence names a layout or a row; without
+  one a `CrossReferenceRow` opens the page's top. A link to Layout
+  Defaults always passes one, since that page opens on the
+  most-used layout (`CrossReferenceLandingTests` ▸
+  `layoutLinksNameARow`, which reads a literal destination only).
 - Replacing a SwiftUI control with an AppKit one **re-earns what
   the control gave away free** — focus, keyboard activation,
   VoiceOver, and `isEnabled`, which `.disabled()` sets in the

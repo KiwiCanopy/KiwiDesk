@@ -23,7 +23,10 @@ struct KeyRecorderField: View {
     var preflight: ((String) -> RecorderRejection?)? = nil
     /// Commits the combo into the draft; Save registers it.
     let onRecord: (String) -> Void
-    let onClear: () -> Void
+    /// The checklist × asks with, where other profiles share the row
+    /// (`KeyRecorderField+Clear`); required, so no mount forgets it.
+    let sharedFrom: () -> RuleReachReading?
+    let onClear: (RuleRemoval) -> Void
     /// Arms on arrival while empty — a key sequence's new key (#1871).
     var armsOnAppear = false
     /// A leading-aligned field's badge and sides menu, drawn after
@@ -60,6 +63,7 @@ struct KeyRecorderField: View {
     @Environment(\.recorderCaptionSlot) var captionSlot
     @State private var flashing = false
     @State var conflictPopoverShown = false
+    @State var confirmingClear = false
 
     var recording: Bool {
         coordinator.active == fieldID
@@ -109,27 +113,6 @@ struct KeyRecorderField: View {
         .onDisappear {
             stop()
             tapOnceNote = nil
-        }
-    }
-
-    private var clearButton: some View {
-        iconSlot {
-            if !combo.isEmpty && !recording {
-                Button {
-                    tapOnceNote = nil
-                    onClear()
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                }
-                .buttonStyle(.borderless)
-                .foregroundStyle(SettingsTheme.ink2)
-                .iconButtonAffordance(
-                    L(
-                        "key_recorder.clear",
-                        "Clear shortcut"
-                    )
-                )
-            }
         }
     }
 

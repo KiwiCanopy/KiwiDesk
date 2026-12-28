@@ -65,7 +65,10 @@ enum SettingsDiffRowSource {
         // count of the list it opens.
         rows += driftRows(for: model)
         rows += screenNumberRows(for: model)
-        rows += liveRows(for: model, leaving: diff.changedSettings)
+        // A Save that ends the session's start value keeps none (#4398).
+        let ended: [SettingKey] =
+            model.savesStoredStart ? [.behaviour(.tilingStart)] : []
+        rows += liveRows(for: model, leaving: diff.changedSettings + ended)
         return lookFolded(rows, for: model)
     }
 }

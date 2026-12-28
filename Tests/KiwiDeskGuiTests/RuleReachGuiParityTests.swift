@@ -178,10 +178,7 @@ struct RuleReachGuiParityTests {
     /// Families a site skips by design, with the reason.
     private static let appSiteSkips: [String: Set<String>] = [
         // No keep root writes a Tile rule, so no keep reaches one.
-        "takeKeptRules": ["tileRules"],
-        // Only the Space and float stores draw a per-app reach row
-        // (`reachDiffRows`); the rest revert with their row.
-        "revertRuleReach": ["tileRules", "floatAutomatically"],
+        "takeKeptRules": ["tileRules"]
     ]
 
     @Test("a kept rule and a reach row's revert name each app family")

@@ -37,22 +37,25 @@ public enum KeybindingMerge {
         }
     }
 
-    /// Replaces the row bound to the same combo, or appends when
-    /// that combo is free. A combo-less recovered row is ignored —
-    /// it can't be keyed and would never fire.
+    /// Replaces the row bound to the same chord, however either spells
+    /// it — the last of several, which is the one that fires (#4384) —
+    /// or appends when that chord is free. A combo-less recovered row
+    /// is ignored: it can't be keyed and would never fire.
     static func upsert(
         _ row: KeyBinding,
         into bindings: inout [KeyBinding]
     ) {
         guard !row.combo.isEmpty else { return }
-        if let index = bindings.firstIndex(
-            where: { $0.combo == row.combo }
+        if let index = bindings.lastIndex(
+            where: { KeyCombo.equivalent($0.combo, row.combo) }
         ) {
             // The row is replaced whole, its identity kept: what it
             // says of itself follows its source (#2544), and a
             // sequence's steps with it (#1871).
             var replaced = row
             replaced.id = bindings[index].id
+            // A profile's own row answers a shared one by its spelling.
+            replaced.combo = bindings[index].combo
             bindings[index] = replaced
         } else {
             bindings.append(row)
