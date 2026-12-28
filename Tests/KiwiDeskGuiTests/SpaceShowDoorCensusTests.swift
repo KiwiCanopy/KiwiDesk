@@ -39,6 +39,8 @@ struct SpaceShowDoorCensusTests {
         // Probes, on a copy of the state.
         "Tiling/KiwiCore+DragEmptyZone.swift": Door(calls: 1, records: 0),
         "App/KiwiCore+HoverFocus.swift": Door(calls: 1, records: 0),
+        // A renamed Space shown again under its new id: no switch.
+        "Profiles/KiwiCore+SpaceRename.swift": Door(calls: 2, records: 0),
         // The restart's replay.
         "Models/StateSnapshot.swift": Door(calls: 1, records: 0),
         // The scope itself.

@@ -657,7 +657,7 @@ returns the Starter's name in `profile`, and fails where there is no
 Starter. `renumber_screen <screen> <number>` gives a connected screen
 another Screen number, and the screen that had it takes the old one.
 Pins and per-screen values follow their number; a temporary Space
-stays on its screen. It refuses a number past the connected screens,
+and a Space without a pin stay on their screens. It refuses a number past the connected screens,
 and one whose areas do not fit the screen. It lasts for the
 session; `save_profile` stores it. CLI only — Lua cannot call them.
 

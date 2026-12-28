@@ -117,6 +117,21 @@ struct ScreenPinCommandTests {
         #expect(try stored(core)["2"]?.number == 2)
     }
 
+    /// Space 3 has no pin, so nothing asks for it on either screen.
+    @Test("a renumber leaves a Space moved by hand where it is")
+    func renumberKeepsAHandMove() throws {
+        let core = try loaded()
+        let main = try #require(core.state.workspaces.display(of: "3"))
+        let other = main == left.id ? right : left
+        let args: [JSONValue] = [.string("3"), .string(other.name)]
+        core.execute("move_space_to_display", args: args)
+        try #require(core.state.workspaces.display(of: "3") == other.id)
+        let swap: [JSONValue] = [.string("B"), .number(1)]
+        #expect(core.execute("renumber_screen", args: swap) == .ok())
+        #expect(core.state.workspaces.display(of: "3") == other.id)
+        #expect(core.state.workspaces.display(of: "2") == left.id)
+    }
+
     /// Screen 2 is split in halves, which only the wide screen fits
     /// at `floor`; Settings greys the same number.
     @Test(

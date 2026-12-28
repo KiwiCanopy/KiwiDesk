@@ -54,10 +54,11 @@ struct ProfileSpacesSeamTests {
         // The door grew #1230's persistence pair, so the
         // sidecar's three sites — the load, the seed and the
         // write-time stamp — name it through here rather than
-        // reaching the map themselves.
+        // reaching the map themselves. A rename (#4362) goes through
+        // the door's `renameDesktopSpaces`.
         "virtualSpaces": [
             "Profiles/DesktopMemory.swift": 1,
-            "Profiles/KiwiCore+DesktopSpaces.swift": 6,
+            "Profiles/KiwiCore+DesktopSpaces.swift": 8,
             "Profiles/KiwiCore+DesktopSpacePersistence.swift": 5,
             "App/KiwiCore+AwayWindows.swift": 1,
         ],

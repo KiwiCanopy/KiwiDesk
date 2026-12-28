@@ -68,12 +68,8 @@ extension KiwiCore {
         if state.temporaryArmed.contains(old) {
             state.temporaryArmed.insert(new)
         }
-        healedSpaces = healedSpaces.mapValues { $0 == old ? new : $0 }
-        desktopMemory.virtualSpaces = desktopMemory.virtualSpaces
-            .mapValues { $0 == old ? new : $0 }
-        desktopMemory.areaSpaces = desktopMemory.areaSpaces.mapValues {
-            $0.mapValues { $0 == old ? new : $0 }
-        }
+        renameHealSeed(old, to: new)
+        renameDesktopSpaces(old, to: new)
         forwardWindows(of: old, to: new)
         focus.restore(into: &state.workspaces)
     }

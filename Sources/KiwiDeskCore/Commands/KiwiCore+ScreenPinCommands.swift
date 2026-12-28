@@ -63,11 +63,19 @@ extension KiwiCore {
         // A pin no number stores — a temporary or held Space's, or a
         // missing screen's — keeps its screen.
         let unnumbered = spacePins.keys.filter { stored[$0] == nil }
+        let before = spacePins
         spacePins = keepingPins(
             of: Set(unnumbered),
             over: runtimePins(stored)
         )
-        resolveSpaceDisplays()
+        syncAreaSplits()
+        // The Spaces whose pin moved alone, so another's hand move
+        // holds (#3578).
+        resolveSpaceDisplays(
+            of: state.workspaces.allSpaces.map(\.id).filter {
+                spacePins[$0] != before[$0]
+            }
+        )
         retile(pass: .apply)
         emitSpaceChange()
         settingsLink.onProfilesChanged(.listed)
