@@ -24,22 +24,44 @@ extension StateCoordinator {
         arrived: Set<DisplayID>,
         screen: (WindowID) -> DisplayID?
     ) {
-        for (id, memory) in rememberedSpaces {
-            guard windows[id] == nil, !closedDepartures.contains(id),
-                case .departed(let home) = memory
-            else { continue }
-            var note =
-                screenChangePlacements[id] ?? ScreenChangePlacement()
-            note.returned.formUnion(arrived)
-            if let display = workspaces.display(of: home),
-                left.contains(display)
-            {
-                note.homeLeft = true
-            }
-            guard note.homeLeft || !note.returned.isEmpty else { continue }
-            note.on = screen(id)
-            screenChangePlacements[id] = note
+        for id in rememberedSpaces.keys {
+            noteScreenChange(
+                of: id,
+                left: left,
+                arrived: arrived,
+                screen: screen
+            )
         }
+    }
+
+    /// The same for one window, departed already.
+    mutating func noteScreenChange(
+        of id: WindowID,
+        left: Set<DisplayID>,
+        arrived: Set<DisplayID>,
+        screen: (WindowID) -> DisplayID?
+    ) {
+        guard windows[id] == nil, !closedDepartures.contains(id),
+            case .departed(let home)? = rememberedSpaces[id]
+        else { return }
+        let homeLeft =
+            workspaces.display(of: home).map(left.contains) == true
+        let prior = screenChangePlacements[id]
+        guard homeLeft || !arrived.isEmpty || prior != nil
+        else { return }
+        let on = screen(id)
+        var note = prior ?? ScreenChangePlacement()
+        // A move no screen change explains is the user's: what the
+        // earlier changes did to its Space no longer counts.
+        if let was = note.on, let on, was != on,
+            !left.contains(was), !arrived.contains(on)
+        {
+            note = ScreenChangePlacement()
+        }
+        note.on = on
+        note.returned.formUnion(arrived)
+        note.homeLeft = note.homeLeft || homeLeft
+        screenChangePlacements[id] = note
     }
 
     /// Whether an arrival on `arrival` stands where a screen change

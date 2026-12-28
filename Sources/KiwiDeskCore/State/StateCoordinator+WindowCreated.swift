@@ -84,7 +84,8 @@ extension StateCoordinator {
             area: arrivalArea
         )
         // The Space moved, not the window (#4451).
-        if preferred != nil, let home = remembered?.space,
+        if preferred != nil,
+            let home = livingRememberedSpace(remembered),
             stoodThroughScreenChange(
                 screenChange,
                 home: home,
@@ -281,7 +282,8 @@ extension StateCoordinator {
     /// memory is KiwiDesk's own filing, never an observed move —
     /// after an undock macOS piles windows onto the built-in
     /// screen, and following THAT frame would discard the very
-    /// layout the snapshot exists to put back (#671).
+    /// layout the snapshot exists to put back (#671). The caller's
+    /// second gate is `stoodThroughScreenChange` (#4451).
     private func arrivalScreenHome(
         of window: ManagedWindow?,
         remembered: SpaceMemory?,

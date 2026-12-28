@@ -59,7 +59,24 @@ struct ReplugAwayWindowTests {
         let core = try docked(desk)
         leave(core, desk)
         desk.unplug(core)
+        let note = core.state.screenChangePlacements[desk.window(of: "Docs")]
+        #expect(note?.homeLeft == true)
+        #expect(note?.on == desk.builtIn.id)
         try desk.replug(core, order: .settledFirst)
+        #expect(arrive(core, desk) == "Docs")
+    }
+
+    /// Its Space goes home with the report, the window with the
+    /// settle's retile.
+    @Test("gone away before the replug settled", arguments: [true, false])
+    func awayWhileSettling(shared: Bool) throws {
+        let desk = desk(shared: shared)
+        defer { desk.reset() }
+        let core = try docked(desk)
+        desk.unplug(core)
+        try desk.replug(core, order: .settledFirst) {
+            core.handle(.windowHidden(desk.window(of: "Docs")))
+        }
         #expect(arrive(core, desk) == "Docs")
     }
 

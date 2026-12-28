@@ -100,10 +100,7 @@ extension KiwiCore {
             arrived: Set(
                 now.filter { !prior.values.contains($0.value) }.keys
             )
-        ) { [windowServer, desktopMemory] id in
-            windowServer.readWindowBounds(id)
-                .flatMap(desktopMemory.readScreen)
-        }
+        ) { standingScreen(of: $0) }
         if !left.isEmpty {
             rememberSharedDeparture(from: Set(prior.values), in: reading)
         }
@@ -119,6 +116,30 @@ extension KiwiCore {
         onLog("screens changed: Desktops \(reading.currentSpaces)")
         fileSettledDesktops(reading)
         return true
+    }
+
+    /// The screen a window stands on now, on the compositor's word.
+    private func standingScreen(of id: WindowID) -> DisplayID? {
+        windowServer.readWindowBounds(id)
+            .flatMap(desktopMemory.readScreen)
+    }
+
+    /// A window leaving while a returned screen is owed its memory
+    /// left ahead of the retile that takes it home: its Space went
+    /// with the report, so it is noted as one away through it (#4451).
+    func noteReturningDeparture(of event: KiwiEvent) {
+        guard let owed = desktopMemory.returnedScreens else { return }
+        let id: WindowID
+        switch event {
+        case .windowDestroyed(let gone, _), .windowHidden(let gone):
+            id = gone
+        default: return
+        }
+        state.noteScreenChange(
+            of: id,
+            left: [],
+            arrived: Set(owed.uuids.compactMap(display(forUUID:)))
+        ) { standingScreen(of: $0) }
     }
 
     /// A shared Desktop files every screen at once, so nothing is

@@ -179,6 +179,7 @@ struct WindowStoreDoorParityTests {
     func exitAfterHide() {
         let core = seeded()
         core.handle(.windowHidden(old))
+        core.state.screenChangePlacements[old] = .init()  // since
         core.quitApp(pid)
         expect(core, .exitAfterHide)
     }
@@ -189,6 +190,7 @@ struct WindowStoreDoorParityTests {
         core.desktopMemory.readWindowSpace = { _ in .hosted(4) }
         core.handle(.windowDestroyed(old, wasMinimized: false))
         #expect(core.state.awayWindows[old] != nil)
+        core.state.screenChangePlacements[old] = .init()  // since
         core.desktopMemory.readWindowSpace = { _ in .gone }
         core.fold(DesktopCensus(hosts: [:], shown: [1]), pruning: true)
         expect(core, .prune)

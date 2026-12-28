@@ -106,7 +106,8 @@ family's shared rules and its index.
   screen change moves the window's Space away from it, or macOS moves
   the window off a gone screen. `KiwiCore.noteScreens` notes each
   departed window through `StateCoordinator.noteScreenChange`, ahead
-  of the report's fold, and the create fold judges the note, so no
+  of the report's fold, and one leaving before the return settles
+  through `noteReturningDeparture`; the create fold judges it, so no
   renumber or profile load in between needs to know of it. A new
   ender or re-key of a departed record handles
   `screenChangePlacements` too; a re-file or a renumber of its Space

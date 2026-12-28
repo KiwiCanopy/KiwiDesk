@@ -102,6 +102,26 @@ struct ScreenChangeArrivalTests {
         #expect(effects.keptThroughScreenChange == nil)
     }
 
+    /// The user's move is still pending when another screen changes.
+    @Test("a move before an unrelated change follows its screen")
+    func movedBeforeAnUnrelatedChange() {
+        var state = departed()
+        replug(&state, landingOn: second)
+        state.noteScreenChange(left: [third], arrived: []) { _ in main }
+        arrive(&state, on: main)
+        #expect(home(state) == SpaceID("1"))
+    }
+
+    /// The screen it stood on went, so macOS moved it, not the user.
+    @Test("a second unplug keeps the note")
+    func secondUnplugKeeps() {
+        var state = departed()
+        replug(&state, landingOn: third)
+        state.noteScreenChange(left: [third], arrived: []) { _ in main }
+        arrive(&state, on: main)
+        #expect(home(state) == SpaceID("5"))
+    }
+
     @Test("the note ends at the arrival")
     func arrivalConsumes() {
         var state = departed()
@@ -148,6 +168,7 @@ struct ScreenChangeArrivalTests {
         var state = departed()
         state.noteScreenChange(left: [second], arrived: []) { _ in main }
         state.renameRememberedSpace(SpaceID("5"), to: SpaceID("8"))
+        #expect(state.screenChangePlacements[mover.id]?.homeLeft == true)
         state.noteScreenChange(left: [], arrived: [second]) { _ in main }
         state.refileAway(of: mover.id, to: SpaceID("5"))
         arrive(&state, on: main)
@@ -184,6 +205,27 @@ struct ScreenChangeArrivalTests {
         #expect(home(state) == SpaceID("5"))
     }
 
+    @Test("a restored filing ends the note")
+    func restoredFilingEndsTheNote() {
+        var state = departed()
+        replug(&state)
+        state.remember(mover.id, in: SpaceID("5"))
+        #expect(state.screenChangePlacements.isEmpty)
+    }
+
+    /// A deleted Space is no home to keep, so the screen decides.
+    @Test("a deleted Space yields to the area landed on")
+    func deletedSpaceYields() throws {
+        var state = departed()
+        let area = try splitMain(&state)
+        replug(&state)
+        state.workspaces.removeSpace(SpaceID("5"))
+        state.arrivalPlacement = area
+        let effects = arrive(&state, on: main)
+        #expect(effects.keptThroughScreenChange == nil)
+        #expect(home(state) == SpaceID("1"))
+    }
+
     @Test("a closed window is noted nowhere")
     func closedIsSkipped() {
         var state = departed()
@@ -192,10 +234,21 @@ struct ScreenChangeArrivalTests {
         #expect(state.screenChangePlacements.isEmpty)
     }
 
-    /// Back in its own area, not the one macOS put it beside.
-    @Test("a split screen's area counts as the Space's own")
+    /// Back in its own Space, not the one macOS put it beside.
+    @Test("a split screen's area counts like the screen")
     func splitScreen() throws {
         var state = departed()
+        let area = try splitMain(&state)
+        replug(&state)
+        state.arrivalPlacement = area
+        arrive(&state, on: main)
+        #expect(home(state) == SpaceID("5"))
+    }
+
+    /// Splits the main screen; its first area, showing Space 1.
+    private func splitMain(
+        _ state: inout StateCoordinator
+    ) throws -> PlacementID {
         let split = try #require(
             ScreenSplit.whole(width: 2000, height: 1000)
                 .splitting(0, .sideBySide)
@@ -203,11 +256,11 @@ struct ScreenChangeArrivalTests {
         let wide = try #require(state.workspaces.displays[main])
         state.workspaces.setAreaSplits([wide.fingerprint: split])
         state.workspaces.upsertDisplay(wide)
-        let areas = state.workspaces.placements(of: main).map(\.id)
-        state.workspaces.assign(SpaceID("1"), to: areas[0])
-        replug(&state)
-        state.arrivalPlacement = areas[0]
-        arrive(&state, on: main)
-        #expect(home(state) == SpaceID("5"))
+        let area = try #require(
+            state.workspaces.placements(of: main).first
+        ).id
+        state.workspaces.assign(SpaceID("1"), to: area)
+        state.workspaces.activate(SpaceID("1"))
+        return area
     }
 }

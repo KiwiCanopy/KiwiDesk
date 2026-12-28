@@ -45,6 +45,7 @@ extension KiwiCore {
         let anchorBeforeFold =
             event.goneWindowID == nil ? nil : focusedWindowID  // #2888
         let effects = state.apply(event)
+        noteReturningDeparture(of: event)  // #4451
         var newlyCreatedWindow: WindowID? = nil
         var launchFollow: (WindowID, LaunchFollowIntent.Claim)? = nil
         var sentAway = false
