@@ -62,7 +62,7 @@ struct KeyPageEdit {
         // Which rows stay needs the reach of the ones on the page, and
         // an added one's reach needs what a recorded removal left.
         for gone in link.gone where removal(of: gone) != nil {
-            remove(gone, removal(of: gone) ?? .here)
+            remove(gone)
         }
         decideReaches()
         for gone in link.gone where removal(of: gone) == nil {
@@ -95,7 +95,7 @@ struct KeyPageEdit {
                 && before.row(.shared(id))?.runsAs(link.rows[at].row) == false
             if isLeft { marks.insert(id) } else { marks.remove(id) }
         }
-        for gone in link.gone where removal(of: gone) == .here {
+        for gone in link.gone where removal(of: gone) != nil {
             if let id = gone.sharedID { marks.insert(id) }
         }
         table.marks[editing] = marks
@@ -111,17 +111,26 @@ struct KeyPageEdit {
         gone.openedID.flatMap { page.removals[$0] }
     }
 
-    private mutating func remove(
-        _ gone: KeyPageLink.Gone,
-        _ removal: RuleRemoval
-    ) {
-        guard removal == .everywhere else { return }
-        if let id = gone.sharedID {
-            table.shared.removeAll { $0.id == id }
-        } else {
-            for (other, twin) in before.twins(of: gone.row, in: editing) {
+    private mutating func remove(_ gone: KeyPageLink.Gone) {
+        guard let id = gone.sharedID else {
+            for (other, twin) in before.twins(of: gone.row, in: editing)
+            where removes(gone, from: other) {
                 table.own[other]?.removeAll { $0.id == twin }
             }
+            return
+        }
+        if removal(of: gone) == .everywhere {
+            table.shared.removeAll { $0.id == id }
+        }
+        for other in table.profiles
+        where other != editing && removes(gone, from: other)
+            && before.rows(for: other).contains(where: {
+                $0.runsAs(gone.row)
+            })
+        {
+            // One it repeats in its own words goes too.
+            table.own[other]?.removeAll { $0.runsAs(gone.row) }
+            table.marks[other, default: []].insert(id)
         }
     }
 
@@ -148,6 +157,7 @@ struct KeyPageEdit {
         switch removal(of: gone) {
         case .everywhere?: true
         case .here?: false
+        case .from(let names)?: names.contains(profile)
         case nil: isDropped(gone)
         }
     }

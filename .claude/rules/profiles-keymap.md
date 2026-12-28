@@ -291,8 +291,10 @@ one, words included, is no value of the profile's: a reader of
 stored overrides that a write follows takes them
 `withoutCopies(of:)`, and a writer that moves a shared row goes
 through `saveRuleReach`, which clears the copy; a row in its own
-words is the profile's, and stays (`KeyOverrideCopyTests`,
-`KeyOverrideOwnRowTests`, #4299).
+words is the profile's, and stays when the shared row moves or goes
+unrecorded (`KeyOverrideCopyTests`, `KeyOverrideOwnRowTests`, #4299),
+but goes when a trash's answer names the profile
+(`KeyRowRemovedFromTests`, #4393).
 Address a shortcut row by its id (`KeyBinding.id`), never by its
 action, its chord or its place: an action can have several rows, and
 none of them is the first (#4312). `KeyRowTable` holds the shared rows,
@@ -328,7 +330,12 @@ infers it from an empty chord, since the row that took the chord can
 move on in the same draft (`KeyRowTakenTests`, `SharedKeyTakenTests`,
 #4382). Drop such a record only on an answer or a revert, never because
 a row looks as it did: whether it still applies is Core's to judge at
-the Save (`KeyRowTable+Released.swift`). Write the loaded
+the Save (`KeyRowTable+Released.swift`). Record a trash's answer with
+the profiles its label names (`RuleRemoval.naming`), since the ticks go
+with the row (`SharedKeyTakenTests` ▸ `trashKeepsToTheTicked`, #4393),
+and tell a new way for a page to take a row from another profile on
+purpose to `noteEvicted`, which warns of every loss it does not know
+(`KeyRowEvictedTests`, #4400). Write the loaded
 page's own shortcuts from the page (`keyPage`), never from the table
 (`KeyOwnRowPageTests`). A Save drops a second chord no row draws,
 through `droppingHiddenKeys`
