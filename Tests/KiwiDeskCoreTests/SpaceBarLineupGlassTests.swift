@@ -108,6 +108,9 @@ struct SpaceBarLineupGlassTests {
         )
         #expect(box.frame != before, "the fixture never moved the cell")
         #expect(box.frame == cell.frame)
+        // A changed item set lands (#1683), the box with its cell.
+        #expect(!cell.travels)
+        #expect(!box.travels)
         #expect(overlay.lineupGlass?.glass === glass)
         Self.show(nil, spaces: 4, on: overlay)
         #expect(host.isHidden)
