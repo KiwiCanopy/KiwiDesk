@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import Testing
 
@@ -21,6 +22,10 @@ struct HeldSpaceRowHomeTests {
         homeMode: LayoutMode = .track
     ) throws -> KiwiCore {
         let core = try desk.docked()
+        // Wide enough that no retile shaves a width to fit (#944).
+        core.tiler.visibleBounds = { _ in
+            CGRect(x: 0, y: 0, width: 4000, height: 1600)
+        }
         var profile = desk.profile(
             "desk",
             screens: [desk.builtIn.fingerprint, desk.dell.fingerprint],
@@ -196,6 +201,7 @@ struct HeldSpaceRowHomeTests {
         let bar = core.state.workspaces.allSpaces.map(\.id)
             .filter { core.state.heldSpaces[$0] != nil }
             .flatMap { core.state.workspaces[$0]?.windows ?? [] }
-        #expect(try redock(core).windows == bar)
+        let row = try redock(core).windows
+        #expect(row == bar)
     }
 }
