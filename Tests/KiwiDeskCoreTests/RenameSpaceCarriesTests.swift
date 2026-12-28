@@ -19,17 +19,9 @@ struct RenameSpaceCarriesTests {
         try core.guiConfigStore.save(GuiConfig())
         var profile = try core.profiles.read(name: "desk")
         profile.fallbackSpace = three
-        profile.lineups = [
-            try #require(
-                Lineup(
-                    name: "Work",
-                    count: 2,
-                    cells: [
-                        try #require(ScreenSlotKey(count: 2, number: 2)): three
-                    ]
-                )
-            )
-        ]
+        let second = try #require(ScreenSlotKey(count: 2, number: 2))
+        let work = Lineup(name: "Work", count: 2, cells: [second: three])
+        profile.lineups = [try #require(work)]
         profile.settings.placementOverride[three] = .last
         try core.profiles.write(profile)
         core.execute("load_profile", args: [.string("desk")])
