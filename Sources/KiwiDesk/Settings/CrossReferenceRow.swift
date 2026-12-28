@@ -54,18 +54,25 @@ struct CrossReferenceRow: View {
             linkTitle: linkTitle,
             trailing: trailing,
             navigate: {
-                if let row {
-                    land(
-                        SettingsAnchor(
-                            destination: destination,
-                            anchor: row.id
-                        )
-                    )
+                if let landing {
+                    land(landing)
                 } else {
                     navigate(destination)
                 }
             }
         )
+    }
+
+    /// Where a press lands: `row`, on the surface that draws it, a
+    /// layout's rows needing that layout picked first (#4388).
+    var landing: SettingsAnchor? {
+        row.map {
+            SettingsAnchor(
+                destination: destination,
+                surface: $0.surface,
+                anchor: $0.id
+            )
+        }
     }
 
     /// Splits prose around `linkSlot` (`CrossReferenceRowSlotTests`,

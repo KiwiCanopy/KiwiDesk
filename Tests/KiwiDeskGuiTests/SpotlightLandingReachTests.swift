@@ -66,7 +66,7 @@ struct SpotlightLandingReachTests {
     @Test("an unwired coordinator lands nowhere")
     func unwiredLandsNowhere() throws {
         let coordinator = WhatsNewCoordinator(
-            record: WhatsNewRecord(makeScratchDefaults().defaults),
+            record: WhatsNewRecord(makeScratchDefaults()),
             host: try FeedFixture.host(version: "9999.1.0"),
             feedURL: { nil }
         )

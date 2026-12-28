@@ -14,16 +14,6 @@ import Testing
 @Suite("Start Tiling gate (#2050)", .serialized)
 @MainActor
 struct StartTilingGateTests {
-    /// A distinct scratch domain per test, removed after it, so
-    /// no run reads or leaves the real domain. `name` labels the
-    /// call only.
-    private func scratch(
-        _ name: String
-    ) -> (defaults: UserDefaults, cleanup: () -> Void) {
-        let (defaults, suite) = makeScratchDefaults()
-        return (defaults, { TestScratch.remove(suite) })
-    }
-
     // MARK: - The stored press
 
     /// The #2050 report one launch later: granted, closed the
@@ -31,8 +21,7 @@ struct StartTilingGateTests {
     /// install and tiles without asking.
     @Test("a first run that granted and relaunched stays idle")
     func firstRunStaysIdleAcrossLaunches() {
-        let (defaults, cleanup) = scratch("firstrun")
-        defer { cleanup() }
+        let defaults = makeScratchDefaults()
 
         TilingConsent.seedAtLaunch(isTrusted: false, hasSetup: false, defaults)
         // Granted later, then relaunched already trusted.
@@ -43,8 +32,7 @@ struct StartTilingGateTests {
 
     @Test("an install from before the gate counts as started")
     func preGateInstallIsStarted() {
-        let (defaults, cleanup) = scratch("pregate")
-        defer { cleanup() }
+        let defaults = makeScratchDefaults()
 
         #expect(TilingConsent.hasStarted(isTrusted: true, defaults))
         TilingConsent.seedAtLaunch(isTrusted: true, hasSetup: false, defaults)
@@ -55,8 +43,7 @@ struct StartTilingGateTests {
     /// finished tour is the evidence they tiled before.
     @Test("a finished tour marks a pre-gate install")
     func finishedTourIsStarted() {
-        let (defaults, cleanup) = scratch("tour")
-        defer { cleanup() }
+        let defaults = makeScratchDefaults()
 
         OnboardingDiscovery.markShown(defaults)
         TilingConsent.seedAtLaunch(isTrusted: false, hasSetup: false, defaults)
@@ -86,8 +73,7 @@ struct StartTilingGateTests {
 
     @Test("the press is kept across a revoke")
     func pressSurvivesRevoke() {
-        let (defaults, cleanup) = scratch("press")
-        defer { cleanup() }
+        let defaults = makeScratchDefaults()
 
         TilingConsent.seedAtLaunch(isTrusted: false, hasSetup: false, defaults)
         TilingConsent.markStarted(defaults)
