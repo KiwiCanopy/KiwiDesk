@@ -17,7 +17,8 @@ struct CrossReferenceLandingTests {
     ) throws -> SettingsModel {
         let model = makeTestModel()
         model.nav.layoutModeTab = .bsp
-        SettingsView(model: model).apply(try #require(link.landing))
+        let landing: SettingsAnchor = try #require(link.landing)
+        SettingsView(model: model).apply(landing)
         return model
     }
 
