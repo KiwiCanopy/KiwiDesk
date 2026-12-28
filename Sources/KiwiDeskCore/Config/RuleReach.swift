@@ -29,6 +29,9 @@ public enum RuleRemoval: Hashable, Sendable {
     case here
     /// Every profile holding this rule's value, and the base.
     case everywhere
+    /// The named profiles that hold it, the edited one among them; the
+    /// others and the base keep theirs (#4393).
+    case from(Set<String>)
 }
 
 /// One rule family across the shared base and every profile's
@@ -209,6 +212,17 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
                 setEntry(key, for: editing, .none)
             } else {
                 leaveOut(key, [editing])
+            }
+        case .from(let names):
+            for profile in profiles
+            where names.contains(profile)
+                && resolved(key, for: profile) == old
+            {
+                if base[key] == nil {
+                    setEntry(key, for: profile, .none)
+                } else {
+                    leaveOut(key, [profile])
+                }
             }
         case .everywhere:
             if base[key] == old { setBase(key, nil) }

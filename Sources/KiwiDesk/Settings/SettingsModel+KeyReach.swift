@@ -90,8 +90,8 @@ extension SettingsModel {
     /// the draft added leaves nothing behind.
     func recordKeyRemoval(_ binding: KeyBinding, _ removal: RuleRemoval) {
         let id = binding.id
-        var removal = removal
         var edits = reachEdits
+        var removal = named(removal, ticked: edits.keyPicks[id])
         edits.dropRows([id])
         let standing = encodedReach?.keyReach.rows[id]
         // The draft made the row this page's alone, so nothing asked:

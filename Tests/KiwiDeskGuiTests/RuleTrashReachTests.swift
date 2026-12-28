@@ -1,0 +1,153 @@
+import Foundation
+import Testing
+
+@testable import KiwiDesk
+@testable import KiwiDeskCore
+
+/// The trash of an app rule or a gesture takes it from the profiles
+/// its label names (#4418), as a shortcut's does (#4393).
+@Suite("a rule's trash keeps to the ticked profiles (#4418)", .serialized)
+@MainActor
+struct RuleTrashReachTests {
+    private static let app = "com.example.notes"
+    private static let titled = SpaceRuleRow(app: app, fragment: "Work")
+    private static let bare = SpaceRuleRow(app: app, fragment: nil)
+
+    private func profile(_ name: String, owns: Bool) -> Profile {
+        var profile = Profile(
+            name: name,
+            monitorSets: [MonitorSet(monitors: [])],
+            spaces: [SpaceID("1"), SpaceID("2")],
+            spaceModes: [:],
+            settings: TilingSettings()
+        )
+        if owns {
+            profile.appRules = AppRuleOverride(rules: [Self.app: "1"])
+        }
+        return profile
+    }
+
+    /// Work loaded, Home and Travel stored; the rules are shared, or
+    /// each profile has the Space rule as its own.
+    private func makeModel(owned: Bool = false) throws -> SettingsModel {
+        LocalizationManager.shared.select("en")
+        let core = makeTestCore()
+        var config = GuiConfig()
+        config.spaces = [SpaceID("1"), SpaceID("2")]
+        if !owned {
+            config.appRules = [Self.app: "1"]
+            config.titledAppRules = [Self.titled.key: "2"]
+            config.floatRules = [Self.app]
+            config.tileRules = [Self.app]
+        }
+        try core.guiConfigStore.save(config)
+        try core.profiles.save(profile("Work", owns: owned))
+        for name in ["Home", "Travel"] {
+            try core.profiles.write(profile(name, owns: owned))
+        }
+        let model = makeTestModel(core: core)
+        model.reload()
+        return model
+    }
+
+    /// Whether `name` has the rule of `family` in the files.
+    private func has(
+        _ model: SettingsModel,
+        _ family: RuleFamily,
+        _ name: String
+    ) throws -> Bool {
+        let reach = try #require(model.encodedReach)
+        let app = Self.app
+        return switch family {
+        case .space: reach.appRules.resolved(app, for: name) != nil
+        case .titledSpace:
+            reach.titledAppRules.resolved(Self.titled.key, for: name) != nil
+        case .float: reach.floatRules.resolved(app, for: name) != nil
+        default: reach.tileRules.resolved(app, for: name) != nil
+        }
+    }
+
+    /// Unticks All profiles and Travel, then runs the row's trash.
+    private func trash(_ model: SettingsModel, _ family: RuleFamily) {
+        let key = family == .titledSpace ? Self.titled.key : Self.app
+        model.setAllProfiles(family, key, false)
+        model.setProfile(family, key, "Travel", false)
+        switch family {
+        case .space: model.removeSpaceRule(Self.bare, .everywhere)
+        case .titledSpace: model.removeSpaceRule(Self.titled, .everywhere)
+        case .float:
+            model.recordRemoval(.float, key, .everywhere)
+            model.config.floatRules = []
+        default:
+            model.recordRemoval(.tile, key, .everywhere)
+            model.config.tileRules = []
+        }
+    }
+
+    @Test(
+        "a shared rule stays in the unticked profile",
+        arguments: [RuleFamily.space, .titledSpace, .float, .tile]
+    )
+    func sharedRule(_ family: RuleFamily) throws {
+        let model = try makeModel()
+        #expect(try has(model, family, "Home"))
+        trash(model, family)
+        model.updateActiveProfile()
+        model.reload()
+        #expect(try !has(model, family, "Work"))
+        #expect(try !has(model, family, "Home"))
+        #expect(try has(model, family, "Travel"))
+    }
+
+    @Test("a rule several profiles own stays in the unticked one")
+    func ownedRule() throws {
+        let model = try makeModel(owned: true)
+        trash(model, .space)
+        model.updateActiveProfile()
+        model.reload()
+        #expect(try !has(model, .space, "Work"))
+        #expect(try !has(model, .space, "Home"))
+        #expect(try has(model, .space, "Travel"))
+    }
+
+    /// Ticked for this profile alone, the trash asks nothing.
+    @Test("a rule ticked here alone goes here alone")
+    func tickedHereAlone() throws {
+        let model = try makeModel()
+        model.setAllProfiles(.space, Self.app, false)
+        for name in ["Home", "Travel"] {
+            model.setProfile(.space, Self.app, name, false)
+        }
+        model.removeSpaceRule(Self.bare, .everywhere)
+        model.updateActiveProfile()
+        model.reload()
+        #expect(try !has(model, .space, "Work"))
+        #expect(try has(model, .space, "Home"))
+        #expect(try has(model, .space, "Travel"))
+    }
+
+    @Test("a gesture's trash records the ticked profiles")
+    func gesture() throws {
+        let model = try makeModel()
+        model.reachEdits.reach[.gesture] = ["a": .listed(["Work", "Home"])]
+        model.recordRemoval(.gesture, "a", .everywhere)
+        #expect(
+            model.reachEdits.removal[.gesture]?["a"]
+                == .from(["Work", "Home"])
+        )
+        // One made for this profile stays so.
+        model.recordRemoval(.gesture, "a", .here)
+        #expect(model.reachEdits.removal[.gesture]?["a"] == .here)
+    }
+
+    /// A new gesture that can't take the row's action, on a row ticked
+    /// for this profile alone, which asks nothing.
+    @Test("a dropped gesture goes only where it was ticked")
+    func droppedGesture() throws {
+        let model = try makeModel()
+        model.reachEdits.reach[.gesture] = ["a": .listed(["Work"])]
+        model.dropGesturePick("a", shared: false)
+        #expect(model.reachEdits.removal[.gesture]?["a"] == .here)
+        #expect(model.reachEdits.reach[.gesture]?["a"] == nil)
+    }
+}

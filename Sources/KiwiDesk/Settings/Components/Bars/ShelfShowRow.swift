@@ -111,12 +111,16 @@ struct ShelfShowRow: View {
     /// windows: the row has no effect at rest there, so it greys
     /// and links to the switch (#2976 ▸ 6).
     private var monocleMaximizesNote: some View {
+        Self.monocleMaximizesLink.font(.caption)
+    }
+
+    static var monocleMaximizesLink: CrossReferenceRow {
         CrossReferenceRow(
             prose: Self.monocleMaximizesProse,
             linkTitle: SettingsDestination.layoutDefaults.title,
-            destination: .layoutDefaults
+            destination: .layoutDefaults,
+            row: SettingsCatalog.layoutMode(.monocle)
         )
-        .font(.caption)
     }
 
     /// The link line's sentence, its link at the slot.
