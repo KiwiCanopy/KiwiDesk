@@ -23,12 +23,11 @@ enum KeybindingImportClassifier {
             )
             return layer.mappingActions { original in
                 var row = original
-                if let step = reclassify(&row, navigation: navigation) {
-                    recoveredStep = step
-                }
+                let step = reclassify(&row, navigation: navigation)
                 if keyless.contains(row.id), sharesOneRow(row) {
                     return original
                 }
+                if let step { recoveredStep = step }
                 return row
             }
         }
