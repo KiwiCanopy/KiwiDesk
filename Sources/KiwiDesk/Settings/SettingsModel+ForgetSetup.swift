@@ -100,6 +100,7 @@ extension SettingsModel {
     /// the draft follows through `adoptForgottenSetup`, which the
     /// write calls.
     func forgetSetup(_ setup: KnownMonitorSet) {
+        profileWarning = nil
         do {
             try core.withUserMotion {
                 try core.forgetMonitorSet(setup.monitors)

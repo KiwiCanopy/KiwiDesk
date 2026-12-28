@@ -21927,6 +21927,12 @@ sliders behind a disclosure. When stored edges differ, the
 disclosure pre-expands so the values about to be overwritten
 are in view. (#68 §3.14)
 
+:::unreleased
+Held open that way, the disclosure stays open once the edges
+agree: closing on the edit that made them equal took the slider
+from under the pointer (#4386).
+:::
+
 **A master whose followers disagree stays live and acknowledges;
 it never greys** (#1383, owner ruling 2026-09-15 adopting the
 `ui-designer` verdict, reversing the issue's own "greyed but

@@ -11,6 +11,8 @@ import SwiftUI
 struct KiwiVisionLensOverrides: View {
     @ObservedObject var model: SettingsModel
     let lens: VisionLens
+    @Environment(\.accessibilityReduceTransparency)
+    private var reduceTransparency
 
     private var plain: AppWideSettings { model.appWide }
     private var defaultName: String { KiwiVisionLensWords.defaultName }
@@ -24,12 +26,7 @@ struct KiwiVisionLensOverrides: View {
             KiwiVisionPicture(model: model)
             VStack(alignment: .leading, spacing: 4) {
                 dimRow
-                toggleRow(
-                    SettingsCatalog.kiwiVision.blur.text,
-                    \.blur,
-                    plain.visionBlur,
-                    help: KiwiVisionLevelsCard.blurHelp
-                )
+                blurRow
             }
         }
         SettingsSection(SettingsCatalog.kiwiVision.clearCard.text) {
@@ -104,6 +101,19 @@ struct KiwiVisionLensOverrides: View {
         }
     }
 
+    /// Greyed while macOS stops every blur, its override checkbox
+    /// live and its reason outside the grey (#527).
+    @ViewBuilder private var blurRow: some View {
+        toggleRow(
+            SettingsCatalog.kiwiVision.blur.text,
+            \.blur,
+            plain.visionBlur,
+            help: KiwiVisionLevelsCard.blurHelp,
+            stopped: reduceTransparency
+        )
+        if reduceTransparency { KiwiVisionCopy.blurStopped }
+    }
+
     private var maximizeRow: some View {
         let value = override(\.maximize)
         let label = SettingsCatalog.kiwiVision.focusedFill.text
@@ -140,7 +150,8 @@ struct KiwiVisionLensOverrides: View {
         _ label: String,
         _ path: WritableKeyPath<VisionLens.Overrides, Bool?>,
         _ global: Bool,
-        help: String
+        help: String,
+        stopped: Bool = false
     ) -> some View {
         let value = override(path)
         return OverrideChrome(
@@ -157,6 +168,7 @@ struct KiwiVisionLensOverrides: View {
                     set: { value.wrappedValue = $0 }
                 )
             )
+            .modifier(GreyOut(active: stopped))
         }
     }
 

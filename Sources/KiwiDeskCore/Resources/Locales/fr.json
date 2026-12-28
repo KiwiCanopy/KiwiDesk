@@ -1943,6 +1943,7 @@
   "lua_editor.adopt.message": "Votre init.lua actuel est conservé sous forme de sauvegarde commentée.",
   "lua_editor.adopt.message_dirty": "Votre init.lua actuel est conservé sous forme de sauvegarde commentée — mais « %1$@ » lit ce fichier depuis le disque, les modifications que vous n'avez pas enregistrées sont donc abandonnées.",
   "lua_editor.adopt.title": "Reprendre ce fichier dans l'éditeur visuel avec « %1$@ » ?",
+  "lua_editor.adopt_failed": "L'adoption de votre init.lua a échoué : %1$@",
   "lua_editor.adopt_help.body": "Votre init.lua n'est pas supprimé : il est conservé sous forme de sauvegarde commentée dans le nouveau fichier. Les écarts, dispositions, règles et raccourcis clavier sont importés ; un raccourci qui ne peut pas être relu reste dans la sauvegarde — rajoutez-le dans « %1$@ ».",
   "lua_editor.adopt_into_visual": "Adopter dans l'éditeur visuel…",
   "lua_editor.back_to_visual": "Revenir à l'éditeur visuel",

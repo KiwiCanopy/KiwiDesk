@@ -88,6 +88,10 @@ enum SettingsSearchSynonyms {
         // learned it still types.
         case .looks: return ["advanced colors", "advanced colours"]
         case .mouseTrackpad: return ["gestures"]
+        // What other apps call the two pages (#4389); "virtual
+        // desktop" is a macOS Desktop's, above.
+        case .shortcuts: return ["hotkey", "keybinding", "keyboard"]
+        case .spaces: return ["workspace"]
         // A brand word: what its sides were called before it.
         case .kiwiHub: return ["window switcher", "overview"]
         // "KiwiShelf" until #3608; the shelf keeps the name inside.
@@ -209,6 +213,8 @@ enum SettingsSearchSynonyms {
             return ["dark mode", "light mode", "theme"]
         case .general(.startAtLogin):
             return ["login item", "autostart", "launch"]
+        case .general(.syncFolder):
+            return ["icloud", "dropbox", "folder"]
         case .general(.installUpdatesAutomatically):
             return ["auto update", "automatic updates", "sparkle"]
         case .shortcuts(.pocket):

@@ -1943,6 +1943,7 @@
   "lua_editor.adopt.message": "現在のinit.luaは、コメントアウトされたバックアップとして残ります。",
   "lua_editor.adopt.message_dirty": "現在のinit.luaはコメントアウトされたバックアップとして残ります。ただし「%1$@」はそのファイルをディスクから読み込むため、保存していない編集内容は失われます。",
   "lua_editor.adopt.title": "この設定を「%1$@」でビジュアルエディタに読み込みますか？",
+  "lua_editor.adopt_failed": "init.luaの取り込みに失敗しました: %1$@",
   "lua_editor.adopt_help.body": "init.luaは削除されません。新しいファイル内にコメントアウトされたバックアップとして残ります。ギャップ、レイアウト、ルール、ショートカットは読み込まれます。読み戻せないショートカットはバックアップに残るので、「%1$@」で追加し直してください。",
   "lua_editor.adopt_into_visual": "ビジュアルエディタに取り込む…",
   "lua_editor.back_to_visual": "ビジュアルエディタに戻る",

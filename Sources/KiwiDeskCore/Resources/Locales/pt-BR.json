@@ -1943,6 +1943,7 @@
   "lua_editor.adopt.message": "Seu init.lua atual é mantido como um backup comentado.",
   "lua_editor.adopt.message_dirty": "Seu init.lua atual é mantido como um backup comentado — mas “%1$@” lê esse arquivo do disco, então as edições que você não salvou são descartadas.",
   "lua_editor.adopt.title": "Levar este arquivo para o editor visual com “%1$@”?",
+  "lua_editor.adopt_failed": "Falha ao adotar o init.lua: %1$@",
   "lua_editor.adopt_help.body": "Seu init.lua não é excluído: ele é mantido como um backup comentado dentro do novo arquivo. Espaçamentos, layouts, regras e atalhos são importados; um atalho que não puder ser lido de volta permanece no backup — adicione-o novamente em “%1$@”.",
   "lua_editor.adopt_into_visual": "Adotar no editor visual…",
   "lua_editor.back_to_visual": "Voltar ao editor visual",
