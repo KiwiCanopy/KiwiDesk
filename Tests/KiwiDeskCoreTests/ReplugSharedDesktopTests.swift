@@ -24,9 +24,7 @@ struct ReplugSharedDesktopTests {
     }
 
     private func desk(_ topology: ReplugDesk.Topology) -> ReplugDesk {
-        var desk = ReplugDesk()
-        desk.shared = true
-        desk.topology = topology
+        var desk = ReplugDesk(topology: topology, shared: true)
         let other = topology == .secondary ? desk.lg : desk.builtIn
         let main = topology == .secondary ? desk.builtIn : desk.lg
         desk.pins = [
