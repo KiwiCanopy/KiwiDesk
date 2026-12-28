@@ -50,8 +50,7 @@ extension KiwiCore {
             }
             if touch.scroll {
                 profile.scrollGesture = scroll.scrollGestureOverride(
-                    for: name,
-                    original: snapshot.storedScrollBase
+                    for: name
                 )
             }
             if touch.gesture {

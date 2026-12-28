@@ -53,6 +53,21 @@ public enum ScrollGestureField: String, CaseIterable, Sendable {
         default: break
         }
     }
+
+    /// As above, into a profile's `override`.
+    public func write(
+        _ value: ScrollGestureValue,
+        into override: inout ScrollGestureOverride
+    ) {
+        switch (self, value) {
+        case (.naturalTrackpad, .natural(let value)):
+            override.naturalTrackpad = value
+        case (.naturalMouse, .natural(let value)):
+            override.naturalMouse = value
+        case (.longSwipes, .flag(let on)): override.longSwipes = on
+        default: break
+        }
+    }
 }
 
 extension ScrollGestureBase {
@@ -80,6 +95,16 @@ extension ScrollGestureBase {
 }
 
 extension ScrollGestureOverride {
+    /// The override setting exactly `fields`, keyed like the base's.
+    public init(fields: [String: ScrollGestureValue]) {
+        self.init()
+        for field in ScrollGestureField.allCases {
+            if let value = fields[field.rawValue] {
+                field.write(value, into: &self)
+            }
+        }
+    }
+
     /// The fields this override sets, keyed like the base's.
     public var fields: [String: ScrollGestureValue] {
         var result: [String: ScrollGestureValue] = [:]

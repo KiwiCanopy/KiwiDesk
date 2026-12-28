@@ -80,6 +80,7 @@ struct ScrollGestureConfigParityTests {
         #expect(base.writing(edited.fields) == edited)
         let over = ScrollGestureOverride.diff(base: base, edited: edited)
         #expect(over?.fields == edited.fields)
+        #expect(ScrollGestureOverride(fields: edited.fields) == over)
     }
 
     /// The sparse `Codable` is a hand-kept field list: every field
