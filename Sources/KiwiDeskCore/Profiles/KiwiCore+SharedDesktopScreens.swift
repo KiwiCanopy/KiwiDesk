@@ -61,8 +61,9 @@ extension KiwiCore {
     /// filed for them, save the one holding the active Space; an area
     /// with nothing filed keeps what the resolve placed (#3860). An
     /// area of a screen that stayed takes its memory only where the
-    /// Space it showed went home with the return: any other is what
-    /// the user has there now.
+    /// Space it showed went home with the return, or where the area
+    /// is new with this screen count: any other is what the user has
+    /// there now.
     func showSharedReturn(
         _ returned: ReturnedScreens,
         arriving desktop: DesktopKey,
@@ -71,10 +72,10 @@ extension KiwiCore {
         let back = Set(returned.uuids.compactMap(display(forUUID:)))
         for area in state.workspaces.allPlacements
         where area.id != active {
-            let left = returned.shown[area.id].map {
-                state.workspaces.placement(of: $0) != area.id
+            let kept = returned.shown[area.id].map {
+                state.workspaces.placement(of: $0) == area.id
             }
-            guard back.contains(area.display) || left == true,
+            guard back.contains(area.display) || kept != true,
                 let filed = filedSpace(
                     for: desktop,
                     in: area,

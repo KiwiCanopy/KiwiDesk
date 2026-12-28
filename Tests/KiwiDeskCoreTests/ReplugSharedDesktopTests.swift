@@ -166,6 +166,39 @@ struct ReplugSharedDesktopTests {
         #expect(core.desktopMemory.areaSpaces[Self.second] == nil)
     }
 
+    /// Left from a full-screen Space, whose filing names no Desktop.
+    @Test("an unplug after full screen files under no other Desktop")
+    func unplugAfterFullScreen() {
+        let (core, displays) = threeScreens()
+        _ = core.noteScreens(for: .displaysChanged(displays))
+        core.desktopMemory.shownDesktops = [:]
+        core.desktopMemory.settledSpaces = ["Main": 12]
+        pin(core, current: 11)
+        _ = core.noteScreens(for: .displaysChanged([displays[0]]))
+        #expect(core.desktopMemory.areaSpaces.isEmpty)
+    }
+
+    /// Split at this screen count alone, so what it showed names no
+    /// such area.
+    @Test("an area new with the return takes its memory")
+    func newAreaTakesItsMemory() {
+        let (core, displays) = threeScreens()
+        core.desktopMemory.areaSpaces[Self.first] = ["3/2": SpaceID(4)]
+        core.showSharedReturn(
+            ReturnedScreens(
+                uuids: ["UUID-3"],
+                shown: [:],
+                wallAt: core.wallClock()
+            ),
+            arriving: Self.first,
+            except: core.state.workspaces.placement(of: SpaceID(1))
+        )
+        #expect(
+            core.state.workspaces.activeSpace(on: displays[1].id)
+                == SpaceID(4)
+        )
+    }
+
     /// While the third screen was away the user picked another Space
     /// on the second, which still lays out there.
     @Test("a screen that stayed keeps the Space the user has there")

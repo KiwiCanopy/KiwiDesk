@@ -113,7 +113,8 @@ extension KiwiCore {
 
     /// A shared Desktop files every screen at once, so nothing is
     /// filed while one of the screens `connected` until now is owed
-    /// its memory.
+    /// its memory. A Desktop with no stamp yet is `reading`'s own only
+    /// where that is the one last filed, not one just switched to.
     private func rememberSharedDeparture(
         from connected: Set<String>,
         in reading: DesktopSnapshot
@@ -122,7 +123,9 @@ extension KiwiCore {
         guard owed.isDisjoint(with: connected),
             let key = sharedDesktopKey(in: reading),
             let desktop = departedDesktop(of: key, in: reading)
-                ?? reading.currentKey(on: key)
+                ?? (desktopMemory.filedSpaces[key]
+                    == reading.currentSpaces[key]
+                    ? reading.currentKey(on: key) : nil)
         else { return }
         rememberSharedScreens(leaving: desktop)
     }
