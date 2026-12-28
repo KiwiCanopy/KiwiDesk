@@ -378,8 +378,8 @@ through `KiwiCore`'s doors (`KiwiCore+Palettes.swift`,
 `KiwiCore+Looks.swift`) and never holds a `PaletteStore` or a
 `LookStore`, under any name**, so an alias cannot write past a
 door; a read the GUI needs joins those doors
-(`PaletteDoorSeamTests`, `LookDoorSeamTests`, whose `readOnly`
-list names the two store spellings that hold no store). **Whether
+(`PaletteDoorSeamTests`, `LookDoorSeamTests`, each `readOnly`
+list naming the store spellings that hold no store). **Whether
 a typed palette or look name may be saved or renamed is asked of
 the one `paletteNameVerdict` / `lookNameVerdict`**, which the write
 doors refuse through, never a combination of reads beside it
