@@ -35,7 +35,7 @@ struct PaletteSceneThumbnail: View {
     /// Whether this drawing paints the sheen: the draft's switch,
     /// at `.panel` only. A 1–2 pt ramp on a 72 pt tile is under a
     /// pixel of lift, so it is a fact the thumbnail cannot render
-    /// and is left undrawn there (gui-conventions.md ▸ #753).
+    /// and is left undrawn there (gui-pictures.md ▸ #753).
     var sheens: Bool {
         guard case .panel = scene else { return false }
         return drawsSheen != 0

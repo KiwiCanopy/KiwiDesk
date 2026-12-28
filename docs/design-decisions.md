@@ -25799,8 +25799,8 @@ that change. Neither keeps a hidden copy of what it replaces: a
 kept last-own copy would be stored state no surface shows, so an
 own look survives only through the library, which the prompt
 offers to write first. The prompt is a sheet with commits by this
-ruling (gui-conventions.md ▸ A picture whose object is NOT the draft): it
-shows both looks, which a dialog cannot.
+ruling (gui-presentations.md ▸ A picture whose object is NOT the
+draft): it shows both looks, which a dialog cannot.
 
 **The switch writes at once, and only over a clean draft** (owner,
 2026-10-30). Staged in the draft, a Use had to paint the shared

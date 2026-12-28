@@ -37,7 +37,7 @@ struct SchematicCanvas<Content: View>: View {
     /// content is padded by `LayoutSchematic.inset` and only then
     /// clipped at the border, so a shape left to the clip still
     /// bleeds into the inset band — a schematic that must not draw
-    /// there skips the drawing instead (#753). Prose in gui.md,
+    /// there skips the drawing instead (#753). Prose in gui-pictures.md,
     /// `docs/ui-patterns.md` and design-decisions CITES THIS SITE
     /// rather than restating the mechanism.
     private var screen: some View {
