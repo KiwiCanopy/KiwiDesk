@@ -12,6 +12,7 @@ extension LooksShelf {
             full: L("looks.share", "Share current look…"),
             systemImage: "square.and.arrow.up"
         ) {
+            failure = nil
             shareRequest = NameEditRequest(seed: shareSeed)
         }
         .popover(item: $shareRequest) { request in

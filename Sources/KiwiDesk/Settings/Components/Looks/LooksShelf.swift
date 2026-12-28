@@ -16,8 +16,8 @@ struct LooksShelf: View {
     /// Whether the row's own tick made the latest draft write.
     @State var keepColorsWrote = false
     @FocusState var returningTile: String?
-    /// Why the last save, import, export or share did nothing,
-    /// until the next one succeeds.
+    /// Why the last action did nothing, until the next one or until
+    /// a name popover opens.
     @State var failure: String?
     /// The look a picture file is dragged over (#3478).
     @State var dropTarget: String?

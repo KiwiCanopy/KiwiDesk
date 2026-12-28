@@ -92,6 +92,9 @@ struct LookShelfFailureTests {
             try flat("Looks/LooksShelf+Copy.swift")
                 .contains("failure=nilrenameRequest=request")
         )
+        let share = try flat("Looks/LooksShelf+Share.swift")
+        #expect(share.contains("failure=nilshareRequest=NameEditRequest("))
+        #expect(share.occurrences(of: "failure=") == 1)
         #expect(
             try flat("Looks/LooksShelf+Popovers.swift")
                 .occurrences(of: "problem:{_infailure}") == 2
