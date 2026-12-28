@@ -90,7 +90,8 @@ extension KiwiCore {
 
     /// Whether `space` waits on its pin's own screen for the area the
     /// pin names, one of `appeared`: a temporary or held Space's pin
-    /// is the same key before and after a renumber.
+    /// is the same key before and after a renumber. It waits in area 0,
+    /// where a missing area lands it; in any other a hand put it.
     private func isBesidePinnedArea(
         _ space: SpaceID,
         among appeared: Set<String>
@@ -99,7 +100,8 @@ extension KiwiCore {
             let area = state.workspaces.placement(of: space),
             let key = state.workspaces[placement: area]?.key
         else { return false }
-        return key.fingerprint == ScreenAreaKey(parsing: pin).fingerprint
+        return key.areaID == 0
+            && key.fingerprint == ScreenAreaKey(parsing: pin).fingerprint
     }
 
     /// Whether every screen draws the split its number has in `order`
