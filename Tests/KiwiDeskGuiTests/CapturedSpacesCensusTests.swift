@@ -32,7 +32,7 @@ struct CapturedSpacesCensusTests {
         "KiwiDeskCore/Profiles/KiwiCore+HeldSpaceReads.swift":
             (1, "`capturedSpaces` itself, the filtered view"),
         "KiwiDeskCore/Profiles/KiwiCore+HeldSpaceOrder.swift":
-            (1, "the held batch's bar placement; captures nothing"),
+            (2, "held Spaces in bar order, and their placement there"),
         "KiwiDeskCore/Profiles/KiwiCore+HeldSpaceBoot.swift":
             (1, "boot's renumber takes every live number (#1646)"),
         "KiwiDeskCore/Profiles/KiwiCore+SpaceDisplays.swift":
