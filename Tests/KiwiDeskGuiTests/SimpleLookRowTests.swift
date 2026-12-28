@@ -16,7 +16,7 @@ struct SimpleLookRowTests {
     /// bundled look naming the indicator — so the pick reaches past
     /// its keys — plus one edit no look paints.
     private func model(_ root: SettingsRoot) throws -> SettingsModel {
-        let defaults = makeScratchDefaults().defaults
+        let defaults = makeScratchDefaults()
         SettingsRootPreference.write(root, to: defaults)
         let model = makeTestModel(defaults: defaults)
         var saved = model.config.settings

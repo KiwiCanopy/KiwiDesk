@@ -37,7 +37,7 @@ struct UpdateOutOfSightTests {
             return .dismiss
         }
         driver.seenRecord = WhatsNewRecord(
-            makeScratchDefaults().defaults
+            makeScratchDefaults()
         )
         return (driver, log)
     }

@@ -40,8 +40,8 @@ struct UpdatePopupDoorsTests {
         }
         driver.startCheck = { log.checks += 1 }
         driver.shownRecord =
-            record ?? UpdateShownRecord(makeScratchDefaults().defaults)
-        driver.seenRecord = WhatsNewRecord(makeScratchDefaults().defaults)
+            record ?? UpdateShownRecord(makeScratchDefaults())
+        driver.seenRecord = WhatsNewRecord(makeScratchDefaults())
         driver.popupHost.addOutsideMonitors = {
             let live = $0
             log.press = { live($0, log.plain) }
@@ -75,7 +75,7 @@ struct UpdatePopupDoorsTests {
 
     @Test("a waiting offer owes the popup, until it was shown")
     func owedOnce() throws {
-        let record = UpdateShownRecord(makeScratchDefaults().defaults)
+        let record = UpdateShownRecord(makeScratchDefaults())
         let (driver, log) = driver(record)
         #expect(!driver.popupOwed)
         try find(driver, log)
@@ -90,7 +90,7 @@ struct UpdatePopupDoorsTests {
 
     @Test("a version already shown takes neither dot nor click again")
     func shownStaysQuiet() throws {
-        let record = UpdateShownRecord(makeScratchDefaults().defaults)
+        let record = UpdateShownRecord(makeScratchDefaults())
         record.mark("9999.1.0")
         let (driver, log) = driver(record)
         try find(driver, log)
@@ -104,7 +104,7 @@ struct UpdatePopupDoorsTests {
     /// held offer nobody will be told about hides the next version.
     @Test("a shown version found again leaves the next one its dot")
     func shownLetsTheNextOneIn() throws {
-        let record = UpdateShownRecord(makeScratchDefaults().defaults)
+        let record = UpdateShownRecord(makeScratchDefaults())
         record.mark("9999.1.0")
         let (driver, log) = driver(record)
         try find(driver, log)
@@ -117,7 +117,7 @@ struct UpdatePopupDoorsTests {
 
     @Test("a shown version the user asked for is held")
     func shownAndAskedForStays() throws {
-        let record = UpdateShownRecord(makeScratchDefaults().defaults)
+        let record = UpdateShownRecord(makeScratchDefaults())
         record.mark("9999.1.0")
         let (driver, log) = driver(record)
         try find(driver, log, userInitiated: true)
@@ -128,7 +128,7 @@ struct UpdatePopupDoorsTests {
     /// click stays the menu's.
     @Test("a shown version that is ready takes the dot alone")
     func readyTakesTheDot() throws {
-        let record = UpdateShownRecord(makeScratchDefaults().defaults)
+        let record = UpdateShownRecord(makeScratchDefaults())
         record.mark("9999.1.0")
         let (driver, log) = driver(record)
         try find(driver, log, stage: .installing)
