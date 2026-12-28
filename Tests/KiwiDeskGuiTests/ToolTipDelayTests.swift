@@ -11,11 +11,6 @@ import Testing
 /// launch actually installs it.
 @Suite("Tooltip delay")
 struct ToolTipDelayTests {
-    /// Removed at the run's exit (`makeScratchDefaults`).
-    private func scratchDefaults() -> UserDefaults {
-        makeScratchDefaults()
-    }
-
     private func value(_ defaults: UserDefaults) -> Int? {
         defaults.object(forKey: ToolTipDelay.key) as? Int
     }
@@ -48,7 +43,7 @@ struct ToolTipDelayTests {
 
     @Test("no stored value: install stores ours and the marker")
     func storesWhenAbsent() {
-        let defaults = scratchDefaults()
+        let defaults = makeScratchDefaults()
         ToolTipDelay.install(into: defaults)
         #expect(value(defaults) == ToolTipDelay.milliseconds)
         #expect(marker(defaults) == ToolTipDelay.milliseconds)
@@ -58,7 +53,7 @@ struct ToolTipDelayTests {
     /// release, so a retune reaches it.
     @Test("our earlier value moves to the current one")
     func updatesOwnEarlierValue() {
-        let defaults = scratchDefaults()
+        let defaults = makeScratchDefaults()
         let earlier = ToolTipDelay.milliseconds + 450
         defaults.set(earlier, forKey: ToolTipDelay.key)
         defaults.set(earlier, forKey: ToolTipDelay.markerKey)
@@ -71,7 +66,7 @@ struct ToolTipDelayTests {
     /// or a marker naming another value — is the user's.
     @Test("a user's own delay wins", arguments: [nil, 700] as [Int?])
     func userValueWins(written: Int?) {
-        let defaults = scratchDefaults()
+        let defaults = makeScratchDefaults()
         defaults.set(1234, forKey: ToolTipDelay.key)
         if let written {
             defaults.set(written, forKey: ToolTipDelay.markerKey)

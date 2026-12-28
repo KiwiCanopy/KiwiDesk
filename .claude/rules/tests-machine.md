@@ -183,8 +183,9 @@ from animation-keyed suites, repo-script children drained by
 test` run needs that AGENTS.md §4 calls optional, which is why
 `SparkleKeyDerivationTests` carries an `.enabled(if:)` rather
 than redding a host without it — one inert `true` child when
-`FirstRunSeedTests`' executed hooks fixture fires, and
-one read-only
+`FirstRunSeedTests`' executed hooks fixture fires, the
+test desk's own `UserDefaults` suite, opened and compared but never
+read or written (`TestDeskTests`, #4413), and one read-only
 `NSScreen.screens` read per lifecycle suite that drives
 `EventLoop.beginScan()` with faked seams (`publishDisplays`; the
 suites set

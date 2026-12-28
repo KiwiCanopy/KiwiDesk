@@ -237,8 +237,8 @@ WindowServer *stateless primitives*:
   `testTemporaryDirectory`, the run's private temp root, named by
   the run's pid, removed at its exit and swept by the next run
   when the process died first, and `makeScratchDefaults`, a
-  `UserDefaults` held in memory. Never open a real suite in a
-  test: removing one per test at a run's end opens dozens of files
+  `UserDefaults` held in memory. Never write or remove a real
+  suite in a test: removing one per test at a run's end opens dozens of files
   at once in the user's `cfprefsd` (measured 2026-12-28), and at
   that process's limit no app on the Mac can save a setting
   (#4413). Twinned like `TestCore.swift` and admitted on its
@@ -249,7 +249,7 @@ WindowServer *stateless primitives*:
   (each root a random suffix too, since a build system may load
   both test modules into one process), so nothing couples one
   suite or one run to another.
-  A test takes its scratch folder and defaults domain from it,
+  A test takes its scratch folder and defaults from it,
   and the two script-spawn primitives hand their children its
   root as `TMPDIR` — `TestScratchCensusTests` holds
   the spellings, and its `literalTmp` map names the `/tmp`

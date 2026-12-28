@@ -1,10 +1,12 @@
 import Foundation
 import Testing
 
-/// Every scratch folder and defaults domain a test makes comes
-/// from `TestScratch.swift`, which removes them (#2518), and
-/// every inline Python source is written by `runPythonSource`
-/// into a directory holding only it.
+/// Every scratch folder a test makes comes from
+/// `TestScratch.swift`, which removes it (#2518); so does every
+/// scratch `UserDefaults`, which stays in memory (#4413), and no
+/// test writes a real preferences domain. Every inline Python
+/// source is written by `runPythonSource` into a directory holding
+/// only it.
 ///
 /// Matched on each file with comments stripped and ALL
 /// whitespace removed, so a call swift format splits across
@@ -31,12 +33,23 @@ struct TestScratchCensusTests {
     static let needles: [Needle] = [
         Needle(text: "temporary" + "Directory", allowed: []),
         Needle(text: "NSTemporary" + "Directory", allowed: [home]),
-        Needle(text: "UserDefaults(" + "suiteName", allowed: []),
-        Needle(text: "ScratchDefaults(" + "suiteName", allowed: [home]),
-        // Either would reach cfprefsd, which a run must not (#4413).
+        // What reaches the user's cfprefsd (#4413). A store typed
+        // `UserDefaults` and assigned `.standard` slips past.
+        Needle(
+            text: "suite" + "Name:",
+            // The routing census quotes it.
+            allowed: [home, "AppDefaultsRoutingTests.swift"]
+        ),
+        // Compared by identity alone.
+        Needle(
+            text: "UserDefaults" + ".standard",
+            allowed: ["TestDeskTests.swift"]
+        ),
         Needle(text: "removePersistent" + "Domain", allowed: []),
         Needle(text: "setPersistent" + "Domain", allowed: []),
-        Needle(text: "UserDefaults.init(" + "suiteName", allowed: []),
+        Needle(text: "CFPreferences" + "Set", allowed: []),
+        Needle(text: "CFPreferences" + "AppSync", allowed: []),
+        Needle(text: "CFPreferences" + "Sync", allowed: []),
         Needle(text: "itemReplacement" + "Directory", allowed: []),
         Needle(text: "mkd" + "temp", allowed: []),
         Needle(text: "mks" + "temp", allowed: []),

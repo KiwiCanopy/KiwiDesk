@@ -109,7 +109,8 @@ enum TestScratch {
 
     /// Removes every temp root under `temp` and every scratch plist
     /// under `preferences` whose owner pid `doomed` names. A plist is
-    /// an older checkout's; the file alone goes, since cfprefsd would
+    /// left by a checkout older than #4413, so that half may go once
+    /// none is in use; the file alone goes, since cfprefsd would
     /// write a touched domain back.
     static func sweep(
         temp: URL,

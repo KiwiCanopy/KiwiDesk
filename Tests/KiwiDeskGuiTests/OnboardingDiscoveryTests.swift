@@ -4,7 +4,7 @@ import Testing
 @testable import KiwiDesk
 
 /// The one-time discovery flag (#331): persisted in
-/// `UserDefaults`, isolated here in a scratch suite so the test
+/// `UserDefaults`, isolated here in a scratch store so the test
 /// never touches the real domain.
 @Suite("Onboarding discovery flag (#331)")
 struct OnboardingDiscoveryTests {
