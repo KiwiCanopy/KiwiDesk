@@ -255,11 +255,8 @@ builds whole layers (`.layers =`, a `KeyLayer(` built with rows,
 the adoption's seed among them) is outside its scan and is
 review's — and a writer
 that can merge joins `NavigationChordWriterTests`, which drives
-each against a duplicate-counting oracle of its own; a Settings
-writer whose dedupe drops a row the page was opened with gives the new
-row its id, or records the drop for this page alone, since a shared row
-gone without a word goes everywhere (`ImportReplacedKeyTests`, #4421;
-`DigitTopUpOverrideTests` holds the top-up's cross-profile
+each against a duplicate-counting oracle of its own
+(`DigitTopUpOverrideTests` holds the top-up's cross-profile
 reading). Lua itself is uncapped — the
 argument is `docs/design-decisions.md` ▸ *Nothing KiwiDesk writes
 may give an action a second chord in a layer*.
@@ -332,7 +329,11 @@ asking which chords an action holds takes `values(_:for:)` or
 removal are filed under the row's id, so a rename or a new action
 carries them; a view asks `keyReach` by that id, and a trash goes
 through `recordKeyRemoval` (`SecondKeyRowTests`,
-`KeyExtraRowReachTests`, `KeyRemovalDoorTests`). A row that gives up
+`KeyExtraRowReachTests`, `KeyRemovalDoorTests`). An
+import asks no question, so it replaces a row on its own page alone:
+the old row leaves here, the new one is another row, and one another
+profile's key stands against stays this page's (`ImportReachTests`,
+#4421). A row that gives up
 its key and stays, or that Replace takes off the page, says so by id
 before it is written: Replace through `releaseKey`, a × through
 `recordKeyClear` once it has asked (`KeyRemovalDoorTests`). Core never

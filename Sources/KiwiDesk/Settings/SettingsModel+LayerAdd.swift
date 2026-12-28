@@ -1,4 +1,3 @@
-import Foundation
 import KiwiDeskCore
 
 /// What a layer the page would gain becomes (#2022).
@@ -183,44 +182,14 @@ extension SettingsModel {
         )
         // After the classifier, which is what makes a row an
         // action (#1807).
-        let dropped = NavigationChords.deduplicate(&updated)
-        let left = handOver(dropped, in: &updated)
-        droppedChords = dropped
+        droppedChords = NavigationChords.deduplicate(&updated)
+        let placed = splittingImported(&updated, from: config)
         importRenames = renames
+        let before = config
         config = updated
         recordCreated(created)
         recordRejoined(rejoined)
-        // Without a word on them they would go from every profile.
-        if reachProfile != nil {
-            for id in left { recordRemoval(.key, id.uuidString, .here) }
-        }
-    }
-
-    /// Gives an imported row the id of the opened page's row it
-    /// replaces, which is then a change of key, ticks and all (#4421).
-    /// Answers the page's other rows that went.
-    private func handOver(
-        _ dropped: [NavigationChords.Dropped],
-        in updated: inout GuiConfig
-    ) -> [UUID] {
-        let page = Set(config.layers.flatMap(\.bindings).map(\.id))
-        var taken: Set<UUID> = []
-        var left: [UUID] = []
-        for pair in dropped where wasOpened(pair.dropped.id) {
-            let kept = pair.kept.id
-            guard !page.contains(kept), taken.insert(kept).inserted else {
-                left.append(pair.dropped.id)
-                continue
-            }
-            for at in updated.layers.indices {
-                guard
-                    let row = updated.layers[at].bindings
-                        .firstIndex(where: { $0.id == kept })
-                else { continue }
-                updated.layers[at].bindings[row].id = pair.dropped.id
-            }
-        }
-        return left
+        recordImported(placed, over: before)
     }
 
     /// `name 2`, `name 3`, … — the first no layer holds.
