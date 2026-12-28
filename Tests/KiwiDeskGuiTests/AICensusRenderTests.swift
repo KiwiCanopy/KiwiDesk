@@ -190,8 +190,10 @@ struct AICensusRenderTests {
         )
         // The button names itself, so the title is drawn, not spoken.
         #expect(
-            row.occurrences(of: "Text(title).accessibilityHidden(true)")
-                == 1
+            row.occurrences(
+                of: "Text(title).dimsWhenDisabled()"
+                    + ".accessibilityHidden(true)"
+            ) == 1
         )
     }
 

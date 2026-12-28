@@ -37,9 +37,9 @@ struct AutoGatedGroup<Gated: View>: View {
     }
 }
 
-/// Disables and dims inert controls without compounding opacity
-/// (#171, #520): the first active gate dims and publishes the fact;
-/// nested gates still `.disabled` but leave opacity alone.
+/// Disables inert controls and says why on hover (#171, #520). It
+/// draws no dim of its own: macOS fades a disabled native control, and
+/// what Settings draws fades through `DimsWhenDisabled` (#4432).
 ///
 /// `help` is a HOVER fallback only, never the #94 affordance:
 /// `.disabled` is cumulative, so a `HelpButton` inside the gated
@@ -54,30 +54,11 @@ struct AutoGatedGroup<Gated: View>: View {
 struct GreyOut: ViewModifier {
     let active: Bool
     var help: String = ""
-    @Environment(\.isInsideGreyOut) private var alreadyDimmed
 
     func body(content: Content) -> some View {
         content
             .disabled(active)
-            .opacity(active && !alreadyDimmed ? 0.5 : 1)
             .help(active ? help : "")
-            .environment(
-                \.isInsideGreyOut,
-                alreadyDimmed || active
-            )
-    }
-}
-
-private struct GreyOutDepthKey: EnvironmentKey {
-    static let defaultValue = false
-}
-
-extension EnvironmentValues {
-    /// True when ancestor already applied dimming, avoiding compounding
-    /// opacity.
-    var isInsideGreyOut: Bool {
-        get { self[GreyOutDepthKey.self] }
-        set { self[GreyOutDepthKey.self] = newValue }
     }
 }
 

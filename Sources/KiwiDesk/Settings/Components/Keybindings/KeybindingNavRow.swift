@@ -127,6 +127,7 @@ struct NavRow: View, Equatable {
                         ShortcutGlyphView(glyph: glyph)
                     }
                 }
+                .dimsWhenDisabled()
             VStack(alignment: .leading, spacing: 2) {
                 Text(drawn.title)
                     .shortcutLineTitle()
@@ -142,6 +143,7 @@ struct NavRow: View, Equatable {
                         .accessibilityLabel(drawn.alsoSpoken ?? also)
                 }
             }
+            .dimsWhenDisabled()
             if let kind = drawn.liveOnly {
                 LiveOnlySpaceChip(kind: kind)
             }
