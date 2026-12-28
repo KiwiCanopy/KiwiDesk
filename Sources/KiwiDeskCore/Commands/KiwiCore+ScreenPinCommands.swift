@@ -68,18 +68,38 @@ extension KiwiCore {
             of: Set(unnumbered),
             over: runtimePins(stored)
         )
+        let areas = areaKeys
         syncAreaSplits()
-        // The Spaces whose pin moved alone, so another's hand move
-        // holds (#3578).
+        let appeared = areaKeys.subtracting(areas)
+        // These alone, so another Space's hand move holds (#3578).
         resolveSpaceDisplays(
             of: state.workspaces.allSpaces.map(\.id).filter {
                 spacePins[$0] != before[$0]
+                    || isBesidePinnedArea($0, among: appeared)
             }
         )
         retile(pass: .apply)
         emitSpaceChange()
         settingsLink.onProfilesChanged(.listed)
         return .ok()
+    }
+
+    private var areaKeys: Set<String> {
+        Set(state.workspaces.allPlacements.map(\.key.description))
+    }
+
+    /// Whether `space` waits on its pin's own screen for the area the
+    /// pin names, one of `appeared`: a temporary or held Space's pin
+    /// is the same key before and after a renumber.
+    private func isBesidePinnedArea(
+        _ space: SpaceID,
+        among appeared: Set<String>
+    ) -> Bool {
+        guard let pin = spacePins[space], appeared.contains(pin),
+            let area = state.workspaces.placement(of: space),
+            let key = state.workspaces[placement: area]?.key
+        else { return false }
+        return key.fingerprint == ScreenAreaKey(parsing: pin).fingerprint
     }
 
     /// Whether every screen draws the split its number has in `order`

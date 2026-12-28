@@ -20,19 +20,21 @@ struct ScreenPinCommandTests {
         frame: CGRect(x: 400, y: 0, width: 400, height: 400)
     )
 
-    /// "Work" is live on A–B, Space 2 pinned to Screen 2.
-    private func loaded() throws -> KiwiCore {
+    /// "Work" is live on `screens`, A–B unless named, Space 2 pinned
+    /// to Screen 2.
+    private func loaded(on screens: [Display]? = nil) throws -> KiwiCore {
+        let screens = screens ?? [left, right]
         let core = makeTestCore(
             configDirectory:
                 testTemporaryDirectory
                 .appendingPathComponent("kiwi-4360p-\(UUID().uuidString)")
         )
-        core.handle(.displaysChanged([left, right]))
+        core.handle(.displaysChanged(screens))
         try core.profiles.write(
             Profile(
                 name: "Work",
                 monitorSets: [
-                    MonitorSet(monitors: ["A:400x400", "B:400x400"])
+                    MonitorSet(monitors: screens.map(\.fingerprint))
                 ],
                 spaceMonitorMap: ScreenPins([
                     "2": ScreenSlotKey(count: 2, number: 2)!
@@ -43,7 +45,7 @@ struct ScreenPinCommandTests {
             )
         )
         try core.loadProfile(named: "Work")
-        #expect(core.spacePins["2"] == "B:400x400")
+        #expect(core.spacePins["2"] == screens[1].fingerprint)
         return core
     }
 
@@ -132,6 +134,67 @@ struct ScreenPinCommandTests {
         #expect(core.state.workspaces.display(of: "2") == left.id)
     }
 
+    /// Screen 1 is split; temporary Space 9 is pinned to its second
+    /// area. A renumber takes the split away and the next brings it
+    /// back, the pin the same key throughout.
+    @Test(
+        "a pinned area that comes back takes its Space, unless moved",
+        arguments: [false, true]
+    )
+    func renumberBringsAnAreaBack(_ isMoved: Bool) throws {
+        let a = wide(11, "A", x: 0)
+        let b = wide(12, "B", x: 3000)
+        let core = try loaded(on: [a, b])
+        try #require(core.screenNumber(of: a.id) == 1)
+        core.tiler.settings.displayAreas["2/1"] = halves
+        let nine = SpaceID("9")
+        let window = ManagedWindow(id: WindowID(90), pid: 1, appName: "App")
+        core.state.workspaces.ensureSpace(nine)
+        core.state.windows.upsert(window)
+        core.state.workspaces.add(window.id, to: nine)
+        core.spacePins[nine] = "\(a.fingerprint)#1"
+        core.resolveSpaceDisplays(of: [nine])
+        let area = PlacementID(display: a.id, area: 1)
+        try #require(core.isTemporary(nine))
+        try #require(core.state.workspaces.placement(of: nine) == area)
+        if isMoved {
+            core.execute(
+                "move_space_to_display",
+                args: [.string("9"), .string("B")]
+            )
+        }
+        let run = { (number: Double) in
+            core.execute(
+                "renumber_screen",
+                args: [.string("A"), .number(number)]
+            )
+        }
+        #expect(run(2) == .ok())
+        try #require(core.state.workspaces.placements(of: a.id).count == 1)
+        #expect(run(1) == .ok())
+        try #require(core.state.workspaces.placements(of: a.id).count == 2)
+        if isMoved {
+            #expect(core.state.workspaces.display(of: nine) == b.id)
+        } else {
+            #expect(core.state.workspaces.spaces(on: area) == [nine])
+        }
+    }
+
+    private func wide(_ id: UInt32, _ name: String, x: CGFloat) -> Display {
+        Display(
+            id: DisplayID(id),
+            name: name,
+            frame: CGRect(x: x, y: 0, width: 3000, height: 1000)
+        )
+    }
+
+    private let halves = ScreenShares(
+        areas: [
+            ScreenArea(id: 0, x: 0, y: 0, w: 500, h: 1000),
+            ScreenArea(id: 1, x: 500, y: 0, w: 500, h: 1000),
+        ]
+    )
+
     /// Screen 2 is split in halves, which only the wide screen fits
     /// at `floor`; Settings greys the same number.
     @Test(
@@ -149,12 +212,7 @@ struct ScreenPinCommandTests {
         core.tiler.settings.minWindowSizes = MinWindowSizes(
             all: .square(floor)
         )
-        core.tiler.settings.displayAreas["2/2"] = ScreenShares(
-            areas: [
-                ScreenArea(id: 0, x: 0, y: 0, w: 500, h: 1000),
-                ScreenArea(id: 1, x: 500, y: 0, w: 500, h: 1000),
-            ]
-        )
+        core.tiler.settings.displayAreas["2/2"] = halves
         #expect(core.screenNumber(of: wide.id) == 2)
         let reply = core.execute(
             "renumber_screen",
