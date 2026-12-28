@@ -201,6 +201,8 @@ extension SettingsModel {
         )
         guard isForeign(row) || reachEdits.origins[row] != nil else {
             reachEdits.removal[family, default: [:]][row.key] = named
+            // A rule added here next is not the one ticked (#4419).
+            if family.canMove { reachEdits.reach[family]?[row.key] = nil }
             return
         }
         leave(row, named)

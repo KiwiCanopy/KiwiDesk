@@ -191,7 +191,9 @@ struct RuleMoveChainTests {
                 case .listed(let members): gets = members.contains(name)
                 case .shared(let joining):
                     // Left out by the user, or an own rule that stays.
-                    let isOut = desk.own[name]?[row.key] == .some(nil)
+                    let isOut =
+                        desk.own[name]?[row.key] == .some(nil)
+                        && left[name]?[row.key] == .some(nil)
                     let own = (left[name]?[row.key] ?? nil)
                     let keeps =
                         isOut || own != nil && own != before[row.key]
