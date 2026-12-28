@@ -770,7 +770,7 @@
   "discard.lua_editor.confirm": "Discard & edit init.lua",
   "discard.lua_editor.message": "The raw editor saves init.lua as text, so the edits you haven't saved are dropped.",
   "discard.rename_profile.confirm": "Discard & rename",
-  "discard.rename_profile.message": "Renaming reloads the dashboard, dropping the edits you haven't saved.",
+  "discard.rename_profile.message": "Renaming discards the edits you haven't saved.",
   "discard.switch_profile.confirm": "Discard & switch",
   "discard.switch_profile.message": "Switching profiles drops the edits you haven't saved.",
   "discard.title": "Discard unsaved changes?",

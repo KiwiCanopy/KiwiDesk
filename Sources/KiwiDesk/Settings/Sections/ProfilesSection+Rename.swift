@@ -94,8 +94,7 @@ extension ProfilesSection {
         model.discardingEdits(
             message: L(
                 "discard.rename_profile.message",
-                "Renaming reloads the dashboard, dropping the "
-                    + "edits you haven't saved."
+                "Renaming discards the edits you haven't saved."
             ),
             confirmLabel: L(
                 "discard.rename_profile.confirm",
