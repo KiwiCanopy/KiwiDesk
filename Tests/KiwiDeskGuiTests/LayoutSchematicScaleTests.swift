@@ -134,7 +134,7 @@ struct LayoutSchematicScaleTests {
 
     /// The authority the prose cites still exists.
     ///
-    /// Four sites — gui.md, `docs/ui-patterns.md`,
+    /// Four sites — gui-pictures.md, `docs/ui-patterns.md`,
     /// `docs/design-decisions.md` and `ScrollingSchematic`'s own
     /// doc comment — say "skip the drawing, the clip is no
     /// substitute" and route the mechanism to

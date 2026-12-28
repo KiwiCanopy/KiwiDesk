@@ -42,7 +42,9 @@ struct SharedKeyTakenTests {
     /// ⌥S is shared; Work is loaded, Home and Travel are stored.
     func makeModel(
         work: [KeyBinding] = [],
-        workLeavesOut: [String] = []
+        workLeavesOut: [String] = [],
+        home: [KeyBinding] = [],
+        travel: [KeyBinding] = []
     ) throws -> SettingsModel {
         LocalizationManager.shared.select("en")
         let core = makeTestCore()
@@ -51,8 +53,8 @@ struct SharedKeyTakenTests {
         config.layers = [layer([Self.safari])]
         try core.guiConfigStore.save(config)
         try core.profiles.save(profile("Work", work, removed: workLeavesOut))
-        for name in ["Home", "Travel"] {
-            try core.profiles.write(profile(name, [], removed: []))
+        for (name, rows) in [("Home", home), ("Travel", travel)] {
+            try core.profiles.write(profile(name, rows, removed: []))
         }
         let model = makeTestModel(core: core)
         model.reload()

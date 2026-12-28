@@ -82,6 +82,8 @@ where the sentence puts it.** Prose that names another tab
 ("configured in the App Bar tab") is a dead end; such pointers
 are `CrossReferenceRow`s, jumping the pushed-area selection
 through an injected `settingsNavigate` environment action.
+A link whose sentence names a layout or a row passes that `row:`
+and lands on it.
 
 The destination's name is a **positional specifier** in the
 prose key, filled with `CrossReferenceRow.linkSlot`, so a
@@ -951,7 +953,7 @@ tear down (the rule `SettingsView` follows for the one discard
 dialog), and it is presented by `item:` over an `Identifiable`
 request — the rule for any presentation whose content is built
 from one row, stated as that in
-`.claude/rules/gui-conventions.md`. Its
+`.claude/rules/gui-presentations.md`. Its
 **one dismissal answers Return and Escape both**: a `Button`
 carries only one shortcut, so `.defaultAction` rides the
 visible Done and Escape is a second, hidden button carrying

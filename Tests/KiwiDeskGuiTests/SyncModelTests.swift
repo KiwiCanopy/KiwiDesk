@@ -50,7 +50,7 @@ struct SyncModelTests {
 
     @Test("the sync folder lives in the model's preferences")
     func folderLivesInPreferences() throws {
-        let defaults = makeScratchDefaults().defaults
+        let defaults = makeScratchDefaults()
         let model = makeTestModel(defaults: defaults)
         let folder = try emptyFolder()
         model.chooseSyncFolder(folder)

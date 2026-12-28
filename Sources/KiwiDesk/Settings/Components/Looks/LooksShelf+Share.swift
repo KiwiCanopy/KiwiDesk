@@ -12,6 +12,7 @@ extension LooksShelf {
             full: L("looks.share", "Share current look…"),
             systemImage: "square.and.arrow.up"
         ) {
+            failure = nil
             shareRequest = NameEditRequest(seed: shareSeed)
         }
         .popover(item: $shareRequest) { request in
@@ -84,7 +85,7 @@ extension LooksShelf {
         let version = KiwiDeskVersion.semantic
         shareRequest = nil
         do {
-            failure = nil
+            note(nil)
             if let url = try share.prefilledURL(version: version) {
                 NSWorkspace.shared.open(url)
                 return
@@ -95,9 +96,11 @@ extension LooksShelf {
             NSWorkspace.shared.activateFileViewerSelecting([file])
             NSWorkspace.shared.open(share.formURL(version: version))
         } catch {
-            failure = L(
-                "looks.share_failed",
-                "KiwiDesk couldn't prepare this look for sharing."
+            note(
+                L(
+                    "looks.share_failed",
+                    "KiwiDesk couldn't prepare this look for sharing."
+                )
             )
         }
     }

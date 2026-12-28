@@ -13,7 +13,7 @@ struct FirstRunStateTests {
 
     @Test("an install's stored answers are read")
     func readsStoredAnswers() {
-        let defaults = makeScratchDefaults().defaults
+        let defaults = makeScratchDefaults()
         #expect(!FirstRunState.shouldShow(defaults))
         defaults.set(true, forKey: seeded)
         #expect(FirstRunState.shouldShow(defaults))
@@ -24,7 +24,7 @@ struct FirstRunStateTests {
     /// The tour seeds again when it is replayed to its end.
     @Test("a dismissed banner stays away when the tour runs again")
     func dismissedStaysAway() {
-        let defaults = makeScratchDefaults().defaults
+        let defaults = makeScratchDefaults()
         FirstRunState.seed(defaults)
         #expect(defaults.bool(forKey: seeded))
         FirstRunState.retire(defaults)

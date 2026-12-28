@@ -22,8 +22,7 @@ struct OtherWindowManagerAlertTests {
 
     @Test("silencing holds for that manager alone")
     func silenceIsPerManager() {
-        let (defaults, name) = makeScratchDefaults()
-        defer { TestScratch.remove(name) }
+        let defaults = makeScratchDefaults()
         #expect(!OtherWindowManagerSilence.isSilenced(aerospace, in: defaults))
         OtherWindowManagerSilence.silence(aerospace, in: defaults)
         OtherWindowManagerSilence.silence(aerospace, in: defaults)
@@ -107,8 +106,7 @@ struct OtherWindowManagerAlertTests {
 
     @Test("a silenced manager is never presented")
     func silencedIsNotPresented() {
-        let (defaults, name) = makeScratchDefaults()
-        defer { TestScratch.remove(name) }
+        let defaults = makeScratchDefaults()
         #expect(
             OtherWindowManagerAlert.shouldPresent(
                 aerospace,

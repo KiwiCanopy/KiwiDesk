@@ -182,7 +182,24 @@ extension SettingsModel {
         _ app: String,
         _ removal: RuleRemoval
     ) {
-        reachEdits.removal[family, default: [:]][family.key(app)] = removal
+        let key = family.key(app)
+        reachEdits.removal[family, default: [:]][key] = named(
+            removal,
+            ticked: reachEdits.reach[family]?[key]
+        )
+    }
+
+    /// `removal` for the profiles the trash's label named: the ticked
+    /// ones (#4393, #4418).
+    func named(_ removal: RuleRemoval, ticked: RuleReach?) -> RuleRemoval {
+        guard removal == .everywhere, let editing = reachProfile else {
+            return removal
+        }
+        return .naming(
+            ticked: ticked,
+            editing: editing,
+            of: encodedReach?.keyLayers.profiles ?? []
+        )
     }
 
     // MARK: - Internals

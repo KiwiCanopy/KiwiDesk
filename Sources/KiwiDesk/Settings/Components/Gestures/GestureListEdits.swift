@@ -12,7 +12,7 @@ import KiwiDeskCore
 enum GestureListEdits {
     /// The inputs a card offers: the device's, and only those a front
     /// fires, since an affordance for a channel that does not exist
-    /// yet is removed outright (gui.md).
+    /// yet is removed outright (gui-conventions.md).
     static func inputs(on device: GestureInput.Device) -> [GestureInput] {
         GestureInput.allCases.filter { $0.device == device && $0.isFired }
     }
