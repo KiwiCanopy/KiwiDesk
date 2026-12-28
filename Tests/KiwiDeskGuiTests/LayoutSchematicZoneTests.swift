@@ -24,7 +24,7 @@ import Testing
 /// is the schematic's zones against the engine's own split of the
 /// schematic's own array — a copy of the rule written here would
 /// drift on the day the rule moved, which is the failure
-/// gui-conventions.md's
+/// gui-pictures.md's
 /// "a preview that claims engine behaviour asks the engine" names.
 ///
 /// Split from both suites above rather than added to either: each

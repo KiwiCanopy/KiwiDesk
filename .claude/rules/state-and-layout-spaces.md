@@ -39,6 +39,7 @@ paths:
   - "Sources/KiwiDeskCore/Tiling/TilingSettings.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+AppBarVisibility.swift"
   - "Sources/KiwiDeskCore/Models/StateSnapshot+InPlace.swift"
+  - "Sources/KiwiDeskCore/Models/StateSnapshot+SessionSizing.swift"
   # The Space doors and the stores the Space register holds.
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+HeldSpaces.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileSpaces.swift"

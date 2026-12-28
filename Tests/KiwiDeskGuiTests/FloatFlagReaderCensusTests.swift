@@ -94,6 +94,9 @@ struct FloatFlagReaderCensusTests {
         "Commands/KiwiCore+FloatRaisePasses.swift": [.ruledToStay: 2],
         "State/StateCoordinator+EffectiveMembers.swift":
             [.tiledMember: 4],
+        // Whether a window has a share of its row: a hand float keeps
+        // one, a rule's never had one, whatever the mode (#4236).
+        "State/StateCoordinator+HeldRow.swift": [.tiledMember: 1],
         // A float's Maximize stands while it is an effective float
         // of its Space (#3036).
         "State/StateCoordinator+Maximized.swift": [.routed: 1],

@@ -39,6 +39,7 @@ extension KiwiCore {
             state.workspaces[id].map({ $0.mode != mode }) == true
         {
             forgetSessionRatios(of: id)
+            state.forgetDepartedShares(in: id)
         }
         state.workspaces.setMode(id, mode, trackSeed: seed)
     }

@@ -152,6 +152,7 @@ extension KiwiCore {
         insertDropped(id, onto: target, into: destID)
         // Its BSP splits stay with the Space it left (#3672).
         forgetBspSplits(of: id)
+        endEmptySizes(of: origin.id)  // #4236
         state.workspaces.focus(id, in: destID)
         // The pointer ended on the destination display; make it the
         // focused one so "current space" follows the window there —

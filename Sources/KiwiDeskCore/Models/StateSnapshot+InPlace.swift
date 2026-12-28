@@ -22,6 +22,13 @@ extension StateSnapshot {
         /// `Space.runSizes` (#2709); absent from a build before
         /// 4.2.0 and while no window carries one.
         public var runSizes: [UInt32: RunSize]?
+        /// `Space.trackWeights` (#4236). A build before it kept them
+        /// on the record, whose decoder hands them over.
+        public var trackWeights: [UInt32: Double]?
+        /// The sizes of the Space's windows that are away (#4236).
+        var awayShares: [UInt32: WindowShare]?
+        /// Those of them that had a Track column to themselves.
+        var awayHeads: [UInt32]?
         public var scrollRest: ScrollRest?
         /// `TilingEngine.monocleShownMembers` (#881): the member
         /// shown while a float holds the focus.
@@ -48,7 +55,9 @@ extension StateSnapshot {
             space: Space,
             ratios sizes: SessionSizing,
             monocleShown: WindowID?,
-            tiling: Bool? = nil
+            tiling: Bool? = nil,
+            awayShares: [WindowID: WindowShare] = [:],
+            awayHeads: [WindowID] = []
         ) {
             self.tiling = tiling
             ratios = sizes.drawn
@@ -74,6 +83,20 @@ extension StateSnapshot {
                         ($0.key.raw, $0.value)
                     }
                 )
+            trackWeights = Dictionary(
+                uniqueKeysWithValues: space.trackWeights.map {
+                    ($0.key.raw, $0.value)
+                }
+            )
+            self.awayShares =
+                awayShares.isEmpty
+                ? nil
+                : Dictionary(
+                    uniqueKeysWithValues: awayShares.map {
+                        ($0.key.raw, $0.value)
+                    }
+                )
+            self.awayHeads = awayHeads.isEmpty ? nil : awayHeads.map(\.raw)
             scrollRest = space.scrollRest
             self.monocleShown = monocleShown?.raw
             maximized = space.maximized?.window.raw
@@ -113,6 +136,9 @@ extension StateSnapshot {
             case desktopRatios = "desktop_ratios"
             case stackWeights = "stack_weights"
             case runSizes = "run_sizes"
+            case trackWeights = "track_weights"
+            case awayShares = "away_shares"
+            case awayHeads = "away_heads"
             case scrollRest = "scroll_rest"
             case monocleShown = "monocle_shown"
             case maximized
@@ -121,51 +147,6 @@ extension StateSnapshot {
             case runHeads = "run_heads"
             case runTails = "run_tails"
             case tiling
-        }
-    }
-
-    /// A Space's sizes as the in-place capture reads them (#2921):
-    /// every entry, and the set it draws now.
-    public struct SessionSizing: Sendable {
-        public var entries: [SessionSizingKey: SessionRatios]
-        public var drawn: SessionRatios
-
-        public init(
-            entries: [SessionSizingKey: SessionRatios],
-            drawn: SessionRatios
-        ) {
-            self.entries = entries
-            self.drawn = drawn
-        }
-    }
-
-    /// One Desktop's sizes for a Space under one arrangement
-    /// (#2921); a nil `desktop` is the shared entry.
-    public struct DesktopRatios: Codable, Sendable, Equatable {
-        public var desktop: SkyLight.SpaceID?
-        public var arrangement: HeldOrigin.Arrangement?
-        public var ratios: SessionRatios
-
-        public init(
-            desktop: SkyLight.SpaceID?,
-            arrangement: HeldOrigin.Arrangement?,
-            ratios: SessionRatios
-        ) {
-            self.desktop = desktop
-            self.arrangement = arrangement
-            self.ratios = ratios
-        }
-
-        /// A stable order for the capture's list.
-        var order: String {
-            "\(desktop.map(String.init) ?? "")|"
-                + (arrangement.map { String(describing: $0) } ?? "")
-        }
-
-        private enum CodingKeys: String, CodingKey {
-            case desktop
-            case arrangement
-            case ratios = "session_ratios"
         }
     }
 
@@ -243,7 +224,9 @@ extension StateCoordinator {
                     space: $0,
                     ratios: ratios($0.id),
                     monocleShown: monocleShown[$0.id],
-                    tiling: tilingToggles[$0.id]
+                    tiling: tilingToggles[$0.id],
+                    awayShares: departedShares(in: $0.id),
+                    awayHeads: departedHeads(in: $0.id)
                 )
             )
         }
@@ -259,7 +242,7 @@ extension StateCoordinator {
             }
             return record
         }
-        snapshot.pocket = pocket
+        snapshot.pocket = pocketForRestart()
         return snapshot
     }
 
@@ -284,6 +267,11 @@ extension StateCoordinator {
                     (WindowID($0.key), $0.value)
                 }
             )
+            $0.trackWeights = Dictionary(
+                uniqueKeysWithValues: (session.trackWeights ?? [:]).map {
+                    (WindowID($0.key), $0.value)
+                }
+            )
             $0.scrollRest = session.scrollRest
             $0.runHeads = Set(
                 (session.runHeads ?? []).map { WindowID($0) }
@@ -301,6 +289,7 @@ extension StateCoordinator {
                 )
             }
         }
+        adoptDepartedShares(of: record, in: space)
     }
 
     /// A tracked window's runtime flags; an untracked one keeps
@@ -329,6 +318,10 @@ extension StateCoordinator {
         pocket = slots
         for slot in slots where readoptPocketWindow(slot.window) {
             workspaces.remove(slot.window)
+        }
+        // The replay's breaks carry no hand-off (#4236).
+        for case let place? in slots.map(\.place) {
+            markColumnHandedOver(of: place)
         }
     }
 }
