@@ -5835,7 +5835,9 @@ the profiles whose shortcuts or reach changed.
 
 It refuses a name another lens has or one over 40 characters, a lens
 that is only defined for this session, a config `init.lua` owns, and
-while Settings has unsaved changes.
+while Settings has unsaved changes. It also refuses while a newer
+KiwiDesk wrote `gui.json` or any profile, since it cannot rename the
+lens there.
 
 **Example:**
 

@@ -181,7 +181,8 @@ struct RenameSpaceCommandTests {
         let core = try managed()
         try stampNewer(core.guiConfigStore.url)
         let before = try files(core)
-        #expect(!rename(core, "3", "mail").isSuccess)
+        let error = rename(core, "3", "mail").error
+        #expect(error?.contains("written by a newer KiwiDesk") == true)
         #expect(try files(core) == before)
         #expect(core.state.workspaces[SpaceID(3)] != nil)
         #expect(core.state.workspaces[mail] == nil)
@@ -201,6 +202,9 @@ struct RenameSpaceCommandTests {
         let before = try files(core)
         let reply = rename(core, "3", "mail")
         #expect(reply.error?.hasPrefix("nothing was renamed: ") == true)
+        #expect(
+            reply.error?.contains("written by a newer KiwiDesk") == true
+        )
         #expect(try files(core) == before)
         #expect(core.state.workspaces[SpaceID(3)] != nil)
     }

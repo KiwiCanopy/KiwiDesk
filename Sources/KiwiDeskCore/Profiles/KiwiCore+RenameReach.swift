@@ -14,6 +14,7 @@ extension KiwiCore {
     func carryRename(
         _ rename: (inout GuiConfig) -> Void
     ) throws -> (snapshot: RuleReachSnapshot, reached: [String]) {
+        try refuseNewerFiles()
         guard var snapshot = ruleReachSnapshot(),
             let page = profiles.currentName
         else { throw SidecarError.unreadable }
@@ -58,17 +59,16 @@ extension KiwiCore {
             }
         }
         let reached = Self.profilesReached(by: snapshot, from: before)
-        try refuseNewerFiles(writing: snapshot)
         return (snapshot, reached)
     }
 
-    /// Throws where a newer KiwiDesk wrote `gui.json` or a profile
-    /// `saveRuleReach` would rewrite, by that save's own verdict: the
-    /// write would refuse after others had landed.
-    func refuseNewerFiles(writing snapshot: RuleReachSnapshot) throws {
+    /// Throws where a newer KiwiDesk wrote `gui.json` or any profile.
+    /// Asked of the files and ahead of `ruleReachSnapshot`: a newer
+    /// profile does not decode, so the tables leave it out and the
+    /// rename would pass it by, the old name still in it.
+    func refuseNewerFiles() throws {
         if let latch = guiConfigWriteLatch() { throw latch }
-        for name in snapshot.appRules.profiles
-        where snapshot.writesProfile(name) {
+        for name in profiles.list() {
             if let latch = profileWriteLatch(name) { throw latch }
         }
     }

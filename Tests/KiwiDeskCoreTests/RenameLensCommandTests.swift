@@ -103,7 +103,7 @@ struct RenameLensCommandTests {
         #expect(!rename(core, "Writing", "Draft").isSuccess)
     }
 
-    /// "Work" would be written ahead of "Zoo", whose write refuses.
+    /// "Zoo" does not decode, so no table holds the mark it stores.
     @Test("a profile a newer KiwiDesk wrote refuses before any write")
     func newerProfileRefuses() throws {
         let core = try managed()
@@ -124,7 +124,8 @@ struct RenameLensCommandTests {
             core.guiConfigStore.url, try core.profiles.fileURL(name: "Work"),
         ]
         let before = try files.map { try Data(contentsOf: $0) }
-        #expect(!rename(core, "Writing", "Draft").isSuccess)
+        let error = rename(core, "Writing", "Draft").error
+        #expect(error?.contains("written by a newer KiwiDesk") == true)
         #expect(try files.map { try Data(contentsOf: $0) } == before)
         #expect(
             core.kiwiVisionStoredLenses.map(\.name) == ["Writing", "Mail"]

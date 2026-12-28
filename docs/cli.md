@@ -666,8 +666,9 @@ windows stay, and its layout, pin, app rules, shortcuts and gestures
 follow. `rename_lineup <old> <new>` renames one of the profile's
 lineups, and the shortcuts and gestures showing it follow. The
 reply's `rule_profiles` lists the profiles whose app rules, shortcuts
-or gestures changed. Both refuse a taken name, and while Settings has
-unsaved changes. `move_space <space> <position>` and
+or gestures changed. Both refuse a taken name, while Settings has
+unsaved changes, and while a newer KiwiDesk wrote `gui.json` or any
+profile. `move_space <space> <position>` and
 `move_lineup <name> <position>` give it another place in the list,
 counted from 1; a lineup counts among those for as many screens. All
 four write the profile at once. They refuse where `init.lua` owns the

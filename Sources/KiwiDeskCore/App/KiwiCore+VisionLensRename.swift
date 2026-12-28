@@ -37,6 +37,9 @@ extension KiwiCore {
         case nil: break
         }
         guard new != old else { return .ok() }
+        do { try refuseNewerFiles() } catch {
+            return .fail("nothing was renamed: \(error)")
+        }
         guard var snapshot = ruleReachSnapshot() else {
             return .fail("gui.json does not read; nothing was renamed")
         }
@@ -60,7 +63,6 @@ extension KiwiCore {
                         )
                     )
                 }
-                try refuseNewerFiles(writing: snapshot)
                 try saveRuleReach(snapshot, origin: .outside)
                 isStored = setAppWide(
                     persisting: true,
