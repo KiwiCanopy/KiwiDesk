@@ -32,6 +32,8 @@ struct CloseReturnDebts {
     mutating func note(_ debt: CloseReturnDebt) {
         if debt.owedSpace == nil { plain = debt } else { owed = debt }
     }
+
+    mutating func standDown() { plain = nil }
 }
 
 extension KiwiCore {

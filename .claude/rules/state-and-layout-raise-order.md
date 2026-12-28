@@ -200,7 +200,9 @@ family's shared rules and its index.
   focus since the successor's report, any third honored report
   (our own raise's echo is none), a switch that was not that
   follow, an owed Space with no raisable fallback, and past
-  `delayedCloseBound`; the debt dies with its episode —
+  `delayedCloseBound`. Inside a fold it lapses too where a handler
+  commanded a focus or showed another Space between the close and the
+  fold's pass (`CloseReturnDebtTests`). The debt dies with its episode —
   re-listed or re-keyed — and an undelayed close or a same-Space
   successor never reaches it (`DelayedCloseReturnTests`,
   `DelayedCloseLetOutTests`, whose undistrusted case is the

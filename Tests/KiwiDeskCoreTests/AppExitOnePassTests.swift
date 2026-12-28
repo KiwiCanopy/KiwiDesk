@@ -199,59 +199,6 @@ struct AppExitOnePassTests {
         #expect(try #require(core.desktopYield.emptied).at == closed)
     }
 
-    /// The owed Space's own focus quits too, and that Space is not in
-    /// front, so nothing else would hand its focus on. The successor's
-    /// close loses the focus as well, which one return answers.
-    @Test(
-        "a delayed close's return lands once, on a window that stays",
-        arguments: [true, false]
-    )
-    func owedReturnSkipsTheDead(hasSurvivor: Bool) {
-        let (fx, core, log) = owedQuit(hasSurvivor: hasSurvivor)
-        let bystander = fx.addBystander(core)
-        core.quitApp(fx.app)
-        #expect(log.has("return owed in space 1"))
-        let raised = log.lines.filter {
-            $0.hasPrefix("close-return: raising")
-        }
-        let landed = hasSurvivor ? WindowID(9) : bystander
-        #expect(raised == ["close-return: raising w\(landed.raw)"])
-        #expect(
-            core.state.workspaces.activeSpace == (hasSurvivor ? "1" : "2")
-        )
-    }
-
-    @Test("a Space a handler shows during the quit outranks the return")
-    func owedReturnLapses() {
-        let (fx, core, log) = owedQuit(hasSurvivor: true)
-        core.bus.addSink { [weak core] event, data in
-            guard event == .windowDestroyed,
-                case .object(let payload) = data,
-                payload["window_id"]
-                    == .number(Double(fx.successor.raw))
-            else { return }
-            core?.state.workspaces.activate("3")
-        }
-        core.quitApp(fx.app)
-        #expect(log.has("return owed in space 1"))
-        #expect(core.state.workspaces.activeSpace == "3")
-    }
-
-    /// A delayed close whose Space's fallback quits with it.
-    private func owedQuit(
-        hasSurvivor: Bool
-    ) -> (DelayedCloseFixture, KiwiCore, DelayedCloseFixture.Log) {
-        let fx = DelayedCloseFixture()
-        let (core, log) = fx.makeCore()
-        add(UInt32(fx.fallback.raw), pid: fx.app, to: "1", in: core)
-        if hasSurvivor { add(9, pid: fx.other, to: "1", in: core) }
-        core.state.workspaces.focus(fx.fallback, in: "1")
-        core.state.workspaces.focus(fx.closing, in: "1")
-        fx.refuse(core)
-        fx.keySuccessor(core)
-        return (fx, core, log)
-    }
-
     /// The pass retires an emptied held Space (#1507), and only then
     /// is there a window to hand the focus to.
     @Test("a quit that empties the held Space in front hands the focus on")

@@ -65,6 +65,10 @@ extension KiwiCore {
                 // row, and picks its window there (#4433).
                 oweCloseReturn(facts)
             }
+        } else if closeReturnRaiseStandsDown {
+            // The fold's last loss decides: a window an earlier close
+            // picked left with its Desktop (#1345).
+            resyncFold?.closeReturns.standDown()
         }
         // A structural change in a track space (spawn, close) can
         // push a window into an overflow cascade; fix the pile's
