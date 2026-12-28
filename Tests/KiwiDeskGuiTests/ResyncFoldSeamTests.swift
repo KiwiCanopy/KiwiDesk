@@ -48,13 +48,14 @@ struct ResyncFoldSeamTests {
             "!foldIntoResync(",
             "Sources/KiwiDeskCore", ["KiwiCore+ResyncFold.swift": 1]
         ),
-        // The close-return raise, its track arm and a new window's
-        // scrolling arm (#3024) wait for the fold's one pass.
+        // The close-return's track arm and a new window's scrolling
+        // arm (#3024) wait for the fold's one pass; the raise is a
+        // debt of the fold (`closeReturnWorkIsInsideTheWait`).
         (
             "afterResync { [self] in",
             "Sources/KiwiDeskCore",
             [
-                "KiwiCore+CloseReturn.swift": 2,
+                "KiwiCore+CloseReturn.swift": 1,
                 "KiwiCore+ScrollingRestore.swift": 1,
             ]
         ),

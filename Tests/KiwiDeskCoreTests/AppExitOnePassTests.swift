@@ -211,6 +211,8 @@ struct AppExitOnePassTests {
         core.state.windows.upsert(
             ManagedWindow(id: WindowID(12), pid: Self.quitter, appName: "Q")
         )
+        // The fixture files its windows without focusing any.
+        core.state.workspaces.focus(WindowID(13), in: one)
         core.state.workspaces.activate(held)
         core.state.workspaces.focus(WindowID(12), in: held)
         let meter = WorkMeter(now: { 0 })
