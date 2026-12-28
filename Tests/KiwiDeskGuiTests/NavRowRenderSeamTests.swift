@@ -85,6 +85,30 @@ struct NavRowRenderSeamTests {
         }
     }
 
+    /// Who shares the shortcut costs a reach read: the recorder asks
+    /// on a press and while its question stands, never as it draws.
+    @Test("the recorder asks who shares only on a clear")
+    func recorderAsksOnAClear() throws {
+        let folder = Self.root.appendingPathComponent(
+            "Sources/KiwiDesk/Settings/Components/Keybindings/Recorder"
+        )
+        let field = try SourceScan.censusSources(under: folder)
+            .filter {
+                $0.lastPathComponent.hasPrefix("KeyRecorderField")
+            }
+            .map {
+                SourceScan.stripComments(
+                    try String(contentsOf: $0, encoding: .utf8)
+                ).filter { !$0.isWhitespace }
+            }
+            .joined()
+        #expect(field.components(separatedBy: "sharedFrom()").count == 3)
+        #expect(field.contains("Button{ifsharedFrom()!=nil{"))
+        #expect(
+            field.contains("ifconfirmingClear,letreading=sharedFrom()")
+        )
+    }
+
     @Test("every mount draws the row equatable")
     func mountsAreEquatable() throws {
         let files = try SourceScan.censusSources(

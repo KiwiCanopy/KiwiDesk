@@ -151,6 +151,8 @@ struct ModifierTapWordsTests {
         ] {
             #expect(field.contains(needle), "\(needle)")
         }
+        // Every path to a clear goes through the one that ends it.
+        #expect(field.components(separatedBy: "onClear(").count == 2)
         // `finish` reads no pending tap: it is nil by then (#3257).
         let finishStart = try #require(
             field.range(of: "privatefuncfinish(")
