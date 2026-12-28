@@ -22,10 +22,11 @@ struct SpaceBarLineupGlassTests {
     )
 
     private static func look(
-        _ shape: KiwiShelf.BackgroundStyle
+        _ shape: KiwiShelf.BackgroundStyle,
+        glass: Bool
     ) -> SpaceBarLook {
         var look = SpaceBarLook()
-        look.liquidGlass = true
+        look.liquidGlass = glass
         look.backgroundStyle = shape
         look.fillColor = "#14201CB3"
         return look
@@ -35,6 +36,7 @@ struct SpaceBarLineupGlassTests {
         _ lineup: SpaceBarLineup?,
         spaces: Int = 2,
         _ shape: KiwiShelf.BackgroundStyle = .boxed,
+        glass: Bool = true,
         on overlay: SpaceBarOverlay
     ) {
         overlay.show(
@@ -49,7 +51,7 @@ struct SpaceBarLineupGlassTests {
             },
             lineup: lineup,
             strip: CGRect(x: 0, y: 0, width: 900, height: 40),
-            style: look(shape),
+            style: look(shape, glass: glass),
             stateMarkColors: StateMarkColors(
                 sticky: "#ffffff",
                 floating: "#ffffff",
@@ -121,5 +123,24 @@ struct SpaceBarLineupGlassTests {
         Self.show(Self.current, .plain, on: overlay)
         #expect(overlay.lineupGlass == nil)
         #expect(host.superview == nil)
+    }
+
+    /// The cell and its glass share a frame, so as two boxes they
+    /// spring out of the mark together.
+    @Test(
+        "a Boxed unfold moves the cell with its box",
+        arguments: [true, false]
+    )
+    func spreadsAsABox(glass: Bool) throws {
+        if glass { try #require(Self.platformGlass) }
+        let overlay = SpaceBarOverlay()
+        Self.show(Self.current, glass: glass, on: overlay)
+        let (boxes, _) = BarMotion.spreadUnits(in: overlay.root)
+        #expect(boxes.contains { $0 === overlay.lineupView })
+        #expect((overlay.lineupGlass != nil) == glass)
+        if let box = overlay.lineupGlass {
+            let host = try #require(GlassBox.host(of: box.glass))
+            #expect(boxes.contains { $0 === host })
+        }
     }
 }

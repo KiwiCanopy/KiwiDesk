@@ -18,6 +18,7 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+SpaceBarClick.swift"
   - "Sources/KiwiDeskCore/Bar/SpaceBarLineup*.swift"
   - "Sources/KiwiDeskCore/Bar/SpaceBarOverlay+Lineup.swift"
+  - "Sources/KiwiDeskCore/Bar/SpaceBarOverlay+BoxGlass.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+SpaceBarLineup.swift"
 ---
 
