@@ -10,9 +10,8 @@ import Testing
 /// reaches the focused field before the draft is read, whichever
 /// window is key and without moving the caret.
 ///
-/// Main-actor spend: one hosted row in an offscreen window per test,
-/// run-loop spins until each awaited state, and a drain until a pass
-/// of the main run loop handles no source.
+/// Main-actor spend: one hosted row in an offscreen window per
+/// attempt, run-loop spins until each awaited state.
 @Suite("A Save commits the field being typed in (#2584)", .serialized)
 @MainActor
 struct SaveCommitsFocusedFieldTests {
@@ -24,111 +23,66 @@ struct SaveCommitsFocusedFieldTests {
         let editor: NSTextView
     }
 
-    /// Writes through the field's binding: a commit the test did
-    /// not ask for shows here, whatever caused it.
-    private final class Writes {
-        var count = 0
-    }
-
-    /// Attempts at a clean typing before the helper gives up: one
-    /// commit the test did not ask for (#3473, a loaded runner)
-    /// retypes rather than leaving a Save nothing to commit.
-    private static let attempts = 3
-
+    /// No run loop pass follows the proof of focus, so nothing can
+    /// commit the typing before the test asks (#3473) or keep the
+    /// field from answering when it does (#4426).
     private func typed(
         _ model: SettingsModel = makeTestModel()
     ) throws -> Typed {
-        let writes = Writes()
         let original = model.config.settings.mouse.hoverFocusDelayMS
-        // The field and ⌘S as the Settings root mounts them.
-        let row = VStack {
-            StepperRow(
-                label: "Delay",
-                value: Binding(
-                    get: { model.config.settings.mouse.hoverFocusDelayMS },
-                    set: {
-                        writes.count += 1
-                        model.config.settings.mouse.hoverFocusDelayMS = $0
-                    }
-                ),
-                in: 0...5000
+        return try HostedSettingsFields.retrying {
+            // The field and ⌘S as the Settings root mounts them.
+            let hosted = try HostedSettingsFields(
+                VStack {
+                    StepperRow(
+                        label: "Delay",
+                        value: Binding(
+                            get: {
+                                model.config.settings.mouse
+                                    .hoverFocusDelayMS
+                            },
+                            set: {
+                                model.config.settings.mouse
+                                    .hoverFocusDelayMS = $0
+                            }
+                        ),
+                        in: 0...5000
+                    )
+                    KeyboardSaveButton(model: model)
+                },
+                model: model
             )
-            KeyboardSaveButton(model: model)
-        }
-        .environment(\.settingsCommitScope, ObjectIdentifier(model))
-        let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 400, height: 80),
-            styleMask: [.titled],
-            backing: .buffered,
-            defer: false
-        )
-        window.contentView = NSHostingView(rootView: row)
-        window.contentView?.layoutSubtreeIfNeeded()
-        spin { Self.textField(in: window.contentView) != nil }
-        let field = try #require(Self.textField(in: window.contentView))
-        for _ in 0..<Self.attempts {
-            #expect(window.makeFirstResponder(field))
-            spin {
-                (window.firstResponder as? NSTextView)?.isFieldEditor
-                    == true
+            hosted.focus()
+            // A written number proves the focus; the draft is then
+            // put back through the field, to be clean again.
+            for number in [original + 1, original] {
+                hosted.type("\(number)")
+                hosted.request()
+                guard
+                    model.config.settings.mouse.hoverFocusDelayMS
+                        == number,
+                    hosted.window.firstResponder is NSTextView
+                else {
+                    model.config.settings.mouse.hoverFocusDelayMS =
+                        original
+                    hosted.window.orderOut(nil)
+                    return nil
+                }
             }
-            let editor = try #require(window.firstResponder as? NSTextView)
-            editor.selectAll(nil)
-            editor.insertText(
-                "1234",
-                replacementRange: editor.selectedRange()
+            hosted.type("1234")
+            let editor = try #require(
+                hosted.window.firstResponder as? NSTextView
             )
-            // The field's own draft takes the text on a later pass;
-            // nothing outside it shows that, so the main run loop
-            // runs until a pass handles nothing.
-            drainMainRunLoop()
-            // The precondition the bug needs, read as the Save will
-            // find it: typed in the field, not in the draft.
-            if writes.count == 0, editor.string == "1234",
-                model.config.settings.mouse.hoverFocusDelayMS != 1234
-            {
-                return Typed(model: model, window: window, editor: editor)
-            }
-            // Something committed: put the draft back and retype.
-            model.config.settings.mouse.hoverFocusDelayMS = original
-            drainMainRunLoop()
-            writes.count = 0
+            #expect(editor.string == "1234")
+            #expect(
+                model.config.settings.mouse.hoverFocusDelayMS == original
+            )
+            return Typed(
+                model: model,
+                window: hosted.window,
+                editor: editor
+            )
         }
-        Issue.record("the field committed before every Save")
-        throw CancellationError()
-    }
-
-    /// The one hang guard: a spin exits the moment its state holds,
-    /// so only a genuine hang reaches it (tests.md ▸ Async tests).
-    private static let hangGuard: TimeInterval = 30
-
-    /// Runs the main run loop until `done` holds; the deadline
-    /// only bounds a hang (tests.md ▸ await the handle, #3442).
-    private func spin(until done: () -> Bool) {
-        let deadline = Date().addingTimeInterval(Self.hangGuard)
-        while !done(), Date() < deadline {
-            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
-        }
-    }
-
-    /// Runs the main run loop's default mode until a pass handles
-    /// no source; the deadline only bounds a hang, and records it.
-    private func drainMainRunLoop() {
-        let deadline = Date().addingTimeInterval(Self.hangGuard)
-        while Date() < deadline {
-            let result = CFRunLoopRunInMode(.defaultMode, 0, true)
-            if result != .handledSource { return }
-        }
-        Issue.record("the main run loop never went idle")
-    }
-
-    private static func textField(in view: NSView?) -> NSTextField? {
-        guard let view else { return nil }
-        if let field = view as? NSTextField, field.isEditable { return field }
-        for sub in view.subviews {
-            if let found = textField(in: sub) { return found }
-        }
-        return nil
     }
 
     @Test("A Save reads the typed value")

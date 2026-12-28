@@ -13,6 +13,7 @@ paths:
   - "Tests/**/TestCore*.swift"
   - "Tests/**/TestModel*.swift"
   - "Tests/**/TestScratch*.swift"
+  - "Tests/**/HostedSettingsFields*.swift"
   - "Tests/**/PollUntil*.swift"
   - "Tests/**/PollBlocking*.swift"
   - "Tests/**/WorkflowSource*.swift"
@@ -129,6 +130,15 @@ WindowServer *stateless primitives*:
   timeout suite runs its rounds through `firstThatRan`, which
   retries a missed one with a longer timeout, and judges the stub
   it answers.
+- *the hosted Settings fields* in `HostedSettingsFields.swift` —
+  rows in an offscreen window that a test types into and asks to
+  commit (#4426: `StepperRowCommitTests`,
+  `SaveCommitsFocusedFieldTests`). Admitted at the **second**
+  consumer on the divergence ground: both suites waited for an idle
+  run loop, which proves no SwiftUI focus, and only one failed. A
+  test of a field's commit proves the focus by a written number,
+  acts with no run loop pass after it, and retries through
+  `retrying`.
 - *the blocking poll* in `PollBlocking.swift` — `pollBlocking`, the
   prune and mutate suites' wait for a spawned process (#4114),
   extracted at the **third** file that polled for one. Its guard counts
