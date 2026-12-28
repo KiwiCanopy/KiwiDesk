@@ -146,6 +146,7 @@ struct RuleTrashReachTests {
                 == .from(["Work", "Home"])
         )
         // One made for this profile stays so.
+        model.reachEdits = RuleReachEdits()
         model.recordRemoval(.gesture, key, .here)
         #expect(model.reachEdits.removal[.gesture]?[key] == .here)
     }
