@@ -89,16 +89,24 @@ struct ReplugAwayWindowTests {
         #expect(arrive(core, desk) == "Docs")
     }
 
-    @Test("a Desktop move before the replug settled follows its screen")
-    func movedWhileSettling() throws {
+    @Test(
+        "a Desktop move before the replug settled follows its screen",
+        arguments: [true, false]
+    )
+    func movedWhileSettling(following: Bool) throws {
         let desk = desk(shared: true)
         defer { desk.reset() }
         let core = try docked(desk)
         desk.unplug(core)
         try desk.replug(core, order: .settledFirst) {
             let id = desk.window(of: "Docs")
-            core.recordDesktopMoveDeparture(id, targetIsCurrent: false)
+            if following {
+                core.eventLoop.eagerDepartureInFlight = (id, 99)
+            } else {
+                core.recordDesktopMoveDeparture(id, targetIsCurrent: false)
+            }
             vanish(id, in: core)
+            core.eventLoop.eagerDepartureInFlight = nil
         }
         #expect(arrive(core, desk) == "Code")
     }
