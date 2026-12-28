@@ -179,7 +179,7 @@ extension KiwiCore {
     }
 
     /// A dropped Space ends the places minimized windows left in it.
-    /// A Desktop switch's prune keeps them: the Space comes back with
+    /// A profile switch's prune keeps them: the Space comes back with
     /// its arrangement.
     func forgetMinimizedPlaces(of space: SpaceID) {
         guard desktopMemory.installing?.switching != true else { return }
