@@ -86,6 +86,7 @@ extension KiwiCore {
         else { return false }
         let reading = desktopMemory.readDesktops()
         let left = prior.filter { !now.values.contains($0.value) }
+        rememberSharedDeparture(of: Set(left.values), in: reading)
         for (display, uuid) in left {
             // One still owed its memory shows the resolve's defaults.
             guard desktopMemory.returnedScreens?.uuids.contains(uuid) != true,
@@ -98,6 +99,21 @@ extension KiwiCore {
         onLog("screens changed: Desktops \(reading.currentSpaces)")
         fileSettledDesktops(reading)
         return true
+    }
+
+    /// A shared Desktop files every screen at once, and stays shown
+    /// through the unplug; nothing while a screen leaving is still
+    /// owed its memory.
+    private func rememberSharedDeparture(
+        of left: Set<String>,
+        in reading: DesktopSnapshot
+    ) {
+        let owed = desktopMemory.returnedScreens?.uuids ?? []
+        guard !left.isEmpty, owed.isDisjoint(with: left),
+            let key = sharedDesktopKey(in: reading),
+            let desktop = reading.currentKey(on: key)
+        else { return }
+        rememberSharedScreens(leaving: desktop)
     }
 
     /// The Desktop a gone screen showed, by its stamp alone: the
@@ -156,7 +172,17 @@ extension KiwiCore {
     ) {
         let active = state.workspaces.activeSpace
             .flatMap { state.workspaces.placement(of: $0) }
+        let shared = sharedDesktopKey(in: reading)
+            .flatMap(reading.currentKey(on:))
         for uuid in uuids.sorted() {
+            if let shared, let display = display(forUUID: uuid) {
+                showSharedReturn(
+                    on: display,
+                    arriving: shared,
+                    except: active
+                )
+                continue
+            }
             guard let display = display(forUUID: uuid),
                 let desktop = reading.currentKey(on: uuid)
             else { continue }

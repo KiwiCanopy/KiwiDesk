@@ -285,6 +285,13 @@ With **Displays have separate Spaces** on, each screen switches
 Desktops on its own, and each moves only its own Space — swiping
 the external screen leaves the built-in one alone.
 
+:::unreleased
+With it off, one Desktop covers every screen, and a switch brings
+back the Space each screen showed there. Where KiwiDesk remembers a
+Desktop but not yet a Space for one of its screens, that screen keeps
+the Space it shows.
+:::
+
 ## A binding gives a Desktop a different set of Spaces
 
 Bind a profile to a Desktop — the **Profiles per macOS Desktop**
