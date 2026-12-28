@@ -23,6 +23,10 @@ struct SaveCommitsFocusedFieldTests {
         let editor: NSTextView
     }
 
+    private final class Writes {
+        var count = 0
+    }
+
     /// No run loop pass follows the proof of focus, so nothing can
     /// commit the typing before the test asks (#3473) or keep the
     /// field from answering when it does (#4426).
@@ -30,7 +34,8 @@ struct SaveCommitsFocusedFieldTests {
         _ model: SettingsModel = makeTestModel()
     ) throws -> Typed {
         let original = model.config.settings.mouse.hoverFocusDelayMS
-        return try HostedSettingsFields.retrying {
+        return try HostedSettingsFields.retrying { wait -> Typed? in
+            let writes = Writes()
             // The field and ⌘S as the Settings root mounts them.
             let hosted = try HostedSettingsFields(
                 VStack {
@@ -42,6 +47,7 @@ struct SaveCommitsFocusedFieldTests {
                                     .hoverFocusDelayMS
                             },
                             set: {
+                                writes.count += 1
                                 model.config.settings.mouse
                                     .hoverFocusDelayMS = $0
                             }
@@ -52,23 +58,25 @@ struct SaveCommitsFocusedFieldTests {
                 },
                 model: model
             )
-            hosted.focus()
+            hosted.focus(wait: wait)
             // A written number proves the focus; the draft is then
             // put back through the field, to be clean again.
             for number in [original + 1, original] {
                 hosted.type("\(number)")
                 hosted.request()
-                guard
-                    model.config.settings.mouse.hoverFocusDelayMS
-                        == number,
-                    hosted.window.firstResponder is NSTextView
-                else {
+                guard writes.count > 0 else {
                     model.config.settings.mouse.hoverFocusDelayMS =
                         original
                     hosted.window.orderOut(nil)
                     return nil
                 }
+                writes.count = 0
+                #expect(
+                    model.config.settings.mouse.hoverFocusDelayMS
+                        == number
+                )
             }
+            #expect(!model.isDirty)
             hosted.type("1234")
             let editor = try #require(
                 hosted.window.firstResponder as? NSTextView

@@ -133,12 +133,14 @@ WindowServer *stateless primitives*:
 - *the hosted Settings fields* in `HostedSettingsFields.swift` —
   rows in an offscreen window that a test types into and asks to
   commit (#4426: `StepperRowCommitTests`,
-  `SaveCommitsFocusedFieldTests`). Admitted at the **second**
-  consumer on the divergence ground: both suites waited for an idle
-  run loop, which proves no SwiftUI focus, and only one failed. A
-  test of a field's commit proves the focus by a written number,
-  acts with no run loop pass after it, and retries through
-  `retrying`.
+  `SaveCommitsFocusedFieldTests`, `CommitsOnSaveOnceTests`).
+  Admitted on the divergence ground: a copy that only waits for the
+  focus passes "writes nothing" on a field that never listened.
+  State is per instance, and its two checks are of the setup. A
+  test that asks a hosted field to commit proves the focus by a
+  commit, asks in the same run loop turn, proves it again after a
+  pass, and starts over through `retrying` only when nothing
+  answered.
 - *the blocking poll* in `PollBlocking.swift` — `pollBlocking`, the
   prune and mutate suites' wait for a spawned process (#4114),
   extracted at the **third** file that polled for one. Its guard counts

@@ -10,10 +10,9 @@ import Testing
 /// A field answers a commit request only while SwiftUI holds its
 /// focus state true. That follows the first responder a run loop
 /// pass later, another window can take it, and nothing outside the
-/// row shows it (#4426). So no wait proves it: a test types and
-/// requests with no pass in between, reads from a written value that
-/// the field was reached, and starts over when it was not
-/// (`retrying`).
+/// row shows it (#4426). So no wait proves it: a test reads from a
+/// commit that the field was reached, acts in the same turn, and
+/// starts over when it was not (`retrying`).
 @MainActor
 struct HostedSettingsFields {
     let model: SettingsModel
@@ -48,9 +47,10 @@ struct HostedSettingsFields {
         try #require(fields.count == count)
     }
 
-    func focus(_ index: Int = 0) {
+    /// `wait` is what `retrying` hands its attempt.
+    func focus(_ index: Int = 0, wait: TimeInterval) {
         window.makeFirstResponder(fields[index])
-        Self.pass()
+        Self.pass(wait)
     }
 
     /// Types `text` over the focused field's; nothing when no field
@@ -78,11 +78,19 @@ struct HostedSettingsFields {
     private static let hangGuard: TimeInterval = 30
 
     /// Runs `attempt` until it answers: nil says that the field was
-    /// not reached, so nothing was tested.
-    static func retrying<T>(_ attempt: () throws -> T?) throws -> T {
+    /// not reached, so nothing was tested. A field that answered
+    /// wrongly was reached: return it, and judge it outside.
+    /// Each attempt is handed a longer wait for the focus than the
+    /// one before.
+    static func retrying<T>(
+        _ attempt: (_ wait: TimeInterval) throws -> T?
+    ) throws -> T {
+        var wait = 0.01
         let deadline = Date().addingTimeInterval(hangGuard)
         repeat {
-            if let answer = try attempt() { return answer }
+            let answer = try autoreleasepool { try attempt(wait) }
+            if let answer { return answer }
+            wait = min(wait * 2, 1)
         } while Date() < deadline
         Issue.record("no attempt reached the field")
         throw CancellationError()
@@ -93,8 +101,8 @@ struct HostedSettingsFields {
         while !done(), Date() < deadline { pass() }
     }
 
-    static func pass() {
-        RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+    static func pass(_ length: TimeInterval = 0.01) {
+        RunLoop.main.run(until: Date().addingTimeInterval(length))
     }
 
     private static func fields(in view: NSView) -> [NSTextField] {

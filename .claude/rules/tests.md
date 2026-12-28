@@ -20,7 +20,7 @@ governs; one that merely does the act reads the sibling and stays out.
 
 | File | Read it before you |
 |---|---|
-| [helpers](tests-helpers.md) | add a file under `Tests/` that is not a suite, share a helper between suites, walk a source tree, make a scratch folder or `UserDefaults`, quit an app, test a script's timeout, or measure a colour pair |
+| [helpers](tests-helpers.md) | add a file under `Tests/` that is not a suite, share a helper between suites, walk a source tree, make a scratch folder or `UserDefaults`, quit an app, test a script's timeout, ask a hosted field to commit, or measure a colour pair |
 | [machine](tests-machine.md) | inject an AX element, invent a pid, set a seam a `makeTestCore` twin pins, build a type whose initializer reaches the OS, read the WindowServer, spawn a process, measure a real control's text, leave any other touch on the host, or add a default that reads host state |
 | [timing](tests-timing.md) | read anything that ages (`isRecent`, a stamp, a grace), await a handle that clears, reschedules or is cancelled, or add a ledger or a handle |
 | [guards](tests-guards.md) | write a source-scanning clause, pin a drawn value, run the `guard-prover`, or delete a test |

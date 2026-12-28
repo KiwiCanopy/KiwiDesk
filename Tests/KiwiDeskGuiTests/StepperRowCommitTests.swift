@@ -40,28 +40,31 @@ struct StepperRowCommitTests {
 
     @Test("an untouched value past the row's limit stays")
     func untouchedValueStays() throws {
-        let writes = try HostedSettingsFields.retrying {
+        let (untouched, stored) = try HostedSettingsFields.retrying {
+            wait -> (Int, Stored)? in
             let stored = Stored(12)
             let hosted = try HostedSettingsFields(
                 stored.row,
                 model: makeTestModel()
             )
             defer { hosted.window.orderOut(nil) }
-            hosted.focus()
+            #expect(hosted.fields[0].stringValue == "12")
+            hosted.focus(wait: wait)
             hosted.request()
             let untouched = stored.writes
             // The same request does reach this field: with no pass
             // in between, a typed number is written at the limit.
             hosted.type("15")
             hosted.request()
-            return stored.value == 10 ? untouched : nil
+            return stored.writes > untouched ? (untouched, stored) : nil
         }
-        #expect(writes == 0)
+        #expect(untouched == 0)
+        #expect(stored.value == 10)
     }
 
     @Test("leaving the field writes nothing either")
     func blurStays() throws {
-        let left = try HostedSettingsFields.retrying { () -> Stored? in
+        let left = try HostedSettingsFields.retrying { wait -> Stored? in
             let left = Stored(12)
             let next = Stored(12)
             let hosted = try HostedSettingsFields(
@@ -74,22 +77,20 @@ struct StepperRowCommitTests {
             )
             defer { hosted.window.orderOut(nil) }
             // A written number proves the first field's focus.
-            hosted.focus(0)
+            hosted.focus(0, wait: wait)
             hosted.type("15")
             hosted.request()
-            guard left.value == 10 else { return nil }
-            // Back past the limit from outside, the field following.
-            let field = hosted.fields[0]
-            HostedSettingsFields.spin { field.stringValue == "10" }
+            guard left.writes > 0 else { return nil }
+            // Untouched again, in the turn that proved the focus:
+            // past the limit, the field showing what is stored.
             left.value = 12
-            HostedSettingsFields.spin { field.stringValue == "12" }
-            guard field.currentEditor() != nil else { return nil }
+            hosted.type("12")
             left.writes = 0
             // The second field answering proves the first was left.
-            hosted.focus(1)
+            hosted.focus(1, wait: wait)
             hosted.type("15")
             hosted.request()
-            guard next.value == 10 else { return nil }
+            guard next.writes > 0 else { return nil }
             hosted.host.layoutSubtreeIfNeeded()
             HostedSettingsFields.pass()
             return left
@@ -100,23 +101,26 @@ struct StepperRowCommitTests {
 
     @Test("leaving the field writes a typed number")
     func blurWritesAnEdit() throws {
-        let stored = Stored(12)
-        let hosted = try HostedSettingsFields(
-            stored.row,
-            model: makeTestModel()
-        )
-        defer { hosted.window.orderOut(nil) }
-        // A focus that came and went before the typing blurs with
-        // nothing to write, so the field is entered again.
-        try HostedSettingsFields.retrying {
-            hosted.focus()
+        let stored = try HostedSettingsFields.retrying { wait -> Stored? in
+            let stored = Stored(12)
+            let hosted = try HostedSettingsFields(
+                stored.row,
+                model: makeTestModel()
+            )
+            defer { hosted.window.orderOut(nil) }
+            hosted.focus(wait: wait)
+            hosted.type("9")
+            hosted.request()
+            guard stored.writes > 0 else { return nil }
+            stored.writes = 0
+            // Left in the turn that proved the focus: a write that
+            // stays out from here is the failure, not a retry.
             hosted.type("15")
             hosted.window.makeFirstResponder(nil)
-            for _ in 0..<20 where stored.value != 10 {
-                HostedSettingsFields.pass()
-            }
-            return stored.value == 10 ? () : nil
+            HostedSettingsFields.spin { stored.writes > 0 }
+            return stored
         }
         #expect(stored.writes == 1)
+        #expect(stored.value == 10)
     }
 }
