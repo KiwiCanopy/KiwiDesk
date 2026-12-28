@@ -21,7 +21,13 @@ Modifier keys opens only while Hyper's remap is refused with a
 Take Over, `ShortcutsOfferDisclosureTests` ▸
 `modifierKeysOpenInTrouble`;
 `docs/design-decisions.md` ▸ *A drawer of settings opens when
-asked*). On Shortcuts ▸ Personal, draw each offer open with
+asked*). A drawer its own values hold open, as differing gaps do,
+passes the condition as `SettingsDisclosure`'s `locked:` and never
+ORs it into the `isExpanded` binding: that leaves a chevron that
+takes a press and does nothing, and closes the drawer under the
+pointer whose drag ends the condition (#4386,
+`SettingsDisclosureLockTests`, `MixedDrawerLatchTests`). No scan
+finds a new ORed binding, so that is review's. On Shortcuts ▸ Personal, draw each offer open with
 its empty state and add control, and collapse only Lua
 bindings, shut until a binding exists
 (`ShortcutsOfferDisclosureTests` ▸ `personalOffersDrawOpen`;

@@ -166,19 +166,15 @@ struct RuleReachChecklist: View {
                     warning: true
                 )
             } else if let taker = reading.takenBy[profile] {
-                caption(
-                    L(
-                        "app_rules.reach.key_taken",
-                        "⚠ Key is used for %1$@",
-                        taker
-                    ),
-                    warning: true
-                )
+                caption(RuleReachWords.keyTaken(taker), warning: true)
             } else if leftOut {
                 caption(
                     L("app_rules.reach.left_out", "⚠ Left out of this rule"),
                     warning: true
                 )
+            }
+            if let lost = reading.evicted[profile] {
+                caption(RuleReachWords.keyTaken(lost), warning: true)
             }
         }
     }

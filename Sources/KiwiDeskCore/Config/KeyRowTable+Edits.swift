@@ -12,6 +12,9 @@ public struct KeyPageReach: Equatable, Sendable {
         /// elsewhere, shared or picked: no other profile's to tick
         /// (#4302).
         public var isFurther = false
+        /// The row each other profile loses to this one, which takes
+        /// its chord there (#4382).
+        public var evicted: [String: KeyRow] = [:]
     }
 
     /// By the page row's id.
@@ -31,7 +34,7 @@ struct KeyPageEdit {
     /// base's.
     let holders: [String: Set<String>]
     let sharedLayers: Set<String>
-    private(set) var reach = KeyPageReach()
+    var reach = KeyPageReach()
     /// The shared row each shared page row is written as, by its place
     /// on the page.
     private(set) var written: [Int: UUID] = [:]
@@ -76,6 +79,7 @@ struct KeyPageEdit {
         for profile in table.profiles {
             table.marks[profile]?.formIntersection(live)
         }
+        noteEvicted()
     }
 
     /// What the page's own profile leaves out: what it did, less a row
@@ -97,13 +101,13 @@ struct KeyPageEdit {
         table.marks[editing] = marks
     }
 
-    private func isShared(_ at: Int) -> Bool {
+    func isShared(_ at: Int) -> Bool {
         reach.rows[link.rows[at].row.id]?.written.isShared == true
     }
 
     // MARK: - Rows that left
 
-    private func removal(of gone: KeyPageLink.Gone) -> RuleRemoval? {
+    func removal(of gone: KeyPageLink.Gone) -> RuleRemoval? {
         gone.openedID.flatMap { page.removals[$0] }
     }
 
@@ -131,7 +135,9 @@ struct KeyPageEdit {
         let covered = link.rows.indices.contains { at in
             !isShared(at) && link.rows[at].row.sharesChord(with: gone.row)
         }
-        if !covered { table.shared.removeAll { $0.id == id } }
+        if !covered && !isReleased(gone) {
+            table.shared.removeAll { $0.id == id }
+        }
     }
 
     // MARK: - Reaches
@@ -145,6 +151,7 @@ struct KeyPageEdit {
                 written: scoped(page.picks[linked.row.id] ?? standard, linked)
             )
         }
+        settleReleased()
         for at in link.rows.indices {
             let row = link.rows[at].row
             guard page.picks[row.id] == nil, !isShared(at) else { continue }
@@ -275,8 +282,8 @@ struct KeyPageEdit {
     /// One shared row per chord: a row an edit put there wins over one
     /// no edit named, which goes everywhere.
     private mutating func settleSharedChords() {
-        let winners = table.shared.filter { moved.contains($0.id) }
         let moved = moved
+        let winners = table.shared.filter { moved.contains($0.id) }
         table.shared.removeAll { row in
             !moved.contains(row.id)
                 && winners.contains { $0.sharesChord(with: row) }

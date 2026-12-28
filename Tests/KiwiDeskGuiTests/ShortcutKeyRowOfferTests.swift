@@ -57,7 +57,8 @@ struct ShortcutKeyRowOfferTests {
                     )
                 },
                 onRecord: { _ in },
-                onClear: {}
+                sharedFrom: { nil },
+                onClear: { _ in }
             )
             field.commitsOnAppear = "rcmd+h"
             return field

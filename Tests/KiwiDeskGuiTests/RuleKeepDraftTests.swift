@@ -23,6 +23,7 @@ struct RuleKeepDraftTests {
         base.appRules = ["com.a": "1", "com.b": "4", "com.k": "1"]
         base.floatRules = ["com.f", "com.n"]
         base.floatAutomatically = false
+        base.focusWrap = .allScreens
         base.titledAppRules = ["com.t:Work": "2"]
         try core.guiConfigStore.save(base)
         let stored = try #require(core.ruleReachSnapshot())
@@ -30,6 +31,7 @@ struct RuleKeepDraftTests {
         old.appRules = ["com.a": "1", "com.b": "2", "com.r": "5"]
         old.floatRules = ["com.f", "com.g"]
         old.floatAutomatically = true
+        old.focusWrap = .thisScreen
         old.titledAppRules = ["com.t:Gone": "1"]
         var draft = old
         draft.appRules["com.d"] = "3"
@@ -51,6 +53,8 @@ struct RuleKeepDraftTests {
         #expect(Set(normalized) == ["com.f", "com.h", "com.n"])
         #expect(normalized.count == 3)
         #expect(draft.floatAutomatically == false)
+        // An AI app keeps Wrap around too (#4381).
+        #expect(draft.focusWrap == .allScreens)
         // The titled family too (#3341).
         #expect(
             draft.titledAppRules == ["com.t:Work": "2", "com.t:Own": "3"]

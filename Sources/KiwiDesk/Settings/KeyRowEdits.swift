@@ -21,11 +21,12 @@ extension RuleReachEdits {
         removal[.key] = removal[.key]?.filter { !onPage.contains($0.key) }
     }
 
-    /// Drops the picks and removals of the rows `isRow` answers for.
+    /// Drops the picks, removals and released keys of the rows `ids`.
     mutating func dropRows(_ ids: some Sequence<UUID>) {
         for id in ids {
             reach[.key]?[id.uuidString] = nil
             removal[.key]?[id.uuidString] = nil
+            releasedKeys.remove(id)
         }
     }
 }

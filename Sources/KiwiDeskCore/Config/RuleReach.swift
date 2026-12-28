@@ -142,7 +142,9 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
     }
 
     /// Writes `value` for `key` from `editing`'s page at `reach`,
-    /// or removes it (`value == nil`) per `removal`.
+    /// or removes it (`value == nil`) per `removal`. A listed
+    /// profile that already holds `value` as its own keeps it, equal
+    /// to the base or not (#4398); a shared pick drops it.
     public mutating func apply(
         _ key: String,
         value: Value?,
@@ -173,6 +175,8 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
             // what it resolved — taking a rule away is the removal's.
             for profile in profiles {
                 if members.contains(profile) || profile == editing {
+                    guard entries[profile]?[key] != .some(value)
+                    else { continue }
                     setEntry(
                         key,
                         for: profile,

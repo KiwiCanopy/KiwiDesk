@@ -5,7 +5,7 @@ import SwiftUI
 /// layouts" master over a "Per layout" drawer. The master stays
 /// live over a "Mixed" axis and answers its `?` from
 /// `SettingsModel.minSizesDiffer`; the drawer stays open while
-/// any axis is mixed, as the bar-edge drawer does.
+/// any axis is mixed, as the gap drawers do.
 struct MinWindowSizeRows: View {
     @ObservedObject var model: SettingsModel
     @State private var expanded = false

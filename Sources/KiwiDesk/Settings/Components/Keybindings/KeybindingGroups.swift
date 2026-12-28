@@ -30,6 +30,7 @@ struct KeybindingFamilyRows: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .padding(.top, 4)
+                    .accessibilityAddTraits(.isHeader)
             }
             if let note = ShortcutGap.caption(
                 for: commands.compactMap(\.unavailable)
