@@ -188,19 +188,20 @@ struct HeldSpaceRowHomeTests {
     }
 
     /// Five holds of the one Space: a dictionary's order seldom
-    /// passes.
+    /// passes. 6 is taken: it holds the DELL's 4.
     @Test("several rows come home in the bar's order")
     func severalRowsInBarOrder() throws {
         let core = try undocked()
         let origin = try #require(core.state.heldSpaces[held])
-        for (space, id) in [(9, 21), (7, 22), (8, 23), (6, 24)] {
+        for (space, id) in [(9, 21), (7, 22), (8, 23), (10, 24)] {
             core.state.workspaces.ensureSpace(SpaceID(space))
             open(core, id, in: SpaceID(space))
             core.state.heldSpaces[SpaceID(space)] = origin
         }
         let bar = core.state.workspaces.allSpaces.map(\.id)
-            .filter { core.state.heldSpaces[$0] != nil }
+            .filter { core.state.heldSpaces[$0]?.name == home }
             .flatMap { core.state.workspaces[$0]?.windows ?? [] }
+        try #require(bar.count == 7)
         let row = try redock(core).windows
         #expect(row == bar)
     }
