@@ -17,10 +17,11 @@ extension KiwiCore {
             && returnsHome(origin, declared: declared, into: arrangement)
     }
 
-    /// The row `home` has once held Space `id` is behind its own
-    /// windows, read ahead of the move. The layout is `home`'s, so a
-    /// held row of another one takes it first, as a return under its
-    /// own name does.
+    /// Readies held Space `id` for the move and answers the row
+    /// `home` has once it is behind `home`'s own windows. Creates
+    /// `home` where it is missing. The layout is `home`'s, so a held
+    /// row of another one takes it first, as a return under its own
+    /// name does.
     func rowComingHome(
         from id: SpaceID,
         to home: SpaceID

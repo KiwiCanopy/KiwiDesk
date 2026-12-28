@@ -181,4 +181,21 @@ struct HeldSpaceRowHomeTests {
             core.state.rememberedSpaces[WindowID(11)]?.space == home
         )
     }
+
+    /// Five holds of the one Space: a dictionary's order seldom
+    /// passes.
+    @Test("several rows come home in the bar's order")
+    func severalRowsInBarOrder() throws {
+        let core = try undocked()
+        let origin = try #require(core.state.heldSpaces[held])
+        for (space, id) in [(9, 21), (7, 22), (8, 23), (6, 24)] {
+            core.state.workspaces.ensureSpace(SpaceID(space))
+            open(core, id, in: SpaceID(space))
+            core.state.heldSpaces[SpaceID(space)] = origin
+        }
+        let bar = core.state.workspaces.allSpaces.map(\.id)
+            .filter { core.state.heldSpaces[$0] != nil }
+            .flatMap { core.state.workspaces[$0]?.windows ?? [] }
+        #expect(try redock(core).windows == bar)
+    }
 }

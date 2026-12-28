@@ -39,9 +39,9 @@ incoming arrangement does not name*. The obligations:
   read-only predicates and captured views, and
   `KiwiCore+HeldSpaceBoot.swift` the restart's plan (#1646),
   `KiwiCore+HeldSpaceFocus.swift` the focus trackers a move keeps,
-  `KiwiCore+HeldSpaceDoors.swift` the apply doors' and the
-  no-apply arms' calls into the hold, and
-  none of them writes a hold; write
+  `KiwiCore+HeldSpaceRow.swift` a renumbered row's return (#4422),
+  `KiwiCore+HeldSpaceDoors.swift` the apply doors' and the no-apply
+  arms' calls into the hold, and none of them writes a hold; write
   `StateCoordinator.heldSpaces` in `KiwiCore+HeldSpaces.swift`
   alone, and add a new way into or out of a hold there — a caller
   elsewhere calls it, as the #634 reset

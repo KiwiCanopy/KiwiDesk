@@ -99,12 +99,7 @@ extension KiwiCore {
         into arrangement: HeldOrigin.Arrangement
     ) {
         let live = state.workspaces.allSpaces.map(\.id)
-        let orphans = state.heldSpaces.keys
-            .filter { state.workspaces[$0] == nil }
-            .sorted {
-                (Int($0.raw) ?? .max, $0.raw) < (Int($1.raw) ?? .max, $1.raw)
-            }
-        let held = (live + orphans).filter { id in
+        let held = heldInBarOrder.filter { id in
             guard let origin = state.heldSpaces[id] else { return false }
             return !goesHomeInPlace(
                 id,
@@ -151,8 +146,11 @@ extension KiwiCore {
     ) -> [SpaceID] {
         var inPlace: [SpaceID] = []
         var focus = heldFocusTrackers()
-        for (id, origin) in state.heldSpaces
-        where isConnected(screenKey: origin.screen) {
+        // Two can come home to one Space, the later row behind.
+        for id in heldInBarOrder {
+            guard let origin = state.heldSpaces[id],
+                isConnected(screenKey: origin.screen)
+            else { continue }
             guard
                 returnsHome(origin, declared: declared, into: arrangement)
             else {
