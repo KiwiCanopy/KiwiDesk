@@ -11012,6 +11012,13 @@ hand-written `init.lua` and no profile for the connected
 screens, a reconnect only places spaces, and a held space stays
 held.
 
+:::unreleased
+Its windows come home in the order, Track columns and sizes they have
+in the held space, behind any window the space with its original name
+already holds. If the profile gives that space another layout, the
+order stays and the columns and sizes go.
+:::
+
 A window the incoming profile remembers in one of its own spaces
 goes there, even out of a held space; a held space keeps only
 the windows that profile has never seen, and is dropped once

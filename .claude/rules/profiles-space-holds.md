@@ -146,8 +146,9 @@ incoming arrangement does not name*. The obligations:
   arrangements never merge by name) and that arrangement
   declaring the origin name; otherwise it stays held, pinned to
   its screen (`HeldSpaceTests` ▸ `replugRefiles`,
-  `HeldSpaceTests` ▸ `refileOnlyIntoTheOrigin`). One back under
-  its own name takes the returning profile's mode. Both apply
+  `HeldSpaceTests` ▸ `refileOnlyIntoTheOrigin`). It takes the
+  returning profile's mode, and a renumbered one's row lands whole
+  behind its origin's windows (#4422, `HeldSpaceRowHomeTests`). Both apply
   doors call `refileHeldSpaces` after their pins, and the
   monitor-change arms that keep the live profile (`.exact`,
   `.countDefault`) run no apply and call
@@ -161,8 +162,8 @@ incoming arrangement does not name*. The obligations:
   Space the restore empties retires at the next retile
   (`HeldSpaceRestoreTests` ▸ `memoryPlacesRememberedWindows`,
   `HeldSpaceRestoreTests` ▸ `replugRestoresFromMemory`). A path a
-  switching apply runs that moves windows across Spaces takes no
-  exemption for a held Space's members.
+  switching apply runs that moves windows across Spaces exempts a
+  held Space's members only through `bringsRowHome` (#4422).
 - **A restore that empties the active Space of its focus is
   followed (#3191).** `restorePartitioning` returns the
   `RestoreFollow` it owes, and each apply door hands it to the
@@ -195,11 +196,10 @@ incoming arrangement does not name*. The obligations:
   provenance, never through `refileAway`, which spends the rank on
   a one-window move; and both renumbers count remembered ids as
   taken, so the new number names no remembered row
-  (`HeldSpaceMemoryTests` ▸ `holdCarriesTheHiddenWindow`,
-  `HeldSpaceMemoryTests` ▸ `reclaimCarriesTheHiddenWindow`,
-  `HeldSpaceMemoryTests` ▸ `upAwayWindowKeepsItsRank`,
-  `HeldSpaceMemoryTests` ▸ `renumberSkipsARememberedNumber`,
-  `HeldSpaceMemoryTests` ▸ `reclaimSkipsARememberedNumber`).
+  (`HeldSpaceMemoryTests` ▸ `holdCarriesTheHiddenWindow`, its
+  `reclaimCarriesTheHiddenWindow`, `upAwayWindowKeepsItsRank`,
+  `renumberSkipsARememberedNumber` and
+  `reclaimSkipsARememberedNumber`).
 - **A hold crosses a restart in every snapshot, and boot holds
   it again ahead of the replay (#1646).** The record rides its own
   `SpaceRecord.held` — the origin and the windows it holds that

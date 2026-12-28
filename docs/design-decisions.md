@@ -27824,6 +27824,20 @@ record stores membership rather than order (#1387), so a row that
 returns from memory may come back in another order than a held
 Space would have kept.
 
+:::unreleased
+*Amended (#4422, `architect-reviewer` 2026-12-27): a held Space's own
+row comes home whole.* Where the record and the hold name the same
+Space, only its number changed while it was held, so its row is still
+the order the user left. It goes home as one block with its columns and
+shares, behind any window the origin number already holds, which keeps
+its own. In Track the block opens a column. The layout is the returning
+profile's, and a different one drops the held sizing as any layout
+change does. A window the record names in another Space still leaves the
+hold first. Two things are still lost: a window absent at the return
+comes back unordered, since its rank meant a place in the held row, and
+one moved out of the held Space is appended where it goes.
+:::
+
 **It goes home only into the arrangement it left.** A held Space
 returns when its screen is connected, the arrangement
 applying is the one it left, and that arrangement declares its

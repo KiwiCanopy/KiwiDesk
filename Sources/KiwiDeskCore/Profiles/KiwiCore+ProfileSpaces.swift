@@ -231,7 +231,9 @@ extension KiwiCore {
     ///
     /// A window in a held Space is placed like any other: the
     /// record outranks the hold, which keeps only what this
-    /// arrangement never saw (#1790, reversing #1728).
+    /// arrangement never saw (#1790, reversing #1728). One already
+    /// in this very Space under its held number stays for
+    /// `refileHeldSpaces`.
     ///
     /// Returns the follow it owes where it emptied the active Space
     /// of its focus (#3191), which the apply pays after its pass.
@@ -287,6 +289,15 @@ extension KiwiCore {
                 guard from != space, !state.isPocketed(window)
                 else { continue }
                 if let from {
+                    // It goes home with its whole row (#4422).
+                    guard
+                        !bringsRowHome(
+                            from,
+                            to: space,
+                            declared: declared,
+                            into: arrangement
+                        )
+                    else { continue }
                     state.returnLentWidth(heldBy: window, in: from)
                 }
                 state.workspaces.add(window, to: space)
