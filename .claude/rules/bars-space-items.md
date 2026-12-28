@@ -159,5 +159,10 @@ may be the layer. Obligations:
   through `repaintLineupCell()`** (`SpaceBarLineupDriverTests` ▸
   `repaints`); a settled current lineup owes none, since the switch
   that showed it drew the bars (▸ `alikeLineups`).
+- **It wears the current Space's indicator while a lineup is
+  current, and never a fill**, through the one
+  `BarAccent.paintIndicator` the front chip paints with
+  (`SpaceBarLineupMarkTests` ▸ `followsTheLineup` and
+  `SpaceBarLineupMarkTests` ▸ `boxedHasNoFill`).
 - **It draws only where its list has a row**, so a click never
   opens nothing (`SpaceBarLineupTests` ▸ `temporaryElsewhere`).

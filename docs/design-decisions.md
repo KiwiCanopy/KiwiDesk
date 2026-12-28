@@ -24801,6 +24801,16 @@ reader. The segment's two ends also pad alike, the rounded end's
 clearance at the title's end as at the icon's, and so do the App
 Bar's items: a ring makes an uneven pair the first thing read.
 
+:::unreleased
+
+**Amended by #4230 (owner ruling 2026-12-28): the lineup cell
+wears `highlight_color` too.** It does not compete with the active
+Space for that signal: both say what is showing, the lineup across
+the screens and the Space on this one. The front-app segment says
+where the focus is, so it keeps its own colour.
+
+:::
+
 The same argument reaches the Space chips, which wear that ring
 when active: a chip pads every rounded end by the same clearance
 once an icon sits at either end, so its content centres, where
@@ -24834,6 +24844,14 @@ in place while no lineup shows, for the same reason. A thin rule
 alone sets it apart from a Space. It replaces the 2026-12-22 ruling,
 where the name stood beside the bar, and #3821's, which kept lineup
 names out of the Space Bar.
+
+While a lineup is current its cell wears the current Space's
+indicator (owner ruling 2026-12-28). The symbol for no lineup reads
+as an icon someone gave a lineup, and ink alone did not tell the two
+apart. It has no fill, under Boxed too, so the cell is no second
+Space chip. Drawing nothing while no lineup is current was refused:
+the empty place reads as a hole that still takes a click, and
+closing it would move the Spaces.
 
 :::
 

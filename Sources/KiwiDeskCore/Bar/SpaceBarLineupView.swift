@@ -16,6 +16,9 @@ final class SpaceBarLineupView: NSView {
     }()
     /// The hover on glass, fading with the Fill (#2645).
     let hoverFill = GlassBackdrop()
+    /// The mark a current lineup wears, as a current Space does.
+    let accent = SheenRimView()
+    let accentClip = AppBarOverlay.PassThroughFlippedView()
     private(set) var isHovered = false
     private var horizontal = true
     private var style = SpaceBarLook()
@@ -32,6 +35,9 @@ final class SpaceBarLineupView: NSView {
         addSubview(hoverFill)
         addSubview(image)
         addSubview(label)
+        accentClip.wantsLayer = true
+        accentClip.addSubview(accent)
+        addSubview(accentClip)
         setAccessibilityElement(true)
         setAccessibilityRole(.button)
     }
@@ -112,7 +118,8 @@ final class SpaceBarLineupView: NSView {
             shelf: style.shelf,
             first: !lineup.atEnd,
             last: lineup.atEnd,
-            outlined: false,
+            // Always, so the corners hold still with no lineup.
+            outlined: style.activeIndicator.drawsOutline,
             horizontal: horizontal
         )
         layer?.cornerRadius = radius
@@ -131,7 +138,23 @@ final class SpaceBarLineupView: NSView {
             isHovered && !glass
             ? NSColor(kiwiHex: style.hoverFillColor).cgColor
             : NSColor.clear.cgColor
+        styleAccent(radius: radius, corners: corners)
         styleGlyph()
+    }
+
+    /// The current Space's indicator without its fill, under Boxed
+    /// too; none while no lineup shows.
+    private func styleAccent(radius: CGFloat, corners: CACornerMask) {
+        accentClip.isHidden = lineup.name == nil
+        accentClip.frame = bounds
+        BarAccent.paintIndicator(
+            accent,
+            in: accentClip,
+            hex: style.highlightColor,
+            style: style,
+            radius: radius,
+            corners: corners
+        )
     }
 
     private var ink: NSColor {

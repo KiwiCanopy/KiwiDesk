@@ -5100,7 +5100,10 @@ space_bar.set_show_front_app(false)
 
 **Does:** shows the current lineup in a cell beside the Spaces, on
 every bar: its icon, else its name shortened as a Space's is, and
-an hourglass for a temporary lineup. The cell is there only while
+an hourglass for a temporary lineup. A current lineup wears the
+current Space's indicator
+([`space_bar.set_active_indicator`](#space_barset_active_indicator)),
+without a fill. The cell is there only while
 a lineup for the number of screens connected exists, a temporary
 one included. Click it to pick another lineup.
 
