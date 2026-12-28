@@ -351,6 +351,18 @@ claim; the obligations a change here takes on:
   through a `ClickRingRefusal` in it, never through an `onChange`
   on its own focus binding.** With focus on a control inside, that
   binding is already true, so a click that hands the container the
-  focus changes nothing and its ring stays (`ClickRingRefusalTests`;
+  focus changes nothing and its ring stays. A popover hands focus
+  back about half a second after it closes (macOS 27.3, 2026-12-28),
+  so the refusal reads `FocusSource`, whether the pointer was the last
+  thing to move the user, and drops the focus again a turn later; an
+  app statement that focuses such a container calls
+  `FocusSource.stated()` first (#4427, `ClickRingRefusalTests`;
   `ClickBornFocusTests` ▸ `everyConsumerStatesTheChoice` lets no
   other file answer for a container).
+- **A page scrolls to its focused control through `FocusInView`
+  alone** (#4429). SwiftUI's `ScrollView` does not follow keyboard
+  focus on macOS (27.3, 2026-12-28), and neither content margins nor a
+  safe area makes it. End a page's scroll content with
+  `settingsPageBottom()`, which mounts it with the save pill's room
+  (`SettingsPageBottomTests`, `FocusInViewTests`), and write no
+  `scrollTo` for a control that takes focus itself.
