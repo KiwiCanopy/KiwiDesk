@@ -236,6 +236,13 @@ the gap masters' acknowledging shape over an axis that reads
 "Mixed" ([Interaction states](#interaction-states)), and the
 drawer stays open while any axis is mixed.
 
+:::unreleased
+A drawer held open by values that differ, this one or a gap
+drawer, greys its chevron while held. Once the values agree it
+stays open until it is closed, or it would close under the pointer
+that made them agree (#4386).
+:::
+
 The stepper runs 100–1700 pt (#3461), a third of a 5120 pt
 screen. A caption under the master names the main screen and
 counts how many windows of that size fit across and down it,
