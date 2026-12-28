@@ -348,7 +348,9 @@ page's own shortcuts from the page (`keyPage`), never from the table
 (`KeyOwnRowPageTests`). A Save drops a second chord no row draws,
 through `droppingHiddenKeys`
 (`HiddenSecondKeyTests`), never with a copy of the profile, which
-nobody edited (#4302). A mark names a row by its chord in the file, so
+nobody edited (#4302). A key the draft puts on a second row of an
+action the files key is left out of every Save, a copy's too, and a row
+the files hold goes back to no key (`SecondLuaKeyTests`, #4437). A mark names a row by its chord in the file, so
 a row without a chord cannot be left out.
 A tick where a sequence and a
 row would share a chord is refused, never a takeover

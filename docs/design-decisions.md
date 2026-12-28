@@ -18151,7 +18151,10 @@ predicts. It reads each stored list alone, so an extra split
 between `gui.json` and a profile's override survives it, and goes
 with the next Save that writes that profile's shortcuts from its
 page: the shared chord stays, unless the profile's own is the
-Space's digit, and the page names the one left out (#4302); the
+Space's digit, and the page names the one left out (#4302). A key
+recorded on a Lua binding for an action that already has one is not
+saved, whatever the key: the binding was never the row that draws it,
+and the other profiles' keys stay out of it (#4437); the
 top-up, which counts every profile's override against the shared
 base, never makes one — so a verb one profile binds on its own
 chord leaves the others without its digit, the lesser harm. The

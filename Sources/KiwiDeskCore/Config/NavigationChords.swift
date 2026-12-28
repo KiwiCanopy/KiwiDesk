@@ -32,6 +32,19 @@ public enum NavigationChords {
         return a.lua == b.lua
     }
 
+    /// Whether one row of the page draws both: the same navigation
+    /// action, and no orphan Space verb (#92).
+    static func drawOneRow(
+        _ a: KeyBinding,
+        _ b: KeyBinding,
+        _ liveSpaces: Set<SpaceID>
+    ) -> Bool {
+        guard let action = action(of: a, liveSpaces: liveSpaces) else {
+            return false
+        }
+        return action == self.action(of: b, liveSpaces: liveSpaces)
+    }
+
     /// `rows` with each `navigation` action's extra chords removed,
     /// keeping a Space verb's own digit, else the first. A Space verb
     /// naming a Space outside `liveSpaces` is an orphan (#92), drawn
