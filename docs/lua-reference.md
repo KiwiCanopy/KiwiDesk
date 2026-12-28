@@ -1563,10 +1563,11 @@ Desktop, a window Track's new-window rule places, or a window
 opening or closing while a drag or a held key is still going,
 still clears the history.
 
-A minimize keeps the history the way a close does, and a window
-coming back from the Dock joins each earlier step the way a new
-window does. So after KiwiHub's swap with a minimized window, undo
-takes back the change made before the swap.
+A minimize keeps the history the way a close does. A window coming
+back from the Dock to its old place takes it in every earlier step
+too, and in another space it joins them the way a new window does. So
+after KiwiHub's swap with a minimized window, undo takes back the
+change made before the swap.
 
 Hiding an app (⌘H, or Hide Others) keeps the history too: its
 windows leave every stored step. When the app comes back, each
@@ -2244,10 +2245,17 @@ and stay visible across all spaces.
 **Minimizing** a window removes it from its space. Restoring it
 — from the Dock, or via [`focus_or_spawn`](#focus_or_spawn) when
 the app has nothing left on screen — opens it in the space you
-are on at that moment, as a new window (an `app_rules` entry
+are on at that moment (an `app_rules` entry
 for its app still wins). **Hiding** an app (cmd+H, or an app
 that hides itself on the red X) releases its tiles, and
 unhiding returns its windows to the space they came from.
+
+:::unreleased
+A window restored in the space it was minimized in takes its old place
+in the layout, with its own size and Track column, however long it was
+in the Dock: a Stack master takes the master area back. In any other
+space it opens as a new window.
+:::
 
 With **multiple screens**, how to arrange them so parked
 windows stay off the neighbour is [With more than one
@@ -9971,11 +9979,9 @@ count leaves a side empty.
 | Scrolling | one window is left |
 
 When that leaves one window in a Space, every size `resize` set there
-is gone. A window that is hidden, floated by hand, in the pocket or in
-full screen still counts as there, and has its own size when it
-returns, unless that size ended meanwhile. A minimized window does
-not count and comes back without its own size, though minimizing by
-itself ends nothing else. Switching Desktops, or moving a window in
+is gone. A window that is minimized, hidden, floated by hand, in the
+pocket or in full screen still counts as there, and has its own size
+when it returns, unless that size ended meanwhile. Switching Desktops, or moving a window in
 Mission Control, ends nothing by itself. An app that quits closes
 its windows.
 :::

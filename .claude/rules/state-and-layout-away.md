@@ -195,8 +195,8 @@ family's shared rules and its index.
   ahead of the removal, and spent on EVERY arrival whatever the
   route, since a restore or a re-home returns a window outside
   the departed branch and a mode flip while the head was away
-  is where a stale link came from) — so a head minimized, quit
-  or moved hands for good, no record being able to reclaim it
+  is where a stale link came from) — so a head quit or
+  moved hands for good, no record being able to reclaim it
   (`HandedBreakEnderTests` ▸ `unrecordedHandOffIsOwn`,
   `staleLinkNeverMarks`, `restoredReturnNeverMarks`). The link
   is consumed by the return's
