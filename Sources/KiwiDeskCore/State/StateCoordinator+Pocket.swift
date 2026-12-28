@@ -109,6 +109,7 @@ extension StateCoordinator {
         // In no Space now: a Space it left before would list it as a
         // member once its Desktop is hidden (#4233).
         rememberedSpaces[id] = nil
+        screenChangePlacements[id] = nil
         var slot = pocket.remove(at: index)
         slot.phase = .pocketed
         slot.cameFrom = nil

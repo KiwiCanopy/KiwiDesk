@@ -12,6 +12,8 @@ extension StateCoordinator {
         // Consumed on every arrival, like `arrivalDisplay`.
         let arrivedAt = arrivalStamp
         arrivalStamp = nil
+        let screenChange =
+            screenChangePlacements.removeValue(forKey: window.id)
         // A hide's return, consumed on every arrival (#3822).
         effects.returnedFromHide =
             departedOwners.removeValue(forKey: window.id)?.kind == .hidden
@@ -75,12 +77,23 @@ extension StateCoordinator {
         // A pocketed window comes back to the slot, filed nowhere.
         if readoptPocketWindow(window.id) { return }
         let remembered = rememberedSpaces[window.id]
-        let preferred = arrivalScreenHome(
+        var preferred = arrivalScreenHome(
             of: windows[window.id],
             remembered: remembered,
             arrival: arrival,
             area: arrivalArea
         )
+        // The Space moved, not the window (#4451).
+        if preferred != nil, let home = remembered?.space,
+            stoodThroughScreenChange(
+                screenChange,
+                home: home,
+                arrival: arrival
+            )
+        {
+            preferred = nil
+            effects.keptThroughScreenChange = home
+        }
         effects.rehomedToScreenSpace = preferred
         let held = preferred ?? livingRememberedSpace(remembered)
         // A popup skips the rule (#1602, #2475), and so does the

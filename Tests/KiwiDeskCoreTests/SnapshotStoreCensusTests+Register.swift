@@ -149,6 +149,8 @@ extension SnapshotStoreCensusTests {
             (.behind, "which window was focused last (#1840); a residue"),
         "state.closedDepartures":
             (.behind, "a close's mark, consumed at the next arrival"),
+        "state.screenChangePlacements":
+            (.behind, "where a screen change left a window (#4451)"),
         "state.departedOwners":
             (
                 .behind,

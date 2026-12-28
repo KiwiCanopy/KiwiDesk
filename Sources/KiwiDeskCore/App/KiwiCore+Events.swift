@@ -118,6 +118,11 @@ extension KiwiCore {
                         + "another screen — homed to space "
                         + "\(rehomed.raw)"
                 )
+            } else if let kept = effects.keptThroughScreenChange {
+                onLog(
+                    "arrival: w\(window.id.raw) left on another screen "
+                        + "by a screen change, kept in space \(kept.raw)"
+                )
             }
             // #1007: a follow sent this window to a Desktop
             // nobody was showing, and THIS is when it becomes

@@ -78,6 +78,7 @@ extension StateCoordinator {
     /// filing its slot (#3879).
     mutating func remember(_ id: WindowID, in space: SpaceID) {
         retireDepartureRecord(of: id)
+        screenChangePlacements[id] = nil
         rememberedSpaces[id] = .restored(space)
     }
 
@@ -160,7 +161,8 @@ extension StateCoordinator {
     /// Files an away window a Desktop move took (#3034): the named
     /// Space, else its own, else `home`. Always `.departed`: the
     /// user moved it, so the #1010 net answers its arrival, and no
-    /// tiled frame is owed. A hand float's record stays, since the
+    /// tiled frame is owed, and a screen change's note ends (#4451).
+    /// A hand float's record stays, since the
     /// arrival reads the float from it (#1864).
     mutating func fileAwayMove(
         _ id: WindowID,
@@ -171,6 +173,7 @@ extension StateCoordinator {
         guard let space = named ?? current ?? home else { return }
         if current != space { retireRefiledRecord(of: id) }
         rememberedSpaces[id] = .departed(space)
+        screenChangePlacements[id] = nil
         if restoredFrames[id]?.floating != true { restoredFrames[id] = nil }
     }
 
@@ -301,6 +304,7 @@ extension StateCoordinator {
     mutating func forgetGoneForGood(_ id: WindowID) {
         awayWindows[id] = nil
         rememberedSpaces[id] = nil
+        screenChangePlacements[id] = nil
         closedDepartures.remove(id)
         departedOwners[id] = nil
         unjudgedFilings.remove(id)
@@ -325,6 +329,7 @@ extension StateCoordinator {
     /// Clears all remembered space associations (`CGWindowID`, #634).
     public mutating func forgetRememberedSpaces() {
         rememberedSpaces = [:]
+        screenChangePlacements = [:]
         closedDepartures = []
         departedOwners = [:]
         unjudgedFilings = []

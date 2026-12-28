@@ -9199,10 +9199,14 @@ KiwiDesk never watched leave is untouched: a snapshot restore
 files windows it is not tracking yet, and that filing IS the
 layout the restore exists to put back — after an undock macOS
 piles windows onto the built-in screen, and following that
-frame would discard it. A **floating** window is untouched
-because the defect is the layout carrying a window home and a
-float is never laid out; its cross-display anchoring stays
-#444's and #412's. A **sticky** window of either scope is
+frame would discard it. A window a **screen change** left where
+it stands is untouched too: after a replug its Space went home and
+it did not, so it returns to that Space, while one moved since
+follows its screen
+([#4451](https://github.com/KiwiCanopy/KiwiDesk/issues/4451)). A
+**floating** window is untouched because the defect is the layout
+carrying a window home and a float is never laid out; its
+cross-display anchoring stays #444's and #412's. A **sticky** window of either scope is
 untouched because re-homing one is precisely the move
 `stickyMoveRefused` gates at every command choke point (#445),
 and neither a pure state fold nor a Desktop verb may make it

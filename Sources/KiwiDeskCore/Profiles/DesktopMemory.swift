@@ -269,6 +269,11 @@ final class DesktopMemory {
     var readDisplayUUID: @MainActor (DisplayID) -> String? =
         NativeSpaces.displayUUID(for:)
 
+    /// The screen a CG frame stands on, read off the live screens.
+    var readScreen: @MainActor (CGRect) -> DisplayID? = {
+        TilingEngine.screen(containing: $0)?.kiwiDisplayID
+    }
+
     /// Whether the active Space is a user Desktop — a full
     /// WindowServer Space list per read, so `makeTestCore` answers
     /// true; a test wanting another answer pins it per core (#4156).
