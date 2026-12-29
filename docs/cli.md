@@ -308,9 +308,11 @@ no focused-window default here.
 `kiwivision` takes an `action`, as `looks` does, over every
 `kiwivision.*` verb, `kiwivision.current` among them;
 `define_lens` takes `table`, the lens as a JSON object string.
-`keep` cannot write a KiwiVision change: Settings ▸ KiwiVision
-keeps it, so change the setting, or define or delete the lens,
-there.
+
+:::unreleased
+`keep` writes a KiwiVision change too, except a lens list in which a
+lens has a fade of its own.
+:::
 
 A setting changed through MCP is live but not kept, and every
 command result after the change tells the AI app so, with where
