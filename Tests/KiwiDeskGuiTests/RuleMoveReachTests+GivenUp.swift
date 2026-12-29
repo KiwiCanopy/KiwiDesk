@@ -220,4 +220,31 @@ extension RuleMoveReachTests {
         #expect(model.reachEdits.origins.isEmpty)
         #expect(model.encodedReach == clean)
     }
+
+    /// The ticks move with the row, not by who has an equal rule there.
+    @Test("a renamed rule does not tick a profile with an equal one")
+    func equalRuleOnTheNewKey() throws {
+        let model = try Self.makeModel(editing: "Travel")
+        var stored = try #require(model.ruleReachStored)
+        stored.titledAppRules = .titledAppRules(
+            base: [Self.work.key: "1"],
+            overrides: [
+                ("Work", nil),
+                ("Home", AppRuleOverride(rules: [Self.job.key: "1"])),
+                ("Travel", nil),
+            ]
+        )
+        model.ruleReachStored = stored
+        model.setAllProfiles(.titledSpace, Self.work.key, false)
+        for name in ["Work", "Home"] {
+            model.setProfile(.titledSpace, Self.work.key, name, false)
+        }
+        rename(model)
+        #expect(model.titledSpaceReach(Self.job.key)?.users == ["Travel"])
+        model.setProfile(.titledSpace, Self.job.key, "Work", true)
+        model.config.titledAppRules[Self.job.key] = "2"
+        #expect(titled(model, "Travel")[Self.job.key] == "2")
+        #expect(titled(model, "Work")[Self.job.key] == "2")
+        #expect(titled(model, "Home")[Self.job.key] == "1")
+    }
 }

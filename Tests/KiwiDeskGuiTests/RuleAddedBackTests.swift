@@ -114,6 +114,17 @@ struct RuleAddedBackTests {
         #expect(held(model, "Travel") == "1")
     }
 
+    /// It is the stored rule again, so the second trash answers for it.
+    @Test("trashed a second time, the last trash decides")
+    func trashedAgain() throws {
+        let model = try Fixture.makeModel()
+        trash(model, thenAdd: "1")
+        model.removeSpaceRule(Fixture.work, .here)
+        #expect(held(model, "Work") == nil)
+        #expect(held(model, "Home") == "1")
+        #expect(held(model, "Travel") == "1")
+    }
+
     /// The ticks came after the trash, so they decide.
     @Test("an unticked profile keeps its rule through a new value")
     func untickedAfterwards() throws {
