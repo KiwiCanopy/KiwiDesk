@@ -195,6 +195,7 @@ extension KiwiCore {
         forgetStackFlips(of: space)  // #2771
         forgetDroppedSessionRatios(of: space)  // #2921
         forgetSizeChecks(of: space)  // #4236
+        forgetMinimizedPlaces(of: space)  // #4236
         layoutHistory.history.clear(space)  // #3515
         heldScreenCalls.removeAll { $0.pinnedSpace == space }  // #3631
         forgetHealSeed(space)  // #3807
@@ -231,7 +232,9 @@ extension KiwiCore {
     ///
     /// A window in a held Space is placed like any other: the
     /// record outranks the hold, which keeps only what this
-    /// arrangement never saw (#1790, reversing #1728).
+    /// arrangement never saw (#1790, reversing #1728). One already
+    /// in this very Space under its held number stays for
+    /// `refileHeldSpaces`.
     ///
     /// Returns the follow it owes where it emptied the active Space
     /// of its focus (#3191), which the apply pays after its pass.
@@ -277,7 +280,11 @@ extension KiwiCore {
                     // and that memory answers once across every
                     // profile — so re-point it, or the profile's
                     // record loses to it (#1248).
-                    if state.refileAway(of: window, to: space) {
+                    // A minimized one's place stays where it left it
+                    // (#4236).
+                    if state.minimizedFrom(window) == nil,
+                        state.refileAway(of: window, to: space)
+                    {
                         refiled += 1
                     }
                     continue
@@ -287,6 +294,15 @@ extension KiwiCore {
                 guard from != space, !state.isPocketed(window)
                 else { continue }
                 if let from {
+                    // It goes home with its whole row (#4422).
+                    guard
+                        !bringsRowHome(
+                            from,
+                            to: space,
+                            declared: declared,
+                            into: arrangement
+                        )
+                    else { continue }
                     state.returnLentWidth(heldBy: window, in: from)
                 }
                 state.workspaces.add(window, to: space)

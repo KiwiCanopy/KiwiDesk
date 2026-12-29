@@ -13,8 +13,8 @@ import Testing
 /// The invariant this holds is deliberately structural rather
 /// than semantic, because "the reason is reachable" is not
 /// something a scan can read: **a conditional `.opacity` in the
-/// Settings tree is `GreyOut`'s, or it is listed here with what
-/// it dims for and where its reason lives.** Three separate
+/// Settings tree is `DimsWhenDisabled`'s, or it is listed here with
+/// what it dims for and where its reason lives.** Three separate
 /// implementations of "dim this" already shipped — `GreyOut`,
 /// `keybindingRowStyle(inherited:)` and a hand-rolled
 /// `.opacity` — so a fourth would have arrived silent with
@@ -62,13 +62,14 @@ import Testing
 /// moves this, not another dim.
 @Suite("No silent dim (#815)", .tags(.census))
 struct SilentDimTests {
-    /// Every conditional dim outside `GreyOut`, and why each is
+    /// Every conditional dim, and why each is
     /// allowed to be its own. The value is the reason the dim
     /// stands for — an entry that cannot state one is the
     /// finding, not a formality.
     private let allowed: [String: String] = [
-        "AutoGatedGroup.swift":
-            "GreyOut itself — the modifier every gate should use",
+        "DimsWhenDisabled.swift":
+            "the one disabled fade (#4432): it rides `isEnabled`, so "
+            + "the reason belongs to the gate that disabled the row",
         "InactiveDimmed.swift":
             "not a gate: the whole window fades while it is not "
             + "the key window, so nothing is being withheld and "
@@ -79,10 +80,6 @@ struct SilentDimTests {
             + "its own accessibilityHint on the row "
             + "(`shortcuts.row.inherited.axhint`), a leaf "
             + "case",
-        "SettingsSlider.swift":
-            "the shared slider's own disabled fade, which rides "
-            + "`isEnabled` — set by whatever gate disabled it, so "
-            + "the reason belongs to that gate and not here",
         "KeyRecorderField.swift":
             "a Hyper chord while no Hyper key is set (#1870): the "
             + "recorder stays live, since re-recording is a way "
@@ -102,7 +99,7 @@ struct SilentDimTests {
             + "the Space is",
     ]
 
-    @Test("a conditional dim is GreyOut's or is listed")
+    @Test("a conditional dim is listed with its reason")
     func everyDimIsAccountedFor() throws {
         let root = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk/Settings")
@@ -125,10 +122,10 @@ struct SilentDimTests {
                 allowed[name] != nil,
                 Comment(
                     rawValue:
-                        "\(name) dims a control on a condition "
-                        + "without GreyOut. A dim says an answer "
-                        + "exists, so route it through GreyOut "
-                        + "(which carries the reason), or add an "
+                        "\(name) dims on a condition of its own. "
+                        + "A dim says an answer exists, so gate with "
+                        + "GreyOut and fade the drawn leaf through "
+                        + "dimsWhenDisabled(), or add an "
                         + "entry to `allowed` saying what it "
                         + "dims for and where the reason is "
                         + "readable without a pointer (#815)."

@@ -29,6 +29,8 @@ extension StateSnapshot {
         var awayShares: [UInt32: WindowShare]?
         /// Those of them that had a Track column to themselves.
         var awayHeads: [UInt32]?
+        /// The windows minimized from the Space, in row order (#4236).
+        var minimized: [UInt32]?
         public var scrollRest: ScrollRest?
         /// `TilingEngine.monocleShownMembers` (#881): the member
         /// shown while a float holds the focus.
@@ -57,7 +59,8 @@ extension StateSnapshot {
             monocleShown: WindowID?,
             tiling: Bool? = nil,
             awayShares: [WindowID: WindowShare] = [:],
-            awayHeads: [WindowID] = []
+            awayHeads: [WindowID] = [],
+            minimized: [WindowID] = []
         ) {
             self.tiling = tiling
             ratios = sizes.drawn
@@ -97,6 +100,7 @@ extension StateSnapshot {
                     }
                 )
             self.awayHeads = awayHeads.isEmpty ? nil : awayHeads.map(\.raw)
+            self.minimized = minimized.isEmpty ? nil : minimized.map(\.raw)
             scrollRest = space.scrollRest
             self.monocleShown = monocleShown?.raw
             maximized = space.maximized?.window.raw
@@ -139,6 +143,7 @@ extension StateSnapshot {
             case trackWeights = "track_weights"
             case awayShares = "away_shares"
             case awayHeads = "away_heads"
+            case minimized
             case scrollRest = "scroll_rest"
             case monocleShown = "monocle_shown"
             case maximized
@@ -226,7 +231,8 @@ extension StateCoordinator {
                     monocleShown: monocleShown[$0.id],
                     tiling: tilingToggles[$0.id],
                     awayShares: departedShares(in: $0.id),
-                    awayHeads: departedHeads(in: $0.id)
+                    awayHeads: departedHeads(in: $0.id),
+                    minimized: minimizedWindows(in: $0.id)
                 )
             )
         }
@@ -289,6 +295,10 @@ extension StateCoordinator {
                 )
             }
         }
+        adoptMinimized(
+            (session.minimized ?? []).map { WindowID($0) },
+            in: space
+        )
         adoptDepartedShares(of: record, in: space)
     }
 

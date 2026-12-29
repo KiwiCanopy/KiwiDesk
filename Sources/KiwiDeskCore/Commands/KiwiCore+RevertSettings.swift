@@ -73,7 +73,7 @@ extension KiwiCore {
         let current = tiler.settings
         let back = current.patchedLeafByLeaf(chosen)
         if back != current {
-            tiler.settings = back
+            settingMasterCount { tiler.settings = back }  // #4236
             clearSessionShadows(from: current, to: back)
             // An explicit apply, as a Settings Save's (§5).
             retile(pass: .apply)
