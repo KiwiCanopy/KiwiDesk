@@ -90,14 +90,38 @@ struct DesktopUnbindCommandTests {
         #expect(core.desktopBindings[key]?.names == ["One", "Two", "Pair"])
     }
 
+    /// The entry left behind is one a Desktop switch would load.
     @Test("an unbind loads no profile")
     func loadsNothing() throws {
-        let (core, _) = seeded()
+        let (core, key) = seeded()
+        for display in core.state.workspaces.allDisplays {
+            core.state.workspaces.removeDisplay(display.id)
+        }
+        core.state.workspaces.upsertDisplay(
+            Display(
+                id: DisplayID(1),
+                name: "A",
+                frame: CGRect(x: 0, y: 0, width: 100, height: 100)
+            )
+        )
         try core.persistProfile(named: "Alpha", modes: nil)
         try core.persistProfile(named: "Zed", modes: nil)
         try #require(core.profiles.currentName == "Zed")
-        #expect(unbind(core, .number(1)) == .ok())
+        core.desktopBindings[key] = DesktopBinding(
+            entries: [
+                .init(name: "Alpha", count: 1), .init(name: "Two", count: 2),
+            ],
+            desktop: 1
+        )
+        #expect(unbind(core, .number(1), .number(2)) == .ok())
+        #expect(core.desktopBindings[key]?.names == ["Alpha"])
         #expect(core.profiles.currentName == "Zed")
+        // The control: a binding applied here does load it.
+        let switched = core.applyDesktopBinding(
+            in: core.stampedDesktopSnapshot(),
+            cause: .event
+        )
+        #expect(switched == "Alpha")
     }
 
     @Test("what names no binding is refused and drops nothing")

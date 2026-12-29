@@ -60,11 +60,12 @@ The obligations that fall on a change here:
   one-reading rule, and the reason a switch handler remembers the
   Desktop it LEFT as a key (`KiwiCore.lastDesktop`) rather than
   re-deriving a number in the topology it has already left.
-- **Only the four ruled callers MINT** — the boot seed,
-  `handleDesktopChange`, `handleMonitorChange` and
-  `bind_profile_to_desktop`, all through
-  `KiwiCore.stampedDesktopSnapshot()`; the list is here, so a
-  fifth has the other four on screen. **Every other path READS**:
+- **Only the five ruled callers MINT** — the boot seed,
+  `handleDesktopChange`, `handleMonitorChange`,
+  `bind_profile_to_desktop` and `unbind_profile_from_desktop`, which
+  matches a record by the number that reading's re-key refreshed
+  (#4360) — all through `KiwiCore.stampedDesktopSnapshot()`; the list
+  is here, so a sixth has the other five on screen. **Every other path READS**:
   do not reach `stampedDesktopSnapshot()` from a query, a
   refresh or the GUI, or a read starts writing to the
   WindowServer. Nothing scans for this — the seam guard
