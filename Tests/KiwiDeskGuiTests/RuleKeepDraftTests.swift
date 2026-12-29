@@ -118,7 +118,12 @@ struct RuleKeepDraftTests {
         model.config.floatRules.append("com.dirty")
         #expect(model.isDirty)
         var snapshot = try #require(core.ruleReachSnapshot())
-        snapshot.appRules.keep("com.x", value: "1", editing: "Work")
+        snapshot.appRules.keep(
+            "com.x",
+            value: "1",
+            at: .page,
+            editing: "Work"
+        )
         try core.saveRuleReach(snapshot, origin: .outside)
         model.adoptRuleKeep()
         #expect(model.config.appRules["com.x"] == "1")
