@@ -105,6 +105,23 @@ extension KeyRowRenamedTests {
         #expect(desk.runs("Home").isEmpty)
     }
 
+    /// Nothing in the files is renamed by it: an edit like any other.
+    @Test(
+        "the first key of a renamed Space goes to everyone",
+        arguments: [true, false]
+    )
+    func firstKey(_ renamedFirst: Bool) {
+        var desk = desk(shared: [(Self.digit, "quit()")])
+        adding(Self.other, renamedFirst: renamedFirst, in: &desk)
+        for name in ["Work", "Home"] {
+            #expect(
+                desk.runs(name)
+                    == ["\(Self.digit) quit()", text("Five", Self.other)],
+                "\(name)"
+            )
+        }
+    }
+
     /// The page's 6 is the stored 5 by then, and its 5 the stored 6.
     @Test("after a swap a key is told by the name its files have")
     func addedAgainInASwap() {
