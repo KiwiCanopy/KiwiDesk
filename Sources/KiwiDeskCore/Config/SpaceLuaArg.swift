@@ -88,9 +88,17 @@ public enum SpaceLuaArg {
     }
 
     /// Whether `lua` is a Space call naming one of `spaces`, its
-    /// argument quoted or a bare number.
+    /// argument quoted or a bare number, and any after it a plain
+    /// literal (#4472): Lua that does more is the user's to keep.
     static func names(_ lua: String, _ spaces: Set<SpaceID>) -> Bool {
-        target(of: lua).map { spaces.contains($0.space) } ?? false
+        let string = #""(?:[^"\\]|\\.)*""#
+        let call = lua.replacingOccurrences(
+            of: #"\A(KiwiDesk\.\w+\((?:\#(string)|\d+))"#
+                + #"(?:\s*,\s*(?:\#(string)|\d+|nil))+\)\z"#,
+            with: "$1)",
+            options: .regularExpression
+        )
+        return target(of: call).map { spaces.contains($0.space) } ?? false
     }
 
     /// `action` with every Space call naming `from` naming `to`.

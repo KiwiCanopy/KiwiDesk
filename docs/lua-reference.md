@@ -841,15 +841,19 @@ leaves the lineup out ahead of an id.
 
 **Does:** moves the focused or named window to that space and shows a
 [lineup](#define_lineup--delete_lineup) that holds it, all in one switch. The focus
-goes to the window, not to the lineup's own focus area.
+goes to the window, not to the lineup's `focus` cell.
 
 Without a name, the lineup shown now is used if it holds the space,
 else the first in the list that does. Only a lineup for the connected
 number of screens counts, and only where the space is still in its own
-area. The lineup you used last plays no part, so the same call always
-shows the same lineup from the same place.
+area. The lineup you used last plays no part.
 
-A window already in the space stays there and the lineup shows.
+A window already in the space stays there and the lineup shows. Where
+that space is the focused one and that lineup is the one shown, the
+call fails as [`move_to_space`](#move_to_space) does for a window
+already in its space.
+
+It has no default shortcut; Settings lists its row once you bind it.
 
 **Refuses** where no lineup fits, and wherever
 [`move_to_space`](#move_to_space) does. A refused call moves nothing
@@ -9045,7 +9049,8 @@ that holds the Space, as
 [`move_to_space_and_follow_lineup`](#move_to_space_and_follow_lineup)
 does; while windows ride along it drops them there and shows it.
 Holding **⌃⌘** names the lineup in the footer. A Space in no lineup for
-your screens refuses, and nothing moves.
+your screens refuses, and nothing moves; where no lineup can show, the
+key does nothing.
 
 Past the panel's width the columns scroll sideways, and past its
 height each column scrolls down. **↑** **↓** walk one screen's
@@ -9191,7 +9196,7 @@ The combos for `"up"` and `"down"` also walk the Pocket's list
 that [`pocket.toggle_list`](#pockettoggle_list) opens, as **↑**
 and **↓** do.
 
-Four more keys name the Desktop overview's own presses:
+More keys name the Desktop overview's own presses:
 `"open_space"` (**⌘↓**), `"leave_space"` (**⌘↑**), `"pick_up"`
 (**⌘Return**) and `"follow"` (**⌃Return**); their combos act on
 that side alone.

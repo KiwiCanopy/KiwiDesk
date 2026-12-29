@@ -23,6 +23,8 @@ struct DesktopsFooterState: Equatable {
     /// for the selected one (#4472).
     var offersMoveLineup = false
     var moveLineup: String?
+    /// Whether a follow has a window to move and a line to land on.
+    var canFollow = false
 
     init(_ state: DesktopsState, refusal: String? = nil) {
         isInside = state.isInside
@@ -36,6 +38,9 @@ struct DesktopsFooterState: Equatable {
         offersMoveLineup = state.offersMoveLineup
         moveLineup = state.place.flatMap(state.target)
             .flatMap { state.moveLineup($0.space) }
+        canFollow =
+            !state.matchesNothing
+            && (state.isCarrying || state.overview.yours != nil)
         self.refusal = refusal
     }
 }

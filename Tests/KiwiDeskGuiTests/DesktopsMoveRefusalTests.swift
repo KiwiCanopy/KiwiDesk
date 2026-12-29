@@ -31,7 +31,7 @@ struct DesktopsMoveRefusalTests {
     private func perform(
         _ action: DesktopsAction,
         on core: KiwiCore
-    ) -> (footer: String?, cues: [String]) {
+    ) -> (footer: String?, cues: [String], reads: Int) {
         var cues: [String] = []
         core.borders.announceRefusal = { cues.append($0) }
         core.onLog = { if $0.hasSuffix(": w1") { cues.append($0) } }
@@ -42,12 +42,17 @@ struct DesktopsMoveRefusalTests {
         )
         model.desktopsDoors.load = { DesktopsStateTests.overview() }
         model.setScope(.desktops)
+        var reads = 0
+        model.desktopsDoors.load = {
+            reads += 1
+            return DesktopsStateTests.overview()
+        }
         JumpPanelController(core: core).perform(
             action,
             in: DesktopOverview(screens: [], yours: window),
             model: model
         )
-        return (model.desktops?.refusal, cues)
+        return (model.desktops?.refusal, cues, reads)
     }
 
     /// Deleted while KiwiHub is open: the panel stays, and says so.
@@ -75,10 +80,13 @@ struct DesktopsMoveRefusalTests {
             .drop([window], target, follow: true),
             .moveYours(target, follow: true),
         ] {
+            let result = perform(action, on: core)
             #expect(
-                perform(action, on: core).footer
+                result.footer
                     == "No lineup for these screens has this Space"
             )
+            // Read again, so the next press names one there is.
+            #expect(result.reads == 1)
             for id in [window, other] {
                 #expect(core.state.workspaces.space(of: id) == "1")
             }

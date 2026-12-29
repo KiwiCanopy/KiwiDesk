@@ -19,7 +19,9 @@ extension JumpFooter {
         guard key == .follow || key == .followLineup else { return nil }
         let naming = key == .followLineup
         let carrying = desktops.isCarrying
-        let acts = hasSelection && !isTaken(JumpKey.returnKey)
+        let acts =
+            hasSelection && desktops.canFollow
+            && !isTaken(JumpKey.returnKey)
         let follow = CommandHint(
             text: naming
                 ? Self.followKeycap

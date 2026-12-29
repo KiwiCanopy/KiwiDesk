@@ -21,13 +21,13 @@ enum DesktopsAction: Equatable {
     /// Writes a temporary lineup into the profile (#4234).
     case addLineup(String)
 
-    /// Whether it acts on a lineup of the strip, which a refusal
-    /// then re-reads.
+    /// Whether it acts on a lineup, which a refusal then re-reads.
     var namesLineup: Bool {
         switch self {
         case .showLineup, .addLineup: true
-        case .jump, .moveYours, .jumpWindow, .moveWindowHere,
-            .swapWindowHere, .drop:
+        case .moveYours(let target, _), .drop(_, let target, _):
+            target.lineup != nil
+        case .jump, .jumpWindow, .moveWindowHere, .swapWindowHere:
             false
         }
     }

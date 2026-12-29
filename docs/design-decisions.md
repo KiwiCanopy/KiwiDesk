@@ -19468,14 +19468,20 @@ the same press must do the same thing (#3135). Core answers that once,
 for the command and for the panel, and the footer names the lineup
 while ⌃⌘ is held, so the user sees which one before the press.
 
-While ⌃ or ⌃⌘ is held these hints draw on a line of their own, as ⌘'s
-do, because a lineup's name on the shared line would shed hints at
+Where a lineup can show, these hints draw on a line of their own while
+⌃ or ⌃⌘ is held, as ⌘'s do, because a lineup's name on the shared line would shed hints at
 rest. On it the held keys' own hints go last: Tab, dead under ⌃, sheds
 first and ⌃↩ folds only after the plain ones have gone, the reverse of
 the line at rest. A long name is cut in its middle, since a language
 may put the verb after it.
 
-`follow_lineup` names ⌃⌘↩ for `kiwihub.set_key`, as `follow` names ⌃↩.
+Custom Lua actions in the footer were refused: the footer lights,
+greys and refuses its actions, and cannot do that for a function it
+does not know. The command covers scripts.
+
+A ⌘ held on from a lineup step counts for ⌃⌘↩, so a step can lead
+straight into the move. `follow_lineup` joins the side's stored key
+names below, so ⌃⌘↩ can take a second key as ⌃↩ can.
 :::
 
 The keys the side adds are stored names, `open_space`,
