@@ -19474,6 +19474,8 @@ rest. On it the held keys' own hints go last: Tab, dead under ⌃, sheds
 first and ⌃↩ folds only after the plain ones have gone, the reverse of
 the line at rest. A long name is cut in its middle, since a language
 may put the verb after it.
+
+`follow_lineup` names ⌃⌘↩ for `kiwihub.set_key`, as `follow` names ⌃↩.
 :::
 
 The keys the side adds are stored names, `open_space`,

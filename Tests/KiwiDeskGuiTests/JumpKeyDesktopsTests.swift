@@ -19,6 +19,7 @@ struct JumpKeyDesktopsTests {
         var keys = KiwiHubKeys()
         keys.openSpace = "control+o"
         keys.follow = "control+command+j"
+        keys.followLineup = "control+command+o"
         return keys
     }
 
@@ -67,5 +68,8 @@ struct JumpKeyDesktopsTests {
         #expect(key(Self.o, .control) == .openSpace)
         #expect(key(Self.o, .control, scope: .windows) == nil)
         #expect(key(Self.j, [.control, .command]) == .follow)
+        let both: NSEvent.ModifierFlags = [.control, .command]
+        #expect(key(Self.o, both) == .followLineup)
+        #expect(key(Self.o, both, scope: .windows) == nil)
     }
 }

@@ -1101,6 +1101,8 @@ It also takes `open_space`, `leave_space`, `pick_up` and
 `follow`, the Desktop overview's own keys.
 
 :::unreleased
+`follow_lineup` is one more of them.
+
 `kiwihub.set_side` takes a side and `true` or `false`, and turns
 that side of KiwiHub on or off. See
 [kiwihub.set_side](lua-reference.md#kiwihubset_side).
