@@ -3,7 +3,9 @@ import KiwiDeskCore
 
 extension SettingsModel {
     /// The reach the draft encodes a row at when nothing is picked —
-    /// the encoder's own `RuleReachDraft.defaultReach`, one copy.
+    /// the encoder's own `RuleReachDraft.defaultReach`, one copy. nil
+    /// where the key's stored rule is not the row's (#4419): that rule's
+    /// reach says nothing of this one's, so every pick is recorded.
     func storedDefault(
         _ family: RuleFamily,
         _ app: String
@@ -11,6 +13,8 @@ extension SettingsModel {
         guard let stored = layeredReach, let editing = reachProfile
         else { return nil }
         let key = family.key(app)
+        guard !isForeign(ReachSubject(family: family, key: key))
+        else { return nil }
         switch family {
         case .space:
             return RuleReachDraft.defaultReach(

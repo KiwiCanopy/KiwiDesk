@@ -10,7 +10,9 @@ extension SettingsModel {
     /// base, in one draft write (`ShortcutBaseSwitch`).
     func setShortcutBase(_ base: ShortcutBase) {
         guard base != config.shortcutBase else { return }
+        let was = reachEdits.hasGestures ? encodedGestures : nil
         ShortcutBaseSwitch.apply(base, to: &config)
+        if let was { carryGestures(onto: base, from: was) }
     }
 
     /// Whether the draft holds anything on Hyper — a row or the

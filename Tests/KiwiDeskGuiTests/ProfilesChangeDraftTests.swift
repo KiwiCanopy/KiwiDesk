@@ -55,6 +55,29 @@ struct ProfilesChangeDraftTests {
         #expect(model.isDirty)
     }
 
+    @Test("a staged look switch follows the new name")
+    func stagedLook() throws {
+        let (model, core) = try seeded()
+        let follows = try #require(model.lookFollows["Other"] as Bool?)
+        model.setLookFollows("Other", !follows)
+        try #require(model.isDirty)
+        rename(core, "Other", "Second")
+        #expect(model.lookReachEdits == ["Second": !follows])
+    }
+
+    @Test("the window hands the change to its draft")
+    func windowIsWired() throws {
+        let (model, core) = try seeded()
+        model.target = .storedProfile("Other")
+        model.reload()
+        let window = SettingsWindowController(model: model)
+        core.settingsLink.onProfilesChanged = {
+            window.adoptProfilesChange($0)
+        }
+        rename(core, "Other", "Second")
+        #expect(model.target == .storedProfile("Second"))
+    }
+
     @Test("a clean draft lists a copy at once")
     func copyListed() throws {
         let (model, core) = try seeded()
