@@ -26,7 +26,8 @@ extension JumpModel {
             onDeadKey()
         case .pick, .swapHere, .quick, .quickSwap, .keep, .settings,
             .stepScope, .swallow, .openSpace, .leaveSpace, .pickUp,
-            .follow, .followLineup, .newWindow, .act, .stepLineup:
+            .follow, .followLineup, .quickLineup, .newWindow, .act,
+            .stepLineup:
             break
         }
     }

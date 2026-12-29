@@ -23,6 +23,8 @@ struct DesktopsFooterState: Equatable {
     /// for the selected one (#4472).
     var offersMoveLineup = false
     var moveLineup: String?
+    /// The numbers ⌃⌘1–9 offers for it.
+    var lineupChoices: [Int] = []
 
     init(_ state: DesktopsState, refusal: String? = nil) {
         isInside = state.isInside
@@ -36,6 +38,7 @@ struct DesktopsFooterState: Equatable {
         offersMoveLineup = state.offersMoveLineup
         moveLineup = state.place.flatMap(state.target)
             .flatMap { state.moveLineup($0.space) }
+        lineupChoices = state.lineupChoices
         self.refusal = refusal
     }
 }

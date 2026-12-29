@@ -69,7 +69,7 @@ extension JumpModel {
         case .newWindow:
             pickNewWindow()
         case .stepScope, .keep, .settings, .swallow, .openSpace,
-            .leaveSpace, .pickUp, .follow, .followLineup, .act,
+            .leaveSpace, .pickUp, .follow, .followLineup, .quickLineup, .act,
             .stepLineup, .clipboard:
             break
         }

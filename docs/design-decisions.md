@@ -19474,6 +19474,14 @@ rest. On it the held keys' own hints go last: Tab, dead under ⌃, sheds
 first and ⌃↩ folds only after the plain ones have gone, the reverse of
 the line at rest. A long name is cut in its middle, since a language
 may put the verb after it.
+
+⌃⌘1–9 choose the lineup where a Space is in several, by the numbers ⌘
+shows on the strip, so a lineup has one number in every state. While
+⌃⌘ is held only the lineups holding the selected Space show theirs,
+and during a carry those stay lit on the strip, which still takes no
+click. Remembering the lineup last looked at was refused: a glance at
+one would change what ⌃⌘↩ does. So was dropping a window on a lineup,
+which names no single Space. Stepping with ⌃⌘← ⌃⌘→ was the runner-up.
 :::
 
 The keys the side adds are stored names, `open_space`,

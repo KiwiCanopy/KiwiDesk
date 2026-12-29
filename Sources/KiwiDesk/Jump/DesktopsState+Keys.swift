@@ -46,6 +46,8 @@ enum DesktopsRefusal: Equatable {
     case alreadyThere(SpaceID)
     /// No lineup for these screens shows the Space (#4472).
     case noLineup
+    /// The lineup chosen by number does not show that Space.
+    case notInLineup(SpaceID, String)
 }
 
 /// A press's result.
@@ -123,6 +125,10 @@ extension DesktopsState {
             return pick(follow: true, shift: false)
         case .followLineup:
             return pickLineup()
+        case .quickLineup(let index):
+            let names = showableLineups.map(\.name)
+            guard names.indices.contains(index) else { return .dead }
+            return pickLineup(named: names[index])
         case .pickUp:
             guard let window else { return .dead }
             if let block = togglePick(window),
@@ -192,14 +198,17 @@ extension DesktopsState {
     }
 
     /// ⌃⌘↩ (#4472): ⌃↩'s move or drop, onto a target naming the
-    /// lineup its Space is in.
-    private func pickLineup() -> DesktopsOutcome {
+    /// lineup its Space is in, or `chosen` where that holds it.
+    func pickLineup(named chosen: String? = nil) -> DesktopsOutcome {
         guard offersMoveLineup, let place else { return .dead }
         guard var target = target(place) else { return .refuse(.noSpace) }
         guard isCarrying || overview.yours != nil else {
             return .refuse(.nothingYours)
         }
-        guard let lineup = moveLineup(target.space) else {
+        if let chosen, !lineups(holding: target.space).contains(chosen) {
+            return .refuse(.notInLineup(target.space, chosen))
+        }
+        guard let lineup = chosen ?? moveLineup(target.space) else {
             return .refuse(.noLineup)
         }
         target.lineup = lineup
@@ -232,7 +241,8 @@ extension JumpKey {
     /// a query matching nothing turns into a beep (#3624).
     fileprivate var movesOrPicks: Bool {
         switch self {
-        case .step, .page, .side, .openSpace, .pick, .follow, .followLineup:
+        case .step, .page, .side, .openSpace, .pick, .follow, .followLineup,
+            .quickLineup:
             true
         default: false
         }

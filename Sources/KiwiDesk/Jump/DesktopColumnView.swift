@@ -16,6 +16,7 @@ struct DesktopColumnView: View {
     let onWindow: (WindowID, DesktopsPlace, Int, NSEvent.ModifierFlags) -> Void
     let onMore: (DesktopsPlace, Bool) -> Void
     let onDrop: ([WindowID], DesktopsPlace) -> Void
+    let onMoveToLineup: (String, DesktopsPlace) -> Void
     let pointer: DesktopsPointer
 
     private var column: DesktopOverview.Screen {
@@ -77,6 +78,7 @@ struct DesktopColumnView: View {
             onWindow: onWindow,
             onMore: onMore,
             onDrop: onDrop,
+            onMoveToLineup: onMoveToLineup,
             pointer: pointer
         )
     }

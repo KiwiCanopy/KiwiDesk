@@ -36,19 +36,34 @@ extension JumpFooter {
                 : DesktopsText.moveLineup(name),
             lit: acts && name != nil
         )
+        let choose = naming ? chooseHint(desktops.lineupChoices) : []
         // ⌃ keeps Tab from stepping a side, so its key alone stands.
         let tab =
             sides.count > 1 ? [CommandHint(text: "⇥", keycap: true)] : []
         if carrying {
             return [
                 CommandHint(text: DesktopsText.drop), follow, lineup,
-                CommandHint(text: DesktopsText.cancel),
-            ] + tab
+            ] + choose + [CommandHint(text: DesktopsText.cancel)] + tab
         }
         return [
             CommandHint(text: DesktopsText.jump),
             CommandHint(text: "⇧", keycap: true), follow, lineup,
-        ] + tab
+        ] + choose + tab
+    }
+
+    /// "⌃⌘1–4 Choose lineup", lit where no shortcut takes one of its
+    /// digits; empty with nothing to choose.
+    private func chooseHint(_ choices: [Int]) -> [CommandHint] {
+        guard !choices.isEmpty else { return [] }
+        let keys = DesktopsText.choiceKeys(choices)
+        let digits = choices.map { UInt16(JumpKey.digitRows[$0 - 1]) }
+        return [
+            CommandHint(
+                text: DesktopsText.chooseLineup(keys),
+                lit: hasSelection && !isTaken(digits),
+                folded: keys
+            )
+        ]
     }
 
     private static func fittedLineup(_ name: String) -> String {
@@ -61,7 +76,8 @@ extension JumpFooter {
 
     /// `line` in full, then each shorter one: ⇥, ⇧ and the plain ↩
     /// go, ⌃↩ folds to its keycap, Esc goes, and under ⌃⌘ the ⌃
-    /// keycap. ⌃⌘↩ never goes, nor a lit hint.
+    /// keycap; last, the choice folds to its keys and goes. ⌃⌘↩
+    /// never goes, nor a lit ⌃↩.
     static func moveLineupSteps(_ line: [CommandHint]) -> [[CommandHint]] {
         var steps = [line]
         var left = line
@@ -89,6 +105,13 @@ extension JumpFooter {
         // A ⌃ folded above is under ⌃ alone, whose own hint it is.
         if line.contains(where: { $0.text == followKeycap }) {
             drop(followKeycap)
+        }
+        if let at = left.firstIndex(where: { $0.folded != nil }),
+            let keys = left[at].folded
+        {
+            left[at] = CommandHint(text: keys, keycap: true, lit: left[at].lit)
+            steps.append(left)
+            drop(keys)
         }
         return steps
     }

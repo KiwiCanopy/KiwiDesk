@@ -21,6 +21,8 @@ extension JumpFooter {
         var act: JumpAct?
         /// Goes first where the line runs short.
         var first = false
+        /// The keys alone, which the hint folds to there.
+        var folded: String?
     }
 
     /// nil where ⌘ is not held alone or the keys act on nothing

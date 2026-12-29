@@ -9003,7 +9003,8 @@ your screens there is no strip.
   and **→** step, **↓** and **↑** go back to the Spaces, and
   **Escape** returns to where you were. Typing leaves the strip and
   searches.
-- While windows ride along the strip does nothing. While a lineup is
+- While windows ride along, clicks, **⌘←**, **⌘→** and **⌘1** … **⌘9**
+  leave the strip alone. While a lineup is
   selected, **⌘Q**, **⌘H** and **⌘W** do nothing.
 :::
 
@@ -9046,6 +9047,10 @@ that holds the Space, as
 does; while windows ride along it drops them there and shows it.
 Holding **⌃⌘** names the lineup in the footer. A Space in no lineup for
 your screens refuses, and nothing moves.
+
+**⌃⌘1** … **⌃⌘9** do the same with the lineup of that number on the
+strip. Where two or more lineups hold the Space, holding **⌃⌘** shows
+their numbers. A lineup without the Space refuses.
 
 Past the panel's width the columns scroll sideways, and past its
 height each column scrolls down. **↑** **↓** walk one screen's

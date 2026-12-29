@@ -234,7 +234,11 @@ press a follow on Desktops and a lineup can show, draw
 `JumpFooter.moveLineupLine`: take its lineup from
 `DesktopOverview.moveLineups`, Core's own pick, and shed neither
 ⌃⌘↩ nor the lit hint** (#4472, `DesktopsMoveLineupTests` ▸
-`footerWords`, `shedding`, `fits`). The argument is
+`footerWords`, `shedding`, `fits`). Offer the numbers of
+`DesktopsState.lineupChoices` alone under ⌃⌘, on the chips and in that
+line, and index `showableLineups` for them, so ⌘N and ⌃⌘N name one
+lineup (`DesktopsChooseLineupTests` ▸ `numbers`, `chips`). The argument
+is
 `docs/design-decisions.md` ▸ *The footer lights one hint*, as
 amended by #3667, and the opener latch's #3677 amendment.
 

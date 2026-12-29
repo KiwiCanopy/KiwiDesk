@@ -77,7 +77,7 @@ struct DesktopsMoveRefusalTests {
         ] {
             #expect(
                 perform(action, on: core).footer
-                    == "No lineup for these screens has this Space"
+                    == "This lineup was deleted"
             )
             for id in [window, other] {
                 #expect(core.state.workspaces.space(of: id) == "1")

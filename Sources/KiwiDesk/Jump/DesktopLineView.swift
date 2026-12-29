@@ -18,6 +18,7 @@ struct DesktopLineView: View {
     let onWindow: (WindowID, DesktopsPlace, Int, NSEvent.ModifierFlags) -> Void
     let onMore: (DesktopsPlace, Bool) -> Void
     let onDrop: ([WindowID], DesktopsPlace) -> Void
+    let onMoveToLineup: (String, DesktopsPlace) -> Void
     let pointer: DesktopsPointer
 
     @Environment(\.kiwiHubPaint) private var paint
@@ -63,6 +64,16 @@ struct DesktopLineView: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(line.map(spoken) ?? "")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityActions {
+            ForEach(state.lineupActions(place), id: \.self) { lineup in
+                Button(
+                    DesktopsText.lineupAction(
+                        lineup,
+                        carrying: state.isCarrying
+                    )
+                ) { onMoveToLineup(lineup, place) }
+            }
+        }
     }
 
     private func spoken(_ line: DesktopOverview.SpaceLine) -> String {

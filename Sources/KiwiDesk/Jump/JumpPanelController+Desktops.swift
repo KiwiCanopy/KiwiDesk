@@ -115,6 +115,20 @@ extension JumpPanelController {
         return once.isEmpty ? nil : once.joined(separator: ". ")
     }
 
+    /// `reason` in the panel's words; a lineup that stopped fitting
+    /// under the open panel says why by name (#4472).
+    private func words(
+        _ reason: OverviewMoveRefusal,
+        for target: DesktopsTarget
+    ) -> String {
+        guard reason == .noLineup, let lineup = target.lineup else {
+            return DesktopsText.moveRefusal(reason)
+        }
+        return core.overviewLineupBlock(lineup)
+            .map(DesktopsText.lineupReason)
+            ?? DesktopsText.refusal(.notInLineup(target.space, lineup))
+    }
+
     /// What Core refuses for `action` now, in the panel's words.
     private func refusal(
         of action: DesktopsAction,
@@ -137,7 +151,7 @@ extension JumpPanelController {
                     follow: follow,
                     showing: target.lineup
                 )
-            }.map(DesktopsText.moveRefusal)
+            }.map { words($0, for: target) }
         case .drop(let ids, let target, let follow):
             // A follow's window is asked before the switch, so its
             // refusal stays in the panel (#3171); more windows still
@@ -146,7 +160,7 @@ extension JumpPanelController {
             guard follow, let reason = followFailure(ids, to: target)?.reason,
                 ids.count == 1 || reason == .noLineup
             else { return nil }
-            return DesktopsText.moveRefusal(reason)
+            return words(reason, for: target)
         case .showLineup(let name):
             return core.overviewLineupBlock(name)
                 .map(DesktopsText.lineupReason)

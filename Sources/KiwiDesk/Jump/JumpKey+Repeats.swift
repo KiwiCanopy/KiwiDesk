@@ -8,7 +8,8 @@ extension JumpKey {
             .clipboard(.span):
             true
         case .pick, .swapHere, .quick, .quickSwap, .newWindow, .follow,
-            .followLineup, .openSpace, .leaveSpace, .pickUp, .act, .keep,
+            .followLineup, .quickLineup, .openSpace, .leaveSpace, .pickUp,
+            .act, .keep,
             .settings,
             .swallow, .dead, .clipboard(.pick), .clipboard(.quick),
             .clipboard(.delete), .clipboard(.favorite), .clipboard(.undo):
