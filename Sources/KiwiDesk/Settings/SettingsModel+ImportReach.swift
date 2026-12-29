@@ -14,17 +14,24 @@ extension SettingsModel {
         _ updated: inout GuiConfig,
         dropping dropped: [NavigationChords.Dropped]
     ) -> [KeyRow] {
+        let shown = Set(config.layers.flatMap(\.bindings).map(\.id))
         var placed: [KeyRow] = []
         for at in updated.layers.indices {
             let name = updated.layers[at].name
             let page = Self.bindings(of: name, in: config)
-            var gone = Self.bindings(of: name, in: cleanConfig).filter {
-                opened in !page.contains { $0.id == opened.id }
-            }
+            var gone = Self.bindings(
+                of: savedLayerName(name),
+                in: cleanConfig
+            ).filter { !shown.contains($0.id) }
             var rows = updated.layers[at].bindings
+            // Rows the import brought; an older second key is none.
+            let brought = rows.filter { row in
+                page.first { $0.id == row.id }
+                    .map { !Self.isRefreshed($0, by: row) } ?? true
+            }
             for (place, was) in page.enumerated()
             where dropped.contains(where: { $0.dropped.id == was.id })
-                && !rows.contains(where: { Self.isRefreshed(was, by: $0) })
+                && !brought.contains(where: { Self.isRefreshed(was, by: $0) })
             {
                 rows.insert(was, at: min(place, rows.count))
             }
@@ -64,19 +71,15 @@ extension SettingsModel {
     }
 
     /// Records what the import did to `before`, the page it was made
-    /// on: a row that is gone left this page alone, and a placed row
-    /// another profile's shortcut in `table` stands against is this
-    /// page's own.
-    func recordImported(
-        _ placed: [KeyRow],
-        over before: GuiConfig,
-        beside table: KeyRowTable?
-    ) {
-        guard let editing = reachProfile, let table else { return }
-        let others = table.profiles.filter { $0 != editing }
+    /// on: a row that is gone left this page alone, and a placed row is
+    /// this page's own where a shortcut another profile still has
+    /// stands against it.
+    func recordImported(_ placed: [KeyRow], over before: GuiConfig) {
+        guard let editing = reachProfile, let stored = layeredReach
+        else { return }
+        let others = stored.keyLayers.profiles.filter { $0 != editing }
         // Nobody else to keep a key for: the shared rows change.
         guard !others.isEmpty else { return }
-        let held = others.flatMap(table.rows(for:))
         let kept = Set(config.layers.flatMap(\.bindings).map(\.id))
         for row in before.layers.flatMap(\.bindings)
         where !kept.contains(row.id) {
@@ -86,11 +89,20 @@ extension SettingsModel {
             }
         }
         // A stored page's new row is its own already.
-        guard reachIsLoaded else { return }
-        for row in placed where held.contains(where: { $0.standsAgainst(row) })
-        {
+        guard reachIsLoaded, !placed.isEmpty else { return }
+        for row in placed {
             reachEdits.reach[.key, default: [:]][row.id.uuidString] =
                 .listed([editing])
+        }
+        // What the others have once this draft, import and all, is saved.
+        guard let table = encodedReach?.keyLayers else { return }
+        let ids = Set(placed.map(\.id))
+        let held = others.flatMap(table.rows(for:)).filter {
+            !ids.contains($0.id)
+        }
+        for row in placed
+        where !held.contains(where: { $0.standsAgainst(row) }) {
+            reachEdits.reach[.key]?[row.id.uuidString] = nil
         }
     }
 }

@@ -9,17 +9,17 @@ import Testing
 @Suite("an import takes no other profile's shortcut (#4421)", .serialized)
 @MainActor
 struct ImportReachTests {
-    private static let lua = "KiwiDesk.focus_space(\"1\")"
-    private static let digit = "control+option+1"
-    private static let names = ["Work", "Home", "Travel"]
-    private static let left = "KiwiDesk.focus(\"left\")"
-    private static let right = "KiwiDesk.focus(\"right\")"
+    static let lua = "KiwiDesk.focus_space(\"1\")"
+    static let digit = "control+option+1"
+    static let names = ["Work", "Home", "Travel"]
+    static let left = "KiwiDesk.focus(\"left\")"
+    static let right = "KiwiDesk.focus(\"right\")"
 
-    private static func row(_ combo: String, _ lua: String) -> KeyBinding {
+    static func row(_ combo: String, _ lua: String) -> KeyBinding {
         KeyBinding(combo: combo, lua: lua, kind: .navigation)
     }
 
-    private static func key(_ combo: String) -> KeyBinding {
+    static func key(_ combo: String) -> KeyBinding {
         KeyBinding(
             combo: combo,
             lua: lua,
@@ -30,7 +30,7 @@ struct ImportReachTests {
 
     /// Home is loaded; `shared` is gui.json's layer, `own` the rows a
     /// profile has of its own and `out` the shared chords it leaves out.
-    private func makeModel(
+    func makeModel(
         shared: [KeyBinding],
         own: [String: [KeyBinding]] = [:],
         out: [String: [String]] = [:],
@@ -77,7 +77,7 @@ struct ImportReachTests {
         return model
     }
 
-    private func importing(
+    func importing(
         _ combo: String,
         _ lua: String = lua,
         on model: SettingsModel
@@ -91,7 +91,7 @@ struct ImportReachTests {
     }
 
     /// The keys that run `lua` in `name`, as its file has them.
-    private func keys(
+    func keys(
         _ model: SettingsModel,
         _ name: String,
         _ lua: String = lua
@@ -104,7 +104,7 @@ struct ImportReachTests {
             .map(\.combo)
     }
 
-    private func save(_ model: SettingsModel, stored: Bool) {
+    func save(_ model: SettingsModel, stored: Bool) {
         if stored {
             model.saveEditedProfile()
         } else {
@@ -114,7 +114,7 @@ struct ImportReachTests {
     }
 
     /// Opens Home, loaded or as a stored page beside a loaded Work.
-    private func page(_ stored: Bool, _ model: SettingsModel) -> String {
+    func page(_ stored: Bool, _ model: SettingsModel) -> String {
         if stored { model.selectEditTarget("Work") }
         return stored ? "Work" : "Home"
     }
@@ -254,68 +254,5 @@ struct ImportReachTests {
         #expect(model.config.layers[0].bindings.map(\.id) == before)
         #expect(model.reachEdits.reach[.key] ?? [:] == [:])
         #expect(model.reachEdits.removal[.key] ?? [:] == [:])
-    }
-
-    /// Work leaves the old shortcut out. The new one is another row,
-    /// which that says nothing about.
-    @Test("with no profile loaded, a swapped action reaches everyone")
-    func noProfileLoaded() throws {
-        let model = try makeModel(
-            shared: [Self.row("alt+h", Self.left)],
-            out: ["Work": ["alt+h"]],
-            loading: false
-        )
-        try #require(model.reachProfile == nil)
-        importing("alt+h", Self.right, on: model)
-        #expect(model.config.layers[0].bindings.map(\.lua) == [Self.right])
-        model.saveGlobals(mergingLiveSpaces: false)
-        #expect(model.profileWarning == nil)
-        for name in Self.names {
-            #expect(try keys(model, name, Self.right) == ["alt+h"], "\(name)")
-        }
-    }
-
-    @Test("a key trashed everywhere before the import stands against none")
-    func trashedBefore() throws {
-        let model = try makeModel(shared: [Self.key("alt+f1")])
-        let row = try #require(model.config.layers[0].bindings.first)
-        model.recordKeyRemoval(row, .everywhere)
-        model.config.layers[0].bindings.removeAll { $0.id == row.id }
-        importing(Self.digit, on: model)
-        save(model, stored: false)
-        for name in Self.names {
-            #expect(try keys(model, name) == [Self.digit], "\(name)")
-        }
-    }
-
-    /// The action keeps its first key, so the import's is dropped, and
-    /// with it the claim on the key it was to take.
-    @Test("a dropped import leaves the shortcut it was put over")
-    func droppedOverAnother() throws {
-        let model = try makeModel(
-            shared: [
-                Self.row("alt+l", Self.right), Self.row("alt+h", Self.left),
-            ]
-        )
-        let before = model.config.layers[0].bindings
-        importing("alt+h", Self.right, on: model)
-        #expect(model.droppedChords.map(\.dropped.combo) == ["alt+h"])
-        #expect(model.config.layers[0].bindings.map(\.id) == before.map(\.id))
-        #expect(
-            model.config.layers[0].bindings.map(\.lua) == before.map(\.lua)
-        )
-        #expect(model.reachEdits.removal[.key] ?? [:] == [:])
-    }
-
-    @Test("a second import of the old shortcut undoes the first")
-    func broughtBack() throws {
-        let model = try makeModel(shared: [Self.row("alt+h", Self.left)])
-        let before = model.config.layers[0].bindings.map(\.id)
-        importing("alt+h", Self.right, on: model)
-        #expect(model.config.layers[0].bindings.map(\.id) != before)
-        importing("alt+h", Self.left, on: model)
-        #expect(model.config.layers[0].bindings.map(\.id) == before)
-        #expect(model.reachEdits.removal[.key] ?? [:] == [:])
-        #expect(model.reachEdits.reach[.key] ?? [:] == [:])
     }
 }

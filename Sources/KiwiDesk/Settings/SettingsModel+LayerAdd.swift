@@ -186,12 +186,10 @@ extension SettingsModel {
         let placed = splittingImported(&updated, dropping: droppedChords)
         importRenames = renames
         let before = config
-        // The others' rows as the draft leaves them so far.
-        let held = encodedReach?.keyLayers
         config = updated
         recordCreated(created)
         recordRejoined(rejoined)
-        recordImported(placed, over: before, beside: held)
+        recordImported(placed, over: before)
     }
 
     /// `name 2`, `name 3`, … — the first no layer holds.

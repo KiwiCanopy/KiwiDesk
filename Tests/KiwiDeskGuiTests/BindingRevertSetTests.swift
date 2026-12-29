@@ -94,6 +94,37 @@ struct BindingRevertSetTests {
         #expect(!ids.contains(other.id))
     }
 
+    /// It was moved there, so it goes back rather than away.
+    @Test("a saved key sequence goes back to the chord it had")
+    func savedSequenceGoesBack() {
+        let leader = KeyBinding(
+            combo: "ctrl+j",
+            kind: .sequence,
+            steps: [KeyBinding(combo: "x", lua: "b")]
+        )
+        var saved = [layer([("a", "ctrl+h")])]
+        saved[0].bindings.append(leader)
+        var moved = leader
+        moved.combo = "ctrl+h"
+        let draft = [KeyLayer(name: KeyLayer.defaultName, bindings: [moved])]
+        let back = BindingRevertSet.restore(
+            ["a"],
+            layer: KeyLayer.defaultName,
+            saved: KeyLayer.defaultName,
+            draft: draft,
+            baseline: saved
+        )
+        #expect(back[0].bindings.map(\.combo) == ["ctrl+h", "ctrl+j"])
+        let ids = BindingRevertSet.rowIDs(
+            ["a"],
+            layer: KeyLayer.defaultName,
+            saved: KeyLayer.defaultName,
+            draft: draft,
+            baseline: saved
+        )
+        #expect(!ids.contains(leader.id))
+    }
+
     /// A renamed layer is read under its saved name.
     @Test("a renamed layer reads its saved rows")
     func renamedLayerReadsSaved() {

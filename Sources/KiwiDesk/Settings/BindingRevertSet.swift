@@ -54,8 +54,9 @@ enum BindingRevertSet {
     /// holds them under `saved`, each at its saved place; a draft
     /// row running the same action (`NavigationChords.sameAction`)
     /// goes too, so no action keeps a second chord, and so does a
-    /// saved row the draft gave another action, so no id is on two, and
-    /// a key sequence on a chord that comes back (#4421).
+    /// saved row the draft gave another action, so no id is on two. A
+    /// key sequence on a chord that comes back goes, a saved one to the
+    /// chord it had (#4421).
     static func restore(
         _ actions: [String],
         layer: String,
@@ -72,11 +73,16 @@ enum BindingRevertSet {
         }
         var layers = draft
         let leaders = sequences(
-            in: rows(layer, in: draft),
+            in: draft[at],
             on: back.map(\.element)
         )
-        var bindings = layers[at].bindings.filter { row in
-            !taken.contains(row.lua) && !leaders.contains(row.id)
+        let savedLeaders =
+            baseline.first { $0.name == saved }?.sequences ?? []
+        var bindings = layers[at].bindings.compactMap { row in
+            guard leaders.contains(row.id) else { return row }
+            return savedLeaders.first { $0.id == row.id }
+        }.filter { row in
+            !taken.contains(row.lua)
                 && !back.contains {
                     row.id == $0.element.id
                         || NavigationChords.sameAction(row, $0.element)
@@ -132,7 +138,7 @@ enum BindingRevertSet {
     }
 
     /// The rows of `actions`, in the draft and as saved, and each
-    /// sequence that gives way to one.
+    /// sequence the draft added that gives way to one.
     static func rowIDs(
         _ actions: [String],
         layer: String,
@@ -144,21 +150,26 @@ enum BindingRevertSet {
         let was = rows(saved, in: baseline).filter {
             actions.contains($0.lua)
         }
+        let kept = Set(
+            baseline.first { $0.name == saved }?.sequences.map(\.id) ?? []
+        )
+        let added = draft.first { $0.name == layer }.map {
+            sequences(in: $0, on: was).filter { !kept.contains($0) }
+        }
         return now.filter { actions.contains($0.lua) }.map(\.id)
-            + was.map(\.id) + sequences(in: now, on: was)
+            + was.map(\.id) + (added ?? [])
     }
 
-    /// The key sequences of `rows` whose leader a row of `back` is on.
+    /// The key sequences of `layer` whose leader a row of `back` is on.
     private static func sequences(
-        in rows: [KeyBinding],
+        in layer: KeyLayer,
         on back: [KeyBinding]
     ) -> [UUID] {
-        rows.filter { row in
-            row.isSequence
-                && back.contains {
-                    !$0.combo.isEmpty
-                        && KeyCombo.equivalent($0.combo, row.combo)
-                }
+        layer.sequences.filter { row in
+            back.contains {
+                !$0.combo.isEmpty
+                    && KeyCombo.equivalent($0.combo, row.combo)
+            }
         }.map(\.id)
     }
 
