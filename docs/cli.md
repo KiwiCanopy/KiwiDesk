@@ -322,9 +322,10 @@ shared rules, which every profile without its own rule for that app
 follows, and removing one of those takes it from every profile
 holding it; `keep` names every profile whose rule changed.
 Say "keep" and `keep` writes those changes as they are now; a
-change `init.lua` owns, one made while no saved profile is live, an
-app-wide one, or one belonging to a Space that is not in the
-profile is named but cannot be kept. A change a Settings Save
+change `init.lua` owns, one made while no saved profile is live, or
+one belonging to a Space that is not in the profile is named but
+cannot be kept. An app-wide change is kept in `gui.json`, with or
+without a saved profile. A change a Settings Save
 stored, or one set back to its saved value, needs no keep. A config
 reload, a profile load, a built-in layout's apply or Settings that
 puts another value there before the keep replaces it, and the AI

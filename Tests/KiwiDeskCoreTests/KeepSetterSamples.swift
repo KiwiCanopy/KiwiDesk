@@ -18,16 +18,27 @@ enum KeepSetterSamples {
     private static let saves = "saves at once"
     private static let clipboard = "saves at once, in the history's file"
     private static let arrangement =
-        "part of the profile's Spaces: save_profile or Settings stores it"
-    private static let wake = "init.lua alone sets it; no file stores it"
+        "changes live, no report names it; save_profile stores it"
+    private static let session = "lasts this session; no file stores it"
+    private static let itself = "is the keep or its twin"
+
+    /// The rows whose command writes a file; every other is run.
+    static var writing: Set<String> {
+        Set(
+            unkept.filter { [saves, clipboard, itself].contains($0.value) }
+                .keys
+        )
+    }
 
     /// The setting commands no keep stores, each with its reason.
     static let unkept: [String: String] = [
-        KiwiCore.keepSettingsCommand: "is the keep",
-        KiwiCore.revertSettingsCommand: "is the keep's twin",
-        "set_tiling": "a Space's switch for this session, no setting",
-        "enable_wake_restore": wake,
-        "set_wake_restore_delay": wake,
+        KiwiCore.keepSettingsCommand: itself,
+        KiwiCore.revertSettingsCommand: itself,
+        "set_tiling": session,
+        "enable_wake_restore": session,
+        "set_wake_restore_delay": session,
+        "animations.set_size_policy": session,
+        "animations.set_size_rate": session,
         "set_fallback_space": arrangement,
         "define_lineup": arrangement,
         "delete_lineup": arrangement,
@@ -36,7 +47,7 @@ enum KeepSetterSamples {
         "set_default_profile": saves,
         "bind_profile_to_desktop": saves,
         "unbind_profile_from_desktop": saves,
-        KiwiCore.renumberScreenCommand: saves,
+        KiwiCore.renumberScreenCommand: arrangement,
         KiwiCore.renameSpaceCommand: saves,
         KiwiCore.moveSpaceCommand: saves,
         KiwiCore.renameLineupCommand: saves,
@@ -67,6 +78,17 @@ enum KeepSetterSamples {
         Call("set_fallback_space", [one]),
         Call("pin_space_to_display", [one, .number(1)]),
         Call("unpin_space", [one]),
+        Call(KiwiCore.renumberScreenCommand, [.number(1), .number(1)]),
+        Call("animations.set_size_rate", [.number(20)]),
+        Call(
+            "animations.set_size_policy",
+            [.string(SizePolicy.allCases[0].rawValue)]
+        ),
+        Call(
+            "define_lineup",
+            [.string("Desk"), .object(["1/1": .string("1")])]
+        ),
+        Call("delete_lineup", [.string("Desk")]),
     ]
 
     private static let app: JSONValue = .string("com.example.app")
@@ -79,6 +101,7 @@ enum KeepSetterSamples {
     ]
 
     static let calls: [String: [JSONValue]] = [
+        "set_mode_cycle": [.string("grid"), .string("track")],
         "set_float_size": [.number(640), .number(480)],
         "set_space_icon": [one, .string("star")],
         // Not `split`, which the name's set-up keeps.

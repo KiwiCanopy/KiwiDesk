@@ -61,9 +61,54 @@ struct KeepAppWideDraftTests {
         #expect(stored(model).first?.keepFocus == true)
         #expect(model.isDirty)
         #expect(model.draftLenses.first?.keepFocus == false)
+        #expect(model.draftLenses.map(\.name) == ["Writing", "Reading"])
         model.updateActiveProfile()
         #expect(stored(model).map(\.name) == ["Writing", "Reading"])
         #expect(stored(model).first?.keepFocus == false)
+    }
+
+    private func keepLenses(_ model: SettingsModel) {
+        #expect(
+            model.core.execute(
+                KiwiCore.keepSettingsCommand,
+                args: [.string(KeepPointer.string(KeepJudge.lensPath))]
+            ).isSuccess
+        )
+    }
+
+    @Test("a kept edit of the drafted lens keeps both fields")
+    func sameLensMerges() throws {
+        let model = try makeModel()
+        model.updateLens("Writing") { $0.keepFocus = false }
+        _ = model.core.execute(
+            "kiwivision.define_lens",
+            args: [.object(["name": .string("Writing"), "dim": .number(80)])]
+        )
+        keepLenses(model)
+        let draft = try #require(model.draftLenses.first)
+        #expect(!draft.keepFocus)
+        #expect(draft.overrides.dim == 80)
+        // The user's edit undone, the draft holds nothing.
+        model.updateLens("Writing") { $0.keepFocus = true }
+        #expect(model.reachEdits.lenses == nil)
+        model.updateLens("Writing") { $0.keepFocus = false }
+        model.updateActiveProfile()
+        #expect(stored(model).first?.overrides.dim == 80)
+        #expect(stored(model).first?.keepFocus == false)
+    }
+
+    @Test("a kept deletion leaves the draft's list")
+    func deletionLeavesTheDraft() throws {
+        let model = try makeModel()
+        model.addLens(named: "Mail")
+        _ = model.core.execute(
+            "kiwivision.delete_lens",
+            args: [.string("Writing")]
+        )
+        keepLenses(model)
+        #expect(model.draftLenses.map(\.name) == ["Mail"])
+        model.updateActiveProfile()
+        #expect(stored(model).map(\.name) == ["Mail"])
     }
 
     @Test("a clean page lists the kept lens")

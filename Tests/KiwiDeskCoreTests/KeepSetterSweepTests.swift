@@ -14,14 +14,9 @@ struct KeepSetterSweepTests {
         APIReference.kind(ofName: $0) == .setting
     }
 
-    /// A screen wide enough to split, and no `hidutil` run.
+    /// A screen wide enough to split.
     private func makeCore() throws -> KiwiCore {
         let core = try KeepFixture.core()
-        core.hyperRemapHost = HyperKeyRemap.Host(
-            run: { _ in nil },
-            readWritten: { nil },
-            writeWritten: { _ in }
-        )
         core.state.workspaces.upsertDisplay(
             Display(
                 id: DisplayID(1),
@@ -58,6 +53,10 @@ struct KeepSetterSweepTests {
         let unkept = Set(KeepSetterSamples.unkept.keys)
         #expect(samples.union(unkept).subtracting(Self.setters).isEmpty)
         #expect(samples.isDisjoint(with: unkept))
+        // Each row is run below, or writes a file.
+        let run = KeepSetterSamples.unreported.map(\.verb)
+        #expect(KeepSetterSamples.writing.union(run) == unkept)
+        #expect(KeepSetterSamples.writing.isDisjoint(with: run))
     }
 
     @Test("each setter's changes are reported, and a keep stores them")
@@ -81,7 +80,7 @@ struct KeepSetterSweepTests {
             for leaf in leaves {
                 let path = try #require(KeepPointer.path(leaf.id))
                 #expect(
-                    judge.verdict(of: path).stored,
+                    judge.holds(path),
                     "\(verb): \(leaf.id) is not stored"
                 )
             }

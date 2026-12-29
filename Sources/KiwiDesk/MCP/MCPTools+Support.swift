@@ -51,8 +51,12 @@ enum MCPWording {
             pending.contains { $0.owner == .appWide }
             ? ", an app-wide value into the settings every profile shares"
             : ""
+        // A profile load leaves an app-wide value alone.
+        let ends =
+            pending.allSatisfy { $0.owner == .appWide }
+            ? "a config reload" : "a config reload, profile load"
         return "Not kept yet: \(pending.count) setting change(s), "
-            + "live until a config reload, profile load or restart. "
+            + "live until \(ends) or restart. "
             + "keep writes them into \(place)\(look)\(rules)\(wide)."
     }
 

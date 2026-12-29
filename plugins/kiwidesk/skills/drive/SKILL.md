@@ -41,8 +41,7 @@ leaves out.
   wearing a look; adding and removing app rules.
 - `kiwivision` turns KiwiVision and its lenses on and off and
   changes them; its `current` action reads what is on. Its changes
-  are app-wide and `keep` cannot write them: point the user at
-  Settings ▸ KiwiVision to keep one.
+  are app-wide: `keep` stores them for every profile.
 
 ## Ask before anything that cannot be undone
 

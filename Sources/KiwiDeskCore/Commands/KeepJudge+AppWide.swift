@@ -33,6 +33,8 @@ extension KeepJudge {
             refusal = .notAdopted
         } else if path == Self.lensPath, hasLensFade {
             refusal = .lensFade
+        } else if path == Self.lensPath, lensMarksAreNewer {
+            refusal = .newerFormat
         } else {
             refusal = nil
         }
@@ -51,11 +53,13 @@ extension KeepJudge {
         )
     }
 
-    /// Whether `path` is a leaf live or `gui.json` holds. A group is
-    /// none: `tiling`'s would pass the door its values take.
+    /// Whether `path` is a leaf a group can hold, or one live or
+    /// `gui.json` does. A group is none: `tiling`'s would pass the
+    /// door its values take.
     private func namesAppWideLeaf(_ path: [String]) -> Bool {
-        [live, storedAppWide].contains { side in
-            side.map { KeepPointer.isLeaf(path, in: $0) } ?? false
-        }
+        AppWideSettings.everyLeaf.contains(Array(path.dropFirst()))
+            || [live, storedAppWide].contains { side in
+                side.map { KeepPointer.isLeaf(path, in: $0) } ?? false
+            }
     }
 }

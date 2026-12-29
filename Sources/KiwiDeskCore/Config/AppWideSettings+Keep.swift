@@ -51,17 +51,36 @@ extension AppWideSettings {
         )
     }
 
+    /// Every leaf a group can hold, those absent at their default
+    /// included: a cleared KiwiHub key is still a setting. A member
+    /// left out while at its default joins here
+    /// (`AppWideKeepGroupsTests` ▸ `everyMemberIsALeaf`).
+    static let everyLeaf: Set<[String]> = {
+        var settings = AppWideSettings()
+        for key in KiwiHubKey.allCases {
+            settings.kiwiHubKeys[key] = "control+n"
+        }
+        let sides = KiwiHubSide.allCases.map(\.rawValue)
+        settings.kiwiHubSides = KiwiHubSides(
+            order: sides,
+            enabled: Dictionary(uniqueKeysWithValues: sides.map { ($0, true) })
+        )
+        settings.visionMaximize = .full
+        return Set(KeepPointer.diff(.object([:]), settings.groupsJSON))
+    }()
+
+    /// A group a removal emptied is absent, so each is optional.
     private struct Groups: Codable {
-        let refusal: Refusal
-        let quit: Quit
-        let desktop: Desktop
-        let space: Space
-        let mode: Mode
-        let tiling: Tiling
-        let kiwivision: Vision
-        let hyper: Hyper
-        let kiwihub: KiwiHub
-        let modifier: Modifier
-        let animations: Animations
+        let refusal: Refusal?
+        let quit: Quit?
+        let desktop: Desktop?
+        let space: Space?
+        let mode: Mode?
+        let tiling: Tiling?
+        let kiwivision: Vision?
+        let hyper: Hyper?
+        let kiwihub: KiwiHub?
+        let modifier: Modifier?
+        let animations: Animations?
     }
 }

@@ -77,10 +77,12 @@ extension KiwiCore {
     /// switch path (profiles-change-report.md ▸ A change report reads one
     /// judgement, beside #1245).
     /// `judgingRules` reads the rule snapshot — every profile and
-    /// `gui.json` — only where a rule leaf is judged.
+    /// `gui.json` — only where a rule leaf is judged, and
+    /// `judgingAppWide` the app-wide groups only where one is.
     func keepJudge(
         live: JSONValue? = nil,
-        judgingRules: Bool = true
+        judgingRules: Bool = true,
+        judgingAppWide: Bool = true
     ) -> KeepJudge {
         let managed = isGuiManaged
         let stored =
@@ -119,13 +121,15 @@ extension KiwiCore {
             live: live ?? keepDocument,
             stored: storedDoc,
             storedShared: rules.map(KeepJudge.sharedDocument),
-            storedAppWide: managed
-                ? appWideStamp.map {
+            storedAppWide: managed && judgingAppWide
+                ? guiConfigStore.load()?.appWide.map {
                     .object([KeepRoot.appWide: $0.groupsJSON])
                 } : nil,
             hasLensFade: appWide.visionLenses.contains {
                 $0 != $0.settingsDrawn
             },
+            lensMarksAreNewer: managed && judgingAppWide
+                && deletedLensMarksAreNewer(),
             rules: rules,
             page: profiles.currentName,
             profileIsNewer: managed && stored == nil

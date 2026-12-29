@@ -119,6 +119,7 @@ extension SettingsModel {
         suppressDirty = true
         let before = ruleReachStored
         rereadRuleReach()
+        adoptLensKeep()
         // With no profile loaded the page draws the shared values alone,
         // which a name no profile has resolves to.
         let page = reachPage ?? ""

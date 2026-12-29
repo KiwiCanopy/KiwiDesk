@@ -14,11 +14,14 @@ struct KeepJudge {
     /// The shared values `gui.json` stores, which need no profile;
     /// nil where no rule is judged or `gui.json` owns nothing.
     let storedShared: JSONValue?
-    /// The app-wide values `gui.json` stores, a command's change left
-    /// out; nil where it stores none.
+    /// The app-wide values `gui.json` holds, read from the file: the
+    /// ledger's settled ones may still wait for a failed write.
     let storedAppWide: JSONValue?
     /// A live lens has a fade of its own (#3246).
     let hasLensFade: Bool
+    /// A newer build wrote a profile that marks a lens a command
+    /// deleted, which a keep of the list would rewrite.
+    let lensMarksAreNewer: Bool
     /// The rule families across the files, read once; nil where
     /// `gui.json` does not own them.
     let rules: RuleReachSnapshot?
@@ -45,10 +48,8 @@ struct KeepJudge {
     /// own value the file only matches by following the shared one is
     /// stored only while that one is: keeping that would move it.
     func holds(_ path: [String]) -> Bool {
+        if path.first == KeepRoot.appWide { return holdsAppWide(path) }
         let isShared = Self.isShared(path)
-        if !isShared, path.first == KeepRoot.appWide {
-            return holdsAppWide(path)
-        }
         guard let side = isShared ? storedShared : stored,
             KeepPointer.value(at: path, in: live)
                 == KeepPointer.value(at: path, in: side)

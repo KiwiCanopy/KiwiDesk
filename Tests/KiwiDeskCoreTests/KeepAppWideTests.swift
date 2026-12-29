@@ -75,8 +75,88 @@ struct KeepAppWideTests {
             let path =
                 [KeepRoot.appWide]
                 + id.split(separator: "/").map(String.init)
-            #expect(judge.verdict(of: path).notKeepable == .unknown, "\(id)")
+            #expect(judge.verdict(of: path)?.notKeepable == .unknown, "\(id)")
         }
+    }
+
+    /// Off and an unset key are absent from their group.
+    @Test(
+        "a value set back to an absent default is stored, and kept",
+        arguments: [
+            (
+                "kiwivision.set_maximize", ["full"], ["off"],
+                "/app_wide/kiwivision/maximize"
+            ),
+            (
+                "kiwihub.set_key", ["up", "ctrl+n"], ["up"],
+                "/app_wide/kiwihub/key/up"
+            ),
+        ]
+    )
+    func absentDefault(
+        verb: String,
+        set: [String],
+        reset: [String],
+        id: String
+    ) throws {
+        let core = try KeepFixture.core()
+        func run(_ args: [String]) throws -> TouchedLeaf {
+            let report = KeepFixture.report(
+                core,
+                verb,
+                args.map(JSONValue.string)
+            )
+            return try #require(KeepFixture.leaf(report, id))
+        }
+        _ = try run(set)
+        let back = try run(reset)
+        #expect(back.notKeepable == nil)
+        #expect(back.stored)
+        _ = try run(set)
+        #expect(kept(core, [id]) == [id])
+        #expect(try !run(reset).stored)
+        // The sound beside it lands too: one bad leaf costs no other.
+        _ = try soundLeaf(core)
+        #expect(Set(kept(core, [id, Self.sound])) == [id, Self.sound])
+        #expect(stored(core)?.groupsJSON == core.appWide.groupsJSON)
+    }
+
+    /// Runs `body` while `gui.json` cannot be written; the profiles
+    /// folder still can.
+    private func withoutWrites(
+        _ core: KiwiCore,
+        _ body: () throws -> Void
+    ) throws {
+        let path = core.configDirectory.path
+        let manager = FileManager.default
+        try manager.setAttributes(
+            [.posixPermissions: 0o555],
+            ofItemAtPath: path
+        )
+        defer {
+            try? manager.setAttributes(
+                [.posixPermissions: 0o755],
+                ofItemAtPath: path
+            )
+        }
+        try body()
+    }
+
+    /// The ledger keeps a General row's value for the next write.
+    @Test("a value whose write failed is not told as stored")
+    func waitingWriteIsNotStored() throws {
+        let core = try KeepFixture.core()
+        let sound = !core.appWide.refusalSound
+        try withoutWrites(core) {
+            let landed = core.setAppWide(persisting: true) {
+                $0.refusalSound = sound
+            }
+            #expect(!landed)
+        }
+        let path = try #require(KeepPointer.path(Self.sound))
+        #expect(core.keepJudge().verdict(of: path)?.stored == false)
+        #expect(kept(core, [Self.sound]) == [Self.sound])
+        #expect(stored(core)?.refusalSound == sound)
     }
 
     @Test("an owed crossing refuses it")
@@ -129,7 +209,7 @@ struct KeepAppWideTests {
             core.appWide.visionLenses.first?.overrides.fadeDuration == 400
         )
         let verdict = core.keepJudge().verdict(of: KeepJudge.lensPath)
-        #expect(verdict.notKeepable == .lensFade)
+        #expect(verdict?.notKeepable == .lensFade)
         #expect(kept(core, [Self.lenses]).isEmpty)
         #expect(stored(core)?.visionLenses.isEmpty != false)
         lens(core, [:])
@@ -137,8 +217,8 @@ struct KeepAppWideTests {
         #expect(stored(core)?.visionLenses.map(\.name) == ["Writing"])
     }
 
-    @Test("a kept deletion clears the lens's marks")
-    func deletionClearsMarks() throws {
+    /// Work leaves out the stored lens a command then deletes.
+    private func deletedLens() throws -> KiwiCore {
         let core = try KeepFixture.core()
         lens(core, [:])
         #expect(kept(core, [Self.lenses]) == [Self.lenses])
@@ -156,6 +236,22 @@ struct KeepAppWideTests {
         )
         // The command alone leaves the file's mark.
         #expect(try core.profiles.read(name: "Work").lensReach?.count == 2)
+        return core
+    }
+
+    @Test("a failed list write leaves the marks")
+    func failedWriteKeepsMarks() throws {
+        let core = try deletedLens()
+        try withoutWrites(core) {
+            #expect(kept(core, [Self.lenses]).isEmpty)
+        }
+        #expect(stored(core)?.visionLenses.map(\.name) == ["Writing"])
+        #expect(try core.profiles.read(name: "Work").lensReach?.count == 2)
+    }
+
+    @Test("a kept deletion clears the lens's marks")
+    func deletionClearsMarks() throws {
+        let core = try deletedLens()
         #expect(kept(core, [Self.lenses]) == [Self.lenses])
         #expect(stored(core)?.visionLenses.isEmpty != false)
         #expect(

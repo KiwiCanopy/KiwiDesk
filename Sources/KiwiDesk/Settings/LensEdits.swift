@@ -43,6 +43,50 @@ struct LensEdits: Equatable {
         current == stored && deleted.isEmpty && reach.isEmpty
     }
 
+    /// This draft over the lenses `stored` since it was seeded
+    /// (#4461): a lens it left alone, a new one and a deleted one are
+    /// as stored, and an edited one keeps the fields the store did
+    /// not change. A name the store took goes to the stored lens.
+    func rebased(onto stored: [VisionLens]) -> LensEdits {
+        var next = LensEdits(stored: stored)
+        next.deleted = deleted.filter { gone in
+            stored.contains { AppWideSettings.sameLens($0.name, gone) }
+        }
+        next.lenses.removeAll { draft in
+            next.deleted.contains {
+                AppWideSettings.sameLens($0, draft.lens.name)
+            }
+        }
+        for at in next.lenses.indices {
+            let kept = next.lenses[at].lens
+            guard
+                let mine = lenses.first(where: {
+                    $0.stored.map {
+                        AppWideSettings.sameLens($0, kept.name)
+                    } ?? false
+                }),
+                let old = seed.first(where: { $0.name == mine.stored })
+            else { continue }
+            var lens = mine.lens.taking(kept, over: old)
+            let taken = stored.contains {
+                $0.name != kept.name
+                    && AppWideSettings.sameLens($0.name, lens.name)
+            }
+            if taken { lens.name = kept.name }
+            next.lenses[at].lens = lens
+        }
+        let names = next.lenses.map(\.lens.name)
+        next.lenses += lenses.filter { draft in
+            draft.stored == nil
+                && !names.contains {
+                    AppWideSettings.sameLens($0, draft.lens.name)
+                }
+        }
+        let pages = Set(next.current.map(\.name))
+        next.reach = reach.filter { pages.contains($0.key) }
+        return next
+    }
+
     /// `list` with the draft's CHANGES laid over it: a deleted lens
     /// goes, an edited or renamed one replaces its stored name's
     /// entry in place, a new one is appended, and a lens the draft

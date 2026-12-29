@@ -38,7 +38,11 @@ extension KiwiCore {
     /// per render (profiles-change-report.md ▸ A change report reads one
     /// judgement).
     public func unsavedLiveSettings() -> UnsavedLiveSettings? {
-        let judge = keepJudge(live: keepDocument, judgingRules: false)
+        let judge = keepJudge(
+            live: keepDocument,
+            judgingRules: false,
+            judgingAppWide: false
+        )
         guard let leaves = unsavedLiveLeaves(in: judge) else {
             return nil
         }

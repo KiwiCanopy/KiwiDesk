@@ -156,6 +156,17 @@ extension SettingsModel {
         }
     }
 
+    /// Lays the draft over the stored lenses a keep changed (#4461),
+    /// or its Save would write the old list's fields back.
+    func adoptLensKeep() {
+        let stored = core.kiwiVisionStoredLenses
+        guard let edits = reachEdits.lenses, edits.seed != stored else {
+            return
+        }
+        let next = edits.rebased(onto: stored)
+        reachEdits.lenses = next.isInert(over: stored) ? nil : next
+    }
+
     /// Edits the draft, dropping it once it changes nothing.
     func editLenses(_ change: (inout LensEdits) -> Void) {
         let stored = core.kiwiVisionStoredLenses

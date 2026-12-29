@@ -67,6 +67,10 @@ struct MCPKeepRulesTests {
                 .contains("an app-wide value into the settings")
         )
         #expect(
+            !MCPWording.unkept([wide], profile: "Work")
+                .contains("profile load")
+        )
+        #expect(
             !MCPWording.unkept([own], profile: "Work").contains("app-wide")
         )
         func kept(_ leaves: [TouchedLeaf]) -> String {
