@@ -11,10 +11,10 @@ struct DraftLog: Equatable {
     /// The lineups the draft renamed, kept past a deletion for its
     /// revert. Written by `SettingsModel.renameLineup` alone.
     var lineups = RenameLog<String>()
-    /// Every rename the page's rules, shortcuts and gestures went through
-    /// (#4441): kept though the Space is the draft's own, or left since
-    /// and another took its name, which `spaces` forgets.
-    var entries = PageRenames()
+    /// Every rename the page's rules, shortcuts and gestures may have
+    /// gone through (#4441): kept though the Space is the draft's own, or
+    /// left since and another took its name, which `spaces` forgets.
+    var entries = RenameTrail()
     /// The area merges the draft took, in order; `mergeArea`'s alone.
     var mergedAreas: [ScreenAreaRemap] = []
 }

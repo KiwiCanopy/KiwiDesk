@@ -86,12 +86,105 @@ extension SpaceRenameReachTests {
         #expect(held(model, "Home") == all("5"))
     }
 
-    @Test("a rule half that landed leaves no rename behind")
+    /// A stored page's shortcuts wait where its own write failed.
+    @Test("a rule half that landed leaves the shortcuts their renames")
     func adoptedRuleHalf() throws {
+        let model = try makeModel(editing: "Home")
+        #expect(model.renameSpace(from: "5", to: "Five"))
+        #expect(model.saveRuleReach() == .landed)
+        model.adoptRuleHalf()
+        #expect(held(model, "Home") == all("Five"))
+        #expect(held(model, "Work") == all("5"))
+        model.saveEditedProfile()
+        #expect(held(model, "Home") == all("Five"))
+        #expect(held(model, "Work") == all("5"))
+    }
+
+    @Test("an entry put back and renamed again leaves the holder's")
+    func renamedAgainAfterARevert() throws {
         let model = try makeModel()
         #expect(model.renameSpace(from: "5", to: "Five"))
-        model.adoptRuleHalf()
-        #expect(model.pageRenames.isEmpty)
+        model.config = model.cleanConfig
+        #expect(model.renameSpace(from: "5", to: "Six"))
+        #expect(held(model, "Work") == all("Six"))
+        #expect(held(model, "Home") == all("5"))
+    }
+
+    /// Told entry by entry: names in between, a name shared by two old
+    /// ones, and one that had the new name all along.
+    @Test(
+        "Save as new profile takes each entry's own name back",
+        arguments: ["twice", "there and back", "onto one", "beside"]
+    )
+    func copyTakesEachBack(_ what: String) throws {
+        let others: [String: SpaceID] = [
+            "com.example.six": "6", "com.example.five": "Five",
+        ]
+        let model = try makeModel(work: ["1", "5", "6"], rules: others)
+        #expect(model.renameSpace(from: "5", to: "Five"))
+        var (first, second) = ("Five", "6")
+        switch what {
+        case "twice":
+            #expect(model.renameSpace(from: "Five", to: "V"))
+            first = "V"
+        case "there and back":
+            #expect(model.renameSpace(from: "Five", to: "5"))
+            first = "5"
+        case "onto one":
+            model.config.removeSpace("Five")
+            #expect(model.renameSpace(from: "6", to: "Five"))
+            second = "Five"
+        default: break
+        }
+        model.saveAsNewProfile(named: "Copy")
+        #expect(held(model, "Copy") == all(first))
+        #expect(held(model, "Work") == all("5"))
+        #expect(held(model, "Home") == all("5"))
+        let rules = try #require(model.encodedReach?.appRules)
+        #expect(rules.resolved("com.example.six", for: "Copy")?.raw == second)
+        for name in ["Work", "Home"] {
+            for (app, space) in others {
+                #expect(rules.resolved(app, for: name) == space, "\(name)")
+            }
+        }
+    }
+
+    /// The rename took the deleted Space's shortcut off the page.
+    @Test("Save as new profile leaves the pushed out shortcut")
+    func copyKeepsThePushedOutRow() throws {
+        let leftover = KeyBinding(
+            combo: "ctrl+alt+f",
+            lua: Self.focus("Five"),
+            kind: .navigation
+        )
+        let model = try makeModel(
+            work: ["1", "5", "Five"],
+            home: ["1"],
+            beside: [leftover]
+        )
+        model.config.removeSpace("Five")
+        #expect(model.renameSpace(from: "5", to: "Five"))
+        #expect(model.config.layers[0].bindings.count == 1)
+        model.saveAsNewProfile(named: "Copy")
+        func chords(_ profile: String) -> [String] {
+            (model.encodedReach?.keyLayers.rows(for: profile) ?? [])
+                .filter { $0.binding.lua == Self.focus("Five") }
+                .map(\.binding.combo)
+        }
+        #expect(chords("Work") == ["ctrl+alt+f"])
+        #expect(chords("Copy") == [Self.chord])
+        #expect(held(model, "Work") == all("5"))
+    }
+
+    @Test("Save as new profile gives it a Space only the draft had")
+    func copyOfAnAddedSpace() throws {
+        let model = try makeModel(work: ["1"], home: ["1"])
+        model.config.spaces.append("5")
+        #expect(model.renameSpace(from: "5", to: "Five"))
+        model.config.settings.gapsGlobal.outer.top += 3
+        model.saveAsNewProfile(named: "Copy")
+        #expect(held(model, "Copy") == all("Five"))
+        #expect(held(model, "Work") == all("5"))
     }
 
     /// The page's own profile keeps its Space; the new one has the

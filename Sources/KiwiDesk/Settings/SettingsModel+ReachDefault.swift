@@ -131,7 +131,7 @@ extension SettingsModel {
         to row: ReachSubject,
         by renames: RenameReach
     ) -> RuleReach {
-        guard !renames.names.isEmpty, let files = layeredReach,
+        guard !renames.trail.isEmpty, let files = layeredReach,
             let editing = reachProfile
         else { return standard }
         if row.family == .gesture {
@@ -153,33 +153,29 @@ extension SettingsModel {
     /// trash keeps to these (#4441).
     func renamedReach(_ row: ReachSubject) -> RuleReach? {
         let renames = renameReach
-        guard !renames.names.isEmpty, row.family.canMove,
+        guard !renames.trail.isEmpty, row.family.canMove,
             let origin = storedRule(of: row),
             let files = layeredReach, let editing = reachProfile
         else { return nil }
         let (usual, reach): (RuleReach, RuleReach)
-        // A row that is off the page already left it as it was renamed.
         switch origin.family {
         case .gesture:
             let old = files.gestures.resolved(origin.key, for: editing)
             usual = files.gestures.reach(of: origin.key, editing: editing)
-            reach = renames.reach(
-                usual,
-                of: old,
-                as: pageGesture(row.key)
-                    ?? old.map { renames.names.renamed($0) }
-            )
+            reach =
+                pageGesture(row.key).map {
+                    renames.reach(usual, of: old, as: $0)
+                } ?? renames.reach(usual, leaving: old)
         default:
             let old = files.spaceRule(origin, for: editing)
             usual =
                 origin.family == .space
                 ? files.appRules.reach(of: origin.key, editing: editing)
                 : files.titledAppRules.reach(of: origin.key, editing: editing)
-            reach = renames.reach(
-                usual,
-                of: old,
-                as: pageSpace(row) ?? old.flatMap { renames.names.spaces[$0] }
-            )
+            reach =
+                pageSpace(row).map {
+                    renames.reach(usual, of: old, as: $0)
+                } ?? renames.reach(usual, leaving: old)
         }
         return reach == usual ? nil : reach
     }

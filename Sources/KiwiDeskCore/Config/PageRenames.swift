@@ -15,45 +15,6 @@ public struct PageRenames: Equatable, Sendable {
 
     public var isEmpty: Bool { spaces.isEmpty && lineups.isEmpty }
 
-    /// Adds the page's next Space rename: what the stored entries call
-    /// `old` by now is called `new`. Two old names may end on one, once
-    /// the page deleted the Space that had it.
-    public mutating func add(space old: SpaceID, to new: SpaceID) {
-        Self.add(old, new, to: &spaces)
-    }
-
-    public mutating func add(lineup old: String, to new: String) {
-        Self.add(old, new, to: &lineups)
-    }
-
-    private static func add<Name>(
-        _ old: Name,
-        _ new: Name,
-        to names: inout [Name: Name]
-    ) {
-        if names[old] == nil { names[old] = old }
-        names = names.mapValues { $0 == old ? new : $0 }
-            .filter { $0.key != $0.value }
-    }
-
-    /// The way back; of two old names on one, the first.
-    public var inverted: PageRenames {
-        func back<Name: Comparable>(_ names: [Name: Name]) -> [Name: Name] {
-            Dictionary(names.map { ($0.value, $0.key) }) { min($0, $1) }
-        }
-        let raw = Dictionary(
-            uniqueKeysWithValues: spaces.map { ($0.key.raw, $0.value.raw) }
-        )
-        return PageRenames(
-            spaces: Dictionary(
-                uniqueKeysWithValues: back(raw).map {
-                    (SpaceID($0.key), SpaceID($0.value))
-                }
-            ),
-            lineups: back(lineups)
-        )
-    }
-
     /// `lua` with every name in it renamed at once, so two names can
     /// trade places.
     public func renamed(_ lua: String) -> String {

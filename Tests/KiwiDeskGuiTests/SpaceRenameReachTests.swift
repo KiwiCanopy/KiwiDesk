@@ -46,13 +46,14 @@ struct SpaceRenameReachTests {
         shown lua: String = focus("5"),
         editing: String? = nil,
         kind: KeyBinding.Kind = .navigation,
-        beside rows: [KeyBinding] = []
+        beside rows: [KeyBinding] = [],
+        rules: [String: SpaceID] = [:]
     ) throws -> SettingsModel {
         LocalizationManager.shared.select("en")
         let core = makeTestCore()
         var config = GuiConfig()
         config.spaces = work
-        config.appRules = [Self.app: "5"]
+        config.appRules = rules.merging([Self.app: "5"]) { $1 }
         config.titledAppRules = [Self.titled: "5"]
         config.gesture[KeyLayer.defaultName][Self.click] = .bound(
             .run(LuaAction(lua: lua, kind: .custom))
@@ -206,21 +207,24 @@ struct SpaceRenameReachTests {
     @Test(
         "the rename alone writes what a Save does",
         arguments: [true, false],
-        ["Space", "lineup", "leftover row"]
+        ["Space", "lineup", "leftover Space row", "leftover lineup row"]
     )
     func oneAnswer(_ isHeld: Bool, _ what: String) throws {
-        let isLineup = what == "lineup"
+        let isLineup = what.contains("lineup")
+        func show(_ name: String) -> String {
+            isLineup ? LineupLuaArg.focus(name) : Self.focus(name)
+        }
         let model = try makeModel(
             home: isHeld ? ["1", "5"] : ["1"],
             homeLineup: isHeld ? "Focus" : nil,
-            shown: isLineup ? LineupLuaArg.focus("Focus") : Self.focus("5"),
+            shown: show(isLineup ? "Focus" : "5"),
             // The file may hold either kind; a page files them alike.
             kind: .custom,
-            beside: what == "leftover row"
+            beside: what.contains("leftover")
                 ? [
                     KeyBinding(
                         combo: "ctrl+alt+f",
-                        lua: Self.focus("Five"),
+                        lua: show(isLineup ? "Deep" : "Five"),
                         kind: .navigation
                     )
                 ] : []
@@ -244,7 +248,7 @@ struct SpaceRenameReachTests {
         #expect(alone.gestures == saved.gestures)
         func rows(_ reach: RuleReachSnapshot, _ name: String) -> [String] {
             reach.keyLayers.rows(for: name).map {
-                "\($0.binding.combo) \($0.binding.lua)"
+                "\($0.binding.combo) \($0.binding.lua) \($0.binding.label)"
             }
         }
         for name in ["Work", "Home"] {

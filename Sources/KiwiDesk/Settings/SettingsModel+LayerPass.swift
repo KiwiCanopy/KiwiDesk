@@ -114,7 +114,7 @@ extension SettingsModel {
             onto: base,
             liveSpaces: Set(config.spaces).union(renames.spaces.keys)
         ) { layer, row in
-            let lua = [row.lua, renames.renamed(row.lua)]
+            let lua = renames.luas(from: row.lua).union([row.lua])
             return page.contains { held in
                 held.name == layer
                     && held.bindings.contains {
@@ -263,7 +263,7 @@ struct LayeredReachCache {
         let switchedBase: ShortcutBase?
         let gesture: LayerGestures?
         let spaces: [SpaceID]
-        let renames: PageRenames?
+        let renames: RenameTrail?
     }
 
     let key: Key
@@ -284,7 +284,7 @@ struct EncodedReachCache {
         let opened: [KeyLayer]
         let scrollGesture: ScrollGestureBase
         let gesture: LayerGestures
-        let renames: PageRenames
+        let renames: RenameTrail
         let spaceHistory: SpaceHistoryKind
         let focusWrap: FocusWrap
         let modeCycle: [LayoutMode]

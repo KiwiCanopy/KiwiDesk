@@ -32,8 +32,6 @@ extension SettingsModel {
         keys.removal[.key] = reachEdits.removal[.key]
         keys.releasedKeys = reachEdits.releasedKeys
         reachEdits = keys
-        // The stored entries have the new names now (#4441).
-        draftLog.entries = PageRenames()
         suppressDirty = false
         recomputeDirty()
     }
@@ -59,7 +57,7 @@ extension SettingsModel {
         let clean: GuiConfig
         let stored: RuleReachSnapshot?
         let reachEdits: RuleReachEdits
-        let renames: PageRenames
+        let renames: RenameTrail
         let page: String?
     }
 

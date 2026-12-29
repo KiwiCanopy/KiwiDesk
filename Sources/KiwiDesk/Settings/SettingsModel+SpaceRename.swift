@@ -41,7 +41,7 @@ extension SettingsModel {
 
     /// Every rename the page's rules, shortcuts and gestures went
     /// through (#4441), wider than `spaceRenamesToCarry`.
-    var pageRenames: PageRenames { draftLog.entries }
+    var pageRenames: RenameTrail { draftLog.entries }
 
     /// Whom those renames reach.
     var renameReach: RenameReach {

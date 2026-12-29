@@ -51,7 +51,10 @@ struct KeyRowRenamedTests {
         config.layers = page.layers
         let renames = PageRenames(spaces: names)
         page.layers = config.replaying(renames).layers
-        page.renames = desk.snapshot.renameReach(renames, editing: "Work")
+        page.renames = desk.snapshot.renameReach(
+            RenameTrail(renames),
+            editing: "Work"
+        )
         change(&page)
         return desk.save(page)
     }
@@ -84,7 +87,10 @@ struct KeyRowRenamedTests {
         config.spaces = ["5"]
         config.layers = page.layers
         page.layers = config.replaying(renames).layers
-        page.renames = desk.snapshot.renameReach(renames, editing: "Home")
+        page.renames = desk.snapshot.renameReach(
+            RenameTrail(renames),
+            editing: "Home"
+        )
         desk.save(page)
         #expect(desk.runs(nil) == ["ctrl+alt+5 \(Self.focus("Five"))"])
         #expect(desk.runs("Work") == ["ctrl+alt+5 \(Self.focus("Five"))"])
@@ -258,90 +264,27 @@ struct KeyRowRenamedTests {
         #expect(ends("Work") == [Self.focus("Five"), "quit()"])
         #expect(ends("Home") == [Self.focus("5"), "quit()"])
     }
-}
 
-/// The renames themselves, and whom one reaches.
-@Suite("a rename's names and holders (#4441, #4442)")
-struct RenameReachTests {
-    @Test("two names trade places in one pass")
-    func swapInOnePass() {
-        let names = PageRenames(
-            spaces: ["5": "6", "6": "5"],
-            lineups: ["Focus": "Deep", "Deep": "Focus"]
-        )
-        #expect(
-            names.renamed("KiwiDesk.focus_space(\"5\")")
-                == "KiwiDesk.focus_space(\"6\")"
-        )
-        #expect(
-            names.renamed(LineupLuaArg.focus("Deep"))
-                == LineupLuaArg.focus("Focus")
-        )
-    }
-
-    @Test("a rename onto a taken name, and one waiting for it, stay out")
-    func blockedPairsStayOut() {
-        let names: [SpaceID: SpaceID] = ["A": "B", "B": "C", "D": "E"]
-        #expect(
-            PageRenames.replayable(names, among: ["A", "B", "C", "D"])
-                == ["D": "E"]
-        )
-        #expect(
-            PageRenames.replayable(names, among: ["A", "B", "D"]) == names
-        )
-    }
-
-    @Test("two names onto one stay out")
-    func collidingPairsStayOut() {
-        let names: [SpaceID: SpaceID] = ["A": "X", "B": "X", "C": "D"]
-        #expect(
-            PageRenames.replayable(names, among: ["A", "B", "C"])
-                == ["C": "D"]
-        )
-    }
-
-    @Test("a page's renames follow each entry to its last name")
-    func addFollows() {
-        var names = PageRenames()
-        names.add(space: "5", to: "Five")
-        names.add(space: "Five", to: "V")
-        #expect(names.spaces["5"] == "V")
-        // Another Space on the name the first one's entries hold.
-        names.add(space: "6", to: "V")
-        #expect(names.spaces["5"] == "V" && names.spaces["6"] == "V")
-        #expect(names.inverted.spaces == ["V": "5"])
-        // A new Space under a name that is taken by a rename.
-        names.add(space: "5", to: "New")
-        #expect(names.spaces["5"] == "V")
-        var back = PageRenames()
-        back.add(lineup: "Focus", to: "Deep")
-        back.add(lineup: "Deep", to: "Focus")
-        #expect(back.isEmpty)
-    }
-
-    @Test("a Space that was not renamed explains nothing")
-    func explainsNeedsBoth() {
-        let reach = RenameReach(
+    /// A second key is a listed Lua binding (#4437), no row to dedupe.
+    @Test("a rename without a draft keeps a second key")
+    func carryKeepsASecondKey() {
+        let rows = [
+            ("ctrl+alt+5", Self.focus("5")), ("ctrl+alt+f", Self.focus("5")),
+        ]
+        var snapshot = desk(shared: rows).snapshot
+        snapshot.carryRenames(
             PageRenames(spaces: ["5": "Five"]),
             editing: "Work",
-            spaceHolders: [:],
-            lineupHolders: [:]
+            isLoaded: true
         )
-        let none: SpaceID? = nil
-        #expect(reach.explains(SpaceID("5"), SpaceID("Five")))
-        #expect(!reach.explains(SpaceID("3"), none))
-    }
-
-    @Test("a profile that can't be read counts as having the old name")
-    func unreadableHolds() {
-        let reach = RenameReach(
-            PageRenames(spaces: ["5": "Five"]),
-            editing: "Work",
-            spaceHolders: ["5": ["Broken"]],
-            lineupHolders: [:]
-        )
-        let shared = RuleReach.shared(joining: [])
-        #expect(reach.reach(shared, of: "5", as: "Five") == .listed(["Work"]))
-        #expect(reach.reach(shared, of: "5", as: "3") == shared)
+        func chords(_ space: String, _ profile: String) -> Set<String> {
+            Set(
+                snapshot.keyLayers.rows(for: profile).filter {
+                    $0.binding.lua == Self.focus(space)
+                }.map(\.binding.combo)
+            )
+        }
+        #expect(chords("Five", "Work") == ["ctrl+alt+5", "ctrl+alt+f"])
+        #expect(chords("5", "Home") == ["ctrl+alt+5", "ctrl+alt+f"])
     }
 }
