@@ -4,15 +4,15 @@ import Testing
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// A key recorded on a Lua binding whose action has one already is not
-/// saved: both would work and the page draws one (#4437).
-@Suite("a Lua binding gets no second key for an action", .serialized)
+/// A Lua binding with a key for an action whose row draws another
+/// binding stays listed: filed under the action, it would work and be
+/// drawn nowhere (#4437).
+@Suite("a second key for an action stays listed (#4437)", .serialized)
 @MainActor
 struct SecondLuaKeyTests {
     private static let lua = "KiwiDesk.focus_space(\"1\")"
     private static let old = "alt+j"
     private static let new = "alt+k"
-    private static let other = KeyBinding(combo: "alt+o", lua: "print(9)")
 
     private static func key(_ combo: String) -> KeyBinding {
         KeyBinding(
@@ -80,164 +80,166 @@ struct SecondLuaKeyTests {
         }.map(\.combo)
     }
 
-    /// The Lua bindings the page lists, as key and Lua.
+    /// The keys of the Lua bindings the page lists for the Space.
     private func listed(_ model: SettingsModel) -> [String] {
         model.config.layers[0].bindings.filter(ShortcutsGates.isLuaBinding)
             .filter { $0.lua == Self.lua }.map(\.combo)
     }
 
-    private func save(_ model: SettingsModel) {
-        if model.editingProfile != nil {
-            model.saveEditedProfile()
-        } else {
-            model.updateActiveProfile()
-        }
-        #expect(model.profileWarning == nil)
+    /// The key the action's own row draws.
+    private func drawn(_ model: SettingsModel) -> String? {
+        drawn(model.config, Self.lua)
     }
 
-    /// Records `combo` on the page's Lua binding without a key.
-    @discardableResult
-    private func record(_ combo: String, on model: SettingsModel) throws
-        -> String
-    {
+    private func drawn(_ config: GuiConfig, _ lua: String) -> String? {
+        config.layers[0].bindings.first {
+            $0.kind == .navigation && $0.lua == lua
+        }?.combo
+    }
+
+    private func save(_ model: SettingsModel) {
+        model.updateActiveProfile()
+        #expect(model.profileWarning == nil)
+        #expect(!model.isDirty)
+    }
+
+    private func classified(_ rows: [KeyBinding]) -> GuiConfig {
+        var config = GuiConfig()
+        config.spaces = [SpaceID("1")]
+        config.layers = [
+            KeyLayer(name: KeyLayer.defaultName, bindings: rows)
+        ]
+        KeybindingImportClassifier.classify(&config)
+        return config
+    }
+
+    @Test("a key recorded later is listed, and can be removed")
+    func recordedLater() throws {
+        let model = try makeModel(
+            shared: [Self.key(Self.old), KeyBinding(lua: Self.lua)]
+        )
         let at = try #require(
             model.config.layers[0].bindings.firstIndex {
                 $0.lua == Self.lua && $0.combo.isEmpty
             }
         )
-        model.config.layers[0].bindings[at].combo = combo
-        return model.config.layers[0].bindings[at].id.uuidString
-    }
+        model.config.layers[0].bindings[at].combo = Self.new
+        save(model)
+        #expect(drawn(model) == Self.old)
+        #expect(listed(model) == [Self.new])
+        for name in ["Work", "Home", "Travel"] {
+            #expect(try keys(model, name) == [Self.old, Self.new], "\(name)")
+        }
 
-    private func named(_ model: SettingsModel) -> [String] {
-        model.droppedChords.flatMap { [$0.dropped.combo, $0.kept.combo] }
-    }
-
-    /// The Space's own digit loses too: the other profiles may have
-    /// something else on it.
-    @Test(
-        "a key recorded later is not saved",
-        arguments: ["alt+k", "control+option+1"],
-        [false, true]
-    )
-    func recordedLater(combo: String, stored: Bool) throws {
-        let model = try makeModel(
-            shared: [Self.key(Self.old), KeyBinding(lua: Self.lua)]
+        let row = try #require(
+            model.config.layers[0].bindings.first { $0.combo == Self.new }
         )
-        if stored { model.selectEditTarget("Home") }
-        try record(combo, on: model)
+        model.recordKeyRemoval(row, .everywhere)
+        model.config.layers[0].bindings.removeAll { $0.id == row.id }
         save(model)
         for name in ["Work", "Home", "Travel"] {
             #expect(try keys(model, name) == [Self.old], "\(name)")
         }
-        #expect(listed(model) == [""])
-        #expect(named(model) == [combo, Self.old])
-        #expect(!model.isDirty)
     }
 
-    @Test("a binding added with its key leaves the page")
+    @Test("a binding added with its key is listed")
     func addedWithKey() throws {
         let model = try makeModel()
         model.config.layers[0].bindings.append(
             KeyBinding(combo: Self.new, lua: Self.lua)
         )
         save(model)
-        #expect(try keys(model, "Work") == [Self.old])
-        #expect(try keys(model, "Home") == [Self.old])
-        #expect(base(model).flatMap(\.bindings).count == 1)
-        #expect(named(model) == [Self.new, Self.old])
+        #expect(drawn(model) == Self.old)
+        #expect(listed(model) == [Self.new])
     }
 
-    @Test("the row's ticks go with the key")
-    func tickedForSome() throws {
+    @Test("a key of the profile's own beside a shared one is listed")
+    func ownBesideShared() throws {
         let model = try makeModel(
-            shared: [Self.key(Self.old), KeyBinding(lua: Self.lua)]
+            work: [KeyBinding(combo: Self.new, lua: Self.lua)]
         )
-        let id = try record(Self.new, on: model)
-        model.setAllProfiles(.key, id, false)
-        model.setProfile(.key, id, "Travel", false)
-        try #require(model.reachEdits.reach[.key]?[id] != nil)
-        save(model)
-        for name in ["Work", "Home", "Travel"] {
-            #expect(try keys(model, name) == [Self.old], "\(name)")
-            #expect(
-                try model.core.profiles.read(name: name).layers == nil,
-                "\(name)"
+        #expect(drawn(model) == Self.old)
+        #expect(listed(model) == [Self.new])
+    }
+
+    @Test("the action's row draws its own binding, whatever the order")
+    func storedAhead() {
+        let config = classified([
+            KeyBinding(combo: Self.new, lua: Self.lua),
+            Self.key(Self.old),
+        ])
+        #expect(
+            config.layers[0].bindings.map(\.kind) == [.custom, .navigation]
+        )
+        #expect(drawn(config, Self.lua) == Self.old)
+    }
+
+    /// The row draws it all the same, as one with no key.
+    @Test("a binding of the row without a key takes the row too")
+    func keylessHolder() {
+        let config = classified([
+            Self.key(""), KeyBinding(combo: Self.new, lua: Self.lua),
+        ])
+        #expect(
+            config.layers[0].bindings.map(\.kind) == [.navigation, .custom]
+        )
+    }
+
+    /// The one row owns every spelling of its lens.
+    @Test("two spellings of one lens are one action")
+    func lensSpellings() {
+        let config = classified([
+            KeyBinding(combo: Self.old, lua: "kiwivision.toggle(\"Work\")"),
+            KeyBinding(combo: Self.new, lua: "kiwivision.toggle(\"work\")"),
+        ])
+        #expect(
+            config.layers[0].bindings.map(\.kind) == [.navigation, .custom]
+        )
+    }
+
+    @Test("an import leaves a listed key alone")
+    func importLeavesIt() throws {
+        let model = try makeModel(
+            shared: [
+                Self.key(Self.old), KeyBinding(combo: Self.new, lua: Self.lua),
+            ]
+        )
+        try #require(listed(model) == [Self.new])
+        model.importShortcuts([
+            KeyLayer(
+                name: KeyLayer.defaultName,
+                bindings: [
+                    KeyBinding(
+                        combo: "alt+r",
+                        lua: "KiwiDesk.focus(\"right\")"
+                    )
+                ]
             )
-        }
+        ])
+        #expect(listed(model) == [Self.new])
+        #expect(drawn(model) == Self.old)
+        #expect(model.droppedChords.isEmpty)
     }
 
-    @Test("a key of the profile's own stays")
-    func ownKeyStays() throws {
-        let model = try makeModel(
-            shared: [KeyBinding(lua: Self.lua)],
-            work: [Self.key(Self.old)]
+    /// Controls: what was filed before still is.
+    @Test("a lone binding is filed, and so is one whose row is free again")
+    func loneIsFiled() throws {
+        #expect(
+            classified([KeyBinding(combo: Self.new, lua: Self.lua)])
+                .layers[0].bindings.map(\.kind) == [.navigation]
         )
-        try record(Self.new, on: model)
-        save(model)
-        #expect(try keys(model, "Work") == [Self.old])
-        #expect(try keys(model, "Home").isEmpty)
-    }
-
-    @Test("a new profile saved from the page gets no second key either")
-    func savedAsNew() throws {
         let model = try makeModel(
-            shared: [Self.key(Self.old), KeyBinding(lua: Self.lua)]
+            shared: [
+                Self.key(Self.old), KeyBinding(combo: Self.new, lua: Self.lua),
+            ]
         )
-        try record(Self.new, on: model)
-        model.saveAsNewProfile(named: "Fresh")
-        #expect(model.profileWarning == nil)
-        #expect(try keys(model, "Fresh") == [Self.old])
-        #expect(try keys(model, "Home") == [Self.old])
-    }
-
-    @Test("a key is saved once the old one is cleared")
-    func clearedFirst() throws {
-        let model = try makeModel(
-            shared: [Self.key(Self.old), KeyBinding(lua: Self.lua)]
-        )
-        try record(Self.new, on: model)
         let row = try #require(
             model.config.layers[0].bindings.first { $0.combo == Self.old }
         )
         model.recordKeyRemoval(row, .everywhere)
         model.config.layers[0].bindings.removeAll { $0.id == row.id }
         save(model)
-        #expect(try keys(model, "Work") == [Self.new])
-        #expect(try keys(model, "Home") == [Self.new])
-        #expect(model.droppedChords.isEmpty)
-    }
-
-    /// Both are in the files, for every profile: one page does not
-    /// settle them.
-    @Test("two keys the files have stay")
-    func filedKeysStay() throws {
-        let model = try makeModel(
-            shared: [Self.key(Self.old), Self.key(Self.new)],
-            work: [Self.other]
-        )
-        let at = try #require(
-            model.config.layers[0].bindings.firstIndex {
-                $0.lua == Self.other.lua
-            }
-        )
-        model.config.layers[0].bindings[at].combo = "alt+p"
-        save(model)
-        #expect(try keys(model, "Work") == [Self.old, Self.new])
-        #expect(try keys(model, "Home") == [Self.old, Self.new])
-    }
-
-    @Test("a failed Save puts the key and its ticks back")
-    func failedSave() throws {
-        let model = try makeModel(
-            shared: [Self.key(Self.old), KeyBinding(lua: Self.lua)]
-        )
-        let id = try record(Self.new, on: model)
-        model.setAllProfiles(.key, id, false)
-        let ticks = try #require(model.reachEdits.reach[.key]?[id])
-        model.droppingHiddenKeys { _ in }
-        #expect(model.config.layers[0].bindings.last?.combo == Self.new)
-        #expect(model.reachEdits.reach[.key]?[id] == ticks)
-        #expect(model.droppedChords.isEmpty)
+        #expect(drawn(model) == Self.new)
+        #expect(listed(model).isEmpty)
     }
 }

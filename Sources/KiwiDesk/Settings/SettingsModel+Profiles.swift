@@ -49,9 +49,8 @@ extension SettingsModel {
             return
         }
         profileWarning = nil
-        droppingHiddenKeys(ownRows: false) {
-            persist(named: free, keysLanded: &$0)
-        }
+        var landed = false
+        persist(named: free, keysLanded: &landed)
     }
 
     /// A Settings Save is a DRAFT COMMIT (#1179): it writes the
