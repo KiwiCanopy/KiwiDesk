@@ -269,8 +269,7 @@ final class DesktopMemory {
     var readDisplayUUID: @MainActor (DisplayID) -> String? =
         NativeSpaces.displayUUID(for:)
 
-    /// The screen a CG frame stands on, by the rule `stageArrival`
-    /// reads an arrival's by: the two are compared (#4451).
+    /// A CG frame's screen, by the rule `stageArrival` uses (#4451).
     var readScreen: @MainActor (CGRect) -> DisplayID? = {
         TilingEngine.screen(containing: $0)?.kiwiDisplayID
     }
