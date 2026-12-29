@@ -125,6 +125,30 @@ struct BindingRevertSetTests {
         #expect(!ids.contains(leader.id))
     }
 
+    /// The sequence returns to ctrl+j, which `c` took meanwhile.
+    @Test("what took the chord a key sequence returns to goes back too")
+    func sequenceChordWasTaken() {
+        let leader = KeyBinding(
+            combo: "ctrl+j",
+            kind: .sequence,
+            steps: [KeyBinding(combo: "x", lua: "b")]
+        )
+        var saved = [layer([("a", "ctrl+h"), ("c", "ctrl+l")])]
+        saved[0].bindings.append(leader)
+        var draft = [layer([("c", "ctrl+j")])]
+        var moved = leader
+        moved.combo = "ctrl+h"
+        draft[0].bindings.append(moved)
+        let set = BindingRevertSet.walk(
+            layer: KeyLayer.defaultName,
+            saved: KeyLayer.defaultName,
+            lua: "a",
+            draft: draft,
+            baseline: saved
+        )
+        #expect(set == ["a", "c"])
+    }
+
     /// A renamed layer is read under its saved name.
     @Test("a renamed layer reads its saved rows")
     func renamedLayerReadsSaved() {

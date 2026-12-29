@@ -105,6 +105,40 @@ extension ImportReachTests {
         #expect(model.reachEdits.removal[.key] ?? [:] == [:])
     }
 
+    @Test("a second key an unrelated import drops stays dropped")
+    func secondKeyStaysDropped() throws {
+        let model = try makeModel(
+            shared: [Self.key("alt+f1"), Self.key("alt+f2")]
+        )
+        importing("alt+h", Self.right, on: model)
+        #expect(model.droppedChords.map(\.dropped.combo) == ["alt+f2"])
+        #expect(
+            model.config.layers[0].bindings.map(\.combo) == [
+                "alt+f1", "alt+h",
+            ]
+        )
+    }
+
+    /// The app's card draws every key it has, so the other one does not
+    /// stand in for the one laid over.
+    @Test("an app's key is back though the app has another")
+    func droppedOverAnApp() throws {
+        let app = KeybindingCatalog.appCommand("com.example.app")
+        let model = try makeModel(
+            shared: [
+                Self.row("alt+l", Self.right),
+                KeyBinding(combo: "alt+h", lua: app, kind: .application),
+                KeyBinding(combo: "alt+k", lua: app, kind: .application),
+            ]
+        )
+        importing("alt+h", Self.right, on: model)
+        #expect(
+            model.config.layers[0].bindings.map(\.combo)
+                == ["alt+l", "alt+h", "alt+k"]
+        )
+        #expect(model.reachEdits.removal[.key] ?? [:] == [:])
+    }
+
     @Test("a second import of the old shortcut undoes the first")
     func broughtBack() throws {
         let model = try makeModel(shared: [Self.row("alt+h", Self.left)])

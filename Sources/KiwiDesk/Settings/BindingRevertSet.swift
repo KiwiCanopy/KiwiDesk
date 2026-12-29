@@ -35,7 +35,10 @@ enum BindingRevertSet {
         while index < set.count {
             let action = set[index]
             index += 1
-            let wants = chords(action, was)
+            let back = was.filter { $0.lua == action }
+            let wants = chords(action, was).union(
+                returning(layer, saved, draft, baseline, on: back)
+            )
             let holds = chords(action, now)
             for other in candidates.sorted() where !set.contains(other) {
                 let took = !wants.isDisjoint(with: chords(other, now))
@@ -171,6 +174,22 @@ enum BindingRevertSet {
                     && KeyCombo.equivalent($0.combo, row.combo)
             }
         }.map(\.id)
+    }
+
+    /// The saved chords of the sequences that go back when `back` does.
+    private static func returning(
+        _ layer: String,
+        _ saved: String,
+        _ draft: [KeyLayer],
+        _ baseline: [KeyLayer],
+        on back: [KeyBinding]
+    ) -> [String] {
+        guard let page = draft.first(where: { $0.name == layer }) else {
+            return []
+        }
+        let leaders = sequences(in: page, on: back)
+        return (baseline.first { $0.name == saved }?.sequences ?? [])
+            .filter { leaders.contains($0.id) }.map(\.combo)
     }
 
     private static func rows(

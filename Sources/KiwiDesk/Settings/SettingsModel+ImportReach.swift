@@ -30,7 +30,11 @@ extension SettingsModel {
                     .map { !Self.isRefreshed($0, by: row) } ?? true
             }
             for (place, was) in page.enumerated()
-            where dropped.contains(where: { $0.dropped.id == was.id })
+            where dropped.contains(where: {
+                // Laid over it, not the row itself as a second key.
+                $0.dropped.id == was.id
+                    && !Self.isRefreshed(was, by: $0.dropped)
+            })
                 && !brought.contains(where: { Self.isRefreshed(was, by: $0) })
             {
                 rows.insert(was, at: min(place, rows.count))
