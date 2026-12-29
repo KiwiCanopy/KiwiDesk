@@ -8701,6 +8701,15 @@ screen's Desktop skips its settle: the arrival sweep, the sticky
 re-carry and the refocus wait for the next pass, and the screen
 change's own retile draws.
 
+**A shared Desktop brings back every screen's Space** (#4423, owner
+2026-12-28). With "Displays have separate Spaces" off, one Desktop
+covers all screens, and only the main one used to come back. A
+Desktop never visited gives each screen a Space no other Desktop
+shows, where one is free. One visited before, with nothing remembered
+for a screen other than the main one, leaves that screen as it is: a
+free Space there would move the screen off the Space holding that
+Desktop's windows, on the first switch after an update.
+
 **Profiles may override *behavior* settings, never *routing*
 ones.** A profile owns tiling, and may also carry a sparse
 override of a global setting that shapes how KiwiDesk

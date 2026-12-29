@@ -219,6 +219,7 @@ struct ReplugAreaTests {
         #expect(core.desktopMemory.connectedScreens != nil)
         core.desktopMemory.returnedScreens = ReturnedScreens(
             uuids: ["UUID-LG"],
+            shown: [:],
             wallAt: core.wallClock()
         )
         core.desktopMemory.seed(core.desktopMemory.topology.desktopSnapshot())

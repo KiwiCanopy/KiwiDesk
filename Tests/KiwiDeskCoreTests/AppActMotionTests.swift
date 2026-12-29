@@ -171,6 +171,31 @@ struct AppActMotionTests {
         #expect(desk.owed)
     }
 
+    /// The focused window's close carries the press, whichever of the
+    /// app's windows closes last (#4433).
+    @Test("A quit after a press lays out once, now")
+    func quitRunsOnceNow() throws {
+        let desk = try Desk()
+        for id in 1...2 {
+            var window = try #require(
+                desk.core.state.windows[WindowID(UInt32(id))]
+            )
+            window = ManagedWindow(
+                id: window.id,
+                pid: 900_501,
+                appName: "Quits",
+                frame: window.frame
+            )
+            desk.core.state.windows.upsert(window)
+        }
+        let meter = WorkMeter(now: { 0 })
+        desk.core.tiler.meter = meter
+        desk.core.quitApp(900_501)
+        #expect(meter.snapshot(reset: false).counts.retiles == 1)
+        #expect(desk.issued.contains(WindowID(3)))
+        #expect(!desk.owed)
+    }
+
     /// Held for the hand, the folded pass still names the window
     /// it opens with, as the per-event retile did.
     @Test("A folded background arrival's held pass names it")
