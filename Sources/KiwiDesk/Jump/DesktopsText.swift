@@ -167,7 +167,7 @@ enum DesktopsText {
         case .notInLineup(let id, let lineup):
             return L(
                 "desktop_overview.refusal.not_in_lineup",
-                "%1$@ is not in %2$@",
+                "%1$@ is not in the lineup “%2$@”",
                 space(id),
                 lineup
             )

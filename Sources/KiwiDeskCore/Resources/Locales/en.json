@@ -613,7 +613,7 @@
   "desktop_overview.refusal.no_bridge": "This macOS can’t move windows between Desktops",
   "desktop_overview.refusal.no_lineup": "No lineup for these screens has this Space",
   "desktop_overview.refusal.no_space": "Windows can only move into a Space",
-  "desktop_overview.refusal.not_in_lineup": "%1$@ is not in %2$@",
+  "desktop_overview.refusal.not_in_lineup": "%1$@ is not in the lineup “%2$@”",
   "desktop_overview.refusal.not_moved": "“%1$@” did not move",
   "desktop_overview.refusal.nothing_yours": "There is no window of yours to move",
   "desktop_overview.refusal.other_desktop": "Windows on another Desktop can’t be moved here",

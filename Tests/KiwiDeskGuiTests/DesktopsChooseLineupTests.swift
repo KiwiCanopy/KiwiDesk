@@ -76,7 +76,7 @@ struct DesktopsChooseLineupTests {
         #expect(outcome == .refuse(.notInLineup("1", "Read")))
         #expect(
             DesktopsText.refusal(.notInLineup("1", "Read"))
-                == "Space 1 is not in Read"
+                == "Space 1 is not in the lineup “Read”"
         )
         #expect(state.press(.quickLineup(5), repeated: false) == .dead)
         var none = Self.state(yours: nil)
