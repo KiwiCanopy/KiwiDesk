@@ -10,6 +10,18 @@ extension SettingsModel {
         _ family: RuleFamily,
         _ app: String
     ) -> RuleReach? {
+        let standard = plainDefault(family, app)
+        let row = ReachSubject(family: family, key: family.key(app))
+        guard let standard, family.canMove, let origin = storedRule(of: row)
+        else { return standard }
+        return renamed(standard, from: origin, to: row, by: renameReach)
+    }
+
+    /// The same without what a rename narrows (#4441).
+    func plainDefault(
+        _ family: RuleFamily,
+        _ app: String
+    ) -> RuleReach? {
         guard let stored = layeredReach, let editing = reachProfile
         else { return nil }
         let key = family.key(app)
@@ -17,28 +29,18 @@ extension SettingsModel {
         guard !isForeign(row) else { return nil }
         switch family {
         case .space:
-            return renamed(
-                RuleReachDraft.defaultReach(
-                    of: key,
-                    in: stored.appRules,
-                    editing: editing,
-                    isLoaded: reachIsLoaded
-                ),
-                from: row,
-                to: row,
-                by: renameReach
+            return RuleReachDraft.defaultReach(
+                of: key,
+                in: stored.appRules,
+                editing: editing,
+                isLoaded: reachIsLoaded
             )
         case .titledSpace:
-            return renamed(
-                RuleReachDraft.defaultReach(
-                    of: key,
-                    in: stored.titledAppRules,
-                    editing: editing,
-                    isLoaded: reachIsLoaded
-                ),
-                from: row,
-                to: row,
-                by: renameReach
+            return RuleReachDraft.defaultReach(
+                of: key,
+                in: stored.titledAppRules,
+                editing: editing,
+                isLoaded: reachIsLoaded
             )
         case .float:
             return RuleReachDraft.defaultReach(
@@ -59,16 +61,11 @@ extension SettingsModel {
                 isLoaded: reachIsLoaded
             )
         case .gesture:
-            return renamed(
-                RuleReachDraft.defaultReach(
-                    of: key,
-                    in: stored.gestures,
-                    editing: editing,
-                    isLoaded: reachIsLoaded
-                ),
-                from: row,
-                to: row,
-                by: renameReach
+            return RuleReachDraft.defaultReach(
+                of: key,
+                in: stored.gestures,
+                editing: editing,
+                isLoaded: reachIsLoaded
             )
         case .history:
             return RuleReachDraft.defaultReach(
@@ -151,9 +148,11 @@ extension SettingsModel {
     }
 
     /// The profiles a rename alone left the page's `row` to, nil where it
-    /// left the reach as it was: nobody asked about the others, so its
-    /// trash keeps to these (#4441).
-    func renamedReach(_ row: ReachSubject) -> RuleReach? {
+    /// left the reach as it was, which is `usual`: nobody asked about the
+    /// others, so its trash keeps to these (#4441).
+    func renamedReach(_ row: ReachSubject)
+        -> (usual: RuleReach, reach: RuleReach)?
+    {
         let renames = renameReach
         guard !renames.record.isEmpty, row.family.canMove,
             let origin = storedRule(of: row),
@@ -179,7 +178,7 @@ extension SettingsModel {
                     renames.reach(usual, of: old, as: $0, at: row.place)
                 } ?? renames.reach(usual, leaving: old, at: row.place)
         }
-        return reach == usual ? nil : reach
+        return reach == usual ? nil : (usual, reach)
     }
 
     /// The Space the page's rule `row` names.

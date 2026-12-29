@@ -51,12 +51,21 @@ extension SettingsModel {
         reachEdits.removal[row.family]?[row.key] = nil
     }
 
-    /// The draft's edits less each trash that waits (`isAgain`).
+    /// The draft's edits less each trash that waits (`isAgain`), each
+    /// reach as `picked` reads it.
     var standingEdits: RuleReachEdits {
         var edits = reachEdits
         for (family, removals) in edits.removal where family.canMove {
             edits.removal[family] = removals.filter {
                 !isAgain(ReachSubject(family: family, key: $0.key))
+            }
+        }
+        for (family, picks) in edits.reach where family.canMove {
+            for (key, pick) in picks {
+                edits.reach[family]?[key]?.reach = settled(
+                    pick,
+                    of: ReachSubject(family: family, key: key)
+                )
             }
         }
         return edits
@@ -101,8 +110,7 @@ extension SettingsModel {
         // A new row that went back leaves its old rule gone, for the
         // profiles ticked on it.
         for row in reachEdits.origins.keys.filter(isBack) {
-            let ticked =
-                reachEdits.reach[row.family]?[row.key] ?? renamedReach(row)
+            let ticked = picked(row) ?? renamedReach(row)?.reach
             leave(row, named(.everywhere, ticked: ticked))
         }
         if let subject {

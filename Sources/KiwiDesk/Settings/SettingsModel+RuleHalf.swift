@@ -26,6 +26,7 @@ extension SettingsModel {
         // Not the layers: a stored page's own shortcut diff is the
         // tiling write's, which is what failed.
         ruleReachStored = core.ruleReachSnapshot()
+        draftLog.entries.landRules()
         // They stay unsaved, and so does how far each of their rows goes.
         var keys = RuleReachEdits()
         keys.reach[.key] = reachEdits.reach[.key]

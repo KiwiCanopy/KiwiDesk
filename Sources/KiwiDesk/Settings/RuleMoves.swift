@@ -20,9 +20,10 @@ extension SettingsModel {
         in snapshot: inout RuleReachSnapshot,
         editing: String
     ) -> RuleMoves {
+        let standing = standingEdits
         var moves = RuleMoves(
-            picks: reachEdits.reach,
-            removals: standingEdits.removal
+            picks: standing.reach.mapValues { $0.mapValues(\.reach) },
+            removals: standing.removal
         )
         var rows = reachEdits.origins.filter { pageHolds($0.key) }
         for (family, removals) in moves.removals {
@@ -40,7 +41,6 @@ extension SettingsModel {
             editing: editing
         )
         let opened = snapshot
-        let renames = renameReach
         var released: Set<ReachSubject> = []
         var reaches: [(ReachSubject, ReachSubject, RuleReach)] = []
         for (row, origin) in rows {
@@ -49,12 +49,7 @@ extension SettingsModel {
             }
             let reach =
                 moves.picks[row.family]?[row.key]
-                ?? renamed(
-                    storedDefault(row.family, row.key) ?? .listed([editing]),
-                    from: origin,
-                    to: row,
-                    by: renames
-                )
+                ?? storedDefault(row.family, row.key) ?? .listed([editing])
             moves.picks[row.family, default: [:]][row.key] = reach
             reaches.append((row, origin, reach))
             released.insert(origin)

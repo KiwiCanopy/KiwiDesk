@@ -98,7 +98,7 @@ extension SettingsModel {
             ),
             editing: editing,
             isLoaded: reachIsLoaded,
-            reach: reachEdits.reach[.float] ?? [:],
+            reach: ticks(.float),
             removal: reachEdits.removal[.float] ?? [:]
         )
         snapshot.encodeKeys(keyPageDraft(of: editing))
@@ -107,7 +107,7 @@ extension SettingsModel {
             current: config.scrollGesture.fields,
             editing: editing,
             isLoaded: reachIsLoaded,
-            reach: reachEdits.reach[.scroll] ?? [:],
+            reach: ticks(.scroll),
             removal: [:]
         )
         snapshot.gestures = RuleReachDraft.encode(
@@ -135,7 +135,7 @@ extension SettingsModel {
             ],
             editing: editing,
             isLoaded: reachIsLoaded,
-            reach: reachEdits.reach[.history] ?? [:],
+            reach: ticks(.history),
             removal: [:]
         )
         snapshot.focusWrap = RuleReachDraft.encode(
@@ -145,7 +145,7 @@ extension SettingsModel {
             ],
             editing: editing,
             isLoaded: reachIsLoaded,
-            reach: reachEdits.reach[.wrap] ?? [:],
+            reach: ticks(.wrap),
             removal: [:]
         )
         snapshot.modeCycle = RuleReachDraft.encode(
@@ -156,7 +156,7 @@ extension SettingsModel {
             ],
             editing: editing,
             isLoaded: reachIsLoaded,
-            reach: reachEdits.reach[.cycle] ?? [:],
+            reach: ticks(.cycle),
             removal: [:]
         )
         snapshot.tileRules = RuleReachDraft.encode(
@@ -166,7 +166,7 @@ extension SettingsModel {
             ),
             editing: editing,
             isLoaded: reachIsLoaded,
-            reach: reachEdits.reach[.tile] ?? [:],
+            reach: ticks(.tile),
             removal: reachEdits.removal[.tile] ?? [:]
         )
         snapshot.floatAutomatically = RuleReachDraft.encode(
@@ -177,7 +177,7 @@ extension SettingsModel {
             ],
             editing: editing,
             isLoaded: reachIsLoaded,
-            reach: reachEdits.reach[.autoFloat] ?? [:],
+            reach: ticks(.autoFloat),
             removal: [:]
         )
         snapshot.tilingStart = RuleReachDraft.encode(
@@ -189,7 +189,7 @@ extension SettingsModel {
             ),
             editing: editing,
             isLoaded: reachIsLoaded,
-            reach: reachEdits.reach[.tilingStart] ?? [:],
+            reach: ticks(.tilingStart),
             removal: [:]
         )
         snapshot.tilingOffHides = RuleReachDraft.encode(
@@ -200,7 +200,7 @@ extension SettingsModel {
             ),
             editing: editing,
             isLoaded: reachIsLoaded,
-            reach: reachEdits.reach[.tilingOffHides] ?? [:],
+            reach: ticks(.tilingOffHides),
             removal: [:]
         )
         snapshot.keepPassedBy(moves, before: released)

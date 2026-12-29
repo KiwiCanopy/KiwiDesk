@@ -118,8 +118,7 @@ extension SettingsModel {
                 held.name == layer
                     && held.bindings.contains {
                         $0.combo == row.combo
-                            && ($0.lua == row.lua
-                                || renames.unrenamed($0).lua == row.lua)
+                            && renames.unrenamed($0).lua == row.lua
                     }
             }
         }

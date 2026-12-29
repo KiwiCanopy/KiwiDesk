@@ -49,7 +49,7 @@ extension SettingsModel {
         )
         config.gesture = config.gesture.renaming(old, to: new)
         LayerGesturePicks.renamed(&edits, from: old, to: new)
-        draftLog.entries.move(layer: { $0 == old ? new : $0 }) {
+        draftLog.entries.move {
             guard $0.family == .gesture else { return $0 }
             let key = LayerGesturePicks.moved($0.key, from: old, to: new)
             return .init(.gesture, key, arm: $0.arm)

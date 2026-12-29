@@ -67,13 +67,15 @@ enum LayerGesturePicks {
         guard layer != KeyLayer.defaultName,
             var picks = edits.reach[.gesture]
         else { return }
-        for (spelling, reach) in picks
+        for (spelling, pick) in picks
         where LayerGestureKey(spelling: spelling)?.layer == layer {
-            switch reach {
+            switch pick.reach {
             case .listed(let members):
-                picks[spelling] = .listed(members.intersection(holders))
+                picks[spelling]?.reach = .listed(
+                    members.intersection(holders)
+                )
             case .shared(let joining):
-                picks[spelling] =
+                picks[spelling]?.reach =
                     shared
                     ? .shared(joining: joining.intersection(holders))
                     : .listed(holders)

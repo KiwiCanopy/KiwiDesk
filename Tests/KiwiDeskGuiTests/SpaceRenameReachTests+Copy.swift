@@ -73,11 +73,18 @@ extension SpaceRenameReachTests {
         )
     }
 
-    @Test("two Spaces onto one name leave the page's profile both keys")
-    func copyOfTwoOntoOne() throws {
+    /// The files may hold either kind of row.
+    @Test(
+        "two Spaces onto one name leave the page's profile both keys",
+        arguments: [KeyBinding.Kind.navigation, .custom]
+    )
+    func copyOfTwoOntoOne(_ kind: KeyBinding.Kind) throws {
+        var six = Self.six
+        six.kind = kind
         let model = try makeModel(
             work: ["1", "5", "6"],
-            beside: [Self.six]
+            kind: kind,
+            beside: [six]
         )
         #expect(model.renameSpace(from: "5", to: "Five"))
         model.config.removeSpace("Five")
@@ -94,6 +101,41 @@ extension SpaceRenameReachTests {
             ]
         )
         #expect(chords(model, "Copy") == shown)
+    }
+
+    @Test("a split gesture and a key sequence are renamed whole")
+    func copyOfPartedEntries() throws {
+        let run = LuaAction(lua: Self.focus("5"), kind: .custom)
+        let split = GestureAction.split(
+            GestureSplit(arms: [.left: run, .right: run])
+        )
+        let steps = ["a", "b"].map {
+            KeyBinding(combo: $0, lua: Self.focus("5"), kind: .navigation)
+        }
+        let tree = KeyBinding(
+            combo: "ctrl+alt+g",
+            kind: .sequence,
+            steps: steps
+        )
+        let model = try makeModel(gesture: split, beside: [tree])
+        #expect(model.renameSpace(from: "5", to: "Five"))
+        model.saveAsNewProfile(named: "Copy")
+        let reach = try #require(model.encodedReach)
+        let key = model.gestureReachKey(Self.click)
+        for (name, space) in [("Work", "5"), ("Home", "5"), ("Copy", "Five")] {
+            let twice = [Self.focus(space), Self.focus(space)]
+            #expect(
+                reach.gestures.resolved(key, for: name)?.luaBodies == twice,
+                "\(name)"
+            )
+            let row = reach.keyLayers.rows(for: name).first {
+                $0.binding.isSequence
+            }
+            #expect(
+                row?.binding.endKeys.map(\.binding.lua) == twice,
+                "\(name)"
+            )
+        }
     }
 
     /// The name the rule was given by hand is another Space's than the

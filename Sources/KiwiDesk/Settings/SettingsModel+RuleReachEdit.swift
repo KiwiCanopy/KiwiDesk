@@ -9,7 +9,9 @@ extension SettingsModel {
             reach.appRules,
             app.lowercased(),
             reach.unreadable,
-            picked: reachEdits.reach[.space]?[app.lowercased()]
+            picked: picked(
+                ReachSubject(family: .space, key: app.lowercased())
+            )
         ) { $0.raw }
     }
 
@@ -22,7 +24,7 @@ extension SettingsModel {
             reach.titledAppRules,
             key,
             reach.unreadable,
-            picked: reachEdits.reach[.titledSpace]?[key]
+            picked: picked(ReachSubject(family: .titledSpace, key: key))
         ) { $0.raw }
     }
 
@@ -37,7 +39,7 @@ extension SettingsModel {
             reach.floatRules,
             AppTitleRule.appKey(app),
             reach.unreadable,
-            picked: reachEdits.reach[.float]?[AppTitleRule.appKey(app)],
+            picked: reachEdits.reach[.float]?[AppTitleRule.appKey(app)]?.reach,
             describe
         )
     }
@@ -50,7 +52,7 @@ extension SettingsModel {
             reach.scrollGestures,
             field,
             reach.unreadable,
-            picked: reachEdits.reach[.scroll]?[field],
+            picked: reachEdits.reach[.scroll]?[field]?.reach,
             ScrollGestureWords.value
         )
     }
@@ -63,7 +65,7 @@ extension SettingsModel {
             reach.spaceHistory,
             key,
             reach.unreadable,
-            picked: reachEdits.reach[.history]?[key],
+            picked: reachEdits.reach[.history]?[key]?.reach,
             SpaceHistoryWords.value
         )
     }
@@ -155,9 +157,10 @@ extension SettingsModel {
         }
     }
 
-    /// Moves the reach `old` has now — picked or stored — to `new`,
-    /// a pick equal to `new`'s own default being no pick (#3124), and
-    /// remembers the stored rule the row is (#4419);
+    /// Moves the reach `old` has now to `new`, a tick as a tick and any
+    /// other as carried, without what a rename narrowed (#4441); one
+    /// equal to `new`'s own default is no pick (#3124). Remembers the
+    /// stored rule the row is (#4419);
     /// `target` is `new`'s family where the move changes family
     /// (#3341).
     func carryPick(
@@ -169,29 +172,33 @@ extension SettingsModel {
         let target = target ?? family
         assert(family.canMove && target.canMove)
         guard let row = reading(family, old) else { return }
-        let carried = reach(family, old, row: row)
         let from = ReachSubject(family: family, key: family.key(old))
+        let carried =
+            reachEdits.reach[family]?[from.key]
+            ?? ReachPick(
+                reach: renamedReach(from)?.usual
+                    ?? reach(family, old, row: row),
+                isCarried: true
+            )
         let to = ReachSubject(family: target, key: target.key(new))
         settleAgain(from)
         let origin = storedRule(of: from)
         reachEdits.reach[family]?[from.key] = nil
         reachEdits.origins[from] = nil
-        draftLog.entries.move {
-            $0 == from.place
-                || $0.family == .gesture && family == .gesture
-                    && $0.key == from.key
-                ? .init(to.place.family, to.key, arm: $0.arm) : $0
-        }
+        draftLog.entries.move(from.place, to: to.place)
         let isHome = origin == to
         if !isHome, origin != nil || isStored(to) {
             reachEdits.origins[to] = .some(origin)
         }
         // A list stays a pick on another key, where the ticks would
         // read every profile with an equal value there.
-        if storedDefault(target, new) == carried, isHome || carried.isShared {
+        let standard =
+            carried.isCarried
+            ? plainDefault(target, new) : storedDefault(target, new)
+        if standard == carried.reach, isHome || carried.reach.isShared {
             reachEdits.reach[target]?[to.key] = nil
         } else {
-            setReach(target, new, carried)
+            reachEdits.reach[target, default: [:]][to.key] = carried
         }
     }
 
@@ -205,7 +212,7 @@ extension SettingsModel {
         let row = ReachSubject(family: family, key: family.key(app))
         let named = named(
             removal,
-            ticked: reachEdits.reach[family]?[row.key] ?? renamedReach(row)
+            ticked: picked(row) ?? renamedReach(row)?.reach
         )
         // A row the draft added leaves nothing to remove.
         guard family.canMove, storedRule(of: row) != row else {
@@ -309,17 +316,21 @@ extension SettingsModel {
         _ app: String,
         row: RuleReachReading
     ) -> RuleReach {
-        if let picked = reachEdits.reach[family]?[family.key(app)] {
+        let subject = ReachSubject(family: family, key: family.key(app))
+        if let picked = picked(subject) {
             return picked
         }
         return row.shared ? .shared(joining: []) : .listed(row.users)
     }
 
+    /// Stores a tick.
     func setReach(
         _ family: RuleFamily,
         _ app: String,
         _ reach: RuleReach
     ) {
-        reachEdits.reach[family, default: [:]][family.key(app)] = reach
+        reachEdits.reach[family, default: [:]][family.key(app)] = ReachPick(
+            reach: reach
+        )
     }
 }

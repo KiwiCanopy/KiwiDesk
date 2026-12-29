@@ -9,7 +9,7 @@ extension SettingsModel {
     func takeRenamesBack() -> RenamedEntries? {
         let (page, record) = (config, pageRenames)
         guard !record.isEmpty else { return nil }
-        let was = record.unrenaming(page, switched: switchedShortcutBase)
+        let was = record.unrenaming(page)
         suppressDirty = true
         config = was
         draftLog.entries = record.settled

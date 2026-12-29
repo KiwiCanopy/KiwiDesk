@@ -48,7 +48,9 @@ struct RenameRecordTests {
 
         /// The page as its edits alone would have left it.
         func edits(_ base: ShortcutBase? = nil) -> GuiConfig {
-            record.unrenaming(config, switched: base)
+            var page = config
+            if let base { ShortcutBaseSwitch.apply(base, to: &page) }
+            return record.unrenaming(page)
         }
     }
 

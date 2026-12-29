@@ -22,8 +22,9 @@ public struct RenamedEntries: Sendable {
     let gestures: [String: Change<GestureAction>]
     let keys: [Key]
     /// For an entry the page does not show: the names the new profile
-    /// lacks.
+    /// lacks, as its rules and as its shortcuts have them.
     let names: PageRenames
+    let keyNames: PageRenames
 
     /// `was` is `page` without what `record` holds
     /// (`RenameRecord.unrenaming`).
@@ -53,13 +54,20 @@ public struct RenamedEntries: Sendable {
                 Key(layer: layer.name, was: $0, now: shown[$0.id])
             }
         }
+        names = Self.lacking(page, record.rules)
+        keyNames = Self.lacking(page, record.keys)
+    }
+
+    private static func lacking(_ page: GuiConfig, _ half: RenameRecord.Half)
+        -> PageRenames
+    {
         let spaces = Set(page.spaces)
         let lineups = Set(page.lineups.map(\.name))
-        names = PageRenames(
-            spaces: record.spaces.names.filter {
+        return PageRenames(
+            spaces: half.spaces.names.filter {
                 !spaces.contains($0.key) && spaces.contains($0.value)
             },
-            lineups: record.lineups.names.filter {
+            lineups: half.lineups.names.filter {
                 !lineups.contains($0.key) && lineups.contains($0.value)
             }
         )
@@ -108,7 +116,7 @@ extension RuleReachSnapshot {
             let layer = page.layers[at].name
             let gone = page.layers[at].give(
                 entries.keys.filter { $0.layer == layer },
-                entries.names
+                entries.keyNames
             )
             for id in gone { page.removals[id] = .here }
             for (row, had) in zip(
@@ -133,31 +141,35 @@ extension KeyLayer {
     ) -> Set<UUID> {
         var left = keys
         var shown: [KeyBinding] = []
+        var gone: Set<UUID> = []
         var others: Set<UUID> = []
-        let opened = bindings
         for at in bindings.indices {
             let row = bindings[at]
-            let match = left.firstIndex { $0.was.sameAction(as: row) }
-            if let match, var now = left.remove(at: match).now {
+            if let match = left.firstIndex(where: {
+                $0.was.sameAction(as: row)
+            }) {
+                guard var now = left.remove(at: match).now else {
+                    // Another key of the page took its action.
+                    gone.insert(row.id)
+                    continue
+                }
                 now.id = row.id
                 bindings[at] = now
                 shown.append(now)
             } else {
                 bindings[at] = Self.renamed(row, names)
-                if match != nil || bindings[at].lua != row.lua {
+                if bindings[at].lua != row.lua, row.kind == .navigation {
                     others.insert(row.id)
                 }
             }
         }
-        let gone = Set(
-            zip(bindings, opened).filter { row, had in
-                others.contains(row.id) && had.kind == .navigation
-                    && shown.contains {
-                        !$0.isSequence && !$0.combo.isEmpty
-                            && NavigationChords.sameAction($0, row)
-                    }
-            }.map(\.0.id)
-        )
+        for row in bindings where others.contains(row.id) {
+            let isShown = shown.contains {
+                !$0.isSequence && !$0.combo.isEmpty
+                    && NavigationChords.sameAction($0, row)
+            }
+            if isShown { gone.insert(row.id) }
+        }
         bindings.removeAll { gone.contains($0.id) }
         return gone
     }

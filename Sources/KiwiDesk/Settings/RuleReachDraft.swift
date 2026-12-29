@@ -60,7 +60,7 @@ enum RuleFamily: CaseIterable {
 /// only who they reach, so a later value edit lands on the same
 /// profiles.
 struct RuleReachEdits: Equatable {
-    var reach: [RuleFamily: [String: RuleReach]] = [:]
+    var reach: [RuleFamily: [String: ReachPick]] = [:]
     var removal: [RuleFamily: [String: RuleRemoval]] = [:]
     /// The shortcut rows whose key the page alone gave up (#4382), by
     /// id. They stay on the page, so neither `isEmpty` nor `keepsTo`
@@ -91,7 +91,7 @@ struct RuleReachEdits: Equatable {
     func keepsTo(_ page: String) -> Bool {
         layers.isEmpty && deletedLayers.isEmpty && lenses == nil
             && reach.values.allSatisfy { picks in
-                picks.values.allSatisfy { $0 == .listed([page]) }
+                picks.values.allSatisfy { $0.reach == .listed([page]) }
             }
             && removal.values.allSatisfy { removals in
                 removals.values.allSatisfy { $0 == .here }
@@ -109,10 +109,14 @@ struct RuleReachEdits: Equatable {
         var edits = self
         edits.reach = reach.mapValues { rules in
             rules.mapValues { picked in
-                switch picked {
-                case .shared(let joining): .shared(joining: swap(joining))
-                case .listed(let names): .listed(swap(names))
+                var picked = picked
+                switch picked.reach {
+                case .shared(let joining):
+                    picked.reach = .shared(joining: swap(joining))
+                case .listed(let names):
+                    picked.reach = .listed(swap(names))
                 }
+                return picked
             }
         }
         edits.removal = removal.mapValues { rules in

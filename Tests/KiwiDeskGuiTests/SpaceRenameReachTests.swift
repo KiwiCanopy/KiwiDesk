@@ -46,6 +46,7 @@ struct SpaceRenameReachTests {
         shown lua: String = focus("5"),
         editing: String? = nil,
         kind: KeyBinding.Kind = .navigation,
+        gesture: GestureAction? = nil,
         beside rows: [KeyBinding] = [],
         rules: [String: SpaceID] = [:]
     ) throws -> SettingsModel {
@@ -56,7 +57,7 @@ struct SpaceRenameReachTests {
         config.appRules = rules.merging([Self.app: "5"]) { $1 }
         config.titledAppRules = [Self.titled: "5"]
         config.gesture[KeyLayer.defaultName][Self.click] = .bound(
-            .run(LuaAction(lua: lua, kind: .custom))
+            gesture ?? .run(LuaAction(lua: lua, kind: .custom))
         )
         config.layers = [
             KeyLayer(

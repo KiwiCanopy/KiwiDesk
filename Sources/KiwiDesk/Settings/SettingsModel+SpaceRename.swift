@@ -48,6 +48,14 @@ extension SettingsModel {
     /// (#4441); the pairs a Save carries are `spaceRenamesToCarry`.
     var pageRenames: RenameRecord { draftLog.entries }
 
+    /// A shortcut a rename took off the page and that is on it again is
+    /// the user's from here on. Every write of the page asks, so the
+    /// log is written only where it has one.
+    func endReturnedRows() {
+        guard draftLog.entries.hasDropped else { return }
+        draftLog.entries.prune(to: config)
+    }
+
     /// Whom those renames reach.
     var renameReach: RenameReach {
         guard let layeredReach, let editing = reachProfile else {

@@ -16,13 +16,14 @@ paths:
   - "Sources/KiwiDeskCore/Config/RuleReach+Move.swift"
   - "Sources/KiwiDeskCore/Config/RenameReach.swift"
   - "Sources/KiwiDeskCore/Config/PageRenames.swift"
-  - "Sources/KiwiDeskCore/Config/RenameRecord.swift"
+  - "Sources/KiwiDeskCore/Config/RenameRecord*.swift"
   - "Sources/KiwiDeskCore/Profiles/RenamedEntries.swift"
   - "Sources/KiwiDeskCore/Config/KeyRowTable+Renamed.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+Renames.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+SpaceRename.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+CopyRenames.swift"
   - "Sources/KiwiDesk/Settings/DraftLog.swift"
+  - "Sources/KiwiDesk/Settings/ReachPick.swift"
   - "Sources/KiwiDesk/Settings/RuleMoves.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+RuleMove.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+RuleReachEdit.swift"
@@ -146,7 +147,10 @@ draft logs each rename in `DraftLog.entries` before it writes `config`,
 and a door that files an entry under another key moves its text there
 (`RenameRecord.move`). Ask that record whether a rename or a hand wrote
 an entry, never compare names, which may stand for several Spaces by
-then (`RenameRecordTests`). An unasked trash of a renamed entry keeps to
+then (`RenameRecordTests`, `RenameRecordDroppedTests`). Store the reach a
+user ticked, never one a rename worked out: a move files the reach it
+takes along as carried (`ReachPick`), and `SettingsModel.picked` reads
+it. An unasked trash of a renamed entry keeps to
 what the rename left it, and Save as new profile… writes the page
 without its renames to the page's own profile and what the page shows to
 the new one. Call the door BEFORE
