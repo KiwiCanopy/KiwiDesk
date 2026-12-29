@@ -19,7 +19,8 @@ import AppKit
 /// Distinct from `SettingsInputSource`: "the mouse caused this"
 /// and "the event being dispatched is a key press" answer
 /// different questions, and merging them would refuse
-/// programmatic focus, which this must allow.
+/// programmatic focus, which this must allow. `FocusSource` holds
+/// what moved the user last, for a focus change that comes later.
 enum ClickBornFocus {
     /// The decision, pure so every answer is pinned without an
     /// `NSApplication` (`ClickBornFocusTests`).

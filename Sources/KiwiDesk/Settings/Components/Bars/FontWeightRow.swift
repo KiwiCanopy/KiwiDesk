@@ -41,12 +41,14 @@ struct FontWeightRow: View {
                 Text(inert)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .dimsWhenDisabled()
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let caption {
                 Text(caption)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .dimsWhenDisabled()
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
