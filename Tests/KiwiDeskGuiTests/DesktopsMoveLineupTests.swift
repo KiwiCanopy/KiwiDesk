@@ -200,6 +200,17 @@ struct DesktopsMoveLineupTests {
         )
     }
 
+    @Test("nothing lights where the press has no window or no line")
+    func footerWithoutAWindow() {
+        var unmatched = Self.state()
+        unmatched.setQuery("zzz")
+        #expect(unmatched.matchesNothing)
+        for state in [Self.state(Self.overview(yours: nil)), unmatched] {
+            #expect(lit(state, .control).isEmpty)
+            #expect(lit(state, [.control, .command]).isEmpty)
+        }
+    }
+
     /// The opener's ⌃⌥ still down count for no pick, so ⌘ added over
     /// them is ⌘↩, and the line says so.
     @Test("the opener's held keys name no lineup")

@@ -25,6 +25,8 @@ struct DesktopsFooterState: Equatable {
     var moveLineup: String?
     /// The numbers ⌃⌘1–9 offers for it.
     var lineupChoices: [Int] = []
+    /// Whether a follow has a window to move and a line to land on.
+    var canFollow = false
 
     init(_ state: DesktopsState, refusal: String? = nil) {
         isInside = state.isInside
@@ -39,6 +41,8 @@ struct DesktopsFooterState: Equatable {
         moveLineup = state.place.flatMap(state.target)
             .flatMap { state.moveLineup($0.space) }
         lineupChoices = state.lineupChoices
+        canFollow =
+            !state.matchesNothing && state.hasWindowToMove
         self.refusal = refusal
     }
 }

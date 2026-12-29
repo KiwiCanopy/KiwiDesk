@@ -163,6 +163,11 @@ struct DesktopsChooseLineupTests {
                 )
         )
         #expect(try numbered(Self.state(yours: nil), Self.both) == [])
+        // A query matching nothing beeps on every digit.
+        var unmatched = Self.state()
+        unmatched.setQuery("zzz")
+        #expect(unmatched.matchesNothing)
+        #expect(try numbered(unmatched, Self.both) == [])
     }
 
     /// ⌃⌥⌘N is "Move to Space N & follow", which runs first.

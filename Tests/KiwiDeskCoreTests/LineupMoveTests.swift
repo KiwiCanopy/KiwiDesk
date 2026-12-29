@@ -224,6 +224,26 @@ struct LineupMoveTests {
         )
     }
 
+    /// A gone Space takes the call along, whatever literals follow
+    /// it; Lua that does more than the one call stays.
+    @Test("a removed Space takes a call naming a lineup along")
+    func removal() {
+        let call = "KiwiDesk.\(Self.verb)"
+        for gone in [
+            "(\"3\")", "(\"3\", \"Work\")", "(3, \"a, \\\"b)\")",
+            "(\"3\", nil, 4711)",
+        ] {
+            #expect(SpaceLuaArg.names(call + gone, ["3"]), "\(gone)")
+            #expect(!SpaceLuaArg.names(call + gone, ["4"]), "\(gone)")
+        }
+        for kept in [
+            "(\"4\", \"3\")", "(\"3\", f())",
+            "(\"3\", 1) KiwiDesk.focus_space(\"4\")",
+        ] {
+            #expect(!SpaceLuaArg.names(call + kept, ["3"]), "\(kept)")
+        }
+    }
+
     // MARK: KiwiHub's reading
 
     @Test("the overview names the command's pick for each Space")

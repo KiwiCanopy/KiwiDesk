@@ -145,27 +145,23 @@ extension KiwiCore {
         // filed but unplaced: place it before the slide reads it.
         placeUnplacedSpaces()
         let slide = spaceSlideIntent(to: target)
-        let priorActive = state.workspaces.activeSpace
-        let priorShown = state.workspaces.shownByPlacement
+        let prior = shownSpaces
         let beside = lineup.map(liveLineupSpaces) ?? []
         if let lineup { lineupHistory.willShow(lineup) }
         if byUser {
             recordingSwitch { showSwitched(target, beside: beside) }
         } else {
-            state.workspaces.activate(target)
+            showSwitched(target, beside: beside)
         }
         // After the raise, as `focusWindow`'s own warp; a focus the
         // #1345 gate refused moves no pointer.
         if focusWindow(id, refocusRetile: false, warp: false) {
             warpForSwitch(to: target, focusing: id, leaving: priorScreen)
         }
-        if lineup == nil || state.workspaces.activeSpace != priorActive
-            || state.workspaces.shownByPlacement != priorShown
-        {
+        if lineup == nil {
             emitSpaceChange()
         } else {
-            noteSpaceVisits()
-            settleLineup()
+            announceSwitch(from: prior)
         }
         scheduleSpaceSettle(
             target,

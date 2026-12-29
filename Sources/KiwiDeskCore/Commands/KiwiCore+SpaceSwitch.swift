@@ -37,8 +37,7 @@ extension KiwiCore {
         let priorScreen = focusedScreen
         tiler.meter.noteSpaceSwitch()  // #1508
         // Ahead of `ensureSpace`, which activates a first Space (#3845).
-        let priorActive = state.workspaces.activeSpace
-        let priorShown = state.workspaces.shownByPlacement
+        let prior = shownSpaces
         let slide = recordingSwitch {
             // A first visit to an undeclared id gets its screen ahead
             // of the slide's read, so it slides too (#1994), pinned
@@ -53,9 +52,6 @@ extension KiwiCore {
             showSwitched(space, beside: alsoShowing)
             return slide
         }
-        let shownChanged =
-            state.workspaces.activeSpace != priorActive
-            || state.workspaces.shownByPlacement != priorShown
         // Its retile settles no lineup: the tail below does, so
         // `lineup_change` follows `space_change` (#3821).
         holdingLineupSettle {
@@ -83,17 +79,36 @@ extension KiwiCore {
             if next == nil { _ = stampZOrderRaise([], excluding: nil) }
             raiseFloatsAndSticky(thenFocus: next, emptyHandOff: handOff)
         }
-        if shownChanged {
-            emitSpaceChange()
-        } else {
-            // A lineup can change where no Space does (#3845).
-            noteSpaceVisits()
-            settleLineup()
-        }
+        announceSwitch(from: prior)
         scheduleSpaceSettle(
             space,
             priorFrontmost: priorFrontmost
         )
+    }
+
+    /// The active Space and each area's shown one.
+    struct ShownSpaces: Equatable {
+        let active: SpaceID?
+        let byArea: [PlacementID: SpaceID]
+    }
+
+    var shownSpaces: ShownSpaces {
+        ShownSpaces(
+            active: state.workspaces.activeSpace,
+            byArea: state.workspaces.shownByPlacement
+        )
+    }
+
+    /// The end of a switch: `space_change` where it changed what
+    /// `prior` read before it, else the visit and the lineup alone,
+    /// since a lineup can change where no Space does (#3845).
+    func announceSwitch(from prior: ShownSpaces) {
+        if shownSpaces != prior {
+            emitSpaceChange()
+        } else {
+            noteSpaceVisits()
+            settleLineup()
+        }
     }
 
     /// The state write `switchSpace` and `followSwitch` share:

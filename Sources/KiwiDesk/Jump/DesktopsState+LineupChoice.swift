@@ -15,7 +15,7 @@ extension DesktopsState {
     }
 
     /// Whether there is a window to move: a picked one, else yours.
-    private var hasWindowToMove: Bool {
+    var hasWindowToMove: Bool {
         isCarrying || overview.yours != nil
     }
 
@@ -23,7 +23,8 @@ extension DesktopsState {
     /// fewer than two lineups hold its Space, since ⌃⌘↩ says it all.
     var lineupChoices: [Int] {
         let holding = holders
-        guard offersMoveLineup, hasWindowToMove, holding.count > 1
+        guard offersMoveLineup, hasWindowToMove, !matchesNothing,
+            holding.count > 1
         else { return [] }
         return showableLineups.filter { holding.contains($0.name) }
             .compactMap { number(of: $0) }

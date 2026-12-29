@@ -19468,14 +19468,12 @@ the same press must do the same thing (#3135). Core answers that once,
 for the command and for the panel, and the footer names the lineup
 while ⌃⌘ is held, so the user sees which one before the press.
 
-While ⌃ or ⌃⌘ is held these hints draw on a line of their own, as ⌘'s
-do, because a lineup's name on the shared line would shed hints at
-rest. On it the held keys' own hints go last: Tab, dead under ⌃, sheds
-first and ⌃↩ folds only after the plain ones have gone, the reverse of
-the line at rest. A long name is cut in its middle, since a language
-may put the verb after it.
-
-`follow_lineup` names ⌃⌘↩ for `kiwihub.set_key`, as `follow` names ⌃↩.
+Where a lineup can show, these hints draw on a line of their own while
+⌃ or ⌃⌘ is held, as ⌘'s do, because a lineup's name on the shared line
+would shed hints at rest. On it the held keys' own hints go last: Tab,
+dead under ⌃, sheds first and ⌃↩ folds only after the plain ones have
+gone, the reverse of the line at rest. A long name is cut in its
+middle, since a language may put the verb after it.
 
 ⌃⌘1–9 choose the lineup where a Space is in several, by the numbers ⌘
 shows on the strip, so a lineup has one number in every state. While
@@ -19484,6 +19482,14 @@ and during a carry those stay lit on the strip, which still takes no
 click. Remembering the lineup last looked at was refused: a glance at
 one would change what ⌃⌘↩ does. So was dropping a window on a lineup,
 which names no single Space. Stepping with ⌃⌘← ⌃⌘→ was the runner-up.
+
+Custom Lua actions in the footer were refused: the footer lights,
+greys and refuses its actions, and cannot do that for a function it
+does not know. The command covers scripts.
+
+A ⌘ held on from a lineup step counts for ⌃⌘↩ and ⌃⌘1–9, so a step can
+lead straight into the move. `follow_lineup` joins the side's stored
+key names below, so ⌃⌘↩ can take a second key as ⌃↩ can.
 :::
 
 The keys the side adds are stored names, `open_space`,
