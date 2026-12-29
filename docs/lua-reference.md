@@ -9040,6 +9040,13 @@ names the follow beside **⇧Return**'s move; where the footer runs
 short it shows as a **⌃** key, which holding **⌃** lights.
 
 :::unreleased
+**⌃⌘Return** on a Space moves your window there and shows a lineup
+that holds the Space, as
+[`move_to_space_and_follow_lineup`](#move_to_space_and_follow_lineup)
+does; while windows ride along it drops them there and shows it.
+Holding **⌃⌘** names the lineup in the footer. A Space in no lineup for
+your screens refuses, and nothing moves.
+
 Past the panel's width the columns scroll sideways, and past its
 height each column scrolls down. **↑** **↓** walk one screen's
 Spaces, and **←** **→** step to the neighbouring screen. On a screen
