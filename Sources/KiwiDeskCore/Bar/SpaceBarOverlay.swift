@@ -205,6 +205,7 @@ public final class SpaceBarOverlay {
     }()
     /// The lineup cell and its rule (#4230).
     let lineupView = SpaceBarLineupView()
+    var lineupGlass: (glass: NSView, tint: GlassBackdrop)?
     let lineupDivider: NSView = {
         let view = NSView()
         view.wantsLayer = true

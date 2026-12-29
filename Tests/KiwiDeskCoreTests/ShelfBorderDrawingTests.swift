@@ -198,6 +198,39 @@ struct ShelfBorderDrawingTests {
         #expect(marked.frontBorder.layer?.borderWidth == Border.width)
     }
 
+    /// The lineup cell is rimmed as a Space is: always under Boxed,
+    /// save where its outline is that edge (#4230).
+    @Test("The lineup cell's box is rimmed", arguments: [false, true])
+    func lineupCellIsRimmed(glass: Bool) throws {
+        let shelf = Border.bordered(Border.boxed(glass: glass))
+        let current = SpaceBarLineup(
+            name: "1",
+            glyph: .text("1", tinted: true)
+        )
+        func cell(
+            _ lineup: SpaceBarLineup,
+            _ shelf: KiwiShelf,
+            _ indicator: SpaceBarStyle.ActiveIndicator = .outline
+        ) -> SpaceBarLineupView {
+            var bar = SpaceBarStyle()
+            bar.activeIndicator = indicator
+            let look = SpaceBarLook(shelf: shelf, bar: bar, sheen: 0)
+            let view = SpaceBarLineupView()
+            view.frame = CGRect(x: 0, y: 0, width: 44, height: 40)
+            view.configure(lineup, horizontal: true, style: look)
+            view.layoutSubtreeIfNeeded()
+            return view
+        }
+        let idle = cell(.none, shelf)
+        Border.expectStroke(idle.boxBorder, frame: idle.bounds)
+        let marked = cell(current, shelf, .edgeMark)
+        Border.expectStroke(marked.boxBorder, frame: marked.bounds)
+        #expect(cell(current, shelf).boxBorder.isHidden)
+        var plain = shelf
+        plain.backgroundStyle = .plain
+        #expect(cell(.none, plain).boxBorder.isHidden)
+    }
+
     // MARK: - The front-app chip
 
     private func frontOverlay(

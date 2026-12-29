@@ -138,6 +138,7 @@ struct SegmentedPicker<Value: Hashable>: View {
                 lineWidth: 0.5
             )
         )
+        .dimsWhenDisabled()
     }
 
     private var track: some View {

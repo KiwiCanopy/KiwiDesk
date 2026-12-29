@@ -88,6 +88,7 @@ struct ScreenAreaPane: View {
         .focused($focused)
         .onChange(of: focusRequest) { _, request in
             if request == ScreenSelection(display: display.id, area: area) {
+                FocusSource.shared.stated()
                 focused = true
             }
         }

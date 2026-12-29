@@ -19,11 +19,12 @@ final class DesktopMemory {
     /// an identity means the same thing on every arrangement.
     var virtualSpaces: [DesktopKey: SpaceID] = [:]
     /// The Space each area of a split screen showed on each Desktop
-    /// (#3517 ruling 17), keyed by the Desktop, then by the area's
-    /// `ScreenAreaKey`. `virtualSpaces` stays the Desktop's own
-    /// cursor; this map is filed and read beside it in
-    /// `KiwiCore+DesktopAreaSpaces.swift`, and shares its re-key,
-    /// its discard and its persistence.
+    /// (#3517 ruling 17), and each screen's on a shared one (#4423),
+    /// keyed by the Desktop, then by the area's `ScreenSlotKey`.
+    /// `virtualSpaces` stays the Desktop's own cursor; this map is
+    /// filed and read beside it in `KiwiCore+DesktopAreaSpaces.swift`
+    /// and `KiwiCore+SharedDesktopScreens.swift`, and shares its
+    /// re-key, its discard and its persistence.
     var areaSpaces: [DesktopKey: [String: SpaceID]] = [:]
 
     /// Whether the map above is the session's own answer yet

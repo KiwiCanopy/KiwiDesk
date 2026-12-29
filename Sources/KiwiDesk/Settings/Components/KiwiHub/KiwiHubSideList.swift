@@ -138,7 +138,7 @@ struct KiwiHubSideList: View {
             handle(side)
             box(side)
             Spacer(minLength: 8)
-            chord(side)
+            chord(side).dimsWhenDisabled()
         }
         .frame(height: LayoutCycleList.rowHeight)
         .contentShape(Rectangle())
@@ -188,6 +188,7 @@ struct KiwiHubSideList: View {
                     on ? SettingsTheme.ink : SettingsTheme.ink3
                 )
         }
+        .dimsWhenDisabled()
         .contentShape(Rectangle())
         .onTapGesture {
             guard live(side), boxReason(side) == nil else { return }
@@ -270,6 +271,7 @@ struct KiwiHubSideList: View {
                 endDrag()
             }
             .gesture(drag(side), including: movable ? .all : .none)
+            .dimsWhenDisabled()
             .modifier(GreyOut(active: !movable))
     }
 

@@ -14,6 +14,7 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+FocusDistrust.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+DesktopRaiseGate.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+CloseReturn.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+CloseReturnDebt.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+JumpFullScreen.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+HoverFocus.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+BackgroundHold.swift"
@@ -107,11 +108,12 @@ family's shared rules and its index.
   `pickAfterTheLandingIsHonored`, `returnIsHonored`,
   `ownLandingKeepsTheEcho`, `laterRaiseEndsTheEcho`).
   **A removal that leaves the active Space nothing to focus arms
-  `noteEmptiedSpace(closing:)`, behind the close-return's one
+  `noteEmptiedSpace(closing:at:)`, behind the close-return's one
   stand-down, and hands nothing over by itself (#3932).** So a hide
-  arms nothing (`EmptiedSpaceTests` ▸ `hideArmsNothing`), and an
-  app's quit arms at the close of its last window
-  (`EmptiedSpaceTests` ▸ `quitOwesTheSame`).
+  arms nothing (`EmptiedSpaceTests` ▸ `hideArmsNothing`), and a
+  removal inside a fold, an app's quit included, arms once after the
+  fold's pass, dated at its close (`EmptiedSpaceTests` ▸
+  `quitOwesTheSame`, `AppExitOnePassTests` ▸ `emptiedIsDated`).
   The app macOS brings forward behind it is no switch of the user's:
   `consumeEmptiedSpaceReport` drops a report for a window whose Space
   is not shown, every one until the record ends, and yields to the
