@@ -113,7 +113,7 @@ extension KiwiCore {
     ) -> CommandResponse? {
         guard !profile.orderedSpaces.contains(space) else { return nil }
         guard state.workspaces[space] != nil else {
-            return .fail("unknown space \(space.raw)")
+            return .fail("unknown space: \(space.raw)")
         }
         return .fail(
             "space \(space.raw) is not stored in profile \(profile.name)"
@@ -280,7 +280,7 @@ extension KiwiCore {
         }
         let space = SpaceID(raw)
         guard state.workspaces[space] != nil else {
-            return .fail("unknown space \(raw)")
+            return .fail("unknown space: \(raw)")
         }
         let old = tiler.settings
         var new = old
