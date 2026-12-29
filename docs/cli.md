@@ -1038,8 +1038,8 @@ does ([Commands](#commands)).
 `scroll_gesture.set_pan` and `scroll_gesture.set_space_step` are
 retired and fail naming `gesture.bind`.
 
-A last argument names the keybinding layer the binding is on,
-`default` when it is left out:
+The argument after those names the keybinding layer the binding is
+on, `default` when it is left out:
 `gesture.bind <input> <keys> <action> [layer]` and
 `gesture.unbind <input> <keys> [layer]`.
 

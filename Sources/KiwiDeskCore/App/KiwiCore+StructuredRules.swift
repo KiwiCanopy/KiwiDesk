@@ -112,6 +112,16 @@ extension KiwiCore {
         applyFocusWrap(base: base?.focusWrap, profile: profile?.focusWrap)
     }
 
+    /// Puts every family on its base once the live profile is gone
+    /// with none after it, or its own values would outlive it and
+    /// hide a shared write (#4424).
+    func dropOwnValues() {
+        applyBehaviorOverrides(base: nil, profile: nil)
+        tiler.settings.tiling.offHidesBorders = nil
+        tiler.settings.tiling.offHidesBars = nil
+        repaintTilingOffStandDowns()
+    }
+
     /// The one resolve of the window-rule families — a config load,
     /// a profile apply and a rule write; a verb writing one base
     /// re-resolves only its own family (`setFloatAutomatically`).

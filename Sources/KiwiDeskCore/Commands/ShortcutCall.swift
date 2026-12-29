@@ -21,7 +21,19 @@ enum ShortcutCall {
         else {
             return .failure(Refusal(reason: "\(name) cannot be bound"))
         }
-        let arguments = entry.record.arguments
+        var arguments = entry.record.arguments
+        var args = args
+        var reach: SettingReach?
+        if let slot = SettingReach.slots[entry.qualifiedName] {
+            (args, reach) = SettingReach.split(args, at: slot)
+            arguments.removeLast()
+            // One value per argument: `set_mode_cycle`'s layouts.
+            if slot.others == nil, args.count > 1,
+                let layout = arguments.last
+            {
+                arguments = args.map { _ in layout }
+            }
+        }
         let required = arguments.filter { !$0.isOptional }.count
         guard args.count >= required, args.count <= arguments.count else {
             return .failure(
@@ -44,6 +56,7 @@ enum ShortcutCall {
             }
             literals.append(literal)
         }
+        if let reach { literals.append("\"\(reach.rawValue)\"") }
         let function = APIReference.luaFunction(of: entry)
         return .success("\(function)(\(literals.joined(separator: ", ")))")
     }

@@ -155,14 +155,22 @@ struct SettingReachTests {
     @Test("shared under an own value says nothing changed", arguments: verbs)
     func sharedUnderAnOwnValue(_ verb: Verb) throws {
         let core = try KeepFixture.core()
-        core.execute(verb.command, args: verb.args)
+        #expect(
+            core.execute(
+                verb.command,
+                args: verb.args + [.string("profile")]
+            ).isSuccess
+        )
         let own = verb.own(core)
+        let shared = verb.base(core)
+        #expect(own != nil)
         let response = core.execute(
             verb.command,
             args: verb.args + [.string("shared")]
         )
         #expect(response.isSuccess)
         #expect(verb.own(core) == own)
+        #expect(verb.base(core) != shared)
         #expect(answer(response) == expected("shared", false, "Work"))
     }
 
@@ -202,7 +210,11 @@ struct SettingReachTests {
         #expect(response.isSuccess)
         #expect(verb.own(core) == nil)
         #expect(verb.base(core) != shared)
-        #expect(answer(response).reach == "shared")
+        // Whether a profile outranks it is not known yet.
+        #expect(
+            answer(response)
+                == Answer(reach: "shared", inEffect: nil, profile: "Work")
+        )
     }
 
     @Test("a switch away and back drops the profile's value", arguments: verbs)
@@ -216,6 +228,25 @@ struct SettingReachTests {
         #expect(verb.own(core) == nil)
         KeepFixture.load("Work", core)
         #expect(verb.own(core) == nil)
+    }
+
+    /// A Lua-owned setup loads nothing in a deleted profile's place,
+    /// so its own value has to go with it.
+    @Test("deleting the live profile drops its values", arguments: verbs)
+    func deleteDropsIt(_ verb: Verb) throws {
+        let core = try KeepFixture.core(gui: false)
+        try core.profiles.save(KeepFixture.profile("Work"))
+        KeepFixture.load("Work", core)
+        core.execute(verb.command, args: verb.args)
+        #expect(verb.own(core) != nil)
+        #expect(
+            core.execute("delete_profile", args: [.string("Work")])
+                .isSuccess
+        )
+        #expect(core.profiles.currentName == nil)
+        #expect(verb.own(core) == nil)
+        let response = core.execute(verb.command, args: verb.args)
+        #expect(answer(response) == expected("shared", true, nil))
     }
 
     @Test("a word too many names the two reaches", arguments: verbs)

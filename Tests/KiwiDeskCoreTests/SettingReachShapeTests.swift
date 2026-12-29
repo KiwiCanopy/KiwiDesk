@@ -88,7 +88,7 @@ struct SettingReachShapeTests {
             $0.record.arguments.contains { $0.name == "reach" }
         }
         #expect(
-            Set(records.map(\.qualifiedName)) == Set(KiwiCore.reachSlots.keys)
+            Set(records.map(\.qualifiedName)) == Set(SettingReach.slots.keys)
         )
         for entry in records {
             #expect(entry.record.arguments.last?.name == "reach")
@@ -130,7 +130,7 @@ struct SettingReachShapeTests {
         #expect(!families.isEmpty)
         #expect(Set(families) == Set(verbs.keys).union(without))
         #expect(
-            Set(verbs.values.joined()) == Set(KiwiCore.reachSlots.keys)
+            Set(verbs.values.joined()) == Set(SettingReach.slots.keys)
         )
     }
 
@@ -168,14 +168,53 @@ struct SettingReachShapeTests {
     }
 
     @Test("a config load drops the live profile's ticks")
-    func loadDropsTheTicks() {
-        var tiling = TilingToggleSettings()
-        tiling.offHidesBorders = true
-        tiling.offHidesBars = true
-        tiling.startOverride = ["1": false]
-        tiling.resetSparse()
-        #expect(tiling.offHidesBorders == nil)
-        #expect(tiling.offHidesBars == nil)
-        #expect(tiling.startOverride.isEmpty)
+    func loadDropsTheTicks() throws {
+        let core = try KeepFixture.core(gui: false)
+        core.tiler.settings.tiling.offHidesBorders = true
+        core.tiler.settings.tiling.offHidesBars = true
+        core.loadConfig()
+        #expect(core.tiler.settings.tiling.offHidesBorders == nil)
+        #expect(core.tiler.settings.tiling.offHidesBars == nil)
+    }
+
+    @Test("a null in the layer's place still leaves room for the reach")
+    func nullLayer() throws {
+        let core = try KeepFixture.core()
+        core.execute(
+            "gesture.bind",
+            args: [
+                .string("tap5"), .string(""),
+                .string("KiwiDesk.cycle_mode()"), .null,
+                .string("shared"),
+            ]
+        )
+        let tap = GestureKey(.tap5)
+        #expect(core.mouse.gestures.base["default"][tap] != nil)
+        #expect(core.mouse.gestures.profileOverride?["default"][tap] == nil)
+    }
+
+    @Test("a shortcut's call takes the reach where the command does")
+    func shortcutCall() {
+        func lua(_ name: String, _ args: [JSONValue]) -> String? {
+            try? ShortcutCall.lua(name, args).get()
+        }
+        #expect(
+            lua("set_focus_wrap", [.string("off"), .string("shared")])
+                == "KiwiDesk.set_focus_wrap(\"off\", \"shared\")"
+        )
+        #expect(
+            lua(
+                "scroll_gesture.set_natural_scrolling",
+                [.bool(true), .string("shared")]
+            ) == "scroll_gesture.set_natural_scrolling(true, \"shared\")"
+        )
+        #expect(
+            lua(
+                "set_mode_cycle",
+                [.string("bsp"), .string("grid"), .string("profile")]
+            ) == "KiwiDesk.set_mode_cycle(\"bsp\", \"grid\", \"profile\")"
+        )
+        #expect(lua("set_focus_wrap", [.string("shared")]) == nil)
+        #expect(lua("set_mode_cycle", []) == nil)
     }
 }

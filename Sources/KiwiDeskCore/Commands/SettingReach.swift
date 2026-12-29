@@ -9,27 +9,18 @@ public enum SettingReach: String, CaseIterable, Sendable {
 }
 
 /// Where a command's `reach` may stand.
-struct ReachSlot: Sendable, Equatable {
+public struct ReachSlot: Sendable, Equatable {
     /// The first position a trailing `profile` or `shared` is read as
     /// the reach: past a gesture's layer, which may have either name.
-    let first: Int
+    public let first: Int
     /// The arguments it takes besides; nil for one per layout.
-    let others: Int?
+    public let others: Int?
 }
 
-/// What a write at one reach answers.
-enum ReachWrite {
-    /// `held`: the live profile already kept a value of its own, so a
-    /// shared write changes nothing now.
-    case wrote(held: Bool)
-    case refused(CommandResponse)
-}
-
-/// The one parser and the one answer of the ten commands (#4424).
-extension KiwiCore {
-    /// The commands taking a `reach`; `SettingReachRosterTests` holds
-    /// it against their records.
-    nonisolated static let reachSlots: [String: ReachSlot] = [
+extension SettingReach {
+    /// The commands taking a `reach`, the one roster
+    /// (`SettingReachShapeTests` ▸ `rosterMatchesRecords`).
+    public static let slots: [String: ReachSlot] = [
         "set_focus_wrap": ReachSlot(first: 1, others: 1),
         "set_space_history": ReachSlot(first: 1, others: 1),
         "set_mode_cycle": ReachSlot(first: 1, others: nil),
@@ -43,6 +34,33 @@ extension KiwiCore {
         "tiling.set_off_hides_bars": ReachSlot(first: 1, others: 1),
     ]
 
+    /// `args` without trailing nulls and `command`'s reach, and the
+    /// reach they named.
+    static func split(
+        _ args: [JSONValue],
+        at slot: ReachSlot
+    ) -> (args: [JSONValue], named: SettingReach?) {
+        var rest = args
+        while rest.last == .null { rest.removeLast() }
+        guard rest.count > slot.first,
+            let named = rest.last?.stringValue.flatMap(SettingReach.init)
+        else { return (rest, nil) }
+        rest.removeLast()
+        while rest.last == .null { rest.removeLast() }
+        return (rest, named)
+    }
+}
+
+/// What a write at one reach answers.
+enum ReachWrite {
+    /// `held`: the live profile already kept a value of its own, so a
+    /// shared write changes nothing now.
+    case wrote(held: Bool)
+    case refused(CommandResponse)
+}
+
+/// The one parser and the one answer of the ten commands (#4424).
+extension KiwiCore {
     /// Runs `write` with the reach taken off `args`. Left out, it is
     /// the live profile; without one, or while `init.lua` loads, the
     /// shared value, and there a named `profile` is refused.
@@ -51,19 +69,10 @@ extension KiwiCore {
         _ args: [JSONValue],
         _ write: ([JSONValue], SettingReach) -> ReachWrite
     ) -> CommandResponse {
-        guard let slot = Self.reachSlots[command] else {
+        guard let slot = SettingReach.slots[command] else {
             return .fail("unknown command: \(command)")
         }
-        var rest = args
-        while rest.last == .null { rest.removeLast() }
-        var named: SettingReach?
-        if rest.count > slot.first,
-            let reach = rest.last?.stringValue.flatMap(SettingReach.init)
-        {
-            named = reach
-            rest.removeLast()
-        }
-        while rest.last == .null { rest.removeLast() }
+        let (rest, named) = SettingReach.split(args, at: slot)
         if let others = slot.others, rest.count > others {
             return .expected(SettingReach.self)
         }
@@ -79,21 +88,25 @@ extension KiwiCore {
         switch write(rest, reach) {
         case .refused(let response): return response
         case .wrote(let held):
-            return reachAnswer(reach, inEffect: reach == .profile || !held)
+            return reachAnswer(
+                reach,
+                // The load lays the profile's own values on last.
+                inEffect: configLoading ? nil : reach == .profile || !held
+            )
         }
     }
 
-    /// What was changed, as structure; the CLI words the note.
+    /// What was changed, as structure; the CLI words the note. A nil
+    /// `inEffect` is not known yet and left out.
     func reachAnswer(
         _ reach: SettingReach,
-        inEffect: Bool = true
+        inEffect: Bool? = true
     ) -> CommandResponse {
-        .ok(
-            .object([
-                "reach": .string(reach.rawValue),
-                "profile": profiles.currentName.map { .string($0) } ?? .null,
-                "in_effect": .bool(inEffect),
-            ])
-        )
+        var data: [String: JSONValue] = [
+            "reach": .string(reach.rawValue),
+            "profile": profiles.currentName.map { .string($0) } ?? .null,
+        ]
+        if let inEffect { data["in_effect"] = .bool(inEffect) }
+        return .ok(.object(data))
     }
 }

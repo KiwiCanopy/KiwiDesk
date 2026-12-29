@@ -62,10 +62,34 @@ struct CLICompleter {
         }
         guard
             let entry = APIReference.entry(named: command),
-            entry.channel != .lua,
-            rest.count < entry.record.arguments.count
+            entry.channel != .lua
         else { return [] }
-        let argument = entry.record.arguments[rest.count]
+        let arguments = entry.record.arguments
+        guard let slot = SettingReach.slots[entry.qualifiedName] else {
+            return rest.count < arguments.count
+                ? values(of: arguments[rest.count], in: entry) : []
+        }
+        // The reach may stand early, and layouts repeat (#4424).
+        let reaches = SettingReach.allCases.map(\.rawValue)
+        if rest.count > slot.first, reaches.contains(rest.last ?? "") {
+            return []
+        }
+        let others = arguments.dropLast()
+        var offer: [String] = []
+        if rest.count < others.count {
+            offer = values(of: others[rest.count], in: entry)
+        } else if slot.others == nil, let last = others.last {
+            offer = values(of: last, in: entry).filter { !rest.contains($0) }
+        }
+        // A cycle needs two layouts before its reach.
+        let first = slot.others == nil ? 2 : slot.first
+        return rest.count >= first ? offer + reaches : offer
+    }
+
+    private func values(
+        of argument: APIArgument,
+        in entry: APIEntry
+    ) -> [String] {
         switch argument.kind {
         case .choice(let choice):
             return choice.values

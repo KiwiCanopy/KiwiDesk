@@ -96,7 +96,13 @@ While `init.lua` loads, and when no profile is loaded, the default is
 `"profile"`.
 
 Neither writes a file. The value lasts until the files are applied
-again: a profile switch, a config load, or a saved shortcut or rule.
+again: a profile switch, a screen change, a config load, a saved
+shortcut or rule, or a deleted Space that had shortcuts.
+`kiwidesk keep_settings` stores the loaded profile's own value of
+`set_focus_wrap`, `set_float_automatically` and the two
+`tiling.set_off_hides_*` commands. No command stores the others, or a
+`"shared"` value the loaded profile's own outranks: set those in
+Settings. `save_profile` stores the two tiling values alone.
 
 ```lua
 KiwiDesk.set_focus_wrap("off")            -- the loaded profile
@@ -104,7 +110,8 @@ KiwiDesk.set_focus_wrap("off", "shared")  -- every profile without its own
 ```
 
 The answer carries `reach` (`"profile"` or `"shared"`), `profile` (the
-loaded profile's name, or `null`) and `in_effect`.
+loaded profile's name, or `null`) and `in_effect`, which is left out
+while `init.lua` loads.
 :::
 
 ### What coexists with the Settings app, and what doesn't
