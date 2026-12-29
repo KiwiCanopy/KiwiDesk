@@ -19457,6 +19457,25 @@ rather than dropping out. Holding ⌃ lights it; folded, it stays a
 keycap under ⌃ too, so the folded line is narrower in every held
 state, as a Windows keycap stays one.
 
+:::unreleased
+*Amended (#4472): ⌃⌘↩ moves the window and shows the lineup its Space
+is in.* A follow into a Space of a lineup used to leave the other
+screens behind, and the lineup took a second switch. ⌃↩ keeps its
+plain follow, so nothing a user already presses changes; ⌘ on top of
+it reads as "and the lineup". The lineup is the current one if it
+holds the Space, else the first in the list, never the one used last:
+the same press must do the same thing (#3135). Core answers that once,
+for the command and for the panel, and the footer names the lineup
+while ⌃⌘ is held, so the user sees which one before the press.
+
+While ⌃ or ⌃⌘ is held these hints draw on a line of their own, as ⌘'s
+do, because a lineup's name on the shared line would shed hints at
+rest. On it the held keys' own hints go last: Tab, dead under ⌃, sheds
+first and ⌃↩ folds only after the plain ones have gone, the reverse of
+the line at rest. A long name is cut in its middle, since a language
+may put the verb after it.
+:::
+
 The keys the side adds are stored names, `open_space`,
 `leave_space`, `pick_up` and `follow`, so `kiwihub.set_key` can add
 an alternative to each; the built-in key keeps working (#2600).

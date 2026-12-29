@@ -55,6 +55,9 @@ enum JumpKey: Equatable {
     case newWindow
     /// ⌃↩ on Desktops: the move or the drop, and follow.
     case follow
+    /// ⌃⌘↩ on Desktops: the move or the drop, and its lineup shows
+    /// (#4472).
+    case followLineup
     /// ⌘Q, ⌘H or ⌘W on the selection (#3951, `act(letter:…)`).
     case act(JumpAct)
     /// The Clipboard side's own keys (#4167).
@@ -209,7 +212,7 @@ enum JumpKey: Equatable {
     var picks: Bool {
         switch self {
         case .pick, .swapHere, .quick, .quickSwap, .dead, .pickUp,
-            .newWindow, .follow, .clipboard:
+            .newWindow, .follow, .followLineup, .clipboard:
             true
         default: false
         }

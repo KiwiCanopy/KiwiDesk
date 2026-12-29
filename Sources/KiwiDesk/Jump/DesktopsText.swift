@@ -92,6 +92,41 @@ enum DesktopsText {
         )
     }
 
+    /// ⌃⌘↩ outside a Space (#4472): `lineup` by name while the keys
+    /// are held, nil before.
+    static func moveLineup(_ lineup: String?) -> String {
+        guard let lineup else {
+            return L(
+                "desktop_overview.footer.move_lineup",
+                "%1$@ Move window & show lineup",
+                "⌃⌘↩"
+            )
+        }
+        return L(
+            "desktop_overview.footer.move_lineup_named",
+            "%1$@ Move window & show %2$@",
+            "⌃⌘↩",
+            lineup
+        )
+    }
+
+    /// ⌃⌘↩ while windows ride along.
+    static func dropLineup(_ lineup: String?) -> String {
+        guard let lineup else {
+            return L(
+                "desktop_overview.footer.drop_lineup",
+                "%1$@ Drop & show lineup",
+                "⌃⌘↩"
+            )
+        }
+        return L(
+            "desktop_overview.footer.drop_lineup_named",
+            "%1$@ Drop & show %2$@",
+            "⌃⌘↩",
+            lineup
+        )
+    }
+
     static var cancel: String {
         L("desktop_overview.footer.cancel", "%1$@ Cancel", "Esc")
     }
@@ -127,6 +162,8 @@ enum DesktopsText {
                 "desktop_overview.refusal.already_in_space",
                 "The windows you picked up are already in that Space"
             )
+        case .noLineup:
+            return moveRefusal(.noLineup)
         }
     }
 

@@ -229,7 +229,12 @@ Windows line sheds by `JumpFooterSlot.Role`, never by position
 Desktops Space draw `JumpFooter.commandLine` instead: light a hint
 for ⌘Q, ⌘H or ⌘W where Core's `jumpActRefusal` lets it act, and
 keep the line fitting in every shipped language** (#3951,
-`JumpFooterActTests` ▸ `lighting`, `fits`). The argument is
+`JumpFooterActTests` ▸ `lighting`, `fits`). **Where the held keys
+press a follow on Desktops and a lineup can show, draw
+`JumpFooter.moveLineupLine`: take its lineup from
+`DesktopOverview.moveLineups`, Core's own pick, and shed neither
+⌃⌘↩ nor the lit hint** (#4472, `DesktopsMoveLineupTests` ▸
+`footerWords`, `shedding`, `fits`). The argument is
 `docs/design-decisions.md` ▸ *The footer lights one hint*, as
 amended by #3667, and the opener latch's #3677 amendment.
 

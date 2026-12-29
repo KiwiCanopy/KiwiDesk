@@ -57,6 +57,35 @@ struct DesktopsMoveRefusalTests {
         #expect(result.footer == "This lineup was deleted")
     }
 
+    /// #4472: the lineup went under the open panel, so no window of
+    /// the drop moves, where another refusal still moves the rest.
+    @Test("a drop whose lineup is gone moves nothing")
+    func dropLineupGone() {
+        let core = makeCore()
+        let other = WindowID(2)
+        core.state.apply(
+            .windowCreated(
+                ManagedWindow(id: other, pid: 900_401, appName: "Other")
+            )
+        )
+        var target = self.target
+        target.lineup = "Gone"
+        for action in [
+            DesktopsAction.drop([window, other], target, follow: true),
+            .drop([window], target, follow: true),
+            .moveYours(target, follow: true),
+        ] {
+            #expect(
+                perform(action, on: core).footer
+                    == "No lineup for these screens has this Space"
+            )
+            for id in [window, other] {
+                #expect(core.state.workspaces.space(of: id) == "1")
+            }
+            #expect(core.state.workspaces.activeSpace == "1")
+        }
+    }
+
     /// Out of the pocket it is a sticky window (#4233): it takes no
     /// named Space.
     @Test("a pocket window that is out")

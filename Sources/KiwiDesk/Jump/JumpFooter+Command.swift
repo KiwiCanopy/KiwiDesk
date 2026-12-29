@@ -115,7 +115,10 @@ extension JumpFooter {
         }
     }
 
-    func commandRow(_ line: [CommandHint]) -> some View {
+    func commandRow(
+        _ line: [CommandHint],
+        fixed: Bool = true
+    ) -> some View {
         HStack(spacing: 8) {
             ForEach(Array(line.enumerated()), id: \.offset) { place, hint in
                 let ink =
@@ -132,6 +135,6 @@ extension JumpFooter {
             }
             .accessibilityHidden(true)
         }
-        .fixedSize(horizontal: true, vertical: false)
+        .fixedSize(horizontal: fixed, vertical: false)
     }
 }
