@@ -83,7 +83,10 @@ Each action below can be bound to a key with `bind`. The link opens its argument
 | [`check_for_updates`](lua-reference.md#check_for_updates) | Checks for updates; installing stays in the update window. |
 | [`save_profile`](lua-reference.md#save_profile-load_profile-delete_profile-set_default_profile) | Saves the current configuration to a profile, which claims the connected screen setup. |
 | [`load_profile`](lua-reference.md#save_profile-load_profile-delete_profile-set_default_profile) | Loads a profile; claims the connected setup at a known count, else places Spaces as suggested. |
+| [`rename_profile`](lua-reference.md#rename_profile-copy_profile) | Renames a saved profile; refuses a name another profile has. |
+| [`copy_profile`](lua-reference.md#rename_profile-copy_profile) | Copies a saved profile under a free name; the copy holds no screen setup until it is loaded. |
 | [`delete_profile`](lua-reference.md#save_profile-load_profile-delete_profile-set_default_profile) | Deletes a saved profile. |
+| [`claim_monitor_set`](lua-reference.md#claim_monitor_set) | Gives a known screen setup, named by all its screen fingerprints, to a profile. |
 | [`forget_monitor_set`](lua-reference.md#list_monitor_sets-forget_monitor_set) | Forgets a stored screen setup, named by all its screen fingerprints; refuses the connected one. |
 | [`exec`](lua-reference.md#kiwideskexec) | Runs a shell command in the background, calling back when it exits. |
 | [`switch_layer`](lua-reference.md#switch_layer) | Makes a defined keybinding layer the active one. |

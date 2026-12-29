@@ -28,6 +28,19 @@ extension KiwiCore {
         }
     }
 
+    /// The held Spaces as the bar lists them, one with no live Space
+    /// last by number, never the dictionary's order.
+    var heldInBarOrder: [SpaceID] {
+        let live = state.workspaces.allSpaces.map(\.id)
+            .filter { state.heldSpaces[$0] != nil }
+        let orphans = state.heldSpaces.keys
+            .filter { state.workspaces[$0] == nil }
+            .sorted {
+                (Int($0.raw) ?? .max, $0.raw) < (Int($1.raw) ?? .max, $1.raw)
+            }
+        return live + orphans
+    }
+
     /// Moves `batch` behind every other Space, in the order given,
     /// since the bar lists a display's Spaces in creation order: a
     /// renumbered Space is created last, behind a named one the

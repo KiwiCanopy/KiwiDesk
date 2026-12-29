@@ -286,14 +286,18 @@ extension KiwiCore {
                 ])
             )
         } catch let refusal as MonitorSetForgetError {
-            return CommandResponse(
-                status: "error",
-                data: .object(["reason": .string(refusal.code)]),
-                error: refusal.description
-            )
+            return Self.refused(refusal)
         } catch {
             return .fail("\(error)")
         }
+    }
+
+    static func refused(_ refusal: MonitorSetForgetError) -> CommandResponse {
+        CommandResponse(
+            status: "error",
+            data: .object(["reason": .string(refusal.code)]),
+            error: refusal.description
+        )
     }
 
     /// A setup's row; `screen_counts` names the counts its profile

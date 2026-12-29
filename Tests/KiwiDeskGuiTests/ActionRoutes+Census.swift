@@ -57,13 +57,13 @@ enum ActionRoutes {
 
         .profiles(.profilesLoad): .verb("load_profile"),
         .profiles(.profilesDelete): .verb("delete_profile"),
-        .profiles(.profilesRename): .gap("rename_profile"),
-        .profiles(.profilesAddScreenSetup): .gap("claim_monitor_set"),
+        .profiles(.profilesRename): .verb("rename_profile"),
+        .profiles(.profilesAddScreenSetup): .verb("claim_monitor_set"),
         .profiles(.profilesForgetSetup): .verb("forget_monitor_set"),
         .profiles(.starterLoad): .verb("load_profile"),
-        .profiles(.starterRestore): .gap("restore_starter"),
+        .profiles(.starterRestore): .verb("restore_starter"),
 
-        .screens(.orphanPinClear): .gap("unpin_space"),
+        .screens(.orphanPinClear): .verb("unpin_space"),
         .screens(.defaultProfile): .verb("set_default_profile"),
 
         .shortcuts(.import): .gap("import_shortcuts"),
@@ -71,8 +71,8 @@ enum ActionRoutes {
 
         .spaces(.spacesDelete): .verb("delete_space"),
         .spaces(.spacesAddToProfile): .verb("create_space"),
-        .spaces(.spaceOverrideResetActive): .gap("reset_space_overrides"),
-        .spaces(.spaceOverrideResetAll): .gap("reset_space_overrides"),
+        .spaces(.spaceOverrideResetActive): .verb("reset_space_overrides"),
+        .spaces(.spaceOverrideResetAll): .verb("reset_space_overrides"),
     ].merging(looks) { _, second in second }
 
     private static let copiesText = ActionRoute.exempt(

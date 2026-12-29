@@ -42,6 +42,15 @@ public struct TitledSpaceRules: Sendable, Equatable {
         self.byApp = byApp.mapValues { $0.sorted(by: Self.precedes) }
     }
 
+    /// Points every rule naming Space `old` at `new`.
+    mutating func rename(_ old: SpaceID, to new: SpaceID) {
+        self = Self(
+            byApp.values.joined().reduce(into: [:]) {
+                $0[$1.key] = $1.space == old ? new : $1.space
+            }
+        )
+    }
+
     /// Whether `lhs` is consulted before `rhs`.
     public static func precedes(_ lhs: Rule, _ rhs: Rule) -> Bool {
         precedes(lhs.fragment, rhs.fragment)

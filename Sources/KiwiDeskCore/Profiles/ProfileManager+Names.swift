@@ -41,6 +41,15 @@ extension ProfileManager {
         }
     }
 
+    /// The stored spelling of `typed`: the disk opens a file whatever
+    /// its letter case, and all that is keyed by name does not (#4360).
+    func storedName(_ typed: String) -> String {
+        let stored = list()
+        guard !stored.contains(typed) else { return typed }
+        return stored.first { $0.lowercased() == typed.lowercased() }
+            ?? typed
+    }
+
     /// Every profile file's name, lower-cased as APFS matches it.
     private var takenNames: Set<String> {
         Set(list().map { $0.lowercased() })

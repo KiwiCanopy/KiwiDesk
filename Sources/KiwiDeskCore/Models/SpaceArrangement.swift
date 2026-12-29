@@ -15,7 +15,7 @@ public struct SpaceSizing: Sendable, Equatable {
 }
 
 /// The part of a Space a layout undo puts back (#3515) and a held
-/// Space's renumber carries (`KiwiCore.moveMembers`, #4338): order,
+/// Space's renumber and return carry (#4338, #4422): order,
 /// mode and sizing, plus its session sizes and where they are
 /// filed. Focus, the scroll rest and the run ends are left out —
 /// a retile rewrites them, so a step holding them would never
@@ -42,6 +42,29 @@ public struct SpaceArrangement: Sendable, Equatable {
         handedBreaks = space.handedBreaks
         trackWeights = space.trackWeights
         self.sessionSizes = sessionSizes
+    }
+}
+
+extension SpaceArrangement {
+    /// This row with `block`'s behind it, each window keeping its own
+    /// columns and shares (#4422); mode and session sizes are this
+    /// row's. In Track `head`, the block's first tiled window, opens
+    /// a column, or it would join this row's last one.
+    func appending(
+        _ block: SpaceArrangement,
+        heading head: WindowID?
+    ) -> SpaceArrangement {
+        var out = self
+        out.windows += block.windows
+        out.stackWeights.merge(block.stackWeights) { own, _ in own }
+        out.runSizes.merge(block.runSizes) { own, _ in own }
+        out.trackBreaks.formUnion(block.trackBreaks)
+        out.handedBreaks.formUnion(block.handedBreaks)
+        out.trackWeights.merge(block.trackWeights) { own, _ in own }
+        if mode == .track, !windows.isEmpty, let head {
+            out.trackBreaks.insert(head)
+        }
+        return out
     }
 }
 

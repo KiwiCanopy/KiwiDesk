@@ -127,6 +127,17 @@ extension APIReference {
             .space("space"),
             .text("display")
         ),
+        "unpin_space": APIRecord(
+            "Takes a Space's screen pin away, so it follows the main "
+                + "screen.",
+            .space("space")
+        ),
+        KiwiCore.renumberScreenCommand: APIRecord(
+            "Gives a connected screen another Screen number; the "
+                + "screen that holds it swaps.",
+            .text("display"),
+            .integer("number")
+        ),
         "set_display_areas": APIRecord(
             "Splits a screen into areas of these point sizes, whole "
                 + "with none; a list of rects works too.",

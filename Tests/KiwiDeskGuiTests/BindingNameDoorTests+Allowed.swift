@@ -145,10 +145,10 @@ extension BindingNameDoorTests {
             "SpaceLuaArg.label: a Space row's stored label (#4459)"
         ),
         "KeybindingCatalog+Lenses.swift": (
-            3,
-            "a lens rename compares a binding's label with the label "
-                + "the catalog wrote for the old name, and writes the "
-                + "new name's in its place (#2103)"
+            1, "LensLuaArg.label: a lens row's stored label (#4362)"
+        ),
+        "LensLuaArg.swift": (
+            1, "a lens rename compares it with the catalog's (#2103)"
         ),
         "KeybindingNavRow.swift": (
             1,

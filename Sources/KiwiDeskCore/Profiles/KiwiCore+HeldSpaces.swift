@@ -74,7 +74,11 @@ extension KiwiCore {
                 if state.workspaces[id] != nil {
                     forwardWindows(of: id, to: space.id)
                 }
-                moveMembers(of: space.id, to: id, for: origin)
+                moveMembers(
+                    of: space.id,
+                    to: id,
+                    under: origin.arrangement
+                )
                 focus.spaceFocus[id] = space.focused
             }
             state.heldSpaces[id] = origin
@@ -99,12 +103,7 @@ extension KiwiCore {
         into arrangement: HeldOrigin.Arrangement
     ) {
         let live = state.workspaces.allSpaces.map(\.id)
-        let orphans = state.heldSpaces.keys
-            .filter { state.workspaces[$0] == nil }
-            .sorted {
-                (Int($0.raw) ?? .max, $0.raw) < (Int($1.raw) ?? .max, $1.raw)
-            }
-        let held = (live + orphans).filter { id in
+        let held = heldInBarOrder.filter { id in
             guard let origin = state.heldSpaces[id] else { return false }
             return !goesHomeInPlace(
                 id,
@@ -127,7 +126,7 @@ extension KiwiCore {
         for (id, fresh) in zip(held, names) where fresh != id {
             guard let origin = state.heldSpaces[id] else { continue }
             focus.spaceFocus[fresh] = focus.spaceFocus[id]
-            moveMembers(of: id, to: fresh, for: origin)
+            moveMembers(of: id, to: fresh, under: origin.arrangement)
             state.heldSpaces[id] = nil
             state.heldSpaces[fresh] = origin
             onLog(
@@ -150,8 +149,12 @@ extension KiwiCore {
         into arrangement: HeldOrigin.Arrangement
     ) -> [SpaceID] {
         var inPlace: [SpaceID] = []
-        for (id, origin) in state.heldSpaces
-        where isConnected(screenKey: origin.screen) {
+        var focus = heldFocusTrackers()
+        // Two can come home to one Space, the later row behind.
+        for id in heldInBarOrder {
+            guard let origin = state.heldSpaces[id],
+                isConnected(screenKey: origin.screen)
+            else { continue }
             guard
                 returnsHome(origin, declared: declared, into: arrangement)
             else {
@@ -195,8 +198,17 @@ extension KiwiCore {
                     ?? state.tilingStart.startsTiled(origin.name)
                 if !tiles { seedSlotsBeforeTilingOff([id, origin.name]) }
                 // Ahead of the drop, which forgets the id (#3821).
-                carryStores(of: id, to: origin.name, for: origin)
+                carryStores(
+                    of: id,
+                    to: origin.name,
+                    under: origin.arrangement
+                )
+                let row = rowComingHome(from: id, to: origin.name)
                 forwardWindows(of: id, to: origin.name)
+                if let row { layRow(row, in: origin.name) }
+                // The number's own focus stands where it has one.
+                focus.spaceFocus[origin.name] =
+                    focus.spaceFocus[origin.name] ?? focus.spaceFocus[id]
                 tiler.settings.removeSpace(id)
             }
             onLog(
@@ -204,6 +216,7 @@ extension KiwiCore {
                     + "\(origin.name.raw) on '\(origin.screenName)'"
             )
         }
+        focus.restore(into: &state.workspaces)
         return inPlace
     }
 
@@ -265,18 +278,25 @@ extension KiwiCore {
         return retired
     }
 
+    /// The Spaces the live arrangement's holds go home into, renamed.
+    func renameHeldHomes(_ names: [SpaceID: SpaceID]) {
+        state.heldSpaces = state.heldSpaces.mapValues {
+            $0.arrangement == liveArrangement ? $0.renamed(names) : $0
+        }
+    }
+
     /// Ends every held Space's record, the Space untouched (a reset).
     func forgetHeldSpaces() {
         state.heldSpaces = [:]
     }
 
     /// Moves a Space's members, live and remembered, into a new one,
-    /// in its own mode and arrangement; its sizes stay `origin`'s
-    /// (#2921).
-    private func moveMembers(
+    /// in its own mode and arrangement; its sizes stay `owner`'s
+    /// (#2921). A held Space's renumber and a rename share it.
+    func moveMembers(
         of source: SpaceID,
         to target: SpaceID,
-        for origin: HeldOrigin
+        under owner: HeldOrigin.Arrangement?
     ) {
         let row = state.workspaces[source]
         let mode = row?.mode ?? .bsp
@@ -290,18 +310,11 @@ extension KiwiCore {
         // Each add dropped its window's break and shares (#4338);
         // `restore` reads no session sizes, so none are looked up.
         if let row {
-            let arrangement = SpaceArrangement(row, sessionSizes: .none)
-            var restored = false
-            state.workspaces.withSpace(target) {
-                restored = $0.restore(arrangement)
-            }
-            if !restored {
-                onLog("held space \(target.raw): columns not carried")
-            }
+            layRow(SpaceArrangement(row, sessionSizes: .none), in: target)
         }
         // Every remembered window, a hidden app's included (#1669).
         state.renameRememberedSpace(source, to: target)
-        carryStores(of: source, to: target, for: origin)
+        carryStores(of: source, to: target, under: owner)
         // Its steps name the old id; they cannot validate (#3515).
         layoutHistory.history.clear(source)
         heldScreenCalls = heldScreenCalls.map {  // #3631
@@ -317,7 +330,7 @@ extension KiwiCore {
     private func carryStores(
         of source: SpaceID,
         to target: SpaceID,
-        for origin: HeldOrigin
+        under owner: HeldOrigin.Arrangement?
     ) {
         spaceHistory.trails.rekey(source, to: target)  // #1655
         spaceHistory.lastSwitch.rekey(source, to: target)  // #3821
@@ -325,8 +338,8 @@ extension KiwiCore {
         tiler.rekeyMonocleShown(space: source, to: target)  // #4001
         rekeyHonoredFocus(space: source, to: target)  // #4001
         rekeyStackFlips(source, to: target)  // #2771
-        rekeySessionRatios(source, to: target, under: origin.arrangement)
-        rekeySizeChecks(source, to: target, under: origin.arrangement)
+        rekeySessionRatios(source, to: target, under: owner)
+        rekeySizeChecks(source, to: target, under: owner)
         lineups.rekeyTemporaryCells(source, to: target)  // #4234
     }
 }

@@ -22,6 +22,7 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+ApplySettlePass.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+Events.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+GoneReason.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+GuiConfig.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+PocketClaim.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+TrackSeed.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+AppExit.swift"
@@ -31,13 +32,16 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ResetLayoutSizing.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+StackCommands.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ArrangementCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopMove*.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Pocket*.swift"
   - "Sources/KiwiDeskCore/Profiles/DesktopMemory*.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+DesktopFocusMemory.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+HeldSpace*.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileRename.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileResolution.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileSpaces.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+SpaceRename.swift"
 ---
 
 # When a size set by hand ends
@@ -70,19 +74,37 @@ family's shared rules and its index.
   loan ends every older link to its holder (`forgetLoans`)
   (`PocketReturnTests`). Count a full-screen window, a member or an
   absent one, wherever it is hosted: its Space names no Desktop.
+- **A minimized window keeps its place, not its Space (#4236).**
+  `SpaceMemory.minimized` files the row it left with the rank, share
+  and lent column a hide records, and its return takes them only where
+  it lands in that Space; anywhere else the fold retires the record and
+  `settleMinimizedRow` checks the row it left. A reader that asks where
+  a window WILL come back reads `SpaceMemory.returnsTo`, or
+  `rememberedSpace(of:)`, which leaves it out; one that asks who holds a
+  rank or a share in the row reads `SpaceMemory.space`. A close in the
+  Dock sends no event, so a fold that changes a row ends such places
+  first (`endClosedMinimizedPlaces`), and a profile switch re-files none
+  (`MinimizedPlaceTests`, `SizeCarryTests` ▸ `inPlaceKeepsMinimized`).
 - **The check runs where a window leaves a row or an act takes a side
   away, never on a layout pass.** A path that ends a window for good
   calls `KiwiCore.endSizesLeft`; one that files a window into another
   Space calls `endEmptySizes(of:)` for the Space it left; one that
   empties a pocket slot takes `emptyPocketSlot`, or passes
-  `endSizesLeft` the row the slot named, as a close and an exit do; a master-count verb
-  writes through `settingMasterCount`; a Track column merge is checked
-  at the act's commit (`endSizesOfMergedTracks`). Keep the check out
-  of a prune, a mode change, a profile restore and every pass: it
-  would drop a size written on a Space with one window. A new caller
-  joins `EmptySizeSeamTests`' register; a departure that forgets the
-  door is review's. Accepted: a window left alone in a Track column by
-  a move within the Space keeps its weight until the next check.
+  `endSizesLeft` the row the slot named, as a close and an exit do; a
+  write that can change a master count, a whole settings value included,
+  goes through `settingMasterCount`, and an arrangement's apply through
+  `installSettings`, which checks only where the arrangement stays
+  (`EmptySizeApplyTests`, #4468); a Track column merge is checked at the
+  act's commit (`endSizesOfMergedTracks`). Keep the check out of a
+  prune, a mode change, a profile restore and every pass: it would drop
+  a size written on a Space with one window. A new caller, and a new
+  writer of whole settings, joins `EmptySizeSeamTests`' register; a
+  departure that forgets the door is review's. Accepted: a window left
+  alone in a Track column by a move within the Space keeps its weight
+  until the next check. So does a window of a profile whose master count
+  changed while another profile was live. A Save or a load that raises
+  the count and also deletes a Space judges the row before that Space's
+  windows join it.
 - **A check names the arrangement, Space and Desktop its sizes are
   filed under**, read when the window leaves (`sizeCheck(of:on:)`),
   since it may run after a profile or a Desktop switch

@@ -25,6 +25,17 @@ public struct HeldOrigin: Codable, Equatable, Sendable {
     /// record written before temporary Spaces existed.
     public var temporary: Bool? = nil
 
+    /// With its home Space under the name `names` gives it.
+    func renamed(_ names: [SpaceID: SpaceID]) -> Self {
+        Self(
+            name: names[name] ?? name,
+            screen: screen,
+            icon: icon,
+            arrangement: arrangement,
+            temporary: temporary
+        )
+    }
+
     /// Whether it comes back as a temporary Space.
     public var isTemporary: Bool { temporary == true }
 

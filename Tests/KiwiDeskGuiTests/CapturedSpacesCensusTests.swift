@@ -32,7 +32,7 @@ struct CapturedSpacesCensusTests {
         "KiwiDeskCore/Profiles/KiwiCore+HeldSpaceReads.swift":
             (1, "`capturedSpaces` itself, the filtered view"),
         "KiwiDeskCore/Profiles/KiwiCore+HeldSpaceOrder.swift":
-            (1, "the held batch's bar placement; captures nothing"),
+            (2, "held Spaces in bar order, and their placement there"),
         "KiwiDeskCore/Profiles/KiwiCore+HeldSpaceBoot.swift":
             (1, "boot's renumber takes every live number (#1646)"),
         "KiwiDeskCore/Profiles/KiwiCore+SpaceDisplays.swift":
@@ -45,6 +45,8 @@ struct CapturedSpacesCensusTests {
             (1, "an added Space's place in live order (#1790)"),
         "KiwiDeskCore/Profiles/KiwiCore+LineupProfileScope.swift":
             (1, "a kept lineup's Spaces, added in live order (#4234)"),
+        "KiwiDeskCore/Profiles/KiwiCore+SpaceRename.swift":
+            (1, "a renamed Space's place in live order (#4362)"),
         "KiwiDeskCore/App/KiwiCore+GuiConfig.swift":
             (1, "the Save's mode loop, which skips held"),
         "KiwiDesk/Settings/SettingsModel+Globals.swift":

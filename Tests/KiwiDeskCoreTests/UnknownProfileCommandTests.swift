@@ -15,6 +15,9 @@ struct UnknownProfileCommandTests {
             ("load_profile", ["Nope"]),
             ("delete_profile", ["Nope"]),
             ("set_default_profile", ["Nope"]),
+            ("rename_profile", ["Nope", "Work"]),
+            ("copy_profile", ["Nope", "Work"]),
+            ("claim_monitor_set", ["Nope", "A:100x100"]),
         ]
     )
     func namesTheProfile(command: String, args: [String]) throws {

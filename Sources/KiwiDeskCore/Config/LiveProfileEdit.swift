@@ -11,6 +11,14 @@ public enum LiveProfileEdit {
     case addSpace(SpaceID, AddedSpace)
     /// A Space removed from the profile (#1790).
     case removeSpace(SpaceID)
+    /// A Space renamed, or placed after another (nil: first), by a
+    /// verb (#4362).
+    case renameSpace(SpaceID, to: SpaceID)
+    case moveSpace(SpaceID, after: SpaceID?)
+    /// A lineup renamed, or moved to a place, counted from 0, among
+    /// those of its screen count, by a verb (#4362).
+    case renameLineup(String, to: String)
+    case moveLineup(String, to: Int)
     /// A lineup added with the Spaces it lacks: a temporary one kept
     /// in the profile (#4234), or Add Lineup's in the draft (#4152).
     case addLineup(Lineup, spaces: [SpaceAddition])
@@ -33,8 +41,9 @@ public enum LiveProfileEdit {
         switch self {
         case .kept, .lookWallpaper: return false
         case .settings, .addSpace, .removeSpace, .addLineup,
-            .replaceSpaces:
+            .replaceSpaces, .renameSpace:
             return true
+        case .moveSpace, .renameLineup, .moveLineup: return false
         }
     }
 
@@ -42,9 +51,11 @@ public enum LiveProfileEdit {
     /// so the adoption record must follow the file (#1245).
     var redeclares: Bool {
         switch self {
-        case .addSpace, .removeSpace, .addLineup, .replaceSpaces:
+        case .addSpace, .removeSpace, .addLineup, .replaceSpaces,
+            .renameSpace, .moveSpace:
             return true
-        case .settings, .kept, .lookWallpaper: return false
+        case .settings, .kept, .lookWallpaper, .renameLineup, .moveLineup:
+            return false
         }
     }
 
@@ -111,28 +122,6 @@ public struct AddedSpace: Sendable, Equatable {
     }
 }
 
-extension Array where Element == SpaceID {
-    /// `self` with `id` placed after `after`, or first.
-    fileprivate func inserting(
-        _ id: SpaceID,
-        after: SpaceID?
-    ) -> [SpaceID] {
-        var list = filter { $0 != id }
-        let found = after.flatMap { list.firstIndex(of: $0) }
-        let index = found.map { $0 + 1 } ?? 0
-        list.insert(id, at: index)
-        return list
-    }
-}
-
-extension Array where Element == Lineup {
-    /// `self` with `lineup` last; one of its name already there, a
-    /// draft's own, stays.
-    fileprivate func adding(_ lineup: Lineup) -> [Lineup] {
-        named(lineup.name) == nil ? self + [lineup] : self
-    }
-}
-
 extension Profile {
     /// Applies `edit` to this profile's file shape; a pin lands
     /// only where a set covers `monitors`, whose order numbered it.
@@ -157,6 +146,14 @@ extension Profile {
             unpinAll(id)
             lineups?.removeSpace(id)
             settings.removeSpace(id)
+        case .renameSpace(let old, let new):
+            renameSpace(old, to: new)
+        case .moveSpace(let id, let after):
+            spaces = orderedSpaces.moving(id, after: after)
+        case .renameLineup(let old, let new):
+            lineups = lineups?.renaming(old, to: new)
+        case .moveLineup(let name, let place):
+            lineups = lineups?.moving(name, to: place)
         case .addLineup(let lineup, let additions):
             for added in additions {
                 apply(.addSpace(added.id, added.space), monitors: monitors)
@@ -191,6 +188,14 @@ extension GuiConfig {
             settings.spaceIcons[id] = added.icon
         case .removeSpace(let id):
             removeSpace(id)
+        case .renameSpace(let old, let new):
+            renameSpace(from: old, to: new)
+        case .moveSpace(let id, let after):
+            spaces = spaces.moving(id, after: after)
+        case .renameLineup(let old, let new):
+            renameLineup(from: old, to: new)
+        case .moveLineup(let name, let place):
+            lineups = lineups.moving(name, to: place)
         case .addLineup(let lineup, let additions):
             for added in additions {
                 apply(.addSpace(added.id, added.space))

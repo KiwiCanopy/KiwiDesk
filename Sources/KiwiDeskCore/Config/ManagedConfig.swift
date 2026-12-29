@@ -69,6 +69,7 @@ public enum ManagedConfig {
     static let lensVerbs = [
         "kiwivision.define_lens",
         "kiwivision.delete_lens",
+        "kiwivision.rename_lens",
     ]
 
     /// The lineup verbs, which write the live lineups as the lens

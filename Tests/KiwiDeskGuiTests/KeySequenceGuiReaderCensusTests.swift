@@ -34,8 +34,6 @@ struct KeySequenceGuiReaderCensusTests {
                 "the naming roster's Desktops; a sequence is named by its "
                     + "label"
             ),
-        "Settings/Components/Keybindings/KeybindingCatalog+Lenses.swift":
-            (2, "a lens's chord is a press row; rewrites take mappingActions"),
         "Settings/Components/Keybindings/SystemShortcutState.swift":
             (
                 2,
@@ -69,6 +67,8 @@ struct KeySequenceGuiReaderCensusTests {
             (2, "the page's editable rows: a sequence rides whole"),
         "Settings/SettingsModel+AppWide.swift":
             (1, "sided chords: a leader keeps a side as a row does"),
+        "Settings/SettingsModel+ImportReach.swift":
+            (6, "an import's rows by id: a sequence whole (#4421)"),
         "Settings/SettingsModel+KeyReach.swift":
             (2, "the row a checklist asks about, by its id"),
         "Settings/SettingsModel+LayerPass.swift":
