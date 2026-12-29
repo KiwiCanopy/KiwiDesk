@@ -8,22 +8,6 @@ extension StateCoordinator {
         departedSlots.mapValues(\.rank)
     }
 
-    /// Tracks origin and provenance of remembered window space associations
-    /// (`StateSnapshot.adopt`, #1010).
-    enum SpaceMemory: Sendable, Equatable {
-        /// Window departure observed by destroy fold.
-        case departed(SpaceID)
-        /// Filed from session snapshot before window discovery.
-        case restored(SpaceID)
-
-        var space: SpaceID {
-            switch self {
-            case .departed(let space), .restored(let space):
-                return space
-            }
-        }
-    }
-
     /// What a departed window takes back on its return (#1207,
     /// #1387): the slot it held and the break it had — one value,
     /// so every ender and the re-key carry both or neither.
@@ -150,10 +134,7 @@ extension StateCoordinator {
         guard let current = rememberedSpaces[id],
             current.space != space
         else { return false }
-        switch current {
-        case .departed: rememberedSpaces[id] = .departed(space)
-        case .restored: rememberedSpaces[id] = .restored(space)
-        }
+        rememberedSpaces[id] = current.moved(to: space)
         retireRefiledRecord(of: id)
         return true
     }
@@ -248,10 +229,7 @@ extension StateCoordinator {
         to new: SpaceID
     ) {
         for (id, memory) in rememberedSpaces where memory.space == old {
-            switch memory {
-            case .departed: rememberedSpaces[id] = .departed(new)
-            case .restored: rememberedSpaces[id] = .restored(new)
-            }
+            rememberedSpaces[id] = memory.moved(to: new)
         }
     }
 
@@ -314,10 +292,12 @@ extension StateCoordinator {
         retireDepartureRecord(of: id)
     }
 
-    /// Drops a `.restored` filing whose window is gone for good
-    /// (#1646): the memory and the frame owed at its arrival.
+    /// Drops a `.restored` or `.minimized` filing whose window is
+    /// gone for good (#1646): the memory and the frame owed at its
+    /// arrival.
     mutating func forgetRestoredFiling(of id: WindowID) {
-        guard case .restored? = rememberedSpaces[id] else { return }
+        guard let memory = rememberedSpaces[id] else { return }
+        if case .departed = memory { return }
         rememberedSpaces[id] = nil
         restoredFrames[id] = nil
         unjudgedFilings.remove(id)
@@ -339,8 +319,9 @@ extension StateCoordinator {
         awayWindows = [:]
     }
 
-    /// Retrieves remembered space identifier for untracked window.
+    /// The Space an untracked window will come back to; none for a
+    /// minimized one, whose row `minimizedFrom` names (#4236).
     func rememberedSpace(of id: WindowID) -> SpaceID? {
-        rememberedSpaces[id]?.space
+        rememberedSpaces[id]?.returnsTo
     }
 }

@@ -28,6 +28,7 @@ extension DesktopsGroup {
                 Text(label)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            .dimsWhenDisabled()
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(
                 L("profiles.sets.chip.ax", "Screen setup: %1$@", label)
@@ -213,6 +214,7 @@ extension DesktopsGroup {
             .font(.caption)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
+            .dimsWhenDisabled()
             .padding(.leading, Self.nestIndent)
         }
     }

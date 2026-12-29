@@ -124,9 +124,8 @@ extension KiwiCore {
     /// the snapshot then does not carry again.
     func retireGoneRestoredFilings() {
         let filed = state.rememberedSpaces.compactMap { entry in
-            guard case .restored = entry.value,
-                state.windows[entry.key] == nil
-            else { return nil as WindowID? }
+            if case .departed = entry.value { return nil as WindowID? }
+            guard state.windows[entry.key] == nil else { return nil }
             return entry.key
         }
         // A pocketed window is in no Space, so only its slot names it.
@@ -149,7 +148,7 @@ extension KiwiCore {
         )
         guard !gone.isEmpty else { return }
         for id in gone {
-            let space = state.rememberedSpace(of: id)
+            let space = state.rememberedSpaces[id]?.space
             state.forgetRestoredFiling(of: id)
             endSizesLeft(by: id, from: space)  // #4236
         }

@@ -12,8 +12,7 @@ extension StateCoordinator {
         screenChangePlacements[id] = nil  // a fresh departure (#4451)
         departedOwners[id] = nil  // the `.windowHidden` arm re-marks
         // The holder THIS departure records, marked below once
-        // the door has handed to it (#1387); a minimize records
-        // nothing and marks nothing.
+        // the door has handed to it (#1387).
         var handedTo: WindowID?
         // A re-key can make a minimized id live past its record.
         if !wasMinimized { forgetMinimized(id) }
@@ -30,6 +29,7 @@ extension StateCoordinator {
             rememberMinimized(id)
             // A minimize puts it in the Dock, not the pocket (#2446).
             emptyPocket(id)
+            handedTo = rememberMinimizedPlace(of: id)
         } else if let space = workspaces.space(of: id) {
             rememberedSpaces[id] = .departed(space)
             rememberDepartedSlot(of: id, in: space)

@@ -38,6 +38,14 @@ public struct AppliedEffects: Sendable {
     /// The arrival returns from its app's hide (#3822).
     var returnedFromHide = false
 
+    /// The row the arrival was minimized from (#4236).
+    var minimizedFrom: MinimizedRow?
+
+    struct MinimizedRow: Sendable, Equatable {
+        let space: SpaceID
+        let desktop: SkyLight.SpaceID?
+    }
+
     /// Whether window returned to a remembered space assignment.
     var hadRememberedSpace = false
 
@@ -100,8 +108,9 @@ public struct AppliedEffects: Sendable {
         let anchor: WindowID?
     }
 
-    /// A hide's return the fold placed back at its departed rank
-    /// (#1207): layout undo replays it by that rank (#3882).
+    /// A hide's return, or an un-minimize in its own Space (#4236),
+    /// the fold placed back at its departed rank (#1207): layout undo
+    /// replays it by that rank (#3882).
     var rankPlaced: RankPlaced?
 
     struct RankPlaced: Sendable, Equatable {

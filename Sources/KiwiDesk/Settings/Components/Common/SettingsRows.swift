@@ -160,10 +160,10 @@ struct RatioRow: View {
 }
 
 extension View {
-    /// Hides redundant visual readout from VoiceOver since slider speaks its
-    /// value.
+    /// A control's drawn value: hidden from VoiceOver, since the control
+    /// speaks it, and dimmed with the control.
     func settingsReadout() -> some View {
-        accessibilityHidden(true)
+        dimsWhenDisabled().accessibilityHidden(true)
     }
 }
 

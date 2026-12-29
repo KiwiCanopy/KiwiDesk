@@ -131,7 +131,7 @@ struct FiresWithMacOSTextTests {
             combo: "control+space",
             lua: "KiwiDesk.focus(\"left\")",
             kind: .navigation,
-            label: "Focus window left"
+            label: "Focus window to the left"
         )
         model.config.layers = [
             KeyLayer(name: KeyLayer.defaultName, bindings: [row])
@@ -140,7 +140,7 @@ struct FiresWithMacOSTextTests {
         let name = SystemShortcut.inputSourcePrevious.localizedName
         #expect(
             model.keybindingWarning
-                == "Shortcut for \"Focus window left\" also runs "
+                == "Shortcut for \"Focus window to the left\" also runs "
                 + "macOS's \"\(name)\" on each press."
         )
         let other = KeyBinding(combo: "command+space", lua: "b")
@@ -150,7 +150,7 @@ struct FiresWithMacOSTextTests {
         model.warnIfAnyConflict()
         #expect(
             model.keybindingWarning?.contains(
-                "– \"Focus window left\" also runs macOS's "
+                "– \"Focus window to the left\" also runs macOS's "
                     + "\"\(name)\" on each press"
             ) == true
         )

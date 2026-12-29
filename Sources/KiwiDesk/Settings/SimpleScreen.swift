@@ -59,7 +59,7 @@ struct SimpleScreen: View {
                     - SettingsMetrics.savePillClearance,
                 alignment: .top
             )
-            .padding(.bottom, SettingsMetrics.savePillClearance)
+            .settingsPageBottom()
             .padding(.top, Self.topGutter)
             .frame(maxWidth: .infinity)
         }
