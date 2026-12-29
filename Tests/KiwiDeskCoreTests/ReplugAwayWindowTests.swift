@@ -201,20 +201,47 @@ struct ReplugAwayWindowTests {
         )
     }
 
-    /// The load takes the settle's place, so nothing reads the screen.
+    /// The load takes the settle's place, and macOS may still be
+    /// moving windows, so it reads no screen either.
     @Test("a profile load in place of the settle")
     func supersededSettle() throws {
         let desk = desk(shared: true)
         defer { desk.reset() }
-        let core = try docked(desk)
+        let compositor = Compositor()
+        let core = try docked(desk, compositor)
         desk.unplug(core)
         leave(core, desk)
+        compositor.parked = true
+        compositor.reads = 0
         desk.connect(core, docked: true)
         core.handle(.displaysChanged([desk.builtIn, desk.lg]))
         try #require(core.monitorSettlePending)
         core.execute("load_profile", args: [.string("Desk")])
         #expect(!core.monitorSettlePending)
+        #expect(compositor.reads == 0)
+        compositor.parked = false
         #expect(arrive(core, desk) == "Docs")
+    }
+
+    /// One screen swapped for another changes no count, so its profile
+    /// choice runs in the report's own turn, ahead of macOS's moves.
+    @Test("a swap of screens reads nothing at its report")
+    func sameCountChange() throws {
+        let desk = desk(shared: true)
+        defer { desk.reset() }
+        let compositor = Compositor()
+        let core = try docked(desk, compositor)
+        leave(core, desk)
+        desk.unplug(core)
+        compositor.reads = 0
+        desk.connect(core, docked: true)
+        let lg = desk.lg
+        PositionalDisplays.mainIDOverride = { lg.id }
+        core.handle(.displaysChanged([lg]))
+        #expect(!core.monitorSettlePending)
+        #expect(compositor.reads == 0)
+        let note = core.state.screenChangePlacements[desk.window(of: "Docs")]
+        #expect(note?.open?.arrived == [lg.id])
     }
 
     @Test("a hidden app's window")

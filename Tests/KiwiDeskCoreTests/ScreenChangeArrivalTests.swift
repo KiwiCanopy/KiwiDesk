@@ -52,15 +52,16 @@ struct ScreenChangeArrivalTests {
         state.apply(.windowDestroyed(mover.id, wasMinimized: false))
     }
 
-    /// One screen change, settled; the mover then stands on `screen`.
+    /// One screen change; the mover stands on `screen` once `settled`.
     private func change(
         _ state: inout StateCoordinator,
         left: Set<DisplayID> = [],
         arrived: Set<DisplayID> = [],
-        on screen: DisplayID?
+        on screen: DisplayID?,
+        settled: Bool = true
     ) {
         state.noteScreenChange(left: left, arrived: arrived)
-        state.settleScreenChange { _ in screen }
+        if settled { state.settleScreenChange { _ in screen } }
     }
 
     /// The second screen goes and comes back; the mover stands on
@@ -124,22 +125,22 @@ struct ScreenChangeArrivalTests {
     }
 
     /// The screen it stood on went, so macOS moved it, not the user.
-    @Test("a second unplug keeps the note")
-    func secondUnplugKeeps() {
+    @Test("a second unplug keeps the note", arguments: [true, false])
+    func secondUnplugKeeps(settled: Bool) {
         var state = departed()
         replug(&state, landingOn: third)
-        change(&state, left: [third], on: main)
+        change(&state, left: [third], on: main, settled: settled)
         arrive(&state, on: main)
         #expect(home(state) == SpaceID("5"))
     }
 
     /// macOS moves a window onto a screen that came back.
-    @Test("another screen's return keeps the note")
-    func otherScreensReturnKeeps() {
+    @Test("another screen's return keeps the note", arguments: [true, false])
+    func otherScreensReturnKeeps(settled: Bool) {
         var state = departed()
         change(&state, left: [second], on: main)
         state.workspaces.assign(SpaceID("5"), to: main)
-        change(&state, arrived: [third], on: third)
+        change(&state, arrived: [third], on: third, settled: settled)
         arrive(&state, on: third)
         #expect(home(state) == SpaceID("5"))
     }

@@ -6,6 +6,7 @@ paths:
   - "Sources/KiwiDeskCore/State/StateCoordinator+ScreenHome.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+ScreenChangePlacement.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+ReturnedScreens.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+MonitorSettle.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+TitledRules.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+SpaceMemory.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ArrivalFocus.swift"
@@ -110,8 +111,11 @@ family's shared rules and its index.
   and `noteReturningDeparture` for one leaving before the return
   settles. Read where a window stands in `settleScreenChanges` alone,
   never at the report: macOS still moves windows after it, and a
-  parked one lies where the returned screen now is. The create fold
-  judges the note, so no
+  parked one may lie where the returned screen now is. It runs from
+  `settleMonitorChange` ahead of the profile choice, never from
+  `settlingReturns`, and a change no settle closed stays open and
+  decides by the screens it named. The create fold judges the note,
+  so no
   renumber or profile load in between needs to know of it. A new
   ender or re-key of a departed record handles
   `screenChangePlacements` too; a re-file or a renumber of its Space

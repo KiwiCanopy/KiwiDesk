@@ -25,6 +25,12 @@ extension StateCoordinator {
             var left: Set<DisplayID> = []
             var arrived: Set<DisplayID> = []
             var homeLeft = false
+
+            /// Whether macOS moved a window from `was` to `on` for
+            /// this change, rather than the user.
+            func explains(from was: DisplayID, to on: DisplayID) -> Bool {
+                left.contains(was) || arrived.contains(on)
+            }
         }
     }
 
@@ -74,7 +80,7 @@ extension StateCoordinator {
             // A move no reported change explains is the user's: what
             // the earlier ones did to its Space no longer counts.
             if let was = prior.on, let on, was != on,
-                !open.left.contains(was), !open.arrived.contains(on)
+                !open.explains(from: was, to: on)
             {
                 note = ScreenChangePlacement()
             }
@@ -89,7 +95,8 @@ extension StateCoordinator {
     /// Whether an arrival on `arrival` stands where a screen change
     /// left it while its Space's screen went away or came back: the
     /// Space moved, the window did not. Ahead of the settle where it
-    /// stands is no evidence, so its Space's own change decides.
+    /// stands is no evidence, so its Space's own change decides, and
+    /// a move the open change explains is macOS's.
     func stoodThroughScreenChange(
         _ note: ScreenChangePlacement?,
         home: SpaceID,
@@ -102,8 +109,10 @@ extension StateCoordinator {
         {
             return true
         }
-        return note.on == arrival
-            && (note.homeLeft
-                || screen.map(note.returned.contains) == true)
+        guard let on = note.on,
+            note.homeLeft || screen.map(note.returned.contains) == true
+        else { return false }
+        return on == arrival
+            || note.open?.explains(from: on, to: arrival) == true
     }
 }
