@@ -22,9 +22,9 @@ extension KeybindingCatalog {
         return match.resolvedLabel
     }
 
-    /// A binding's name wherever the GUI names one: its localized
-    /// label, else the catalog command its Lua runs, else the Lua
-    /// itself — the one door (#96, #2111,
+    /// A binding's name wherever the GUI names one: a catalog row's
+    /// command, else its localized label, else the catalog command
+    /// its Lua runs, else the Lua itself — the one door (#96, #2111,
     /// `BindingNameDoorTests`). The roster it names against is the
     /// page's, widened by what the binding itself names — its
     /// Space, layer, resize step and Desktop — so another
@@ -40,14 +40,17 @@ extension KeybindingCatalog {
                 : binding.label
         }
         let commands = namedCommands(config, widenedBy: binding)
-        let label = SpaceLuaArg.currentLabel(of: binding)  // #4459
-        guard label.isEmpty else {
-            return commands.first(where: { $0.label == label })?
-                .resolvedLabel ?? label
+        let byLua = commands.first { $0.lua == binding.lua }
+        // A catalog row is named by what it runs, since its stored
+        // label may name a Space renamed since (#4459).
+        if binding.kind == .navigation, let byLua {
+            return byLua.resolvedLabel
         }
-        return commands.first(where: {
-            $0.lua == binding.lua
-        })?.resolvedLabel ?? binding.lua
+        guard binding.label.isEmpty else {
+            return commands.first(where: { $0.label == binding.label })?
+                .resolvedLabel ?? binding.label
+        }
+        return byLua?.resolvedLabel ?? binding.lua
     }
 
     /// The page's roster plus the arguments `binding`'s own Lua

@@ -13,14 +13,6 @@ public enum SpaceLuaArg {
         case focus = "focus_space"
         case move = "move_to_space"
         case moveAndFollow = "move_to_space_and_follow"
-
-        var labelParts: (before: String, after: String) {
-            switch self {
-            case .focus: return ("Go to Space ", "")
-            case .move: return ("Move to Space ", "")
-            case .moveAndFollow: return ("Move to Space ", " & follow")
-            }
-        }
     }
 
     static let spaceCalls = Call.allCases.map(\.rawValue)
@@ -97,19 +89,11 @@ public enum SpaceLuaArg {
     /// The stored label of the row calling `call` on `space`, the
     /// one spelling a rename and the catalogue share (#4459).
     public static func label(_ call: Call, _ space: SpaceID) -> String {
-        call.labelParts.before + space.raw + call.labelParts.after
-    }
-
-    /// `binding`'s label naming the Space its Lua targets: a rename
-    /// before #4459 left the catalogue label on the old Space. Any
-    /// other label is unchanged.
-    public static func currentLabel(of binding: KeyBinding) -> String {
-        guard let target = target(of: binding.lua),
-            let call = Call(rawValue: target.verb),
-            binding.label.hasPrefix(call.labelParts.before),
-            binding.label.hasSuffix(call.labelParts.after)
-        else { return binding.label }
-        return label(call, target.space)
+        switch call {
+        case .focus: "Go to Space \(space.raw)"
+        case .move: "Move to Space \(space.raw)"
+        case .moveAndFollow: "Move to Space \(space.raw) & follow"
+        }
     }
 
     /// `binding` calling `to` where it called `from`, its catalogue
@@ -122,7 +106,10 @@ public enum SpaceLuaArg {
         var renamed = binding
         renamed.lua = rename(in: binding.lua, from: from, to: to)
         guard renamed.lua != binding.lua else { return binding }
-        renamed.label = currentLabel(of: renamed)
+        let call = target(of: binding.lua).flatMap { Call(rawValue: $0.verb) }
+        if let call, binding.label == label(call, SpaceID(from)) {
+            renamed.label = label(call, SpaceID(to))
+        }
         return renamed
     }
 

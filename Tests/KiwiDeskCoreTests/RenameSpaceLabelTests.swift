@@ -56,21 +56,12 @@ struct RenameSpaceLabelTests {
     func othersStay() {
         let after = renamed([
             key(.focus, "4"), key(.move, "3", label: "Post"),
+            key(.focus, "3", label: "Go to Space for post"),
         ])
-        #expect(after.map(\.label) == ["Go to Space 4", "Post"])
-        #expect(after[1].lua == key(.move, "Mail").lua)
-    }
-
-    @Test("a label an earlier rename left behind reads as its command")
-    func staleLabel() {
-        let stale = key(
-            .moveAndFollow,
-            "Mail",
-            label: "Move to Space 3 & follow"
-        )
         #expect(
-            SpaceLuaArg.currentLabel(of: stale)
-                == "Move to Space Mail & follow"
+            after.map(\.label)
+                == ["Go to Space 4", "Post", "Go to Space for post"]
         )
+        #expect(after[1].lua == key(.move, "Mail").lua)
     }
 }

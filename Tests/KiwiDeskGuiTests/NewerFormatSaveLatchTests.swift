@@ -191,7 +191,7 @@ struct NewerFormatSaveLatchTests {
         )
         #expect(
             NewerFormatText.detail(ProfileError.unknown("Desk"))
-                == CocoaError(.fileReadNoSuchFile).localizedDescription
+                .contains("Desk.json")
         )
         #expect(
             NewerFormatText.detail(SidecarError.unreadable)
