@@ -139,16 +139,19 @@ extension KiwiCore {
     /// The lineups `leaves` name, as live orders them; a deleted one
     /// last.
     func keptLineups(_ leaves: [TouchedLeaf]) -> [KeptLeaves.KeptLineup] {
-        let names = leaves.compactMap { leaf in
-            KeepPointer.path(leaf.id).flatMap {
-                KeepArrangement.isLineup($0) ? $0[2] : nil
-            }
+        typealias Kept = KeptLeaves.KeptLineup
+        let names: [String] = leaves.compactMap { leaf in
+            guard let path = KeepPointer.path(leaf.id),
+                KeepArrangement.isLineup(path)
+            else { return nil }
+            return path[2]
         }
         let live = lineups.configured
-        return live.filter { names.contains($0.name) }.map {
-            .init($0.name, $0)
+        let there: [Kept] = live.compactMap { lineup in
+            names.contains(lineup.name) ? Kept(lineup.name, lineup) : nil
         }
-            + names.filter { live.named($0) == nil }.map { .init($0, nil) }
+        let gone = names.filter { live.named($0) == nil }
+        return there + gone.map { Kept($0, nil) }
     }
 
     /// The arrangement `profile`'s file holds, on the live screens.
