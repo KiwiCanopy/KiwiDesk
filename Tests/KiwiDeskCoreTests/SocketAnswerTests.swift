@@ -14,6 +14,7 @@ struct SocketAnswerTests {
     private final class Gate {
         private var waiter: CheckedContinuation<Void, Never>?
         private var isOpen = false
+        var isAwaited: Bool { waiter != nil }
 
         func wait() async {
             guard !isOpen else { return }
@@ -96,7 +97,7 @@ struct SocketAnswerTests {
             try caller.send(CommandRequest(command: "slow"))
             try caller.send(CommandRequest(command: "after"))
             caller.finishSending()
-            // Answered once the server read the end above.
+            // Time for the server to read the end above.
             _ = try await Self.connect(to: path)
                 .roundTrip(CommandRequest(command: "other"))
             await gate.open()
@@ -111,22 +112,25 @@ struct SocketAnswerTests {
         #expect(lines[2] == nil)
     }
 
-    @Test("a caller that left costs nobody else an answer")
+    @Test("a caller that left is let go once the work ends")
     func callerLeft() async throws {
         let path = Self.path()
         let gate = Gate()
         let server = server(path, gate: gate)
         try server.start()
         defer { server.stop() }
+        var caller: SocketClient? = try await Self.connect(to: path)
+        try caller?.send(CommandRequest(command: "slow"))
+        #expect(await pollUntil { gate.isAwaited })
+        caller = nil
         let reply = try await Task.detached {
-            () async throws -> CommandResponse in
             try await Self.connect(to: path)
-                .send(CommandRequest(command: "slow"))
-            await gate.open()
-            return try await Self.connect(to: path)
                 .roundTrip(CommandRequest(command: "other"))
         }.value
         #expect(reply.data == .string("other"))
+        #expect(server.clientCount >= 1)
+        gate.open()
+        #expect(await pollUntil { server.clientCount == 0 })
     }
 
     @Test("an act after the reply runs once the caller has it")
