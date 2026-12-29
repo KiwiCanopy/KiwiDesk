@@ -7,7 +7,8 @@ import Foundation
 /// showed on that Desktop. The Desktop's own cursor
 /// (`virtualSpaces`) still picks the Space the switch activates;
 /// this file files and shows the screen's other areas beside it.
-/// An unsplit screen files and moves nothing here.
+/// An unsplit screen files and moves nothing here, save on a shared
+/// Desktop (`KiwiCore+SharedDesktopScreens.swift`).
 extension KiwiCore {
     /// The main arm's departure: the Desktop's own cursor and sticky
     /// filing, then each of its screen's areas, all read from the one
@@ -24,7 +25,11 @@ extension KiwiCore {
         if let left = shown ?? state.workspaces.activeSpace {
             rememberDeparture(of: left, leaving: leaving)
         }
-        if let screen { rememberAreaSpaces(on: screen, leaving: leaving) }
+        if sharedDesktopKey(in: snapshot) != nil {
+            rememberSharedScreens(leaving: leaving)
+        } else if let screen {
+            rememberAreaSpaces(on: screen, leaving: leaving)
+        }
     }
 
     /// A secondary screen's departure: the Space it showed under
@@ -128,7 +133,8 @@ extension KiwiCore {
     }
 
     /// The main screen's arrival: activates the Space the Desktop
-    /// shows, then switches the screen's other areas with it.
+    /// shows, then switches the screen's other areas with it, and on
+    /// a shared Desktop the other screens.
     func activateArriving(
         _ target: SpaceID,
         on desktop: DesktopKey,
@@ -144,6 +150,7 @@ extension KiwiCore {
             in: snapshot,
             except: state.workspaces.placement(of: target)
         )
+        showSharedScreens(arriving: desktop, in: snapshot)
     }
 
     /// Files the Space each area of `display` shows under the
@@ -155,10 +162,9 @@ extension KiwiCore {
         let areas = state.workspaces.placements(of: display)
         guard areas.count > 1 else { return }
         var shown: [String: SpaceID] = [:]
-        let order = liveScreenOrder
         for area in areas {
             guard let space = state.workspaces.activeSpace(on: area.id),
-                let slot = order.slot(of: area.key)
+                let slot = areaSlot(area, shared: false)
             else { continue }
             shown[slot.description] = space
         }
@@ -187,9 +193,7 @@ extension KiwiCore {
     }
 
     /// The Space each area of a split `display` but `lead` shows on
-    /// arriving at `desktop`, as `showAreaSpaces` switches them —
-    /// the one answer the switch and KiwiHub's hidden cards read
-    /// (#3572). Empty on an unsplit screen.
+    /// arriving at `desktop`. Empty on an unsplit screen.
     func areaSpaceTargets(
         on display: DisplayID,
         arriving desktop: DesktopKey,
@@ -198,15 +202,16 @@ extension KiwiCore {
     ) -> [(PlacementID, SpaceID)] {
         let areas = state.workspaces.placements(of: display)
         guard areas.count > 1 else { return [] }
+        let shared = sharedDesktopKey(in: snapshot) != nil
         var taken = spacesShownElsewhere(excluding: desktop, in: snapshot)
         var targets: [(PlacementID, SpaceID)] = []
         for area in areas where area.id != lead {
             guard
-                let target = areaSpaceTarget(
+                let target = filedSpace(
                     for: desktop,
                     in: area,
-                    taken: taken
-                )
+                    shared: shared
+                ) ?? freeSpace(in: area, taken: taken)
             else { continue }
             taken.insert(target)
             targets.append((area.id, target))
@@ -214,33 +219,35 @@ extension KiwiCore {
         return targets
     }
 
-    /// The Space `area` shows on `desktop`: the one filed under its
-    /// own key, else any filed Space that now lays out in this area,
-    /// else a free one. A filed Space wins over `taken`, as the
-    /// cursor's does. The middle step is how a merge reaches this
-    /// memory (ruling 22): the merged-away area's Space follows its
-    /// pin into the survivor, and an area id is never minted twice
-    /// (ruling 21), so a stale key names no other area; the next
-    /// departure files the Desktop afresh.
-    private func areaSpaceTarget(
+    /// The Space `desktop` filed for `area`: the one under its own
+    /// key, else any filed Space that now lays out in this area. It
+    /// wins over a taken one, as the cursor's does. The second step
+    /// is how a merge reaches this memory (ruling 22): the merged-away
+    /// area's Space follows its pin into the survivor, and an area id
+    /// is never minted twice (ruling 21), so a stale key names no
+    /// other area; the next departure files the Desktop afresh.
+    func filedSpace(
         for desktop: DesktopKey,
         in area: Placement,
-        taken: Set<SpaceID>
+        shared: Bool
     ) -> SpaceID? {
         let candidates = state.workspaces.spaces(on: area.id)
         let filed = desktopMemory.areaSpaces[desktop] ?? [:]
-        if let own = liveScreenOrder.slot(of: area.key)
+        if let own = areaSlot(area, shared: shared)
             .flatMap({ filed[$0.description] }),
             candidates.contains(own)
         {
             return own
         }
-        let moved = filed.sorted { $0.key < $1.key }.first {
+        return filed.sorted { $0.key < $1.key }.first {
             candidates.contains($0.value)
-        }
-        if let moved { return moved.value }
+        }?.value
+    }
+
+    /// A declared Space of `area` that no other Desktop shows.
+    func freeSpace(in area: Placement, taken: Set<SpaceID>) -> SpaceID? {
         let declared = currentDeclaredSpaces()
-        return candidates.first {
+        return state.workspaces.spaces(on: area.id).first {
             !taken.contains($0) && (declared?.contains($0) ?? true)
         }
     }

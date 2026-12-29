@@ -26,6 +26,7 @@ struct HexColorField: View {
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(width: labelWidth, alignment: .leading)
+                .dimsWhenDisabled()
             ColorSwatch(
                 label: a11yLabel ?? label,
                 automatic: automatic,

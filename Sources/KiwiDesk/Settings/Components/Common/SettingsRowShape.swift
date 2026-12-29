@@ -57,6 +57,7 @@ struct SettingsRowLabel: View {
                 // 2b, ui-designer).
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
+                .dimsWhenDisabled()
                 .accessibilityHidden(true)
             if let help {
                 HelpButton(explanation: help, subject: label)

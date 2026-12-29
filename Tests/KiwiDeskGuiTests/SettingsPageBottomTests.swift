@@ -62,6 +62,26 @@ struct SettingsPageBottomTests {
                     + ".settingsPageBottom()"
             )
         )
+        // The room, and what keeps keyboard focus clear of the pill
+        // (#4429); Simple is one page of its own.
+        for (file, needle) in [
+            (
+                "SettingsPageBottom.swift",
+                "content.padding(.bottom,"
+                    + "SettingsMetrics.savePillClearance)"
+                    + ".background{FocusInView()}.focusSection()"
+            ),
+            ("SimpleScreen.swift", ".settingsPageBottom()"),
+        ] {
+            let source = try SourceScan.strippedSource(
+                at: SourceScan.repoRoot(from: #filePath)
+                    .appendingPathComponent(
+                        "Sources/KiwiDesk/Settings/" + file
+                    )
+            )
+            .filter { !$0.isWhitespace }
+            #expect(source.contains(needle), Comment(rawValue: file))
+        }
         for (name, source) in files {
             #expect(
                 !source.contains(".padding([.horizontal,.bottom],"),

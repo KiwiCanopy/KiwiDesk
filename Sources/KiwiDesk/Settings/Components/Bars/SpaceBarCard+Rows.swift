@@ -35,6 +35,7 @@ extension SpaceBarCard {
                 )
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                .dimsWhenDisabled()
                 .padding(.leading, 20)
             }
         case .spaceBarShowLineup:

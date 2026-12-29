@@ -10,6 +10,7 @@ struct SettingsGroupHeader: View {
         Text(title)
             .font(.title3)
             .fontWeight(.semibold)
+            .dimsWhenDisabled()
             .accessibilityAddTraits(.isHeader)
     }
 }

@@ -250,11 +250,11 @@ struct MaximizeShareMenuTests {
         let source = SourceScan.stripComments(
             try String(contentsOf: url, encoding: .utf8)
         )
-        .replacingOccurrences(of: " ", with: "")
-        .replacingOccurrences(of: "\n", with: "")
+        .filter { !$0.isWhitespace }
         #expect(
             source.contains(
-                "Text(suffix).foregroundStyle(.secondary).fixedSize()"
+                "Text(suffix).foregroundStyle(.secondary)"
+                    + ".dimsWhenDisabled().fixedSize()"
             )
         )
     }
