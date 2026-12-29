@@ -22,10 +22,10 @@ enum DeferredReply {
 extension KiwiCore {
     /// `answer` for the socket, with the reply an arm put off.
     func socketAnswer(_ request: CommandRequest) -> SocketAnswer {
-        slowWork.deferred = nil
+        appVerbs.deferred = nil
         let response = answer(request)
-        defer { slowWork.deferred = nil }
-        switch slowWork.deferred {
+        defer { appVerbs.deferred = nil }
+        switch appVerbs.deferred {
         case nil:
             return .now(response)
         case .later(let work):
@@ -41,16 +41,6 @@ extension KiwiCore {
             return .nowThen(response, act)
         }
     }
-}
-
-/// The commands whose reply waits, and the seams their work takes.
-struct SlowWork {
-    /// Set by an arm, taken by `socketAnswer` in the same turn.
-    var deferred: DeferredReply?
-    /// The export a verb runs; a second is refused while it does.
-    var logExport: Task<CommandResponse, Never>?
-    /// The log query, a seam so no test spawns `/usr/bin/log`.
-    var logQuery = LogExport()
 }
 
 extension APIReference {

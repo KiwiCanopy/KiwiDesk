@@ -333,7 +333,7 @@ func makeTestCore(
         return frame
     }
     // No suite spawns `/usr/bin/log` (#4364).
-    core.slowWork.logQuery = LogExport { _ in throw CancellationError() }
+    core.appVerbs.logQuery = LogExport { _ in throw CancellationError() }
     core.appleShortcuts.tool = "/usr/bin/false"  // no host shortcut, #3526
     return core
 }

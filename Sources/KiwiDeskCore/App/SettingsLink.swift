@@ -12,5 +12,8 @@ public struct SettingsLink {
     /// renames and cannot take one from outside.
     public var isDraftDirty: @MainActor () -> Bool = { false }
 
+    /// A verb changed whether KiwiDesk opens at login (#4366).
+    public var onAutoStartChanged: @MainActor () -> Void = {}
+
     public init() {}
 }

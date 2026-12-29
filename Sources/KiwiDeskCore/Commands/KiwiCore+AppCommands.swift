@@ -19,7 +19,9 @@ extension KiwiCore {
     private static let appCommands: Set<String> = [
         "open_settings", "open_whats_new", "check_for_updates",
         "open_config_issues", openTourCommand, reportProblemCommand,
-        quitAppCommand, exportLogCommand,
+        quitAppCommand, exportLogCommand, setLanguageCommand,
+        setAppAppearanceCommand, setOpenAtLoginCommand,
+        setAutoInstallCommand, shiftScreensCommand,
     ]
 
     func appCommand(
@@ -46,6 +48,16 @@ extension KiwiCore {
             return quitApp()
         case Self.exportLogCommand:
             return runExportLog(args)
+        case Self.setLanguageCommand:
+            return setLanguage(args)
+        case Self.setAppAppearanceCommand:
+            return setAppAppearance(args)
+        case Self.setOpenAtLoginCommand:
+            return setOpenAtLogin(args)
+        case Self.setAutoInstallCommand:
+            return setAutoInstall(args)
+        case Self.shiftScreensCommand:
+            return shiftScreens()
         default:
             return .fail("unknown command: \(command)")
         }
@@ -76,7 +88,7 @@ extension KiwiCore {
     private func quitApp() -> CommandResponse {
         switch uiBridge.onQuitApp() {
         case .ready(let quit):
-            slowWork.deferred = .afterSend(quit)
+            appVerbs.deferred = .afterSend(quit)
             return .ok(.object(["result": .string("quitting")]))
         case .unsavedDraft:
             return .fail(Self.unsavedDraft)

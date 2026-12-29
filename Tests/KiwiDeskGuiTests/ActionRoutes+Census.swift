@@ -34,10 +34,10 @@ enum ActionRoutes {
         ),
         .clipboard(.clear): .verb("clipboard.clear_history"),
 
-        .general(.language): .gap("set_language"),
-        .general(.appearance): .gap("set_app_appearance"),
-        .general(.startAtLogin): .gap("set_open_at_login"),
-        .general(.installUpdatesAutomatically): .gap(
+        .general(.language): .verb("set_language"),
+        .general(.appearance): .verb("set_app_appearance"),
+        .general(.startAtLogin): .verb("set_open_at_login"),
+        .general(.installUpdatesAutomatically): .verb(
             "set_install_updates_automatically"
         ),
         .general(.syncFolder): .gap("set_sync_folder"),

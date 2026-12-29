@@ -8,6 +8,7 @@ import Foundation
 extension KiwiNotification: APIChoiceType {}
 extension LogExport.Choice: APIChoiceType {}
 extension SettingsPage: APIChoiceType {}
+extension AppearanceChoice: APIChoiceType {}
 
 extension Direction: APIChoiceType {}
 extension StickyReachOverride: APIChoiceType {}

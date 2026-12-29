@@ -13,7 +13,7 @@ struct LogExportCommandTests {
         status: Int32 = 0
     ) -> KiwiCore {
         let core = makeTestCore()
-        core.slowWork.logQuery = LogExport { _ in
+        core.appVerbs.logQuery = LogExport { _ in
             LogExport.ToolResult(
                 status: status,
                 stdout: Data(stdout.utf8),
@@ -57,7 +57,7 @@ struct LogExportCommandTests {
         )
         let text = try String(contentsOf: url, encoding: .utf8)
         #expect(text.hasSuffix("a line\n"))
-        #expect(core.slowWork.logExport == nil)
+        #expect(core.appVerbs.running.isEmpty)
     }
 
     @Test("a caller with no socket hears that it started")
@@ -70,7 +70,7 @@ struct LogExportCommandTests {
             args: [.string(url.path)]
         )
         #expect(reply.data == .object(["result": .string("started")]))
-        _ = await core.slowWork.logExport?.value
+        _ = await core.appVerbs.running[KiwiCore.exportLogCommand]?.value
         #expect(FileManager.default.fileExists(atPath: url.path))
         // The next request does not inherit the owed reply.
         guard
@@ -91,7 +91,7 @@ struct LogExportCommandTests {
             core.execute(
                 KiwiCore.exportLogCommand,
                 args: [.string(url.path)]
-            ) == .fail("a log export is already running")
+            ) == .fail("export_log is already running")
         )
         #expect(try await late(first).isSuccess)
         let again = core.socketAnswer(request([.string(url.path)]))
@@ -126,7 +126,7 @@ struct LogExportCommandTests {
         ] {
             let reply = core.execute(KiwiCore.exportLogCommand, args: args)
             #expect(!reply.isSuccess)
-            #expect(core.slowWork.logExport == nil)
+            #expect(core.appVerbs.running.isEmpty)
         }
     }
 

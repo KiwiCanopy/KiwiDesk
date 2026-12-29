@@ -102,6 +102,8 @@ struct FocusedCommandPolicyTests {
         "open_tour",
         "report_problem",
         "quit_app",
+        // Moves the Mac's screens, never a window by name (#4366).
+        "shift_screens",
         // Open What's New or check for updates, moving no window
         // (#4185).
         "open_whats_new",

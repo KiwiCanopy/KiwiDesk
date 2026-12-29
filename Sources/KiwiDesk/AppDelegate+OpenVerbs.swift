@@ -1,8 +1,8 @@
 import AppKit
 import KiwiDeskCore
 
-/// The verbs that open one of KiwiDesk's own windows, or quit it
-/// (#4365).
+/// The verbs that open one of KiwiDesk's own windows, quit it, or
+/// set what only the GUI applies (#4365, #4366).
 extension AppDelegate {
     func wireOpenVerbs() {
         // Opens or raises Settings without toggling (#678).
@@ -20,6 +20,18 @@ extension AppDelegate {
         }
         core.uiBridge.onQuitApp = { [weak self] in
             self?.quitAnswer() ?? .unavailable
+        }
+        core.uiBridge.onSetAppAppearance = { [weak self] choice in
+            // An open Settings shows the pick as its own.
+            if let model = self?.dashboardIfCreated?.model {
+                model.setAppearance(choice)
+            } else {
+                AppearancePreference.write(choice)
+                choice.apply()
+            }
+        }
+        core.uiBridge.onSetInstallUpdatesAutomatically = {
+            [updater] in updater.autoInstall.answer(setting: $0)
         }
     }
 

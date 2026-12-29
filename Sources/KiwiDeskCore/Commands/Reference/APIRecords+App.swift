@@ -23,5 +23,28 @@ extension APIReference {
             .text("path"),
             .choice("range", LogExport.Choice.self, optional: true)
         ),
+        KiwiCore.setLanguageCommand: APIRecord(
+            "Sets KiwiDesk's language by its code; system follows the "
+                + "Mac's.",
+            .text("language")
+        ),
+        KiwiCore.setAppAppearanceCommand: APIRecord(
+            "Sets whether KiwiDesk's windows are light, dark or follow "
+                + "the Mac.",
+            .choice("appearance", AppearanceChoice.self)
+        ),
+        KiwiCore.setOpenAtLoginCommand: APIRecord(
+            "Sets whether KiwiDesk opens at login; macOS may ask you to "
+                + "approve it.",
+            .boolean("enabled")
+        ),
+        KiwiCore.setAutoInstallCommand: APIRecord(
+            "Sets whether KiwiDesk installs its updates by itself.",
+            .boolean("enabled")
+        ),
+        KiwiCore.shiftScreensCommand: APIRecord(
+            "Shifts the screens in macOS's arrangement so each keeps a "
+                + "free bottom corner, as Settings offers."
+        ),
     ]
 }

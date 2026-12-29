@@ -21,7 +21,7 @@ struct LogExportModelTests {
         status: Int32 = 0
     ) -> SettingsModel {
         let model = makeTestModel()
-        model.core.slowWork.logQuery = LogExport { _ in
+        model.core.appVerbs.logQuery = LogExport { _ in
             LogExport.ToolResult(
                 status: status,
                 stdout: Data(stdout.utf8),

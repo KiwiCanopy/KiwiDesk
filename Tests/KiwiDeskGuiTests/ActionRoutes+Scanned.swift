@@ -28,8 +28,7 @@ extension ActionRoutes {
         "splitArea": .verb("set_display_areas"),
         "renameArea": .verb("set_display_area_name"),
         "useScreenNumber": .verb("renumber_screen"),
-        "applyScreenShift": .gap("shift_screens"),
-        "applyScreenShifts": .gap("shift_screens"),
+        "applyScreenShift": .verb("shift_screens"),
         "keepArrangement": .exempt(
             .presentation,
             reason: "dismisses the offer to shift screens"

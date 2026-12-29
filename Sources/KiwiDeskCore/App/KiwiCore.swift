@@ -316,7 +316,7 @@ public final class KiwiCore {
     public var settingsLink = SettingsLink()
     /// A screen change owes a New Screen Setup answer (#3648).
     public var onNewScreenSetup: NewScreenSetupAsked = { _, _ in }
-    var slowWork = SlowWork()  // replies that wait, #4364
+    var appVerbs = AppVerbState()  // #4364, #4366
     public var onLookLibraryChanged: @MainActor () -> Void = {}  // #1685
     /// An outside rule or shortcut write (#1685): a draft adopts it.
     public var onRulesKept: @MainActor () -> Void = {}

@@ -93,7 +93,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
         localeObserver = LocalizationManager.shared.$selection
             .dropFirst()
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in self?.installMainMenu() }
+            .sink { [weak self] _ in
+                self?.installMainMenu()
+                self?.dashboardIfCreated?.model.retitleWindow()
+            }
 
         let statusItem = StatusItemController()
         statusItem.updater = updater

@@ -274,5 +274,15 @@ public struct UIBridgeHooks {
         .unavailable
     }
 
+    /// `set_app_appearance` (#4366): stores the choice and shows it.
+    public var onSetAppAppearance: @MainActor (AppearanceChoice) -> Void = {
+        _ in
+    }
+
+    /// `set_install_updates_automatically` (#4366): the update
+    /// channel's own switch. Unwired, it refuses.
+    public var onSetInstallUpdatesAutomatically:
+        @MainActor (Bool) -> AutoInstallAnswer = { _ in .unavailable }
+
     public init() {}
 }

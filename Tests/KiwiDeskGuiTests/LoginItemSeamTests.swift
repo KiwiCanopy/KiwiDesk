@@ -32,9 +32,14 @@ struct LoginItemSeamTests {
         // Its declaration and `setEnabled`'s one argument (#2094).
         "service" + "Write": ["LoginItemManager.swift": 2],
         "AutoStartManager" + ".setLoginItem": [
-            "SettingsModel.swift": 1
+            "SettingsModel.swift": 1,
+            // `set_open_at_login`'s pair, pinned by `makeTestCore`.
+            "AppVerbState.swift": 1,
         ],
-        "AutoStartManager" + ".current": ["SettingsModel.swift": 1],
+        "AutoStartManager" + ".current": [
+            "SettingsModel.swift": 1,
+            "AppVerbState.swift": 1,
+        ],
         "LoginItemManager" + ".setEnabled": [
             "AutoStartManager.swift": 1,
             "AppDelegate+Onboarding.swift": 1,

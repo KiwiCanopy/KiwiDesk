@@ -12,7 +12,7 @@ extension KiwiCore {
         _ range: LogExport.Range,
         to url: URL
     ) async -> Result<LogExport.Outcome, LogExport.Failure> {
-        let query = slowWork.logQuery
+        let query = appVerbs.logQuery
         let header = logExportHeader
         return await BlockingCall.run(qos: .userInitiated) {
             Result { () throws(LogExport.Failure) in
@@ -39,32 +39,15 @@ extension KiwiCore {
             else { return .expected(LogExport.Choice.self) }
             choice = named
         }
-        guard slowWork.logExport == nil else {
-            return .fail("a log export is already running")
+        return replyLater(Self.exportLogCommand, args) { core in
+            Self.logExportReply(
+                await core.exportLog(
+                    choice.range,
+                    to: URL(fileURLWithPath: path)
+                ),
+                path: path
+            )
         }
-        let work = Task { [weak self] in
-            await self?.writeLog(choice, to: path, args)
-                ?? .fail("core unavailable")
-        }
-        slowWork.logExport = work
-        slowWork.deferred = .later(work)
-        return .ok(.object(["result": .string("started")]))
-    }
-
-    private func writeLog(
-        _ choice: LogExport.Choice,
-        to path: String,
-        _ args: [JSONValue]
-    ) async -> CommandResponse {
-        let outcome = await exportLog(
-            choice.range,
-            to: URL(fileURLWithPath: path)
-        )
-        slowWork.logExport = nil
-        let response = Self.logExportReply(outcome, path: path)
-        // The dispatch logged a start; the end is this one's to log.
-        logFailure(of: Self.exportLogCommand, args, response)
-        return response
     }
 
     private static func logExportReply(
