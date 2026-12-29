@@ -60,14 +60,18 @@ struct RenameSpaceCarriesTests {
         #expect(!listed.contains(three))
     }
 
+    /// Space 4 is not the first on its screen, which an area with
+    /// nothing noted would show.
     @Test("a Space shown on the other screen stays shown there")
     func staysShown() throws {
         let core = try managed()
-        core.execute("focus_space", args: [.string("3")])
+        let four = SpaceID(4)
+        core.execute("focus_space", args: [.string("4")])
         core.execute("focus_space", args: [.string("1")])
         let dell = desk.dell.id
-        try #require(core.state.workspaces.activeSpace(on: dell) == three)
-        core.renameLiveSpaces([three: mail])
+        try #require(core.state.workspaces.display(of: three) == dell)
+        try #require(core.state.workspaces.activeSpace(on: dell) == four)
+        core.renameLiveSpaces([four: mail])
         #expect(core.state.workspaces.activeSpace(on: dell) == mail)
         #expect(core.state.workspaces.activeSpace == SpaceID(1))
     }
