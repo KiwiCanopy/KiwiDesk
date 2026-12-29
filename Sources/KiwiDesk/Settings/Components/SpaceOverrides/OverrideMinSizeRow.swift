@@ -29,6 +29,7 @@ struct OverrideMinSizeRow: View {
                     HStack(spacing: 4) {
                         Text(Self.label)
                             .fixedSize(horizontal: false, vertical: true)
+                            .dimsWhenDisabled()
                         HelpButton(
                             explanation: Self.help,
                             subject: Self.label
@@ -52,6 +53,7 @@ struct OverrideMinSizeRow: View {
                 Text(caption)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .dimsWhenDisabled()
                     .padding(.horizontal, SettingsMetrics.overrideRowInset)
             }
         }

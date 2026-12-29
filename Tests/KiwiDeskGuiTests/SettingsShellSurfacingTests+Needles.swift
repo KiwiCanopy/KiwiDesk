@@ -158,7 +158,7 @@ extension SettingsShellSurfacingTests {
             // beside, never wrapping, focus staying in the list.
             ".onMoveCommand(perform:step)",
             // A click takes no focus: the refusal clears it (#991).
-            "ifnow,click{listFocused=false}",
+            ".background{ClickRingRefusal{listFocused=false}}",
             // The panel's content starts below the window's
             // buttons (`SettingsWindowButtonsTests`).
             "Color.clear.frame(height:Self.buttonClearance)searchEntry",
@@ -178,7 +178,8 @@ extension SettingsShellSurfacingTests {
                 + "model?.searchValue(for:key)}",
             // A navigation remounts the field (owner, 2026-08-10).
             "model.land(on:$0)},inline:inline,"
-                + "onTab:inline?nil:{listFocused=true})"
+                + "onTab:inline?nil:{FocusSource.shared.stated()"
+                + "listFocused=true})"
                 + ".id(model.destination)",
             // An open shows the selected row, below the fold too.
             "ScrollView{pageList}"

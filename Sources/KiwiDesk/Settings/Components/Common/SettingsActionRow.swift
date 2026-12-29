@@ -26,6 +26,7 @@ struct SettingsActionRow<Action: View>: View {
                 HStack(spacing: 4) {
                     // Drawn, not spoken: the button names itself.
                     Text(title)
+                        .dimsWhenDisabled()
                         .accessibilityHidden(true)
                     if let help {
                         HelpButton(
@@ -40,11 +41,13 @@ struct SettingsActionRow<Action: View>: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
+                        .dimsWhenDisabled()
                         .textSelection(.enabled)
                 } else if let caption {
                     Text(caption)
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                        .dimsWhenDisabled()
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

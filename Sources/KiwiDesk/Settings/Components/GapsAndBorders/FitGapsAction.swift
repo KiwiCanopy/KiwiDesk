@@ -50,7 +50,7 @@ struct FitGapsAction: View {
                 suffix: L("border.fit_gaps.unit", "pt"),
                 liveCommit: true
             )
-            result
+            Group { result }.dimsWhenDisabled()
             Button(
                 L(
                     "border.fit_gaps.action",

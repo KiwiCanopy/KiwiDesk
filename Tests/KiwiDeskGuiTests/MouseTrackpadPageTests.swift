@@ -125,12 +125,14 @@ struct MouseTrackpadPageTests {
         // — carries it, so the control and the whole stay live.
         #expect(
             entry.contains(
-                ".id(moving).accessibilityHidden(true).modifier(dim)"
+                ".id(moving).accessibilityHidden(true)"
+                    + ".dimsWhenDisabled().modifier(dim)"
             )
         )
         #expect(
             entry.contains(
-                ".fixedSize(horizontal:false,vertical:true).modifier(dim)"
+                ".fixedSize(horizontal:false,vertical:true)"
+                    + ".dimsWhenDisabled().modifier(dim)"
             )
         )
         let control = try #require(entry.range(of: "control()}"))

@@ -29,6 +29,7 @@ struct RolePaintRow: View {
                     Text(Self.mixedWord)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
+                        .dimsWhenDisabled()
                 }
             }
             .modifier(

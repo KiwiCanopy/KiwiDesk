@@ -42,7 +42,9 @@ extension DesktopsGroup {
             // a bare picker binds every setup of the count without
             // saying so (owner, 2026-09-23).
             HStack {
-                Text(fallback).accessibilityHidden(true)
+                Text(fallback)
+                    .dimsWhenDisabled()
+                    .accessibilityHidden(true)
                 Spacer()
                 profileMenu(row, slot: others, name: fallback)
                 Color.clear.frame(width: Self.removeColumn, height: 1)
@@ -132,6 +134,7 @@ extension DesktopsGroup {
                 }
             }
         }
+        .dimsWhenDisabled()
     }
 
     /// By the DESKTOP, never its number: a dormant record and a

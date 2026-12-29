@@ -32,6 +32,7 @@ struct FollowStatusLabel: View {
                 .foregroundStyle(SettingsTheme.ink2)
                 .lineLimit(1)
                 .fixedSize()
+                .dimsWhenDisabled()
                 // The strip's spoken value says it.
                 .accessibilityHidden(true)
             ZStack {
