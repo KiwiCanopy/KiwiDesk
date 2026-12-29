@@ -35,7 +35,10 @@ enum BindingRevertSet {
         while index < set.count {
             let action = set[index]
             index += 1
-            let wants = chords(action, was)
+            let back = was.filter { $0.lua == action }
+            let wants = chords(action, was).union(
+                returning(layer, saved, draft, baseline, on: back)
+            )
             let holds = chords(action, now)
             for other in candidates.sorted() where !set.contains(other) {
                 let took = !wants.isDisjoint(with: chords(other, now))
@@ -54,7 +57,9 @@ enum BindingRevertSet {
     /// holds them under `saved`, each at its saved place; a draft
     /// row running the same action (`NavigationChords.sameAction`)
     /// goes too, so no action keeps a second chord, and so does a
-    /// saved row the draft gave another action, so no id is on two.
+    /// saved row the draft gave another action, so no id is on two. A
+    /// key sequence on a chord that comes back goes, a saved one to the
+    /// chord it had (#4421).
     static func restore(
         _ actions: [String],
         layer: String,
@@ -70,7 +75,17 @@ enum BindingRevertSet {
             taken.contains($0.element.lua)
         }
         var layers = draft
-        var bindings = layers[at].bindings.filter { row in
+        let savedLeaders =
+            baseline.first { $0.name == saved }?.sequences ?? []
+        let leaders = sequences(
+            in: draft[at],
+            on: back.map(\.element),
+            saved: savedLeaders
+        )
+        var bindings = layers[at].bindings.compactMap { row in
+            guard leaders.contains(row.id) else { return row }
+            return savedLeaders.first { $0.id == row.id }
+        }.filter { row in
             !taken.contains(row.lua)
                 && !back.contains {
                     row.id == $0.element.id
@@ -126,7 +141,8 @@ enum BindingRevertSet {
         return (layers, ids)
     }
 
-    /// The rows of `actions`, in the draft and as saved.
+    /// The rows of `actions`, in the draft and as saved, and each
+    /// sequence the draft added that gives way to one.
     static func rowIDs(
         _ actions: [String],
         layer: String,
@@ -134,8 +150,60 @@ enum BindingRevertSet {
         draft: [KeyLayer],
         baseline: [KeyLayer]
     ) -> [UUID] {
-        (rows(layer, in: draft) + rows(saved, in: baseline))
-            .filter { actions.contains($0.lua) }.map(\.id)
+        let now = rows(layer, in: draft)
+        let was = rows(saved, in: baseline).filter {
+            actions.contains($0.lua)
+        }
+        let kept = baseline.first { $0.name == saved }?.sequences ?? []
+        let added = draft.first { $0.name == layer }.map {
+            sequences(in: $0, on: was, saved: kept).filter { id in
+                !kept.contains { $0.id == id }
+            }
+        }
+        return now.filter { actions.contains($0.lua) }.map(\.id)
+            + was.map(\.id) + (added ?? [])
+    }
+
+    /// The key sequences of `layer` whose leader a row of `back` is
+    /// on, or one of the `saved` sequences that returns for it.
+    private static func sequences(
+        in layer: KeyLayer,
+        on back: [KeyBinding],
+        saved: [KeyBinding]
+    ) -> [UUID] {
+        var back = back
+        var found: [UUID] = []
+        var index = 0
+        while index < back.count {
+            let combo = back[index].combo
+            index += 1
+            guard !combo.isEmpty else { continue }
+            for row in layer.sequences
+            where !found.contains(row.id)
+                && KeyCombo.equivalent(combo, row.combo)
+            {
+                found.append(row.id)
+                back += saved.filter { $0.id == row.id }
+            }
+        }
+        return found
+    }
+
+    /// The saved chords of the sequences that go back when `back` does.
+    private static func returning(
+        _ layer: String,
+        _ saved: String,
+        _ draft: [KeyLayer],
+        _ baseline: [KeyLayer],
+        on back: [KeyBinding]
+    ) -> [String] {
+        guard let page = draft.first(where: { $0.name == layer }) else {
+            return []
+        }
+        let was = baseline.first { $0.name == saved }?.sequences ?? []
+        let leaders = sequences(in: page, on: back, saved: was)
+        return
+            was.filter { leaders.contains($0.id) }.map(\.combo)
     }
 
     private static func rows(

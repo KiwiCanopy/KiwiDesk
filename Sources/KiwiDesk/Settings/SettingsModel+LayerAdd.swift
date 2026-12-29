@@ -185,10 +185,13 @@ extension SettingsModel {
         // After the classifier, which is what makes a row an
         // action (#1807).
         droppedChords = NavigationChords.deduplicate(&updated)
+        let placed = splittingImported(&updated, dropping: droppedChords)
         importRenames = renames
+        let before = config
         config = updated
         recordCreated(created)
         recordRejoined(rejoined)
+        recordImported(placed, over: before)
     }
 
     /// The Lua bindings the page lists that `merged` has unchanged,

@@ -141,7 +141,7 @@ extension SettingsModel {
     }
 
     /// Whether the page was opened with the row `id`.
-    private func wasOpened(_ id: UUID) -> Bool {
+    func wasOpened(_ id: UUID) -> Bool {
         cleanConfig.layers.contains { layer in
             layer.bindings.contains { $0.id == id }
         }
