@@ -30,6 +30,11 @@ struct RenameLineupCommandTests {
                 bindings: [KeyBinding(combo: "control+option+m", lua: toWork)]
             )
         ]
+        config.gesture = LayerGestures(
+            defaultLayer: GestureMap([
+                GestureKey(.tap4): .bound(.run(LuaAction(lua: toWork)))
+            ])
+        )
         try core.guiConfigStore.save(config)
         var profile = try core.profiles.read(name: "Work")
         profile.lineups = [
@@ -72,6 +77,38 @@ struct RenameLineupCommandTests {
             core.guiConfigStore.load()?.layers.first?.bindings.map(\.lua)
                 == ["KiwiDesk.focus_lineup(\"Office\")"]
         )
+    }
+
+    @Test("the running gesture shows the new name")
+    func liveGesture() throws {
+        let core = try managed()
+        let key = GestureKey(.tap4)
+        func live() -> GestureEntry? {
+            core.mouse.gestures.base[KeyLayer.defaultName].entries[key]
+        }
+        try #require(live() == .bound(.run(LuaAction(lua: toWork))))
+        #expect(
+            run(core, "rename_lineup", [.string("Work"), .string("Office")])
+                .isSuccess
+        )
+        let lua = "KiwiDesk.focus_lineup(\"Office\")"
+        #expect(live() == .bound(.run(LuaAction(lua: lua))))
+    }
+
+    /// Every one-screen lineup here is fully shown, so the one shown
+    /// last is the current one by name alone.
+    @Test("the lineup shown last stays the current one")
+    func trailFollows() throws {
+        let core = try managed()
+        core.lineupHistory.willShow("Mail")
+        core.settleLineup()
+        try #require(core.lineupHistory.current == "Mail")
+        #expect(
+            run(core, "rename_lineup", [.string("Mail"), .string("Post")])
+                .isSuccess
+        )
+        #expect(core.lineupHistory.current == "Post")
+        #expect(core.lineupHistory.lastShown == "Post")
     }
 
     @Test("a refused rename changes nothing")

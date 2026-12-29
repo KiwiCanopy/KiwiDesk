@@ -60,6 +60,17 @@ struct RenameLensCommandTests {
         #expect(row?.combo == "control+option+w")
     }
 
+    @Test("the profiles' marks take the name")
+    func marksFollow() throws {
+        let core = try managed()
+        var work = try core.profiles.read(name: "Work")
+        work.lensReach = [VisionLens.reachKey("Writing"): false]
+        try core.profiles.write(work)
+        #expect(rename(core, "Writing", "Draft").isSuccess)
+        let marks = try core.profiles.read(name: "Work").lensReach
+        #expect(marks == [VisionLens.reachKey("Draft"): false])
+    }
+
     @Test("another session edit of the lens stays unsaved")
     func storesTheNameAlone() throws {
         let core = try managed()

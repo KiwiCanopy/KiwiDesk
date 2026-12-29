@@ -81,6 +81,26 @@ struct DesktopUnbindCommandTests {
         #expect(core.desktopBindings[key] == nil)
     }
 
+    /// Its record still says 3 from before the Desktops moved.
+    @Test("a shown Desktop is not found by its old number")
+    func staleNumber() {
+        let (core, key) = seeded()
+        core.desktopBindings[key]?.desktop = 3
+        let before = core.desktopBindings[key]
+        #expect(!unbind(core, .number(3)).isSuccess)
+        #expect(DesktopBinding.sameStored(core.desktopBindings[key], before))
+    }
+
+    @Test("an unbind loads no profile")
+    func loadsNothing() throws {
+        let (core, _) = seeded()
+        try core.persistProfile(named: "Alpha", modes: nil)
+        try core.persistProfile(named: "Zed", modes: nil)
+        try #require(core.profiles.currentName == "Zed")
+        #expect(unbind(core, .number(1)) == .ok())
+        #expect(core.profiles.currentName == "Zed")
+    }
+
     @Test("what names no binding is refused and drops nothing")
     func refusals() {
         let (core, key) = seeded()
