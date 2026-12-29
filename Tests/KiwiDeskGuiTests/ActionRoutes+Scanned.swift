@@ -129,6 +129,7 @@ extension ActionRoutes {
         "adoptSyncedChange": followsLive,
         "mergeLiveSpaces": followsLive,
         "revert": draftOnly,
+        "forgetReach": draftOnly,
         "overwriteProfile": draftOnly,
         "discardDialogDismissed": reads,
         "followStatus": reads,
