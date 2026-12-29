@@ -202,7 +202,7 @@ struct SessionRatioSeamTests {
     /// alone and read in the session door alone
     /// (`incomingArrangement` and the drop's switch check), so it
     /// never becomes a second answer to whose arrangement is live.
-    @Test("the installing scope has two writers and one reader")
+    @Test("the installing scope has two writers and two readers")
     func installingScopeHasItsHomes() throws {
         var writes: [String: Int] = [:]
         var reads: [String: Int] = [:]
@@ -216,6 +216,13 @@ struct SessionRatioSeamTests {
             if all - w > 0 { reads[name] = all - w }
         }
         #expect(writes == ["KiwiCore+ProfileResolution.swift": 4])
-        #expect(reads == ["KiwiCore+SessionRatioWrite.swift": 2])
+        #expect(
+            reads == [
+                "KiwiCore+SessionRatioWrite.swift": 2,
+                // A dropped Space's checks end where its sizes do
+                // (#4236), so both ask whether a profile switches.
+                "KiwiCore+SizesLeft.swift": 1,
+            ]
+        )
     }
 }

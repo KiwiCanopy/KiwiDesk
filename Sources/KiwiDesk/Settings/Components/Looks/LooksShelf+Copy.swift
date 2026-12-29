@@ -102,6 +102,7 @@ extension LooksShelf {
         proxy.scrollTo(request.seed, anchor: .center)
         try? await Task.sleep(for: .milliseconds(50))
         guard !Task.isCancelled else { return }
+        failure = nil
         renameRequest = request
         copyRename = nil
     }

@@ -173,8 +173,8 @@ struct SnapshotTests {
 
     @Test("Adopt preserves a track space's partition (#128)")
     func adoptTrackPartition() {
-        // Previous session: a track space with three tracks
-        // and a widened middle track (head weight on window 2).
+        // Previous session: a track space with three tracks and a
+        // widened middle one, whose width ends with it (#4236).
         let snapshot = StateSnapshot(
             windows: [],
             spaces: [
@@ -222,7 +222,7 @@ struct SnapshotTests {
             space?.trackBreaks
                 == Set([WindowID(1), WindowID(2), WindowID(3)])
         )
-        #expect(space?.trackWeights == [WindowID(2): 2.5])
+        #expect(space?.trackWeights == [:])
     }
 
     @Test("Older snapshots without track fields still decode")
@@ -239,7 +239,6 @@ struct SnapshotTests {
             from: Data(json.utf8)
         )
         #expect(snapshot.spaces.first?.trackBreaks == [])
-        #expect(snapshot.spaces.first?.trackWeights == [:])
     }
 
     @Test("Adopt never creates a space the config dropped")

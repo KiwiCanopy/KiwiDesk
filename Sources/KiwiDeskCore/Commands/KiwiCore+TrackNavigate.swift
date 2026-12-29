@@ -282,6 +282,7 @@ extension KiwiCore {
                 isTiled: { !floating.contains($0) }
             )
         }
+        if moved { state.returnLentWidth(heldBy: focused, in: space) }
         guard moved else {
             return .fail("no \(raw) track of focus")
         }

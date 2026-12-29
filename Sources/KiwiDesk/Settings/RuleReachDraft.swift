@@ -110,6 +110,14 @@ struct RuleReachEdits: Equatable {
                 }
             }
         }
+        edits.removal = removal.mapValues { rules in
+            rules.mapValues { removal in
+                guard case .from(let names) = removal else {
+                    return removal
+                }
+                return .from(swap(names))
+            }
+        }
         edits.layers = layers.mapValues { edit in
             var edit = edit
             if let held = edit.members?.profiles {
@@ -119,6 +127,24 @@ struct RuleReachEdits: Equatable {
         }
         edits.lenses?.reach = (lenses?.reach ?? [:]).mapValues(swap)
         return edits
+    }
+}
+
+extension RuleRemoval {
+    /// The trash's answer for every profile its label names
+    /// (`RuleReachWords.removeEverywhere`): the ticked ones, where the
+    /// draft picked a list.
+    static func naming(
+        ticked: RuleReach?,
+        editing: String,
+        of profiles: [String]
+    ) -> Self {
+        guard case .listed(let members)? = ticked else {
+            return .everywhere
+        }
+        let named = members.union([editing])
+        if named == [editing] { return .here }
+        return named.isSuperset(of: profiles) ? .everywhere : .from(named)
     }
 }
 

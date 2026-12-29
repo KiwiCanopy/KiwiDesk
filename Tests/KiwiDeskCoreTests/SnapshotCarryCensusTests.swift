@@ -23,8 +23,8 @@ struct SnapshotCarryCensusTests {
     private let spaceLeftBehind: [String: String] = [
         "handedBreaks":
             "a break's provenance for a departed head's return "
-            + "(#1387) — draws nothing, and no head is departed "
-            + "across a restart"
+            + "(#1387) — draws nothing; a pocketed head's loan is "
+            + "marked again from its slot (`adoptPocket`, #4236)"
     ]
 
     /// `ManagedWindow` properties the next process's scan reads

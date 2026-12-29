@@ -49,6 +49,12 @@ public struct BspSplitRatios: Sendable, Equatable {
         horizontal[window] = nil
         vertical[window] = nil
     }
+
+    /// Drops every entry whose owner is not in `owners`.
+    mutating func keep(owners: Set<WindowID>) {
+        horizontal = horizontal.filter { owners.contains($0.key) }
+        vertical = vertical.filter { owners.contains($0.key) }
+    }
 }
 
 /// The session snapshot's form (#930): window ids as their raw

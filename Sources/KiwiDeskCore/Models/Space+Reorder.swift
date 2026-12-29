@@ -40,6 +40,19 @@ extension Space {
         endMaximize()
     }
 
+    /// Seats a member that floated at the row's end where its rank
+    /// puts it (#4236): an arrival among the tiles, so it keeps the
+    /// scroll slot as `insert` does.
+    public mutating func reseat(
+        _ window: WindowID,
+        rank: Int,
+        ranks: [WindowID: Int]
+    ) {
+        windows.removeAll { $0 == window }
+        insert(window, rank: rank, ranks: ranks)
+        endMaximize()
+    }
+
     /// Rewrites the order of the `tiled` members to `stream`,
     /// leaving every other id in its slot — the App Bar drop's
     /// reorder. `stream` carries exactly the tiled members, or

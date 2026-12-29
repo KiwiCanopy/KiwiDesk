@@ -172,9 +172,19 @@ extension SpaceOverrideRows {
     @ViewBuilder
     func remoteGateReference(for key: SettingKey) -> some View {
         if let reason = gates.inertReason(for: key),
-            SpacesGateHelp.remote.contains(reason),
-            let prose = SpacesGateHelp.crossReference(for: reason)
+            SpacesGateHelp.remote.contains(reason)
         {
+            Self.remoteGateLink(reason, in: mode)
+        }
+    }
+
+    /// `reason`'s link, landing on the card of `mode`, the Space's
+    /// layout, whose switch its sentence names (#4388).
+    static func remoteGateLink(
+        _ reason: SpacesGates.InertReason,
+        in mode: LayoutMode
+    ) -> CrossReferenceRow? {
+        SpacesGateHelp.crossReference(for: reason).map { prose in
             CrossReferenceRow(
                 prose: prose,
                 // The destination's OWN title, never a fresh
@@ -184,7 +194,8 @@ extension SpaceOverrideRows {
                 // renders it.
                 linkTitle: SettingsDestination.layoutDefaults
                     .title,
-                destination: .layoutDefaults
+                destination: .layoutDefaults,
+                row: SettingsCatalog.layoutMode(mode)
             )
         }
     }

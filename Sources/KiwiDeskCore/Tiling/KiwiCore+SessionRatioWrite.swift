@@ -161,12 +161,8 @@ extension KiwiCore {
     // MARK: - Clearing doors (#2921 rulings 4 and 6)
 
     /// Clears one session field on every Space, Desktop and
-    /// arrangement — the explicit global setters (`bsp.set_ratio_h`,
-    /// `stack.set_master_ratio`, `scroll.set_slot_size`), a config
-    /// load and a Settings apply call this so an explicit config
-    /// write visibly applies everywhere instead of being shadowed
-    /// by earlier interactive resizes (the #383 "visibly did
-    /// nothing" trap, session-layer edition).
+    /// arrangement: an explicit global setter, a config load or a
+    /// Settings apply is never shadowed by an earlier resize (#383).
     func clearSessionRatios(
         _ clear: (inout SessionRatios) -> Void
     ) {
@@ -280,22 +276,28 @@ extension KiwiCore {
             -> Void
     ) {
         desktopMemory.sessionRatios = desktopMemory.sessionRatios
-            .mapValues { byArrangement in
-                var kept:
-                    [HeldOrigin.Arrangement?: DesktopMemory.SpaceRatios] =
-                        [:]
-                for (arrangement, sizes) in byArrangement {
-                    var out: DesktopMemory.SpaceRatios = [:]
-                    for (space, ratios) in sizes {
-                        var ratios = ratios
-                        body(arrangement, space, &ratios)
-                        if ratios != SessionRatios() { out[space] = ratios }
-                    }
-                    if !out.isEmpty { kept[arrangement] = out }
-                }
-                return kept
-            }
+            .mapValues { $0.mappingRatios(body) }
             .filter { !$0.value.isEmpty }
+    }
+
+    /// `space`'s sizes on `desktop`, shown or not, under its
+    /// `sizingOwner`: the empty-size check's read and write (#4236).
+    func sizes(
+        of space: SpaceID,
+        on desktop: SkyLight.SpaceID?
+    ) -> SessionRatios {
+        sizes(at: sizingKey(of: space, shown: .shown(desktop)))[space]
+            ?? SessionRatios()
+    }
+
+    func setSizes(
+        _ ratios: SessionRatios,
+        of space: SpaceID,
+        on desktop: SkyLight.SpaceID?
+    ) {
+        setSizes(at: sizingKey(of: space, shown: .shown(desktop))) {
+            $0[space] = ratios == SessionRatios() ? nil : ratios
+        }
     }
 
     // MARK: - The in-place restart's carry (#930)
@@ -316,13 +318,11 @@ extension KiwiCore {
         for (desktop, byArrangement) in desktopMemory.sessionRatios {
             for (arrangement, sizes) in byArrangement {
                 if let ratios = sizes[space] {
-                    out[
-                        SessionSizingKey(
-                            desktop: desktop,
-                            arrangement: arrangement
-                        )
-                    ] =
-                        ratios
+                    let key = SessionSizingKey(
+                        desktop: desktop,
+                        arrangement: arrangement
+                    )
+                    out[key] = ratios
                 }
             }
         }

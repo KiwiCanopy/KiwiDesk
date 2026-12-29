@@ -57,6 +57,7 @@ row its doors fall under, and add the file to each sibling's
 | [frame-writes](state-and-layout-frame-writes.md) | a frame written to another app, the writer's ledgers, a floating resize's origin, forced parks |
 | [plates](state-and-layout-plates.md) | a cell plate, BSP's borrow, `calculatedFrames` against `placedFrames`, a new layout that plates, a learned ceiling's slack |
 | [resize](state-and-layout-resize.md) | a resize verb or drag, a ratio or weight store, a heal, a refusal pill, a per-Space size override, the track count |
+| [hand-sizes](state-and-layout-hand-sizes.md) | a size set by hand, a path on which a window leaves a Space for good or comes back to it, a new session size field |
 | [maximize](state-and-layout-maximize.md) | a reader or writer of the maximized state |
 | [floating](state-and-layout-floating.md) | tiled against floating, a kept float, a float's place, the visibility net, a Space entering floating |
 | [passes](state-and-layout-passes.md) | a state change's feedback, a float verb's move or default size, whether a window is presenting or in front, window motion and its cause, an unsolicited resize, a Config Issue from live state |
