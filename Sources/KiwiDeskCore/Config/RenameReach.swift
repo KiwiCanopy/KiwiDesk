@@ -5,19 +5,19 @@ import Foundation
 /// writer or reader of a rename's reach asks here;
 /// `RuleReachSnapshot.renameReach` makes it.
 public struct RenameReach: Equatable, Sendable {
-    public let trail: RenameTrail
+    public let record: RenameRecord
     let editing: String
     /// The other profiles that have each old or new name.
     let spaceHolders: [SpaceID: Set<String>]
     let lineupHolders: [String: Set<String>]
 
     init(
-        _ trail: RenameTrail,
+        _ record: RenameRecord,
         editing: String,
         spaceHolders: [SpaceID: Set<String>],
         lineupHolders: [String: Set<String>]
     ) {
-        self.trail = trail
+        self.record = record
         self.editing = editing
         self.spaceHolders = spaceHolders
         self.lineupHolders = lineupHolders
@@ -25,76 +25,111 @@ public struct RenameReach: Equatable, Sendable {
 
     /// An edit that renames nothing.
     public static let none = RenameReach(
-        RenameTrail(),
+        RenameRecord(),
         editing: "",
         spaceHolders: [:],
         lineupHolders: [:]
     )
 
     /// `standard`, less the profiles that keep `old`, where the page has
-    /// `new` for no reason but the rename.
+    /// `new` for no reason but the rename. `place` is the page's entry.
     public func reach(
         _ standard: RuleReach,
         of old: SpaceID?,
-        as new: SpaceID?
+        as new: SpaceID?,
+        at place: RenameRecord.Place
     ) -> RuleReach {
-        guard let old, explains(old, new) else { return standard }
+        guard let old, explains(old, new, at: place) else { return standard }
         return narrowed(standard, by: spaceHolders[old] ?? [])
     }
 
+    /// `key` spells the page's gesture. One renamed arm narrows it whole.
     public func reach(
         _ standard: RuleReach,
         of old: GestureAction?,
-        as new: GestureAction?
+        as new: GestureAction?,
+        at key: String
     ) -> RuleReach {
-        guard let old, let new,
-            let keeping = keeping(old.luaBodies, as: new.luaBodies)
-        else { return standard }
+        guard let old, let new else { return standard }
+        return reach(standard, of: old, record.unrenamed(new, at: key), new)
+    }
+
+    /// The same where `was`, the page's `new` without the rename, is
+    /// known.
+    func reach(
+        _ standard: RuleReach,
+        of old: GestureAction,
+        _ was: GestureAction,
+        _ new: GestureAction
+    ) -> RuleReach {
+        let arms = Array(zip(was.luaBodies, new.luaBodies))
+        guard let keeping = keeping(old.luaBodies, arms) else {
+            return standard
+        }
         return narrowed(standard, by: keeping)
     }
 
     /// `standard` for an entry that is off the page, which left it under
     /// the name a rename gave it.
-    public func reach(_ standard: RuleReach, leaving old: SpaceID?)
-        -> RuleReach
-    {
-        guard let old, trail.spaces[old] != nil else { return standard }
+    public func reach(
+        _ standard: RuleReach,
+        leaving old: SpaceID?,
+        at place: RenameRecord.Place
+    ) -> RuleReach {
+        guard let old, let gone = record.texts[place], gone.was != gone.now,
+            gone.was == old.raw
+        else { return standard }
         return narrowed(standard, by: spaceHolders[old] ?? [])
     }
 
-    public func reach(_ standard: RuleReach, leaving old: GestureAction?)
-        -> RuleReach
-    {
-        let held = (old?.luaBodies ?? []).map(holders)
-        return narrowed(
-            standard,
-            by: held.reduce(into: []) { $0.formUnion($1) }
-        )
+    public func reach(
+        _ standard: RuleReach,
+        leaving old: GestureAction?,
+        at key: String
+    ) -> RuleReach {
+        let gone = record.texts.filter {
+            $0.key.family == .gesture && $0.key.key == key
+        }.map { ($0.value.was, $0.value.now) }
+        guard let keeping = keeping(old?.luaBodies ?? [], gone) else {
+            return standard
+        }
+        return narrowed(standard, by: keeping)
     }
 
     /// Whether the rename alone turns `old` into `new`.
-    public func explains(_ old: SpaceID?, _ new: SpaceID?) -> Bool {
-        guard let old, let new else { return false }
-        return trail.renames(old, to: new)
+    public func explains(
+        _ old: SpaceID?,
+        _ new: SpaceID?,
+        at place: RenameRecord.Place
+    ) -> Bool {
+        guard let old, let new, old != new else { return false }
+        return record.unrenamed(new, at: place) == old
     }
 
-    public func explains(_ old: GestureAction?, _ new: GestureAction?)
-        -> Bool
-    {
-        guard let old, let new else { return false }
-        return trail.renames(old, to: new)
+    public func explains(
+        _ old: GestureAction?,
+        _ new: GestureAction?,
+        at key: String
+    ) -> Bool {
+        guard let old, let new, old != new else { return false }
+        return record.unrenamed(new, at: key) == old
     }
 
-    /// The other profiles that keep the old names of a row: what `old`
-    /// runs, where `new` runs it renamed; nil where nothing is.
-    func keeping(_ old: KeyBinding, as new: KeyBinding) -> Set<String>? {
-        keeping(Self.bodies(old), as: Self.bodies(new))
+    /// The other profiles that keep the old names of the page's `row`,
+    /// which stands for `old`; nil where nothing in it is renamed.
+    func keeping(_ old: KeyBinding, as row: KeyBinding) -> Set<String>? {
+        guard !record.isEmpty else { return nil }
+        let was = Self.bodies(record.unrenamed(row))
+        return keeping(
+            Self.bodies(old),
+            Array(zip(was, Self.bodies(row)))
+        )
     }
 
     /// Whether another profile has a renamed Space or lineup `row`
     /// names, under its old name or its new one.
     func isHeld(_ row: KeyBinding) -> Bool {
-        guard !trail.isEmpty else { return false }
+        guard !record.isEmpty else { return false }
         return Self.bodies(row).contains { lua in
             spaceHolders.contains {
                 !$0.value.isEmpty && SpaceLuaArg.names(lua, [$0.key])
@@ -116,54 +151,72 @@ public struct RenameReach: Equatable, Sendable {
         }
     }
 
-    private func keeping(_ old: [String], as new: [String]) -> Set<String>? {
-        guard !trail.isEmpty else { return nil }
-        let now = Set(new)
+    /// `texts` are the parts of the page's entry, without the rename and
+    /// with it; one counts where `old` ran it.
+    private func keeping(
+        _ old: [String],
+        _ texts: [(String, String)]
+    ) -> Set<String>? {
+        guard !record.isEmpty else { return nil }
+        let old = Set(old)
         var result: Set<String>?
-        for lua in Set(old) where !trail.luas(from: lua).isDisjoint(with: now)
-        {
-            result = (result ?? []).union(holders(of: lua))
+        for (was, now) in texts where was != now && old.contains(was) {
+            result = (result ?? []).union(holders(of: was))
         }
         return result
     }
 
-    /// The other profiles that have an old name `lua` calls.
+    /// The other profiles that have a renamed name `lua` calls.
     private func holders(of lua: String) -> Set<String> {
         if let name = LineupLuaArg.target(of: lua) {
-            return trail.lineups[name] == nil
-                ? [] : lineupHolders[name] ?? []
+            return lineupHolders[name] ?? []
         }
         let place = PageRenames.placeholder(0)
-        return trail.spaces.keys.filter {
-            SpaceLuaArg.rename(in: lua, from: $0.raw, to: place) != lua
-        }.reduce(into: []) { $0.formUnion(spaceHolders[$1] ?? []) }
+        return spaceHolders.filter {
+            SpaceLuaArg.rename(in: lua, from: $0.key.raw, to: place) != lua
+        }.reduce(into: []) { $0.formUnion($1.value) }
     }
 
+    /// Each Lua body of `row`, in the order `unrenamed` keeps.
     private static func bodies(_ row: KeyBinding) -> [String] {
-        KeyLayer(name: "", bindings: [row]).actionBindings.map(\.lua)
+        var bodies: [String] = []
+        _ = row.mappingEndKeys { end in
+            bodies.append(end.lua)
+            return end
+        }
+        return bodies
     }
 }
 
 extension GestureAction {
-    /// The Lua it runs, a split's every direction.
+    /// The Lua it runs, a split's every direction in one order.
     var luaBodies: [String] {
         switch self {
         case .run(let action): [action.lua]
-        case .split(let split): split.arms.values.map(\.lua)
+        case .split(let split):
+            split.arms.sorted {
+                $0.key.rawValue < $1.key.rawValue
+            }.map(\.value.lua)
         case .family, .grab: []
         }
     }
 
     func mappingLua(_ transform: (String) -> String) -> GestureAction {
-        func mapped(_ action: LuaAction) -> LuaAction {
-            var action = action
-            action.lua = transform(action.lua)
-            return action
-        }
+        mappingArms { _, lua in transform(lua) }
+    }
+
+    /// The same with the direction each runs on, nil outside a split.
+    func mappingArms(_ transform: (GestureDirection?, String) -> String)
+        -> GestureAction
+    {
         switch self {
-        case .run(let action): return .run(mapped(action))
+        case .run(var action):
+            action.lua = transform(nil, action.lua)
+            return .run(action)
         case .split(var split):
-            split.arms = split.arms.mapValues(mapped)
+            for (arm, action) in split.arms {
+                split.arms[arm]?.lua = transform(arm, action.lua)
+            }
             return .split(split)
         case .family, .grab: return self
         }

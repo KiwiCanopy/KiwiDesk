@@ -18,37 +18,30 @@ struct ProfileNames: Equatable, Sendable {
 }
 
 extension RuleReachSnapshot {
-    /// Whom `trail`, renamed on `editing`'s page, reaches. A profile
-    /// that can't be read counts as having every old name.
-    public func renameReach(_ trail: RenameTrail, editing: String)
+    /// Whom the renames in `record`, made on `editing`'s page, reach. A
+    /// profile that can't be read counts as having every old name.
+    public func renameReach(_ record: RenameRecord, editing: String)
         -> RenameReach
     {
-        guard !trail.isEmpty else { return .none }
+        guard !record.isEmpty else { return .none }
         let others = profileNames.filter { $0.key != editing }
         let unread = Set(unreadable)
         func holders<Name: Hashable>(
-            _ renames: [Name: Set<Name>],
+            _ touched: Set<Name>,
             _ held: KeyPath<ProfileNames, Set<Name>>
         ) -> [Name: Set<String>] {
-            var result: [Name: Set<String>] = [:]
-            for name in renames.values.reduce(
-                Set(renames.keys),
-                {
-                    $0.union($1)
-                }
-            ) {
+            touched.reduce(into: [:]) { result, name in
                 let having = others.filter {
                     $0.value[keyPath: held].contains(name)
                 }
                 result[name] = Set(having.keys).union(unread)
             }
-            return result
         }
         return RenameReach(
-            trail,
+            record,
             editing: editing,
-            spaceHolders: holders(trail.spaces, \.spaces),
-            lineupHolders: holders(trail.lineups, \.lineups)
+            spaceHolders: holders(record.touchedSpaces, \.spaces),
+            lineupHolders: holders(record.touchedLineups, \.lineups)
         )
     }
 
@@ -60,22 +53,25 @@ extension RuleReachSnapshot {
         editing: String,
         isLoaded: Bool
     ) {
-        let reach = renameReach(RenameTrail(names), editing: editing)
         guard !names.isEmpty else { return }
-        for (key, old) in appRules.resolved(for: editing) {
-            appRules.rename(key, old, names, editing, reach)
-        }
-        for (key, old) in titledAppRules.resolved(for: editing) {
-            titledAppRules.rename(key, old, names, editing, reach)
-        }
         let opened = storedKeyLayers(for: editing).map {
             $0.filing(names.spaces)
         }
         var page = GuiConfig()
         page.spaces = Set(names.spaces.values).sorted { $0.raw < $1.raw }
         page.layers = opened.map { $0.renamed(names) }
+        let reach = renameReach(
+            RenameRecord(names, from: opened, to: page.layers),
+            editing: editing
+        )
         for space in page.spaces {
             NavigationChords.deduplicate(&page, touching: space)
+        }
+        for (key, old) in appRules.resolved(for: editing) {
+            appRules.rename(key, old, names, editing, reach)
+        }
+        for (key, old) in titledAppRules.resolved(for: editing) {
+            titledAppRules.rename(key, old, names, editing, reach)
         }
         encodeKeys(
             KeyPageDraft(
@@ -95,7 +91,8 @@ extension RuleReachSnapshot {
                 reach: reach.reach(
                     gestures.reach(of: key, editing: editing),
                     of: old,
-                    as: new
+                    old,
+                    new
                 ),
                 editing: editing
             )
@@ -115,10 +112,9 @@ extension RuleReachTable<SpaceID> {
         apply(
             key,
             value: new,
-            reach: renames.reach(
+            reach: renames.narrowed(
                 reach(of: key, editing: editing),
-                of: old,
-                as: new
+                by: renames.spaceHolders[old] ?? []
             ),
             editing: editing
         )

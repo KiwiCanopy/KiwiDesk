@@ -199,7 +199,12 @@ enum RuleReachDraft {
         isLoaded: Bool,
         reach: [String: RuleReach],
         removal: [String: RuleRemoval],
-        renamed: (RuleReach, V?, V?) -> RuleReach = { reach, _, _ in reach }
+        renamed: (RuleReach, V?, V?, String) -> RuleReach = {
+            reach,
+            _,
+            _,
+            _ in reach
+        }
     ) -> RuleReachTable<V> {
         var table = stored
         let keys = Set(current.keys)
@@ -225,7 +230,8 @@ enum RuleReachDraft {
                             isLoaded: isLoaded
                         ),
                         stored.resolved(key, for: editing),
-                        value
+                        value,
+                        key
                     ),
                 removal: removal[key]
                     ?? .naming(

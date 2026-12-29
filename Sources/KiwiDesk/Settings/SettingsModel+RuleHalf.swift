@@ -57,7 +57,7 @@ extension SettingsModel {
         let clean: GuiConfig
         let stored: RuleReachSnapshot?
         let reachEdits: RuleReachEdits
-        let renames: RenameTrail
+        let renames: RenameRecord
         let page: String?
     }
 

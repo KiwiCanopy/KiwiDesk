@@ -16,7 +16,7 @@ paths:
   - "Sources/KiwiDeskCore/Config/RuleReach+Move.swift"
   - "Sources/KiwiDeskCore/Config/RenameReach.swift"
   - "Sources/KiwiDeskCore/Config/PageRenames.swift"
-  - "Sources/KiwiDeskCore/Config/RenameTrail.swift"
+  - "Sources/KiwiDeskCore/Config/RenameRecord.swift"
   - "Sources/KiwiDeskCore/Profiles/RenamedEntries.swift"
   - "Sources/KiwiDeskCore/Config/KeyRowTable+Renamed.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+Renames.swift"
@@ -143,9 +143,13 @@ renamed Space or lineup reaches, and rename outside a draft through
 own: a shared entry stays while another profile has the old name
 (`SpaceRenameReachTests`, `KeyRowRenamedTests`, #4441, #4442). The
 draft logs each rename in `DraftLog.entries` before it writes `config`,
-an unasked trash of such an entry keeps to what the rename left it, and
-Save as new profile… takes each entry back by its stored value, never by
-inverting names, and gives the renamed ones to the new profile. Call the door BEFORE
+and a door that files an entry under another key moves its text there
+(`RenameRecord.move`). Ask that record whether a rename or a hand wrote
+an entry, never compare names, which may stand for several Spaces by
+then (`RenameRecordTests`). An unasked trash of a renamed entry keeps to
+what the rename left it, and Save as new profile… writes the page
+without its renames to the page's own profile and what the page shows to
+the new one. Call the door BEFORE
 any `gui.json` write in the same Save that reloads the config, which
 re-reads the loaded profile's rules (`commitDraft`'s Space mirror
 reloads nothing). Its profile writes stay non-adopting

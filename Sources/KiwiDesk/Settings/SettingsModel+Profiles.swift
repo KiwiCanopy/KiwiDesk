@@ -149,9 +149,9 @@ extension SettingsModel {
                 saved = saveLookReach()
             }
         }
-        let draft = config
+        let (draft, renames) = (config, draftLog.entries)
         let isCopy = reachPage != nil && name != reachPage
-        let renamed = isCopy ? takeRenamesBack() : RenamedEntries()
+        let renamed = isCopy ? takeRenamesBack() : nil
         // Profile files first: the gui.json write below reloads
         // the config, which re-reads the loaded profile's rules.
         // A refusal stops the Save before that reload, which can load
@@ -161,6 +161,7 @@ extension SettingsModel {
         else {
             suppressDirty = true
             config = draft
+            draftLog.entries = renames
             suppressDirty = false
             let globals = heldGlobals
             let rules = heldRuleHalf

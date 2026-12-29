@@ -19,7 +19,12 @@ extension SettingsModel {
         // Logged first: the write counts the draft's changes, whose
         // reach reads the log (#4441).
         draftLog.spaces.log(from: from, to: to)
-        draftLog.entries.add(space: from, to: to)
+        draftLog.entries.log(
+            space: from,
+            to: to,
+            from: self.config,
+            to: config
+        )
         self.config = config
         if isOpen { nav.openSpace = to }
         return true
@@ -39,9 +44,9 @@ extension SettingsModel {
             .filter { !stored.contains($0.value) || renamed[$0.value] != nil }
     }
 
-    /// Every rename the page's rules, shortcuts and gestures went
-    /// through (#4441), wider than `spaceRenamesToCarry`.
-    var pageRenames: RenameTrail { draftLog.entries }
+    /// What the renames made of the page's rules, shortcuts and gestures
+    /// (#4441); the pairs a Save carries are `spaceRenamesToCarry`.
+    var pageRenames: RenameRecord { draftLog.entries }
 
     /// Whom those renames reach.
     var renameReach: RenameReach {

@@ -112,13 +112,14 @@ extension SettingsModel {
         let renames = pageRenames
         try snapshot.moveShortcutBase(
             onto: base,
-            liveSpaces: Set(config.spaces).union(renames.spaces.keys)
+            liveSpaces: Set(config.spaces).union(renames.touchedSpaces)
         ) { layer, row in
-            let lua = renames.luas(from: row.lua).union([row.lua])
-            return page.contains { held in
+            page.contains { held in
                 held.name == layer
                     && held.bindings.contains {
-                        lua.contains($0.lua) && $0.combo == row.combo
+                        $0.combo == row.combo
+                            && ($0.lua == row.lua
+                                || renames.unrenamed($0).lua == row.lua)
                     }
             }
         }
@@ -263,7 +264,7 @@ struct LayeredReachCache {
         let switchedBase: ShortcutBase?
         let gesture: LayerGestures?
         let spaces: [SpaceID]
-        let renames: RenameTrail?
+        let renames: RenameRecord?
     }
 
     let key: Key
@@ -284,7 +285,7 @@ struct EncodedReachCache {
         let opened: [KeyLayer]
         let scrollGesture: ScrollGestureBase
         let gesture: LayerGestures
-        let renames: RenameTrail
+        let renames: RenameRecord
         let spaceHistory: SpaceHistoryKind
         let focusWrap: FocusWrap
         let modeCycle: [LayoutMode]

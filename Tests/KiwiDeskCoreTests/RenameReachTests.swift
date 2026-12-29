@@ -43,98 +43,50 @@ struct RenameReachTests {
         )
     }
 
-    @Test("an old name may have become each name a page gave it")
-    func trailFollows() {
-        var trail = RenameTrail()
-        trail.add(space: "5", to: "Five")
-        trail.add(space: "Five", to: "V")
-        #expect(trail.spaces["5"] == ["V"])
-        // Another Space on the name the first one's entries hold.
-        trail.add(space: "6", to: "V")
-        #expect(trail.spaces["5"] == ["V"] && trail.spaces["6"] == ["V"])
-        // Its old name again: entries put back, or a Space added.
-        trail.add(space: "5", to: "New")
-        #expect(trail.spaces["5"] == ["V", "New"])
-        #expect(
-            trail.luas(from: "KiwiDesk.focus_space(\"5\")") == [
-                "KiwiDesk.focus_space(\"V\")",
-                "KiwiDesk.focus_space(\"New\")",
-            ]
+    /// Space 5 is Five on Work's page.
+    private func renamed(holders: Set<String>) -> RenameReach {
+        var before = GuiConfig()
+        before.spaces = ["5", "3"]
+        before.appRules = [Self.app: "5"]
+        var after = before
+        #expect(after.renameSpace(from: "5", to: "Five"))
+        var record = RenameRecord()
+        record.log(space: "5", to: "Five", from: before, to: after)
+        return RenameReach(
+            record,
+            editing: "Work",
+            spaceHolders: ["5": holders],
+            lineupHolders: [:]
         )
     }
 
-    @Test("a name put back is no rename")
-    func trailThereAndBack() {
-        var trail = RenameTrail()
-        trail.add(lineup: "Focus", to: "Deep")
-        trail.add(lineup: "Deep", to: "Focus")
-        #expect(trail.lineups["Focus"] == nil)
-        #expect(trail.luas(from: LineupLuaArg.focus("Focus")).isEmpty)
-    }
-
-    @Test("a row a rename changed takes its own name back")
-    func takesBack() {
-        func row(_ space: String, _ chord: String = "a") -> KeyBinding {
-            KeyBinding(
-                combo: chord,
-                lua: "KiwiDesk.focus_space(\"\(space)\")"
-            )
-        }
-        let trail = RenameTrail(
-            PageRenames(
-                spaces: ["5": "Five", "6": "Five"],
-                lineups: ["Focus": "Deep"]
-            )
-        )
-        #expect(trail.takingBack(row("Five"), to: row("Five")) == nil)
-        #expect(trail.takingBack(row("3"), to: row("5")) == nil)
-        for old in ["5", "6"] {
-            let back = trail.takingBack(row("Five", "b"), to: row(old))
-            #expect(back?.lua == row(old).lua && back?.combo == "b")
-        }
-        func lineup(_ name: String) -> KeyBinding {
-            var row = KeyBinding(combo: "a", lua: LineupLuaArg.focus(name))
-            row.label = LineupLuaArg.label(name)
-            return row
-        }
-        let back = trail.takingBack(lineup("Deep"), to: lineup("Focus"))
-        #expect(back?.label == lineup("Focus").label)
-        func tree(_ first: String, _ second: String) -> KeyBinding {
-            KeyBinding(
-                combo: "g",
-                kind: .sequence,
-                steps: [row(first, "a"), row(second, "b")]
-            )
-        }
-        let ends = trail.takingBack(tree("Five", "3"), to: tree("5", "3"))
-        #expect(
-            ends?.endKeys.map(\.binding.lua) == [row("5").lua, row("3").lua]
-        )
-    }
+    private static let app = "com.example.notes"
+    private static let place = RenameRecord.Place(.rule, app)
 
     @Test("a Space that was not renamed explains nothing")
     func explainsNeedsBoth() {
-        let reach = RenameReach(
-            RenameTrail(PageRenames(spaces: ["5": "Five"])),
-            editing: "Work",
-            spaceHolders: [:],
-            lineupHolders: [:]
-        )
+        let reach = renamed(holders: [])
         let none: SpaceID? = nil
-        #expect(reach.explains(SpaceID("5"), SpaceID("Five")))
-        #expect(!reach.explains(SpaceID("3"), none))
+        #expect(reach.explains("5", "Five", at: Self.place))
+        #expect(!reach.explains("3", none, at: Self.place))
+        #expect(!reach.explains("3", "Five", at: Self.place))
     }
 
     @Test("a profile that can't be read counts as having the old name")
     func unreadableHolds() {
-        let reach = RenameReach(
-            RenameTrail(PageRenames(spaces: ["5": "Five"])),
-            editing: "Work",
-            spaceHolders: ["5": ["Broken"]],
-            lineupHolders: [:]
-        )
+        let reach = renamed(holders: ["Broken"])
         let shared = RuleReach.shared(joining: [])
-        #expect(reach.reach(shared, of: "5", as: "Five") == .listed(["Work"]))
-        #expect(reach.reach(shared, of: "5", as: "3") == shared)
+        #expect(
+            reach.reach(shared, of: "5", as: "Five", at: Self.place)
+                == .listed(["Work"])
+        )
+        #expect(
+            reach.reach(shared, of: "5", as: "3", at: Self.place) == shared
+        )
+        #expect(
+            reach.reach(shared, leaving: "5", at: Self.place)
+                == .listed(["Work"])
+        )
+        #expect(reach.reach(shared, leaving: "3", at: Self.place) == shared)
     }
 }

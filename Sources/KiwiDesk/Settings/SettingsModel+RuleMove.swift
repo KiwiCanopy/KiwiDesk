@@ -33,12 +33,13 @@ extension SettingsModel {
             let page = pageSpace(row)
             let had = stored.spaceRule(row, for: editing)
             return page != nil
-                && (page == had || renames.explains(had, page))
+                && (page == had
+                    || renames.explains(had, page, at: row.place))
         case .gesture:
             let page = pageGesture(row.key)
             let had = stored.gestures.resolved(row.key, for: editing)
             return page != nil
-                && (page == had || renames.explains(had, page))
+                && (page == had || renames.explains(had, page, at: row.key))
         default: return false
         }
     }

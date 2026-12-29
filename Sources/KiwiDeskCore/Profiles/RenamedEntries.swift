@@ -1,92 +1,101 @@
 import Foundation
 
-/// What a draft's renames made of the stored entries, for a profile
-/// saved as new (#4441): it has the renamed Space, and the profile the
-/// page was drawn from keeps the one it had, with its entries.
-public struct RenamedEntries: Equatable, Sendable {
-    /// A shortcut row as the files keep it, and as the page has it.
-    public struct Key: Equatable, Sendable {
-        public var layer: String
-        public var stored: KeyBinding
-        public var page: KeyBinding
-
-        public init(layer: String, stored: KeyBinding, page: KeyBinding) {
-            self.layer = layer
-            self.stored = stored
-            self.page = page
-        }
+/// What a page with renames shows, beside what it would without them, for
+/// a profile saved as new (#4441): the profile the page was drawn from is
+/// saved without them, and the new one gets what the page shows.
+public struct RenamedEntries: Sendable {
+    struct Change<Value: Sendable>: Sendable {
+        var was: Value
+        var now: Value
     }
 
-    public var appRules: [String: SpaceID] = [:]
-    public var titledAppRules: [String: SpaceID] = [:]
-    public var gestures: [String: GestureAction] = [:]
-    public var keys: [Key] = []
+    /// A shortcut of the page, or one a rename took off it.
+    struct Key: Sendable {
+        var layer: String
+        var was: KeyBinding
+        /// Nil for one off the page.
+        var now: KeyBinding?
+    }
 
-    public init() {}
+    let appRules: [String: Change<SpaceID>]
+    let titledAppRules: [String: Change<SpaceID>]
+    let gestures: [String: Change<GestureAction>]
+    let keys: [Key]
+    /// For an entry the page does not show: the names the new profile
+    /// lacks.
+    let names: PageRenames
 
-    public var isEmpty: Bool { self == RenamedEntries() }
-}
-
-extension RenameTrail {
-    /// `page` with the names `stored` has, where a rename alone changed
-    /// them; nil where none did. A key sequence is read end by end, and
-    /// only while it has as many.
-    public func takingBack(_ page: KeyBinding, to stored: KeyBinding)
-        -> KeyBinding?
-    {
-        // Read by the walk below, so the two never count apart.
-        func ends(_ binding: KeyBinding) -> [KeyBinding] {
-            var ends: [KeyBinding] = []
-            _ = binding.mappingEndKeys { row in
-                ends.append(row)
-                return row
-            }
-            return ends
+    /// `was` is `page` without what `record` holds
+    /// (`RenameRecord.unrenaming`).
+    public init(page: GuiConfig, was: GuiConfig, record: RenameRecord) {
+        appRules = Self.changes(page, was) {
+            AppRuleOverride.normalized(
+                $0.appRules,
+                normalizing: AppRuleOverride.bareKey
+            )
         }
-        let had = ends(stored)
-        let has = ends(page)
-        guard page.isSequence == stored.isSequence, had.count == has.count
-        else { return nil }
-        var at = 0
-        var isTaken = false
-        let result = page.mappingEndKeys { row in
-            let old = had[at]
-            at += 1
-            guard renames(old.lua, to: row.lua) else { return row }
-            isTaken = true
-            var row = row
-            if let name = LineupLuaArg.target(of: row.lua),
-                row.label == LineupLuaArg.label(name)
-            {
-                row.label = old.label
-            }
-            row.lua = old.lua
-            return row
+        titledAppRules = Self.changes(page, was) {
+            AppRuleOverride.normalized(
+                $0.titledAppRules,
+                normalizing: AppTitleRule.normalizedRule
+            )
         }
-        return isTaken ? result : nil
+        gestures = Self.changes(page, was) {
+            RuleReachTable<GestureAction>.gestureSeedsUnder(
+                $0.gesture,
+                shortcutBase: $0.shortcutBase
+            )
+        }
+        let shown = page.layers.flatMap(\.bindings)
+            .reduce(into: [UUID: KeyBinding]()) { $0[$1.id] = $1 }
+        keys = was.layers.flatMap { layer in
+            layer.bindings.map {
+                Key(layer: layer.name, was: $0, now: shown[$0.id])
+            }
+        }
+        let spaces = Set(page.spaces)
+        let lineups = Set(page.lineups.map(\.name))
+        names = PageRenames(
+            spaces: record.spaces.names.filter {
+                !spaces.contains($0.key) && spaces.contains($0.value)
+            },
+            lineups: record.lineups.names.filter {
+                !lineups.contains($0.key) && lineups.contains($0.value)
+            }
+        )
+    }
+
+    private static func changes<Value: Sendable>(
+        _ page: GuiConfig,
+        _ was: GuiConfig,
+        _ entries: (GuiConfig) -> [String: Value]
+    ) -> [String: Change<Value>] {
+        let had = entries(was)
+        return entries(page).reduce(into: [:]) { result, entry in
+            guard let was = had[entry.key] else { return }
+            result[entry.key] = Change(was: was, now: entry.value)
+        }
     }
 }
 
 extension RuleReachSnapshot {
-    /// Gives `name` alone the renamed `entries` in place of the shared
-    /// ones it has.
+    /// Gives `name` alone what the page shows for each entry it has from
+    /// the page's own profile, and the new name in one the page does not
+    /// show. An entry only that profile has stays its own.
     public mutating func give(_ entries: RenamedEntries, to name: String) {
-        let alone = RuleReach.listed([name])
-        for (key, space) in entries.appRules {
-            appRules.apply(key, value: space, reach: alone, editing: name)
+        let names = entries.names
+        appRules.give(entries.appRules, to: name) { names.spaces[$0] ?? $0 }
+        titledAppRules.give(entries.titledAppRules, to: name) {
+            names.spaces[$0] ?? $0
         }
-        for (key, space) in entries.titledAppRules {
-            titledAppRules.apply(
-                key,
-                value: space,
-                reach: alone,
-                editing: name
-            )
-        }
-        for (key, action) in entries.gestures {
-            gestures.apply(key, value: action, reach: alone, editing: name)
-        }
-        guard !entries.keys.isEmpty else { return }
+        gestures.give(entries.gestures, to: name) { names.renamed($0) }
+        giveKeys(entries, to: name)
+    }
+
+    private mutating func giveKeys(
+        _ entries: RenamedEntries,
+        to name: String
+    ) {
         let opened = storedKeyLayers(for: name)
         var page = KeyPageDraft(
             profile: name,
@@ -96,31 +105,92 @@ extension RuleReachSnapshot {
             renames: .none
         )
         for at in page.layers.indices {
-            for key in entries.keys where key.layer == page.layers[at].name {
-                let rows = page.layers[at].bindings
-                guard
-                    let row = rows.firstIndex(where: {
-                        $0.sameAction(as: key.stored)
-                    })
-                else { continue }
-                var renamed = key.page
-                renamed.id = rows[row].id
-                page.layers[at].bindings[row] = renamed
-                page.picks[renamed.id] = alone
-                // The row a deleted Space of the new name left gives way.
-                for left in rows
-                where left.id != renamed.id && left.kind == .navigation
-                    && renamed.kind == .navigation && !left.isSequence
-                    && page.picks[left.id] == nil
-                    && NavigationChords.sameAction(left, renamed)
-                {
-                    page.removals[left.id] = .here
-                }
-            }
-            page.layers[at].bindings.removeAll {
-                page.removals[$0.id] != nil && page.picks[$0.id] == nil
+            let layer = page.layers[at].name
+            let gone = page.layers[at].give(
+                entries.keys.filter { $0.layer == layer },
+                entries.names
+            )
+            for id in gone { page.removals[id] = .here }
+            for (row, had) in zip(
+                page.layers[at].bindings,
+                opened[at].bindings.filter { !gone.contains($0.id) }
+            ) where row != had {
+                page.picks[row.id] = .listed([name])
             }
         }
+        guard !page.picks.isEmpty || !page.removals.isEmpty else { return }
         encodeKeys(page)
+    }
+}
+
+extension KeyLayer {
+    /// Puts what the page shows in place of each row that is one of
+    /// `keys`, and the new name in the rest; returns the rows that left,
+    /// as their action has a key the page shows.
+    fileprivate mutating func give(
+        _ keys: [RenamedEntries.Key],
+        _ names: PageRenames
+    ) -> Set<UUID> {
+        var left = keys
+        var shown: [KeyBinding] = []
+        var others: Set<UUID> = []
+        let opened = bindings
+        for at in bindings.indices {
+            let row = bindings[at]
+            let match = left.firstIndex { $0.was.sameAction(as: row) }
+            if let match, var now = left.remove(at: match).now {
+                now.id = row.id
+                bindings[at] = now
+                shown.append(now)
+            } else {
+                bindings[at] = Self.renamed(row, names)
+                if match != nil || bindings[at].lua != row.lua {
+                    others.insert(row.id)
+                }
+            }
+        }
+        let gone = Set(
+            zip(bindings, opened).filter { row, had in
+                others.contains(row.id) && had.kind == .navigation
+                    && shown.contains {
+                        !$0.isSequence && !$0.combo.isEmpty
+                            && NavigationChords.sameAction($0, row)
+                    }
+            }.map(\.0.id)
+        )
+        bindings.removeAll { gone.contains($0.id) }
+        return gone
+    }
+
+    private static func renamed(_ row: KeyBinding, _ names: PageRenames)
+        -> KeyBinding
+    {
+        row.mappingEndKeys { end in
+            var end = end
+            let lua = names.renamed(end.lua)
+            if let old = LineupLuaArg.target(of: end.lua),
+                let new = LineupLuaArg.target(of: lua),
+                end.label == LineupLuaArg.label(old)
+            {
+                end.label = LineupLuaArg.label(new)
+            }
+            end.lua = lua
+            return end
+        } ?? row
+    }
+}
+
+extension RuleReachTable {
+    fileprivate mutating func give(
+        _ changes: [String: RenamedEntries.Change<Value>],
+        to name: String,
+        _ renamed: (Value) -> Value
+    ) {
+        for (key, held) in resolved(for: name) {
+            let change = changes[key].flatMap { $0.was == held ? $0 : nil }
+            let new = change?.now ?? renamed(held)
+            guard new != held else { continue }
+            apply(key, value: new, reach: .listed([name]), editing: name)
+        }
     }
 }

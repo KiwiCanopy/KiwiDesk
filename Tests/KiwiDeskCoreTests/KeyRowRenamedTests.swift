@@ -52,7 +52,7 @@ struct KeyRowRenamedTests {
         let renames = PageRenames(spaces: names)
         page.layers = config.replaying(renames).layers
         page.renames = desk.snapshot.renameReach(
-            RenameTrail(renames),
+            RenameRecord(renames, from: config.layers, to: page.layers),
             editing: "Work"
         )
         change(&page)
@@ -88,7 +88,7 @@ struct KeyRowRenamedTests {
         config.layers = page.layers
         page.layers = config.replaying(renames).layers
         page.renames = desk.snapshot.renameReach(
-            RenameTrail(renames),
+            RenameRecord(renames, from: config.layers, to: page.layers),
             editing: "Home"
         )
         desk.save(page)

@@ -131,20 +131,22 @@ extension SettingsModel {
         to row: ReachSubject,
         by renames: RenameReach
     ) -> RuleReach {
-        guard !renames.trail.isEmpty, let files = layeredReach,
+        guard !renames.record.isEmpty, let files = layeredReach,
             let editing = reachProfile
         else { return standard }
         if row.family == .gesture {
             return renames.reach(
                 standard,
                 of: files.gestures.resolved(stored.key, for: editing),
-                as: pageGesture(row.key)
+                as: pageGesture(row.key),
+                at: row.key
             )
         }
         return renames.reach(
             standard,
             of: files.spaceRule(stored, for: editing),
-            as: pageSpace(row)
+            as: pageSpace(row),
+            at: row.place
         )
     }
 
@@ -153,7 +155,7 @@ extension SettingsModel {
     /// trash keeps to these (#4441).
     func renamedReach(_ row: ReachSubject) -> RuleReach? {
         let renames = renameReach
-        guard !renames.trail.isEmpty, row.family.canMove,
+        guard !renames.record.isEmpty, row.family.canMove,
             let origin = storedRule(of: row),
             let files = layeredReach, let editing = reachProfile
         else { return nil }
@@ -164,8 +166,8 @@ extension SettingsModel {
             usual = files.gestures.reach(of: origin.key, editing: editing)
             reach =
                 pageGesture(row.key).map {
-                    renames.reach(usual, of: old, as: $0)
-                } ?? renames.reach(usual, leaving: old)
+                    renames.reach(usual, of: old, as: $0, at: row.key)
+                } ?? renames.reach(usual, leaving: old, at: row.key)
         default:
             let old = files.spaceRule(origin, for: editing)
             usual =
@@ -174,8 +176,8 @@ extension SettingsModel {
                 : files.titledAppRules.reach(of: origin.key, editing: editing)
             reach =
                 pageSpace(row).map {
-                    renames.reach(usual, of: old, as: $0)
-                } ?? renames.reach(usual, leaving: old)
+                    renames.reach(usual, of: old, as: $0, at: row.place)
+                } ?? renames.reach(usual, leaving: old, at: row.place)
         }
         return reach == usual ? nil : reach
     }
@@ -204,6 +206,18 @@ extension RuleReachSnapshot {
         case .space: appRules.resolved(row.key, for: profile)
         case .titledSpace: titledAppRules.resolved(row.key, for: profile)
         default: nil
+        }
+    }
+}
+
+extension ReachSubject {
+    /// Where the rename record files the row: a Space rule's or a
+    /// gesture's (`RuleFamily.canMove`).
+    var place: RenameRecord.Place {
+        switch family {
+        case .space: .init(.rule, key)
+        case .titledSpace: .init(.titledRule, key)
+        default: .init(.gesture, key)
         }
     }
 }

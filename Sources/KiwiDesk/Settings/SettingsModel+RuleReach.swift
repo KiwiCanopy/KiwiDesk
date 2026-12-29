@@ -71,7 +71,10 @@ extension SettingsModel {
             isLoaded: reachIsLoaded,
             reach: moves.picks[.space] ?? [:],
             removal: moves.removals[.space] ?? [:],
-            renamed: { renames.reach($0, of: $1, as: $2) }
+            renamed: {
+                let row = ReachSubject(family: .space, key: $3)
+                return renames.reach($0, of: $1, as: $2, at: row.place)
+            }
         )
         snapshot.titledAppRules = RuleReachDraft.encode(
             snapshot.titledAppRules,
@@ -83,7 +86,10 @@ extension SettingsModel {
             isLoaded: reachIsLoaded,
             reach: moves.picks[.titledSpace] ?? [:],
             removal: moves.removals[.titledSpace] ?? [:],
-            renamed: { renames.reach($0, of: $1, as: $2) }
+            renamed: {
+                let row = ReachSubject(family: .titledSpace, key: $3)
+                return renames.reach($0, of: $1, as: $2, at: row.place)
+            }
         )
         snapshot.floatRules = RuleReachDraft.encode(
             snapshot.floatRules,
@@ -119,7 +125,7 @@ extension SettingsModel {
                 editing: editing
             ),
             removal: moves.removals[.gesture] ?? [:],
-            renamed: { renames.reach($0, of: $1, as: $2) }
+            renamed: { renames.reach($0, of: $1, as: $2, at: $3) }
         )
         snapshot.spaceHistory = RuleReachDraft.encode(
             snapshot.spaceHistory,

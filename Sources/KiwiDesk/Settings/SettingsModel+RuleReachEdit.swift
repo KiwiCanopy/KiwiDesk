@@ -176,6 +176,12 @@ extension SettingsModel {
         let origin = storedRule(of: from)
         reachEdits.reach[family]?[from.key] = nil
         reachEdits.origins[from] = nil
+        draftLog.entries.move {
+            $0 == from.place
+                || $0.family == .gesture && family == .gesture
+                    && $0.key == from.key
+                ? .init(to.place.family, to.key, arm: $0.arm) : $0
+        }
         let isHome = origin == to
         if !isHome, origin != nil || isStored(to) {
             reachEdits.origins[to] = .some(origin)
