@@ -166,7 +166,8 @@ struct EmptySizeSeamTests {
         }
         #expect(
             writers == [
-                // Both inside `settingMasterCount`.
+                // Each inside `settingMasterCount`.
+                "KiwiCore+ArrangementCommands.swift": 1,
                 "KiwiCore+GuiConfig.swift": 1,
                 "KiwiCore+RevertSettings.swift": 1,
                 // The reload that follows drops every size.
