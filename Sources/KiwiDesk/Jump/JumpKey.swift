@@ -312,11 +312,11 @@ extension JumpKey {
     /// Whether this key reads a ⌘ still held from the opener or a
     /// step, where every other key reads it as let go (#4229): a
     /// ⌘ number on every side, since ⌘ only tells its pick from
-    /// typing (#4353), a lineup's step and its ⌘S, and the
-    /// clipboard's ⌘⌫ (#4346).
+    /// typing (#4353), a lineup's step and its ⌘S, ⌃⌘↩, whose ⌘
+    /// tells it from ⌃↩ (#4472), and the clipboard's ⌘⌫ (#4346).
     func readsHeldCommand(on scope: JumpScope) -> Bool {
         switch self {
-        case .stepLineup, .quick, .quickSwap: true
+        case .stepLineup, .quick, .quickSwap, .followLineup: true
         case .keep: scope == .desktops
         case .clipboard(.quick), .clipboard(.delete): true
         default: false

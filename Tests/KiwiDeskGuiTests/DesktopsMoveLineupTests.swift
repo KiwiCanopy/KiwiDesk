@@ -18,7 +18,7 @@ struct DesktopsMoveLineupTests {
 
     /// The strip suite's desk, where a move into Space 1 shows
     /// `name` and one into Space 2 shows none.
-    private static func overview(
+    static func overview(
         name: String = "Work",
         yours: UInt32? = 1,
         lineups: [DesktopOverview.Lineup] =
