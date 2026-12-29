@@ -49,7 +49,8 @@ extension KeyboardActionParityTests {
                 ".ignoresSafeArea(.container, edges: .top) "
                     + ".onChange(of: model.destination) { _, _ in "
                     + "if model.nav.navigationMovesFocus "
-                    + "{ contentFocused = true } }",
+                    + "{ FocusSource.shared.stated() "
+                    + "contentFocused = true } }",
                 "and the raise is keyed on the VALUE, on the "
                     + "shell's own chain: keyed on a presence it "
                     + "fires on one navigation shape only, so a "

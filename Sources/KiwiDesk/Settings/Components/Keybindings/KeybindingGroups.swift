@@ -29,6 +29,7 @@ struct KeybindingFamilyRows: View {
                 Text(heading)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                    .dimsWhenDisabled()
                     .padding(.top, 4)
                     .accessibilityAddTraits(.isHeader)
             }
@@ -38,6 +39,7 @@ struct KeybindingFamilyRows: View {
                 Text(note)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .dimsWhenDisabled()
             }
             ForEach(commands) { command in
                 NavRow(

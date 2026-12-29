@@ -7,6 +7,8 @@ paths:
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+DesktopSpaces.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+DesktopSwitchScreens.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+DesktopAreaSpaces.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+SharedDesktopScreens.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+ReturnedScreens.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+DesktopFocusMemory.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+ShownDesktop.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+AwayMoveVerdict.swift"
@@ -220,3 +222,16 @@ main screen in full screen stands down the profile and its own Space,
 never another screen's (`DesktopSwitchScreensTests`). File and move
 nothing around a returning screen (#3860), nor for a screen with no
 earlier reading.
+
+**On a shared Desktop, file and show every screen (#4423).** Gate on
+`sharedDesktopKey(in:)`, never on a screen's UUID. File all screens
+through the one `rememberSharedScreens`, which replaces only the live
+screen count's slots, and number them through `areaSlot(_:shared:)`,
+since `ScreenOrder.slot(of:)` gives identical screens one slot. Count
+a whole screen's slot as in use only in shared mode, connected or
+not: separate Spaces never refile one. Give a screen other than the
+main one a free Space only on a Desktop never visited, and none on a
+replug, which shows filed slots alone and leaves a screen that stayed
+connected on a Space still laid out there. File nothing at an unplug
+while a connected screen is owed its memory
+(`SharedDesktopSpacesTests`, `ReplugSharedDesktopTests`).

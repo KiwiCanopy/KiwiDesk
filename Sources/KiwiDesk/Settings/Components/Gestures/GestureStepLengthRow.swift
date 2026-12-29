@@ -12,6 +12,7 @@ struct GestureStepLengthRow: View {
     var body: some View {
         HStack(spacing: GestureListRow.rowGap) {
             Text(ScrollGestureWords.stepLength)
+                .dimsWhenDisabled()
                 .accessibilityHidden(true)
             HStack(spacing: 6) {
                 end(ScrollGestureWords.stepShort)
@@ -52,6 +53,7 @@ struct GestureStepLengthRow: View {
         Text(word)
             .font(.caption)
             .foregroundStyle(.secondary)
+            .dimsWhenDisabled()
             .accessibilityHidden(true)
     }
 }

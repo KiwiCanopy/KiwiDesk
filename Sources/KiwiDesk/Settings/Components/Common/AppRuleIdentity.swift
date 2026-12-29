@@ -48,6 +48,7 @@ struct AppRuleIdentity: View {
                     .help(shown)
             }
         }
+        .dimsWhenDisabled()
     }
 
     /// Decorative: the name beside it is what VoiceOver reads.

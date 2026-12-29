@@ -214,6 +214,7 @@ struct SettingsView: View {
         // navigation states nothing (#998).
         .onChange(of: model.destination) { _, _ in
             if model.nav.navigationMovesFocus {
+                FocusSource.shared.stated()
                 contentFocused = true
             }
         }
@@ -222,6 +223,7 @@ struct SettingsView: View {
         // window's default — the banner they remove cannot hold it.
         .onChange(of: model.nav.trailFocusRequest) { _, _ in
             if model.nav.navigationMovesFocus {
+                FocusSource.shared.stated()
                 contentFocused = true
             }
         }

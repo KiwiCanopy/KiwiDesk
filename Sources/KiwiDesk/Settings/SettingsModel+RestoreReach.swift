@@ -52,6 +52,22 @@ extension SettingsModel {
         guard let stored, let editing = reachProfile else { return }
         let alone = RuleReach.listed([editing])
         let sharing = reach == .everyProfile ? restore.seeds : [:]
+        // A restored row is its key's stored rule again. A row that had
+        // moved off it stays, on this page alone.
+        let back = restore.moved.union(
+            restore.seeds.keys.filter {
+                restore.after[$0] == restore.seeds[$0]
+            }
+        ).map { ReachSubject(family: family, key: $0) }
+        for row in back where reachEdits.origins[row] != nil {
+            leave(row, .here)
+        }
+        for stored in back {
+            reachEdits.removal[family]?[stored.key] = nil
+            for row in putBack(stored) where restore.after[row.key] != nil {
+                reachEdits.reach[row.family, default: [:]][row.key] = alone
+            }
+        }
         for key in restore.moved where sharing[key] == nil {
             // A pick the stored reach already answers is cleared, so
             // an earlier pick on the row cannot carry the restore.
@@ -69,9 +85,11 @@ extension SettingsModel {
                 .everyProfile(stored.profiles)
         }
         for key in restore.dropped
-        where stored.resolved(key, for: editing) != nil
-            && (stored.base[key] != nil
-                || stored.reach(of: key, editing: editing) != alone)
+        where reachEdits.origins[ReachSubject(family: family, key: key)]
+            != nil
+            || stored.resolved(key, for: editing) != nil
+                && (stored.base[key] != nil
+                    || stored.reach(of: key, editing: editing) != alone)
         {
             reachEdits.reach[family]?[key] = nil
             recordRemoval(family, key, .here)

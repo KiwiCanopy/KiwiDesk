@@ -1,3 +1,4 @@
+import Foundation
 import KiwiDeskCore
 
 /// What a layer the page would gain becomes (#2022).
@@ -178,7 +179,8 @@ extension SettingsModel {
         KeybindingMerge.merge(recovered: incoming, into: &updated)
         KeybindingImportClassifier.classify(
             &updated,
-            recoverResizeStep: true
+            recoverResizeStep: true,
+            secondKeys: .filed(except: listedKeys(in: updated))
         )
         // After the classifier, which is what makes a row an
         // action (#1807).
@@ -190,6 +192,22 @@ extension SettingsModel {
         recordCreated(created)
         recordRejoined(rejoined)
         recordImported(placed, over: before)
+    }
+
+    /// The Lua bindings the page lists that `merged` has unchanged,
+    /// whose keys an import leaves alone (#4437).
+    private func listedKeys(in merged: GuiConfig) -> Set<UUID> {
+        let listed = config.layers.flatMap(\.pressBindings).filter {
+            $0.kind == .custom && !$0.combo.isEmpty
+        }
+        return Set(
+            merged.layers.flatMap(\.pressBindings).filter { row in
+                listed.contains {
+                    $0.id == row.id && $0.lua == row.lua
+                        && KeyCombo.equivalent($0.combo, row.combo)
+                }
+            }.map(\.id)
+        )
     }
 
     /// `name 2`, `name 3`, … — the first no layer holds.

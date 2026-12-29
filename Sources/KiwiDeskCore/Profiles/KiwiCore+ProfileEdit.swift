@@ -85,8 +85,9 @@ extension KiwiCore {
     /// combination belongs to one profile, so the copy starts
     /// dormant and claims one on its first load (#1530) —
     /// and its sparse keybinding and window-rule overrides
-    /// re-diffed with the edits; the count-default flag is NOT
-    /// copied (two defaults per count would be ambiguous).
+    /// re-diffed with the edits, an own value equal to the shared
+    /// one kept (#4417); the count-default flag is NOT copied (two
+    /// defaults per count would be ambiguous).
     /// Built on `profiles.read` — deliberately NOT
     /// `buildProfile`, which snapshots live tiling and would
     /// drop its behavior overrides. Returns the name actually
@@ -148,6 +149,7 @@ extension KiwiCore {
         keysLeftOut: [String: [String]]? = nil,
         isCopy: Bool = false
     ) {
+        let source = profile
         profile.settings = config.settings
         // Capture the display order from the GUI model (#75):
         // the config's `spaces` list is the profile's new
@@ -178,7 +180,8 @@ extension KiwiCore {
         // the seed resolved onto (`baseKeyLayers()` /
         // `baseAppRules()`) — a base row the page lacks is
         // stored as removed, so a drifted base writes a lasting
-        // removal (#1393). nil when nothing diverges — an
+        // removal (#1393). An own value equal to the base stays
+        // one (`keepOwnValues`, #4417). nil when nothing is own — an
         // empty override is never persisted (O3), and
         // gui.json itself is NOT written here. A sidecar that
         // exists but fails to decode gives no trustworthy
@@ -259,6 +262,7 @@ extension KiwiCore {
             profile.floatAutomatically =
                 config.floatAutomatically == base.floatAutomatically
                 ? nil : config.floatAutomatically
+            profile.keepOwnValues(of: source, on: config)
             // `ignoreRules` is deliberately untouched: the GUI has
             // no ignore editor, so even an inert hidden tombstone must
             // survive overwrite/copy until an external edit removes it.

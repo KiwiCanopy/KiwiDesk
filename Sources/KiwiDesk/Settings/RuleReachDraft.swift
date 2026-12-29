@@ -67,6 +67,11 @@ struct RuleReachEdits: Equatable {
     /// counts them. An answer or a revert takes an id out, never what
     /// the row looks like: Core judges that at the Save.
     var releasedKeys: Set<UUID> = []
+    /// Which stored rule a page row is, where its key says another
+    /// (#4419): the rule it was opened as, or nil for the draft's own
+    /// rule on a stored one's key. Neither `isEmpty` nor `keepsTo`
+    /// counts it: a move is a value edit.
+    var origins: [ReachSubject: ReachSubject?] = [:]
     /// Layer edits (#2022), keyed by the layer's name on the page.
     var layers: [String: LayerEdit] = [:]
     /// Stored layers the draft deleted, and how far.
@@ -215,7 +220,12 @@ enum RuleReachDraft {
                         editing: editing,
                         isLoaded: isLoaded
                     ),
-                removal: removal[key] ?? .everywhere,
+                removal: removal[key]
+                    ?? .naming(
+                        ticked: picked,
+                        editing: editing,
+                        of: stored.profiles
+                    ),
                 editing: editing
             )
         }

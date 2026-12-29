@@ -6,6 +6,9 @@ import Foundation
 struct ReturnedScreens: Equatable {
     /// SkyLight display UUIDs.
     var uuids: Set<String>
+    /// What each area showed before the first of them came back
+    /// (#4423).
+    var shown: [PlacementID: SpaceID]
     var at: ContinuousClock.Instant = .now
     var wallAt: Date
 }
@@ -62,7 +65,12 @@ extension KiwiCore {
         var owed =
             desktopMemory.returnedScreens.flatMap {
                 $0.at.duration(to: .now) < Self.returnBound ? $0 : nil
-            } ?? ReturnedScreens(uuids: [], wallAt: wallClock())
+            }
+            ?? ReturnedScreens(
+                uuids: [],
+                shown: state.workspaces.shownByPlacement,
+                wallAt: wallClock()
+            )
         owed.uuids.formUnion(uuids)
         desktopMemory.returnedScreens = owed
     }
@@ -86,6 +94,9 @@ extension KiwiCore {
         else { return false }
         let reading = desktopMemory.readDesktops()
         let left = prior.filter { !now.values.contains($0.value) }
+        if !left.isEmpty {
+            rememberSharedDeparture(from: Set(prior.values), in: reading)
+        }
         for (display, uuid) in left {
             // One still owed its memory shows the resolve's defaults.
             guard desktopMemory.returnedScreens?.uuids.contains(uuid) != true,
@@ -98,6 +109,25 @@ extension KiwiCore {
         onLog("screens changed: Desktops \(reading.currentSpaces)")
         fileSettledDesktops(reading)
         return true
+    }
+
+    /// A shared Desktop files every screen at once, so nothing is
+    /// filed while one of the screens `connected` until now is owed
+    /// its memory. A Desktop with no stamp yet is `reading`'s own only
+    /// where that is the one last filed, not one just switched to.
+    private func rememberSharedDeparture(
+        from connected: Set<String>,
+        in reading: DesktopSnapshot
+    ) {
+        let owed = desktopMemory.returnedScreens?.uuids ?? []
+        guard owed.isDisjoint(with: connected),
+            let key = sharedDesktopKey(in: reading),
+            let desktop = departedDesktop(of: key, in: reading)
+                ?? (desktopMemory.filedSpaces[key]
+                    == reading.currentSpaces[key]
+                    ? reading.currentKey(on: key) : nil)
+        else { return }
+        rememberSharedScreens(leaving: desktop)
     }
 
     /// The Desktop a gone screen showed, by its stamp alone: the
@@ -136,14 +166,15 @@ extension KiwiCore {
     /// after a press or a commanded focus since, which chose what the
     /// screens show. Taken ahead of the profile choice, whose own
     /// apply may focus.
-    private func takeReturnedScreens() -> Set<String> {
-        guard let owed = desktopMemory.returnedScreens else { return [] }
+    private func takeReturnedScreens() -> ReturnedScreens? {
+        guard var owed = desktopMemory.returnedScreens else { return nil }
         desktopMemory.returnedScreens = nil
         guard
             !leftPress(since: owed.wallAt),
             !eventLoop.focusCommanded(since: owed.at)
-        else { return [] }
-        return owed.uuids.intersection(displaysByUUID().keys)
+        else { return nil }
+        owed.uuids.formIntersection(displaysByUUID().keys)
+        return owed.uuids.isEmpty ? nil : owed
     }
 
     /// Shows what each returned screen's Desktop remembers, save in
@@ -151,12 +182,19 @@ extension KiwiCore {
     /// leaves the screen as the resolve placed it: the first-visit
     /// pick avoids every Space shown, the user's own first.
     private func showReturnedScreens(
-        _ uuids: Set<String>,
+        _ returned: ReturnedScreens?,
         in reading: DesktopSnapshot
     ) {
+        guard let returned else { return }
         let active = state.workspaces.activeSpace
             .flatMap { state.workspaces.placement(of: $0) }
-        for uuid in uuids.sorted() {
+        if let shared = sharedDesktopKey(in: reading) {
+            if let desktop = reading.currentKey(on: shared) {
+                showSharedReturn(returned, arriving: desktop, except: active)
+            }
+            return
+        }
+        for uuid in returned.uuids.sorted() {
             guard let display = display(forUUID: uuid),
                 let desktop = reading.currentKey(on: uuid)
             else { continue }
