@@ -16,8 +16,8 @@ struct DesktopMemoryStoreParityTests {
     /// Every stored property whose type names `WindowID`, closures
     /// (the compositor seams) aside.
     private static let register: Set<String> = [
-        "awayDestroyed", "honoredFocus", "lastHonoredOn", "stickyLeft",
-        "stickyReturn", "switchDepartures",
+        "awayDestroyed", "honoredFocus", "lastHonoredOn", "sizesLeft",
+        "stickyLeft", "stickyReturn", "switchDepartures",
     ]
 
     /// Window-keyed stores no door owes, each with its reason.
@@ -60,6 +60,9 @@ struct DesktopMemoryStoreParityTests {
         )
         memory.switchDepartures = [old: Date()]
         memory.awayDestroyed = [old]
+        memory.sizesLeft = [
+            old: .init(owner: nil, space: SpaceID("1"), desktop: 10)
+        ]
         memory.returnFocus.record(old)
         return core
     }
@@ -82,6 +85,7 @@ struct DesktopMemoryStoreParityTests {
         if memory.awayDestroyed.contains(id) {
             found.append("awayDestroyed")
         }
+        if memory.sizesLeft[id] != nil { found.append("sizesLeft") }
         if memory.returnFocus.owed() == id { found.append("returnFocus") }
         return found
     }
@@ -93,10 +97,15 @@ struct DesktopMemoryStoreParityTests {
         #expect(names(old, in: core.desktopMemory).isEmpty)
     }
 
+    /// `sizesLeft` ends in the size door, which judges the row the
+    /// window left and so runs after the fold, not in the retire an
+    /// app's exit runs ahead of it (#4236, `EmptySizeSeamTests`).
     @Test("a window gone for good leaves every store")
     func retireReachesEveryStore() {
         let core = seeded()
         core.retireAwayDebts(of: old)
+        #expect(names(old, in: core.desktopMemory) == ["sizesLeft"])
+        core.endSizesLeft(by: old, from: nil)
         #expect(names(old, in: core.desktopMemory).isEmpty)
     }
 

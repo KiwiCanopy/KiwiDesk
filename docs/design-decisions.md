@@ -4997,6 +4997,25 @@ insert ahead moves it to the depth the window now holds, and a
 move to another Space ends it, as a close does. A float, a hide or
 a Desktop vanish keeps it for the window's return.
 
+:::unreleased
+*Amended (#4236, owner 2026-12-22): a size lasts while it divides
+windows.* A split's ratio ends when one of its sides is empty, not
+only when its owner closes, and the same rule covers every layout:
+the master ratio, a Stack or Track weight, a Track width, the Grid's
+sizes and the Scrolling slot each end when nothing is left on one side
+of them. Without it a 60/40 split outlived the window that asked for
+it, so two new windows opened at 60/40. Ending sizes only once the
+Space is empty was refused, since that example stays 60/40. The cost:
+a terminal opened and closed beside a 70% editor starts at the default
+each time, and a lasting 70% belongs in Settings. A window that is
+away but comes back — hidden, floated by hand, in the pocket, in full
+screen, or left behind by a Desktop switch — counts as there. Its own
+share, a Track width included, waits on its departure record and ends
+there too once it divides nothing. The check runs where a window
+leaves for good or changes Space, never on a layout pass, so a size
+written on a Space with one window stands.
+:::
+
 **Stack resize is focus-aware, and its zone weights are
 ephemeral by design.** Both axes act on the *focused* window:
 the split axis (`x` for a left/right stack zone, `y` for
@@ -5007,12 +5026,14 @@ focused zone's own axis grows the focused window's share of its
 zone via **per-window weights** — a `[WindowID: Double]` map
 in `Space`, parallel to the flat window array (a map, not a
 tree: it adds no structure the flat-array guardrail forbids).
-The weights are **session-scoped and never serialized**: a
+The weights are **session-scoped and never saved to a profile**: a
 `WindowID` is an OS window handle, unstable across app and
 window relaunches, so there is nothing durable to persist a
 weight against — persisting them would at best restore sizes to
-the wrong windows. They are pruned when a window leaves the
-space. When a weighted share drops below `min_window_size`, the
+the wrong windows. Only an in-place restart, where the ids stand,
+carries them (#930). They leave the map when their window leaves
+the row; what an absent window gets back is the #4236 amendment
+above. When a weighted share drops below `min_window_size`, the
 zone no longer draws the weighted shares ([When windows no
 longer fit](lua-reference.md#when-windows-no-longer-fit)), and
 the resize command
@@ -7489,6 +7510,11 @@ the grid's columns and its last cell spans the rest, so the
 columns line up in every row; re-dividing the short row would give
 its cells widths no column carries.
 
+:::unreleased
+Since #4236 the list ends whole once a departure leaves one window,
+which it no longer divides; a departure that leaves more keeps it.
+:::
+
 ### Maximize is one window for a while, not a layout (#2448)
 
 **Maximize fills the screen with one tiled window, without a
@@ -7964,6 +7990,17 @@ pocket is a return to the layout, so it ends where a Tile ends it,
 and a window a float rule or detection floats stays a float.
 
 :::unreleased
+*Amended (#4236): unmarked in the Space, profile and Desktop it was
+put away from, a window goes back to its old place in the row and its
+own Track column.* A Tile leaves a hand-floated window where it
+stands, and #4236 has a pocketed window get its own share back, which
+a BSP split and a Track column's width cannot do from the end of the
+row. The place follows the rank rule every returning window takes, so
+windows opened or closed meanwhile change it as they do there. A
+column it headed is lent to the next window until then. Unmarked
+anywhere else it joins the end as before, as does a window that a float
+rule or detection floated when it was marked.
+
 **A pocketed window is parked on the screen it was put away from**
 (#4233, retiring the one waiting screen that followed the active
 Space). Parking it on another screen's corner is a Desktop move by
@@ -9924,6 +9961,17 @@ Space. The owner's rulings
 - **A Space with no screen** — held, or not yet placed — resets on
   every Desktop when `reset_layout_sizing` names it; it has no
   Desktop of its own to name.
+
+:::unreleased
+*Amended (#4236):* a size also ends once it divides no windows, on the
+Desktop its last window left, shown or not. A window KiwiDesk moves to
+another Desktop counts where it was until macOS shows it elsewhere, so
+a move that never lands holds nothing for ever *(architect-reviewer)*.
+A profile that is not live is checked at its next apply, against the
+windows it then has. Track widths left the ordinary snapshot, so after
+a quit or a crash every layout starts from its set sizes; an in-place
+restart and a wake keep them.
+:::
 
 ### A Desktop switch is not a close (#1207)
 
@@ -15474,9 +15522,9 @@ one action in one layer, its value the combo:
   :::unreleased
   The same words, on the closed profile button too, name a
   shortcut other profiles lose to the row that takes its chord:
-  one this profile leaves out, or one it alone gave up, by
-  Replace, × or the trash. Replace names the action, not who
-  else loses it (#4382).
+  one this profile leaves out, one it alone gave up, by Replace,
+  × or the trash (#4382), or one only the other profile has
+  (#4400). Replace names the action, not who else loses it.
   :::
 
 - **Clearing a shortcut other profiles share asks**, as the trash
@@ -24826,6 +24874,16 @@ chip always — gives up the round idle chip, which the owner ruled
 the calmer state. A symbol too large for the round box pads both
 ends instead, a centred pill.
 
+:::unreleased
+
+**Amended by #4230 (owner ruling 2026-12-28): the lineup cell
+wears `highlight_color` too.** It does not compete with the active
+Space for that signal: both say what is showing, the lineup across
+the screens and the Space on this one. The front-app segment says
+where the focus is, so it keeps its own colour.
+
+:::
+
 **Space Bar content is fixed in v1.** (#293.) Identifier plus
 app glyphs — no content chooser, which the App Bar has none of
 either (#1528). The identifier is structural and the
@@ -24843,6 +24901,17 @@ in place while no lineup shows, for the same reason. A thin rule
 alone sets it apart from a Space. It replaces the 2026-12-22 ruling,
 where the name stood beside the bar, and #3821's, which kept lineup
 names out of the Space Bar.
+
+While a lineup is current its cell wears the current Space's indicator
+(owner ruling 2026-12-28). The symbol for no lineup reads as an icon
+someone gave a lineup, and ink alone did not tell the two apart. Under
+Boxed the cell stands on an idle Space's box, with a lineup or without
+one, so nothing comes and goes on a switch (owner ruling 2026-12-28,
+on a render): without it the highlighted text could not be read on a
+busy wallpaper. The Plain shelf's own plate is behind it already, so
+it gets none there. Drawing nothing while no lineup is current was
+refused: the empty place reads as a hole that still takes a click, and
+closing it would move the Spaces.
 
 :::
 
@@ -25808,8 +25877,8 @@ that change. Neither keeps a hidden copy of what it replaces: a
 kept last-own copy would be stored state no surface shows, so an
 own look survives only through the library, which the prompt
 offers to write first. The prompt is a sheet with commits by this
-ruling (gui-conventions.md ▸ A picture whose object is NOT the draft): it
-shows both looks, which a dialog cannot.
+ruling (gui-presentations.md ▸ A picture whose object is NOT the
+draft): it shows both looks, which a dialog cannot.
 
 **The switch writes at once, and only over a clean draft** (owner,
 2026-10-30). Staged in the draft, a Use had to paint the shared

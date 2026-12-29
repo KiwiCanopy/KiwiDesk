@@ -191,6 +191,9 @@ extension KiwiCore {
         guard ledger.depth == 0, ledger.owners.isEmpty,
             let open = ledger.pending
         else { return }
+        if open.disposition != .skip {
+            endSizesOfMergedTracks(since: open.before)  // #4236
+        }
         ledger.pending = nil
         guard open.disposition == .record || open.disposition == .clear
         else { return }

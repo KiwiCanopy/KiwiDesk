@@ -35,7 +35,8 @@ struct ChromeScanRootsTests {
     /// rules never load for an edit in it (#3983).
     private static let siblingsOverEveryRoot = [
         "gui-conventions.md", "gui-shell.md", "gui-layout.md",
-        "gui-colour.md", "gui-strips.md",
+        "gui-colour.md", "gui-strips.md", "gui-pictures.md",
+        "gui-presentations.md",
     ]
 
     @Test("every root loads the siblings its guards bind")

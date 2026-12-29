@@ -2,16 +2,18 @@ import AppKit
 
 /// The shelf's border (#1679): one stroke painter every surface
 /// it rims calls — the plate, each box under Boxed, the Space
-/// Bar's front-app chip. The stroke is a fill-less layer's own
-/// border, which CALayer draws inside the bounds flush with the
-/// edge: on the plate's edge, never inset from it.
+/// Bar's front-app chip and its lineup cell. The stroke is a
+/// fill-less layer's own border, which CALayer draws inside the
+/// bounds flush with the edge: on the plate's edge, never inset
+/// from it.
 enum ShelfBorder {
     /// What a rim sits on. Which of the two the shelf rims is
     /// decided here, from `KiwiShelf.drawsPlate`, never by a caller.
     enum Surface {
         /// The one plate under Plain.
         case plate
-        /// An item's box, or the front-app chip, under Boxed.
+        /// An item's box, the front-app chip or the lineup cell,
+        /// under Boxed.
         case box
     }
 

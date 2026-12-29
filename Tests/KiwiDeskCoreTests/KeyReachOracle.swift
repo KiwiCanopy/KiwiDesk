@@ -105,7 +105,17 @@ struct KeyReachOracle: Equatable {
         let was = self
         for (row, fate) in fates where fate == .everywhere {
             switch row {
-            case .shared(let tag): shared[tag] = nil
+            case .shared(let tag):
+                shared[tag] = nil
+                // A shared row's label counts an own row that runs the
+                // same too (#4393).
+                guard let gone = was.shared[tag] else { continue }
+                for name in profiles.keys
+                where name != page
+                    && was.profiles[name]?.own[gone.chord] == gone.action
+                {
+                    profiles[name]?.own[gone.chord] = nil
+                }
             case .own(let chord):
                 for name in was.twins(page, chord) {
                     profiles[name]?.own[chord] = nil

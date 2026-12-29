@@ -8,7 +8,7 @@ import Testing
 ///
 /// **This is the sheet half's register.** A sheet is per call site,
 /// so what it needs is a census of those call sites:
-/// gui-conventions.md states both mechanics repo-wide, and before
+/// gui-presentations.md states both mechanics repo-wide, and before
 /// this suite they were guarded only for two hardcoded paths, so
 /// sheet #2 forgot both silently (architect review, 2026-08-17).
 ///
@@ -92,7 +92,7 @@ struct SheetPresentationSeamTests {
                         + "`allowed` — a sheet's host must be a "
                         + "view whose identity outlives its "
                         + "opener, which is a decision rather than "
-                        + "a detail (gui-conventions.md ▸ a picture whose "
+                        + "a detail (gui-presentations.md ▸ a picture whose "
                         + "object is not the draft)"
                 )
             )

@@ -8,15 +8,15 @@ import Testing
 struct KeyRowEvictedTests {
     private static let layer = KeyLayer.defaultName
 
-    private func row(_ combo: String, _ lua: String) -> KeyBinding {
+    func row(_ combo: String, _ lua: String) -> KeyBinding {
         KeyBinding(combo: combo, lua: lua)
     }
 
-    private func sequence(_ leader: String, _ lua: String) -> KeyBinding {
+    func sequence(_ leader: String, _ lua: String) -> KeyBinding {
         KeyBinding(combo: leader, kind: .sequence, steps: [row("a", lua)])
     }
 
-    private func layers(_ rows: [KeyBinding]) -> [KeyLayer] {
+    func layers(_ rows: [KeyBinding]) -> [KeyLayer] {
         [KeyLayer(name: Self.layer, bindings: rows)]
     }
 

@@ -57,7 +57,8 @@ family's shared rules and its index.
   (#2921); `reset_layout_sizing` is a loop over both — the active
   Space or one by id on the Desktop shown, or `all` on every
   Desktop (`ResetLayoutSizingScopeTests` the Space scope,
-  `SessionRatioDesktopTests` ▸ `resetScopes` the Desktop scope) —
+  `SessionRatioDesktopTests` ▸ `resetScopes` the Desktop scope),
+  drops the shares absent windows hold (`DepartedShareTests`),
   names no size field itself, and a resize store kept outside
   `Space` is cleared through a `KiwiCore+SessionRatioWrite`
   clearing door, which the verb calls, since

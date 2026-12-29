@@ -6,7 +6,7 @@ import Testing
 @testable import KiwiDeskCore
 
 /// The Stack preview's zone asks the engine's run (#2235,
-/// gui-conventions.md #702): the incoming window takes the focus,
+/// gui-pictures.md #702): the incoming window takes the focus,
 /// so the run shows it wherever it lands, and every other window
 /// waits on an edge slot rather than past it.
 ///
