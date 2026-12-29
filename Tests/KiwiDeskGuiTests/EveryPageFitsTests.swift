@@ -14,7 +14,7 @@ import Testing
 /// key sequence is `KeySequenceFitTests`'.
 ///
 /// Main-actor spend: every page mounted once per catalog, each settled
-/// by short run-loop spins.
+/// by run-loop turns that wait for nothing.
 @Suite("Every page fits the narrowest window (#4152)", .serialized)
 @MainActor
 struct EveryPageFitsTests {

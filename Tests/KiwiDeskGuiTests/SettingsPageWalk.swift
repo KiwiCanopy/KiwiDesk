@@ -117,13 +117,15 @@ final class SettingsPageWalk {
     }
 
     /// Lays the page out and lets it answer, at most four times; stops
-    /// at `done`, and answers whether it held.
+    /// at `done`, and answers whether it held. A turn handles what is
+    /// already due and waits for nothing: time spent here is spent by
+    /// every page in every catalog (#4478).
     @discardableResult
     private func settle(until done: () -> Bool = { false }) -> Bool {
         for _ in 0..<4 {
             host.layoutSubtreeIfNeeded()
             if done() { return true }
-            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+            RunLoop.main.run(until: Date())
         }
         return done()
     }

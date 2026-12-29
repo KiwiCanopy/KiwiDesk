@@ -74,6 +74,22 @@ struct KeySequenceFitTests {
         }
     }
 
+    /// `size` reports a card too wide for its column, or `treeFits`
+    /// proves nothing.
+    @Test("a column too narrow for the tree shows in its measure")
+    func measureSeesAnOverflow() throws {
+        LocalizationManager.shared.select("en")
+        let model = try Self.model()
+        let root = try #require(
+            model.config.layers[0].bindings.first { $0.isSequence }
+        )
+        model.openSequence(root.id)
+        let page =
+            120 + LegacyScrollerGutter.width + SettingsMetrics.paneInset * 2
+        #expect(Self.column(page) == 120)
+        #expect(Self.size(model, page).width > 122)
+    }
+
     /// "Actions: 4" comes in at this width, beside the drawn marks.
     @Test("a sequence's row fits its word at the width that brings it in")
     func wordFits() throws {
@@ -125,7 +141,11 @@ struct KeySequenceFitTests {
                 .fixedSize(horizontal: false, vertical: true)
         }
         let host = NSHostingController(rootView: own(column(page)))
+        // The window asks for no content size: working it out at every
+        // layout is dear for a tree this deep (#4478).
+        host.sizingOptions = []
         let window = NSWindow(contentViewController: host)
+        window.setContentSize(NSSize(width: column(page), height: 2000))
         window.isReleasedWhenClosed = false
         defer { window.close() }
         for _ in 0..<5 {
