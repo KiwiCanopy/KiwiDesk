@@ -56,7 +56,12 @@ enum ShortcutCall {
             }
             literals.append(literal)
         }
-        if let reach { literals.append("\"\(reach.rawValue)\"") }
+        if let reach {
+            // Never in the layer's place, where it would name one.
+            let first = SettingReach.slots[entry.qualifiedName]?.first ?? 0
+            while literals.count < first { literals.append("nil") }
+            literals.append("\"\(reach.rawValue)\"")
+        }
         let function = APIReference.luaFunction(of: entry)
         return .success("\(function)(\(literals.joined(separator: ", ")))")
     }

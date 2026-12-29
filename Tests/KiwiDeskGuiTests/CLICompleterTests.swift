@@ -72,7 +72,7 @@ struct CLICompleterTests {
         #expect(Self.candidates(natural + ["shared"], "") == [])
         #expect(Self.candidates(natural + ["mouse"], "") == reaches)
         let cycle = ["set_mode_cycle", "bsp"]
-        #expect(Self.candidates(cycle, "s") == ["scrolling", "stack"])
+        #expect(Self.candidates(cycle, "s") == ["stack", "scrolling"])
         #expect(!Self.candidates(cycle, "").contains("bsp"))
         #expect(Self.candidates(cycle + ["grid"], "").contains("shared"))
         #expect(Self.candidates(["gesture.unbind", "tap3", ""], "") == [])

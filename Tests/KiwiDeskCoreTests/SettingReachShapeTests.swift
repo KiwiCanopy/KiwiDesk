@@ -172,7 +172,20 @@ struct SettingReachShapeTests {
         let core = try KeepFixture.core(gui: false)
         core.tiler.settings.tiling.offHidesBorders = true
         core.tiler.settings.tiling.offHidesBars = true
+        // Lua-owned, or the load seeds a profile whose apply replaces
+        // the settings whole.
+        try FileManager.default.createDirectory(
+            at: core.configDirectory,
+            withIntermediateDirectories: true
+        )
+        try "KiwiDesk.set_resize_step(50)\n".write(
+            to: core.configURL,
+            atomically: true,
+            encoding: .utf8
+        )
         core.loadConfig()
+        #expect(core.profiles.currentName == nil)
+        #expect(core.profiles.currentStandard == nil)
         #expect(core.tiler.settings.tiling.offHidesBorders == nil)
         #expect(core.tiler.settings.tiling.offHidesBars == nil)
     }
@@ -213,6 +226,25 @@ struct SettingReachShapeTests {
                 "set_mode_cycle",
                 [.string("bsp"), .string("grid"), .string("profile")]
             ) == "KiwiDesk.set_mode_cycle(\"bsp\", \"grid\", \"profile\")"
+        )
+        // A reach never lands in the layer's place.
+        #expect(
+            lua(
+                "gesture.bind",
+                [
+                    .string("tap5"), .string(""),
+                    .string("KiwiDesk.cycle_mode()"), .null,
+                    .string("shared"),
+                ]
+            )
+                == "gesture.bind(\"tap5\", \"\", "
+                + "\"KiwiDesk.cycle_mode()\", nil, \"shared\")"
+        )
+        #expect(
+            lua(
+                "gesture.unbind",
+                [.string("tap5"), .string(""), .null, .string("shared")]
+            ) == "gesture.unbind(\"tap5\", \"\", nil, \"shared\")"
         )
         #expect(lua("set_focus_wrap", [.string("shared")]) == nil)
         #expect(lua("set_mode_cycle", []) == nil)
