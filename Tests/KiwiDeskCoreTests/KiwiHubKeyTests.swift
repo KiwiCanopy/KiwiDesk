@@ -75,6 +75,8 @@ struct KiwiHubKeyTests {
             ("ctrl+pageup", .panelKey),
             ("ctrl+escape", .panelKey),
             ("cmd+3", .panelKey),
+            ("ctrl+cmd+return", .panelKey),
+            ("ctrl+cmd+3", .panelKey),
             ("cmd+s", .panelKey),
             ("cmd+comma", .panelKey),
             ("cmd+w", .panelKey),
@@ -152,6 +154,25 @@ struct KiwiHubKeyTests {
             from: JSONSerialization.data(withJSONObject: root)
         )
         #expect(back.appWide?.kiwiHubKeys == KiwiHubKeys())
+    }
+
+    /// A file from before the key (#4472) keeps its other keys.
+    @Test("a group without follow_lineup decodes, its key unset")
+    func absentFollowLineup() throws {
+        var keys = KiwiHubKeys()
+        for (index, key) in KiwiHubKey.allCases.enumerated()
+        where key != .followLineup {
+            keys[key] = "control+\(index + 1)"
+        }
+        let data = try JSONEncoder().encode(keys)
+        let stored = try JSONDecoder().decode(
+            [String: String].self,
+            from: data
+        )
+        #expect(stored["follow_lineup"] == nil)
+        #expect(stored.count == KiwiHubKey.allCases.count - 1)
+        let back = try JSONDecoder().decode(KiwiHubKeys.self, from: data)
+        #expect(back == keys)
     }
 
     @Test("a Lua-owned reload reads the keys init.lua sets now")

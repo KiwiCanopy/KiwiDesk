@@ -247,6 +247,8 @@ enum JumpKey: Equatable {
         case .leaveSpace: return scope == .desktops ? .leaveSpace : nil
         case .pickUp: return scope == .desktops ? .pickUp : nil
         case .follow: return scope == .desktops ? .follow : nil
+        case .followLineup:
+            return scope == .desktops ? .followLineup : nil
         }
     }
 

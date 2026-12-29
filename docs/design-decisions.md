@@ -19475,6 +19475,8 @@ first and ⌃↩ folds only after the plain ones have gone, the reverse of
 the line at rest. A long name is cut in its middle, since a language
 may put the verb after it.
 
+`follow_lineup` names ⌃⌘↩ for `kiwihub.set_key`, as `follow` names ⌃↩.
+
 ⌃⌘1–9 choose the lineup where a Space is in several, by the numbers ⌘
 shows on the strip, so a lineup has one number in every state. While
 ⌃⌘ is held only the lineups holding the selected Space show theirs,

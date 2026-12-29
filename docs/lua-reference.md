@@ -9201,6 +9201,10 @@ Four more keys name the Desktop overview's own presses:
 (**⌘Return**) and `"follow"` (**⌃Return**); their combos act on
 that side alone.
 
+:::unreleased
+So does `"follow_lineup"` (**⌃⌘Return**).
+:::
+
 The keys are the Mac's, not a profile's. Lua-only: no Settings
 row shows them.
 
