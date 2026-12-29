@@ -66,8 +66,9 @@ extension KiwiCore {
         let after = keepJudge(
             judgingRules: paths.contains(where: Self.isRulePath)
         )
-        var kept = verdicts.filter { $0.notKeepable == nil && $0.stored }
-        for leaf in attempted {
+        var kept: [TouchedLeaf] = []
+        let held = verdicts.filter { $0.notKeepable == nil && $0.stored }
+        for leaf in held + attempted {
             let landed = KeepPointer.path(leaf.id).map(after.holds) ?? false
             if landed {
                 kept.append(leaf)

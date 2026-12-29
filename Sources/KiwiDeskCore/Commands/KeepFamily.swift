@@ -22,7 +22,7 @@ struct KeepFamily: Sendable {
     let isShared: @Sendable (RuleReachSnapshot, KeepEdit, String) -> Bool
     var write: @Sendable (inout RuleReachSnapshot, [KeepEdit], String?) -> Void
     /// The profiles whose value the write changed.
-    let reached:
+    var reached:
         @Sendable (RuleReachSnapshot, RuleReachSnapshot, [KeepEdit]) ->
             [String]
 }
@@ -81,9 +81,14 @@ extension KeepFamily {
     /// The paths whose live value is the live profile's own.
     @MainActor
     static func own(in core: KiwiCore) -> Set<[String]> {
+        own { $0.live(core) }
+    }
+
+    /// The paths that are a profile's own on one side.
+    static func own(_ sides: (KeepFamily) -> KeepSides) -> Set<[String]> {
         Set(
             all.filter(\.hasShared).flatMap { family in
-                family.live(core).own.map { [family.root] + $0 }
+                sides(family).own.map { [family.root] + $0 }
             }
         )
     }
@@ -124,10 +129,40 @@ extension KeepFamily {
     }
 
     /// `paths` without a value in effect whose shared one moved too:
-    /// the profile follows it, so one act is one leaf.
-    static func withoutFollowers(_ paths: [[String]]) -> [[String]] {
+    /// the profile follows it, so one act is one leaf. One of `own`
+    /// follows nothing and stays.
+    static func withoutFollowers(
+        _ paths: [[String]],
+        own: Set<[String]>
+    ) -> [[String]] {
         let moved = Set(paths)
-        return paths.filter { !moved.contains([KeepRoot.shared] + $0) }
+        return paths.filter {
+            own.contains($0) || !moved.contains([KeepRoot.shared] + $0)
+        }
+    }
+
+    /// `paths` without a shared value whose value in effect one of
+    /// `documents` holds: what wins is the one in effect.
+    static func inEffect(
+        _ paths: [[String]],
+        in documents: [JSONValue]
+    ) -> [[String]] {
+        paths.filter { path in
+            guard path.first == KeepRoot.shared else { return true }
+            let followed = Array(path.dropFirst())
+            return !documents.contains {
+                KeepPointer.value(at: followed, in: $0) != nil
+            }
+        }
+    }
+}
+
+extension TouchedLeaf {
+    /// Whether this is an app rule, whose keep reaches every profile
+    /// holding the same one (`KeepFamily.hasShared`).
+    public var isAppRule: Bool {
+        KeepPointer.path(id).flatMap(KeepFamily.leaf(at:))
+            .map { !$0.family.hasShared } ?? false
     }
 }
 

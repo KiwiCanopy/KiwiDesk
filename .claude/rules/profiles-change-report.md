@@ -56,7 +56,11 @@ fact about its command*. The obligations:
   of the value in effect that follows it (`followersDrop`), judged and
   kept without a profile (`sharedWithoutProfile`), and written with
   `RuleReachTable.setShared`, never `apply(.shared)`, which makes an own
-  value equal to the old one follow (`sharedEqualToOwn`).
+  value equal to the old one follow (`sharedEqualToOwn`). A live own value
+  the file holds no entry for is stored only while the shared one is,
+  and a shared keep writes it where it would move
+  (`KeepOwnAndSharedTests` ▸ `bothAreKept`,
+  `sharedKeepHoldsTheOwnValue`).
 - **A keep moves nothing live.** Its edit lands the shared look
   without repainting the live one (`LiveProfileEdit.repaintsLiveLook`),
   so a look leaf the keep did not name stays pending rather than
@@ -142,5 +146,5 @@ loaded profile's value unless the call says `shared`
 (`SettingReachShapeTests` ▸ `familiesHaveVerbs`,
 `rosterMatchesRecords`). Its live own value goes when the profile does
 (`dropOwnValues`, `SettingReachTests` ▸ `deleteDropsIt`), and a keep
-of it writes that profile alone (`liveOwnRules`,
+of it writes that profile alone (`KeepJudge.edit(of:)`,
 `SettingReachShapeTests` ▸ `keepWritesTheProfile`).

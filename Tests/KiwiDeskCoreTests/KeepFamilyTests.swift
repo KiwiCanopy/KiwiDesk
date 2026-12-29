@@ -133,13 +133,18 @@ struct KeepFamilyTests {
         #expect(core.focusWrap.mode == .off)
     }
 
-    /// The shared value moves onto the other profile's own: that one
-    /// stays its own rather than starting to follow.
-    @Test("a kept shared value equal to an own one keeps both")
-    func sharedEqualToOwn() throws {
+    /// The shared value leaves the other profile's own: that one stays
+    /// its own rather than starting to follow. A value in effect the
+    /// live profile follows is that shared one, by either id.
+    @Test(
+        "a kept shared value equal to an own one keeps both",
+        arguments: ["/shared/focus_wrap", "/focus_wrap"]
+    )
+    func sharedEqualToOwn(id: String) throws {
         let core = try KeepFixture.core()
         var other = KeepFixture.profile("Other")
-        other.focusWrap = .off
+        // The old shared value, which a reach over all would drop.
+        other.focusWrap = .allScreens
         try core.profiles.save(other)
         KeepFixture.load("Work", core)
         let shared = KeepFixture.report(
@@ -147,8 +152,12 @@ struct KeepFamilyTests {
             "set_focus_wrap",
             [.string("off"), .string("shared")]
         )
-        keep(core, ids(shared))
-        #expect(try core.profiles.read(name: "Other").focusWrap == .off)
+        #expect(ids(shared) == ["/shared/focus_wrap"])
+        keep(core, [id])
+        #expect(core.guiConfigStore.load()?.focusWrap == .off)
+        #expect(
+            try core.profiles.read(name: "Other").focusWrap == .allScreens
+        )
     }
 
     @Test("a gesture the profile turns off stays on elsewhere")
@@ -278,10 +287,17 @@ struct KeepFamilyTests {
 
     @Test("a value and the shared one it follows are one leaf")
     func followersDrop() {
+        let paths = [
+            ["focus_wrap"], ["mode_cycle"], ["shared", "focus_wrap"],
+        ]
         #expect(
-            KeepFamily.withoutFollowers([
-                ["focus_wrap"], ["mode_cycle"], ["shared", "focus_wrap"],
-            ]) == [["mode_cycle"], ["shared", "focus_wrap"]]
+            KeepFamily.withoutFollowers(paths, own: [])
+                == [["mode_cycle"], ["shared", "focus_wrap"]]
+        )
+        // One the profile holds follows nothing.
+        #expect(
+            KeepFamily.withoutFollowers(paths, own: [["focus_wrap"]])
+                == paths
         )
     }
 }

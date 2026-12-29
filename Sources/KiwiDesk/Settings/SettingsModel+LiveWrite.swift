@@ -119,7 +119,10 @@ extension SettingsModel {
         suppressDirty = true
         let before = ruleReachStored
         rereadRuleReach()
-        if let page = reachPage, let stored = ruleReachStored {
+        // With no profile loaded the page draws the shared values alone,
+        // which a name no profile has resolves to.
+        let page = reachPage ?? ""
+        if let stored = ruleReachStored {
             let old = cleanConfig
             Self.takeKeptRules(stored, page: page, over: old, into: &config)
             Self.takeKeptRules(
@@ -130,26 +133,20 @@ extension SettingsModel {
             )
         }
         if let before, let stored = ruleReachStored {
-            // With no profile loaded the page draws the base alone,
-            // which a name no profile has resolves to.
-            let moved = Self.movedShortcuts(
-                before,
-                stored,
-                page: reachPage ?? ""
-            )
-            let page = stored.storedKeyLayers(for: reachPage ?? "")
+            let moved = Self.movedShortcuts(before, stored, page: page)
+            let layers = stored.storedKeyLayers(for: page)
             let opened = cleanConfig.layers
             let drafted = config.layers
             Self.takeShortcuts(
                 moved,
-                page: page,
+                page: layers,
                 opened: opened,
                 drafted: drafted,
                 into: &config.layers
             )
             Self.takeShortcuts(
                 moved,
-                page: page,
+                page: layers,
                 opened: opened,
                 drafted: drafted,
                 into: &cleanConfig.layers

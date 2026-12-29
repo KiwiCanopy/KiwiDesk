@@ -135,6 +135,7 @@ extension KeepFamily {
             )
         }
         let (live, stored, write) = (family.live, family.stored, family.write)
+        let reached = family.reached
         family.live = { core in
             live(core).adding(stepLength: core.mouse.scroll.base.stepLength)
         }
@@ -151,6 +152,16 @@ extension KeepFamily {
                 }
             }
             write(&snapshot, edits.filter { $0.path != [stepLength] }, page)
+        }
+        family.reached = { before, after, edits in
+            // No profile has its own, so a moved length reaches all.
+            if edits.contains(where: { $0.path == [stepLength] }),
+                let length = after.keptStepLength,
+                length != before.storedScrollBase.stepLength
+            {
+                return after.scrollGestures.profiles
+            }
+            return reached(before, after, edits)
         }
         return family
     }()

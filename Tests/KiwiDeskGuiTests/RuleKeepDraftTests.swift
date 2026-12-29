@@ -129,6 +129,30 @@ struct RuleKeepDraftTests {
         #expect(!model.isDirty)
     }
 
+    /// A shared value is kept with no profile loaded too (#4461); a
+    /// draft that did not take it would save the old one back.
+    @Test("a dirty draft with no profile takes a shared keep")
+    @MainActor func draftWithoutAProfile() throws {
+        let core = makeTestCore()
+        try core.guiConfigStore.save(GuiConfig())
+        let model = makeTestModel(core: core)
+        model.reload()
+        #expect(core.profiles.currentName == nil)
+        model.config.floatRules.append("com.dirty")
+        #expect(model.isDirty)
+        #expect(model.config.focusWrap != .off)
+        var snapshot = try #require(core.ruleReachSnapshot())
+        snapshot.focusWrap.setShared(
+            RuleReachTable<FocusWrap>.focusWrapKey,
+            .off
+        )
+        try core.saveRuleReach(snapshot, origin: .outside)
+        model.adoptRuleKeep()
+        #expect(model.config.focusWrap == .off)
+        #expect(model.cleanConfig.focusWrap == .off)
+        #expect(model.config.floatRules.contains("com.dirty"))
+    }
+
     /// A shortcut an AI app writes saves at once; a dirty draft
     /// takes it on both sides, so its Save neither drops the row nor
     /// counts it as the user's edit.

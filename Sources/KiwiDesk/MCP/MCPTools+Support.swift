@@ -42,7 +42,7 @@ enum MCPWording {
             ? ", a shared value or rule into the one every profile "
                 + "without its own follows"
             : ""
-        if pending.contains(where: { $0.owner == .profile && isRule($0) }) {
+        if pending.contains(where: { $0.owner == .profile && $0.isAppRule }) {
             rules +=
                 ", and a rule the profile holds into every profile "
                 + "holding the same rule"
@@ -50,17 +50,6 @@ enum MCPWording {
         return "Not kept yet: \(pending.count) setting change(s), "
             + "live until a config reload, profile load or restart. "
             + "keep writes them into \(place)\(look)\(rules)."
-    }
-
-    /// Whether a leaf is an app rule, whose keep reaches every
-    /// profile holding the same one.
-    private static func isRule(_ leaf: TouchedLeaf) -> Bool {
-        [
-            "/app_rules/", "/titled_app_rules/", "/float_rules/",
-            "/tile_rules/",
-        ].contains {
-            leaf.id.hasPrefix($0)
-        }
     }
 
     /// Why one leaf cannot be kept.
@@ -113,7 +102,13 @@ enum MCPWording {
         ruleProfiles: JSONValue? = nil
     ) -> String {
         var text = "Kept \(leaves.count) change(s)"
-        if let profile { text += " in the profile \"\(profile)\"" }
+        let shared = leaves.filter { $0.owner == .sharedRules }.count
+        if let profile, shared < leaves.count {
+            text += " in the profile \"\(profile)\""
+            if shared > 0 { text += " and the shared values" }
+        } else if shared > 0 {
+            text += " in the shared values"
+        }
         text += "."
         if case .array(let names)? = followers {
             let list = names.compactMap(\.stringValue)
@@ -125,7 +120,7 @@ enum MCPWording {
         if case .array(let names)? = ruleProfiles, !names.isEmpty {
             let list = names.compactMap(\.stringValue)
                 .joined(separator: ", ")
-            text += " The kept app rules now apply in: \(list)."
+            text += " The kept values and rules now apply in: \(list)."
         }
         return text
     }

@@ -44,6 +44,8 @@ extension KeepJudge {
             refusal = .luaOwned
         } else if sidecarIsNewer {
             refusal = .newerFormat
+        } else if owesAppWide, KeepTilingBase(path: path) != nil {
+            refusal = .notWritten
         } else if let storedShared {
             // A path neither side holds names no setting.
             let stored = KeepPointer.value(at: path, in: storedShared)
@@ -72,15 +74,11 @@ extension KeepJudge {
         guard let leaf = KeepFamily.leaf(at: path) else { return nil }
         let value = KeepPointer.value(at: path, in: live)
         let place: KeepPlace
-        if leaf.isShared {
-            place = .shared
-        } else if liveOwn.contains(path) {
+        if !leaf.isShared, liveOwn.contains(path) {
             place = .own
-        } else if value == nil, leaf.family.hasShared {
-            // Its shared value went; every own one stays.
-            place = .shared
         } else {
-            place = .page
+            // A followed value is the shared one: every own one stays.
+            place = leaf.family.hasShared ? .shared : .page
         }
         return (
             leaf.family, KeepEdit(path: leaf.path, value: value, place: place)
@@ -102,6 +100,22 @@ extension KeepJudge {
         (LookKeys.all + ColorPaletteKeys.all).contains {
             let look = $0.split(separator: ".").map(String.init)
             return path.starts(with: look)
+        }
+    }
+
+    /// The live profile's own values a keep of `paths` would move in
+    /// its file: each matched the shared value there without an entry
+    /// of its own, so it is written beside the shared one.
+    func unsettled(by paths: [[String]]) -> [[String]] {
+        paths.compactMap { path in
+            guard Self.isShared(path) else { return nil }
+            let own = Array(path.dropFirst())
+            guard liveOwn.contains(own), !storedOwn.contains(own),
+                !paths.contains(own), let stored,
+                KeepPointer.value(at: own, in: live)
+                    == KeepPointer.value(at: own, in: stored)
+            else { return nil }
+            return own
         }
     }
 }

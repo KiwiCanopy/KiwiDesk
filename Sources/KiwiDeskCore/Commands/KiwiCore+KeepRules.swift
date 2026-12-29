@@ -21,7 +21,8 @@ extension KiwiCore {
         guard var snapshot = ruleReachSnapshot() else { return [] }
         let page = profiles.currentName
         let before = snapshot
-        let paths = leaves.compactMap { KeepPointer.path($0.id) }
+        let named = leaves.compactMap { KeepPointer.path($0.id) }
+        let paths = named + judge.unsettled(by: named)
         var edits: [String: (family: KeepFamily, edits: [KeepEdit])] = [:]
         for path in paths {
             guard let (family, edit) = judge.edit(of: path) else { continue }

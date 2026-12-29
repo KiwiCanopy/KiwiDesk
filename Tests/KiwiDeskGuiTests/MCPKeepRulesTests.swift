@@ -13,22 +13,49 @@ struct MCPKeepRulesTests {
     func sharedRulesAreTold() throws {
         let app = MCPKeepTests.FakeApp()
         app.touched["app_rule.set_space"] = [
-            MCPKeepTests.leaf("/app_rules/com.x", .sharedRules)
+            MCPKeepTests.leaf("/app_rules/com.x", .sharedRules),
+            MCPKeepTests.leaf("/shared/focus_wrap", .sharedRules),
         ]
         let set = try MCPKeepTests.run(app, "app_rule.set_space")
-        #expect(MCPKeepTests.text(set).contains("shared rules"))
+        #expect(MCPKeepTests.text(set).contains("a shared value or rule"))
         app.keepAnswer = .object([
             "profile": .string("Work"),
             "kept": .array([
                 .object([
                     "id": .string("/app_rules/com.x"),
                     "owner": .string("shared_rules"),
-                ])
+                ]),
+                .object([
+                    "id": .string("/shared/focus_wrap"),
+                    "owner": .string("shared_rules"),
+                ]),
             ]),
             "rule_profiles": .array([.string("Home"), .string("Work")]),
         ])
         let kept = try MCPKeepTests.call(app, MCPTools.keep)
-        #expect(MCPKeepTests.text(kept).contains("apply in: Home, Work"))
+        let text = MCPKeepTests.text(kept)
+        #expect(text.contains("Kept 2 change(s) in the shared values."))
+        #expect(text.contains("apply in: Home, Work"))
+    }
+
+    /// A rule the profile holds reaches every profile holding it; a
+    /// value it holds stays there.
+    @Test("only an own rule is told as reaching other profiles")
+    func ownRuleIsTold() {
+        for (id, isRule) in [
+            ("/float_rules/com.x", true), ("/tile_rules/com.x", true),
+            ("/focus_wrap", false), ("/gesture/default/tap5", false),
+            ("/settings/gap/global", false),
+        ] {
+            let text = MCPWording.unkept(
+                [MCPKeepTests.leaf(id, .profile)],
+                profile: "Work"
+            )
+            #expect(
+                text.contains("holding the same rule") == isRule,
+                "\(id)"
+            )
+        }
     }
 
     @Test("run tells the model a shortcut saves at once")

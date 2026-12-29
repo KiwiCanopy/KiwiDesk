@@ -24,14 +24,15 @@ extension KiwiCore {
             at: [KeepRoot.floatAutomatically],
             in: before
         )
-        let overridden = KeepFamily.withoutFollowers(
+        let overridden = KeepFamily.inEffect(
             KeepFamily.diff(before, luaSet).filter {
                 Self.isOverride(
                     $0,
                     docs: (before, luaSet, final),
                     base: base
                 )
-            }
+            },
+            in: [luaSet, final]
         )
         guard !overridden.isEmpty else { return [] }
         let winner = loadWinner(reapplied: reapplied)

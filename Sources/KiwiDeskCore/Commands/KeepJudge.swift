@@ -29,14 +29,25 @@ struct KeepJudge {
     /// The values the live profile holds as its own, a command's
     /// included (#4424), by their paths.
     let liveOwn: Set<[String]>
+    /// The values the live profile's file holds as its own.
+    let storedOwn: Set<[String]>
+    /// The app-wide values are in no file yet: a write of one would
+    /// end their crossing and replace the live ones (#1741).
+    let owesAppWide: Bool
 
     /// Whether the leaf's live value is the stored one — a removal
-    /// that landed included, where neither side holds it any more.
+    /// that landed included, where neither side holds it any more. An
+    /// own value the file only matches by following the shared one is
+    /// stored only while that one is: keeping it would move this too.
     func holds(_ path: [String]) -> Bool {
-        let side = Self.isShared(path) ? storedShared : stored
-        return side != nil
-            && KeepPointer.value(at: path, in: live)
-                == side.flatMap { KeepPointer.value(at: path, in: $0) }
+        let isShared = Self.isShared(path)
+        guard let side = isShared ? storedShared : stored,
+            KeepPointer.value(at: path, in: live)
+                == KeepPointer.value(at: path, in: side)
+        else { return false }
+        return isShared || !liveOwn.contains(path)
+            || storedOwn.contains(path)
+            || holds([KeepRoot.shared] + path)
     }
 
     func verdict(of path: [String]) -> TouchedLeaf? {
@@ -54,7 +65,7 @@ struct KeepJudge {
                 id: id,
                 owner: owner,
                 notKeepable: refusal,
-                stored: refusal == nil && liveValue == storedValue,
+                stored: refusal == nil && holds(path),
                 value: liveValue,
                 effect: liveSettings.effect(at: path)
             )
@@ -73,8 +84,9 @@ struct KeepJudge {
         guard let declared = profile?.declaredSpaces, stored != nil else {
             return leaf(.none, profileIsNewer ? .newerFormat : .noProfile)
         }
-        // A path neither side holds names no setting.
-        if liveValue == nil, storedValue == nil {
+        // A path neither side holds names no setting, but for one the
+        // profile turned off.
+        if liveValue == nil, storedValue == nil, !liveOwn.contains(path) {
             return leaf(.none, .unknown)
         }
         if path.first == KeepRoot.spaceModes {

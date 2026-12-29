@@ -18,7 +18,8 @@ extension KiwiCore {
         var response = execute(request.command, args: args)
         let after = keepDocument
         let touched = KeepFamily.withoutFollowers(
-            KeepFamily.diff(before, after)
+            KeepFamily.diff(before, after),
+            own: KeepFamily.own(in: self)
         ).filter { Self.isSettledLeaf($0, before, after) }
         let watched = (request.keepWatch ?? []).compactMap(
             KeepPointer.path(_:)
@@ -88,6 +89,7 @@ extension KiwiCore {
             ? profiles.currentName.flatMap { try? profiles.read(name: $0) }
             : nil
         var storedDoc: JSONValue?
+        var storedOwn: Set<[String]> = []
         let rules =
             judgingRules ? ruleReachSnapshot(reading: stored) : nil
         if let stored {
@@ -107,6 +109,7 @@ extension KiwiCore {
                 doc.merge(
                     KeepFamily.document { $0.stored(rules, page) }
                 ) { $1 }
+                storedOwn = KeepFamily.own { $0.stored(rules, page) }
             }
             storedDoc = .object(doc)
         }
@@ -124,7 +127,9 @@ extension KiwiCore {
             sidecarIsNewer: managed && guiConfigWriteLatch() != nil,
             liveSettings: tiler.settings,
             liveSpaces: Set(state.workspaces.allSpaces.map(\.id)),
-            liveOwn: KeepFamily.own(in: self)
+            liveOwn: KeepFamily.own(in: self),
+            storedOwn: storedOwn,
+            owesAppWide: owesAppWide
         )
     }
 }
