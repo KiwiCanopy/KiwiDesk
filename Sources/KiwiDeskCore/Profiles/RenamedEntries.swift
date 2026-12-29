@@ -34,8 +34,17 @@ extension RenameTrail {
     public func takingBack(_ page: KeyBinding, to stored: KeyBinding)
         -> KeyBinding?
     {
-        let had = KeyLayer(name: "", bindings: [stored]).actionBindings
-        let has = KeyLayer(name: "", bindings: [page]).actionBindings
+        // Read by the walk below, so the two never count apart.
+        func ends(_ binding: KeyBinding) -> [KeyBinding] {
+            var ends: [KeyBinding] = []
+            _ = binding.mappingEndKeys { row in
+                ends.append(row)
+                return row
+            }
+            return ends
+        }
+        let had = ends(stored)
+        let has = ends(page)
         guard page.isSequence == stored.isSequence, had.count == has.count
         else { return nil }
         var at = 0

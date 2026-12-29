@@ -62,14 +62,21 @@ struct SpaceRenameReachTests {
             KeyLayer(
                 name: KeyLayer.defaultName,
                 bindings: [
-                    KeyBinding(combo: Self.chord, lua: lua, kind: kind)
+                    KeyBinding(
+                        combo: Self.chord,
+                        lua: lua,
+                        kind: kind,
+                        label: LineupLuaArg.target(of: lua)
+                            .map(LineupLuaArg.label) ?? ""
+                    )
                 ] + rows
             )
         ]
         try core.guiConfigStore.save(config)
-        try core.profiles.save(
-            Self.profile("Work", work, lineup: "Focus")
-        )
+        let loaded = Self.profile("Work", work, lineup: "Focus")
+        // The live page reads the store, not the file.
+        core.lineups.stored = loaded.lineups ?? []
+        try core.profiles.save(loaded)
         try core.profiles.write(
             Self.profile("Home", home, lineup: homeLineup)
         )
@@ -246,9 +253,11 @@ struct SpaceRenameReachTests {
         #expect(alone.appRules == saved.appRules)
         #expect(alone.titledAppRules == saved.titledAppRules)
         #expect(alone.gestures == saved.gestures)
+        // A page writes a label no file had; a rename only rewords one.
         func rows(_ reach: RuleReachSnapshot, _ name: String) -> [String] {
             reach.keyLayers.rows(for: name).map {
-                "\($0.binding.combo) \($0.binding.lua) \($0.binding.label)"
+                let label = isLineup ? $0.binding.label : ""
+                return "\($0.binding.combo) \($0.binding.lua) \(label)"
             }
         }
         for name in ["Work", "Home"] {

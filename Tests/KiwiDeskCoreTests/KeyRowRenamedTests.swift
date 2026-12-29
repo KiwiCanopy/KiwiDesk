@@ -249,6 +249,7 @@ struct KeyRowRenamedTests {
         func tree(_ space: String) -> KeyBinding {
             KeyBinding(
                 combo: "ctrl+alt+g",
+                kind: .sequence,
                 steps: [
                     KeyBinding(combo: "f", lua: Self.focus(space)),
                     KeyBinding(combo: "q", lua: "quit()"),

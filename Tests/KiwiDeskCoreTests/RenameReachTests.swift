@@ -102,6 +102,7 @@ struct RenameReachTests {
         func tree(_ first: String, _ second: String) -> KeyBinding {
             KeyBinding(
                 combo: "g",
+                kind: .sequence,
                 steps: [row(first, "a"), row(second, "b")]
             )
         }
