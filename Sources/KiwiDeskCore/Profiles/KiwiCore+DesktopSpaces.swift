@@ -80,6 +80,16 @@ extension KiwiCore {
         desktopMemory.spaceMemoryEstablished = true
     }
 
+    /// Every Desktop's memory, its areas' included, names a renamed
+    /// Space by its new id (#4362).
+    func renameDesktopSpaces(_ old: SpaceID, to new: SpaceID) {
+        desktopMemory.virtualSpaces = desktopMemory.virtualSpaces
+            .mapValues { $0 == old ? new : $0 }
+        desktopMemory.areaSpaces = desktopMemory.areaSpaces.mapValues {
+            $0.mapValues { $0 == old ? new : $0 }
+        }
+    }
+
     /// The Space a Desktop should show: the one it showed last,
     /// or — on a Desktop with no memory — one no OTHER Desktop is
     /// showing (#1230), so a fresh Desktop stops landing on a

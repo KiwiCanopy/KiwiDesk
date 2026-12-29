@@ -207,25 +207,25 @@ extension KiwiCore {
     /// alone (#2103); the writer re-keys the stored bindings and
     /// every profile's `lens_reach` in the same save
     /// (`VisionLens.reach`).
+    @discardableResult
     public func setAppWide(
         persisting: Bool,
         renamingLens: (from: String, to: String)? = nil,
         _ change: (inout AppWideSettings) -> Void
-    ) {
+    ) -> Bool {
         vision.renamedLens = renamingLens
         defer { vision.renamedLens = nil }
         change(&appWideLedger.live)
         // A Lua-owned config has no store to write (its rows grey).
-        guard persisting, isGuiManaged else { return }
+        guard persisting, isGuiManaged else { return true }
         if appWideLedger.owes {
             var value = appWideLedger.crossingValue(for: profiles.currentName)
             change(&value)
-            endCrossing(adopting: value)
-            return
+            return endCrossing(adopting: value)
         }
         change(&appWideLedger.settled)
         appWideLedger.isStored = true
-        persistAppWide()
+        return persistAppWide()
     }
 
     /// Lua-to-GUI adoption, the one stamp of `live`: there the

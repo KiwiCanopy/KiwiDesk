@@ -7,6 +7,8 @@ import Testing
 @Suite("a shortcut's removal has one door (#4302)", .tags(.census))
 struct KeyRemovalDoorTests {
     private static let allowed: [String: String] = [
+        "SettingsModel+ImportReach.swift":
+            "the rows an import replaced, by id, on this page alone",
         "SettingsModel+KeyReach.swift": "the door",
         "SettingsModel+HiddenKeys.swift": "the Save's drop, `.here` only",
         "SettingsModel+ShortcutRestoreReach.swift":

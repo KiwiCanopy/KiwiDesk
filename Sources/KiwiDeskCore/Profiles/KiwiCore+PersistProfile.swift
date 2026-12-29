@@ -128,17 +128,21 @@ extension KiwiCore {
     /// leaves live, the file and the draft as they were (#4072).
     /// `edited` scopes the modes applied; the file takes the draft's.
     /// `screenOrder` is the draft's renumber of the connected screens
-    /// (#3647 ▸ lane 2). A thrown `ProfileClaimFailed` means the Save
-    /// itself landed. A landed Save mirrors the Space list into
-    /// `gui.json` (#4071); where that file refuses, the next landed
-    /// Save repairs it, and a relaunch before then seeds the old list.
+    /// (#3647 ▸ lane 2). `renamedSpaces` carries stored pins and
+    /// `liveRenames` the live Spaces: only the second names one that
+    /// took a deleted Space's name. A thrown `ProfileClaimFailed`
+    /// means the Save itself landed. A landed Save mirrors the Space
+    /// list into `gui.json` (#4071); where that file refuses, the next
+    /// landed Save repairs it, and a relaunch before then seeds the old
+    /// list.
     @discardableResult
     public func commitDraft(
         _ config: GuiConfig,
         toProfile name: String,
         applyingModesFor edited: Set<SpaceID>,
         screenOrder: ScreenOrder? = nil,
-        renamedSpaces: [SpaceID: SpaceID] = [:]
+        renamedSpaces: [SpaceID: SpaceID] = [:],
+        liveRenames: [SpaceID: SpaceID]
     ) throws -> [String] {
         // The draft's pins are numbered in its own order, so the
         // order stands for the write. The screens' splits follow it
@@ -171,6 +175,9 @@ extension KiwiCore {
             renamedSpaces: renamedSpaces
         ) {
             landed = true
+            // Ahead of the prune, which would drop a renamed Space
+            // and send its windows to the fallback (#4362).
+            renameLiveSpaces(liveRenames)
             applyProfileScopedState(
                 from: config,
                 applyingModesFor: edited,

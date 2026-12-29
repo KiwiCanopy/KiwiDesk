@@ -19,7 +19,8 @@ paths:
   # A sparse override of a global behavior setting.
   - "Sources/KiwiDeskCore/Commands/KiwiCore+FocusWrap.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ModeCycle.swift"
-  # App-wide values: a verb passes `persisting: false`.
+  # App-wide values: a verb passes `persisting: false`, save
+  # `kiwivision.rename_lens` (profiles-writes.md).
   - "Sources/KiwiDeskCore/Commands/KiwiCore+KiwiHub.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Resize.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SettingsCommands.swift"

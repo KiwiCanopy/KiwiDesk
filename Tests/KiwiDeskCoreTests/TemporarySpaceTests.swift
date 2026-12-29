@@ -84,7 +84,8 @@ struct TemporarySpaceTests {
         try core.commitDraft(
             config,
             toProfile: "desk",
-            applyingModesFor: []
+            applyingModesFor: [],
+            liveRenames: [:]
         )
         #expect(core.state.workspaces[SpaceID(8)] != nil)
         let stored = try core.profiles.read(name: "desk")

@@ -23,10 +23,16 @@ struct CLILiveValues {
     static let textSources: [String: [String: Source]] = [
         "load_profile": ["name": .profiles],
         "save_profile": ["name": .profiles],
+        "rename_profile": ["name": .profiles],
+        "copy_profile": ["name": .profiles],
         "delete_profile": ["name": .profiles],
+        "claim_monitor_set": [
+            "name": .profiles, "screen": .storedScreens,
+        ],
         "forget_monitor_set": ["screen": .storedScreens],
         "set_default_profile": ["name": .profiles],
         "bind_profile_to_desktop": ["profile": .profiles],
+        "unbind_profile_from_desktop": ["screen": .storedScreens],
         "look.apply": ["name": .looks],
         "look.delete": ["name": .savedLooks],
     ]

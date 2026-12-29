@@ -45,6 +45,8 @@ struct CapturedSpacesCensusTests {
             (1, "an added Space's place in live order (#1790)"),
         "KiwiDeskCore/Profiles/KiwiCore+LineupProfileScope.swift":
             (1, "a kept lineup's Spaces, added in live order (#4234)"),
+        "KiwiDeskCore/Profiles/KiwiCore+SpaceRename.swift":
+            (1, "a renamed Space's place in live order (#4362)"),
         "KiwiDeskCore/App/KiwiCore+GuiConfig.swift":
             (1, "the Save's mode loop, which skips held"),
         "KiwiDesk/Settings/SettingsModel+Globals.swift":

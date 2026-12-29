@@ -145,6 +145,11 @@ extension KiwiCore {
         healedSpaces = healedSpaces.filter { $0.value != space }
     }
 
+    /// The ledger names a renamed seed by its new id (#4362).
+    func renameHealSeed(_ old: SpaceID, to new: SpaceID) {
+        healedSpaces = healedSpaces.mapValues { $0 == old ? new : $0 }
+    }
+
     /// The heal's seeds still standing, every key's (#3807).
     var standingHealSeeds: Set<SpaceID> {
         Set(

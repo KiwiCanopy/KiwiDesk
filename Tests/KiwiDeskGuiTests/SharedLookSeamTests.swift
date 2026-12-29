@@ -54,14 +54,17 @@ struct SharedLookSeamTests {
         let apply = try squashed(
             "KiwiDeskCore/Profiles/KiwiCore+ProfileResolution.swift"
         )
-        #expect(apply.contains("tiler.settings=resolvedSettings(of:profile)"))
+        #expect(
+            apply.contains("installSettings(resolvedSettings(of:profile)")
+        )
         #expect(
             apply.contains(
-                "tiler.settings=wearingSharedLook(composed.settings)"
+                "installSettings(wearingSharedLook(composed.settings)"
             )
         )
-        #expect(!apply.contains("tiler.settings=profile.settings"))
-        #expect(!apply.contains("tiler.settings=composed.settings"))
+        #expect(!apply.contains("installSettings(profile.settings"))
+        #expect(!apply.contains("installSettings(composed.settings"))
+        #expect(!apply.contains("tiler.settings="))
         let seed = try squashed(
             "KiwiDeskCore/App/KiwiCore+GuiConfigSeed.swift"
         )

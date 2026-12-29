@@ -46,9 +46,8 @@ extension SettingsModel {
     /// A pick onto the loaded profile moves the LIVE pins (Core
     /// adopts them), so the Live draft's baseline follows, and an
     /// unedited draft with it — or its next Save writes the old
-    /// pins back. The pick's one caller is this model
-    /// (`MonitorSetClaimSeamTests`' census).
-    private func adoptClaimedPins() {
+    /// pins back. `claim_monitor_set` (#4360) hands them over too.
+    func adoptClaimedPins() {
         guard target == .live else { return }
         let live = core.livePins
         if config.spacePins == cleanConfig.spacePins {

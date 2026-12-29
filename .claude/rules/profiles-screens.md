@@ -11,6 +11,7 @@ paths:
   - "Sources/KiwiDeskCore/Config/GuiConfig+ScreenArea*.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+DisplayAreaCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceDisplayCommands.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ScreenPinCommands.swift"
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDeskCore/App/KiwiCore+ScreenAreas.swift"
 ---
@@ -140,9 +141,11 @@ resolve, so it had no `spaceDisplay` entry, no chip, no
 
 **A door that changes no screen places only the Spaces it
 touched**, through `resolveSpaceDisplays(of:)` — a pin its pinned
-Space, a delete or a retire none, the heal and the float
-re-anchor still running — or `placeUnplacedSpaces` for a Space it
-created. The total `resolveSpaceDisplays()` re-places every Space
+Space, `renumber_screen` those whose pin moved or whose pinned area
+came back (`ScreenPinCommandTests` ▸ `renumberKeepsAHandMove`,
+`renumberBringsAnAreaBack`), a delete or a retire none, the heal
+and the float re-anchor still running — or `placeUnplacedSpaces`
+for a Space it created. The total `resolveSpaceDisplays()` re-places every Space
 from the pins, which reverts `move_space_to_display`, so it is
 for a screen change, a profile apply, a config or Settings apply,
 a screen setup's claim, boot and the #634 reset, directly or

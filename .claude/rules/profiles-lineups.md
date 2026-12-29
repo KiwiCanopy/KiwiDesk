@@ -10,7 +10,8 @@ paths:
   - "Sources/KiwiDeskCore/Config/GuiConfig+Spaces.swift"
   - "Sources/KiwiDeskCore/Profiles/Profile.swift"
   - "Sources/KiwiDeskCore/Profiles/Profile+Spaces.swift"
-  - "Sources/KiwiDeskCore/Config/LiveProfileEdit.swift"
+  - "Sources/KiwiDeskCore/Config/LiveProfileEdit*.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ArrangementCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceLifecycleCommands.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+MonitorSetForget.swift"
   # Doors these clauses bind past the family's old paths (#3983).
