@@ -31,11 +31,16 @@ extension KiwiCore {
         rename(&config)
         for (key, space) in config.appRules
         where space != opened.appRules[key] {
-            snapshot.appRules.keep(key, value: space, editing: page)
+            snapshot.appRules.keep(key, value: space, at: .page, editing: page)
         }
         for (key, space) in config.titledAppRules
         where space != opened.titledAppRules[key] {
-            snapshot.titledAppRules.keep(key, value: space, editing: page)
+            snapshot.titledAppRules.keep(
+                key,
+                value: space,
+                at: .page,
+                editing: page
+            )
         }
         if config.layers != opened.layers {
             snapshot.encodeKeys(
@@ -54,7 +59,12 @@ extension KiwiCore {
                 shortcutBase: base
             )
             for (key, action) in now where action != was[key] {
-                snapshot.gestures.keep(key, value: action, editing: page)
+                snapshot.gestures.keep(
+                    key,
+                    value: action,
+                    at: .page,
+                    editing: page
+                )
             }
         }
         let reached = Self.profilesReached(by: snapshot, from: before)
