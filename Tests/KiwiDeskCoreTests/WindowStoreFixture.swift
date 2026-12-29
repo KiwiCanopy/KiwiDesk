@@ -12,6 +12,7 @@ extension StateCoordinator {
         setFloating(id, true)
         crossSession.placed.insert(id)
         remember(id, in: SpaceID(1))
+        screenChangePlacements[id] = .init(on: DisplayID(1))
         restoredFrames[id] = .init(frame: rect)
         stickyReachOverrides[id] = true
         floatFrames[id] = .init(pid: pid, frame: rect)
