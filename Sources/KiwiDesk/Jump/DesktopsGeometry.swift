@@ -39,9 +39,9 @@ struct DesktopsGeometry: Equatable {
     /// line's own spacing between those comes out of the name's.
     static let linePadding: CGFloat = 4
     static let labelReserve: CGFloat = 64
-    /// Added to the name's reserve while a row shows its layout and
-    /// its icon both, so a two-digit ID stays whole (#4460).
-    static let secondPartReserve: CGFloat = SpaceIconTile.side + 4
+    /// Added to the name's reserve for each part a row shows after
+    /// the first, so a two-digit ID stays whole (#4460).
+    static let partReserve: CGFloat = SpaceIconTile.side + 4
     static let moreReserve: CGFloat = 32
     static let iconGap: CGFloat = 2
 
@@ -77,7 +77,8 @@ struct DesktopsGeometry: Equatable {
         height = min(strip + Self.chrome + (stacks.max() ?? 0), cap)
         label =
             Self.labelReserve
-            + (overview.spaceParts.count > 1 ? Self.secondPartReserve : 0)
+            + CGFloat(max(overview.spaceParts.count - 1, 0))
+            * Self.partReserve
         preferred = Self.preferredWidth(of: overview)
     }
 

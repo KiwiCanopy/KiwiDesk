@@ -11,7 +11,8 @@ public enum KiwiHubSpacePart: String, CaseIterable, Sendable,
 /// The parts that are on (`kiwihub.space_parts`, #4460): app-wide.
 /// `nil` is the default and an empty list the ID alone. Names stay
 /// strings, so a file that names a part of a later release still
-/// decodes: an unknown name is skipped and kept.
+/// decodes: an unknown name is skipped and kept. Renaming a part
+/// owes a `ConfigMigration` step.
 public struct KiwiHubSpaceParts: Equatable, Sendable {
     static let byDefault: Set<KiwiHubSpacePart> = [.icon]
 

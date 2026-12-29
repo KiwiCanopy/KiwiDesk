@@ -286,9 +286,10 @@ reserve and the drawn line answer from one reading
 line's icon and layout whatever is shown (`DesktopOverviewTests` ▸
 `linesCarryTheirIcon`), and an open overview reads again through
 `spacePartsChanged()` (`KiwiHubSidesPanelTests` ▸
-`openOverviewReadsTheParts`). Draw a Space's icon through
-`SpaceGlyphView`, in a list row as in the tile, and keep the tile in
-the line's own ink, so a digit never reads as part of the ID.
+`openOverviewReadsTheParts`). In a KiwiHub list,
+draw a Space's icon through `SpaceGlyphView`, in a row as in the
+tile, and keep the tile in the line's own ink, so a digit never
+reads as part of the ID.
 
 ## KiwiHub's input stays off the panel body (#4016)
 

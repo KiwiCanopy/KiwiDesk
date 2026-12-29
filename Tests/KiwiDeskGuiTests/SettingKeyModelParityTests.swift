@@ -252,11 +252,14 @@ struct SettingKeyModelParityTests {
         let rows = Set(
             SettingKey.allCases.map(\.id)
                 .filter { $0.hasPrefix("appWide.") }
-                // A field with a row per part names the part after
-                // it, as `kiwiHubSpaceParts.icon` does (#4460).
-                .map { $0.split(separator: ".")[1] }
-                .map(String.init)
+                .map { String($0.dropFirst("appWide.".count)) }
         )
-        #expect(rows == fields)
+        // One row per part of the overview's line (#4460).
+        let parted = "kiwiHubSpaceParts"
+        let parts = KiwiHubSpacePart.allCases.map {
+            "\(parted).\($0.rawValue)"
+        }
+        #expect(fields.contains(parted))
+        #expect(rows == fields.subtracting([parted]).union(parts))
     }
 }

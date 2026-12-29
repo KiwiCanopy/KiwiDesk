@@ -70,8 +70,8 @@ struct DesktopOverviewCardTests {
 
     // MARK: - The row
 
-    /// The label's width drives the spare room, so the parts drawn
-    /// show in how far the ID's own text sits from the row's edge.
+    /// The last inked column of the row's left half, in pixels at 2x:
+    /// the right edge of the shown Space's capsule.
     private func inkWidth(
         _ parts: Set<KiwiHubSpacePart>,
         icon: SpaceGlyph?
@@ -116,8 +116,6 @@ struct DesktopOverviewCardTests {
         let bitmap = NSBitmapImageRep(
             cgImage: try #require(renderer.cgImage)
         )
-        // The capsule's edge is the label's last ink: the last inked
-        // column of the row's left half.
         let row = bitmap.pixelsHigh / 2
         let selected = try #require(bitmap.colorAt(x: 4, y: 12))
         let last = (0..<bitmap.pixelsWide / 2).last { x in

@@ -20,7 +20,7 @@ enum KiwiHubSideWords {
     /// Why a card about `side` greys while that side is off.
     static func turnOn(_ side: KiwiHubSide) -> String {
         L(
-            "clipboard.settings.off_reason",
+            "kiwihub.sides.off_reason",
             "Turn on %1$@ to use these settings.",
             side.title
         )

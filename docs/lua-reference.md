@@ -10857,6 +10857,12 @@ KiwiDesk.set_fallback_space("mail")
 Spaces list, Screens cards, and per-space shortcut rows. Icons ride
 the profile like every other tiling setting.
 
+:::unreleased
+KiwiHub's Desktop overview draws it before the Space's ID while
+[`kiwihub.set_space_parts`](#kiwihubset_space_parts) includes
+`"icon"`.
+:::
+
 **Example:**
 
 ```lua
