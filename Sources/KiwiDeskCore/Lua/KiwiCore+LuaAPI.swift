@@ -218,7 +218,8 @@ extension KiwiCore {
 ///
 /// **A field's name IS its verb name**, lower-snake with the
 /// `on` dropped (`onOpenSettings` ↔ `open_settings`) and a leading
-/// namespace read as its table (`onKiwihubShow` ↔ `kiwihub.show`),
+/// namespace read as its table (`onKiwihubShow` ↔ `kiwihub.show`)
+/// unless the flat name is itself a verb (`onQuitApp` ↔ `quit_app`),
 /// which is what lets `UIBridgeParityTests` derive the roster by
 /// reflection rather than re-listing it. `kiwihub.show` toggles a
 /// panel side, while `open_settings` opens-or-raises a window.
