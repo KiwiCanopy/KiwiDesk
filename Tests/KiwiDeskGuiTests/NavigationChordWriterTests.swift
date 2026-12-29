@@ -174,6 +174,39 @@ struct NavigationChordWriterTests {
         )
     }
 
+    /// `adopt_config` beside an open Settings (#4372): the button's
+    /// outcome and its list, on whichever page is open.
+    @Test("an adoption of init.lua by command")
+    func adoptionByCommand() throws {
+        let core = try luaCore()
+        let model = makeTestModel(core: core)
+        core.settingsLink.classifyShortcuts = {
+            KeybindingImportClassifier.classify(&$0)
+        }
+        core.settingsLink.onConfigAdopted = { model.showAdopted($0) }
+        let reply = core.execute(KiwiCore.adoptConfigCommand)
+        let saved = try #require(core.guiConfigStore.load())
+        #expect(duplicated(saved).isEmpty)
+        #expect(model.droppedChords.count == 2)
+        #expect(model.nav.pendingReveal == nil)
+        guard case .object(let fields)? = reply.data,
+            case .array(let leftOut)? = fields["left_out"]
+        else {
+            Issue.record("expected the shortcuts left out: \(reply)")
+            return
+        }
+        #expect(
+            leftOut
+                == model.droppedChords.map {
+                    .object([
+                        "chord": .string($0.dropped.combo),
+                        "lua": .string($0.dropped.lua),
+                        "kept_chord": .string($0.kept.combo),
+                    ])
+                }
+        )
+    }
+
     @Test("an adoption of init.lua into Settings")
     func adoptionWriter() throws {
         let core = try luaCore()

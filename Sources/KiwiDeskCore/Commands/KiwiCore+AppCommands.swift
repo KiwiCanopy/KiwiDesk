@@ -22,6 +22,7 @@ extension KiwiCore {
         quitAppCommand, exportLogCommand, setLanguageCommand,
         setAppAppearanceCommand, setOpenAtLoginCommand,
         setAutoInstallCommand, shiftScreensCommand,
+        adoptConfigCommand,
     ]
 
     func appCommand(
@@ -58,6 +59,8 @@ extension KiwiCore {
             return setAutoInstall(args)
         case Self.shiftScreensCommand:
             return shiftScreens()
+        case Self.adoptConfigCommand:
+            return runAdoptConfig()
         default:
             return .fail("unknown command: \(command)")
         }

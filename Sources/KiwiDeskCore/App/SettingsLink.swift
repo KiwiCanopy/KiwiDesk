@@ -18,5 +18,13 @@ public struct SettingsLink {
     /// A verb chose the sync folder or switched following (#4370).
     public var onSyncChoiceChanged: @MainActor () -> Void = {}
 
+    /// Sorts recovered shortcuts into actions by the GUI's catalog
+    /// (#4372); nil where no GUI runs, and `adopt_config` refuses.
+    public var classifyShortcuts: (@MainActor (inout GuiConfig) -> Void)?
+    /// `adopt_config` put `init.lua` under Settings' management and
+    /// left these shortcuts out.
+    public var onConfigAdopted:
+        @MainActor ([NavigationChords.Dropped]) -> Void = { _ in }
+
     public init() {}
 }

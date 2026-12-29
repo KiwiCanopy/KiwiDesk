@@ -138,7 +138,8 @@ extension APIReference {
     /// and the tour, the report and the quit (#4365) would come back
     /// with each. The app-wide switches (#4366) are Settings' own,
     /// and a shift moves the Mac's screens. The sync verbs (#4370)
-    /// copy whole configurations, `init.lua` itself among them.
+    /// copy whole configurations, `init.lua` itself among them,
+    /// and `adopt_config` (#4372) rewrites it.
     public static let cliOnly: [String] = [
         socketOnlyCommand,
         ServiceManager.prepareRestartCommand,
@@ -171,5 +172,6 @@ extension APIReference {
         KiwiCore.setSyncFollowingCommand,
         KiwiCore.syncFromThisMacCommand,
         KiwiCore.syncFromFolderCommand,
+        KiwiCore.adoptConfigCommand,
     ]
 }

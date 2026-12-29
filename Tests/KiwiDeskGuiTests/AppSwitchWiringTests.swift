@@ -57,6 +57,18 @@ struct AppSwitchWiringTests {
                     + "self?.dashboardIfCreated?.syncChoiceChanged()}"
             )
         )
+        #expect(
+            adopters.contains(
+                "core.settingsLink.classifyShortcuts={"
+                    + "KeybindingImportClassifier.classify(&$0)}"
+            )
+        )
+        #expect(
+            adopters.contains(
+                "core.settingsLink.onConfigAdopted={[weakself]droppedin"
+                    + "self?.dashboardIfCreated?.model.showAdopted(dropped)}"
+            )
+        )
         let verbs = try source("AppDelegate+OpenVerbs.swift")
         #expect(verbs.contains("model.setAppearance(choice)"))
         // A verb's language retitles the window too.

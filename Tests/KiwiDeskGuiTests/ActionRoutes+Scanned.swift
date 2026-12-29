@@ -71,8 +71,8 @@ extension ActionRoutes {
     ]
 
     private static let app: [String: ActionRoute] = [
-        "adoptIntoGui": .gap("adopt_config"),
-        "adoptConfigIntoGui": .gap("adopt_config"),
+        "adoptIntoGui": .verb("adopt_config"),
+        "adoptConfigIntoGui": .verb("adopt_config"),
         "loadConfig": .verb("reload_config"),
         "loadProfile": .verb("load_profile"),
         "deleteProfile": .verb("delete_profile"),

@@ -48,6 +48,12 @@ extension AppDelegate {
         core.settingsLink.onAutoStartChanged = { [weak self] in
             self?.dashboardIfCreated?.model.refreshAutoStart()
         }
+        core.settingsLink.classifyShortcuts = {
+            KeybindingImportClassifier.classify(&$0)
+        }
+        core.settingsLink.onConfigAdopted = { [weak self] dropped in
+            self?.dashboardIfCreated?.model.showAdopted(dropped)
+        }
         core.settingsLink.onSyncChoiceChanged = { [weak self] in
             self?.dashboardIfCreated?.syncChoiceChanged()
         }

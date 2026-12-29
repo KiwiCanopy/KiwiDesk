@@ -758,6 +758,16 @@ five commands, CLI only as well:
   to the Trash, and both refuse while the Settings window holds
   unsaved edits.
 
+`adopt_config` does what **Adopt into the GUI** does, with no
+confirmation: Settings takes over the settings, rules and shortcuts of
+your `init.lua`, which stay in the file as comments
+([Import & Adopt](user-guide.md#import--adopt)). The reply's `left_out`
+lists each shortcut it left out because the action already has one:
+its `chord`, its `lua` and the `kept_chord`. It refuses where Settings
+already manages the configuration, while Settings holds unsaved edits,
+and while `init.lua` has an error. With Sync across Macs on, the
+change reaches your other Macs. CLI only — Lua cannot call it.
+
 `open_whats_new [version]` opens What's new on a release, and
 `check_for_updates` checks for updates as Settings does. See
 [open_whats_new](lua-reference.md#open_whats_new) and

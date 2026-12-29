@@ -75,6 +75,9 @@ extension APIReference {
         KiwiCore.setSyncFollowingCommand,
         KiwiCore.syncFromThisMacCommand,
         KiwiCore.syncFromFolderCommand,
+        // Comments the setup out of init.lua, and no command puts it
+        // back (#4372).
+        KiwiCore.adoptConfigCommand,
         // Replaces every setting and profile; the Trash keeps the
         // old files (#4186).
         KiwiCore.resetAllSettingsCommand,

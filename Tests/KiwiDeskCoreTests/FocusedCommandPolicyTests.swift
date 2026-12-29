@@ -107,6 +107,8 @@ struct FocusedCommandPolicyTests {
         // Copy configuration files, naming no window (#4370).
         "sync_from_this_mac",
         "sync_from_folder",
+        // Rewrites the config files, touching no window (#4372).
+        "adopt_config",
         // Open What's New or check for updates, moving no window
         // (#4185).
         "open_whats_new",
