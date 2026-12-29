@@ -27,14 +27,19 @@ final class MCPKeepLedger {
     /// value was kept — a keep, a Save or a set-back — and leaves
     /// silently. A `replacing` request — a command Core registers
     /// destructive, such as a load — sets no value of the
-    /// session's: what it touched is judged like any other change.
-    func absorb(_ report: ChangeReport, replacing: Bool = false) {
+    /// session's: what it touched is judged like any other change, save by
+    /// `delete_space`: a held value that lost the Space is still this
+    /// session's (#4480).
+    func absorb(
+        _ report: ChangeReport,
+        replacing: Bool = false,
+        deletesSpace: Bool = false
+    ) {
         profile = report.profile
-        if !replacing {
-            for leaf in report.touched {
-                leaves[leaf.id] = leaf
-                ownValues[leaf.id] = .some(leaf.value)
-            }
+        for leaf in report.touched
+        where !replacing || deletesSpace && leaves[leaf.id] != nil {
+            leaves[leaf.id] = leaf
+            ownValues[leaf.id] = .some(leaf.value)
         }
         let judged =
             replacing ? report.touched + report.watched : report.watched

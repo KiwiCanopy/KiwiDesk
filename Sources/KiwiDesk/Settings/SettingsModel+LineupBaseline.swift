@@ -28,6 +28,19 @@ extension SettingsModel {
         return merged
     }
 
+    /// Renames the draft's lineup `name` to `stored`, numbered where a
+    /// new one took that name.
+    private func giveBack(_ stored: String, to name: String) {
+        guard config.lineups.named(name) != nil else { return }
+        var free = stored
+        var number = 2
+        while config.lineups.named(free) != nil {
+            free = "\(stored) \(number)"
+            number += 1
+        }
+        renameLineup(from: name, to: free)
+    }
+
     /// `edit`, a write from outside, in the draft's names and areas.
     /// A lineup the draft renamed to the name a keep brings gets its
     /// stored name back first, or the kept one would replace it.
@@ -38,7 +51,7 @@ extension SettingsModel {
                 if let stored = draftLog.lineups.storedName(of: kept.name),
                     stored != kept.name
                 {
-                    renameLineup(from: kept.name, to: stored)
+                    giveBack(stored, to: kept.name)
                 }
             }
         }

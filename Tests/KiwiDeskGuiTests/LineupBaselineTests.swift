@@ -95,6 +95,23 @@ struct LineupBaselineTests {
         #expect(model.cleanConfig.lineups == [work, post])
     }
 
+    @Test("nor where a new lineup took the stored name")
+    func keptWhereTheStoredNameIsTaken() {
+        let model = Fix.model([work])
+        model.renameLineup(from: "Work", to: "Post")
+        let new = Fix.lineup("Work", [Fix.left: "3"])
+        model.config.lineups.append(new)
+        let post = Fix.lineup("Post", [Fix.left: "2"])
+        model.adoptLiveWrite(
+            .kept(KeptLeaves(lineups: [.init("Post", post)])),
+            persisted: true
+        )
+        var renamed = work
+        renamed.name = "Work 2"
+        #expect(model.config.lineups == [renamed, new, post])
+        #expect(model.draftLog.lineups.names == ["Work": "Work 2"])
+    }
+
     @Test("a kept lineup names no area the draft merged")
     func keptAfterAMerge() throws {
         let model = Fix.model([work])
