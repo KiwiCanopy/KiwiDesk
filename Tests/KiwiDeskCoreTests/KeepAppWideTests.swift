@@ -70,12 +70,16 @@ struct KeepAppWideTests {
 
     @Test("a group, or a leaf nothing holds, is unknown")
     func groupIsUnknown() throws {
-        let judge = try KeepFixture.core().keepJudge()
+        let core = try KeepFixture.core()
         for id in ["quit", "tiling", "kiwivision", "quit/nope"] {
             let path =
                 [KeepRoot.appWide]
                 + id.split(separator: "/").map(String.init)
-            #expect(judge.verdict(of: path)?.notKeepable == .unknown, "\(id)")
+            #expect(
+                core.keepJudge(judging: [path]).verdict(of: path)?.notKeepable
+                    == .unknown,
+                "\(id)"
+            )
         }
     }
 
@@ -108,6 +112,9 @@ struct KeepAppWideTests {
             )
             return try #require(KeepFixture.leaf(report, id))
         }
+        // As a launch leaves it: the groups are in the file.
+        let landed = core.setAppWide(persisting: true) { _ in }
+        try #require(landed)
         _ = try run(set)
         let back = try run(reset)
         #expect(back.notKeepable == nil)
@@ -143,6 +150,7 @@ struct KeepAppWideTests {
     }
 
     /// The ledger keeps a General row's value for the next write.
+    /// The tiling toggle's are written by the rule door.
     @Test("a value whose write failed is not told as stored")
     func waitingWriteIsNotStored() throws {
         let core = try KeepFixture.core()
@@ -154,9 +162,28 @@ struct KeepAppWideTests {
             #expect(!landed)
         }
         let path = try #require(KeepPointer.path(Self.sound))
-        #expect(core.keepJudge().verdict(of: path)?.stored == false)
+        #expect(
+            core.keepJudge(judging: [path]).verdict(of: path)?.stored == false
+        )
         #expect(kept(core, [Self.sound]) == [Self.sound])
         #expect(stored(core)?.refusalSound == sound)
+    }
+
+    @Test("a keep lands a tiling base whose write failed")
+    func waitingBaseIsKept() throws {
+        let core = try KeepFixture.core()
+        let first = core.setAppWide(persisting: true) { _ in }
+        try #require(first)
+        let on = !core.appWide.tilingStartGlobal
+        try withoutWrites(core) {
+            let landed = core.setAppWide(persisting: true) {
+                $0.tilingStartGlobal = on
+            }
+            #expect(!landed)
+        }
+        let id = "/app_wide/tiling/start_global"
+        #expect(kept(core, [id]) == [id])
+        #expect(stored(core)?.tilingStartGlobal == on)
     }
 
     @Test("an owed crossing refuses it")
@@ -208,7 +235,8 @@ struct KeepAppWideTests {
         try #require(
             core.appWide.visionLenses.first?.overrides.fadeDuration == 400
         )
-        let verdict = core.keepJudge().verdict(of: KeepJudge.lensPath)
+        let verdict = core.keepJudge(judging: [KeepJudge.lensPath])
+            .verdict(of: KeepJudge.lensPath)
         #expect(verdict?.notKeepable == .lensFade)
         #expect(kept(core, [Self.lenses]).isEmpty)
         #expect(stored(core)?.visionLenses.isEmpty != false)

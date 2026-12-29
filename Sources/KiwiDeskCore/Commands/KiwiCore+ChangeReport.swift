@@ -29,9 +29,7 @@ extension KiwiCore {
             ? nil
             : keepJudge(
                 live: after,
-                judgingRules: (touched + watched).contains(
-                    where: Self.isRulePath
-                )
+                judging: touched + watched
             )
         response.changes = ChangeReport(
             profile: profiles.currentName,
@@ -76,14 +74,18 @@ extension KiwiCore {
     /// leaf is to be judged — a caller holding leaves, never the
     /// switch path (profiles-change-report.md ▸ A change report reads one
     /// judgement, beside #1245).
-    /// `judgingRules` reads the rule snapshot — every profile and
-    /// `gui.json` — only where a rule leaf is judged, and
-    /// `judgingAppWide` the app-wide groups only where one is.
+    /// `paths` are the leaves to be judged: the rule snapshot — every
+    /// profile and `gui.json` — is read only where a rule leaf is among
+    /// them, and `gui.json`'s app-wide groups only where one of those
+    /// is.
     func keepJudge(
         live: JSONValue? = nil,
-        judgingRules: Bool = true,
-        judgingAppWide: Bool = true
+        judging paths: [[String]]
     ) -> KeepJudge {
+        let judgingRules = paths.contains(where: Self.isRulePath)
+        let judgingAppWide = paths.contains {
+            $0.first == KeepRoot.appWide
+        }
         let managed = isGuiManaged
         let stored =
             managed
@@ -128,7 +130,7 @@ extension KiwiCore {
             hasLensFade: appWide.visionLenses.contains {
                 $0 != $0.settingsDrawn
             },
-            lensMarksAreNewer: managed && judgingAppWide
+            lensMarksAreNewer: managed && paths.contains(KeepJudge.lensPath)
                 && deletedLensMarksAreNewer(),
             rules: rules,
             page: profiles.currentName,

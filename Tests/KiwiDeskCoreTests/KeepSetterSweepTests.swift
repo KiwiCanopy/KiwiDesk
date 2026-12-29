@@ -76,7 +76,9 @@ struct KeepSetterSweepTests {
                 #expect(leaf.notKeepable == nil, "\(verb): \(leaf)")
             }
             keep(core, leaves)
-            let judge = core.keepJudge()
+            let judge = core.keepJudge(
+                judging: leaves.compactMap { KeepPointer.path($0.id) }
+            )
             for leaf in leaves {
                 let path = try #require(KeepPointer.path(leaf.id))
                 #expect(
@@ -92,6 +94,14 @@ struct KeepSetterSweepTests {
     @Test("a row that a report names is no exemption")
     func unkeptNamesNothing() throws {
         let core = try makeCore()
+        // A second screen to renumber.
+        core.state.workspaces.upsertDisplay(
+            Display(
+                id: DisplayID(2),
+                name: "B",
+                frame: CGRect(x: 3000, y: 0, width: 1000, height: 1000)
+            )
+        )
         for call in KeepSetterSamples.unreported {
             #expect(KeepSetterSamples.unkept[call.verb] != nil)
             let answer = KeepFixture.report(core, call.verb, call.args)

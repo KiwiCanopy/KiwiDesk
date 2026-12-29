@@ -40,8 +40,7 @@ extension KiwiCore {
     public func unsavedLiveSettings() -> UnsavedLiveSettings? {
         let judge = keepJudge(
             live: keepDocument,
-            judgingRules: false,
-            judgingAppWide: false
+            judging: []
         )
         guard let leaves = unsavedLiveLeaves(in: judge) else {
             return nil

@@ -157,14 +157,18 @@ extension SettingsModel {
     }
 
     /// Lays the draft over the stored lenses a keep changed (#4461),
-    /// or its Save would write the old list's fields back.
+    /// or its Save would write the old list's fields back. The page's
+    /// chords follow a name the rebase changed.
     func adoptLensKeep() {
         let stored = core.kiwiVisionStoredLenses
         guard let edits = reachEdits.lenses, edits.seed != stored else {
             return
         }
-        let next = edits.rebased(onto: stored)
+        let (next, moved) = edits.rebased(onto: stored)
         reachEdits.lenses = next.isInert(over: stored) ? nil : next
+        if !moved.isEmpty {
+            config.layers = LensLuaArg.renamed(in: config.layers, moved)
+        }
     }
 
     /// Edits the draft, dropping it once it changes nothing.

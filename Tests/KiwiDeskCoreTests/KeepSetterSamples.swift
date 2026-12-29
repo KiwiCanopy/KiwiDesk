@@ -78,7 +78,7 @@ enum KeepSetterSamples {
         Call("set_fallback_space", [one]),
         Call("pin_space_to_display", [one, .number(1)]),
         Call("unpin_space", [one]),
-        Call(KiwiCore.renumberScreenCommand, [.number(1), .number(1)]),
+        Call(KiwiCore.renumberScreenCommand, [.number(1), .number(2)]),
         Call("animations.set_size_rate", [.number(20)]),
         Call(
             "animations.set_size_policy",

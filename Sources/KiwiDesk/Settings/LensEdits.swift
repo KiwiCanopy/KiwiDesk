@@ -47,7 +47,11 @@ struct LensEdits: Equatable {
     /// (#4461): a lens it left alone, a new one and a deleted one are
     /// as stored, and an edited one keeps the fields the store did
     /// not change. A name the store took goes to the stored lens.
-    func rebased(onto stored: [VisionLens]) -> LensEdits {
+    /// `moved` maps each page name that changed or left to the name
+    /// its chords take: the stored one.
+    func rebased(
+        onto stored: [VisionLens]
+    ) -> (edits: LensEdits, moved: [String: String]) {
         var next = LensEdits(stored: stored)
         next.deleted = deleted.filter { gone in
             stored.contains { AppWideSettings.sameLens($0.name, gone) }
@@ -59,32 +63,61 @@ struct LensEdits: Equatable {
         }
         for at in next.lenses.indices {
             let kept = next.lenses[at].lens
-            guard
-                let mine = lenses.first(where: {
-                    $0.stored.map {
-                        AppWideSettings.sameLens($0, kept.name)
-                    } ?? false
-                }),
+            guard let mine = draft(storedAs: kept.name),
                 let old = seed.first(where: { $0.name == mine.stored })
             else { continue }
-            var lens = mine.lens.taking(kept, over: old)
-            let taken = stored.contains {
-                $0.name != kept.name
-                    && AppWideSettings.sameLens($0.name, lens.name)
-            }
-            if taken { lens.name = kept.name }
-            next.lenses[at].lens = lens
+            next.lenses[at].lens = mine.lens.taking(kept, over: old)
         }
-        let names = next.lenses.map(\.lens.name)
-        next.lenses += lenses.filter { draft in
-            draft.stored == nil
-                && !names.contains {
-                    AppWideSettings.sameLens($0, draft.lens.name)
-                }
+        next.dropTakenRenames()
+        for draft in lenses where draft.stored == nil {
+            if next.page(named: draft.lens.name) == nil {
+                next.lenses.append(draft)
+            }
+        }
+        var moved: [String: String] = [:]
+        for draft in lenses {
+            let page = draft.lens.name
+            let name =
+                draft.stored.map { next.draft(storedAs: $0)?.lens.name ?? $0 }
+                ?? next.page(named: page)
+            if let name, name != page { moved[page] = name }
         }
         let pages = Set(next.current.map(\.name))
-        next.reach = reach.filter { pages.contains($0.key) }
-        return next
+        for (page, picked) in reach {
+            let name = moved[page] ?? page
+            if pages.contains(name) { next.reach[name] = picked }
+        }
+        return (next, moved)
+    }
+
+    /// The lens stored under `name`.
+    private func draft(storedAs name: String) -> DraftLens? {
+        lenses.first { draft in
+            draft.stored.map { AppWideSettings.sameLens($0, name) } ?? false
+        }
+    }
+
+    /// The page's spelling of `name`.
+    private func page(named name: String) -> String? {
+        lenses.first { AppWideSettings.sameLens($0.lens.name, name) }?
+            .lens.name
+    }
+
+    /// Gives a renamed lens its stored name back while another lens
+    /// has the new one; a name given back can take another rename's.
+    private mutating func dropTakenRenames() {
+        while let at = lenses.indices.first(where: { at in
+            lenses[at].stored != lenses[at].lens.name
+                && lenses.indices.contains { other in
+                    other != at
+                        && AppWideSettings.sameLens(
+                            lenses[other].lens.name,
+                            lenses[at].lens.name
+                        )
+                }
+        }), let name = lenses[at].stored {
+            lenses[at].lens.name = name
+        }
     }
 
     /// `list` with the draft's CHANGES laid over it: a deleted lens

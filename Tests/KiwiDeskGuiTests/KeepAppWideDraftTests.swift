@@ -97,6 +97,33 @@ struct KeepAppWideDraftTests {
         #expect(stored(model).first?.keepFocus == false)
     }
 
+    @Test("a chord follows its lens when a keep takes the new name")
+    func chordFollowsTheLens() throws {
+        let model = try makeModel()
+        model.config.layers = [
+            KeyLayer(
+                name: KeyLayer.defaultName,
+                bindings: [
+                    KeyBinding(
+                        combo: "w",
+                        lua: LensLuaArg.toggle("Writing"),
+                        kind: .navigation
+                    )
+                ]
+            )
+        ]
+        #expect(model.renameLens("Writing", to: "Reading") == nil)
+        _ = model.core.execute(
+            "kiwivision.define_lens",
+            args: [.object(["name": .string("Reading")])]
+        )
+        keepLenses(model)
+        #expect(model.draftLenses.map(\.name) == ["Writing", "Reading"])
+        let chords = model.config.layers.flatMap(\.bindings)
+            .compactMap { LensLuaArg.target(of: $0.lua) }
+        #expect(chords == ["Writing"])
+    }
+
     @Test("a kept deletion leaves the draft's list")
     func deletionLeavesTheDraft() throws {
         let model = try makeModel()

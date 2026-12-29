@@ -46,9 +46,7 @@ extension KiwiCore {
     /// The keep itself, over leaf paths.
     func keep(paths: [[String]]) -> KeepOutcome {
         let unique = Set(paths).sorted { $0.lexicographicallyPrecedes($1) }
-        let judge = keepJudge(
-            judgingRules: paths.contains(where: Self.isRulePath)
-        )
+        let judge = keepJudge(judging: paths)
         let verdicts = unique.compactMap(judge.verdict(of:))
         let pending = verdicts.filter { $0.notKeepable == nil && !$0.stored }
         let rules = pending.filter(Self.isRuleLeaf)
@@ -69,9 +67,7 @@ extension KiwiCore {
         let reached = rules.isEmpty ? [] : keepRules(rules, judge: judge)
         if !wide.isEmpty { keepAppWide(wide, judge: judge) }
         // Judged again after the write: kept is what landed.
-        let after = keepJudge(
-            judgingRules: paths.contains(where: Self.isRulePath)
-        )
+        let after = keepJudge(judging: paths)
         var kept: [TouchedLeaf] = []
         let held = verdicts.filter { $0.notKeepable == nil && $0.stored }
         for leaf in held + attempted {

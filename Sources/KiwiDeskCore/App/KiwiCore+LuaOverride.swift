@@ -38,7 +38,7 @@ extension KiwiCore {
         let winner = loadWinner(reapplied: reapplied)
         let judge = keepJudge(
             live: final,
-            judgingRules: overridden.contains(where: Self.isRulePath)
+            judging: overridden
         )
         return overridden.compactMap { path in
             overrideSource(of: path, winner: winner, judge: judge).map {
