@@ -271,7 +271,7 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
 
     /// `.none` drops the entry (follow the base); `.some(nil)`
     /// leaves the rule out; `.some(v)` is the profile's own.
-    private mutating func setEntry(
+    mutating func setEntry(
         _ key: String,
         for profile: String,
         _ entry: Value??
@@ -288,7 +288,7 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
         touched[profile, default: []].insert(key)
     }
 
-    private mutating func setBase(_ key: String, _ value: Value?) {
+    mutating func setBase(_ key: String, _ value: Value?) {
         guard base[key] != value else { return }
         base[key] = value
         baseTouched.insert(key)

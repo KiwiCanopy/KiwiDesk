@@ -19,7 +19,7 @@ extension KiwiCore {
         let space = SpaceID(raw)
         let held = heldScreenCalls.contains { $0.pinnedSpace == space }
         guard held || state.workspaces[space] != nil else {
-            return .fail("unknown space")
+            return .fail("unknown space: \(raw)")
         }
         heldScreenCalls.removeAll { $0.pinnedSpace == space }
         guard spacePins.removeValue(forKey: space) != nil else {

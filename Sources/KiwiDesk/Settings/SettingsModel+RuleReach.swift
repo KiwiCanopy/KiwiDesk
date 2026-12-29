@@ -61,6 +61,8 @@ extension SettingsModel {
     func encodeReach() -> RuleReachSnapshot? {
         guard var snapshot = layeredReach, let editing = reachProfile
         else { return nil }
+        let moves = releaseMoved(in: &snapshot, editing: editing)
+        let released = snapshot
         snapshot.appRules = RuleReachDraft.encode(
             snapshot.appRules,
             current: AppRuleOverride.normalized(
@@ -69,8 +71,8 @@ extension SettingsModel {
             ),
             editing: editing,
             isLoaded: reachIsLoaded,
-            reach: reachEdits.reach[.space] ?? [:],
-            removal: reachEdits.removal[.space] ?? [:]
+            reach: moves.picks[.space] ?? [:],
+            removal: moves.removals[.space] ?? [:]
         )
         snapshot.titledAppRules = RuleReachDraft.encode(
             snapshot.titledAppRules,
@@ -80,8 +82,8 @@ extension SettingsModel {
             ),
             editing: editing,
             isLoaded: reachIsLoaded,
-            reach: reachEdits.reach[.titledSpace] ?? [:],
-            removal: reachEdits.removal[.titledSpace] ?? [:]
+            reach: moves.picks[.titledSpace] ?? [:],
+            removal: moves.removals[.titledSpace] ?? [:]
         )
         snapshot.floatRules = RuleReachDraft.encode(
             snapshot.floatRules,
@@ -102,25 +104,21 @@ extension SettingsModel {
             reach: reachEdits.reach[.scroll] ?? [:],
             removal: [:]
         )
-        let gestureCurrent = gestureEncodeCurrent(
-            config.gesture,
-            snapshot.gestures,
-            editing
-        )
         snapshot.gestures = RuleReachDraft.encode(
             snapshot.gestures,
-            current: gestureCurrent,
+            current: gestureEncodeCurrent(
+                config.gesture,
+                snapshot.gestures,
+                editing
+            ),
             editing: editing,
             isLoaded: reachIsLoaded,
-            reach: LayerGesturePicks.scoped(
-                reachEdits.reach[.gesture] ?? [:],
-                page: gestureCurrent,
-                layers: snapshot.layerTable,
-                gestures: snapshot.gestures,
-                editing: editing,
-                isLoaded: reachIsLoaded
+            reach: gesturePicks(
+                moves.picks[.gesture] ?? [:],
+                over: snapshot,
+                editing: editing
             ),
-            removal: reachEdits.removal[.gesture] ?? [:]
+            removal: moves.removals[.gesture] ?? [:]
         )
         snapshot.spaceHistory = RuleReachDraft.encode(
             snapshot.spaceHistory,
@@ -199,6 +197,7 @@ extension SettingsModel {
             reach: reachEdits.reach[.tilingOffHides] ?? [:],
             removal: [:]
         )
+        snapshot.keepPassedBy(moves, before: released)
         return snapshot
     }
 

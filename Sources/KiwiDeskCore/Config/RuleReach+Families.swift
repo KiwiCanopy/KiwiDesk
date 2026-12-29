@@ -170,6 +170,11 @@ extension RuleReachTable where Value == [String] {
                 normalizing: AppTitleRule.normalizedRule
             )
             rules.merge(encoded?.rules ?? [:]) { _, new in new }
+            // An own rule equal to a shared one stays own (#4417).
+            for (rule, held) in original?.rules ?? [:] where held == true {
+                let key = AppTitleRule.normalizedRule(rule)
+                if entry?.contains(key) == true { rules[key] = true }
+            }
         }
         let override = RuleListOverride(rules: rules)
         return override.isEmpty ? nil : override

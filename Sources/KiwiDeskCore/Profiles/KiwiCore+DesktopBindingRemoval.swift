@@ -68,8 +68,8 @@ extension KiwiCore {
         if let desktop = snapshot.space(numbered: number) {
             return snapshot.keys(of: desktop.id)
         }
-        return desktopBindings.filter {
-            $0.value.desktop == number && snapshot.space(for: $0.key) == nil
-        }.map(\.key)
+        // The snapshot renumbered every shown Desktop's record.
+        return desktopBindings.filter { $0.value.desktop == number }
+            .map(\.key)
     }
 }
