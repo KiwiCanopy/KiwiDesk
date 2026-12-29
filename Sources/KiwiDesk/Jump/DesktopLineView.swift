@@ -4,7 +4,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// One Space's line in a screen's column (#1229): the shown-Space
-/// capsule, the layout symbol, the Space's name, then as many app
+/// capsule round the Space's name, behind the layout symbol and the
+/// Space's icon where they are on (#4460), then as many app
 /// icons as its width holds with "+n" counts off each edge (#3164).
 /// Colour carries nothing alone: the capsule, an underline under
 /// the last-focused window, a dashed outline on a picked one and a
@@ -25,6 +26,7 @@ struct DesktopLineView: View {
     @State private var dropTargeted = false
 
     private var line: DesktopOverview.SpaceLine? { state.line(place) }
+    private var parts: Set<KiwiHubSpacePart> { state.overview.spaceParts }
     private var isSelected: Bool { state.place == place }
     /// The selected place while windows ride along: a target.
     private var isTarget: Bool {
@@ -106,10 +108,14 @@ struct DesktopLineView: View {
     @ViewBuilder private var label: some View {
         if let line {
             HStack(spacing: 4) {
-                if let mode = line.mode {
+                if parts.contains(.layout), let mode = line.mode {
                     Image(systemName: mode.symbol)
                         .font(.caption)
+                        .fixedSize()
                         .accessibilityHidden(true)
+                }
+                if parts.contains(.icon), let icon = line.icon {
+                    SpaceIconTile(glyph: icon, ink: ink)
                 }
                 Text(line.space.map(\.raw) ?? DesktopsText.unfiled)
                     .font(.callout.weight(line.isShown ? .bold : .regular))
@@ -127,6 +133,7 @@ struct DesktopLineView: View {
                             ? ConceptSymbol.screens : "hourglass"
                     )
                     .font(.caption2)
+                    .fixedSize()
                     .accessibilityHidden(true)
                 }
             }

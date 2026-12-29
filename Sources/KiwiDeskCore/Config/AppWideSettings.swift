@@ -85,6 +85,9 @@ public struct AppWideSettings: Equatable, Sendable {
     /// KiwiHub's sides, on or off and in order (`kiwihub.side`,
     /// `kiwihub.side_order`, #4166). All on, as listed, by default.
     public var kiwiHubSides = KiwiHubSides()
+    /// What a Space's row in the Desktop overview shows beside its
+    /// ID (`kiwihub.space_parts`, #4460). The icon by default.
+    public var kiwiHubSpaceParts = KiwiHubSpaceParts()
     /// Whether shortcuts tell left and right modifiers apart
     /// (`modifier.sides`, #2601). Off by default: no keyboard tap.
     public var modifierSides = false

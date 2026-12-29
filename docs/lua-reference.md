@@ -9203,6 +9203,29 @@ or off. In Settings ▸ KiwiHub you drag them.
 kiwihub.set_side_order({ "desktops", "windows" })
 ```
 
+### kiwihub.set_space_parts
+
+**Expects:** any of `"icon"` and `"layout"`, as a table or one per
+argument, each once.
+
+**Does:** sets what a Space's row in KiwiHub's Desktop overview shows
+before the Space's ID: `"icon"` the Space's own
+[icon](#set_space_icon), `"layout"` the symbol of its layout. The
+ID always shows, so an empty table, or nothing, leaves it alone.
+The default is `"icon"`. The order you name them in changes nothing:
+the layout symbol comes first, then the icon.
+
+A Space without an icon shows none.
+[`get_settings`](#get_settings) lists the parts only while they
+differ from the default. The parts are the Mac's, not a profile's.
+Settings ▸ KiwiHub ▸ Desktop overview switches them too.
+
+**Example:**
+
+```lua
+kiwihub.set_space_parts({ "icon", "layout" })
+```
+
 :::
 
 ### Retired panel verbs

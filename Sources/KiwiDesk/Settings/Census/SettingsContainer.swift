@@ -70,6 +70,8 @@ enum SettingsContainer: CaseIterable, Hashable {
     case hoverFocus
     /// KiwiHub's Sides card (#4166).
     case kiwiHubSides
+    /// KiwiHub's Desktop overview card (#4460).
+    case desktopOverview
     /// KiwiHub's Clipboard history card (#4167).
     case clipboardHistory
     case pointerFollowsFocus
@@ -139,7 +141,7 @@ enum SettingsContainer: CaseIterable, Hashable {
             .lineups, .looks, .luaBindings,
             .screenFingerprints, .newScreens, .monocle, .mouseGestures,
             .trackpadGestures, .hoverFocus, .kiwiHubSides,
-            .clipboardHistory,
+            .clipboardHistory, .desktopOverview,
             .pointerFollowsFocus,
             .modifierKeys,
             .moveWindows, .macosDesktops, .openApplications,

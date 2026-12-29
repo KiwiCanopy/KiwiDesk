@@ -252,7 +252,10 @@ struct SettingKeyModelParityTests {
         let rows = Set(
             SettingKey.allCases.map(\.id)
                 .filter { $0.hasPrefix("appWide.") }
-                .map { String($0.dropFirst("appWide.".count)) }
+                // A field with a row per part names the part after
+                // it, as `kiwiHubSpaceParts.icon` does (#4460).
+                .map { $0.split(separator: ".")[1] }
+                .map(String.init)
         )
         #expect(rows == fields)
     }
