@@ -141,4 +141,30 @@ struct DesktopOverviewCardTests {
         #expect(layout > bare)
         #expect(try inkWidth([.layout, .icon], icon: icon) == layout + tile)
     }
+
+    @Test(
+        "an icon stays inside its tile",
+        arguments: [
+            SpaceGlyph.symbol("person.3.sequence.fill"),
+            .symbol("textformat.abc"), .text("ABCDE", tinted: true),
+        ]
+    )
+    func tileHoldsItsIcon(glyph: SpaceGlyph) throws {
+        let margin = 10
+        let renderer = ImageRenderer(
+            content: SpaceIconTile(glyph: glyph, ink: AnyShapeStyle(.black))
+                .padding(CGFloat(margin))
+        )
+        renderer.scale = 2
+        let bitmap = NSBitmapImageRep(
+            cgImage: try #require(renderer.cgImage)
+        )
+        let inked = (0..<bitmap.pixelsWide).filter { x in
+            (0..<bitmap.pixelsHigh).contains {
+                (bitmap.colorAt(x: x, y: $0)?.alphaComponent ?? 0) > 0.05
+            }
+        }
+        #expect(inked.first == 2 * margin)
+        #expect(inked.last == 2 * (margin + Int(SpaceIconTile.side)) - 1)
+    }
 }

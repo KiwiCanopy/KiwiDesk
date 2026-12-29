@@ -34,11 +34,6 @@ enum ActionRoutes {
         ),
         .clipboard(.clear): .verb("clipboard.clear_history"),
 
-        .desktopOverview(.spaceIcons): .verb("kiwihub.set_space_parts"),
-        .desktopOverview(.layoutSymbols): .verb(
-            "kiwihub.set_space_parts"
-        ),
-
         .general(.language): .gap("set_language"),
         .general(.appearance): .gap("set_app_appearance"),
         .general(.startAtLogin): .gap("set_open_at_login"),
