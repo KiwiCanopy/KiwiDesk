@@ -58,7 +58,7 @@ struct ProfilesChangeDraftTests {
     @Test("a staged look switch follows the new name")
     func stagedLook() throws {
         let (model, core) = try seeded()
-        let follows = try #require(model.lookFollows["Other"])
+        let follows = try #require(model.lookFollows["Other"] as Bool?)
         model.setLookFollows("Other", !follows)
         try #require(model.isDirty)
         rename(core, "Other", "Second")
