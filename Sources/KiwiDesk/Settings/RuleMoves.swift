@@ -40,6 +40,7 @@ extension SettingsModel {
             editing: editing
         )
         let opened = snapshot
+        let renames = renameReach
         var released: Set<ReachSubject> = []
         var reaches: [(ReachSubject, ReachSubject, RuleReach)] = []
         for (row, origin) in rows {
@@ -48,7 +49,12 @@ extension SettingsModel {
             }
             let reach =
                 moves.picks[row.family]?[row.key]
-                ?? storedDefault(row.family, row.key) ?? .listed([editing])
+                ?? renamed(
+                    storedDefault(row.family, row.key) ?? .listed([editing]),
+                    from: origin,
+                    to: row,
+                    by: renames
+                )
             moves.picks[row.family, default: [:]][row.key] = reach
             reaches.append((row, origin, reach))
             released.insert(origin)

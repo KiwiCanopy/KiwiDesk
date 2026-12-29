@@ -70,6 +70,7 @@ struct KeyPageEdit {
         }
         for at in link.rows.indices where isShared(at) { writeShared(at) }
         reachOthers()
+        settleRenamed()
         settleSharedChords()
         settleMarks()
         // A file marks a chord, so a row without one cannot be left out.
@@ -108,7 +109,7 @@ struct KeyPageEdit {
     // MARK: - Rows that left
 
     func removal(of gone: KeyPageLink.Gone) -> RuleRemoval? {
-        gone.openedID.flatMap { page.removals[$0] }
+        gone.openedID.flatMap { page.removals[$0] } ?? renamedAway(gone)
     }
 
     private mutating func remove(_ gone: KeyPageLink.Gone) {
@@ -167,7 +168,7 @@ struct KeyPageEdit {
     private mutating func decideReaches() {
         for at in link.rows.indices {
             let linked = link.rows[at]
-            let standard = standardReach(linked)
+            let standard = renamed(standardReach(linked), linked)
             reach.rows[linked.row.id] = KeyPageReach.Row(
                 standard: standard,
                 written: scoped(page.picks[linked.row.id] ?? standard, linked)

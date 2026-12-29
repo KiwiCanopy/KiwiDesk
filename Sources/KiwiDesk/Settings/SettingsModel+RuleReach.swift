@@ -31,6 +31,7 @@ extension SettingsModel {
             opened: cleanConfig.layers,
             scrollGesture: config.scrollGesture,
             gesture: config.gesture,
+            renames: pageRenames,
             spaceHistory: config.spaceHistory,
             focusWrap: config.focusWrap,
             modeCycle: config.modeCycle,
@@ -59,6 +60,7 @@ extension SettingsModel {
         else { return nil }
         let moves = releaseMoved(in: &snapshot, editing: editing)
         let released = snapshot
+        let renames = renameReach
         snapshot.appRules = RuleReachDraft.encode(
             snapshot.appRules,
             current: AppRuleOverride.normalized(
@@ -68,7 +70,8 @@ extension SettingsModel {
             editing: editing,
             isLoaded: reachIsLoaded,
             reach: moves.picks[.space] ?? [:],
-            removal: moves.removals[.space] ?? [:]
+            removal: moves.removals[.space] ?? [:],
+            renamed: { renames.reach($0, of: $1, as: $2) }
         )
         snapshot.titledAppRules = RuleReachDraft.encode(
             snapshot.titledAppRules,
@@ -79,7 +82,8 @@ extension SettingsModel {
             editing: editing,
             isLoaded: reachIsLoaded,
             reach: moves.picks[.titledSpace] ?? [:],
-            removal: moves.removals[.titledSpace] ?? [:]
+            removal: moves.removals[.titledSpace] ?? [:],
+            renamed: { renames.reach($0, of: $1, as: $2) }
         )
         snapshot.floatRules = RuleReachDraft.encode(
             snapshot.floatRules,
@@ -114,7 +118,8 @@ extension SettingsModel {
                 over: snapshot,
                 editing: editing
             ),
-            removal: moves.removals[.gesture] ?? [:]
+            removal: moves.removals[.gesture] ?? [:],
+            renamed: { renames.reach($0, of: $1, as: $2) }
         )
         snapshot.spaceHistory = RuleReachDraft.encode(
             snapshot.spaceHistory,

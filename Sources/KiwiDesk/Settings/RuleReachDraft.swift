@@ -189,14 +189,17 @@ enum RuleReachDraft {
     }
 
     /// `stored` with the draft applied: `current` is the edited
-    /// profile's values as the page holds them.
+    /// profile's values as the page holds them; `renamed` narrows a
+    /// default reach where a rename turned the stored value into the
+    /// page's (`RenameReach.reach`).
     static func encode<V>(
         _ stored: RuleReachTable<V>,
         current: [String: V],
         editing: String,
         isLoaded: Bool,
         reach: [String: RuleReach],
-        removal: [String: RuleRemoval]
+        removal: [String: RuleRemoval],
+        renamed: (RuleReach, V?, V?) -> RuleReach = { reach, _, _ in reach }
     ) -> RuleReachTable<V> {
         var table = stored
         let keys = Set(current.keys)
@@ -214,11 +217,15 @@ enum RuleReachDraft {
                 key,
                 value: value,
                 reach: picked
-                    ?? defaultReach(
-                        of: key,
-                        in: stored,
-                        editing: editing,
-                        isLoaded: isLoaded
+                    ?? renamed(
+                        defaultReach(
+                            of: key,
+                            in: stored,
+                            editing: editing,
+                            isLoaded: isLoaded
+                        ),
+                        stored.resolved(key, for: editing),
+                        value
                     ),
                 removal: removal[key]
                     ?? .naming(

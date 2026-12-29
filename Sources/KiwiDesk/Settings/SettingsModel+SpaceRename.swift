@@ -12,10 +12,14 @@ extension SettingsModel {
     func renameSpace(from: SpaceID, to: SpaceID) -> Bool {
         // Read first: the old name's going closes it.
         let isOpen = nav.openSpace == from
+        var config = config
         guard config.renameSpace(from: from, to: to) else {
             return false
         }
+        // Logged first: the write counts the draft's changes, whose
+        // reach reads the log (#4441).
         draftLog.spaces.log(from: from, to: to)
+        self.config = config
         if isOpen { nav.openSpace = to }
         return true
     }
@@ -32,5 +36,28 @@ extension SettingsModel {
         return draftLog.spaces
             .pairs(stored: stored, drafted: Set(config.spaces)).names
             .filter { !stored.contains($0.value) || renamed[$0.value] != nil }
+    }
+
+    /// Every rename the page's rules, shortcuts and gestures went
+    /// through (#4441). Wider than `spaceRenamesToCarry`: they name the
+    /// new Space though the draft deleted it since, or took the name
+    /// from a Space it deleted.
+    var pageRenames: PageRenames {
+        let spaces = Set(cleanConfig.spaces)
+        let lineups = Set(cleanConfig.lineups.map(\.name))
+        return PageRenames(
+            spaces: draftLog.spaces.names.filter { spaces.contains($0.key) },
+            lineups: draftLog.lineups.names.filter {
+                lineups.contains($0.key)
+            }
+        )
+    }
+
+    /// Whom those renames reach.
+    var renameReach: RenameReach {
+        guard let layeredReach, let editing = reachProfile else {
+            return .none
+        }
+        return layeredReach.renameReach(pageRenames, editing: editing)
     }
 }

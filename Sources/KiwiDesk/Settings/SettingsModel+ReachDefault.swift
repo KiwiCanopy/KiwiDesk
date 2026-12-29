@@ -13,22 +13,32 @@ extension SettingsModel {
         guard let stored = layeredReach, let editing = reachProfile
         else { return nil }
         let key = family.key(app)
-        guard !isForeign(ReachSubject(family: family, key: key))
-        else { return nil }
+        let row = ReachSubject(family: family, key: key)
+        guard !isForeign(row) else { return nil }
         switch family {
         case .space:
-            return RuleReachDraft.defaultReach(
-                of: key,
-                in: stored.appRules,
-                editing: editing,
-                isLoaded: reachIsLoaded
+            return renamed(
+                RuleReachDraft.defaultReach(
+                    of: key,
+                    in: stored.appRules,
+                    editing: editing,
+                    isLoaded: reachIsLoaded
+                ),
+                from: row,
+                to: row,
+                by: renameReach
             )
         case .titledSpace:
-            return RuleReachDraft.defaultReach(
-                of: key,
-                in: stored.titledAppRules,
-                editing: editing,
-                isLoaded: reachIsLoaded
+            return renamed(
+                RuleReachDraft.defaultReach(
+                    of: key,
+                    in: stored.titledAppRules,
+                    editing: editing,
+                    isLoaded: reachIsLoaded
+                ),
+                from: row,
+                to: row,
+                by: renameReach
             )
         case .float:
             return RuleReachDraft.defaultReach(
@@ -49,11 +59,16 @@ extension SettingsModel {
                 isLoaded: reachIsLoaded
             )
         case .gesture:
-            return RuleReachDraft.defaultReach(
-                of: key,
-                in: stored.gestures,
-                editing: editing,
-                isLoaded: reachIsLoaded
+            return renamed(
+                RuleReachDraft.defaultReach(
+                    of: key,
+                    in: stored.gestures,
+                    editing: editing,
+                    isLoaded: reachIsLoaded
+                ),
+                from: row,
+                to: row,
+                by: renameReach
             )
         case .history:
             return RuleReachDraft.defaultReach(
@@ -104,6 +119,59 @@ extension SettingsModel {
                 editing: editing,
                 isLoaded: reachIsLoaded
             )
+        }
+    }
+
+    /// `standard` for the page's `row`, which the files have at
+    /// `stored`: less the profiles that keep the name a rename in the
+    /// draft took from it (#4441).
+    func renamed(
+        _ standard: RuleReach,
+        from stored: ReachSubject,
+        to row: ReachSubject,
+        by renames: RenameReach
+    ) -> RuleReach {
+        guard !renames.names.isEmpty, let files = layeredReach,
+            let editing = reachProfile
+        else { return standard }
+        if row.family == .gesture {
+            return renames.reach(
+                standard,
+                of: files.gestures.resolved(stored.key, for: editing),
+                as: pageGesture(row.key)
+            )
+        }
+        return renames.reach(
+            standard,
+            of: files.spaceRule(stored, for: editing),
+            as: pageSpace(row)
+        )
+    }
+
+    /// The Space the page's rule `row` names.
+    func pageSpace(_ row: ReachSubject) -> SpaceID? {
+        let rules =
+            row.family == .space ? config.appRules : config.titledAppRules
+        return rules.first { row.family.key($0.key) == row.key }?.value
+    }
+
+    func pageGesture(_ key: String) -> GestureAction? {
+        RuleReachTable<GestureAction>.gestureSeedsUnder(
+            config.gesture,
+            shortcutBase: config.shortcutBase
+        )[key]
+    }
+}
+
+extension RuleReachSnapshot {
+    /// The Space `profile`'s rule `row` names, bare or titled.
+    func spaceRule(_ row: ReachSubject, for profile: String)
+        -> SpaceID?
+    {
+        switch row.family {
+        case .space: appRules.resolved(row.key, for: profile)
+        case .titledSpace: titledAppRules.resolved(row.key, for: profile)
+        default: nil
         }
     }
 }

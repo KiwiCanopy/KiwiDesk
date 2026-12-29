@@ -278,6 +278,7 @@ struct EncodedReachCache {
         let opened: [KeyLayer]
         let scrollGesture: ScrollGestureBase
         let gesture: LayerGestures
+        let renames: PageRenames
         let spaceHistory: SpaceHistoryKind
         let focusWrap: FocusWrap
         let modeCycle: [LayoutMode]

@@ -17,6 +17,9 @@ public struct KeyPageDraft: Equatable, Sendable {
     /// The rows whose key this page alone gave up, by the ids they had
     /// (#4382): another row took it, or it was cleared here.
     public var released: Set<UUID>
+    /// What the page renamed and whom that reaches (#4441). No default:
+    /// a rename left out would reach every profile.
+    public var renames: RenameReach
 
     public init(
         profile: String,
@@ -25,7 +28,8 @@ public struct KeyPageDraft: Equatable, Sendable {
         opened: [KeyLayer],
         picks: [UUID: RuleReach] = [:],
         removals: [UUID: RuleRemoval] = [:],
-        released: Set<UUID> = []
+        released: Set<UUID> = [],
+        renames: RenameReach
     ) {
         self.profile = profile
         self.isLoaded = isLoaded
@@ -34,6 +38,7 @@ public struct KeyPageDraft: Equatable, Sendable {
         self.picks = picks
         self.removals = removals
         self.released = released
+        self.renames = renames
     }
 }
 

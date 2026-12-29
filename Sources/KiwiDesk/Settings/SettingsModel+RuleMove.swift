@@ -26,25 +26,19 @@ extension SettingsModel {
             !reachEdits.origins.values.contains(row),
             let stored = layeredReach, let editing = reachProfile
         else { return false }
-        func same<V: Equatable>(_ page: V?, _ table: RuleReachTable<V>)
-            -> Bool
-        {
-            page != nil && page == table.resolved(row.key, for: editing)
-        }
-        let holds = { row.family.key($0) == row.key }
+        // A rename since says nothing of the value (#4441).
+        let renames = renameReach
         switch row.family {
-        case .space:
-            let page = config.appRules.first { holds($0.key) }
-            return same(page?.value, stored.appRules)
-        case .titledSpace:
-            let page = config.titledAppRules.first { holds($0.key) }
-            return same(page?.value, stored.titledAppRules)
+        case .space, .titledSpace:
+            let page = pageSpace(row)
+            let had = stored.spaceRule(row, for: editing)
+            return page != nil
+                && (page == had || renames.explains(had, page))
         case .gesture:
-            let page = RuleReachTable<GestureAction>.gestureSeedsUnder(
-                config.gesture,
-                shortcutBase: config.shortcutBase
-            )
-            return same(page[row.key], stored.gestures)
+            let page = pageGesture(row.key)
+            let had = stored.gestures.resolved(row.key, for: editing)
+            return page != nil
+                && (page == had || renames.explains(had, page))
         default: return false
         }
     }

@@ -14,6 +14,11 @@ paths:
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+RuleReachSave.swift"
   - "Sources/KiwiDeskCore/Profiles/Profile+OwnValues.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Move.swift"
+  - "Sources/KiwiDeskCore/Config/RenameReach.swift"
+  - "Sources/KiwiDeskCore/Config/PageRenames.swift"
+  - "Sources/KiwiDeskCore/Config/KeyRowTable+Renamed.swift"
+  - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+Renames.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+SpaceRename.swift"
   - "Sources/KiwiDesk/Settings/RuleMoves.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+RuleMove.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+RuleReachEdit.swift"
@@ -128,7 +133,11 @@ ticked at the Save. A key can hold one stored rule and another row, so
 ask `storedRule(of:)` or `isForeign`, never the key alone, what a row is
 (`RuleMoveOracleTests`, `RuleMoveChainTests`, #4419). Read a draft's
 trashes through `standingEdits`, which leaves out one whose rule was
-added back as it was (`RuleAddedBackTests`). Call the door BEFORE
+added back as it was (`RuleAddedBackTests`). Ask `RenameReach` whom a
+renamed Space or lineup reaches, and rename outside a draft through
+`RuleReachSnapshot.carryRenames`, never a loop over a family of your
+own: a shared entry stays while another profile has the old name
+(`SpaceRenameReachTests`, `KeyRowRenamedTests`, #4441, #4442). Call the door BEFORE
 any `gui.json` write in the same Save that reloads the config, which
 re-reads the loaded profile's rules (`commitDraft`'s Space mirror
 reloads nothing). Its profile writes stay non-adopting
