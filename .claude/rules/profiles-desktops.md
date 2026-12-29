@@ -7,6 +7,8 @@ paths:
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+DesktopSpaces.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+DesktopSwitchScreens.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+DesktopAreaSpaces.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+SharedDesktopScreens.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+ReturnedScreens.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+DesktopFocusMemory.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+ShownDesktop.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+AwayMoveVerdict.swift"
@@ -58,11 +60,12 @@ The obligations that fall on a change here:
   one-reading rule, and the reason a switch handler remembers the
   Desktop it LEFT as a key (`KiwiCore.lastDesktop`) rather than
   re-deriving a number in the topology it has already left.
-- **Only the four ruled callers MINT** — the boot seed,
-  `handleDesktopChange`, `handleMonitorChange` and
-  `bind_profile_to_desktop`, all through
-  `KiwiCore.stampedDesktopSnapshot()`; the list is here, so a
-  fifth has the other four on screen. **Every other path READS**:
+- **Only the five ruled callers MINT** — the boot seed,
+  `handleDesktopChange`, `handleMonitorChange`,
+  `bind_profile_to_desktop` and `unbind_profile_from_desktop`, which
+  matches a record by the number that reading's re-key refreshed
+  (#4360) — all through `KiwiCore.stampedDesktopSnapshot()`; the list
+  is here, so a sixth has the other five on screen. **Every other path READS**:
   do not reach `stampedDesktopSnapshot()` from a query, a
   refresh or the GUI, or a read starts writing to the
   WindowServer. Nothing scans for this — the seam guard
@@ -220,3 +223,16 @@ main screen in full screen stands down the profile and its own Space,
 never another screen's (`DesktopSwitchScreensTests`). File and move
 nothing around a returning screen (#3860), nor for a screen with no
 earlier reading.
+
+**On a shared Desktop, file and show every screen (#4423).** Gate on
+`sharedDesktopKey(in:)`, never on a screen's UUID. File all screens
+through the one `rememberSharedScreens`, which replaces only the live
+screen count's slots, and number them through `areaSlot(_:shared:)`,
+since `ScreenOrder.slot(of:)` gives identical screens one slot. Count
+a whole screen's slot as in use only in shared mode, connected or
+not: separate Spaces never refile one. Give a screen other than the
+main one a free Space only on a Desktop never visited, and none on a
+replug, which shows filed slots alone and leaves a screen that stayed
+connected on a Space still laid out there. File nothing at an unplug
+while a connected screen is owed its memory
+(`SharedDesktopSpacesTests`, `ReplugSharedDesktopTests`).

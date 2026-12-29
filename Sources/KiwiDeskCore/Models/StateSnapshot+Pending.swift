@@ -26,7 +26,8 @@ extension StateCoordinator {
     /// filing's kind ends there, each coming back `.restored`.
     func pendingFilings(in id: SpaceID) -> [WindowID] {
         rememberedSpaces.filter {
-            guard $0.value.space == id,
+            // Only an in-place restart carries a minimized one (#4236).
+            guard $0.value.returnsTo == id,
                 windows[$0.key] == nil,
                 !closedDepartures.contains($0.key)
             else { return false }

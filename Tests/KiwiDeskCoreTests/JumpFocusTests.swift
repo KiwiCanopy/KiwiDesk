@@ -105,8 +105,10 @@ struct JumpFocusTests {
         let core = makeCore()
         core.state.appRules[bundle] = "2"
         #expect(core.moveHere(.window(WindowID(4))))
-        #expect(core.state.rememberedSpaces[WindowID(4)] == nil)
+        #expect(core.state.rememberedSpace(of: WindowID(4)) == nil)
         arrive(core)
+        // Nor does its old place wait in Space 2 (#4236).
+        #expect(core.state.rememberedSpaces[WindowID(4)] == nil)
         #expect(core.state.workspaces.space(of: WindowID(4)) == "1")
         #expect(core.state.workspaces.lastFocused == WindowID(4))
         #expect(log.paid)

@@ -43,6 +43,7 @@ struct GestureEntry<Picture: View, Control: View>: View {
             GesturePlate { picture(moving ? phase : 1) }
                 .id(moving)
                 .accessibilityHidden(true)
+                .dimsWhenDisabled()
                 .modifier(dim)
             sentence
             control()
@@ -63,6 +64,7 @@ struct GestureEntry<Picture: View, Control: View>: View {
     private var sentence: some View {
         Text(text)
             .fixedSize(horizontal: false, vertical: true)
+            .dimsWhenDisabled()
             .modifier(dim)
     }
 

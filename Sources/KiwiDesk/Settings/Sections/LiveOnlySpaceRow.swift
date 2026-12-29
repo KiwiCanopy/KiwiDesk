@@ -26,6 +26,7 @@ struct LiveOnlySpaceRow: View {
                             width: ReorderHandle<SpaceID>.width,
                             height: 24
                         )
+                        .dimsWhenDisabled()
                         .accessibilityHidden(true)
                     IconPicker(
                         icon: .constant(space.icon ?? ""),
@@ -34,6 +35,7 @@ struct LiveOnlySpaceRow: View {
                     )
                     Text(space.id.raw)
                         .frame(minWidth: 60, alignment: .leading)
+                        .dimsWhenDisabled()
                 }
                 .modifier(GreyOut(active: true, help: lockedHelp))
                 if !columns.chipsBelow { chip }
@@ -46,6 +48,7 @@ struct LiveOnlySpaceRow: View {
                     Image(systemName: "trash")
                         .foregroundStyle(.secondary)
                         .frame(width: 20, height: 24)
+                        .dimsWhenDisabled()
                         .accessibilityHidden(true)
                 }
                 .modifier(GreyOut(active: true, help: lockedHelp))

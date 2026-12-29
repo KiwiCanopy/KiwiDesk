@@ -45,6 +45,8 @@ struct MaximizedReaderCensusTests {
         // Maximize, never the verdict, which misses one awaiting its
         // window's return (#3408).
         "App/KiwiCore+Maximize.swift": 9,
+        // A rename carries it to the Space's new name (#4362).
+        "Profiles/KiwiCore+SpaceRename.swift": 2,
         // Rearranging writes end it.
         "Commands/KiwiCore+Resize.swift": 2,
         "Commands/KiwiCore+ResetLayoutSizing.swift": 1,

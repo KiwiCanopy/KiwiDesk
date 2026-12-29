@@ -7,12 +7,14 @@ import Testing
 /// The Space axis of `WindowStoreDoorParityTests` (#4001): every
 /// Space-keyed store of `StateCoordinator`, `TilingEngine`,
 /// `KiwiCore` and `DesktopMemory` follows a held Space's renumber
-/// (`moveMembers`), goes home with it (`refileHeldSpaces`) and ends
+/// (`moveMembers`), goes home with it (`refileHeldSpaces`), follows a
+/// live Space's rename (`renameLiveSpaces`, #4362) and ends
 /// with its Space (`forwardWindows(of:to:)`), or says why not in
 /// `left` and `stays`. The roster's limitation is that suite's: a
 /// store wrapped in a type of its own (`spaceHistory`,
-/// `layoutHistory`, `tiler.settings`) is invisible, and its doors
-/// are not checked here.
+/// `layoutHistory`, `tiler.settings`) is invisible, `profiles`
+/// (Later's session pins, `RenameSpaceCommandTests`) included, and
+/// its doors are not checked here.
 @Suite("Space store door parity (#4001)", .serialized)
 @MainActor
 struct SpaceStoreDoorParityTests {
@@ -204,6 +206,26 @@ struct SpaceStoreDoorParityTests {
         #expect(
             Set(Self.stays.keys).intersection(carried).sorted() == [],
             "the go-home carries these, so their reason is stale"
+        )
+    }
+
+    @Test("a rename moves every store to the new name")
+    func rename() throws {
+        let core = seeded()
+        // A held Space is renumbered, never renamed.
+        core.state.heldSpaces = [:]
+        // Live, so the sizes seeded under it are this Space's.
+        try core.profiles.save(KeepFixture.profile("Other"))
+        try #require(core.liveArrangement == .profile("Other"))
+        let before = roster(core)
+        core.renameLiveSpaces([old: home])
+        expect(left(core, by: old), .rename)
+        expectCarried(
+            before,
+            core,
+            to: home,
+            except: Set(Self.left[.rename, default: [:]].keys)
+                .union(["state.heldSpaces"])
         )
     }
 

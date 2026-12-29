@@ -12,6 +12,8 @@ extension SpaceStoreDoorParityTests {
         /// under another number: the store leaves the old id and
         /// names the origin, or `stays` says why not.
         case goHome
+        /// `renameLiveSpaces`, a live Space's rename (#4362).
+        case rename
         /// `forwardWindows(of:to:)`, the one Space drop.
         case drop
     }
@@ -78,6 +80,12 @@ extension SpaceStoreDoorParityTests {
                 + "it again (#1790)",
         ]) { $1 },
         .goHome: always,
+        .rename: always.filter {
+            ![
+                "core.fallbackSpace", "core.initDeclaredSpaces",
+                "memory.areaSpaces", "memory.virtualSpaces",
+            ].contains($0.key)
+        },
         .drop: always.merging([
             "state.heldSpaces":
                 "the caller ends the hold, whose origin owns the "

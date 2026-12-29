@@ -78,7 +78,8 @@ struct FailedDraftCommitTests {
                 config,
                 toProfile: "Desk",
                 applyingModesFor: [],
-                screenOrder: swapped
+                screenOrder: swapped,
+                liveRenames: [:]
             )
         }
 
@@ -94,7 +95,8 @@ struct FailedDraftCommitTests {
             config,
             toProfile: "Desk",
             applyingModesFor: [],
-            screenOrder: swapped
+            screenOrder: swapped,
+            liveRenames: [:]
         )
 
         // Read here, since a Settings Save's gui.json reload applies

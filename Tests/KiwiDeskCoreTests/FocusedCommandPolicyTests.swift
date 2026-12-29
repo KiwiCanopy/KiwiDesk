@@ -33,6 +33,15 @@ struct FocusedCommandPolicyTests {
         // so they skip the foreground preflight (like focus_space).
         "move_space_to_display",
         "pin_space_to_display",
+        "unpin_space",
+        "renumber_screen",
+        // Rename, move or reset by name, never the focused window's
+        // Space (#4362).
+        "rename_space",
+        "move_space",
+        "rename_lineup",
+        "move_lineup",
+        "reset_space_overrides",
         "create_space",
         "delete_space",
         // Session declarations, moving no window (#3821).
@@ -74,6 +83,7 @@ struct FocusedCommandPolicyTests {
         "kiwivision.toggle",
         "kiwivision.define_lens",
         "kiwivision.delete_lens",
+        "kiwivision.rename_lens",
         // Opens a KiwiHub side, moving no window (#2265); a focus
         // command here would refuse ⌃⌥J/K/L under an ignored panel.
         "kiwihub.show",
@@ -138,6 +148,13 @@ struct FocusedCommandPolicyTests {
         "list_monitor_sets",
         "forget_monitor_set",
         "bind_profile_to_desktop",
+        // Write profile files or a binding, never acting on the
+        // focused window (#4360).
+        "rename_profile",
+        "copy_profile",
+        "claim_monitor_set",
+        "restore_starter",
+        "unbind_profile_from_desktop",
         "enable_wake_restore",
         // Acts on a Space's stored sizing, never the focused
         // window (#764).

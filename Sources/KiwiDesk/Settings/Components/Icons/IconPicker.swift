@@ -67,7 +67,7 @@ struct IconPicker: View {
                     // Fixed glyph slot: every picker button is
                     // the same size whether it holds an emoji, a
                     // symbol, or nothing yet.
-                    glyph.frame(width: 20)
+                    triggerGlyph.frame(width: 20)
                     Image(systemName: "chevron.down")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
@@ -99,6 +99,18 @@ struct IconPicker: View {
                 ? AnyShapeStyle(SettingsTheme.ink3)
                 : AnyShapeStyle(.foreground)
         )
+    }
+
+    /// The trigger's face marks disabled by ink, which an emoji
+    /// takes no notice of (#4432).
+    @ViewBuilder private var triggerGlyph: some View {
+        if icon.unicodeScalars.contains(where: {
+            $0.properties.isEmojiPresentation || $0.value == 0xFE0F
+        }) {
+            glyph.dimsWhenDisabled()
+        } else {
+            glyph
+        }
     }
 
     private var chooseHelp: String {

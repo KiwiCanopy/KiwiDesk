@@ -60,10 +60,9 @@ extension SettingsModel {
                 edits.reach[new] = reach
             }
         }
-        config.layers = KeybindingCatalog.renameLens(
+        config.layers = LensLuaArg.renamed(
             in: config.layers,
-            from: old,
-            to: new
+            [old: new]
         )
         return nil
     }

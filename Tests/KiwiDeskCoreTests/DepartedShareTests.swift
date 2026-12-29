@@ -4,13 +4,18 @@ import Testing
 
 @testable import KiwiDeskCore
 
-/// A hidden window keeps the share set by hand and gets it back on
-/// return (#4236), through the real event handler.
+/// A window that leaves the screen but not its Space keeps the
+/// share set by hand and gets it back on return (#4236), through
+/// the real event handler.
 @Suite("A departed window keeps its share (#4236)", .serialized)
 @MainActor
 struct DepartedShareTests {
     private let one = SpaceID("1")
     private let two = WindowID(2)
+
+    enum Departure: String, CaseIterable, Sendable {
+        case minimize, hide
+    }
 
     /// Windows 1–4 tiled in Space 1, window 1 focused.
     private func makeCore(_ mode: LayoutMode) -> KiwiCore {
@@ -41,9 +46,15 @@ struct DepartedShareTests {
     }
 
     private func roundTrip(
-        _ core: KiwiCore
+        _ core: KiwiCore,
+        _ departure: Departure
     ) throws {
-        core.handle(.windowHidden(two))
+        switch departure {
+        case .minimize:
+            core.handle(.windowDestroyed(two, wasMinimized: true))
+        case .hide:
+            core.handle(.windowHidden(two))
+        }
         try #require(
             core.state.workspaces[one]?.windows.contains(two) == false
         )
@@ -53,38 +64,38 @@ struct DepartedShareTests {
         )
     }
 
-    @Test("a Stack window's weight")
-    func stackWeight() throws {
+    @Test("a Stack window's weight", arguments: Departure.allCases)
+    func stackWeight(_ departure: Departure) throws {
         let core = makeCore(.stack)
         core.state.workspaces.withSpace(one) { $0.stackWeights = [two: 1.5] }
-        try roundTrip(core)
+        try roundTrip(core, departure)
         #expect(core.state.workspaces[one]?.stackWeights == [two: 1.5])
     }
 
-    @Test("a Track column's width")
-    func trackWidth() throws {
+    @Test("a Track column's width", arguments: Departure.allCases)
+    func trackWidth(_ departure: Departure) throws {
         let core = makeCore(.track)
         try #require(core.state.workspaces[one]?.trackBreaks.count == 4)
         core.state.workspaces.withSpace(one) { $0.trackWeights = [two: 1.5] }
-        try roundTrip(core)
+        try roundTrip(core, departure)
         #expect(core.state.workspaces[one]?.trackWeights == [two: 1.5])
     }
 
-    @Test("a window's share of its Track")
-    func shareInTrack() throws {
+    @Test("a window's share of its Track", arguments: Departure.allCases)
+    func shareInTrack(_ departure: Departure) throws {
         let core = makeCore(.track)
         core.state.workspaces.withSpace(one) {
             $0.trackBreaks = [WindowID(1), WindowID(4)]
             $0.stackWeights = [two: 1.5]
         }
-        try roundTrip(core)
+        try roundTrip(core, departure)
         #expect(core.state.workspaces[one]?.stackWeights == [two: 1.5])
     }
 
     /// The first of two windows owns the split, so its place and the
     /// split's ratio return together or not at all.
-    @Test("a BSP split's first window")
-    func bspSplit() throws {
+    @Test("a BSP split's first window", arguments: Departure.allCases)
+    func bspSplit(_ departure: Departure) throws {
         let core = makeCore(.bsp)
         for id: UInt32 in [3, 4] {
             core.state.apply(
@@ -95,7 +106,7 @@ struct DepartedShareTests {
             $0.windows = [two, WindowID(1)]
         }
         core.writeBspSplit(0.6, owner: two, sideBySide: true, for: one)
-        try roundTrip(core)
+        try roundTrip(core, departure)
         #expect(core.state.workspaces[one]?.windows == [two, WindowID(1)])
         #expect(
             core.sessionRatios(of: one).bspSplits?.horizontal == [two: 0.6]

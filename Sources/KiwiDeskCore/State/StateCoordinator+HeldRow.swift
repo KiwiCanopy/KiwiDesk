@@ -40,8 +40,10 @@ extension StateCoordinator {
             guard memory.space == space, windows[id] == nil,
                 !closedDepartures.contains(id), !known.contains(id)
             else { return false }
-            if case .restored = memory, unjudgedFilings.contains(id) {
-                return false
+            switch memory {
+            case .departed: break
+            case .restored, .minimized:
+                if unjudgedFilings.contains(id) { return false }
             }
             if departedSlots[id]?.shareless == true { return false }
             return counts(

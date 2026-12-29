@@ -37,7 +37,7 @@ extension KiwiCore {
         for departed in effects.closedAtExit {
             endSizesLeft(  // #4236
                 by: departed.id,
-                from: departed.space,
+                from: departed.space ?? departed.minimizedFrom,
                 on: departed.desktop,
                 pocketedFrom: departed.pocketedFrom
             )

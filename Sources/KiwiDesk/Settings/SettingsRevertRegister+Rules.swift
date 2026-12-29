@@ -271,16 +271,14 @@ extension SettingsRevertRegister {
                     model.cleanConfig
                 ) == true
             else { return }
-            model.reachEdits.reach[family] = nil
-            model.reachEdits.removal[family] = nil
+            model.forgetReach(family)
             return
         }
         guard
             rules(of: subject, family, in: model.config)
                 == rules(of: subject, family, in: model.cleanConfig)
         else { return }
-        model.reachEdits.reach[family]?[subject] = nil
-        model.reachEdits.removal[family]?[subject] = nil
+        model.forgetReach(family, subject)
     }
 
     /// One subject's rules in `config`, comparable across configs.

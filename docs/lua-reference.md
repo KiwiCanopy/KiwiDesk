@@ -1093,6 +1093,23 @@ A screen this pin leaves with no space is seeded one — see
 KiwiDesk.pin_space_to_display("mail", 2)
 ```
 
+:::unreleased
+### unpin_space
+
+**Expects:** a space identifier.
+
+**Does:** takes the space's pin away, so it follows the main screen
+again. A pin to a screen that is not connected goes too, and a space
+with no pin stays as it is. Like the pin, this lasts for the session
+under a GUI-managed config; `save_profile` stores it.
+
+**Example:**
+
+```lua
+KiwiDesk.unpin_space("mail")
+```
+:::
+
 ### set_display_areas
 
 **Expects:** a screen reference (same forms as
@@ -1272,6 +1289,29 @@ KiwiDesk.delete_space("scratch")
 > **Renaming a space** has no Lua verb. Rename in the Settings
 > app ([Space Identity](#space-identity)), or — with a Lua
 > config — change the id in `init.lua` and reload.
+
+:::unreleased
+The CLI's [`rename_space`](cli.md#commands) renames one too.
+:::
+
+### reset_space_overrides
+
+:::unreleased
+**Expects:** a space identifier, and optionally a layout: `"bsp"`,
+`"stack"`, `"scrolling"`, `"monocle"`, `"grid"` or `"track"`.
+
+**Does:** drops the layout values the Space sets for itself, that
+layout's or every layout's, so it follows the shared ones again. A
+size you dragged there goes too. The Space's own gaps, minimum window
+size and Maximize values stay. It lasts for the session;
+`keep_settings` or `save_profile` stores it.
+
+**Example:**
+
+```lua
+KiwiDesk.reset_space_overrides("3", "stack")
+```
+:::
 
 ### move_to_track
 
@@ -1567,6 +1607,11 @@ A minimize keeps the history the way a close does, and a window
 coming back from the Dock joins each earlier step the way a new
 window does. So after KiwiHub's swap with a minimized window, undo
 takes back the change made before the swap.
+
+:::unreleased
+A window coming back to the space it was minimized in takes its old
+place in every earlier step instead.
+:::
 
 Hiding an app (⌘H, or Hide Others) keeps the history too: its
 windows leave every stored step. When the app comes back, each
@@ -2244,10 +2289,19 @@ and stay visible across all spaces.
 **Minimizing** a window removes it from its space. Restoring it
 — from the Dock, or via [`focus_or_spawn`](#focus_or_spawn) when
 the app has nothing left on screen — opens it in the space you
-are on at that moment, as a new window (an `app_rules` entry
+are on at that moment (an `app_rules` entry
 for its app still wins). **Hiding** an app (cmd+H, or an app
 that hides itself on the red X) releases its tiles, and
 unhiding returns its windows to the space they came from.
+
+:::unreleased
+A window restored in the space it was minimized in takes its old place
+in the layout, with its own size and Track column: a Stack master takes
+the master area back. In any other space it opens as a new window. When
+KiwiDesk restarts itself meanwhile, as for an update, the window comes
+back behind the others, with its own size. After a quit or a crash it
+opens as a new one.
+:::
 
 With **multiple screens**, how to arrange them so parked
 windows stay off the neighbour is [With more than one
@@ -5785,6 +5839,29 @@ kiwivision.define_lens({
 
 **Does:** removes the lens for this session; KiwiVision turns off
 if it was the one on.
+
+### kiwivision.rename_lens
+
+:::unreleased
+**Expects:** a saved lens's name and its new name.
+
+**Does:** renames the lens in `gui.json` at once, with the shortcuts
+that toggle it and the profiles it applies to; other unsaved changes to
+the lens stay unsaved. It returns a table whose `rule_profiles` lists
+the profiles whose shortcuts or reach changed.
+
+It refuses a name another lens has or one over 40 characters, a lens
+that is only defined for this session, a config `init.lua` owns, and
+while Settings has unsaved changes. It also refuses while a newer
+KiwiDesk wrote `gui.json` or any profile, since it cannot rename the
+lens there.
+
+**Example:**
+
+```lua
+KiwiDesk.kiwivision.rename_lens("Writing", "Draft")
+```
+:::
 
 ### kiwivision.set_dim
 
@@ -9986,7 +10063,8 @@ closes, or you move it to another Space, or to another Desktop with
 [`move_to_desktop`](#move_to_desktop), KiwiDesk drops each size that
 has windows on one side only, and the configured value applies again.
 `stack.set_master_count` and its override do the same where the new
-count leaves a side empty.
+count leaves a side empty, and so does a Settings save or loading the
+live profile again when it changes the master count.
 
 | Layout | The size ends when |
 |---|---|
@@ -9997,13 +10075,15 @@ count leaves a side empty.
 | Scrolling | one window is left |
 
 When that leaves one window in a Space, every size `resize` set there
-is gone. A window that is hidden, floated by hand, in the pocket or in
-full screen still counts as there, and has its own size when it
-returns, unless that size ended meanwhile. A minimized window does
-not count and comes back without its own size, though minimizing by
-itself ends nothing else. Switching Desktops, or moving a window in
-Mission Control, ends nothing by itself. An app that quits closes
-its windows.
+is gone. A window that is minimized, hidden, floated by hand, in the
+pocket or in full screen still counts as there, and has its own size
+when it returns, unless that size ended meanwhile. A length that keeps
+another window waiting out of view ends when a window is minimized or
+hidden and all the others then fit: the waiting window shows again, and
+the return does not push it back out. A minimized window
+restored in another Space stops counting in the one it left. Switching
+Desktops, or moving a window in Mission Control, ends nothing by
+itself. An app that quits closes its windows.
 :::
 
 **Example:**
@@ -10828,6 +10908,27 @@ when GUI-managed, or in your hand-written `init.lua` otherwise.
 per-profile tier; profile bindings do not, since they select the
 profile itself.
 
+### rename_profile, copy_profile
+
+:::unreleased
+**Expects:** the name of a saved profile and a new name.
+
+**Does:** `rename_profile` renames the profile. Desktop bindings made
+in Settings follow; a `bind_profile_to_desktop` call in `init.lua`
+still names the old one. `copy_profile` saves a copy of the profile's
+file under the new name, without loading it; the copy holds no screen
+setup until you load it with a screen count it knows, or give it one.
+Both refuse a name another
+profile has.
+
+**Example:**
+
+```lua
+KiwiDesk.rename_profile("Desk", "Studio")
+KiwiDesk.copy_profile("Studio", "Studio 2")
+```
+:::
+
 ### set_fallback_space
 
 **Expects:** a space identifier (or `""` to clear back to the first
@@ -10963,6 +11064,29 @@ KiwiDesk.bind_profile_to_desktop(1, "Developer Rig")
 KiwiDesk.bind_profile_to_desktop(2, "Creator Studio")
 ```
 
+:::unreleased
+### unbind_profile_from_desktop
+
+**Expects:**
+
+- A Desktop number, as `bind_profile_to_desktop` takes it.
+- Optionally, a screen count, or the fingerprint of every screen in
+  one screen setup.
+
+**Does:** removes the Desktop's bindings: all of them, only the one
+for that screen count, or only those for that screen setup. A count
+leaves bindings for a single screen setup in place. The profile that
+is loaded stays. It fails where the Desktop has no such binding. A
+reload brings back the bindings set in Settings or in `init.lua`.
+
+**Example:**
+
+```lua
+KiwiDesk.unbind_profile_from_desktop(2)
+KiwiDesk.unbind_profile_from_desktop(2, 1)  -- for one screen
+```
+:::
+
 ### Space Reconciliation
 
 **A space is its name; every profile owns what it holds.** Two
@@ -11037,6 +11161,16 @@ undeclared, it stays held, pinned back to its screen. With a
 hand-written `init.lua` and no profile for the connected
 screens, a reconnect only places spaces, and a held space stays
 held.
+
+:::unreleased
+When a held space goes home, its windows keep the order, Track columns
+and sizes they have in it, behind any window the space with its
+original name already holds. If the profile gives that space another
+layout, the order stays and the columns and sizes go. If the held space
+took another number meanwhile, a window that is hidden, minimized or on
+another macOS Desktop at that moment comes back without its place,
+column and size.
+:::
 
 A window the incoming profile remembers in one of its own spaces
 goes there, even out of a held space; a held space keeps only
@@ -11241,6 +11375,10 @@ for as many screens, and creating a profile hand the connected set
 to that profile and remove it from every other
 profile.
 
+:::unreleased
+[`claim_monitor_set`](#claim_monitor_set) hands one over too.
+:::
+
 A set a profile takes keeps the order its previous owner stored and
 carries none of that owner's pins; the profile that takes it applies
 its own.
@@ -11316,6 +11454,28 @@ they belong to its screen numbers, which its other setups share.
 KiwiDesk.forget_monitor_set("Built-in Retina Display:1512x982",
     "BenQ GW2480:1920x1080")
 ```
+
+#### claim_monitor_set
+
+:::unreleased
+**Expects:** a profile's name, then every screen fingerprint of one
+setup, in any order.
+
+**Does:** gives a stored setup, or the connected one, to that profile,
+as adding it on the Profiles page does. A setup belongs to one
+profile, so the profile that had it loses it, and the returned
+`taken_from` names that profile. A profile that did not know the
+setup's screen count learns it and keeps it. Claiming the connected
+setup ends unsaved screen numbers, and claiming it for the loaded
+profile puts its saved pins back. A setup no profile holds is refused
+(`reason: "unknown_setup"`).
+
+**Example:**
+
+```lua
+KiwiDesk.claim_monitor_set("Desk", "BenQ GW2480:1920x1080")
+```
+:::
 
 ### Profile JSON Format
 

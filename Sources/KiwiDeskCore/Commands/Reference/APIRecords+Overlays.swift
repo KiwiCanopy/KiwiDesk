@@ -260,6 +260,12 @@ extension APIReference {
                 + "if it was the one on.",
             .text("lens")
         ),
+        "rename_lens": APIRecord(
+            "Renames a saved lens at once, with its shortcuts and the "
+                + "profiles it applies to.",
+            .text("lens"),
+            .text("new_name")
+        ),
         "set_dim": APIRecord(
             "Sets how far KiwiVision dims, in percent (0-100).",
             .number("percent")

@@ -144,7 +144,7 @@ The rule that needs no guessing:
   Motion gate gives: an indirection the seam scan cannot follow hides
   readers. What pins it instead of a `resolved` register is the
   pair of needles such a card owes in the same change —
-  `GreyOutParityTests` for the dim and `GreyOutAnchorTests` for
+  `GreyOutParityTests` for the gate and `GreyOutAnchorTests` for
   the reason on the header `?` — and `ColorsCensusRenderTests`
   ▸ `accessibilityGreysAreContainerGates` derives which
   containers carry one, so a third joins both needles and that
