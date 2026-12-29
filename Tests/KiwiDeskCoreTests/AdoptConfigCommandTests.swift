@@ -93,4 +93,26 @@ struct AdoptConfigCommandTests {
         #expect(adopt(core).error?.contains("init.lua has an error") == true)
         #expect(try file(core) == broken)
     }
+
+    @Test("Settings' own Adopt refuses the same file")
+    func buttonRefusesABrokenFile() throws {
+        let broken = handwritten + "error('stop')\n"
+        let core = try core(handwritten)
+        try Data(broken.utf8).write(to: core.configURL)
+        #expect(throws: AdoptionRefusal.self) {
+            try core.adoptConfigIntoGui { _ in }
+        }
+        #expect(try file(core) == broken)
+        #expect(!core.isGuiManaged)
+    }
+
+    /// A load would write a starter file and seed `gui.json`.
+    @Test("It refuses a file that is gone, and loads nothing")
+    func missingFile() throws {
+        let core = try core(handwritten)
+        try FileManager.default.removeItem(at: core.configURL)
+        #expect(adopt(core).error == "init.lua could not be read")
+        #expect(!core.guiConfigStore.exists)
+        #expect(core.tiler.settings.gapsGlobal.outer.top == 7)
+    }
 }

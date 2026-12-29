@@ -81,7 +81,8 @@ enum SyncScan {
     /// or refused — since a file read as absent would be deleted
     /// on the other side.
     static func hashes(in root: URL) -> [String: String]? {
-        guard folders(in: root).allSatisfy(isListable) else { return nil }
+        guard isFolder(root), folders(in: root).allSatisfy(isListable)
+        else { return nil }
         var result: [String: String] = [:]
         for path in syncedPaths(in: root) {
             let url = root.appendingPathComponent(path)
@@ -89,6 +90,9 @@ enum SyncScan {
             else { return nil }
             result[path] = SyncLedger.hash(data)
         }
+        // A volume ejected meanwhile lists as empty.
+        guard isFolder(root), folders(in: root).allSatisfy(isListable)
+        else { return nil }
         return result
     }
 
@@ -248,6 +252,14 @@ enum SyncScan {
     private static func names(in folder: URL) -> [String] {
         (try? FileManager.default.contentsOfDirectory(atPath: folder.path))
             ?? []
+    }
+
+    private static func isFolder(_ url: URL) -> Bool {
+        var directory: ObjCBool = false
+        return FileManager.default.fileExists(
+            atPath: url.path,
+            isDirectory: &directory
+        ) && directory.boolValue
     }
 
     private static func isFile(_ url: URL) -> Bool {

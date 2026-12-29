@@ -45,19 +45,12 @@ extension KiwiCore {
     ) throws(SyncRefusal) {
         if let refusal = keepThisMacRefusal(folder) { throw refusal }
         try pausingSync { () throws(SyncRefusal) in
-            do {
-                try replaceSetupFiles(
-                    in: folder,
-                    from: configDirectory,
-                    trash: trash
-                )
-            } catch {
-                // The next pass would read what is missing as deleted
-                // there, and delete it here (#4467).
-                forgetSyncAgreement()
-                throw error
-            }
-            agreeOnFolder(folder)
+            let copied = try replaceSetupFiles(
+                in: folder,
+                from: configDirectory,
+                trash: trash
+            )
+            agree(on: copied, with: folder)
         }
         stampSyncFolder(folder)
     }
@@ -160,12 +153,13 @@ extension KiwiCore {
     /// Copies `source`'s setup into a staging folder inside
     /// `target`, then swaps each item in, the one it replaces going
     /// to `trash`, and trashes what `source` does not hold. A copy
-    /// that fails refuses before `target` is touched.
+    /// that fails refuses before `target` is touched. Returns the
+    /// hashes of what it copied, nil where one could not be read.
     func replaceSetupFiles(
         in target: URL,
         from source: URL,
         trash: (URL) throws -> Void
-    ) throws(SyncRefusal) {
+    ) throws(SyncRefusal) -> [String: String]? {
         let files = FileManager.default
         // A stage a crash left behind would otherwise sync forever.
         for stale in SyncFolder.contents(of: target)
@@ -197,23 +191,58 @@ extension KiwiCore {
             onLog("sync: could not stage the copy: \(error)")
             throw .copy(.couldNotWrite(name: target.lastPathComponent))
         }
+        let copied = SyncScan.hashes(in: stage)
+        // Before the first change: a copy that ends halfway, a crash
+        // included, would read as files deleted there (#4467).
+        do throws(SetupBundleError) {
+            try forgetSyncAgreement()
+        } catch {
+            throw .copy(error)
+        }
         // The old stamp goes first, so a swap failing partway never
         // leaves a mixed folder named after the other Mac.
         try discard(target.appendingPathComponent(SyncFolder.stampName), trash)
         for name in SyncFolder.setupNames {
             let into = target.appendingPathComponent(name)
-            try discard(into, trash)
-            guard incoming.contains(name) else { continue }
+            guard incoming.contains(name) else {
+                try discard(into, trash)
+                continue
+            }
+            let staged = stage.appendingPathComponent(name)
             do {
-                try files.moveItem(
-                    at: stage.appendingPathComponent(name),
-                    to: into
-                )
+                try Self.swapIn(staged, for: into)
             } catch {
                 onLog("sync: could not move \(name) in: \(error)")
                 throw .copy(.couldNotWrite(name: name))
             }
+            try discard(staged, trash)
         }
+        return copied
+    }
+
+    /// Puts `staged` where `into` is and leaves what was there at
+    /// `staged`. The other Macs watch this folder, so an item is
+    /// never missing from it: they would read it as deleted (#4467).
+    private static func swapIn(_ staged: URL, for into: URL) throws {
+        let files = FileManager.default
+        guard (try? files.attributesOfItem(atPath: into.path)) != nil else {
+            try files.moveItem(at: staged, to: into)
+            return
+        }
+        if renamex_np(staged.path, into.path, UInt32(RENAME_SWAP)) == 0 {
+            return
+        }
+        // A volume that cannot exchange two items: the old one steps
+        // aside and comes back when the new one does not land.
+        let aside = staged.appendingPathExtension("replaced")
+        try files.moveItem(at: into, to: aside)
+        do {
+            try files.moveItem(at: staged, to: into)
+        } catch {
+            try files.moveItem(at: aside, to: into)
+            throw error
+        }
+        try files.moveItem(at: aside, to: staged)
     }
 
     static let incomingPrefix = ".kiwidesk-incoming-"

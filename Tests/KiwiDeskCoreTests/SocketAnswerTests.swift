@@ -128,7 +128,8 @@ struct SocketAnswerTests {
                 .roundTrip(CommandRequest(command: "other"))
         }.value
         #expect(reply.data == .string("other"))
-        #expect(server.clientCount >= 1)
+        // The other caller is gone, the one that left still held.
+        #expect(await pollUntil { server.clientCount == 1 })
         gate.open()
         #expect(await pollUntil { server.clientCount == 0 })
     }

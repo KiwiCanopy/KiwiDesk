@@ -35,7 +35,7 @@ extension KiwiCore {
     public func adoptConfigIntoGui(
         classifying: (inout GuiConfig) -> Void
     ) throws -> (config: GuiConfig, dropped: [NavigationChords.Dropped]) {
-        reloadChangedInitLua()
+        try requireRunInitLua()
         let original =
             (try? String(
                 contentsOf: configURL,
@@ -85,11 +85,33 @@ extension KiwiCore {
         return (config, dropped)
     }
 
-    /// Runs an `init.lua` edited since its last load. An adoption
-    /// comments the file out and stores what ran, so a setting that
-    /// never ran would be lost (#4372).
-    func reloadChangedInitLua() {
-        guard let ran = appVerbs.ranInitLua else { return }
-        if (try? Data(contentsOf: configURL)) != ran { loadConfig() }
+    /// Runs an `init.lua` edited since its last load, and refuses one
+    /// that did not run to its end. An adoption comments the file out
+    /// and stores what ran, so a setting that never ran would be lost
+    /// (#4372).
+    func requireRunInitLua() throws(AdoptionRefusal) {
+        if let ran = appVerbs.ranInitLua {
+            let onDisk: Data
+            do {
+                onDisk = try Data(contentsOf: configURL)
+            } catch {
+                throw .unreadable(error)
+            }
+            if onDisk != ran { loadConfig() }
+        }
+        for issue in configIssues {
+            switch issue.kind {
+            case .luaError, .luaVMUnavailable: throw .stopped(issue)
+            default: continue
+            }
+        }
     }
+}
+
+/// Why `init.lua` cannot be adopted now, as structure (#96).
+public enum AdoptionRefusal: Error, Sendable {
+    /// It is gone, or cannot be read.
+    case unreadable(any Error)
+    /// It did not run to its end; the issue names why.
+    case stopped(ConfigIssue)
 }

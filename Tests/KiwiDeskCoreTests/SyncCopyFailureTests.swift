@@ -72,17 +72,88 @@ struct SyncCopyFailureTests {
         core.runSyncPass()
     }
 
-    @Test("This Mac's copy fails: this Mac keeps its files")
+    private func ledgerStands(_ core: KiwiCore) -> Bool {
+        files.fileExists(atPath: core.url(of: .syncLedger).path)
+    }
+
+    /// The folder's profiles are swapped, never removed first, so
+    /// another Mac reads no deletion.
+    @Test("This Mac's copy fails: neither side loses a file")
     func fromThisMac() throws {
         let (core, folder) = try synced()
-        try fail(
-            "sync_from_this_mac",
-            core,
-            closing: folder,
-            after: "profiles"
+        try #require(ledgerStands(core))
+        var stoodAtTheFirstChange = true
+        core.sync.trash = { url in
+            if url.lastPathComponent == "gui.json" {
+                stoodAtTheFirstChange = ledgerStands(core)
+                // The profiles about to go in are gone.
+                try FileManager.default.removeItem(
+                    at: url.deletingLastPathComponent()
+                        .appendingPathComponent("profiles")
+                )
+            }
+            try FileManager.default.removeItem(at: url)
+        }
+        let reply = core.execute("sync_from_this_mac")
+        #expect(reply.error?.contains("could not write profiles") == true)
+        #expect(!stoodAtTheFirstChange)
+        #expect(!ledgerStands(core))
+        #expect(holdsWork(folder) && holdsWork(core.configDirectory))
+    }
+
+    @Test("A copy that cannot forget the agreement changes nothing")
+    func agreementStays() throws {
+        let (core, folder) = try synced()
+        let machine = core.url(of: .syncLedger).deletingLastPathComponent()
+        try permit(0o555, machine)
+        defer { try? permit(0o755, machine) }
+        var trashed = 0
+        core.sync.trash = { _ in trashed += 1 }
+        #expect(!core.execute("sync_from_this_mac").isSuccess)
+        #expect(!core.execute("sync_from_folder").isSuccess)
+        #expect(trashed == 0)
+        #expect(holdsWork(folder) && holdsWork(core.configDirectory))
+    }
+
+    /// The sync app brings another Mac's newer file while this Mac
+    /// takes the older one: the next pass takes it, never undoes it.
+    @Test("A file that arrives during a take is not overwritten")
+    func arrivesDuringTheTake() throws {
+        let (core, folder) = try synced()
+        let theirs = folder.appendingPathComponent("init.lua")
+        core.sync.trash = { url in
+            try FileManager.default.removeItem(at: url)
+            if url.lastPathComponent == "init.lua" {
+                try Data("-- newer\n".utf8).write(to: theirs)
+            }
+        }
+        #expect(core.execute("sync_from_folder").isSuccess)
+        core.sync.trash = { try FileManager.default.removeItem(at: $0) }
+        core.runSyncPass()
+        #expect(
+            try String(contentsOf: theirs, encoding: .utf8) == "-- newer\n"
         )
-        #expect(holdsWork(core.configDirectory))
-        #expect(core.sync.status == .changedOnBoth)
+    }
+
+    /// A take that leaves something out must not have the next pass
+    /// delete it in the folder.
+    @Test("What a take leaves out stays in the folder")
+    func leftOut() throws {
+        let (core, folder) = try synced()
+        let palettes = folder.appendingPathComponent("palettes.json")
+        let refused = try #require(core.paletteLibrary.builtins().first)
+        try JSONEncoder().encode(PaletteDocument(palettes: [refused]))
+            .write(to: palettes)
+        let before = try Data(contentsOf: palettes)
+        let reply = core.execute("sync_from_folder")
+        guard case .object(let fields)? = reply.data else {
+            Issue.record("no reply: \(reply)")
+            return
+        }
+        #expect(fields["refused_palettes"] == .number(1))
+        #expect(!ledgerStands(core))
+        core.runSyncPass()
+        #expect(try Data(contentsOf: palettes) == before)
     }
 
     @Test("The folder's copy fails: the folder keeps its files")

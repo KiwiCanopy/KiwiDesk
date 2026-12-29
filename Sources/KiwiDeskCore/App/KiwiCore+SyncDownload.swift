@@ -7,7 +7,10 @@ extension KiwiCore {
     /// Whether `folder` lacks a file, asking for each one it lacks.
     func awaitsSyncDownload(_ folder: URL) -> Bool {
         let missing = SyncScan.notDownloaded(in: folder)
-        guard !missing.isEmpty else { return false }
+        guard !missing.isEmpty else {
+            sync.fetchRounds = 0
+            return false
+        }
         var unasked: [URL] = []
         for url in missing {
             do {
@@ -23,26 +26,54 @@ extension KiwiCore {
     }
 
     /// Another sync app's file downloads when it is read, so it is
-    /// read off the main actor, one round at a time for a folder. A
-    /// round that brought everything owes the pass that was held; a
-    /// failed one waits for the watch, or it would repeat at once.
+    /// read off the main actor, one round at a time for a folder.
     private func fetchByReading(_ urls: [URL], in folder: URL) {
         guard !urls.isEmpty, sync.fetching.insert(folder).inserted
         else { return }
         Task { [weak self] in
-            let whole = await BlockingCall.run(qos: .utility) {
-                urls.map(Self.reads).allSatisfy { $0 }
+            await BlockingCall.run(qos: .utility) {
+                for url in urls { Self.read(url) }
             }
             guard let self else { return }
             sync.fetching.remove(folder)
-            if whole, sync.folder == folder { scheduleSyncPass() }
+            retryAfterFetch(folder)
         }
     }
 
-    nonisolated private static func reads(_ url: URL) -> Bool {
-        (try? Data(contentsOf: url)) != nil
-            || (try? FileManager.default.contentsOfDirectory(
-                atPath: url.path
-            )) != nil
+    /// Owes `folder` another pass, whatever the reads brought: the
+    /// watch hears a file that arrives, never a network that returns.
+    /// Each round waits longer, since a placeholder left behind reads
+    /// well and never downloads.
+    private func retryAfterFetch(_ folder: URL) {
+        sync.retry?.cancel()
+        guard sync.folder == folder else { return }
+        let pass = DispatchWorkItem { [weak self] in
+            guard let self, sync.folder == folder else { return }
+            runSyncPass()
+        }
+        sync.retry = pass
+        DispatchQueue.main.asyncAfter(
+            deadline: .now()
+                + Self.fetchRetryDelay(
+                    after: sync.fetchRounds,
+                    quiet: sync.quietDelay
+                ),
+            execute: pass
+        )
+        sync.fetchRounds += 1
+    }
+
+    /// Doubles per round, up to 256 times the quiet wait: about four
+    /// minutes.
+    nonisolated static func fetchRetryDelay(
+        after rounds: Int,
+        quiet: TimeInterval
+    ) -> TimeInterval {
+        quiet * pow(2, Double(min(rounds, 8)))
+    }
+
+    nonisolated private static func read(_ url: URL) {
+        if (try? Data(contentsOf: url)) != nil { return }
+        _ = try? FileManager.default.contentsOfDirectory(atPath: url.path)
     }
 }

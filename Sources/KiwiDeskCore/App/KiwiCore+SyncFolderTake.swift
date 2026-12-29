@@ -25,33 +25,31 @@ extension KiwiCore {
         // One scratch copy serves the wholeness check and the take.
         let stage = try staged(folder)
         defer { try? FileManager.default.removeItem(at: stage) }
+        // What this Mac takes, whatever the folder holds by the end.
+        let taken = SyncScan.hashes(in: stage)
         guard stagedIsWhole(stage) else { throw .folderUnreadable }
         let bundle = try stagedBundle(in: stage)
         let lua = stage.appendingPathComponent(SyncFolder.initLua)
         let hasLua = FileManager.default.fileExists(atPath: lua.path)
         let source = try? Data(contentsOf: lua)
         guard !hasLua || source != nil else { throw .folderUnreadable }
-        do {
+        do throws(SetupBundleError) {
             return try pausingSync { () throws(SetupBundleError) in
-                do {
-                    let outcome = try replaceSetup(
-                        with: bundle,
-                        trash: trash,
-                        fromFolder: true,
-                        initLua: .replace(source)
-                    )
-                    // A profile this Mac lacks after the take would
-                    // read as deleted here, and go there too (#4467).
-                    if outcome.skippedProfiles.isEmpty {
-                        agreeOnFolder(folder)
-                    } else {
-                        forgetSyncAgreement()
-                    }
-                    return outcome
-                } catch {
-                    forgetSyncAgreement()
-                    throw error
+                // First, so a take that ends halfway, a crash
+                // included, never reads as files deleted here (#4467).
+                try forgetSyncAgreement()
+                let outcome = try replaceSetup(
+                    with: bundle,
+                    trash: trash,
+                    fromFolder: true,
+                    initLua: .replace(source)
+                )
+                // What this Mac could not take would read as deleted
+                // here, and go from the folder too.
+                if outcome.tookEverything {
+                    agree(on: taken, with: folder)
                 }
+                return outcome
             }
         } catch {
             throw .copy(error)

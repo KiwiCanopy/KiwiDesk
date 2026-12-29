@@ -91,6 +91,10 @@ public final class SyncFollower {
     /// The folders whose files are read right now, to download what
     /// another sync app keeps in its cloud (`awaitsSyncDownload`).
     var fetching: Set<URL> = []
+    /// The pass owed after such a read, and how many in a row found
+    /// files still missing (`retryAfterFetch`).
+    var retry: DispatchWorkItem?
+    var fetchRounds = 0
     /// Above zero while a Compare and Copy rewrites either side.
     var paused = 0
     /// Above zero inside the door a pulled change enters by: no

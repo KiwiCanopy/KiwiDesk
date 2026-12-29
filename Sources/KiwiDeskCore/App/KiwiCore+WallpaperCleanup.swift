@@ -92,10 +92,12 @@ extension KiwiCore {
     /// Writes a bundle's pictures, each re-hashed on the way in, so
     /// a name never disagrees with its bytes. A bundle from before
     /// pictures travelled carries none and leaves the library alone.
+    /// Returns how many the library refused.
     func writeIncomingWallpapers(
         _ bundle: SetupBundle
-    ) throws(SetupBundleError) {
+    ) throws(SetupBundleError) -> Int {
         let library = wallpaperLibrary
+        var refused = 0
         for (name, data) in bundle.wallpapers ?? [:] {
             do {
                 let stored = try library.add(data)
@@ -105,9 +107,11 @@ extension KiwiCore {
             } catch .couldNotWrite {
                 throw .couldNotWrite(name: WallpaperLibrary.folderName)
             } catch {
+                refused += 1
                 onLog("restore: picture \(name) not written: \(error)")
             }
         }
+        return refused
     }
 
     /// Trashes nothing while the look library cannot be read: its

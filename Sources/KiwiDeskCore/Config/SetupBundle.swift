@@ -107,6 +107,9 @@ public struct RestoreOutcome: Equatable, Sendable {
     public let refusedPalettes: Int
     /// Looks dropped the same way (#1684).
     public var refusedLooks = 0
+    /// Look pictures no library would take, which a look then draws
+    /// without; logged, and left out of `isClean`.
+    var refusedPictures = 0
     /// What the restore did with `init.lua` (#2517).
     public var initLua: InitLuaRestore = .notCarried
 
@@ -114,6 +117,9 @@ public struct RestoreOutcome: Equatable, Sendable {
         skippedProfiles.isEmpty && refusedPalettes == 0
             && refusedLooks == 0
     }
+
+    /// Whether this Mac now holds all that came in.
+    var tookEverything: Bool { isClean && refusedPictures == 0 }
 }
 
 /// What an export did with `init.lua` (#2517).

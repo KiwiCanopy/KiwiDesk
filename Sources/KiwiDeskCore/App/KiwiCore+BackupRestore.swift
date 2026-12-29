@@ -48,7 +48,7 @@ extension KiwiCore {
         // the agreement gone, the next pass offers Compare and
         // Copy rather than copying the backup out (#2324).
         try pausingSync { () throws(SetupBundleError) in
-            defer { forgetSyncAgreement() }
+            try forgetSyncAgreement()
             let incoming = replacingInitLua ? bundle.initLua : nil
             return try replaceSetup(
                 with: bundle,
@@ -329,11 +329,12 @@ extension KiwiCore {
                 )
             }
         }
-        try writeIncomingWallpapers(bundle)
+        let pictures = try writeIncomingWallpapers(bundle)
         return RestoreOutcome(
             skippedProfiles: skipped,
             refusedPalettes: refused,
-            refusedLooks: try writeIncomingLooks(bundle)
+            refusedLooks: try writeIncomingLooks(bundle),
+            refusedPictures: pictures
         )
     }
 }

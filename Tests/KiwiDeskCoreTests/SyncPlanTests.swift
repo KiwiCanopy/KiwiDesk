@@ -256,4 +256,12 @@ struct SyncScanTests {
         }
         #expect(SyncScan.hashes(in: root) == nil)
     }
+
+    /// An ejected volume or a renamed folder, not an empty one.
+    @Test("A folder that is gone gives no answer")
+    func gone() throws {
+        let root = try folder(["gui.json"])
+        try FileManager.default.removeItem(at: root)
+        #expect(SyncScan.hashes(in: root) == nil)
+    }
 }

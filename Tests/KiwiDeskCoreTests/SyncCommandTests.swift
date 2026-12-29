@@ -283,4 +283,22 @@ struct SyncCommandTests {
         let copy = desk.core.execute("sync_from_folder")
         #expect(copy.error?.contains("not on this Mac yet") == true)
     }
+
+    /// A placeholder left behind reads well and never downloads, so
+    /// each pass waits longer than the one before.
+    @Test("A file that never arrives is tried again, ever later")
+    func retriesLater() async throws {
+        let desk = try desk()
+        try write("", ".gui.json.icloud", in: desk.folder)
+        desk.core.execute(
+            "set_sync_folder",
+            args: [.string(desk.folder.path)]
+        )
+        #expect(await pollUntil { desk.core.sync.fetchRounds == 1 })
+        #expect(desk.core.sync.retry != nil)
+        desk.core.sync.retry?.cancel()
+        #expect(KiwiCore.fetchRetryDelay(after: 0, quiet: 1) == 1)
+        #expect(KiwiCore.fetchRetryDelay(after: 3, quiet: 1) == 8)
+        #expect(KiwiCore.fetchRetryDelay(after: 50, quiet: 1) == 256)
+    }
 }
