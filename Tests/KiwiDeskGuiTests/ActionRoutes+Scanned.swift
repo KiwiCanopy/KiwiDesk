@@ -104,7 +104,7 @@ extension ActionRoutes {
         "restoreBackup": .verb("restore_setup"),
         "restoreSetup": .verb("restore_setup"),
         "exportLog": .verb("export_log"),
-        "reportProblem": .gap("report_problem"),
+        "reportProblem": .verb("report_problem"),
         "chooseSyncFolder": .gap("set_sync_folder"),
         "followSyncFolder": .gap("set_sync_following"),
         "keepFoldersSetup": .gap("sync_from_folder"),
@@ -158,11 +158,13 @@ extension ActionRoutes {
         "openUpdate": .verb("check_for_updates"),
         "openDesktopOverview": .verb("kiwihub.show"),
         "toggleTilingFromMenu": .verb("toggle_tiling"),
-        "terminate": .gap("quit_app"),
-        "showConfigIssues": .gap("open_config_issues"),
-        "showSyncStatus": .gap("open_settings", argument: "page"),
-        // Open question in #4188: the press is the user's consent.
-        "startTiling": .gap("start_tiling"),
+        "terminate": .verb("quit_app"),
+        "showConfigIssues": .verb("open_config_issues"),
+        "showSyncStatus": .verb("open_settings"),
+        "startTiling": .exempt(
+            .ruledOut,
+            reason: "the first start stays the user's own click (#4188)"
+        ),
         "showAccessibilityHelp": .exempt(
             .outsideConsent,
             reason: "leads to macOS's Accessibility grant"

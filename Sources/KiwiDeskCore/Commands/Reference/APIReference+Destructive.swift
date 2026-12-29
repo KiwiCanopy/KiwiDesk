@@ -65,6 +65,8 @@ extension APIReference {
         // Each overwrites whatever file is at the path it is given.
         KiwiCore.exportSetupCommand,
         KiwiCore.exportLogCommand,
+        // Unsaved live changes go with the app (#4365).
+        KiwiCore.quitAppCommand,
         // Replaces every setting and profile; the Trash keeps the
         // old files (#4186).
         KiwiCore.resetAllSettingsCommand,

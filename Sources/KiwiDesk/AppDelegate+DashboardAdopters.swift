@@ -38,7 +38,12 @@ extension AppDelegate {
             self?.dashboardIfCreated?.refreshLooks()
         }
         core.settingsLink.isDraftDirty = { [weak self] in
-            self?.dashboardIfCreated?.model.isDirty ?? false
+            guard let dashboard = self?.dashboardIfCreated else {
+                return false
+            }
+            // Text still being typed counts, as it does for a quit.
+            dashboard.commitFocusedField()
+            return dashboard.model.isDirty
         }
         core.settingsLink.onProfilesChanged = { [weak self] change in
             self?.dashboardIfCreated?.adoptProfilesChange(change)

@@ -96,6 +96,12 @@ struct FocusedCommandPolicyTests {
         "clipboard.current",
         // Opens the Settings window, moving no window (#4184).
         "open_settings",
+        // KiwiDesk's own windows, the report form and the quit
+        // (#4365).
+        "open_config_issues",
+        "open_tour",
+        "report_problem",
+        "quit_app",
         // Open What's New or check for updates, moving no window
         // (#4185).
         "open_whats_new",

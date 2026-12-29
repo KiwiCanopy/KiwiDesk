@@ -709,8 +709,17 @@ closes it. See
 [look.show_picker](lua-reference.md#lookshow_picker).
 
 :::unreleased
-`open_settings` opens the Settings window and brings it to the
-front. See [open_settings](lua-reference.md#open_settings).
+`open_settings [page]` opens the Settings window and brings it to
+the front. See [open_settings](lua-reference.md#open_settings).
+
+`open_config_issues` opens the Config Issues window. See
+[open_config_issues](lua-reference.md#open_config_issues).
+
+`open_tour` opens the setup tour. `report_problem` opens the problem
+report in your browser, filled in with your versions; it attaches no
+log and sends nothing. `quit_app` answers and then quits KiwiDesk, so
+unsaved live changes go; it refuses while the Settings window holds
+unsaved edits. All three are CLI only — Lua cannot call them.
 
 `open_whats_new [version]` opens What's new on a release, and
 `check_for_updates` checks for updates as Settings does. See

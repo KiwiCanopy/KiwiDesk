@@ -223,11 +223,29 @@ extension KiwiCore {
 /// reflection rather than re-listing it. `kiwihub.show` toggles a
 /// panel side, while `open_settings` opens-or-raises a window.
 public struct UIBridgeHooks {
-    /// `KiwiDesk.open_settings()` (#678 item 18): the bindable
+    /// `open_settings [page]` (#678 item 18, #4365): the bindable
     /// "Open Settings" action, seeded on ⌃⌥, (#1381). Opens or
     /// raises, never toggles — a key that closed Settings
     /// would discard the draft state the save pill narrates.
-    public var onOpenSettings: @MainActor () -> Void = {}
+    /// False for a page the open window hides.
+    public var onOpenSettings: @MainActor (SettingsPage?) -> Bool = {
+        _ in true
+    }
+
+    /// `open_config_issues` (#4365): the Config Issues window, which
+    /// says so where there are none.
+    public var onOpenConfigIssues: @MainActor () -> Void = {}
+
+    /// `open_tour` (#4365): the setup tour, as the replay row opens it.
+    public var onOpenTour: @MainActor () -> Void = {}
+
+    /// `report_problem` (#4365): opens the prefilled form in the
+    /// browser, attaching no log.
+    public var onReportProblem: @MainActor (URL) -> Void = { _ in }
+
+    /// `quit_app` (#4365): whether a quit would ask about unsaved
+    /// edits. Unwired, it refuses.
+    public var onQuitApp: @MainActor () -> QuitAnswer = { .unavailable }
 
     /// `kiwihub.show(side)` (#2265): opens KiwiHub on `side`,
     /// switches it there, or closes it when that side is up.

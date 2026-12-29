@@ -119,10 +119,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
         core.uiBridge.onLookShowPicker = { [weak lookPicker] in
             lookPicker?.toggle()
         }
-        // Opens or raises Settings without toggling (#678).
-        core.uiBridge.onOpenSettings = { [weak self] in
-            self?.dashboard.show()
-        }
+        wireOpenVerbs()
         // `open_whats_new` and `check_for_updates` (#4185).
         core.uiBridge.onOpenWhatsNew = { [updater] version in
             updater.whatsNew?.browse(at: version) ?? .unavailable

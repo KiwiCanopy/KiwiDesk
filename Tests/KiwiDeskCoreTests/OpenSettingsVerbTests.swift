@@ -27,7 +27,10 @@ struct OpenSettingsVerbTests {
         let lua = try #require(LuaInterpreter())
         core.registerLuaAPI(on: lua)
         var fired = 0
-        core.uiBridge.onOpenSettings = { fired += 1 }
+        core.uiBridge.onOpenSettings = { _ in
+            fired += 1
+            return true
+        }
         let result = lua.run("KiwiDesk.open_settings()")
         guard case .success = result else {
             Issue.record("open_settings run failed: \(result)")
@@ -48,9 +51,52 @@ struct OpenSettingsVerbTests {
     func dispatchFiresHook() {
         let core = makeCore()
         var fired = 0
-        core.uiBridge.onOpenSettings = { fired += 1 }
+        core.uiBridge.onOpenSettings = { _ in
+            fired += 1
+            return true
+        }
         let response = core.execute("open_settings")
         #expect(response.isSuccess)
         #expect(fired == 1)
+    }
+
+    @Test("a page is handed over, a wrong one is refused")
+    func pages() {
+        let core = makeCore()
+        var asked: [SettingsPage?] = []
+        core.uiBridge.onOpenSettings = {
+            asked.append($0)
+            return true
+        }
+        for page in SettingsPage.allCases {
+            let reply = core.execute(
+                "open_settings",
+                args: [.string(page.rawValue)]
+            )
+            #expect(reply.isSuccess)
+        }
+        #expect(asked == SettingsPage.allCases)
+        for wrong: JSONValue in [.string("advanced"), .string(""), .number(1)]
+        {
+            let reply = core.execute("open_settings", args: [wrong])
+            #expect(
+                reply.error
+                    == CommandResponse.expected(
+                        SettingsPage.self
+                    ).error
+            )
+        }
+        #expect(asked.count == SettingsPage.allCases.count)
+    }
+
+    @Test("a page the window hides is refused")
+    func hiddenPage() {
+        let core = makeCore()
+        core.uiBridge.onOpenSettings = { $0 != .general }
+        #expect(
+            !core.execute("open_settings", args: [.string("general")])
+                .isSuccess
+        )
+        #expect(core.execute("open_settings").isSuccess)
     }
 }

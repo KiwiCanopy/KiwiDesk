@@ -134,7 +134,9 @@ extension APIReference {
     /// `restore_starter` (#4360) would rebuild the Starter on every
     /// load, and `renumber_screen` swap two screens back.
     /// The rename and move verbs (#4362) write the live profile.
-    /// `export_log` (#4364) would overwrite its file on every load.
+    /// `export_log` (#4364) would overwrite its file on every load,
+    /// and the tour, the report and the quit (#4365) would come back
+    /// with each.
     public static let cliOnly: [String] = [
         socketOnlyCommand,
         ServiceManager.prepareRestartCommand,
@@ -154,5 +156,8 @@ extension APIReference {
         KiwiCore.renameLineupCommand,
         KiwiCore.moveLineupCommand,
         KiwiCore.exportLogCommand,
+        KiwiCore.openTourCommand,
+        KiwiCore.reportProblemCommand,
+        KiwiCore.quitAppCommand,
     ]
 }
