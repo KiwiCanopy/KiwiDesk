@@ -68,6 +68,45 @@ A migrated file's previous version is kept in
 `~/Library/Application Support/KiwiDesk/migration-backups/` — see
 the [user guide](user-guide.md#the-guijson-file).
 
+### profile or shared
+
+:::unreleased
+These commands set a value a profile may keep for itself, while every
+other profile follows the shared one:
+[`set_mode_cycle`](#set_mode_cycle),
+[`set_space_history`](#set_space_history),
+[`set_focus_wrap`](#set_focus_wrap),
+[`set_float_automatically`](#set_float_automatically),
+[`gesture.bind`](#gesturebind), [`gesture.unbind`](#gestureunbind),
+[`scroll_gesture.set_natural_scrolling`](#scroll_gestureset_natural_scrolling),
+[`scroll_gesture.set_long_swipes`](#scroll_gestureset_long_swipes),
+[`tiling.set_off_hides_borders`](#tilingset_off_hides_borders) and
+[`tiling.set_off_hides_bars`](#tilingset_off_hides_bars). Each takes
+one of two words as its last argument:
+
+- `"profile"`, the default: the loaded profile gets its own value.
+  The shared one, and every other profile, stay as they are.
+- `"shared"`: the value every profile without its own uses. If the
+  loaded profile keeps its own, nothing changes now; the answer's
+  `in_effect` is `false` and the CLI says so.
+
+While `init.lua` loads, and when no profile is loaded, the default is
+`"shared"` and `"profile"` fails. A `KiwiDesk.exec` started from
+`init.lua` may call back after the load, where the default is
+`"profile"`.
+
+Neither writes a file. The value lasts until the files are applied
+again: a profile switch, a config load, or a saved shortcut or rule.
+
+```lua
+KiwiDesk.set_focus_wrap("off")            -- the loaded profile
+KiwiDesk.set_focus_wrap("off", "shared")  -- every profile without its own
+```
+
+The answer carries `reach` (`"profile"` or `"shared"`), `profile` (the
+loaded profile's name, or `null`) and `in_effect`.
+:::
+
 ### What coexists with the Settings app, and what doesn't
 
 Whether the Settings app or `init.lua` owns your configuration
@@ -1404,8 +1443,11 @@ each at most once.
 It is stored like the shortcuts: `mode_cycle` in `gui.json` is
 the list every profile uses, and a profile may keep its own,
 which the **Layouts to cycle** row's **Applies to** writes. The
-verb sets the shared list for the running session and never
-reaches a file; a profile's own list still wins.
+verb never reaches a file.
+
+:::unreleased
+A last argument says who gets it: [`profile` or `shared`](#profile-or-shared).
+:::
 
 **Example:**
 
@@ -1828,9 +1870,12 @@ is in.
 
 It is stored like the shortcuts: `space_history` in `gui.json` is
 the value every profile uses, and a profile may keep its own,
-which the Settings row's **Applies to** writes. The verb sets the
-shared value for the running session and never reaches a file; a
-profile's own value still wins.
+which the Settings row's **Applies to** writes. The verb never
+reaches a file.
+
+:::unreleased
+A last argument says who gets it: [`profile` or `shared`](#profile-or-shared).
+:::
 
 **Example:**
 
@@ -1882,9 +1927,11 @@ Space.
 It is stored like the Space history: `focus_wrap` in `gui.json`
 is the value every profile uses, and a profile may keep its own,
 which the **Wrap around** row's **Applies to** under Shortcuts ▸
-Built-in ▸ Focus writes. The verb sets the
-shared value for the running session and never reaches a file; a
-profile's own value still wins.
+Built-in ▸ Focus writes. The verb never reaches a file.
+
+:::unreleased
+A last argument says who gets it: [`profile` or `shared`](#profile-or-shared).
+:::
 
 It replaces the retired `scroll.set_wrap_focus`,
 `monocle.set_wrap_focus` and `track.set_wrap_focus`; a call to
@@ -6666,6 +6713,15 @@ layer fires only while that layer is active
 gesture.bind("swipe3", "control+option", "space", "Coding")
 ```
 
+:::unreleased
+A fifth argument says who gets it:
+[`profile` or `shared`](#profile-or-shared). Name the layer before it.
+
+```lua
+gesture.bind("tap5", "", "KiwiDesk.cycle_mode()", "default", "shared")
+```
+:::
+
 ### gesture.unbind
 
 **Expects:** an input and keys, as for
@@ -6683,6 +6739,11 @@ gesture.unbind("drag", "control+option")
 
 A third argument names the layer, as for
 [`gesture.bind`](#gesturebind).
+
+:::unreleased
+A fourth says who gets it:
+[`profile` or `shared`](#profile-or-shared).
+:::
 
 ### scroll_gesture.set_pan
 
@@ -6742,6 +6803,15 @@ whatever macOS's is set to.
 scroll_gesture.set_natural_scrolling("system")
 ```
 
+:::unreleased
+A last argument, after the input or in its place, says who gets it:
+[`profile` or `shared`](#profile-or-shared).
+
+```lua
+scroll_gesture.set_natural_scrolling(false, "shared")
+```
+:::
+
 ### scroll_gesture.set_long_swipes
 
 **Expects:** a boolean.
@@ -6757,6 +6827,10 @@ included, costs a [step length](#scroll_gestureset_step_length)
 of finger travel. Only `focus` and `walk` step more than once in
 a touch, whole or on one axis of a table; every other family, and
 every three- to five-finger swipe, takes one step per touch.
+
+:::unreleased
+A last argument says who gets it: [`profile` or `shared`](#profile-or-shared).
+:::
 
 **Example:**
 
@@ -7032,9 +7106,11 @@ tile_rules = { "com.valvesoftware.steam" }
 **Does:** turns off the guesses `tile_rules` escapes for every
 app at once: with `false`, a window floats only through
 `float_rules`, a dialog, sheet, panel or raised layer, or your own
-`make_floating`. It writes the global base, so a profile's own
-`float_automatically` value still applies while that profile is
-loaded, and lasts until the next config load.
+`make_floating`.
+
+:::unreleased
+A last argument says who gets it: [`profile` or `shared`](#profile-or-shared).
+:::
 
 **Example:**
 
@@ -8042,11 +8118,13 @@ tiling.set_start(false, "Share")
 **Expects:** a boolean.
 
 **Does:** sets whether a Space with tiling off hides its focus
-border, for every profile without its own value — the All profiles
-value of Settings' "Hide the focus border while tiling is off"
-row under Shortcuts ▸ Built-in ▸ Size & float. Default `false`. A
-profile's own value wins. For this session only. Sticky and
-floating marks stay.
+border, as Settings' "Hide the focus border while tiling is off"
+row does under Shortcuts ▸ Built-in ▸ Size & float. Default `false`.
+For this session only. Sticky and floating marks stay.
+
+:::unreleased
+A last argument says who gets it: [`profile` or `shared`](#profile-or-shared).
+:::
 
 **Example:**
 
@@ -8059,11 +8137,15 @@ tiling.set_off_hides_borders(true)
 **Expects:** a boolean.
 
 **Does:** sets whether a Space with tiling off hides the bars on
-its screen, for every profile without its own value — the All
-profiles value of Settings' "Hide the bars while tiling is off"
-row under Shortcuts ▸ Built-in ▸ Size & float. Default `false`. A
-profile's own value wins. For this session only. Every bar and the Pocket then act as if set to Hidden on that
-Space: gone at rest, and a bar's shortcut still shows it.
+its screen, as Settings' "Hide the bars while tiling is off" row
+does under Shortcuts ▸ Built-in ▸ Size & float. Default `false`.
+For this session only. Every bar and the Pocket then act as if set
+to Hidden on that Space: gone at rest, and a bar's shortcut still
+shows it.
+
+:::unreleased
+A last argument says who gets it: [`profile` or `shared`](#profile-or-shared).
+:::
 
 Wherever [`kiwishelf.set_menu_bar_icon`](#kiwishelfset_menu_bar_icon)
 lists the Space — on that Space under `"auto"`, and always under

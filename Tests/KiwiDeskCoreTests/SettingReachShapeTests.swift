@@ -1,0 +1,181 @@
+import Foundation
+import Testing
+
+@testable import KiwiDeskCore
+
+/// Where the `reach` argument may stand and which commands take it
+/// (#4424), and that `keep_settings` writes a profile's own value to
+/// that profile alone.
+@Suite("Setting reach: shape and keep (#4424)", .serialized)
+@MainActor
+struct SettingReachShapeTests {
+    private func keep(_ core: KiwiCore, _ response: CommandResponse) {
+        core.execute(
+            KiwiCore.keepSettingsCommand,
+            args: (response.changes?.touched ?? []).map { .string($0.id) }
+        )
+    }
+
+    @Test("a gesture's layer may be called shared")
+    func layerNamedShared() throws {
+        let core = try KeepFixture.core()
+        let tap = GestureKey(.tap5)
+        let unbind: [JSONValue] = [.string("tap5"), .string("")]
+        #expect(
+            core.execute("gesture.unbind", args: unbind + [.string("shared")])
+                .isSuccess
+        )
+        let own = core.mouse.gestures.profileOverride
+        #expect(own?["shared"][tap] == .unbound)
+        #expect(own?["default"][tap] == nil)
+        #expect(
+            core.execute(
+                "gesture.unbind",
+                args: unbind + [.string("shared"), .string("shared")]
+            ).isSuccess
+        )
+        #expect(core.mouse.gestures.base["shared"][tap] == .unbound)
+    }
+
+    @Test("Natural scrolling takes the reach in the input's place")
+    func reachInTheInputsPlace() throws {
+        let core = try KeepFixture.core()
+        let verb = "scroll_gesture.set_natural_scrolling"
+        core.execute(verb, args: [.bool(false), .string("shared")])
+        #expect(core.mouse.scroll.profileOverride?.naturalMouse == nil)
+        #expect(core.mouse.scroll.base.naturalMouse == .off)
+        #expect(core.mouse.scroll.base.naturalTrackpad == .off)
+        // One input held by the profile: the other still changes now.
+        core.execute(verb, args: [.bool(true), .string("mouse")])
+        let both = core.execute(
+            verb,
+            args: [.bool(true), .string("shared")]
+        )
+        #expect(both.data?.objectValue?["in_effect"] == .bool(true))
+        let held = core.execute(
+            verb,
+            args: [.bool(false), .string("mouse"), .string("shared")]
+        )
+        #expect(held.data?.objectValue?["in_effect"] == .bool(false))
+    }
+
+    @Test("the list form of set_mode_cycle takes a reach")
+    func modeCycleList() throws {
+        let core = try KeepFixture.core()
+        let list = JSONValue.array([.string("grid"), .string("track")])
+        core.execute("set_mode_cycle", args: [list, .string("shared")])
+        #expect(core.modeCycle.base == [.grid, .track])
+        #expect(core.modeCycle.profileOverride == nil)
+        core.execute("set_mode_cycle", args: [list, .null])
+        #expect(core.modeCycle.profileOverride == [.grid, .track])
+    }
+
+    @Test("the step length has no value per profile")
+    func stepLengthIsShared() throws {
+        let core = try KeepFixture.core()
+        let response = core.execute(
+            "scroll_gesture.set_step_length",
+            args: [.number(14)]
+        )
+        #expect(response.data?.objectValue?["reach"] == .string("shared"))
+        #expect(core.mouse.scroll.base.stepLength == 14)
+        #expect(core.mouse.scroll.profileOverride?.longSwipes == nil)
+    }
+
+    @Test("the roster is the records with a reach argument")
+    func rosterMatchesRecords() {
+        let records = APIReference.groups.flatMap(\.entries).filter {
+            $0.record.arguments.contains { $0.name == "reach" }
+        }
+        #expect(
+            Set(records.map(\.qualifiedName)) == Set(KiwiCore.reachSlots.keys)
+        )
+        for entry in records {
+            #expect(entry.record.arguments.last?.name == "reach")
+            #expect(entry.record.arguments.last?.isOptional == true)
+        }
+    }
+
+    /// Every family a profile may keep for itself answers which verb
+    /// takes the reach, or why none does.
+    @Test("each family with a profile value has its verb")
+    func familiesHaveVerbs() throws {
+        let verbs: [String: [String]] = [
+            "gestures": ["gesture.bind", "gesture.unbind"],
+            "scrollGestures": [
+                "scroll_gesture.set_natural_scrolling",
+                "scroll_gesture.set_long_swipes",
+            ],
+            "modeCycle": ["set_mode_cycle"],
+            "spaceHistory": ["set_space_history"],
+            "focusWrap": ["set_focus_wrap"],
+            "floatAutomatically": ["set_float_automatically"],
+            "tilingOffHides": [
+                "tiling.set_off_hides_borders",
+                "tiling.set_off_hides_bars",
+            ],
+        ]
+        // Rules are lists, and the start has a verb per level:
+        // `set_tiling_start_global` beside `tiling.set_start`.
+        let without: Set<String> = [
+            "appRules", "titledAppRules", "floatRules", "tileRules",
+            "tilingStart",
+        ]
+        let core = try KeepFixture.core()
+        let snapshot = try #require(core.ruleReachSnapshot())
+        let families = Mirror(reflecting: snapshot).children.filter {
+            String(describing: type(of: $0.value))
+                .hasPrefix("RuleReachTable<")
+        }.compactMap(\.label)
+        #expect(!families.isEmpty)
+        #expect(Set(families) == Set(verbs.keys).union(without))
+        #expect(
+            Set(verbs.values.joined()) == Set(KiwiCore.reachSlots.keys)
+        )
+    }
+
+    @Test("a kept own value lands in the profile alone")
+    func keepWritesTheProfile() throws {
+        let core = try KeepFixture.core()
+        let wrap = KeepFixture.report(
+            core,
+            "set_focus_wrap",
+            [.string("off")]
+        )
+        let leaf = try #require(KeepFixture.leaf(wrap, "/focus_wrap"))
+        #expect(leaf.owner != .sharedRules)
+        keep(core, wrap)
+        let float = KeepFixture.report(
+            core,
+            "set_float_automatically",
+            [.bool(false)]
+        )
+        keep(core, float)
+        let bars = KeepFixture.report(
+            core,
+            "tiling.set_off_hides_bars",
+            [.bool(true)]
+        )
+        #expect(KeepFixture.leaf(bars, "/settings/tiling") != nil)
+        keep(core, bars)
+        let work = try core.profiles.read(name: "Work")
+        #expect(work.focusWrap == .off)
+        #expect(work.floatAutomatically == false)
+        #expect(work.settings.tiling.offHidesBars == true)
+        let base = try #require(core.guiConfigStore.load())
+        #expect(base.focusWrap == .allScreens)
+        #expect(base.floatAutomatically)
+    }
+
+    @Test("a config load drops the live profile's ticks")
+    func loadDropsTheTicks() {
+        var tiling = TilingToggleSettings()
+        tiling.offHidesBorders = true
+        tiling.offHidesBars = true
+        tiling.startOverride = ["1": false]
+        tiling.resetSparse()
+        #expect(tiling.offHidesBorders == nil)
+        #expect(tiling.offHidesBars == nil)
+        #expect(tiling.startOverride.isEmpty)
+    }
+}

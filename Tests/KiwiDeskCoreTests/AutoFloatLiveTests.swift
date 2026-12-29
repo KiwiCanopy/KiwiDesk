@@ -279,8 +279,10 @@ struct AutoFloatLiveTests {
             core.execute("load_profile", args: [.string("Work")]).isSuccess
         )
         #expect(
-            core.execute("set_float_automatically", args: [.bool(false)])
-                .isSuccess
+            core.execute(
+                "set_float_automatically",
+                args: [.bool(false), .string("shared")]
+            ).isSuccess
         )
         #expect(core.globalRuleBase.floatAutomatically == false)
         #expect(core.eventLoop.floatRules.guess.enabled)

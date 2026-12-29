@@ -175,7 +175,8 @@ extension KiwiCore {
                 && liveProfileIsNewer(),
             sidecarIsNewer: managed && guiConfigWriteLatch() != nil,
             liveSettings: tiler.settings,
-            liveSpaces: Set(state.workspaces.allSpaces.map(\.id))
+            liveSpaces: Set(state.workspaces.allSpaces.map(\.id)),
+            liveOwnRules: liveOwnRules
         )
     }
 }
@@ -203,6 +204,8 @@ struct KeepJudge {
     let sidecarIsNewer: Bool
     let liveSettings: TilingSettings
     let liveSpaces: Set<SpaceID>
+    /// The rule roots the live profile holds a value of its own for.
+    let liveOwnRules: Set<String>
 
     /// Whether the leaf's live value is the stored one — a removal
     /// that landed included, where neither side holds it any more.

@@ -138,14 +138,15 @@ extension APIReference {
             .space("space", optional: true)
         ),
         "set_off_hides_borders": APIRecord(
-            "Sets whether tiling off hides the focus border, for "
-                + "profiles without their own value.",
-            .boolean("enabled")
+            "Sets whether a Space with tiling off hides the focus "
+                + "border.",
+            .boolean("enabled"),
+            .choice("reach", SettingReach.self, optional: true)
         ),
         "set_off_hides_bars": APIRecord(
-            "Sets whether tiling off hides the bars, for profiles "
-                + "without their own value.",
-            .boolean("enabled")
+            "Sets whether a Space with tiling off hides the bars.",
+            .boolean("enabled"),
+            .choice("reach", SettingReach.self, optional: true)
         ),
     ]
 
@@ -195,7 +196,8 @@ extension APIReference {
         "set_long_swipes": APIRecord(
             "Lets a long trackpad swipe move one more window every "
                 + "step length of finger travel.",
-            .boolean("enabled")
+            .boolean("enabled"),
+            .choice("reach", SettingReach.self, optional: true)
         ),
         "set_step_length": APIRecord(
             "Sets the finger travel, in mm, per extra window of a "
@@ -206,7 +208,8 @@ extension APIReference {
             "Sets Natural scrolling for scroll gestures: on, off or "
                 + "\"system\" (follow macOS).",
             .boolean("enabled"),
-            .choice("input", ScrollInput.self, optional: true)
+            .choice("input", ScrollInput.self, optional: true),
+            .choice("reach", SettingReach.self, optional: true)
         ),
     ]
 
@@ -217,14 +220,16 @@ extension APIReference {
             .choice("gesture", GestureInput.self),
             .text("keys"),
             .text("action"),
-            .text("layer", optional: true)
+            .text("layer", optional: true),
+            .choice("reach", SettingReach.self, optional: true)
         ),
         "unbind": APIRecord(
             "Turns a gesture held with keys off, a default included, "
                 + "on a layer.",
             .choice("gesture", GestureInput.self),
             .text("keys"),
-            .text("layer", optional: true)
+            .text("layer", optional: true),
+            .choice("reach", SettingReach.self, optional: true)
         ),
     ]
 

@@ -20,6 +20,18 @@ extension KiwiCore {
             || root == KeepRoot.focusWrap
     }
 
+    /// The rule roots whose live value is the profile's own, a
+    /// command's included, so a keep writes that profile alone
+    /// (#4424).
+    var liveOwnRules: Set<String> {
+        var own: Set<String> = []
+        if focusWrap.profileOverride != nil { own.insert(KeepRoot.focusWrap) }
+        if globalRuleBase.liveFloatAutomatically != nil {
+            own.insert(KeepRoot.floatAutomatically)
+        }
+        return own
+    }
+
     /// Writes `leaves` as `live` holds them; answers every profile
     /// whose resolved rule the write changed. A refused write shows
     /// as the re-judge finding the leaf not stored.
@@ -43,14 +55,16 @@ extension KiwiCore {
                 snapshot.floatAutomatically.keep(
                     autoKey,
                     value: value?.boolValue,
-                    editing: page
+                    editing: page,
+                    own: liveOwnRules.contains(KeepRoot.floatAutomatically)
                 )
                 autoKept = true
             case (KeepRoot.focusWrap?, 1):
                 snapshot.focusWrap.keep(
                     wrapKey,
                     value: value?.stringValue.flatMap(FocusWrap.init),
-                    editing: page
+                    editing: page,
+                    own: liveOwnRules.contains(KeepRoot.focusWrap)
                 )
                 wrapKept = true
             case (KeepRoot.appRules?, 2):
@@ -132,13 +146,19 @@ extension KiwiCore {
 
 extension RuleReachTable {
     /// Writes `value` for `key` at the page encoder's default reach
-    /// on the loaded profile, and a removal everywhere, as a
-    /// Settings Save with nothing picked does.
-    mutating func keep(_ key: String, value: Value?, editing: String) {
+    /// on the loaded profile, or on that profile alone where the live
+    /// value is its `own`, and a removal everywhere, as a Settings
+    /// Save with nothing picked does.
+    mutating func keep(
+        _ key: String,
+        value: Value?,
+        editing: String,
+        own: Bool = false
+    ) {
         apply(
             key,
             value: value,
-            reach: defaultReach(of: key, editing: editing, isLoaded: true),
+            reach: keepReach(key, editing: editing, own: own),
             removal: .everywhere,
             editing: editing
         )
@@ -146,7 +166,21 @@ extension RuleReachTable {
 
     /// Whether a keep of `key` writes the shared base — the
     /// judge's owner, read off the same reach the write takes.
-    func keepIsShared(_ key: String, editing: String) -> Bool {
-        defaultReach(of: key, editing: editing, isLoaded: true).isShared
+    func keepIsShared(
+        _ key: String,
+        editing: String,
+        own: Bool = false
+    ) -> Bool {
+        keepReach(key, editing: editing, own: own).isShared
+    }
+
+    private func keepReach(
+        _ key: String,
+        editing: String,
+        own: Bool
+    ) -> RuleReach {
+        own
+            ? .listed([editing])
+            : defaultReach(of: key, editing: editing, isLoaded: true)
     }
 }
