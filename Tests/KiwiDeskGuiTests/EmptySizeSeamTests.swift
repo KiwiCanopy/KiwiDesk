@@ -128,11 +128,53 @@ struct EmptySizeSeamTests {
                 "KiwiCore+ArrangementCommands.swift": 1,
                 // A revert can put another count back.
                 "KiwiCore+RevertSettings.swift": 1,
+                // A Settings Save's whole settings.
+                "KiwiCore+GuiConfig.swift": 1,
+            ]
+        )
+        #expect(
+            try callers("installSettings(") == [
+                // A profile and a Standard, applied again.
+                "KiwiCore+ProfileResolution.swift": 2
             ]
         )
         #expect(
             try callers("endSizesOfMergedTracks(") == [
                 "KiwiCore+LayoutHistory.swift": 1
+            ]
+        )
+    }
+
+    /// Whole settings can carry a new master count, so a writer goes
+    /// through a door or says here why it needs none. Residue: an
+    /// `inout` pass of `&tiler.settings` is not matched.
+    @Test("whole settings are written through a door or listed")
+    func wholeSettingsWriters() throws {
+        let core = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent("Sources/KiwiDeskCore")
+        var writers: [String: Int] = [:]
+        for file in try SourceScan.censusSources(under: core) {
+            let name = file.lastPathComponent
+            guard !Self.doors.contains(name) else { continue }
+            // Squashed, so a wrapped assignment counts too.
+            let source = try SourceScan.strippedSource(at: file)
+                .filter { !$0.isWhitespace }
+            let hits =
+                source.occurrences(of: "tiler.settings=")
+                - source.occurrences(of: "tiler.settings==")
+            if hits > 0 { writers[name] = hits }
+        }
+        #expect(
+            writers == [
+                // Each inside `settingMasterCount`.
+                "KiwiCore+ArrangementCommands.swift": 1,
+                "KiwiCore+GuiConfig.swift": 1,
+                "KiwiCore+RevertSettings.swift": 1,
+                // The reload that follows drops every size.
+                "KiwiCore+Reset.swift": 1,
+                // Screen areas, and a look, carry no master count.
+                "KiwiCore+ScreenAreas.swift": 1,
+                "KiwiCore+SharedLookWrite.swift": 1,
             ]
         )
     }
