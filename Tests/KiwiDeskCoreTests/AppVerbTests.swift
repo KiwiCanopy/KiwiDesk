@@ -48,6 +48,18 @@ struct AppVerbTests {
         #expect(quits == 1)
     }
 
+    /// A menu row calling `execute` has no reply to wait for.
+    @Test("with no socket the quit runs after the call returned")
+    func directQuit() async {
+        let core = makeTestCore()
+        var quits = 0
+        core.uiBridge.onQuitApp = { .ready { quits += 1 } }
+        #expect(core.execute(KiwiCore.quitAppCommand).isSuccess)
+        #expect(quits == 0)
+        #expect(await pollUntil { quits == 1 })
+        #expect(core.appVerbs.deferred == nil)
+    }
+
     @Test("unsaved edits in Settings refuse the quit")
     func quitRefused() {
         let core = makeTestCore()

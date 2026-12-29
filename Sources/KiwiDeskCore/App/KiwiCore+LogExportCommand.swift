@@ -4,7 +4,8 @@ import Foundation
 /// reply waits for the file. Replies are English, a CLI contract
 /// (core-boundaries.md).
 extension KiwiCore {
-    nonisolated public static let exportLogCommand = "export_log"
+    nonisolated public static let exportLogCommand =
+        SlowCommand.exportLog.rawValue
 
     /// Reads the log for `range` off the main actor and writes it to
     /// `url`; the Settings buttons and the verb share it.
@@ -39,7 +40,7 @@ extension KiwiCore {
             else { return .expected(LogExport.Choice.self) }
             choice = named
         }
-        return replyLater(Self.exportLogCommand, args) { core in
+        return replyLater(.exportLog, args) { core in
             Self.logExportReply(
                 await core.exportLog(
                     choice.range,

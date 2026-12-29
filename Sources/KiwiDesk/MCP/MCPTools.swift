@@ -70,13 +70,16 @@ struct MCPTools {
     /// a command that says so is waited for (`answerLimit`).
     static let answerTimeout = 10
 
+    static func timeout(for command: String) -> Int {
+        APIReference.answerLimit(of: command) ?? answerTimeout
+    }
+
     /// The default `send`: one bounded connection per call, so a
     /// hung app cannot hang the client.
     static func sendToApp(_ request: CommandRequest) throws -> CommandResponse
     {
         try AppSocket.connect(
-            timeout: APIReference.answerLimit(of: request.command)
-                ?? answerTimeout
+            timeout: timeout(for: request.command)
         ).roundTrip(request)
     }
 }

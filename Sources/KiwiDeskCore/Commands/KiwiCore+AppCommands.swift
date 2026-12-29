@@ -88,7 +88,7 @@ extension KiwiCore {
     private func quitApp() -> CommandResponse {
         switch uiBridge.onQuitApp() {
         case .ready(let quit):
-            appVerbs.deferred = .afterSend(quit)
+            afterReply(quit)
             return .ok(.object(["result": .string("quitting")]))
         case .unsavedDraft:
             return .fail(Self.unsavedDraft)

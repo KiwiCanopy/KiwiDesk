@@ -185,13 +185,13 @@ public final class SocketServer {
             client.send(response, then: act)
         case .later(let work):
             client.owesReply = true
-            // Held weakly: a caller that left is owed nothing.
             Task { [weak self, weak client] in
                 let response = await work.value
                 guard let client else { return }
                 client.send(response)
                 client.owesReply = false
                 self?.processHeld(of: client)
+                client.readOn()
             }
         }
     }
@@ -275,6 +275,9 @@ private final class Client {
     var sinkToken: UUID?
     /// A reply still owed, and the lines waiting behind it (#4364).
     var owesReply = false
+    /// The caller sends no more. It may still read: `nc` closes its
+    /// sending side at once and waits for the reply.
+    private var ended = false
     var held: [String] = []
     var onLine: @MainActor (String) -> Void = { _ in }
     var onClosed: @MainActor () -> Void = {}
@@ -297,13 +300,18 @@ private final class Client {
                         self.onLine(line)
                     }
                 }
-                if isComplete || error != nil {
-                    self.onClosed()
-                } else {
-                    self.receive()
-                }
+                self.ended = isComplete || error != nil
+                self.readOn()
             }
         }
+    }
+
+    /// Reads on, or closes a connection that ended. While a reply is
+    /// owed it does neither: the reply still has a reader, and at
+    /// most one read's lines wait behind it.
+    func readOn() {
+        guard !owesReply else { return }
+        if ended { onClosed() } else { receive() }
     }
 
     /// Sends one line; `then` runs once it was handed over, or

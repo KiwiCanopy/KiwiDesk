@@ -95,6 +95,30 @@ struct ShiftScreensCommandTests {
         #expect(desk.writes == 1)
     }
 
+    /// The lower screen reaches further past both corners than one
+    /// move is tried.
+    @Test("a boxed-in screen no shift frees is refused, unwritten")
+    func noPlan() throws {
+        let desk = Desk([
+            ("small", CGRect(x: 0, y: 0, width: 1000, height: 1000)),
+            (
+                "wide",
+                CGRect(x: -5500, y: 1000, width: 12_000, height: 1000)
+            ),
+        ])
+        let core = core(on: desk)
+        var filed = 0
+        core.appVerbs.fileShiftAnswer = { _, _ in filed += 1 }
+        let offer = try #require(
+            ScreenShiftPlan.offer(core.arrangedScreens())
+        )
+        try #require(offer.shifts.isEmpty)
+        let reply = core.execute(KiwiCore.shiftScreensCommand)
+        #expect(reply.error?.hasPrefix("no shift") == true)
+        #expect(desk.writes == 0)
+        #expect(filed == 0)
+    }
+
     @Test("an arrangement it cannot read or write is refused")
     func refused() {
         let desk = Desk(Self.boxedIn)

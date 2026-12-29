@@ -54,14 +54,14 @@ func makeTestModel(
     // #2092: never reach `SMAppService` — the live write registers
     // the calling process, the test helper, as a login item. Both
     // answer as a registerable copy would.
-    model.writeLoginItem = { enabled in
+    core.appVerbs.writeLoginItem = { enabled in
         AutoStartStatus(
             level: enabled ? .atLogin : .off,
             unavailable: nil,
             requiresApproval: false
         )
     }
-    model.readAutoStart = {
+    core.appVerbs.readAutoStart = {
         AutoStartStatus(
             level: .atLogin,
             unavailable: nil,

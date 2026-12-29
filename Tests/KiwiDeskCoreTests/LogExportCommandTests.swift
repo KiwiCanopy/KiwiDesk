@@ -116,6 +116,19 @@ struct LogExportCommandTests {
         }
     }
 
+    @Test("a tool past its limit is named, not its error type")
+    func timedOut() async throws {
+        let core = makeTestCore()
+        core.appVerbs.logQuery = LogExport { _ in
+            throw ToolRun.TimedOut()
+        }
+        let reply = try await late(
+            core.socketAnswer(request([.string(scratch().path)]))
+        )
+        #expect(reply.error?.contains("longer than 10 minutes") == true)
+        #expect(reply.error?.contains("TimedOut") == false)
+    }
+
     @Test("a relative path, no path and an unknown range are refused")
     func arguments() {
         let core = core()
@@ -150,8 +163,8 @@ struct LogExportCommandTests {
             APIReference.answerLimit(of: KiwiCore.exportLogCommand)
         )
         #expect(Double(limit) > LogExport.toolLimit)
-        for name in APIReference.slowCommands.keys {
-            #expect(APIReference.dispatchable.contains(name))
+        for slow in SlowCommand.allCases {
+            #expect(APIReference.dispatchable.contains(slow.rawValue))
         }
         #expect(APIReference.answerLimit(of: "version") == nil)
     }

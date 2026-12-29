@@ -18,15 +18,14 @@ public enum AutoInstallAnswer: Equatable, Sendable {
 extension KiwiCore {
     nonisolated static let setLanguageCommand = "set_language"
     nonisolated static let setAppAppearanceCommand = "set_app_appearance"
-    nonisolated static let setOpenAtLoginCommand = "set_open_at_login"
+    nonisolated static let setOpenAtLoginCommand =
+        SlowCommand.setOpenAtLogin.rawValue
     nonisolated static let setAutoInstallCommand =
         "set_install_updates_automatically"
     nonisolated static let shiftScreensCommand = "shift_screens"
 
     func setLanguage(_ args: [JSONValue]) -> CommandResponse {
-        // `available` lists the catalogs, and English is none.
-        let codes =
-            ["system", "en"] + LocalizationManager.shared.available
+        let codes = ["system"] + LocalizationManager.shared.choices
         guard let code = args.first?.stringValue, codes.contains(code)
         else {
             return .fail("expected \(codes.joined(separator: "|"))")
@@ -56,12 +55,12 @@ extension KiwiCore {
         ) {
             return .fail(refusal)
         }
-        return replyLater(Self.setOpenAtLoginCommand, args) { core in
-            let before = await core.appVerbs.readAutoStart()
+        return replyLater(.setOpenAtLogin, args) { core in
+            let before = await core.readAutoStart()
             if let refusal = Self.loginItemRefusal(before) {
                 return refusal
             }
-            let after = await core.appVerbs.writeLoginItem(enabled)
+            let after = await core.writeLoginItem(enabled)
             core.settingsLink.onAutoStartChanged()
             guard after.level.opensAtLogin == enabled else {
                 return .fail("macOS did not change the login item")
