@@ -229,7 +229,8 @@ extension KiwiCore {
     }
 
     /// Ends the empty sizes of every Space whose master count `body`
-    /// changes: a count can take a window's side with no departure.
+    /// changes: a count can take a window's side with no departure. A
+    /// Space held for another arrangement keeps that one's count.
     func settingMasterCount(_ body: () -> Void) {
         func counts() -> [SpaceID: Int] {
             Dictionary(
@@ -240,9 +241,43 @@ extension KiwiCore {
         }
         let before = counts()
         body()
-        for (space, count) in counts() where before[space] != count {
+        for (space, count) in counts()
+        where before[space] != count
+            && sizingOwner(of: space) == incomingArrangement
+        {
             endEmptySizes(of: space)
+            endOpenStepSizes(of: space)
         }
+    }
+
+    /// Ends the same sizes in the open undo step's start and the steps
+    /// it follows: an undo brings no master count back, so it would
+    /// return a size that still divides nothing (#4468). A live row
+    /// the check left unjudged keeps its steps as they are.
+    private func endOpenStepSizes(of space: SpaceID) {
+        guard let start = layoutHistory.pending?.before[space],
+            !owesSizeCheck(of: space),
+            let live = layoutArrangements()[space]
+        else { return }
+        let ending = endingEmptySizes(of: space)
+        guard ending(live) == live else { return }
+        let sat = layoutHistory.history.sits(space, at: start)
+        layoutHistory.pending?.before[space] = ending(start)
+        guard sat else { return }
+        layoutHistory.history.rebase { id, side in
+            id == space ? ending(side) : side
+        }
+    }
+
+    /// Installs an arrangement's settings, checking only the live one
+    /// applied again: at a switch the rows are still the outgoing
+    /// arrangement's, sized under its own master count.
+    func installSettings(_ settings: TilingSettings, switching: Bool) {
+        guard !switching else {
+            tiler.settings = settings
+            return
+        }
+        settingMasterCount { tiler.settings = settings }
     }
 
     /// Ends the empty sizes of the Spaces an act took a Track column
