@@ -74,6 +74,11 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
         entries[profile]?[key].flatMap { $0 }
     }
 
+    /// The keys `profile` has an entry for, a left-out one included.
+    func ownKeys(of profile: String) -> Set<String> {
+        Set((entries[profile] ?? [:]).keys)
+    }
+
     /// Every rule `profile` resolves.
     public func resolved(for profile: String) -> [String: Value] {
         var result = base

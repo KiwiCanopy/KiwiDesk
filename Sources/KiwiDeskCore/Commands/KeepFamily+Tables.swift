@@ -28,9 +28,8 @@ struct KeepKeys: Sendable {
             } ?? [KeyLayer.defaultName, spelling]
         },
         key: { path in
-            guard path.count == 2, let key = GestureKey(spelling: path[1])
-            else { return nil }
-            return LayerGestureKey(path[0], key).spelling
+            guard path.count == 2 else { return nil }
+            return LayerGestureKey(path[0], spelling: path[1])?.spelling
         }
     )
 }
@@ -93,8 +92,7 @@ extension KeepFamily {
                 inEffect: page.flatMap { json(table.resolved(for: $0)) },
                 shared: json(table.base),
                 own: Set(
-                    (page.flatMap { table.entries[$0] } ?? [:]).keys
-                        .map(keys.path)
+                    page.map { table.ownKeys(of: $0).map(keys.path) } ?? []
                 )
             )
         }
