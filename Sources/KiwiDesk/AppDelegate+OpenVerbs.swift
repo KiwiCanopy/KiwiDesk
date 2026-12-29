@@ -39,11 +39,8 @@ extension AppDelegate {
     /// cannot see it. The quit itself still runs AppKit's flow, so an
     /// edit made after the reply asks as ever.
     private func quitAnswer() -> QuitAnswer {
-        if let dashboard = dashboardIfCreated {
-            dashboard.commitFocusedField()
-            guard !dashboard.quitAsksAboutDraft else {
-                return .unsavedDraft
-            }
+        if dashboardIfCreated?.quitWouldAsk() == true {
+            return .unsavedDraft
         }
         return .ready { NSApp.terminate(nil) }
     }

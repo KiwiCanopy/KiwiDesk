@@ -42,6 +42,18 @@ struct AppSwitchWiringTests {
         ).filter { !$0.isWhitespace }
     }
 
+    /// Where a quit would ask, a command cannot: it refuses (#4365).
+    @Test("quit_app refuses where a quit would ask")
+    func quitAsksOneQuestion() throws {
+        let verbs = try source("AppDelegate+OpenVerbs.swift")
+        #expect(
+            verbs.contains(
+                "ifdashboardIfCreated?.quitWouldAsk()==true{"
+                    + "return.unsavedDraft}"
+            )
+        )
+    }
+
     @Test("an open Settings hears each switch a verb turned")
     func openSettingsFollows() throws {
         let adopters = try source("AppDelegate+DashboardAdopters.swift")

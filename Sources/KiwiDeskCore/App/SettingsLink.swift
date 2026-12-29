@@ -7,7 +7,8 @@ public struct SettingsLink {
     /// A verb changed which profiles there are, or a profile's name
     /// or screen setups.
     public var onProfilesChanged: ProfilesChanged = { _ in }
-    /// Whether Settings holds unsaved edits, to any edit target. A
+    /// Whether Settings holds unsaved edits, to any edit target. The
+    /// ask commits the text being typed first, as a quit's does. A
     /// verb that renames refuses then: the draft tracks its own
     /// renames and cannot take one from outside.
     public var isDraftDirty: @MainActor () -> Bool = { false }

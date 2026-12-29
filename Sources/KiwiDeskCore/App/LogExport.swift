@@ -117,6 +117,12 @@ public struct LogExport: Sendable {
         let result: ToolResult
         do {
             result = try run(Self.arguments(for: range))
+        } catch is ToolRun.TimedOut {
+            let minutes = Int(Self.toolLimit / 60)
+            throw Failure.toolFailed(
+                status: -1,
+                stderr: "the log tool took longer than \(minutes) minutes"
+            )
         } catch {
             throw Failure.toolFailed(status: -1, stderr: "\(error)")
         }

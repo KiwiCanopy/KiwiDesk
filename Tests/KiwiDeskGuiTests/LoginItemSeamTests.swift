@@ -5,8 +5,8 @@ import Testing
 @testable import KiwiDeskCore
 
 /// Settings reaches `SMAppService` only through the
-/// `SettingsModel.writeLoginItem` / `readAutoStart` seams, which
-/// `makeTestModel` pins (#2092, the #565 shape): `mainApp` is the
+/// `AppVerbState.writeLoginItem` / `readAutoStart` seams, which
+/// both `makeTestCore` twins pin (#2092, the #565 shape): `mainApp` is the
 /// CALLING process, so a live write from a test registers the
 /// test helper as a login item.
 ///
@@ -23,7 +23,7 @@ struct LoginItemSeamTests {
     ]
 
     /// Where each live touch may be spelled, and how often — the
-    /// one copy of who may. `SettingsModel` holds the seams'
+    /// one copy of who may. `AppVerbState` holds the seams'
     /// defaults; Core's `LoginItemManager` is the one OS caller;
     /// the onboarding wiring feeds `OnboardingModel`'s closure,
     /// whose own default is a no-op.
@@ -32,13 +32,10 @@ struct LoginItemSeamTests {
         // Its declaration and `setEnabled`'s one argument (#2094).
         "service" + "Write": ["LoginItemManager.swift": 2],
         "AutoStartManager" + ".setLoginItem": [
-            "SettingsModel.swift": 1,
-            // `set_open_at_login`'s pair, pinned by `makeTestCore`.
-            "AppVerbState.swift": 1,
+            "AppVerbState.swift": 1
         ],
         "AutoStartManager" + ".current": [
-            "SettingsModel.swift": 1,
-            "AppVerbState.swift": 1,
+            "AppVerbState.swift": 1
         ],
         "LoginItemManager" + ".setEnabled": [
             "AutoStartManager.swift": 1,
@@ -57,7 +54,7 @@ struct LoginItemSeamTests {
     func setterTakesTheSeam() async throws {
         let model = makeTestModel()
         var written: [Bool] = []
-        model.writeLoginItem = { enabled in
+        model.core.appVerbs.writeLoginItem = { enabled in
             written.append(enabled)
             return AutoStartStatus(
                 level: enabled ? .atLogin : .off,
@@ -79,7 +76,7 @@ struct LoginItemSeamTests {
     func refreshTakesTheSeam() async throws {
         let model = makeTestModel()
         var reads = 0
-        model.readAutoStart = {
+        model.core.appVerbs.readAutoStart = {
             reads += 1
             return AutoStartStatus(
                 level: .atLoginWithAutoRestart,
@@ -118,17 +115,25 @@ struct LoginItemSeamTests {
         }
     }
 
-    @Test("makeTestModel pins both seams")
-    func factoryPinsTheSeams() throws {
-        let file = Self.root.appendingPathComponent(
-            "Tests/KiwiDeskGuiTests/TestModel.swift"
-        )
-        let source = try SourceScan.strippedSource(at: file)
-        for pin in ["writeLoginItem", "readAutoStart"] {
-            #expect(
-                source.occurrences(of: "model.\(pin) =") == 1,
-                "makeTestModel pins \(pin) once"
-            )
+    @Test("both makeTestCore twins pin every app-verb seam")
+    func factoriesPinTheSeams() throws {
+        for tree in ["KiwiDeskCoreTests", "KiwiDeskGuiTests"] {
+            let source = try ["TestCore", "TestCoreDesktopPins"].map {
+                try SourceScan.strippedSource(
+                    at: Self.root.appendingPathComponent(
+                        "Tests/\(tree)/\($0).swift"
+                    )
+                )
+            }.joined()
+            for pin in [
+                "writeLoginItem", "readAutoStart", "logQuery",
+                "setLanguage", "fileShiftAnswer", "onTestDesk",
+            ] {
+                #expect(
+                    source.occurrences(of: "core.appVerbs.\(pin) =") == 1,
+                    "\(tree) pins \(pin) once"
+                )
+            }
         }
     }
 }

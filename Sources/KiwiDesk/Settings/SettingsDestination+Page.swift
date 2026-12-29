@@ -56,12 +56,22 @@ extension SettingsWindowController {
         }
         let destination = SettingsDestination(page: page)
         guard
-            destination.isReachable(
-                editingStoredProfile: isShown
-                    && model.editingStoredProfile
+            Self.opens(
+                destination,
+                shown: isShown,
+                editingStored: model.editingStoredProfile
             )
         else { return false }
         show(navigatingTo: destination)
         return true
+    }
+
+    /// Whether `open_settings` may show `page` as the window stands.
+    static func opens(
+        _ page: SettingsDestination,
+        shown: Bool,
+        editingStored: Bool
+    ) -> Bool {
+        page.isReachable(editingStoredProfile: shown && editingStored)
     }
 }

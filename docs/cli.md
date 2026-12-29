@@ -519,8 +519,9 @@ failures. 1 still means the command itself did not get through.
 
 ## Commands
 
-A `set_*` command other than `set_default_profile` writes no file:
-it changes the running value only.
+A `set_*` command other than `set_default_profile` and the
+General page's writes no file: it changes
+the running value only.
 [`save_profile`](lua-reference.md#save_profile-load_profile-delete_profile-set_default_profile)
 keeps what it captures, and so does a Settings Save for a setting
 the live profile stores; any other value lasts until a profile
@@ -721,8 +722,8 @@ log and sends nothing. `quit_app` answers and then quits KiwiDesk, so
 unsaved live changes go; it refuses while the Settings window holds
 unsaved edits. All three are CLI only — Lua cannot call them.
 
-These change what General and Screens in Settings change, and are CLI
-only too:
+These change what General and Screens in Settings change. They are CLI
+only too, and each is saved at once:
 
 - `set_language <code>` takes a language code such as `de`, or
   `system`; a wrong code answers with the list.
@@ -730,12 +731,13 @@ only too:
 - `set_open_at_login <true|false>` answers with `state`: `on`, `off`
   or `requires_approval`, where macOS waits for your approval in
   System Settings. It fails while `kiwidesk service` opens KiwiDesk at
-  login.
+  login, and in a copy macOS runs from a temporary location.
 - `set_install_updates_automatically <true|false>` fails in a copy a
-  package manager updates.
+  package manager updates, and while automatic checks are off.
 - `shift_screens` makes the shift Screens offers for a screen boxed in
   by its neighbors, and answers with the screens it `shifted`; the
-  list is empty where no screen is boxed in. It moves the screens in
+  list is empty where no screen is boxed in, and it fails where no
+  shift helps. It moves the screens in
   macOS's own arrangement, and no command puts them back.
 
 **Sync across Macs** ([user guide](user-guide.md#the-guijson-file)) has
@@ -1834,6 +1836,12 @@ Response:
 {"status": "success"}
 {"status": "error", "error": "unknown command: ..."}
 ```
+
+:::unreleased
+Replies come in the order of the requests. A command that takes a
+while, such as `export_log`, holds back the replies to later lines on
+its own connection only.
+:::
 
 Unknown commands come back with a did-you-mean suggestion when
 a close match exists.

@@ -82,6 +82,53 @@ struct SocketAnswerTests {
         #expect(replies == ["other", "slow", "after", "slow", "end"])
     }
 
+    /// `nc` closes its sending side as soon as its input ends.
+    @Test("a caller that sends no more still reads what it is owed")
+    func halfClosed() async throws {
+        let path = Self.path()
+        let gate = Gate()
+        let server = server(path, gate: gate)
+        try server.start()
+        defer { server.stop() }
+        let lines = try await Task.detached {
+            () async throws -> [String?] in
+            let caller = try await Self.connect(to: path)
+            try caller.send(CommandRequest(command: "slow"))
+            try caller.send(CommandRequest(command: "after"))
+            caller.finishSending()
+            // Answered once the server read the end above.
+            _ = try await Self.connect(to: path)
+                .roundTrip(CommandRequest(command: "other"))
+            await gate.open()
+            return [
+                try caller.readLine(), try caller.readLine(),
+                try caller.readLine(),
+            ]
+        }.value
+        #expect(lines[0]?.contains("slow") == true)
+        #expect(lines[1]?.contains("after") == true)
+        // Nothing more is owed, so the server closed it.
+        #expect(lines[2] == nil)
+    }
+
+    @Test("a caller that left costs nobody else an answer")
+    func callerLeft() async throws {
+        let path = Self.path()
+        let gate = Gate()
+        let server = server(path, gate: gate)
+        try server.start()
+        defer { server.stop() }
+        let reply = try await Task.detached {
+            () async throws -> CommandResponse in
+            try await Self.connect(to: path)
+                .send(CommandRequest(command: "slow"))
+            await gate.open()
+            return try await Self.connect(to: path)
+                .roundTrip(CommandRequest(command: "other"))
+        }.value
+        #expect(reply.data == .string("other"))
+    }
+
     @Test("an act after the reply runs once the caller has it")
     func actAfterReply() async throws {
         let path = Self.path()

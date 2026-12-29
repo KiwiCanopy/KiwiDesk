@@ -30,8 +30,24 @@ struct SettingsPageParityTests {
                 $0.isReachable(editingStoredProfile: false)
             }
         )
-        #expect(
-            pages.contains { !$0.isReachable(editingStoredProfile: true) }
-        )
+        let hidden = pages.filter {
+            !$0.isReachable(editingStoredProfile: true)
+        }
+        #expect(!hidden.isEmpty)
+        // Only the open window hides them: a closed one opens on the
+        // live profile.
+        for page in hidden {
+            for (shown, stored) in [
+                (true, true), (true, false), (false, true),
+            ] {
+                #expect(
+                    SettingsWindowController.opens(
+                        page,
+                        shown: shown,
+                        editingStored: stored
+                    ) == !(shown && stored)
+                )
+            }
+        }
     }
 }

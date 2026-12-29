@@ -162,7 +162,7 @@ struct QuitSheetsWiringTests {
         expectOnce(
             [
                 "if dashboard.takeQuitAnswer() { return .terminateNow }",
-                "guard dashboard.quitAsksAboutDraft else { "
+                "guard dashboard.quitWouldAsk() else { "
                     + "return .terminateNow }",
                 "dashboard.askBeforeQuit",
                 "NSApp.terminate(nil)",

@@ -26,8 +26,7 @@ extension AppDelegate: QuitQuestionHost {
         }
         if quitsUnasked { return .terminateNow }
         if dashboard.takeQuitAnswer() { return .terminateNow }
-        dashboard.commitFocusedField()
-        guard dashboard.quitAsksAboutDraft else { return .terminateNow }
+        guard dashboard.quitWouldAsk() else { return .terminateNow }
         dashboard.askBeforeQuit {
             DispatchQueue.main.async { NSApp.terminate(nil) }
         }

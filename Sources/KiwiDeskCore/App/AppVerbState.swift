@@ -6,6 +6,8 @@ import Foundation
 struct AppVerbState {
     /// Set by an arm, taken by `socketAnswer` in the same turn.
     var deferred: DeferredReply?
+    /// Whether a socket takes this dispatch's reply.
+    var socketListens = false
     /// The work still running, by command: one run at a time.
     var running: [String: Task<CommandResponse, Never>] = [:]
     /// The log query; the live one spawns `/usr/bin/log`.
@@ -33,10 +35,11 @@ extension KiwiCore {
     /// Runs `work` and leaves its reply for the socket; a caller with
     /// no socket hears that it started, and the log hears a failure.
     func replyLater(
-        _ command: String,
+        _ slow: SlowCommand,
         _ args: [JSONValue],
         _ work: @escaping @MainActor (KiwiCore) async -> CommandResponse
     ) -> CommandResponse {
+        let command = slow.rawValue
         guard appVerbs.running[command] == nil else {
             return .fail("\(command) is already running")
         }
@@ -51,5 +54,26 @@ extension KiwiCore {
         appVerbs.running[command] = task
         appVerbs.deferred = .later(task)
         return .ok(.object(["result": .string("started")]))
+    }
+
+    /// Runs `act`, which ends the process, once the reply was sent;
+    /// a caller with no socket has its reply when this turn ends.
+    func afterReply(_ act: @escaping @MainActor () -> Void) {
+        guard !appVerbs.socketListens else {
+            appVerbs.deferred = .afterSend(act)
+            return
+        }
+        Task { act() }
+    }
+
+    /// The login item as this Mac has it, for Settings and
+    /// `set_open_at_login`.
+    public func readAutoStart() async -> AutoStartStatus {
+        await appVerbs.readAutoStart()
+    }
+
+    /// Registers or removes the login item and reads it back.
+    public func writeLoginItem(_ enabled: Bool) async -> AutoStartStatus {
+        await appVerbs.writeLoginItem(enabled)
     }
 }
