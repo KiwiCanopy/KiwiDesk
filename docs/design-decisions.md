@@ -5033,6 +5033,9 @@ the master area back, even much later. The place belongs to the row it
 left. Restored in another Space the window is a new one, since the Dock
 brings a window to where you are, so a minimize keeps no Space open and
 the Space it left stops counting it.
+*A push is the exception (#2709, ui-designer, 2026-12-29):* its length
+ends once every window of its run fits, even if that is because one was
+minimized or hidden, so a return never pushes a showing window out.
 :::
 
 **Stack resize is focus-aware, and its zone weights are
