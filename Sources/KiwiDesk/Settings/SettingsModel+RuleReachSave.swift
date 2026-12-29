@@ -77,8 +77,8 @@ extension SettingsModel {
     /// value edit, and a pick or removal kept to the page, is the
     /// copy's own (#3785).
     var copyWaitsOnReach: Bool {
-        guard let page = editingProfile else { return !reachEdits.isEmpty }
-        return !reachEdits.keepsTo(page)
+        guard let page = editingProfile else { return !standingEdits.isEmpty }
+        return !standingEdits.keepsTo(page)
     }
 
     /// Profiles in the order the edit-target menu lists them: the
