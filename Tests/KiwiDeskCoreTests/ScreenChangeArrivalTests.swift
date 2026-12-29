@@ -52,14 +52,25 @@ struct ScreenChangeArrivalTests {
         state.apply(.windowDestroyed(mover.id, wasMinimized: false))
     }
 
+    /// One screen change, settled; the mover then stands on `screen`.
+    private func change(
+        _ state: inout StateCoordinator,
+        left: Set<DisplayID> = [],
+        arrived: Set<DisplayID> = [],
+        on screen: DisplayID?
+    ) {
+        state.noteScreenChange(left: left, arrived: arrived)
+        state.settleScreenChange { _ in screen }
+    }
+
     /// The second screen goes and comes back; the mover stands on
     /// `screen` from the unplug on.
     private func replug(
         _ state: inout StateCoordinator,
         landingOn screen: DisplayID? = DisplayID(1)
     ) {
-        state.noteScreenChange(left: [second], arrived: []) { _ in screen }
-        state.noteScreenChange(left: [], arrived: [second]) { _ in screen }
+        change(&state, left: [second], on: screen)
+        change(&state, arrived: [second], on: screen)
     }
 
     @discardableResult
@@ -88,7 +99,7 @@ struct ScreenChangeArrivalTests {
     @Test("a window that went away while unplugged goes home")
     func departedWhileUnplugged() {
         var state = departed()
-        state.noteScreenChange(left: [], arrived: [second]) { _ in main }
+        change(&state, arrived: [second], on: main)
         arrive(&state, on: main)
         #expect(home(state) == SpaceID("5"))
     }
@@ -107,7 +118,7 @@ struct ScreenChangeArrivalTests {
     func movedBeforeAnUnrelatedChange() {
         var state = departed()
         replug(&state, landingOn: second)
-        state.noteScreenChange(left: [third], arrived: []) { _ in main }
+        change(&state, left: [third], on: main)
         arrive(&state, on: main)
         #expect(home(state) == SpaceID("1"))
     }
@@ -117,7 +128,7 @@ struct ScreenChangeArrivalTests {
     func secondUnplugKeeps() {
         var state = departed()
         replug(&state, landingOn: third)
-        state.noteScreenChange(left: [third], arrived: []) { _ in main }
+        change(&state, left: [third], on: main)
         arrive(&state, on: main)
         #expect(home(state) == SpaceID("5"))
     }
@@ -126,9 +137,9 @@ struct ScreenChangeArrivalTests {
     @Test("another screen's return keeps the note")
     func otherScreensReturnKeeps() {
         var state = departed()
-        state.noteScreenChange(left: [second], arrived: []) { _ in main }
+        change(&state, left: [second], on: main)
         state.workspaces.assign(SpaceID("5"), to: main)
-        state.noteScreenChange(left: [], arrived: [third]) { _ in third }
+        change(&state, arrived: [third], on: third)
         arrive(&state, on: third)
         #expect(home(state) == SpaceID("5"))
     }
@@ -177,10 +188,10 @@ struct ScreenChangeArrivalTests {
     @Test("a renumbered Space keeps the note")
     func renumberKeepsTheNote() {
         var state = departed()
-        state.noteScreenChange(left: [second], arrived: []) { _ in main }
+        change(&state, left: [second], on: main)
         state.renameRememberedSpace(SpaceID("5"), to: SpaceID("8"))
         #expect(state.screenChangePlacements[mover.id]?.homeLeft == true)
-        state.noteScreenChange(left: [], arrived: [second]) { _ in main }
+        change(&state, arrived: [second], on: main)
         state.refileAway(of: mover.id, to: SpaceID("5"))
         arrive(&state, on: main)
         #expect(home(state) == SpaceID("5"))
@@ -191,7 +202,7 @@ struct ScreenChangeArrivalTests {
     @Test("a window arriving while unplugged stays in its Space")
     func arrivesWhileUnplugged() {
         var state = departed()
-        state.noteScreenChange(left: [second], arrived: []) { _ in third }
+        change(&state, left: [second], on: third)
         state.workspaces.assign(SpaceID("5"), to: main)
         arrive(&state, on: third)
         #expect(home(state) == SpaceID("5"))
@@ -210,8 +221,60 @@ struct ScreenChangeArrivalTests {
     @Test("an unread change keeps what it learned")
     func unreadKeepsTheRest() {
         var state = departed()
-        state.noteScreenChange(left: [second], arrived: []) { _ in nil }
-        state.noteScreenChange(left: [], arrived: [third]) { _ in main }
+        change(&state, left: [second], on: nil)
+        change(&state, arrived: [third], on: main)
+        arrive(&state, on: main)
+        #expect(home(state) == SpaceID("5"))
+    }
+
+    /// Where it stands is no evidence before the settle.
+    @Test("an arrival before the settle keeps a Space whose screen changed")
+    func arrivesBeforeTheSettle() {
+        for screen in [main, second, third] {
+            var state = departed()
+            state.noteScreenChange(left: [], arrived: [second])
+            arrive(&state, on: screen)
+            #expect(home(state) == SpaceID("5"))
+
+            state = departed()
+            state.noteScreenChange(left: [second], arrived: [])
+            state.workspaces.assign(SpaceID("5"), to: main)
+            arrive(&state, on: screen)
+            #expect(home(state) == SpaceID("5"))
+        }
+    }
+
+    @Test("an unrelated open change leaves a user's move alone")
+    func unrelatedOpenChange() {
+        var state = departed()
+        replug(&state, landingOn: second)
+        state.noteScreenChange(left: [], arrived: [third])
+        arrive(&state, on: main)
+        #expect(home(state) == SpaceID("1"))
+    }
+
+    /// The screen it stood on left in the first of two reports, so
+    /// the second one must not take macOS's move for the user's.
+    @Test("two reports before one settle count as one change")
+    func twoReportsOneSettle() {
+        var state = departed()
+        change(&state, arrived: [second], on: third)
+        state.noteScreenChange(left: [third], arrived: [])
+        state.noteScreenChange(left: [], arrived: [DisplayID(4)])
+        state.settleScreenChange { _ in main }
+        arrive(&state, on: main)
+        #expect(home(state) == SpaceID("5"))
+    }
+
+    @Test("a return reported ahead of another one is kept")
+    func firstOfTwoReturns() {
+        var state = departed()
+        state.noteScreenChange(left: [], arrived: [second])
+        state.noteScreenChange(left: [], arrived: [third])
+        state.settleScreenChange { _ in main }
+        let note = state.screenChangePlacements[mover.id]
+        #expect(note?.returned == [second, third])
+        #expect(note?.open == nil)
         arrive(&state, on: main)
         #expect(home(state) == SpaceID("5"))
     }

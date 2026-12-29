@@ -10,6 +10,15 @@ import Testing
 @Suite("Replug with an away window (#4451)", .serialized)
 @MainActor
 struct ReplugAwayWindowTests {
+    /// Where the compositor has `Docs`, and how often it was asked.
+    /// `park` is a lone built-in's park corner: it lies on the LG
+    /// once that is back, until macOS moves the window.
+    private final class Compositor {
+        var parked = false
+        var reads = 0
+        static let park = CGRect(x: 1727, y: 1069, width: 1708, height: 985)
+    }
+
     private func desk(shared: Bool) -> ReplugDesk {
         var desk = ReplugDesk(topology: .secondary, shared: shared)
         desk.pins = [
@@ -22,14 +31,22 @@ struct ReplugAwayWindowTests {
 
     /// Docked in `Code` on the built-in, `Docs` on the LG. macOS puts
     /// every window of the LG on the built-in at the unplug.
-    private func docked(_ desk: ReplugDesk) throws -> KiwiCore {
+    private func docked(
+        _ desk: ReplugDesk,
+        _ compositor: Compositor = Compositor()
+    ) throws -> KiwiCore {
         let core = try desk.undocked(on: "Code")
         try desk.replug(core, order: .settledFirst)
         #expect(core.state.workspaces.display(of: "Docs") == desk.lg.id)
         let builtIn = desk.builtIn
-        core.windowServer.readWindowBounds = { _ in builtIn.frame }
+        let lg = desk.lg.id
+        let docs = desk.window(of: "Docs")
+        core.windowServer.readWindowBounds = { id in
+            if id == docs { compositor.reads += 1 }
+            return compositor.parked ? Compositor.park : builtIn.frame
+        }
         core.desktopMemory.readScreen = {
-            $0 == builtIn.frame ? builtIn.id : nil
+            $0 == builtIn.frame ? builtIn.id : lg
         }
         return core
     }
@@ -76,8 +93,10 @@ struct ReplugAwayWindowTests {
     func awayWhileSettling(shared: Bool, hidden: Bool) throws {
         let desk = desk(shared: shared)
         defer { desk.reset() }
-        let core = try docked(desk)
+        let compositor = Compositor()
+        let core = try docked(desk, compositor)
         desk.unplug(core)
+        compositor.parked = true
         try desk.replug(core, order: .settledFirst) {
             let id = desk.window(of: "Docs")
             if hidden {
@@ -85,6 +104,7 @@ struct ReplugAwayWindowTests {
             } else {
                 vanish(id, in: core)
             }
+            compositor.parked = false
         }
         #expect(arrive(core, desk) == "Docs")
     }
@@ -140,6 +160,60 @@ struct ReplugAwayWindowTests {
         desk.unplug(core)
         leave(core, desk)
         try desk.replug(core, order: .settledFirst)
+        #expect(arrive(core, desk) == "Docs")
+    }
+
+    /// Its Desktop shown in between, so it leaves again from the
+    /// park corner of a lone screen.
+    @Test("shown while unplugged", arguments: [true, false])
+    func shownWhileUnplugged(shared: Bool) throws {
+        let desk = desk(shared: shared)
+        defer { desk.reset() }
+        let compositor = Compositor()
+        let core = try docked(desk, compositor)
+        leave(core, desk)
+        desk.unplug(core)
+        _ = arrive(core, desk)
+        leave(core, desk)
+        compositor.parked = true
+        compositor.reads = 0
+        try desk.replug(core, order: .settledFirst) {
+            #expect(compositor.reads == 0)
+            compositor.parked = false
+        }
+        #expect(compositor.reads > 0)
+        #expect(arrive(core, desk) == "Docs")
+    }
+
+    @Test("back before the replug settled")
+    func backWhileSettling() throws {
+        let desk = desk(shared: true)
+        defer { desk.reset() }
+        let core = try docked(desk)
+        desk.unplug(core)
+        leave(core, desk)
+        try desk.replug(core, order: .settledFirst) {
+            _ = arrive(core, desk)
+        }
+        #expect(
+            core.state.workspaces.space(of: desk.window(of: "Docs"))
+                == "Docs"
+        )
+    }
+
+    /// The load takes the settle's place, so nothing reads the screen.
+    @Test("a profile load in place of the settle")
+    func supersededSettle() throws {
+        let desk = desk(shared: true)
+        defer { desk.reset() }
+        let core = try docked(desk)
+        desk.unplug(core)
+        leave(core, desk)
+        desk.connect(core, docked: true)
+        core.handle(.displaysChanged([desk.builtIn, desk.lg]))
+        try #require(core.monitorSettlePending)
+        core.execute("load_profile", args: [.string("Desk")])
+        #expect(!core.monitorSettlePending)
         #expect(arrive(core, desk) == "Docs")
     }
 

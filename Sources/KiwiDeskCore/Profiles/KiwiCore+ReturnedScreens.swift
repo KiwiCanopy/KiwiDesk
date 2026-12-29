@@ -79,7 +79,7 @@ extension KiwiCore {
     /// what it shows under the Desktop it was on, and each one it
     /// brings is owed that memory. The Desktops left shown are filed
     /// here, so a swipe ahead of the settle leaves one of them. The
-    /// departed windows are noted where they stand (#4451), and the
+    /// departed windows are noted for the change (#4451), and the
     /// UUIDs of the screens connected are kept here, since macOS names
     /// no gone screen's. Returns whether the set of screens changed;
     /// never at the first report.
@@ -100,7 +100,7 @@ extension KiwiCore {
             arrived: Set(
                 now.filter { !prior.values.contains($0.value) }.keys
             )
-        ) { standingScreen(of: $0) }
+        )
         if !left.isEmpty {
             rememberSharedDeparture(from: Set(prior.values), in: reading)
         }
@@ -118,10 +118,24 @@ extension KiwiCore {
         return true
     }
 
-    /// The screen a window stands on now, on the compositor's word.
-    private func standingScreen(of id: WindowID) -> DisplayID? {
-        windowServer.readWindowBounds(id)
-            .flatMap(desktopMemory.readScreen)
+    /// Reads where the screen changes since the last settle left each
+    /// departed window (#4451). At the settle alone: at the report a
+    /// parked window still lies where the returned screen now is, and
+    /// macOS moves it after.
+    func settleScreenChanges() {
+        var read: [String] = []
+        state.settleScreenChange { id in
+            let screen = windowServer.readWindowBounds(id)
+                .flatMap(desktopMemory.readScreen)
+            let name = screen.map { "\($0.raw)" } ?? "none"
+            read.append("w\(id.raw) on \(name)")
+            return screen
+        }
+        guard !read.isEmpty else { return }
+        onLog(
+            "screens settled: away "
+                + read.sorted().joined(separator: ", ")
+        )
     }
 
     /// A window leaving while a returned screen is owed its memory
@@ -138,7 +152,7 @@ extension KiwiCore {
             of: id,
             left: [],
             arrived: Set(owed.uuids.compactMap(display(forUUID:)))
-        ) { standingScreen(of: $0) }
+        )
     }
 
     /// A shared Desktop files every screen at once, so nothing is
