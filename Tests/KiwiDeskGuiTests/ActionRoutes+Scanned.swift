@@ -105,7 +105,6 @@ extension ActionRoutes {
         "exportLog": .verb("export_log"),
         "reportProblem": .verb("report_problem"),
         "chooseSyncFolder": .verb("set_sync_folder"),
-        "setSyncFollowing": .verb("set_sync_following"),
         "keepFoldersSetup": .verb("sync_from_folder"),
         "keepThisMacsSetup": .verb("sync_from_this_mac"),
         "follow": .exempt(

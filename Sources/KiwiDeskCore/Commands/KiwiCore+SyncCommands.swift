@@ -105,9 +105,11 @@ extension KiwiCore {
             return .fail(Self.noSyncFolder)
         }
         do {
-            let outcome = try withUserMotion { () throws(SyncRefusal) in
-                try keepFoldersSetup(from: folder, trash: sync.trash)
-            }
+            // No user motion scope: the socket is ambient (#804).
+            let outcome = try keepFoldersSetup(
+                from: folder,
+                trash: sync.trash
+            )
             onSetupReplaced()
             return .ok(.object(outcome.replyFields))
         } catch {

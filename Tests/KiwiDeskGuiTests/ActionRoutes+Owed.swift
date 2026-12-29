@@ -44,5 +44,6 @@ extension ActionRoutes {
         "Shortcuts use": .gap("set_shortcut_base"),
         "the setup tour": .verb("open_tour"),
         "the sync status": .verb("get_sync_status"),
+        "keep the sync folder in step": .verb("set_sync_following"),
     ]
 }
