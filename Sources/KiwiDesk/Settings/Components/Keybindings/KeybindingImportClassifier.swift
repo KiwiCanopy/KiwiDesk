@@ -10,7 +10,8 @@ enum KeybindingImportClassifier {
         /// It stays the Lua binding it is, listed with its key (#4437).
         case listed
         /// It is filed too, for a caller that then leaves one key per
-        /// action (`NavigationChords`) — save the rows of these ids.
+        /// action (`NavigationChords`); the rows of these ids stay Lua
+        /// bindings.
         case filed(except: Set<UUID>)
     }
 
@@ -62,12 +63,16 @@ enum KeybindingImportClassifier {
             var row = original
             reclassify(&row, navigation: navigation)
             guard sharesOneRow(row) else { continue }
-            let isTaken = drawn.contains { drawsSame($0, row) }
+            let holders = drawn.filter { drawsSame($0, row) }
             let stays =
                 switch secondKeys {
-                case .listed: isTaken
+                case .listed: !holders.isEmpty
                 case .filed(let except):
-                    isTaken && except.contains(row.id)
+                    // The dedupe tells the spellings of a lens apart.
+                    except.contains(row.id)
+                        || holders.contains {
+                            !NavigationChords.sameAction($0, row)
+                        }
                 }
             if row.combo.isEmpty || stays {
                 unfiled.insert(row.id)
@@ -78,17 +83,13 @@ enum KeybindingImportClassifier {
         return unfiled
     }
 
-    /// Whether one row draws both: a lens in any spelling, a resize at
-    /// any step.
+    /// Whether one row draws both, a lens in any spelling
+    /// (`NavCommand.owns`).
     private static func drawsSame(_ a: KeyBinding, _ b: KeyBinding) -> Bool {
         if let lens = KeybindingCatalog.lensTarget(of: a.lua),
             let other = KeybindingCatalog.lensTarget(of: b.lua)
         {
             return AppWideSettings.sameLens(lens, other)
-        }
-        if let shape = KeybindingCatalog.resizeShape(from: a.lua) {
-            return shape.label
-                == KeybindingCatalog.resizeShape(from: b.lua)?.label
         }
         return NavigationChords.sameAction(a, b)
     }

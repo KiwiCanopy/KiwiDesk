@@ -205,20 +205,80 @@ struct SecondLuaKeyTests {
             ]
         )
         try #require(listed(model) == [Self.new])
-        model.importShortcuts([
-            KeyLayer(
-                name: KeyLayer.defaultName,
-                bindings: [
-                    KeyBinding(
-                        combo: "alt+r",
-                        lua: "KiwiDesk.focus(\"right\")"
-                    )
-                ]
-            )
-        ])
+        importing(
+            [KeyBinding(combo: "alt+r", lua: "KiwiDesk.focus(\"right\")")],
+            on: model
+        )
         #expect(listed(model) == [Self.new])
         #expect(drawn(model) == Self.old)
         #expect(model.droppedChords.isEmpty)
+    }
+
+    /// The binding's key now runs something else, which is the
+    /// import's to file.
+    @Test("a listed key the import gives another action is filed")
+    func importReusesIt() throws {
+        let right = "KiwiDesk.focus(\"right\")"
+        let model = try makeModel(
+            shared: [
+                KeyBinding(combo: "alt+r", lua: right, kind: .navigation),
+                KeyBinding(combo: Self.new, lua: "print(9)"),
+            ]
+        )
+        importing([KeyBinding(combo: Self.new, lua: right)], on: model)
+        let rows = model.config.layers[0].bindings.filter { $0.lua == right }
+        #expect(rows.map(\.kind) == [.navigation])
+        #expect(model.droppedChords.count == 1)
+    }
+
+    /// The import takes the first key's chord away, and brings the
+    /// Space's own digit: the listed key is neither's to drop.
+    @Test("a listed key stays though the import replaces the first")
+    func importReplacesTheFirst() throws {
+        let model = try makeModel(
+            shared: [
+                Self.key(Self.old), KeyBinding(combo: Self.new, lua: Self.lua),
+            ]
+        )
+        try #require(listed(model) == [Self.new])
+        importing(
+            [
+                KeyBinding(combo: Self.old, lua: "print(9)"),
+                KeyBinding(combo: "control+option+1", lua: Self.lua),
+            ],
+            on: model
+        )
+        #expect(listed(model) == [Self.new])
+        #expect(drawn(model) == "control+option+1")
+        #expect(model.droppedChords.isEmpty)
+    }
+
+    @Test("an import lists the second spelling of a lens")
+    func importedLensSpellings() throws {
+        let model = try makeModel(shared: [])
+        importing(
+            [
+                KeyBinding(
+                    combo: Self.old,
+                    lua: "kiwivision.toggle(\"Work\")"
+                ),
+                KeyBinding(
+                    combo: Self.new,
+                    lua: "kiwivision.toggle(\"work\")"
+                ),
+            ],
+            on: model
+        )
+        let rows = model.config.layers[0].bindings.filter {
+            $0.lua.hasPrefix("kiwivision")
+        }
+        #expect(rows.map(\.kind) == [.navigation, .custom])
+    }
+
+    private func importing(_ rows: [KeyBinding], on model: SettingsModel) {
+        model.importShortcuts([
+            KeyLayer(name: KeyLayer.defaultName, bindings: rows)
+        ])
     }
 
     /// Controls: what was filed before still is.

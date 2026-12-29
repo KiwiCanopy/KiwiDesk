@@ -267,7 +267,8 @@ that runs it, so `KeybindingImportClassifier` leaves a Lua binding
 without a key where it was added, and one with a key while another
 binding has that row (`SecondLuaKeyTests`, #4437); a card that draws a
 row per binding takes its own, key or not (`KeylessLuaBindingTests`).
-Only a caller that takes the dedupe next files every row.
+Only a caller that takes the dedupe next files the rest. A row stored
+as `.navigation` is never listed again: `droppingHiddenKeys` settles it.
 
 **A key sequence is one row, keyed by its leader (#1871).** A
 reader of a layer's rows that registers or runs them takes

@@ -180,7 +180,7 @@ extension SettingsModel {
         KeybindingImportClassifier.classify(
             &updated,
             recoverResizeStep: true,
-            secondKeys: .filed(except: listedKeys)
+            secondKeys: .filed(except: listedKeys(in: updated))
         )
         // After the classifier, which is what makes a row an
         // action (#1807).
@@ -191,12 +191,19 @@ extension SettingsModel {
         recordRejoined(rejoined)
     }
 
-    /// The Lua bindings the page lists, whose keys an import leaves
-    /// alone (#4437).
-    private var listedKeys: Set<UUID> {
-        Set(
-            config.layers.flatMap(\.pressBindings)
-                .filter { $0.kind == .custom }.map(\.id)
+    /// The Lua bindings the page lists that `merged` has unchanged,
+    /// whose keys an import leaves alone (#4437).
+    private func listedKeys(in merged: GuiConfig) -> Set<UUID> {
+        let listed = config.layers.flatMap(\.pressBindings).filter {
+            $0.kind == .custom && !$0.combo.isEmpty
+        }
+        return Set(
+            merged.layers.flatMap(\.pressBindings).filter { row in
+                listed.contains {
+                    $0.id == row.id && $0.lua == row.lua
+                        && KeyCombo.equivalent($0.combo, row.combo)
+                }
+            }.map(\.id)
         )
     }
 
