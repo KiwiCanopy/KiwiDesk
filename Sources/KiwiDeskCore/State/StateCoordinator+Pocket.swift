@@ -99,7 +99,13 @@ extension StateCoordinator {
         windows.setSticky(id, .none)
         userFloated.remove(id)
         tiledOverRule[id] = nil
+        let left = notePocketPlace(of: id)
+        // The first time its place carries the loan on.
+        if left == nil, let home = workspaces.space(of: id) {
+            returnLentWidth(heldBy: id, in: home)
+        }
         workspaces.remove(id)
+        if let left { markColumnHandedOver(of: left) }
         // In no Space now: a Space it left before would list it as a
         // member once its Desktop is hidden (#4233).
         rememberedSpaces[id] = nil
@@ -111,14 +117,21 @@ extension StateCoordinator {
 
     /// Marks `id` a pocket window where it is (#2675): out, its
     /// membership kept, never pocketed yet. False for an untracked
-    /// or already marked window.
+    /// or already marked window. `arrangement` and `desktop` name
+    /// its row, where the caller read them.
     @discardableResult
     mutating func markPocketWindow(
         _ id: WindowID,
-        owner: String? = nil
+        owner: String? = nil,
+        arrangement: HeldOrigin.Arrangement? = nil,
+        desktop: SkyLight.SpaceID? = nil
     ) -> Bool {
         guard pocketIndex(of: id) == nil, windows[id] != nil
         else { return false }
+        // Read ahead of the float (#4236).
+        let held = workspaces.space(of: id).flatMap {
+            holdsShare(id, in: $0) ? $0 : nil
+        }
         userFloated.remove(id)
         tiledOverRule[id] = nil
         pocket.append(
@@ -129,6 +142,13 @@ extension StateCoordinator {
                 owner: owner
             )
         )
+        if let held, let index = pocketIndex(of: id) {
+            pocket[index].place = .init(
+                space: held,
+                arrangement: arrangement,
+                desktop: desktop
+            )
+        }
         markPocketOut(id, cameFrom: nil)
         return true
     }
@@ -185,6 +205,9 @@ extension StateCoordinator {
             if pocket[index].cameFrom == old {
                 pocket[index].cameFrom = new
             }
+            if pocket[index].place?.handedTo == old {
+                pocket[index].place?.handedTo = new
+            }
         }
     }
 
@@ -194,7 +217,8 @@ extension StateCoordinator {
     mutating func emptyPocket(_ id: WindowID) {
         guard let index = pocketIndex(of: id) else { return }
         if pocket[index].phase == .out { windows.setSticky(id, .none) }
-        pocket.remove(at: index)
+        let place = pocket.remove(at: index).place
+        if let place { giveUpColumn(of: place) }
     }
 
     /// `id` re-tracked (#913's unhide, a boot scan, a replay): a
@@ -208,7 +232,7 @@ extension StateCoordinator {
         return phase == .pocketed
     }
 
-    private func pocketIndex(of id: WindowID) -> Int? {
+    func pocketIndex(of id: WindowID) -> Int? {
         pocket.firstIndex { $0.window == id }
     }
 }

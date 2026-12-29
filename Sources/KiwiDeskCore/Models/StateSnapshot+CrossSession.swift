@@ -20,20 +20,13 @@ extension StateSnapshot {
             }
         }
         let rows: [SpaceRecord] = spaces.map { record in
-            let weights = record.trackWeights.compactMap { raw, weight in
-                live(raw).map { ($0, weight) }
-            }
-            return SpaceRecord(
+            SpaceRecord(
                 space: Space(
                     id: SpaceID(record.id),
                     mode: record.mode,
                     windows: record.windows.compactMap(live),
                     focused: record.focused.flatMap(live),
-                    trackBreaks: Set(record.trackBreaks.compactMap(live)),
-                    trackWeights: Dictionary(
-                        weights,
-                        uniquingKeysWith: { first, _ in first }
-                    )
+                    trackBreaks: Set(record.trackBreaks.compactMap(live))
                 )
             )
         }

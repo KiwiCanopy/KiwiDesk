@@ -28,6 +28,10 @@ extension StateCoordinator {
     /// #1387): the slot it held and the break it had — one value,
     /// so every ender and the re-key carry both or neither.
     struct DepartedSlot: Sendable, Equatable {
+        /// Past every row, and safe to count on from
+        /// (`nextSlotRank`).
+        static let last = Int.max / 2
+
         var rank: Int
         /// Read off `Space.breakProvenance` at each departure of
         /// the Space; for a window no longer in the row, the one
@@ -38,15 +42,21 @@ extension StateCoordinator {
         /// take-back and by the promotion, both of which refuse a
         /// holder that dropped the break meanwhile.
         var handedTo: WindowID?
+        /// The sizes it left with (#4236); none on a member's record.
+        var share: WindowShare?
+        /// It left without a share of the row: a float no user made.
+        var shareless = false
 
         init(
             rank: Int,
             trackBreak: Space.BreakProvenance = .member,
-            handedTo: WindowID? = nil
+            handedTo: WindowID? = nil,
+            share: WindowShare? = nil
         ) {
             self.rank = rank
             self.trackBreak = trackBreak
             self.handedTo = handedTo
+            self.share = share
         }
     }
 
@@ -88,10 +98,16 @@ extension StateCoordinator {
         let departed = departedSlots.filter { entry in
             windows[entry.key] == nil
                 && rememberedSpaces[entry.key]?.space == space
-        }.values.map(\.rank).sorted()
+        }.values.map(\.rank)
+        // One out of the pocket keeps its old place vacant too.
+        let pocketed = pocket.compactMap {
+            $0.place?.space == space && $0.window != id
+                ? $0.place?.rank : nil
+        }
+        let vacated = (departed + pocketed).sorted()
         for (index, member) in members.enumerated() {
             var rank = index
-            for sibling in departed where sibling <= rank {
+            for sibling in vacated where sibling <= rank {
                 rank += 1
             }
             departedSlots[member] = DepartedSlot(
@@ -102,8 +118,13 @@ extension StateCoordinator {
         }
         // The removal about to follow hands `id`'s own break on;
         // the record names the holder ahead of it.
-        departedSlots[id]?.handedTo =
-            workspaces[space]?.handOffTarget(of: id)
+        let holder = workspaces[space]?.handOffTarget(of: id)
+        // Free to take it, so any older loan to it is over (#4236).
+        if let holder { forgetLoans(to: holder) }
+        departedSlots[id]?.handedTo = holder
+        let shareless = !holdsShare(id, in: space)
+        departedSlots[id]?.shareless = shareless
+        rememberShare(of: id, in: space)
     }
 
     /// Re-points an AWAY window's remembered Space at the one the
@@ -132,7 +153,7 @@ extension StateCoordinator {
         case .departed: rememberedSpaces[id] = .departed(space)
         case .restored: rememberedSpaces[id] = .restored(space)
         }
-        retireDepartureRecord(of: id)
+        retireRefiledRecord(of: id)
         return true
     }
 
@@ -148,7 +169,7 @@ extension StateCoordinator {
     ) {
         let current = rememberedSpaces[id]?.space
         guard let space = named ?? current ?? home else { return }
-        if current != space { retireDepartureRecord(of: id) }
+        if current != space { retireRefiledRecord(of: id) }
         rememberedSpaces[id] = .departed(space)
         if restoredFrames[id]?.floating != true { restoredFrames[id] = nil }
     }
@@ -164,6 +185,37 @@ extension StateCoordinator {
     mutating func promoteHandedSuccessor(of id: WindowID) {
         guard let holder = departedSlots[id]?.handedTo else { return }
         departedSlots[id]?.handedTo = nil
+        handColumnOver(to: holder, share: departedSlots[id]?.share)
+    }
+
+    /// The column goes to `holder` for good, its width with it where
+    /// the head's `share` kept that for an away holder (#4236).
+    mutating func handColumnOver(to holder: WindowID, share: WindowShare?) {
+        // Out of the pocket it can hold a second loan, in its row.
+        let holdsLive =
+            workspaces.space(of: holder).flatMap { workspaces[$0] }?
+            .breakProvenance(of: holder) == .handed
+        if !holdsLive, let index = pocketIndex(of: holder),
+            pocket[index].place?.trackBreak == .handed
+        {
+            pocket[index].place?.trackBreak = .head
+            guard let width = share?.trackWeight,
+                let mode = share?.mode
+            else { return }
+            var owed =
+                pocket[index].place?.share ?? WindowShare(mode: mode)
+            owed.trackWeight = width
+            pocket[index].place?.share = owed
+            return
+        }
+        if windows[holder] == nil, let share, share.trackWeight != nil,
+            departedSlots[holder]?.trackBreak == .handed
+        {
+            var owed =
+                departedSlots[holder]?.share ?? WindowShare(mode: share.mode)
+            owed.trackWeight = share.trackWeight
+            departedSlots[holder]?.share = owed
+        }
         promoteHandedBreak(heldBy: holder)
     }
 
@@ -207,6 +259,17 @@ extension StateCoordinator {
     mutating func retireDepartureRecord(of id: WindowID) {
         promoteHandedSuccessor(of: id)
         departedSlots[id] = nil
+    }
+
+    /// Retires the record of an away window filed in another Space:
+    /// the rank means nothing there, but a float no user made still
+    /// holds no share of the row (#4236).
+    private mutating func retireRefiledRecord(of id: WindowID) {
+        let shareless = departedSlots[id]?.shareless == true
+        retireDepartureRecord(of: id)
+        guard shareless else { return }
+        departedSlots[id] = DepartedSlot(rank: DepartedSlot.last)
+        departedSlots[id]?.shareless = true
     }
 
     /// Marks a departure as a CLOSE (#1414), on the gone handler's

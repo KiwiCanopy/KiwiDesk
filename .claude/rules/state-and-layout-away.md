@@ -13,6 +13,7 @@ paths:
   - "Sources/KiwiDeskCore/App/KiwiCore+Reset.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+WakeFocus.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+SpaceMemory.swift"
+  - "Sources/KiwiDeskCore/State/StateCoordinator+PocketPlace.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+DepartureRedirect.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+WindowCreated.swift"
   - "Sources/KiwiDeskCore/State/StateCoordinator+WindowDestroyed.swift"
@@ -157,7 +158,8 @@ family's shared rules and its index.
   restart by `rankRestoredRow`, `seatTrackedPending` and
   `refilePending` alone, whose
   ranks order the restored row and then the carried list and
-  carry no break provenance or hand-off link, so
+  carry no hand-off link, an in-place restart adding the share and
+  a sole head's own break (`adoptDepartedShares`), so
   `forgetRestoredFiling` retires one with nothing to promote
   (#2907; the residue is `docs/accepted-limitations.md`'s).
   Write a `.restored` filing only through `remember` or
@@ -283,7 +285,8 @@ family's shared rules and its index.
   records through the one `StateCoordinator.forgetGoneForGood`.
   **What an app's exit decides about a live window is decided at
   that window's close (#4002).** The event loop closes each one ahead
-  of `.appTerminated`, at the one door `EventLoop.retireExited`, so a
+  of `.appTerminated`, at the one door `EventLoop.retireExited`, all
+  under one layout pass (#4433, `AppExitOnePassTests`), so a
   new exit route takes that door, and an arm of `.appTerminated` that
   reads `state.windows` runs over nothing. A close that must tell a
   quit asks `KiwiCore.quitsNow(_:)`: the gone handler does, so a

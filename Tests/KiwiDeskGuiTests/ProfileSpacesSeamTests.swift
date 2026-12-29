@@ -42,7 +42,9 @@ struct ProfileSpacesSeamTests {
             // adoption, which stay inside it.
             // and `forgetArrangementSession`, which the delete and
             // the Starter's restore take (#3754).
-            "Profiles/KiwiCore+ProfileSpaces.swift": 6,
+            // `arrangementsRemembering` reads whose rows a closed
+            // window leaves (#4236).
+            "Profiles/KiwiCore+ProfileSpaces.swift": 7,
             "State/StateCoordinator+Rekey.swift": 1,
             "App/KiwiCore+Reset.swift": 1,
             "Profiles/KiwiCore+ProfileRename.swift": 1,
@@ -57,7 +59,9 @@ struct ProfileSpacesSeamTests {
         // reaching the map themselves.
         "virtualSpaces": [
             "Profiles/DesktopMemory.swift": 1,
-            "Profiles/KiwiCore+DesktopSpaces.swift": 6,
+            "Profiles/KiwiCore+DesktopSpaces.swift": 7,
+            // Reads whether the shared Desktop was visited (#4423).
+            "Profiles/KiwiCore+SharedDesktopScreens.swift": 1,
             "Profiles/KiwiCore+DesktopSpacePersistence.swift": 5,
             "App/KiwiCore+AwayWindows.swift": 1,
         ],
@@ -248,7 +252,9 @@ struct ProfileSpacesSeamTests {
             "Tiling/KiwiCore+SessionRatioWrite.swift":
                 (1, "the in-place capture's #2921 accumulator"),
             "Models/StateSnapshot+InPlace.swift":
-                (3, "the #2921 sizes in transit to the capture"),
+                (2, "the #2921 sizes in transit to the capture"),
+            "Models/StateSnapshot+SessionSizing.swift":
+                (1, "the same sizes, as the capture reads them"),
         ]
         let root = coreRoot
         let prefix = root.path + "/"
