@@ -162,6 +162,10 @@ struct NavigationChordWriterTests {
         let core = try luaCore()
         let model = makeTestModel(core: core)
         model.config.spaces = [SpaceID("1")]
+        // A key the page lists stays (#4437), and it opened on these.
+        for at in model.config.layers.indices {
+            model.config.layers[at].bindings = []
+        }
         model.importCurrentShortcuts()
         #expect(duplicated(model.config).isEmpty)
         // Vacuity and the report: both extras were named.
