@@ -57,6 +57,125 @@ struct BindingRevertSetTests {
         #expect(back[0].bindings.map(\.combo) == ["ctrl+h", "ctrl+z"])
     }
 
+    /// Two rows on one chord would leave the restored one dead.
+    @Test("a key sequence on a chord that comes back gives way")
+    func sequenceGivesWay() {
+        let saved = [layer([("a", "ctrl+h")])]
+        let leader = KeyBinding(
+            combo: "ctrl+h",
+            kind: .sequence,
+            steps: [KeyBinding(combo: "x", lua: "b")]
+        )
+        let other = KeyBinding(
+            combo: "ctrl+j",
+            kind: .sequence,
+            steps: [KeyBinding(combo: "x", lua: "b")]
+        )
+        let draft = [
+            KeyLayer(name: KeyLayer.defaultName, bindings: [leader, other])
+        ]
+        let back = BindingRevertSet.restore(
+            ["a"],
+            layer: KeyLayer.defaultName,
+            saved: KeyLayer.defaultName,
+            draft: draft,
+            baseline: saved
+        )
+        #expect(back[0].bindings.map(\.combo) == ["ctrl+h", "ctrl+j"])
+        #expect(back[0].bindings[0].lua == "a")
+        let ids = BindingRevertSet.rowIDs(
+            ["a"],
+            layer: KeyLayer.defaultName,
+            saved: KeyLayer.defaultName,
+            draft: draft,
+            baseline: saved
+        )
+        #expect(ids.contains(leader.id))
+        #expect(!ids.contains(other.id))
+    }
+
+    /// It was moved there, so it goes back rather than away.
+    @Test("a saved key sequence goes back to the chord it had")
+    func savedSequenceGoesBack() {
+        let leader = KeyBinding(
+            combo: "ctrl+j",
+            kind: .sequence,
+            steps: [KeyBinding(combo: "x", lua: "b")]
+        )
+        var saved = [layer([("a", "ctrl+h")])]
+        saved[0].bindings.append(leader)
+        var moved = leader
+        moved.combo = "ctrl+h"
+        let draft = [KeyLayer(name: KeyLayer.defaultName, bindings: [moved])]
+        let back = BindingRevertSet.restore(
+            ["a"],
+            layer: KeyLayer.defaultName,
+            saved: KeyLayer.defaultName,
+            draft: draft,
+            baseline: saved
+        )
+        #expect(back[0].bindings.map(\.combo) == ["ctrl+h", "ctrl+j"])
+        let ids = BindingRevertSet.rowIDs(
+            ["a"],
+            layer: KeyLayer.defaultName,
+            saved: KeyLayer.defaultName,
+            draft: draft,
+            baseline: saved
+        )
+        #expect(!ids.contains(leader.id))
+    }
+
+    /// The sequence returns to ctrl+j, which `c` took meanwhile.
+    @Test("what took the chord a key sequence returns to goes back too")
+    func sequenceChordWasTaken() {
+        let leader = KeyBinding(
+            combo: "ctrl+j",
+            kind: .sequence,
+            steps: [KeyBinding(combo: "x", lua: "b")]
+        )
+        var saved = [layer([("a", "ctrl+h"), ("c", "ctrl+l")])]
+        saved[0].bindings.append(leader)
+        var draft = [layer([("c", "ctrl+j")])]
+        var moved = leader
+        moved.combo = "ctrl+h"
+        draft[0].bindings.append(moved)
+        let set = BindingRevertSet.walk(
+            layer: KeyLayer.defaultName,
+            saved: KeyLayer.defaultName,
+            lua: "a",
+            draft: draft,
+            baseline: saved
+        )
+        #expect(set == ["a", "c"])
+    }
+
+    @Test("a key sequence on the chord another returns to goes back too")
+    func sequencesGoBackTogether() {
+        func leader(_ combo: String) -> KeyBinding {
+            KeyBinding(
+                combo: combo,
+                kind: .sequence,
+                steps: [KeyBinding(combo: "x", lua: "b")]
+            )
+        }
+        var saved = [layer([("a", "ctrl+h")])]
+        saved[0].bindings += [leader("ctrl+j"), leader("ctrl+n")]
+        var draft = [layer([])]
+        draft[0].bindings = Array(saved[0].bindings.dropFirst())
+        draft[0].bindings[0].combo = "ctrl+h"
+        draft[0].bindings[1].combo = "ctrl+j"
+        let back = BindingRevertSet.restore(
+            ["a"],
+            layer: KeyLayer.defaultName,
+            saved: KeyLayer.defaultName,
+            draft: draft,
+            baseline: saved
+        )
+        #expect(
+            back[0].bindings.map(\.combo) == ["ctrl+h", "ctrl+j", "ctrl+n"]
+        )
+    }
+
     /// A renamed layer is read under its saved name.
     @Test("a renamed layer reads its saved rows")
     func renamedLayerReadsSaved() {
