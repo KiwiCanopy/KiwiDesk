@@ -8,9 +8,8 @@ extension APIReference {
                 + "step, and where that stands."
         ),
         KiwiCore.setSyncFolderCommand: APIRecord(
-            "Chooses the folder this Mac keeps in step and starts "
-                + "syncing it, which can bring in the folder's changes; "
-                + "an empty path forgets the folder.",
+            "Sets the sync folder and starts syncing, which can "
+                + "change this Mac; an empty path forgets it.",
             .text("path")
         ),
         KiwiCore.setSyncFollowingCommand: APIRecord(
@@ -19,7 +18,7 @@ extension APIReference {
             .boolean("enabled")
         ),
         KiwiCore.syncFromThisMacCommand: APIRecord(
-            "Replaces the configuration in the sync folder with this "
+            "Replaces the sync folder's configuration with this "
                 + "Mac's; the replaced files go to the Trash."
         ),
         KiwiCore.syncFromFolderCommand: APIRecord(
