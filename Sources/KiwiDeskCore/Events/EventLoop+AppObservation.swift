@@ -264,10 +264,13 @@ extension EventLoop {
 
     /// The one door for an observed app that quit (#4002): its
     /// windows close first, each with the facts its own fold reads,
-    /// and the app's event ends what no live window names.
+    /// and the app's event ends what no live window names. One pass
+    /// follows them all (#4433).
     func retireExited(pid: pid_t) {
-        detach(pid: pid, as: .exited)
-        onEvent(.appTerminated(pid: pid))
+        foldsResync(.reconcile) {
+            detach(pid: pid, as: .exited)
+            onEvent(.appTerminated(pid: pid))
+        }
     }
 
     /// Lets go of an app the loop no longer owns: a running one as

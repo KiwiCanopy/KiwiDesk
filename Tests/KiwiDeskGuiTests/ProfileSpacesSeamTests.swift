@@ -60,7 +60,9 @@ struct ProfileSpacesSeamTests {
         // the door's `renameDesktopSpaces`.
         "virtualSpaces": [
             "Profiles/DesktopMemory.swift": 1,
-            "Profiles/KiwiCore+DesktopSpaces.swift": 8,
+            "Profiles/KiwiCore+DesktopSpaces.swift": 9,
+            // Reads whether the shared Desktop was visited (#4423).
+            "Profiles/KiwiCore+SharedDesktopScreens.swift": 1,
             "Profiles/KiwiCore+DesktopSpacePersistence.swift": 5,
             "App/KiwiCore+AwayWindows.swift": 1,
         ],

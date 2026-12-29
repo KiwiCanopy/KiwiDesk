@@ -22,7 +22,7 @@ public struct MachineConfig: Codable, Equatable, Sendable {
     /// `GuiConfig.desktopSpaces`.
     public var desktopSpaces: [DesktopKey: SpaceID] = [:]
     /// `GuiConfig.desktopAreaSpaces` (#3517), keyed by Desktop then
-    /// by `C/N#id` area slot (#3644); a key an older build skips
+    /// by `C/N` or `C/N#id` slot (#3644, #4423); a key an older build skips
     /// and its write drops: a split it cannot lay out.
     public var desktopAreaSpaces: [DesktopKey: [String: SpaceID]] = [:]
     /// This Mac's default profile per screen count (#3648): loaded

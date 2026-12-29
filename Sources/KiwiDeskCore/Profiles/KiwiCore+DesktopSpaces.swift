@@ -34,7 +34,8 @@ import Foundation
 /// per-native-Desktop debt, `virtualSpaces` a one-`SpaceID`
 /// cursor, and `stackFlips` (#2771) a choice the user made on one
 /// Desktop. Five records, four subjects, no duplication.
-/// `areaSpaces` (#3517) is the cursor per area of a split screen:
+/// `areaSpaces` (#3517) is the cursor per area of a split screen,
+/// and per screen of a shared Desktop (#4423):
 /// written as the Desktop is left, read as it returns, so it is a
 /// cursor's kind, never the refused contents store.
 ///
@@ -126,6 +127,16 @@ extension KiwiCore {
         let candidates =
             (onMain?.isEmpty == false)
             ? onMain! : state.workspaces.allSpaces.map(\.id)
+        // A screen that became the main one shows what this Desktop
+        // filed for it: the cursor names the former main's, or none
+        // where an unplug alone filed the Desktop.
+        let cursor = desktopMemory.virtualSpaces[desktop]
+        if let main, sharedDesktopKey(in: snapshot) != nil,
+            cursor.map(candidates.contains) != true,
+            let own = filedSharedSpace(for: desktop, on: main)
+        {
+            return own
+        }
         return virtualSpaceTarget(
             for: desktop,
             among: candidates,
@@ -187,10 +198,18 @@ extension KiwiCore {
         // A split screen's other areas are in use too (#3517); an
         // entry its screen's stored split no longer holds is
         // dormant, judged on the split, never on what is connected.
+        // A shared Desktop files whole screens beside them, the ones
+        // not connected included (#4423). Separate Spaces refile no
+        // whole screen, so one a former split left is not in use.
+        let shared = sharedDesktopKey(in: snapshot) != nil
         for (key, shown) in desktopMemory.areaSpaces
         where key != desktop && present.contains(key) {
             taken.formUnion(
-                shown.filter { isStoredArea($0.key) }.values
+                shown.filter {
+                    isStoredArea($0.key)
+                        || shared
+                            && ScreenSlotKey(parsing: $0.key)?.areaID == 0
+                }.values
             )
         }
         return taken

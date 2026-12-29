@@ -159,4 +159,6 @@ extension BarMotion {
 
 extension GlassBoxHost: ShelfSpreadBox {}
 extension SpaceBarItemView: ShelfSpreadBox {}
+/// Travels beside its glass's host, which has its frame (#4230).
+extension SpaceBarLineupView: ShelfSpreadBox {}
 extension AppBarItemView: ShelfSpreadBox {}

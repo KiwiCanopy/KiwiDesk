@@ -33,6 +33,10 @@ struct SpaceShowDoorCensusTests {
         // A macOS Desktop switch.
         "Profiles/KiwiCore+DesktopAreaSpaces.swift":
             Door(calls: 3, records: 0),
+        // A shared Desktop's switch, and a replugged screen, each
+        // showing the other screens what they showed there (#4423).
+        "Profiles/KiwiCore+SharedDesktopScreens.swift":
+            Door(calls: 2, records: 0),
         // A drag onto a Space its area shows already: the focus moves.
         "Tiling/KiwiCore+DragCrossing.swift": Door(calls: 2, records: 0),
         "Tiling/KiwiCore+DragRelocate.swift": Door(calls: 1, records: 0),
