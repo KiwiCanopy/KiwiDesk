@@ -160,6 +160,7 @@ struct ConfigStatusTests {
             core.sync.status = status
             var expected = expected
             expected["folder"] = .null
+            expected["following"] = .bool(false)
             #expect(try sync(core) == expected)
         }
     }

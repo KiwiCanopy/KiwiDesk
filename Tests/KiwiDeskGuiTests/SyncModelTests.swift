@@ -75,6 +75,8 @@ struct SyncModelTests {
         let sink = model.objectWillChange.sink { published += 1 }
         defer { sink.cancel() }
         let folder = try emptyFolder()
+        model.core.sync.storeFollows(false)
+        try #require(!model.syncFollows)
         let reply = model.core.execute(
             KiwiCore.setSyncFolderCommand,
             args: [.string(folder.path)]

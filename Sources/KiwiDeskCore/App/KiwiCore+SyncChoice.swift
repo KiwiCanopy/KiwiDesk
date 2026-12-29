@@ -13,12 +13,12 @@ extension KiwiCore {
     public func chooseSyncFolder(_ url: URL?, applying: Bool = true) {
         if url != nil { sync.storeFollows(true) }
         sync.storeFolder(url)
-        if applying { followSyncFolder(sync.storedFolder()) }
+        if applying { followSyncFolder(sync.followedFolder()) }
     }
 
     /// Starts or stops keeping the chosen folder in step.
     public func setSyncFollowing(_ on: Bool, applying: Bool = true) {
         sync.storeFollows(on)
-        if applying { followSyncFolder(sync.storedFolder()) }
+        if applying { followSyncFolder(sync.followedFolder()) }
     }
 }

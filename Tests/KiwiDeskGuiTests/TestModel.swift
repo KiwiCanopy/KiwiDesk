@@ -44,7 +44,7 @@ func makeTestModel(
     }
     core.sync.storeFolder = { SyncFolderLocation.store($0, in: domain) }
     core.sync.chosenFolder = { SyncFolderLocation.stored(in: domain) }
-    core.sync.storedFolder = { SyncFolderLocation.followed(in: domain) }
+    core.sync.followedFolder = { SyncFolderLocation.followed(in: domain) }
     // #1105: never read the host's com.apple.symbolichotkeys —
     // nil answers mean shipped defaults, so verdicts here are
     // machine-independent. A suite testing the live-state seam

@@ -940,6 +940,7 @@
   "general.sync.arrived": "I tuoi dati sono cambiati su %1$@. Salvando, le tue modifiche vengono applicate sopra.",
   "general.sync.arrived.unnamed": "I tuoi dati sono cambiati su un altro Mac. Salvando, le tue modifiche vengono applicate sopra.",
   "general.sync.caption.chosen": "%1$@ · Copia solo quando scegli «%2$@».",
+  "general.sync.caption.downloading": "I file di questa cartella sono ancora in fase di download. Riprova tra un momento.",
   "general.sync.caption.icloud_off": "iCloud Drive è disattivato su questo Mac.",
   "general.sync.caption.missing": "Impossibile trovare questa cartella. Potrebbe essere stata spostata, rinominata o eliminata.",
   "general.sync.caption.newer": "Un KiwiDesk più recente ha scritto questa cartella. Aggiorna per continuare a sincronizzare.",

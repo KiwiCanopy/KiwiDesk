@@ -17,6 +17,8 @@ paths:
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDeskCore/App/KiwiCore+ConfigArtifacts.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+NewerFormat.swift"
+  - "Sources/KiwiDeskCore/App/KiwiCore+Sync*.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+SyncCommands.swift"
   - "Sources/KiwiDeskCore/Appearance/PaletteStore.swift"
 ---
 
@@ -253,10 +255,21 @@ door and joins `SyncDoorTests` — in the same change. A path that
 rewrites a whole side runs inside `pausingSync`, so no pass copies
 it half-done, and one that is no Compare and Copy (a reset, a
 restore) forgets the agreement, so the next pass copies nothing
-until the user picks a side. A Core path that stops following
-also stores the switch off through `sync.storeFollows`, its one
-door, since boot resumes following from the stored pick (#4186,
+until the user picks a side. So does a Compare and Copy that fails
+or skips a profile: a file it left missing would read as deleted and
+go on the complete side too (#4467, `SyncCopyFailureTests`). Write
+the chosen folder and the follow switch only through
+`chooseSyncFolder` and `setSyncFollowing`, a path that stops
+following included, since boot resumes from the stored pick (#4186,
 `ResetCommandTests` ▸ `resetStoresFollowOff`).
+
+**A new door that reads the sync folder asks `syncFolderRefusal`
+before its first read, a listing included (#4370).** A file its sync
+app keeps in the cloud downloads when it is read, which on the main
+actor hangs the app; a file the door reads that no setup name covers
+joins `SyncScan.notDownloaded` (`SyncFollowTests` ▸
+`placeholderIsAskedFirst`, `SyncPlanTests` ▸ `notDownloaded`,
+`evictedFolder`).
 
 **State about THIS MAC that is no file stays out of the register,
 in the app's defaults.** What a Mac has run and read — the "What's

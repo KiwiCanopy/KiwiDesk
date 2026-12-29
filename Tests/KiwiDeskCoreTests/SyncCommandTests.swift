@@ -36,7 +36,7 @@ struct SyncCommandTests {
         core.sync.storeFolder = { choices.folder = $0 }
         core.sync.storeFollows = { choices.follows = $0 }
         core.sync.chosenFolder = { choices.folder }
-        core.sync.storedFolder = {
+        core.sync.followedFolder = {
             choices.follows ? choices.folder : nil
         }
         return Desk(core: core, folder: folder, choices: choices)
@@ -126,9 +126,13 @@ struct SyncCommandTests {
         )
         #expect(desk.core.sync.folder == nil && told == 1)
         desk.core.appVerbs.onTestDesk = true
-        #expect(
-            !desk.core.execute("set_sync_following", args: on).isSuccess
-        )
+        for (verb, args) in [
+            ("set_sync_following", on), ("sync_from_this_mac", []),
+            ("set_sync_folder", [.string(desk.folder.path)]),
+        ] {
+            let reply = desk.core.execute(verb, args: args)
+            #expect(reply.error?.contains("test desk") == true, "\(verb)")
+        }
         #expect(!desk.choices.follows)
         desk.core.appVerbs.onTestDesk = false
         #expect(
@@ -262,5 +266,21 @@ struct SyncCommandTests {
                     "status": .string("up_to_date"),
                 ]
         )
+    }
+
+    /// The row chooses it too: the pass runs once the files arrive.
+    @Test("A folder still downloading is chosen and waits")
+    func stillDownloading() throws {
+        let desk = try desk()
+        try write("", ".gui.json.icloud", in: desk.folder)
+        let reply = desk.core.execute(
+            "set_sync_folder",
+            args: [.string(desk.folder.path)]
+        )
+        #expect(fields(reply)["status"] == .string("folder_unavailable"))
+        #expect(desk.choices.folder != nil)
+        #expect(!has("gui.json", in: desk.folder))
+        let copy = desk.core.execute("sync_from_folder")
+        #expect(copy.error?.contains("not on this Mac yet") == true)
     }
 }

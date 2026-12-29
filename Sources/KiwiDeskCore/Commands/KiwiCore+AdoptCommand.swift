@@ -5,13 +5,18 @@ import Foundation
 extension KiwiCore {
     nonisolated static let adoptConfigCommand = "adopt_config"
 
+    private static let alreadyManaged =
+        "Settings already manages this configuration"
+
     func runAdoptConfig() -> CommandResponse {
-        guard !isGuiManaged else {
-            return .fail("Settings already manages this configuration")
-        }
+        guard !isGuiManaged else { return .fail(Self.alreadyManaged) }
         guard !settingsLink.isDraftDirty() else {
             return .fail(Self.unsavedDraft)
         }
+        // The file decides from here on, so the checks below judge the
+        // one on disk.
+        reloadChangedInitLua()
+        guard !isGuiManaged else { return .fail(Self.alreadyManaged) }
         // A file that stopped halfway would lose the settings after
         // the error.
         guard !configIssues.contains(where: \.stopsInitLua) else {

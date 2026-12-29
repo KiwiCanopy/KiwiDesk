@@ -18,20 +18,31 @@ extension KiwiCore {
                 unasked.append(url)
             }
         }
-        fetchByReading(unasked)
+        fetchByReading(unasked, in: folder)
         return true
     }
 
     /// Another sync app's file downloads when it is read, so it is
-    /// read off the main actor, one round at a time.
-    private func fetchByReading(_ urls: [URL]) {
-        guard !urls.isEmpty, !sync.isFetching else { return }
-        sync.isFetching = true
+    /// read off the main actor, one round at a time for a folder. A
+    /// round that brought everything owes the pass that was held; a
+    /// failed one waits for the watch, or it would repeat at once.
+    private func fetchByReading(_ urls: [URL], in folder: URL) {
+        guard !urls.isEmpty, sync.fetching.insert(folder).inserted
+        else { return }
         Task { [weak self] in
-            await BlockingCall.run(qos: .utility) {
-                for url in urls { _ = try? Data(contentsOf: url) }
+            let whole = await BlockingCall.run(qos: .utility) {
+                urls.map(Self.reads).allSatisfy { $0 }
             }
-            self?.sync.isFetching = false
+            guard let self else { return }
+            sync.fetching.remove(folder)
+            if whole, sync.folder == folder { scheduleSyncPass() }
         }
+    }
+
+    nonisolated private static func reads(_ url: URL) -> Bool {
+        (try? Data(contentsOf: url)) != nil
+            || (try? FileManager.default.contentsOfDirectory(
+                atPath: url.path
+            )) != nil
     }
 }

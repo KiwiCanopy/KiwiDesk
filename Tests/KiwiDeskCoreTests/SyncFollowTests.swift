@@ -243,11 +243,11 @@ struct SyncFollowTests {
             return
         }
         try write("", to: "profiles/.Work.json.icloud", in: folder)
-        #expect(core.syncFolderRefusal(folder) == .folderUnavailable)
-        #expect(core.keepFolderRefusal(folder) == .folderUnavailable)
+        #expect(core.syncFolderRefusal(folder) == .notDownloaded)
+        #expect(core.keepFolderRefusal(folder) == .notDownloaded)
         #expect(
             core.compareSync(with: folder).keepThisMacRefusal
-                == .folderUnavailable
+                == .notDownloaded
         )
     }
 

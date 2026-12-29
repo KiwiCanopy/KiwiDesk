@@ -9,7 +9,8 @@ extension APIReference {
         ),
         KiwiCore.setSyncFolderCommand: APIRecord(
             "Chooses the folder this Mac keeps in step and starts "
-                + "syncing it; an empty path forgets the folder.",
+                + "syncing it, which can bring in the folder's changes; "
+                + "an empty path forgets the folder.",
             .text("path")
         ),
         KiwiCore.setSyncFollowingCommand: APIRecord(

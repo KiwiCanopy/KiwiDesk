@@ -17,6 +17,7 @@ extension KiwiCore {
         from folder: URL,
         trash: (URL) throws -> Void
     ) throws(SyncRefusal) -> RestoreOutcome {
+        if let refusal = syncFolderRefusal(folder) { throw refusal }
         let side = SyncFolder.side(in: folder, mac: nil)
         if let refusal = refusalBeforeReading(folder, side) {
             throw refusal
@@ -32,14 +33,25 @@ extension KiwiCore {
         guard !hasLua || source != nil else { throw .folderUnreadable }
         do {
             return try pausingSync { () throws(SetupBundleError) in
-                let outcome = try replaceSetup(
-                    with: bundle,
-                    trash: trash,
-                    fromFolder: true,
-                    initLua: .replace(source)
-                )
-                agreeOnFolder(folder)
-                return outcome
+                do {
+                    let outcome = try replaceSetup(
+                        with: bundle,
+                        trash: trash,
+                        fromFolder: true,
+                        initLua: .replace(source)
+                    )
+                    // A profile this Mac lacks after the take would
+                    // read as deleted here, and go there too (#4467).
+                    if outcome.skippedProfiles.isEmpty {
+                        agreeOnFolder(folder)
+                    } else {
+                        forgetSyncAgreement()
+                    }
+                    return outcome
+                } catch {
+                    forgetSyncAgreement()
+                    throw error
+                }
             }
         } catch {
             throw .copy(error)

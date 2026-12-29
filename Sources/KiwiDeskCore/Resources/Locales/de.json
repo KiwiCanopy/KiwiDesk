@@ -940,6 +940,7 @@
   "general.sync.arrived": "Deine Konfiguration wurde auf %1$@ geändert. Beim Sichern landen deine Änderungen darüber.",
   "general.sync.arrived.unnamed": "Deine Konfiguration wurde auf einem anderen Mac geändert. Beim Sichern landen deine Änderungen darüber.",
   "general.sync.caption.chosen": "%1$@ · Kopiert nur, wenn du „%2$@“ wählst.",
+  "general.sync.caption.downloading": "Die Dateien in diesem Ordner werden noch geladen. Versuche es gleich noch einmal.",
   "general.sync.caption.icloud_off": "iCloud Drive ist auf diesem Mac deaktiviert.",
   "general.sync.caption.missing": "Dieser Ordner wurde nicht gefunden. Er wurde vielleicht verschoben, umbenannt oder gelöscht.",
   "general.sync.caption.newer": "Ein neueres KiwiDesk hat diesen Ordner geschrieben. Aktualisiere, um weiter zu synchronisieren.",

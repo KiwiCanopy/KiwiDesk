@@ -77,6 +77,12 @@ enum SyncText {
                 "Can't find this folder. It may have been moved, "
                     + "renamed or deleted."
             )
+        case .notDownloaded:
+            return L(
+                "general.sync.caption.downloading",
+                "The files in this folder are still downloading. Try "
+                    + "again in a moment."
+            )
         case .iCloudDriveOff:
             return iCloudOff
         case .sameFolder:
@@ -99,8 +105,8 @@ enum SyncText {
     /// A refusal or a failed copy, as one sentence.
     static func sentence(for refusal: SyncRefusal) -> String {
         switch refusal {
-        case .folderUnavailable, .iCloudDriveOff, .sameFolder,
-            .folderNewer:
+        case .folderUnavailable, .notDownloaded, .iCloudDriveOff,
+            .sameFolder, .folderNewer:
             return caption(for: refusal)
         case .folderUnreadable:
             return L(

@@ -49,7 +49,8 @@ extension APIReference {
         KiwiCore.adoptConfigCommand: APIRecord(
             "Puts init.lua's settings, rules and shortcuts under "
                 + "Settings' management, commenting them out of the "
-                + "file; returns the shortcuts it left out."
+                + "file, on your synced Macs too; returns the shortcuts "
+                + "it left out."
         ),
     ]
 }

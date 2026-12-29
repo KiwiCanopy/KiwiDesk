@@ -59,6 +59,8 @@ struct SyncAcrossMacsRow: View {
         .onAppear(perform: refresh)
         // A verb can choose another one while the row shows (#4370).
         .onChange(of: folder) { refresh() }
+        // Its files may have arrived.
+        .onChange(of: status) { refresh() }
         .sheet(item: $request, onDismiss: showFailure) { request in
             SyncCompareSheet(
                 request: request,

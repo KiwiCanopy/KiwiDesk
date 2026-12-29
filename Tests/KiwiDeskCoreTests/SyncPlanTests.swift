@@ -190,25 +190,70 @@ struct SyncScanTests {
         )
     }
 
-    /// Every file a door may read counts, the stamp and a profile's
-    /// conflict copy included; a file nobody reads does not (#4370).
+    /// Every file a copy takes counts, whatever its name; one beside
+    /// the setup does not (#4370).
     @Test("Every file a door reads is asked whether it is downloaded")
     func notDownloaded() throws {
         let root = try folder([
-            "gui.json", "profiles/Work.json", "profiles/Work 2.json",
-            "notes.txt", SyncFolder.stampName,
+            "gui.json", "profiles/Work.json", "profiles/notes.txt",
+            "wallpapers/old.png", "notes.txt", SyncFolder.stampName,
         ])
         var asked: [String] = []
         let missing = SyncScan.notDownloaded(in: root) {
             asked.append($0.lastPathComponent)
-            return $0.lastPathComponent == "Work.json"
+            return ["Work.json", "old.png"].contains($0.lastPathComponent)
         }
         #expect(
             Set(asked) == [
-                "gui.json", "Work.json", "Work 2.json",
+                root.lastPathComponent, "profiles", "wallpapers",
+                "gui.json", "Work.json", "notes.txt", "old.png",
                 SyncFolder.stampName,
             ]
         )
-        #expect(missing.map(\.lastPathComponent) == ["Work.json"])
+        #expect(asked.filter { $0 == "notes.txt" }.count == 1)
+        #expect(
+            missing.map(\.lastPathComponent) == ["Work.json", "old.png"]
+        )
+    }
+
+    /// Listing a folder still in the cloud waits for it.
+    @Test("A folder in the cloud is asked for before it is listed")
+    func evictedFolder() throws {
+        let root = try folder(["gui.json", "profiles/Work.json"])
+        var asked: [String] = []
+        let missing = SyncScan.notDownloaded(in: root) {
+            asked.append($0.lastPathComponent)
+            return $0.lastPathComponent == "profiles"
+        }
+        #expect(missing.map(\.lastPathComponent) == ["profiles"])
+        #expect(!asked.contains("Work.json"))
+        #expect(!asked.contains("gui.json"))
+    }
+
+    @Test("A placeholder counts in every folder of the setup")
+    func placeholders() throws {
+        let root = try folder([
+            ".gui.json.icloud", "profiles/.Work.json.icloud",
+            "wallpapers/.a.png.icloud",
+        ])
+        #expect(SyncScan.placeholders(in: root).count == 3)
+    }
+
+    /// Read as empty, its files would be deleted on the other side
+    /// (#4467).
+    @Test("A folder that cannot be listed gives no answer")
+    func unlistable() throws {
+        let root = try folder(["gui.json", "profiles/Work.json"])
+        #expect(SyncScan.hashes(in: root)?.count == 2)
+        let profiles = root.appendingPathComponent("profiles").path
+        let files = FileManager.default
+        try files.setAttributes([.posixPermissions: 0], ofItemAtPath: profiles)
+        defer {
+            try? files.setAttributes(
+                [.posixPermissions: 0o755],
+                ofItemAtPath: profiles
+            )
+        }
+        #expect(SyncScan.hashes(in: root) == nil)
     }
 }

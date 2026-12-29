@@ -59,7 +59,7 @@ struct DesktopShortcutSeamTests {
             // follow switch and the Trash, which would otherwise
             // reach the host.
             (
-                "followSyncFolder(sync.storedFolder())",
+                "followSyncFolder(sync.followedFolder())",
                 "Sources/KiwiDeskCore/App", "KiwiCore+Boot.swift"
             ),
         ]
@@ -68,7 +68,7 @@ struct DesktopShortcutSeamTests {
             [
                 "core.sync.makeWatch = { _, _ in nil }",
                 "core.sync.watchRequired = false",
-                "core.sync.storedFolder = { nil }",
+                "core.sync.followedFolder = { nil }",
                 "core.sync.storeFollows = { _ in }",
                 "core.sync.trash = { try FileManager.default"
                     + ".removeItem(at: $0) }",

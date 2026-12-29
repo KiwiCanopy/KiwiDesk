@@ -13,10 +13,14 @@ extension KiwiCore {
     /// direction. Reads the folder only; reading this Mac's stores
     /// may migrate them, as every load does.
     public func compareSync(with folder: URL) -> SyncComparison {
-        let folderSide = SyncFolder.side(
-            in: folder,
-            mac: SyncFolder.stampedMac(in: folder)
-        )
+        // Listing a folder still in the cloud waits for it.
+        let folderSide =
+            syncFolderRefusal(folder) == .notDownloaded
+            ? SyncSide(lastChanged: nil, mac: nil, profileCount: 0)
+            : SyncFolder.side(
+                in: folder,
+                mac: SyncFolder.stampedMac(in: folder)
+            )
         return SyncComparison(
             thisMac: SyncFolder.side(
                 in: configDirectory,
@@ -41,11 +45,18 @@ extension KiwiCore {
     ) throws(SyncRefusal) {
         if let refusal = keepThisMacRefusal(folder) { throw refusal }
         try pausingSync { () throws(SyncRefusal) in
-            try replaceSetupFiles(
-                in: folder,
-                from: configDirectory,
-                trash: trash
-            )
+            do {
+                try replaceSetupFiles(
+                    in: folder,
+                    from: configDirectory,
+                    trash: trash
+                )
+            } catch {
+                // The next pass would read what is missing as deleted
+                // there, and delete it here (#4467).
+                forgetSyncAgreement()
+                throw error
+            }
             agreeOnFolder(folder)
         }
         stampSyncFolder(folder)
@@ -74,7 +85,7 @@ extension KiwiCore {
         else { return .folderUnavailable }
         if Self.nests(folder, configDirectory) { return .sameFolder }
         // Ahead of the first read of a file in the folder.
-        if awaitsSyncDownload(folder) { return .folderUnavailable }
+        if awaitsSyncDownload(folder) { return .notDownloaded }
         return SyncFolder.newerFormat(in: folder).map {
             .folderNewer($0)
         }
@@ -116,7 +127,11 @@ extension KiwiCore {
     /// Why Keep the Folder's cannot run, judged before anything on
     /// this Mac is touched.
     public func keepFolderRefusal(_ folder: URL) -> SyncRefusal? {
-        keepFolderRefusal(folder, SyncFolder.side(in: folder, mac: nil))
+        syncFolderRefusal(folder)
+            ?? keepFolderRefusal(
+                folder,
+                SyncFolder.side(in: folder, mac: nil)
+            )
     }
 
     func keepFolderRefusal(

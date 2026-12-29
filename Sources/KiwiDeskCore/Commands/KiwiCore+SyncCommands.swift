@@ -22,7 +22,7 @@ extension KiwiCore {
     ) -> CommandResponse {
         switch command {
         case Self.getSyncStatusCommand:
-            return syncReply()
+            return .ok(syncStatusJSON())
         case Self.setSyncFolderCommand:
             return setSyncFolder(args)
         case Self.setSyncFollowingCommand:
@@ -36,16 +36,6 @@ extension KiwiCore {
         }
     }
 
-    /// The stored choices and the follower's last status; never a
-    /// read of the folder, which can wait for a download.
-    private func syncReply() -> CommandResponse {
-        var fields = syncStatusFields()
-        fields["folder"] =
-            sync.chosenFolder().map { .string($0.path) } ?? .null
-        fields["following"] = .bool(sync.storedFolder() != nil)
-        return .ok(.object(fields))
-    }
-
     /// Following keeps an open Settings draft, so neither choice asks
     /// for one.
     private func setSyncFolder(_ args: [JSONValue]) -> CommandResponse {
@@ -57,12 +47,19 @@ extension KiwiCore {
         }
         let folder =
             path.isEmpty ? nil : URL(fileURLWithPath: path, isDirectory: true)
-        if let refusal = folder.flatMap(syncFolderRefusal) {
+        if let refusal = folder.flatMap({ _ in syncTestDeskRefusal }) {
+            return .fail(refusal)
+        }
+        // One still downloading is chosen, as the row chooses it: the
+        // pass runs once its files are here.
+        if let refusal = folder.flatMap(syncFolderRefusal),
+            refusal != .notDownloaded
+        {
             return .fail(refusal.cliMessage)
         }
         chooseSyncFolder(folder)
         settingsLink.onSyncChoiceChanged()
-        return syncReply()
+        return .ok(syncStatusJSON())
     }
 
     private func setSyncFollowing(_ args: [JSONValue]) -> CommandResponse {
@@ -70,24 +67,20 @@ extension KiwiCore {
             return .fail("expected boolean")
         }
         if enabled {
-            if let refusal = TestDesk.refusal(
-                "following a sync folder",
-                active: appVerbs.onTestDesk
-            ) {
-                return .fail(refusal)
-            }
+            if let refusal = syncTestDeskRefusal { return .fail(refusal) }
             guard sync.chosenFolder() != nil else {
                 return .fail(Self.noSyncFolder)
             }
         }
         setSyncFollowing(enabled)
         settingsLink.onSyncChoiceChanged()
-        return syncReply()
+        return .ok(syncStatusJSON())
     }
 
     /// The row's Keep This Mac's saves the draft first; a verb has no
     /// window to ask in, so it refuses one.
     private func syncFromThisMac() -> CommandResponse {
+        if let refusal = syncTestDeskRefusal { return .fail(refusal) }
         guard !settingsLink.isDraftDirty() else {
             return .fail(Self.unsavedDraft)
         }
@@ -101,7 +94,7 @@ extension KiwiCore {
         }
         // The copy leaves a pass owed; the reply states its outcome.
         runSyncPass()
-        return syncReply()
+        return .ok(syncStatusJSON())
     }
 
     private func syncFromFolder() -> CommandResponse {
@@ -124,6 +117,14 @@ extension KiwiCore {
         }
     }
 
+    /// A test desk writes no folder the owner syncs (#3121).
+    private var syncTestDeskRefusal: String? {
+        TestDesk.refusal(
+            "writing a sync folder",
+            active: appVerbs.onTestDesk
+        )
+    }
+
     private static let noSyncFolder =
         "no sync folder is chosen; choose one with set_sync_folder"
 }
@@ -133,8 +134,10 @@ extension SyncRefusal {
     var cliMessage: String {
         switch self {
         case .folderUnavailable:
-            return "the sync folder is missing, or its files are not "
-                + "downloaded yet"
+            return "the sync folder is missing"
+        case .notDownloaded:
+            return "the sync folder's files are not on this Mac yet; try "
+                + "again once they are downloaded"
         case .iCloudDriveOff: return "iCloud Drive is off on this Mac"
         case .sameFolder:
             return "the sync folder cannot be, hold or sit inside "

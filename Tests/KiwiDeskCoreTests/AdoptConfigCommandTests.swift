@@ -73,4 +73,24 @@ struct AdoptConfigCommandTests {
         #expect(!adopt(core).isSuccess)
         #expect(try file(core) == handwritten)
     }
+
+    /// The adoption stores what ran and comments out the file, so a
+    /// line no load ran would be lost.
+    @Test("It runs an init.lua edited since the last load first")
+    func editedSinceTheLoad() throws {
+        let core = try core(handwritten)
+        try Data("KiwiDesk.set_gap_global(23)\n".utf8)
+            .write(to: core.configURL)
+        #expect(adopt(core).isSuccess)
+        #expect(core.tiler.settings.gapsGlobal.outer.top == 23)
+    }
+
+    @Test("It judges the file on disk, not the one that ran")
+    func brokenSinceTheLoad() throws {
+        let broken = handwritten + "error('stop')\n"
+        let core = try core(handwritten)
+        try Data(broken.utf8).write(to: core.configURL)
+        #expect(adopt(core).error?.contains("init.lua has an error") == true)
+        #expect(try file(core) == broken)
+    }
 }

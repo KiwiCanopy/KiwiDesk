@@ -750,7 +750,10 @@ five commands, CLI only as well:
 - `set_sync_folder <path>` chooses an existing folder, turns following
   on and starts syncing. An empty folder receives this Mac's
   configuration. A folder that holds a different one is left alone,
-  and the reply's `status` is `changed_on_both`. An empty path
+  and the reply's `status` is `changed_on_both`. A folder chosen again
+  can also bring its changes to this Mac, as following does. One whose
+  files are still downloading is followed once they are here; until
+  then `status` is `folder_unavailable`. An empty path
   (`set_sync_folder ""`) forgets the folder. Paths resolve as above.
 - `set_sync_following <true|false>` turns **Keep in sync
   automatically** on or off.
@@ -758,14 +761,17 @@ five commands, CLI only as well:
   Mac's, and `sync_from_folder` replaces this Mac's with the folder's,
   as Compare and Copy does. Neither asks first. The replaced files go
   to the Trash, and both refuse while the Settings window holds
-  unsaved edits.
+  unsaved edits. `sync_from_folder` answers what `restore_setup` does;
+  its `init_lua` is `replaced`, or `removed` where the folder holds
+  none.
 
 `adopt_config` does what **Adopt into the GUI** does, with no
 confirmation: Settings takes over the settings, rules and shortcuts of
 your `init.lua`, which stay in the file as comments
 ([Import & Adopt](user-guide.md#import--adopt)). The reply's `left_out`
 lists each shortcut it left out because the action already has one:
-its `chord`, its `lua` and the `kept_chord`. It refuses where Settings
+its `chord`, its `lua` and the `kept_chord`. A shortcut whose Lua
+cannot be read back stays in the comments only. It refuses where Settings
 already manages the configuration, while Settings holds unsaved edits,
 and while `init.lua` has an error. With Sync across Macs on, the
 change reaches your other Macs. CLI only — Lua cannot call it.

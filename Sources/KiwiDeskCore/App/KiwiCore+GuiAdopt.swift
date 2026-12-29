@@ -35,6 +35,7 @@ extension KiwiCore {
     public func adoptConfigIntoGui(
         classifying: (inout GuiConfig) -> Void
     ) throws -> (config: GuiConfig, dropped: [NavigationChords.Dropped]) {
+        reloadChangedInitLua()
         let original =
             (try? String(
                 contentsOf: configURL,
@@ -82,5 +83,13 @@ extension KiwiCore {
         // profile.
         loadConfig(.overlaying(config))
         return (config, dropped)
+    }
+
+    /// Runs an `init.lua` edited since its last load. An adoption
+    /// comments the file out and stores what ran, so a setting that
+    /// never ran would be lost (#4372).
+    func reloadChangedInitLua() {
+        guard let ran = appVerbs.ranInitLua else { return }
+        if (try? Data(contentsOf: configURL)) != ran { loadConfig() }
     }
 }

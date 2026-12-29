@@ -81,6 +81,7 @@ enum SyncScan {
     /// or refused — since a file read as absent would be deleted
     /// on the other side.
     static func hashes(in root: URL) -> [String: String]? {
+        guard folders(in: root).allSatisfy(isListable) else { return nil }
         var result: [String: String] = [:]
         for path in syncedPaths(in: root) {
             let url = root.appendingPathComponent(path)
@@ -91,23 +92,41 @@ enum SyncScan {
         return result
     }
 
-    /// Every file a door may read under `root` whose bytes live only
-    /// in the cloud: a placeholder, or a file Optimize Mac Storage
-    /// evicted in place. Wider than `syncedPaths`: the stamp and a
-    /// profile's conflict copy are read too (#4370).
+    /// What a door may read under `root` and holds only in the cloud:
+    /// a placeholder, or what Optimize Mac Storage evicted in place. A
+    /// folder is asked first, since listing an evicted one waits too.
+    /// Wider than `syncedPaths`: a copy takes both folders whole, and
+    /// the stamp is read as well (#4370).
     static func notDownloaded(
         in root: URL,
         isDataless: (URL) -> Bool = Self.isDataless
     ) -> [URL] {
-        let profiles = SyncFolder.name(of: .profiles)
-        let read = Set(syncedPaths(in: root)).union(
-            names(in: root.appendingPathComponent(profiles))
-                .filter { $0.hasSuffix(".json") }
-                .map { profiles + "/" + $0 }
-        ).union([SyncFolder.stampName])
+        let evicted = folders(in: root).filter(isDataless)
+        guard evicted.isEmpty else { return evicted }
+        let top = (SyncFolder.setupNames + [SyncFolder.stampName])
+            .map { root.appendingPathComponent($0) }
+        let nested = folders(in: root).dropFirst().flatMap { folder in
+            names(in: folder).sorted()
+                .map { folder.appendingPathComponent($0) }
+        }
         return placeholders(in: root)
-            + read.sorted().map { root.appendingPathComponent($0) }
-            .filter(isDataless)
+            + (top.filter(isFile) + nested).filter(isDataless)
+    }
+
+    /// `root` and the two folders a setup keeps files in.
+    private static func folders(in root: URL) -> [URL] {
+        [root]
+            + [ConfigArtifact.profiles, .wallpapers].map {
+                root.appendingPathComponent(SyncFolder.name(of: $0))
+            }
+    }
+
+    /// Whether `folder` is absent or can be read: one that fails must
+    /// not pass for an empty one, which reads as its files deleted.
+    private static func isListable(_ folder: URL) -> Bool {
+        let files = FileManager.default
+        return !files.fileExists(atPath: folder.path)
+            || (try? files.contentsOfDirectory(atPath: folder.path)) != nil
     }
 
     /// Whether the file's bytes live only in the cloud: a read
@@ -165,9 +184,7 @@ enum SyncScan {
     /// The synced files iCloud Drive holds only as placeholders
     /// (`.gui.json.icloud`), not yet downloaded.
     static func placeholders(in root: URL) -> [URL] {
-        let profiles = SyncFolder.name(of: .profiles)
-        return [root, root.appendingPathComponent(profiles)].flatMap {
-            folder in
+        folders(in: root).flatMap { folder in
             names(in: folder).filter {
                 $0.hasPrefix(".") && $0.hasSuffix(".icloud")
             }.map { folder.appendingPathComponent($0) }
