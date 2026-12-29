@@ -231,7 +231,7 @@ struct SyncScanTests {
     }
 
     @Test("A placeholder counts in every folder of the setup")
-    func placeholders() throws {
+    func placeholdersInEveryFolder() throws {
         let root = try folder([
             ".gui.json.icloud", "profiles/.Work.json.icloud",
             "wallpapers/.a.png.icloud",
