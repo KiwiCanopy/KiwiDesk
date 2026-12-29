@@ -41,8 +41,9 @@ extension KiwiCore {
 
     /// The live values a keep can name: the settings as their file
     /// stores them, each live Space's layout, the app-wide values by
-    /// their `gui.json` groups, and what a profile may own
-    /// (`KeepFamily`). `get_settings` (#2782) reads it back too.
+    /// their `gui.json` groups, the arrangement (`KeepArrangement`),
+    /// and what a profile may own (`KeepFamily`). `get_settings`
+    /// (#2782) reads it back too.
     var keepDocument: JSONValue {
         var modes: [String: JSONValue] = [:]
         for space in state.workspaces.allSpaces {
@@ -52,18 +53,33 @@ extension KiwiCore {
             KeepRoot.settings: tiler.settings.keepJSON ?? .null,
             KeepRoot.spaceModes: .object(modes),
             KeepRoot.appWide: appWide.groupsJSON,
+            KeepRoot.arrangement: liveKeepArrangement.json,
         ]
         document.merge(KeepFamily.document { $0.live(self) }) { $1 }
         return .object(document)
     }
 
-    /// A Space made or dropped is no change of its layout: a mode
-    /// leaf counts only where the Space is on both sides.
+    /// A Space made or dropped is no change of its layout or its
+    /// pin: such a leaf counts only where the Space is on both sides.
+    /// A fallback or a lineup that lost a dropped Space is none either.
     private static func isSettledLeaf(
         _ path: [String],
         _ before: JSONValue,
         _ after: JSONValue
     ) -> Bool {
+        func isLive(_ space: SpaceID, _ document: JSONValue) -> Bool {
+            let mode = [KeepRoot.spaceModes, space.raw]
+            return KeepPointer.value(at: mode, in: document) != nil
+        }
+        if path.first == KeepRoot.arrangement {
+            if KeepArrangement.isPin(path) {
+                let space = SpaceID(path[2])
+                return isLive(space, before) && isLive(space, after)
+            }
+            return !KeepArrangement.spaces(at: path, in: before).contains {
+                isLive($0, before) && !isLive($0, after)
+            }
+        }
         guard path.first == KeepRoot.spaceModes else { return true }
         return KeepPointer.value(at: path, in: before) != nil
             && KeepPointer.value(at: path, in: after) != nil
@@ -106,6 +122,10 @@ extension KiwiCore {
                     ?? .null,
                 KeepRoot.spaceModes: .object(modes),
             ]
+            if paths.contains(where: { $0.first == KeepRoot.arrangement }) {
+                doc[KeepRoot.arrangement] =
+                    storedKeepArrangement(of: stored).json
+            }
             // The rules as the files resolve them, from the one
             // snapshot the owner is judged by too (#1685 ▸ 6c).
             if let rules, let page = profiles.currentName {

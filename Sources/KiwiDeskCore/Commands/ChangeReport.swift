@@ -26,8 +26,9 @@ public struct ChangeReport: Codable, Sendable, Equatable {
 }
 
 /// One changed leaf: a JSON Pointer into the keep document
-/// (`/settings/…`, `/space_modes/<id>`, `/app_wide/<field>`), the
-/// place a keep would write it, and why it cannot be kept, if so.
+/// (`/settings/…`, `/space_modes/<id>`, `/app_wide/<field>`,
+/// `/arrangement/…`), the place a keep would write it, and why it
+/// cannot be kept, if so.
 public struct TouchedLeaf: Codable, Sendable, Equatable {
     public var id: String
     public var owner: KeepOwner
@@ -101,6 +102,9 @@ public enum NotKeepable: String, Codable, Sendable, CaseIterable {
     case lensFade = "lens_fade"
     /// A Space the live profile does not declare.
     case temporarySpace = "temporary_space"
+    /// A Screen pin or a screen number, which `save_profile` alone
+    /// stores, with everything else live (#4480).
+    case savedWithProfile = "saved_with_profile"
     /// The write did not land: the profile's file, or `gui.json`
     /// for the shared look, was not written.
     case notWritten = "not_written"
@@ -117,12 +121,13 @@ public enum NotKeepable: String, Codable, Sendable, CaseIterable {
     case unknown
 
     /// Whether a later state can make the leaf keepable — the
-    /// Space added to the profile, the file writable again, the
-    /// leaf kept alone — so a caller holding it asks again.
+    /// Space added to the profile, the profile saved, the file
+    /// writable again, the leaf kept alone — so a caller holding it
+    /// asks again.
     public var isLiftable: Bool {
         switch self {
         case .temporarySpace, .notWritten, .notAdopted, .newerFormat,
-            .conflicting, .lensFade:
+            .conflicting, .lensFade, .savedWithProfile:
             return true
         case .luaOwned, .noProfile, .unknown: return false
         }

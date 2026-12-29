@@ -77,6 +77,10 @@ extension KiwiCore {
         case KeepRoot.spaceModes?:
             return set != nil && now != nil
                 && KeepPointer.value(at: path, in: docs.before) != nil
+        case KeepRoot.arrangement?:
+            // A pin's slot is read in the order live then, which the
+            // apply may change under a pin nobody moved.
+            return !KeepArrangement.needsSave(path)
         case KeepRoot.settings?:
             return set
                 != KeepPointer.value(at: Array(path.dropFirst()), in: base)
@@ -96,6 +100,8 @@ extension KiwiCore {
             return settingName(rest)
         case KeepRoot.settings, KeepRoot.appWide:
             return rest.joined(separator: ".")
+        case KeepRoot.arrangement:
+            return settingName(rest)
         default:
             return rest.isEmpty
                 ? root : "\(root)[\(rest.joined(separator: "."))]"
@@ -140,9 +146,10 @@ extension KiwiCore {
         switch winner {
         case .profile(let name): return "\(name).json"
         case .standard:
-            // Its rules are `gui.json`'s; its layouts and settings
-            // are built in, save the look it wears.
-            guard isGuiManaged, path.first != KeepRoot.spaceModes
+            // Its rules are `gui.json`'s; its layouts, arrangement and
+            // settings are built in, save the look it wears.
+            guard isGuiManaged, path.first != KeepRoot.spaceModes,
+                path.first != KeepRoot.arrangement
             else { return nil }
             guard path.first == KeepRoot.settings else { return "gui.json" }
             let look = KeepJudge.isLookLeaf(Array(path.dropFirst()))

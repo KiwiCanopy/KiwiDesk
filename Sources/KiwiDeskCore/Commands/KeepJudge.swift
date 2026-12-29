@@ -62,6 +62,9 @@ struct KeepJudge {
     func verdict(of path: [String]) -> TouchedLeaf? {
         if Self.isShared(path) { return sharedVerdict(of: path) }
         if path.first == KeepRoot.appWide { return appWideVerdict(of: path) }
+        if path.first == KeepRoot.arrangement {
+            return arrangementVerdict(of: path)
+        }
         let id = KeepPointer.string(path)
         let liveValue = KeepPointer.value(at: path, in: live)
         let storedValue = self.stored.flatMap {

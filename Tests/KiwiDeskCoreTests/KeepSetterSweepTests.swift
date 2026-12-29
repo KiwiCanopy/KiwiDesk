@@ -14,6 +14,10 @@ struct KeepSetterSweepTests {
         APIReference.kind(ofName: $0) == .setting
     }
 
+    private static let withProfile = Set(
+        KeepSetterSamples.savedWithProfile.map(\.verb)
+    )
+
     /// A screen wide enough to split.
     private func makeCore() throws -> KiwiCore {
         let core = try KeepFixture.core()
@@ -53,6 +57,8 @@ struct KeepSetterSweepTests {
         let unkept = Set(KeepSetterSamples.unkept.keys)
         #expect(samples.union(unkept).subtracting(Self.setters).isEmpty)
         #expect(samples.isDisjoint(with: unkept))
+        #expect(Self.withProfile.isSubset(of: Self.setters))
+        #expect(Self.withProfile.isDisjoint(with: samples.union(unkept)))
         // Each row is run below, or writes a file.
         let run = KeepSetterSamples.unreported.map(\.verb)
         #expect(KeepSetterSamples.writing.union(run) == unkept)
@@ -63,7 +69,9 @@ struct KeepSetterSweepTests {
     func settersAreKept() throws {
         let core = try makeCore()
         for verb in Self.setters
-        where KeepSetterSamples.unkept[verb] == nil {
+        where KeepSetterSamples.unkept[verb] == nil
+            && !Self.withProfile.contains(verb)
+        {
             for call in KeepSetterSamples.setup[verb] ?? [] {
                 keep(core, touched(core, call))
             }
@@ -89,12 +97,24 @@ struct KeepSetterSweepTests {
         }
     }
 
-    /// The other half of a row: a command listed as kept elsewhere
-    /// that starts to report a change belongs in the sweep.
-    @Test("a row that a report names is no exemption")
-    func unkeptNamesNothing() throws {
+    @Test("a pin or a screen number is named, and left to the save")
+    func savedWithProfile() throws {
         let core = try makeCore()
-        // A second screen to renumber.
+        addSecondScreen(core)
+        for call in KeepSetterSamples.savedWithProfile {
+            let leaves = touched(core, call)
+            #expect(!leaves.isEmpty, "\(call.verb) names no change")
+            #expect(
+                leaves.contains { $0.notKeepable == .savedWithProfile }
+                    // Taking back an unsaved pin leaves none to store.
+                    || call.verb == "unpin_space",
+                "\(call.verb): \(leaves)"
+            )
+        }
+    }
+
+    /// A second screen, right of the first.
+    private func addSecondScreen(_ core: KiwiCore) {
         core.state.workspaces.upsertDisplay(
             Display(
                 id: DisplayID(2),
@@ -102,6 +122,13 @@ struct KeepSetterSweepTests {
                 frame: CGRect(x: 3000, y: 0, width: 1000, height: 1000)
             )
         )
+    }
+
+    /// The other half of a row: a command listed as kept elsewhere
+    /// that starts to report a change belongs in the sweep.
+    @Test("a row that a report names is no exemption")
+    func unkeptNamesNothing() throws {
+        let core = try makeCore()
         for call in KeepSetterSamples.unreported {
             #expect(KeepSetterSamples.unkept[call.verb] != nil)
             let answer = KeepFixture.report(core, call.verb, call.args)

@@ -1,16 +1,17 @@
 import Foundation
 
 /// `keep_settings` (#1685 ▸ Ruling 4): the leaves a change report
-/// named, written as they are live NOW — the settings and layouts
-/// as one `LiveProfileEdit` through `writeThroughLiveProfile`, whose
-/// `recordLookWrite` lands a follower's look leaves in the shared
-/// look without repainting the live one, and what a profile may own
-/// through the App Rules page's door (`keepRules`, Ruling 6c), and
-/// the app-wide values through General's (`keepAppWide`, #4461). Never
-/// `save_profile`, which snapshots everything live. What it answers
-/// as kept is re-judged after the write, so a write that did not land
-/// is never told as kept; a leaf a load already put back is stored,
-/// so it is kept without a write.
+/// named, written as they are live NOW — the settings, layouts,
+/// fallback Space and lineups as one `LiveProfileEdit` through
+/// `writeThroughLiveProfile`, whose `recordLookWrite` lands a
+/// follower's look leaves in the shared look without repainting the
+/// live one, and what a profile may own through the App Rules
+/// page's door (`keepRules`, Ruling 6c), and the app-wide values
+/// through General's (`keepAppWide`, #4461). Never `save_profile`,
+/// which snapshots everything live. What it answers as kept is
+/// re-judged after the write, so a write that did not land is never
+/// told as kept; a leaf a load already put back is stored, so it is
+/// kept without a write.
 extension KiwiCore {
     /// The verb's name, read by the MCP `keep` tool and its `run`
     /// refusal so a rename cannot leave either aimed at a dead verb.
@@ -62,7 +63,11 @@ extension KiwiCore {
         let attempted =
             wanted.filter { !skipped.contains($0.id) } + rules + wide
         if !leaves.isEmpty {
-            writeThroughLiveProfile(.kept(leaves))
+            writeThroughLiveProfile(.kept(leaves)) {
+                for (name, lineup) in leaves.lineups {
+                    lineups.settle(name, as: lineup)
+                }
+            }
         }
         let reached = rules.isEmpty ? [] : keepRules(rules, judge: judge)
         if !wide.isEmpty { keepAppWide(wide, judge: judge) }
@@ -95,7 +100,14 @@ extension KiwiCore {
             guard let path = KeepPointer.path(leaf.id) else { continue }
             let value = KeepPointer.value(at: path, in: judge.live)
             let rest = Array(path.dropFirst())
-            if path.first == KeepRoot.spaceModes {
+            if path == KeepArrangement.fallbackSpace {
+                kept.fallback = .init(value?.stringValue.map { SpaceID($0) })
+            } else if KeepArrangement.isLineup(path) {
+                kept.lineups.updateValue(
+                    lineups.configured.named(rest[1]),
+                    forKey: rest[1]
+                )
+            } else if path.first == KeepRoot.spaceModes {
                 if let mode = value?.stringValue
                     .flatMap(LayoutMode.init(rawValue:))
                 {
