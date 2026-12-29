@@ -44,10 +44,16 @@ extension KiwiCore {
                     fromFolder: true,
                     initLua: .replace(source)
                 )
-                // What this Mac could not take would read as deleted
-                // here, and go from the folder too.
-                if outcome.tookEverything {
-                    agree(on: taken, with: folder)
+                // What this Mac did not take would read as deleted
+                // here, and go from the folder too: a refused palette
+                // or profile, or a picture no look names yet.
+                if outcome.isClean,
+                    let here = SyncScan.hashes(in: configDirectory)
+                {
+                    agree(
+                        on: taken?.filter { here[$0.key] != nil },
+                        with: folder
+                    )
                 }
                 return outcome
             }

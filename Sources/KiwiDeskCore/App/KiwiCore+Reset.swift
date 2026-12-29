@@ -89,6 +89,14 @@ extension KiwiCore {
         // rather than copying the reset out (#2324). The switch is
         // stored off here, so every door's reset stops it (#4186).
         setSyncFollowing(false)
+        // First, and nothing without it: a reset that ends halfway
+        // would read as files deleted here (#4467).
+        do {
+            try forgetSyncAgreement()
+        } catch {
+            onLog(Self.resetLeftConfigMessage)
+            return false
+        }
         // The palettes and looks are deliberately NOT in this list — this
         // action's whole name rests on their surviving it, which
         // is why it is "Reset All Settings" rather than a total

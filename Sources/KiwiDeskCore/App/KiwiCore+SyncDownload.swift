@@ -8,7 +8,7 @@ extension KiwiCore {
     func awaitsSyncDownload(_ folder: URL) -> Bool {
         let missing = SyncScan.notDownloaded(in: folder)
         guard !missing.isEmpty else {
-            sync.fetchRounds = 0
+            endFetchRetries()
             return false
         }
         var unasked: [URL] = []
@@ -45,11 +45,11 @@ extension KiwiCore {
     /// Each round waits longer, since a placeholder left behind reads
     /// well and never downloads.
     private func retryAfterFetch(_ folder: URL) {
-        sync.retry?.cancel()
         guard sync.folder == folder else { return }
+        sync.retry?.cancel()
         let pass = DispatchWorkItem { [weak self] in
             guard let self, sync.folder == folder else { return }
-            runSyncPass()
+            scheduleSyncPass()
         }
         sync.retry = pass
         DispatchQueue.main.asyncAfter(
@@ -61,6 +61,13 @@ extension KiwiCore {
             execute: pass
         )
         sync.fetchRounds += 1
+    }
+
+    /// Nothing is missing, or another folder is followed.
+    func endFetchRetries() {
+        sync.retry?.cancel()
+        sync.retry = nil
+        sync.fetchRounds = 0
     }
 
     /// Doubles per round, up to 256 times the quiet wait: about four

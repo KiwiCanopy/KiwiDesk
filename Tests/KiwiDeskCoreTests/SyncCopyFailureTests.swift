@@ -156,6 +156,71 @@ struct SyncCopyFailureTests {
         #expect(try Data(contentsOf: palettes) == before)
     }
 
+    /// Another Mac's picture can arrive before the look naming it.
+    @Test("A picture no look names yet stays in the folder and comes in")
+    func unnamedPicture() throws {
+        let (core, folder) = try synced()
+        let name = String(repeating: "a", count: 64) + ".png"
+        let pictures = folder.appendingPathComponent("wallpapers")
+        try files.createDirectory(
+            at: pictures,
+            withIntermediateDirectories: true
+        )
+        let picture = pictures.appendingPathComponent(name)
+        try Data("picture".utf8).write(to: picture)
+        #expect(core.execute("sync_from_folder").isSuccess)
+        core.runSyncPass()
+        #expect(files.fileExists(atPath: picture.path))
+        #expect(
+            files.fileExists(
+                atPath: core.configDirectory
+                    .appendingPathComponent("wallpapers/\(name)").path
+            )
+        )
+    }
+
+    @Test("A stage a crash left goes to the Trash")
+    func staleStage() throws {
+        let (core, folder) = try synced()
+        let stage = folder.appendingPathComponent(
+            KiwiCore.incomingPrefix + "old"
+        )
+        try files.createDirectory(
+            at: stage,
+            withIntermediateDirectories: true
+        )
+        try Data("old".utf8).write(
+            to: stage.appendingPathComponent("looks.json")
+        )
+        var trashed: [String] = []
+        core.sync.trash = { url in
+            trashed.append(url.lastPathComponent)
+            try FileManager.default.removeItem(at: url)
+        }
+        #expect(core.execute("sync_from_this_mac").isSuccess)
+        #expect(trashed.contains("looks.json"))
+        #expect(!files.fileExists(atPath: stage.path))
+    }
+
+    @Test("A reset forgets the agreement first, or changes nothing")
+    func resetForgetsFirst() throws {
+        let (core, _) = try synced()
+        let machine = core.url(of: .syncLedger).deletingLastPathComponent()
+        try permit(0o555, machine)
+        let refused = core.resetAllSettings(trash: { _ in })
+        try permit(0o755, machine)
+        #expect(!refused)
+        #expect(holdsWork(core.configDirectory))
+        var stood = true
+        core.resetAllSettings(trash: { url in
+            if url.lastPathComponent == "gui.json" {
+                stood = ledgerStands(core)
+            }
+            try FileManager.default.removeItem(at: url)
+        })
+        #expect(!stood)
+    }
+
     @Test("The folder's copy fails: the folder keeps its files")
     func fromFolder() throws {
         let (core, folder) = try synced()

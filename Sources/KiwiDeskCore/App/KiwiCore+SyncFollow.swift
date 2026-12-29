@@ -13,6 +13,7 @@ extension KiwiCore {
         sync.watch = nil
         sync.pending?.cancel()
         sync.pending = nil
+        endFetchRetries()
         sync.folder = folder
         guard let folder else {
             sync.status = .off

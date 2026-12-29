@@ -161,9 +161,13 @@ extension KiwiCore {
         trash: (URL) throws -> Void
     ) throws(SyncRefusal) -> [String: String]? {
         let files = FileManager.default
-        // A stage a crash left behind would otherwise sync forever.
+        // A stage a crash left behind would otherwise sync forever. It
+        // may hold what the swap took out, so its items are trashed.
         for stale in SyncFolder.contents(of: target)
         where stale.lastPathComponent.hasPrefix(Self.incomingPrefix) {
+            for item in SyncFolder.contents(of: stale) {
+                try discard(item, trash)
+            }
             try? files.removeItem(at: stale)
         }
         let stage = target.appendingPathComponent(
@@ -213,6 +217,8 @@ extension KiwiCore {
                 try Self.swapIn(staged, for: into)
             } catch {
                 onLog("sync: could not move \(name) in: \(error)")
+                // An old item that could not go back.
+                try discard(Self.aside(staged), trash)
                 throw .copy(.couldNotWrite(name: name))
             }
             try discard(staged, trash)
@@ -234,7 +240,7 @@ extension KiwiCore {
         }
         // A volume that cannot exchange two items: the old one steps
         // aside and comes back when the new one does not land.
-        let aside = staged.appendingPathExtension("replaced")
+        let aside = Self.aside(staged)
         try files.moveItem(at: into, to: aside)
         do {
             try files.moveItem(at: staged, to: into)
@@ -243,6 +249,10 @@ extension KiwiCore {
             throw error
         }
         try files.moveItem(at: aside, to: staged)
+    }
+
+    private static func aside(_ staged: URL) -> URL {
+        staged.appendingPathExtension("replaced")
     }
 
     static let incomingPrefix = ".kiwidesk-incoming-"

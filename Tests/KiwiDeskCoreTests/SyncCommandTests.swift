@@ -289,14 +289,21 @@ struct SyncCommandTests {
     @Test("A file that never arrives is tried again, ever later")
     func retriesLater() async throws {
         let desk = try desk()
+        desk.core.sync.quietDelay = 0.01
         try write("", ".gui.json.icloud", in: desk.folder)
         desk.core.execute(
             "set_sync_folder",
             args: [.string(desk.folder.path)]
         )
-        #expect(await pollUntil { desk.core.sync.fetchRounds == 1 })
-        #expect(desk.core.sync.retry != nil)
-        desk.core.sync.retry?.cancel()
+        desk.core.execute("set_sync_following", args: [.bool(true)])
+        #expect(await pollUntil { desk.core.sync.fetchRounds >= 3 })
+        // The file came: nothing is owed any more.
+        try FileManager.default.removeItem(
+            at: desk.folder.appendingPathComponent(".gui.json.icloud")
+        )
+        desk.core.runSyncPass()
+        #expect(desk.core.sync.retry == nil)
+        #expect(desk.core.sync.fetchRounds == 0)
         #expect(KiwiCore.fetchRetryDelay(after: 0, quiet: 1) == 1)
         #expect(KiwiCore.fetchRetryDelay(after: 3, quiet: 1) == 8)
         #expect(KiwiCore.fetchRetryDelay(after: 50, quiet: 1) == 256)

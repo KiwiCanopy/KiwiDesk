@@ -329,12 +329,11 @@ extension KiwiCore {
                 )
             }
         }
-        let pictures = try writeIncomingWallpapers(bundle)
+        try writeIncomingWallpapers(bundle)
         return RestoreOutcome(
             skippedProfiles: skipped,
             refusedPalettes: refused,
-            refusedLooks: try writeIncomingLooks(bundle),
-            refusedPictures: pictures
+            refusedLooks: try writeIncomingLooks(bundle)
         )
     }
 }
