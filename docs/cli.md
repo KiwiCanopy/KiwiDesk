@@ -519,9 +519,8 @@ failures. 1 still means the command itself did not get through.
 
 ## Commands
 
-A `set_*` command other than `set_default_profile` and the
-General page's writes no file: it changes
-the running value only.
+A `set_*` command other than `set_default_profile` writes no file:
+it changes the running value only.
 [`save_profile`](lua-reference.md#save_profile-load_profile-delete_profile-set_default_profile)
 keeps what it captures, and so does a Settings Save for a setting
 the live profile stores; any other value lasts until a profile
@@ -723,7 +722,7 @@ unsaved live changes go; it refuses while the Settings window holds
 unsaved edits. All three are CLI only — Lua cannot call them.
 
 These change what General and Screens in Settings change. They are CLI
-only too, and each is saved at once:
+only too, and unlike other `set_*` commands each is saved at once:
 
 - `set_language <code>` takes a language code such as `de`, or
   `system`; a wrong code answers with the list.

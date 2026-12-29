@@ -16,7 +16,7 @@ public final class SocketServer {
 
     let path: String
     private var listener: NWListener?
-    private var clients: [UUID: Client] = [:]
+    private var clients: [UUID: SocketServerClient] = [:]
 
     public init(path: String) {
         self.path = path
@@ -119,11 +119,15 @@ public final class SocketServer {
     }
 
     private func accept(_ connection: NWConnection) {
-        let client = Client(connection: connection)
+        let client = SocketServerClient(connection: connection)
         clients[client.id] = client
         client.onLine = { [weak self, weak client] line in
             guard let client else { return }
             self?.process(line, from: client)
+        }
+        client.onEnded = { [weak self, weak client] in
+            guard let client else { return }
+            self?.dropSink(of: client)
         }
         client.onClosed = { [weak self, weak client] in
             guard let client else { return }
@@ -133,20 +137,26 @@ public final class SocketServer {
         client.receive()
     }
 
-    private func disconnect(_ client: Client) {
+    private func disconnect(_ client: SocketServerClient) {
         close(client)
         clients[client.id] = nil
     }
 
-    private func close(_ client: Client) {
-        if let token = client.sinkToken {
-            bus?.removeSink(token)
-        }
+    private func close(_ client: SocketServerClient) {
+        dropSink(of: client)
         client.connection.cancel()
     }
 
+    private func dropSink(of client: SocketServerClient) {
+        if let token = client.sinkToken { bus?.removeSink(token) }
+        client.sinkToken = nil
+    }
+
+    /// The connections held, for a test to see one let go.
+    var clientCount: Int { clients.count }
+
     /// Answers one line, or holds it behind a reply still owed.
-    private func process(_ line: String, from client: Client) {
+    private func process(_ line: String, from client: SocketServerClient) {
         guard !client.owesReply else {
             client.held.append(line)
             return
@@ -197,7 +207,7 @@ public final class SocketServer {
     }
 
     /// The lines that arrived behind a late reply, in their order.
-    private func processHeld(of client: Client) {
+    private func processHeld(of client: SocketServerClient) {
         let lines = client.held
         client.held = []
         // A line may owe a late reply too, and holds those behind it.
@@ -206,7 +216,7 @@ public final class SocketServer {
 
     /// Subscribes client to requested notifications (`core-boundaries.md`).
     private func subscribe(
-        _ client: Client,
+        _ client: SocketServerClient,
         args: [JSONValue]
     ) -> [String] {
         var events: Set<KiwiNotification> = []
@@ -264,74 +274,5 @@ public final class SocketServer {
             )
         }
         return unknown
-    }
-}
-
-/// One connected socket client.
-@MainActor
-private final class Client {
-    let id = UUID()
-    let connection: NWConnection
-    var sinkToken: UUID?
-    /// A reply still owed, and the lines waiting behind it (#4364).
-    var owesReply = false
-    /// The caller sends no more. It may still read: `nc` closes its
-    /// sending side at once and waits for the reply.
-    private var ended = false
-    var held: [String] = []
-    var onLine: @MainActor (String) -> Void = { _ in }
-    var onClosed: @MainActor () -> Void = {}
-
-    private var lines = LineBuffer()
-
-    init(connection: NWConnection) {
-        self.connection = connection
-    }
-
-    func receive() {
-        connection.receive(
-            minimumIncompleteLength: 1,
-            maximumLength: 65_536
-        ) { [weak self] data, _, isComplete, error in
-            MainActor.assumeIsolated {
-                guard let self else { return }
-                if let data {
-                    for line in self.lines.append(data) {
-                        self.onLine(line)
-                    }
-                }
-                self.ended = isComplete || error != nil
-                self.readOn()
-            }
-        }
-    }
-
-    /// Reads on, or closes a connection that ended. While a reply is
-    /// owed it does neither: the reply still has a reader, and at
-    /// most one read's lines wait behind it.
-    func readOn() {
-        guard !owesReply else { return }
-        if ended { onClosed() } else { receive() }
-    }
-
-    /// Sends one line; `then` runs once it was handed over, or
-    /// failed to be.
-    func send(
-        _ payload: some Encodable,
-        then: (@MainActor () -> Void)? = nil
-    ) {
-        guard
-            var data = try? JSONEncoder().encode(payload)
-        else {
-            then?()
-            return
-        }
-        data.append(0x0A)
-        connection.send(
-            content: data,
-            completion: .contentProcessed { _ in
-                MainActor.assumeIsolated { then?() }
-            }
-        )
     }
 }
