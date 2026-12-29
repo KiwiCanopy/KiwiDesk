@@ -91,10 +91,22 @@ enum SyncScan {
         return result
     }
 
-    /// The synced files under `root` whose bytes live only in the
-    /// cloud — iCloud's Optimize Mac Storage evicts them in place.
-    static func dataless(in root: URL) -> [URL] {
-        syncedPaths(in: root).map { root.appendingPathComponent($0) }
+    /// Every file a door may read under `root` whose bytes live only
+    /// in the cloud: a placeholder, or a file Optimize Mac Storage
+    /// evicted in place. Wider than `syncedPaths`: the stamp and a
+    /// profile's conflict copy are read too (#4370).
+    static func notDownloaded(
+        in root: URL,
+        isDataless: (URL) -> Bool = Self.isDataless
+    ) -> [URL] {
+        let profiles = SyncFolder.name(of: .profiles)
+        let read = Set(syncedPaths(in: root)).union(
+            names(in: root.appendingPathComponent(profiles))
+                .filter { $0.hasSuffix(".json") }
+                .map { profiles + "/" + $0 }
+        ).union([SyncFolder.stampName])
+        return placeholders(in: root)
+            + read.sorted().map { root.appendingPathComponent($0) }
             .filter(isDataless)
     }
 

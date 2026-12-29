@@ -99,17 +99,6 @@ extension KiwiCore {
         // A watch that would not start hears nothing: the folder is
         // not kept in step, whatever a pass finds.
         if sync.watch == nil, sync.watchRequired { return .folderUnavailable }
-        let placeholders =
-            SyncScan.placeholders(in: folder)
-            + SyncScan.dataless(in: folder)
-        guard placeholders.isEmpty else {
-            for placeholder in placeholders {
-                try? FileManager.default.startDownloadingUbiquitousItem(
-                    at: placeholder
-                )
-            }
-            return .folderUnavailable
-        }
         return nil
     }
 

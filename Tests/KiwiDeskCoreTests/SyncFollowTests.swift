@@ -232,6 +232,25 @@ struct SyncFollowTests {
         #expect(read("gui.json", in: folder) == nil)
     }
 
+    /// The newer `gui.json` is what a read would answer with, so the
+    /// placeholder's answer proves nothing was read (#4370).
+    @Test("A file not downloaded yet refuses before any file is read")
+    func placeholderIsAskedFirst() throws {
+        let (core, folder) = try setup()
+        try write(#"{"format": 999}"#, to: "gui.json", in: folder)
+        guard case .folderNewer? = core.syncFolderRefusal(folder) else {
+            Issue.record("the control did not read the folder")
+            return
+        }
+        try write("", to: "profiles/.Work.json.icloud", in: folder)
+        #expect(core.syncFolderRefusal(folder) == .folderUnavailable)
+        #expect(core.keepFolderRefusal(folder) == .folderUnavailable)
+        #expect(
+            core.compareSync(with: folder).keepThisMacRefusal
+                == .folderUnavailable
+        )
+    }
+
     @Test("A newer KiwiDesk's file in the folder holds the pass")
     func newerFolderHolds() throws {
         let (core, folder) = try setup()

@@ -73,6 +73,8 @@ extension KiwiCore {
             ), isDirectory.boolValue
         else { return .folderUnavailable }
         if Self.nests(folder, configDirectory) { return .sameFolder }
+        // Ahead of the first read of a file in the folder.
+        if awaitsSyncDownload(folder) { return .folderUnavailable }
         return SyncFolder.newerFormat(in: folder).map {
             .folderNewer($0)
         }

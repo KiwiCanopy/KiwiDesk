@@ -79,6 +79,9 @@ public final class SyncFollower {
 
     var watch: SyncWatching?
     var pending: DispatchWorkItem?
+    /// Whether a round of reads that downloads another sync app's
+    /// files runs (`awaitsSyncDownload`).
+    var isFetching = false
     /// Above zero while a Compare and Copy rewrites either side.
     var paused = 0
     /// Above zero inside the door a pulled change enters by: no

@@ -189,4 +189,26 @@ struct SyncScanTests {
                 == [".gui.json.icloud", ".Work.json.icloud"]
         )
     }
+
+    /// Every file a door may read counts, the stamp and a profile's
+    /// conflict copy included; a file nobody reads does not (#4370).
+    @Test("Every file a door reads is asked whether it is downloaded")
+    func notDownloaded() throws {
+        let root = try folder([
+            "gui.json", "profiles/Work.json", "profiles/Work 2.json",
+            "notes.txt", SyncFolder.stampName,
+        ])
+        var asked: [String] = []
+        let missing = SyncScan.notDownloaded(in: root) {
+            asked.append($0.lastPathComponent)
+            return $0.lastPathComponent == "Work.json"
+        }
+        #expect(
+            Set(asked) == [
+                "gui.json", "Work.json", "Work 2.json",
+                SyncFolder.stampName,
+            ]
+        )
+        #expect(missing.map(\.lastPathComponent) == ["Work.json"])
+    }
 }

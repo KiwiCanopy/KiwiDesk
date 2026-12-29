@@ -79,7 +79,8 @@ public enum SyncFolder {
     /// The Mac a folder's stamp names, if it carries one.
     static func stampedMac(in directory: URL) -> String? {
         let url = directory.appendingPathComponent(stampName)
-        guard let data = try? Data(contentsOf: url) else { return nil }
+        guard !SyncScan.isDataless(url), let data = try? Data(contentsOf: url)
+        else { return nil }
         return try? JSONDecoder().decode(SyncStamp.self, from: data).mac
     }
 
