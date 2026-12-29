@@ -18201,10 +18201,11 @@ chord leaves the others without its digit, the lesser harm. The
 rule binds every writer and every navigation action, since a row
 draws one chord for focus-left as much as for a Space: an import
 from Lua and the adoption into Settings keep a Space verb's own
-digit, else the first chord, and name each chord they left out —
-dropping it rather than keeping it as a `custom` row, which the
-classifier turns back into a hidden `navigation` row on the next
-load. A rename over a deleted Space's leftover rows keeps one too,
+digit, else the first chord, and name each chord they left out. A
+second key the user gives an action themselves, on a Lua binding,
+stays: it is listed there, where it can be changed or removed, while
+another binding has the action's row (#4437). A rename over a
+deleted Space's leftover rows keeps one too,
 touching only the renamed Space's verbs and naming nothing, since
 the rename is the act that doubled them. Two rows are never merged:
 a `custom` row, drawn as a row of its own, and an orphan Space verb,
