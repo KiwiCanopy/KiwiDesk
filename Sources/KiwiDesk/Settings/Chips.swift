@@ -47,6 +47,7 @@ struct BadgeChip: View {
                     lineWidth: 0.5
                 )
             )
+            .dimsWhenDisabled()
     }
 }
 

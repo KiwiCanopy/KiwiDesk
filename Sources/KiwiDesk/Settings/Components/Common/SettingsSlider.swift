@@ -63,7 +63,7 @@ struct SettingsSlider: View {
             if let endSymbols { endGlyph(endSymbols.trailing) }
         }
         .frame(height: Self.height)
-        .opacity(isEnabled ? 1 : 0.4)
+        .dimsWhenDisabled()
         .focusable(isEnabled, interactions: .edit)
         .focused($focused)
         .onChange(of: focused) { _, now in

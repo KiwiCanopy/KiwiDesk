@@ -52,25 +52,23 @@ extension KiwiCore {
                 movedWithoutFocus: movedWithoutFocus
             )
         if effects.removedWindow?.focusLost == true,
-            !closeReturnRaiseStandsDown,
-            let next = closeReturnPick(owed: owedSpace),
-            // Belt to the fold's re-pick (#670): never raise a
-            // fullscreen fallback — it would switch the user
-            // to its Space on a plain window close.
-            state.windows[next]?.isFullscreen != true
+            !closeReturnRaiseStandsDown
         {
-            if owedSpace == nil, quitsNow(state.windows[next]?.pid) {
+            if owedSpace == nil, let next = closeReturnPick(owed: nil),
+                quitsNow(state.windows[next]?.pid)
+            {
                 // The active Space's focus, quitting too: its own
                 // close loses the focus and hands it on (#4002).
                 onLog("close-return: w\(next.raw) is quitting too")
             } else {
-                raiseCloseReturn(next, facts: facts)
+                // Inside a fold it waits for the pass that places the
+                // row, and picks its window there (#4433).
+                oweCloseReturn(facts)
             }
-        } else if effects.removedWindow?.focusLost == true,
-            !closeReturnRaiseStandsDown
-        {
-            // Nothing to raise: macOS picks (#3932).
-            noteEmptiedSpace(closing: effects.removedWindow?.pid)
+        } else if closeReturnRaiseStandsDown {
+            // The fold's last loss decides: a window an earlier close
+            // picked left with its Desktop (#1345).
+            resyncFold?.closeReturns.standDown()
         }
         // A structural change in a track space (spawn, close) can
         // push a window into an overflow cascade; fix the pile's
@@ -115,22 +113,27 @@ extension KiwiCore {
         return activeSpace?.focused
     }
 
-    private func raiseCloseReturn(_ next: WindowID, facts: CloseReturnFacts) {
+    /// Hands a lost focus to the pick; false where there is none to
+    /// raise.
+    func returnFocus(_ debt: CloseReturnDebt) -> Bool {
+        // Belt to the fold's re-pick (#670): never raise a fullscreen
+        // fallback — it would switch the user to its Space on a plain
+        // window close.
+        guard let next = closeReturnPick(owed: debt.owedSpace),
+            state.windows[next]?.isFullscreen != true
+        else { return false }
         onLog("close-return: raising w\(next.raw)")
-        let removedSlot = facts.effects.removedWindow?.tiledSlot
-        // Inside a switch's re-sync the raise and its restack wait
-        // for the one pass that places the row.
-        afterResync { [self] in
-            // The owed return's switch, on the raise's branch alone,
-            // takes the one follow-shaped switch: its retile places
-            // the Space and lifts its floats (#11, #412, #2002).
-            if let owedSpace = facts.owedSpace {
-                takeBack(facts.ownSwitch)
-                followSwitch(to: owedSpace, focusing: next, byUser: false)
-            } else {
-                focusWindow(next, warp: true)
-            }
-            armCloseReturnRestack(to: next, fromRemovedSlot: removedSlot)
+        // The owed return's switch, on the raise's branch alone, takes
+        // the one follow-shaped switch: its retile places the Space and
+        // lifts its floats (#11, #412, #2002).
+        if let owedSpace = debt.owedSpace {
+            takeBack(debt.ownSwitch)
+            followSwitch(to: owedSpace, focusing: next, byUser: false)
+        } else {
+            focusWindow(next, warp: true)
         }
+        let row = activeSpace.map(state.effectiveTiledMembers(of:)) ?? []
+        armCloseReturnRestack(to: next, fromRemovedSlot: debt.slot(in: row))
+        return true
     }
 }

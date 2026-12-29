@@ -69,10 +69,10 @@ extension EmptiedSpaceTests {
         core.keyStampGate.armed = false
         core.keys.setKeyStampGate(open: false)
         core.raiseHandBack.anchorFocus = nil
-        core.noteEmptiedSpace(closing: nil)
+        core.noteEmptiedSpace(closing: nil, at: core.wallClock())
         #expect(!core.keys.keyPressStamp.gateOpen)  // the tile has it
         core.state.apply(.windowDestroyed(Self.tile, wasMinimized: false))
-        core.noteEmptiedSpace(closing: Self.closer)
+        core.noteEmptiedSpace(closing: Self.closer, at: core.wallClock())
         #expect(core.keys.keyPressStamp.gateOpen)
         var left = KiwiCore.emptiedSpaceWindow
         while !pending.isEmpty, left > 0 {
