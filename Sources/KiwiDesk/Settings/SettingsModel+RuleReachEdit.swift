@@ -130,6 +130,7 @@ extension SettingsModel {
         let refused =
             row.lacking.contains(profile) || row.clashing.contains(profile)
         if on && refused { return }
+        settleAgain(ReachSubject(family: family, key: family.key(app)))
         switch reach(family, app, row: row) {
         case .shared(let joining):
             // A tick under All profiles is a join the Save has not made
@@ -155,7 +156,8 @@ extension SettingsModel {
     }
 
     /// Moves the reach `old` has now — picked or stored — to `new`,
-    /// a pick equal to `new`'s own default being no pick (#3124);
+    /// a pick equal to `new`'s own default being no pick (#3124), and
+    /// remembers the stored rule the row is (#4419);
     /// `target` is `new`'s family where the move changes family
     /// (#3341).
     func carryPick(
@@ -165,28 +167,48 @@ extension SettingsModel {
         in target: RuleFamily? = nil
     ) {
         let target = target ?? family
+        assert(family.canMove && target.canMove)
         guard let row = reading(family, old) else { return }
         let carried = reach(family, old, row: row)
-        reachEdits.reach[family]?[family.key(old)] = nil
-        reachEdits.removal[family]?[family.key(old)] = nil
-        if storedDefault(target, new) == carried {
-            reachEdits.reach[target]?[target.key(new)] = nil
+        let from = ReachSubject(family: family, key: family.key(old))
+        let to = ReachSubject(family: target, key: target.key(new))
+        settleAgain(from)
+        let origin = storedRule(of: from)
+        reachEdits.reach[family]?[from.key] = nil
+        reachEdits.origins[from] = nil
+        let isHome = origin == to
+        if !isHome, origin != nil || isStored(to) {
+            reachEdits.origins[to] = .some(origin)
+        }
+        // A list stays a pick on another key, where the ticks would
+        // read every profile with an equal value there.
+        if storedDefault(target, new) == carried, isHome || carried.isShared {
+            reachEdits.reach[target]?[to.key] = nil
         } else {
             setReach(target, new, carried)
         }
     }
 
-    /// Records how a removal the trash is about to make reaches.
+    /// Records how a removal the trash is about to make reaches; a
+    /// moved row's is its stored rule's (#4419).
     func recordRemoval(
         _ family: RuleFamily,
         _ app: String,
         _ removal: RuleRemoval
     ) {
-        let key = family.key(app)
-        reachEdits.removal[family, default: [:]][key] = named(
+        let row = ReachSubject(family: family, key: family.key(app))
+        let named = named(
             removal,
-            ticked: reachEdits.reach[family]?[key]
+            ticked: reachEdits.reach[family]?[row.key]
         )
+        // A row the draft added leaves nothing to remove.
+        guard family.canMove, storedRule(of: row) != row else {
+            reachEdits.removal[family, default: [:]][row.key] = named
+            // A rule added here next is not the one ticked (#4419).
+            if family.canMove { reachEdits.reach[family]?[row.key] = nil }
+            return
+        }
+        leave(row, named)
     }
 
     /// `removal` for the profiles the trash's label named: the ticked

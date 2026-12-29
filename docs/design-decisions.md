@@ -15485,6 +15485,18 @@ semantics are the storage model's, read aloud:**
   from a page whose header says the profile is not loaded.
 
 :::unreleased
+**A renamed rule is the same rule (#4419).** A new title pattern, or
+new keys for a gesture, moves the row in every profile it is written
+in; every other profile keeps exactly what it had, the old rule or
+none. The ticks at the Save decide, not the ones at the rename.
+Recording a removal of the old rule at the rename is rejected: it is
+wrong as soon as a tick changes after it. A rule trashed and added
+again with the same value is likewise the stored rule, so nothing is
+saved; with another value it is a new rule, and the trash applies. A
+tick set on it meanwhile answers for the stored rule and ends the trash.
+:::
+
+:::unreleased
 *Amended (#4152 ▸ lane 8): the row shows the small profile button
 the Shortcuts rows have, at its trailing edge before the trash, in
 place of the worded menu.* The words took a column every row paid
