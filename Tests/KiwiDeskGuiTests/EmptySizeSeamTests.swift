@@ -90,7 +90,7 @@ struct EmptySizeSeamTests {
                 // `forgetGoneForGood`: that exit, and a close while
                 // away, which reads the slot first.
                 "StateCoordinator+SpaceMemory.swift": 1,
-                // A minimize, open in #4236.
+                // A minimize, which files a place in the row instead.
                 "StateCoordinator+WindowDestroyed.swift": 1,
                 // Its declaration, and the release its verb checks.
                 "StateCoordinator+Pocket.swift": 2,
@@ -123,7 +123,9 @@ struct EmptySizeSeamTests {
     func actsWithoutDeparture() throws {
         #expect(
             try callers("settingMasterCount") == [
-                "KiwiCore+StackCommands.swift": 2
+                "KiwiCore+StackCommands.swift": 2,
+                // A revert can put another count back.
+                "KiwiCore+RevertSettings.swift": 1,
             ]
         )
         #expect(

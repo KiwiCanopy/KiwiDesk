@@ -96,7 +96,7 @@ struct DesktopCensusSeamTests {
         )
         let files = Set(readers.map(\.file.lastPathComponent))
         #expect(
-            readers.count == 11
+            readers.count == 12
                 && files == [
                     // An away window WindowServer reported
                     // destroyed (#2660) or KiwiHub closed (#3951),
@@ -114,6 +114,8 @@ struct DesktopCensusSeamTests {
                     // The `self_test` probe of our own window
                     // (#1889).
                     "KiwiCore+SelfTest.swift",
+                    // A window closed in the Dock (#4236).
+                    "KiwiCore+SizesLeft.swift",
                     // A window staying on its Desktop: its number,
                     // and an app's closed one (#4233).
                     "KiwiCore+WindowAway.swift",
@@ -121,9 +123,9 @@ struct DesktopCensusSeamTests {
             .init(
                 rawValue: "expected the classifier, the focus "
                     + "memory, the held judge, the away destroy "
-                    + "check, the app move, the self-test, the window "
-                    + "staying away and the hidden app's move, "
-                    + "found "
+                    + "check, the app move, the self-test, the closed "
+                    + "minimized window, the window staying away and "
+                    + "the hidden app's move, found "
                     + readers.map(\.site).joined(separator: ", ")
             )
         )
