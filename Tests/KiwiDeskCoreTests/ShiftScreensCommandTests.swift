@@ -18,7 +18,7 @@ struct ShiftScreensCommandTests {
 
         init(_ rects: [(String, CGRect)]) {
             bounds = rects.enumerated().map {
-                (DisplayID($0.offset + 1), $0.element.0, $0.element.1)
+                (DisplayID(UInt32($0.offset + 1)), $0.element.0, $0.element.1)
             }
         }
     }
