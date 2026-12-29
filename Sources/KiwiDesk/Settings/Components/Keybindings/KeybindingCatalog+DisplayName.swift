@@ -40,9 +40,10 @@ extension KeybindingCatalog {
                 : binding.label
         }
         let commands = namedCommands(config, widenedBy: binding)
-        guard binding.label.isEmpty else {
-            return commands.first(where: { $0.label == binding.label })?
-                .resolvedLabel ?? binding.label
+        let label = SpaceLuaArg.currentLabel(of: binding)  // #4459
+        guard label.isEmpty else {
+            return commands.first(where: { $0.label == label })?
+                .resolvedLabel ?? label
         }
         return commands.first(where: {
             $0.lua == binding.lua
