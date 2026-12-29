@@ -10040,7 +10040,8 @@ closes, or you move it to another Space, or to another Desktop with
 [`move_to_desktop`](#move_to_desktop), KiwiDesk drops each size that
 has windows on one side only, and the configured value applies again.
 `stack.set_master_count` and its override do the same where the new
-count leaves a side empty.
+count leaves a side empty, and so does a Settings save or loading the
+live profile again when it changes the master count.
 
 | Layout | The size ends when |
 |---|---|
