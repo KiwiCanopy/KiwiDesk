@@ -29,11 +29,15 @@ extension RenameRecord {
             where !left.contains(row.id) && !row.combo.isEmpty {
                 var now = row
                 now.lua = names.renamed(row.lua)
-                let keeper = rows?.first {
-                    $0.kind == .navigation
-                        && NavigationChords.sameAction($0, now)
+                // A lineup's may be a Lua binding (`LineupLuaArg`).
+                let same = (rows ?? []).filter {
+                    NavigationChords.sameAction($0, now)
                 }
-                guard let keeper else { continue }
+                guard
+                    let keeper = same.first(where: {
+                        $0.kind == .navigation
+                    }) ?? same.first
+                else { continue }
                 // What `row` kept off the page stays off for `keeper`.
                 for at in dropped.indices where dropped[at].keeper == row.id {
                     dropped[at].keeper = keeper.id

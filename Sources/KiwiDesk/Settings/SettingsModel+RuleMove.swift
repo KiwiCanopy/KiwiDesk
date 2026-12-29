@@ -51,15 +51,21 @@ extension SettingsModel {
         reachEdits.removal[row.family]?[row.key] = nil
     }
 
-    /// The draft's edits less each trash that waits (`isAgain`), each
-    /// reach as `picked` reads it.
-    var standingEdits: RuleReachEdits {
+    /// The draft's edits less each trash that waits (`isAgain`), a
+    /// carried reach as it is without a rename.
+    var storedEdits: RuleReachEdits {
         var edits = reachEdits
         for (family, removals) in edits.removal where family.canMove {
             edits.removal[family] = removals.filter {
                 !isAgain(ReachSubject(family: family, key: $0.key))
             }
         }
+        return edits
+    }
+
+    /// `storedEdits` with each reach as `picked` reads it.
+    var standingEdits: RuleReachEdits {
+        var edits = storedEdits
         for (family, picks) in edits.reach where family.canMove {
             for (key, pick) in picks {
                 edits.reach[family]?[key]?.reach = settled(
@@ -87,14 +93,25 @@ extension SettingsModel {
     }
 
     /// `stored` is on its own key again, so the rows that were it are
-    /// the draft's own; returns them.
+    /// the draft's own, as far as they read by now; returns them.
     @discardableResult
     func putBack(_ stored: ReachSubject) -> [ReachSubject] {
         let rows = reachEdits.origins.filter { $0.value == stored }.map(\.key)
         for row in rows {
+            if pageHolds(row) { holdReach(row) }
             reachEdits.origins[row] = isStored(row) ? .some(nil) : nil
         }
         return rows
+    }
+
+    /// Files the reach a moved `row` reads now, before its ↺ takes away
+    /// the page's row or the origin a rename is read from (#4441).
+    func holdReach(_ row: ReachSubject) {
+        guard reachEdits.origins[row] != nil,
+            let reach = picked(row) ?? renamedReach(row)?.reach
+        else { return }
+        reachEdits.reach[row.family, default: [:]][row.key] =
+            ReachPick(reach: reach)
     }
 
     /// Drops what the draft holds on how far `family`'s rules reach, or

@@ -130,6 +130,7 @@ extension SettingsRevertRegister {
             .tilingStart, .tilingOffHides:
             assertionFailure("\(family) goes back through its writer")
         }
+        model.holdReach(ReachSubject(family: family, key: subject))
         model.config = config
         settle(model, family, subject)
     }

@@ -130,15 +130,80 @@ extension SpaceRenameReachTests {
         }
     }
 
-    /// The move alone reaches another profile, which a copy can't carry;
-    /// a rename that keeps the row on its page takes that away.
-    @Test("a copy waits on a carried reach as it does on the row's own")
+    @Test("a tick outlives a move and the rename after it")
+    func tickMoveRename() throws {
+        let model = try makeModel()
+        for ticked in [false, true] {
+            model.setAllProfiles(.space, Self.app, ticked)
+        }
+        move(.rule, model)
+        #expect(model.renameSpace(from: "5", to: "Five"))
+        #expect(found(.rule, model, "Home") == [nil, "Five"])
+    }
+
+    private func revert(
+        _ what: Moved,
+        _ model: SettingsModel,
+        old: Bool
+    ) {
+        let (family, key): (RuleFamily, String) =
+            switch what {
+            case .rule: (.space, old ? Self.app : Self.otherApp)
+            case .titledRule:
+                (.titledSpace, old ? Self.titled : Self.otherTitled)
+            case .gesture:
+                (
+                    .gesture,
+                    model.gestureReachKey(old ? Self.click : Self.otherClick)
+                )
+            }
+        SettingsRevertRegister.revertSubject(model, family, family.key(key))
+    }
+
+    @Test(
+        "the revert of a moved and renamed row leaves the holder's",
+        arguments: Moved.allCases,
+        [nil, "Home"]
+    )
+    func revertedMove(_ what: Moved, _ editing: String?) throws {
+        let page = editing ?? "Work"
+        let other = editing == nil ? "Home" : "Work"
+        // The new row: its old rule goes from the page's profile alone.
+        let model = try makeModel(editing: editing)
+        edit(what, model, renamedFirst: false)
+        revert(what, model, old: false)
+        #expect(found(what, model, page) == [nil, nil])
+        #expect(found(what, model, other) == ["5", nil])
+        // The old one: the row it was stays the page's own.
+        let back = try makeModel(editing: editing)
+        edit(what, back, renamedFirst: false)
+        revert(what, back, old: true)
+        #expect(found(what, back, page).last == "Five")
+        #expect(found(what, back, other) == ["5", nil])
+    }
+
+    /// The new row's key has a stored rule, which its revert brings back.
+    @Test("the revert of a row moved onto a stored key")
+    func revertedOntoAStoredKey() throws {
+        let model = try makeModel(
+            editing: "Home",
+            rules: [Self.otherApp: "1"]
+        )
+        model.recordRemoval(.space, Self.otherApp, .here)
+        model.config.appRules[Self.otherApp] = nil
+        edit(.rule, model, renamedFirst: false)
+        revert(.rule, model, old: false)
+        #expect(found(.rule, model, "Work") == ["5", "1"])
+    }
+
+    /// The move alone reaches another profile, which a copy can't carry.
+    @Test("a copy waits on a carried reach, renamed or not")
     func copyWaits() throws {
         let model = try makeModel(editing: "Home")
         move(.rule, model)
         #expect(model.copyWaitsOnReach)
         #expect(model.renameSpace(from: "5", to: "Five"))
-        #expect(!model.copyWaitsOnReach)
+        #expect(model.copyWaitsOnReach)
     }
 
     /// The rules landed under the new name, which another profile has.

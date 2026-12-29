@@ -131,20 +131,17 @@ extension SettingsModel {
         guard !renames.record.isEmpty, let files = layeredReach,
             let editing = reachProfile
         else { return standard }
+        // A row off the page left it under the name the rename gave.
         if row.family == .gesture {
-            return renames.reach(
-                standard,
-                of: files.gestures.resolved(stored.key, for: editing),
-                as: pageGesture(row.key),
-                at: row.key
-            )
+            let old = files.gestures.resolved(stored.key, for: editing)
+            return pageGesture(row.key).map {
+                renames.reach(standard, of: old, as: $0, at: row.key)
+            } ?? renames.reach(standard, leaving: old, at: row.key)
         }
-        return renames.reach(
-            standard,
-            of: files.spaceRule(stored, for: editing),
-            as: pageSpace(row),
-            at: row.place
-        )
+        let old = files.spaceRule(stored, for: editing)
+        return pageSpace(row).map {
+            renames.reach(standard, of: old, as: $0, at: row.place)
+        } ?? renames.reach(standard, leaving: old, at: row.place)
     }
 
     /// The profiles a rename alone left the page's `row` to, nil where it
@@ -158,26 +155,16 @@ extension SettingsModel {
             let origin = storedRule(of: row),
             let files = layeredReach, let editing = reachProfile
         else { return nil }
-        let (usual, reach): (RuleReach, RuleReach)
-        switch origin.family {
-        case .gesture:
-            let old = files.gestures.resolved(origin.key, for: editing)
-            usual = files.gestures.reach(of: origin.key, editing: editing)
-            reach =
-                pageGesture(row.key).map {
-                    renames.reach(usual, of: old, as: $0, at: row.key)
-                } ?? renames.reach(usual, leaving: old, at: row.key)
-        default:
-            let old = files.spaceRule(origin, for: editing)
-            usual =
-                origin.family == .space
-                ? files.appRules.reach(of: origin.key, editing: editing)
-                : files.titledAppRules.reach(of: origin.key, editing: editing)
-            reach =
-                pageSpace(row).map {
-                    renames.reach(usual, of: old, as: $0, at: row.place)
-                } ?? renames.reach(usual, leaving: old, at: row.place)
-        }
+        let usual =
+            switch origin.family {
+            case .gesture:
+                files.gestures.reach(of: origin.key, editing: editing)
+            case .space:
+                files.appRules.reach(of: origin.key, editing: editing)
+            default:
+                files.titledAppRules.reach(of: origin.key, editing: editing)
+            }
+        let reach = renamed(usual, from: origin, to: row, by: renames)
         return reach == usual ? nil : (usual, reach)
     }
 

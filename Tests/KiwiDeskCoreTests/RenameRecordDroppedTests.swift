@@ -155,4 +155,35 @@ struct RenameRecordDroppedTests {
         record.move(.init(.rule, "com.example.new"), to: .init(.rule, mail))
         #expect(record.rules.texts[.init(.rule, mail)] == nil)
     }
+
+    @Test("a lineup's shortcut a Lua binding keeps off the page comes back")
+    mutating func lineupKeptByALuaBinding() {
+        func focus(_ name: String) -> String {
+            "KiwiDesk.focus_lineup(\"\(name)\")"
+        }
+        let bound = KeyBinding(
+            combo: "ctrl+alt+l",
+            lua: focus("Focus"),
+            kind: .custom
+        )
+        let deep = KeyBinding(
+            combo: "ctrl+alt+d",
+            lua: focus("Deep"),
+            kind: .navigation
+        )
+        page = GuiConfig()
+        page.lineups = [
+            Lineup(name: "Focus", count: 1, cells: [:])
+        ].compactMap { $0 }
+        page.layers = [
+            KeyLayer(name: KeyLayer.defaultName, bindings: [bound, deep])
+        ]
+        record = RenameRecord()
+        var after = page
+        let renamed = after.renameLineup(from: "Focus", to: "Deep")
+        #expect(renamed)
+        record.log(lineup: "Focus", to: "Deep", from: page, to: after)
+        #expect(after.layers[0].bindings.map(\.id) == [bound.id])
+        #expect(record.unrenaming(after).layers == page.layers)
+    }
 }
