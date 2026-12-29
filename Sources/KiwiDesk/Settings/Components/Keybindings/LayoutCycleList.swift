@@ -125,13 +125,7 @@ struct LayoutCycleList: View {
                 set: { on in tick(mode, on) }
             )
         ) {
-            HStack(spacing: 6) {
-                Image(systemName: mode.symbol)
-                    .frame(width: 18)
-                    .foregroundStyle(SettingsTheme.ink2)
-                    .accessibilityHidden(true)
-                Text(mode.displayName)
-            }
+            LayoutCycleFace(mode: mode)
         }
         .toggleStyle(.checkbox)
         .accessibilityLabel(label(mode))
@@ -256,6 +250,24 @@ struct LayoutCycleList: View {
             nextValue: () -> [LayoutMode: CGRect]
         ) {
             value.merge(nextValue()) { _, new in new }
+        }
+    }
+}
+
+/// A cycle row's box label: the layout's picture and name.
+struct LayoutCycleFace: View {
+    let mode: LayoutMode
+
+    var body: some View {
+        HStack(spacing: 6) {
+            // macOS fades a greyed box's own words, never a picture
+            // that states its ink (#4432).
+            Image(systemName: mode.symbol)
+                .frame(width: 18)
+                .foregroundStyle(SettingsTheme.ink2)
+                .dimsWhenDisabled()
+                .accessibilityHidden(true)
+            Text(mode.displayName)
         }
     }
 }

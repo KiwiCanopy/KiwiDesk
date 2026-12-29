@@ -1608,6 +1608,11 @@ coming back from the Dock joins each earlier step the way a new
 window does. So after KiwiHub's swap with a minimized window, undo
 takes back the change made before the swap.
 
+:::unreleased
+A window coming back to the space it was minimized in takes its old
+place in every earlier step instead.
+:::
+
 Hiding an app (⌘H, or Hide Others) keeps the history too: its
 windows leave every stored step. When the app comes back, each
 window takes its old place in every step, counted among that
@@ -2284,10 +2289,19 @@ and stay visible across all spaces.
 **Minimizing** a window removes it from its space. Restoring it
 — from the Dock, or via [`focus_or_spawn`](#focus_or_spawn) when
 the app has nothing left on screen — opens it in the space you
-are on at that moment, as a new window (an `app_rules` entry
+are on at that moment (an `app_rules` entry
 for its app still wins). **Hiding** an app (cmd+H, or an app
 that hides itself on the red X) releases its tiles, and
 unhiding returns its windows to the space they came from.
+
+:::unreleased
+A window restored in the space it was minimized in takes its old place
+in the layout, with its own size and Track column: a Stack master takes
+the master area back. In any other space it opens as a new window. When
+KiwiDesk restarts itself meanwhile, as for an update, the window comes
+back behind the others, with its own size. After a quit or a crash it
+opens as a new one.
+:::
 
 With **multiple screens**, how to arrange them so parked
 windows stay off the neighbour is [With more than one
@@ -10062,13 +10076,15 @@ count leaves a side empty.
 | Scrolling | one window is left |
 
 When that leaves one window in a Space, every size `resize` set there
-is gone. A window that is hidden, floated by hand, in the pocket or in
-full screen still counts as there, and has its own size when it
-returns, unless that size ended meanwhile. A minimized window does
-not count and comes back without its own size, though minimizing by
-itself ends nothing else. Switching Desktops, or moving a window in
-Mission Control, ends nothing by itself. An app that quits closes
-its windows.
+is gone. A window that is minimized, hidden, floated by hand, in the
+pocket or in full screen still counts as there, and has its own size
+when it returns, unless that size ended meanwhile. A length that keeps
+another window waiting out of view ends when a window is minimized or
+hidden and all the others then fit: the waiting window shows again, and
+the return does not push it back out. A minimized window
+restored in another Space stops counting in the one it left. Switching
+Desktops, or moving a window in Mission Control, ends nothing by
+itself. An app that quits closes its windows.
 :::
 
 **Example:**
@@ -11140,6 +11156,16 @@ undeclared, it stays held, pinned back to its screen. With a
 hand-written `init.lua` and no profile for the connected
 screens, a reconnect only places spaces, and a held space stays
 held.
+
+:::unreleased
+When a held space goes home, its windows keep the order, Track columns
+and sizes they have in it, behind any window the space with its
+original name already holds. If the profile gives that space another
+layout, the order stays and the columns and sizes go. If the held space
+took another number meanwhile, a window that is hidden, minimized or on
+another macOS Desktop at that moment comes back without its place,
+column and size.
+:::
 
 A window the incoming profile remembers in one of its own spaces
 goes there, even out of a held space; a held space keeps only

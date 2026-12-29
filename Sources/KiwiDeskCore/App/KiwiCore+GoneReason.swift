@@ -135,6 +135,11 @@ extension KiwiCore {
                 }
             }
         }
+        if reason == .minimized {
+            let left = effects.removedWindow?.space
+                .flatMap(sizesDesktop(of:))  // #4236
+            state.departedOwners[id]?.desktop = left
+        }
         if reason == .vanished {
             recordUnledgeredOwner(id, removed: effects.removedWindow)
         }

@@ -108,12 +108,14 @@ struct ReturningSlotFoldTests {
         #expect(state.workspaces[home]?.windows == [b, a, c, d])
     }
 
-    @Test("a minimize records no slot")
-    func minimizeRecordsNoSlot() {
+    /// The slot serves a restore into this Space alone (#4236).
+    @Test("a minimize records its slot, and no Space to return to")
+    func minimizeRecordsItsSlot() {
         var state = StateCoordinator()
         state.apply(.windowCreated(makeWindow(a)))
         state.apply(.windowDestroyed(a, wasMinimized: true))
-        #expect(state.departedSlots[a] == nil)
+        #expect(state.departedSlots[a]?.rank == 0)
+        #expect(state.rememberedSpace(of: a) == nil)
     }
 
     @Test("the reset forgets the slots with the spaces")

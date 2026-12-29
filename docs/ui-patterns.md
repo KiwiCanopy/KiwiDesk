@@ -1665,11 +1665,10 @@ is this app's vocabulary for "this input is armed"
 spending it here promises a keyboard focus state with no
 `FocusState` behind it. **Not a pulse or scale** — the same
 bouncy motion the layout schematics reject. **Not nested inside
-a `GreyOut`** — `GreyOut` multiplies opacity on its content, so a
-wash under a dimmed block compounds to ~`0.09` and reads as a
-rendering fault; a hit on a control some other switch has greyed
-still deserves full strength, which is the point of "grey,
-don't hide".
+a `dimsWhenDisabled()`** — a wash fades with the content under it,
+to ~`0.09`, and reads as a rendering fault; a hit on a control some
+other switch has greyed still deserves full strength, which is the
+point of "grey, don't hide".
 
 Sequencing matters more than the paint. Select the destination,
 then the local surface that *renders* the target (a layout's
@@ -1746,10 +1745,18 @@ Greying applied across a whole editor (#520, #527):
   looks dead. Resolve first (`bar.resolved(with: global)`,
   `resolvedGrid(for: space)`), and ask whether *any* consumer
   still reads the field.
-- **Conjoin an inner gate with its block gate.** `GreyOut`
-  multiplies opacity, so a row dimmed by both its own rule and
-  the block above it lands at `0.25` and reads as broken rather
-  than disabled. Write the inner predicate as
+- **`GreyOut` disables; each leaf fades itself, once (#4432).**
+  macOS fades a disabled native control. What Settings draws — a
+  label, a readout, a picture, a control of its own — takes
+  `dimsWhenDisabled()`, on the drawn leaf and never on a row or a
+  native control, which would fade twice. A picture or word in a
+  native control's label that states its own ink takes it too, since
+  macOS leaves it lit. A new drawn part of a row
+  that can be greyed takes it in the same change; `DimsWhenDisabledTests`
+  renders the shared rows only, and `GreyOutParityTests` ▸
+  `greyOutDrawsNoDim` keeps a second dim out of `GreyOut`.
+- **Conjoin an inner gate with its block gate.** Two gates on one
+  row give two reasons for one hover. Write the inner predicate as
   `blockIsOn && ownRule`.
 - **Never gate a `DisclosureGroup` — gate its content.** A
   disabled disclosure refuses to toggle in **either** direction
