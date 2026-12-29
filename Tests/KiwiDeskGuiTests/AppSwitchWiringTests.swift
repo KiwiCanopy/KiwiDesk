@@ -51,6 +51,12 @@ struct AppSwitchWiringTests {
                     + "self?.dashboardIfCreated?.model.refreshAutoStart()}"
             )
         )
+        #expect(
+            adopters.contains(
+                "core.settingsLink.onSyncChoiceChanged={[weakself]in"
+                    + "self?.dashboardIfCreated?.syncChoiceChanged()}"
+            )
+        )
         let verbs = try source("AppDelegate+OpenVerbs.swift")
         #expect(verbs.contains("model.setAppearance(choice)"))
         // A verb's language retitles the window too.

@@ -105,9 +105,15 @@ extension KiwiCore {
     }
 
     private func syncStatusJSON() -> JSONValue {
-        var fields: [String: JSONValue] = [
-            "folder": sync.folder.map { .string($0.path) } ?? .null
-        ]
+        var fields = syncStatusFields()
+        fields["folder"] = sync.folder.map { .string($0.path) } ?? .null
+        return .object(fields)
+    }
+
+    /// Where following stands, as `get_config_status` and the sync
+    /// verbs answer it (#4370).
+    func syncStatusFields() -> [String: JSONValue] {
+        var fields: [String: JSONValue] = [:]
         switch sync.status {
         case .off: fields["status"] = .string("off")
         case .upToDate: fields["status"] = .string("up_to_date")
@@ -124,6 +130,6 @@ extension KiwiCore {
             fields["status"] = .string("newer_here")
             fields["file"] = .string(newer.fileName)
         }
-        return .object(fields)
+        return fields
     }
 }

@@ -9,7 +9,6 @@ extension ActionRoutes {
         "app_rule.remove_tile": 4363,
         "app_rule.set_tile": 4363,
         "gesture.restore_defaults": 4363,
-        "get_sync_status": 4370,
         "import_shortcuts": 4367,
         "layer.add": 4367,
         "layer.delete": 4367,
@@ -29,13 +28,9 @@ extension ActionRoutes {
         "palette.save": 4361,
         "set_reach": 4369,
         "set_shortcut_base": 4363,
-        "set_sync_folder": 4370,
-        "set_sync_following": 4370,
         "shortcut.restore_defaults": 4363,
         "shortcut.set layer": 4363,
         "switch_layer": 4367,
-        "sync_from_folder": 4370,
-        "sync_from_this_mac": 4370,
     ]
 
     /// Known gaps outside the three scans: a stored row or a call
@@ -49,6 +44,6 @@ extension ActionRoutes {
         "the profiles a row applies to": .gap("set_reach"),
         "Shortcuts use": .gap("set_shortcut_base"),
         "the setup tour": .verb("open_tour"),
-        "the sync status": .gap("get_sync_status"),
+        "the sync status": .verb("get_sync_status"),
     ]
 }

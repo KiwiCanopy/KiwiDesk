@@ -61,6 +61,15 @@ public final class SyncFollower {
     var storeFollows: @MainActor (Bool) -> Void = {
         SyncFolderLocation.storeFollows($0, in: AppDefaults.store)
     }
+    /// Writes the chosen folder to the same defaults, nil forgetting
+    /// it, and reads both choices back, whether or not they follow
+    /// (#4370); pinned by both twins, as above.
+    var storeFolder: @MainActor (URL?) -> Void = {
+        SyncFolderLocation.store($0, in: AppDefaults.store)
+    }
+    var chosenFolder: @MainActor () -> URL? = {
+        SyncFolderLocation.stored(in: AppDefaults.store)
+    }
     /// Starts the live folder watch; pinned inert by both
     /// `makeTestCore` twins, whose suites run the pass directly.
     var makeWatch:

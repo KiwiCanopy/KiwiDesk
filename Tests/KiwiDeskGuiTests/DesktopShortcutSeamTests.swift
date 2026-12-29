@@ -73,6 +73,10 @@ struct DesktopShortcutSeamTests {
                 "core.sync.trash = { try FileManager.default"
                     + ".removeItem(at: $0) }",
             ].map { ($0, tree, "TestCore.swift") }
+                + [
+                    "core.sync.storeFolder = { _ in }",
+                    "core.sync.chosenFolder = { nil }",
+                ].map { ($0, tree, "TestCoreDesktopPins.swift") }
         }
 
     @Test("each wiring exists exactly once, in its own file")

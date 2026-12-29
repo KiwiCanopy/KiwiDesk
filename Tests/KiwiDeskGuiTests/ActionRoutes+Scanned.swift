@@ -104,10 +104,10 @@ extension ActionRoutes {
         "restoreSetup": .verb("restore_setup"),
         "exportLog": .verb("export_log"),
         "reportProblem": .verb("report_problem"),
-        "chooseSyncFolder": .gap("set_sync_folder"),
-        "followSyncFolder": .gap("set_sync_following"),
-        "keepFoldersSetup": .gap("sync_from_folder"),
-        "keepThisMacsSetup": .gap("sync_from_this_mac"),
+        "chooseSyncFolder": .verb("set_sync_folder"),
+        "setSyncFollowing": .verb("set_sync_following"),
+        "keepFoldersSetup": .verb("sync_from_folder"),
+        "keepThisMacsSetup": .verb("sync_from_this_mac"),
         "follow": .exempt(
             .presentation,
             reason: "shows a What's new row's control"

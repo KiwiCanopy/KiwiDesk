@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import Testing
 
@@ -60,5 +61,29 @@ struct SyncModelTests {
         )
         model.chooseSyncFolder(nil)
         #expect(SyncFolderLocation.stored(in: defaults) == nil)
+    }
+
+    /// `set_sync_folder` beside an open Settings (#4370): the row
+    /// reads the folder and the status it left.
+    @Test("a folder a verb chose reaches the open model")
+    func verbReachesTheModel() throws {
+        let model = makeTestModel()
+        model.core.settingsLink.onSyncChoiceChanged = {
+            model.syncChoiceChanged()
+        }
+        var published = 0
+        let sink = model.objectWillChange.sink { published += 1 }
+        defer { sink.cancel() }
+        let folder = try emptyFolder()
+        let reply = model.core.execute(
+            KiwiCore.setSyncFolderCommand,
+            args: [.string(folder.path)]
+        )
+        #expect(reply.isSuccess)
+        #expect(published > 0)
+        #expect(model.syncFolder?.path == folder.path)
+        #expect(model.syncFollows)
+        #expect(model.sync.status == model.core.sync.status)
+        #expect(model.sync.status != .off)
     }
 }

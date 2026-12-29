@@ -104,6 +104,9 @@ struct FocusedCommandPolicyTests {
         "quit_app",
         // Moves the Mac's screens, never a window by name (#4366).
         "shift_screens",
+        // Copy configuration files, naming no window (#4370).
+        "sync_from_this_mac",
+        "sync_from_folder",
         // Open What's New or check for updates, moving no window
         // (#4185).
         "open_whats_new",

@@ -48,6 +48,9 @@ extension AppDelegate {
         core.settingsLink.onAutoStartChanged = { [weak self] in
             self?.dashboardIfCreated?.model.refreshAutoStart()
         }
+        core.settingsLink.onSyncChoiceChanged = { [weak self] in
+            self?.dashboardIfCreated?.syncChoiceChanged()
+        }
         core.settingsLink.onProfilesChanged = { [weak self] change in
             self?.dashboardIfCreated?.adoptProfilesChange(change)
         }

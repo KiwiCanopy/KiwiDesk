@@ -15,5 +15,8 @@ public struct SettingsLink {
     /// A verb changed whether KiwiDesk opens at login (#4366).
     public var onAutoStartChanged: @MainActor () -> Void = {}
 
+    /// A verb chose the sync folder or switched following (#4370).
+    public var onSyncChoiceChanged: @MainActor () -> Void = {}
+
     public init() {}
 }

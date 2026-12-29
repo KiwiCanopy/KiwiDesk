@@ -69,6 +69,12 @@ extension APIReference {
         KiwiCore.quitAppCommand,
         // No command puts macOS's arrangement back (#4366).
         KiwiCore.shiftScreensCommand,
+        // Each copies files over the ones on the other side at once,
+        // or starts to (#4370); following trashes nothing.
+        KiwiCore.setSyncFolderCommand,
+        KiwiCore.setSyncFollowingCommand,
+        KiwiCore.syncFromThisMacCommand,
+        KiwiCore.syncFromFolderCommand,
         // Replaces every setting and profile; the Trash keeps the
         // old files (#4186).
         KiwiCore.resetAllSettingsCommand,
