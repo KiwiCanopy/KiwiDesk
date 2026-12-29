@@ -11,6 +11,7 @@ paths:
   - "Sources/KiwiDeskCore/Models/ScreenSlotKey*.swift"
   - "Sources/KiwiDeskCore/Models/ScreenLabel.swift"
   - "Sources/KiwiDeskCore/Models/ScreenShape.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+SharedDesktopScreens.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+AreaAtPoint.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+AreaShelf.swift"
   - "Sources/KiwiDeskCore/App/KiwiCore+ScreenAreas.swift"
@@ -93,5 +94,8 @@ family's shared rules and its index.
   `rememberAreaSpaces` and moves every other area of the screen
   through `showAreaSpaces`, beside the cursor's own target, so a
   new switch arm takes both doors (`AreaDesktopMemoryTests`,
-  `AreaDesktopSwitchSeamTests`). A merge reaches the live memory
+  `AreaDesktopSwitchSeamTests`). A shared Desktop files every
+  screen's areas in one write instead
+  ([profiles-desktops.md](profiles-desktops.md), #4423). A merge
+  reaches the live memory
   through `remapAreaSpaces` at the one split feed.
