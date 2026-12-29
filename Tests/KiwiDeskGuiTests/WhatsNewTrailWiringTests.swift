@@ -103,7 +103,7 @@ struct WhatsNewTrailWiringTests {
             source.contains(
                 ".onChange(of:model.nav.trailFocusRequest){_,_in"
                     + "ifmodel.nav.navigationMovesFocus{"
-                    + "contentFocused=true}}"
+                    + "FocusSource.shared.stated()contentFocused=true}}"
             )
         )
     }

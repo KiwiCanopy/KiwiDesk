@@ -32,6 +32,7 @@ struct MinSizeFields: View {
             .searchAnchored(optional: anchor(.width))
             Text(verbatim: "×")
                 .foregroundStyle(.secondary)
+                .dimsWhenDisabled()
                 .accessibilityHidden(true)
             MinSizeAxisField(
                 letter: L("layout_defaults.min_size.h", "H"),
@@ -42,6 +43,7 @@ struct MinSizeFields: View {
             .searchAnchored(optional: anchor(.height))
             Text(verbatim: "pt")
                 .foregroundStyle(.secondary)
+                .dimsWhenDisabled()
                 .accessibilityHidden(true)
         }
         // The label gives way, never a letter or the unit (#4152).
@@ -67,6 +69,7 @@ struct MinSizeAxisField: View {
         HStack(spacing: 4) {
             Text(letter)
                 .foregroundStyle(.secondary)
+                .dimsWhenDisabled()
                 .accessibilityHidden(true)
             TextField("", text: $text, prompt: Text(Self.mixed))
                 .labelsHidden()

@@ -103,12 +103,7 @@ extension KiwiCore {
         into arrangement: HeldOrigin.Arrangement
     ) {
         let live = state.workspaces.allSpaces.map(\.id)
-        let orphans = state.heldSpaces.keys
-            .filter { state.workspaces[$0] == nil }
-            .sorted {
-                (Int($0.raw) ?? .max, $0.raw) < (Int($1.raw) ?? .max, $1.raw)
-            }
-        let held = (live + orphans).filter { id in
+        let held = heldInBarOrder.filter { id in
             guard let origin = state.heldSpaces[id] else { return false }
             return !goesHomeInPlace(
                 id,
@@ -154,8 +149,12 @@ extension KiwiCore {
         into arrangement: HeldOrigin.Arrangement
     ) -> [SpaceID] {
         var inPlace: [SpaceID] = []
-        for (id, origin) in state.heldSpaces
-        where isConnected(screenKey: origin.screen) {
+        var focus = heldFocusTrackers()
+        // Two can come home to one Space, the later row behind.
+        for id in heldInBarOrder {
+            guard let origin = state.heldSpaces[id],
+                isConnected(screenKey: origin.screen)
+            else { continue }
             guard
                 returnsHome(origin, declared: declared, into: arrangement)
             else {
@@ -204,7 +203,12 @@ extension KiwiCore {
                     to: origin.name,
                     under: origin.arrangement
                 )
+                let row = rowComingHome(from: id, to: origin.name)
                 forwardWindows(of: id, to: origin.name)
+                if let row { layRow(row, in: origin.name) }
+                // The number's own focus stands where it has one.
+                focus.spaceFocus[origin.name] =
+                    focus.spaceFocus[origin.name] ?? focus.spaceFocus[id]
                 tiler.settings.removeSpace(id)
             }
             onLog(
@@ -212,6 +216,7 @@ extension KiwiCore {
                     + "\(origin.name.raw) on '\(origin.screenName)'"
             )
         }
+        focus.restore(into: &state.workspaces)
         return inPlace
     }
 
@@ -305,14 +310,7 @@ extension KiwiCore {
         // Each add dropped its window's break and shares (#4338);
         // `restore` reads no session sizes, so none are looked up.
         if let row {
-            let arrangement = SpaceArrangement(row, sessionSizes: .none)
-            var restored = false
-            state.workspaces.withSpace(target) {
-                restored = $0.restore(arrangement)
-            }
-            if !restored {
-                onLog("held space \(target.raw): columns not carried")
-            }
+            layRow(SpaceArrangement(row, sessionSizes: .none), in: target)
         }
         // Every remembered window, a hidden app's included (#1669).
         state.renameRememberedSpace(source, to: target)

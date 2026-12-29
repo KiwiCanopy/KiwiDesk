@@ -24,6 +24,7 @@ struct KiwiVisionLensOtherAppsCard: View {
                 Text(KiwiVisionLensWords.keepFocusDetail)
                     .font(.caption)
                     .foregroundStyle(SettingsTheme.ink3)
+                    .dimsWhenDisabled()
                     .padding(.leading, ToggleRow.captionIndent)
                     .fixedSize(horizontal: false, vertical: true)
                 DependentWell(greyed: !lens.keepFocus) {
@@ -46,12 +47,13 @@ struct KiwiVisionLensOtherAppsCard: View {
         let readout = KiwiVisionLensWords.delay(lens.clearDelay)
         return HStack {
             Text(KiwiVisionLensWords.clearAfter)
+                .dimsWhenDisabled()
                 .accessibilityHidden(true)
             Spacer(minLength: 8)
             Text(readout)
                 .monospacedDigit()
                 .foregroundStyle(SettingsTheme.ink2)
-                .accessibilityHidden(true)
+                .settingsReadout()
             Stepper(
                 KiwiVisionLensWords.clearAfter,
                 value: binding(\.clearDelay),
@@ -74,6 +76,7 @@ struct KiwiVisionLensOtherAppsCard: View {
                     .font(.caption)
                     .foregroundStyle(SettingsTheme.ink3)
             }
+            .dimsWhenDisabled()
             .accessibilityHidden(true)
             Spacer(minLength: 8)
             TextField(

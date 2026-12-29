@@ -173,4 +173,26 @@ struct BindingNameReachTests {
                 == "foo()"
         )
     }
+
+    @Test("after a Space's rename, both notes name the Space they are for")
+    func renamedSpaceIsNamed() throws {
+        LocalizationManager.shared.select("en")
+        let model = try makeModel(
+            base: [
+                KeyBinding(
+                    combo: "ctrl+alt+1",
+                    lua: "KiwiDesk.focus_space(\"1\")",
+                    kind: .navigation,
+                    label: "Go to Space 1"
+                )
+            ]
+        )
+        #expect(model.renameSpace(from: SpaceID("1"), to: SpaceID("One")))
+        let notes = model.reachDiffRows().filter {
+            $0.instance?.hasPrefix("reach.new.") == true
+        }
+        #expect(
+            Set(notes.map(\.label)) == ["Go to Space 1", "Go to Space One"]
+        )
+    }
 }
