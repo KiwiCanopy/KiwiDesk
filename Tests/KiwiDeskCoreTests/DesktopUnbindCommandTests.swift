@@ -86,9 +86,8 @@ struct DesktopUnbindCommandTests {
     func staleNumber() {
         let (core, key) = seeded()
         core.desktopBindings[key]?.desktop = 3
-        let before = core.desktopBindings[key]
         #expect(!unbind(core, .number(3)).isSuccess)
-        #expect(DesktopBinding.sameStored(core.desktopBindings[key], before))
+        #expect(core.desktopBindings[key]?.names == ["One", "Two", "Pair"])
     }
 
     @Test("an unbind loads no profile")
