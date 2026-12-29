@@ -39,8 +39,8 @@ enum MCPWording {
             : ""
         var rules =
             pending.contains { $0.owner == .sharedRules }
-            ? ", app rule changes into the shared rules every profile "
-                + "without its own rule for that app follows"
+            ? ", a shared value or rule into the one every profile "
+                + "without its own follows"
             : ""
         if pending.contains(where: { $0.owner == .profile && isRule($0) }) {
             rules +=
@@ -52,11 +52,12 @@ enum MCPWording {
             + "keep writes them into \(place)\(look)\(rules)."
     }
 
-    /// Whether a leaf is an app rule or the automatic-float switch.
+    /// Whether a leaf is an app rule, whose keep reaches every
+    /// profile holding the same one.
     private static func isRule(_ leaf: TouchedLeaf) -> Bool {
         [
             "/app_rules/", "/titled_app_rules/", "/float_rules/",
-            "/float_automatically",
+            "/tile_rules/",
         ].contains {
             leaf.id.hasPrefix($0)
         }

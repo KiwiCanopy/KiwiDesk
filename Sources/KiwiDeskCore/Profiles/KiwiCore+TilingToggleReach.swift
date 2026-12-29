@@ -48,7 +48,8 @@ extension KiwiCore {
     func settleTilingToggle(
         start: RuleReachTable<Bool>,
         hides: RuleReachTable<Bool>,
-        written: [Profile]
+        written: [Profile],
+        origin: RuleWriteOrigin
     ) {
         typealias Table = RuleReachTable<Bool>
         let live = profiles.currentName.flatMap { name in
@@ -98,6 +99,7 @@ extension KiwiCore {
                 if !startMoved { repaintTilingOffStandDowns() }
             }
         }
-        if startMoved { retile(pass: .apply) }
+        // A keep from outside stores what live already draws.
+        if startMoved, origin == .settings { retile(pass: .apply) }
     }
 }

@@ -2,7 +2,9 @@
 paths:
   - "Sources/KiwiDeskCore/Commands/ChangeReport.swift"
   - "Sources/KiwiDeskCore/Commands/SettingReach.swift"
+  - "Sources/KiwiDeskCore/Commands/KeepFamily*.swift"
   - "Sources/KiwiDeskCore/Commands/KeepJudge*.swift"
+  - "Sources/KiwiDeskCore/Commands/KeepRoot.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+AppRuleCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ChangeReport.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ConfigStatus.swift"
@@ -46,6 +48,15 @@ fact about its command*. The obligations:
   `get_settings` (#2782, `GetSettingsCommandTests` ▸
   `wholeDocument`), so a new root carries a stored or Lua-named
   shape, never an internal one.
+- **A value a profile may own joins `KeepFamily.all`**, the one table
+  the document, the judge and the keep read, in the change that gives
+  it a `RuleReachTable` (#4461, `KeepFamilyTests` ▸
+  `everyTableHasAFamily`). Where a command can set its shared value
+  alone, that value is a leaf under `KeepRoot.shared`, reported in place
+  of the value in effect that follows it (`followersDrop`), judged and
+  kept without a profile (`sharedWithoutProfile`), and written with
+  `RuleReachTable.setShared`, never `apply(.shared)`, which makes an own
+  value equal to the old one follow (`sharedEqualToOwn`).
 - **A keep moves nothing live.** Its edit lands the shared look
   without repainting the live one (`LiveProfileEdit.repaintsLiveLook`),
   so a look leaf the keep did not name stays pending rather than
@@ -59,7 +70,7 @@ fact about its command*. The obligations:
   judgement and only where a caller holds leaves, and against the
   rule snapshot only where a rule leaf is judged — built over that
   same read (`ruleReachSnapshot(reading:)`).** A rule leaf's owner is read off the reach the
-  keep's write takes (`RuleReachTable.keepIsShared`), never off
+  keep's write takes (`KeepJudge.edit(of:)`), never off
   the file's raw keys, so the report and the keep agree
   (`AppRuleKeepTests` ▸ `leftOutRuleIsShared`). The stored
   values are no adoption state — #1245's rule answers a question

@@ -4,11 +4,11 @@ import Foundation
 /// named, written as they are live NOW — the settings and layouts
 /// as one `LiveProfileEdit` through `writeThroughLiveProfile`, whose
 /// `recordLookWrite` lands a follower's look leaves in the shared
-/// look without repainting the live one, and the rule leaves through
-/// the App Rules page's door (`keepRules`, Ruling 6c). Never `save_profile`,
-/// which snapshots everything live. What it answers as kept is
-/// re-judged after the write, so a write that did not land is
-/// never told as kept; a leaf a load already put back is stored,
+/// look without repainting the live one, and what a profile may own
+/// through the App Rules page's door (`keepRules`, Ruling 6c). Never
+/// `save_profile`, which snapshots everything live. What it answers
+/// as kept is re-judged after the write, so a write that did not land
+/// is never told as kept; a leaf a load already put back is stored,
 /// so it is kept without a write.
 extension KiwiCore {
     /// The verb's name, read by the MCP `keep` tool and its `run`
@@ -61,7 +61,7 @@ extension KiwiCore {
         if !leaves.isEmpty {
             writeThroughLiveProfile(.kept(leaves))
         }
-        let reached = rules.isEmpty ? [] : keepRules(rules, live: judge.live)
+        let reached = rules.isEmpty ? [] : keepRules(rules, judge: judge)
         // Judged again after the write: kept is what landed.
         let after = keepJudge(
             judgingRules: paths.contains(where: Self.isRulePath)

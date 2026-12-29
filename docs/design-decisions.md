@@ -10330,7 +10330,9 @@ value a profile may keep for itself, take a last `profile` or
 value, so on a profile with its own value the command answered success
 and changed nothing the user could see. Now it changes what the user
 is looking at, `keep_settings` writes it to that profile alone, and a
-`shared` write the profile outranks says so. While `init.lua` loads
+`shared` write the profile outranks says so. A shared value is a leaf
+of its own there, `/shared/focus_wrap`, so it can be kept while the
+profile's own hides it, and with no profile loaded (#4461). While `init.lua` loads
 the default is `shared`, since the file declares for every profile.
 The cost: a shortcut or an event hook in `init.lua` that sets one of
 these now lasts until the next profile switch; adding `"shared"`

@@ -12,6 +12,9 @@ public struct RuleReachSnapshot: Equatable, Sendable {
     /// The scroll gestures, one field per key (#1656).
     public var scrollGestures: RuleReachTable<ScrollGestureValue>
     public let storedScrollBase: ScrollGestureBase
+    /// The step length a keep writes (#4461), which only the shared
+    /// value holds; nil leaves the file's.
+    public internal(set) var keptStepLength: Double?
     /// The gesture bindings, one `LayerGestureKey` per key (#3225,
     /// #3535), the
     /// base map as `gui.json` holds it and the shortcut base its
@@ -151,7 +154,7 @@ public struct RuleReachSnapshot: Equatable, Sendable {
         !appRules.baseTouched.isEmpty || !floatRules.baseTouched.isEmpty
             || !titledAppRules.baseTouched.isEmpty
             || !scrollGestures.baseTouched.isEmpty
-            || !gestures.baseTouched.isEmpty
+            || !gestures.baseTouched.isEmpty || keptStepLength != nil
             || !spaceHistory.baseTouched.isEmpty
             || !modeCycle.baseTouched.isEmpty
             || !focusWrap.baseTouched.isEmpty

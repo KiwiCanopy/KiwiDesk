@@ -24,13 +24,15 @@ extension KiwiCore {
             at: [KeepRoot.floatAutomatically],
             in: before
         )
-        let overridden = KeepPointer.diff(before, luaSet).filter {
-            Self.isOverride(
-                $0,
-                docs: (before, luaSet, final),
-                base: base
-            )
-        }
+        let overridden = KeepFamily.withoutFollowers(
+            KeepFamily.diff(before, luaSet).filter {
+                Self.isOverride(
+                    $0,
+                    docs: (before, luaSet, final),
+                    base: base
+                )
+            }
+        )
         guard !overridden.isEmpty else { return [] }
         let winner = loadWinner(reapplied: reapplied)
         let judge = keepJudge(
@@ -89,6 +91,8 @@ extension KiwiCore {
         guard let root = path.first else { return "" }
         let rest = Array(path.dropFirst())
         switch root {
+        case KeepRoot.shared:
+            return settingName(rest)
         case KeepRoot.settings, KeepRoot.appWide:
             return rest.joined(separator: ".")
         default:

@@ -162,49 +162,6 @@ extension SettingsModel {
         recomputeDirty()
     }
 
-    /// Lays `page`'s rules as the files hold them now over `config`
-    /// wherever they differ from `old`, the draft's last read.
-    static func takeKeptRules(
-        _ stored: RuleReachSnapshot,
-        page: String,
-        over old: GuiConfig,
-        into config: inout GuiConfig
-    ) {
-        let apps = stored.appRules.resolved(for: page)
-        for app in Set(old.appRules.keys).union(apps.keys)
-        where old.appRules[app] != apps[app] {
-            config.appRules[app] = apps[app]
-        }
-        let titled = stored.titledAppRules.resolved(for: page)
-        for rule in Set(old.titledAppRules.keys).union(titled.keys)
-        where old.titledAppRules[rule] != titled[rule] {
-            config.titledAppRules[rule] = titled[rule]
-        }
-        let was = Set(old.floatRules.map(AppTitleRule.normalizedRule))
-        let now = Set(stored.floatRules.resolved(for: page).values.joined())
-        let gone = was.subtracting(now)
-        var floats = config.floatRules.filter {
-            !gone.contains(AppTitleRule.normalizedRule($0))
-        }
-        floats += now.subtracting(was)
-            .subtracting(floats.map(AppTitleRule.normalizedRule)).sorted()
-        config.floatRules = floats
-        let auto =
-            stored.floatAutomatically.resolved(
-                RuleReachTable<Bool>.floatAutomaticallyKey,
-                for: page
-            ) ?? stored.floatAutomatically.floatAutomaticallyBase
-        if auto != old.floatAutomatically {
-            config.floatAutomatically = auto
-        }
-        let wrap =
-            stored.focusWrap.resolved(
-                RuleReachTable<FocusWrap>.focusWrapKey,
-                for: page
-            ) ?? stored.focusWrap.focusWrapBase
-        if wrap != old.focusWrap { config.focusWrap = wrap }
-    }
-
     /// Appends `rows` to the default layer, skipping a row whose
     /// action that layer already runs.
     private static func appendToDefault(

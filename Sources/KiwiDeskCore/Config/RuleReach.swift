@@ -195,6 +195,12 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
         }
     }
 
+    /// Writes the shared value alone; every profile's own one stays,
+    /// one equal to it included (#4461).
+    public mutating func setShared(_ key: String, _ value: Value?) {
+        setBase(key, value)
+    }
+
     /// Leaves `left` out of the shared `key`.
     private mutating func leaveOut(_ key: String, _ left: Set<String>) {
         for profile in left { setEntry(key, for: profile, .some(nil)) }

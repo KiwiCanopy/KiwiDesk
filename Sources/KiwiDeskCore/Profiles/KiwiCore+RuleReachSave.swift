@@ -91,7 +91,7 @@ extension KiwiCore {
         let keysMoved = snapshot.keyBaseMoved
         if !app.baseTouched.isEmpty || !float.baseTouched.isEmpty
             || !titled.baseTouched.isEmpty
-            || !scroll.baseTouched.isEmpty
+            || !scroll.baseTouched.isEmpty || snapshot.keptStepLength != nil
             || !gesture.baseTouched.isEmpty
             || snapshot.storedGestureBase != snapshot.fileGestureBase
             || snapshot.gestureShortcutBase != snapshot.fileShortcutBase
@@ -120,8 +120,10 @@ extension KiwiCore {
             stored.scrollGesture = scroll.scrollGestureBase(
                 original: snapshot.storedScrollBase
             )
-            // Global only, outside the table: the file's (#3505).
-            stored.scrollGesture.stepLength = stepLength
+            // Global only, outside the table: the file's (#3505), or
+            // the one a keep names.
+            stored.scrollGesture.stepLength =
+                snapshot.keptStepLength ?? stepLength
             stored.gesture = gesture.gestureBase(
                 original: snapshot.storedGestureBase,
                 shortcutBase: snapshot.gestureShortcutBase
@@ -139,7 +141,12 @@ extension KiwiCore {
         if let sidecar { try guiConfigStore.save(sidecar) }
         // After the files: a base write is gui.json's app-wide
         // group, and the live profile's own values follow its file.
-        settleTilingToggle(start: start, hides: hides, written: pending)
+        settleTilingToggle(
+            start: start,
+            hides: hides,
+            written: pending,
+            origin: origin
+        )
         refreshConfigIssues()
         let keysChanged =
             keysMoved

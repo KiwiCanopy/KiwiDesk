@@ -25,6 +25,15 @@ struct RuleKeepDraftTests {
         base.floatAutomatically = false
         base.focusWrap = .allScreens
         base.titledAppRules = ["com.t:Work": "2"]
+        base.tileRules = ["com.n"]
+        base.modeCycle = [.grid, .track]
+        base.spaceHistory = .allScreens
+        base.scrollGesture.longSwipes = false
+        base.scrollGesture.stepLength = 14
+        let kept = GestureKey(.tap5)
+        base.gesture[KeyLayer.defaultName][kept] = .bound(
+            .run(LuaAction(lua: "KiwiDesk.cycle_mode()", kind: .custom))
+        )
         try core.guiConfigStore.save(base)
         let stored = try #require(core.ruleReachSnapshot())
         var old = GuiConfig()
@@ -37,6 +46,8 @@ struct RuleKeepDraftTests {
         draft.appRules["com.d"] = "3"
         draft.titledAppRules["com.t:Own"] = "3"
         draft.floatRules.append("com.h")
+        draft.tileRules = ["com.own"]
+        draft.scrollGesture.naturalMouse = .off
         // The user's own spelling of the rule the keep adds.
         draft.floatRules.append("Com.N")
         SettingsModel.takeKeptRules(
@@ -53,6 +64,17 @@ struct RuleKeepDraftTests {
         #expect(Set(normalized) == ["com.f", "com.h", "com.n"])
         #expect(normalized.count == 3)
         #expect(draft.floatAutomatically == false)
+        // Every other family a keep writes (#4461).
+        #expect(draft.tileRules == ["com.own", "com.n"])
+        #expect(draft.modeCycle == [.grid, .track])
+        #expect(draft.spaceHistory == .allScreens)
+        #expect(!draft.scrollGesture.longSwipes)
+        #expect(draft.scrollGesture.stepLength == 14)
+        #expect(draft.scrollGesture.naturalMouse == .off)
+        #expect(
+            draft.gesture[KeyLayer.defaultName][kept]
+                == base.gesture[KeyLayer.defaultName][kept]
+        )
         // An AI app keeps Wrap around too (#4381).
         #expect(draft.focusWrap == .allScreens)
         // The titled family too (#3341).
