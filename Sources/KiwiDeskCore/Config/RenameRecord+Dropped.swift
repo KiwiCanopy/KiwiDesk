@@ -20,7 +20,7 @@ extension RenameRecord {
         from before: GuiConfig,
         to after: GuiConfig
     ) -> Set<Place> {
-        dropped.removeAll { keeper(of: $0, on: before) == nil }
+        dropped = dropped.filter { keeper(of: $0, on: before) != nil }
         let left = Set(after.layers.flatMap(\.bindings).map(\.id))
         var keepers: Set<Place> = []
         for layer in before.layers {
