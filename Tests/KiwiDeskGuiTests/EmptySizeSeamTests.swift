@@ -124,6 +124,8 @@ struct EmptySizeSeamTests {
         #expect(
             try callers("settingMasterCount") == [
                 "KiwiCore+StackCommands.swift": 2,
+                // `reset_space_overrides` drops a Space's own count.
+                "KiwiCore+ArrangementCommands.swift": 1,
                 // A revert can put another count back.
                 "KiwiCore+RevertSettings.swift": 1,
                 // A Settings Save's whole settings.
@@ -164,7 +166,8 @@ struct EmptySizeSeamTests {
         }
         #expect(
             writers == [
-                // Both inside `settingMasterCount`.
+                // Each inside `settingMasterCount`.
+                "KiwiCore+ArrangementCommands.swift": 1,
                 "KiwiCore+GuiConfig.swift": 1,
                 "KiwiCore+RevertSettings.swift": 1,
                 // The reload that follows drops every size.

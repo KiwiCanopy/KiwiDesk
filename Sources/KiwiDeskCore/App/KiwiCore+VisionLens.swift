@@ -76,6 +76,7 @@ extension KiwiCore {
         _ command: String,
         _ args: [JSONValue]
     ) -> CommandResponse {
+        if command == "kiwivision.rename_lens" { return renameLens(args) }
         if command == "kiwivision.delete_lens" {
             guard let name = args.first?.stringValue else {
                 return .fail("expected a lens name")

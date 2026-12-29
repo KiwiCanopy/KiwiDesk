@@ -18,6 +18,8 @@ struct TemporaryLedgerSeamTests {
             (1, "boot restores the armed flag"),
         "Profiles/KiwiCore+HeldSpaces.swift":
             (1, "a held one comes back armed"),
+        "Profiles/KiwiCore+SpaceRename.swift":
+            (1, "a renamed one stays armed (#4362)"),
         "Profiles/KiwiCore+ProfileSpaces.swift":
             (1, "the one Space drop ends its entry"),
     ]

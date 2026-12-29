@@ -32,6 +32,7 @@ paths:
   - "Sources/KiwiDeskCore/Commands/KiwiCore+ResetLayoutSizing.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+SpaceCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+StackCommands.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ArrangementCommands.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+DesktopMove*.swift"
   - "Sources/KiwiDeskCore/Commands/KiwiCore+Pocket*.swift"
   - "Sources/KiwiDeskCore/Profiles/DesktopMemory*.swift"
@@ -40,6 +41,7 @@ paths:
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileRename.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileResolution.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileSpaces.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+SpaceRename.swift"
 ---
 
 # When a size set by hand ends
