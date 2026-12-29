@@ -258,7 +258,7 @@ struct ImportReachTests {
 
     /// Work leaves the old shortcut out. The new one is another row,
     /// which that says nothing about.
-    @Test("with no profile loaded, a swapped action is a row of its own")
+    @Test("with no profile loaded, a swapped action reaches everyone")
     func noProfileLoaded() throws {
         let model = try makeModel(
             shared: [Self.row("alt+h", Self.left)],
@@ -266,10 +266,56 @@ struct ImportReachTests {
             loading: false
         )
         try #require(model.reachProfile == nil)
+        importing("alt+h", Self.right, on: model)
+        #expect(model.config.layers[0].bindings.map(\.lua) == [Self.right])
+        model.saveGlobals(mergingLiveSpaces: false)
+        #expect(model.profileWarning == nil)
+        for name in Self.names {
+            #expect(try keys(model, name, Self.right) == ["alt+h"], "\(name)")
+        }
+    }
+
+    @Test("a key trashed everywhere before the import stands against none")
+    func trashedBefore() throws {
+        let model = try makeModel(shared: [Self.key("alt+f1")])
+        let row = try #require(model.config.layers[0].bindings.first)
+        model.recordKeyRemoval(row, .everywhere)
+        model.config.layers[0].bindings.removeAll { $0.id == row.id }
+        importing(Self.digit, on: model)
+        save(model, stored: false)
+        for name in Self.names {
+            #expect(try keys(model, name) == [Self.digit], "\(name)")
+        }
+    }
+
+    /// The action keeps its first key, so the import's is dropped, and
+    /// with it the claim on the key it was to take.
+    @Test("a dropped import leaves the shortcut it was put over")
+    func droppedOverAnother() throws {
+        let model = try makeModel(
+            shared: [
+                Self.row("alt+l", Self.right), Self.row("alt+h", Self.left),
+            ]
+        )
+        let before = model.config.layers[0].bindings
+        importing("alt+h", Self.right, on: model)
+        #expect(model.droppedChords.map(\.dropped.combo) == ["alt+h"])
+        #expect(model.config.layers[0].bindings.map(\.id) == before.map(\.id))
+        #expect(
+            model.config.layers[0].bindings.map(\.lua) == before.map(\.lua)
+        )
+        #expect(model.reachEdits.removal[.key] ?? [:] == [:])
+    }
+
+    @Test("a second import of the old shortcut undoes the first")
+    func broughtBack() throws {
+        let model = try makeModel(shared: [Self.row("alt+h", Self.left)])
         let before = model.config.layers[0].bindings.map(\.id)
         importing("alt+h", Self.right, on: model)
-        let after = model.config.layers[0].bindings
-        #expect(after.map(\.lua) == [Self.right])
-        #expect(after.map(\.id) != before)
+        #expect(model.config.layers[0].bindings.map(\.id) != before)
+        importing("alt+h", Self.left, on: model)
+        #expect(model.config.layers[0].bindings.map(\.id) == before)
+        #expect(model.reachEdits.removal[.key] ?? [:] == [:])
+        #expect(model.reachEdits.reach[.key] ?? [:] == [:])
     }
 }

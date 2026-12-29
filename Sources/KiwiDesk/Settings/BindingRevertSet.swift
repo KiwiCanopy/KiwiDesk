@@ -54,7 +54,8 @@ enum BindingRevertSet {
     /// holds them under `saved`, each at its saved place; a draft
     /// row running the same action (`NavigationChords.sameAction`)
     /// goes too, so no action keeps a second chord, and so does a
-    /// saved row the draft gave another action, so no id is on two.
+    /// saved row the draft gave another action, so no id is on two, and
+    /// a key sequence on a chord that comes back (#4421).
     static func restore(
         _ actions: [String],
         layer: String,
@@ -70,8 +71,12 @@ enum BindingRevertSet {
             taken.contains($0.element.lua)
         }
         var layers = draft
+        let leaders = sequences(
+            in: rows(layer, in: draft),
+            on: back.map(\.element)
+        )
         var bindings = layers[at].bindings.filter { row in
-            !taken.contains(row.lua)
+            !taken.contains(row.lua) && !leaders.contains(row.id)
                 && !back.contains {
                     row.id == $0.element.id
                         || NavigationChords.sameAction(row, $0.element)
@@ -126,7 +131,8 @@ enum BindingRevertSet {
         return (layers, ids)
     }
 
-    /// The rows of `actions`, in the draft and as saved.
+    /// The rows of `actions`, in the draft and as saved, and each
+    /// sequence that gives way to one.
     static func rowIDs(
         _ actions: [String],
         layer: String,
@@ -134,8 +140,26 @@ enum BindingRevertSet {
         draft: [KeyLayer],
         baseline: [KeyLayer]
     ) -> [UUID] {
-        (rows(layer, in: draft) + rows(saved, in: baseline))
-            .filter { actions.contains($0.lua) }.map(\.id)
+        let now = rows(layer, in: draft)
+        let was = rows(saved, in: baseline).filter {
+            actions.contains($0.lua)
+        }
+        return now.filter { actions.contains($0.lua) }.map(\.id)
+            + was.map(\.id) + sequences(in: now, on: was)
+    }
+
+    /// The key sequences of `rows` whose leader a row of `back` is on.
+    private static func sequences(
+        in rows: [KeyBinding],
+        on back: [KeyBinding]
+    ) -> [UUID] {
+        rows.filter { row in
+            row.isSequence
+                && back.contains {
+                    !$0.combo.isEmpty
+                        && KeyCombo.equivalent($0.combo, row.combo)
+                }
+        }.map(\.id)
     }
 
     private static func rows(

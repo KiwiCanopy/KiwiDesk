@@ -7,28 +7,49 @@ import KiwiDeskCore
 extension SettingsModel {
     /// Gives each row the import put another action on an id of its
     /// own, since the id is the old row's in every profile, and answers
-    /// the rows the import placed.
+    /// the rows the import placed. A row overwritten by one of the
+    /// `dropped` is back, and a row the import brings back unchanged is
+    /// the opened one again.
     func splittingImported(
         _ updated: inout GuiConfig,
-        from page: GuiConfig
+        dropping dropped: [NavigationChords.Dropped]
     ) -> [KeyRow] {
-        let old = page.layers.flatMap(\.bindings)
-            .reduce(into: [UUID: KeyBinding]()) { $0[$1.id] = $1 }
         var placed: [KeyRow] = []
         for at in updated.layers.indices {
-            updated.layers[at].bindings = updated.layers[at].bindings.map {
-                var row = $0
-                if let was = old[row.id] {
-                    guard !Self.isRefreshed(was, by: row) else { return row }
-                    row.id = UUID()
-                }
-                placed.append(
-                    KeyRow(layer: updated.layers[at].name, binding: row)
-                )
-                return row
+            let name = updated.layers[at].name
+            let page = Self.bindings(of: name, in: config)
+            var gone = Self.bindings(of: name, in: cleanConfig).filter {
+                opened in !page.contains { $0.id == opened.id }
             }
+            var rows = updated.layers[at].bindings
+            for (place, was) in page.enumerated()
+            where dropped.contains(where: { $0.dropped.id == was.id })
+                && !rows.contains(where: { Self.isRefreshed(was, by: $0) })
+            {
+                rows.insert(was, at: min(place, rows.count))
+            }
+            for row in rows.indices {
+                let was = page.first { $0.id == rows[row].id }
+                if let was, Self.isRefreshed(was, by: rows[row]) { continue }
+                if let same = gone.firstIndex(where: {
+                    $0.sameAction(as: rows[row])
+                }) {
+                    rows[row].id = gone.remove(at: same).id
+                    reachEdits.dropRows([rows[row].id])
+                    continue
+                }
+                if was != nil { rows[row].id = UUID() }
+                placed.append(KeyRow(layer: name, binding: rows[row]))
+            }
+            updated.layers[at].bindings = rows
         }
         return placed
+    }
+
+    private static func bindings(of layer: String, in config: GuiConfig)
+        -> [KeyBinding]
+    {
+        config.layers.first { $0.name == layer }?.bindings ?? []
     }
 
     /// Whether the import brought the row it found; a sequence's keys
@@ -44,11 +65,14 @@ extension SettingsModel {
 
     /// Records what the import did to `before`, the page it was made
     /// on: a row that is gone left this page alone, and a placed row
-    /// another profile's shortcut stands against is this page's own.
-    func recordImported(_ placed: [KeyRow], over before: GuiConfig) {
-        guard let editing = reachProfile,
-            let table = layeredReach?.keyLayers
-        else { return }
+    /// another profile's shortcut in `table` stands against is this
+    /// page's own.
+    func recordImported(
+        _ placed: [KeyRow],
+        over before: GuiConfig,
+        beside table: KeyRowTable?
+    ) {
+        guard let editing = reachProfile, let table else { return }
         let others = table.profiles.filter { $0 != editing }
         // Nobody else to keep a key for: the shared rows change.
         guard !others.isEmpty else { return }

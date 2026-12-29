@@ -57,6 +57,43 @@ struct BindingRevertSetTests {
         #expect(back[0].bindings.map(\.combo) == ["ctrl+h", "ctrl+z"])
     }
 
+    /// Two rows on one chord would leave the restored one dead.
+    @Test("a key sequence on a chord that comes back gives way")
+    func sequenceGivesWay() {
+        let saved = [layer([("a", "ctrl+h")])]
+        let leader = KeyBinding(
+            combo: "ctrl+h",
+            kind: .sequence,
+            steps: [KeyBinding(combo: "x", lua: "b")]
+        )
+        let other = KeyBinding(
+            combo: "ctrl+j",
+            kind: .sequence,
+            steps: [KeyBinding(combo: "x", lua: "b")]
+        )
+        let draft = [
+            KeyLayer(name: KeyLayer.defaultName, bindings: [leader, other])
+        ]
+        let back = BindingRevertSet.restore(
+            ["a"],
+            layer: KeyLayer.defaultName,
+            saved: KeyLayer.defaultName,
+            draft: draft,
+            baseline: saved
+        )
+        #expect(back[0].bindings.map(\.combo) == ["ctrl+h", "ctrl+j"])
+        #expect(back[0].bindings[0].lua == "a")
+        let ids = BindingRevertSet.rowIDs(
+            ["a"],
+            layer: KeyLayer.defaultName,
+            saved: KeyLayer.defaultName,
+            draft: draft,
+            baseline: saved
+        )
+        #expect(ids.contains(leader.id))
+        #expect(!ids.contains(other.id))
+    }
+
     /// A renamed layer is read under its saved name.
     @Test("a renamed layer reads its saved rows")
     func renamedLayerReadsSaved() {

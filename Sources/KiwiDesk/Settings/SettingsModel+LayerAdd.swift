@@ -183,13 +183,15 @@ extension SettingsModel {
         // After the classifier, which is what makes a row an
         // action (#1807).
         droppedChords = NavigationChords.deduplicate(&updated)
-        let placed = splittingImported(&updated, from: config)
+        let placed = splittingImported(&updated, dropping: droppedChords)
         importRenames = renames
         let before = config
+        // The others' rows as the draft leaves them so far.
+        let held = encodedReach?.keyLayers
         config = updated
         recordCreated(created)
         recordRejoined(rejoined)
-        recordImported(placed, over: before)
+        recordImported(placed, over: before, beside: held)
     }
 
     /// `name 2`, `name 3`, … — the first no layer holds.
