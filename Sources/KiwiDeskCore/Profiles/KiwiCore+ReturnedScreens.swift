@@ -145,7 +145,7 @@ extension KiwiCore {
     /// by its screen.
     func noteReturningDeparture(of id: WindowID) {
         guard let owed = desktopMemory.returnedScreens,
-            !desktopMoveDeparting(id),
+            !desktopMoveDeparting(id, now: wallClock()),
             eventLoop.eagerDepartureInFlight?.window != id
         else { return }
         state.noteScreenChange(

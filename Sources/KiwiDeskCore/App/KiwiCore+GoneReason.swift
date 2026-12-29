@@ -223,7 +223,7 @@ extension KiwiCore {
 
     /// Whether a move verb recorded `id`'s departure recently enough
     /// to be the one happening now.
-    func desktopMoveDeparting(_ id: WindowID, now: Date = Date()) -> Bool {
+    func desktopMoveDeparting(_ id: WindowID, now: Date) -> Bool {
         desktopMoveDepartures[id].map {
             now.timeIntervalSince($0) < Self.desktopMoveDepartureWindow
         } ?? false
