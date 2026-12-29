@@ -65,6 +65,8 @@ extension KiwiCore {
             return moveToSpace(command, args, follow: false)
         case "move_to_space_and_follow":
             return moveToSpace(command, args, follow: true)
+        case Self.moveFollowingLineupCommand:
+            return moveFollowingLineup(command, args)
         case "focus_desktop":
             return focusDesktop(args)
         case "move_to_desktop":

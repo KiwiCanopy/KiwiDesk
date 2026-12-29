@@ -96,9 +96,9 @@ extension KiwiCore {
         )
     }
 
-    /// `switchSpace`'s state write: `space` active, and each of
-    /// `others` in its own area.
-    private func showSwitched(_ space: SpaceID, beside others: [SpaceID]) {
+    /// The state write `switchSpace` and `followSwitch` share:
+    /// `space` active, and each of `others` in its own area.
+    func showSwitched(_ space: SpaceID, beside others: [SpaceID]) {
         state.workspaces.activate(space)
         // After the activate, so each lands in its area's shown slot
         // and only the focus area slides (#3821).

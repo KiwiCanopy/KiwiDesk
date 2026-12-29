@@ -123,13 +123,19 @@ extension KiwiCore {
     /// `stateChange` names the windows a float trade changed (#2887).
     /// `byUser: false` is a follow the user did not ask for, which is
     /// no switch to revert (#3821 ruling 24).
+    /// `lineup` names one whose other live cells show in the same
+    /// pass (#4472); its caller has refused by now, since this marks
+    /// it as the one shown last. With one, a follow that changes no
+    /// shown Space emits no `space_change`, as in `switchSpace`
+    /// (#3845).
     func followSwitch(
         to target: SpaceID,
         focusing id: WindowID,
         arriving: Bool = false,
         leaving: (screen: DisplayID?, frontmost: pid_t?)? = nil,
         stateChange: Set<WindowID> = [],
-        byUser: Bool = true
+        byUser: Bool = true,
+        showing lineup: String? = nil
     ) {
         let priorFrontmost =
             leaving.map(\.frontmost)
@@ -139,8 +145,12 @@ extension KiwiCore {
         // filed but unplaced: place it before the slide reads it.
         placeUnplacedSpaces()
         let slide = spaceSlideIntent(to: target)
+        let priorActive = state.workspaces.activeSpace
+        let priorShown = state.workspaces.shownByPlacement
+        let beside = lineup.map(liveLineupSpaces) ?? []
+        if let lineup { lineupHistory.willShow(lineup) }
         if byUser {
-            recordingSwitch { state.workspaces.activate(target) }
+            recordingSwitch { showSwitched(target, beside: beside) }
         } else {
             state.workspaces.activate(target)
         }
@@ -149,7 +159,14 @@ extension KiwiCore {
         if focusWindow(id, refocusRetile: false, warp: false) {
             warpForSwitch(to: target, focusing: id, leaving: priorScreen)
         }
-        emitSpaceChange()
+        if lineup == nil || state.workspaces.activeSpace != priorActive
+            || state.workspaces.shownByPlacement != priorShown
+        {
+            emitSpaceChange()
+        } else {
+            noteSpaceVisits()
+            settleLineup()
+        }
         scheduleSpaceSettle(
             target,
             priorFrontmost: priorFrontmost

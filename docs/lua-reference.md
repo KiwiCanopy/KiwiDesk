@@ -832,6 +832,38 @@ carries is refused. A window moved into the current Space takes
 focus there; one moved between other Spaces leaves the current
 Space's focus where it is.
 
+### move_to_space_and_follow_lineup
+
+:::unreleased
+**Expects:** a space identifier, then optionally a lineup's name and
+a window id from [`get_state`](#get_state). `nil` or an empty string
+leaves the lineup out ahead of an id.
+
+**Does:** moves the focused or named window to that space and shows a
+[lineup](#define_lineup--delete_lineup) that holds it, all in one switch. The focus
+goes to the window, not to the lineup's own focus area.
+
+Without a name, the lineup shown now is used if it holds the space,
+else the first in the list that does. Only a lineup for the connected
+number of screens counts, and only where the space is still in its own
+area. The lineup you used last plays no part, so the same call always
+shows the same lineup from the same place.
+
+A window already in the space stays there and the lineup shows.
+
+**Refuses** where no lineup fits, and wherever
+[`move_to_space`](#move_to_space) does. A refused call moves nothing
+and shows nothing.
+
+**Example:**
+
+```lua
+KiwiDesk.move_to_space_and_follow_lineup("mail")
+KiwiDesk.move_to_space_and_follow_lineup("mail", "Work")
+KiwiDesk.move_to_space_and_follow_lineup("mail", nil, 4711)
+```
+:::
+
 ### focus_desktop
 
 **Expects:** a macOS Desktop number, counted across every screen

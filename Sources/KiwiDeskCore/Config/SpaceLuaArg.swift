@@ -12,6 +12,7 @@ public enum SpaceLuaArg {
         "focus_space",
         "move_to_space",
         "move_to_space_and_follow",
+        KiwiCore.moveFollowingLineupCommand,
     ]
 
     /// A Space binding's action: the verb and the Space it
@@ -65,7 +66,8 @@ public enum SpaceLuaArg {
         return nil
     }
 
-    /// Renames SpaceID argument in matching Lua call bodies (#13).
+    /// Renames SpaceID argument in matching Lua call bodies (#13),
+    /// also where a lineup or a window follows it (#4472).
     public static func rename(
         in lua: String,
         from: String,
@@ -75,10 +77,12 @@ public enum SpaceLuaArg {
         let new = quote(to)
         var result = lua
         for call in spaceCalls {
-            result = result.replacingOccurrences(
-                of: "\(call)(\(old))",
-                with: "\(call)(\(new))"
-            )
+            for end in [")", ","] {
+                result = result.replacingOccurrences(
+                    of: "\(call)(\(old)\(end)",
+                    with: "\(call)(\(new)\(end)"
+                )
+            }
         }
         return result
     }

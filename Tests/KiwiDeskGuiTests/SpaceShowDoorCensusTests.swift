@@ -22,7 +22,7 @@ struct SpaceShowDoorCensusTests {
         // follow the user asked for. `handFollowFocus` pays the hover,
         // onto a Space already shown, and the Desktop follow, which is
         // part of the Desktop switch.
-        "Commands/KiwiCore+DisplayFocus.swift": Door(calls: 4, records: 2),
+        "Commands/KiwiCore+DisplayFocus.swift": Door(calls: 3, records: 2),
         "Commands/KiwiCore+SpaceDisplayCommands.swift":
             Door(calls: 1, records: 1),
         "Bar/KiwiCore+SpaceBarDrop.swift": Door(calls: 1, records: 1),

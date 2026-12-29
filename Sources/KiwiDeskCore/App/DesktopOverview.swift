@@ -11,15 +11,20 @@ public struct DesktopOverview: Sendable, Equatable {
     /// The lineups for the connected screen count, in definition
     /// order (#4229).
     public let lineups: [Lineup]
+    /// The lineup a move into each Space would show (#4472), for the
+    /// Spaces one can show.
+    public let moveLineups: [SpaceID: String]
 
     public init(
         screens: [Screen],
         yours: WindowID?,
-        lineups: [Lineup] = []
+        lineups: [Lineup] = [],
+        moveLineups: [SpaceID: String] = [:]
     ) {
         self.screens = screens
         self.yours = yours
         self.lineups = lineups
+        self.moveLineups = moveLineups
     }
 
     /// One lineup as the connected screens could show it (#4229).

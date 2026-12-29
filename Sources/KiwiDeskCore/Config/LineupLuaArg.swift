@@ -40,12 +40,38 @@ public enum LineupLuaArg {
             layer.bindings.removeAll { target(of: $0.lua) == new }
         }
         return layer.mappingActions { binding in
-            guard target(of: binding.lua) == old else { return binding }
+            guard target(of: binding.lua) == old else {
+                var binding = binding
+                binding.lua = moveRenamed(binding.lua, from: old, to: new)
+                return binding
+            }
             var binding = binding
             binding.lua = focus(new)
             if binding.label == label(old) { binding.label = label(new) }
             return binding
         }
+    }
+
+    /// `lua` with the lineup a `move_to_space_and_follow_lineup` call
+    /// names second following the rename (#4472), where the call is
+    /// spelled with one space after the comma. A name never matches
+    /// inside the Space's literal, whose own quotes are escaped.
+    static func moveRenamed(
+        _ lua: String,
+        from old: String,
+        to new: String
+    ) -> String {
+        guard
+            lua.hasPrefix("KiwiDesk.\(KiwiCore.moveFollowingLineupCommand)(")
+        else { return lua }
+        var lua = lua
+        for end in [")", ","] {
+            lua = lua.replacingOccurrences(
+                of: ", \(LuaLiteral.string(old))\(end)",
+                with: ", \(LuaLiteral.string(new))\(end)"
+            )
+        }
+        return lua
     }
 
     /// `action` showing `new` where it showed `old`.
@@ -54,8 +80,11 @@ public enum LineupLuaArg {
         from old: String,
         to new: String
     ) -> LuaAction {
-        guard target(of: action.lua) == old else { return action }
         var action = action
+        guard target(of: action.lua) == old else {
+            action.lua = moveRenamed(action.lua, from: old, to: new)
+            return action
+        }
         action.lua = focus(new)
         return action
     }
