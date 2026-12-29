@@ -117,6 +117,32 @@ struct LensEditsTests {
         #expect(next.reach == ["Mail": ["Work"]])
     }
 
+    @Test("a lost lens's chords never go to another lens")
+    func rebaseLostNameInUse() {
+        let seed = [named("Writing"), named("Mail")]
+        var edits = LensEdits(stored: seed)
+        edits.lenses[0].lens.name = "Notes"
+        edits.lenses[1].lens.name = "Writing"
+        edits.reach = ["Notes": ["Work"], "Writing": ["Home"]]
+        let (next, moved) = edits.rebased(onto: [named("Mail")])
+        #expect(next.current.map(\.name) == ["Writing"])
+        #expect(moved.isEmpty)
+        #expect(next.reach == ["Writing": ["Home"]])
+    }
+
+    @Test("a lens given its name back keeps its own picks")
+    func rebaseReachPrefersStored() {
+        var edits = LensEdits(stored: [named("Writing")])
+        edits.lenses[0].lens.name = "Notes"
+        edits.lenses.append(DraftLens(lens: named("Writing"), stored: nil))
+        edits.reach = ["Notes": ["Work"], "Writing": ["Home"]]
+        let (next, _) = edits.rebased(
+            onto: [named("Writing"), named("Notes")]
+        )
+        #expect(next.current.map(\.name) == ["Writing", "Notes"])
+        #expect(next.reach == ["Writing": ["Work"]])
+    }
+
     @Test("a draft that changes nothing is inert")
     func inertDraft() {
         let stored = [named("Writing")]

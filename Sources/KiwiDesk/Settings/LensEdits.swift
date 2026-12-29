@@ -47,6 +47,7 @@ struct LensEdits: Equatable {
     /// (#4461): a lens it left alone, a new one and a deleted one are
     /// as stored, and an edited one keeps the fields the store did
     /// not change. A name the store took goes to the stored lens.
+    /// A lens the draft made under a name now in use is dropped.
     /// `moved` maps each page name that changed or left to the name
     /// its chords take: the stored one.
     func rebased(
@@ -77,15 +78,22 @@ struct LensEdits: Equatable {
         var moved: [String: String] = [:]
         for draft in lenses {
             let page = draft.lens.name
-            let name =
-                draft.stored.map { next.draft(storedAs: $0)?.lens.name ?? $0 }
-                ?? next.page(named: page)
-            if let name, name != page { moved[page] = name }
-        }
-        let pages = Set(next.current.map(\.name))
-        for (page, picked) in reach {
-            let name = moved[page] ?? page
-            if pages.contains(name) { next.reach[name] = picked }
+            let name: String?
+            if let stored = draft.stored {
+                name = next.draft(storedAs: stored)?.lens.name
+                // A lens the store lost names its chords' lens only
+                // while no other lens has that name.
+                let free = next.page(named: stored) == nil
+                if name == nil, free { moved[page] = stored }
+            } else {
+                name = next.page(named: page)
+            }
+            guard let name else { continue }
+            if name != page { moved[page] = name }
+            // A lens the draft made gives way to the one stored.
+            if draft.stored != nil || next.reach[name] == nil {
+                next.reach[name] = reach[page]
+            }
         }
         return (next, moved)
     }
