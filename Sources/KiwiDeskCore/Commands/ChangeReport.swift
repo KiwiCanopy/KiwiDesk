@@ -80,6 +80,9 @@ public enum KeepOwner: String, Codable, Sendable, CaseIterable {
     /// `gui.json`'s shared value or app rule, which every profile
     /// without its own follows (#1685 ▸ Ruling 6c, #4461).
     case sharedRules = "shared_rules"
+    /// `gui.json`'s app-wide settings, which no profile carries
+    /// (#4461).
+    case appWide = "app_wide"
     /// `init.lua`, which no keep writes.
     case initLua = "init_lua"
     /// Nowhere a keep can reach.
@@ -93,8 +96,9 @@ public enum NotKeepable: String, Codable, Sendable, CaseIterable {
     case luaOwned = "lua_owned"
     /// No saved profile is live (a built-in layout).
     case noProfile = "no_profile"
-    /// An app-wide value, kept from Settings ▸ General.
-    case appWide = "app_wide"
+    /// The lens list while a lens has a fade of its own, which only
+    /// `init.lua` stores (#3246).
+    case lensFade = "lens_fade"
     /// A Space the live profile does not declare.
     case temporarySpace = "temporary_space"
     /// The write did not land: the profile's file, or `gui.json`
@@ -118,9 +122,9 @@ public enum NotKeepable: String, Codable, Sendable, CaseIterable {
     public var isLiftable: Bool {
         switch self {
         case .temporarySpace, .notWritten, .notAdopted, .newerFormat,
-            .conflicting:
+            .conflicting, .lensFade:
             return true
-        case .luaOwned, .noProfile, .appWide, .unknown: return false
+        case .luaOwned, .noProfile, .unknown: return false
         }
     }
 }

@@ -5,7 +5,8 @@ import Foundation
 /// as one `LiveProfileEdit` through `writeThroughLiveProfile`, whose
 /// `recordLookWrite` lands a follower's look leaves in the shared
 /// look without repainting the live one, and what a profile may own
-/// through the App Rules page's door (`keepRules`, Ruling 6c). Never
+/// through the App Rules page's door (`keepRules`, Ruling 6c), and
+/// the app-wide values through General's (`keepAppWide`, #4461). Never
 /// `save_profile`, which snapshots everything live. What it answers
 /// as kept is re-judged after the write, so a write that did not land
 /// is never told as kept; a leaf a load already put back is stored,
@@ -50,18 +51,23 @@ extension KiwiCore {
         )
         let verdicts = unique.compactMap(judge.verdict(of:))
         let pending = verdicts.filter { $0.notKeepable == nil && !$0.stored }
-        let wanted = pending.filter { !Self.isRuleLeaf($0) }
         let rules = pending.filter(Self.isRuleLeaf)
+        let wide = pending.filter {
+            KeepPointer.path($0.id).map(KeepJudge.isAppWide) ?? false
+        }
+        let elsewhere = Set((rules + wide).map(\.id))
+        let wanted = pending.filter { !elsewhere.contains($0.id) }
         var refused = verdicts.filter { $0.notKeepable != nil }
         let (leaves, conflicting) = keptLeaves(wanted, judge)
         refused += conflicting
         let skipped = Set(conflicting.map(\.id))
         let attempted =
-            wanted.filter { !skipped.contains($0.id) } + rules
+            wanted.filter { !skipped.contains($0.id) } + rules + wide
         if !leaves.isEmpty {
             writeThroughLiveProfile(.kept(leaves))
         }
         let reached = rules.isEmpty ? [] : keepRules(rules, judge: judge)
+        if !wide.isEmpty { keepAppWide(wide, judge: judge) }
         // Judged again after the write: kept is what landed.
         let after = keepJudge(
             judgingRules: paths.contains(where: Self.isRulePath)

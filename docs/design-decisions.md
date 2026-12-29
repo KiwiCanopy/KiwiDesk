@@ -8841,6 +8841,15 @@ and moving a Lua-owned setup into the GUI
 (`adoptConfigIntoGui`) stores the values `init.lua` executed,
 since those are what the user was running.
 
+:::unreleased
+*Amended (#4461):* `keep_settings` stores one too, since a keep is the
+user's own ask to store a value a command set. It writes the values it
+names alone; another session change stays out of the file. It refuses
+the lens list while a lens has a fade of its own, which Settings cannot
+show, and every value until a profile has loaded once on an install
+that has not stored its app-wide values yet.
+:::
+
 **In Settings, the rows sit on General's "Changes apply at once,
 in every profile" card and write `gui.json` at once, with no
 Save.** (#1741,

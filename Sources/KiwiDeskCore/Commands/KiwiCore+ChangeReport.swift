@@ -42,9 +42,8 @@ extension KiwiCore {
     }
 
     /// The live values a keep can name: the settings as their file
-    /// stores them, each live Space's layout, and the app-wide
-    /// values by their `gui.json` groups, of which a keep writes the
-    /// tiling toggle's alone, and what a profile may own
+    /// stores them, each live Space's layout, the app-wide values by
+    /// their `gui.json` groups, and what a profile may own
     /// (`KeepFamily`). `get_settings` (#2782) reads it back too.
     var keepDocument: JSONValue {
         var modes: [String: JSONValue] = [:]
@@ -120,6 +119,13 @@ extension KiwiCore {
             live: live ?? keepDocument,
             stored: storedDoc,
             storedShared: rules.map(KeepJudge.sharedDocument),
+            storedAppWide: managed
+                ? appWideStamp.map {
+                    .object([KeepRoot.appWide: $0.groupsJSON])
+                } : nil,
+            hasLensFade: appWide.visionLenses.contains {
+                $0 != $0.settingsDrawn
+            },
             rules: rules,
             page: profiles.currentName,
             profileIsNewer: managed && stored == nil

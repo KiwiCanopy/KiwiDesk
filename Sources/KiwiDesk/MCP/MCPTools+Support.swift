@@ -47,9 +47,13 @@ enum MCPWording {
                 ", and a rule the profile holds into every profile "
                 + "holding the same rule"
         }
+        let wide =
+            pending.contains { $0.owner == .appWide }
+            ? ", an app-wide value into the settings every profile shares"
+            : ""
         return "Not kept yet: \(pending.count) setting change(s), "
             + "live until a config reload, profile load or restart. "
-            + "keep writes them into \(place)\(look)\(rules)."
+            + "keep writes them into \(place)\(look)\(rules)\(wide)."
     }
 
     /// Why one leaf cannot be kept.
@@ -64,8 +68,11 @@ enum MCPWording {
             why =
                 "no saved profile is live, so it lasts until the "
                 + "next layout or profile change"
-        case .appWide:
-            why = appWideHome(leaf.id)
+        case .lensFade:
+            why =
+                "a lens has its own fade_duration or fade_curve, which "
+                + "only init.lua stores; define that lens without them, "
+                + "then keep the list"
         case .temporarySpace:
             why = "that Space is not in the profile"
         case .notWritten:
@@ -107,11 +114,15 @@ enum MCPWording {
     ) -> String {
         var text = "Kept \(leaves.count) change(s)"
         let shared = leaves.filter { $0.owner == .sharedRules }.count
-        if let profile, shared < leaves.count {
-            text += " in the profile \"\(profile)\""
-            if shared > 0 { text += " and the shared values" }
-        } else if shared > 0 {
-            text += " in the shared values"
+        let wide = leaves.filter { $0.owner == .appWide }.count
+        var places: [String] = []
+        if let profile, shared + wide < leaves.count {
+            places.append("the profile \"\(profile)\"")
+        }
+        if shared > 0 { places.append("the shared values") }
+        if wide > 0 { places.append("the app-wide settings") }
+        if !places.isEmpty {
+            text += " in " + places.joined(separator: " and ")
         }
         text += "."
         if case .array(let names)? = followers {

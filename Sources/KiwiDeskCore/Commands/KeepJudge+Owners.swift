@@ -6,7 +6,7 @@ extension KeepJudge {
         let latched: Bool
         switch owner {
         case .profile: latched = profileIsNewer
-        case .sharedLook: latched = sidecarIsNewer
+        case .sharedLook, .appWide: latched = sidecarIsNewer
         case .sharedRules: latched = sidecarIsNewer || profileIsNewer
         case .initLua, .none: latched = false
         }

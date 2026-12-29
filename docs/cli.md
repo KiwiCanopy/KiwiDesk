@@ -1791,8 +1791,8 @@ and the response then carries a `changes` object: the live
 `touched`, each an `id` (a JSON Pointer such as
 `/settings/border/width`, `/space_modes/2` or
 `/app_wide/refusal/sound`, `/app_rules/com.spotify.client`), an
-`owner` (`profile`, `shared_look`, `shared_rules`, `init_lua` or
-`none`), its live `value`, whether that is the
+`owner` (`profile`, `shared_look`, `shared_rules`, `app_wide`,
+`init_lua` or `none`), its live `value`, whether that is the
 `stored` one, and a `not_keepable` reason where no keep can write
 it. Ids sent as `"keep_watch": [...]` come back judged the same way
 under `watched`. `keep_settings` writes those ids as they are live
@@ -1801,7 +1801,8 @@ and answers which ones it `kept`, which it could not
 shared look (`followers`) and the profiles whose rule a kept rule
 changed (`rule_profiles`). A value set for every profile without its
 own is named under `/shared`, such as `/shared/focus_wrap`, and is kept
-there with no profile loaded too:
+there with no profile loaded too. An `/app_wide` value is kept in
+`gui.json`, with no profile loaded too:
 
 ```sh
 kiwidesk keep_settings /settings/border/width

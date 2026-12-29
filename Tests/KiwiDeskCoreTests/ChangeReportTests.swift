@@ -111,7 +111,7 @@ struct ChangeReportTests {
         #expect(nine?.notKeepable == .temporarySpace)
     }
 
-    @Test("an app-wide value is named, never keepable")
+    @Test("an app-wide value is named with its own owner")
     func appWideIsNamed() throws {
         let core = try KeepFixture.core()
         let response = KeepFixture.report(
@@ -120,7 +120,9 @@ struct ChangeReportTests {
             [.bool(!core.appWide.refusalSound)]
         )
         let leaf = KeepFixture.leaf(response, "/app_wide/refusal/sound")
-        #expect(leaf?.notKeepable == .appWide)
+        #expect(leaf?.owner == .appWide)
+        #expect(leaf?.notKeepable == nil)
+        #expect(leaf?.stored == false)
     }
 
     @Test("a watched leaf is judged stored once live matches")

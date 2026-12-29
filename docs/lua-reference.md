@@ -1851,7 +1851,15 @@ and then removes it from every profile file
 
 The verb changes the running value only: it never reaches
 `gui.json`, so the General row's value returns the next time
-KiwiDesk loads its config. In a Lua-owned setup, `init.lua` is
+KiwiDesk loads its config.
+
+:::unreleased
+From the CLI or an AI app,
+[`keep_settings`](cli.md#raw-ipc-protocol) stores the running value
+of any app-wide setting in `gui.json`.
+:::
+
+In a Lua-owned setup, `init.lua` is
 where it is kept, and the General row is greyed. **Adopt into
 the GUI** keeps the value `init.lua` set.
 
@@ -5855,6 +5863,12 @@ until a config reload or restart and is not listed on Settings ▸
 KiwiVision; a lens made there is stored in `gui.json` and saved
 with Save, and `define_lens` never writes there.
 
+:::unreleased
+[`keep_settings`](cli.md#raw-ipc-protocol) stores the running lenses
+in `gui.json`, as one list. It refuses the list while a lens sets
+`fade_duration` or `fade_curve`.
+:::
+
 A `define_lens` or `delete_lens` line counts as a setting, as a
 `set_*` verb does: on first launch KiwiDesk writes no `gui.json`
 over an `init.lua` that has one, and moving the setup to Settings
@@ -5892,6 +5906,12 @@ kiwivision.define_lens({
 
 **Does:** removes the lens for this session; KiwiVision turns off
 if it was the one on.
+
+:::unreleased
+Keeping the lenses with
+[`keep_settings`](cli.md#raw-ipc-protocol) afterwards deletes it from
+`gui.json` too, with its **Applies to** choices.
+:::
 
 ### kiwivision.rename_lens
 

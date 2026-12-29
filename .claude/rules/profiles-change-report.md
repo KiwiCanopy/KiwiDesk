@@ -43,8 +43,10 @@ fact about its command*. The obligations:
   document carries it** (`KiwiCore.keepDocument`'s roots). A new
   live store a verb writes joins one of those roots, or its verb
   reports nothing and the AI app is never told the change is
-  unkept; nothing scans for a store left out, so that is
-  review's. Every root is also user-readable through
+  unkept. A new setting command is swept by `KeepSetterSweepTests` ▸
+  `settersAreKept`: give it a sample its record cannot shape, or a row
+  in `KeepSetterSamples.unkept` with the reason no keep stores it. A
+  store only an action writes is review's. Every root is also user-readable through
   `get_settings` (#2782, `GetSettingsCommandTests` ▸
   `wholeDocument`), so a new root carries a stored or Lua-named
   shape, never an internal one.
@@ -62,6 +64,15 @@ fact about its command*. The obligations:
   `RuleReachTable.setOwn`, which stores one equal to the shared value too
   (`KeepOwnAndSharedTests` ▸ `bothAreKept`,
   `sharedKeepHoldsTheOwnValue`).
+- **An app-wide leaf is kept through `keepAppWide` (#4461)**, which
+  patches the named leaves into the settled values and writes them with
+  `setAppWide(persisting: true)`, never the running value whole
+  (`KeepAppWideTests` ▸ `keepsTheNamedValueAlone`). A new app-wide
+  member decodes back from its leaf (`AppWideKeepGroupsTests` ▸
+  `everyLeafRoundTrips`), and one Settings cannot show or a file must
+  not hold is refused in `KeepJudge.appWideVerdict`, never dropped by
+  the write (`fadeRefusesTheList`). The three tiling bases stay
+  `KeepTilingBase`'s.
 - **A keep moves nothing live.** Its edit lands the shared look
   without repainting the live one (`LiveProfileEdit.repaintsLiveLook`),
   so a look leaf the keep did not name stays pending rather than

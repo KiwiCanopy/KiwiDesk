@@ -14,6 +14,11 @@ struct KeepJudge {
     /// The shared values `gui.json` stores, which need no profile;
     /// nil where no rule is judged or `gui.json` owns nothing.
     let storedShared: JSONValue?
+    /// The app-wide values `gui.json` stores, a command's change left
+    /// out; nil where it stores none.
+    let storedAppWide: JSONValue?
+    /// A live lens has a fade of its own (#3246).
+    let hasLensFade: Bool
     /// The rule families across the files, read once; nil where
     /// `gui.json` does not own them.
     let rules: RuleReachSnapshot?
@@ -41,6 +46,9 @@ struct KeepJudge {
     /// stored only while that one is: keeping that would move it.
     func holds(_ path: [String]) -> Bool {
         let isShared = Self.isShared(path)
+        if !isShared, path.first == KeepRoot.appWide {
+            return holdsAppWide(path)
+        }
         guard let side = isShared ? storedShared : stored,
             KeepPointer.value(at: path, in: live)
                 == KeepPointer.value(at: path, in: side)
@@ -52,6 +60,7 @@ struct KeepJudge {
 
     func verdict(of path: [String]) -> TouchedLeaf? {
         if Self.isShared(path) { return sharedVerdict(of: path) }
+        if path.first == KeepRoot.appWide { return appWideVerdict(of: path) }
         let id = KeepPointer.string(path)
         let liveValue = KeepPointer.value(at: path, in: live)
         let storedValue = self.stored.flatMap {
@@ -73,14 +82,12 @@ struct KeepJudge {
         let rest = Array(path.dropFirst())
         let known: Bool
         switch path.first {
-        case KeepRoot.appWide?: known = !rest.isEmpty
         case KeepRoot.settings?: known = !rest.isEmpty
         case KeepRoot.spaceModes?: known = rest.count == 1
         default: known = KeepFamily.leaf(at: path) != nil
         }
         guard known else { return leaf(.none, .unknown) }
         guard guiManaged else { return leaf(.initLua, .luaOwned) }
-        if path.first == KeepRoot.appWide { return leaf(.none, .appWide) }
         guard let declared = profile?.declaredSpaces, stored != nil else {
             return leaf(.none, profileIsNewer ? .newerFormat : .noProfile)
         }
