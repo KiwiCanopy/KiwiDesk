@@ -24,6 +24,23 @@ extension ProfileManager {
         takenNames.contains(name.lowercased())
     }
 
+    /// `body` on the file of `name`, a missing one answered as the
+    /// unknown profile and not as the system's localized error
+    /// (#4458).
+    static func known<T>(
+        _ name: String,
+        _ body: () throws -> T
+    ) throws -> T {
+        do {
+            return try body()
+        } catch let error as CocoaError
+            where error.code == .fileReadNoSuchFile
+            || error.code == .fileNoSuchFile
+        {
+            throw ProfileError.unknown(name)
+        }
+    }
+
     /// Every profile file's name, lower-cased as APFS matches it.
     private var takenNames: Set<String> {
         Set(list().map { $0.lowercased() })

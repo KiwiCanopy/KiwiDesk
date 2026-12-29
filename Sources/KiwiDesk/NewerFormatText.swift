@@ -66,6 +66,9 @@ enum NewerFormatText {
                     "A profile named “%1$@” already exists.",
                     name
                 )
+            case .unknown:
+                return CocoaError(.fileReadNoSuchFile)
+                    .localizedDescription
             }
         }
         if case SidecarError.unreadable = error {
