@@ -57,14 +57,14 @@ family's shared rules and its index.
 
 - **A per-Space session store follows a Space's renumber and its
   end (#1655).** One keyed by `SpaceID` rekeys where a held Space
-  is renumbered (`carryStores(of:to:for:)`, from `moveMembers`)
+  is renumbered (`carryStores(of:to:under:)`, from `moveMembers`)
   and forgets in the one Space drop,
   `forwardWindows(of:to:)`; the Space history's trails and the
   `LastSwitch` record beside them are the instances
   (`SpaceDropHookNeedleTests`); it carries to the origin's number
   where a held Space goes home (`refileHeldSpaces`), ahead of the
   drop. A held Space's renumber and its go-home carry one list,
-  `carryStores(of:to:for:)` (#4137): a new per-Space session store
+  `carryStores(of:to:under:)` (#4137): a new per-Space session store
   joins it, never one caller alone, and a setting the user made
   there — sizes, the tiling toggle with the Desktop that owns it,
   the stack flip — replaces what the target number held on every
@@ -98,7 +98,7 @@ family's shared rules and its index.
   `DesktopMemory.tilingToggles` every other Desktop's, swapped at
   each switch by the one `refileTilingToggles` and never at a
   screen move, so a Space moved to another screen keeps its
-  toggle; both rekey at `carryStores(of:to:for:)` and forget at
+  toggle; both rekey at `carryStores(of:to:under:)` and forget at
   `forwardWindows(of:to:)`. It sits over the start-tiled value
   `tilingStart` mirrors in (the Space's `tiling.start_override`,
   else the profile's `tiling.start`, else the app-wide
@@ -178,7 +178,7 @@ family's shared rules and its index.
   Desktop's native id (#2771)** — it copies nothing from the
   compositor — but only as session state, read through one door
   every reader takes as a required argument, rekeyed at
-  `carryStores(of:to:for:)` and forgotten at `forwardWindows(of:to:)` like any
+  `carryStores(of:to:under:)` and forgotten at `forwardWindows(of:to:)` like any
   per-Space session store; `stackFlips` and the session sizes
   (#2921) are the instances — a store also keyed by arrangement
   files under the one `sizingOwner(of:)` (a held Space's origin,

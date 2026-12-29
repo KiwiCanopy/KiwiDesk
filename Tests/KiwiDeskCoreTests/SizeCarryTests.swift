@@ -134,6 +134,55 @@ struct SizeCarryTests {
         #expect(row.trackWeights == [second: 1.5])
     }
 
+    /// The master is in the Dock through the restart: its place
+    /// waits behind the row, as every waiting window's does.
+    @Test("an in-place restart keeps a minimized window's")
+    func inPlaceKeepsMinimized() throws {
+        let old = makeCore([first, second, third], mode: .stack)
+        old.state.workspaces.withSpace(one) {
+            $0.stackWeights = [self.second: 2]
+        }
+        old.handle(.windowDestroyed(second, wasMinimized: true))
+        let quit = try crossed(old.state.snapshot())
+        #expect(quit.filedWindows == [first, third])
+        let snapshot = try crossed(
+            try #require(old.crash.stopCapture(inPlace: true))
+        )
+        let new = makeCore([first, third], mode: .stack)
+        new.restore(snapshot)
+        #expect(new.state.minimizedFrom(second) == one)
+        #expect(!new.returningSpaces.contains(one))
+        let effects = new.state.apply(.windowCreated(window(second)))
+        #expect(effects.appearedWasMinimized)
+        #expect(new.state.workspaces[one]?.windows == [first, third, second])
+        #expect(new.state.workspaces[one]?.stackWeights == [second: 2])
+    }
+
+    /// A rule floated window 2, so it never divided the row.
+    @Test("an in-place restart carries no place that held no share")
+    func inPlaceDropsShareless() throws {
+        let old = makeCore([first, second, third], mode: .stack)
+        old.state.windows.setFloating(second, true)
+        old.handle(.windowDestroyed(second, wasMinimized: true))
+        try #require(old.state.minimizedFrom(second) == one)
+        let new = makeCore([first, third], mode: .stack)
+        new.restore(
+            try crossed(try #require(old.crash.stopCapture(inPlace: true)))
+        )
+        #expect(new.state.minimizedFrom(second) == nil)
+    }
+
+    @Test("a wake keeps the place of a window minimized since")
+    func wakeKeepsMinimizedPlace() {
+        let core = makeCore([first, second, third], mode: .stack)
+        let asleep = core.state.snapshot()
+        core.handle(.windowDestroyed(first, wasMinimized: true))
+        core.restore(asleep.droppingPending())
+        #expect(core.state.minimizedFrom(first) == one)
+        core.handle(.windowCreated(window(first)))
+        #expect(core.state.workspaces[one]?.windows == [first, second, third])
+    }
+
     /// Windows 2 and 3 share a column, and both are away.
     @Test("an in-place restart keeps a column all of whose windows left")
     func inPlaceKeepsAbsentColumn() throws {

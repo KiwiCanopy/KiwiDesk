@@ -236,6 +236,7 @@ struct DesktopsGroup: View {
         Text(text)
             .font(.caption)
             .foregroundStyle(.secondary)
+            .dimsWhenDisabled()
             .fixedSize(horizontal: false, vertical: true)
     }
 

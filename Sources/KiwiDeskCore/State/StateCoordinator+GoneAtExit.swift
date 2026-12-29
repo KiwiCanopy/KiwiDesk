@@ -10,14 +10,14 @@ extension StateCoordinator {
         /// the away ledger holds no entry for it, and a `restored`
         /// one left before KiwiDesk restarted, for whatever reason
         /// (#4042).
-        enum Kind: Sendable { case hidden, vanished, restored }
+        enum Kind: Sendable { case hidden, vanished, restored, minimized }
 
         let pid: pid_t
         let app: String
         let bundleID: String?
         let kind: Kind
-        /// The Desktop a hidden window left (#4236); the away ledger
-        /// has a vanished one's.
+        /// The Desktop a hidden or minimized window left (#4236);
+        /// the away ledger has a vanished one's.
         var desktop: SkyLight.SpaceID?
 
         static func hidden(_ window: ManagedWindow) -> Self {
@@ -40,6 +40,8 @@ extension StateCoordinator {
         let space: SpaceID?
         /// The Desktop it left, where one is known.
         var desktop: SkyLight.SpaceID?
+        /// The Space it was minimized from (#4236).
+        var minimizedFrom: SpaceID?
         /// The row it was put in the pocket from (#4236).
         var pocketedFrom: RowPlace?
     }
@@ -69,6 +71,7 @@ extension StateCoordinator {
         for (id, owner) in departedOwners where owner.pid == pid {
             let space = isPocketed(id) ? nil : rememberedSpace(of: id)
             add(id, owner.app, owner.bundleID, in: space)
+            gone[id]?.minimizedFrom = minimizedFrom(id)
             gone[id]?.desktop = owner.desktop
         }
         for entry in awayWindows.values where entry.pid == pid {
