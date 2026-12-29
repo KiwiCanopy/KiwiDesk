@@ -108,7 +108,8 @@ struct RenameRecordDroppedTests {
         #expect(hyper != gone.combo)
         #expect(back() == hyper)
         ShortcutBaseSwitch.apply(.standard, to: &page)
-        #expect(back() == gone.combo)
+        let standard = back().flatMap(KeyCombo.parse)
+        #expect(standard != nil && standard == KeyCombo.parse(gone.combo))
     }
 
     /// The first keeper is itself taken off, by the second rename.

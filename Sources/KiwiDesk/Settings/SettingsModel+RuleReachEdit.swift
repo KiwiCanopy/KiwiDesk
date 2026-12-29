@@ -173,10 +173,12 @@ extension SettingsModel {
         assert(family.canMove && target.canMove)
         guard let row = reading(family, old) else { return }
         let from = ReachSubject(family: family, key: family.key(old))
+        // Read now: the page has the row on its old key still.
+        let narrowed = renamedReach(from)
         let carried =
             reachEdits.reach[family]?[from.key]
             ?? ReachPick(
-                reach: renamedReach(from)?.usual
+                reach: narrowed?.usual
                     ?? reach(family, old, row: row),
                 isCarried: true
             )
@@ -191,11 +193,12 @@ extension SettingsModel {
             reachEdits.origins[to] = .some(origin)
         }
         // A list stays a pick on another key, where the ticks would
-        // read every profile with an equal value there.
-        let standard =
-            carried.isCarried
-            ? plainDefault(target, new) : storedDefault(target, new)
-        if standard == carried.reach, isHome || carried.reach.isShared {
+        // read every profile with an equal value there. So does a tick a
+        // rename would narrow without it (#4441).
+        let isDefault =
+            plainDefault(target, new) == carried.reach
+            && (carried.isCarried || narrowed == nil)
+        if isDefault, isHome || carried.reach.isShared {
             reachEdits.reach[target]?[to.key] = nil
         } else {
             reachEdits.reach[target, default: [:]][to.key] = carried
