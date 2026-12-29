@@ -115,6 +115,7 @@ struct StepperRow: View {
                 // fitting width it was squeezed out first (#3062).
                 Text(suffix)
                     .foregroundStyle(.secondary)
+                    .dimsWhenDisabled()
                     .fixedSize()
             }
             Stepper(value: stepped, in: range, step: step) {}

@@ -4,9 +4,9 @@ import Foundation
 /// event fold rebases the stored steps instead of leaving them to
 /// clear at the next undo. A window that closed, was minimized
 /// (#3878) or hidden (#3882) leaves every step; one placed by
-/// `new_window_placement`, an un-minimize included, joins every
-/// step of its Space the way it was placed, and a hide's return
-/// joins each at its rank, and a native tab's rekey renames it in
+/// `new_window_placement` joins every step of its Space the way it
+/// was placed, a hide's return and an un-minimize in its own Space
+/// (#4236) join each at their rank, and a native tab's rekey renames it in
 /// every step (#3996). Any other membership change — a return
 /// from another Desktop, a track spawn, a move between Spaces —
 /// still clears lazily, as #3515 ruled.

@@ -226,19 +226,11 @@ struct GreyOutParityTests {
     // block-gate help-anchor guard is `GreyOutAnchorTests`, and
     // the hide-instead-of-dim scan is `GreyOutHidingTests`.
 
-    /// The real invariant, tested on the primitive instead of
-    /// on every call site: `GreyOut` dims ONCE however deeply it
-    /// nests. The previous shape of this test asserted that each
-    /// inner gate carried a hand-written `blockIsOn &&`
-    /// conjunction — which is exactly the "one more place to
-    /// forget" the #520 review then caught being forgotten (a
-    /// modifier applied twice, and two `AutoGatedGroup`s dimming
-    /// to 0.25 from the shipping defaults).
-    ///
-    /// The environment flag makes it unrepresentable instead, so
-    /// what needs pinning is the primitive's own wiring.
-    @Test("the grey treatment dims once, however it nests")
-    func greyOutDimsOnce() throws {
+    /// `GreyOut` disables and explains; the fade is each leaf's own,
+    /// macOS's or `DimsWhenDisabled`'s (#4432). An opacity here fades a
+    /// native control a second time (`DimsWhenDisabledTests`).
+    @Test("the grey treatment draws no dim of its own")
+    func greyOutDrawsNoDim() throws {
         let file = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent(
                 "Sources/KiwiDesk/Settings/Components/Common/"
@@ -247,21 +239,12 @@ struct GreyOutParityTests {
         let source = SourceScan.stripComments(
             try String(contentsOf: file, encoding: .utf8)
         )
-        // Dims only when no ancestor already did.
-        #expect(
-            source.contains("active && !alreadyDimmed ? 0.5 : 1")
-        )
-        // …and publishes the fact to everything below.
-        #expect(source.contains("alreadyDimmed || active"))
-        // Disabling is unconditional: the control is inert
-        // whether or not an ancestor already dimmed it.
         #expect(source.contains(".disabled(active)"))
+        #expect(!source.contains("opacity"))
     }
 
-    /// No control may carry the treatment twice — that compounds
-    /// to 0.25 through the one path the environment flag cannot
-    /// see, since both modifiers sit at the same depth. Shipped
-    /// once in this very sweep before review caught it.
+    /// No control carries the treatment twice: two gates at one depth
+    /// are one predicate, and two reasons compete for one hover.
     @Test("no view applies the grey treatment twice in a row")
     func noDoubledGreyOutModifier() throws {
         for file in try SourceScan.censusSources(

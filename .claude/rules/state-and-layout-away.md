@@ -195,8 +195,8 @@ family's shared rules and its index.
   ahead of the removal, and spent on EVERY arrival whatever the
   route, since a restore or a re-home returns a window outside
   the departed branch and a mode flip while the head was away
-  is where a stale link came from) — so a head minimized, quit
-  or moved hands for good, no record being able to reclaim it
+  is where a stale link came from) — so a head quit or
+  moved hands for good, no record being able to reclaim it
   (`HandedBreakEnderTests` ▸ `unrecordedHandOffIsOwn`,
   `staleLinkNeverMarks`, `restoredReturnNeverMarks`). The link
   is consumed by the return's
@@ -285,7 +285,8 @@ family's shared rules and its index.
   records through the one `StateCoordinator.forgetGoneForGood`.
   **What an app's exit decides about a live window is decided at
   that window's close (#4002).** The event loop closes each one ahead
-  of `.appTerminated`, at the one door `EventLoop.retireExited`, so a
+  of `.appTerminated`, at the one door `EventLoop.retireExited`, all
+  under one layout pass (#4433, `AppExitOnePassTests`), so a
   new exit route takes that door, and an arm of `.appTerminated` that
   reads `state.windows` runs over nothing. A close that must tell a
   quit asks `KiwiCore.quitsNow(_:)`: the gone handler does, so a

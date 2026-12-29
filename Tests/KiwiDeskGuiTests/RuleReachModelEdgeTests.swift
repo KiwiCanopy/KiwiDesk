@@ -136,7 +136,7 @@ struct RuleReachModelEdgeTests {
 
         let other = try makeModel()
         other.selectEditTarget("Home")
-        other.recordRemoval(.space, "mail", .everywhere)
+        other.reachEdits.removal[.space] = ["mail": .everywhere]
         #expect(other.copyWaitsOnReach)
 
         let listed = try makeModel()

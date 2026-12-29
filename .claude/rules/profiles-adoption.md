@@ -148,7 +148,9 @@ The obligations below bind this directory:
   re-track order and one column fewer).
   `ProfileRestoreOrderTests` ▸ `sameSpaceMemberIsLeftInPlace`
   holds it in track and in bsp, whose row takes the same door
-  through the ranks alone; a cross-Space move keeps the append. The cost, stated:
+  through the ranks alone; a cross-Space move keeps the append,
+  save a held Space's row, which `refileHeldSpaces` moves whole
+  (#4422, `bringsRowHome`). The cost, stated:
   a same-Desktop profile round trip keeps the order the other
   profile left for members of a same-named Space — it used to put
   the recorded order back, scrambling the breaks as it did — and

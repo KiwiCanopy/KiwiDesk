@@ -247,13 +247,13 @@ struct ZOrderSequenceWiringTests {
             in: "KiwiCore+CloseReturn.swift",
             under: "App"
         )
-        #expect(tail.contains("raiseCloseReturn("))
+        #expect(tail.contains("oweCloseReturn(facts)"))
         let raise = try body(
-            of: "raiseCloseReturn",
+            of: "returnFocus",
             in: "KiwiCore+CloseReturn.swift",
             under: "App"
         )
-        #expect(raise.contains("armCloseReturnRestack("))
+        #expect(raise.contains("fromRemovedSlot: debt.slot(in: row)"))
     }
 
     /// The teardown restack is the one raise sequence that cannot

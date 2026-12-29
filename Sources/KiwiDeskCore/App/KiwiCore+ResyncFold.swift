@@ -5,7 +5,8 @@ enum ResyncKind {
     /// A Desktop switch's bulk re-sync: its pass snaps.
     case desktopResync
     /// One app's reconcile (⌘H, unhide, a launch's listed
-    /// windows): its pass moves as the act it answers.
+    /// windows) or its quit (#4433): its pass moves as the act it
+    /// answers.
     case reconcile
 }
 
@@ -20,6 +21,8 @@ struct ResyncFold {
     /// The newest window a folded event created, as
     /// `MotionGate.Owed.merged` keeps it.
     var newlyCreatedWindow: WindowID?
+    /// The focus its closes lost, handed on once (#4433).
+    var closeReturns = CloseReturnDebts()
     var afterPass: [@MainActor () -> Void] = []
 
     init(kind: ResyncKind) { self.kind = kind }
@@ -39,8 +42,8 @@ struct ResyncFold {
 /// whatever its kind.
 extension KiwiCore {
     /// Runs `body`, then one pass if any event retile was owed,
-    /// then the owed after-pass work — the close-return raise and
-    /// the z-order arms, which go after the pass that places the
+    /// then the close-return and the owed after-pass work, the
+    /// z-order arms, which go after the pass that places the
     /// row (#153). A switch's pass is the switch's own, so the
     /// motion gate never holds it (#804) and it snaps like
     /// `handleDesktopChange`'s. A reconcile's pass is an event
@@ -52,6 +55,7 @@ extension KiwiCore {
         let batch = resyncFold ?? ResyncFold(kind: kind)
         resyncFold = nil
         if batch.owesRetile { runFoldedPass(batch) }
+        payCloseReturns(batch.closeReturns)
         for work in batch.afterPass { work() }
     }
 

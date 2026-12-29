@@ -199,9 +199,9 @@ struct SessionRatioSeamTests {
     }
 
     /// The in-flight scope (#2921) is set by the two apply doors
-    /// alone and read in the session door alone
-    /// (`incomingArrangement` and the drop's switch check), so it
-    /// never becomes a second answer to whose arrangement is live.
+    /// alone. It is read by `incomingArrangement` and by what a
+    /// dropped Space forgets, which a switch keeps, so it never
+    /// becomes a second answer to whose arrangement is live.
     @Test("the installing scope has two writers and two readers")
     func installingScopeHasItsHomes() throws {
         var writes: [String: Int] = [:]
@@ -219,9 +219,10 @@ struct SessionRatioSeamTests {
         #expect(
             reads == [
                 "KiwiCore+SessionRatioWrite.swift": 2,
-                // A dropped Space's checks end where its sizes do
-                // (#4236), so both ask whether a profile switches.
-                "KiwiCore+SizesLeft.swift": 1,
+                // A dropped Space's checks and its minimized
+                // windows' places end where its sizes do (#4236),
+                // so each asks whether a profile switches.
+                "KiwiCore+SizesLeft.swift": 2,
             ]
         )
     }

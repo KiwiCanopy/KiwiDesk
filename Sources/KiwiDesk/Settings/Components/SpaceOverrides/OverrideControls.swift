@@ -111,6 +111,7 @@ struct OverrideChrome<Content: View>: View {
                 // ui-designer).
                 Text(inherited.label)
                     .fixedSize(horizontal: false, vertical: true)
+                    .dimsWhenDisabled()
                 helpButton
             }
         } control: {
@@ -119,6 +120,7 @@ struct OverrideChrome<Content: View>: View {
             Text(inheritedText(inherited.value))
                 .multilineTextAlignment(.trailing)
                 .fixedSize(horizontal: false, vertical: true)
+                .dimsWhenDisabled()
                 .help(inheritedText(inherited.value))
         }
         .environment(

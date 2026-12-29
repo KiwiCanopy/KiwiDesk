@@ -180,7 +180,7 @@ struct KiwiHubSidesPageTests {
             "isEnabled&&!locked&&model.appWide.kiwiHubSides.isLast(side)",
             "varmovable:Bool{isEnabled&&!locked}",
             ".gesture(drag(side),including:movable?.all:.none)"
-                + ".modifier(GreyOut(active:!movable))",
+                + ".dimsWhenDisabled().modifier(GreyOut(active:!movable))",
             "guardmovable,dragged==nilelse{return}",
             ".help(movable?LayoutCycleWords.dragHelp:\"\")",
             "ShortcutsOpenBinding.openerChord(",

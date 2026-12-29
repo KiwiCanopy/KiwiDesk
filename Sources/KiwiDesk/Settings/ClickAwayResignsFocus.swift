@@ -3,6 +3,8 @@ import SwiftUI
 
 /// Resigns first responder when clicking outside an active text field (#93).
 /// Uses an `NSEvent` local monitor so unfocusable clicks trigger commits.
+/// Its monitor also feeds `FocusSource`, from every window: a popover's
+/// Tab counts.
 struct ClickAwayResignsFocus: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView {
         FocusResignMonitorView()
@@ -55,9 +57,12 @@ final class FocusResignMonitorView: NSView {
         removeMonitor()
         guard let window else { return }
         monitor = NSEvent.addLocalMonitorForEvents(
-            matching: [.leftMouseDown]
+            matching: FocusSource.watched
         ) { [weak window] event in
-            guard let window, event.window === window else {
+            FocusSource.shared.took(event)
+            guard event.type == .leftMouseDown, let window,
+                event.window === window
+            else {
                 return event
             }
             Self.resignIfClickOutsideEditor(

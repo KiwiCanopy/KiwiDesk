@@ -29,12 +29,15 @@ struct SpaceBarLineupGlassTests {
         look.liquidGlass = glass
         look.backgroundStyle = shape
         look.fillColor = "#14201CB3"
+        // A collapsing content, so a Space switch glides (#1683).
+        look.inactiveContent = .count
         return look
     }
 
     private static func show(
         _ lineup: SpaceBarLineup?,
         spaces: Int = 2,
+        active: Int = 1,
         _ shape: KiwiShelf.BackgroundStyle = .boxed,
         glass: Bool = true,
         on overlay: SpaceBarOverlay
@@ -45,7 +48,7 @@ struct SpaceBarLineupGlassTests {
                     space: SpaceID($0),
                     spaceGlyph: .text("\($0)", tinted: true),
                     apps: [],
-                    active: $0 == 1,
+                    active: $0 == active,
                     after: .none
                 )
             },
@@ -105,12 +108,31 @@ struct SpaceBarLineupGlassTests {
         )
         #expect(box.frame != before, "the fixture never moved the cell")
         #expect(box.frame == cell.frame)
-        #expect(box.travels == cell.travels)
+        // A changed item set lands (#1683), the box with its cell.
+        #expect(!cell.travels)
+        #expect(!box.travels)
         #expect(overlay.lineupGlass?.glass === glass)
         Self.show(nil, spaces: 4, on: overlay)
         #expect(host.isHidden)
         Self.show(Self.current, spaces: 4, on: overlay)
         #expect(!host.isHidden)
+    }
+
+    @Test("on a switch that glides, the box glides with the cell")
+    func glidesWithTheCell() throws {
+        try #require(Self.platformGlass)
+        let overlay = SpaceBarOverlay()
+        Self.show(Self.current, on: overlay)
+        let glass = try #require(overlay.lineupGlass).glass
+        let host = try #require(GlassBox.host(of: glass))
+        var travels: [ObjectIdentifier: Bool] = [:]
+        overlay.moveFrame = { view, frame, glides in
+            travels[ObjectIdentifier(view)] = glides
+            view.frame = frame
+        }
+        Self.show(Self.current, active: 2, on: overlay)
+        #expect(travels[ObjectIdentifier(overlay.lineupView)] == true)
+        #expect(travels[ObjectIdentifier(host)] == true)
     }
 
     @Test("Plain glass gives the cell no box and drops the one it had")
