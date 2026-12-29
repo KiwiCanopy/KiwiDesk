@@ -37,25 +37,41 @@ struct KeyRowRenamedTests {
         )
     }
 
-    /// Work's page with `names` renamed on it, saved.
+    /// Work's page with `names` renamed on it, as a draft logs them,
+    /// `adding` run ahead of the rename and `change` after it, saved.
     @discardableResult
     func rename(
         _ names: [SpaceID: SpaceID],
         in desk: inout KeyDesk,
-        adding: (inout KeyPageDraft) -> Void = { _ in },
-        _ change: (inout KeyPageDraft) -> Void = { _ in }
+        _ change: (inout KeyPageDraft) -> Void = { _ in },
+        adding: (inout KeyPageDraft) -> Void = { _ in }
     ) -> RuleReachSnapshot {
         var page = desk.page("Work")
         adding(&page)
         var config = GuiConfig()
         config.spaces = names.keys.sorted { $0.raw < $1.raw }
         config.layers = page.layers
-        let renames = PageRenames(spaces: names)
-        page.layers = config.replaying(renames).layers
-        page.renames = desk.snapshot.renameReach(
-            RenameRecord(renames, from: config.layers, to: page.layers),
-            editing: "Work"
-        )
+        var steps = names.map { (old: $0, new: $1) }
+        if steps.count > 1 {
+            // Names trade places through free ones.
+            steps =
+                names.keys.map { ($0, SpaceID("free \($0.raw)")) }
+                + names.map { (SpaceID("free \($0.raw)"), $1) }
+        }
+        var record = RenameRecord()
+        for step in steps {
+            let before = config
+            let renamed = config.renameSpace(from: step.old, to: step.new)
+            #expect(renamed)
+            record.log(
+                space: step.old,
+                to: step.new,
+                from: before,
+                to: config
+            )
+        }
+        page.layers = config.layers
+        page.renames = desk.snapshot.renameReach(record, editing: "Work")
         change(&page)
         return desk.save(page)
     }

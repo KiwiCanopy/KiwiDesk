@@ -29,10 +29,10 @@ extension KeyRowRenamedTests {
             )
         }
         rename(["5": "Five"], in: &desk) {
+            if renamedFirst { add("Five", &$0) }
+        } adding: {
             edit(&$0)
             if !renamedFirst { add("5", &$0) }
-        } _: {
-            if renamedFirst { add("Five", &$0) }
         }
     }
 
