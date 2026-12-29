@@ -643,6 +643,15 @@ directory; any other caller passes an absolute one. CLI only — Lua
 cannot call them.
 
 :::unreleased
+`export_log <path> [range]` writes the file the log's **Export…** in
+Settings writes, replacing a file already at that path. `range` is
+`last_15_minutes` (default), `last_hour` or `since_launch`. The reply
+comes once the file is there, with its `path` and the number of
+`lines`; it fails where the log has no entry in that time, and while
+another `export_log` runs. Paths resolve as above. The file names the
+apps and windows KiwiDesk managed in that time. CLI only — Lua cannot
+call it.
+
 `reset_all_settings` does what **General ▸ Files & Reset ▸ All
 settings ▸ Reset…** does, with no confirmation: the removed files
 go to the Trash, the config reloads, unsaved edits in an open

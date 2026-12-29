@@ -33,7 +33,7 @@ struct ReportProblemTests {
 
     private func model(answering stdout: String) -> SettingsModel {
         let model = makeTestModel()
-        model.logExport = LogExport { _ in
+        model.core.slowWork.logQuery = LogExport { _ in
             LogExport.ToolResult(
                 status: 0,
                 stdout: Data(stdout.utf8),

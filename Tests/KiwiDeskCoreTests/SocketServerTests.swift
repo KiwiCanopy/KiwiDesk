@@ -23,7 +23,7 @@ struct SocketTests {
                     )
                 }
             )
-            return response
+            return .now(response)
         }
         try server.start()
         defer { server.stop() }
@@ -44,13 +44,15 @@ struct SocketTests {
         let path = Self.throwawaySocketPath()
         let server = SocketServer(path: path)
         server.handler = { request in
-            .ok(
-                .object([
-                    "echo": .string(request.command),
-                    "count": .number(
-                        Double(request.args?.count ?? 0)
-                    ),
-                ])
+            .now(
+                .ok(
+                    .object([
+                        "echo": .string(request.command),
+                        "count": .number(
+                            Double(request.args?.count ?? 0)
+                        ),
+                    ])
+                )
             )
         }
         try server.start()

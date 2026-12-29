@@ -4,7 +4,7 @@ import Testing
 @testable import KiwiDesk
 @testable import KiwiDeskCore
 
-/// The export's model half (#1209), driven through the `logExport`
+/// The export's model half (#1209), driven through Core's `logQuery`
 /// seam past the save panel: the run's outcome lands on the MODEL
 /// — a problem for the alert, nothing on success — and the
 /// in-progress flag is down again when it returns, so a user who
@@ -21,7 +21,7 @@ struct LogExportModelTests {
         status: Int32 = 0
     ) -> SettingsModel {
         let model = makeTestModel()
-        model.logExport = LogExport { _ in
+        model.core.slowWork.logQuery = LogExport { _ in
             LogExport.ToolResult(
                 status: status,
                 stdout: Data(stdout.utf8),

@@ -6,10 +6,10 @@ import Network
 @MainActor
 public final class SocketServer {
     public typealias Handler =
-        @MainActor (CommandRequest) -> CommandResponse
+        @MainActor (CommandRequest) -> SocketAnswer
 
     public var handler: Handler = { _ in
-        .fail("server not wired")
+        .now(.fail("server not wired"))
     }
     public weak var bus: EventBus?
     public var onLog: @MainActor (String) -> Void = CoreLog.write
@@ -145,7 +145,12 @@ public final class SocketServer {
         client.connection.cancel()
     }
 
+    /// Answers one line, or holds it behind a reply still owed.
     private func process(_ line: String, from client: Client) {
+        guard !client.owesReply else {
+            client.held.append(line)
+            return
+        }
         guard let data = line.data(using: .utf8),
             let request = try? JSONDecoder().decode(
                 CommandRequest.self,
@@ -173,7 +178,30 @@ public final class SocketServer {
             )
             return
         }
-        client.send(handler(request))
+        switch handler(request) {
+        case .now(let response):
+            client.send(response)
+        case .nowThen(let response, let act):
+            client.send(response, then: act)
+        case .later(let work):
+            client.owesReply = true
+            // Held weakly: a caller that left is owed nothing.
+            Task { [weak self, weak client] in
+                let response = await work.value
+                guard let client else { return }
+                client.send(response)
+                client.owesReply = false
+                self?.processHeld(of: client)
+            }
+        }
+    }
+
+    /// The lines that arrived behind a late reply, in their order.
+    private func processHeld(of client: Client) {
+        let lines = client.held
+        client.held = []
+        // A line may owe a late reply too, and holds those behind it.
+        for line in lines { process(line, from: client) }
     }
 
     /// Subscribes client to requested notifications (`core-boundaries.md`).
@@ -245,6 +273,9 @@ private final class Client {
     let id = UUID()
     let connection: NWConnection
     var sinkToken: UUID?
+    /// A reply still owed, and the lines waiting behind it (#4364).
+    var owesReply = false
+    var held: [String] = []
     var onLine: @MainActor (String) -> Void = { _ in }
     var onClosed: @MainActor () -> Void = {}
 
@@ -275,14 +306,24 @@ private final class Client {
         }
     }
 
-    func send(_ payload: some Encodable) {
+    /// Sends one line; `then` runs once it was handed over, or
+    /// failed to be.
+    func send(
+        _ payload: some Encodable,
+        then: (@MainActor () -> Void)? = nil
+    ) {
         guard
             var data = try? JSONEncoder().encode(payload)
-        else { return }
+        else {
+            then?()
+            return
+        }
         data.append(0x0A)
         connection.send(
             content: data,
-            completion: .contentProcessed { _ in }
+            completion: .contentProcessed { _ in
+                MainActor.assumeIsolated { then?() }
+            }
         )
     }
 }

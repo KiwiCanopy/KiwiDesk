@@ -103,7 +103,7 @@ extension ActionRoutes {
         "exportBackup": .verb("export_setup"),
         "restoreBackup": .verb("restore_setup"),
         "restoreSetup": .verb("restore_setup"),
-        "exportLog": .gap("export_log"),
+        "exportLog": .verb("export_log"),
         "reportProblem": .gap("report_problem"),
         "chooseSyncFolder": .gap("set_sync_folder"),
         "followSyncFolder": .gap("set_sync_following"),

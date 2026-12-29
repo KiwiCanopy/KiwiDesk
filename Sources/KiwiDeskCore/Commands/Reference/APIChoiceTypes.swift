@@ -6,6 +6,7 @@ import Foundation
 // declaration — Swift synthesizes `allCases` only there.
 
 extension KiwiNotification: APIChoiceType {}
+extension LogExport.Choice: APIChoiceType {}
 
 extension Direction: APIChoiceType {}
 extension StickyReachOverride: APIChoiceType {}

@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 
 /// Read-only export of KiwiDesk's own unified-log lines (#1209):
@@ -14,6 +15,33 @@ public struct LogExport: Sendable {
         case last(TimeInterval)
         /// Everything since a moment — KiwiDesk's launch, say.
         case since(Date)
+    }
+
+    /// The ranges Settings and `export_log` offer (#1209, #4364):
+    /// presets only, never a custom length.
+    public enum Choice: String, CaseIterable, Identifiable, Sendable {
+        case last15Minutes = "last_15_minutes"
+        case lastHour = "last_hour"
+        case sinceLaunch = "since_launch"
+
+        public var id: String { rawValue }
+
+        /// `sinceLaunch` is THIS process's launch — a crash
+        /// relaunch excludes the crash, which is the macOS crash
+        /// report's job. The current process always has a launch
+        /// date; the hour is a stand-in for a nil that does not
+        /// occur, chosen over a trap.
+        public var range: Range {
+            switch self {
+            case .last15Minutes: return .last(15 * 60)
+            case .lastHour: return .last(60 * 60)
+            case .sinceLaunch:
+                return .since(
+                    NSRunningApplication.current.launchDate
+                        ?? Date(timeIntervalSinceNow: -60 * 60)
+                )
+            }
+        }
     }
 
     /// What the export did. `.empty` means the store answered no
@@ -141,9 +169,12 @@ public struct LogExport: Sendable {
         return formatter
     }()
 
+    /// Seconds the tool may take (#4364).
+    static let toolLimit: TimeInterval = 600
+
     /// The live tool. Blocking — a caller runs it off the main
-    /// actor through `BlockingCall`. No timeout: a two-hour range
-    /// can take seconds, and a longer one takes as long as it takes.
+    /// actor through `BlockingCall`. The limit is for a tool that
+    /// hangs, far past what a long range takes.
     @Sendable
     public static func runLogTool(_ arguments: [String]) throws
         -> ToolResult
@@ -151,7 +182,7 @@ public struct LogExport: Sendable {
         let run = try ToolRun.capture(
             "/usr/bin/log",
             arguments,
-            timeout: nil
+            timeout: toolLimit
         )
         return ToolResult(
             status: run.status,

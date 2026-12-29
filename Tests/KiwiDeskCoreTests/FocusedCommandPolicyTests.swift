@@ -182,6 +182,8 @@ struct FocusedCommandPolicyTests {
         // Write or read a backup file, touching no window (#2517).
         "export_setup",
         "restore_setup",
+        // Writes a log file, touching no window (#4364).
+        "export_log",
         // Settings' resets, naming no window (#4186).
         "reset_all_settings",
         "discard_saved_arrangement",

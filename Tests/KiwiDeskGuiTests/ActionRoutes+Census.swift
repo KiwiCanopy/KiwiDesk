@@ -52,8 +52,8 @@ enum ActionRoutes {
         .general(.advancedResetAll): .verb("reset_all_settings"),
         .general(.advancedExportBackup): .verb("export_setup"),
         .general(.advancedRestoreBackup): .verb("restore_setup"),
-        .general(.advancedExportLogRange): .gap("export_log"),
-        .general(.advancedExportLog): .gap("export_log"),
+        .general(.advancedExportLogRange): .verb("export_log"),
+        .general(.advancedExportLog): .verb("export_log"),
 
         .profiles(.profilesLoad): .verb("load_profile"),
         .profiles(.profilesDelete): .verb("delete_profile"),
