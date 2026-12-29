@@ -44,7 +44,7 @@ extension APIReference {
         ),
         KiwiCore.shiftScreensCommand: APIRecord(
             "Shifts the screens in macOS's arrangement so each keeps a "
-                + "free bottom corner, as Settings offers."
+                + "free bottom corner."
         ),
     ]
 }
