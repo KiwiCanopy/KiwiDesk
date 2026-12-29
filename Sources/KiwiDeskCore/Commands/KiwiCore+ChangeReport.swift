@@ -17,13 +17,19 @@ extension KiwiCore {
         let before = keepDocument
         var response = execute(request.command, args: args)
         let after = keepDocument
-        let touched = KeepFamily.withoutFollowers(
-            KeepFamily.diff(before, after),
-            own: KeepFamily.own(in: self)
-        ).filter { Self.isSettledLeaf($0, before, after) }
         let watched = (request.keepWatch ?? []).compactMap(
             KeepPointer.path(_:)
         )
+        // A caller that holds an arrangement leaf hears that this very
+        // command moved it, or takes it for something else's change.
+        let touched = KeepFamily.withoutFollowers(
+            KeepFamily.diff(before, after),
+            own: KeepFamily.own(in: self)
+        ).filter { path in
+            Self.isSettledLeaf(path, before, after)
+                || path.first == KeepRoot.arrangement
+                    && watched.contains(path)
+        }
         let judge =
             touched.isEmpty && watched.isEmpty
             ? nil
@@ -59,9 +65,10 @@ extension KiwiCore {
         return .object(document)
     }
 
-    /// A Space made or dropped is no change of its layout or its
-    /// pin: such a leaf counts only where the Space is on both sides.
-    /// A fallback or a lineup that lost a dropped Space is none either.
+    /// A Space made or dropped is no change of its layout: such a
+    /// leaf counts only where the Space is on both sides. Nor is a
+    /// dropped Space one of its pin, or of the fallback or lineup
+    /// that lost it; a rename puts a new name in and is one.
     private static func isSettledLeaf(
         _ path: [String],
         _ before: JSONValue,
@@ -73,12 +80,14 @@ extension KiwiCore {
         }
         if path.first == KeepRoot.arrangement {
             if KeepArrangement.isPin(path) {
-                let space = SpaceID(path[2])
-                return isLive(space, before) && isLive(space, after)
+                return isLive(SpaceID(path[2]), after)
             }
-            return !KeepArrangement.spaces(at: path, in: before).contains {
+            let old = KeepArrangement.spaces(at: path, in: before)
+            let new = KeepArrangement.spaces(at: path, in: after)
+            let lostOne = old.contains {
                 isLive($0, before) && !isLive($0, after)
             }
+            return !lostOne || !new.isSubset(of: old)
         }
         guard path.first == KeepRoot.spaceModes else { return true }
         return KeepPointer.value(at: path, in: before) != nil

@@ -30,12 +30,7 @@ extension SettingsModel {
             return
         }
         suppressDirty = true
-        config.apply(
-            edit.inNames(
-                spaces: draftLog.spaces.names,
-                lineups: draftLog.lineups.names
-            )
-        )
+        config.apply(inDraft(edit))
         cleanConfig.apply(edit)
         // An unedited start value encodes from the stored table, which
         // this write may have moved (#4381).

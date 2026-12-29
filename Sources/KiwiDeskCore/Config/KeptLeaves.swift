@@ -9,8 +9,19 @@ public struct KeptLeaves: Equatable {
     public var spaceModes: [SpaceID: LayoutMode]
     /// Nil where the keep does not name it.
     public var fallback: Fallback?
-    /// Nil is a lineup deleted.
-    public var lineups: [String: Lineup?]
+    /// In live order, so new ones land in the file as live has them.
+    public var lineups: [KeptLineup]
+
+    /// The lineup kept under `name`, nil where it was deleted.
+    public struct KeptLineup: Equatable, Sendable {
+        public var name: String
+        public var lineup: Lineup?
+
+        public init(_ name: String, _ lineup: Lineup?) {
+            self.name = name
+            self.lineup = lineup
+        }
+    }
 
     /// A kept fallback Space, nil where it was cleared.
     public struct Fallback: Equatable, Sendable {
@@ -23,7 +34,7 @@ public struct KeptLeaves: Equatable {
         settings: [[String]: JSONValue?] = [:],
         spaceModes: [SpaceID: LayoutMode] = [:],
         fallback: Fallback? = nil,
-        lineups: [String: Lineup?] = [:]
+        lineups: [KeptLineup] = []
     ) {
         self.settings = settings
         self.spaceModes = spaceModes
@@ -44,19 +55,17 @@ public struct KeptLeaves: Equatable {
             ? settings : settings.patched(self.settings) ?? settings
     }
 
-    /// `list` with each kept lineup in it, by name so a new one's
-    /// place is settled.
+    /// `list` with each kept lineup in it, a deleted one out.
     func applied(to list: [Lineup]) -> [Lineup] {
-        lineups.sorted { $0.key < $1.key }.reduce(list) {
-            $0.keeping($1.key, as: $1.value)
-        }
+        lineups.reduce(list) { $0.keeping($1.name, as: $1.lineup) }
     }
 
     /// These leaves with the lineup cells naming one of `spaces`.
     func keepingCells(in spaces: Set<SpaceID>) -> KeptLeaves {
         var kept = self
-        kept.lineups = lineups.mapValues { lineup in
-            lineup?.keepingCells { spaces.contains($1) }
+        for at in kept.lineups.indices {
+            kept.lineups[at].lineup = lineups[at].lineup?
+                .keepingCells { spaces.contains($1) }
         }
         return kept
     }
@@ -74,12 +83,11 @@ public struct KeptLeaves: Equatable {
         renamed.fallback = fallback.map { kept in
             Fallback(kept.space.map { spaces[$0] ?? $0 })
         }
-        renamed.lineups = [:]
-        for (name, lineup) in lineups {
-            var lineup = lineup
-            lineup?.name = names[name] ?? name
-            lineup?.mapSpaces { spaces[$0] ?? $0 }
-            renamed.lineups.updateValue(lineup, forKey: names[name] ?? name)
+        for at in renamed.lineups.indices {
+            let name = lineups[at].name
+            renamed.lineups[at].name = names[name] ?? name
+            renamed.lineups[at].lineup?.name = names[name] ?? name
+            renamed.lineups[at].lineup?.mapSpaces { spaces[$0] ?? $0 }
         }
         return renamed
     }

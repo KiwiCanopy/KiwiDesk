@@ -84,7 +84,11 @@ fact about its command*. The obligations:
   `persistProfile` alone settles which profile holds the screens. Judge
   such a value as stored before you refuse it, or an AI app hears of a
   saved pin for good (`pinIsSaved`), and keep `screen_order` in the
-  document at all times (`screenOrderIsSaved`). A leaf here never
+  document at all times (`screenOrderIsSaved`). A Space's deletion hides
+  its pin and what lost it, unless the caller watches that leaf, and a
+  rename hides neither (`spaceMovesAnUnkeptLineup`). A pin and the
+  screen order never become a Lua-override row, since a slot is read in
+  the order live then (`overrideRows`). A leaf here never
   carries a fingerprint into the exported log's header
   (`ProblemReportRootsTests`).
 - **A keep moves nothing live.** Its edit lands the shared look

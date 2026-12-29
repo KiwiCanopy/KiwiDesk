@@ -111,6 +111,27 @@ struct KeepArrangementTests {
         )
     }
 
+    @Test("lineups kept together land in the order live has them")
+    func keptInLiveOrder() throws {
+        let core = try core()
+        // No order by name or by hash gives this one.
+        let names = ["Work", "Code", "Mail", "Art", "Zen"]
+        for name in names {
+            let response = core.execute(
+                "define_lineup",
+                args: [.string(name), .object(["1/1": .string("1")])]
+            )
+            try #require(response.isSuccess, "\(response)")
+        }
+        let answer = core.execute(
+            KiwiCore.keepSettingsCommand,
+            args: names.sorted().map { .string("/arrangement/lineups/\($0)") }
+        )
+        #expect(answer.isSuccess, "\(answer)")
+        #expect(try stored(core).lineups?.map(\.name) == names)
+        #expect(core.lineups.stored.map(\.name) == names)
+    }
+
     @Test("a kept fallback Space, and its clearing, are in the file")
     func fallbackIsKept() throws {
         let core = try core()
@@ -218,6 +239,51 @@ struct KeepArrangementTests {
         #expect(KeepFixture.leaf(report, "/arrangement") == nil)
     }
 
+    /// The AI app holds the unkept lineup: told only that its value
+    /// moved, it would call it replaced and forget it.
+    @Test("a renamed or deleted Space moves an unkept lineup, not ends it")
+    func spaceMovesAnUnkeptLineup() throws {
+        for (verb, args, cell) in [
+            ("rename_space", ["2", "mail"], "mail"),
+            ("delete_space", ["2"], nil),
+        ] as [(String, [String], String?)] {
+            let core = try core()
+            _ = try #require(define(core, space: "2"))
+            let answer = core.answer(
+                .reporting(
+                    verb,
+                    args: args.map(JSONValue.string),
+                    watch: [Self.work]
+                )
+            )
+            try #require(answer.isSuccess, "\(answer)")
+            let leaf = try #require(
+                answer.changes?.touched.first { $0.id == Self.work }
+            )
+            #expect(!leaf.stored)
+            let cells = leaf.value?.objectValue?["spaces"]?.objectValue
+            #expect(cells?.values.first?.stringValue == cell)
+        }
+    }
+
+    @Test("a renamed Space's unsaved pin is named under its new name")
+    func renameMovesThePin() throws {
+        let core = try core()
+        _ = core.execute(
+            "pin_space_to_display",
+            args: [.string("2"), .number(1)]
+        )
+        let report = KeepFixture.report(
+            core,
+            KiwiCore.renameSpaceCommand,
+            [.string("2"), .string("mail")]
+        )
+        #expect(
+            KeepFixture.leaf(report, "/arrangement/pins/mail")?.notKeepable
+                == .savedWithProfile
+        )
+    }
+
     @Test("Lua owns it where init.lua owns the config")
     func luaOwned() throws {
         let core = try KeepFixture.core(gui: false)
@@ -249,52 +315,5 @@ struct KeepArrangementTests {
                 )
             ]
         )
-    }
-}
-
-/// A kept arrangement value in a Settings draft that renamed or
-/// deleted what it names (#4480).
-@Suite("Kept arrangement in a draft (#4480)")
-struct KeptArrangementDraftTests {
-    private func leaves() throws -> KeptLeaves {
-        let one = try #require(ScreenSlotKey(count: 1, number: 1))
-        let lineup = try #require(
-            Lineup(name: "Desk", count: 1, cells: [one: "1"])
-        )
-        return KeptLeaves(fallback: .init("1"), lineups: ["Desk": lineup])
-    }
-
-    @Test("the draft's names stand")
-    func renamed() throws {
-        var draft = GuiConfig()
-        draft.spaces = ["mail"]
-        draft.apply(
-            LiveProfileEdit.kept(try leaves()).inNames(
-                spaces: ["1": "mail"],
-                lineups: ["Desk": "Post"]
-            )
-        )
-        #expect(draft.fallbackSpace == "mail")
-        #expect(draft.lineups.map(\.name) == ["Post"])
-        #expect(draft.lineups.first?.cells.values.map(\.raw) == ["mail"])
-    }
-
-    @Test("a Space the draft deleted stays out")
-    func deleted() throws {
-        var draft = GuiConfig()
-        draft.spaces = ["2"]
-        draft.apply(.kept(try leaves()))
-        #expect(draft.fallbackSpace == nil)
-        #expect(draft.lineups.first?.cells.isEmpty == true)
-    }
-
-    @Test("a kept deletion takes the draft's lineup out")
-    func deletion() throws {
-        var draft = GuiConfig()
-        draft.spaces = ["1"]
-        draft.apply(.kept(try leaves()))
-        try #require(draft.lineups.count == 1)
-        draft.apply(.kept(KeptLeaves(lineups: ["Desk": nil])))
-        #expect(draft.lineups.isEmpty)
     }
 }

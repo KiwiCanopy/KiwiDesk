@@ -15,8 +15,9 @@ struct KeepArrangement {
     /// As slots, never as the runtime's fingerprints: a renumber
     /// moves the screens, and a pin follows its number.
     var pins: [SpaceID: ScreenSlotKey]
-    /// Always there, so a save that ends the session's renumber
-    /// leaves the value as it was.
+    /// The order a save stores, never one the fit rule made. Always
+    /// there, so a save that ends the session's renumber leaves the
+    /// value as it was.
     var order: ScreenOrder
 
     var json: JSONValue {
@@ -133,6 +134,21 @@ extension KiwiCore {
             pins: storedPins(),
             order: savedScreenOrder
         )
+    }
+
+    /// The lineups `leaves` name, as live orders them; a deleted one
+    /// last.
+    func keptLineups(_ leaves: [TouchedLeaf]) -> [KeptLeaves.KeptLineup] {
+        let names = leaves.compactMap { leaf in
+            KeepPointer.path(leaf.id).flatMap {
+                KeepArrangement.isLineup($0) ? $0[2] : nil
+            }
+        }
+        let live = lineups.configured
+        return live.filter { names.contains($0.name) }.map {
+            .init($0.name, $0)
+        }
+            + names.filter { live.named($0) == nil }.map { .init($0, nil) }
     }
 
     /// The arrangement `profile`'s file holds, on the live screens.

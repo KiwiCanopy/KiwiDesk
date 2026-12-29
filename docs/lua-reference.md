@@ -12537,17 +12537,21 @@ after it.
 pointer names in it. The pointers are the ids a change report
 prints and [`keep_settings`](cli.md#raw-ipc-protocol) takes: the
 live settings under `/settings`, keyed by the Lua names, and beside
-them `/space_modes`, `/arrangement`, `/app_wide`, `/app_rules`, `/float_rules`,
+them `/space_modes`, `/app_wide`, `/app_rules`, `/float_rules`,
 `/tile_rules`, `/titled_app_rules`, `/float_automatically`,
 `/focus_wrap`, `/mode_cycle`, `/space_history`, `/scroll_gesture` and
 `/gesture`. Those are the values in effect; `/shared` holds what a
-profile without its own follows, such as `/shared/focus_wrap`.
-`/arrangement` holds the `fallback_space` where one is set, each
-lineup under `lineups`, each Space's pin at the connected screen count
-under `pins`, as a slot such as `2/1`, and `screen_order`, the screens
-in the order of their numbers. An empty
+profile without its own follows, such as `/shared/focus_wrap`. An empty
 pointer names the whole document; a pointer that names nothing, or a value that
 is not a pointer, is refused.
+
+:::unreleased
+`/arrangement` holds the `fallback_space` where one is set, each lineup
+under `lineups`, each Space's pin at the connected screen count under
+`pins`, as a slot such as `2/1`, and `screen_order`, the screens in the
+order `save_profile` stores. `list_monitors` answers the numbers in use
+now, which can differ on screens no profile knows.
+:::
 
 Without a Space, a per-Space override is read at its own pointer
 (`/settings/layout/stack/override/3/stack_position`), and a Space

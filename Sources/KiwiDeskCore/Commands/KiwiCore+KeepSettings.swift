@@ -64,8 +64,8 @@ extension KiwiCore {
             wanted.filter { !skipped.contains($0.id) } + rules + wide
         if !leaves.isEmpty {
             writeThroughLiveProfile(.kept(leaves)) {
-                for (name, lineup) in leaves.lineups {
-                    lineups.settle(name, as: lineup)
+                for kept in leaves.lineups {
+                    lineups.settle(kept.name, as: kept.lineup)
                 }
             }
         }
@@ -95,6 +95,7 @@ extension KiwiCore {
         _ judge: KeepJudge
     ) -> (KeptLeaves, [TouchedLeaf]) {
         var kept = KeptLeaves()
+        kept.lineups = keptLineups(leaves)
         var settingsLeaves: [TouchedLeaf] = []
         for leaf in leaves {
             guard let path = KeepPointer.path(leaf.id) else { continue }
@@ -103,10 +104,7 @@ extension KiwiCore {
             if path == KeepArrangement.fallbackSpace {
                 kept.fallback = .init(value?.stringValue.map { SpaceID($0) })
             } else if KeepArrangement.isLineup(path) {
-                kept.lineups.updateValue(
-                    lineups.configured.named(rest[1]),
-                    forKey: rest[1]
-                )
+                continue
             } else if path.first == KeepRoot.spaceModes {
                 if let mode = value?.stringValue
                     .flatMap(LayoutMode.init(rawValue:))
