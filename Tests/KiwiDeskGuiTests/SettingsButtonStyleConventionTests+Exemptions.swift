@@ -126,6 +126,12 @@ extension SettingsButtonStyleConventionTests {
                 "A VoiceOver action, drawn nowhere; its sighted face "
                     + "is LookPickerWallpaperButton"
             ),
+            // VoiceOver's lineup choices on a Space line (#4472).
+            "DesktopLineView.swift": (
+                1, "accessibilityActions",
+                "VoiceOver actions, drawn nowhere; the sighted route "
+                    + "is ⌃⌘1–9"
+            ),
             "HeaderSearch.swift": (
                 1, "focusShortcut", "Invisible zero-size shortcut sink"
             ),

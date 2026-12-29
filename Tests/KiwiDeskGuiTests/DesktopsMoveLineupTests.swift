@@ -17,7 +17,7 @@ struct DesktopsMoveLineupTests {
     )
 
     /// The strip suite's desk, where a move into Space 1 shows
-    /// `name` and one into Space 2 shows none.
+    /// `name` and one into Space 3 shows none.
     static func overview(
         name: String = "Work",
         yours: UInt32? = 1,
@@ -65,6 +65,7 @@ struct DesktopsMoveLineupTests {
     @Test("a Space in no lineup refuses")
     func refuses() {
         var state = Self.state()
+        _ = state.press(.step(1), repeated: false)
         _ = state.press(.step(1), repeated: false)
         #expect(press(&state) == .refuse(.noLineup))
         var empty = Self.state(Self.overview(yours: nil))
@@ -186,6 +187,7 @@ struct DesktopsMoveLineupTests {
     func footerWithoutOne() {
         LocalizationManager.shared.select("en")
         var state = Self.state()
+        _ = state.press(.step(1), repeated: false)
         _ = state.press(.step(1), repeated: false)
         let both: NSEvent.ModifierFlags = [.control, .command]
         #expect(
