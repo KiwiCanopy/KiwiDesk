@@ -39,20 +39,37 @@ extension KeyPageEdit {
         }
     }
 
+    /// A Lua binding without a key takes no key from anyone, and no file
+    /// can leave it out: it keeps its usual reach.
     private func keeping(_ linked: KeyPageLink.Row) -> Set<String>? {
-        linked.ref.flatMap(before.row).flatMap {
-            page.renames.keeping($0.binding, as: linked.row.binding)
-        }
+        guard let was = linked.ref.flatMap(before.row),
+            !was.binding.combo.isEmpty || !linked.row.binding.combo.isEmpty
+        else { return nil }
+        return page.renames.keeping(was.binding, as: linked.row.binding)
     }
 
-    /// Whether `profile` ran the action of `linked` already, on a chord
-    /// of its own.
+    /// Whether `profile` ran the action of `linked` already, on another
+    /// chord, shared or its own, which this Save leaves it.
     private func hasAction(of linked: KeyPageLink.Row, _ profile: String)
         -> Bool
     {
-        (before.own[profile] ?? []).contains {
-            Self.isSame($0, linked.row) && !$0.binding.combo.isEmpty
-                && !$0.sharesChord(with: linked.row)
+        func ids(_ rows: [KeyRow]) -> Set<UUID> {
+            Set(
+                rows.filter {
+                    Self.isSame($0, linked.row) && !$0.binding.combo.isEmpty
+                        && !$0.sharesChord(with: linked.row)
+                }.map(\.id)
+            )
         }
+        // Asked ahead of the writes too, so a row about to be renamed for
+        // the profile is told by its page row.
+        let had = before.rows(for: profile).filter { row in
+            !link.rows.contains {
+                guard let was = $0.ref.flatMap(before.row), was.runsAs(row)
+                else { return false }
+                return keeping($0)?.contains(profile) == false
+            }
+        }
+        return !ids(had).isDisjoint(with: ids(table.rows(for: profile)))
     }
 }

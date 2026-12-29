@@ -25,7 +25,9 @@ extension SettingsModel {
             switchedBase: switchedShortcutBase,
             // The switch's gesture pass reads the draft's map (#3444).
             gesture: switchedShortcutBase == nil ? nil : config.gesture,
-            spaces: config.spaces
+            spaces: config.spaces,
+            // So does its shortcut pass, the renames.
+            renames: switchedShortcutBase == nil ? nil : pageRenames
         )
     }
 
@@ -106,14 +108,17 @@ extension SettingsModel {
         onto base: ShortcutBase
     ) throws {
         let page = config.layers
+        // The files still have the names the draft renamed (#4441).
+        let renames = pageRenames
         try snapshot.moveShortcutBase(
             onto: base,
-            liveSpaces: Set(config.spaces)
+            liveSpaces: Set(config.spaces).union(renames.spaces.keys)
         ) { layer, row in
-            page.contains { held in
+            let lua = [row.lua, renames.renamed(row.lua)]
+            return page.contains { held in
                 held.name == layer
                     && held.bindings.contains {
-                        $0.lua == row.lua && $0.combo == row.combo
+                        lua.contains($0.lua) && $0.combo == row.combo
                     }
             }
         }
@@ -258,6 +263,7 @@ struct LayeredReachCache {
         let switchedBase: ShortcutBase?
         let gesture: LayerGestures?
         let spaces: [SpaceID]
+        let renames: PageRenames?
     }
 
     let key: Key

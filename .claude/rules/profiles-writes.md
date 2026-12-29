@@ -19,6 +19,8 @@ paths:
   - "Sources/KiwiDeskCore/Config/KeyRowTable+Renamed.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+Renames.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+SpaceRename.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+CopyRenames.swift"
+  - "Sources/KiwiDesk/Settings/DraftLog.swift"
   - "Sources/KiwiDesk/Settings/RuleMoves.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+RuleMove.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+RuleReachEdit.swift"
@@ -137,7 +139,10 @@ added back as it was (`RuleAddedBackTests`). Ask `RenameReach` whom a
 renamed Space or lineup reaches, and rename outside a draft through
 `RuleReachSnapshot.carryRenames`, never a loop over a family of your
 own: a shared entry stays while another profile has the old name
-(`SpaceRenameReachTests`, `KeyRowRenamedTests`, #4441, #4442). Call the door BEFORE
+(`SpaceRenameReachTests`, `KeyRowRenamedTests`, #4441, #4442). The
+draft logs each rename in `DraftLog.entries` before it writes `config`,
+an unasked trash of such an entry keeps to what the rename left it, and
+Save as new profile… gives the renames to the new profile. Call the door BEFORE
 any `gui.json` write in the same Save that reloads the config, which
 re-reads the loaded profile's rules (`commitDraft`'s Space mirror
 reloads nothing). Its profile writes stay non-adopting

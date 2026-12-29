@@ -148,6 +148,42 @@ extension SettingsModel {
         )
     }
 
+    /// The profiles a rename alone left the page's `row` to, nil where it
+    /// left the reach as it was: nobody asked about the others, so its
+    /// trash keeps to these (#4441).
+    func renamedReach(_ row: ReachSubject) -> RuleReach? {
+        let renames = renameReach
+        guard !renames.names.isEmpty, row.family.canMove,
+            let origin = storedRule(of: row),
+            let files = layeredReach, let editing = reachProfile
+        else { return nil }
+        let (usual, reach): (RuleReach, RuleReach)
+        // A row that is off the page already left it as it was renamed.
+        switch origin.family {
+        case .gesture:
+            let old = files.gestures.resolved(origin.key, for: editing)
+            usual = files.gestures.reach(of: origin.key, editing: editing)
+            reach = renames.reach(
+                usual,
+                of: old,
+                as: pageGesture(row.key)
+                    ?? old.map { renames.names.renamed($0) }
+            )
+        default:
+            let old = files.spaceRule(origin, for: editing)
+            usual =
+                origin.family == .space
+                ? files.appRules.reach(of: origin.key, editing: editing)
+                : files.titledAppRules.reach(of: origin.key, editing: editing)
+            reach = renames.reach(
+                usual,
+                of: old,
+                as: pageSpace(row) ?? old.flatMap { renames.names.spaces[$0] }
+            )
+        }
+        return reach == usual ? nil : reach
+    }
+
     /// The Space the page's rule `row` names.
     func pageSpace(_ row: ReachSubject) -> SpaceID? {
         let rules =

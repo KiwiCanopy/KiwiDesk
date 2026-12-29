@@ -58,8 +58,15 @@ extension SettingsModel {
 
     private func writeRuleReach() -> RuleReachWrite {
         guard let reach = pendingReach else { return .nothing }
+        return write(reach, keysLeftTo: editingProfile)
+    }
+
+    func write(
+        _ reach: RuleReachSnapshot,
+        keysLeftTo page: String?
+    ) -> RuleReachWrite {
         do {
-            try core.saveRuleReach(reach, keysLeftTo: editingProfile)
+            try core.saveRuleReach(reach, keysLeftTo: page)
             return .landed
         } catch {
             profileWarning = ProfileFailure.savingFailed(

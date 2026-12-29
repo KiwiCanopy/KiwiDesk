@@ -182,11 +182,60 @@ struct KeyRowRenamedTests {
             desk.base[0].bindings[at].kind = .navigation
         }
         rename(["5": "Five"], in: &desk)
-        #expect(desk.chords(Self.focus("Five"), "Work").count == 1)
+        #expect(desk.chords(Self.focus("Five"), "Work") == ["ctrl+alt+5"])
+        // Never both: a held key is the one it has.
         #expect(
-            desk.chords(Self.focus("Five"), "Home").contains("ctrl+alt+f")
-                == isHeld
+            desk.chords(Self.focus("Five"), "Home")
+                == [isHeld ? "ctrl+alt+f" : "ctrl+alt+5"]
         )
+    }
+
+    @Test("a shared key for the new name is a profile's one key too")
+    func sharedKeyCounts() {
+        let rows = [
+            ("ctrl+alt+5", Self.focus("5")), ("ctrl+alt+6", Self.focus("6")),
+        ]
+        var desk = desk(work: ["5", "6"], home: ["6"], shared: rows)
+        rename(["5": "6", "6": "5"], in: &desk)
+        #expect(desk.chords(Self.focus("6"), "Work") == ["ctrl+alt+5"])
+        #expect(desk.chords(Self.focus("5"), "Work") == ["ctrl+alt+6"])
+        #expect(desk.chords(Self.focus("6"), "Home") == ["ctrl+alt+6"])
+    }
+
+    @Test("two shared keys of one action both follow")
+    func bothKeysFollow() {
+        let rows = [
+            ("ctrl+alt+5", Self.focus("5")), ("ctrl+alt+f", Self.focus("5")),
+        ]
+        var desk = desk(home: ["1"], shared: rows)
+        rename(["5": "Five"], in: &desk)
+        for name in ["Work", "Home"] {
+            #expect(
+                desk.chords(Self.focus("Five"), name)
+                    == ["ctrl+alt+5", "ctrl+alt+f"],
+                "\(name)"
+            )
+        }
+    }
+
+    @Test("a binding without a key is renamed where it is")
+    func keylessFollows() {
+        var desk = desk(shared: [("", Self.focus("5"))])
+        rename(["5": "Five"], in: &desk)
+        #expect(desk.runs("Work") == [" \(Self.focus("Five"))"])
+        #expect(desk.runs(nil) == [" \(Self.focus("Five"))"])
+    }
+
+    /// The same row whose key × took: Home keeps the key it has.
+    @Test("a renamed row that gives up its key gives up this page's")
+    func clearedAfterRename() {
+        var desk = desk()
+        rename(["5": "Five"], in: &desk) { page in
+            guard let id = page.id(Self.focus("Five"), "ctrl+alt+5")
+            else { return }
+            page.edit(id) { $0.combo = "" }
+        }
+        #expect(desk.runs("Home") == ["ctrl+alt+5 \(Self.focus("5"))"])
     }
 
     @Test("a key sequence follows its rows")
@@ -211,8 +260,8 @@ struct KeyRowRenamedTests {
     }
 }
 
-/// `carryRenames`, the whole rename the verbs and the change list take.
-@Suite("a rename's one answer (#4441, #4442)")
+/// The renames themselves, and whom one reaches.
+@Suite("a rename's names and holders (#4441, #4442)")
 struct RenameReachTests {
     @Test("two names trade places in one pass")
     func swapInOnePass() {
@@ -240,6 +289,47 @@ struct RenameReachTests {
         #expect(
             PageRenames.replayable(names, among: ["A", "B", "D"]) == names
         )
+    }
+
+    @Test("two names onto one stay out")
+    func collidingPairsStayOut() {
+        let names: [SpaceID: SpaceID] = ["A": "X", "B": "X", "C": "D"]
+        #expect(
+            PageRenames.replayable(names, among: ["A", "B", "C"])
+                == ["C": "D"]
+        )
+    }
+
+    @Test("a page's renames follow each entry to its last name")
+    func addFollows() {
+        var names = PageRenames()
+        names.add(space: "5", to: "Five")
+        names.add(space: "Five", to: "V")
+        #expect(names.spaces["5"] == "V")
+        // Another Space on the name the first one's entries hold.
+        names.add(space: "6", to: "V")
+        #expect(names.spaces["5"] == "V" && names.spaces["6"] == "V")
+        #expect(names.inverted.spaces == ["V": "5"])
+        // A new Space under a name that is taken by a rename.
+        names.add(space: "5", to: "New")
+        #expect(names.spaces["5"] == "V")
+        var back = PageRenames()
+        back.add(lineup: "Focus", to: "Deep")
+        back.add(lineup: "Deep", to: "Focus")
+        #expect(back.isEmpty)
+    }
+
+    @Test("a Space that was not renamed explains nothing")
+    func explainsNeedsBoth() {
+        let reach = RenameReach(
+            PageRenames(spaces: ["5": "Five"]),
+            editing: "Work",
+            spaceHolders: [:],
+            lineupHolders: [:]
+        )
+        let none: SpaceID? = nil
+        #expect(reach.explains(SpaceID("5"), SpaceID("Five")))
+        #expect(!reach.explains(SpaceID("3"), none))
     }
 
     @Test("a profile that can't be read counts as having the old name")

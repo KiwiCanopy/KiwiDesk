@@ -149,11 +149,19 @@ extension SettingsModel {
                 saved = saveLookReach()
             }
         }
+        let draft = config
+        let isCopy = reachPage != nil && name != reachPage
+        if isCopy { takeRenamesBack() }
         // Profile files first: the gui.json write below reloads
         // the config, which re-reads the loaded profile's rules.
         // A refusal stops the Save before that reload, which can load
         // the Desktop's bound profile under these edits (#4071).
-        guard saved, saveRuleReach() != .failed else {
+        guard saved, saveRuleReach() != .failed,
+            !isCopy || carryRenames(into: name)
+        else {
+            suppressDirty = true
+            config = draft
+            suppressDirty = false
             let globals = heldGlobals
             let rules = heldRuleHalf
             // A reload drops a look switch that did not land either.

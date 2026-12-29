@@ -1,9 +1,9 @@
 import Foundation
 
 /// Whom a rename on one profile's page reaches (#4441, #4442): an entry
-/// follows it in the profiles that no longer have the old name. The one
-/// answer the Settings encode, the change list and the rename verbs
-/// share; `RuleReachSnapshot.renameReach` makes it.
+/// follows it in the profiles that no longer have the old name. Every
+/// writer or reader of a rename's reach asks here;
+/// `RuleReachSnapshot.renameReach` makes it.
 public struct RenameReach: Equatable, Sendable {
     public let names: PageRenames
     let editing: String
@@ -57,7 +57,8 @@ public struct RenameReach: Equatable, Sendable {
 
     /// Whether the rename alone turns `old` into `new`.
     public func explains(_ old: SpaceID?, _ new: SpaceID?) -> Bool {
-        old != nil && old.flatMap { names.spaces[$0] } == new
+        guard let old, let new else { return false }
+        return names.spaces[old] == new
     }
 
     public func explains(_ old: GestureAction?, _ new: GestureAction?)
@@ -66,7 +67,7 @@ public struct RenameReach: Equatable, Sendable {
         guard !names.isEmpty, let old, let new, old != new else {
             return false
         }
-        return old.mappingLua(names.renamed) == new
+        return names.renamed(old) == new
     }
 
     /// The other profiles that keep the old names of a row: what `old`

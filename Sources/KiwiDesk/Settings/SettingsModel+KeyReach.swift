@@ -91,9 +91,10 @@ extension SettingsModel {
     func recordKeyRemoval(_ binding: KeyBinding, _ removal: RuleRemoval) {
         let id = binding.id
         var edits = reachEdits
-        var removal = named(removal, ticked: edits.keyPicks[id])
-        edits.dropRows([id])
         let standing = encodedReach?.keyReach.rows[id]
+        let narrowed = standing.flatMap { $0.isNarrowed ? $0.standard : nil }
+        var removal = named(removal, ticked: edits.keyPicks[id] ?? narrowed)
+        edits.dropRows([id])
         // The draft made the row this page's alone, so nothing asked:
         // the others keep what their files have (#4382).
         let isReleased = reachEdits.releasedKeys.contains(id)
@@ -108,7 +109,8 @@ extension SettingsModel {
         let isSilent =
             !isReleased
             && (standing?.isFurther == true
-                || removal == .here && standing?.standard.isShared == false)
+                || removal == .here && narrowed == nil
+                    && standing?.standard.isShared == false)
         if wasOpened(id), !isSilent {
             edits.removal[.key, default: [:]][id.uuidString] = removal
         }

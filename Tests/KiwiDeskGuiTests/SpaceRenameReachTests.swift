@@ -10,16 +10,16 @@ import Testing
 @Suite("a rename leaves the other profiles their names", .serialized)
 @MainActor
 struct SpaceRenameReachTests {
-    private static let app = "com.example.notes"
-    private static let titled = "com.example.notes:Work"
-    private static let click = GestureKey(.rightClick, [.control])
-    private static let chord = "ctrl+alt+5"
+    static let app = "com.example.notes"
+    static let titled = "com.example.notes:Work"
+    static let click = GestureKey(.rightClick, [.control])
+    static let chord = "ctrl+alt+5"
 
-    private static func focus(_ space: String) -> String {
+    static func focus(_ space: String) -> String {
         "KiwiDesk.focus_space(\"\(space)\")"
     }
 
-    private static func profile(
+    static func profile(
         _ name: String,
         _ spaces: [SpaceID],
         lineup: String? = nil
@@ -39,16 +39,19 @@ struct SpaceRenameReachTests {
 
     /// Work loaded and Home stored; one shared shortcut, gesture, app
     /// rule and titled rule name `shown`'s Space 5 or lineup.
-    private func makeModel(
+    func makeModel(
+        work: [SpaceID] = ["1", "5"],
         home: [SpaceID] = ["1", "5"],
         homeLineup: String? = nil,
         shown lua: String = focus("5"),
-        editing: String? = nil
+        editing: String? = nil,
+        kind: KeyBinding.Kind = .navigation,
+        beside rows: [KeyBinding] = []
     ) throws -> SettingsModel {
         LocalizationManager.shared.select("en")
         let core = makeTestCore()
         var config = GuiConfig()
-        config.spaces = ["1", "5"]
+        config.spaces = work
         config.appRules = [Self.app: "5"]
         config.titledAppRules = [Self.titled: "5"]
         config.gesture[KeyLayer.defaultName][Self.click] = .bound(
@@ -58,13 +61,13 @@ struct SpaceRenameReachTests {
             KeyLayer(
                 name: KeyLayer.defaultName,
                 bindings: [
-                    KeyBinding(combo: Self.chord, lua: lua, kind: .navigation)
-                ]
+                    KeyBinding(combo: Self.chord, lua: lua, kind: kind)
+                ] + rows
             )
         ]
         try core.guiConfigStore.save(config)
         try core.profiles.save(
-            Self.profile("Work", ["1", "5"], lineup: "Focus")
+            Self.profile("Work", work, lineup: "Focus")
         )
         try core.profiles.write(
             Self.profile("Home", home, lineup: homeLineup)
@@ -77,7 +80,7 @@ struct SpaceRenameReachTests {
 
     /// What `profile` has for the rule, the titled rule, the shortcut
     /// and the gesture, in the draft or, saved, in the files.
-    private func held(_ model: SettingsModel, _ profile: String) -> [String?] {
+    func held(_ model: SettingsModel, _ profile: String) -> [String?] {
         guard let reach = model.encodedReach else { return [] }
         let key = model.gestureReachKey(Self.click)
         return [
@@ -90,7 +93,7 @@ struct SpaceRenameReachTests {
         ]
     }
 
-    private func all(_ space: String) -> [String?] {
+    func all(_ space: String) -> [String?] {
         [space, space, Self.focus(space), Self.focus(space)]
     }
 
@@ -198,18 +201,40 @@ struct SpaceRenameReachTests {
         #expect(Array(held(model, "Home").suffix(2)) == [home, home])
     }
 
-    /// The verbs and the change list take `carryRenames`; it writes
-    /// what the draft's own encode does.
+    /// A rename written without a draft (#4362, #4435) takes
+    /// `carryRenames`, which writes what the draft's own encode does.
     @Test(
         "the rename alone writes what a Save does",
-        arguments: [true, false]
+        arguments: [true, false],
+        ["Space", "lineup", "leftover row"]
     )
-    func oneAnswer(_ isHeld: Bool) throws {
-        let model = try makeModel(home: isHeld ? ["1", "5"] : ["1"])
+    func oneAnswer(_ isHeld: Bool, _ what: String) throws {
+        let isLineup = what == "lineup"
+        let model = try makeModel(
+            home: isHeld ? ["1", "5"] : ["1"],
+            homeLineup: isHeld ? "Focus" : nil,
+            shown: isLineup ? LineupLuaArg.focus("Focus") : Self.focus("5"),
+            // The file may hold either kind; a page files them alike.
+            kind: .custom,
+            beside: what == "leftover row"
+                ? [
+                    KeyBinding(
+                        combo: "ctrl+alt+f",
+                        lua: Self.focus("Five"),
+                        kind: .navigation
+                    )
+                ] : []
+        )
         var alone = try #require(model.layeredReach)
-        #expect(model.renameSpace(from: "5", to: "Five"))
+        if isLineup {
+            #expect(model.renameLineup(from: "Focus", to: "Deep"))
+        } else {
+            #expect(model.renameSpace(from: "5", to: "Five"))
+        }
         alone.carryRenames(
-            PageRenames(spaces: ["5": "Five"]),
+            isLineup
+                ? PageRenames(lineups: ["Focus": "Deep"])
+                : PageRenames(spaces: ["5": "Five"]),
             editing: "Work",
             isLoaded: true
         )

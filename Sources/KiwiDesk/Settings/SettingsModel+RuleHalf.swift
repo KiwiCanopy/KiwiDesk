@@ -32,6 +32,8 @@ extension SettingsModel {
         keys.removal[.key] = reachEdits.removal[.key]
         keys.releasedKeys = reachEdits.releasedKeys
         reachEdits = keys
+        // The stored entries have the new names now (#4441).
+        draftLog.entries = PageRenames()
         suppressDirty = false
         recomputeDirty()
     }
@@ -57,6 +59,7 @@ extension SettingsModel {
         let clean: GuiConfig
         let stored: RuleReachSnapshot?
         let reachEdits: RuleReachEdits
+        let renames: PageRenames
         let page: String?
     }
 
@@ -66,6 +69,7 @@ extension SettingsModel {
             clean: cleanConfig,
             stored: ruleReachStored,
             reachEdits: reachEdits,
+            renames: pageRenames,
             page: reachPage
         )
     }
@@ -84,6 +88,7 @@ extension SettingsModel {
         Self.copyRuleHalf(from: held.clean, into: &cleanConfig)
         Self.copyRuleHalf(from: held.config, into: &config)
         reachEdits = held.reachEdits
+        draftLog.entries = held.renames
         suppressDirty = false
         recomputeDirty()
     }

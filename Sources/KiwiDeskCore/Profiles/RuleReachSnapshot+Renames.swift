@@ -63,15 +63,28 @@ extension RuleReachSnapshot {
         for (key, old) in titledAppRules.resolved(for: editing) {
             titledAppRules.rename(key, old, editing, reach)
         }
-        var page = GuiConfig()
-        // The caller has judged the names; these only let them move.
-        page.spaces = names.spaces.keys.sorted { $0.raw < $1.raw }
-        page.lineups = names.lineups.keys.sorted().compactMap {
-            Lineup(name: $0, count: 1, cells: [:])
+        // Filed as Settings files them, so one row per action is left.
+        let opened = storedKeyLayers(for: editing).map { layer in
+            layer.mappingActions { row in
+                var row = row
+                if SpaceLuaArg.target(of: row.lua) != nil {
+                    row.kind = .navigation
+                }
+                return row
+            }
         }
-        page.layers = storedKeyLayers(for: editing)
-        let opened = page.layers
-        page = page.replaying(names)
+        var page = GuiConfig()
+        page.spaces = Set(names.spaces.values).sorted { $0.raw < $1.raw }
+        page.layers = opened.map { layer in
+            layer.mappingActions { row in
+                var row = row
+                row.lua = names.renamed(row.lua)
+                return row
+            }
+        }
+        for space in page.spaces {
+            NavigationChords.deduplicate(&page, touching: space)
+        }
         encodeKeys(
             KeyPageDraft(
                 profile: editing,
@@ -82,7 +95,7 @@ extension RuleReachSnapshot {
             )
         )
         for (key, old) in gestures.resolved(for: editing) {
-            let new = old.mappingLua(names.renamed)
+            let new = names.renamed(old)
             guard new != old else { continue }
             gestures.apply(
                 key,

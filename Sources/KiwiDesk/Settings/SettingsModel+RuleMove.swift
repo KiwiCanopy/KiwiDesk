@@ -100,7 +100,8 @@ extension SettingsModel {
         // A new row that went back leaves its old rule gone, for the
         // profiles ticked on it.
         for row in reachEdits.origins.keys.filter(isBack) {
-            let ticked = reachEdits.reach[row.family]?[row.key]
+            let ticked =
+                reachEdits.reach[row.family]?[row.key] ?? renamedReach(row)
             leave(row, named(.everywhere, ticked: ticked))
         }
         if let subject {

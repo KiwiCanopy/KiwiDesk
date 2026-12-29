@@ -199,7 +199,7 @@ extension SettingsModel {
         let row = ReachSubject(family: family, key: family.key(app))
         let named = named(
             removal,
-            ticked: reachEdits.reach[family]?[row.key]
+            ticked: reachEdits.reach[family]?[row.key] ?? renamedReach(row)
         )
         // A row the draft added leaves nothing to remove.
         guard family.canMove, storedRule(of: row) != row else {
@@ -212,7 +212,7 @@ extension SettingsModel {
     }
 
     /// `removal` for the profiles the trash's label named: the ticked
-    /// ones (#4393, #4418).
+    /// ones (#4393, #4418), or those a rename left it (#4441).
     func named(_ removal: RuleRemoval, ticked: RuleReach?) -> RuleRemoval {
         guard removal == .everywhere, let editing = reachProfile else {
             return removal

@@ -8,6 +8,8 @@ public struct KeyPageReach: Equatable, Sendable {
         public var standard: RuleReach
         /// The one it is written at.
         public var written: RuleReach
+        /// Whether a rename alone made `standard` narrower (#4441).
+        public var isNarrowed = false
         /// Whether a further own row of an action the page has
         /// elsewhere, shared or picked: no other profile's to tick
         /// (#4302).
@@ -168,10 +170,15 @@ struct KeyPageEdit {
     private mutating func decideReaches() {
         for at in link.rows.indices {
             let linked = link.rows[at]
-            let standard = renamed(standardReach(linked), linked)
+            let usual = standardReach(linked)
+            let standard = renamed(usual, linked)
             reach.rows[linked.row.id] = KeyPageReach.Row(
                 standard: standard,
-                written: scoped(page.picks[linked.row.id] ?? standard, linked)
+                written: scoped(
+                    page.picks[linked.row.id] ?? standard,
+                    linked
+                ),
+                isNarrowed: standard != usual
             )
         }
         settleReleased()
