@@ -279,6 +279,8 @@ extension StateCoordinator {
                 } else if case .departed? = rememberedSpaces[id] {
                     // A departure since a wake's capture is newer
                     // than it, and keeps its record (#3879).
+                } else if minimizedFrom(id) != nil {
+                    // So is a minimize (#4236).
                 } else {
                     remember(id, in: space)
                 }

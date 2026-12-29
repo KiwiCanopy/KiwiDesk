@@ -70,6 +70,17 @@ family's shared rules and its index.
   loan ends every older link to its holder (`forgetLoans`)
   (`PocketReturnTests`). Count a full-screen window, a member or an
   absent one, wherever it is hosted: its Space names no Desktop.
+- **A minimized window keeps its place, not its Space (#4236).**
+  `SpaceMemory.minimized` files the row it left with the rank, share
+  and lent column a hide records, and its return takes them only where
+  it lands in that Space; anywhere else the fold retires the record and
+  `settleMinimizedRow` checks the row it left. A reader that asks where
+  a window WILL come back reads `SpaceMemory.returnsTo`, or
+  `rememberedSpace(of:)`, which leaves it out; one that asks who holds a
+  rank or a share in the row reads `SpaceMemory.space`. A close in the
+  Dock sends no event, so a fold that changes a row ends such places
+  first (`endClosedMinimizedPlaces`), and a profile switch re-files none
+  (`MinimizedPlaceTests`, `SizeCarryTests` ▸ `inPlaceKeepsMinimized`).
 - **The check runs where a window leaves a row or an act takes a side
   away, never on a layout pass.** A path that ends a window for good
   calls `KiwiCore.endSizesLeft`; one that files a window into another

@@ -6,8 +6,8 @@ import Testing
 
 /// Layout undo across a minimize and an un-minimize (#3878),
 /// through the real event handler: a minimize leaves the stored
-/// steps as a close does, and an un-minimize joins them by its
-/// placement as an open does (#3601).
+/// steps as a close does, and an un-minimize joins them at the
+/// place it left, as a hide's return does (#4236).
 @Suite("Layout undo across a minimize (#3878)", .serialized)
 @MainActor
 struct LayoutUndoMinimizeTests {
@@ -73,19 +73,17 @@ struct LayoutUndoMinimizeTests {
         )
     }
 
-    @Test("an un-minimized window joins older steps by its placement")
-    func unminimizeJoinsByPlacement() {
+    @Test("an un-minimized window joins older steps at its old place")
+    func unminimizeJoinsByRank() {
         let core = makeCore()
         swap(core)
         minimize(core, 3)
-        // 3 comes back after the focused 1: 2 1 3.
-        core.state.workspaces.focus(WindowID(1), in: one)
+        // A new window would open after the focused 2.
+        core.state.workspaces.focus(WindowID(2), in: one)
         core.handle(.windowCreated(window(3)))
         #expect(order(core) == [2, 1, 3])
-        // In the swap's before it sits after 1 too, not at its old
-        // place at the end.
         #expect(core.execute("undo_layout").isSuccess)
-        #expect(order(core) == [1, 3, 2])
+        #expect(order(core) == [1, 2, 3])
         #expect(core.execute("redo_layout").isSuccess)
         #expect(order(core) == [2, 1, 3])
     }
