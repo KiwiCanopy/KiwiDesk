@@ -48,7 +48,8 @@ struct SpaceRenameReachTests {
         kind: KeyBinding.Kind = .navigation,
         gesture: GestureAction? = nil,
         beside rows: [KeyBinding] = [],
-        rules: [String: SpaceID] = [:]
+        rules: [String: SpaceID] = [:],
+        files: (inout GuiConfig) -> Void = { _ in }
     ) throws -> SettingsModel {
         LocalizationManager.shared.select("en")
         let core = makeTestCore()
@@ -73,6 +74,7 @@ struct SpaceRenameReachTests {
                 ] + rows
             )
         ]
+        files(&config)
         try core.guiConfigStore.save(config)
         let loaded = Self.profile("Work", work, lineup: "Focus")
         // The live page reads the store, not the file.

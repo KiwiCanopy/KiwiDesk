@@ -148,7 +148,8 @@ and a door that files an entry under another key moves its text there
 (`RenameRecord.move`). Ask that record whether a rename or a hand wrote
 an entry, never compare names, which may stand for several Spaces by
 then (`RenameRecordTests`, `RenameRecordDroppedTests`). Store the reach a
-user ticked, never one a rename worked out: a move files the reach it
+user ticked, never one a rename worked out, save for a row whose stored
+rule went back to its own key (`putBack`): a move files the reach it
 takes along as carried (`ReachPick`), and `SettingsModel.picked` reads
 it. An unasked trash of a renamed entry keeps to
 what the rename left it, and Save as new profile… writes the page

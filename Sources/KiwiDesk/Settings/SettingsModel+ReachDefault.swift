@@ -121,12 +121,14 @@ extension SettingsModel {
 
     /// `standard` for the page's `row`, which the files have at
     /// `stored`: less the profiles that keep the name a rename in the
-    /// draft took from it (#4441).
+    /// draft took from it (#4441). `isBack` says the row's ↺ ran, so what
+    /// the page has at its key is another rule.
     func renamed(
         _ standard: RuleReach,
         from stored: ReachSubject,
         to row: ReachSubject,
-        by renames: RenameReach
+        by renames: RenameReach,
+        isBack: Bool = false
     ) -> RuleReach {
         guard !renames.record.isEmpty, let files = layeredReach,
             let editing = reachProfile
@@ -134,12 +136,12 @@ extension SettingsModel {
         // A row off the page left it under the name the rename gave.
         if row.family == .gesture {
             let old = files.gestures.resolved(stored.key, for: editing)
-            return pageGesture(row.key).map {
+            return (isBack ? nil : pageGesture(row.key)).map {
                 renames.reach(standard, of: old, as: $0, at: row.key)
             } ?? renames.reach(standard, leaving: old, at: row.key)
         }
         let old = files.spaceRule(stored, for: editing)
-        return pageSpace(row).map {
+        return (isBack ? nil : pageSpace(row)).map {
             renames.reach(standard, of: old, as: $0, at: row.place)
         } ?? renames.reach(standard, leaving: old, at: row.place)
     }
@@ -147,7 +149,7 @@ extension SettingsModel {
     /// The profiles a rename alone left the page's `row` to, nil where it
     /// left the reach as it was, which is `usual`: nobody asked about the
     /// others, so its trash keeps to these (#4441).
-    func renamedReach(_ row: ReachSubject)
+    func renamedReach(_ row: ReachSubject, isBack: Bool = false)
         -> (usual: RuleReach, reach: RuleReach)?
     {
         let renames = renameReach
@@ -164,7 +166,13 @@ extension SettingsModel {
             default:
                 files.titledAppRules.reach(of: origin.key, editing: editing)
             }
-        let reach = renamed(usual, from: origin, to: row, by: renames)
+        let reach = renamed(
+            usual,
+            from: origin,
+            to: row,
+            by: renames,
+            isBack: isBack
+        )
         return reach == usual ? nil : (usual, reach)
     }
 

@@ -22,11 +22,11 @@ extension SettingsModel {
     /// The reach the draft holds for `row`, nil for none: a tick as it
     /// is, a carried one less the profiles a rename keeps it from. Read a
     /// row that can move here, never from `reachEdits.reach`.
-    func picked(_ row: ReachSubject) -> RuleReach? {
+    func picked(_ row: ReachSubject, isBack: Bool = false) -> RuleReach? {
         guard let pick = reachEdits.reach[row.family]?[row.key] else {
             return nil
         }
-        return settled(pick, of: row)
+        return settled(pick, of: row, isBack: isBack)
     }
 
     /// The ticks of a family whose rows keep their keys.
@@ -35,10 +35,20 @@ extension SettingsModel {
     }
 
     /// `pick` as `picked` reads it.
-    func settled(_ pick: ReachPick, of row: ReachSubject) -> RuleReach {
+    func settled(
+        _ pick: ReachPick,
+        of row: ReachSubject,
+        isBack: Bool = false
+    ) -> RuleReach {
         guard pick.isCarried, let origin = storedRule(of: row) else {
             return pick.reach
         }
-        return renamed(pick.reach, from: origin, to: row, by: renameReach)
+        return renamed(
+            pick.reach,
+            from: origin,
+            to: row,
+            by: renameReach,
+            isBack: isBack
+        )
     }
 }

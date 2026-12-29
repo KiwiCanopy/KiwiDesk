@@ -133,9 +133,14 @@ extension SpaceRenameReachTests {
     @Test("a tick outlives a move and the rename after it")
     func tickMoveRename() throws {
         let model = try makeModel()
-        for ticked in [false, true] {
-            model.setAllProfiles(.space, Self.app, ticked)
-        }
+        model.setAllProfiles(.space, Self.app, false)
+        model.setProfile(.space, Self.app, "Home", false)
+        model.setAllProfiles(.space, Self.app, true)
+        // The tick that equals a new rule's reach.
+        try #require(
+            model.reachEdits.reach[.space]?[Self.app]
+                == .shared(joining: [])
+        )
         move(.rule, model)
         #expect(model.renameSpace(from: "5", to: "Five"))
         #expect(found(.rule, model, "Home") == [nil, "Five"])
@@ -144,7 +149,8 @@ extension SpaceRenameReachTests {
     private func revert(
         _ what: Moved,
         _ model: SettingsModel,
-        old: Bool
+        old: Bool,
+        ownRow: Bool = false
     ) {
         let (family, key): (RuleFamily, String) =
             switch what {
@@ -157,7 +163,22 @@ extension SpaceRenameReachTests {
                     model.gestureReachKey(old ? Self.click : Self.otherClick)
                 )
             }
-        SettingsRevertRegister.revertSubject(model, family, family.key(key))
+        guard ownRow else {
+            SettingsRevertRegister.revertSubject(
+                model,
+                family,
+                family.key(key)
+            )
+            return
+        }
+        // The page's own change row goes through its key's writer.
+        let writer: SettingKey =
+            switch what {
+            case .rule: .appRules(.appRules)
+            case .titledRule: .appRules(.titledAppRules)
+            case .gesture: .shortcuts(.gestureBindings)
+            }
+        SettingsRevertRegister.writers[writer]?.apply(model, key)
     }
 
     @Test(
@@ -183,17 +204,50 @@ extension SpaceRenameReachTests {
     }
 
     /// The new row's key has a stored rule, which its revert brings back.
-    @Test("the revert of a row moved onto a stored key")
-    func revertedOntoAStoredKey() throws {
-        let model = try makeModel(
-            editing: "Home",
-            rules: [Self.otherApp: "1"]
-        )
-        model.recordRemoval(.space, Self.otherApp, .here)
-        model.config.appRules[Self.otherApp] = nil
-        edit(.rule, model, renamedFirst: false)
-        revert(.rule, model, old: false)
-        #expect(found(.rule, model, "Work") == ["5", "1"])
+    @Test(
+        "the revert of a row moved onto a stored key",
+        arguments: Moved.allCases,
+        [nil, "Home"]
+    )
+    func revertedOntoAStoredKey(
+        _ what: Moved,
+        _ editing: String?
+    ) throws {
+        for ownRow in [false, true] {
+            let model = try makeModel(editing: editing) {
+                $0.appRules[Self.otherApp] = "1"
+                $0.titledAppRules[Self.otherTitled] = "1"
+                $0.gesture[KeyLayer.defaultName][Self.otherClick] = .bound(
+                    .run(LuaAction(lua: Self.focus("1"), kind: .custom))
+                )
+            }
+            trashOther(what, model)
+            edit(what, model, renamedFirst: false)
+            revert(what, model, old: false, ownRow: ownRow)
+            let page = editing ?? "Work"
+            let other = editing == nil ? "Home" : "Work"
+            #expect(found(what, model, page) == [nil, "1"], "\(ownRow)")
+            #expect(found(what, model, other) == ["5", "1"], "\(ownRow)")
+        }
+    }
+
+    /// The rule on the key `move` goes to leaves the page's profile.
+    private func trashOther(_ what: Moved, _ model: SettingsModel) {
+        switch what {
+        case .rule:
+            model.recordRemoval(.space, Self.otherApp, .here)
+            model.config.appRules[Self.otherApp] = nil
+        case .titledRule:
+            model.recordRemoval(.titledSpace, Self.otherTitled, .here)
+            model.config.titledAppRules[Self.otherTitled] = nil
+        case .gesture:
+            model.recordRemoval(
+                .gesture,
+                model.gestureReachKey(Self.otherClick),
+                .here
+            )
+            model.config.gesture[KeyLayer.defaultName][Self.otherClick] = nil
+        }
     }
 
     /// The move alone reaches another profile, which a copy can't carry.

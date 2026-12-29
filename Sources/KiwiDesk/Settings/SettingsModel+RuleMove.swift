@@ -98,20 +98,16 @@ extension SettingsModel {
     func putBack(_ stored: ReachSubject) -> [ReachSubject] {
         let rows = reachEdits.origins.filter { $0.value == stored }.map(\.key)
         for row in rows {
-            if pageHolds(row) { holdReach(row) }
+            // Without its origin no rename can narrow it (#4441).
+            if pageHolds(row),
+                let reach = picked(row) ?? renamedReach(row)?.reach
+            {
+                reachEdits.reach[row.family, default: [:]][row.key] =
+                    ReachPick(reach: reach)
+            }
             reachEdits.origins[row] = isStored(row) ? .some(nil) : nil
         }
         return rows
-    }
-
-    /// Files the reach a moved `row` reads now, before its ↺ takes away
-    /// the page's row or the origin a rename is read from (#4441).
-    func holdReach(_ row: ReachSubject) {
-        guard reachEdits.origins[row] != nil,
-            let reach = picked(row) ?? renamedReach(row)?.reach
-        else { return }
-        reachEdits.reach[row.family, default: [:]][row.key] =
-            ReachPick(reach: reach)
     }
 
     /// Drops what the draft holds on how far `family`'s rules reach, or
@@ -127,7 +123,9 @@ extension SettingsModel {
         // A new row that went back leaves its old rule gone, for the
         // profiles ticked on it.
         for row in reachEdits.origins.keys.filter(isBack) {
-            let ticked = picked(row) ?? renamedReach(row)?.reach
+            let ticked =
+                picked(row, isBack: true)
+                ?? renamedReach(row, isBack: true)?.reach
             leave(row, named(.everywhere, ticked: ticked))
         }
         if let subject {
