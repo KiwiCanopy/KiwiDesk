@@ -297,7 +297,12 @@ struct DesktopBindingGroupTests {
                 "ifoffersSetups(count:count,row:row){addSetupMenu("
             )
         )
-        #expect(block.contains("Text(fallback).accessibilityHidden(true)"))
+        #expect(
+            block.contains(
+                "Text(fallback).dimsWhenDisabled()"
+                    + ".accessibilityHidden(true)"
+            )
+        )
         // The caption asks the ONE leading derivation, and
         // stands down with no display reading (#1436 review).
         #expect(

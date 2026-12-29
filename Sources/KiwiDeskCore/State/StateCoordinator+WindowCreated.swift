@@ -7,14 +7,17 @@ extension StateCoordinator {
         effects: inout AppliedEffects
     ) {
         // Forget record to test if window was minimized (#40, #673).
-        effects.appearedWasMinimized = forgetMinimized(window.id)
+        // A restart keeps the place alone (#4236).
+        let minimizedFrom = minimizedFrom(window.id)
+        effects.appearedWasMinimized =
+            forgetMinimized(window.id) || minimizedFrom != nil
         unjudgedFilings.remove(window.id)
         // Consumed on every arrival, like `arrivalDisplay`.
         let arrivedAt = arrivalStamp
         arrivalStamp = nil
         // A hide's return, consumed on every arrival (#3822).
-        effects.returnedFromHide =
-            departedOwners.removeValue(forKey: window.id)?.kind == .hidden
+        let owner = departedOwners.removeValue(forKey: window.id)
+        effects.returnedFromHide = owner?.kind == .hidden
         // A close return is placed as NEW (#1414/#1561): memory,
         // slot and any restore filed over it dropped FIRST, so
         // every reader below sees one fact; consumed on every arrival.
@@ -28,8 +31,7 @@ extension StateCoordinator {
         if departedSlots[window.id]?.rank == DepartedSlot.last {
             retireDepartureRecord(of: window.id)
         }
-        effects.hadRememberedSpace =
-            rememberedSpaces[window.id] != nil
+        effects.hadRememberedSpace = rememberedSpace(of: window.id) != nil
         effects.returnedToPocket = pocketPhase(of: window.id) != nil
         // Once: the restore's debt is the FIRST arrival's (#1362).
         let restored = restoredFrames.removeValue(forKey: window.id)
@@ -115,6 +117,17 @@ extension StateCoordinator {
         }
         let target = held ?? ruled ?? workspaces.activeSpace
         guard let target else { return }
+        if let minimizedFrom {
+            effects.minimizedFrom = .init(
+                space: minimizedFrom,
+                desktop: owner?.desktop
+            )
+            rememberedSpaces[window.id] = nil
+            // Its place is in that Space alone (#4236).
+            if minimizedFrom != target {
+                retireDepartureRecord(of: window.id)
+            }
+        }
         // A window opened while tiling is off joins the end (#3008).
         let tilingOff = isTilingOff(target)
         let mode = workspaces[target]?.mode ?? .bsp
@@ -132,7 +145,7 @@ extension StateCoordinator {
             // spawn rule, which placed it as a new window (#1387) —
             // and so does a restored filing the restart ranked
             // (#3879).
-            if effects.returnedFromHide {
+            if effects.returnedFromHide || minimizedFrom != nil {
                 effects.rankPlaced = .init(
                     window: window.id,
                     space: target,
@@ -240,7 +253,8 @@ extension StateCoordinator {
     }
 
     /// The remembered Space, unless a DEPARTED window's Space no
-    /// longer exists (#1230).
+    /// longer exists (#1230). A minimized window opens where the user
+    /// is, so its memory names none (#4236).
     ///
     /// `workspaces.add` ensures its target, so a window returning
     /// from an away Desktop would silently re-create the Space it
@@ -256,10 +270,12 @@ extension StateCoordinator {
     private func livingRememberedSpace(
         _ remembered: SpaceMemory?
     ) -> SpaceID? {
-        guard case .departed(let space)? = remembered else {
-            return remembered?.space
+        switch remembered {
+        case .departed(let space)?:
+            return workspaces[space] == nil ? nil : space
+        case .restored(let space)?: return space
+        case .minimized?, nil: return nil
         }
-        return workspaces[space] == nil ? nil : space
     }
 
     /// Screen home for arrivals crossing displays (#1010) — the

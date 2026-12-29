@@ -56,6 +56,7 @@ struct SheenRow: View {
             )
             .font(.caption)
             .foregroundStyle(.secondary)
+            .dimsWhenDisabled()
         }
     }
 }

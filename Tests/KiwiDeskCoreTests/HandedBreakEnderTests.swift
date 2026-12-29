@@ -213,13 +213,13 @@ struct HandedBreakEnderTests {
     }
 
     /// A head removed by anything but a Desktop departure — its
-    /// app quitting, a move to another Space, a minimize — hands
+    /// app quitting, a move to another Space — hands
     /// its break for good: no record could reclaim it, so the
     /// holder heads by right and its own round trip keeps the
     /// column (review, 2026-09-15).
     @Test(
         "an unrecorded hand-off is the holder's own",
-        arguments: ["quit", "move", "minimize"]
+        arguments: ["quit", "move"]
     )
     func unrecordedHandOffIsOwn(door: String) {
         var state = makeTrackRow()
@@ -227,11 +227,9 @@ struct HandedBreakEnderTests {
         switch door {
         case "quit":
             state.apply(.appTerminated(pid: pid_t(b.raw)))
-        case "move":
+        default:
             state.workspaces.ensureSpace(SpaceID("2"))
             state.workspaces.add(b, to: SpaceID("2"))
-        default:
-            state.apply(.windowDestroyed(b, wasMinimized: true))
         }
         #expect(state.workspaces[home]?.trackBreaks == [a, c])
         #expect(state.workspaces[home]?.handedBreaks == [])

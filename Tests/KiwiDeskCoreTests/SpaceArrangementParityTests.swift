@@ -8,8 +8,8 @@ import Testing
 /// ruled out here with its reason, `Space.restore` writes back
 /// every field it copied, and an undo rebase carries every
 /// window-keyed field for a window it inserts (#3601). A held
-/// Space's renumber carries the same fields (#4338), so a reason
-/// here must hold for it too.
+/// Space's renumber and return carry the same fields (#4338,
+/// #4422), so a reason here must hold for them too.
 @Suite("Space arrangement parity (#3515)")
 struct SpaceArrangementParityTests {
     /// `Space` fields a step leaves out, each with why.
@@ -72,6 +72,39 @@ struct SpaceArrangementParityTests {
         let restored = SpaceArrangement(target, sessionSizes: sizing)
         #expect(restored == saved)
     }
+
+    /// Two rows with every window-keyed field filled: the join holds
+    /// both, so a new field reads short here until it is merged.
+    @Test("a joined row carries every window-keyed field of both")
+    func appendCarriesBothRows() {
+        func row(_ id: WindowID) -> SpaceArrangement {
+            var space = Space(
+                id: SpaceID("1"),
+                mode: .track,
+                windows: [id],
+                stackWeights: [id: 2],
+                trackBreaks: [id],
+                handedBreaks: [id],
+                trackWeights: [id: 1.5]
+            )
+            space.runSizes = [id: RunSize(share: 0.6, zone: 1)]
+            return SpaceArrangement(space, sessionSizes: sizing)
+        }
+        let joined = row(WindowID(1)).appending(
+            row(WindowID(2)),
+            heading: nil
+        )
+        #expect(joined.windows == [WindowID(1), WindowID(2)])
+        let keyed = Mirror(reflecting: joined).children.filter {
+            "\(type(of: $0.value))".contains("WindowID")
+        }
+        #expect(keyed.count >= 6)
+        for child in keyed {
+            let count = Mirror(reflecting: child.value).children.count
+            #expect(count == 2, "\(child.label ?? "?")")
+        }
+    }
+
     @Test("an inserted window carries every window-keyed field")
     func insertCarriesWindowFields() {
         let a = WindowID(1)
