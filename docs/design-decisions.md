@@ -5017,8 +5017,8 @@ away but comes back — hidden, floated by hand, in the pocket, in full
 screen, minimized, or left behind by a Desktop switch — counts as there. Its own
 share, a Track width included, waits on its departure record and ends
 there too once it divides nothing. The check runs where a window
-leaves for good or changes Space, never on a layout pass, so a size
-written on a Space with one window stands.
+leaves for good or changes Space and where a master count changes, never
+on a layout pass, so a size written on a Space with one window stands.
 
 *Amended (#4236, owner 2026-12-28): a minimized window comes back to its
 old place and size*, by the rank rule a hidden window's return takes. It
@@ -9989,8 +9989,10 @@ Space. The owner's rulings
 Desktop its last window left, shown or not. A window KiwiDesk moves to
 another Desktop counts where it was until macOS shows it elsewhere, so
 a move that never lands holds nothing for ever *(architect-reviewer)*.
-A profile that is not live is checked at its next apply, against the
-windows it then has. Track widths left the ordinary snapshot, so after
+A check owed to a profile that is not live runs at its next apply,
+against the windows it then has; a switch by itself checks nothing, so
+a profile whose master count changed while another was live keeps a size
+until its next check. Track widths left the ordinary snapshot, so after
 a quit or a crash every layout starts from its set sizes; an in-place
 restart and a wake keep them.
 :::
