@@ -49,7 +49,8 @@ struct RenameReachTests {
         before.spaces = ["5", "3"]
         before.appRules = [Self.app: "5"]
         var after = before
-        #expect(after.renameSpace(from: "5", to: "Five"))
+        let renamed = after.renameSpace(from: "5", to: "Five")
+        #expect(renamed)
         var record = RenameRecord()
         record.log(space: "5", to: "Five", from: before, to: after)
         return RenameReach(

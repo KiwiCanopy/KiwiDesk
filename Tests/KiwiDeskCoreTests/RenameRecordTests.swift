@@ -40,7 +40,8 @@ struct RenameRecordTests {
 
         mutating func rename(_ old: SpaceID, _ new: SpaceID) {
             var after = config
-            #expect(after.renameSpace(from: old, to: new))
+            let renamed = after.renameSpace(from: old, to: new)
+            #expect(renamed)
             record.log(space: old, to: new, from: config, to: after)
             config = after
         }
@@ -223,7 +224,8 @@ struct RenameRecordTests {
             KeyLayer(name: KeyLayer.defaultName, bindings: [row])
         ]
         var after = before
-        #expect(after.renameLineup(from: "Focus", to: "Deep"))
+        let renamed = after.renameLineup(from: "Focus", to: "Deep")
+        #expect(renamed)
         var record = RenameRecord()
         record.log(lineup: "Focus", to: "Deep", from: before, to: after)
         let back = record.unrenamed(after.layers[0].bindings[0])
