@@ -26,7 +26,8 @@ struct RenameSpaceLabelTests {
         config.layers = [
             KeyLayer(name: KeyLayer.defaultName, bindings: bindings)
         ]
-        #expect(config.renameSpace(from: SpaceID("3"), to: SpaceID("Mail")))
+        let ok = config.renameSpace(from: SpaceID("3"), to: SpaceID("Mail"))
+        #expect(ok)
         return config.layers[0].bindings
     }
 
