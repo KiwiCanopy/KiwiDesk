@@ -308,6 +308,11 @@ WindowServer *stateless primitives*:
   suite folding `.appTerminated` alone over live windows passes on
   an order production never sends (#4002). Stateless, no
   assertions.
+- *the bitmap differences* in `LookRingProbe+Changes.swift` — which
+  pixels of two drawings differ, and by how much at most (#4478).
+  Admitted on the divergence ground: it passes over equal rows, and a
+  copy that passed over one row too many would let an egg stray unseen
+  (`LookRingProbeChangesTests`). Stateless, no assertions.
 - *the clipboard desk* in `ClipboardFixture.swift` — a scratch
   folder with an in-memory key store (#4167). Admitted on the
   OMISSION ground: a suite that built its own store with the live

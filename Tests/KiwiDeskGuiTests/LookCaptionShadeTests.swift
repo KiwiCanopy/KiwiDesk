@@ -20,6 +20,7 @@ struct LookCaptionShadeTests {
     /// `LookRingProbe.hex` misreads a picture without an alpha channel.
     private struct Pixels {
         private let context: CGContext
+        private let bytes: UnsafeMutablePointer<UInt8>
 
         init(_ image: CGImage) throws {
             let size = CGSize(width: image.width, height: image.height)
@@ -30,18 +31,19 @@ struct LookCaptionShadeTests {
                 )
             )
             context.draw(image, in: CGRect(origin: .zero, size: size))
+            bytes = try #require(context.data)
+                .assumingMemoryBound(to: UInt8.self)
+        }
+
+        /// The pixel's colour, eight bits a channel.
+        func color(_ x: Int, _ y: Int) -> UInt32 {
+            let at = y * context.bytesPerRow + x * 4
+            return UInt32(bytes[at]) << 16 | UInt32(bytes[at + 1]) << 8
+                | UInt32(bytes[at + 2])
         }
 
         func hex(_ x: Int, _ y: Int) -> String {
-            guard let data = context.data else { return "" }
-            let bytes = data.assumingMemoryBound(to: UInt8.self)
-            let at = y * context.bytesPerRow + x * 4
-            return String(
-                format: "#%02X%02X%02X",
-                bytes[at],
-                bytes[at + 1],
-                bytes[at + 2]
-            )
+            String(format: "#%06X", color(x, y))
         }
     }
 
@@ -122,6 +124,16 @@ struct LookCaptionShadeTests {
             "#"
             + [rgb.redComponent, rgb.greenComponent, rgb.blueComponent]
             .map(HexColor.byte).joined()
+        // One reading per colour: a picture repeats its few.
+        var ratios: [UInt32: Double] = [:]
+        func ratio(_ color: UInt32) throws -> Double {
+            if let known = ratios[color] { return known }
+            let read = try #require(
+                ColorVision.contrast(text, String(format: "#%06X", color))
+            )
+            ratios[color] = read
+            return read
+        }
         func lowest(_ rect: CGRect) throws -> Double {
             var all: [Double] = []
             for y in Int(rect.minY) + 1..<Int(rect.maxY) {
@@ -130,8 +142,7 @@ struct LookCaptionShadeTests {
                     to: Int(rect.maxX),
                     by: 2
                 ) {
-                    let ratio = ColorVision.contrast(text, pixels.hex(x, y))
-                    all.append(try #require(ratio))
+                    all.append(try ratio(pixels.color(x, y)))
                 }
             }
             all.sort()
