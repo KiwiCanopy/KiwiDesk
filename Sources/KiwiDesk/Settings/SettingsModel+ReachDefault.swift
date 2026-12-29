@@ -122,7 +122,8 @@ extension SettingsModel {
     /// `standard` for the page's `row`, which the files have at
     /// `stored`: less the profiles that keep the name a rename in the
     /// draft took from it (#4441). `isBack` says the row's ↺ ran, so what
-    /// the page has at its key is another rule.
+    /// the page has at its key is another rule: the rename's record
+    /// answers alone, an edit made since or not.
     func renamed(
         _ standard: RuleReach,
         from stored: ReachSubject,

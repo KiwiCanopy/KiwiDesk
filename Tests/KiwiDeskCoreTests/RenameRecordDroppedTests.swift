@@ -186,4 +186,20 @@ struct RenameRecordDroppedTests {
         #expect(after.layers[0].bindings.map(\.id) == [bound.id])
         #expect(record.unrenaming(after).layers == page.layers)
     }
+
+    /// An import put another key on the Space's action meanwhile.
+    @Test("an action that has a shortcut again gets no second one")
+    mutating func actionTaken() {
+        page.layers[1].bindings.append(Self.row("Six", "ctrl+alt+9"))
+        page.spaces.append("Six")
+        #expect(back() == gone.combo)
+        var acted = Self.row("Five", "ctrl+alt+9")
+        acted.lua = gone.lua
+        acted.kind = .custom
+        page.layers[1].bindings[1] = acted
+        record.keys.texts[.init(acted)] = .init(was: gone.lua, now: gone.lua)
+        #expect(back() == gone.combo)
+        page.layers[1].bindings[1].kind = .navigation
+        #expect(back() == nil)
+    }
 }

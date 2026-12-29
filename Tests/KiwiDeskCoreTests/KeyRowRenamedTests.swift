@@ -7,12 +7,12 @@ import Testing
 /// (#4441): the profiles that no longer have the old name.
 @Suite("a rename reaches the profiles without the old name (#4441)")
 struct KeyRowRenamedTests {
-    private static func focus(_ space: String) -> String {
+    static func focus(_ space: String) -> String {
         "KiwiDesk.focus_space(\"\(space)\")"
     }
 
     /// Work and Home share a key for Space 5; each has the Spaces named.
-    private func desk(
+    func desk(
         work: Set<SpaceID> = ["5"],
         home: Set<SpaceID> = ["5"],
         shared: [(chord: String, lua: String)] = [
@@ -39,13 +39,14 @@ struct KeyRowRenamedTests {
 
     /// Work's page with `names` renamed on it, saved.
     @discardableResult
-    private func rename(
+    func rename(
         _ names: [SpaceID: SpaceID],
         in desk: inout KeyDesk,
-        unreadable: Bool = false,
+        adding: (inout KeyPageDraft) -> Void = { _ in },
         _ change: (inout KeyPageDraft) -> Void = { _ in }
     ) -> RuleReachSnapshot {
         var page = desk.page("Work")
+        adding(&page)
         var config = GuiConfig()
         config.spaces = names.keys.sorted { $0.raw < $1.raw }
         config.layers = page.layers

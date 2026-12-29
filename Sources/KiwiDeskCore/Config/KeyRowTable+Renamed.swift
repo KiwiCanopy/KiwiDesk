@@ -40,9 +40,15 @@ extension KeyPageEdit {
     }
 
     /// A Lua binding without a key takes no key from anyone, and no file
-    /// can leave it out: it keeps its usual reach.
+    /// can leave it out: it keeps its usual reach. A further key of an
+    /// action the profile had follows the action's other one.
     private func keeping(_ linked: KeyPageLink.Row) -> Set<String>? {
-        guard let was = linked.ref.flatMap(before.row),
+        let had = { (row: KeyRow) in
+            before.rows(for: editing).contains { Self.isSame($0, row) }
+        }
+        guard
+            let was = linked.ref.flatMap(before.row)
+                ?? (had(linked.asked) ? linked.asked : nil),
             !was.binding.combo.isEmpty || !linked.row.binding.combo.isEmpty
         else { return nil }
         return page.renames.keeping(was.binding, as: linked.row.binding)

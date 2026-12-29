@@ -220,7 +220,9 @@ struct KeyPageEdit {
         // A new row of an action follows how this page has it: its own
         // where the page leaves a shared one out, else as the others.
         let shown = Set(link.rows.compactMap(\.sharedID))
-        let shared = table.shared.filter { $0.sharesAction(with: linked.row) }
+        let shared = table.shared.filter {
+            $0.sharesAction(with: linked.asked)
+        }
         if shared.contains(where: { row in
             !shown.contains(row.id) && !isUnrecorded(row.id)
         }) {
@@ -228,7 +230,7 @@ struct KeyPageEdit {
         }
         if !shared.isEmpty { return .shared(joining: []) }
         let hadOwn = before.held(by: editing).contains { held in
-            held.isOwn && held.row.sharesAction(with: linked.row)
+            held.isOwn && held.row.sharesAction(with: linked.asked)
                 && !link.gone.contains {
                     $0.row.id == held.row.id && removal(of: $0) == .everywhere
                 }

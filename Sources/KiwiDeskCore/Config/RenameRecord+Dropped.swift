@@ -68,12 +68,17 @@ extension RenameRecord {
 
     /// The rows to put back on `page`, by layer: each on the page's base
     /// as the "Shortcuts use" switch moves a row, and none on a chord
-    /// that has another shortcut by now.
+    /// that has another shortcut by now or for an action that has one.
     func returning(to page: GuiConfig) -> [[KeyBinding]] {
         var back = page.layers.map { _ in [KeyBinding]() }
         let shown = Set(page.layers.flatMap(\.bindings).map(\.id))
         for gone in dropped where !shown.contains(gone.row.id) {
             guard let at = keeper(of: gone, on: page) else { continue }
+            let isActed = page.layers[at].bindings.contains {
+                $0.kind == .navigation && gone.row.kind == .navigation
+                    && NavigationChords.sameAction(unrenamed($0), gone.row)
+            }
+            guard !isActed else { continue }
             let rows = page.layers[at].bindings + back[at]
             let moved =
                 gone.base == page.shortcutBase
