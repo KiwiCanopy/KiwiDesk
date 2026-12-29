@@ -100,6 +100,9 @@ public enum NotKeepable: String, Codable, Sendable, CaseIterable {
     /// The write did not land: the profile's file, or `gui.json`
     /// for the shared look, was not written.
     case notWritten = "not_written"
+    /// An app-wide value while none is stored yet, which the next
+    /// profile load does (#1741).
+    case notAdopted = "not_adopted"
     /// The write did not land because a newer KiwiDesk wrote the
     /// file it goes to, which this build leaves read-only (#2490).
     case newerFormat = "newer_format"
@@ -114,7 +117,8 @@ public enum NotKeepable: String, Codable, Sendable, CaseIterable {
     /// leaf kept alone — so a caller holding it asks again.
     public var isLiftable: Bool {
         switch self {
-        case .temporarySpace, .notWritten, .newerFormat, .conflicting:
+        case .temporarySpace, .notWritten, .notAdopted, .newerFormat,
+            .conflicting:
             return true
         case .luaOwned, .noProfile, .appWide, .unknown: return false
         }

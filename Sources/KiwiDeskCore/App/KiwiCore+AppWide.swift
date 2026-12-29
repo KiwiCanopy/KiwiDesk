@@ -167,11 +167,14 @@ extension KiwiCore {
     /// `renamingLens`, so the lens on follows it — for this write
     /// alone (#2103); the writer re-keys the stored bindings and
     /// every profile's `lens_reach` in the same save
-    /// (`VisionLens.reach`).
+    /// (`VisionLens.reach`). A write that fails is retried by the next
+    /// one, unless `retried` is false: a keep that answers it did not
+    /// land must not land later (#4461).
     @discardableResult
     public func setAppWide(
         persisting: Bool,
         renamingLens: (from: String, to: String)? = nil,
+        retried: Bool = true,
         _ change: (inout AppWideSettings) -> Void
     ) -> Bool {
         vision.renamedLens = renamingLens
@@ -187,12 +190,9 @@ extension KiwiCore {
         let before = appWideLedger
         change(&appWideLedger.settled)
         appWideLedger.isStored = true
-        guard persistAppWide() else {
-            // What `gui.json` carries did not move; live did.
-            appWideLedger = before
-            return false
-        }
-        return true
+        let landed = persistAppWide()
+        if !landed, !retried { appWideLedger = before }
+        return landed
     }
 
     /// Lua-to-GUI adoption, the one stamp of `live`: there the

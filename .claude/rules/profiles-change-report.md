@@ -58,7 +58,8 @@ fact about its command*. The obligations:
   `RuleReachTable.setShared`, never `apply(.shared)`, which makes an own
   value equal to the old one follow (`sharedEqualToOwn`). A live own value
   the file holds no entry for is stored only while the shared one is,
-  and a shared keep writes it where it would move
+  and a shared keep writes it where it would move, both with
+  `RuleReachTable.setOwn`, which stores one equal to the shared value too
   (`KeepOwnAndSharedTests` ▸ `bothAreKept`,
   `sharedKeepHoldsTheOwnValue`).
 - **A keep moves nothing live.** Its edit lands the shared look

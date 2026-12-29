@@ -56,6 +56,33 @@ struct KeepOwnAndSharedTests {
         #expect(core.focusWrap.mode == .allScreens)
     }
 
+    /// Kept on its own, it is stored though the file's shared value
+    /// says the same, or the shared one's own keep would move it.
+    @Test("an own value is kept alone", arguments: [nil, FocusWrap.off])
+    func ownAlone(filed: FocusWrap?) throws {
+        let core = try KeepFixture.core()
+        var work = try core.profiles.read(name: "Work")
+        work.focusWrap = filed
+        try core.profiles.save(work)
+        KeepFixture.load("Work", core)
+        _ = KeepFixture.report(
+            core,
+            Self.wrap,
+            [.string("this_screen"), .string("shared")]
+        )
+        let own = KeepFixture.report(
+            core,
+            Self.wrap,
+            [.string("all_screens")]
+        )
+        #expect(ids(own) == ["/focus_wrap"])
+        #expect(leaves(keep(core, ids(own)), "kept") == ["/focus_wrap"])
+        #expect(core.guiConfigStore.load()?.focusWrap == .allScreens)
+        #expect(
+            try core.profiles.read(name: "Work").focusWrap == .allScreens
+        )
+    }
+
     /// Set first, the own value moved nothing and was not reported; the
     /// shared keep alone would move it in the file.
     @Test("a shared keep writes the own value it would move")
@@ -100,6 +127,8 @@ struct KeepOwnAndSharedTests {
         )
         let named = ids(bind) + ids(unbind)
         #expect(named.count == 2)
+        // Alone first: no shared gesture is stored for it to turn off.
+        #expect(leaves(keep(core, ids(unbind)), "kept") == ids(unbind))
         #expect(Set(leaves(keep(core, named), "kept")) == Set(named))
         #expect(
             try core.profiles.read(name: "Work")
@@ -122,7 +151,7 @@ struct KeepOwnAndSharedTests {
             [.bool(true), .string("shared")]
         )
         let leaf = try #require(KeepFixture.leaf(bars, "/app_wide/tiling/"))
-        #expect(leaf.notKeepable == .notWritten)
+        #expect(leaf.notKeepable == .notAdopted)
         #expect(leaves(keep(core, ids(bars)), "kept").isEmpty)
         #expect(core.appWide.tilingOffHidesBars)
         #expect(core.appWideLedger.owed != nil)
@@ -144,10 +173,17 @@ struct KeepOwnAndSharedTests {
             )
         }
         #expect(
-            !core.setAppWide(persisting: true) { $0.tilingOffHidesBars = true }
+            !core.setAppWide(persisting: true, retried: false) {
+                $0.tilingOffHidesBars = true
+            }
         )
         #expect(core.appWide.tilingOffHidesBars)
         #expect(!core.appWideSettled.tilingOffHidesBars)
+        // A Settings row's is written by the next write.
+        #expect(
+            !core.setAppWide(persisting: true) { $0.tilingOffHidesBars = true }
+        )
+        #expect(core.appWideSettled.tilingOffHidesBars)
     }
 
     @Test("a kept step length names every profile")

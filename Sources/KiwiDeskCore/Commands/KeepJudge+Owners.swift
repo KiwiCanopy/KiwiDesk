@@ -45,7 +45,7 @@ extension KeepJudge {
         } else if sidecarIsNewer {
             refusal = .newerFormat
         } else if owesAppWide, KeepTilingBase(path: path) != nil {
-            refusal = .notWritten
+            refusal = .notAdopted
         } else if let storedShared {
             // A path neither side holds names no setting.
             let stored = KeepPointer.value(at: path, in: storedShared)
@@ -55,7 +55,7 @@ extension KeepJudge {
         }
         let owner: KeepOwner
         switch refusal {
-        case .unknown?, .notWritten?: owner = .none
+        case .unknown?, .notWritten?, .notAdopted?: owner = .none
         case .luaOwned?: owner = .initLua
         default: owner = .sharedRules
         }

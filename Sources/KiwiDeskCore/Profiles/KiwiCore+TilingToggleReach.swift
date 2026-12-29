@@ -62,7 +62,7 @@ extension KiwiCore {
         guard !bases.isEmpty || live != nil else { return }
         if !bases.isEmpty {
             let settled = appWideSettled
-            setAppWide(persisting: true) {
+            setAppWide(persisting: true, retried: origin == .settings) {
                 if bases.contains(Table.tilingStartKey) {
                     $0.tilingStartGlobal = start.tilingBase(
                         Table.tilingStartKey,

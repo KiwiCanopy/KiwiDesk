@@ -38,7 +38,7 @@ struct KeepJudge {
     /// Whether the leaf's live value is the stored one — a removal
     /// that landed included, where neither side holds it any more. An
     /// own value the file only matches by following the shared one is
-    /// stored only while that one is: keeping it would move this too.
+    /// stored only while that one is: keeping that would move it.
     func holds(_ path: [String]) -> Bool {
         let isShared = Self.isShared(path)
         guard let side = isShared ? storedShared : stored,

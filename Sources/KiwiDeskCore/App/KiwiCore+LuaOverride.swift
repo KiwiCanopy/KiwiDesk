@@ -32,7 +32,7 @@ extension KiwiCore {
                     base: base
                 )
             },
-            in: [luaSet, final]
+            in: [before, luaSet, final]
         )
         guard !overridden.isEmpty else { return [] }
         let winner = loadWinner(reapplied: reapplied)

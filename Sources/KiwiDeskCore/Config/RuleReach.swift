@@ -69,6 +69,11 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
         return base[key]
     }
 
+    /// The value `profile` holds itself; nil where it follows.
+    func own(_ key: String, for profile: String) -> Value? {
+        entries[profile]?[key].flatMap { $0 }
+    }
+
     /// Every rule `profile` resolves.
     public func resolved(for profile: String) -> [String: Value] {
         var result = base
@@ -199,6 +204,13 @@ public struct RuleReachTable<Value: Hashable & Sendable>: Equatable,
     /// one equal to it included (#4461).
     public mutating func setShared(_ key: String, _ value: Value?) {
         setBase(key, value)
+    }
+
+    /// Writes `profile`'s own value alone, one equal to the shared
+    /// value included, so a later shared one leaves it (#4461); nil
+    /// leaves the key out there.
+    mutating func setOwn(_ key: String, _ value: Value?, for profile: String) {
+        setEntry(key, for: profile, .some(value))
     }
 
     /// Leaves `left` out of the shared `key`.

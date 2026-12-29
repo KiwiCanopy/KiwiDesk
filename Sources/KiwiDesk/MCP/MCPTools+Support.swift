@@ -72,6 +72,10 @@ enum MCPWording {
             why =
                 "the write did not land, so its file was not written; "
                 + "run \(KiwiCore.configStatusCommand) for Config Issues"
+        case .notAdopted:
+            why =
+                "KiwiDesk has not stored its app-wide settings yet; load "
+                + "a profile once, then keep it"
         case .newerFormat:
             why =
                 "a newer KiwiDesk wrote its file, which this Mac "

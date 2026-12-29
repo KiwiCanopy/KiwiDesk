@@ -180,13 +180,7 @@ extension RuleReachTable {
             setShared(key, value)
         case .own:
             guard let editing else { return }
-            apply(
-                key,
-                value: value,
-                reach: .listed([editing]),
-                removal: .here,
-                editing: editing
-            )
+            setOwn(key, value, for: editing)
         case .page:
             guard let editing else { return }
             apply(

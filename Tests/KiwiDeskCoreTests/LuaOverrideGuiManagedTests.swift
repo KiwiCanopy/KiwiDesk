@@ -97,7 +97,24 @@ struct LuaOverrideGuiManagedTests {
         #expect(rows(core).isEmpty)
     }
 
-    private func applyDesk(_ core: KiwiCore, wrap: FocusWrap) throws {
+    /// Its nil twin: Lua and the profile both turn the gesture off, so
+    /// no document but the one before the load holds it.
+    @Test func ownUnbindEqualToLuaIsSilent() throws {
+        let core = try core()
+        var off = LayerGestures()
+        off[KeyLayer.defaultName][GestureKey(.tap3)] = .unbound
+        try applyDesk(core, wrap: nil, gesture: off)
+        // Under a second name, or the scan hands Lua the whole config.
+        try load(core, "local g = gesture\ng.unbind(\"tap3\", \"\")")
+        try #require(core.isGuiManaged)
+        #expect(rows(core).isEmpty)
+    }
+
+    private func applyDesk(
+        _ core: KiwiCore,
+        wrap: FocusWrap?,
+        gesture: LayerGestures? = nil
+    ) throws {
         try load(core, "")
         var profile = core.buildProfile(
             name: "desk",
@@ -105,6 +122,7 @@ struct LuaOverrideGuiManagedTests {
             isStarterSetup: false
         )
         profile.focusWrap = wrap
+        profile.gesture = gesture
         _ = try core.saveProfile(profile)
         core.apply(profile: profile, cause: .explicit)
     }
