@@ -9,6 +9,7 @@ paths:
   - "Tests/**/SourceScan*.swift"
   - "scripts/mutate"
   - "scripts/mutation_scope.py"
+  - "scripts/mutation_switch.py"
   - "scripts/gate-hook"
   - "scripts/discard_guard.py"
   - ".claude/agents/guard-prover.md"
@@ -36,7 +37,16 @@ that runs any other discarding script on a dirty tree
 proof that skips the build is `scripts/mutation_scope.py`'s call,
 read from the built object files, never a claim a spec makes: a
 guard comparing source text with compiled code reds without a
-rebuild on a change it cannot see (#4492, `MutateScopeTests`). The
+rebuild on a change it cannot see (#4492, `MutateScopeTests`).
+`--switched` proves a long list from one build (#4501,
+`ExecTestsMutateSwitched`). Whether a row can be switched is
+`scripts/mutation_switch.py`'s call, never a spec field, and a new
+shape it cannot switch gets a reason of its own that the run prints.
+Accept a switched verdict only where no switch can change it: a red, or
+a GREEN whose mutated code ran; every other row is proven the plain
+way. Keep switched source inside the scratch copy, and put the sources
+back before any test runs, since guards read them. `--rebuild` settles
+a verdict in doubt. The
 obligation is stated here whole for a caller outside a review round;
 inside one, [the `review-change`
 skill](../skills/review-change/SKILL.md) owns the sequencing and the

@@ -105,6 +105,25 @@ slot again. It outlives the Bash tool's 10-minute cap, so start it
 with `run_in_background` and read the log when it exits. Do not kill
 a run that says "gate busy" — it is waiting for the slot.
 
+Add `--switched` when several rows change what the code does. It
+compiles all of them into one scratch copy, each behind a switch, and
+rebuilds only the rows that cannot be switched. The copy starts with a
+cold build, so rows whose guards only read source text gain nothing.
+
+A row can be switched when its edit lies inside the body of one
+function, getter or `init` and leaves the body's braces balanced. It is
+rebuilt when it changes a stored property, a constant, a signature, a
+type or an enum case, or lies in a function returning `some`, so in
+every SwiftUI `body`. Design the mutation first, as step 2 says, and
+then ask whether the same violation can be written inside a body:
+return the wrong value from the getter, or drop the call where it is
+made. Only an equally strong edit counts. Never weaken a mutation, and
+never move it to code the guard does not watch, to save a build.
+
+"Not switched" in the log is information, not a defect. A red whose
+code "never ran" counts only when the guard reads the source and the
+issues printed are its own.
+
 Each row is one mutation, so a guard may take several rows — one
 per way the invariant can break — and a row's `filter` may select one
 test or one whole suite. A guard that needs two files changed
