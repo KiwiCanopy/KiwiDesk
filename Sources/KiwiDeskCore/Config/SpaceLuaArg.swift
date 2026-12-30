@@ -7,12 +7,15 @@ public enum SpaceLuaArg {
         LuaLiteral.string(raw)
     }
 
-    /// Space-targeting Lua function call prefixes with SpaceID arguments.
-    static let spaceCalls = [
-        "focus_space",
-        "move_to_space",
-        "move_to_space_and_follow",
-    ]
+    /// The verbs a shortcut calls with a SpaceID argument, each with
+    /// its catalogue label around the Space's name.
+    public enum Call: String, CaseIterable, Sendable {
+        case focus = "focus_space"
+        case move = "move_to_space"
+        case moveAndFollow = "move_to_space_and_follow"
+    }
+
+    static let spaceCalls = Call.allCases.map(\.rawValue)
 
     /// A Space binding's action: the verb and the Space it
     /// targets, `"1"` and `1` alike — what "the same action"
@@ -81,6 +84,33 @@ public enum SpaceLuaArg {
             )
         }
         return result
+    }
+
+    /// The stored label of the row calling `call` on `space`, the
+    /// one spelling a rename and the catalogue share (#4459).
+    public static func label(_ call: Call, _ space: SpaceID) -> String {
+        switch call {
+        case .focus: "Go to Space \(space.raw)"
+        case .move: "Move to Space \(space.raw)"
+        case .moveAndFollow: "Move to Space \(space.raw) & follow"
+        }
+    }
+
+    /// `binding` calling `to` where it called `from`, its catalogue
+    /// label following (#4459).
+    static func renamed(
+        _ binding: KeyBinding,
+        from: String,
+        to: String
+    ) -> KeyBinding {
+        var renamed = binding
+        renamed.lua = rename(in: binding.lua, from: from, to: to)
+        guard renamed.lua != binding.lua else { return binding }
+        let call = target(of: binding.lua).flatMap { Call(rawValue: $0.verb) }
+        if let call, binding.label == label(call, SpaceID(from)) {
+            renamed.label = label(call, SpaceID(to))
+        }
+        return renamed
     }
 
     /// Whether `lua` is a Space call naming one of `spaces`, its

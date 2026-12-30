@@ -47,6 +47,23 @@ struct ConflictBindingNameTests {
         #expect(sentence?.contains("alt+3") == false)
     }
 
+    /// A rename before #4459 left the label on the old Space.
+    @Test("a stale Space label is named by its command")
+    func staleSpaceLabel() {
+        LocalizationManager.shared.select("en")
+        let binding = KeyBinding(
+            combo: "alt+3",
+            lua: "KiwiDesk.focus_space(\"Mail\")",
+            kind: .navigation,
+            label: "Go to Space 3"
+        )
+        let name = KeybindingCatalog.localizedName(
+            of: binding,
+            config: config(spaces: ["3", "Mail"])
+        )
+        #expect(name == "Go to Space Mail")
+    }
+
     /// The door widens its roster by what the binding itself
     /// names, labelled or not, so another profile's seeded row and
     /// its Lua twin both read their command's name (#2116).
