@@ -25,7 +25,12 @@ struct LayerChromeSeedTests {
         let gui = SourceScan.repoRoot(from: #filePath)
             .appendingPathComponent("Sources/KiwiDesk")
         var seeding: [String] = []
-        for file in try SourceScan.censusSources(under: gui) {
+        // Core makes the page's new layer and `layer.add`'s (#4367).
+        let factory = SourceScan.repoRoot(from: #filePath)
+            .appendingPathComponent(
+                "Sources/KiwiDeskCore/Config/KeyLayerEdits.swift"
+            )
+        for file in try SourceScan.censusSources(under: gui) + [factory] {
             let source = SourceScan.stripComments(
                 try String(contentsOf: file, encoding: .utf8)
             )
@@ -46,7 +51,7 @@ struct LayerChromeSeedTests {
         }
         // Non-vacuity, and the register both ways: a ruled-out
         // site that stops constructing a layer is a stale entry.
-        #expect(!seeding.isEmpty, "no GUI site authors a layer")
+        #expect(!seeding.isEmpty, "no site authors a layer")
         for name in Self.allowed.keys {
             let file = try #require(
                 try SourceScan.censusSources(under: gui).first {
