@@ -93,7 +93,9 @@ extension SettingsModel {
         // A staged base (#2460): the draft's copy of a new row takes
         // it, so Save writes one ladder.
         Self.appendToDefault(
-            rows.map(config.shortcutBase.rebased),
+            rows.map {
+                draftLog.renames.take(config.shortcutBase.rebased($0))
+            },
             in: &config.layers
         )
         Self.appendToDefault(rows, in: &cleanConfig.layers)
@@ -125,29 +127,46 @@ extension SettingsModel {
         let page = reachPage ?? ""
         if let stored = ruleReachStored {
             let old = cleanConfig
-            Self.takeKeptRules(stored, page: page, over: old, into: &config)
+            var none = RenameRecord()
             Self.takeKeptRules(
                 stored,
                 page: page,
                 over: old,
+                renames: &draftLog.renames,
+                into: &config
+            )
+            Self.takeKeptRules(
+                stored,
+                page: page,
+                over: old,
+                renames: &none,
                 into: &cleanConfig
             )
         }
         if let before, let stored = ruleReachStored {
             let moved = Self.movedShortcuts(before, stored, page: page)
-            let layers = stored.storedKeyLayers(for: page)
+            let filed = stored.storedKeyLayers(for: page)
             let opened = cleanConfig.layers
-            let drafted = config.layers
+            // Matched under the files' names, which the draft may have
+            // renamed (#4477).
+            var renames = draftLog.renames
+            let mine = followingDrops(moved, &renames)
+            let drafted = renames.inFileNames(config.layers)
+            var layers = drafted
             Self.takeShortcuts(
-                moved,
-                page: layers,
+                mine,
+                page: filed,
                 opened: opened,
                 drafted: drafted,
-                into: &config.layers
+                into: &layers
             )
+            layers = renames.inPageNames(layers, of: config.layers)
+            layers = renames.freeing(layers, from: config)
+            draftLog.renames = renames
+            config.layers = layers
             Self.takeShortcuts(
                 moved,
-                page: layers,
+                page: filed,
                 opened: opened,
                 drafted: drafted,
                 into: &cleanConfig.layers

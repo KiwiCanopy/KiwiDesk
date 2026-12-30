@@ -56,7 +56,8 @@ struct SettingsDraftDiffTests {
         let config = seeded()
         let diff = SettingsDraftDiff.between(
             config: config,
-            cleanConfig: config
+            cleanConfig: config,
+            draftLog: DraftLog()
         )
         #expect(diff.total == 0)
         #expect(diff.changedSettings.isEmpty)
@@ -74,7 +75,8 @@ struct SettingsDraftDiffTests {
         edited.settings.gapsOverride["1"]?.outer.bottom = 20
         let diff = SettingsDraftDiff.between(
             config: edited,
-            cleanConfig: clean
+            cleanConfig: clean,
+            draftLog: DraftLog()
         )
         #expect(diff.total == 1)
         #expect(diff.unattributed.isEmpty)
@@ -95,7 +97,8 @@ struct SettingsDraftDiffTests {
         edited.settings.gapsGlobal.outer.bottom = 20
         let diff = SettingsDraftDiff.between(
             config: edited,
-            cleanConfig: clean
+            cleanConfig: clean,
+            draftLog: DraftLog()
         )
         #expect(diff.total == 2)
         #expect(diff.unattributed.isEmpty)
@@ -115,7 +118,8 @@ struct SettingsDraftDiffTests {
         edited.spaces = ["work", "notes"]
         let diff = SettingsDraftDiff.between(
             config: edited,
-            cleanConfig: clean
+            cleanConfig: clean,
+            draftLog: DraftLog()
         )
         #expect(diff.total == 3)
         #expect(diff.unattributed.isEmpty)
@@ -128,7 +132,8 @@ struct SettingsDraftDiffTests {
             config: config,
             cleanConfig: config,
             luaSource: "kiwi.gap(8)",
-            cleanLuaSource: ""
+            cleanLuaSource: "",
+            draftLog: DraftLog()
         )
         #expect(diff.luaChanged)
         #expect(diff.total == 1)

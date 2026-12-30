@@ -184,6 +184,25 @@ struct LayerRowWriterCensusTests {
                     + " dropped only where no navigation row has the"
                     + " action (#4441, RenameRecordDroppedTests)"
             ),
+        "KiwiDeskCore/Config/RenameRecord+Dropped.swift":
+            (
+                1,
+                "a row the rename took off the page, back only where no"
+                    + " row has the action (#4477, SpaceRenameReachTests)"
+            ),
+        "KiwiDeskCore/Config/RenameRecord+Incoming.swift":
+            (
+                1,
+                "an outside write's rows in place, their Space's name"
+                    + " changed: adds none (#4477, SpaceRenameReachTests)"
+            ),
+        "KiwiDeskCore/Config/RenameRecord+TakenBack.swift":
+            (
+                2,
+                "the Space renames alone taken back: as RenameRecord's,"
+                    + " each row in place and the dropped ones it"
+                    + " returns (#4435, SpaceRenameDiffRowTests)"
+            ),
         "KiwiDeskCore/Profiles/RuleReachSnapshot+Renames.swift":
             (
                 1,

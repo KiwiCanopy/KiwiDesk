@@ -45,11 +45,19 @@ struct DiffRowRevert {
         if group {
             return GroupRevertWords.button(for: row)
         }
-        // A binding takes the bindings that took its chords (#2412).
+        // A binding takes the bindings that took its chords (#2412), a
+        // rename the ones it trades names with (#4435).
         if others.count == 1, let other = others.first {
             return L("diff.revert.with_one", "Revert, with %1$@", other)
         }
         if others.count > 1 {
+            if case .spaceName = row.revert {
+                return L(
+                    "diff.revert.with_space_names",
+                    "Revert, with other Space names: %1$d",
+                    others.count
+                )
+            }
             return L(
                 "diff.revert.with_count",
                 "Revert, with other shortcuts: %1$d",

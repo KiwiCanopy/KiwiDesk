@@ -80,12 +80,7 @@ extension SettingsModel {
             into: &config,
             seededWith: seedSpaces
         )
-        let edited = SettingsDraftDiff.between(
-            config: config,
-            cleanConfig: cleanConfig,
-            luaSource: luaSource,
-            cleanLuaSource: cleanLuaSource
-        ).editedSpaceModes
+        let edited = draftDiff.editedSpaceModes
         // The checklist first (#1752), ahead of the draft reaching
         // the live screen: a profile it unticks keeps the look from
         // BEFORE this Save's edits, its re-resolve cannot paint the

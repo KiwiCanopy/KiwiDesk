@@ -25,7 +25,11 @@ struct KeyPartsReaderCensusTests {
         "KiwiDesk/Settings/SettingsModel+RowRevert.swift":
             (1, "a reach row's ↺; a sequence key is guarded out"),
         "KiwiDesk/Settings/SettingsModel+LiveShortcuts.swift":
-            (1, "an outside write; a sequence key lands whole first"),
+            (
+                2,
+                "an outside write; a sequence key lands whole first, and"
+                    + " no rename takes one off the page"
+            ),
         "KiwiDesk/Settings/SettingsModel+RuleReachDiff.swift":
             (1, "keyName's last fallback, after a leader is named"),
         "KiwiDeskCore/Config/RuleReach+Seeds.swift":

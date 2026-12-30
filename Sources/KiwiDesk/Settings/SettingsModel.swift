@@ -147,7 +147,7 @@ final class SettingsModel: ObservableObject {
     @Published var placementEditable = true
     /// The target's screen numbers and the draft's renumber (#3647).
     @Published var screenNumbering = ScreenNumbering()
-    @Published var draftLog = DraftLog()
+    @Published var draftLog = DraftLog() { didSet { draftMemo.bump() } }
     /// The saved profiles, read per refresh (#4010).
     @Published var profiles = ProfileLibrary()
     /// `isGuiManaged`, sidecar and latch, read per refresh (#1392).
@@ -293,6 +293,7 @@ final class SettingsModel: ObservableObject {
     }
     /// The last layer pass and what it read (#2022).
     var layeredCache: LayeredReachCache?
+    var reachBaselineCache: ReachBaselineCache?
     /// The last draft encode over it (`encodedReach`).
     var encodedCache: EncodedReachCache?
     /// The layer readings over that pass (`layerReach`, #2783).

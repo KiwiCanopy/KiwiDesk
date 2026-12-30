@@ -63,6 +63,20 @@ struct SpaceRenameCarryTests {
         #expect(model.spaceRenamesToCarry.isEmpty)
     }
 
+    /// 2 → 3 is no rename, so 1 → 2 waits for a name that stays taken.
+    @Test("a rename behind one onto a deleted Space's name carries nothing")
+    func behindADeletedName() {
+        let model = model()
+        let c = SpaceID("deleted")
+        model.config.spaces.append(c)
+        model.cleanConfig = model.config
+        model.config.removeSpace(c)
+        #expect(model.renameSpace(from: b, to: c))
+        #expect(model.renameSpace(from: a, to: b))
+        #expect(model.replayedSpaces.isEmpty)
+        #expect(model.spaceRenamesToCarry.isEmpty)
+    }
+
     @Test("a renamed Space deleted after carries nothing")
     func deletedAfterCarriesNothing() {
         let model = model()

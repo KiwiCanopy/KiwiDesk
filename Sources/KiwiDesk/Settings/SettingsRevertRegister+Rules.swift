@@ -91,7 +91,7 @@ extension SettingsRevertRegister {
         _ family: RuleFamily,
         _ subject: String
     ) {
-        let clean = model.cleanConfig
+        let clean = model.diffBaseline
         var config = model.config
         switch family {
         case .space:
@@ -176,7 +176,7 @@ extension SettingsRevertRegister {
     private static let layerIcon = RevertWriter(
         paths: ["config.layers[].icon"]
     ) { model, instance in
-        let clean = model.cleanConfig.layers
+        let clean = model.diffBaseline.layers
         for at in model.config.layers.indices {
             let name = model.config.layers[at].name
             guard instance == nil || instance == name,
@@ -193,7 +193,7 @@ extension SettingsRevertRegister {
     private static let shortcutBase = RevertWriter(
         paths: ["config.shortcutBase"]
     ) { model, _ in
-        let clean = model.cleanConfig
+        let clean = model.diffBaseline
         // Gestures the user left as the switch moved them go back
         // to the saved map whole, a pinned seed included (#3444).
         let gesturesUntouched =
@@ -234,7 +234,7 @@ extension SettingsRevertRegister {
     private static let gestureRow = RevertWriter(
         paths: ["config.gesture"]
     ) { model, instance in
-        let saved = model.cleanConfig
+        let saved = model.diffBaseline
             .onShortcutBase(model.config.shortcutBase).gesture
         guard let row = instance.flatMap(GestureRowInstance.init) else {
             model.config.gesture = saved
@@ -268,7 +268,7 @@ extension SettingsRevertRegister {
             guard
                 RuleFamilyField.of(family)?.same(
                     model.config,
-                    model.cleanConfig
+                    model.diffBaseline
                 ) == true
             else { return }
             model.forgetReach(family)
@@ -276,7 +276,7 @@ extension SettingsRevertRegister {
         }
         guard
             rules(of: subject, family, in: model.config)
-                == rules(of: subject, family, in: model.cleanConfig)
+                == rules(of: subject, family, in: model.diffBaseline)
         else { return }
         model.forgetReach(family, subject)
     }

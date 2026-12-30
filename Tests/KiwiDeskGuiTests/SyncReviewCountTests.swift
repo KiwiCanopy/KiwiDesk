@@ -39,6 +39,25 @@ struct SyncReviewCountTests {
         core.loadConfig()
     }
 
+    /// Theirs for the list takes the names too (#4435).
+    @Test("a rename is no edit beside the Space list's question")
+    func renameIsTheListsOwn() throws {
+        let (_, model) = try setup()
+        let space = try #require(model.config.spaces.first)
+        #expect(model.renameSpace(from: space, to: "Five"))
+        model.sync.conflicts = [
+            SyncConflict(
+                key: .spaces(.spaceList),
+                label: "Spaces",
+                yours: "",
+                theirs: "",
+                mac: nil
+            )
+        ]
+        #expect(model.reviewSyncConflicts())
+        #expect(model.sync.review?.yourOthers == 0)
+    }
+
     /// One control's edges arriving over two changes count once.
     @Test("a group taken in over two arrivals counts once")
     func takenFoldsOnce() throws {

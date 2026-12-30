@@ -2,7 +2,7 @@ import KiwiDeskCore
 
 /// One census key's way back to the draft's baseline (#792): the
 /// leaves `SettingsDraftDiff` books to the key, copied from
-/// `cleanConfig` into `config`, at a row's instance where the key
+/// `diffBaseline` into `config`, at a row's instance where the key
 /// is kept per instance and whole where the row names none.
 @MainActor
 struct RevertWriter {
@@ -25,7 +25,7 @@ struct RevertWriter {
     /// One leaf, whole.
     static func leaf<V>(_ path: WritableKeyPath<GuiConfig, V>) -> Self {
         Self(paths: [spelled(path)]) { model, _ in
-            model.config[keyPath: path] = model.cleanConfig[keyPath: path]
+            model.config[keyPath: path] = model.diffBaseline[keyPath: path]
         }
     }
 
@@ -36,7 +36,7 @@ struct RevertWriter {
         key: @escaping (String) -> K
     ) -> Self {
         Self(paths: [spelled(path) + "[]"]) { model, instance in
-            let clean = model.cleanConfig[keyPath: path]
+            let clean = model.diffBaseline[keyPath: path]
             guard let instance else {
                 model.config[keyPath: path] = clean
                 return
@@ -57,7 +57,7 @@ struct RevertWriter {
     ) -> Self {
         let name = spelled(path) + "[]." + spelled(field)
         return Self(paths: [name]) { model, instance in
-            let clean = model.cleanConfig[keyPath: path]
+            let clean = model.diffBaseline[keyPath: path]
             var draft = model.config[keyPath: path]
             let keys =
                 instance.map { [key($0)] }
@@ -81,7 +81,7 @@ struct RevertWriter {
     /// entry — a reorder — takes the whole list back.
     static func list(_ path: WritableKeyPath<GuiConfig, [String]>) -> Self {
         Self(paths: [spelled(path)]) { model, instance in
-            let clean = model.cleanConfig[keyPath: path]
+            let clean = model.diffBaseline[keyPath: path]
             guard let instance,
                 let parsed = ListEntryInstance(parsing: instance)
             else {
@@ -108,7 +108,7 @@ struct RevertWriter {
         key: @escaping (String) -> E
     ) -> Self {
         Self(paths: [spelled(path)]) { model, instance in
-            let clean = model.cleanConfig[keyPath: path]
+            let clean = model.diffBaseline[keyPath: path]
             guard let instance else {
                 model.config[keyPath: path] = clean
                 return

@@ -238,7 +238,11 @@ struct LineupsCardTests {
             ),
             // The diff list, the Save and the Inactive group read the
             // lineups' one owner each.
-            ("SettingsDiffRowSource.swift", "old:model.diffBaseline"),
+            (
+                "SettingsDiffRowSource.swift",
+                "letbaseline=model.diffBaseline"
+            ),
+            ("SettingsDiffRowSource.swift", "old:baseline,"),
             (
                 "SettingsDiffRowSource.swift",
                 "lineupRenames:model.lineupRenames"
