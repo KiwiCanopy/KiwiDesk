@@ -123,6 +123,8 @@ struct KeySequenceReaderCensusTests {
                     + " way back asks the chords, a leader's too"
                     + " (RenameRecordDroppedTests)"
             ),
+        "KiwiDeskCore/Config/RenameRecord+TakenBack.swift":
+            (3, "a Space rename's texts: a sequence by its end keys (#4435)"),
         "KiwiDeskCore/Profiles/RenamedEntries.swift":
             (
                 4,

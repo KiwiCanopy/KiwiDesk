@@ -109,8 +109,7 @@ struct SyncAdoptTests {
         #expect(model.config.lineups == drafted.lineups)
         #expect(model.spaceRenamesToCarry == [space: "mail"])
         // Theirs takes the Space, its cell and the list back.
-        SettingsRevertRegister.writers[.spaces(.spaceList)]?
-            .apply(model, nil)
+        model.takeTheirs(.spaces(.spaceList))
         #expect(model.config.spaces == model.cleanConfig.spaces)
         #expect(model.config.lineups == [work])
     }

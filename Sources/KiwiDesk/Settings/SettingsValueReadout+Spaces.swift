@@ -5,14 +5,20 @@ extension SettingsValueReadout {
     static func spacesRows(
         _ key: SpacesKey,
         old: GuiConfig,
-        new: GuiConfig
+        new: GuiConfig,
+        renamed: [SpaceID: SpaceID]
     ) -> [SettingsDiffRow] {
         let census = SettingKey.spaces(key)
         switch key {
         case .spaceList:
-            return spacesListRows(census, old: old, new: new)
+            return spacesListRows(
+                census,
+                old: old,
+                new: new,
+                renamed: renamed
+            )
         case .spacesName:
-            return spacesRenameRows(census, old: old, new: new)
+            return spacesRenameRows(census, new: new, renamed: renamed)
         case .spaceModes:
             return spacesModeRows(census, old: old, new: new)
         case .spaceIcon:
@@ -43,9 +49,11 @@ extension SettingsValueReadout {
     private static func spacesListRows(
         _ census: SettingKey,
         old: GuiConfig,
-        new: GuiConfig
+        new: GuiConfig,
+        renamed: [SpaceID: SpaceID]
     ) -> [SettingsDiffRow] {
         let base = L("diff.label.space_list", "Spaces")
+        let saved = RenameLog(renamed).inverted.names
         let oldSet = Set(old.spaces)
         let newSet = Set(new.spaces)
         var rows: [SettingsDiffRow] = []
@@ -59,7 +67,8 @@ extension SettingsValueReadout {
                 )
             )
         }
-        for space in old.spaces where !newSet.contains(space) {
+        for gone in old.spaces where !newSet.contains(gone) {
+            let space = saved[gone] ?? gone
             rows.append(
                 .note(
                     census,
@@ -77,27 +86,30 @@ extension SettingsValueReadout {
         return rows
     }
 
-    /// Diff rows for space renames (`GuiConfig.renameSpace`).
+    /// One row per rename the draft logged (#4435), never read off the
+    /// two lists, which have the new names on both sides.
     private static func spacesRenameRows(
         _ census: SettingKey,
-        old: GuiConfig,
-        new: GuiConfig
+        new: GuiConfig,
+        renamed: [SpaceID: SpaceID]
     ) -> [SettingsDiffRow] {
-        guard old.spaces.count == new.spaces.count else {
-            return []
+        let saved = RenameLog(renamed).inverted.names
+        return new.spaces.compactMap { space in
+            guard let stored = saved[space] else { return nil }
+            var row = SettingsDiffRow.change(
+                census,
+                instance: space.raw,
+                label: spaceNameLabel(space),
+                old: stored.raw,
+                new: space.raw
+            )
+            row.revert = .spaceName(stored: stored, page: space)
+            return row
         }
-        let base = L("diff.label.space_name", "Space name")
-        return zip(old.spaces, new.spaces)
-            .filter { $0.0 != $0.1 }
-            .map { pair in
-                SettingsDiffRow.change(
-                    census,
-                    instance: pair.1.raw,
-                    label: instanceLabel(base, pair.1.raw),
-                    old: pair.0.raw,
-                    new: pair.1.raw
-                )
-            }
+    }
+
+    static func spaceNameLabel(_ space: SpaceID) -> String {
+        instanceLabel(L("diff.label.space_name", "Space name"), space.raw)
     }
 
     /// Diff rows for space layout mode assignments
