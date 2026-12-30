@@ -95,10 +95,10 @@ extension APIReference {
             .choice("base", ShortcutBase.self)
         ),
         KiwiCore.setReachCommand: APIRecord(
-            "Gives a rule, shortcut, layer or setting to profiles, or "
-                + "to shared, every one; saved at once.",
+            "Gives a setting to the profiles listed, the live one among "
+                + "them, or to shared, every one; saved at once.",
             .text("id"),
-            .text("profile")
+            .text("profiles")
         ),
         KiwiCore.takeOverHyperRemapCommand: APIRecord(
             "Takes over a leftover Hyper remap that matches "

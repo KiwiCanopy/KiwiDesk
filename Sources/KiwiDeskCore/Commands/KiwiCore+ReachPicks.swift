@@ -27,12 +27,22 @@ extension KiwiCore {
                     + "ones have; only \(ask.page) can have it"
             )
         }
-        // No pick takes a key sequence's chord or gives it up (#3124).
+        // No pick takes a key sequence's chord or gives it up (#3124),
+        // and one shared takes the chord from the shared row on it, for
+        // every profile that follows that.
+        func clashes(_ other: KeyRow) -> Bool {
+            other.sharesChord(with: row) && other.key != row.key
+                && KeyRowTable.clashes(other, row)
+        }
+        if ask.reach.isShared, table.shared.contains(where: clashes) {
+            return refuse(
+                "the shared shortcuts use \(chord) for something else, and "
+                    + "one of the two is a key sequence; remove it there "
+                    + "first"
+            )
+        }
         let clash = ask.names.sorted().first { name in
-            table.rows(for: name).contains {
-                $0.sharesChord(with: row) && $0.key != row.key
-                    && KeyRowTable.clashes($0, row)
-            }
+            table.rows(for: name).contains(where: clashes)
         }
         if let clash {
             return refuse(

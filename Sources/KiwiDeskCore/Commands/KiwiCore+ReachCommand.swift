@@ -41,6 +41,13 @@ extension KiwiCore {
         if let other = names.subtracting(known).sorted().first {
             return .fail("unknown profile: \(other)")
         }
+        // Read as the word, it would give every profile the value.
+        guard !isShared || !known.contains(Self.sharedReach) else {
+            return .fail(
+                "a profile is named shared; rename it, or name another "
+                    + "profile first"
+            )
+        }
         guard isShared || names.contains(page) else {
             return .fail("the list must name \(page), the live profile")
         }
@@ -57,7 +64,8 @@ extension KiwiCore {
         }
         switch picked(target, ask, stored) {
         case .failure(let refusal): return .fail(refusal.reason)
-        case .success(let picked): return saveReach(picked, target, ask)
+        case .success(let picked):
+            return saveReach(picked, target, ask, over: stored)
         }
     }
 
@@ -118,27 +126,18 @@ extension KiwiCore {
         var paths: [[String]] = []
         switch target {
         case .shortcut, .layer: return nil
-        case .tiling(let base):
+        case .tiling:
             guard !owesAppWide else {
                 return "the app-wide settings are not saved yet; save them "
                     + "in Settings first"
             }
-            let live = base.live(self)
-            if live.shared != base.read(stored)
-                || live.own != base.own(stored, page)
-            {
-                paths = [KeepTilingBase.group + [base.rawValue]]
-            }
-        case .value:
-            let live = JSONValue.object(KeepFamily.document { $0.live(self) })
-            let files = JSONValue.object(
-                KeepFamily.document { $0.stored(stored, page) }
-            )
-            paths =
-                KeepFamily.diff(live, files)
-                + KeepFamily.own(in: self).symmetricDifference(
-                    KeepFamily.own { $0.stored(stored, page) }
-                )
+            // The write reads all three again, not the named one alone.
+            paths = KeepTilingBase.allCases.filter { base in
+                let live = base.live(self)
+                return live.shared != base.read(stored)
+                    || live.own != base.own(stored, page)
+            }.map { KeepTilingBase.group + [$0.rawValue] }
+        case .value: paths = unkeptPaths(stored, page)
         }
         return paths.map(KeepPointer.string).min().map {
             "\($0) has an unsaved change; keep or revert it first"
@@ -198,7 +197,8 @@ extension KiwiCore {
     private func saveReach(
         _ picked: Picked,
         _ target: ReachTarget,
-        _ ask: ReachAsk
+        _ ask: ReachAsk,
+        over stored: RuleReachSnapshot
     ) -> CommandResponse {
         do {
             try saveRuleReach(picked.snapshot, origin: .outside)
@@ -221,6 +221,13 @@ extension KiwiCore {
                 "profiles": list(standing.users),
                 "differing": list(standing.differing),
                 "rule_profiles": list(picked.reached),
+                "removed_elsewhere": .array(
+                    Self.rowsLost(
+                        from: stored,
+                        to: picked.snapshot,
+                        but: ask.page
+                    )
+                ),
             ])
         )
     }

@@ -98,6 +98,24 @@ struct ReachCommandTests {
         )
     }
 
+    /// The write reads all three values of the file again.
+    @Test("an unkept change to another tiling value refuses")
+    func unkeptTiling() throws {
+        let core = try Layers.core()
+        var work = try core.profiles.read(name: "Work")
+        work.settings.tiling.start = false
+        try core.profiles.write(work)
+        KeepFixture.load("Work", core)
+        core.tiler.settings.tiling.offHidesBars = true
+        let answer = reach(core, "/app_wide/tiling/start_global", "shared")
+        #expect(answer.error?.contains("off_hides_bars") == true)
+        #expect(core.tiler.settings.tiling.offHidesBars == true)
+        #expect(
+            try core.profiles.read(name: "Work").settings.tiling.start
+                == false
+        )
+    }
+
     @Test("a float rule goes with every rule of its app")
     func floatRules() throws {
         let core = try Layers.core()
