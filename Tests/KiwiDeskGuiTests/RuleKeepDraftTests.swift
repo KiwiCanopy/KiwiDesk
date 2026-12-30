@@ -43,6 +43,7 @@ struct RuleKeepDraftTests {
             stored,
             page: "Work",
             over: old,
+            names: [:],
             into: &draft
         )
         #expect(
@@ -64,6 +65,7 @@ struct RuleKeepDraftTests {
             stored,
             page: "Work",
             over: old,
+            names: [:],
             into: &clean
         )
         #expect(clean.appRules == base.appRules)

@@ -248,7 +248,7 @@ extension RenameRecord {
         return result
     }
 
-    private static func texts(_ layers: [KeyLayer]) -> [Place: String] {
+    static func texts(_ layers: [KeyLayer]) -> [Place: String] {
         var result: [Place: String] = [:]
         for row in layers.flatMap(\.bindings) {
             _ = row.mappingEndKeys { end in

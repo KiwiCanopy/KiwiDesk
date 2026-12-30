@@ -206,7 +206,11 @@ not the caller — tells an open draft of ANY target through
 `onRulesKept`, whose policy is `SettingsModel.adoptRuleKeep`: a
 clean draft re-reads, a dirty one takes each rule the keep changed
 on its page on both sides of its diff (`AppRuleKeepTests`,
-`RuleKeepDraftTests`). A base row's chord changed in place
+`RuleKeepDraftTests`). What comes from the files has the files' names:
+match it with the draft's rows through `RenameRecord.inFileNames`, and
+write it to the draft under the page's names and to the baseline as it
+is (#4477, `SpaceRenameReachTests` ▸ `outsideFollowsTheRename`). A base
+row's chord changed in place
 outside Settings fires that same hook from its Core door (#3952,
 `SwitcherChordTests` ▸ `tellsTheDraft`).
 
