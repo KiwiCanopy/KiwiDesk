@@ -5,7 +5,9 @@ import Testing
 
 /// Every kind of edit of a page of shortcuts against an independent
 /// model of what each profile then runs (#4312). A case prints its
-/// start and its edits, so one can be run by hand.
+/// start and its edits, so one can be run by hand. Slow on purpose:
+/// it runs every distinct start of three chords against every edit
+/// (#4499).
 @Suite("Every shortcut edit against a model (#4312)")
 struct KeyReachModelTests {
     typealias Oracle = KeyReachOracle
@@ -46,7 +48,8 @@ struct KeyReachModelTests {
         _ fates: [Oracle.Row: Oracle.Fate],
         _ added: [Oracle.Added]
     ) -> Bool {
-        let start = "\(model.shared) \(model.profiles)"
+        // Described only for a report, since this runs for every edit.
+        let start = model
         let opened = model.rows(name)
         var page = desk.page(name, isLoaded: isLoaded)
         var ids: [Oracle.Row: UUID] = [:]
@@ -55,7 +58,9 @@ struct KeyReachModelTests {
         }
         for (row, fate) in fates {
             guard let id = ids[row] else {
-                Issue.record("no row \(row): \(start)")
+                Issue.record(
+                    "no row \(row): \(start.shared) \(start.profiles)"
+                )
                 return false
             }
             switch fate {
@@ -102,7 +107,7 @@ struct KeyReachModelTests {
         }.joined(separator: "\n")
         Issue.record(
             """
-            \(start)
+            \(start.shared) \(start.profiles)
             \(name) loaded \(isLoaded): \(fates) + \(added)
             page \(wanted.sorted())
             \(seen)
@@ -117,12 +122,14 @@ struct KeyReachModelTests {
     func everySingleEdit(_ page: String, _ isLoaded: Bool) {
         let chords = Array(Self.chords.prefix(3))
         let actions = Array(Self.actions.prefix(2))
+        var starts = 0
         var ran = 0
         var wrong = 0
         for start in 0..<(27 * 64) where wrong < 5 {
             var model = Oracle(shared: [:], profiles: ["Work": .init()])
             var home = Oracle.Profile()
             var (base, held) = (start % 27, start / 27)
+            var isRepeat = false
             for (tag, chord) in chords.enumerated() {
                 let shared = base % 3
                 base /= 3
@@ -136,10 +143,14 @@ struct KeyReachModelTests {
                 case 1 where shared > 0: home.refused.insert(tag)
                 case 2 where shared != 1: home.own[chord] = actions[0]
                 case 3 where shared != 2: home.own[chord] = actions[1]
-                default: break
+                case 0: break
+                // No such row: the same start as with 0 here.
+                default: isRepeat = true
                 }
                 held /= 4
             }
+            if isRepeat { continue }
+            starts += 1
             model.profiles["Home"] = home
             for (fates, added) in Self.edits(model, page, chords, actions) {
                 var after = model
@@ -158,6 +169,9 @@ struct KeyReachModelTests {
                 }
             }
         }
+        // Three ways to share a chord, each with three for Home, over
+        // three chords.
+        #expect(wrong > 0 || starts == 9 * 9 * 9)
         #expect(wrong > 0 || ran > 10_000, "ran \(ran)")
     }
 
