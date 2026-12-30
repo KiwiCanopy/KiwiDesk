@@ -49,10 +49,12 @@ struct LineupMoveRenameTests {
         ]
         var record = RenameRecord()
         var middle = before
-        #expect(middle.renameSpace(from: "5", to: "Five"))
+        let space = middle.renameSpace(from: "5", to: "Five")
+        #expect(space)
         record.log(space: "5", to: "Five", from: before, to: middle)
         var after = middle
-        #expect(after.renameLineup(from: "Focus", to: "Deep"))
+        let lineup = after.renameLineup(from: "Focus", to: "Deep")
+        #expect(lineup)
         record.log(lineup: "Focus", to: "Deep", from: middle, to: after)
         return (record, after)
     }
