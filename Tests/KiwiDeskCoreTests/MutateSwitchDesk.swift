@@ -162,8 +162,11 @@ struct MutateSwitchDesk {
         try writeSpec(rows, repo)
         let run = try spawn(
             "/usr/bin/env",
-            ["python3", harness.script.path, "spec.json", "--switched"]
-                + more,
+            // `spawn` pins the child's own TMPDIR to the run's root.
+            [
+                "TMPDIR=\(repo.path)/tmp", "python3", harness.script.path,
+                "spec.json", "--switched",
+            ] + more,
             environment: environment(repo, fault),
             currentDirectory: repo
         )
