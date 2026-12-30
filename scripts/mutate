@@ -51,9 +51,12 @@ The default command builds only what the proof needs (#4492). It names
 the test target where the filter can match one alone, and it skips the
 build where the tests that ran in the baseline cannot run the mutated
 code, as scripts/mutation_scope.py reads from the build, never from the
-spec. Those mutations run first, on the binary the baseline built, and
-a mutated Swift file is parsed but not type-checked: stderr names each
-one proven so. `--rebuild` builds for every mutation.
+spec. Those mutations run first, on the binary the baseline built. So
+`red` says the guard caught the mutation, not that the whole package
+still compiles with it: a mutated Swift file always has to parse, and
+stderr names each red whose mutation no compiler saw. It also prints
+the failed expectations behind every red. `--rebuild` builds for every
+mutation.
 
 A command that goes through `scripts/gate-lock` shares one gate slot
 across the list: it is taken before a file is mutated, kept for
@@ -95,6 +98,8 @@ COMPILER = re.compile(
     r":\d+:\d+: (?:\x1b\[[\d;]*m)*error:|^error: Build failed",
     re.MULTILINE,
 )
+ISSUE = re.compile(r"^.* recorded an issue .*$", re.MULTILINE)
+ISSUES_SHOWN = 5
 GRACE_SECONDS = 10
 
 
@@ -259,10 +264,12 @@ def load(spec_path, root):
             ):
                 fail(f"mutation {index}: missing '{key}'", 64)
         item.setdefault("name", f"mutation {index}")
-        path = root / item["file"]
-        tracked = git(root, "ls-files", "--error-unmatch", item["file"])
+        path = (root / item["file"]).resolve()
+        tracked = git(root, "ls-files", "--error-unmatch", str(path))
         if tracked.returncode != 0:
             fail(f"{item['name']}: {item['file']} is not tracked", 65)
+        # One spelling: the folder decides what the proof builds.
+        item["file"] = str(path.relative_to(root.resolve()))
         count = path.read_text().count(item["old"])
         if count != 1:
             fail(
@@ -278,7 +285,8 @@ def parses(path):
     if path.suffix != ".swift":
         return True
     check = subprocess.run(
-        ["swiftc", "-frontend", "-parse", str(path)],
+        # The package's language mode; 5 refuses a bare /regex/.
+        ["swiftc", "-frontend", "-parse", "-swift-version", "6", str(path)],
         stdin=subprocess.DEVNULL,
         capture_output=True,
     )
@@ -390,7 +398,7 @@ def main():
             text = saved[path][0].decode()
             path.write_text(text.replace(item["old"], item["new"], 1))
         try:
-            if item and built and not parses(path):
+            if item and scope and not parses(path):
                 return "BUILD-BROKE", f"{item['file']} does not parse"
             return run_tests(root, slot, command)
         finally:
@@ -405,13 +413,24 @@ def main():
         if result != "red":
             print(f"--- {item['name']}: {result}", file=sys.stderr)
             print(output[-2000:], file=sys.stderr)
+            return
+        # Red for the right reason is the reader's to judge.
+        issues = ISSUE.findall(output)
+        print(f"--- {item['name']}: {len(issues)} issue(s)", file=sys.stderr)
+        for issue in issues[:ISSUES_SHOWN]:
+            print("    " + issue[:300], file=sys.stderr)
 
     try:
         ran = {}
         if not args.no_baseline:
             with tempfile.TemporaryDirectory() as folder:
                 events = str(Path(folder) / "events")
-                for test_filter in dict.fromkeys(m["filter"] for m in spec):
+                # A run of every target last: scripts/gate-bin/swift
+                # refuses to reuse one that a narrower run left behind.
+                filters = dict.fromkeys(m["filter"] for m in spec)
+                for test_filter in sorted(
+                    filters, key=lambda f: not (scope and scope.product(f))
+                ):
                     # Two test targets would write one file in turn.
                     narrow = scope and scope.product(test_filter)
                     result, output = attempt(
@@ -457,14 +476,21 @@ def main():
         print(f"{name.ljust(width)}  {result}")
     read = [
         rows[index][0]
-        for index in unbuilt
-        if rows[index][1] == "red"
-        and spec[index]["file"].endswith(".swift")
+        for index, item in enumerate(spec)
+        if scope
+        and rows[index][1] == "red"
+        and item["file"].endswith(".swift")
+        and (
+            index in unbuilt
+            or not scope.compiles(
+                scope.product(item["filter"]), item["file"]
+            )
+        )
     ]
     if read:
         print(
-            f"mutate: {len(read)} proven without a build, so parsed but "
-            "not type-checked: " + ", ".join(read),
+            f"mutate: {len(read)} red without a compiler seeing the "
+            "mutation, so not type-checked: " + ", ".join(read),
             file=sys.stderr,
         )
     unproven = [name for name, result in rows if result != "red"]

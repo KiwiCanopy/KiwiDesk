@@ -111,11 +111,16 @@ test or one whole suite. A guard that needs two files changed
 together is one row per file only when each edit alone violates the
 invariant; otherwise it is `UNPROVABLE` here, with that reason.
 
-Read a verdict as follows: `red` proves the guard. `GREEN` means the
-guard is inert to that mutation. Every other verdict proves nothing:
-redesign the row and run it again. A row the harness names as proven
-without a build was parsed but not type-checked, so check by reading
-that the mutated line would compile.
+Read a verdict as follows: `red` proves the guard once the issues the
+log prints under that row are the guard's own; another test in the
+same suite failing proves nothing. `GREEN` means the guard is inert
+to that mutation. `NO-SLOT` says nothing about the row: the wait for
+the gate ran out, so run it again with a longer `KIWIDESK_GATE_WAIT`.
+A baseline that is not `GREEN` ends the run with exit 3 and no
+verdicts: report that guard as failing on HEAD. Every other verdict
+proves nothing: redesign the row and run it again. A row the harness
+names as not type-checked was only parsed, so check by reading that the
+mutated line would compile.
 
 ## 5. Restore, and verify
 
@@ -129,7 +134,8 @@ report.
 `RED-PROOFED`, `INERT` (a mutation stayed `GREEN`), `VACUOUS`
 (passes with nothing to check), or `UNPROVABLE` (the invariant
 cannot be violated without breaking the build for an unrelated
-reason — then propose a guard shape that can be).
+reason — then propose a guard shape that can be — or only by a
+change across several files, which the harness does not make).
 
 **Every `GREEN` row is a finding, never a footnote.** Report it as
 inert or vacuous with a suggested fix: the assertion that would

@@ -99,6 +99,23 @@ struct ExecTestsGateSkipBuild {
         #expect(skips.count == 4, "\(desk.calls)")
     }
 
+    /// The run built one test target; the other keeps its old binary.
+    @Test("a run of one test target leaves the others unbuilt")
+    func narrowedRunClearsItsTargetAlone() throws {
+        let desk = try Desk()
+        defer { desk.remove() }
+        _ = try desk.gate("swift build")
+        for name in ["A", "B"] {
+            let skip = "swift test --skip-build --test-product=\(name)"
+            #expect(try desk.gate(skip).status == 78)
+            _ = try desk.gate("swift test --test-product \(name)")
+            #expect(try desk.gate(skip).status == 0)
+            #expect(try desk.gate("swift test --skip-build").status == 78)
+        }
+        _ = try desk.gate("swift test")
+        #expect(try desk.gate("swift test --skip-build").status == 0)
+    }
+
     @Test("the marker follows the build path and configuration")
     func markerIsPerBuild() throws {
         let desk = try Desk()
