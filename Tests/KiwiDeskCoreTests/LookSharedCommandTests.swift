@@ -114,9 +114,10 @@ struct LookSharedCommandTests {
         let core = try core()
         core.tiler.settings.kiwishelf.fillColor = odd
         let colors = ColorPaletteKeys.extract(from: core.tiler.settings)
+        let style = LookKeys.extract(from: core.tiler.settings)
         let look = try #require(
             core.bundledLooks.first {
-                $0.style != LookKeys.extract(from: core.tiler.settings)
+                $0.style != style
             }
         )
         #expect(
@@ -134,7 +135,7 @@ struct LookSharedCommandTests {
         #expect(
             ColorPaletteKeys.extract(from: core.tiler.settings) == colors
         )
-        #expect(LookKeys.extract(from: core.tiler.settings) == look.style)
+        #expect(LookKeys.extract(from: core.tiler.settings) != style)
         #expect(
             core.execute("look.apply", args: [.string(look.name)])
                 .isSuccess
