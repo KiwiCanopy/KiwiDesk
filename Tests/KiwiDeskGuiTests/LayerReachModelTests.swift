@@ -217,3 +217,17 @@ struct LayerReachModelTests {
         #expect(row.lacking == ["Travel"])
     }
 }
+
+extension SettingsModel {
+    /// The clash half of `layerRenameAdmission`, which an add's own
+    /// clash would hide.
+    func layerRenameClash(_ old: String, _ new: String) -> String? {
+        guard let editing = reachProfile else { return nil }
+        return layeredReach?.layerRenameClash(
+            old,
+            new,
+            editing: editing,
+            order: profileMenuOrder
+        )
+    }
+}

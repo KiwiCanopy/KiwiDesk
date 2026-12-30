@@ -6,6 +6,7 @@ paths:
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+RuleReachSave.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+SavedModes.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+KeepLayouts.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+LayerCommands.swift"
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDesk/Settings/SettingsModel.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+LayerPass.swift"
@@ -63,11 +64,13 @@ edits, from the live, the globals-only and the stored page alike:
 
 **A layer edit enters the snapshot through the one layer pass
 (#2022).** Lay a layer's delete, rename or membership over the
-stored shortcut files through `RuleReachSnapshot.rewriteLayers`,
-and over the stored gesture maps through `renameGestureLayers` /
-`dropGestureLayer` beside it (#3535, `LayerPassGestureTests`),
-called from `SettingsModel.layeredReach` alone and AHEAD of the
-row encode — a pass after a row edit is refused rather than
+stored files through `RuleReachSnapshot+LayerEdits`'
+`deleteLayer`, `renameLayers` and `setLayerMembers`, which take the
+shortcuts and the gesture maps (#3535, `LayerPassGestureTests`)
+together. Two callers do: `SettingsModel.layeredReach` for the draft
+and the `layer.*` verbs (#4367, `LayerCommandsTests`), which take a
+new layer's rows, its reach and a rename's refusal from the same Core
+functions as the page. Call them AHEAD of the row encode — a pass after a row edit is refused rather than
 dropping it (`LayerReachSnapshotTests` ▸
 `passAfterRowEncodeThrows`) — and apply every rename of a draft
 as ONE stored → page name map, or a chain merges two layers

@@ -43,6 +43,9 @@ struct PaletteCommandTests {
         let core = try KeepFixture.core()
         let palette = try unworn(core)
         core.tiler.settings.lookWallpaper = .all("a.png")
+        var credited = try #require(core.bundledLooks.first)
+        credited.author = "Anna"
+        core.tiler.settings.lookOrigin = credited
         let origin = core.tiler.settings.lookOrigin
         var expected = core.tiler.settings
         palette.apply(to: &expected)

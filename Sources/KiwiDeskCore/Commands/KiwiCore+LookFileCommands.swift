@@ -58,15 +58,20 @@ extension KiwiCore {
         to url: URL,
         includingWallpaper carries: Bool
     ) -> CommandResponse {
+        let written: Set<String>
         do {
-            try exportLook(look, to: url, includingWallpaper: carries)
+            written = try exportLook(
+                look,
+                to: url,
+                includingWallpaper: carries
+            )
         } catch {
             return .fail("the file could not be written")
         }
         let held = Set(look.wallpaper?.names ?? [])
         let picture = LookPictureOutcome(
             asked: carries,
-            moved: held.filter(wallpaperLibrary.has).count,
+            moved: written.count,
             of: held.count
         )
         return .ok(
@@ -88,7 +93,10 @@ extension KiwiCore {
             return .fail("expected a file path")
         }
         do {
-            let offered = try lookLibrary.importLook(from: url).wallpaper
+            // A file may name a picture it does not carry.
+            let offered =
+                lookFileCarriesWallpaper(at: url)
+                ? try lookLibrary.importLook(from: url).wallpaper : nil
             let look = try importLook(
                 from: url,
                 fallbackName: Self.fileStem(url),
