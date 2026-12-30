@@ -57,6 +57,24 @@ struct KiwiHubSidesPanelTests {
         #expect(JumpScope.view.stepped(forward: true, in: [.view]) == .view)
     }
 
+    @Test("an open overview reads the Space parts at once (#4460)")
+    func openOverviewReadsTheParts() throws {
+        let controller = panel()
+        controller.after = { _, turn in turn() }
+        controller.show(.desktops)
+        defer { controller.panel?.orderOut(nil) }
+        let model = try #require(controller.currentModel)
+        let drawn = { model.desktops?.state.overview.spaceParts }
+        #expect(drawn() == [.icon])
+        controller.core.execute(
+            "kiwihub.set_space_parts",
+            args: [.string("layout")]
+        )
+        #expect(drawn() == [.icon])
+        controller.spacePartsChanged()
+        #expect(drawn() == [.layout])
+    }
+
     @Test("an open panel reads the sides, and leaves one that went off")
     func openPanel() throws {
         let controller = panel()

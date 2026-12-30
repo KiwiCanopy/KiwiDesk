@@ -76,6 +76,8 @@ appWide.animationReduceMotion
 appWide.desktopCue
 appWide.hyperKey
 appWide.kiwiHubSides
+appWide.kiwiHubSpaceParts.icon
+appWide.kiwiHubSpaceParts.layout
 appWide.modeCue
 appWide.modifierSides
 appWide.quitGridTargetDepth
