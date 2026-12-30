@@ -200,4 +200,24 @@ struct ShortcutBaseCommandTests {
         // Vacuity: with neither, the same call moves.
         #expect(move(core, "hyper").isSuccess)
     }
+
+    @Test("an unkept gesture restored again no longer refuses")
+    func restoredGestureAccepts() throws {
+        let core = try desk()
+        #expect(
+            core.execute(
+                "gesture.bind",
+                args: [.string("tap3"), .string(""), .string("x()")]
+            ).isSuccess
+        )
+        try #require(!move(core, "hyper").isSuccess)
+        #expect(
+            core.execute(
+                KiwiCore.restoreGesturesCommand,
+                args: [.string("trackpad")]
+            ).isSuccess
+        )
+        let answer = move(core, "hyper")
+        #expect(answer.isSuccess, "\(answer.error ?? "")")
+    }
 }
