@@ -76,6 +76,9 @@ extension KeepJudge {
         let place: KeepPlace
         if !leaf.isShared, liveOwn.contains(path) {
             place = .own
+        } else if !leaf.isShared, storedOwn.contains(path) {
+            // A restore dropped the profile's own value (#4363).
+            place = .follow
         } else {
             // A followed value is the shared one: every own one stays.
             place = leaf.family.hasShared ? .shared : .page
@@ -92,6 +95,7 @@ extension KeepJudge {
             return nil
         }
         return family.isShared(rules, edit, page)
+            || unsettled(by: [path]).contains(where: Self.isShared)
     }
 
     /// Whether a settings leaf belongs to a look — under one of
@@ -103,12 +107,15 @@ extension KeepJudge {
         }
     }
 
-    /// The live profile's own values a keep of `paths` would move in
-    /// its file: each matched the shared value there without an entry
-    /// of its own, so it is written beside the shared one.
+    /// What a keep of `paths` writes beside them. The live profile's
+    /// own values it would move in the file: each matched the shared
+    /// value there without an entry of its own. And the shared value a
+    /// profile follows again, where the file holds another.
     func unsettled(by paths: [[String]]) -> [[String]] {
         paths.compactMap { path in
-            guard Self.isShared(path) else { return nil }
+            guard Self.isShared(path) else {
+                return unkeptShared(followedAt: path, beside: paths)
+            }
             let own = Array(path.dropFirst())
             guard liveOwn.contains(own), !storedOwn.contains(own),
                 !paths.contains(own), let stored,
@@ -117,5 +124,18 @@ extension KeepJudge {
             else { return nil }
             return own
         }
+    }
+
+    private func unkeptShared(
+        followedAt path: [String],
+        beside paths: [[String]]
+    ) -> [String]? {
+        let shared = [KeepRoot.shared] + path
+        guard storedOwn.contains(path), !liveOwn.contains(path),
+            !paths.contains(shared), let storedShared,
+            KeepPointer.value(at: shared, in: live)
+                != KeepPointer.value(at: shared, in: storedShared)
+        else { return nil }
+        return shared
     }
 }
