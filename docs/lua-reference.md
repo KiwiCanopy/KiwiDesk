@@ -6842,7 +6842,7 @@ A fourth says who gets it:
 
 **Does:** puts that device's default gestures on the `default` layer
 back, live until you save. Gestures you added stay. The
-answer's `changed_elsewhere` lists the other profiles that keep a
+answer's `kept_elsewhere` lists the other profiles that keep a
 gesture of their own on one of those keys.
 
 ```lua
@@ -10677,8 +10677,11 @@ setup starts with and saves at once, on the live profile alone or on
 every one. A shortcut of your own stays unless a default takes its
 chord. The answer counts the `restored` shortcuts, lists the
 `removed` ones and names in `changed_elsewhere` the other profiles
-that had changed a default. While Settings holds unsaved changes it is
-refused.
+that had changed a default. With `"every_profile"`,
+`removed_elsewhere` lists the shortcuts other profiles lost, and
+`not_restored` the defaults one of them did not get because a key
+sequence of its own has the keys. While Settings holds unsaved changes
+it is refused.
 :::
 
 #### shortcut.list_groups

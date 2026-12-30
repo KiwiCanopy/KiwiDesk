@@ -107,6 +107,42 @@ struct ShortcutBaseCommandTests {
         #expect(try chords(core, "Work")["t()"] == "control+option+t")
     }
 
+    /// Work leaves the shared gesture out, and its Hyper key is taken.
+    @Test("a shared gesture the live profile hides is listed too")
+    func hiddenGestureLeft() throws {
+        let core = try desk()
+        var config = try #require(core.guiConfigStore.load())
+        config.gesture[KeyLayer.defaultName][dragOnHyper] = .bound(
+            .run(LuaAction(lua: "h()"))
+        )
+        try core.saveGuiConfig(config, keepingLiveModesExcept: [])
+        var work = try core.profiles.read(name: "Work")
+        work.gesture = LayerGestures(
+            defaultLayer: GestureMap([drag: .unbound])
+        )
+        try core.profiles.write(work)
+        KeepFixture.load("Work", core)
+        let answer = move(core, "hyper")
+        #expect(answer.isSuccess, "\(answer.error ?? "")")
+        let left = answer.data?.objectValue?["left"]?.arrayValue ?? []
+        #expect(
+            left.compactMap(\.objectValue).contains {
+                $0["gesture"] == .string("tap5")
+                    && $0["reason"] == .string("taken")
+            }
+        )
+    }
+
+    @Test("a file a newer KiwiDesk wrote refuses")
+    func newerFiles() throws {
+        for core in try KeepFixture.newerFiles(desk) {
+            #expect(
+                move(core, "hyper").error?.contains("newer KiwiDesk") == true
+            )
+            #expect(core.mouse.gestures.shortcutBase == .standard)
+        }
+    }
+
     @Test("gestures move in the files and at once, and back again")
     func gesturesMove() throws {
         let core = try desk()
