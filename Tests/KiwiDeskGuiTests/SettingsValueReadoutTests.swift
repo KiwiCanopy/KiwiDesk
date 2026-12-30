@@ -304,7 +304,8 @@ struct SettingsValueReadoutTests {
         edited.settings.animations.onScrolling.toggle()
         let diff = SettingsDraftDiff.between(
             config: edited,
-            cleanConfig: clean
+            cleanConfig: clean,
+            draftLog: DraftLog()
         )
         #expect(diff.unattributed.isEmpty)
         for key in diff.changedSettings {

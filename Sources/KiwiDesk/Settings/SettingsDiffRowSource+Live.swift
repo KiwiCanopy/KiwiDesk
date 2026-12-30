@@ -65,7 +65,8 @@ extension SettingsDiffRowSource {
         live.settings = unsaved.live
         let diff = SettingsDraftDiff.between(
             config: live,
-            cleanConfig: saved
+            cleanConfig: saved,
+            draftLog: DraftLog()
         )
         return (saved, live, diff)
     }
@@ -84,7 +85,8 @@ extension SettingsDiffRowSource {
             one.settings = settings
             let keys = SettingsDraftDiff.between(
                 config: one,
-                cleanConfig: saved
+                cleanConfig: saved,
+                draftLog: DraftLog()
             ).changedSettings
             // A leaf also belongs to its group's folded row.
             for key in keys + keys.compactMap(\.summaryMaster) {

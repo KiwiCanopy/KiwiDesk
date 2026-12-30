@@ -293,7 +293,7 @@ final class SettingsModel: ObservableObject {
     }
     /// The last layer pass and what it read (#2022).
     var layeredCache: LayeredReachCache?
-    var renamedCache: RenamedReachCache?
+    var reachBaselineCache: ReachBaselineCache?
     /// The last draft encode over it (`encodedReach`).
     var encodedCache: EncodedReachCache?
     /// The layer readings over that pass (`layerReach`, #2783).

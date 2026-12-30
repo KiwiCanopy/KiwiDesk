@@ -13,7 +13,7 @@ extension SettingsModel {
         // shared layer's rename or delete (#4371).
         let pageless = layerDiffRows() + lensDiffRows()
         // A Space's rename is its own row's (#4435).
-        guard let stored = renamedReach, let encoded = encodedReach,
+        guard let stored = reachBaseline, let encoded = encodedReach,
             let editing = reachProfile
         else { return pageless }
         return pageless

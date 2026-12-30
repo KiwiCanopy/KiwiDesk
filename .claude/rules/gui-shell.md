@@ -297,14 +297,15 @@ row left unfolded). **A rule family draws its reach rows in
 a checklist pick, "All profiles" included, only there, so a
 family without them loses it (`ReachTickDirtyTests`, #4381).
 
-**A diff row and a ↺ read the saved side through
-`SettingsModel.diffBaseline`, never `cleanConfig`** (#4435): it has the
-draft's Space renames replayed on it, so a rename is its one
-`.spacesName` row and a ↺ beside it keeps the new name. `cleanConfig`
-has the names the files have, and is for what writes to a file or
-compares with live: the Save, a Keep, a sync arrival. Another
-profile's side is `renamedReach`, for the same reason
-(`SpaceRenameDiffRowTests`).
+**A draft row and its ↺ read the saved values through
+`SettingsModel.diffBaseline`, never `cleanConfig` raw** (#4435,
+`DiffBaselineReadTests`): it has the draft's Space renames replayed on
+it, so a rename is its one `.spacesName` row and a ↺ beside it keeps the
+new name (`SpaceRenameDiffRowTests`). A diff taken from `cleanConfig`
+hands `SettingsDraftDiff.between` the `draftLog` with it. `cleanConfig`
+keeps the files' names, which is what a live row, a write and a sync
+arrival compare with. The other profiles' side of a rule or shortcut
+reach row is `reachBaseline`, for the same reason.
 
 **A diff row narrates its value through `SettingsValueReadout`**,
 whose totality net covers every model-path census key

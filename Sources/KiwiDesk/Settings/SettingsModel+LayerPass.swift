@@ -44,7 +44,7 @@ extension SettingsModel {
     /// Drops every reach memo when a stored input moves.
     func dropReachCaches() {
         layeredCache = nil
-        renamedCache = nil
+        reachBaselineCache = nil
         encodedCache = nil
         layerCache = nil
     }

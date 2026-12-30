@@ -12016,14 +12016,17 @@ end a standing temporary layout, which Revert never does (#1179).
 :::unreleased
 **A Space's rename is one row (#4435).** The rename moves the Space's
 layout and pin, and its rules, shortcuts and gestures here and in the
-profiles that follow it. That used to read as sixteen changes. The list now compares the
-draft with the saved setup under the draft's Space names. The row is "Space
-name · Five", its value is "5 → Five", and its reach names the profiles whose
-shortcuts and rules follow. A shortcut edited by hand as well keeps a row of
-its own. The ↺ renames the Space back, and is not drawn while another Space
-has the old name. Spaces that traded names go back together, and the ↺ says
-so. Collecting the rows of one rename afterwards is rejected: every other ↺
-would still bring back the old name.
+profiles that follow it, and listing each as a change hid that they
+are one act. The list compares the draft with the saved setup under
+the draft's Space names. The row is "Space name · Five", its value is
+"5 → Five", and its reach names the profiles whose shortcuts and rules
+follow. A shortcut edited by hand as well keeps a row of its own. The
+↺ renames the Space back, and is not drawn while another Space has the
+old name, unless the Spaces traded names: those go back together, and
+the ↺ says so. A rename onto the name of a Space the draft deleted
+gets no such row, since the Save does not read it as a rename either.
+Collecting the rows of one rename afterwards is rejected: every other
+↺ would still bring back the old name.
 :::
 
 ### The header search is a field, not a button that opens one

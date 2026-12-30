@@ -14,16 +14,21 @@ extension SettingsModel {
         guard target == .live else { return }
         let edited = SettingsDraftDiff.editedSpaceModes(
             config: config,
-            cleanConfig: cleanConfig
+            cleanConfig: diffBaseline
         )
         let saved = core.savedProfileModes() ?? [:]
-        for space in Set(config.spaces)
-            .union(cleanConfig.spaces)
-            .union(saved.keys)
-        {
+        let renamed = spaceRenamesLive
+        let taken = Set(renamed.values)
+        let listed = Set(config.spaces)
+        for space in Set(cleanConfig.spaces).union(saved.keys) {
             cleanConfig.spaceModes[space] = saved[space]
-            guard !edited.contains(space) else { continue }
-            config.spaceModes[space] = saved[space]
+            // The draft's Space under this saved name: a mode written
+            // for a deleted one would bring it back at the Save.
+            let page = renamed[space] ?? space
+            guard listed.contains(page), !edited.contains(page),
+                renamed[space] != nil || !taken.contains(space)
+            else { continue }
+            config.spaceModes[page] = saved[space]
         }
         recomputeDirty()
     }

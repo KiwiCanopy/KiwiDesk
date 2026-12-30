@@ -20,13 +20,14 @@ struct SettingsDraftDiff {
     }
 
     /// `draftLog`'s Space renames are made on the baseline first, so a
-    /// rename is the one key `.spacesName` (#4435).
+    /// rename is the one key `.spacesName` (#4435). An empty log compares
+    /// the names as they are, which only a side with no draft wants.
     static func between(
         config: GuiConfig,
         cleanConfig: GuiConfig,
         luaSource: String = "",
         cleanLuaSource: String = "",
-        draftLog: DraftLog = DraftLog()
+        draftLog: DraftLog
     ) -> SettingsDraftDiff {
         var diff = SettingsDraftDiff()
         diff.luaChanged = luaSource != cleanLuaSource
@@ -70,6 +71,9 @@ struct SettingsDraftDiff {
     /// move (`SettingsModel+KeptLayout`).
     /// `.claude/rules/profiles-drafts.md` ▸ "Edited" is one
     /// predicate argues why they must not each derive their own.
+    ///
+    /// `cleanConfig` is under the draft's Space names (#4435): a Save
+    /// and a Keep find the live Space renamed.
     ///
     /// Dense on both sides through `GuiConfig.modes(for:)`, so
     /// the sparse encoding's omitted `.bsp` resolves in one

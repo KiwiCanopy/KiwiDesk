@@ -20,9 +20,8 @@ extension RuleReachSnapshot {
     ) -> RenameFollowers {
         // A profile with the Space keeps its entries, whatever another
         // rename beside this one did to them.
-        let keeping = Set(
-            profileNames.filter { $0.value.spaces.contains(old) }.keys
-        ).union(unreadable).union([editing])
+        let keeping = holders(of: old, \.spaces, editing: editing)
+            .union([editing])
         var result = RenameFollowers()
         func collect<Value>(
             _ table: RuleReachTable<Value>,

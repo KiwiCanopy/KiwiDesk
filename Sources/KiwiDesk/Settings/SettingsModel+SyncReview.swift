@@ -41,7 +41,8 @@ extension SettingsModel {
     func reviewSyncConflicts() -> Bool {
         let edited = SettingsDraftDiff.between(
             config: config,
-            cleanConfig: cleanConfig
+            cleanConfig: cleanConfig,
+            draftLog: DraftLog()
         ).changedSettings
         // A setting reverted since stops being a question.
         sync.conflicts.removeAll { conflict in
@@ -81,8 +82,8 @@ extension SettingsModel {
     /// `key` as the other Mac has it. The Space list is theirs with its
     /// names; what else they changed comes under the draft's (#4435).
     func takeTheirs(_ key: SettingKey) {
+        guard key != .spaces(.spaceList) else { return revertSpaceList() }
         SettingsRevertRegister.writers[key]?.apply(self, nil)
-        if key == .spaces(.spaceList) { revertSpaceNames() }
     }
 
     /// Cancel: nothing saves, and every conflict waits for the next
@@ -142,6 +143,9 @@ extension SettingsModel {
             asked.formUnion(
                 row.key.flatMap { SettingKey.summaryGroups[$0] } ?? []
             )
+        }
+        if asked.contains(.spaces(.spaceList)) {
+            asked.insert(.spaces(.spacesName))
         }
         let others = SettingKey.summarized(
             draftDiff.changedSettings.filter { !asked.contains($0) },

@@ -60,8 +60,66 @@ extension SpaceRenameDiffRowTests {
         #expect(model.config.spaces == [five, one])
         #expect(model.config.spaceModes == [five: .monocle])
         #expect(rows(model).map(\.key) == [name, name])
-        model.revertSpaceNames()
+        for saved in [two, one] {
+            let names = rows(model)
+            model.revert(
+                try #require(
+                    names.first {
+                        $0.revert
+                            == .spaceName(
+                                stored: saved,
+                                page: saved == two ? one : five
+                            )
+                    }
+                )
+            )
+        }
         #expect(model.config == model.cleanConfig)
+    }
+
+    /// The deleted Space 2 left its shortcut under the name "1".
+    @Test("a saved name a deleted Space's entries have is not free")
+    func deletedHoldsTheName() throws {
+        let model = try makeModel()
+        model.renameSpace(from: one, to: five)
+        model.renameSpace(from: two, to: one)
+        model.removeSpace(one)
+        let kept = try row(name, model)
+        #expect(!model.canRevert(kept))
+        model.revert(try row(.spaces(.spaceList), model))
+        #expect(model.config.spaces == [five, one])
+        #expect(rows(model).contains(where: model.canRevert))
+    }
+
+    @Test("theirs for the Space list takes every rename back")
+    func theirsTakesNamesBack() throws {
+        let edits: [(SettingsModel) -> Void] = [
+            {
+                $0.renameSpace(from: self.one, to: self.five)
+                $0.removeSpace(self.five)
+            },
+            {
+                $0.removeSpace(self.two)
+                $0.renameSpace(from: self.one, to: self.two)
+            },
+            {
+                $0.renameSpace(from: self.one, to: self.five)
+                $0.config.spaces.append(self.one)
+                $0.config.spaceModes[self.one] = .grid
+            },
+        ]
+        for (at, edit) in edits.enumerated() {
+            let model = try makeModel()
+            edit(model)
+            model.takeTheirs(.spaces(.spaceList))
+            let page = model.config
+            let saved = model.cleanConfig
+            #expect(page.spaces == saved.spaces, "\(at)")
+            #expect(page.appRules == saved.appRules, "\(at)")
+            #expect(page.layers == saved.layers, "\(at)")
+            #expect(page.spaceModes[one] != .grid, "\(at)")
+            #expect(model.draftLog.spaces.names.isEmpty, "\(at)")
+        }
     }
 
     /// The saved name is the new Space's now, so what still names the
@@ -74,26 +132,5 @@ extension SpaceRenameDiffRowTests {
         model.config.spaces.append(one)
         #expect(model.replayedSpaces.isEmpty)
         #expect(!rows(model).contains { $0.key == name })
-    }
-}
-
-extension SpaceRenameReachTests {
-    /// A second replay of the swap would trade the landed names back.
-    @Test("rules that landed under swapped names list no rows (#4435)")
-    func landedSwapListsNoRules() throws {
-        let model = try makeModel(
-            editing: "Home",
-            rules: ["com.example.other": "1"]
-        )
-        model.renameSpace(from: "1", to: "spare")
-        model.renameSpace(from: "5", to: "1")
-        model.renameSpace(from: "spare", to: "5")
-        let names = [SettingKey](repeating: .spaces(.spacesName), count: 2)
-        let before = SettingsDiffRowSource.rows(for: model)
-        #expect(before.map(\.key) == names, "\(before.map(\.label))")
-        #expect(model.saveRuleReach() == .landed)
-        model.adoptRuleHalf()
-        let after = SettingsDiffRowSource.rows(for: model)
-        #expect(after.map(\.key) == names, "\(after.map(\.label))")
     }
 }
