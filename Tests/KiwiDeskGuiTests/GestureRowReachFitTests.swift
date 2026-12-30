@@ -80,14 +80,9 @@ struct GestureRowReachFitTests {
         )
         .environmentObject(RecorderCoordinator())
         .environmentObject(LocalizationManager.shared)
-        let host = NSHostingController(rootView: card)
-        let window = NSWindow(contentViewController: host)
-        window.setContentSize(NSSize(width: column, height: 3000))
-        defer { window.orderOut(nil) }
-        for _ in 0..<4 {
-            host.view.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
-        }
+        let host = FitHost(card, width: column, height: 3000)
+        defer { host.close() }
+        host.settle()
         var drawn = 0
         func count(_ view: NSView) {
             if String(describing: type(of: view)) == "_FocusRingView" {
@@ -96,8 +91,7 @@ struct GestureRowReachFitTests {
             view.subviews.forEach(count)
         }
         count(host.view)
-        let size = host.sizeThatFits(in: CGSize(width: column, height: 4000))
-        return (size.width, drawn)
+        return (host.size(in: column, height: 4000).width, drawn)
     }
 
     /// Two stored profiles, so every bound row offers its reach.

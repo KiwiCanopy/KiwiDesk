@@ -195,21 +195,14 @@ struct AppRowOneLineTests {
                 // Its own height: the card fills any height offered.
                 .fixedSize(horizontal: false, vertical: true)
         }
-        let host = NSHostingController(rootView: card(widths[0]))
-        host.sizingOptions = []
-        let window = NSWindow(contentViewController: host)
-        window.setContentSize(NSSize(width: 2000, height: 2000))
-        window.isReleasedWhenClosed = false
-        defer { window.close() }
+        let host = FitHost(card(widths[0]), width: 2000)
+        defer { host.close() }
         return widths.map { width in
-            host.rootView = card(width)
+            host.show(card(width))
             var last: CGFloat = -1
             for pass in 0..<20 {
-                host.view.layoutSubtreeIfNeeded()
-                RunLoop.main.run(until: Date().addingTimeInterval(0.01))
-                let now = host.sizeThatFits(
-                    in: CGSize(width: width, height: 8000)
-                ).height
+                host.settle(turns: 1)
+                let now = host.size(in: width).height
                 if now == last, pass >= 4 { break }
                 last = now
             }

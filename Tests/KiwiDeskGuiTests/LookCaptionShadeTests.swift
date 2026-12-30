@@ -8,6 +8,9 @@ import Testing
 /// The look picker's one shade behind its text (#3976): every backdrop
 /// reads, a readable one is left alone, and the shade keeps the
 /// picture's own hue. Contrast is read from the drawn pixels.
+///
+/// Main-actor spend: about 9 s alone (2026-12-30): each look has its
+/// own colours behind the words, so all are drawn, live and smooth.
 @Suite("Look caption shade (#3976)")
 @MainActor
 struct LookCaptionShadeTests {

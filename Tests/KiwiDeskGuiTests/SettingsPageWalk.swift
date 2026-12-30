@@ -34,8 +34,7 @@ final class SettingsPageWalk {
     }
 
     private let reveal = Reveal()
-    private let window: NSWindow
-    private let host: NSHostingView<AnyView>
+    private let host: FitHost
     let destination: SettingsDestination
 
     init(
@@ -47,40 +46,20 @@ final class SettingsPageWalk {
         // A lazy stack takes the width it is offered, whatever its rows
         // need, and would hide one too wide.
         if destination == .shortcuts { model.nav.shortcutsWholePage = true }
-        host = NSHostingView(
-            rootView: AnyView(
-                Page(model: model, destination: destination, reveal: reveal)
-            )
+        // A page wider than the column stays in it, as in the window.
+        host = FitHost(
+            Page(model: model, destination: destination, reveal: reveal),
+            width: width,
+            height: Self.height
         )
-        // Never the content's size: a page wider than the column must
-        // stay in it, as in the window.
-        host.sizingOptions = []
-        window = NSWindow(
-            contentRect: NSRect(
-                x: 0,
-                y: 0,
-                width: width,
-                height: Self.height
-            ),
-            styleMask: [.borderless],
-            backing: .buffered,
-            defer: true
-        )
-        window.isReleasedWhenClosed = false
-        window.contentView = host
-        settle()
+        host.settle(turns: 4)
     }
 
-    /// The content goes too: a closed window's page still answers its
-    /// model, and opened the next page's drawer from behind.
-    func close() {
-        host.rootView = AnyView(EmptyView())
-        host.layoutSubtreeIfNeeded()
-        window.contentView = nil
-        window.close()
-    }
+    /// A page left open answers its model, and opened the next page's
+    /// drawer from behind.
+    func close() { host.close() }
 
-    var view: NSView { host }
+    var view: NSView { host.view }
 
     /// The page's document: a row too wide for the page widens it.
     var document: CGSize {
@@ -95,12 +74,15 @@ final class SettingsPageWalk {
         where !skipping.contains(drawer) {
             let before = document.height
             reveal.target = child
-            if !settle(until: { self.document.height >= before + 12 }) {
+            let opened = host.settle(turns: 4) {
+                self.document.height >= before + 12
+            }
+            if !opened {
                 shut.insert(drawer)
             }
         }
         // The last drawer's own rows.
-        if reveal.target != nil { settle() }
+        if reveal.target != nil { host.settle(turns: 4) }
         return shut
     }
 
@@ -116,20 +98,6 @@ final class SettingsPageWalk {
         }
     }
 
-    /// Lays the page out and lets it answer, at most four times; stops
-    /// at `done`, and answers whether it held. A turn handles what is
-    /// already due and waits for nothing: time spent here is spent by
-    /// every page in every catalog (#4478).
-    @discardableResult
-    private func settle(until done: () -> Bool = { false }) -> Bool {
-        for _ in 0..<4 {
-            host.layoutSubtreeIfNeeded()
-            if done() { return true }
-            RunLoop.main.run(until: Date())
-        }
-        return done()
-    }
-
     /// The page's own scroll view: the tallest, never a strip's.
     private var pageScroll: NSScrollView? {
         var found: [NSScrollView] = []
@@ -137,7 +105,7 @@ final class SettingsPageWalk {
             if let scroll = view as? NSScrollView { found.append(scroll) }
             view.subviews.forEach(collect)
         }
-        collect(host)
+        collect(host.view)
         return found.max { $0.frame.height < $1.frame.height }
     }
 }

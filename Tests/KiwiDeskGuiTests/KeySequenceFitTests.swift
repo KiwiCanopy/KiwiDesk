@@ -140,22 +140,11 @@ struct KeySequenceFitTests {
             view.frame(width: width)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        let host = NSHostingController(rootView: own(column(page)))
-        // The window asks for no content size: working it out at every
-        // layout is dear for a tree this deep (#4478).
-        host.sizingOptions = []
-        let window = NSWindow(contentViewController: host)
-        window.setContentSize(NSSize(width: column(page), height: 2000))
-        window.isReleasedWhenClosed = false
-        defer { window.close() }
-        for _ in 0..<5 {
-            host.view.layoutSubtreeIfNeeded()
-            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
-        }
-        host.rootView = own(nil)
-        return host.sizeThatFits(
-            in: CGSize(width: column(page), height: 8000)
-        )
+        let host = FitHost(own(column(page)), width: column(page))
+        defer { host.close() }
+        host.settle()
+        host.show(own(nil))
+        return host.size(in: column(page))
     }
 
     private static func model() throws -> SettingsModel {
