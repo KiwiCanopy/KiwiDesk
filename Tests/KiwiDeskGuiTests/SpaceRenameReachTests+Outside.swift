@@ -175,6 +175,22 @@ extension SpaceRenameReachTests {
         #expect(keys == ["\(Self.chord) \(Self.focus("5"))"] + moved)
     }
 
+    @Test("a key only a removed one kept off the page comes back")
+    func outsideRemovesTheKeeper() throws {
+        let (model, gone) = try droppedModel()
+        try outside(model) { files in
+            files.layers[0].bindings.removeAll { $0.combo == Self.chord }
+        }
+        let rows = model.config.layers[0].bindings
+        #expect(rows.map(\.id) == [gone.id])
+        #expect(rows.map(\.combo) == [Self.chordF])
+        #expect(rows.map(\.lua) == [Self.focus("Five")])
+        #expect(!model.draftLog.renames.hasDropped)
+        #expect(onF(model, "Work") == [Self.focus("Five")])
+        let back = model.draftLog.renames.unrenaming(model.config)
+        #expect(back.layers[0].bindings.map(\.lua) == [Self.focus("Five")])
+    }
+
     /// The reload emptied the draft's own rename log.
     @Test("a kept rule after a refused Save still finds the new name")
     func outsideAfterARefusal() throws {

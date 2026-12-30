@@ -164,6 +164,7 @@ extension SettingsModel {
                 into: &layers
             )
             layers = renames.inPageNames(layers, of: config.layers)
+            layers = renames.freeing(layers, from: config)
             draftLog.renames = renames
             config.layers = layers
             Self.takeShortcuts(

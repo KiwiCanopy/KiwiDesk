@@ -80,15 +80,64 @@ extension RenameRecord {
             }
             guard !isActed else { continue }
             let rows = page.layers[at].bindings + back[at]
-            let moved =
-                gone.base == page.shortcutBase
-                ? [] : [page.shortcutBase.rebased(gone.row)]
-            let free = (moved + [gone.row]).first { row in
-                !rows.contains { Self.sameChord($0.combo, row.combo) }
+            if let free = Self.free(gone, beside: rows, on: page.shortcutBase)
+            {
+                back[at].append(free)
             }
-            if let free { back[at].append(free) }
         }
         return back
+    }
+
+    /// `gone`'s row on `base`, or on its own chord where `rows` have that
+    /// one; nil where they have both.
+    private static func free(
+        _ gone: Dropped,
+        beside rows: [KeyBinding],
+        on base: ShortcutBase
+    ) -> KeyBinding? {
+        let moved = gone.base == base ? [] : [base.rebased(gone.row)]
+        return (moved + [gone.row]).first { row in
+            !rows.contains { sameChord($0.combo, row.combo) }
+        }
+    }
+
+    /// `layers`, what an outside change made of `page`'s, with the rows
+    /// only a row it removed kept off the page, under the page's names.
+    public mutating func freeing(
+        _ layers: [KeyLayer],
+        from page: GuiConfig
+    ) -> [KeyLayer] {
+        var layers = layers
+        let shown = Set(layers.flatMap(\.bindings).map(\.id))
+        var waiting: [Dropped] = []
+        for var gone in dropped {
+            guard !shown.contains(gone.keeper),
+                let index = keeper(of: gone, on: page),
+                let at = layers.firstIndex(where: {
+                    $0.name == page.layers[index].name
+                })
+            else {
+                waiting.append(gone)
+                continue
+            }
+            let rows = layers[at].bindings
+            var named = gone.row
+            named.lua = keyHalf.pageNames.renamed(named.lua)
+            if let other = rows.first(where: {
+                NavigationChords.sameAction($0, named)
+            }) {
+                gone.keeper = other.id
+                waiting.append(gone)
+            } else if let free = Self.free(
+                gone,
+                beside: rows,
+                on: page.shortcutBase
+            ) {
+                layers[at].bindings.append(take(free))
+            }
+        }
+        dropped = waiting
+        return layers
     }
 
     private static func sameChord(_ a: String, _ b: String) -> Bool {

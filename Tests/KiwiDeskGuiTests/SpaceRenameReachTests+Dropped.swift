@@ -34,7 +34,7 @@ extension SpaceRenameReachTests {
         return (model, gone)
     }
 
-    private func onF(_ model: SettingsModel, _ profile: String) -> [String] {
+    func onF(_ model: SettingsModel, _ profile: String) -> [String] {
         (model.encodedReach?.keyLayers.rows(for: profile) ?? [])
             .filter { $0.binding.combo == Self.chordF }
             .map(\.binding.lua)
