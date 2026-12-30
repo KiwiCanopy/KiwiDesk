@@ -1,10 +1,9 @@
 import KiwiDeskCore
 import SwiftUI
 
-/// The clipboard history's settings (#4167), directly under the
-/// Sides card that switches it. Always drawn, so what a history keeps
-/// can be read before it is on; greyed while off, since off stores
-/// nothing.
+/// The clipboard history's settings (#4167), which the Sides card
+/// switches. Always drawn, so what a history keeps can be read before
+/// it is on; greyed while off, since off stores nothing.
 struct ClipboardHistoryCard: View {
     @ObservedObject var model: SettingsModel
     @State private var clearRequest: ClipboardClearRequest?

@@ -26,6 +26,7 @@ extension SettingsModel {
         // Not the layers: a stored page's own shortcut diff is the
         // tiling write's, which is what failed.
         ruleReachStored = core.ruleReachSnapshot()
+        draftLog.renames.landRules()
         // They stay unsaved, and so does how far each of their rows goes.
         var keys = RuleReachEdits()
         keys.reach[.key] = reachEdits.reach[.key]
@@ -57,6 +58,7 @@ extension SettingsModel {
         let clean: GuiConfig
         let stored: RuleReachSnapshot?
         let reachEdits: RuleReachEdits
+        let renames: RenameRecord
         let page: String?
     }
 
@@ -66,6 +68,7 @@ extension SettingsModel {
             clean: cleanConfig,
             stored: ruleReachStored,
             reachEdits: reachEdits,
+            renames: pageRenames,
             page: reachPage
         )
     }
@@ -84,6 +87,7 @@ extension SettingsModel {
         Self.copyRuleHalf(from: held.clean, into: &cleanConfig)
         Self.copyRuleHalf(from: held.config, into: &config)
         reachEdits = held.reachEdits
+        draftLog.renames = held.renames
         suppressDirty = false
         recomputeDirty()
     }

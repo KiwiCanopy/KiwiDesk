@@ -10,6 +10,8 @@ struct KeyDesk {
 
     var base: [KeyLayer]
     var overrides: [(profile: String, override: KeyLayerOverride?)]
+    /// The Spaces and lineups of each profile, for a rename (#4441).
+    var names: [String: ProfileNames] = [:]
 
     static func layers(_ rows: [(chord: String, lua: String)]) -> [KeyLayer] {
         [
@@ -60,6 +62,7 @@ struct KeyDesk {
             unreadable: []
         )
         snapshot.fileKeyCopies = copies
+        snapshot.profileNames = self.names
         return snapshot
     }
 
@@ -70,7 +73,8 @@ struct KeyDesk {
             profile: profile,
             isLoaded: isLoaded,
             layers: layers,
-            opened: layers
+            opened: layers,
+            renames: .none
         )
     }
 

@@ -76,6 +76,9 @@ enum SettingRuntimeGate: Hashable {
     /// being edited: that Save has no sidecar to file a Desktop
     /// binding in, or one nothing reads (#1392).
     case noBindingStore
+    /// KiwiHub's Desktops side is off, so nothing draws its rows
+    /// (#4460).
+    case desktopsSideOff
     /// The clipboard history is off, and off stores no setting
     /// (#4167).
     case clipboardOff

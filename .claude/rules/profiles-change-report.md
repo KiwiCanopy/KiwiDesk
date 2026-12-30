@@ -158,7 +158,14 @@ fact about its command*. The obligations:
   the sticky carry — and never through `applyProfileScopedState`
   or a profile re-apply, which would end a standing temporary
   layout (#1179); it answers what landed from a fresh judgement
-  after the apply. An open draft takes it as a session-only write,
+  after the apply. Ask whether a keep or a revert landed through
+  `KeepJudge.holds`, never through `verdict(of:)`, which reads a
+  leaf that went as unknown (#4481, `RevertShadowOverrideTests` ▸
+  `revertKeepsTheRatio`). A setting stored plain in one case and as
+  an object in another is one leaf in every shape: a new one joins
+  `KeepPointer.isStoredValue`, or its id depends on which two values
+  a diff compares (`KeepPointerTests` ▸ `plainOrObjectIsOneLeaf`,
+  `KeepPointerTests` ▸ `wallpaperIsOneLeaf`). An open draft takes it as a session-only write,
   through `adoptLiveWrite`'s policy (`RevertSettingsTests` ▸
   `otherLeavesStay`,
   `RevertSettingsApplyTests` ▸ `sizingShadowDrops`,

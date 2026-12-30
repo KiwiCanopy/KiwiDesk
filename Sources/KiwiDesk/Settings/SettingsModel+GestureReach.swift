@@ -10,7 +10,7 @@ extension SettingsModel {
             reach.gestures,
             key,
             reach.unreadable,
-            picked: reachEdits.reach[.gesture]?[key]
+            picked: picked(ReachSubject(family: .gesture, key: key))
         ) { GestureListWords.value($0) }
     }
 

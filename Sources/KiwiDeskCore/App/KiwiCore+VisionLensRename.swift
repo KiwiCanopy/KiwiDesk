@@ -59,7 +59,8 @@ extension KiwiCore {
                             profile: page,
                             isLoaded: true,
                             layers: layers,
-                            opened: layers
+                            opened: layers,
+                            renames: .none
                         )
                     )
                 }

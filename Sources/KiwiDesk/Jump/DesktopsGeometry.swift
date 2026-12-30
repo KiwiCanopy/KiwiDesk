@@ -39,6 +39,9 @@ struct DesktopsGeometry: Equatable {
     /// line's own spacing between those comes out of the name's.
     static let linePadding: CGFloat = 4
     static let labelReserve: CGFloat = 64
+    /// Added to the name's reserve for each part a row shows after
+    /// the first, so a two-digit ID stays whole (#4460).
+    static let partReserve: CGFloat = SpaceIconTile.side + 4
     static let moreReserve: CGFloat = 32
     static let iconGap: CGFloat = 2
 
@@ -54,6 +57,8 @@ struct DesktopsGeometry: Equatable {
     /// The side's height: the tallest column whole up to the cap,
     /// past which the columns scroll down.
     let height: CGFloat
+    /// The width a line keeps for its label (`labelReserve`).
+    let label: CGFloat
     /// The width the side asks of the panel (`preferredWidth`).
     let preferred: CGFloat
 
@@ -70,6 +75,10 @@ struct DesktopsGeometry: Equatable {
             room: width - 2 * Self.rowInset
         )
         height = min(strip + Self.chrome + (stacks.max() ?? 0), cap)
+        label =
+            Self.labelReserve
+            + CGFloat(max(overview.spaceParts.count - 1, 0))
+            * Self.partReserve
         preferred = Self.preferredWidth(of: overview)
     }
 
@@ -100,7 +109,7 @@ struct DesktopsGeometry: Equatable {
         columns.map { column in
             let room =
                 column - 2 * Self.columnInset - 2 * Self.linePadding
-                - Self.labelReserve - Self.moreReserve
+                - label - Self.moreReserve
             let slot = icon + Self.iconGap
             return max(Int(((room + Self.iconGap) / slot).rounded(.down)), 1)
         }

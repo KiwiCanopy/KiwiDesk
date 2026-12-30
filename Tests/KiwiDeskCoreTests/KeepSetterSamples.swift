@@ -128,6 +128,7 @@ enum KeepSetterSamples {
         "kiwivision.delete_lens": [.string("Writing")],
         "kiwihub.set_key": [.string("up"), .string("ctrl+n")],
         "kiwihub.set_side_order": [.string("view")],
+        "kiwihub.set_space_parts": [.string("layout")],
     ]
 
     /// What a command needs in place first, kept before it runs.

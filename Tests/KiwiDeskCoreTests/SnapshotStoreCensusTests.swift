@@ -104,6 +104,7 @@ struct SnapshotStoreCensusTests {
         )
         core.state.departedSlots[WindowID(9)] = .init(rank: 0)
         core.state.closedDepartures.insert(WindowID(9))
+        core.state.screenChangePlacements[WindowID(9)] = .init()
         core.state.departedOwners[WindowID(9)] = .init(
             pid: 1,
             app: "Hidden",

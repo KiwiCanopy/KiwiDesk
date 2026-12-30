@@ -20,9 +20,10 @@ extension SettingsModel {
         in snapshot: inout RuleReachSnapshot,
         editing: String
     ) -> RuleMoves {
+        let standing = standingEdits
         var moves = RuleMoves(
-            picks: reachEdits.reach,
-            removals: standingEdits.removal
+            picks: standing.reach.mapValues { $0.mapValues(\.reach) },
+            removals: standing.removal
         )
         var rows = reachEdits.origins.filter { pageHolds($0.key) }
         for (family, removals) in moves.removals {
@@ -243,6 +244,11 @@ extension SettingsModel {
         edits.origins = Dictionary(
             edits.origins.map { (page($0.key), $0.value.map(stored)) }
         ) { $1 }
+        draftLog.renames.move {
+            guard $0.family == .gesture else { return $0 }
+            let key = moved($0.key, was.page, now.page)
+            return .init(.gesture, key, arm: $0.arm)
+        }
         reachEdits = edits
     }
 }
