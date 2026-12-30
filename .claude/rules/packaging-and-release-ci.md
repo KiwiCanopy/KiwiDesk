@@ -6,6 +6,7 @@ paths:
   - "scripts/protect-main.sh"
   - ".github/workflows/**"
   - "scripts/warning-gate"
+  - "scripts/test-halves"
   - ".claude/skills/verify-gate/SKILL.md"
 ---
 
@@ -71,6 +72,15 @@ since a skip reaches it looking like a pass (`CiRequiredJobTests` ▸
 `judgeFailsClosed`), and a gated job that is no required context of
 its own joins its `needs` and its verdict (`CiRequiredJobTests` ▸
 `judgeCoversEveryGatedJob`).
+
+**The GUI target runs as two processes at once, through
+`scripts/test-halves` (#4511)**, since its tests queue on one main
+actor and leave the runner's other cores idle. CI and the tag alone: a
+local run stays `swift test`, which one machine shares with every other
+lane. A change to how the tests are divided keeps the check that each
+listed test ended in exactly one process (`ExecTestsTestHalves`). The
+script starts the toolchain's own test helper, so an Xcode bump may
+fail it, loudly; the remedy is taking it out of both workflows.
 
 **Ratchet a compiler diagnostic on the DEBUG PR build, never on
 the release job or the tag path (#1594).** `ci.yml`'s `Build`

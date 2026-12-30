@@ -76,6 +76,10 @@ The rules that bite large test PRs:
   duplication across suites is fine; no shared test harness. The
   ratified exceptions, and the bar for a new one, are in
   [tests-helpers.md](tests-helpers.md).
+- **What a test takes on the machine is unique to its process.** CI
+  runs the GUI target as two processes at once (#4511), so take a
+  folder from `testTemporaryDirectory`, defaults from
+  `makeScratchDefaults` and a pasteboard under a fresh name.
 - **A test that touches process-global state proves itself alone
   AND in a full run.** The bar in
   [tests-helpers.md](tests-helpers.md) governs what suites share on
@@ -336,6 +340,10 @@ suites, about two thirds of 512 s). So:
 - a randomized or exhaustive suite switches off the work its checks
   never read (`suppressDirty` took the two `RuleMove` suites from
   68 s to under 6 s with every case kept);
+- an exhaustive suite skips a case that repeats another and pins how
+  many distinct cases it ran, derived from what makes them up. A floor
+  on the runs passes on repeats: `KeyReachModelTests` looped 1,728
+  starts of which 729 differed (#4499);
 - a new suite that measures whether views fit in a window, across
   languages or pages, takes the fit window
   ([tests-helpers.md](tests-helpers.md));
