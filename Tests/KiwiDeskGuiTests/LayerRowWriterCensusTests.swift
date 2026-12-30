@@ -74,12 +74,12 @@ struct LayerRowWriterCensusTests {
                 "reset: drops every user row on a shipped verb"
                     + " (driven)"
             ),
-        "KiwiDesk/Settings/SettingsModel+ShortcutRestoreReach.swift":
+        "KiwiDeskCore/Commands/KiwiCore+RestoreDefaultsCommands.swift":
             (
-                2,
-                "restore keying (#3248): local copies of the default"
-                    + " layer, the page's seed and each other profile's, read"
-                    + " for their keys and never stored"
+                1,
+                "shortcut.restore_defaults (#4363): the default layer's"
+                    + " rows from ShortcutRestore.rows, as Settings'"
+                    + " Restore Defaults (RestoreDefaultsCommandsTests)"
             ),
         "KiwiDeskCore/App/KiwiCore+GuiConfigSeed.swift":
             (1, "first-run seed: one row per action by construction"),
