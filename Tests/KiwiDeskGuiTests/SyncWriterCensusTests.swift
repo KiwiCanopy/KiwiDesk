@@ -44,6 +44,7 @@ struct SyncWriterCensusTests {
         "KiwiCore+MonitorSetForget.swift": (1, .userAct),
         "KiwiCore+ProfileEdit.swift": (2, .userAct),
         "KiwiCore+ProfileSpaces.swift": (1, .userAct),
+        "KiwiCore+SaveAsNewValues.swift": (1, .userAct),
         "KiwiCore+RuleReachSave.swift": (2, .userAct),
         "KiwiCore+AppWide.swift": (1, .crossing),
         // Ends once every profile crossed (#2978); a synced older
