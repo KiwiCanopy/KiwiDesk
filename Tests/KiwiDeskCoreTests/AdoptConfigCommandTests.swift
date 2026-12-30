@@ -46,6 +46,9 @@ struct AdoptConfigCommandTests {
         #expect(!adopt(core).isSuccess)
         #expect(try file(core) == adopted)
         #expect(told == 1)
+        // Saving the edits would not lift it, so it is named first.
+        core.settingsLink.isDraftDirty = { true }
+        #expect(adopt(core).error?.contains("already manages") == true)
     }
 
     @Test("It refuses beside an unsaved draft")
