@@ -58,11 +58,7 @@ final class DesktopKeyPress {
     var setOn: (Int32, Bool) -> Bool = {
         SkyLight.setSymbolicHotkey($0, enabled: $1)
     }
-    var post: (Shortcut) -> Bool = { shortcut in
-        let events = DesktopKeyPress.events(for: shortcut)
-        events.forEach { $0.post(tap: .cghidEventTap) }
-        return !events.isEmpty
-    }
+    var post: (Shortcut) -> Bool = { KeyPoster().press($0) }
     var after: (TimeInterval, @escaping @MainActor () -> Void) -> Void =
         { delay, work in
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
@@ -204,27 +200,5 @@ final class DesktopKeyPress {
     /// Whether `event` is a press this type posted.
     nonisolated static func posted(_ event: CGEvent) -> Bool {
         event.getIntegerValueField(.eventSourceUserData) == eventTag
-    }
-
-    /// The key down and up of one press, empty where macOS makes no
-    /// event. A private source, so modifiers the user still holds
-    /// from their own shortcut do not join the press.
-    static func events(for shortcut: Shortcut) -> [CGEvent] {
-        let source = CGEventSource(stateID: .privateState)
-        let events = [true, false].compactMap {
-            CGEvent(
-                keyboardEventSource: source,
-                virtualKey: shortcut.key,
-                keyDown: $0
-            )
-        }
-        guard events.count == 2 else { return [] }
-        for event in events {
-            event.flags = CGEventFlags(
-                rawValue: UInt64(shortcut.flags & 0xFF_0000)
-            )
-            event.setIntegerValueField(.eventSourceUserData, value: eventTag)
-        }
-        return events
     }
 }

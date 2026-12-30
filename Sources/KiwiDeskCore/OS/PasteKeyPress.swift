@@ -1,9 +1,7 @@
 import CoreGraphics
 
-/// Presses ⌘V for a KiwiHub clipboard pick (#4167), by the recipe of
-/// `DesktopKeyPress`: a private source, so a modifier the user still
-/// holds does not join it, and its tag, so KiwiDesk's keyboard tap
-/// passes it by.
+/// Presses ⌘V for a KiwiHub clipboard pick (#4167), through the
+/// `KeyPoster` the Desktop shortcuts use.
 @MainActor
 enum PasteKeyPress {
     /// The V key of an ANSI keyboard, where no key types a "v".
@@ -22,8 +20,6 @@ enum PasteKeyPress {
     }
 
     static func press() -> Bool {
-        let events = DesktopKeyPress.events(for: shortcut())
-        events.forEach { $0.post(tap: .cghidEventTap) }
-        return !events.isEmpty
+        KeyPoster().press(shortcut())
     }
 }

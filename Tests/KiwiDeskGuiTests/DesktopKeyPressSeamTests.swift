@@ -45,14 +45,15 @@ struct DesktopKeyPressSeamTests {
         #expect(setters == ["DesktopKeyPress.swift"])
     }
 
-    /// The files `HoverFocusWiringTests` lets post an event: each
-    /// posts once, and only an event built here from a key it never
-    /// retypes.
+    /// The file `HoverFocusWiringTests` lets post an event: it posts
+    /// at one place, and only an event built here from a key it never
+    /// retypes. At the session, or the hardware state would no longer
+    /// say what the user holds (#4522).
     @Test("the one posted event is a key")
     func postsOnlyAKey() throws {
         let source = try SourceScan.strippedSource(
             at: Self.core.appendingPathComponent(
-                "OS/DesktopKeyPress.swift"
+                "OS/KeyPoster.swift"
             )
         )
         func count(_ pattern: String) throws -> Int {
@@ -62,6 +63,11 @@ struct DesktopKeyPressSeamTests {
             )
         }
         #expect(try count(#"\.post\s*\("#) == 1)
+        #expect(try count(#"\.post\(tap: \.cgSessionEventTap\)"#) == 1)
+        #expect(try count(#"flagsState\(\.hidSystemState\)"#) == 1)
+        #expect(
+            try count(#"flagsState\(\.combinedSessionState\)"#) == 1
+        )
         #expect(try count(#"CGEvent\s*\("#) == 1)
         #expect(
             try count(#"CGEvent\s*\(\s*keyboardEventSource\s*:"#) == 1
@@ -76,8 +82,11 @@ struct DesktopKeyPressSeamTests {
         let paste = try SourceScan.strippedSource(
             at: Self.core.appendingPathComponent("OS/PasteKeyPress.swift")
         )
-        #expect(paste.components(separatedBy: ".post(").count == 2)
-        #expect(paste.contains("DesktopKeyPress.events(for:"))
+        #expect(paste.contains("KeyPoster().press(shortcut())"))
+        let desktop = try SourceScan.strippedSource(
+            at: Self.core.appendingPathComponent("OS/DesktopKeyPress.swift")
+        )
+        #expect(desktop.contains("{ KeyPoster().press($0) }"))
         // The test layout has one V, so only the source can say this.
         #expect(paste.contains("= LayoutKeyGlyph.commandKeyCode(for:)"))
         #expect(!paste.contains("CGEvent("))

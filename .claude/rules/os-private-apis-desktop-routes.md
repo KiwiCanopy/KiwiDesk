@@ -1,6 +1,7 @@
 ---
 paths:
   - "Sources/KiwiDeskCore/OS/DesktopKeyPress*.swift"
+  - "Sources/KiwiDeskCore/OS/KeyPoster.swift"
   - "Sources/KiwiDeskCore/OS/AppDesktopMove*.swift"
   - "Sources/KiwiDeskCore/OS/SkyLight+SymbolicHotkey*.swift"
   - "Sources/KiwiDeskCore/OS/SkyLight+ProcessAssign*.swift"
@@ -47,6 +48,16 @@ family's shared rules and its index.
   (`DesktopKeyPressSeamTests` ▸ `onePressOneSetter`). Keep the press
   pinned unavailable in both `makeTestCore` twins: a live one
   switches the developer's Desktop.
+- **Post a key only through `KeyPoster`, at the session (#4522).**
+  Every key event replaces the modifier state with its own flags, so
+  a key-up that still carries ⌃ leaves ⌃ down, and one with no flags
+  drops a ⌥ the user holds. Give the key-up the hardware state's flags
+  (`KeyPosterTests` ▸ `releasesToTheHand`), and compare again later
+  for a key let go while the press was on its way (`lateRelease`).
+  Never post at the HID level: that changes the hardware state too,
+  and nothing is left that says what the user holds (measured
+  2026-12-31, macOS 27.3; `DesktopKeyPressSeamTests` ▸
+  `postsOnlyAKey`).
 - **Where the bridge refuses a move, assign the app through the one
   `AppDesktopMove`, and only for an app's one window (#3943, owner
   2026-12-16).** `SLSProcessAssignToSpace` takes every window of the
