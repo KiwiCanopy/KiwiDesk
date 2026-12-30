@@ -52,7 +52,7 @@ extension SettingsModel {
                 continue
             }
             edits.reach[.key, default: [:]][row.id.uuidString] =
-                .everyProfile(stored.keyLayers.profiles)
+                ReachPick(reach: .everyProfile(stored.keyLayers.profiles))
         }
         reachEdits = edits
     }

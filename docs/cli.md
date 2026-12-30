@@ -665,9 +665,10 @@ only — Lua cannot call them.
 `rename_space <old> <new>` renames a Space of the live profile: its
 windows stay, and its layout, pin, app rules, shortcuts and gestures
 follow. `rename_lineup <old> <new>` renames one of the profile's
-lineups, and the shortcuts and gestures showing it follow. The
-reply's `rule_profiles` lists the profiles whose app rules, shortcuts
-or gestures changed. Both refuse a taken name, while Settings has
+lineups, and the shortcuts and gestures showing it follow. A shared
+one stays as it is for the other profiles while one of them still has
+the old name. The reply's `rule_profiles` lists the profiles whose app
+rules, shortcuts or gestures changed. Both refuse a taken name, while Settings has
 unsaved changes, and while a newer KiwiDesk wrote `gui.json` or any
 profile. `move_space <space> <position>` and
 `move_lineup <name> <position>` give it another place in the list,

@@ -1348,9 +1348,9 @@ The CLI's [`rename_space`](cli.md#commands) renames one too.
 
 **Does:** drops the layout values the Space sets for itself, that
 layout's or every layout's, so it follows the shared ones again. A
-size you dragged there goes too. The Space's own gaps, minimum window
-size and Maximize values stay. It lasts for the session;
-`keep_settings` or `save_profile` stores it.
+size you dragged over one of them goes too. The Space's own gaps,
+minimum window size and Maximize values stay. It lasts for the
+session; `keep_settings` or `save_profile` stores it.
 
 **Example:**
 
@@ -2314,6 +2314,13 @@ to screens (see *Profiles & Screens* below). A space is
 renamed in place from the Settings app's **Spaces** section; the
 rename is persisted and follows the id everywhere it is used —
 its layout mode, app rules, screen pins, and any keybindings.
+
+:::unreleased
+Where another profile still has a space of the old name, the app
+rules, gestures and keybindings the two share stay as they are there,
+and the renamed profile gets its own. Renaming a lineup works the same
+way.
+:::
 
 When `init.lua`
 [owns the config](#what-coexists-with-the-settings-app-and-what-doesnt),

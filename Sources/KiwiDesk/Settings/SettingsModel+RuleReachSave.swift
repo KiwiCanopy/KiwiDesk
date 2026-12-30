@@ -58,8 +58,15 @@ extension SettingsModel {
 
     private func writeRuleReach() -> RuleReachWrite {
         guard let reach = pendingReach else { return .nothing }
+        return write(reach, keysLeftTo: editingProfile)
+    }
+
+    func write(
+        _ reach: RuleReachSnapshot,
+        keysLeftTo page: String?
+    ) -> RuleReachWrite {
         do {
-            try core.saveRuleReach(reach, keysLeftTo: editingProfile)
+            try core.saveRuleReach(reach, keysLeftTo: page)
             return .landed
         } catch {
             profileWarning = ProfileFailure.savingFailed(
@@ -75,10 +82,10 @@ extension SettingsModel {
     /// profile, a layer or a lens — which a copy cannot carry, since
     /// it writes the page's values into its own file alone. A plain
     /// value edit, and a pick or removal kept to the page, is the
-    /// copy's own (#3785).
+    /// copy's own (#3785). A rename opens no copy its move holds.
     var copyWaitsOnReach: Bool {
-        guard let page = editingProfile else { return !standingEdits.isEmpty }
-        return !standingEdits.keepsTo(page)
+        guard let page = editingProfile else { return !storedEdits.isEmpty }
+        return !storedEdits.keepsTo(page)
     }
 
     /// Profiles in the order the edit-target menu lists them: the

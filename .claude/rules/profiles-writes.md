@@ -20,6 +20,16 @@ paths:
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+RuleReachSave.swift"
   - "Sources/KiwiDeskCore/Profiles/Profile+OwnValues.swift"
   - "Sources/KiwiDeskCore/Config/RuleReach+Move.swift"
+  - "Sources/KiwiDeskCore/Config/RenameReach.swift"
+  - "Sources/KiwiDeskCore/Config/PageRenames.swift"
+  - "Sources/KiwiDeskCore/Config/RenameRecord*.swift"
+  - "Sources/KiwiDeskCore/Profiles/RenamedEntries.swift"
+  - "Sources/KiwiDeskCore/Config/KeyRowTable+Renamed.swift"
+  - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+Renames.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+SpaceRename.swift"
+  - "Sources/KiwiDesk/Settings/SettingsModel+CopyRenames.swift"
+  - "Sources/KiwiDesk/Settings/DraftLog.swift"
+  - "Sources/KiwiDesk/Settings/ReachPick.swift"
   - "Sources/KiwiDesk/Settings/RuleMoves.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+RuleMove.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+RuleReachEdit.swift"
@@ -161,7 +171,23 @@ ticked at the Save. A key can hold one stored rule and another row, so
 ask `storedRule(of:)` or `isForeign`, never the key alone, what a row is
 (`RuleMoveOracleTests`, `RuleMoveChainTests`, #4419). Read a draft's
 trashes through `standingEdits`, which leaves out one whose rule was
-added back as it was (`RuleAddedBackTests`). Call the door BEFORE
+added back as it was (`RuleAddedBackTests`). Ask `RenameReach` whom a
+renamed Space or lineup reaches, and rename outside a draft through
+`RuleReachSnapshot.carryRenames`, never a loop over a family of your
+own: a shared entry stays while another profile has the old name
+(`SpaceRenameReachTests`, `KeyRowRenamedTests`, #4441, #4442). The
+draft logs each rename in `DraftLog.renames` before it writes `config`,
+and a door that files an entry under another key moves its text there
+(`RenameRecord.move`). Ask that record whether a rename or a hand wrote
+an entry, never compare names, which may stand for several Spaces by
+then (`RenameRecordTests`, `RenameRecordDroppedTests`). Store the reach a
+user ticked, never one a rename worked out, save for a row whose stored
+rule went back to its own key (`putBack`): a move files the reach it
+takes along as carried (`ReachPick`), and `SettingsModel.picked` reads
+it. An unasked trash of a renamed entry keeps to
+what the rename left it, and Save as new profile… writes the page
+without its renames to the page's own profile and what the page shows to
+the new one. Call the door BEFORE
 any `gui.json` write in the same Save that reloads the config, which
 re-reads the loaded profile's rules (`commitDraft`'s Space mirror
 reloads nothing). Its profile writes stay non-adopting

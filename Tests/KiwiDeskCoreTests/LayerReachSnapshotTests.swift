@@ -171,7 +171,8 @@ struct LayerReachSnapshotTests {
             profile: "Desk",
             isLoaded: true,
             layers: opened,
-            opened: opened
+            opened: opened,
+            renames: .none
         )
         page.edit(try #require(page.id("up()", "w"))) { $0.combo = "s" }
         return page
