@@ -46,6 +46,21 @@ extension SpaceRenameDiffRowTests {
         #expect(follows.reach == "\(words)All profiles")
     }
 
+    /// Away gets a "1" of its own beside the one it keeps.
+    @Test("a swap's rows tell the profile that has one name apart")
+    func reachOfASwap() throws {
+        let model = try makeModel(others: ["Away": [one]])
+        model.renameSpace(from: one, to: five)
+        model.renameSpace(from: two, to: one)
+        model.renameSpace(from: five, to: two)
+        let all = rows(model)
+        #expect(all.map(\.key) == [name, name], "\(all.map(\.label))")
+        let kept = try #require(all.first { $0.instance == "2" })
+        let follows = try #require(all.first { $0.instance == "1" })
+        #expect(kept.reach == nil)
+        #expect(follows.reach == "\(words)All profiles")
+    }
+
     /// Space 1's own values can't list under a name Space 2 has.
     @Test("a deleted Space whose saved name another took comes back")
     func deletedWithNamePassedOn() throws {

@@ -18,10 +18,6 @@ extension RuleReachSnapshot {
         in carried: RuleReachSnapshot,
         editing: String
     ) -> RenameFollowers {
-        // A profile with the Space keeps its entries, whatever another
-        // rename beside this one did to them.
-        let keeping = holders(of: old, \.spaces, editing: editing)
-            .union([editing])
         var result = RenameFollowers()
         func collect<Value>(
             _ table: RuleReachTable<Value>,
@@ -35,7 +31,7 @@ extension RuleReachSnapshot {
                 was.contains { names($0.value) && now[$0.key] != $0.value }
             }
             if moved(table.base, after.base) { result.shared = true }
-            for profile in table.profiles where !keeping.contains(profile) {
+            for profile in table.profiles where profile != editing {
                 if moved(
                     table.resolved(for: profile),
                     after.resolved(for: profile)
@@ -57,7 +53,7 @@ extension RuleReachSnapshot {
         if moved(keyLayers.shared, carried.keyLayers.shared) {
             result.shared = true
         }
-        for profile in keyLayers.profiles where !keeping.contains(profile) {
+        for profile in keyLayers.profiles where profile != editing {
             if moved(
                 keyLayers.rows(for: profile),
                 carried.keyLayers.rows(for: profile)
