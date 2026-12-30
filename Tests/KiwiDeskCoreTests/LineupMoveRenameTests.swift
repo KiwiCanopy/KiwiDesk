@@ -46,6 +46,14 @@ struct LineupMoveRenameTests {
         for kept in [#"(33, "Deep")"#, #"("4", "3")"#, #"(3 + 1, "3")"#] {
             #expect(renamed(kept) == verb + kept)
         }
+        // One name, however its accent is stored.
+        #expect(
+            SpaceLuaArg.rename(
+                in: verb + "(\"Cafe\u{301}\")",
+                from: "Caf\u{E9}",
+                to: "a"
+            ) == verb + "(\"a\")"
+        )
         #expect(
             SpaceLuaArg.rename(in: verb + "(3)", from: "03", to: "a")
                 == verb + "(3)"
@@ -130,6 +138,33 @@ struct LineupMoveRenameTests {
                     == (isSpaceBack ? ["Desk"] : ["Home"])
             )
         }
+    }
+
+    @Test("two Spaces one shortcut calls count when they trade places")
+    func swapInOneBody() {
+        func body(_ first: String, _ second: String) -> KeyBinding {
+            KeyBinding(
+                combo: "a",
+                lua: "KiwiDesk.focus_space(\"\(first)\"); "
+                    + "KiwiDesk.move_to_space(\"\(second)\")"
+            )
+        }
+        let old = body("5", "6")
+        var row = body("6", "5")
+        row.id = old.id
+        let names = PageRenames(spaces: ["5": "6", "6": "5"])
+        #expect(names.renamed(old.lua) == row.lua)
+        let reach = RenameReach(
+            RenameRecord(
+                names,
+                from: [KeyLayer(name: "a", bindings: [old])],
+                to: [KeyLayer(name: "a", bindings: [row])]
+            ),
+            editing: "Work",
+            spaceHolders: ["5": ["Home"], "6": ["Desk"]],
+            lineupHolders: [:]
+        )
+        #expect(reach.keeping(old, as: row) == ["Home", "Desk"])
     }
 
     @Test("a Space's rename taken back leaves the lineup's")

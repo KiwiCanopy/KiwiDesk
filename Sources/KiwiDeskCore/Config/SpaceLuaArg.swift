@@ -81,17 +81,42 @@ public enum SpaceLuaArg {
         from: String,
         to: String
     ) -> String {
-        let isNumber = Int(from).map(String.init) == from
-        let old =
-            NSRegularExpression.escapedPattern(for: quote(from))
-            + (isNumber ? "|\(from)" : "")
-        let calls = spaceCalls.joined(separator: "|")
-        return lua.replacingOccurrences(
-            of: #"((?:\#(calls))\()(?:\#(old))(?=\s*[,)])"#,
-            with: "$1"
-                + NSRegularExpression.escapedTemplate(for: quote(to)),
-            options: .regularExpression
-        )
+        var result = lua
+        for call in calls(in: lua).reversed() where call.space == from {
+            result.replaceSubrange(call.argument, with: quote(to))
+        }
+        return result
+    }
+
+    /// The Space each call in `lua` names, in order: a rename changes
+    /// the names and never the order.
+    static func called(in lua: String) -> [SpaceID] {
+        calls(in: lua).map { SpaceID($0.space) }
+    }
+
+    private static func calls(
+        in lua: String
+    ) -> [(argument: Range<String.Index>, space: String)] {
+        let verbs = spaceCalls.joined(separator: "|")
+        let call = #"(?:\#(verbs))\(\#(argumentPattern)(?=\s*[,)])"#
+        var found: [(argument: Range<String.Index>, space: String)] = []
+        var rest = lua.startIndex..<lua.endIndex
+        while let hit = lua.range(
+            of: call,
+            options: .regularExpression,
+            range: rest
+        ) {
+            rest = hit.upperBound..<lua.endIndex
+            guard let open = lua[hit].firstIndex(of: "(") else { continue }
+            let argument = lua.index(after: open)..<hit.upperBound
+            let text = String(lua[argument])
+            if let space = LuaLiteral.parseString(text)
+                ?? Int(text).map(String.init)
+            {
+                found.append((argument, space))
+            }
+        }
+        return found
     }
 
     /// The stored label of the row calling `call` on `space`, the
