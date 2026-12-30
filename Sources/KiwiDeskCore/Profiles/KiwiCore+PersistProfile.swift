@@ -11,7 +11,9 @@ extension KiwiCore {
     /// profile claims the live set; returns the profiles that lost
     /// it (#1530). A user save never writes the Starter: an existing
     /// one refuses, and a new name while the Starter is loaded
-    /// starts from `starterTemplate` (#3644 ▸ newcomers ruling 5).
+    /// starts from `starterTemplate` (#3644 ▸ newcomers ruling 5);
+    /// off any other profile it takes the own values that one stores
+    /// (#4509).
     ///
     /// `modes` is REQUIRED so every call site chooses (the
     /// `forceRetile` pattern, §5). Nil means capture live —
@@ -53,11 +55,14 @@ extension KiwiCore {
         if let stored { try refuseStarterSave(stored) }
         let template = stored == nil ? starterTemplate(named: name) : nil
         guard var existing = stored ?? template else {
-            let built = buildProfile(
+            var built = buildProfile(
                 name: name,
                 from: capture,
                 isStarterSetup: false
             )
+            if let own = ownValueSource(profiles.currentName) {
+                built.takeOwnValues(of: own)
+            }
             let claim = try landing {
                 try saveProfile(built, applying: applying)
             }

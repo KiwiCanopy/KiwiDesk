@@ -10976,6 +10976,11 @@ end)
 - `save_profile` persists the current layout (gaps, modes,
   parameters, animations, window positions, and optionally a sparse
   keybinding override).
+
+  :::unreleased
+  Saved under a new name, the profile also takes the shortcuts, rules,
+  gestures and other values the loaded profile stores for itself.
+  :::
 - `load_profile` switches to the named profile and makes its space
   list the authority (see *Space Reconciliation*).
 - `delete_profile` removes the profile; deleting the last profile of

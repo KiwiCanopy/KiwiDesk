@@ -15545,7 +15545,9 @@ key for the new name gets no second one, and a tick under "Applies to"
 wins. Gestures, app rules and titled rules follow the same way, and so
 does a lineup's name. Save as new profile… gives the rename to the new
 profile, and the one it was drawn from keeps its Space and its
-shortcuts. Keeping the rename in its own profile always is
+shortcuts. The new profile also gets the values only that one has, as
+the Save left them (#4509): it goes live at once, so leaving them out
+would undo them without a word. Keeping the rename in its own profile always is
 rejected: with one profile it would leave dead shared shortcuts behind.
 :::
 

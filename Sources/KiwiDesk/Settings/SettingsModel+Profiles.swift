@@ -146,13 +146,14 @@ extension SettingsModel {
             }
         }
         let (draft, renames) = (config, draftLog.renames)
-        let isCopy = reachPage != nil && name != reachPage
-        let renamed = isCopy ? takeRenamesBack() : nil
+        let source = reachPage == name ? nil : reachPage
+        let renamed = source == nil ? nil : takeRenamesBack()
         // Profile files first: the gui.json write below reloads
         // the config, which re-reads the loaded profile's rules.
         // A refusal stops the Save before that reload, which can load
         // the Desktop's bound profile under these edits (#4071).
         guard saved, saveRuleReach() != .failed,
+            source.map({ giveOwnValues(of: $0, to: name) }) ?? true,
             giveRenamed(renamed, to: name)
         else {
             suppressDirty = true

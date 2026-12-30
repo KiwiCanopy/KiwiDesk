@@ -3,6 +3,27 @@ import Foundation
 /// The own values a difference from the shared rules cannot see
 /// (#4417): one equal to the shared value is still the profile's.
 extension Profile {
+    /// Takes every value `source` stores as its own, one equal to the
+    /// shared value included: a Save as New goes on as the profile it
+    /// was made from (#4509). The look, the Spaces and the tiling
+    /// settings come from what is live, and the screens stay behind.
+    /// `SaveAsNewOwnValueTests` asks each field which side it is on.
+    mutating func takeOwnValues(of source: Profile) {
+        layers = source.layers
+        appRules = source.appRules
+        titledAppRules = source.titledAppRules
+        floatRules = source.floatRules
+        ignoreRules = source.ignoreRules
+        tileRules = source.tileRules
+        scrollGesture = source.scrollGesture
+        gesture = source.gesture
+        spaceHistory = source.spaceHistory
+        modeCycle = source.modeCycle
+        focusWrap = source.focusWrap
+        floatAutomatically = source.floatAutomatically
+        lensReach = source.lensReach
+    }
+
     /// Puts back every value `source` had as its own that `page` still
     /// holds, where the diff left it to the shared one. Shortcuts are
     /// not among them: a copy of a shared one follows it (#4299).

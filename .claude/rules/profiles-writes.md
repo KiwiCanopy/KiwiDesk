@@ -1,6 +1,8 @@
 ---
 paths:
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+PersistProfile.swift"
+  - "Sources/KiwiDeskCore/Profiles/KiwiCore+SaveAsNewValues.swift"
+  - "Sources/KiwiDeskCore/Profiles/Profile+OwnValues.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileEdit.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+KeepLayouts.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+Tour*.swift"
@@ -192,7 +194,11 @@ takes along as carried (`ReachPick`), and `SettingsModel.picked` reads
 it. An unasked trash of a renamed entry keeps to
 what the rename left it, and Save as new profile… writes the page
 without its renames to the page's own profile and what the page shows to
-the new one. Call the door BEFORE
+the new one: the source's own values as that Save left them, then the
+renames (`giveOwnValues` ahead of `giveRenamed`, #4509,
+`SaveAsNewOwnValueModelTests`). A new field a profile may own joins
+`Profile.takeOwnValues` or that test's other list
+(`SaveAsNewOwnValueTests` ▸ `everyFieldIsAnswered`). Call the door BEFORE
 any `gui.json` write in the same Save that reloads the config, which
 re-reads the loaded profile's rules (`commitDraft`'s Space mirror
 reloads nothing). Its profile writes stay non-adopting
