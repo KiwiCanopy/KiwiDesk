@@ -128,7 +128,7 @@ public final class LookStore {
     }
 
     public func export(_ file: LookExport, to url: URL) throws {
-        try Self.encoder.encode(file).write(to: url)
+        try Self.encoder.encode(file).write(to: url, options: .atomic)
     }
 
     /// Imports a look file, admitted (`ShelfLook.admitted`), with

@@ -54,6 +54,7 @@ extension KiwiCore {
 enum SlowCommand: String, CaseIterable {
     case exportLog = "export_log"
     case setOpenAtLogin = "set_open_at_login"
+    case setLookWallpaper = "look.set_wallpaper"
 
     /// The seconds a caller waits, past the work's own limit where it
     /// has one.
@@ -63,6 +64,8 @@ enum SlowCommand: String, CaseIterable {
         // `launchctl` answers it, which has no limit
         // (`ServiceManager`).
         case .setOpenAtLogin: return 60
+        // macOS may ask for access to the picture's folder.
+        case .setLookWallpaper: return 120
         }
     }
 }

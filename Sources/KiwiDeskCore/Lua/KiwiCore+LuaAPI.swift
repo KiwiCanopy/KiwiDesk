@@ -36,7 +36,8 @@ extension KiwiCore {
             )
         }
         for (table, functions) in APIReference.namespaces {
-            for function in functions {
+            for function in functions
+            where !APIReference.cliOnly.contains("\(table).\(function)") {
                 register(
                     "\(table).\(function)",
                     as: function,

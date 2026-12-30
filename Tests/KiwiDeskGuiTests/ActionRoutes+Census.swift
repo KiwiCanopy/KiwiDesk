@@ -92,23 +92,20 @@ enum ActionRoutes {
             .presentation,
             reason: "leads to the glow's own row"
         ),
-        .colours(.paletteApply): .gap("palette.apply"),
-        .colours(.paletteSave): .gap("palette.save"),
-        .colours(.paletteRename): .gap("palette.rename"),
-        .colours(.paletteExport): .gap("palette.export"),
-        .colours(.paletteDelete): .gap("palette.delete"),
-        .colours(.paletteImport): .gap("palette.import"),
+        .colours(.paletteApply): .verb("palette.apply"),
+        .colours(.paletteSave): .verb("palette.save"),
+        .colours(.paletteRename): .verb("palette.rename"),
+        .colours(.paletteExport): .verb("palette.export"),
+        .colours(.paletteDelete): .verb("palette.delete"),
+        .colours(.paletteImport): .verb("palette.import"),
         .colours(.lookApply): .verb("look.apply"),
         .colours(.lookSave): .verb("look.save"),
         .colours(.lookDelete): .verb("look.delete"),
-        .colours(.lookRename): .gap("look.rename"),
-        .colours(.lookExport): .gap("look.export"),
-        .colours(.lookImport): .gap("look.import"),
-        .colours(.lookKeepPreviousColors): .gap(
-            "look.apply",
-            argument: "keep_colors"
-        ),
-        .colours(.lookAppliesTo): .gap("look.set_shared"),
+        .colours(.lookRename): .verb("look.rename"),
+        .colours(.lookExport): .verb("look.export"),
+        .colours(.lookImport): .verb("look.import"),
+        .colours(.lookKeepPreviousColors): .verb("look.apply"),
+        .colours(.lookAppliesTo): .verb("look.set_shared"),
         .colours(.lookChooseWallpaper): setsWallpaper,
         .colours(.lookUseCurrentWallpaper): setsWallpaper,
         .colours(.lookUseOwnWallpaper): setsWallpaper,
@@ -123,5 +120,5 @@ enum ActionRoutes {
         ),
     ]
 
-    static let setsWallpaper = ActionRoute.gap("look.set_wallpaper")
+    static let setsWallpaper = ActionRoute.verb("look.set_wallpaper")
 }

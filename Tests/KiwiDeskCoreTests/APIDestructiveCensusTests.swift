@@ -35,6 +35,19 @@ struct APIDestructiveCensusTests {
             + "values back (#1685)",
         "look.save": "refuses an existing or bundled name, so it "
             + "never replaces a look (#1685)",
+        "look.rename": "refuses a taken name, and a second rename "
+            + "puts the name back (#4361)",
+        "look.import": "saves under a free name, so it replaces no "
+            + "look (#4361)",
+        "palette.apply": "a live paint like a batch of setters: it "
+            + "writes nothing, and another apply puts the colors "
+            + "back (#4361)",
+        "palette.save": "refuses an existing or bundled name, so it "
+            + "never replaces a palette (#4361)",
+        "palette.rename": "refuses a taken name, and a second rename "
+            + "puts the name back (#4361)",
+        "palette.import": "saves under a free name, so it replaces "
+            + "no palette (#4361)",
         "app_rule.remove_space": "live only: a set puts the rule "
             + "back, and only a keep writes (#1685 ▸ Ruling 6c)",
         "app_rule.remove_float": "live only: a set puts the rule "

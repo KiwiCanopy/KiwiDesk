@@ -16,6 +16,7 @@ extension MCPTools {
         lead: "Lists, inspects, wears and saves looks: the colors and "
             + "styling of borders and the KiwiShelf bars. current "
             + "names the setter of each look path; change one with "
-            + "\(run), then save it as a new look."
+            + "\(run), then save it as a new look. The palette verbs "
+            + "paint colors alone; \(run) sends them too."
     )
 }
