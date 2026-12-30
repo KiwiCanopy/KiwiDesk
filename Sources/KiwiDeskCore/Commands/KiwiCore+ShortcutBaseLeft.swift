@@ -138,7 +138,7 @@ extension KiwiCore {
 extension RuleReachSnapshot {
     /// Encodes the live profile's `page` over the moved files, its rows
     /// at their default reach, as a Save of the switch alone does.
-    fileprivate mutating func encode(
+    mutating func encode(
         _ page: GuiConfig,
         opened: GuiConfig,
         for name: String
