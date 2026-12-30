@@ -15,6 +15,8 @@ extension StateCoordinator {
         // Consumed on every arrival, like `arrivalDisplay`.
         let arrivedAt = arrivalStamp
         arrivalStamp = nil
+        let screenChange =
+            screenChangePlacements.removeValue(forKey: window.id)
         // A hide's return, consumed on every arrival (#3822).
         let owner = departedOwners.removeValue(forKey: window.id)
         effects.returnedFromHide = owner?.kind == .hidden
@@ -77,12 +79,24 @@ extension StateCoordinator {
         // A pocketed window comes back to the slot, filed nowhere.
         if readoptPocketWindow(window.id) { return }
         let remembered = rememberedSpaces[window.id]
-        let preferred = arrivalScreenHome(
+        var preferred = arrivalScreenHome(
             of: windows[window.id],
             remembered: remembered,
             arrival: arrival,
             area: arrivalArea
         )
+        // The Space moved, not the window (#4451).
+        if preferred != nil,
+            let home = livingRememberedSpace(remembered),
+            stoodThroughScreenChange(
+                screenChange,
+                home: home,
+                arrival: arrival
+            )
+        {
+            preferred = nil
+            effects.keptThroughScreenChange = home
+        }
         effects.rehomedToScreenSpace = preferred
         let held = preferred ?? livingRememberedSpace(remembered)
         // A popup skips the rule (#1602, #2475), and so does the
@@ -284,7 +298,8 @@ extension StateCoordinator {
     /// memory is KiwiDesk's own filing, never an observed move —
     /// after an undock macOS piles windows onto the built-in
     /// screen, and following THAT frame would discard the very
-    /// layout the snapshot exists to put back (#671).
+    /// layout the snapshot exists to put back (#671). The caller's
+    /// second gate is `stoodThroughScreenChange` (#4451).
     private func arrivalScreenHome(
         of window: ManagedWindow?,
         remembered: SpaceMemory?,
