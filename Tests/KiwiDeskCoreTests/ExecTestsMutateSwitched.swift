@@ -1,6 +1,8 @@
 import Foundation
 import Testing
 
+private let temp = MutateSwitchDesk.temp
+
 /// `scripts/mutate --switched` (#4501): one build for a list, and a
 /// verdict no switch can change. Named into the `ExecTests` partition:
 /// it holds real child processes.
@@ -232,7 +234,11 @@ struct ExecTestsMutateSwitched {
         // What killed runs leave, here and in another session's temp
         // dir: no process has these ids.
         let marker = "kiwidesk-mutate.pid"
-        try desk.write("99999998", "tmp/kiwidesk-mutate-a/\(marker)", repo)
+        try desk.write(
+            "99999998",
+            "\(temp)/kiwidesk-mutate-a/\(marker)",
+            repo
+        )
         try desk.addTree(["--detach", "elsewhere/b/tree"], repo)
         try desk.write("99999999", "elsewhere/b/\(marker)", repo)
         #expect(try desk.copies(repo).count == 2)
@@ -251,10 +257,16 @@ struct ExecTestsMutateSwitched {
     @Test(
         "another's folder is never deleted",
         arguments: [
-            (["-b", "lane"], "tmp/kiwidesk-mutate-4501"),
-            (["--detach"], "tmp/kiwidesk-mutate-99999999-abcdefgh/tree"),
+            (["-b", "lane"], "\(temp)/kiwidesk-mutate-4501"),
+            (
+                ["--detach"],
+                "\(temp)/kiwidesk-mutate-99999999-abcdefgh/tree"
+            ),
             (["--detach"], "elsewhere/kiwidesk-mutate-99999999/tree"),
-            (nil, "tmp/kiwidesk-mutate-99999999-settings"),
+            (
+                nil,
+                "\(temp)/kiwidesk-mutate-99999999-settings"
+            ),
         ]
     )
     func sparesOthers(_ tree: [String]?, _ path: String) throws {
@@ -271,7 +283,8 @@ struct ExecTestsMutateSwitched {
     @Test("a copy whose run is still going stays")
     func sparesALiveRun() throws {
         let repo = try desk.makeRepo()
-        let path = "tmp/kiwidesk-mutate-live/kiwidesk-mutate.pid"
+        let path =
+            "\(temp)/kiwidesk-mutate-live/kiwidesk-mutate.pid"
         let mine = ProcessInfo.processInfo.processIdentifier
         try desk.write("\(mine)", path, repo)
         let row = ("value", "SizeTests", "1 + 0", "2")

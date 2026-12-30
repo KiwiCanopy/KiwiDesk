@@ -55,12 +55,14 @@ struct TestScratchCensusTests {
         Needle(text: "mks" + "temp", allowed: []),
         // The spawn primitives point children at the run's root;
         // the temp-dir prune's gate cases re-point or unset it to
-        // run the script's own default, inside that root.
+        // run the script's own default, inside that root; the
+        // switched proof's desk gives each case its own folder there.
         Needle(
             text: "TMP" + "DIR",
             allowed: [
                 "ScriptFixture.swift", "GuiScriptFixture.swift",
                 "ExecTestsPruneTmpdirGate.swift",
+                "MutateSwitchDesk.swift",
             ]
         ),
         Needle(text: "\"/" + "tmp", allowed: Self.literalTmp),

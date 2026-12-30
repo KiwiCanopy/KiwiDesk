@@ -9,6 +9,8 @@ struct MutateSwitchDesk {
     let harness = MutateScriptTests()
     private let desk = MutateScopeDesk()
 
+    /// The harness's temp dir in a case, below its repo.
+    static let temp = "scratch"
     static let source = "Sources/App/Rule.swift"
 
     /// In a module no test target imports, so no build here sees it.
@@ -135,7 +137,7 @@ struct MutateSwitchDesk {
         )
         try write("struct OtherTests {}\n", "Tests/Two/O.swift", repo)
         try FileManager.default.createDirectory(
-            at: repo.appendingPathComponent("tmp"),
+            at: repo.appendingPathComponent(Self.temp),
             withIntermediateDirectories: true
         )
         for args in [
@@ -174,7 +176,8 @@ struct MutateSwitchDesk {
         let path = ProcessInfo.processInfo.environment["PATH"] ?? ""
         return harness.childEnvironment([
             "PATH": repo.path + "/bin:" + path, "FAULT": fault,
-            "CALLS": repo.path + "/calls", "TMPDIR": repo.path + "/tmp",
+            "CALLS": repo.path + "/calls",
+            "TMPDIR": repo.path + "/" + Self.temp,
             "KIWIDESK_MUTANT": "1",
         ])
     }
@@ -191,8 +194,8 @@ struct MutateSwitchDesk {
             "/usr/bin/env",
             // `spawn` pins the child's own TMPDIR to the run's root.
             [
-                "TMPDIR=\(repo.path)/tmp", "python3", harness.script.path,
-                "spec.json", "--switched",
+                "TMPDIR=\(repo.path)/\(Self.temp)", "python3",
+                harness.script.path, "spec.json", "--switched",
             ] + more,
             environment: environment(repo, fault),
             currentDirectory: repo
@@ -217,7 +220,7 @@ struct MutateSwitchDesk {
     /// What a run leaves in its temp dir and in git's list of trees.
     func copies(_ repo: URL) throws -> [String] {
         let folders = try FileManager.default.contentsOfDirectory(
-            atPath: repo.path + "/tmp"
+            atPath: repo.path + "/" + Self.temp
         )
         let trees = try spawn(
             "/usr/bin/git",
