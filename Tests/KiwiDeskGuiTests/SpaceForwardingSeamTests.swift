@@ -42,6 +42,9 @@ struct SpaceForwardingSeamTests {
                 // (#1507), and the empty Space a renumbered hold
                 // takes the number of (#1790).
                 "Profiles/KiwiCore+HeldSpaces.swift": 3,
+                // A rename's old row, emptied by then, and a Space
+                // deleted under the new name (#4362).
+                "Profiles/KiwiCore+SpaceRename.swift": 2,
                 // A temporary Space's auto-delete (#1790); its
                 // drop on a switch is the prune's.
                 "Profiles/KiwiCore+TemporarySpaces.swift": 1,

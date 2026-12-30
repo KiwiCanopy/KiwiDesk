@@ -9,6 +9,31 @@ extension RuleReachSnapshot {
     /// The readable profiles, in stored order.
     public var lensProfiles: [String] { appRules.profiles }
 
+    /// Rewrites, through `transform`, the base and each profile
+    /// whose layers hold a chord for one of `lenses` — and only
+    /// those, so a file no chord names is not re-encoded.
+    public mutating func rewriteLensHolders(
+        naming lenses: [String],
+        _ transform: @escaping ([KeyLayer]) -> [KeyLayer]
+    ) throws {
+        func holds(_ layers: [KeyLayer]) -> Bool {
+            layers.contains { layer in
+                layer.actionBindings.contains { binding in
+                    lenses.contains { LensLuaArg.names(binding, $0) }
+                }
+            }
+        }
+        let holders = keyLayers.profiles.filter {
+            holds(storedKeyLayers(for: $0))
+        }
+        let inBase = holds(storedKeyBase)
+        guard !holders.isEmpty || inBase else { return }
+        try rewriteLayers(
+            Dictionary(uniqueKeysWithValues: holders.map { ($0, transform) }),
+            base: inBase ? transform : nil
+        )
+    }
+
     /// Renames every mark at once — `map` is stored name → new
     /// name — through a placeholder per lens, so a chain or a swap
     /// cannot merge two lenses' marks.

@@ -75,6 +75,8 @@ struct KeySequenceReaderCensusTests {
                 "sameShortcuts reads a tree (KeySequenceReaderTests ▸"
                     + " shapeSeesSteps)"
             ),
+        "KiwiDeskCore/Config/LensLuaArg.swift":
+            (2, "a lens's chord is a press row; rewrites take mappingActions"),
         "KiwiDeskCore/Config/LineupLuaArg.swift":
             (
                 2,

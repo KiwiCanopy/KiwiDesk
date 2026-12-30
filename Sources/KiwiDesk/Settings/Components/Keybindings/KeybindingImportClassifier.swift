@@ -1,9 +1,20 @@
 import CoreGraphics
+import Foundation
 import KiwiDeskCore
 
 /// Reclassifies `.custom` keybindings to `.navigation` or `.application`
 /// via catalog matching (`KeybindingCatalog`, `recoverKeybindings`, #4).
 enum KeybindingImportClassifier {
+    /// What a Lua binding becomes whose action has a row already.
+    enum SecondKeys {
+        /// It stays the Lua binding it is, listed with its key (#4437).
+        case listed
+        /// It is filed too, for a caller that then leaves one key per
+        /// action (`NavigationChords`); the rows of these ids stay Lua
+        /// bindings.
+        case filed(except: Set<UUID>)
+    }
+
     /// Reclassifies custom rows in config in-place. Pass
     /// `recoverResizeStep` ONLY on an explicit import, where the
     /// pulled-in bindings are the source of truth — on a plain
@@ -12,21 +23,22 @@ enum KeybindingImportClassifier {
     /// (#58 review).
     static func classify(
         _ config: inout GuiConfig,
-        recoverResizeStep: Bool = false
+        recoverResizeStep: Bool = false,
+        secondKeys: SecondKeys = .listed
     ) {
         let navigation = navigationLabels(for: config)
         var recoveredStep: Int?
         // A key sequence's end keys are filed as its rows are (#1871).
         config.layers = config.layers.map { layer in
-            let keyless = Set(
-                layer.pressBindings.filter(\.combo.isEmpty).map(\.id)
+            let unfiled = unfiled(
+                in: layer,
+                navigation: navigation,
+                secondKeys: secondKeys
             )
             return layer.mappingActions { original in
+                if unfiled.contains(original.id) { return original }
                 var row = original
                 let step = reclassify(&row, navigation: navigation)
-                if keyless.contains(row.id), sharesOneRow(row) {
-                    return original
-                }
                 if let step { recoveredStep = step }
                 return row
             }
@@ -36,10 +48,54 @@ enum KeybindingImportClassifier {
         }
     }
 
-    /// Whether `row`'s card draws one row for the action, which may
-    /// draw another binding: one without a key stays the Lua binding it
-    /// was added as (#4431). Every other card draws a row per binding,
-    /// the Pocket's apps too.
+    /// The Lua bindings of `layer` whose action's one row draws another
+    /// binding: one without a key (#4431), and one with a key where
+    /// that row is taken (#4437).
+    private static func unfiled(
+        in layer: KeyLayer,
+        navigation: [String: String],
+        secondKeys: SecondKeys
+    ) -> Set<UUID> {
+        // The row draws the first binding filed, with a key or not.
+        var drawn = layer.pressBindings.filter { $0.kind == .navigation }
+        var unfiled: Set<UUID> = []
+        for original in layer.pressBindings where original.kind == .custom {
+            var row = original
+            reclassify(&row, navigation: navigation)
+            guard sharesOneRow(row) else { continue }
+            let holders = drawn.filter { drawsSame($0, row) }
+            let stays =
+                switch secondKeys {
+                case .listed: !holders.isEmpty
+                case .filed(let except):
+                    // The dedupe tells the spellings of a lens apart.
+                    except.contains(row.id)
+                        || holders.contains {
+                            !NavigationChords.sameAction($0, row)
+                        }
+                }
+            if row.combo.isEmpty || stays {
+                unfiled.insert(row.id)
+            } else {
+                drawn.append(row)
+            }
+        }
+        return unfiled
+    }
+
+    /// Whether one row draws both, a lens in any spelling
+    /// (`NavCommand.owns`).
+    private static func drawsSame(_ a: KeyBinding, _ b: KeyBinding) -> Bool {
+        if let lens = KeybindingCatalog.lensTarget(of: a.lua),
+            let other = KeybindingCatalog.lensTarget(of: b.lua)
+        {
+            return AppWideSettings.sameLens(lens, other)
+        }
+        return NavigationChords.sameAction(a, b)
+    }
+
+    /// Whether `row`'s card draws one row for the action. Every other
+    /// card draws a row per binding, the Pocket's apps too.
     private static func sharesOneRow(_ row: KeyBinding) -> Bool {
         row.kind == .navigation
             && PocketAppLuaArg.bundleID(of: row.lua) == nil

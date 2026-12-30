@@ -289,9 +289,8 @@ struct StarterSaveAsNewTests {
         #expect(!model.isDirty)
     }
 
-    /// A new all-profiles floating app that another profile lists
-    /// on its own re-encodes that profile's file and not the
-    /// Starter's, so the Starter's Save is Save as New (#3785).
+    /// Ticked over that profile's own list, a new app re-encodes its
+    /// file and not the Starter's (#3785).
     @Test("a rule written into another profile is Save as New")
     func ruleReachingOtherSavesAsNew() throws {
         let model = try makeModel()
@@ -299,10 +298,11 @@ struct StarterSaveAsNewTests {
         let starter = try #require(core.profiles.currentName)
         _ = try storeOther(core)
         var other = try core.profiles.read(name: "Other")
-        other.floatRules = RuleListOverride(rules: ["com.example.x": true])
+        other.floatRules = RuleListOverride(rules: ["com.example.x:Own": true])
         try core.profiles.write(other)
         model.reload()
         model.config.floatRules.append("com.example.x")
+        model.setProfile(.float, "com.example.x", "Other", true)
         model.recomputeDirty()
         let reach = try #require(model.pendingReach)
         #expect(!reach.writesProfile(starter))

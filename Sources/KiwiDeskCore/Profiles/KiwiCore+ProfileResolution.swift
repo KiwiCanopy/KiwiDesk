@@ -54,7 +54,7 @@ extension KiwiCore {
         let outgoingIcons = tiler.settings.spaceIcons
         // The engine's cached durations sync via
         // `TilingEngine.settings.didSet` (#51).
-        tiler.settings = resolvedSettings(of: profile)
+        installSettings(resolvedSettings(of: profile), switching: switching)
         // A load starts the shown Desktops' sizes fresh; a switch
         // keeps them, filed under the arrangement they were made
         // under (#2921 rulings 5 and 6).
@@ -213,7 +213,10 @@ extension KiwiCore {
         defer { endScreenOrderInFlight() }
         // A seed the Standard plans is its own now (#1175).
         retireHealedSpaces(declared: Set(composed.spaces))
-        tiler.settings = wearingSharedLook(composed.settings)
+        installSettings(
+            wearingSharedLook(composed.settings),
+            switching: switching
+        )
         // A forced Standard apply is a load (#2921 ruling 6); after
         // a reload it finds nothing left to clear.
         if forceRetile {

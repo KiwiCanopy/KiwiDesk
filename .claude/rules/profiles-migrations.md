@@ -177,8 +177,9 @@ rules and its index.
     never on `live`, so a verb's change cannot ride in when
     nothing was stored yet (`AppWideCrossingEndTests` ▸
     `rowBeforeStoreSkipsTheVerb`). `setAppWide` takes no
-    default for `persisting:`: a new verb passes `false`, a
-    General row `true`. The one stamp of `live` is the Lua-to-GUI
+    default for `persisting:`: a new verb passes `false`,
+    save `kiwivision.rename_lens` (profiles-writes.md), a General row
+    `true`. The one stamp of `live` is the Lua-to-GUI
     adoption, where the verbs `init.lua` executed ARE the stored
     config (`AppWideCrossingEndTests` ▸ `luaAdoptionCarries`).
   - Decide a re-default that spans files — the profile's captured

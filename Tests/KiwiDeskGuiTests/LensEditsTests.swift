@@ -86,7 +86,7 @@ struct LensEditsTests {
                 ),
             ]
         )
-        let swapped = KeybindingCatalog.renameLenses(
+        let swapped = LensLuaArg.renamed(
             in: [layer],
             ["Writing": "Reading", "Reading": "Writing"]
         )

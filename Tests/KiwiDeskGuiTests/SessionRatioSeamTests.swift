@@ -171,9 +171,22 @@ struct SessionRatioSeamTests {
                 "Profiles/KiwiCore+HeldSpaces.swift",
                 after: "private func carryStores("
             ).contains(
-                "rekeySessionRatios(source, to: target, "
-                    + "under: origin.arrangement)"
+                "rekeySessionRatios(source, to: target, under: owner)"
             )
+        )
+        // Whose sizes: a held Space's are its origin's, a renamed
+        // one's the live arrangement's (#4362).
+        let held = try SourceScan.strippedSource(
+            at: core.appendingPathComponent(
+                "Profiles/KiwiCore+HeldSpaces.swift"
+            )
+        )
+        #expect(held.occurrences(of: "under: origin.arrangement") == 3)
+        #expect(
+            try body(
+                "Profiles/KiwiCore+SpaceRename.swift",
+                after: "func renameLiveSpace("
+            ).contains("under: liveArrangement)")
         )
         #expect(
             try body(

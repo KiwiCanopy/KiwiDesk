@@ -37,6 +37,9 @@ struct APIKindCensusTests {
         "load_profile": "switching arrangement is the act a key "
             + "runs (owner, #2610)",
         "delete_profile": "kept beside save and load (owner, #2610)",
+        "rename_profile": "beside delete_profile (#4360)",
+        "restore_starter": "replaces the Starter, as restore_setup "
+            + "replaces the setup (#4360)",
         "create_space": "the session scope is the default "
             + "(architect, #2610)",
         "delete_space": "the session scope is the default "

@@ -201,10 +201,12 @@ struct RuleReachFamilyParityTests {
         #expect(isEdited.contains("fileLensReach"))
     }
 
-    /// The held re-judge is a public Core scope; a second caller
+    /// The held re-judge is a public Core scope; any other caller
     /// would hold the lens on's judgement where no lens Save runs.
-    @Test("the lens Save is the one holder of the reach re-judge")
-    func reachHoldHasOneCaller() throws {
+    /// `rename_lens` (#4362) is one: it writes the marks, then the
+    /// lens's own name.
+    @Test("the lens Save and rename_lens alone hold the reach re-judge")
+    func reachHoldHasListedCallers() throws {
         let sites = try SourceScan.identifierSites(
             of: "withLensReachHeld",
             under: SourceScan.repoRoot(from: #filePath)
@@ -212,6 +214,7 @@ struct RuleReachFamilyParityTests {
         )
         #expect(
             sites.map(\.file.lastPathComponent).sorted() == [
+                "KiwiCore+VisionLensRename.swift",
                 "KiwiCore+VisionReach.swift",
                 "SettingsModel+RuleReachSave.swift",
             ]
