@@ -58,7 +58,7 @@ struct ReachSharedShortcutTests {
             "\(answer.error ?? "succeeded")"
         )
         let home = try Layers.layers(core, "Home")
-        #expect(home.flatMap(\.bindings).contains(where: \.isSequence))
+        #expect(home.flatMap(\.bindings).contains { $0.isSequence })
     }
 
     /// One leader is one sequence, so Work's version takes the shared
