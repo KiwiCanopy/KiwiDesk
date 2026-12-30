@@ -25,9 +25,6 @@ final class SettingsModel: ObservableObject {
     }
     /// True while foreign Lua forces the raw editor.
     @Published var forcedLuaEditor = false
-    /// The log query the Advanced export runs (#1209) — a seam so
-    /// a GUI test never spawns `/usr/bin/log`.
-    var logExport = LogExport()
     /// The export in progress and its problem, on the model so a
     /// user who navigates away mid-run still meets the outcome.
     @Published var isExportingLog = false
@@ -225,18 +222,6 @@ final class SettingsModel: ObservableObject {
     /// host's Desktop & Dock preferences.
     var readMacSetting: (MacSetting) -> MacSettingRaw =
         MacSettingRead.liveRead
-
-    /// Injectable login-item write (#2092). The live one registers
-    /// the CALLING process with `SMAppService` — in a test run,
-    /// the test helper — so `makeTestModel` injects an inert one.
-    var writeLoginItem: (Bool) async -> AutoStartStatus =
-        AutoStartManager.setLoginItem
-
-    /// Injectable auto-start read (#2092): the live one asks
-    /// `SMAppService` and spawns `launchctl`, so `makeTestModel`
-    /// injects a fixed answer.
-    var readAutoStart: () async -> AutoStartStatus =
-        AutoStartManager.current
 
     /// The checklist's last read, one snapshot so the page summary
     /// and the section count the same rows

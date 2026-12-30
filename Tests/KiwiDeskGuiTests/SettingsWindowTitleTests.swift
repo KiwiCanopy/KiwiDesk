@@ -68,6 +68,7 @@ struct SettingsWindowTitleTests {
         var titles: [String] = []
         model.onWindowTitle = { titles.append($0) }
         model.setLanguage("de")
+        model.retitleWindow()
         #expect(titles.count == 2)
         #expect(titles.last == SettingsDestination.general.title)
         #expect(titles.last != titles.first)

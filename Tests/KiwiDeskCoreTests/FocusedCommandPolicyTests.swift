@@ -96,6 +96,14 @@ struct FocusedCommandPolicyTests {
         "clipboard.current",
         // Opens the Settings window, moving no window (#4184).
         "open_settings",
+        // KiwiDesk's own windows, the report form and the quit
+        // (#4365).
+        "open_config_issues",
+        "open_tour",
+        "report_problem",
+        "quit_app",
+        // Moves the Mac's screens, never a window by name (#4366).
+        "shift_screens",
         // Open What's New or check for updates, moving no window
         // (#4185).
         "open_whats_new",
@@ -182,6 +190,8 @@ struct FocusedCommandPolicyTests {
         // Write or read a backup file, touching no window (#2517).
         "export_setup",
         "restore_setup",
+        // Writes a log file, touching no window (#4364).
+        "export_log",
         // Settings' resets, naming no window (#4186).
         "reset_all_settings",
         "discard_saved_arrangement",

@@ -34,7 +34,7 @@ extension KiwiCore {
     /// One line per failed command, whichever door ran it: a bar
     /// menu or Settings action discards the reply (#4003). A query
     /// changes nothing, so its failure is the caller's to show.
-    private func logFailure(
+    func logFailure(
         of command: String,
         _ args: [JSONValue],
         _ response: CommandResponse

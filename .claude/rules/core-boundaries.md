@@ -90,7 +90,7 @@ itself when a ninth is added.
   again in the probe, which reads the sink before any lifecycle
   runs.
 - **The API surface describes itself, and an enum's values are
-  READ rather than typed (#1033).** Eight obligations, on
+  READ rather than typed (#1033).** Nine obligations, on
   `Commands/` and every reader of a command's arguments:
   - **A new command owes a record** in the matching
     `Commands/Reference/APIRecords+*` table — group, arguments,
@@ -120,6 +120,14 @@ itself when a ninth is added.
     refuses a row its name already reads right; a misread named
     otherwise is listed under the wrong kind, on the actions page
     included, and is review's.
+  - **A command whose work is slow answers through `replyLater`
+    (#4364)**, never by blocking the arm. It takes a `SlowCommand`
+    case, which names how long a caller waits; a direct caller of
+    `execute` hears `started`. The late work changes no setting and
+    no layout, since the change report and the undo step close
+    before it runs; nothing checks that, so it is review's. An act
+    that ends the process goes through `afterReply`, so the caller
+    hears first (`SocketAnswerTests`, `AppVerbTests`).
   - **A new command, or one that gains such an act, reads
     [profiles.md](profiles.md)'s *Which file owns this door*
     table first when it** writes a setting, a stored family, a

@@ -215,7 +215,7 @@ extension KiwiCore {
         wireCellPlates()
 
         socket.handler = { [weak self] request in
-            self?.answer(request) ?? .fail("core unavailable")
+            self?.socketAnswer(request) ?? .now(.fail("core unavailable"))
         }
         socket.bus = bus
         tiler.elementProvider = { [weak self] id in

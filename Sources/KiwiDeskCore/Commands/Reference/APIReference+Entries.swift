@@ -134,6 +134,10 @@ extension APIReference {
     /// `restore_starter` (#4360) would rebuild the Starter on every
     /// load, and `renumber_screen` swap two screens back.
     /// The rename and move verbs (#4362) write the live profile.
+    /// `export_log` (#4364) would overwrite its file on every load,
+    /// and the tour, the report and the quit (#4365) would come back
+    /// with each. The app-wide switches (#4366) are Settings' own,
+    /// and a shift moves the Mac's screens.
     public static let cliOnly: [String] = [
         socketOnlyCommand,
         ServiceManager.prepareRestartCommand,
@@ -152,5 +156,14 @@ extension APIReference {
         KiwiCore.moveSpaceCommand,
         KiwiCore.renameLineupCommand,
         KiwiCore.moveLineupCommand,
+        KiwiCore.exportLogCommand,
+        KiwiCore.openTourCommand,
+        KiwiCore.reportProblemCommand,
+        KiwiCore.quitAppCommand,
+        KiwiCore.setLanguageCommand,
+        KiwiCore.setAppAppearanceCommand,
+        KiwiCore.setOpenAtLoginCommand,
+        KiwiCore.setAutoInstallCommand,
+        KiwiCore.shiftScreensCommand,
     ]
 }

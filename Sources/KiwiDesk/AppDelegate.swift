@@ -93,7 +93,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
         localeObserver = LocalizationManager.shared.$selection
             .dropFirst()
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in self?.installMainMenu() }
+            .sink { [weak self] _ in
+                self?.installMainMenu()
+                self?.dashboardIfCreated?.model.retitleWindow()
+            }
 
         let statusItem = StatusItemController()
         statusItem.updater = updater
@@ -119,10 +122,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate,
         core.uiBridge.onLookShowPicker = { [weak lookPicker] in
             lookPicker?.toggle()
         }
-        // Opens or raises Settings without toggling (#678).
-        core.uiBridge.onOpenSettings = { [weak self] in
-            self?.dashboard.show()
-        }
+        wireOpenVerbs()
         // `open_whats_new` and `check_for_updates` (#4185).
         core.uiBridge.onOpenWhatsNew = { [updater] version in
             updater.whatsNew?.browse(at: version) ?? .unavailable

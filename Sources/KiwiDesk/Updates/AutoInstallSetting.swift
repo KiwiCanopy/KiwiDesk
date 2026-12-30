@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import KiwiDeskCore
 
 /// "Install updates automatically" as the Settings row sees it
 /// (#1542): Sparkle's own value, observed rather than copied, and
@@ -53,6 +54,19 @@ final class AutoInstallSetting: ObservableObject {
         guard unavailable == nil else { return }
         write(on)
         refresh()
+    }
+
+    /// `set`, answered for `set_install_updates_automatically`
+    /// (#4366).
+    func answer(setting on: Bool) -> AutoInstallAnswer {
+        switch unavailable {
+        case .noChannel: return .unavailable
+        case .checksOff: return .checksOff
+        case .managed(let manager): return .managed(by: manager)
+        case nil:
+            set(on)
+            return .kept(isOn)
+        }
     }
 
     func refresh() {

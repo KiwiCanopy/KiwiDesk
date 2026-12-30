@@ -7,7 +7,7 @@ extension SettingsModel {
     func refreshAutoStart() {
         guard !autoStart.busy else { return }
         Task {
-            let status = await readAutoStart()
+            let status = await core.readAutoStart()
             autoStart.status = status
             autoStart.loaded = true
         }
@@ -23,7 +23,7 @@ extension SettingsModel {
         }
         autoStart.busy = true
         Task {
-            let result = await writeLoginItem(enabled)
+            let result = await core.writeLoginItem(enabled)
             autoStart.status = result
             autoStart.loaded = true
             autoStart.busy = false
