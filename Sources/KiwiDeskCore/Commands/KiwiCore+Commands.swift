@@ -196,6 +196,8 @@ extension KiwiCore {
             return setHyperKey(args)
         case "set_modifier_sides":
             return setModifierSides(args)
+        case Self.setShortcutBaseCommand:
+            return setShortcutBase(args)
         case Self.takeOverHyperRemapCommand:
             return takeOverHyperRemap()
         case Self.exportSetupCommand:
@@ -226,9 +228,7 @@ extension KiwiCore {
             return setShortcutPanelLiquidGlass(args)
         case "help", "list_commands":
             // With a name, one record; without, the whole
-            // surface grouped (#1033). The argument used to be
-            // ignored, which is why `list_commands focus`
-            // answered with all 262 names.
+            // surface grouped (#1033).
             return APIReference.helpResponse(
                 for: args.first?.stringValue
             )

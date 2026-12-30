@@ -9,7 +9,6 @@ extension ActionRoutes {
         "get_sync_status": 4370,
         "import_shortcuts": 4367,
         "set_reach": 4369,
-        "set_shortcut_base": 4363,
         "set_sync_folder": 4370,
         "set_sync_following": 4370,
         "sync_from_folder": 4370,
@@ -25,7 +24,7 @@ extension ActionRoutes {
         "switch to a layer": .verb("switch_layer"),
         "a shortcut in any layer": .verb("shortcut.set"),
         "the profiles a row applies to": .gap("set_reach"),
-        "Shortcuts use": .gap("set_shortcut_base"),
+        "Shortcuts use": .verb("set_shortcut_base"),
         "the setup tour": .verb("open_tour"),
         "the sync status": .gap("get_sync_status"),
     ]

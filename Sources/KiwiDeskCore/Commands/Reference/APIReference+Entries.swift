@@ -142,8 +142,8 @@ extension APIReference {
     /// and a shift moves the Mac's screens. A look or palette file
     /// (#4361) would be written or added again on every load, as a
     /// bundled look's copy would (#4368), and the shared-look switch
-    /// writes profiles, as a
-    /// `layer.*` edit does (#4367), where Lua has `define_layer`; a
+    /// writes profiles, as a `layer.*` edit does (#4367), where Lua has
+    /// `define_layer`, and as the shortcut base does (#4363); a
     /// namespaced name stands in its table's list too.
     public static let cliOnly: [String] = [
         socketOnlyCommand,
@@ -153,6 +153,7 @@ extension APIReference {
         KiwiCore.keepSettingsCommand,
         KiwiCore.revertSettingsCommand,
         KiwiCore.takeOverHyperRemapCommand,
+        KiwiCore.setShortcutBaseCommand,
         KiwiCore.exportSetupCommand,
         KiwiCore.restoreSetupCommand,
         KiwiCore.resetAllSettingsCommand,

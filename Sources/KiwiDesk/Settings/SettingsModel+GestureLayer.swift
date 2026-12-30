@@ -35,28 +35,18 @@ extension SettingsModel {
 }
 
 extension SettingsModel {
-    /// The page's gesture rows the encode compares against `table`:
-    /// `maps`, the draft's, laid over the seeds, and as stored for a layer
-    /// the page does not hold, which is no row of the page's — a
-    /// layer deleted here leaves the shared base's rows standing
-    /// (#3535).
+    /// The page's gesture rows the encode compares against `table`
+    /// (`RuleReachTable.pageRows`), from the draft's `maps`.
     func gestureEncodeCurrent(
         _ maps: LayerGestures,
         _ table: RuleReachTable<GestureAction>,
         _ editing: String
     ) -> [String: GestureAction] {
-        var current = RuleReachTable<GestureAction>.gestureSeedsUnder(
+        table.pageRows(
             maps,
-            shortcutBase: config.shortcutBase
+            layers: config.layers.map(\.name),
+            shortcutBase: config.shortcutBase,
+            editing: editing
         )
-        let page = Set(config.layers.map(\.name))
-            .union([KeyLayer.defaultName])
-        for (spelling, action) in table.resolved(for: editing) {
-            guard let key = LayerGestureKey(spelling: spelling),
-                !page.contains(key.layer)
-            else { continue }
-            current[spelling] = action
-        }
-        return current
     }
 }

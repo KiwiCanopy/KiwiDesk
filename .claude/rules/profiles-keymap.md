@@ -40,6 +40,10 @@ paths:
   - "Sources/KiwiDesk/Settings/SettingsModel+ShortcutRestoreReach.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+RuleReachEdit.swift"
   - "Sources/KiwiDesk/Settings/RuleReachDraft.swift"
+  - "Sources/KiwiDeskCore/Config/RuleReachDraft.swift"
+  - "Sources/KiwiDeskCore/Config/RuleReach+GesturePage.swift"
+  - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+BaseSwitch.swift"
+  - "Sources/KiwiDeskCore/Commands/KiwiCore+ShortcutBaseCommand.swift"
   - "Sources/KiwiDesk/Settings/Components/Keybindings/KeyReachColumn.swift"
   - "Sources/KiwiDesk/Settings/Components/Keybindings/KeybindingImportClassifier.swift"
   - "Sources/KiwiDesk/Settings/Components/Keybindings/KeybindingNavRow.swift"
@@ -162,9 +166,11 @@ rules and its index.
   the one `RuleReachSnapshot.moveShortcutBase` the layer pass lays
   ahead of the row encode — the draft's rows and the shared ones
   through the one `ShortcutBaseSwitch.move` — or a row a profile
-  left out comes back there; a writer of the base outside the draft
-  owes the same pass
+  left out comes back there; a writer of the base outside the draft,
+  as `set_shortcut_base` is, owes the same pass, the one
+  `RuleReachSnapshot.moveBases`
   (`ShortcutBaseReachTests` ▸ `leftOutRowMovesWithItsTombstone`,
+  `ShortcutBaseCommandTests`,
   `KeyLayerOverrideFollowTests`). The Desktop tier's `✦⌥` + digit is
   argued in `docs/design-decisions.md` ▸ *One switch puts
   KiwiDesk's shortcuts on `⌃⌥` or on `✦`* (`ShortcutBaseTests` ▸

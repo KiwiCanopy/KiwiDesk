@@ -88,7 +88,16 @@ extension SettingsModel {
                     )
                 }
             }
-            if let switched { try basePass(&snapshot, onto: switched) }
+            // After the layer edits, so it reads the page's layer names;
+            // the files still have the names the draft renamed (#4441).
+            if switched != nil {
+                let renames = pageRenames
+                try snapshot.moveBases(
+                    with: config,
+                    moved: renames.touchedSpaces,
+                    stored: renames.unrenamed
+                )
+            }
         } catch {
             assertionFailure("layer pass after a row encode: \(error)")
             return stored
@@ -101,37 +110,6 @@ extension SettingsModel {
     var switchedShortcutBase: ShortcutBase? {
         config.shortcutBase == cleanConfig.shortcutBase
             ? nil : config.shortcutBase
-    }
-
-    /// The switch over the files, after the layer edits so it reads
-    /// the page's layer names: every shared row moves but one the
-    /// page kept on its old chord, and the tombstones follow — the
-    /// gesture map's keys likewise (#3444): a key the draft still
-    /// binds after the switch is one it kept, a pinned seed
-    /// included, and keeps what it resolved to.
-    private func basePass(
-        _ snapshot: inout RuleReachSnapshot,
-        onto base: ShortcutBase
-    ) throws {
-        let page = config.layers
-        // The files still have the names the draft renamed (#4441).
-        let renames = pageRenames
-        try snapshot.moveShortcutBase(
-            onto: base,
-            liveSpaces: Set(config.spaces).union(renames.touchedSpaces)
-        ) { layer, row in
-            page.contains { held in
-                held.name == layer
-                    && held.bindings.contains {
-                        $0.combo == row.combo
-                            && renames.unrenamed($0).lua == row.lua
-                    }
-            }
-        }
-        let gestures = config.gesture
-        try snapshot.moveGestureBase(onto: base) {
-            gestures[$0.layer][$0.key]?.action != nil
-        }
     }
 
     /// A delete reaches the edited profile, or every file; with no

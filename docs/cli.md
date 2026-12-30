@@ -519,8 +519,8 @@ failures. 1 still means the command itself did not get through.
 
 ## Commands
 
-A `set_*` command other than `set_default_profile` writes no file:
-it changes the running value only.
+A `set_*` command writes no file, unless its entry says that it
+saves: it changes the running value only.
 [`save_profile`](lua-reference.md#save_profile-load_profile-delete_profile-set_default_profile)
 keeps what it captures, and so does a Settings Save for a setting
 the live profile stores; any other value lasts until a profile
@@ -622,6 +622,16 @@ and the peek; `1` leaves the full fade
 `set_modifier_sides` takes `true|false` (default `false`) and
 makes a shortcut written with a side, such as `rcmd+h`, keep it
 ([`set_modifier_sides`](lua-reference.md#set_modifier_sides)).
+
+:::unreleased
+`set_shortcut_base control+option|hyper` does what **Shortcuts use**
+in Settings does and saves at once: the shortcuts and gestures on one
+base move to the other, in every profile that shares them. The reply's
+`left` lists each one that stayed, `taken` where another has its keys
+and `profile` where another profile has its own. It is refused while
+Settings holds unsaved changes or a gesture has an unsaved change. CLI
+only — Lua cannot call it.
+:::
 
 `take_over_hyper_remap` takes over a Hyper remap another tool
 left in place when it is exactly the one KiwiDesk would write for
