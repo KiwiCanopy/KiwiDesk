@@ -1,6 +1,6 @@
 ---
 paths:
-  - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+Layers.swift"
+  - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+Layer*.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+ProfileWrite.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+Lenses.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+RuleReachSave.swift"

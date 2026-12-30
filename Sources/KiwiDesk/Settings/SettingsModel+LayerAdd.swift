@@ -1,19 +1,6 @@
 import Foundation
 import KiwiDeskCore
 
-/// What a layer the page would gain becomes (#2022).
-enum LayerAdmission: Equatable {
-    /// A layer no file holds: it starts where a new row does.
-    case new
-    /// A shared layer this profile leaves out: it rejoins it.
-    case rejoin
-    /// Another profile's own layer by that name: it would merge.
-    case clash(String)
-    /// A shared layer this STORED page leaves out: it is joined on
-    /// the loaded profile's page (owner ruling, #2022).
-    case sharedElsewhere
-}
-
 /// An imported layer that took a free name, and why (#2022).
 struct LayerImportRename: Equatable {
     let from: String
@@ -30,12 +17,12 @@ extension SettingsModel {
     /// the page already has.
     func layerAdmission(_ name: String) -> LayerAdmission? {
         guard !name.isEmpty, !pageHasLayer(name) else { return nil }
-        if let holder = layerAddClash(name) { return .clash(holder) }
-        let shared = layeredReach?.storedKeyBase.contains {
-            $0.name == name
-        }
-        guard shared == true else { return .new }
-        return reachIsLoaded ? .rejoin : .sharedElsewhere
+        return layeredReach?.layerAdmission(
+            name,
+            editing: reachProfile,
+            isLoaded: reachIsLoaded,
+            order: profileMenuOrder
+        ) ?? .new
     }
 
     /// Why renaming the page's layer `old` to `new` is refused, in
@@ -90,7 +77,7 @@ extension SettingsModel {
         switch layerAdmission(name) {
         case .rejoin?:
             guard let shared = storedSharedLayer(name) else { return false }
-            config.layers = KeybindingCatalog.insertLayer(
+            config.layers = KeyLayerEdits.insertLayer(
                 shared,
                 into: config.layers,
                 order: layeredReach?.storedKeyBase.map(\.name) ?? []
@@ -125,20 +112,6 @@ extension SettingsModel {
         layeredReach?.storedKeyBase.first { $0.name == name }
     }
 
-    /// The profile whose own layer already takes `name`: a new layer
-    /// by that name would merge into it. A shared layer is rejoined
-    /// instead, so it never clashes. With no page every profile is
-    /// another one (#4371).
-    func layerAddClash(_ name: String) -> String? {
-        guard let table = layeredReach?.layerTable,
-            table.base[name] == nil
-        else { return nil }
-        return profileMenuOrder.filter(table.profiles.contains)
-            .first {
-                $0 != reachProfile && table.resolved(name, for: $0) != nil
-            }
-    }
-
     /// Imports live Lua shortcuts into the page (`KeybindingMerge`,
     /// #4). Each layer it brings takes `layerAdmission` as Add does;
     /// one whose name another profile's own layer holds is imported
@@ -159,7 +132,7 @@ extension SettingsModel {
                 // said so (`importRenames`).
                 let free = freeLayerName(layer.name, taken: taken)
                 taken.insert(free)
-                incoming = KeybindingCatalog.renameLayer(
+                incoming = KeyLayerEdits.renameLayer(
                     in: incoming,
                     from: layer.name,
                     to: free

@@ -118,10 +118,6 @@ extension BindingNameDoorTests {
             "a NavCommand's or shape's label WRITTEN into a binding: "
                 + "the stored identifier, never displayed"
         ),
-        "KeybindingCatalog+Layers.swift": (
-            1,
-            "a NavCommand's label written into a binding on rename"
-        ),
         "KeybindingCatalog+Lineups.swift": (
             1,
             "a lineup row's stored label, which Core writes (#3821)"

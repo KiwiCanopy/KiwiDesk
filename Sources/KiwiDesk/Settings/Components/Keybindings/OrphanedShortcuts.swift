@@ -24,7 +24,7 @@ enum OrphanedShortcuts {
         for binding in bindings
         where binding.kind == .navigation {
             if let layers,
-                let layer = KeybindingCatalog.switchTarget(
+                let layer = KeyLayerEdits.switchTarget(
                     of: binding.lua
                 ),
                 !layers.contains(layer),
@@ -72,7 +72,7 @@ enum OrphanedShortcuts {
         for commands: [NavCommand]
     ) -> (spaces: Bool, layers: Bool, lineups: Bool) {
         let switches = commands.filter {
-            KeybindingCatalog.switchTarget(of: $0.lua) != nil
+            KeyLayerEdits.switchTarget(of: $0.lua) != nil
         }
         let shows = commands.filter {
             LineupLuaArg.target(of: $0.lua) != nil

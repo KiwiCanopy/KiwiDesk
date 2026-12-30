@@ -129,9 +129,8 @@ extension SettingsModel {
         }
     }
 
-    /// A delete reaches the edited profile, or every file holding
-    /// the layer or a row switching to it, and the base; with no page
-    /// always the latter (`deleteLayer`).
+    /// A delete reaches the edited profile, or every file; with no
+    /// page always the latter (`deleteLayer`).
     private func deletePass(
         _ snapshot: inout RuleReachSnapshot,
         _ edits: RuleReachEdits,
@@ -140,29 +139,9 @@ extension SettingsModel {
         for (name, removal) in edits.deletedLayers.sorted(by: {
             $0.key < $1.key
         }) {
-            let drop = { KeybindingCatalog.deleteLayer(in: $0, named: name) }
-            let switchTo = KeybindingCatalog.switchLayerCommand(name).lua
-            let alone = removal == .here ? editing : nil
-            let reached =
-                alone.map { [$0] }
-                ?? snapshot.keyLayers.profiles.filter { profile in
-                    snapshot.storedKeyLayers(for: profile).contains {
-                        $0.name == name
-                            || $0.actionBindings.contains {
-                                $0.lua == switchTo
-                            }
-                    }
-                }
-            try snapshot.rewriteLayers(
-                Dictionary(uniqueKeysWithValues: reached.map { ($0, drop) }),
-                base: alone == nil ? drop : nil
-            )
-            // Every profile on a delete everywhere: one holding the
-            // layer's gestures alone too (#3535).
-            try snapshot.dropGestureLayer(
+            try snapshot.deleteLayer(
                 name,
-                profiles: alone.map { [$0] },
-                base: alone == nil
+                from: removal == .here ? editing : nil
             )
         }
     }
@@ -177,46 +156,7 @@ extension SettingsModel {
         for (page, edit) in edits.layers {
             if let stored = edit.stored, stored != page { map[stored] = page }
         }
-        guard !map.isEmpty else { return }
-        let rename = { Self.renaming($0, map) }
-        let holders = snapshot.keyLayers.profiles.filter { profile in
-            snapshot.storedKeyLayers(for: profile).contains {
-                map[$0.name] != nil
-            }
-        }
-        let inBase = snapshot.storedKeyBase.contains { map[$0.name] != nil }
-        try snapshot.rewriteLayers(
-            Dictionary(uniqueKeysWithValues: holders.map { ($0, rename) }),
-            base: inBase ? rename : nil
-        )
-        try snapshot.renameGestureLayers(map)
-    }
-
-    /// `layers` with each layer it holds renamed by `map`, through a
-    /// placeholder per name so the renames land simultaneously.
-    static func renaming(
-        _ layers: [KeyLayer],
-        _ map: [String: String]
-    ) -> [KeyLayer] {
-        let held = map.filter { from, _ in
-            layers.contains { $0.name == from }
-        }.sorted { $0.key < $1.key }
-        var result = layers
-        for (at, rename) in held.enumerated() {
-            result = KeybindingCatalog.renameLayer(
-                in: result,
-                from: rename.key,
-                to: "\u{1F}\(at)"
-            )
-        }
-        for (at, rename) in held.enumerated() {
-            result = KeybindingCatalog.renameLayer(
-                in: result,
-                from: "\u{1F}\(at)",
-                to: rename.value
-            )
-        }
-        return result
+        try snapshot.renameLayers(map)
     }
 
     private func membershipPass(
@@ -229,9 +169,9 @@ extension SettingsModel {
         let table = snapshot.layerTable
         let order = config.layers.map(\.name)
         let add = {
-            KeybindingCatalog.insertLayer(content, into: $0, order: order)
+            KeyLayerEdits.insertLayer(content, into: $0, order: order)
         }
-        let drop = { KeybindingCatalog.deleteLayer(in: $0, named: name) }
+        let drop = { KeyLayerEdits.deleteLayer(in: $0, named: name) }
         var transforms: [String: ([KeyLayer]) -> [KeyLayer]] = [:]
         var leaving: [String] = []
         for profile in table.profiles {

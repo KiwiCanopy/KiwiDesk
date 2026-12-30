@@ -15,7 +15,7 @@ import Testing
         #"\.layers\.append\("#,
         #"\.layers\.insert\("#,
         #"\.layers \+= "#,
-        #"\.layers = KeybindingCatalog\.insertLayer\("#,
+        #"\.layers = KeyLayerEdits\.insertLayer\("#,
         #"KeybindingMerge\.merge\("#,
     ]
 
@@ -42,7 +42,7 @@ import Testing
             "Import's free name, applied before the merge it records"
         ),
         "Settings/SettingsModel+LayerPass.swift": (
-            2,
+            1,
             "the layer pass's own rename map, over the virtual files"
         ),
     ]
@@ -58,18 +58,26 @@ import Testing
 
     @Test("every layer rename is registered with its record")
     func renamersAreRegistered() throws {
-        let found = try Self.count([#"KeybindingCatalog\.renameLayer\("#])
+        let renames = [
+            #"KeyLayerEdits\.renameLayer\("#, #"\.renameLayers\("#,
+        ]
+        let found = try Self.count(renames)
         #expect(found == Self.renamers.mapValues(\.0))
+        // Core holds the edits and calls the snapshot's from no verb.
+        #expect(try Self.count(renames, in: "KiwiDeskCore").isEmpty)
     }
 
-    private static func count(_ patterns: [String]) throws
-        -> [String: Int]
-    {
+    private static func count(
+        _ patterns: [String],
+        in tree: String = "KiwiDesk"
+    ) throws -> [String: Int] {
         let root = SourceScan.repoRoot(from: #filePath)
-            .appendingPathComponent("Sources/KiwiDesk")
+            .appendingPathComponent("Sources/\(tree)")
         let regexes = try patterns.map { try NSRegularExpression(pattern: $0) }
         var found: [String: Int] = [:]
-        for file in try SourceScan.censusSources(under: root) {
+        let files = try SourceScan.censusSources(under: root)
+        #expect(files.count > 50)
+        for file in files {
             let source = try SourceScan.strippedSource(at: file)
             let range = NSRange(source.startIndex..., in: source)
             let count = regexes.reduce(0) {
@@ -77,7 +85,7 @@ import Testing
             }
             guard count > 0 else { continue }
             let path =
-                file.path.components(separatedBy: "/Sources/KiwiDesk/").last
+                file.path.components(separatedBy: "/Sources/\(tree)/").last
                 ?? file.path
             found[path] = count
         }

@@ -26,7 +26,7 @@ paths:
   # Doors these clauses bind past the family's old paths (#3983).
   - "Sources/KiwiDeskCore/App/KiwiCore+StarterSeed.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+KeyEncode.swift"
-  - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+Layers.swift"
+  - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+Layer*.swift"
   - "Sources/KiwiDeskCore/Profiles/KiwiCore+ProfileEdit.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+KeyEncode.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+KeyReach.swift"

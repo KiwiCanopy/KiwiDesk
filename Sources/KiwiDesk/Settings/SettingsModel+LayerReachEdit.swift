@@ -24,7 +24,7 @@ extension SettingsModel {
     /// switching to it, its edit and its picks.
     func dropDraftLayer(_ name: String, in edits: inout RuleReachEdits) {
         edits.layers[name] = nil
-        config.layers = KeybindingCatalog.deleteLayer(
+        config.layers = KeyLayerEdits.deleteLayer(
             in: config.layers,
             named: name
         )
@@ -42,7 +42,7 @@ extension SettingsModel {
             edits.layers.removeValue(forKey: old)
             ?? LayerEdit(stored: storedLayer(old))
         if !edit.isInert(at: new) { edits.layers[new] = edit }
-        config.layers = KeybindingCatalog.renameLayer(
+        config.layers = KeyLayerEdits.renameLayer(
             in: config.layers,
             from: old,
             to: new
