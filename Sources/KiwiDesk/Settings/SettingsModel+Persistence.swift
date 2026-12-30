@@ -65,10 +65,7 @@ extension SettingsModel {
         profileWarning = nil
         do {
             let adoption = try core.adoptConfigIntoGui {
-                KeybindingImportClassifier.classify(
-                    &$0,
-                    secondKeys: .filed(except: [])
-                )
+                KeybindingImportClassifier.classifyForAdoption(&$0)
             }
             showAdopted(adoption.dropped)
             if !adoption.dropped.isEmpty {

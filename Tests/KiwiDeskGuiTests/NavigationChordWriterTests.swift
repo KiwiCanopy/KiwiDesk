@@ -185,7 +185,7 @@ struct NavigationChordWriterTests {
         let core = try luaCore()
         let model = makeTestModel(core: core)
         core.settingsLink.classifyShortcuts = {
-            KeybindingImportClassifier.classify(&$0)
+            KeybindingImportClassifier.classifyForAdoption(&$0)
         }
         core.settingsLink.onConfigAdopted = { model.showAdopted($0) }
         let reply = core.execute(KiwiCore.adoptConfigCommand)

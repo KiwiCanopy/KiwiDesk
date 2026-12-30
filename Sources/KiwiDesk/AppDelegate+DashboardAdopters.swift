@@ -49,7 +49,7 @@ extension AppDelegate {
             self?.dashboardIfCreated?.model.refreshAutoStart()
         }
         core.settingsLink.classifyShortcuts = {
-            KeybindingImportClassifier.classify(&$0)
+            KeybindingImportClassifier.classifyForAdoption(&$0)
         }
         core.settingsLink.onConfigAdopted = { [weak self] dropped in
             self?.dashboardIfCreated?.model.showAdopted(dropped)
