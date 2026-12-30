@@ -16,9 +16,9 @@ struct SettingsRevertRegisterTests {
         // A layer's reach is drafted beside the config, in the
         // layer edits, and reverts through the layers (#2022).
         .shortcuts(.layersReach): "layer edits, not a config leaf",
-        // A Space id stores only its name, so a rename books as the
-        // Space list's add and remove, whose writer reverts it.
-        .spaces(.spacesName): "a rename books as the list's rows",
+        // A Space id stores only its name, so a rename copies no leaf:
+        // its row names both and is renamed back (#4435).
+        .spaces(.spacesName): "its row's own way back, `.spaceName`",
     ]
 
     /// A census id as the register spells paths: no suffix, every

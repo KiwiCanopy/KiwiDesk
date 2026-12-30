@@ -26,6 +26,7 @@ paths:
   - "Sources/KiwiDeskCore/Profiles/RenamedEntries.swift"
   - "Sources/KiwiDeskCore/Config/KeyRowTable+Renamed.swift"
   - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+Renames.swift"
+  - "Sources/KiwiDeskCore/Profiles/RuleReachSnapshot+Followers.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+SpaceRename.swift"
   - "Sources/KiwiDesk/Settings/SettingsModel+CopyRenames.swift"
   - "Sources/KiwiDesk/Settings/DraftLog.swift"

@@ -41,6 +41,8 @@ public struct RenameRecord: Equatable, Sendable {
     var keyHalf = Half()
     /// The shortcuts a rename took off the page.
     var dropped: [Dropped] = []
+    /// Whether a Save landed the rules' half alone.
+    private var rulesLanded = false
 
     public init() {}
 
@@ -138,7 +140,16 @@ public struct RenameRecord: Equatable, Sendable {
 
     /// The files took the page's rules and gestures and not its
     /// shortcuts: the names the first have now are the files'.
-    public mutating func landRules() { ruleHalf = Half() }
+    public mutating func landRules() {
+        rulesLanded = rulesLanded || !ruleHalf.isEmpty
+        ruleHalf = Half()
+    }
+
+    /// The Spaces renamed since the rules landed, which is all a landed
+    /// rule or gesture has left to follow; nil while none landed.
+    public var spacesSinceLanding: [SpaceID: SpaceID]? {
+        rulesLanded ? ruleHalf.spaces.names : nil
+    }
 
     /// This record on a page that has its renames taken back: nothing on
     /// it is renamed, and the files still have the old names.
