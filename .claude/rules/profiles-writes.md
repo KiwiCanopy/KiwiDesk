@@ -201,7 +201,8 @@ profile never moves `currentName` (#1249). **A rule write from
 outside Settings takes the same door with the `.outside` origin
 (#1685)**, never `writeThroughLiveProfile`, whose one
 `LiveProfileEdit` cannot reach another profile or the shared base:
-an app rule `keep_settings` writes and the `shortcut.*` verbs take
+an app rule `keep_settings` writes, the `shortcut.*` and the
+`layer.*` verbs take
 the encoder's own `RuleReachTable.defaultReach` on the loaded
 profile, while a value with a shared one of its own goes where its
 leaf names it, the shared one with `RuleReachTable.setShared` and no

@@ -97,16 +97,21 @@ struct LayerCommandsTests {
         #expect(bound.isSuccess, "\(bound.error ?? "")")
         #expect(Self.run(core, "switch_layer", "Resize").isSuccess)
         var maps = core.mouse.gestures.base
-        maps["Resize"] = maps[KeyLayer.defaultName]
+        maps["Resize"] = Self.gestures(core)["Resize"]
         let map = maps["Resize"]
-        core.applyGestures(
-            base: maps,
-            profile: core.mouse.gestures.profileOverride,
-            scrollProfile: nil
-        )
+        core.applyGestures(base: maps, profile: maps, scrollProfile: nil)
+        var switches: [[String]] = []
+        core.keys.onLayerChange = { switches.append([$0, $1]) }
 
         let renamed = Self.run(core, "layer.rename", "Resize", "Size")
         #expect(renamed.isSuccess, "\(renamed.error ?? "")")
+        #expect(
+            renamed.data?.objectValue?["profiles"]
+                == .array([.string("Home"), .string("Work")])
+        )
+        // It never stopped running.
+        #expect(switches == [["Resize", "Size"]])
+        #expect(core.mouse.gestures.profileOverride?["Size"] == map)
         for profile in ["Work", "Home"] {
             #expect(try !names(core, profile).contains("Resize"))
             let base = try layer(core, KeyLayer.defaultName, in: profile)
@@ -135,7 +140,11 @@ struct LayerCommandsTests {
     func icon() throws {
         let core = try Self.core()
         #expect(Self.run(core, "layer.add", "Resize").isSuccess)
-        #expect(Self.run(core, "layer.set_icon", "Resize", "R").isSuccess)
+        #expect(
+            Self.run(core, "layer.set_icon", "Resize", "R")
+                .data?.objectValue?["profiles"]
+                == .array([.string("Home"), .string("Work")])
+        )
         #expect(try layer(core, "Resize", in: "Work").icon == "R")
         #expect(try layer(core, "Resize", in: "Home").icon == "R")
         #expect(!Self.run(core, "layer.set_icon", "Resize").isSuccess)
@@ -159,7 +168,7 @@ struct LayerCommandsTests {
         )
         #expect(core.keys.currentLayer == KeyLayer.defaultName)
         #expect(try names(core, "Home").contains("Resize"))
-        #expect(Self.run(core, "layer.add", "Resize").isSuccess)
+        // The live profile need not have it for a delete everywhere.
         let refused = Self.run(core, "layer.delete", "Resize", "all")
         #expect(!refused.isSuccess)
         let every = Self.run(core, "layer.delete", "Resize", "every_profile")
@@ -170,18 +179,18 @@ struct LayerCommandsTests {
         #expect(
             !Self.run(core, "layer.delete", KeyLayer.defaultName).isSuccess
         )
+        #expect(
+            !Self.run(core, "layer.delete", "Resize", "every_profile")
+                .isSuccess
+        )
     }
 
-    @Test("unsaved edits, a Lua config and a newer file refuse every edit")
+    @Test("unsaved edits and a Lua config refuse every edit")
     func refusals() throws {
         let core = try Self.core()
         #expect(Self.run(core, "layer.add", "Resize").isSuccess)
         let before = try Self.layers(core, "Work")
-        let edits: [(String, [String])] = [
-            ("layer.add", ["New"]), ("layer.rename", ["Resize", "New"]),
-            ("layer.set_icon", ["Resize", "star"]),
-            ("layer.delete", ["Resize"]),
-        ]
+        let edits = Self.edits.map { ($0[0], Array($0.dropFirst())) }
         core.settingsLink.isDraftDirty = { true }
         for (verb, args) in edits {
             let refused = core.execute(
@@ -203,6 +212,27 @@ struct LayerCommandsTests {
                 "\(verb)"
             )
         }
+    }
+
+    static let edits = [
+        ["layer.add", "New"], ["layer.rename", "Resize", "New"],
+        ["layer.set_icon", "Resize", "star"], ["layer.delete", "Resize"],
+    ]
+
+    /// The live gestures with one of Resize's own.
+    static func gestures(_ core: KiwiCore) -> LayerGestures {
+        var maps = core.mouse.gestures.base
+        maps["Resize"] = GestureMap([
+            GestureKey(.tap4): .bound(
+                .run(
+                    LuaAction(
+                        lua: "KiwiDesk.focus(\"left\")",
+                        kind: .navigation
+                    )
+                )
+            )
+        ])
+        return maps
     }
 
     @Test("switch_layer refuses a layer nothing defines")

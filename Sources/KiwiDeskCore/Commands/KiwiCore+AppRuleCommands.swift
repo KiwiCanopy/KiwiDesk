@@ -1,7 +1,7 @@
 import Foundation
 
 /// The `app_rule.*` verbs (#1685 ▸ Ruling 6c): read and change the
-/// live app→Space and float rules from Lua, the CLI and
+/// live app→Space, float and tile rules from Lua, the CLI and
 /// `kiwidesk mcp`. A change is live only — `keep_settings` or a
 /// Settings Save stores it — and a config reload, a profile apply
 /// or a rule Save re-resolves it from the files.

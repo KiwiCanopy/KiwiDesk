@@ -57,19 +57,6 @@ extension SettingsModel {
         reachEdits = edits
     }
 
-    /// The first other profile the rename of `old` reaches that
-    /// already has a layer named `new`; the page's own name is
-    /// `layerOnPageRefusal`'s.
-    func layerRenameClash(_ old: String, _ new: String) -> String? {
-        guard new != old, let editing = reachProfile else { return nil }
-        return layeredReach?.layerRenameClash(
-            old,
-            new,
-            editing: editing,
-            order: profileMenuOrder
-        )
-    }
-
     /// How many shortcuts a delete of `name` takes from THIS page:
     /// its own rows and every row here that switches to it. Another
     /// profile's copy is named by the message's second sentence,

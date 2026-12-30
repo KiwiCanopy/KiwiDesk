@@ -42,7 +42,7 @@ extension APIReference {
         ),
         "name_sequence_key": APIRecord(
             "Names a sequence's leader (empty path) or branch and sets "
-                + "its symbol; saved at once.",
+                + "its symbol, null leaving it; saved at once.",
             .text("leader"),
             .text("path"),
             .text("name"),

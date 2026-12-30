@@ -130,6 +130,17 @@ struct ShortcutLayerArgumentTests {
             [leader, .string(""), .string("Windows"), .null, layer]
         )
         #expect(try sequence("Resize")?.label == "Windows")
+        // The CLI sends text only: null leaves the icon alone.
+        for symbol in ["star", "null"] {
+            run(
+                "shortcut.name_sequence_key",
+                [
+                    leader, .string(""), .string("Windows"),
+                    .string(symbol), layer,
+                ]
+            )
+            #expect(try sequence("Resize")?.symbol == "star")
+        }
         run(
             "shortcut.set_sequence_key",
             [
