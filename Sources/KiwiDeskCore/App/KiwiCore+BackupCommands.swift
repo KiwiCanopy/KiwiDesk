@@ -64,20 +64,7 @@ extension KiwiCore {
                 trash: sync.trash
             )
             onSetupReplaced()
-            return .ok(
-                .object([
-                    "init_lua": .string(outcome.initLua.rawValue),
-                    "skipped_profiles": .array(
-                        outcome.skippedProfiles.map { .string($0) }
-                    ),
-                    "refused_palettes": .number(
-                        Double(outcome.refusedPalettes)
-                    ),
-                    "refused_looks": .number(
-                        Double(outcome.refusedLooks)
-                    ),
-                ])
-            )
+            return .ok(.object(outcome.replyFields))
         } catch {
             // Only a write failure has touched the files; a refusal
             // leaves an open Settings draft as it is.
@@ -125,6 +112,20 @@ enum BackupArguments {
     var refusal: CommandResponse {
         if case .failure(let message) = self { return .fail(message) }
         return .fail("expected a file path")
+    }
+}
+
+extension RestoreOutcome {
+    /// What `restore_setup` and `sync_from_folder` answer.
+    var replyFields: [String: JSONValue] {
+        [
+            "init_lua": .string(initLua.rawValue),
+            "skipped_profiles": .array(
+                skippedProfiles.map { .string($0) }
+            ),
+            "refused_palettes": .number(Double(refusedPalettes)),
+            "refused_looks": .number(Double(refusedLooks)),
+        ]
     }
 }
 

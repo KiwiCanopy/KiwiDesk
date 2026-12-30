@@ -51,6 +51,8 @@ struct GateLockHookTests {
             "./scripts/warning-gate swift test --skip ExecTests",
             "/abs/scripts/warning-gate swift test",
             "cd x && scripts/warning-gate swift test",
+            "scripts/test-halves swift test --test-product X",
+            "scripts/warning-gate scripts/test-halves swift test",
         ] {
             #expect(try rewrite(command) != nil, "\(command)")
             #expect(try decision(command) == nil, "\(command)")

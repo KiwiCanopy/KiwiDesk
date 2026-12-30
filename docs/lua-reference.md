@@ -12578,11 +12578,16 @@ nothing, is `dead_shortcut`, with its `layer`, `chord` and a
 `reason`: `lua_error` with the interpreter's `message`, or
 `invalid_chord`.
 
-`sync` carries the followed `folder` (`nil` when none) and a
+`sync` carries the sync `folder` (`nil` when none) and a
 `status`: `off`, `up_to_date`, `folder_unavailable`,
 `changed_on_both`, `conflict_copy` with its `path`, or
 `newer_on_another_mac` / `newer_here` with the `file` a newer
 KiwiDesk wrote.
+
+:::unreleased
+`following` says whether this Mac keeps that folder in step; `folder`
+stays named while it does not.
+:::
 
 ### get_settings
 

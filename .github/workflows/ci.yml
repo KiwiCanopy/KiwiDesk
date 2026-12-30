@@ -345,7 +345,7 @@ jobs:
       # MachineTouchTests).
       - name: Test (GUI)
         run: >-
-          scripts/warning-gate swift test
+          scripts/warning-gate scripts/test-halves swift test
           --test-product KiwiDeskGuiTests --skip ExecTests
           -Xswiftc -warnings-as-errors
           -Xswiftc -Wwarning -Xswiftc DeprecatedDeclaration
