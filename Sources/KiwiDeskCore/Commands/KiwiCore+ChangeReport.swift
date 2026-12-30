@@ -15,17 +15,12 @@ extension KiwiCore {
             return execute(request.command, args: args)
         }
         let before = keepDocument
-        let ownBefore = KeepFamily.own(in: self)
         var response = execute(request.command, args: args)
         let after = keepDocument
-        let own = KeepFamily.own(in: self)
-        let moved = KeepFamily.diff(before, after)
-        // An own value equal to the shared one goes without moving a
-        // value; its keep still owes the file (#4363).
-        let dropped = ownBefore.subtracting(own).subtracting(moved)
-            .sorted { $0.lexicographicallyPrecedes($1) }
-        let touched = KeepFamily.withoutFollowers(moved + dropped, own: own)
-            .filter { Self.isSettledLeaf($0, before, after) }
+        let touched = KeepFamily.withoutFollowers(
+            KeepFamily.diff(before, after),
+            own: KeepFamily.own(in: self)
+        ).filter { Self.isSettledLeaf($0, before, after) }
         let watched = (request.keepWatch ?? []).compactMap(
             KeepPointer.path(_:)
         )
@@ -40,9 +35,7 @@ extension KiwiCore {
             )
         response.changes = ChangeReport(
             profile: profiles.currentName,
-            touched: touched.filter {
-                !dropped.contains($0) || judge?.owesDrop($0) == true
-            }.compactMap { judge?.verdict(of: $0) },
+            touched: touched.compactMap { judge?.verdict(of: $0) },
             watched: watched.compactMap { judge?.verdict(of: $0) }
         )
         return response
@@ -136,7 +129,6 @@ extension KiwiCore {
             liveSpaces: Set(state.workspaces.allSpaces.map(\.id)),
             liveOwn: KeepFamily.own(in: self),
             storedOwn: storedOwn,
-            droppedOwn: droppedOwnPaths,
             owesAppWide: owesAppWide
         )
     }

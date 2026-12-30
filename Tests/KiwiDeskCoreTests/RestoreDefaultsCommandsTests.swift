@@ -209,10 +209,10 @@ struct RestoreDefaultsCommandsTests {
         set(core, own: [pad: .unbound, mouse: .unbound, added: .unbound])
         #expect(gestures(core, "trackpad").isSuccess)
         let own = core.mouse.gestures.profileOverride?[KeyLayer.defaultName]
-        #expect(own?[pad] == nil)
+        let seeds = GestureSeeds.seeds(on: core.mouse.gestures.shortcutBase)
+        #expect(own?[pad] == seeds[pad].map(GestureEntry.bound))
         #expect(own?[mouse] == .unbound)
         #expect(own?[added] == .unbound)
-        let seeds = GestureSeeds.seeds(on: core.mouse.gestures.shortcutBase)
         #expect(core.mouse.gestures.resolved[pad] == seeds[pad])
     }
 
@@ -272,5 +272,40 @@ struct RestoreDefaultsCommandsTests {
         core.loadConfig()
         let seeds = GestureSeeds.seeds(on: core.mouse.gestures.shortcutBase)
         #expect(core.mouse.gestures.resolved[pad] == seeds[pad])
+    }
+
+    /// The profile's own gesture is off in its file; the restore, once
+    /// kept, outlives a load and leaves the shared value alone.
+    @Test("a kept restore lasts over the profile's own gesture")
+    func ownGestureKept() throws {
+        let core = try KeepFixture.core()
+        let (pad, _) = try keys(core)
+        var work = try core.profiles.read(name: "Work")
+        work.gesture = LayerGestures(
+            defaultLayer: GestureMap([pad: .unbound])
+        )
+        try core.profiles.write(work)
+        core.loadConfig()
+        KeepFixture.load("Work", core)
+        try #require(core.mouse.gestures.resolved[pad] == nil)
+        let shared = try #require(core.guiConfigStore.load()).gesture
+        let ids =
+            KeepFixture.report(
+                core,
+                KiwiCore.restoreGesturesCommand,
+                [.string("trackpad")]
+            ).changes?.touched.map(\.id) ?? []
+        #expect(ids.count == 1, "\(ids)")
+        let answer = core.execute(
+            KiwiCore.keepSettingsCommand,
+            args: ids.map(JSONValue.string)
+        )
+        let kept = answer.data?.objectValue?["kept"]?.arrayValue
+        #expect(kept?.count == 1, "\(answer)")
+        core.loadConfig()
+        KeepFixture.load("Work", core)
+        let seeds = GestureSeeds.seeds(on: core.mouse.gestures.shortcutBase)
+        #expect(core.mouse.gestures.resolved[pad] == seeds[pad])
+        #expect(core.guiConfigStore.load()?.gesture == shared)
     }
 }

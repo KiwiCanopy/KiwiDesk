@@ -74,11 +74,7 @@ extension KeepJudge {
         guard let leaf = KeepFamily.leaf(at: path) else { return nil }
         let value = KeepPointer.value(at: path, in: live)
         let place: KeepPlace
-        if dropsOwn(path) {
-            // Over another shared value the file holds, the value in
-            // effect stays the profile's own.
-            place = sharedIsStored(for: path) ? .follow : .own
-        } else if !leaf.isShared, liveOwn.contains(path) {
+        if !leaf.isShared, liveOwn.contains(path) {
             place = .own
         } else {
             // A followed value is the shared one: every own one stays.
@@ -105,27 +101,6 @@ extension KeepJudge {
             let look = $0.split(separator: ".").map(String.init)
             return path.starts(with: look)
         }
-    }
-
-    /// Whether a restore dropped the live profile's own value at `path`
-    /// and the file still has it (#4363). A value the file alone holds
-    /// for another reason is not a drop: its keep leaves it.
-    func dropsOwn(_ path: [String]) -> Bool {
-        droppedOwn.contains(path) && storedOwn.contains(path)
-            && !liveOwn.contains(path)
-    }
-
-    /// Whether the file has to lose its entry at `path` to hold what is
-    /// live, though the value in effect may be equal.
-    func owesDrop(_ path: [String]) -> Bool {
-        dropsOwn(path) && sharedIsStored(for: path)
-    }
-
-    private func sharedIsStored(for path: [String]) -> Bool {
-        let shared = [KeepRoot.shared] + path
-        guard let storedShared else { return false }
-        return KeepPointer.value(at: shared, in: live)
-            == KeepPointer.value(at: shared, in: storedShared)
     }
 
     /// The live profile's own values a keep of `paths` would move in
