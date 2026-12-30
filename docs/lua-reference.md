@@ -1302,9 +1302,9 @@ The CLI's [`rename_space`](cli.md#commands) renames one too.
 
 **Does:** drops the layout values the Space sets for itself, that
 layout's or every layout's, so it follows the shared ones again. A
-size you dragged there goes too. The Space's own gaps, minimum window
-size and Maximize values stay. It lasts for the session;
-`keep_settings` or `save_profile` stores it.
+size you dragged over one of them goes too. The Space's own gaps,
+minimum window size and Maximize values stay. It lasts for the
+session; `keep_settings` or `save_profile` stores it.
 
 **Example:**
 
